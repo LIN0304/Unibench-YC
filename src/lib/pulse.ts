@@ -30,6 +30,13 @@ export const pulseChapters = [
   },
 ] as const;
 
+/** The chapter a Frontier Pulse link such as `/#v=4&act=compare` opens, if any. */
+export function chapterForHref(href: string) {
+  const hash = href.startsWith("/#") ? href.slice(2) : "";
+  const act = hash ? new URLSearchParams(hash).get("act") : null;
+  return pulseChapters.find((c) => c.id === act) ?? null;
+}
+
 /** Where the journal integration saves the reader's place (same tab, same origin). */
 const SESSION_KEY = "unibench.pulse.workspace.v1";
 

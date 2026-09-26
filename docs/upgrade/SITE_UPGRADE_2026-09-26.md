@@ -22,6 +22,26 @@ This pass audited every page of the site for consistency and logic, rebuilt the 
 
 Every quoted fact in the essays was checked against the checked-in data or a dated repository document. Observation values and prices are never typed by hand; historical counts in the changelog are labelled as of their date.
 
+## Pulse studio
+
+A second pass rebuilt **Pulse studio** (`/dashboard?view=continuum`), Frontier Pulse inside the dashboard. Every chapter and every story dialog was captured at 390, 1024, 1440 and 1920 px in both themes, with and without motion. As before, only the story's integration layer (`public/continuum/integration.css`, `integration.js`) and the dashboard's frame changed; the generated story page is untouched.
+
+| Finding | Why it mattered | Resolution |
+| --- | --- | --- |
+| Two bars were stacked: the dashboard's top bar, then the story's own 54px tool row with a second **⌘K** search (*Search the evidence*) and a filled *Model scores* button. | The studio read as a second site pasted under the dashboard, and ⌘K meant different things depending on where the focus was. | One **studio bar**: a chapter stepper on the left, the story's tools on the right. The story search is *Find evidence* (`/`). ⌘K anywhere in the studio opens the dashboard's *Search everything*, and a chapter chosen there opens in place. *Scenario* (a chapter, not a tool) is dropped, and *Model scores* is a quiet tool. |
+| The chapter index was a column of numbers (`00`–`07`) beside the dashboard's own rail; at 1024 and 390 px it sat on top of chapter text. | Two rails side by side, and text under the index. | The index is a **stepper** in the studio bar. Each chapter has a short track that fills as it is read, and the current chapter shows its name. On phones the stepper yields to the transport's scrubber. |
+| Dialogs said *CONTINUUM / SEARCH*, the build's codename, and their backdrop dimmed only the pane while the dashboard's rail and top bar stayed sharp and clickable. | The codename contradicted the naming pass above, and dialogs did not read as dialogs. | Dialogs are named for their place and tool (*Pulse studio · Evidence ledger*; *Frontier Pulse · …* on the home page). While one is open, the dashboard veils its rail and top bar with the same backdrop, and a click there closes the dialog. |
+| At 1024 px the field's counts were clipped under its call to action, and its release list ran into the lens switch. Chapter content (the Scenario studio's last line) sat under the transport, and at 1024 px the Origins view switch covered its own paragraph. | Overlaps at common window sizes. | Chapters start below the bar and end above a compact, centred transport. The field is one grid inside the pane: headline and promise beside the release rail, then figures and lenses, then providers. The Origins switch follows its paragraph. A new browser test checks that the key controls of every chapter clear both bars and are not covered, at 390, 1024 and 1440 px. |
+| Segmented choices were separate outlined buttons that jumped. The Frontier timeline's rotated release names ran into their dates. A disabled *Export notebook* read as a dimmed accent. *Play tour* wore a link arrow. | Small defects on surfaces people use constantly. | Segmented controls share one track, with a thumb that slides to the pressed choice. Timeline names stop short of their dates. Disabled primary actions read as unavailable, and the tour button shows a play glyph. These apply on the home page too. |
+
+**Motion.** The studio now has purposeful motion:
+- **Arrival.** The tools and chapter steps settle in sequence and the transport rises, while the dashboard's loading intro completes its scan and lifts away.
+- **Chapter change.** The current step's name slides in, and the tracks ease to their new fill.
+- **Dialogs and toasts.** Dialogs rise over a fading backdrop, the dashboard's veil fades in with them, and the toast slides up.
+- **Segmented controls.** The thumb springs between choices.
+
+All of it runs only while the story's motion is on. That state already respects the operating system's reduced-motion setting, the story's motion menu and reading mode; a browser test checks both states.
+
 ## Checks
 
 Results are recorded exactly as executed, in a 4-CPU Linux container with Node 22, Python 3.11 and the preinstalled Chromium. Browser tests ran against the production build served by `python3 -m backend.service --port 4317`.
@@ -45,7 +65,10 @@ Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite t
 
 - Read markers and series progress live in this browser's storage only, by design.
 - The Open Graph tags omit an image. `og:image` needs an absolute URL, and the repository does not record the production domain.
-- The Frontier Pulse story is unchanged apart from its hero label and the Journal card copy. On phones its tool row still scrolls sideways, as designed.
+- The Frontier Pulse story page itself is unchanged; everything above is in its integration layer and the dashboard's frame.
+- On phones the story's tool row still scrolls sideways when its tools are wider than the screen: on the home page as designed, and in the studio with *Search*, *Notebook* and *Frontier* first.
+- The home page keeps its own layout. On phones its chapter index still sits at the left edge of the story, as before; only the studio replaced it with the stepper.
+- The selected evidence cell is drawn by the story's canvas as a small reticle. In some chapters it lands on or near a headline; it belongs to the preserved renderer and was left as is.
 - The main bundle still triggers Vite's size warning: 1,290 kB, up 59 kB, mostly essay text and Journal components.
 - `src/components/home/BlogHome.tsx` and `home.css` were already unused before this change. They were left in place; remove them in a separate change.
 - Several workspaces keep numbered uppercase section labels such as *01 / RESEARCH DIRECTORY*. They are consistent with each other but not with the sentence-case rule in the design system; this is a candidate for a separate pass.

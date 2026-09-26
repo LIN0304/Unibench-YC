@@ -791,3 +791,199 @@
   for (const type of ["click", "keydown", "input", "change"]) document.addEventListener(type, schedule);
   sync();
 })();
+
+/* Pulse studio and shared polish. Dialogs name their place and tool instead of
+   the build's codename, and segmented controls slide one selection between
+   their choices. Inside the dashboard (?mode=workspace) the story becomes a
+   workspace: the chapter index is a stepper in the studio bar, search is scoped
+   to the story while ⌘K stays the dashboard's search everything, and the host
+   dims its own chrome while a story dialog is open. Presentation only; the
+   story is driven through window.__CONTINUUM__. */
+(() => {
+  "use strict";
+  const app = window.__CONTINUUM__;
+  if (!app || document.body.dataset.ready !== "true") return;
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const inWorkspace = new URLSearchParams(location.search).get("mode") === "workspace";
+  const hosted = window.parent !== window;
+  const tell = (message) => {
+    if (hosted) window.parent.postMessage(message, location.origin);
+  };
+  const still = () =>
+    document.body.dataset.pjMotion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Dialogs: "Pulse studio · Evidence ledger", not "CONTINUUM / LEDGER". The
+  // tool's key stays readable on data-kind.
+  const TOOLS = {
+    search: "Search",
+    notebook: "Notebook",
+    frontier: "Frontier registry",
+    motion: "Motion",
+    layers: "Layers",
+    ledger: "Evidence ledger",
+    paired: "Paired evaluations",
+    cohort: "Cohort",
+    "lab-cohort": "Cohort",
+    sources: "Source reports",
+    inspect: "Inspector",
+    protocol: "Protocol scanner",
+    map: "Coverage map",
+    "map-group": "Coverage group",
+    bin: "Distribution bin",
+    "trace-source": "Trace · Source",
+    "trace-model": "Trace · Model",
+    "trace-evaluation": "Trace · Evaluation",
+    "trace-observation": "Trace · Original cell",
+  };
+  const kind = $("#dialog-kind");
+  function nameDialog() {
+    const match = /^CONTINUUM \/ (.+)$/.exec(kind.textContent.trim());
+    if (!match) return;
+    const key = match[1].toLowerCase();
+    const tool = TOOLS[key] || key.replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase());
+    kind.dataset.kind = key;
+    kind.textContent = `${inWorkspace ? "Pulse studio" : "Frontier Pulse"} · ${tool}`;
+  }
+  if (kind) {
+    new MutationObserver(nameDialog).observe(kind, { childList: true, characterData: true, subtree: true });
+    nameDialog();
+  }
+
+  // Segmented controls: the selection is one thumb that slides to the pressed
+  // choice. It is the group's ::before, placed with the pressed button's own
+  // layout box, so no markup is added and clicks always reach the buttons.
+  const groups = $$(".lens-switch, .segmented, .filter-row, .origin-modes").filter((group) =>
+    group.querySelector(":scope > button[aria-pressed]"),
+  );
+  function placeThumb(group) {
+    const pressed = group.querySelector(':scope > button[aria-pressed="true"]');
+    if (!pressed || !pressed.offsetWidth) {
+      group.classList.remove("pj-seg-on");
+      return;
+    }
+    group.style.setProperty("--pj-thumb-x", `${pressed.offsetLeft}px`);
+    group.style.setProperty("--pj-thumb-y", `${pressed.offsetTop}px`);
+    group.style.setProperty("--pj-thumb-w", `${pressed.offsetWidth}px`);
+    group.style.setProperty("--pj-thumb-h", `${pressed.offsetHeight}px`);
+    group.classList.add("pj-seg-on");
+  }
+  const placeThumbs = () => groups.forEach(placeThumb);
+  for (const group of groups) {
+    group.classList.add("pj-seg");
+    new MutationObserver(() => placeThumb(group)).observe(group, {
+      attributes: true,
+      attributeFilter: ["aria-pressed"],
+      subtree: true,
+    });
+  }
+  placeThumbs();
+  // Slide only between choices, never in from the corner on arrival.
+  requestAnimationFrame(() => requestAnimationFrame(() => groups.forEach((group) => group.classList.add("pj-seg-ready"))));
+  if ("ResizeObserver" in window) {
+    const resized = new ResizeObserver((entries) => entries.forEach((entry) => placeThumb(entry.target)));
+    groups.forEach((group) => resized.observe(group));
+  }
+  window.addEventListener("resize", placeThumbs, { passive: true });
+  document.fonts?.ready.then(placeThumbs);
+
+  if (!inWorkspace) return;
+
+  // Chapter stepper: the index sits in the studio bar; chapters already read
+  // are marked, and the current one fills as the reader moves through it.
+  const steps = $$(".side-index button");
+  // The stepper sits left of the tools, so it comes first in tab order too;
+  // the dashboard owns the primary navigation.
+  $(".masthead")?.before($(".side-index"));
+  $(".masthead nav")?.setAttribute("aria-label", "Story tools");
+  steps.forEach((step, i) => step.style.setProperty("--pj-step", i));
+  $$(".masthead nav > *").forEach((tool, i) => tool.style.setProperty("--pj-tool", i));
+  function paintSteps() {
+    const act = Number(app.getState().act) || 0;
+    const timeline = app.getTimeline?.() || { act, local: 0 };
+    steps.forEach((step, i) => {
+      const fill = i < act ? 1 : i > act || timeline.act !== act ? 0 : Math.min(1, Math.max(0, timeline.local));
+      step.style.setProperty("--pj-fill", fill.toFixed(3));
+      step.classList.toggle("is-past", i < act);
+    });
+  }
+  let painting = false;
+  const schedule = () => {
+    if (painting) return;
+    painting = true;
+    requestAnimationFrame(() => {
+      painting = false;
+      paintSteps();
+    });
+  };
+  for (const type of ["scroll", "resize", "popstate", "hashchange"]) window.addEventListener(type, schedule, { passive: true });
+  for (const type of ["click", "keydown"]) document.addEventListener(type, schedule);
+  paintSteps();
+
+  // Search here finds evidence in the story (/). ⌘K is the dashboard's search
+  // everything, wherever the focus is.
+  const search = $("#search-open");
+  if (search) {
+    const label = [...search.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim());
+    if (label) label.nodeValue = "Find evidence ";
+    const key = $("kbd", search);
+    if (key) key.textContent = "/";
+    search.setAttribute("aria-keyshortcuts", "/");
+    search.title = "Find evidence in this story (/)";
+  }
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      // Opened on its own, the page keeps its own ⌘K search.
+      if (!hosted || !(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== "k") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if ($("#tool-dialog")?.open) app.close();
+      tell({ type: "unibench:open-palette" });
+    },
+    true,
+  );
+  const shortcuts = $("#pulse-shortcuts");
+  if (shortcuts) {
+    for (const row of $$(":scope > div", shortcuts)) {
+      if ($("kbd", row)?.textContent !== "⌘K or /") continue;
+      $("kbd", row).textContent = "/";
+      $("span", row).textContent = "Find evidence in this story";
+      const everything = document.createElement("div");
+      everything.innerHTML = "<kbd>⌘K</kbd><span>Search everything in UniBench</span>";
+      row.after(everything);
+    }
+  }
+
+  // The host dims its rail and top bar while a story dialog is open, and a
+  // click there closes the dialog, as a backdrop click does here.
+  const dialog = $("#tool-dialog");
+  let reported = false;
+  const report = () => {
+    const open = Boolean(dialog?.open);
+    if (open === reported) return;
+    reported = open;
+    tell({ type: "unibench:pulse-dialog", open });
+  };
+  if (dialog) new MutationObserver(report).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+  window.addEventListener("pagehide", () => {
+    if (!reported) return;
+    reported = false;
+    tell({ type: "unibench:pulse-dialog", open: false });
+  });
+  window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin || event.source !== window.parent) return;
+    const { type, act } = event.data || {};
+    if (type === "unibench:pulse-close" && dialog?.open) app.close();
+    if (type === "unibench:pulse-go" && Number.isInteger(act) && act >= 0 && act < steps.length) {
+      if (dialog?.open) app.close();
+      app.go(act);
+    }
+  });
+
+  // Arrival: the studio bar settles from above and the transport from below.
+  if (!still()) {
+    document.body.classList.add("pj-arrive");
+    setTimeout(() => document.body.classList.remove("pj-arrive"), 1600);
+  }
+})();

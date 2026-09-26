@@ -10,6 +10,7 @@ export function ContinuumFrame({ embedded = false }: { embedded?: boolean }) {
     return `/continuum/pulse.html?${params}${window.location.hash}`;
   });
   const [ready, setReady] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
   useEffect(() => {
     if (embedded) window.scrollTo(0, 0);
     const restoreHash = () => {
@@ -29,6 +30,15 @@ export function ContinuumFrame({ embedded = false }: { embedded?: boolean }) {
       if (event.source !== frame?.contentWindow) return;
       if (event.data?.type === "unibench:pulse-ready") {
         setReady(true);
+        return;
+      }
+      if (event.data?.type === "unibench:pulse-dialog") {
+        setDialogOpen(event.data.open === true);
+        return;
+      }
+      // ⌘K pressed inside the studio is the dashboard's search everything.
+      if (event.data?.type === "unibench:open-palette") {
+        window.dispatchEvent(new CustomEvent("unibench:open-palette"));
         return;
       }
       if (event.data?.type !== "unibench:pulse-state") return;
@@ -57,6 +67,37 @@ export function ContinuumFrame({ embedded = false }: { embedded?: boolean }) {
       window.removeEventListener("popstate", restoreHash);
     };
   }, [embedded]);
+  // While a story dialog is open in the studio, the dashboard's rail and top
+  // bar sit behind the same backdrop; a click there closes the dialog.
+  useEffect(() => {
+    if (!embedded || !dialogOpen) return;
+    const shell = document.querySelector(".app-shell");
+    const close = () =>
+      document
+        .querySelector<HTMLIFrameElement>(".continuum-frame")
+        ?.contentWindow?.postMessage(
+          { type: "unibench:pulse-close" },
+          window.location.origin,
+        );
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target as Element | null)?.closest?.(".icon-rail, .topbar"))
+        return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    shell?.classList.add("pulse-dialog-open");
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      shell?.classList.remove("pulse-dialog-open");
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [embedded, dialogOpen]);
   return (
     <div
       className={`continuum-host ${embedded ? "continuum-embedded" : "continuum-home"}`}

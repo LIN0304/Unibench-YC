@@ -53,7 +53,7 @@ The **Observatory** holds the animated point field of all 527 catalog records an
 - a pill on every chapter that opens that chapter's evidence in the matching workspace (for example, *Open this cell in Model scores*);
 - a closing **Continue in the dashboard** section.
 
-Going the other way, the rail's *Frontier Pulse* link and the Overview's *Continue Frontier Pulse* card return to the chapter you left. Inside the dashboard, **Pulse studio** shows the same story under the dashboard's own top bar, with no second logo.
+Going the other way, the rail's *Frontier Pulse* link and the Overview's *Continue Frontier Pulse* card return to the chapter you left. Inside the dashboard, **Pulse studio** shows the same story under the dashboard's own top bar, with no second logo. Its studio bar holds a chapter stepper and the story's tools. ⌘K there is still **Search everything**, `/` finds evidence in the story, and a story dialog veils the dashboard's rail and top bar as well as the story.
 
 ## The Journal
 
@@ -68,7 +68,7 @@ A category filter or a search replaces the front page with a single grid of matc
 
 ## Navigation and composition
 
-The labelled rail groups destinations into Discover, Research, Operations and Learn, and links back to Frontier Pulse. Below 1,100px it becomes a focus-trapped drawer. Only the benchmark catalog adds its ontology sidebar. The top bar shows where you are (for example *Discover / Overview*), the snapshot status, the theme switch and **Search everything** (⌘K): one command palette over workspaces, Pulse chapters, reports, models, journal posts and all 527 benchmarks, with recents. `/` still jumps straight to the catalog search.
+The labelled rail groups destinations into Discover, Research, Operations and Learn, and links back to Frontier Pulse. Below 1,100px it becomes a focus-trapped drawer. Only the benchmark catalog adds its ontology sidebar. The top bar shows where you are (for example *Discover / Overview*), the snapshot status, the theme switch and **Search everything** (⌘K): one command palette over workspaces, Pulse chapters, reports, models, journal posts and all 527 benchmarks, with recents. `/` still jumps straight to the catalog search; inside Pulse studio it finds evidence in the story.
 
 Each workspace change and each journal post is a browser history entry, so Back returns to where the reader came from. Views cross-fade with the View Transitions API where supported, and the page returns to the top.
 

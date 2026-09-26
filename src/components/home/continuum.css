@@ -52,12 +52,29 @@
   color: var(--text-strong);
   pointer-events: none;
   transition:
-    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 520ms;
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1) 180ms,
+    visibility 0s linear 740ms;
 }
 .continuum-intro.is-done {
   opacity: 0;
   visibility: hidden;
+}
+/* Hand-off: the scan completes, then the mark lifts away as the story
+   settles in underneath. */
+.continuum-intro > * {
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 160ms,
+    opacity 420ms ease 160ms;
+}
+.continuum-intro.is-done > * {
+  transform: translateY(-12px);
+  opacity: 0;
+}
+.continuum-intro.is-done .continuum-intro-bar i {
+  width: 100%;
+  animation: none;
+  transform: none;
+  transition: width 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .continuum-intro-mark.brand-glyph {
   width: 44px;
@@ -126,5 +143,32 @@
   .continuum-intro * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* While a Frontier Pulse dialog is open in the studio, the dashboard's rail
+   and top bar sit behind the story's own backdrop; a click there closes the
+   dialog (ContinuumFrame). */
+.app-shell.pulse-dialog-open .topbar {
+  position: relative;
+}
+.app-shell.pulse-dialog-open :is(.icon-rail, .topbar)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: continuum-dim 320ms ease both;
+}
+@keyframes continuum-dim {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.pulse-dialog-open :is(.icon-rail, .topbar)::after {
+    animation: none;
   }
 }

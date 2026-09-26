@@ -396,15 +396,19 @@ test("all four provenance nodes and follow-source return to the same original ob
   const selected = (await state(frame)).cell;
   for (const kind of ["source", "model", "evaluation", "observation"]) {
     await click(frame.locator(`[data-trace="${kind}"]`), info);
-    await expect(frame.locator("#dialog-kind")).toContainText(
-      `TRACE-${kind.toUpperCase()}`,
+    await expect(frame.locator("#dialog-kind")).toHaveAttribute(
+      "data-kind",
+      `trace-${kind}`,
     );
     await click(frame.locator('#tool-content [data-open="inspect"]'), info);
     await inspect(frame, selected);
     await close(frame, info);
   }
   await click(frame.locator("#follow-trace"), info);
-  await expect(frame.locator("#dialog-kind")).toContainText("TRACE-SOURCE");
+  await expect(frame.locator("#dialog-kind")).toHaveAttribute(
+    "data-kind",
+    "trace-source",
+  );
 });
 
 test("workflow nodes, single steps, failure, retry, reset, pause and replay remain a local simulation", async ({
@@ -1208,8 +1212,9 @@ test("remaining story entry buttons, report guides, modal launchers and keyboard
         frame.locator(".panel.active [data-open]").nth(entry.index),
         info,
       );
-      await expect(frame.locator("#dialog-kind")).toContainText(
-        entry.kind.toUpperCase(),
+      await expect(frame.locator("#dialog-kind")).toHaveAttribute(
+        "data-kind",
+        entry.kind,
       );
       await close(frame, info);
     }

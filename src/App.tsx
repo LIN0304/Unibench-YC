@@ -81,7 +81,7 @@ import {
 } from "./lib/motion";
 import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
-import { readPulsePlace } from "./lib/pulse";
+import { chapterForHref, readPulsePlace } from "./lib/pulse";
 import AgentMonitor from "./components/monitor/AgentMonitor";
 import { FrontierLab } from "./components/frontier/FrontierLab";
 import { ContinuumFrame } from "./components/home/ContinuumFrame";
@@ -511,7 +511,18 @@ function ProductApp() {
       setSelected(action.id);
       updateFilter({ ...emptyFilters, query: action.id });
       go("explore");
-    } else window.location.assign(action.href);
+    } else {
+      // Inside Pulse studio a chapter opens in place, not on the home page.
+      const chapter = view === "continuum" ? chapterForHref(action.href) : null;
+      if (chapter)
+        document
+          .querySelector<HTMLIFrameElement>(".continuum-frame")
+          ?.contentWindow?.postMessage(
+            { type: "unibench:pulse-go", act: chapter.act },
+            window.location.origin,
+          );
+      else window.location.assign(action.href);
+    }
   };
   const chooseDomain = (id: string) => {
     updateFilter({ domain: id, leaf: "" });
@@ -667,6 +678,12 @@ function ProductApp() {
       returnFocus.current?.focus();
     }
   }, [modal]);
+  // ⌘K inside Pulse studio's frame arrives as this event (ContinuumFrame).
+  useEffect(() => {
+    const open = () => setPaletteOpen(true);
+    window.addEventListener("unibench:open-palette", open);
+    return () => window.removeEventListener("unibench:open-palette", open);
+  }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const dialogOpen = Boolean(document.querySelector("dialog[open]"));
