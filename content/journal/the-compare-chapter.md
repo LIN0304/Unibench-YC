@@ -51,7 +51,7 @@ Each axis keeps its evaluation's unit and direction, and the panel counts how ma
 
 - **Anything across evaluations.** Each chart holds one evaluation at a time; [why we never average across benchmarks](journal:never-average-across-benchmarks) explains why no view combines them.
 - **Anything beyond the report.** A cohort is one publisher's comparison, run under its conditions. The same test in another report is another cohort.
-- **Whether a difference is real.** The chart draws values as printed. Where a report gives no uncertainty, none is drawn, and a small gap may be noise.
+- **Whether a difference is real.** The chart draws each value as printed, without error bars. A small gap may be within noise the report did not publish.
 
 ## Where it continues
 

@@ -125,6 +125,26 @@ The same machine and method. The Pulse and homepage partition ran on build `inde
 | Vercel preview | Ready for commit `12248b8`, serving the tested bundle (`index-CQ1tL_tF.js`, `index-kalDdl3D.css`). |
 | Visual review | The guide at 1920, 1600, 1440, 1366, 1280, 1200, 1100, 1024, 900, 768 and 390 px: no page overflow at any width, and the studio bar's stepper clear of its tools at every width that shows it. It was also captured docked, as a drawer and as a sheet, in both themes, with a story dialog open, and at the story's end with the series cards. Motion filmstrips of the Overview, Evidence, Ontology, Benchmark intelligence, Model scores and an article. |
 
+### Follow-up: Comparison lab motion and a six-part series
+
+A motion audit loaded every workspace and listed large blocks with no scroll choreography on themselves, an ancestor or a descendant. None remained. Comparison lab and Agent monitor had the fewest animated blocks. Agent monitor's plan already draws itself; Comparison lab was filled in.
+
+| Change | Detail |
+| --- | --- |
+| Comparison lab | The summary figures lift in, presence marks in the membership matrix pop in row by row, and each benchmark's report bars sweep in, total first. Like every chart, they wait until their section is revealed. |
+| *Inside Frontier Pulse* in six parts | Two new essays: *Everything starts somewhere: the Origins chapter* and *One evaluation, three views: the Compare chapter*. The series now follows the story's order (tour, Origins, Compare, Lineage, Workflow, Scenario). The tour links each part by its new number, the chapter guide lists the new essays for Origins and Compare, and the story's last chapter shows six cards; their count and the "six-part" wording come from the list. The Journal lays this series out three across. |
+| Per-report live figures | `{{fig:report.<source>.<cells|numeric|missing|models|evaluations>}}` counts one report's cells, so the Origins essay types no number. |
+| Guide feedback | When a *Try it in the story* action presses a control, that control rings twice with the accent colour, only while the story's motion is on. |
+| `live-sources.spec.ts` | Two assertions read the mock service's recorded requests right after a click, while the routed request is recorded asynchronously; this is the race behind the second pass's one failure. They now poll until the request arrives, with the same expected values. |
+
+Every quotation in the two new essays was checked against the story's source, and the claims about what each control does were read from the story's own code. A unit test recomputes the Compare essay's worked distribution (1, 1, 0, 1 and 1 cells in five equal-width bins) from the snapshot.
+
+| Check | Result |
+| --- | --- |
+| `npm test` (Vitest) | 279 passed across 15 files. The 2 new cases recompute the Compare essay's distribution and check that per-report figures resolve and reject malformed keys. |
+| Targeted browser specs | On the final build (`index-7YV0tBAt.js`): `pulse-guide.spec.ts` 8 of 8, including the ring; `journal.spec.ts` and `motion.spec.ts` 14 of 14. Earlier in the follow-up: `live-sources`, `dashboard` and `shell-navigation` 73 of 73. |
+| Full browser suite | On build `index-l0rqjtBq.js` (commit `fe6a189`): general partition **248 of 248** in 6.5 minutes. Pulse and homepage partition **91 of 92** in 11.7 minutes. The one failure was the new ring check: the run loaded it from the working tree while the build under test predated the ring, and it passes on the final build. After that run, the only changes were the ring and two one-sentence corrections to the new essays. |
+
 Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite tracked screenshots under `artifacts/`. Those rewrites were restored after each run and are not part of this change.
 
 ## Known limitations

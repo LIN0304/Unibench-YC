@@ -1043,7 +1043,19 @@
         const target = $(selector);
         if (!target) return;
         prepare?.();
-        if (!target.disabled) target.click();
+        if (target.disabled) return;
+        target.click();
+        // Show the reader which control the guide pressed. Some controls
+        // re-render when pressed, so the ring goes on the current one.
+        if (still()) return;
+        requestAnimationFrame(() => {
+          const pressed = $(selector);
+          if (!pressed) return;
+          pressed.classList.remove("pj-guided");
+          void pressed.offsetWidth;
+          pressed.classList.add("pj-guided");
+          setTimeout(() => pressed.classList.remove("pj-guided"), 2400);
+        });
       }),
     );
   }

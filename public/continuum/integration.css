@@ -3819,6 +3819,18 @@ body.cinematic:not(.read-mode) .section-heading h2 {
 }
 
 /* ---- Studio motion. ------------------------------------------------------ */
+/* A control the chapter guide pressed rings twice, so the reader sees it. */
+@keyframes pj-guided {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+.pulse-in-workspace[data-pj-motion="on"] .pj-guided {
+  animation: pj-guided 1.1s var(--pj-ease) 2;
+}
 @keyframes pj-drop {
   from {
     opacity: 0;

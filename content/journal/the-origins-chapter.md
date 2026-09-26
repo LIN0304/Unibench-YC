@@ -35,7 +35,7 @@ The chapter's *Explore all* link opens the full list of reports, with each one's
 
 Switch the view to *Coverage landscape* and each report becomes one point: across, how many model configurations it covers; up, how many evaluations. The OpenAI GPT-5.6 launch comparison covers {{fig:report.openai-gpt-5-6-2026-07-09.models}} configurations on {{fig:report.openai-gpt-5-6-2026-07-09.evaluations}} evaluations; the Mistral Medium 3.5 + GLM-5.2 search toolkit report covers {{fig:report.mistral-medium-3-5-glm-5-2-search-toolkit-report.models}} on {{fig:report.mistral-medium-3-5-glm-5-2-search-toolkit-report.evaluations}}.
 
-A point far up and to the right is a broad comparison; one near the corner is a narrow one. Breadth is not quality either. A narrow report can be the only source for a result, and a broad one can still leave most of its grid empty.
+A point far up and to the right is a broad comparison; one near the lower-left corner is a narrow one. Breadth is not quality either. A narrow report can be the only source for a result, and a broad one can still leave most of its grid empty.
 
 ## A report with nothing to show
 

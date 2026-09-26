@@ -264,6 +264,15 @@ test("guide motion runs only when motion is allowed", async ({ page }) => {
     "animation-name",
     "pg-in",
   );
+  // The control a guide action pressed rings, so the reader can see it.
+  await page
+    .locator(".pulse-guide")
+    .getByRole("button", { name: /Highlight numeric cells/ })
+    .click();
+  const numeric = frame.locator('.filter-row [data-kind="numeric"]');
+  await expect(numeric).toHaveAttribute("aria-pressed", "true");
+  await expect(numeric).toHaveClass(/pj-guided/);
+  await expect(numeric).toHaveCSS("animation-name", "pj-guided");
 });
 
 for (const route of ["/", "/dashboard?view=continuum"]) {
