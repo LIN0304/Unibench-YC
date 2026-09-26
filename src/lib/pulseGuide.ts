@@ -77,6 +77,7 @@ export const chapterGuides: ChapterGuide[] = [
     articles: [
       "the-field-chapter",
       "a-guided-tour-of-frontier-pulse",
+      "a-glossary-of-the-evidence",
       "start-here",
     ],
     workspace: {

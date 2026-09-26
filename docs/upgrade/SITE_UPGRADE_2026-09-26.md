@@ -199,6 +199,23 @@ All 24 of the chapter guide's reading notes and its eight summaries were then re
 | Pulse and homepage partition, plus `journal.spec.ts` (1 worker) | **107 of 107 passed in 12.6 minutes** on the final build, `index-Ba5oCbVI.js`, including the new Absence case in `pulse-chapters.spec.ts`. |
 | Visual review | The Absence essay, with every live figure resolved; the nine-part grids in the Journal and at the story's end; the changelog's new links. |
 
+### Fourth follow-up: a glossary, and part links held to their parts
+
+| Change | Detail |
+| --- | --- |
+| *A glossary of the evidence* | A Journal guide that defines each term the story and the dashboard use once, with its live figure and where to see it. It covers the evidence (cell, source report, configuration, evaluation, cohort, unit and direction, conditions, publisher-reported), what is not there (nonnumeric cell, uncaptured combination, registry only), reading the story (lens, tint, protocol scanner, selected cell, notebook, gate) and the record behind it (snapshot, recorded capture, frontier registry). The tour links it, and the chapter guide lists it for chapter 00. |
+| Part links | A unit test checks that every `[Part N](journal:…)` link names the linked essay's own part, so renumbering a series cannot leave a cross-reference behind. The series was renumbered twice in these follow-ups and each link was fixed by hand. Breaking one link on purpose made the test fail. |
+
+The glossary's definitions reuse wording already checked in the series. One claim was checked afresh against the data: configurations are exact setups, and their names show base models, harness runs (*DeepSeek V4.1 Flash · Codex*) and safeguard variants as separate configurations.
+
+| Check | Result |
+| --- | --- |
+| `npm test` (Vitest) | 283 passed across 15 files, including the new part-link check. |
+| `npm run typecheck`, `npm run build` | Passed. Main chunk 1,364 kB. |
+| General partition, plus `pulse-guide`, `pulse-chapters` and `homepage` (3 workers) | **277 of 277 passed in 7.2 minutes** on `index-BvgNEiOa.js`. The only change after that build was the glossary's essay links, which now name each essay by its title rather than a part number the glossary sits outside of. |
+| `journal.spec.ts` and `pulse-guide.spec.ts` (2 workers) | **20 of 20 passed** on the final build, `index-CABmhaJh.js`. |
+| Visual review | The glossary, with all 24 live figures resolved; the chapter guide's four readings for chapter 00. |
+
 Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite tracked screenshots under `artifacts/`. Those rewrites were restored after each run and are not part of this change.
 
 ## Known limitations

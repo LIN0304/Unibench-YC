@@ -15,7 +15,7 @@ related:
   - models | Open Model scores
 ---
 
-Frontier Pulse is the story at the front of UniBench. It turns the snapshot’s {{fig:observations}} score cells from {{fig:reports}} source reports into one field of marks, then walks through eight chapters that look at the same evidence in different ways. **Pulse studio** is the same story inside the dashboard: [open it from the rail](/dashboard?view=continuum) and a chapter stepper and the story’s tools sit in one bar under the dashboard’s top bar.
+Frontier Pulse is the story at the front of UniBench. It turns the snapshot’s {{fig:observations}} score cells from {{fig:reports}} source reports into one field of marks, then walks through eight chapters that look at the same evidence in different ways. **Pulse studio** is the same story inside the dashboard: [open it from the rail](/dashboard?view=continuum) and a chapter stepper and the story’s tools sit in one bar under the dashboard’s top bar. Every term it uses is defined in [A glossary of the evidence](journal:a-glossary-of-the-evidence).
 
 ## How to move through it
 

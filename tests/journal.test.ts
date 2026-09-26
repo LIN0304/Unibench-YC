@@ -460,6 +460,25 @@ describe("journal registry", () => {
     ).toBeUndefined();
   });
 
+  it("numbers every part link as the part it links to", () => {
+    // "[Part 5](journal:the-context-chapter)" must name the post's own part,
+    // so renumbering a series cannot leave a cross-reference behind.
+    const dir = resolve(__dirname, "../content/journal");
+    let links = 0;
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".md"))) {
+      const text = readFileSync(resolve(dir, file), "utf8");
+      for (const [, part, slug] of text.matchAll(
+        /\[Part (\d+)\]\(journal:([a-z0-9-]+)\)/g,
+      )) {
+        links++;
+        expect(postBySlug.get(slug)?.series?.part, `${file} → ${slug}`).toBe(
+          Number(part),
+        );
+      }
+    }
+    expect(links).toBeGreaterThanOrEqual(8);
+  });
+
   it("points each Inside Frontier Pulse part at its chapter", () => {
     const chapterOf = (slug: string) =>
       postBySlug.get(slug)!.related.find((link) => link.view === "continuum")
