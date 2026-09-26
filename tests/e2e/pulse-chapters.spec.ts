@@ -1,7 +1,7 @@
 import { expect, test, type Frame, type Page } from "@playwright/test";
 
 // The Journal's Inside Frontier Pulse essays quote the story. These checks
-// hold the Field and Context essays' worked examples to the story as it
+// hold the Field, Absence and Context essays' examples to the story as it
 // renders, so an essay and its chapter cannot drift apart unnoticed.
 
 async function studio(page: Page): Promise<Frame> {
@@ -137,4 +137,38 @@ test("the Context essay's worked example is the story's own", async ({
   expect(a.startsWith(columnA)).toBe(true);
   expect(b.startsWith(columnB)).toBe(true);
   expect(a.slice(columnA.length)).toBe(b.slice(columnB.length));
+});
+
+test("the Absence essay's counts and dashes are the story's own", async ({
+  page,
+}) => {
+  const frame = await studio(page);
+  await frame.evaluate(() => (window as any).__CONTINUUM__.go(2));
+  await expect(frame.locator("body")).toHaveAttribute("data-act", "2");
+  // The two fields' counts are the Journal's numeric and missing figures.
+  await expect(frame.locator(".coverage-big:not(.missing) strong")).toHaveText(
+    "1,664",
+  );
+  await expect(frame.locator(".coverage-big.missing strong")).toHaveText("358");
+  await expect(frame.locator(".gap-footer small")).toHaveText(
+    "Uncaptured combinations are separate and not fabricated.",
+  );
+  // Selecting a count highlights that kind, as the filter does.
+  await frame.locator(".coverage-big.missing").click();
+  await expect(
+    frame.locator('.filter-row [data-kind="missing"]'),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  // A pair the DeepSeek V4.1 Flash report has no cell for shows as a dash in
+  // Context's matrix.
+  await frame.evaluate(() =>
+    (window as any).__CONTINUUM__.selectReport(
+      "deepseek-v4-1-flash-2026-09-10",
+    ),
+  );
+  await frame.evaluate(() => (window as any).__CONTINUUM__.go(3));
+  await expect(frame.locator("body")).toHaveAttribute("data-act", "3");
+  await expect(
+    frame.locator('#matrix span[title="No captured combination"]').first(),
+  ).toHaveText("—");
 });

@@ -4,8 +4,8 @@ dek: Chapter 03 lays out one report's original matrix and can set two cells side
 date: 2026-09-26
 category: methodology
 series: inside-pulse
-part: 4
-rank: 11
+part: 5
+rank: 12
 points:
   - The matrix is one report's table as published, with a row per evaluation, a column per configuration, and a dash where the report has no cell.
   - Tint compares a cell only with its own row, by value. The highest number carries the strongest tint, whatever the evaluation's direction.
@@ -49,7 +49,7 @@ The scanner's own note sets its limits: “Identical recorded labels do not esta
 
 ## Where it continues
 
-The chapter heading's *Open this cell in Model scores* opens the selected cell in the dashboard, beside every other cell from its report. *Paired evaluations* plots two of the report's evaluations against each other, as [Part 5](journal:the-compare-chapter) describes, and [Trace a number to its source](journal:trace-a-number-to-its-source) follows the selected cell back to its publication.
+The chapter heading's *Open this cell in Model scores* opens the selected cell in the dashboard, beside every other cell from its report. *Paired evaluations* plots two of the report's evaluations against each other, as [Part 6](journal:the-compare-chapter) describes, and [Trace a number to its source](journal:trace-a-number-to-its-source) follows the selected cell back to its publication.
 
 > [!NOTE]
 > The matrix shows publisher-reported values as captured, with nothing imputed and nothing reproduced. Recorded fields are what the snapshot holds, not everything the source report says.

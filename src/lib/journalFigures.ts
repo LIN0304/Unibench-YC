@@ -106,6 +106,25 @@ const priceStatus = (status: string) =>
 const verdicts = (verdict: string) =>
   benchmarkReviews.filter((r) => r.verdict === verdict).length;
 const snapshot = `Computed from the checked-in snapshot`;
+/**
+ * Evaluation × configuration pairs inside each report's own grid that hold no
+ * cell: the dashes in Pulse's Context matrix. Nothing was printed for them, so
+ * they are not missing values, and no mark is drawn for them.
+ */
+function uncapturedPairs(cells: readonly ScoreObservation[]) {
+  const bySource = new Map<string, ScoreObservation[]>();
+  for (const o of cells)
+    bySource.set(o.sourceId, [...(bySource.get(o.sourceId) ?? []), o]);
+  let total = 0;
+  for (const list of bySource.values()) {
+    const grid =
+      new Set(list.map((o) => o.benchmarkId)).size *
+      new Set(list.map((o) => o.modelId)).size;
+    total +=
+      grid - new Set(list.map((o) => `${o.benchmarkId}|${o.modelId}`)).size;
+  }
+  return total;
+}
 
 const numeric: [string, number, string, string, FigureDestination][] = [
   [
@@ -170,6 +189,13 @@ const numeric: [string, number, string, string, FigureDestination][] = [
     "explicitly missing cells",
     `${snapshot}: cells a report leaves without a number.`,
     workspace.observatory,
+  ],
+  [
+    "uncaptured",
+    uncapturedPairs(scoreObservations),
+    "evaluation–configuration pairs with no cell",
+    `${snapshot}: within each report, its evaluations times its configurations, less the pairs it has a cell for.`,
+    workspace.scores,
   ],
   [
     "models",
@@ -411,11 +437,13 @@ const reportFields = {
   missing: "cells without a number",
   models: "model/configuration identities",
   evaluations: "evaluation variants",
+  uncaptured: "evaluation–configuration pairs with no cell",
 } as const;
 
 /**
  * One source report's counts, `report.<source id>.<field>`: its original
- * cells, numeric and nonnumeric cells, configurations or evaluations.
+ * cells, numeric and nonnumeric cells, configurations, evaluations, or the
+ * pairs of those with no cell.
  */
 export function reportFigure(key: string): LiveFigure | undefined {
   const [prefix, sourceId, field, extra] = key.split(".");
@@ -429,6 +457,7 @@ export function reportFigure(key: string): LiveFigure | undefined {
     missing: cells.filter((o) => o.value === null).length,
     models: new Set(cells.map((o) => o.modelId)).size,
     evaluations: new Set(cells.map((o) => o.benchmarkId)).size,
+    uncaptured: uncapturedPairs(cells),
   }[field as keyof typeof reportFields];
   return {
     kind: "fig",

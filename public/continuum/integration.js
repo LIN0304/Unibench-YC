@@ -693,13 +693,14 @@
       ["a-guided-tour-of-frontier-pulse", "A guided tour of Frontier Pulse"],
       ["the-field-chapter", "One mark, one original cell: the Field chapter"],
       ["the-origins-chapter", "Everything starts somewhere: the Origins chapter"],
+      ["the-absence-chapter", "Absence is information: the Absence chapter"],
       ["the-context-chapter", "Same cell, different perspective: the Context chapter"],
       ["the-compare-chapter", "One evaluation, three views: the Compare chapter"],
       ["trace-a-number-to-its-source", "Trace a number to its source"],
       ["the-workflow-chapter", "Keep authority separate: the Workflow chapter"],
       ["what-a-scenario-can-tell-you", "What a scenario can — and can’t — tell you"],
     ];
-    const parts = ["one", "two", "three", "four", "five", "six", "seven", "eight"][SERIES.length - 1] || SERIES.length;
+    const parts = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][SERIES.length - 1] || SERIES.length;
     const article = /^(eight|eleven|8|11|18)\b/.test(String(parts)) ? "An" : "A";
     const series = document.createElement("section");
     series.className = "pj-series";

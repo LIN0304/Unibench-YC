@@ -4,8 +4,8 @@ dek: Chapter 06 plays a six-step task, from intent to commit, as a local simulat
 date: 2026-09-26
 category: methodology
 series: inside-pulse
-part: 7
-rank: 14
+part: 8
+rank: 15
 points:
   - Six steps — Intent, Plan, Route, Execute, Verify, Commit. Only Verify is independent, and a failed gate blocks the commit.
   - Nothing runs. Execute issues no API calls, and Commit only records a local transition.

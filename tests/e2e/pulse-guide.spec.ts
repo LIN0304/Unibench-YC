@@ -283,9 +283,9 @@ for (const route of ["/", "/dashboard?view=continuum"]) {
     await page.goto(route);
     const frame = await frameOf(page);
     const cards = frame.locator(".panel.horizon .pj-series-card");
-    await expect(cards).toHaveCount(8);
+    await expect(cards).toHaveCount(9);
     await expect(frame.locator(".pj-series .pj-dock-head p")).toContainText(
-      "An eight-part guide in the Journal",
+      "A nine-part guide in the Journal",
     );
     await expect(cards.first()).toHaveAttribute(
       "href",

@@ -389,6 +389,61 @@ describe("journal registry", () => {
     expect(cells).toHaveLength(40);
   });
 
+  it("counts the pairs inside each report's grid that have no cell", () => {
+    // the-absence-chapter.md: within one report, its evaluations times its
+    // configurations, less the pairs it has a cell for.
+    const bySource = new Map<string, typeof scoreObservations>();
+    for (const o of scoreObservations)
+      bySource.set(o.sourceId, [...(bySource.get(o.sourceId) ?? []), o]);
+    const empty = (cells: typeof scoreObservations) =>
+      new Set(cells.map((o) => o.benchmarkId)).size *
+        new Set(cells.map((o) => o.modelId)).size -
+      new Set(cells.map((o) => `${o.benchmarkId}|${o.modelId}`)).size;
+    const total = [...bySource.values()].reduce((n, c) => n + empty(c), 0);
+    expect(resolveFigure("fig", "uncaptured")?.text).toBe(
+      total.toLocaleString("en"),
+    );
+    const deepseek = bySource.get("deepseek-v4-1-flash-2026-09-10")!;
+    expect(
+      resolveFigure("fig", "report.deepseek-v4-1-flash-2026-09-10.uncaptured")
+        ?.text,
+    ).toBe(String(empty(deepseek)));
+    // Its tables set different groups of models against different evaluations.
+    const groups = new Set(
+      [...new Set(deepseek.map((o) => o.benchmarkId))].map((id) =>
+        deepseek
+          .filter((o) => o.benchmarkId === id)
+          .map((o) => o.modelId)
+          .sort()
+          .join("|"),
+      ),
+    );
+    expect(groups.size).toBeGreaterThan(1);
+    // A full grid, such as MiniMax M3's, has none.
+    expect(resolveFigure("fig", "report.minimax-m3.uncaptured")?.text).toBe(
+      "0",
+    );
+  });
+
+  it("keeps the labels the Absence essay describes", () => {
+    const missing = scoreObservations.filter((o) => o.value === null);
+    // Most nonnumeric cells are dashes, kept as printed (three characters).
+    const dashes = missing.filter((o) => /^[-–—]$/.test(o.displayValue));
+    expect(dashes.length * 2).toBeGreaterThan(missing.length);
+    expect(new Set(dashes.map((o) => o.displayValue)).size).toBe(3);
+    // Every "Not numerically labeled" cell says it was not read off a chart.
+    const unlabeled = missing.filter(
+      (o) => o.displayValue === "Not numerically labeled",
+    );
+    expect(unlabeled.length).toBeGreaterThan(0);
+    for (const o of unlabeled)
+      expect(o.conditions).toMatch(
+        /not visually estimated|not digitized|no pixel-derived values/,
+      );
+    for (const label of ["— no tools", "— partial"])
+      expect(missing.some((o) => o.displayValue === label)).toBe(true);
+  });
+
   it("quotes each report's own counts", () => {
     expect(resolveFigure("fig", "report.minimax-m3.cells")?.text).toBe(
       String(
@@ -411,6 +466,7 @@ describe("journal registry", () => {
         ?.hash;
     expect(chapterOf("the-field-chapter")).toBe("#v=4&act=opening");
     expect(chapterOf("the-origins-chapter")).toBe("#v=4&act=origins");
+    expect(chapterOf("the-absence-chapter")).toBe("#v=4&act=absence");
     expect(chapterOf("the-context-chapter")).toBe("#v=4&act=context");
     expect(chapterOf("the-compare-chapter")).toBe("#v=4&act=compare");
     expect(chapterOf("the-workflow-chapter")).toBe("#v=4&act=workflow");
@@ -446,11 +502,14 @@ describe("journal registry", () => {
     expect(briefs.map((p) => p.kind)).toEqual(["digest", "article"]);
     expect(path.map((p) => p.series?.part)).toEqual([1, 2, 3, 4]);
     // One part per chapter it covers, in the story's own order.
-    expect(pulse.map((p) => p.series?.part)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(pulse.map((p) => p.series?.part)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9,
+    ]);
     expect(pulse.map((p) => p.slug)).toEqual([
       "a-guided-tour-of-frontier-pulse",
       "the-field-chapter",
       "the-origins-chapter",
+      "the-absence-chapter",
       "the-context-chapter",
       "the-compare-chapter",
       "trace-a-number-to-its-source",

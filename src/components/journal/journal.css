@@ -1159,6 +1159,10 @@
   .jr-steps {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  /* Nine parts sit best three across. */
+  .jr-path-inside-pulse .jr-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .jr-steps > li {
   display: flex;

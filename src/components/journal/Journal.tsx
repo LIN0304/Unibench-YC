@@ -804,7 +804,7 @@ function SeriesPath({
   const done = posts.filter((p) => read.has(p.slug)).length;
   const next = posts.find((p) => !read.has(p.slug));
   const parts =
-    ["two", "three", "four", "five", "six", "seven", "eight"][
+    ["two", "three", "four", "five", "six", "seven", "eight", "nine"][
       posts.length - 2
     ] ?? posts.length;
   // "An eight-part series", "a six-part series".

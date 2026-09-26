@@ -134,7 +134,7 @@ export const chapterGuides: ChapterGuide[] = [
         action: { press: "absence-numeric" },
       },
     ],
-    articles: ["missing-is-a-value"],
+    articles: ["the-absence-chapter", "missing-is-a-value"],
     workspace: {
       label: "Open coverage in the Observatory",
       view: "observatory",

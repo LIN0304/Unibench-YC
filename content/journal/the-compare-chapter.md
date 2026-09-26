@@ -4,8 +4,8 @@ dek: Chapter 04 draws one evaluation's original values as bars, a spectrum or a 
 date: 2026-09-26
 category: methodology
 series: inside-pulse
-part: 5
-rank: 12
+part: 6
+rank: 13
 points:
   - The chart shows one report's cells for one evaluation, in that evaluation's own unit and direction. Nothing is normalised or averaged.
   - Bars start from zero, the spectrum spreads values between the lowest and highest, and the distribution counts them in five equal-width bins.
