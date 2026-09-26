@@ -59,6 +59,20 @@ Results are recorded exactly as executed, in a 4-CPU Linux container with Node 2
 | Follow-up commit `0eee0df` (one CSS aspect ratio) | Rebuilt. `npm test`: 265 passed. Typecheck passed. `journal.spec.ts`: 12 of 12 passed; it checks the Journal pages at 320, 375, 768 and 1440 px. |
 | Visual review | Journal front page, essays, roundup, Overview, Pulse studio and home were inspected at 375/390, 1024, 1440 and 1920 px, in both themes where colour changed. Figure chips and their evidence cards were inspected at 2× in both themes. |
 
+### Second pass: Pulse studio
+
+The same machine and method; browser tests ran against the build of commit `8382086` (`index-nGxSyC5T.js`).
+
+| Check | Result |
+| --- | --- |
+| `npm test` (Vitest) | 267 passed across 15 files. The 2 new cases check that a chapter chosen in *Search everything* maps to its chapter. |
+| `npm run typecheck`, `npm run build` | Passed. Main chunk 1,292 kB (1,290 kB after the first pass). |
+| `tests/e2e/pulse-studio.spec.ts` (new, 10 cases) | Checks the following; every case passed in both Pulse runs below. <ul><li>The stepper's place and state.</li><li>⌘K and `/` inside the studio.</li><li>A chapter from *Search everything* opening in place.</li><li>The dashboard veil and click-to-close.</li><li>Each chapter's key controls clearing both bars, uncovered, at 1440, 1024 and 390 px.</li><li>The field's rail staying beside the headline and above the lenses.</li><li>The segmented thumb.</li><li>Motion on and reduced.</li><li>Dialog names on the home page.</li></ul> |
+| General partition (3 workers) | **245 of 246 passed in 6.1 minutes.** The failure was `live-sources.spec.ts:190`. It reads the recorded requests immediately after a click without retrying, while the page's request is recorded asynchronously, so it can lose that race under three-worker load. It passed when re-run alone (2.7 s) and passed in the first pass's full run, and neither the test nor the Fetch & pricing code changed here. The fix, left out of this change, is to poll: `await expect.poll(() => service.requests).toContainEqual(…)`. |
+| Pulse and homepage partition (1 worker) | **84 of 84 passed in 10.9 minutes**: the homepage and the six Pulse spec files, including all 10 new studio cases and `pulse-destinations.spec.ts`. With the general partition, **329 of the suite's 330 cases passed against one build**; the one failure is the request race above. |
+| Earlier Pulse run, on the build before two small fixes | 73 of 73 passed in 10.4 minutes. The two fixes were the ⌘K hand-off guard for a page opened on its own and press easing on segmented buttons. That run left out `pulse-destinations.spec.ts`; the final run includes it. |
+| Visual review | Every Pulse studio chapter and story dialog at 390, 1024, 1440 and 1920 px in both themes, with and without motion. Filmstrips of the arrival, the segmented thumb and the stepper with motion on. The home page at 390 and 1440 px, checked for regressions. |
+
 Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite tracked screenshots under `artifacts/`. Those rewrites were restored after each run and are not part of this change.
 
 ## Known limitations
