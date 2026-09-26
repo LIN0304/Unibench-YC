@@ -170,6 +170,35 @@ A unit test recomputes the tint example from the snapshot, and the new `tests/e2
 | Pulse and homepage partition, plus `journal.spec.ts` (1 worker) | **106 of 106 passed in 12.3 minutes** on the final build, `index-C2hQ18cT.js`. The run covered the homepage, eight Pulse spec files including the new `pulse-chapters.spec.ts`, and the Journal. |
 | Visual review | The rail at 1920, 1440, 1024 and 390px, on the home page and in the studio, in both themes; both essays, with every live figure resolved; the eight-part grids in the Journal and at the story's end. |
 
+### Third follow-up: the Absence chapter, uncaptured pairs and the changelog
+
+With the Field and Context chapters covered, Absence was the only chapter without a part of its own. *Missing is a value*, in Start here, explains missing cells across the dashboard. It does not cover what the chapter separates: cells a report printed without a number, and pairs that have no cell at all.
+
+| Change | Detail |
+| --- | --- |
+| *Absence is information: the Absence chapter* | The two fields (numeric cells on the left, nonnumeric on the right) and the kind filter; what a nonnumeric cell's label records, from its three kinds of dash to “Not numerically labeled”; and uncaptured combinations, the evaluation–configuration pairs in a report's grid with no cell, which the story keeps apart and never draws. |
+| *Inside Frontier Pulse* in nine parts | One part per chapter after the tour, in story order. The Journal and the story lay the nine parts out three across, and the series reads "A nine-part series". The chapter guide lists the new essay first for chapter 02. |
+| `{{fig:uncaptured}}` and `{{fig:report.<source>.uncaptured}}` | Count evaluation–configuration pairs inside each report's grid with no cell: 1,433 across the snapshot, 546 of them in the DeepSeek V4.1 Flash report, whose tables set different groups of models against different evaluations. A full grid, such as MiniMax M3's, has none. |
+| Changelog | *What's new in UniBench* listed only the Journal's rebuild under September 26. It now also lists Pulse studio's rebuild, the chapter guide, the *Inside Frontier Pulse* series, the motion work and the release rail's labels. |
+
+The essay's claims were checked against the data and the story:
+- Most nonnumeric labels are dashes, in three characters.
+- Each “Not numerically labeled” cell's conditions say the value was not read off the chart, in one of three phrasings.
+- The two counts are the story's own.
+- An uncaptured pair shows as a dash in Context's matrix.
+
+Unit tests cover the first two and the new figures, and `pulse-chapters.spec.ts` covers the last two.
+
+All 24 of the chapter guide's reading notes and its eight summaries were then reread against the story's code and rendered page. The release rail's note, fixed in the second follow-up, was the only false one.
+
+| Check | Result |
+| --- | --- |
+| `npm test` (Vitest) | 282 passed across 15 files. The 2 new cases count uncaptured pairs independently of the figure (across the snapshot, in DeepSeek V4.1 Flash, and none in MiniMax M3's full grid), and check the essay's claims about labels: most are dashes, in three characters, and every "Not numerically labeled" cell says it was not read off a chart. |
+| `npm run typecheck`, `npm run build` | Passed. Main chunk 1,358 kB. |
+| General partition (3 workers) | **248 of 248 passed in 6.3 minutes** on `index-CdkTC7eE.js`. The only change after that build was the changelog entry. |
+| Pulse and homepage partition, plus `journal.spec.ts` (1 worker) | **107 of 107 passed in 12.6 minutes** on the final build, `index-Ba5oCbVI.js`, including the new Absence case in `pulse-chapters.spec.ts`. |
+| Visual review | The Absence essay, with every live figure resolved; the nine-part grids in the Journal and at the story's end; the changelog's new links. |
+
 Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite tracked screenshots under `artifacts/`. Those rewrites were restored after each run and are not part of this change.
 
 ## Known limitations
