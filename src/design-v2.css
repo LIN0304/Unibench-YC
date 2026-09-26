@@ -574,6 +574,16 @@ body {
   background: var(--surface-muted);
   border-color: var(--line);
 }
+/* Search everything is the one shortcut worth a full line. */
+.design-v2 .help-shortcuts > span:first-child {
+  grid-column: 1 / -1;
+}
+.design-v2 .help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
 
 @media (min-width: 1001px) {
   .model-shell {
@@ -1025,7 +1035,11 @@ body {
   .design-v2 .icon-rail { display: none; }
   .design-v2 .mobile-menu-button { display: inline-flex; align-items: center; justify-content: center; }
   .design-v2 .topbar { padding-inline: 20px; position: sticky; top: 0; z-index: 35; }
-  .design-v2 .brand-name { display: inline; font-size: 13px !important; }
+  .design-v2 .brand-name { display: inline-flex; align-items: center; gap: 8px; font-size: 14px !important; font-weight: 650; letter-spacing: 0.04em; }
+  .design-v2 .brand-name .brand-glyph { width: 17px; height: 18px; gap: 2px; }
+  .design-v2 .brand-name .brand-glyph i { width: 4px; height: 13px; }
+  .design-v2 .brand-name .brand-glyph i:nth-child(2) { height: 8px; }
+  .design-v2 .brand-name .brand-glyph i:nth-child(3) { height: 17px; }
   .design-v2 .brand-subtitle { padding-left: 9px; border-left: 1px solid var(--line); }
   .design-v2 .brand-subtitle > span, .design-v2 .brand-subtitle > svg { display: none; }
   .design-v2 .status-pill { display: none; }

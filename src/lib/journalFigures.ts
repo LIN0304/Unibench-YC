@@ -1,0 +1,419 @@
+/**
+ * Live figures for journal prose. Essays cite `{{fig:key}}` or `{{obs:id}}`
+ * instead of typing numbers, so an article can never drift from the snapshot
+ * the dashboard shows. Each figure names what it counts and where the reader
+ * can inspect the records behind it.
+ */
+import releaseRegistry from "../../data/frontier/registry.json";
+import pricingSnapshot from "../../data/pricing/models.json";
+import sourceRegistry from "../../data/live/source-registry.json";
+import { capabilityCount, domains } from "../data/ontology";
+import { benchmarks } from "./catalog";
+import { benchmarkReviews, researchRecords } from "./benchmarkReviews";
+import type { PricingSnapshot } from "./liveSources";
+import {
+  frontierModelById,
+  providerColor,
+  scoreBenchmarkById,
+  scoreBenchmarks,
+  scoreObservations,
+  scoreSourceById,
+} from "./modelScores";
+import type { ScoreObservation } from "./modelScores";
+import { collectionTotals, shortDate } from "./overview";
+
+/** Dashboard workspaces a figure can open. */
+export type FigureView =
+  | "dashboard"
+  | "observatory"
+  | "models"
+  | "explore"
+  | "ontology"
+  | "evidence"
+  | "sources"
+  | "frontier"
+  | "live"
+  | "reviews"
+  | "monitor";
+
+export interface FigureDestination {
+  view: FigureView;
+  /** Workspace name as the reader sees it in navigation. */
+  label: string;
+  params?: Record<string, string>;
+}
+
+export interface LiveFigure {
+  kind: "fig" | "obs";
+  key: string;
+  /** Display text, e.g. "2,022" or "74.2". */
+  text: string;
+  /** What the figure counts or reports. */
+  label: string;
+  /** Where the value comes from. */
+  detail: string;
+  to: FigureDestination;
+  /** An observation the report leaves without a number. */
+  missing?: boolean;
+  /** Provider colour of an observation's evidence cell. */
+  color?: string;
+}
+
+const count = (value: number) => value.toLocaleString("en");
+
+const workspace = {
+  catalog: { view: "explore", label: "Benchmark catalog" },
+  ontology: { view: "ontology", label: "Ontology" },
+  evidence: { view: "evidence", label: "Evidence" },
+  overview: { view: "dashboard", label: "Overview" },
+  ledger: {
+    view: "models",
+    label: "Model scores",
+    params: { scoreTab: "ledger" },
+  },
+  models: {
+    view: "models",
+    label: "Model scores",
+    params: { scoreTab: "models" },
+  },
+  scores: { view: "models", label: "Model scores" },
+  observatory: { view: "observatory", label: "Observatory" },
+  frontier: { view: "frontier", label: "Frontier lab" },
+  pricing: {
+    view: "live",
+    label: "Fetch & pricing",
+    params: { liveTab: "pricing" },
+  },
+  sources: {
+    view: "live",
+    label: "Fetch & pricing",
+    params: { liveTab: "sources" },
+  },
+  reviews: { view: "reviews", label: "Benchmark intelligence" },
+} satisfies Record<string, FigureDestination>;
+
+const pricing = pricingSnapshot as PricingSnapshot;
+const releases = releaseRegistry.models;
+const observed = new Set(scoreObservations.map((o) => o.modelId));
+const scoredReleases = releases.filter((r) =>
+  r.scoreModelIds.some((id) => observed.has(id)),
+);
+const priceStatus = (status: string) =>
+  pricing.models.filter((m) => m.priceStatus === status).length;
+const verdicts = (verdict: string) =>
+  benchmarkReviews.filter((r) => r.verdict === verdict).length;
+const snapshot = `Computed from the checked-in snapshot`;
+
+const numeric: [string, number, string, string, FigureDestination][] = [
+  [
+    "records",
+    benchmarks.length,
+    "benchmark catalog records",
+    `${snapshot}: the ${shortDate(collectionTotals.catalogSnapshot, true)} catalog.`,
+    workspace.catalog,
+  ],
+  [
+    "domains",
+    domains.length,
+    "capability domains",
+    `${snapshot}: the UniBench ontology.`,
+    workspace.ontology,
+  ],
+  [
+    "capabilities",
+    capabilityCount,
+    "detailed capabilities",
+    `${snapshot}: the UniBench ontology.`,
+    workspace.ontology,
+  ],
+  [
+    "report-only",
+    benchmarks.filter((b) => b.verification_status === "report-only").length,
+    "catalog records known only from a report",
+    `${snapshot}: records whose independent public reference is unresolved.`,
+    workspace.evidence,
+  ],
+  [
+    "reports",
+    collectionTotals.sources,
+    "source reports",
+    `${snapshot}: every imported report, dated or not.`,
+    workspace.overview,
+  ],
+  [
+    "dated-reports",
+    collectionTotals.datedSources,
+    "reports with a publication date",
+    `${snapshot}: undated reports stay undated.`,
+    workspace.overview,
+  ],
+  [
+    "observations",
+    collectionTotals.cells,
+    "score observations",
+    `${snapshot}: one per reported cell, numeric or not.`,
+    workspace.ledger,
+  ],
+  [
+    "numeric",
+    collectionTotals.numeric,
+    "numeric results",
+    `${snapshot}: cells with a published number.`,
+    workspace.ledger,
+  ],
+  [
+    "missing",
+    collectionTotals.missing,
+    "explicitly missing cells",
+    `${snapshot}: cells a report leaves without a number.`,
+    workspace.observatory,
+  ],
+  [
+    "models",
+    collectionTotals.models,
+    "model/configuration identities",
+    `${snapshot}: exact configurations, not model families.`,
+    workspace.models,
+  ],
+  [
+    "providers",
+    collectionTotals.providers.length,
+    "providers",
+    `${snapshot}: organizations behind the scored identities.`,
+    workspace.models,
+  ],
+  [
+    "evaluations",
+    collectionTotals.evaluations,
+    "evaluation variants",
+    `${snapshot}: each benchmark version and protocol counts once.`,
+    workspace.scores,
+  ],
+  [
+    "units",
+    new Set(scoreBenchmarks.map((b) => b.unit)).size,
+    "distinct score units",
+    `${snapshot}: units exactly as the reports state them.`,
+    workspace.scores,
+  ],
+  [
+    "lower-better",
+    scoreBenchmarks.filter((b) => b.direction === "lower").length,
+    "evaluations where lower is better",
+    `${snapshot}: declared improvement directions.`,
+    workspace.scores,
+  ],
+  [
+    "releases",
+    releases.length,
+    "tracked frontier releases",
+    `Release registry checked ${shortDate(releaseRegistry.verifiedAt, true)}.`,
+    workspace.frontier,
+  ],
+  [
+    "release-providers",
+    new Set(releases.map((r) => r.provider)).size,
+    "providers in the release registry",
+    `Release registry checked ${shortDate(releaseRegistry.verifiedAt, true)}.`,
+    workspace.frontier,
+  ],
+  [
+    "releases-scored",
+    scoredReleases.length,
+    "releases with imported score observations",
+    `Release registry checked ${shortDate(releaseRegistry.verifiedAt, true)}.`,
+    workspace.frontier,
+  ],
+  [
+    "releases-unscored",
+    releases.length - scoredReleases.length,
+    "releases with no imported scores yet",
+    `Release registry checked ${shortDate(releaseRegistry.verifiedAt, true)}.`,
+    workspace.frontier,
+  ],
+  [
+    "releases-undated",
+    releases.filter((r) => !r.releasedAt).length,
+    "releases without a confirmed date",
+    `Release registry checked ${shortDate(releaseRegistry.verifiedAt, true)}.`,
+    workspace.frontier,
+  ],
+  [
+    "prices",
+    pricing.models.length,
+    "pricing ledger entries",
+    `Official API pricing checked ${shortDate(pricing.verifiedAt, true)}.`,
+    workspace.pricing,
+  ],
+  [
+    "prices-verified",
+    priceStatus("verified"),
+    "entries with a verified official rate",
+    `Official API pricing checked ${shortDate(pricing.verifiedAt, true)}.`,
+    workspace.pricing,
+  ],
+  [
+    "prices-unavailable",
+    priceStatus("unavailable"),
+    "entries with no verifiable public API rate",
+    `Official API pricing checked ${shortDate(pricing.verifiedAt, true)}.`,
+    workspace.pricing,
+  ],
+  [
+    "prices-unpublished",
+    priceStatus("not-published"),
+    "entries whose provider publishes no rate",
+    `Official API pricing checked ${shortDate(pricing.verifiedAt, true)}.`,
+    workspace.pricing,
+  ],
+  [
+    "currencies",
+    new Set(pricing.models.map((m) => m.currency)).size,
+    "billing currencies",
+    `Official API pricing checked ${shortDate(pricing.verifiedAt, true)}.`,
+    workspace.pricing,
+  ],
+  [
+    "source-entries",
+    sourceRegistry.sources.length,
+    "fixed source entries",
+    `${snapshot}: the registered source list.`,
+    workspace.sources,
+  ],
+  [
+    "source-urls",
+    new Set(sourceRegistry.sources.map((s) => s.url)).size,
+    "distinct registered URLs",
+    `${snapshot}: several entries can share one URL.`,
+    workspace.sources,
+  ],
+  [
+    "reviews",
+    benchmarkReviews.length,
+    "scoped benchmark reviews",
+    `${snapshot}: dated Epoch AI reviews.`,
+    workspace.reviews,
+  ],
+  [
+    "reviews-flawed",
+    verdicts("flawed"),
+    "reviews with a flawed verdict",
+    `${snapshot}: dated Epoch AI reviews.`,
+    workspace.reviews,
+  ],
+  [
+    "reviews-verified",
+    verdicts("verified"),
+    "reviews with a verified verdict",
+    `${snapshot}: dated Epoch AI reviews.`,
+    workspace.reviews,
+  ],
+  [
+    "reviews-insufficient",
+    verdicts("not-enough-information"),
+    "reviews without enough information for a verdict",
+    `${snapshot}: dated Epoch AI reviews.`,
+    workspace.reviews,
+  ],
+  [
+    "research-records",
+    researchRecords.length,
+    "preserved research records",
+    `${snapshot}: research metadata, never scores.`,
+    workspace.reviews,
+  ],
+];
+
+export const liveFigures = new Map<string, LiveFigure>(
+  numeric.map(([key, value, label, detail, to]) => [
+    key,
+    { kind: "fig", key, text: count(value), label, detail, to },
+  ]),
+);
+
+const observationById = new Map<string, ScoreObservation>(
+  scoreObservations.map((o) => [o.id, o]),
+);
+
+/** One exact reported cell, quoted as its publisher displayed it. */
+export function observationFigure(id: string): LiveFigure | undefined {
+  const o = observationById.get(id);
+  if (!o) return undefined;
+  const model = frontierModelById.get(o.modelId);
+  const evaluation = scoreBenchmarkById.get(o.benchmarkId);
+  const source = scoreSourceById.get(o.sourceId);
+  const missing = o.value === null;
+  return {
+    kind: "obs",
+    key: id,
+    text: missing ? "not reported" : o.displayValue,
+    label: `${model?.name || o.modelId} on ${evaluation?.name || o.benchmarkId}${missing ? ` (the report shows “${o.displayValue}”)` : ""}`,
+    missing,
+    color: providerColor(model?.provider || ""),
+    detail: `${source?.name || o.sourceId}${o.date ? `, ${shortDate(o.date, true)}` : ", undated"}. Publisher-reported, not independently reproduced.`,
+    to: { view: "models", label: "Model scores", params: { observation: id } },
+  };
+}
+
+const priceFields = {
+  input: "input",
+  cachedInput: "cached input",
+  output: "output",
+} as const;
+
+/**
+ * An official rate from the pricing ledger: `price.<model>.<tier>.<field>`
+ * quotes one tier's rate, `price.<model>.tiers` counts its published tiers.
+ */
+export function priceFigure(key: string): LiveFigure | undefined {
+  const [prefix, modelId, tierId, field] = key.split(".");
+  const entry = pricing.models.find((m) => m.modelId === modelId);
+  if (prefix !== "price" || !entry) return undefined;
+  const checked = `Official ${entry.provider} rate, checked ${shortDate(entry.verifiedAt, true)}.`;
+  const to: FigureDestination = {
+    view: "live",
+    label: "Fetch & pricing",
+    params: { liveTab: "pricing", priceModel: modelId },
+  };
+  if (tierId === "tiers" && !field)
+    return {
+      kind: "fig",
+      key,
+      text: count(entry.tiers.length),
+      label: `published rate tiers for ${entry.modelName}`,
+      detail: checked,
+      to,
+    };
+  const tier = entry.tiers.find((t) => t.id === tierId);
+  if (!tier || !(field in priceFields)) return undefined;
+  const value = tier[field as keyof typeof priceFields];
+  if (value == null) return undefined;
+  return {
+    kind: "fig",
+    key,
+    text: new Intl.NumberFormat("en", {
+      style: "currency",
+      currency: tier.currency,
+      maximumFractionDigits: 3,
+    }).format(value),
+    label: `${entry.modelName} ${priceFields[field as keyof typeof priceFields]}, ${tier.label}, ${entry.unit}`,
+    detail: checked,
+    to,
+  };
+}
+
+export function resolveFigure(kind: "fig" | "obs", key: string) {
+  if (kind === "obs") return observationFigure(key);
+  return key.startsWith("price.") ? priceFigure(key) : liveFigures.get(key);
+}
+
+/** Plain-text substitution for titles, deks and search. */
+export const figureText = (kind: "fig" | "obs", key: string) =>
+  resolveFigure(kind, key)?.text;
+
+/** Replaces `{{fig:key}}` tokens in a plain string (front matter fields). */
+export const withFigures = (text: string) =>
+  text.replace(
+    /\{\{(fig|obs):([A-Za-z0-9._:-]+)\}\}/g,
+    (token, kind: "fig" | "obs", key: string) => figureText(kind, key) ?? token,
+  );

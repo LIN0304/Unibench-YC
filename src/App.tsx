@@ -91,6 +91,7 @@ import {
   scoreSources,
 } from "./lib/modelScores";
 import { postBySlug } from "./lib/journal";
+import type { FigureDestination } from "./lib/journalFigures";
 import releaseRegistry from "../data/frontier/registry.json";
 import { LiveSources } from "./components/live/LiveSources";
 import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
@@ -114,7 +115,7 @@ type View =
 type Sort = "name" | "mentions" | "source" | "evidence";
 const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Overview", icon: LayoutDashboard },
-  { id: "continuum", label: "Continuum studio", icon: House },
+  { id: "continuum", label: "Pulse studio", icon: House },
   { id: "reviews", label: "Benchmark intelligence", icon: ShieldCheck },
   { id: "frontier", label: "Frontier lab", icon: Atom },
   { id: "live", label: "Fetch & pricing", icon: Radio },
@@ -182,8 +183,8 @@ const viewTitles: Record<View, [string, string]> = {
     "Versioned evidence. Scoped reviews. Inspectable decisions.",
   ],
   continuum: [
-    "Continuum studio",
-    "The journal, connected to your evidence workspace.",
+    "Pulse studio",
+    "Frontier Pulse inside the dashboard: the same story, scanner and notebook, next to your workspaces.",
   ],
   live: [
     "Fetch & pricing",
@@ -203,7 +204,7 @@ const viewTitles: Record<View, [string, string]> = {
   ],
   journal: [
     "Journal",
-    "Methodology, data provenance and a digest for every imported report.",
+    "Essays, a release roundup and a digest for every imported report.",
   ],
   monitor: [
     "Mission control",
@@ -315,7 +316,7 @@ function sourceEvidenceParams(
 function SiteHome() {
   const [, setTheme] = useSiteTheme();
   useEffect(() => {
-    document.title = "Frontier Pulse — UniBench Journal";
+    document.title = "Frontier Pulse — UniBench";
     // The journal's own theme switch writes the shared preference.
     const follow = (event: StorageEvent) => {
       if (event.key !== "unibench-theme-v2") return;
@@ -492,6 +493,15 @@ function ProductApp() {
     const entry = postBySlug.get(slug);
     if (entry) recordResume({ kind: "post", id: slug, label: entry.title });
   };
+  // Journal figures and links open the exact workspace state they cite.
+  const openDestination = (to: FigureDestination) => {
+    go(to.view);
+    if (to.params)
+      withParams((params) => {
+        for (const [key, value] of Object.entries(to.params!))
+          params.set(key, value);
+      });
+  };
   const runPaletteAction = (action: PaletteAction) => {
     if (action.kind === "view") go(action.view as View);
     else if (action.kind === "report") openScoreSource(action.sourceId);
@@ -611,11 +621,12 @@ function ProductApp() {
     return () => window.removeEventListener("popstate", restore);
   }, []);
   useEffect(() => {
-    document.title = `UniBench Dashboard — ${
-      view === "journal" && post
-        ? postBySlug.get(post)?.title || viewTitles.journal[0]
-        : viewTitles[view][0]
-    }`;
+    // Tabs name the page first: workspaces by their navigation label,
+    // Journal posts by their title.
+    const entry = view === "journal" && post ? postBySlug.get(post) : undefined;
+    document.title = entry
+      ? `${entry.title} — UniBench Journal`
+      : `${views.find((item) => item.id === view)?.label} — UniBench`;
   }, [view, post]);
   useEffect(() => {
     try {
@@ -733,7 +744,7 @@ function ProductApp() {
                   className="rail-button"
                   href={pulseHome}
                   aria-label="Frontier Pulse"
-                  title="Frontier Pulse — the home page journal"
+                  title="Frontier Pulse — the story on the home page, where you left off"
                 >
                   <Newspaper size={17} strokeWidth={1.6} />
                   <span className="rail-label">Frontier Pulse</span>
@@ -775,7 +786,12 @@ function ProductApp() {
               <Fingerprint size={23} />
             </span>
             <a className="brand-name" href="/" aria-label="UniBench home">
-              UNIBENCH
+              <span className="brand-glyph" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              UniBench
             </a>
             <span className="brand-slash">/</span>
             <span className="brand-subtitle">
@@ -792,18 +808,18 @@ function ProductApp() {
             <a
               className="workspace-home-link"
               href="/"
-              aria-label="Back to home"
-              title="Back to the UniBench journal"
+              aria-label="Back to Frontier Pulse"
+              title="Back to Frontier Pulse, the UniBench home page"
             >
               <House size={16} />
-              <span>Journal</span>
+              <span>Frontier Pulse</span>
             </a>
             <span className="status-pill">
               <span className="status-dot" />{" "}
               {view === "reviews"
                 ? "Version-scoped reviews"
                 : view === "continuum"
-                  ? "Connected journal"
+                  ? "Connected story"
                   : view === "monitor"
                     ? "Local simulation"
                     : view === "live"
@@ -1718,6 +1734,8 @@ function ProductApp() {
                 onOpenPost={openPost}
                 onNavigate={(target) => go(target)}
                 onOpenSource={openScoreSource}
+                onOpenModel={openScoreModel}
+                onOpen={openDestination}
               />
             )}
             {monitorVisited && (
@@ -1796,7 +1814,8 @@ function ProductApp() {
             )}
             <footer className="workspace-footer">
               <span>
-                UniBench <span>·</span> Frontier intelligence atlas
+                UniBench <span>·</span> Evidence workspace for frontier AI
+                benchmarks
               </span>
               <span>
                 Acquired snapshots <span>·</span> Ontology 1.0.0 <span>·</span>{" "}
@@ -1883,9 +1902,7 @@ function ProductApp() {
       >
         <div className="modal-header">
           <h2 id="modal-title">
-            {modal === "export"
-              ? "Export your research"
-              : "A field guide to the atlas"}
+            {modal === "export" ? "Export your research" : "Help & shortcuts"}
           </h2>
           <button
             className="icon-button"
@@ -1929,49 +1946,60 @@ function ProductApp() {
         ) : (
           <div className="modal-body help-content">
             <p>
-              Start with the capability map or search the complete benchmark
-              directory. Everything is linked: select a category to filter the
-              map and table, then inspect a record to follow its evidence.
+              UniBench keeps frontier benchmark results attached to their
+              evidence: the report, version, configuration, unit and gaps behind
+              every number. Start on the Overview, search everything, or read
+              the five-minute guide.
             </p>
             <div className="help-shortcuts">
               <span>
-                <kbd>⌘ K</kbd>
-                <kbd>/</kbd> Search benchmarks
+                <kbd>⌘ K</kbd> Search everything: workspaces, Pulse chapters,
+                reports, models, Journal posts and benchmarks
+              </span>
+              <span>
+                <kbd>/</kbd> Search the benchmark catalog
               </span>
               <span>
                 <kbd>?</kbd> Open this guide
               </span>
               <span>
-                <kbd>Esc</kbd> Close a dialog
-              </span>
-              <span>
-                <kbd>Tab</kbd> Navigate interactive controls
+                <kbd>Esc</kbd> Close a dialog or menu
               </span>
             </div>
-            <h3>Four ways to investigate</h3>
+            <h3>Where things live</h3>
+            {navigationGroups.map((group) => (
+              <p key={group.label}>
+                <strong>{group.label}:</strong>{" "}
+                {group.ids
+                  .map((id) => views.find((item) => item.id === id)?.label)
+                  .join(", ")}
+                .
+              </p>
+            ))}
             <p>
-              <strong>Ontology:</strong> 14 domains, 122 capabilities, and
-              independent evaluation facets.
-            </p>
-            <p>
-              <strong>Compare:</strong> select up to 6 records using row
-              checkboxes or the inspector.
-            </p>
-            <p>
-              <strong>Report coverage:</strong> compare up to 4 release reports
-              in a single chart.
-            </p>
-            <p>
-              <strong>Watchlist:</strong> save benchmarks in your browser; your
-              selection persists locally.
+              <strong>Catalog:</strong> {domains.length} domains,{" "}
+              {capabilityCount} capabilities, a watchlist saved in this browser,
+              and comparison of up to 6 records.
             </p>
             <p className="small-note">
-              Coverage counts measure captured report mentions. They do not rank
-              model performance.
+              Scores are publisher-reported and never averaged across
+              benchmarks. Coverage counts measure captured report mentions; they
+              do not rank model performance.
             </p>
-            <button className="button primary" onClick={() => setModal(null)}>
-              Start exploring <ArrowRight size={14} />
-            </button>
+            <div className="help-actions">
+              <button
+                className="button"
+                onClick={() => {
+                  setModal(null);
+                  openPost("start-here");
+                }}
+              >
+                <BookOpenText size={16} /> Read the five-minute guide
+              </button>
+              <button className="button primary" onClick={() => setModal(null)}>
+                Start exploring <ArrowRight size={14} />
+              </button>
+            </div>
           </div>
         )}
       </dialog>

@@ -63,7 +63,7 @@ export function ContinuumFrame({ embedded = false }: { embedded?: boolean }) {
     >
       <iframe
         className="continuum-frame"
-        title="UniBench Continuum"
+        title="Frontier Pulse"
         src={src}
         allow="fullscreen"
       />

@@ -5,7 +5,7 @@ import {
   scoreObservations,
 } from "../../lib/modelScores";
 import { categoryColors } from "../../lib/journal";
-import type { JournalPost } from "../../lib/journal";
+import type { JournalPost, RoundupRelease } from "../../lib/journal";
 
 const W = 480;
 const H = 270;
@@ -51,6 +51,39 @@ function reportCells(sourceId: string): Cell[] {
   }));
 }
 
+/**
+ * The release roundup's cover is its registry: one column per release, oldest
+ * to newest, undated releases last. A column grows by one square per eight imported numeric results;
+ * a release with no imported scores keeps a single hollow square.
+ */
+function releaseCells(releases: RoundupRelease[]): Cell[] {
+  const ordered = [
+    ...releases.filter((r) => r.releasedAt).reverse(),
+    ...releases.filter((r) => !r.releasedAt),
+  ];
+  const pitch = Math.min((W - PAD * 2) / ordered.length, 22);
+  const size = pitch * 0.72;
+  const left = (W - pitch * ordered.length) / 2;
+  const base = H - PAD - size;
+  return ordered.flatMap((r, column): Cell[] => {
+    const color = providerColor(r.provider);
+    const x = left + column * pitch;
+    if (!r.numeric)
+      return [{ x, y: base, size, color, filled: false, opacity: 0.9 }];
+    return Array.from(
+      { length: Math.min(10, Math.ceil(r.numeric / 8)) },
+      (_, row) => ({
+        x,
+        y: base - row * pitch,
+        size,
+        color,
+        filled: true,
+        opacity: 0.92,
+      }),
+    );
+  });
+}
+
 /** Articles get a seeded field of cells in their category colour. */
 function patternCells(slug: string, color: string, fine: boolean): Cell[] {
   const cols = fine ? 60 : 24;
@@ -87,11 +120,14 @@ function patternCells(slug: string, color: string, fine: boolean): Cell[] {
 export function JournalCover({
   post,
   variant = "card",
+  fit = "slice",
   className = "",
 }: {
   post: JournalPost;
-  /** Banners use a finer, calmer pattern than cards. */
-  variant?: "card" | "banner";
+  /** Banners use a finer, calmer pattern than cards; thumbs are list art. */
+  variant?: "card" | "banner" | "thumb";
+  /** `meet` shows every cell in frames of another shape instead of cropping. */
+  fit?: "slice" | "meet";
   className?: string;
 }) {
   const color = categoryColors[post.category];
@@ -99,7 +135,9 @@ export function JournalCover({
     () =>
       post.kind === "digest"
         ? reportCells(post.summary.source.id)
-        : patternCells(post.slug, color, variant === "banner"),
+        : post.kind === "roundup"
+          ? releaseCells(post.releases)
+          : patternCells(post.slug, color, variant === "banner"),
     [post, color, variant],
   );
   const id = `cover-${variant}-${post.slug}`;
@@ -107,7 +145,7 @@ export function JournalCover({
     <svg
       className={`jr-cover ${className}`}
       viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio={`xMidYMid ${fit}`}
       aria-hidden="true"
       focusable="false"
     >

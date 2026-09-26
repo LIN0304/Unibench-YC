@@ -1,4 +1,4 @@
-# UniBench — Frontier / Continuum Lab
+# UniBench — evidence workspace for frontier AI benchmarks
 
 An editorial blog and a local research workbench for frontier models and the benchmarks used to evaluate them. The blog is the site home; the dashboard is a separate product page. The September 12, 2026 integration contains **75 named model/configuration identities, 1,664 numeric observations, 2,022 retained score observations, 316 evaluation variants, and 18 source reports**. A separate **26-entry frontier release registry** makes current releases discoverable even when their scores have not been imported. These figures describe retained source coverage, not every model or benchmark in the world.
 
@@ -32,9 +32,9 @@ npm run serve
 | --- | --- | --- |
 | **Blog home** | [`/`](http://127.0.0.1:4317/) | A standalone editorial page with its own reading and scroll experience, leading into the research product. |
 | **Benchmark intelligence** | [`/dashboard?view=reviews&review=weirdml-v3`](http://127.0.0.1:4317/dashboard?view=reviews&review=weirdml-v3) | Browse 190 preserved research records, inspect 15 dated Epoch reviews with exact applicability, and check a local advisory review plan. |
-| **Continuum studio** | [`/dashboard?view=continuum`](http://127.0.0.1:4317/dashboard?view=continuum) | Continue the original homepage session inside the product, including scanner, scenario, notebook and selected evidence. |
+| **Pulse studio** | [`/dashboard?view=continuum`](http://127.0.0.1:4317/dashboard?view=continuum) | Frontier Pulse inside the dashboard, continuing the homepage session: scanner, scenario, notebook and selected evidence. |
 | **Dashboard product** | [`/dashboard?view=dashboard`](http://127.0.0.1:4317/dashboard?view=dashboard) | Opens the **Overview**: the newest results, every report, coverage charts, most-reported models, the Journal and a resume strip; ⌘K searches everything. |
-| **Journal** | [`/dashboard?view=journal`](http://127.0.0.1:4317/dashboard?view=journal) | Methodology articles from `docs/` and a generated digest for every imported report, each with its own URL. |
+| **Journal** | [`/dashboard?view=journal`](http://127.0.0.1:4317/dashboard?view=journal) | Essays with live figures, a release roundup regenerated from the registry, methodology articles from `docs/` and a generated digest for every imported report, each with its own URL. Start with [`post=start-here`](http://127.0.0.1:4317/dashboard?view=journal&post=start-here). |
 | **Fetch & pricing** | [`/dashboard?view=live`](http://127.0.0.1:4317/dashboard?view=live) | Opens the product's source monitoring and official API pricing workspace directly. |
 
 The blog runs the recovered **Frontier Pulse / 06** HTML, retaining its eight scroll chapters, semantic layers, scanner and scenarios. It is presented in the dashboard's Midnight Pro design system: Inter, graphite and amber, and the same light/dark theme switch. Its background canvas draws with the same colour tokens.
@@ -47,7 +47,11 @@ You can reach the dashboard from anywhere in the story:
 - a pill on every chapter that opens that chapter's evidence in its workspace (Model scores, Observatory, Agent monitor or Frontier lab);
 - the closing **Continue in the dashboard** cards.
 
-Coming back, the rail's *Frontier Pulse* link and the Overview's *Continue Frontier Pulse* card return to the chapter you left, and **Back to home** returns to the story. An observation can open its exact score, official pricing and benchmark review scope. See [reference provenance and fidelity limits](docs/PULSE_REFERENCE_INTEGRATION.md): the later “The frontier. In motion.” HTML could not be recovered, so exact parity with that later video is not claimed. The product's **Frontier lab** remains available as a research workspace. Existing [`/?view=live`](http://127.0.0.1:4317/?view=live) links continue to work. Development and production serving support direct reloads at `/dashboard`; `/api` remains the independent backend route. See the [homepage integration validation](docs/HOME_NAVIGATION_VALIDATION.md).
+Coming back, the rail's *Frontier Pulse* link and the Overview's *Continue Frontier Pulse* card return to the chapter you left, and **Back to Frontier Pulse** in the top bar returns to the story. An observation can open its exact score, official pricing and benchmark review scope. See [reference provenance and fidelity limits](docs/PULSE_REFERENCE_INTEGRATION.md): the later “The frontier. In motion.” HTML could not be recovered, so exact parity with that later video is not claimed. The product's **Frontier lab** remains available as a research workspace. Existing [`/?view=live`](http://127.0.0.1:4317/?view=live) links continue to work. Development and production serving support direct reloads at `/dashboard`; `/api` remains the independent backend route. See the [homepage integration validation](docs/HOME_NAVIGATION_VALIDATION.md).
+
+### Write for the Journal
+
+Essays live in `content/journal/` as Markdown with front matter (`title`, `dek`, `date`, `category`, optional `series`/`part`, `rank`, `points` and `related` links written as `view | label`). Cite numbers instead of typing them: `{{fig:observations}}` renders a count computed from the snapshot, `{{obs:<observation id>}}` quotes one exact reported cell, and `{{fig:price.<model>.<tier>.<field>}}` quotes an official rate. Each renders as a chip that opens the workspace holding its records. Link to workspaces with `/dashboard?view=…`, to other essays by file name, and to generated posts with `journal:<slug>`. `npm test` fails if a figure or link stops resolving, or if the published score documents drift from the imported data.
 
 ## Benchmark intelligence and advisory decisions
 

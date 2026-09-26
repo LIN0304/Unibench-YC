@@ -1,15 +1,23 @@
 /**
  * A small Markdown reader for the repository's own documents: headings,
- * paragraphs, lists, tables, fenced code and inline code/bold/italic/links.
- * It never interprets HTML, so documents render as text-only React nodes.
+ * paragraphs, lists, tables, quotes, fenced code and inline
+ * code/bold/italic/links. It never interprets HTML, so documents render as
+ * text-only React nodes.
+ *
+ * Journal essays may also cite live evidence: `{{fig:key}}` names a figure
+ * computed from the snapshot and `{{obs:id}}` one exact score observation.
+ * The reader only records the reference; the journal resolves it.
  */
+
+export type FigureKind = "fig" | "obs";
 
 export type Inline =
   | { type: "text"; text: string }
   | { type: "code"; text: string }
   | { type: "strong"; children: Inline[] }
   | { type: "em"; children: Inline[] }
-  | { type: "link"; href: string; children: Inline[] };
+  | { type: "link"; href: string; children: Inline[] }
+  | { type: "figure"; kind: FigureKind; key: string };
 
 export type Align = "left" | "center" | "right" | null;
 
@@ -25,6 +33,7 @@ export type Block =
   | { type: "list"; ordered: boolean; items: Inline[][] }
   | { type: "code"; lang: string; text: string }
   | { type: "table"; align: Align[]; head: Inline[][]; rows: Inline[][][] }
+  | { type: "quote"; tone: "quote" | "note"; children: Inline[] }
   | { type: "rule" };
 
 export interface MarkdownDocument {
@@ -41,7 +50,7 @@ export const slugify = (text: string) =>
     .replace(/^-|-$/g, "");
 
 const INLINE =
-  /(`[^`]+`)|(\*\*[^*]+?\*\*)|(\[[^\]]+\]\([^)\s]+\))|(\*[^*\s][^*]*?\*)/g;
+  /(`[^`]+`)|(\*\*[^*]+?\*\*)|(\[[^\]]+\]\([^)\s]+\))|(\*[^*\s][^*]*?\*)|\{\{(fig|obs):([A-Za-z0-9._:-]+)\}\}/g;
 
 export function parseInline(source: string): Inline[] {
   const out: Inline[] = [];
@@ -51,7 +60,13 @@ export function parseInline(source: string): Inline[] {
     if (index > last)
       out.push({ type: "text", text: source.slice(last, index) });
     const [token] = match;
-    if (match[1]) out.push({ type: "code", text: token.slice(1, -1) });
+    if (match[5])
+      out.push({
+        type: "figure",
+        kind: match[5] as FigureKind,
+        key: match[6],
+      });
+    else if (match[1]) out.push({ type: "code", text: token.slice(1, -1) });
     else if (match[2])
       out.push({ type: "strong", children: parseInline(token.slice(2, -2)) });
     else if (match[3]) {
@@ -69,12 +84,35 @@ export function parseInline(source: string): Inline[] {
   return out;
 }
 
-export const inlineText = (nodes: Inline[]): string =>
+/** Resolves a live reference to plain text; unresolved ones keep their token. */
+export type FigureText = (kind: FigureKind, key: string) => string | undefined;
+
+export const inlineText = (nodes: Inline[], figure?: FigureText): string =>
   nodes
     .map((n) =>
-      n.type === "text" || n.type === "code" ? n.text : inlineText(n.children),
+      n.type === "text" || n.type === "code"
+        ? n.text
+        : n.type === "figure"
+          ? (figure?.(n.kind, n.key) ?? `{{${n.kind}:${n.key}}}`)
+          : inlineText(n.children, figure),
     )
     .join("");
+
+/** Every live reference in a document, in reading order. */
+export function figureReferences(blocks: Block[]) {
+  const found: { kind: FigureKind; key: string }[] = [];
+  const walk = (nodes: Inline[]) => {
+    for (const n of nodes)
+      if (n.type === "figure") found.push({ kind: n.kind, key: n.key });
+      else if (n.type !== "text" && n.type !== "code") walk(n.children);
+  };
+  for (const b of blocks)
+    if (b.type === "heading" || b.type === "paragraph" || b.type === "quote")
+      walk(b.children);
+    else if (b.type === "list") b.items.forEach(walk);
+    else if (b.type === "table") [b.head, ...b.rows].flat().forEach(walk);
+  return found;
+}
 
 const splitRow = (line: string) =>
   line
@@ -169,6 +207,24 @@ export function parseMarkdown(source: string): MarkdownDocument {
       blocks.push({ type: "table", align, head: head.map(parseInline), rows });
       continue;
     }
+    if (/^\s*>/.test(line)) {
+      const quoted: string[] = [];
+      while (i < lines.length && /^\s*>/.test(lines[i]))
+        quoted.push(lines[i++].replace(/^\s*>\s?/, "").trim());
+      // `> [!NOTE]` marks an editorial aside rather than a pull quote.
+      const note = /^\[!NOTE\]\s*/i.test(quoted[0] || "");
+      const text = quoted
+        .join(" ")
+        .replace(/^\[!NOTE\]\s*/i, "")
+        .trim();
+      count(text);
+      blocks.push({
+        type: "quote",
+        tone: note ? "note" : "quote",
+        children: parseInline(text),
+      });
+      continue;
+    }
     const bullet = /^\s*[-*]\s+/;
     const numbered = /^\s*\d+\.\s+/;
     if (bullet.test(line) || numbered.test(line)) {
@@ -190,7 +246,7 @@ export function parseMarkdown(source: string): MarkdownDocument {
     while (
       i < lines.length &&
       lines[i].trim() &&
-      !/^(#{1,6}\s|```|\s*[-*]\s+|\s*\d+\.\s+)/.test(lines[i]) &&
+      !/^(#{1,6}\s|```|\s*[-*]\s+|\s*\d+\.\s+|\s*>)/.test(lines[i]) &&
       !(lines[i].trim().startsWith("|") && isTableDivider(lines[i + 1]))
     )
       paragraph.push(lines[i++].trim());

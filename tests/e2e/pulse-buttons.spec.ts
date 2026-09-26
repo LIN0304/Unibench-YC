@@ -72,7 +72,7 @@ async function boot(page: Page, hash = ""): Promise<Frame> {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`/${hash}`);
-  const iframe = page.locator('iframe[title="UniBench Continuum"]');
+  const iframe = page.locator('iframe[title="Frontier Pulse"]');
   await expect(iframe).toBeVisible();
   const frame = await iframe
     .elementHandle()
@@ -1027,14 +1027,14 @@ test("homepage to dashboard preserves selected evidence, scanner, scenario assum
   );
   await page
     .getByRole("navigation", { name: "Workspace navigation", exact: true })
-    .getByRole("button", { name: "Continuum studio", exact: true })
+    .getByRole("button", { name: "Pulse studio", exact: true })
     .click();
   await expect(page.locator(".app-shell")).toHaveAttribute(
     "data-workspace",
     "continuum",
   );
   frame = (await page
-    .locator('iframe[title="UniBench Continuum"]')
+    .locator('iframe[title="Frontier Pulse"]')
     .elementHandle()
     .then((handle) => handle!.contentFrame()))!;
   await expect(frame.locator("body")).toHaveAttribute("data-ready", "true");
@@ -1070,7 +1070,7 @@ test("original evidence inspector opens exact dashboard evidence and official pr
   await expect(page.getByRole("dialog")).toContainText(selected);
   await page.goto("/");
   frame = (await page
-    .locator('iframe[title="UniBench Continuum"]')
+    .locator('iframe[title="Frontier Pulse"]')
     .elementHandle()
     .then((handle) => handle!.contentFrame()))!;
   await expect(frame.locator("body")).toHaveAttribute("data-ready", "true");
@@ -1099,7 +1099,7 @@ for (const width of [375, 705, 768]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const frame = (await page
-      .locator('iframe[title="UniBench Continuum"]')
+      .locator('iframe[title="Frontier Pulse"]')
       .elementHandle()
       .then((handle) => handle!.contentFrame()))!;
     await expect(frame.locator("body")).toHaveAttribute("data-ready", "true");

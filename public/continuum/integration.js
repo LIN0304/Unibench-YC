@@ -602,6 +602,9 @@
     }
   }
   caseLabels();
+  // The home page is Frontier Pulse; "Journal" names the article section.
+  for (const label of $$(".hero .eyebrow > span:not([id]):not(.eyebrow-right)"))
+    if (label.textContent.trim() === "UniBench research journal") label.textContent = "UniBench · Frontier Pulse";
   // The journal re-renders these regions; each change is re-cased once.
   const RENDERED = "#source-deck, #lineage-graph, #workflow-graph, #scenario-studio, #protocol-inline, #frontier-rail, #matrix, #tool-content, #comparison-chart";
   const pending = new Set();
@@ -661,7 +664,7 @@
     ["frontier", "Frontier lab", "Discover releases. Trace their evidence. Test your assumptions.", ICON.frontier],
     ["observatory", "Observatory", "Every catalog record in motion and every cell in publication order.", ICON.observatory],
     ["monitor", "Agent monitor", "Plan the work. Inspect the route. Rehearse every dependency.", ICON.monitor],
-    ["journal", "Journal", "Methodology, data provenance and a digest for every report.", ICON.journal],
+    ["journal", "Journal", "Essays, the release roundup and a digest for every imported report.", ICON.journal],
   ];
   const finale = $(".panel.horizon");
   if (finale) {

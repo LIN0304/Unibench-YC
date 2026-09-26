@@ -14,7 +14,7 @@ import {
 import { benchmarks } from "../lib/catalog";
 import { frontierModels } from "../lib/modelScores";
 import { shortDate, sourceSummaries } from "../lib/overview";
-import { journalPosts } from "../lib/journal";
+import { categoryLabels, journalPosts } from "../lib/journal";
 import { pulseChapters } from "../lib/pulse";
 import "./command-palette.css";
 
@@ -117,7 +117,7 @@ function buildItems(views: Props["views"]): Item[] {
         "Journal",
         BookOpenText,
         p.title,
-        p.kind === "digest" ? "Report digest" : "Article",
+        categoryLabels[p.category],
         {
           kind: "post",
           slug: p.slug,

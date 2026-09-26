@@ -147,19 +147,21 @@ function JournalTeasers({
   onOpenPost,
   onNavigate,
 }: Pick<Props, "onOpenPost" | "onNavigate">) {
+  // Where to start, what was released, and the newest report.
   const picks = [
-    postBySlug.get("where-the-scores-come-from")!,
-    ...journalPosts
-      .filter((p) => p.kind === "digest" && p.summary.cells > 0)
-      .slice(0, 2),
+    postBySlug.get("start-here")!,
+    postBySlug.get("frontier-release-roundup")!,
+    journalPosts.find((p) => p.kind === "digest" && p.summary.cells > 0)!,
   ];
-  const more = journalPosts.filter((p) => !picks.includes(p)).slice(0, 4);
+  const more = journalPosts
+    .filter((p) => !picks.includes(p) && p.kind === "article")
+    .slice(0, 4);
   return (
     <section className="ov-card ov-journal" aria-labelledby="ov-journal-title">
       <header className="ov-card-head">
         <div>
           <h2 id="ov-journal-title">From the Journal</h2>
-          <p>Methodology notes and a digest for every report</p>
+          <p>Guides, the release roundup and a digest for every report</p>
         </div>
         <button className="ov-link" onClick={() => onNavigate("journal")}>
           All posts <ArrowRight size={15} aria-hidden="true" />

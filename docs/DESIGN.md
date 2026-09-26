@@ -10,13 +10,29 @@ Amber identifies the current place, the primary action and the top of a ranking.
 
 The benchmark catalog and the model score collection keep separate meanings. A report mentioning a benchmark is coverage evidence; a numeric result is a score observation with its own model identity, protocol, unit, conditions and source.
 
+## Names
+
+One product, four surfaces, and one name for each:
+
+| Name | What it is | Where |
+| --- | --- | --- |
+| **UniBench** | The product and brand, marked by three amber bars (also the favicon). | Everywhere |
+| **Frontier Pulse** | The interactive story in eight chapters; the public home page. | `/` |
+| **Pulse studio** | The same story inside the dashboard, continuing the reader's session. | `/dashboard?view=continuum` |
+| **Dashboard** | The workspaces, opening on the Overview. | `/dashboard` |
+| **Journal** | Essays, the release roundup and a digest for every imported report. | `/dashboard?view=journal` |
+
+Browser tabs name the page first: *Overview — UniBench*, *Journal — UniBench*, or a post's title followed by *UniBench Journal*.
+
 ## The signature motif: evidence cells
 
 The recurring shape is the **evidence cell** — a small rounded square that stands for one real record. Filled cells are numeric results; hollow cells are values a report explicitly leaves missing. The motif appears wherever it can stay truthful:
 
 - The Overview's numeric-results card shows the numeric share of all score cells.
 - Every report digest cover is its report: one square per score cell, rows for models, columns for evaluations, coloured by provider.
+- The release roundup's cover is the release registry: one column per tracked release, growing with its imported numeric results; a hollow square marks a release with none yet.
 - Article covers use a seeded field of cells in their category colour. They are decorative and hidden from assistive technology.
+- **Live figures** carry the motif into prose. A number in a Journal essay is written as a reference, not typed: `{{fig:observations}}` for a count computed from the snapshot, `{{obs:<id>}}` for one exact reported cell, `{{fig:price.<model>.<tier>.<field>}}` for an official rate. Each renders as a small chip with a cell glyph — four squares for a count, one square in the provider's colour for an observation, hollow when the report gives no number. Hovering or focusing it shows what it counts and where it comes from; selecting it opens the workspace that holds its records. An essay therefore cannot drift from the dashboard, and a unit test fails if a reference stops resolving.
 
 ## Information hierarchy
 
@@ -26,18 +42,29 @@ The **Overview** is the home page. It reads top to bottom:
 1. **Collection totals.** Benchmark records, model configurations, numeric results and source reports, each with a small visual and a link to its workspace.
 2. **Latest results and the report feed.** The newest dated report opens on its best-covered evaluation. Chips and a full evaluation list switch the comparison; rows glide to their new rank. The feed lists every imported report, newest first, with their numeric coverage.
 3. **Capability coverage and evidence over time.** Catalog records by primary capability, and score cells per report in publication order.
-4. **Most-reported models and the Journal.** Reporting depth per model — explicitly not a ranking — and the latest methodology notes and digests.
+4. **Most-reported models and the Journal.** Reporting depth per model — explicitly not a ranking — beside the Journal's *Start here* guide, the release roundup, the newest report digest and the latest essays.
 5. **Shortcuts** into the Observatory, the catalog and the agent monitor, followed by the data provenance note.
 
-The **Observatory** holds the animated point field of all 527 catalog records and the publication strata of every acquired score cell. **Continuum studio**, **Frontier lab**, **Model scores**, **Benchmark intelligence**, **Fetch & pricing**, **Agent monitor** and the catalog views keep their own task-specific layouts inside the shared shell.
+The **Observatory** holds the animated point field of all 527 catalog records and the publication strata of every acquired score cell. **Pulse studio**, **Frontier lab**, **Model scores**, **Benchmark intelligence**, **Fetch & pricing**, **Agent monitor** and the catalog views keep their own task-specific layouts inside the shared shell.
 
-**Frontier Pulse**, the public home page at `/` and the site's journal, is Midnight Pro too: Inter, graphite surfaces, the amber accent, rounded controls and cards, sentence-case labels, and the same light/dark theme as the dashboard. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
+**Frontier Pulse**, the interactive story on the public home page at `/`, is Midnight Pro too: Inter, graphite surfaces, the amber accent, rounded controls and cards, sentence-case labels, and the same light/dark theme as the dashboard. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
 - the top bar's **Open dashboard**;
 - **Explore the dashboard** on the first chapter;
 - a pill on every chapter that opens that chapter's evidence in the matching workspace (for example, *Open this cell in Model scores*);
 - a closing **Continue in the dashboard** section.
 
-Going the other way, the rail's *Frontier Pulse* link and the Overview's *Continue Frontier Pulse* card return to the chapter you left. Inside the dashboard, **Continuum studio** shows the same journal under the dashboard's own top bar, with no second logo.
+Going the other way, the rail's *Frontier Pulse* link and the Overview's *Continue Frontier Pulse* card return to the chapter you left. Inside the dashboard, **Pulse studio** shows the same story under the dashboard's own top bar, with no second logo.
+
+## The Journal
+
+The Journal reads like a publication, not a file listing. Its front page shows every post exactly once:
+
+1. **The lead story** — the release roundup, regenerated from the release registry — beside two briefs: the newest report digest and the changelog.
+2. **Start here**, a four-part series with a progress meter. Parts a reader has finished are ticked; the next unread part is highlighted.
+3. **Essays and field notes**: essays written for the Journal and the repository's methodology documents.
+4. **The report desk**: one compact row per remaining report digest, each with its cell cover.
+
+A category filter or a search replaces the front page with a single grid of matching posts. An article opens with its key points, cites live figures in its text, and ends with its series, the workspaces it points to and three related posts. *Copy link* and *Cite* sit in the byline; print hides the reading chrome. Reading progress marks a post as read in this browser only.
 
 ## Navigation and composition
 
@@ -94,6 +121,7 @@ Motion explains a change; nothing loops for decoration apart from the small stat
 | Switching an evaluation     | Bars resize in place and rows glide to their new rank (FLIP)            |
 | Bars, columns and meters    | Grow from their baseline with a short stagger                           |
 | Reading an article          | A progress bar tracks the article; the contents highlight the section   |
+| Hovering a live figure      | Its evidence card rises 4px into place; touch devices open the target directly |
 | Dialogs, drawer and toasts  | Short opacity and translation entrances                                 |
 
 Durations sit between 140ms and 900ms on a shared `cubic-bezier(0.22, 1, 0.36, 1)` ease. `prefers-reduced-motion` removes transitions, animations, view transitions and count-ups; content is never hidden waiting for an animation that will not run.
@@ -123,20 +151,23 @@ src/
   components/
     CommandPalette.tsx            ⌘K search over workspaces, chapters, reports, models, posts, benchmarks
     overview/                     Overview: resume strip, KPIs, latest results, feed, charts, journal
-    journal/                      Journal index, article reader, report digests, covers, Markdown
+    journal/                      Journal front page, reader, live figure chips, roundup, digests, covers
     observatory/                  Point field, publication strata and their styles
     home/                         Frontier Pulse host frame and branded intro
     frontier/ live/ reviews/      Frontier lab, Fetch & pricing, Benchmark intelligence
     models/ monitor/ galaxy/      Task-specific workspaces
   lib/
     overview.ts                   Report summaries, rankings, coverage and model depth
-    journal.ts                    Journal posts from repository documents and report digests
+    journal.ts                    Journal posts: essays, repository documents, the release roundup and digests
+    journalFigures.ts             Live figures and official rates computed from the snapshot
+    frontMatter.ts                Strict front matter for essays
     markdown.ts                   Dependency-free Markdown reader (no HTML)
     motion.ts                     View transitions, count-up, scroll reveal, FLIP, edge fades
     pulse.ts / resume.ts          Pulse chapters and the reader's saved place; local resume memory
 public/continuum/
   integration.css / .js           Pulse in Midnight Pro (tokens, fonts, chrome, deep links, motion)
-  fonts/                          Inter (OFL), served locally for the journal page
+  fonts/                          Inter (OFL), served locally for Frontier Pulse
+content/journal/                  Journal essays: Markdown with front matter and live figures
 ```
 
 ## References and evidence boundaries

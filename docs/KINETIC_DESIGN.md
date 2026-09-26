@@ -10,10 +10,10 @@ A local evidence instrument in the Midnight Pro system: graphite surfaces, cool-
 | Helix | How does catalog order traverse domains? Morph the selected record into a spiral. | Primary domain then stable ID. The spine is a navigation guide. |
 | Matrix | Where are record counts concentrated? Switch to domain rows or the exact ledger. | One dot per record, including unresolved identities. |
 | Evidence Layers | What kind of source acquisition supports each record? Morph the same identities into four separated planes. | 375 page-retrieved, 80 search-indexed primary, 6 source-linked and 66 report-only records. Categories are not confidence estimates. |
-| Publication strata | How much evidence is acquired per source? Replay, expand voxel layers, select a tower and export its source. | 1,812 individual score cells; 327 missing cells are hollow. Height means cell count. Spacing is ordinal; unknown dates follow known dates. |
+| Publication strata | How much evidence is acquired per source? Replay, expand voxel layers, select a tower and export its source. | 2,022 individual score cells; 358 missing cells are hollow. Height means cell count. Spacing is ordinal; unknown dates follow known dates. |
 | Score bars and 3D stage | How do configurations compare under a selected evaluation? Inspect the exact native value. | Native units and improvement direction. The 3D stage uses Three.js/WebGL, with exact values available without WebGL. |
 | Capability profiles | How does a model's rank vary across one report's evaluations? Follow a path, inspect a cell and page through evaluations. | Separate tied ranks per evaluation; gaps represent missing cells. No universal score or fabricated time trend. |
-| Timeline and directory | Which dates and observations exist? Filter, replay, search and inspect configurations. | 14 known model releases and 46 unknown. Publication and retrieval dates remain independent. |
+| Timeline and directory | Which dates and observations exist? Filter, replay, search and inspect configurations. | 30 known model release dates and 45 unknown. Publication and retrieval dates remain independent. |
 | Mission dependency map | What can run next, what failed and why? Select steps, rehearse, pause, inject failure, retry and export. | Eight versioned template steps. Explicit local simulation and user-entered price scenarios. |
 
 All visualized catalog/model records have detail, table and export paths. The company artwork manifest in `public/company-marks/` preserves pinned acquisition sources, hashes and licenses. Unsupported marks use labeled text identifiers.
@@ -24,7 +24,7 @@ Atlas, Helix and Matrix render three-dimensional coordinates through a **Canvas 
 
 Point and keyboard selection updates the adjacent inspector. Opening the catalog is a separate action. Filtering never regenerates record coordinates. Slow drags orbit without selecting points. Pause halts automatic scene painting; offscreen and hidden-tab states suspend animation work. Reduced motion preserves manual navigation and exact data.
 
-The Taste refinement moves filters above the field, keeps mobile selection compact, and adds bounded camera focus. Report selection reveals its publication column without moving the page vertically. Previous/Next controls retain all 17 reports, including the source with no acquired score cells.
+The Taste refinement moves filters above the field, keeps mobile selection compact, and adds bounded camera focus. Report selection reveals its publication column without moving the page vertically. Previous/Next controls retain all 18 reports, including the source with no acquired score cells.
 
 Profiles begins with the entire source matrix. Each cell links the model, evaluation, six-axis detail weave, exact table and evidence dossier. The row-name rail stays fixed while evaluation columns scroll; selected columns are revealed horizontally. Missing observations and absent model/evaluation combinations remain distinct.
 

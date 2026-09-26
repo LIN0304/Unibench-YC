@@ -1,12 +1,42 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { inlineText, parseInline, parseMarkdown } from "../src/lib/markdown";
 import {
+  figureReferences,
+  inlineText,
+  parseInline,
+  parseMarkdown,
+} from "../src/lib/markdown";
+import type { Block, Inline } from "../src/lib/markdown";
+import { splitFrontMatter } from "../src/lib/frontMatter";
+import {
+  articlePosts,
+  citation,
+  destinationForHref,
   digestSlug,
+  journalFront,
   journalPosts,
   postBySlug,
   postForFile,
+  relatedPosts,
+  roundupSections,
+  seriesParts,
 } from "../src/lib/journal";
+import {
+  figureText,
+  liveFigures,
+  observationFigure,
+  priceFigure,
+  resolveFigure,
+  withFigures,
+} from "../src/lib/journalFigures";
+import { collectionTotals } from "../src/lib/overview";
+import { frontierModels } from "../src/lib/modelScores";
 import { fixtureSources } from "./score-fixture";
+
+const essayFiles = readdirSync(resolve("content/journal")).filter((name) =>
+  name.endsWith(".md"),
+);
 
 describe("markdown reader", () => {
   it("parses headings, tables, lists and fenced code", () => {
@@ -75,11 +105,96 @@ describe("markdown reader", () => {
     const doc = parseMarkdown("```js title\nconst a = 1;\n");
     expect(doc.blocks.length).toBeGreaterThan(0);
   });
+
+  it("reads pull quotes and notes, ending the paragraph before them", () => {
+    const doc = parseMarkdown(
+      [
+        "A paragraph",
+        "> A pull quote",
+        "> on two lines.",
+        "",
+        "> [!NOTE] An aside with **weight**.",
+      ].join("\n"),
+    );
+    expect(doc.blocks.map((b) => b.type)).toEqual([
+      "paragraph",
+      "quote",
+      "quote",
+    ]);
+    const [, quote, note] = doc.blocks;
+    expect(quote).toMatchObject({ tone: "quote" });
+    expect(quote.type === "quote" && inlineText(quote.children)).toBe(
+      "A pull quote on two lines.",
+    );
+    expect(note).toMatchObject({ tone: "note" });
+    expect(note.type === "quote" && inlineText(note.children)).toBe(
+      "An aside with weight.",
+    );
+  });
+
+  it("records live figure references without resolving them", () => {
+    const nodes = parseInline(
+      "There are {{fig:records}} records and {{obs:a-b.c}}.",
+    );
+    expect(nodes.filter((n) => n.type === "figure")).toEqual([
+      { type: "figure", kind: "fig", key: "records" },
+      { type: "figure", kind: "obs", key: "a-b.c" },
+    ]);
+    expect(inlineText(nodes)).toBe(
+      "There are {{fig:records}} records and {{obs:a-b.c}}.",
+    );
+    expect(inlineText(nodes, (kind, key) => `${kind}=${key}`)).toBe(
+      "There are fig=records records and obs=a-b.c.",
+    );
+    // Malformed tokens stay text.
+    expect(parseInline("{{fig:}} {{nope:x}}")).toEqual([
+      { type: "text", text: "{{fig:}} {{nope:x}}" },
+    ]);
+  });
 });
 
+describe("front matter", () => {
+  it("splits key/value pairs and indented lists from the body", () => {
+    const { data, body } = splitFrontMatter(
+      "---\ntitle: A: B\npoints:\n  - one\n  - two: three\ndate: 2026-09-26\n---\n\nBody\n",
+    );
+    expect(data).toEqual({
+      title: "A: B",
+      points: ["one", "two: three"],
+      date: "2026-09-26",
+    });
+    expect(body).toBe("\nBody\n");
+    expect(splitFrontMatter("No front matter").data).toEqual({});
+  });
+
+  it("rejects malformed front matter", () => {
+    expect(() => splitFrontMatter("---\ntitle: A\n")).toThrow(/not closed/);
+    expect(() => splitFrontMatter("---\nnot a pair\n---\n")).toThrow(/Invalid/);
+    expect(() => splitFrontMatter("---\n  - orphan\n---\n")).toThrow(
+      /without a key/,
+    );
+    expect(() => splitFrontMatter("---\na: 1\na: 2\n---\n")).toThrow(
+      /Duplicate/,
+    );
+  });
+});
+
+/** Every live reference an article makes: points, body, title and dek. */
+const references = (post: (typeof articlePosts)[number]) => [
+  ...figureReferences(post.document.blocks),
+  ...figureReferences([
+    { type: "paragraph", children: post.points.flat() } as Block,
+  ]),
+];
+
 describe("journal registry", () => {
-  it("contains every repository article and one digest per report", () => {
-    expect(journalPosts.filter((p) => p.kind === "article")).toHaveLength(7);
+  it("contains every repository article, every essay, the roundup and one digest per report", () => {
+    expect(articlePosts.filter((p) => p.origin === "docs")).toHaveLength(7);
+    expect(articlePosts.filter((p) => p.origin === "essay")).toHaveLength(
+      essayFiles.length,
+    );
+    expect(essayFiles.length).toBeGreaterThanOrEqual(7);
+    expect(journalPosts.filter((p) => p.kind === "roundup")).toHaveLength(1);
     expect(journalPosts.filter((p) => p.kind === "digest")).toHaveLength(
       fixtureSources.length,
     );
@@ -95,25 +210,250 @@ describe("journal registry", () => {
     expect(journalPosts.slice(firstUndated).every((p) => !p.date)).toBe(true);
   });
 
-  it("parses every article into titled sections with a reading time", () => {
+  it("parses every article into sections with a title and a reading time", () => {
     for (const post of journalPosts) {
       expect(post.minutes).toBeGreaterThan(0);
+      expect(post.title.length).toBeGreaterThan(0);
+      expect(post.dek.length).toBeGreaterThan(0);
       if (post.kind !== "article") continue;
-      expect(post.document.title.length).toBeGreaterThan(0);
+      if (post.origin === "docs")
+        expect(post.document.title.length).toBeGreaterThan(0);
       expect(post.document.blocks.some((b) => b.type === "heading")).toBe(true);
     }
   });
 
-  it("links repository documents and reports to their posts", () => {
+  it("gives every essay valid metadata and at most one entry per day rank", () => {
+    for (const post of articlePosts.filter((p) => p.origin === "essay")) {
+      expect(post.date, post.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(post.related.length, post.slug).toBeGreaterThan(0);
+      expect(post.file).toMatch(/^content\/journal\/.+\.md$/);
+    }
+    const ranks = articlePosts
+      .filter((p) => p.origin === "essay")
+      .map((p) => `${p.date}:${p.rank}`);
+    expect(new Set(ranks).size).toBe(ranks.length);
+  });
+
+  it("resolves every live figure an article cites, and leaves no raw token in titles or deks", () => {
+    for (const post of articlePosts) {
+      for (const ref of references(post))
+        expect(
+          resolveFigure(ref.kind, ref.key),
+          `${post.slug}: ${ref.key}`,
+        ).toBeDefined();
+    }
+    for (const post of journalPosts) {
+      expect(post.title, post.slug).not.toMatch(/\{\{/);
+      expect(post.dek, post.slug).not.toMatch(/\{\{/);
+    }
+  });
+
+  it("links only to places that exist", () => {
+    const links: string[] = [];
+    const walk = (nodes: Inline[]) => {
+      for (const n of nodes)
+        if (n.type === "link") {
+          links.push(n.href);
+          walk(n.children);
+        } else if (n.type === "strong" || n.type === "em") walk(n.children);
+    };
+    for (const post of articlePosts.filter((p) => p.origin === "essay")) {
+      for (const b of post.document.blocks)
+        if (b.type === "paragraph" || b.type === "quote") walk(b.children);
+        else if (b.type === "list") b.items.forEach(walk);
+        else if (b.type === "table") [b.head, ...b.rows].flat().forEach(walk);
+      post.points.forEach(walk);
+    }
+    expect(links.length).toBeGreaterThan(10);
+    for (const href of links) {
+      if (/^https:\/\//.test(href)) continue;
+      if (href.startsWith("journal:")) {
+        const slug = href.slice("journal:".length);
+        expect(!slug || postBySlug.has(slug), href).toBe(true);
+      } else if (href.startsWith("/dashboard?"))
+        expect(destinationForHref(href), href).not.toBeNull();
+      else expect(postForFile(href), href).toBeDefined();
+    }
+  });
+
+  it("links repository documents, essays and reports to their posts", () => {
     expect(postForFile("FRONTIER_SCORE_SOURCES.md")?.slug).toBe(
       "inside-the-frontier-score-ledger",
     );
     expect(postForFile("../docs/ONTOLOGY.md#scope")?.slug).toBe(
       "a-language-for-every-capability",
     );
+    expect(postForFile("start-here.md")?.slug).toBe("start-here");
     expect(postForFile("VALIDATION.md")).toBeUndefined();
     const digest = postBySlug.get(digestSlug("qwen3-8-max-0902"));
     expect(digest?.kind).toBe("digest");
     expect(digest?.dek).toContain("no score table");
+    expect(
+      destinationForHref("/dashboard?view=models&scoreTab=ledger"),
+    ).toEqual({
+      view: "models",
+      label: "models",
+      params: { scoreTab: "ledger" },
+    });
+    expect(destinationForHref("/dashboard?view=nowhere")).toBeNull();
+    expect(destinationForHref("https://example.com")).toBeNull();
+  });
+
+  it("lays out the front page with every post exactly once", () => {
+    const { lead, briefs, path, essays, desk } = journalFront();
+    const placed = [lead, ...briefs, ...path, ...essays, ...desk];
+    expect(placed).toHaveLength(journalPosts.length);
+    expect(new Set(placed.map((p) => p.slug)).size).toBe(journalPosts.length);
+    expect(lead.kind).toBe("roundup");
+    expect(briefs.map((p) => p.kind)).toEqual(["digest", "article"]);
+    expect(path.map((p) => p.series?.part)).toEqual([1, 2, 3, 4]);
+  });
+
+  it("builds a contiguous Start here series and relevant reading suggestions", () => {
+    const parts = seriesParts("start-here");
+    expect(parts.map((p) => p.slug)).toEqual([
+      "start-here",
+      "how-to-read-a-benchmark-score",
+      "never-average-across-benchmarks",
+      "missing-is-a-value",
+    ]);
+    const related = relatedPosts(parts[1]);
+    expect(related).toHaveLength(3);
+    expect(related).not.toContain(parts[1]);
+    expect(related.every((p) => p.kind !== "digest")).toBe(true);
+    expect(related[0].kind === "article" && related[0].series?.id).toBe(
+      "start-here",
+    );
+  });
+
+  it("formats a citation with the post's title, kind and date", () => {
+    expect(citation(postBySlug.get("start-here")!, "https://x.test/p")).toBe(
+      "UniBench Journal. “Start here: UniBench in five minutes.” Guide, Sep 26, 2026. https://x.test/p",
+    );
+    expect(
+      citation(postBySlug.get(digestSlug("qwen3-8-max-0902"))!, "u"),
+    ).toContain("Report digest generated from the acquired snapshot");
+  });
+});
+
+describe("live figures", () => {
+  it("counts exactly what the dashboard counts", () => {
+    expect(figureText("fig", "observations")).toBe(
+      collectionTotals.cells.toLocaleString("en"),
+    );
+    expect(figureText("fig", "reports")).toBe(String(collectionTotals.sources));
+    expect(figureText("fig", "missing")).toBe(String(collectionTotals.missing));
+    expect(figureText("fig", "models")).toBe(String(collectionTotals.models));
+    expect(liveFigures.get("releases-scored")!.text).toBe(
+      String(
+        journalFront().lead.kind === "roundup" &&
+          journalFront().lead.releases.filter((r) => r.observations > 0).length,
+      ),
+    );
+    expect(withFigures("{{fig:records}} records, {{fig:nope}}")).toBe(
+      "527 records, {{fig:nope}}",
+    );
+  });
+
+  it("quotes an exact observation as its publisher displayed it", () => {
+    const astra = observationFigure(
+      "openai-gpt-6-astra-2026-09-03--terminal-bench-4-0--gpt-6-astra",
+    )!;
+    expect(astra.text).toBe("57.9%");
+    expect(astra.label).toBe("GPT-6 Astra on Terminal-Bench 4.0");
+    expect(astra.to).toMatchObject({
+      view: "models",
+      params: {
+        observation:
+          "openai-gpt-6-astra-2026-09-03--terminal-bench-4-0--gpt-6-astra",
+      },
+    });
+    const dash = observationFigure(
+      "openai-gpt-6-astra-2026-09-03--agents-last-exam--claude-fable-5-1",
+    )!;
+    expect(dash.missing).toBe(true);
+    expect(dash.text).toBe("not reported");
+    expect(observationFigure("no-such-cell")).toBeUndefined();
+  });
+
+  it("quotes official rates in their own currency and counts tiers", () => {
+    expect(priceFigure("price.gpt-6-astra.tiers")?.text).toBe("8");
+    expect(priceFigure("price.gpt-6-astra.batch-short.input")?.text).toBe(
+      "$5.00",
+    );
+    expect(priceFigure("price.qwen3-8-max-0902.standard.input")?.text).toBe(
+      "CN¥12.00",
+    );
+    expect(
+      priceFigure("price.deepseek-v4-1-flash.peak.cachedInput")?.text,
+    ).toBe("$0.006");
+    // A null rate is never quoted as a number.
+    expect(
+      priceFigure("price.claude-opus-5.batch.cachedInput"),
+    ).toBeUndefined();
+    expect(priceFigure("price.muse-spark-1-3.tiers")?.text).toBe("0");
+    expect(priceFigure("price.nobody.standard.input")).toBeUndefined();
+  });
+
+  it("groups the roundup by release month with undated releases last", () => {
+    const roundup = postBySlug.get("frontier-release-roundup")!;
+    expect(roundup.kind).toBe("roundup");
+    if (roundup.kind !== "roundup") return;
+    const sections = roundupSections(roundup);
+    expect(sections.at(-1)?.title).toBe("Release date not confirmed");
+    expect(sections.flatMap((s) => s.releases)).toHaveLength(
+      roundup.releases.length,
+    );
+    expect(roundup.title).toMatch(/^Frontier releases, \w+–\w+ \d{4}$/);
+  });
+});
+
+describe("published documents agree with the snapshot", () => {
+  const read = (file: string) => readFileSync(resolve(file), "utf8");
+  const n = (value: number) => value.toLocaleString("en");
+
+  it("keeps the score-source totals in step with the imported collections", () => {
+    const doc = read("docs/SCORE_SOURCES.md");
+    const combined = doc
+      .split("\n")
+      .find((line) => line.startsWith("| Combined, model identities"))!
+      .split("|")
+      .map((cell) => cell.trim())
+      .filter(Boolean);
+    // Identities defined by the score collections themselves, before
+    // metadata-only release identities are added.
+    const collectionModels = new Set(
+      readdirSync(resolve("data/scores"))
+        .filter((f) => f.endsWith(".json") && f !== "release-metadata.json")
+        .flatMap((f) =>
+          (JSON.parse(read(`data/scores/${f}`)).models as { id: string }[]).map(
+            (m) => m.id,
+          ),
+        ),
+    );
+    expect(combined.slice(1)).toEqual([
+      String(collectionTotals.sources),
+      String(collectionModels.size),
+      String(collectionTotals.evaluations),
+      n(collectionTotals.cells),
+      n(collectionTotals.numeric),
+      n(collectionTotals.missing),
+    ]);
+    expect(doc).toContain(
+      `**${n(collectionTotals.cells)} observations from ${collectionTotals.sources} source reports`,
+    );
+    expect(doc).toContain(`for **${collectionTotals.models}** in total`);
+  });
+
+  it("keeps the visual guide's counts in step with the data", () => {
+    const doc = read("docs/KINETIC_DESIGN.md");
+    const known = frontierModels.filter((m) => m.releasedAt).length;
+    expect(doc).toContain(
+      `${n(collectionTotals.cells)} individual score cells; ${collectionTotals.missing} missing cells are hollow`,
+    );
+    expect(doc).toContain(
+      `${known} known model release dates and ${frontierModels.length - known} unknown`,
+    );
+    expect(doc).toContain(`retain all ${collectionTotals.sources} reports`);
   });
 });
