@@ -35,4 +35,19 @@ Results are recorded exactly as executed, in a 4-CPU Linux container with Node 2
 | `tests/e2e/journal.spec.ts` | 11 of 11 passed on the build before the final label and help changes. A twelfth case for the help dialog was added afterwards. |
 | First full browser run (3 workers, pre-final build) | Stopped at test 202 of 319. Every test in the files alphabetically before `pulse-buttons.spec.ts` passed, about 187 cases. Four `pulse-buttons` cases exceeded their 30 s or 120 s budgets while three Chromium workers software-rendered the Pulse canvases at a load average near 11. None failed an assertion. The run was stopped so the final build could be tested. |
 | Final build, general partition (3 workers) | **246 of 246 passed in 6.2 minutes.** These are the 19 spec files other than `homepage.spec.ts` and `pulse-*.spec.ts`, including the updated Journal (12 cases), shell navigation (37), dashboard, Overview, readability and review suites. |
-| Final build, Pulse and homepage partition (1 worker) | Running when this revision was written. Result recorded in the next revision. |
+| Final build, Pulse and homepage partition (1 worker) | **74 of 74 passed in 10.3 minutes**, including the four `pulse-buttons` cases that had exceeded their budgets under three-worker load. With the general partition, **all 320 cases in the suite passed against one build** (`index-0r6iUHak.js`, commit `1cfc7bd`). The Vercel preview of that commit served the same bundle hash. |
+| Follow-up commit `0eee0df` (one CSS aspect ratio) | Rebuilt. `npm test`: 265 passed. Typecheck passed. `journal.spec.ts`: 12 of 12 passed; it checks the Journal pages at 320, 375, 768 and 1440 px. |
+| Visual review | Journal front page, essays, roundup, Overview, Pulse studio and home were inspected at 375/390, 1024, 1440 and 1920 px, in both themes where colour changed. Figure chips and their evidence cards were inspected at 2× in both themes. |
+
+Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite tracked screenshots under `artifacts/`. Those rewrites were restored after each run and are not part of this change.
+
+## Known limitations
+
+- Read markers and series progress live in this browser's storage only, by design.
+- The Open Graph tags omit an image. `og:image` needs an absolute URL, and the repository does not record the production domain.
+- The Frontier Pulse story is unchanged apart from its hero label and the Journal card copy. On phones its tool row still scrolls sideways, as designed.
+- The main bundle still triggers Vite's size warning: 1,290 kB, up 59 kB, mostly essay text and Journal components.
+- `src/components/home/BlogHome.tsx` and `home.css` were already unused before this change. They were left in place; remove them in a separate change.
+- Several workspaces keep numbered uppercase section labels such as *01 / RESEARCH DIRECTORY*. They are consistent with each other but not with the sentence-case rule in the design system; this is a candidate for a separate pass.
+- Five files touched by one-line renames were not Prettier-formatted before this change. They were left as they were so the diff stays minimal.
+
