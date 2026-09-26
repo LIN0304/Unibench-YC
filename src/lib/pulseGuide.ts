@@ -74,7 +74,11 @@ export const chapterGuides: ChapterGuide[] = [
       { label: "Open the frontier registry", action: { tool: "frontier" } },
       { label: "Find evidence", action: { tool: "search" } },
     ],
-    articles: ["a-guided-tour-of-frontier-pulse", "start-here"],
+    articles: [
+      "the-field-chapter",
+      "a-guided-tour-of-frontier-pulse",
+      "start-here",
+    ],
     workspace: {
       label: "Open the Overview",
       view: "dashboard",
@@ -155,7 +159,7 @@ export const chapterGuides: ChapterGuide[] = [
       { label: "Inspect the selected cell", action: { tool: "inspect" } },
       { label: "Open the exact ledger", action: { tool: "ledger" } },
     ],
-    articles: ["how-to-read-a-benchmark-score", "trace-a-number-to-its-source"],
+    articles: ["the-context-chapter", "how-to-read-a-benchmark-score"],
     workspace: {
       label: "Open this cell in Model scores",
       view: "models",

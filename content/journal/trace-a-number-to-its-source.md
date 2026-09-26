@@ -4,8 +4,8 @@ dek: The Lineage chapter follows one cell back through four stages — publicati
 date: 2026-09-26
 category: methodology
 series: inside-pulse
-part: 4
-rank: 11
+part: 6
+rank: 13
 points:
   - Four identities travel with every cell — the source report, the model configuration, the evaluation and the original value with its conditions.
   - An evaluation takes its identity from the report that published it — {{fig:evaluations}} evaluation variants across {{fig:reports}} reports, never merged by name alone.

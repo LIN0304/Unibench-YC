@@ -28,6 +28,10 @@ test("the front page shows every post once and filters by category and search", 
   const path = page.getByRole("region", { name: "Start here" });
   await expect(path.locator(".jr-step")).toHaveCount(4);
   await expect(path).toContainText("0 of 4 read");
+  await expect(path.locator(".jr-kicker")).toHaveText("A four-part series");
+  const pulse = page.getByRole("region", { name: "Inside Frontier Pulse" });
+  await expect(pulse.locator(".jr-step")).toHaveCount(8);
+  await expect(pulse.locator(".jr-kicker")).toHaveText("An eight-part series");
   await expect(
     page.getByRole("region", { name: "Report desk" }).locator(".jr-row"),
   ).toHaveCount(fixtureSources.length - 1);
@@ -35,8 +39,8 @@ test("the front page shows every post once and filters by category and search", 
   const filters = page.getByRole("group", { name: "Filter posts by category" });
   await filters.getByRole("button", { name: /^Methodology/ }).click();
   await expect(page.locator(".jr-featured")).toHaveCount(0);
-  // Two repository documents and seven essays.
-  await expect(page.locator(".jr-card")).toHaveCount(9);
+  // Two repository documents and nine essays.
+  await expect(page.locator(".jr-card")).toHaveCount(11);
   await filters.getByRole("button", { name: /^Report digests/ }).click();
   await expect(page.locator(".jr-card")).toHaveCount(fixtureSources.length);
   await filters.getByRole("button", { name: /^All/ }).click();

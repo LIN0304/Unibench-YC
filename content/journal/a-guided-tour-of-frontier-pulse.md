@@ -33,14 +33,14 @@ One cell is always selected. The transport at the foot of the story names it —
 
 ## The eight chapters
 
-1. **00 · The field** — *Not a score. A system.* One mark per original cell. The Orbit, Sphere and Helix lenses rearrange the marks; as the page says, it is a “schematic arrangement,” not a measure of capability. The rail lists the newest of the registry’s {{fig:releases}} verified releases.
-2. **01 · Origins** — *Everything starts somewhere.* One column per report, one tile per original cell. Pick a report to follow its cells, or switch to the coverage landscape. [Part 2](journal:the-origins-chapter) reads the columns.
+1. **00 · The field** — *Not a score. A system.* One mark per original cell. The Orbit, Sphere and Helix lenses rearrange the marks; as the page says, it is a “schematic arrangement,” not a measure of capability. The rail lists the newest of the registry’s {{fig:releases}} verified releases. [Part 2](journal:the-field-chapter) explains what the field does and doesn’t encode.
+2. **01 · Origins** — *Everything starts somewhere.* One column per report, one tile per original cell. Pick a report to follow its cells, or switch to the coverage landscape. [Part 3](journal:the-origins-chapter) reads the columns.
 3. **02 · Absence** — *Read between the numbers.* {{fig:numeric}} cells carry a number and {{fig:missing}} do not. “Unknown is not zero. Not recorded is not a failure.” The [Start here](journal:missing-is-a-value) essay explains why the gaps stay.
-4. **03 · Context** — *Look closer. Then decide.* The report’s original matrix: every cell keeps its source, configuration and conditions. The protocol scanner compares two cells field by field.
-5. **04 · Compare** — *Beyond the leaderboard.* One evaluation, original values, drawn as bars, a spectrum or a distribution. “Change the view, not the facts.” [Part 3](journal:the-compare-chapter) explains each view.
-6. **05 · Lineage** — *A number is not enough.* The selected cell traced back through publication, configuration and evaluation. [Part 4](journal:trace-a-number-to-its-source) follows one cell all the way.
-7. **06 · Workflow** — *Intention into action.* A six-step task played as a local simulation, with no model calls. [Part 5](journal:the-workflow-chapter) explains why its verifier is separate.
-8. **07 · Scenario** — *Change the assumptions. See the consequences.* A what-if over recorded evidence. [Part 6](journal:what-a-scenario-can-tell-you) shows its arithmetic and its limits.
+4. **03 · Context** — *Look closer. Then decide.* The report’s original matrix: every cell keeps its source, configuration and conditions. The protocol scanner compares two cells field by field. [Part 4](journal:the-context-chapter) reads the matrix and the scanner.
+5. **04 · Compare** — *Beyond the leaderboard.* One evaluation, original values, drawn as bars, a spectrum or a distribution. “Change the view, not the facts.” [Part 5](journal:the-compare-chapter) explains each view.
+6. **05 · Lineage** — *A number is not enough.* The selected cell traced back through publication, configuration and evaluation. [Part 6](journal:trace-a-number-to-its-source) follows one cell all the way.
+7. **06 · Workflow** — *Intention into action.* A six-step task played as a local simulation, with no model calls. [Part 7](journal:the-workflow-chapter) explains why its verifier is separate.
+8. **07 · Scenario** — *Change the assumptions. See the consequences.* A what-if over recorded evidence. [Part 8](journal:what-a-scenario-can-tell-you) shows its arithmetic and its limits.
 
 ## Tools that travel with you
 

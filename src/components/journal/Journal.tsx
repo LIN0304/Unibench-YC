@@ -804,7 +804,11 @@ function SeriesPath({
   const done = posts.filter((p) => read.has(p.slug)).length;
   const next = posts.find((p) => !read.has(p.slug));
   const parts =
-    ["two", "three", "four", "five", "six"][posts.length - 2] ?? posts.length;
+    ["two", "three", "four", "five", "six", "seven", "eight"][
+      posts.length - 2
+    ] ?? posts.length;
+  // "An eight-part series", "a six-part series".
+  const article = /^(eight|eleven|8|11|18)\b/.test(String(parts)) ? "An" : "A";
   return (
     <section
       className={`jr-path jr-path-${id}`}
@@ -812,7 +816,9 @@ function SeriesPath({
     >
       <div className="jr-section-head">
         <div>
-          <span className="jr-kicker">A {parts}-part series</span>
+          <span className="jr-kicker">
+            {article} {parts}-part series
+          </span>
           <h2 id={`jr-path-${id}`}>{series.title}</h2>
           <p>{series.dek}</p>
         </div>

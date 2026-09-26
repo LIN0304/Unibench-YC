@@ -355,6 +355,40 @@ describe("journal registry", () => {
     expect(bins).toEqual([1, 1, 0, 1, 1]);
   });
 
+  it("works the Context essay's tint example from the snapshot", () => {
+    // the-context-chapter.md: tint places a cell within its own row. In the
+    // MiniMax M3 report, Claude Opus 4.7 is the highest BankerToolBench value
+    // (strongest tint) and the lowest BrowseComp value (faintest).
+    const row = (benchmarkId: string) =>
+      scoreObservations.filter(
+        (o) =>
+          o.sourceId === "minimax-m3" &&
+          o.benchmarkId === benchmarkId &&
+          o.value !== null,
+      );
+    const claude = (o: { id: string }) => o.id.endsWith("-claude-opus-4-7");
+    const banker = row("bankertoolbench-minimax-m3");
+    const browse = row("browsecomp-minimax-m3");
+    expect(banker).toHaveLength(4);
+    expect(browse).toHaveLength(4);
+    const top = Math.max(...banker.map((o) => o.value!));
+    const bottom = Math.min(...browse.map((o) => o.value!));
+    expect(banker.filter((o) => o.value === top).map(claude)).toEqual([true]);
+    expect(browse.filter((o) => o.value === bottom).map(claude)).toEqual([
+      true,
+    ]);
+    for (const benchmarkId of [
+      "bankertoolbench-minimax-m3",
+      "browsecomp-minimax-m3",
+    ])
+      expect(scoreBenchmarkById.get(benchmarkId)?.direction).toBe("higher");
+    // The report's grid is full: 10 evaluations by 4 configurations.
+    const cells = scoreObservations.filter((o) => o.sourceId === "minimax-m3");
+    expect(new Set(cells.map((o) => o.benchmarkId)).size).toBe(10);
+    expect(new Set(cells.map((o) => o.modelId)).size).toBe(4);
+    expect(cells).toHaveLength(40);
+  });
+
   it("quotes each report's own counts", () => {
     expect(resolveFigure("fig", "report.minimax-m3.cells")?.text).toBe(
       String(
@@ -375,7 +409,9 @@ describe("journal registry", () => {
     const chapterOf = (slug: string) =>
       postBySlug.get(slug)!.related.find((link) => link.view === "continuum")
         ?.hash;
+    expect(chapterOf("the-field-chapter")).toBe("#v=4&act=opening");
     expect(chapterOf("the-origins-chapter")).toBe("#v=4&act=origins");
+    expect(chapterOf("the-context-chapter")).toBe("#v=4&act=context");
     expect(chapterOf("the-compare-chapter")).toBe("#v=4&act=compare");
     expect(chapterOf("the-workflow-chapter")).toBe("#v=4&act=workflow");
     expect(chapterOf("trace-a-number-to-its-source")).toBe("#v=4&act=lineage");
@@ -410,10 +446,12 @@ describe("journal registry", () => {
     expect(briefs.map((p) => p.kind)).toEqual(["digest", "article"]);
     expect(path.map((p) => p.series?.part)).toEqual([1, 2, 3, 4]);
     // One part per chapter it covers, in the story's own order.
-    expect(pulse.map((p) => p.series?.part)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(pulse.map((p) => p.series?.part)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(pulse.map((p) => p.slug)).toEqual([
       "a-guided-tour-of-frontier-pulse",
+      "the-field-chapter",
       "the-origins-chapter",
+      "the-context-chapter",
       "the-compare-chapter",
       "trace-a-number-to-its-source",
       "the-workflow-chapter",

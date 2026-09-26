@@ -4,8 +4,8 @@ dek: Chapter 01 gives every source report a column of its original cells. What a
 date: 2026-09-26
 category: methodology
 series: inside-pulse
-part: 2
-rank: 9
+part: 3
+rank: 10
 points:
   - Every value starts in a publication. Each of the {{fig:reports}} source reports gets a column, and each tile in it is one original cell.
   - A column's height is how many cells were captured from its report — not the report's quality, and not how well its models did.

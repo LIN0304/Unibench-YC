@@ -602,6 +602,14 @@
     }
   }
   caseLabels();
+  // The release rail's own label says whether a release has cells in this
+  // snapshot ("36 evidence cells") or only a registry entry; rows with cells
+  // are marked so their label can carry the accent.
+  function markRail() {
+    for (const row of $$("#frontier-rail > button"))
+      row.dataset.evidence = /^\d/.test($("small", row)?.textContent.trim() || "") ? "cells" : "registry";
+  }
+  markRail();
   // The home page is Frontier Pulse; "Journal" names the article section.
   for (const label of $$(".hero .eyebrow > span:not([id]):not(.eyebrow-right)"))
     if (label.textContent.trim() === "UniBench research journal") label.textContent = "UniBench · Frontier Pulse";
@@ -615,7 +623,10 @@
     }
     if (!pending.size) return;
     requestAnimationFrame(() => {
-      for (const region of pending) caseLabels(region);
+      for (const region of pending) {
+        caseLabels(region);
+        if (region.id === "frontier-rail") markRail();
+      }
       pending.clear();
     });
   }).observe(document.body, { childList: true, subtree: true });
@@ -676,20 +687,24 @@
         `<a class="pj-dock-card" href="${route(view)}" target="_top"><span class="pj-dock-icon">${icon(paths, 18)}</span><b>${title}</b><span class="pj-dock-text">${text}</span><span class="pj-dock-go">${icon(ICON.arrowUpRight, 15)}</span></a>`,
     ).join("")}</div>`;
     finale.append(dock);
-    // The four-part guide to this story, in the Journal.
+    // The Journal's guide to this story, in story order (its series
+    // "Inside Frontier Pulse"; a unit test keeps the two lists in step).
     const SERIES = [
       ["a-guided-tour-of-frontier-pulse", "A guided tour of Frontier Pulse"],
+      ["the-field-chapter", "One mark, one original cell: the Field chapter"],
       ["the-origins-chapter", "Everything starts somewhere: the Origins chapter"],
+      ["the-context-chapter", "Same cell, different perspective: the Context chapter"],
       ["the-compare-chapter", "One evaluation, three views: the Compare chapter"],
       ["trace-a-number-to-its-source", "Trace a number to its source"],
       ["the-workflow-chapter", "Keep authority separate: the Workflow chapter"],
       ["what-a-scenario-can-tell-you", "What a scenario can — and can’t — tell you"],
     ];
     const parts = ["one", "two", "three", "four", "five", "six", "seven", "eight"][SERIES.length - 1] || SERIES.length;
+    const article = /^(eight|eleven|8|11|18)\b/.test(String(parts)) ? "An" : "A";
     const series = document.createElement("section");
     series.className = "pj-series";
     series.setAttribute("aria-labelledby", "pj-series-title");
-    series.innerHTML = `<div class="pj-dock-head"><h3 id="pj-series-title">Inside Frontier Pulse</h3><p>A ${parts}-part guide in the Journal: what each chapter shows, how its tools work, and what they cannot tell you.</p></div><ol class="pj-series-list" style="--parts:${SERIES.length}">${SERIES.map(
+    series.innerHTML = `<div class="pj-dock-head"><h3 id="pj-series-title">Inside Frontier Pulse</h3><p>${article} ${parts}-part guide in the Journal: what each chapter shows, how its tools work, and what they cannot tell you.</p></div><ol class="pj-series-list" style="--parts:${SERIES.length}">${SERIES.map(
       ([slug, title], i) =>
         `<li><a class="pj-series-card" href="${route("journal", { post: slug })}" target="_top" style="--part:${i + 1}"><span class="pj-series-part">Part ${i + 1} of ${SERIES.length}</span><b>${title}</b><span class="pj-dock-go">${icon(ICON.arrowUpRight, 15)}</span></a></li>`,
     ).join("")}</ol>`;

@@ -64,7 +64,7 @@ The Journal reads like a publication, not a file listing. Its front page shows e
 1. **The lead story** — the release roundup, regenerated from the release registry — beside two briefs: the newest report digest and the changelog.
 2. **Start here**, a four-part series with a progress meter. Parts a reader has finished are ticked; the next unread part is highlighted.
 3. **Essays and field notes**: essays written for the Journal and the repository's methodology documents.
-4. **Inside Frontier Pulse**, a six-part series in the story's own order: a guided tour, then the Origins, Compare, Lineage, Workflow and Scenario chapters. The story's last chapter ends with the same six parts.
+4. **Inside Frontier Pulse**, an eight-part series in the story's own order: a guided tour, then the Field, Origins, Context, Compare, Lineage, Workflow and Scenario chapters. Absence is read in *Missing is a value*, part of Start here. The story's last chapter ends with the same eight parts.
 5. **The report desk**: one compact row per remaining report digest, each with its cell cover.
 
 A category filter or a search replaces the front page with a single grid of matching posts. An article opens with its key points, cites live figures in its text, and ends with its series, the workspaces it points to and three related posts. *Copy link* and *Cite* sit in the byline; print hides the reading chrome. Reading progress marks a post as read in this browser only.

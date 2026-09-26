@@ -30,8 +30,6 @@
 }
 @media (min-width: 761px) and (max-width: 1100px) {
   .frontier-rail { top: 39vh; max-height: 21vh; overflow-y: auto; overscroll-behavior: contain; }
-  .frontier-rail > button { grid-template-columns: 36px minmax(0, 1fr); }
-  .frontier-rail > button small { display: none; }
   .frontier-rail-head { position: sticky; top: 0; background: var(--bg); z-index: 2; }
 }
 @media (min-width: 761px) and (min-height: 651px) {
@@ -58,13 +56,23 @@
 .hero-stats span { font-size: 10px; line-height: 1.5; max-width: 102px; }
 .provider-orbit { bottom: 84px; padding: 10px 0; background: var(--bg); border-top: 1px solid var(--line); }
 .provider-orbit button { min-height: 34px; font-size: 10px; }
-.frontier-rail { top: 182px; right: 6vw; width: clamp(240px, 26vw, 350px); gap: 0; background: color-mix(in srgb, var(--bg) 97%, transparent); padding: 16px 18px; border: 1px solid var(--line); max-height: 365px; overflow-y: auto; scrollbar-width: thin; }
+.frontier-rail { top: 182px; right: 6vw; width: clamp(240px, 26vw, 350px); gap: 0; background: color-mix(in srgb, var(--bg) 97%, transparent); padding: 16px 18px; border: 1px solid var(--line); max-height: 400px; overflow-y: auto; scrollbar-width: thin; }
 .frontier-rail-head { font-size: 10px; letter-spacing: .06em; padding-bottom: 12px; gap: 12px; }
 .frontier-rail-head button { font-size: 9px; min-height: 28px; white-space: nowrap; }
-.frontier-rail > button { min-height: 34px; padding: 8px 0; gap: 10px; grid-template-columns: 40px minmax(0,1fr); opacity: 1; transform: none; }
-.frontier-rail > button b { font-size: 12px; font-weight: 500; }
+.frontier-rail > button { min-height: 34px; padding: 8px 0; gap: 2px 10px; grid-template-columns: 40px minmax(0,1fr) auto; align-items: baseline; opacity: 1; transform: none; }
+.frontier-rail > button b { font-size: 12px; font-weight: 500; white-space: normal; overflow-wrap: break-word; }
 .frontier-rail > button span { font-size: 10px; }
-.frontier-rail > button small { display: none; }
+/* Each release says what the snapshot holds for it, in the story's own words
+   ("36 evidence cells", "registry only"): beside the name, or under it where
+   the rail is narrow. */
+.frontier-rail > button small { grid-column: 3; grid-row: 1; white-space: nowrap; text-align: right; letter-spacing: .02em; }
+/* Rows keep their own height: the studio's rail is size-contained, which
+   would otherwise hold every row to its minimum. */
+.frontier-rail { grid-auto-rows: max-content; }
+@media (max-width: 1100px) {
+  .frontier-rail > button { grid-template-columns: 36px minmax(0, 1fr); }
+  .frontier-rail > button small { grid-column: 2; grid-row: auto; text-align: left; }
+}
 .frontier-reactor { right: 35vw; bottom: 24vh; width: min(220px, 20vw); opacity: .58; }
 .eyebrow { font-size: 10px; letter-spacing: .08em; }
 .section-heading, .compact-heading { position: relative; z-index: 6; }
@@ -139,7 +147,7 @@ dialog::backdrop { background: #050805c9; backdrop-filter: blur(8px); }
   .frontier-rail { display: flex; top: auto; bottom: 76px; left: 25px; right: 25px; width: auto; max-height: 63px; padding: 0; border: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; }
   .frontier-rail-head { min-width: 116px; padding: 8px; font-size: 9px; }
   .frontier-rail > button { min-width: 175px; padding: 8px; }
-  .frontier-rail > button b { font-size: 11px; }
+  .frontier-rail > button b { font-size: 11px; white-space: nowrap; }
   .transport { left: 16px; right: 16px; gap: 7px; height: 61px; }
   .transport > span:nth-child(2) { width: auto; max-width: 75px; font-size: 9px; }
   .transport #inspect-button { min-width: 79px; max-width: 106px; font-size: 10px; margin-left: 0; padding: 6px; }
@@ -2299,8 +2307,12 @@ kbd,
   background: var(--mp-accent-soft);
   color: var(--accent);
 }
-.pulse-enhanced .frontier-rail > button span {
+.pulse-enhanced .frontier-rail > button span,
+.pulse-enhanced .frontier-rail > button small {
   color: var(--mp-subtle);
+}
+.pulse-enhanced .frontier-rail > button[data-evidence="cells"] small {
+  color: var(--accent);
 }
 .pulse-enhanced #frontier-reactor-core {
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
@@ -2600,7 +2612,7 @@ kbd,
 }
 .pj-series-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin: 18px 0 0;
   padding: 0;
@@ -2622,7 +2634,7 @@ kbd,
   box-shadow: var(--mp-shadow);
   transition: translate 260ms var(--pj-ease), border-color 180ms ease, background-color 180ms ease;
 }
-/* Where the part sits in the series: a four-step meter along the top. */
+/* Where the part sits in the series: a meter along the top, one step a part. */
 .pj-series-card::before {
   content: "";
   position: absolute;
@@ -3037,11 +3049,14 @@ body.cinematic:not(.read-mode) .section-heading h2 {
   translate: 0 0;
   transition: opacity 520ms var(--pj-ease), translate 620ms var(--pj-ease), border-color 180ms ease, background-color 180ms ease;
 }
+/* Two rows of four: each row sweeps left to right, the second a step behind. */
 .pj-series-list > li:nth-child(2) > .pj-series-card.is-in { transition-delay: 70ms; }
 .pj-series-list > li:nth-child(3) > .pj-series-card.is-in { transition-delay: 140ms; }
-.pj-series-list > li:nth-child(4) > .pj-series-card.is-in { transition-delay: 70ms; }
-.pj-series-list > li:nth-child(5) > .pj-series-card.is-in { transition-delay: 140ms; }
-.pj-series-list > li:nth-child(6) > .pj-series-card.is-in { transition-delay: 210ms; }
+.pj-series-list > li:nth-child(4) > .pj-series-card.is-in { transition-delay: 210ms; }
+.pj-series-list > li:nth-child(5) > .pj-series-card.is-in { transition-delay: 70ms; }
+.pj-series-list > li:nth-child(6) > .pj-series-card.is-in { transition-delay: 140ms; }
+.pj-series-list > li:nth-child(7) > .pj-series-card.is-in { transition-delay: 210ms; }
+.pj-series-list > li:nth-child(8) > .pj-series-card.is-in { transition-delay: 280ms; }
 .pj-series-list > li > .pj-series-card.is-in:hover {
   translate: 0 -2px;
   transition-delay: 0ms;
@@ -3602,7 +3617,7 @@ body.cinematic:not(.read-mode) .section-heading h2 {
     inset: auto;
     align-self: stretch;
     width: auto;
-    max-height: 365px;
+    max-height: 400px;
     margin: clamp(16px, 3.6vh, 40px) 0 18px;
     contain: size;
     overflow-y: auto;

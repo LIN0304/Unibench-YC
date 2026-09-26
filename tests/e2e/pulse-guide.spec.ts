@@ -283,7 +283,10 @@ for (const route of ["/", "/dashboard?view=continuum"]) {
     await page.goto(route);
     const frame = await frameOf(page);
     const cards = frame.locator(".panel.horizon .pj-series-card");
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(8);
+    await expect(frame.locator(".pj-series .pj-dock-head p")).toContainText(
+      "An eight-part guide in the Journal",
+    );
     await expect(cards.first()).toHaveAttribute(
       "href",
       "/dashboard?view=journal&post=a-guided-tour-of-frontier-pulse",
@@ -294,11 +297,11 @@ for (const route of ["/", "/dashboard?view=continuum"]) {
     await chapter(frame, 7);
     await cards.nth(1).scrollIntoViewIfNeeded();
     await cards.nth(1).click();
-    await expect(page).toHaveURL(/post=the-origins-chapter/);
+    await expect(page).toHaveURL(/post=the-field-chapter/);
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Everything starts somewhere: the Origins chapter",
+        name: "One mark, one original cell: the Field chapter",
       }),
     ).toBeVisible();
   });
