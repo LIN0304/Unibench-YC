@@ -145,6 +145,31 @@ Every quotation in the two new essays was checked against the story's source, an
 | Targeted browser specs | On the final build (`index-7YV0tBAt.js`): `pulse-guide.spec.ts` 8 of 8, including the ring; `journal.spec.ts` and `motion.spec.ts` 14 of 14. Earlier in the follow-up: `live-sources`, `dashboard` and `shell-navigation` 73 of 73. |
 | Full browser suite | On build `index-l0rqjtBq.js` (commit `fe6a189`): general partition **248 of 248** in 6.5 minutes. Pulse and homepage partition **91 of 92** in 11.7 minutes. The one failure was the new ring check: the run loaded it from the working tree while the build under test predated the ring, and it passes on the final build. After that run, the only changes were the ring and two one-sentence corrections to the new essays. |
 
+### Second follow-up: the Field and Context chapters, and the release rail
+
+Checking the chapter guide's notes against the story turned up one that was false. The guide says each release in the field's rail shows its evidence cells or *registry only*, but this integration layer had hidden that label from the start, leaving a list of names.
+
+| Change | Detail |
+| --- | --- |
+| Release rail | Each of the eight newest releases now shows the story's own label (*36 evidence cells*, *registry only*) beside its name, or under it where the rail is 1,100px wide or less. Labels of releases with cells carry the accent; six of the eight are registry only. The studio's rail is size-contained so a long list scrolls, and containment held every row to its 34px minimum, so a second line would have overlapped the next row. Rows now take their own height, and the rail may grow to 400px so the list fits at 1440×900. |
+| *Inside Frontier Pulse* in eight parts | Two new essays. *One mark, one original cell: the Field chapter* covers what decides a mark's position, the three lenses, the provider chips, the release rail and the labelled background layers. *Same cell, different perspective: the Context chapter* covers the original matrix, within-row tint and the protocol scanner's eleven recorded fields. The series now has one part per chapter, in story order, except Absence, which *Missing is a value* covers in Start here. The Journal and the story both lay the eight parts out four across. The series wording now takes its article from the count, so it reads "An eight-part series", not "A eight-part series". |
+| Chapter guide | Chapters 00 and 03 list their new essays first. |
+
+Every claim in the two essays was read from the story's code or its rendered page. Three were checked at run time:
+- The rail's labels.
+- The Context essay's tint example: in the MiniMax M3 report, Claude Opus 4.7 is the strongest BankerToolBench cell and the faintest BrowseComp cell.
+- The protocol scanner's opening comparison: six fields the same, two different and three not established, where the two conditions differ only in their "Source column" phrase.
+
+A unit test recomputes the tint example from the snapshot, and the new `tests/e2e/pulse-chapters.spec.ts` holds both examples to the story as it renders.
+
+| Check | Result |
+| --- | --- |
+| `npm test` (Vitest) | 280 passed across 15 files. The new case recomputes the Context essay's tint example from the snapshot; the series and chapter-link cases now cover eight parts. |
+| `npm run typecheck`, `npm run build` | Passed. Main chunk 1,352 kB, mostly the two essays. |
+| General partition (3 workers) | **248 of 248 passed in 6.3 minutes** on `index-CPcLGo_V.js`. The only change after that build was two wording corrections in the Field essay: the helix winds around an upright axis, and the layers key's quoted line is its closing note. |
+| Pulse and homepage partition, plus `journal.spec.ts` (1 worker) | **106 of 106 passed in 12.3 minutes** on the final build, `index-C2hQ18cT.js`. The run covered the homepage, eight Pulse spec files including the new `pulse-chapters.spec.ts`, and the Journal. |
+| Visual review | The rail at 1920, 1440, 1024 and 390px, on the home page and in the studio, in both themes; both essays, with every live figure resolved; the eight-part grids in the Journal and at the story's end. |
+
 Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite tracked screenshots under `artifacts/`. Those rewrites were restored after each run and are not part of this change.
 
 ## Known limitations
