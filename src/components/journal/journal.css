@@ -1037,6 +1037,12 @@
   aspect-ratio: 2 / 1;
   min-height: 0;
 }
+/* Stacked above the briefs, the lead art spans the page: keep it shorter. */
+@container journal (max-width: 979px) {
+  .jr-front .jr-featured-art {
+    aspect-ratio: 5 / 2;
+  }
+}
 .jr-briefs {
   display: grid;
   gap: 22px;

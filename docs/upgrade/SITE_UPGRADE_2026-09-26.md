@@ -34,4 +34,5 @@ Results are recorded exactly as executed, in a 4-CPU Linux container with Node 2
 | `npm run typecheck`, `npm run build` | Passed. Vite still warns about the main chunk: 1,290 kB (1,231 kB before). |
 | `tests/e2e/journal.spec.ts` | 11 of 11 passed on the build before the final label and help changes. A twelfth case for the help dialog was added afterwards. |
 | First full browser run (3 workers, pre-final build) | Stopped at test 202 of 319. Every test in the files alphabetically before `pulse-buttons.spec.ts` passed, about 187 cases. Four `pulse-buttons` cases exceeded their 30 s or 120 s budgets while three Chromium workers software-rendered the Pulse canvases at a load average near 11. None failed an assertion. The run was stopped so the final build could be tested. |
-| Final build | Browser results follow in the next revision of this record. |
+| Final build, general partition (3 workers) | **246 of 246 passed in 6.2 minutes.** These are the 19 spec files other than `homepage.spec.ts` and `pulse-*.spec.ts`, including the updated Journal (12 cases), shell navigation (37), dashboard, Overview, readability and review suites. |
+| Final build, Pulse and homepage partition (1 worker) | Running when this revision was written. Result recorded in the next revision. |
