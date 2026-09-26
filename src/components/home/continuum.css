@@ -39,6 +39,7 @@
 }
 .continuum-embedded .continuum-intro {
   position: absolute;
+  z-index: 5;
 }
 .continuum-intro {
   position: fixed;
@@ -146,13 +147,13 @@
   }
 }
 
-/* While a Frontier Pulse dialog is open in the studio, the dashboard's rail
-   and top bar sit behind the story's own backdrop; a click there closes the
-   dialog (ContinuumFrame). */
+/* While a Frontier Pulse dialog is open in the studio, the dashboard's rail,
+   top bar and chapter guide sit behind the story's own backdrop; a click there
+   closes the dialog (ContinuumFrame). */
 .app-shell.pulse-dialog-open .topbar {
   position: relative;
 }
-.app-shell.pulse-dialog-open :is(.icon-rail, .topbar)::after {
+.app-shell.pulse-dialog-open :is(.icon-rail, .topbar, .pg-dock)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -168,7 +169,612 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-shell.pulse-dialog-open :is(.icon-rail, .topbar)::after {
+  .app-shell.pulse-dialog-open :is(.icon-rail, .topbar, .pg-dock)::after {
     animation: none;
+  }
+}
+
+/* ==========================================================================
+   Chapter guide (PulseGuide). Beside the story from 1200px, over it below,
+   and a sheet on phones. It follows the chapter being read; each chapter's
+   notes arrive from the side the reader is moving towards.
+   ========================================================================== */
+.continuum-embedded {
+  --pg-width: clamp(300px, 23vw, 372px);
+  /* The story's own width decides where the guide goes (below). */
+  container: pulse-host / inline-size;
+  /* The drawer and sheet slide in from outside the story. */
+  overflow: clip;
+}
+.continuum-embedded.has-guide > .continuum-frame {
+  width: calc(100% - var(--pg-width));
+}
+.pg-dock {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--pg-width);
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  animation: pg-dock-in 460ms var(--ease-out) both;
+}
+.pg-scrim {
+  display: none;
+}
+.pulse-guide {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
+  color: var(--text);
+}
+.pulse-guide:focus {
+  outline: none;
+}
+
+/* Header: the same height as the studio bar beside it. */
+.pg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 52px;
+  padding: 0 10px 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+.pg-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--subtle);
+  font: 600 12px/1 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pg-live i {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.pg-live i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: pg-ping 2.6s ease-out infinite;
+}
+.pg-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--subtle);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    rotate 260ms var(--ease-out);
+}
+.pg-close:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+  rotate: 90deg;
+}
+
+/* Chapter rail: read chapters stay lit; the current one fills. */
+.pg-rail {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  padding: 10px 18px 2px;
+}
+.pg-rail button {
+  display: grid;
+  align-items: center;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+.pg-rail i {
+  position: relative;
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line-strong);
+  transition: scale 220ms var(--ease-out);
+}
+.pg-rail i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
+  scale: 0 1;
+  transition:
+    scale 520ms var(--ease-out),
+    opacity 320ms ease;
+}
+.pg-rail .is-past i::after {
+  scale: 1 1;
+  opacity: 0.42;
+}
+.pg-rail [aria-current="step"] i::after {
+  scale: 1 1;
+}
+.pg-rail button:hover i {
+  scale: 1 1.6;
+}
+.pg-rail button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.pg-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 18px 24px;
+  scrollbar-width: thin;
+}
+.pg-body > * {
+  --pg-from: 16px;
+  animation: pg-in 540ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+.pg-body[data-dir="prev"] > * {
+  --pg-from: -16px;
+}
+.pg-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--subtle);
+  font: 600 12.5px/1.2 var(--sans);
+}
+.pg-kicker span {
+  color: var(--accent);
+  font: 600 12px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.pulse-guide h2 {
+  margin: 8px 0 10px;
+  color: var(--text-strong);
+  font: 680 21px/1.22 var(--sans);
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.pg-summary {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.pg-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.pulse-guide h3 {
+  margin: 0 0 10px;
+  color: var(--subtle);
+  font: 620 11px/1.2 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pg-notes {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: pg-note;
+}
+.pg-notes li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  counter-increment: pg-note;
+}
+.pg-notes li::before {
+  content: counter(pg-note, decimal-leading-zero);
+  padding-top: 2px;
+  color: var(--accent);
+  font: 600 11px/1.5 var(--mono);
+}
+
+/* Live figures: each value counts up, and a meter draws under it. */
+.pg-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pg-figures li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 11px 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+.pg-figures li::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  transform-origin: left;
+  animation: pg-meter 900ms var(--ease-out) 260ms both;
+}
+.pg-figures li:nth-child(2)::after {
+  animation-delay: 340ms;
+}
+.pg-figures li:nth-child(3)::after {
+  animation-delay: 420ms;
+}
+.pg-figure-value {
+  color: var(--text-strong);
+  font: 680 20px/1.1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.pg-figures span {
+  color: var(--subtle);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* Things to try: each one drives the story beside it. */
+.pg-try {
+  display: grid;
+  gap: 8px;
+}
+.pg-try button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 11px;
+  align-items: center;
+  padding: 10px 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    translate 240ms var(--ease-out),
+    scale 120ms ease;
+}
+.pg-try-icon {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  transition:
+    scale 240ms var(--ease-spring),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.pg-try-label {
+  font: 600 13.5px/1.3 var(--sans);
+}
+.pg-try-hint {
+  color: var(--subtle);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.pg-try button:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  background: var(--surface-hover);
+  translate: 0 -1px;
+}
+.pg-try button:hover .pg-try-icon {
+  scale: 1.08;
+}
+.pg-try button:active {
+  scale: 0.985;
+}
+.pg-try button.is-done .pg-try-icon {
+  background: var(--positive-soft);
+  color: var(--positive);
+  animation: pg-pop 460ms var(--ease-spring) both;
+}
+.pg-try button.is-done::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--positive);
+  pointer-events: none;
+  animation: pg-flash 1.2s ease-out both;
+}
+.pg-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Further reading in the Journal. */
+.pg-reads {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pg-read {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  padding: 12px 38px 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 3px 0 0 var(--pill, var(--accent));
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    translate 240ms var(--ease-out);
+}
+.pg-read-kicker {
+  color: color-mix(in srgb, var(--pill, var(--accent)) 72%, var(--text-strong));
+  font: 600 11.5px/1.3 var(--sans);
+}
+.pg-read b {
+  color: var(--text-strong);
+  font: 620 14px/1.35 var(--sans);
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.pg-read-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--subtle);
+  font-size: 12px;
+}
+.pg-read-go {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: var(--subtle);
+  transition:
+    color 160ms ease,
+    translate 240ms var(--ease-out);
+}
+.pg-read:hover {
+  border-color: color-mix(in srgb, var(--pill, var(--accent)) 45%, var(--line));
+  background: var(--surface-hover);
+  translate: 0 -1px;
+}
+.pg-read:hover .pg-read-go {
+  color: var(--accent);
+  translate: 2px -2px;
+}
+
+.pg-workspace {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 13px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line));
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--text-strong);
+  font: 620 14px/1.3 var(--sans);
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    translate 240ms var(--ease-out);
+}
+.pg-workspace small {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--subtle);
+  font: 500 11.5px/1.2 var(--sans);
+}
+.pg-workspace svg {
+  flex: none;
+  color: var(--accent);
+  transition: translate 240ms var(--ease-out);
+}
+.pg-workspace:hover {
+  border-color: var(--accent);
+  translate: 0 -1px;
+}
+.pg-workspace:hover svg {
+  translate: 2px -2px;
+}
+
+/* Previous and next chapter. */
+.pg-foot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+.pg-foot button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-strong);
+  font: 600 13px/1.25 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.pg-foot button:last-child {
+  justify-content: flex-end;
+  text-align: right;
+}
+.pg-foot small {
+  display: block;
+  color: var(--subtle);
+  font: 500 11px/1.2 var(--sans);
+}
+.pg-foot svg {
+  flex: none;
+  color: var(--subtle);
+  transition: translate 220ms var(--ease-out);
+}
+.pg-foot button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+.pg-foot button:first-child:hover:not(:disabled) svg {
+  translate: -2px 0;
+}
+.pg-foot button:last-child:hover:not(:disabled) svg {
+  translate: 2px 0;
+}
+.pg-foot button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.pulse-guide :is(button, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Where docking would leave the story under 761px — its phone layout — the
+   guide covers the story instead, which keeps its full width. ContinuumFrame
+   uses the same width to decide whether an opened guide takes focus. */
+@container pulse-host (max-width: 1060px) {
+  .continuum-embedded.has-guide > .continuum-frame {
+    width: 100%;
+  }
+  .pg-scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: color-mix(in srgb, var(--bg) 58%, transparent);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    animation: pg-fade 260ms ease both;
+  }
+  .pg-dock {
+    z-index: 4;
+    width: min(380px, calc(100% - 48px));
+    box-shadow: var(--shadow);
+    animation-name: pg-drawer-in;
+  }
+}
+/* Phones: a sheet from the foot of the story. */
+@container pulse-host (max-width: 760px) {
+  .pg-dock {
+    top: auto;
+    left: 0;
+    width: auto;
+    height: min(82%, 680px);
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+    border-radius: 18px 18px 0 0;
+    animation-name: pg-sheet-in;
+  }
+  .pg-head {
+    height: 48px;
+  }
+}
+
+@keyframes pg-dock-in {
+  from {
+    opacity: 0;
+    translate: 20px 0;
+  }
+}
+@keyframes pg-drawer-in {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes pg-sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes pg-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pg-in {
+  from {
+    opacity: 0;
+    translate: var(--pg-from) 0;
+  }
+}
+@keyframes pg-meter {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes pg-pop {
+  40% {
+    scale: 1.18;
+  }
+}
+@keyframes pg-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pg-ping {
+  0% {
+    opacity: 0.7;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 2.8;
   }
 }

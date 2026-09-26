@@ -34,13 +34,16 @@ export type FigureView =
   | "frontier"
   | "live"
   | "reviews"
-  | "monitor";
+  | "monitor"
+  | "continuum";
 
 export interface FigureDestination {
   view: FigureView;
   /** Workspace name as the reader sees it in navigation. */
   label: string;
   params?: Record<string, string>;
+  /** A Frontier Pulse place (`#v=4&act=<chapter>`), for Pulse studio. */
+  hash?: string;
 }
 
 export interface LiveFigure {

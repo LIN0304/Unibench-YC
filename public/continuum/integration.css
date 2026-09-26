@@ -2592,6 +2592,77 @@ kbd,
   }
 }
 
+/* ---- …and in the Journal's four-part guide to it. ------------------------ */
+.pj-series {
+  margin-top: 28px;
+  padding: 24px 0 8px;
+  border-top: 1px solid var(--line);
+}
+.pj-series-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pj-series-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  height: 100%;
+  padding: 18px 42px 18px 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--fg);
+  text-decoration: none;
+  box-shadow: var(--mp-shadow);
+  transition: translate 260ms var(--pj-ease), border-color 180ms ease, background-color 180ms ease;
+}
+/* Where the part sits in the series: a four-step meter along the top. */
+.pj-series-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, var(--accent) calc(var(--part, 1) * 25%), var(--mp-line-strong) 0);
+}
+.pj-series-part {
+  color: var(--accent);
+  font: 600 12.5px/1.2 var(--sans);
+}
+.pj-series-card b {
+  color: var(--mp-strong);
+  font: 640 15.5px/1.35 var(--sans);
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.pj-series-card:hover {
+  translate: 0 -2px;
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: var(--mp-surface-strong);
+}
+.pj-series-card:hover .pj-dock-go {
+  color: var(--accent);
+  translate: 2px -2px;
+}
+@media (max-width: 1100px) {
+  .pj-series-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .pj-series-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---- Motion: arrivals settle in sequence; charts grow when they change. --- */
 @keyframes mp-rise {
   from {
@@ -2957,6 +3028,30 @@ body.cinematic:not(.read-mode) .section-heading h2 {
   translate: 0 -2px;
   transition-delay: 0ms;
 }
+.pj-series-card.pj-await {
+  opacity: 0;
+  translate: 0 14px;
+}
+.pj-series-card.pj-await.is-in {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 520ms var(--pj-ease), translate 620ms var(--pj-ease), border-color 180ms ease, background-color 180ms ease;
+}
+.pj-series-list > li:nth-child(2) > .pj-series-card.is-in { transition-delay: 70ms; }
+.pj-series-list > li:nth-child(3) > .pj-series-card.is-in { transition-delay: 140ms; }
+.pj-series-list > li:nth-child(4) > .pj-series-card.is-in { transition-delay: 210ms; }
+.pj-series-list > li > .pj-series-card.is-in:hover {
+  translate: 0 -2px;
+  transition-delay: 0ms;
+}
+.pj-series-card.is-in::before {
+  animation: pj-meter 900ms var(--pj-ease) 260ms both;
+}
+@keyframes pj-meter {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 420ms;
@@ -2965,17 +3060,23 @@ body.cinematic:not(.read-mode) .section-heading h2 {
 .pulse-enhanced[data-pj-motion="off"] :is(.hero-note .text-link span, .pj-chapter span) {
   animation: none;
 }
-.pulse-enhanced[data-pj-motion="off"] .pj-dock-card.pj-await {
+.pulse-enhanced[data-pj-motion="off"] :is(.pj-dock-card, .pj-series-card).pj-await {
   opacity: 1;
   translate: none;
+}
+.pulse-enhanced[data-pj-motion="off"] .pj-series-card::before {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .pulse-enhanced :is(.hero-note .text-link span, .pj-chapter span) {
     animation: none;
   }
-  .pj-dock-card.pj-await {
+  :is(.pj-dock-card, .pj-series-card).pj-await {
     opacity: 1;
     translate: none;
+  }
+  .pj-series-card::before {
+    animation: none;
   }
 }
 /* The reference pins this one control at 10px with !important. */
@@ -3234,6 +3335,19 @@ body.cinematic:not(.read-mode) .section-heading h2 {
   display: none;
 }
 
+/* The chapter guide's switch shows whether the guide is open. */
+.pulse-in-workspace .masthead nav > #pj-guide svg {
+  flex: none;
+}
+.pulse-in-workspace .masthead nav > #pj-guide[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: var(--mp-accent-soft);
+  color: var(--accent);
+}
+.pulse-in-workspace .masthead nav > #pj-guide:active {
+  scale: 0.97;
+}
+
 /* ---- Studio bar: stepper on the left, the story's tools on the right. ---- */
 @media (min-width: 761px) {
   .pulse-in-workspace .masthead {
@@ -3286,6 +3400,29 @@ body.cinematic:not(.read-mode) .section-heading h2 {
     background: var(--mp-accent-soft);
     color: var(--mp-strong);
     filter: none;
+  }
+  /* The chapter guide opens beside the story, so its switch sits last. */
+  .pulse-in-workspace .masthead nav > #pj-guide {
+    order: 9;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    min-height: 34px;
+    margin-left: 6px;
+    padding: 0 12px 0 10px;
+    border: 1px solid var(--mp-line-strong);
+    border-radius: var(--mp-radius-sm);
+    background: var(--surface);
+    color: var(--fg);
+    font: 560 13.5px/1 var(--sans);
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, scale 120ms ease;
+  }
+  .pulse-in-workspace .masthead nav > #pj-guide:hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+    background: var(--mp-accent-soft);
+    color: var(--mp-strong);
   }
 
   /* The chapter index becomes a stepper in the bar. */
@@ -3506,8 +3643,19 @@ body.cinematic:not(.read-mode) .section-heading h2 {
   }
 }
 
-/* Narrower panes: search keeps its icon, then chapter names yield to numbers. */
+/* Narrower panes (as with the chapter guide docked beside the story): search
+   and the guide keep their icons, then the tour its glyph, and chapter names
+   yield to numbers. Last, the door to Model scores goes; every chapter heading
+   and the guide carry it too. */
 @media (min-width: 761px) and (max-width: 1100px) {
+  .pulse-in-workspace .masthead nav > #pj-guide {
+    justify-content: center;
+    width: 34px;
+    padding: 0;
+  }
+  .pulse-in-workspace .masthead nav > #pj-guide span {
+    display: none;
+  }
   .pulse-in-workspace .masthead nav > #search-open {
     justify-content: center;
     width: 34px;
@@ -3523,10 +3671,21 @@ body.cinematic:not(.read-mode) .section-heading h2 {
   }
 }
 @media (min-width: 761px) and (max-width: 940px) {
+  .pulse-in-workspace .masthead nav > #tour-button {
+    justify-content: center;
+    width: 34px;
+    padding: 0;
+    font-size: 0;
+  }
   .pulse-in-workspace .side-index button[aria-current="true"] {
     padding-right: 9px;
   }
   .pulse-in-workspace .side-index button[aria-current="true"] .pulse-index-name {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 860px) {
+  .pulse-in-workspace .masthead nav > #legacy-link {
     display: none;
   }
 }
@@ -3558,7 +3717,9 @@ body.cinematic:not(.read-mode) .section-heading h2 {
   .pulse-in-workspace .masthead nav > #legacy-link { order: 4; }
   .pulse-in-workspace .masthead nav > #motion-open { order: 5; }
   .pulse-in-workspace .masthead nav > #tour-button { order: 6; }
-  .pulse-in-workspace .masthead nav > :is(#search-open, #notebook-open, #frontier-open, #legacy-link, #motion-open, #tour-button) {
+  /* Beside search, so the guide never hides at the scrolled end of the row. */
+  .pulse-in-workspace .masthead nav > #pj-guide { order: 1; }
+  .pulse-in-workspace .masthead nav > :is(#search-open, #notebook-open, #frontier-open, #legacy-link, #motion-open, #tour-button, #pj-guide) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -3571,10 +3732,13 @@ body.cinematic:not(.read-mode) .section-heading h2 {
     color: var(--fg);
     font: 540 13px/1 var(--sans);
   }
-  .pulse-in-workspace .masthead nav > :is(#search-open, #motion-open) {
+  .pulse-in-workspace .masthead nav > :is(#search-open, #motion-open, #pj-guide) {
     justify-content: center;
     width: 34px;
     padding: 0;
+  }
+  .pulse-in-workspace .masthead nav > #pj-guide span {
+    display: none;
   }
   .pulse-in-workspace .masthead nav > #search-open {
     font-size: 0;

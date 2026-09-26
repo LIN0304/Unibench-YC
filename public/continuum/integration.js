@@ -676,6 +676,21 @@
         `<a class="pj-dock-card" href="${route(view)}" target="_top"><span class="pj-dock-icon">${icon(paths, 18)}</span><b>${title}</b><span class="pj-dock-text">${text}</span><span class="pj-dock-go">${icon(ICON.arrowUpRight, 15)}</span></a>`,
     ).join("")}</div>`;
     finale.append(dock);
+    // The four-part guide to this story, in the Journal.
+    const SERIES = [
+      ["a-guided-tour-of-frontier-pulse", "A guided tour of Frontier Pulse"],
+      ["trace-a-number-to-its-source", "Trace a number to its source"],
+      ["what-a-scenario-can-tell-you", "What a scenario can — and can’t — tell you"],
+      ["the-workflow-chapter", "Keep authority separate: the Workflow chapter"],
+    ];
+    const series = document.createElement("section");
+    series.className = "pj-series";
+    series.setAttribute("aria-labelledby", "pj-series-title");
+    series.innerHTML = `<div class="pj-dock-head"><h3 id="pj-series-title">Inside Frontier Pulse</h3><p>A four-part guide in the Journal: what each chapter shows, how its tools work, and what they cannot tell you.</p></div><ol class="pj-series-list">${SERIES.map(
+      ([slug, title], i) =>
+        `<li><a class="pj-series-card" href="${route("journal", { post: slug })}" target="_top" style="--part:${i + 1}"><span class="pj-series-part">Part ${i + 1} of ${SERIES.length}</span><b>${title}</b><span class="pj-dock-go">${icon(ICON.arrowUpRight, 15)}</span></a></li>`,
+    ).join("")}</ol>`;
+    finale.append(series);
   }
 
   // Provider colours shared with the dashboard's charts.
@@ -747,7 +762,7 @@
   const names = ["The field", "Origins", "Absence", "Context", "Compare", "Lineage", "Workflow", "Scenario"];
 
   // The story's closing cards arrive as the reader reaches them.
-  const dockCards = $$(".pj-dock-card");
+  const dockCards = $$(".pj-dock-card, .pj-series-card");
   if ("IntersectionObserver" in window && dockCards.length) {
     const reveal = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -896,6 +911,19 @@
   // the dashboard owns the primary navigation.
   $(".masthead")?.before($(".side-index"));
   $(".masthead nav")?.setAttribute("aria-label", "Story tools");
+  // Chapter guide: the dashboard keeps a guide to each chapter beside the
+  // story. This button shows or hides it; the host reports which (ContinuumFrame).
+  const guideButton = document.createElement("button");
+  if (hosted) {
+    guideButton.id = "pj-guide";
+    guideButton.type = "button";
+    guideButton.title = "Chapter guide";
+    guideButton.setAttribute("aria-pressed", "false");
+    guideButton.innerHTML =
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg><span>Guide</span>';
+    guideButton.addEventListener("click", () => tell({ type: "unibench:guide-toggle" }));
+    $(".masthead nav")?.append(guideButton);
+  }
   steps.forEach((step, i) => step.style.setProperty("--pj-step", i));
   $$(".masthead nav > *").forEach((tool, i) => tool.style.setProperty("--pj-tool", i));
   function paintSteps() {
@@ -971,13 +999,63 @@
     reported = false;
     tell({ type: "unibench:pulse-dialog", open: false });
   });
+  // The guide may open these tools, and press only these controls, each in its
+  // own chapter. Workflow runs restart so every press plays the same way.
+  const OPENS = new Set(["frontier", "notebook", "search", "ledger", "sources", "paired", "inspect"]);
+  const restartRun = (fail) => () => {
+    $("#run-reset")?.click();
+    const gate = $("#run-fail");
+    if (gate) gate.checked = fail;
+  };
+  const PRESS = {
+    "lens-sphere": [0, '.lens-switch [data-lens="sphere"]'],
+    "origins-landscape": [1, '[data-origin-view="landscape"]'],
+    "absence-missing": [2, '.filter-row [data-kind="missing"]'],
+    "absence-numeric": [2, '.filter-row [data-kind="numeric"]'],
+    "context-scanner": [3, "#lab-show-scanner"],
+    "compare-spectrum": [4, '.chart-toolbar [data-chart="spectrum"]'],
+    "compare-distribution": [4, '.chart-toolbar [data-chart="distribution"]'],
+    "lineage-follow": [5, "#follow-trace"],
+    "workflow-play": [6, "#run-play", restartRun(false)],
+    "workflow-break": [6, "#run-play", restartRun(true)],
+    "scenario-lean": [7, '#scenario-studio [data-policy-preset="lean"]'],
+    "scenario-redundant": [7, '#scenario-studio [data-policy-preset="redundant"]'],
+  };
+  const validAct = (act) => Number.isInteger(act) && act >= 0 && act < steps.length;
+  function perform({ act, press, tool }) {
+    const control = typeof press === "string" && Object.hasOwn(PRESS, press) ? PRESS[press] : null;
+    const opens = typeof tool === "string" && OPENS.has(tool) ? tool : null;
+    if (!control && !opens) return;
+    const chapter = control ? control[0] : validAct(act) ? act : null;
+    if (dialog?.open) app.close();
+    if (chapter !== null && Number(app.getState().act) !== chapter) app.go(chapter);
+    // The chapter becomes interactive on the story's next frame.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (opens) {
+          app.open(opens);
+          return;
+        }
+        const [, selector, prepare] = control;
+        const target = $(selector);
+        if (!target) return;
+        prepare?.();
+        if (!target.disabled) target.click();
+      }),
+    );
+  }
   window.addEventListener("message", (event) => {
     if (event.origin !== location.origin || event.source !== window.parent) return;
     const { type, act } = event.data || {};
     if (type === "unibench:pulse-close" && dialog?.open) app.close();
-    if (type === "unibench:pulse-go" && Number.isInteger(act) && act >= 0 && act < steps.length) {
+    if (type === "unibench:pulse-go" && validAct(act)) {
       if (dialog?.open) app.close();
       app.go(act);
+    }
+    if (type === "unibench:pulse-do") perform(event.data);
+    if (type === "unibench:guide-state" && guideButton.isConnected) {
+      guideButton.setAttribute("aria-pressed", String(event.data.open === true));
+      if (event.data.focus === true) guideButton.focus({ preventScroll: true });
     }
   });
 

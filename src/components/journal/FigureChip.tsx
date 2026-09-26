@@ -8,7 +8,7 @@ import type { FigureKind } from "../../lib/markdown";
 export type OpenDestination = (to: FigureDestination) => void;
 
 export const hrefFor = (to: FigureDestination) =>
-  `/dashboard?${new URLSearchParams({ view: to.view, ...to.params })}`;
+  `/dashboard?${new URLSearchParams({ view: to.view, ...to.params })}${to.hash ?? ""}`;
 
 /** Plain left clicks stay in the app; modified clicks open a new tab. */
 export const inApp = (event: MouseEvent) =>

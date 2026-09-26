@@ -31,7 +31,11 @@ import {
   withFigures,
 } from "../src/lib/journalFigures";
 import { collectionTotals } from "../src/lib/overview";
-import { frontierModels } from "../src/lib/modelScores";
+import {
+  frontierModels,
+  scoreBenchmarkById,
+  scoreObservations,
+} from "../src/lib/modelScores";
 import { fixtureSources } from "./score-fixture";
 
 const essayFiles = readdirSync(resolve("content/journal")).filter((name) =>
@@ -299,14 +303,76 @@ describe("journal registry", () => {
     expect(destinationForHref("https://example.com")).toBeNull();
   });
 
+  it("works the Scenario essay's example from the snapshot", () => {
+    // what-a-scenario-can-tell-you.md: BankerToolBench in the MiniMax M3
+    // report; gate 35%, 12 work items, fan-out 2, one verification call, one
+    // retry, 8 s and $0.02 per call.
+    const cohort = scoreObservations.filter(
+      (o) =>
+        o.sourceId === "minimax-m3" &&
+        o.benchmarkId === "bankertoolbench-minimax-m3" &&
+        o.value !== null,
+    );
+    expect(cohort).toHaveLength(4);
+    expect(
+      scoreBenchmarkById.get("bankertoolbench-minimax-m3")?.direction,
+    ).toBe("higher");
+    const values = cohort.map((o) => o.value!);
+    const low = Math.min(...values);
+    const cutoff = low + 0.35 * (Math.max(...values) - low);
+    expect(cutoff.toFixed(1)).toBe("72.0");
+    const eligible = cohort.filter((o) => o.value! >= cutoff);
+    expect(eligible.map((o) => o.id).sort()).toEqual([
+      "minimax-m3-bankertoolbench-minimax-m3-claude-opus-4-7",
+      "minimax-m3-bankertoolbench-minimax-m3-minimax-m3",
+    ]);
+    const base = 12 * (Math.min(2, eligible.length) + 1);
+    const most = base * (1 + 1);
+    expect([base, most]).toEqual([36, 72]);
+    expect([base * 8, most * 8]).toEqual([288, 576]);
+    expect([base * 0.02, most * 0.02].map((usd) => usd.toFixed(2))).toEqual([
+      "0.72",
+      "1.44",
+    ]);
+  });
+
+  it("points each Inside Frontier Pulse part at its chapter", () => {
+    const chapterOf = (slug: string) =>
+      postBySlug.get(slug)!.related.find((link) => link.view === "continuum")
+        ?.hash;
+    expect(chapterOf("the-workflow-chapter")).toBe("#v=4&act=workflow");
+    expect(chapterOf("trace-a-number-to-its-source")).toBe("#v=4&act=lineage");
+    expect(chapterOf("what-a-scenario-can-tell-you")).toBe("#v=4&act=horizon");
+    expect(chapterOf("a-guided-tour-of-frontier-pulse")).toBeUndefined();
+  });
+
+  it("opens Pulse studio links on the chapter they name", () => {
+    expect(
+      destinationForHref("/dashboard?view=continuum#v=4&act=workflow"),
+    ).toEqual({
+      view: "continuum",
+      label: "continuum",
+      params: {},
+      hash: "#v=4&act=workflow",
+    });
+    // An unknown chapter, or a hash on another workspace, is dropped.
+    expect(
+      destinationForHref("/dashboard?view=continuum#v=4&act=nowhere"),
+    ).toEqual({ view: "continuum", label: "continuum", params: {} });
+    expect(
+      destinationForHref("/dashboard?view=models#v=4&act=workflow")?.hash,
+    ).toBeUndefined();
+  });
+
   it("lays out the front page with every post exactly once", () => {
-    const { lead, briefs, path, essays, desk } = journalFront();
-    const placed = [lead, ...briefs, ...path, ...essays, ...desk];
+    const { lead, briefs, path, pulse, essays, desk } = journalFront();
+    const placed = [lead, ...briefs, ...path, ...pulse, ...essays, ...desk];
     expect(placed).toHaveLength(journalPosts.length);
     expect(new Set(placed.map((p) => p.slug)).size).toBe(journalPosts.length);
     expect(lead.kind).toBe("roundup");
     expect(briefs.map((p) => p.kind)).toEqual(["digest", "article"]);
     expect(path.map((p) => p.series?.part)).toEqual([1, 2, 3, 4]);
+    expect(pulse.map((p) => p.series?.part)).toEqual([1, 2, 3, 4]);
   });
 
   it("builds a contiguous Start here series and relevant reading suggestions", () => {

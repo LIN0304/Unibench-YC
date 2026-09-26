@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Search,
 } from "lucide-react";
+import { CountValue } from "../CountValue";
 import { benchmarks, downloadFile, safeUrl } from "../../lib/catalog";
 import { liveRequest, priceLabel, sourceTime } from "../../lib/liveSources";
 import type {
@@ -540,7 +541,11 @@ export function LiveSources() {
           { value: failed, label: "FETCH ERRORS" },
         ].map((metric) => (
           <div key={metric.label}>
-            <strong>{status ? metric.value.toLocaleString("en") : "—"}</strong>
+            {status ? (
+              <CountValue as="strong" value={metric.value} />
+            ) : (
+              <strong>—</strong>
+            )}
             <span>{metric.label}</span>
           </div>
         ))}

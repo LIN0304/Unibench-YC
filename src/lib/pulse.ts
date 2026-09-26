@@ -37,6 +37,19 @@ export function chapterForHref(href: string) {
   return pulseChapters.find((c) => c.id === act) ?? null;
 }
 
+/** The chapter, report and cell a Frontier Pulse place (`#v=4&act=…`) names. */
+export function pulseHashState(hash: string) {
+  if (!hash.startsWith("#v=4&") || hash.length > 6000) return null;
+  const params = new URLSearchParams(hash.slice(1));
+  const chapter = pulseChapters.find((c) => c.id === params.get("act"));
+  if (!chapter) return null;
+  return {
+    chapter,
+    report: params.get("report") || null,
+    cell: params.get("cell") || null,
+  };
+}
+
 /** Where the journal integration saves the reader's place (same tab, same origin). */
 const SESSION_KEY = "unibench.pulse.workspace.v1";
 

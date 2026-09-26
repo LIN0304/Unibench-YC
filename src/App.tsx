@@ -76,6 +76,7 @@ import { CommandPalette } from "./components/CommandPalette";
 import type { PaletteAction } from "./components/CommandPalette";
 import {
   useScrollEdgeFades,
+  useScrollProgress,
   useScrollReveal,
   withViewTransition,
 } from "./lib/motion";
@@ -345,6 +346,8 @@ function ProductApp() {
   const [post, setPost] = useState(initialParams.get("post") || "");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
+  const [progressLine, setProgressLine] = useState<HTMLDivElement | null>(null);
+  const [pageHeader, setPageHeader] = useState<HTMLDivElement | null>(null);
   // The rail's journal link returns to the chapter the reader left, if any.
   const pulseHome = useMemo(() => `/${readPulsePlace()?.hash ?? ""}`, [view]);
   const [frontierVisited, setFrontierVisited] = useState(
@@ -501,6 +504,14 @@ function ProductApp() {
         for (const [key, value] of Object.entries(to.params!))
           params.set(key, value);
       });
+    // A Pulse studio chapter: the frame opens at the URL's hash. Set last,
+    // since writing the params replaces the whole URL.
+    if (to.hash)
+      history.replaceState(
+        null,
+        "",
+        `${location.pathname}${location.search}${to.hash}`,
+      );
   };
   const runPaletteAction = (action: PaletteAction) => {
     if (action.kind === "view") go(action.view as View);
@@ -608,6 +619,7 @@ function ProductApp() {
   }, [view, post]);
   useScrollReveal(mainElement, `${view}:${post}`);
   useScrollEdgeFades(mainElement, `${view}:${post}`);
+  useScrollProgress(progressLine, pageHeader, `${view}:${post}`);
   useEffect(() => {
     if (!mainElement) return;
     mainElement.classList.remove("view-enter");
@@ -722,6 +734,16 @@ function ProductApp() {
       <a className="skip-link" href="#main-content">
         Skip to benchmark workspace
       </a>
+      {/* A Journal article draws its own reading progress. */}
+      {!(view === "journal" && post) && (
+        <div
+          className="scroll-progress"
+          ref={setProgressLine}
+          aria-hidden="true"
+        >
+          <i />
+        </div>
+      )}
       <nav className="icon-rail" aria-label="Workspace navigation">
         <a className="rail-brand" aria-label="UniBench home" href="/">
           <span className="brand-glyph" aria-hidden="true">
@@ -1106,7 +1128,7 @@ function ProductApp() {
             data-workspace={view}
           >
             {view !== "journal" && (
-              <div className="page-header">
+              <div className="page-header" ref={setPageHeader}>
                 <div>
                   <h1 className="page-title" ref={pageTitleRef} tabIndex={-1}>
                     {viewTitles[view][0]}
@@ -1708,7 +1730,13 @@ function ProductApp() {
                 </div>
               </>
             )}
-            {view === "continuum" && <ContinuumFrame embedded />}
+            {view === "continuum" && (
+              <ContinuumFrame
+                embedded
+                onOpenPost={openPost}
+                onOpen={openDestination}
+              />
+            )}
             {view === "reviews" && <ReviewWorkspace />}
             {view === "live" && <LiveSources />}
             {frontierVisited && (

@@ -29,6 +29,7 @@ import {
 } from "../../lib/journal";
 import type {
   ArticlePost,
+  SeriesId,
   JournalCategory,
   JournalLink,
   JournalPost,
@@ -314,10 +315,7 @@ function JournalFront({
   read: Set<string>;
   onOpenPost: (slug: string) => void;
 }) {
-  const { lead, briefs, path, essays, desk } = useMemo(journalFront, []);
-  const series = journalSeries["start-here"];
-  const done = path.filter((p) => read.has(p.slug)).length;
-  const next = path.find((p) => !read.has(p.slug));
+  const { lead, briefs, path, pulse, essays, desk } = useMemo(journalFront, []);
   return (
     <>
       <section className="jr-front" aria-label="Lead stories">
@@ -362,49 +360,12 @@ function JournalFront({
         </div>
       </section>
 
-      <section className="jr-path" aria-labelledby="jr-path-title">
-        <div className="jr-section-head">
-          <div>
-            <span className="jr-kicker">A four-part series</span>
-            <h2 id="jr-path-title">{series.title}</h2>
-            <p>{series.dek}</p>
-          </div>
-          <span className="jr-path-progress" aria-live="polite">
-            <span
-              className="jr-path-meter"
-              aria-hidden="true"
-              style={{ "--done": done / path.length } as CSSProperties}
-            />
-            {done === path.length
-              ? "Series complete"
-              : `${done} of ${path.length} read`}
-          </span>
-        </div>
-        <ol className="jr-steps">
-          {path.map((post, i) => (
-            <li key={post.slug}>
-              <PostLink
-                post={post}
-                className={`jr-step ${read.has(post.slug) ? "is-read" : ""} ${post === next ? "is-next" : ""}`}
-                onOpenPost={onOpenPost}
-              >
-                <span className="jr-step-n" aria-hidden="true">
-                  {read.has(post.slug) ? (
-                    <Check size={16} />
-                  ) : (
-                    String(i + 1).padStart(2, "0")
-                  )}
-                </span>
-                <span className="jr-step-body">
-                  <h3>{post.title}</h3>
-                  <p>{post.dek}</p>
-                  <PostMeta post={post} read={read.has(post.slug)} />
-                </span>
-              </PostLink>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <SeriesPath
+        id="start-here"
+        posts={path}
+        read={read}
+        onOpenPost={onOpenPost}
+      />
 
       <section className="jr-essays" aria-labelledby="jr-essays-title">
         <div className="jr-section-head">
@@ -431,6 +392,13 @@ function JournalFront({
           ))}
         </ul>
       </section>
+
+      <SeriesPath
+        id="inside-pulse"
+        posts={pulse}
+        read={read}
+        onOpenPost={onOpenPost}
+      />
 
       <section className="jr-desk" aria-labelledby="jr-desk-title">
         <div className="jr-section-head">
@@ -736,7 +704,13 @@ function JournalArticle({
                       onClick={() =>
                         post.kind === "digest" && link.view === "models"
                           ? onOpenSource(post.summary.source.id)
-                          : onNavigate(link.view)
+                          : link.hash
+                            ? onOpen({
+                                view: link.view,
+                                label: link.label,
+                                hash: link.hash,
+                              })
+                            : onNavigate(link.view)
                       }
                     >
                       {link.label} <ArrowUpRight size={15} aria-hidden="true" />
@@ -811,6 +785,73 @@ function JournalArticle({
         )}
       </nav>
     </div>
+  );
+}
+
+/** A numbered series with read progress; the next unread part is marked. */
+function SeriesPath({
+  id,
+  posts,
+  read,
+  onOpenPost,
+}: {
+  id: SeriesId;
+  posts: ArticlePost[];
+  read: Set<string>;
+  onOpenPost: (slug: string) => void;
+}) {
+  const series = journalSeries[id];
+  const done = posts.filter((p) => read.has(p.slug)).length;
+  const next = posts.find((p) => !read.has(p.slug));
+  const parts =
+    ["two", "three", "four", "five", "six"][posts.length - 2] ?? posts.length;
+  return (
+    <section
+      className={`jr-path jr-path-${id}`}
+      aria-labelledby={`jr-path-${id}`}
+    >
+      <div className="jr-section-head">
+        <div>
+          <span className="jr-kicker">A {parts}-part series</span>
+          <h2 id={`jr-path-${id}`}>{series.title}</h2>
+          <p>{series.dek}</p>
+        </div>
+        <span className="jr-path-progress" aria-live="polite">
+          <span
+            className="jr-path-meter"
+            aria-hidden="true"
+            style={{ "--done": done / posts.length } as CSSProperties}
+          />
+          {done === posts.length
+            ? "Series complete"
+            : `${done} of ${posts.length} read`}
+        </span>
+      </div>
+      <ol className="jr-steps">
+        {posts.map((post, i) => (
+          <li key={post.slug}>
+            <PostLink
+              post={post}
+              className={`jr-step ${read.has(post.slug) ? "is-read" : ""} ${post === next ? "is-next" : ""}`}
+              onOpenPost={onOpenPost}
+            >
+              <span className="jr-step-n" aria-hidden="true">
+                {read.has(post.slug) ? (
+                  <Check size={16} />
+                ) : (
+                  String(i + 1).padStart(2, "0")
+                )}
+              </span>
+              <span className="jr-step-body">
+                <h3>{post.title}</h3>
+                <p>{post.dek}</p>
+                <PostMeta post={post} read={read.has(post.slug)} />
+              </span>
+            </PostLink>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 

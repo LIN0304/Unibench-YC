@@ -74,53 +74,168 @@ export function useCountUp(value: number, duration = 900) {
   return [ref, shown] as const;
 }
 
-const REVEAL_SELECTOR = [
-  ".panel",
-  ".evidence-strata",
-  ".kinetic-observatory",
-  ".stats-strip",
-  ".ov-row",
-  ".ov-shortcuts",
-  ".jr-featured",
-  ".jr-grid > li",
-].join(",");
+/** How a block arrives; each has its keyframes in motion.css. */
+export type Reveal =
+  | "rise"
+  | "lift"
+  | "wipe"
+  | "left"
+  | "right"
+  | "zoom"
+  | "cascade"
+  | "fade";
 
 /**
- * Staggers sections into view as they scroll in. Elements are only hidden once
- * JS has marked them pending, so content never disappears if this fails.
+ * Scroll choreography, first match wins: figures lift, headings wipe up,
+ * paired columns slide in from their own side, covers and diagrams settle,
+ * collections cascade and everything else rises. Blocks holding a slider
+ * only fade. Frontier lab runs its own section reveals and is left to them.
+ */
+export const CHOREOGRAPHY: [selector: string, reveal: Reveal][] = [
+  [
+    ".ov-kpis > *, .stats-strip > *, .fl-evidence-totals > *, .live-metrics > *, .evidence-metrics > *, .rv-inventory > *, .jr-points, .jr-note, .jr-callout",
+    "lift",
+  ],
+  [
+    ".live-section-heading, .jr-section-head, .model-directory-heading, .strata-header, .comparison-heading, .release-chart-panel > .panel-header, .ov-card-head, .jr-masthead, .jr-prose > h2, .jr-roundup h2, .jr-more > h2",
+    "wipe",
+  ],
+  [
+    ".ov-row > :first-child, .evidence-two-col > :first-child, .strata-workspace > :first-child, .rv-layout > :first-child, .observatory-layout > :first-child, .jr-pull",
+    "left",
+  ],
+  [
+    ".ov-row > :last-child, .evidence-two-col > :last-child, .strata-workspace > :last-child, .rv-layout > :last-child, .observatory-layout > :last-child",
+    "right",
+  ],
+  [
+    ".jr-featured-art, .jr-banner, .jr-table, .obs-instrument, .protocol-flow, .ontology-diagram, .comparison-empty, .live-connection",
+    "zoom",
+  ],
+  [
+    ".jr-grid > li, .jr-steps > li, .jr-desk-list > li, .jr-releases > li, .ov-journal-grid > li, .ov-shortcuts > *, .model-directory-grid > *, .ontology-domain-grid > *, .facet-grid > *, .sources-grid > *, .release-selector > *, .release-bars > *, .release-source-cards > *, .live-price-list > *, .prose-panel > details, .rv-records > *",
+    "cascade",
+  ],
+  [
+    ".panel, .evidence-strata, .timeline-v2, .live-intro, .live-control-room, .rv-intro, .rv-legend, .rv-featured, .mission-command, .mission-flight, .data-notice, .view-intro, .jr-front, .jr-path, .jr-essays, .jr-desk, .jr-featured, .jr-toolbar, .jr-article-head, .jr-prose > :is(ul, ol), .jr-series, .jr-related, .jr-pager",
+    "rise",
+  ],
+];
+
+const SKIP = ".frontier-lab, .continuum-host";
+/** A block holding a slider only fades in, so a handle never moves under the pointer. */
+const STILL = 'input[type="range"], [role="slider"]';
+
+/**
+ * Plays the choreography for a view. Blocks already on screen play their
+ * motion once as the page arrives (top-level sections keep .view-enter);
+ * the rest wait, hidden, and play it as they scroll in, cascading when
+ * several arrive together. Elements are only hidden once JS has marked them
+ * pending, so content never disappears if this fails, and reduced motion
+ * skips all of it.
  */
 export function useScrollReveal(root: HTMLElement | null, key: string) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (
       !root ||
       prefersReducedMotion() ||
       typeof IntersectionObserver === "undefined"
     )
       return;
-    const targets = [
-      ...root.querySelectorAll<HTMLElement>(REVEAL_SELECTOR),
-    ].filter((el) => !el.parentElement?.closest(REVEAL_SELECTOR));
-    const viewport = window.innerHeight;
-    const pending = targets.filter(
-      (el) => el.getBoundingClientRect().top > viewport * 0.92,
+    const seen = new Set<Element>();
+    const targets: HTMLElement[] = [];
+    for (const [selector, reveal] of CHOREOGRAPHY)
+      for (const el of root.querySelectorAll<HTMLElement>(selector)) {
+        if (seen.has(el) || el.closest(SKIP)) continue;
+        seen.add(el);
+        el.dataset.reveal =
+          el.matches(STILL) || el.querySelector(STILL) ? "fade" : reveal;
+        targets.push(el);
+      }
+    targets.sort((a, b) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
     );
-    pending.forEach((el) => el.classList.add("reveal-pending"));
+    const play = (el: HTMLElement, delay: number) => {
+      el.style.setProperty("--reveal-delay", `${delay}ms`);
+      el.classList.remove("reveal-pending");
+      el.classList.add("reveal-in");
+    };
+    const fold = window.innerHeight * 0.92;
+    const pending: HTMLElement[] = [];
+    let arriving = 0;
+    for (const el of targets) {
+      const box = el.getBoundingClientRect();
+      if (!box.width && !box.height) continue;
+      if (box.top > fold) {
+        el.classList.add("reveal-pending");
+        pending.push(el);
+      } else if (el.parentElement !== root) {
+        play(el, 90 + Math.min(arriving++, 10) * 55);
+      }
+    }
     const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("reveal-in");
-          entry.target.classList.remove("reveal-pending");
+      (entries) => {
+        let batch = 0;
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
           observer.unobserve(entry.target);
-        }),
+          play(entry.target as HTMLElement, Math.min(batch++, 8) * 70);
+        }
+      },
       { rootMargin: "0px 0px -8% 0px" },
     );
     pending.forEach((el) => observer.observe(el));
     return () => {
       observer.disconnect();
-      pending.forEach((el) => el.classList.remove("reveal-pending"));
+      for (const el of targets) {
+        el.classList.remove("reveal-pending", "reveal-in");
+        el.style.removeProperty("--reveal-delay");
+        delete el.dataset.reveal;
+      }
     };
   }, [root, key]);
+}
+
+/**
+ * Scroll-linked page motion: `--scroll-progress` (0–1) on the progress line
+ * and `--header-scroll` (px scrolled, capped) on the page header, which
+ * recedes as the reader moves into the content. Both only move with the
+ * scroll itself; motion.css ignores the header value under reduced motion.
+ */
+export function useScrollProgress(
+  line: HTMLElement | null,
+  header: HTMLElement | null,
+  key: string,
+) {
+  useEffect(() => {
+    if (!line) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = room > 8 ? Math.min(1, window.scrollY / room) : 0;
+      line.style.setProperty("--scroll-progress", progress.toFixed(4));
+      line.classList.toggle("is-scrollable", room > 8);
+      header?.style.setProperty(
+        "--header-scroll",
+        String(Math.min(240, Math.max(0, window.scrollY))),
+      );
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    const resize = new ResizeObserver(schedule);
+    resize.observe(document.body);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      resize.disconnect();
+    };
+  }, [line, header, key]);
 }
 
 const EDGE_SELECTOR = ".strata-scroll, .provider-filter-rail, .view-tabs";

@@ -1,0 +1,362 @@
+/* ==========================================================================
+   Motion layer — loaded last.
+   1. Scroll choreography: each kind of block arrives in its own way
+      (useScrollReveal marks blocks and plays them; see CHOREOGRAPHY).
+   2. Chart and diagram motion: bars sweep, columns rise, points pop, paths
+      draw, steps arrive in sequence; bars glide when their values change.
+   3. Scroll-linked motion: a progress line and a receding page header.
+   Every rule here is motion only. Without JS, or under reduced motion
+   (readability.css removes every animation and transition), each page
+   renders complete and still. Arrival motion uses clip-path and the
+   individual transform properties, never width or height, so layout sizes
+   stay true while it plays; blocks holding a slider only fade, so nothing
+   moves under the pointer.
+   ========================================================================== */
+
+/* ---- 1. Scroll choreography ------------------------------------------- */
+.reveal-pending[data-reveal] {
+  opacity: 0;
+}
+.reveal-pending:is([data-reveal="rise"], [data-reveal="cascade"]) {
+  transform: translateY(18px);
+}
+.reveal-pending[data-reveal="lift"] {
+  transform: translateY(10px) scale(0.95);
+}
+.reveal-pending[data-reveal="left"] {
+  transform: translateX(-32px);
+}
+.reveal-pending[data-reveal="right"] {
+  transform: translateX(32px);
+}
+.reveal-pending[data-reveal="zoom"] {
+  transform: scale(1.04);
+}
+.reveal-pending[data-reveal="wipe"] {
+  transform: translateY(14px);
+  clip-path: inset(100% 0 0 0);
+}
+.reveal-in[data-reveal] {
+  animation-duration: 640ms;
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: backwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+.reveal-in:is([data-reveal="rise"], [data-reveal="cascade"]) {
+  animation-name: mo-rise;
+}
+.reveal-in[data-reveal="cascade"] {
+  animation-duration: 560ms;
+}
+.reveal-in[data-reveal="lift"] {
+  animation-name: mo-lift;
+  animation-duration: 720ms;
+  animation-timing-function: var(--ease-spring);
+}
+.reveal-in[data-reveal="left"] {
+  animation-name: mo-from-left;
+  animation-duration: 760ms;
+}
+.reveal-in[data-reveal="right"] {
+  animation-name: mo-from-right;
+  animation-duration: 760ms;
+}
+.reveal-in[data-reveal="zoom"] {
+  animation-name: mo-zoom;
+  animation-duration: 1000ms;
+}
+.reveal-in[data-reveal="wipe"] {
+  animation-name: mo-wipe;
+  animation-duration: 760ms;
+}
+.reveal-in[data-reveal="fade"] {
+  animation-name: mo-fade;
+  animation-duration: 520ms;
+}
+@keyframes mo-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes mo-lift {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+}
+@keyframes mo-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+@keyframes mo-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@keyframes mo-zoom {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+    filter: blur(6px);
+  }
+}
+/* Text rises out of its own baseline, as if from behind a mask. */
+@keyframes mo-wipe {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    clip-path: inset(100% 0 0 0);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* On one column, sideways entrances read as a zigzag; blocks rise instead. */
+@media (max-width: 760px) {
+  .reveal-pending:is([data-reveal="left"], [data-reveal="right"]) {
+    transform: translateY(18px);
+  }
+  .reveal-in:is([data-reveal="left"], [data-reveal="right"]) {
+    animation-name: mo-rise;
+  }
+}
+
+/* ---- 2. Charts: bars sweep, columns rise, points pop ------------------ */
+@keyframes mo-sweep-x {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes mo-sweep-y {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes mo-pop {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+  70% {
+    scale: 1.25;
+  }
+}
+@keyframes mo-step {
+  from {
+    opacity: 0;
+    translate: -12px 0;
+  }
+}
+@keyframes mo-drop {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes mo-draw-short {
+  from {
+    stroke-dasharray: 26;
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dasharray: 26;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes mo-draw-long {
+  from {
+    stroke-dasharray: 460;
+    stroke-dashoffset: 460;
+  }
+  to {
+    stroke-dasharray: 460;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Catalog bars, domain bars and publication density. */
+:is(.mini-bar-track > span, .report-count-bar) {
+  animation: mo-sweep-x 900ms var(--ease-out) backwards 120ms;
+}
+.timeline-v2-density {
+  animation: mo-sweep-x 1200ms var(--ease-out) backwards 160ms;
+}
+.timeline-v2-event-dot {
+  animation: mo-pop 560ms var(--ease-spring) backwards 520ms;
+}
+.rv-dot {
+  animation: mo-pop 520ms var(--ease-spring) backwards 200ms;
+}
+.obs-domain-band > button {
+  animation: mo-drop 460ms var(--ease-out) backwards;
+}
+.obs-domain-band > button:nth-child(2) {
+  animation-delay: 30ms;
+}
+.obs-domain-band > button:nth-child(3) {
+  animation-delay: 60ms;
+}
+.obs-domain-band > button:nth-child(4) {
+  animation-delay: 90ms;
+}
+.obs-domain-band > button:nth-child(5) {
+  animation-delay: 120ms;
+}
+.obs-domain-band > button:nth-child(6) {
+  animation-delay: 150ms;
+}
+.obs-domain-band > button:nth-child(7) {
+  animation-delay: 180ms;
+}
+.obs-domain-band > button:nth-child(8) {
+  animation-delay: 210ms;
+}
+.obs-domain-band > button:nth-child(n + 9) {
+  animation-delay: 240ms;
+}
+
+/* Values that change glide to their new size instead of jumping. */
+:is(
+  .mention-bar,
+  .release-bar-fill,
+  .mini-bar-track > span,
+  .report-count-bar
+) {
+  transition:
+    width 700ms var(--ease-out),
+    background-color 300ms ease;
+}
+.timeline-v2-density > span {
+  transition:
+    height 600ms var(--ease-out),
+    background-color 300ms ease;
+}
+
+/* ---- Diagrams: steps arrive in order, connectors draw ------------------ */
+:is(.protocol-flow, .ontology-diagram) > :not(svg) {
+  animation: mo-step 620ms var(--ease-out) backwards;
+}
+:is(.protocol-flow, .ontology-diagram) > :not(svg):nth-of-type(2) {
+  animation-delay: 240ms;
+}
+:is(.protocol-flow, .ontology-diagram) > :not(svg):nth-of-type(3) {
+  animation-delay: 480ms;
+}
+:is(.protocol-flow, .ontology-diagram) > :not(svg):nth-of-type(n + 4) {
+  animation-delay: 720ms;
+}
+:is(.protocol-flow, .ontology-diagram) > svg path {
+  animation: mo-draw-short 460ms var(--ease-out) backwards 140ms;
+}
+:is(.protocol-flow, .ontology-diagram) > svg:nth-of-type(2) path {
+  animation-delay: 380ms;
+}
+:is(.protocol-flow, .ontology-diagram) > svg:nth-of-type(n + 3) path {
+  animation-delay: 620ms;
+}
+
+/* Agent monitor: the plan draws itself — dependencies first, then steps. */
+.dag-edge:not(.running) > path {
+  animation: mo-draw-long 1100ms var(--ease-out) backwards 200ms;
+}
+.dag-edge:nth-child(2n):not(.running) > path {
+  animation-delay: 320ms;
+}
+.dag-edge:nth-child(3n):not(.running) > path {
+  animation-delay: 440ms;
+}
+.dag-node.queued {
+  animation: mo-node 560ms var(--ease-spring) backwards;
+}
+.dag-node.queued:nth-of-type(2) {
+  animation-delay: 60ms;
+}
+.dag-node.queued:nth-of-type(3) {
+  animation-delay: 120ms;
+}
+.dag-node.queued:nth-of-type(4) {
+  animation-delay: 180ms;
+}
+.dag-node.queued:nth-of-type(5) {
+  animation-delay: 240ms;
+}
+.dag-node.queued:nth-of-type(6) {
+  animation-delay: 300ms;
+}
+.dag-node.queued:nth-of-type(7) {
+  animation-delay: 360ms;
+}
+.dag-node.queued:nth-of-type(n + 8) {
+  animation-delay: 420ms;
+}
+@keyframes mo-node {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+/* ---- Journal articles: headings wipe, points and lists cascade -------- */
+.jr-prose > :is(ul, ol) > li {
+  animation: mo-step 520ms var(--ease-out) backwards;
+}
+.jr-prose > :is(ul, ol) > li:nth-child(2) {
+  animation-delay: 70ms;
+}
+.jr-prose > :is(ul, ol) > li:nth-child(3) {
+  animation-delay: 140ms;
+}
+.jr-prose > :is(ul, ol) > li:nth-child(n + 4) {
+  animation-delay: 210ms;
+}
+
+/* ---- 3. Scroll-linked motion ------------------------------------------ */
+.scroll-progress {
+  position: fixed;
+  z-index: 45;
+  inset: 0 0 auto 0;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.scroll-progress.is-scrollable {
+  opacity: 1;
+}
+.scroll-progress i {
+  display: block;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 30%, transparent),
+    var(--accent)
+  );
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+/* The page title recedes as the reader moves into the content. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-header > :first-child {
+    translate: 0 calc(var(--header-scroll, 0) * 0.14px);
+    opacity: calc(1 - var(--header-scroll, 0) / 560);
+  }
+}

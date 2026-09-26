@@ -14,6 +14,7 @@ import type { Inline, MarkdownDocument } from "./markdown";
 import { scoreObservations } from "./modelScores";
 import { shortDate, sourceSummaries } from "./overview";
 import type { SourceSummary } from "./overview";
+import { chapterForHref } from "./pulse";
 
 export type JournalCategory =
   | "guide"
@@ -45,6 +46,8 @@ export const categoryColors: Record<JournalCategory, string> = {
 export interface JournalLink {
   label: string;
   view: FigureView;
+  /** A Pulse studio chapter (`#v=4&act=<chapter>`), written `continuum#<chapter>`. */
+  hash?: string;
 }
 
 interface BasePost {
@@ -104,6 +107,10 @@ export const journalSeries = {
   "start-here": {
     title: "Start here",
     dek: "Four short reads on what UniBench is and how to read the evidence it keeps.",
+  },
+  "inside-pulse": {
+    title: "Inside Frontier Pulse",
+    dek: "What each chapter of the story shows, how its tools work, and what they can and cannot tell you.",
   },
 } as const;
 export type SeriesId = keyof typeof journalSeries;
@@ -224,6 +231,7 @@ const views: FigureView[] = [
   "live",
   "reviews",
   "monitor",
+  "continuum",
 ];
 const categories = Object.keys(categoryLabels) as JournalCategory[];
 
@@ -249,11 +257,18 @@ function essay(path: string, raw: string): ArticlePost {
   const seriesId = field(data, "series") as SeriesId | "";
   if (seriesId && !(seriesId in journalSeries))
     throw new Error(`${file}: unknown series "${seriesId}"`);
-  const related = list(data, "related").map((entry) => {
-    const [view, label] = entry.split("|").map((part) => part.trim());
+  const related = list(data, "related").map((entry): JournalLink => {
+    const [target, label] = entry.split("|").map((part) => part.trim());
+    const [view, act] = target.split("#");
     if (!views.includes(view as FigureView) || !label)
       throw new Error(`${file}: related link "${entry}" is not "view | label"`);
-    return { view: view as FigureView, label };
+    if (act === undefined) return { view: view as FigureView, label };
+    // Only Pulse studio links may name a place, and only a real chapter.
+    const chapter =
+      view === "continuum" ? chapterForHref(`/#v=4&act=${act}`) : null;
+    if (!chapter)
+      throw new Error(`${file}: related link "${entry}" names no chapter`);
+    return { view: "continuum", label, hash: `#v=4&act=${chapter.id}` };
   });
   const document = parseMarkdown(body);
   return {
@@ -442,11 +457,19 @@ export const postForFile = (href: string) => {
 /** A dashboard route written as a Markdown link, e.g. `/dashboard?view=models`. */
 export function destinationForHref(href: string): FigureDestination | null {
   if (!href.startsWith("/dashboard?")) return null;
-  const params = new URLSearchParams(href.slice("/dashboard?".length));
+  const [query, fragment = ""] = href.slice("/dashboard?".length).split("#");
+  const params = new URLSearchParams(query);
   const view = params.get("view") as FigureView | null;
   if (!view || !views.includes(view)) return null;
   params.delete("view");
-  return { view, label: view, params: Object.fromEntries(params) };
+  // Pulse studio links may name a chapter; anything else in the hash is dropped.
+  const chapter = view === "continuum" ? chapterForHref(`/#${fragment}`) : null;
+  return {
+    view,
+    label: view,
+    params: Object.fromEntries(params),
+    ...(chapter ? { hash: `#v=4&act=${chapter.id}` } : {}),
+  };
 }
 
 export const postDate = (post: JournalPost) =>
@@ -485,11 +508,13 @@ export function journalFront() {
   const changelog = articlePosts.find((p) => p.slug === "whats-new")!;
   const briefs: JournalPost[] = [latestReport, changelog];
   const path = seriesParts("start-here");
-  const placed = new Set<JournalPost>([lead, ...briefs, ...path]);
+  const pulse = seriesParts("inside-pulse");
+  const placed = new Set<JournalPost>([lead, ...briefs, ...path, ...pulse]);
   return {
     lead,
     briefs,
     path,
+    pulse,
     essays: journalPosts.filter(
       (p) => p.kind === "article" && !placed.has(p),
     ) as ArticlePost[],

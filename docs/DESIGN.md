@@ -55,6 +55,8 @@ The **Observatory** holds the animated point field of all 527 catalog records an
 
 Going the other way, the rail's *Frontier Pulse* link and the Overview's *Continue Frontier Pulse* card return to the chapter you left. Inside the dashboard, **Pulse studio** shows the same story under the dashboard's own top bar, with no second logo. Its studio bar holds a chapter stepper and the story's tools. ⌘K there is still **Search everything**, `/` finds evidence in the story, and a story dialog veils the dashboard's rail and top bar as well as the story.
 
+Beside the story, the **chapter guide** follows the chapter being read: what it shows, how to read it, the live figures behind it, things to try in the story, the Journal essays that explain it and where it continues in the dashboard. Its *Try it in the story* actions press one of a fixed set of story controls, or open one of the story's tools, in their own chapter. The guide docks beside the story wherever the story keeps at least 761px, covers it below that, and rises as a sheet on phones. It opens by default from 1,600px and remembers the reader's choice; the studio bar's *Guide* button shows whether it is open.
+
 ## The Journal
 
 The Journal reads like a publication, not a file listing. Its front page shows every post exactly once:
@@ -62,7 +64,8 @@ The Journal reads like a publication, not a file listing. Its front page shows e
 1. **The lead story** — the release roundup, regenerated from the release registry — beside two briefs: the newest report digest and the changelog.
 2. **Start here**, a four-part series with a progress meter. Parts a reader has finished are ticked; the next unread part is highlighted.
 3. **Essays and field notes**: essays written for the Journal and the repository's methodology documents.
-4. **The report desk**: one compact row per remaining report digest, each with its cell cover.
+4. **Inside Frontier Pulse**, a second four-part series: a guided tour of the story, then its Lineage, Scenario and Workflow chapters. The story's last chapter ends with the same four parts.
+5. **The report desk**: one compact row per remaining report digest, each with its cell cover.
 
 A category filter or a search replaces the front page with a single grid of matching posts. An article opens with its key points, cites live figures in its text, and ends with its series, the workspaces it points to and three related posts. *Copy link* and *Cite* sit in the byline; print hides the reading chrome. Reading progress marks a post as read in this browser only.
 
@@ -116,15 +119,18 @@ Motion explains a change; nothing loops for decoration apart from the small stat
 | Moment                      | Treatment                                                               |
 | --------------------------- | ----------------------------------------------------------------------- |
 | Changing workspace          | Cross-fade view transition; header and sections cascade in              |
-| Scrolling to a section      | Sections fade up once; their charts start drawing only when revealed    |
+| Scrolling to a section      | Each kind of block arrives once, in its own way: metric cards lift, section headings wipe up, paired columns slide in from their own side, charts and figures come into focus, card grids cascade and panels rise. Charts start drawing only when revealed |
+| Scrolling a page            | A 2px line under the top bar tracks the page, and the page header recedes as the page moves on |
 | Headline numbers            | Count up once when first visible                                        |
 | Switching an evaluation     | Bars resize in place and rows glide to their new rank (FLIP)            |
-| Bars, columns and meters    | Grow from their baseline with a short stagger                           |
-| Reading an article          | A progress bar tracks the article; the contents highlight the section   |
+| Bars, columns and meters    | Grow from their baseline with a short stagger; bars glide when their values change |
+| Diagrams                    | Protocol and ontology steps arrive in sequence with their connectors; agent-plan edges draw and queued nodes pop in |
+| Reading an article          | A progress bar tracks the article; the contents highlight the section; list items step in |
 | Hovering a live figure      | Its evidence card rises 4px into place; touch devices open the target directly |
+| Pulse studio's chapter guide | Notes arrive from the side the reader is moving towards; figures count up over drawn meters; an action confirms with a check |
 | Dialogs, drawer and toasts  | Short opacity and translation entrances                                 |
 
-Durations sit between 140ms and 900ms on a shared `cubic-bezier(0.22, 1, 0.36, 1)` ease. `prefers-reduced-motion` removes transitions, animations, view transitions and count-ups; content is never hidden waiting for an animation that will not run.
+Durations sit between 140ms and 1,000ms on a shared `cubic-bezier(0.22, 1, 0.36, 1)` ease. Arrival motion uses clip paths and the individual `translate` and `scale` properties, never width or height, so layout sizes stay true while it plays. Blocks holding a slider only fade in, so a handle never moves under the pointer. `prefers-reduced-motion` removes transitions, animations, view transitions and count-ups; nothing is marked to wait, and content is never hidden waiting for an animation that will not run.
 
 ## Responsive behaviour
 
@@ -146,14 +152,15 @@ Accessibility, overflow, keyboard behaviour and rendering are verified in the br
 src/
   App.tsx                         Pulse/product routing, grouped rail, history, palette, views
   design-v2.css                   Midnight Pro tokens (dark and light) and the shell layout
-  polish.css                      Motion tokens, interaction states, reveal and view transitions
-  midnight.css                    Type, rail, top bar, controls and panels (loaded last)
+  polish.css                      Motion tokens, interaction states and view transitions
+  midnight.css                    Type, rail, top bar, controls and panels
+  motion.css                      Scroll choreography, chart and diagram motion, scroll-linked motion (loaded last)
   components/
     CommandPalette.tsx            ⌘K search over workspaces, chapters, reports, models, posts, benchmarks
     overview/                     Overview: resume strip, KPIs, latest results, feed, charts, journal
     journal/                      Journal front page, reader, live figure chips, roundup, digests, covers
     observatory/                  Point field, publication strata and their styles
-    home/                         Frontier Pulse host frame and branded intro
+    home/                         Frontier Pulse host frame, branded intro and Pulse studio's chapter guide
     frontier/ live/ reviews/      Frontier lab, Fetch & pricing, Benchmark intelligence
     models/ monitor/ galaxy/      Task-specific workspaces
   lib/
@@ -162,8 +169,9 @@ src/
     journalFigures.ts             Live figures and official rates computed from the snapshot
     frontMatter.ts                Strict front matter for essays
     markdown.ts                   Dependency-free Markdown reader (no HTML)
-    motion.ts                     View transitions, count-up, scroll reveal, FLIP, edge fades
+    motion.ts                     View transitions, count-up, scroll choreography and progress, FLIP, edge fades
     pulse.ts / resume.ts          Pulse chapters and the reader's saved place; local resume memory
+    pulseGuide.ts                 The chapter guide's notes, figures, actions, reading and workspaces
 public/continuum/
   integration.css / .js           Pulse in Midnight Pro (tokens, fonts, chrome, deep links, motion)
   fonts/                          Inter (OFL), served locally for Frontier Pulse

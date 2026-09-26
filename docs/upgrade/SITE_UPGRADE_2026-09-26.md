@@ -42,6 +42,42 @@ A second pass rebuilt **Pulse studio** (`/dashboard?view=continuum`), Frontier P
 
 All of it runs only while the story's motion is on. That state already respects the operating system's reduced-motion setting, the story's motion menu and reading mode; a browser test checks both states.
 
+## Third pass: motion, a chapter guide and a Journal series
+
+A third pass added motion to every workspace and the Journal, a chapter guide beside Pulse studio's story, and a four-part Journal series about the story. As before, no data, importer or parser changed, and the story's generated page is untouched.
+
+### Motion on every page
+
+| Where | What moves |
+| --- | --- |
+| Every workspace and the Journal | Blocks below the fold wait, then arrive once as they are reached, each kind in its own way. Metric cards lift, section headings wipe up, and the two sides of a paired layout slide in from their own side. Charts, tables and diagrams come into focus, card grids and lists cascade, and panels rise. Blocks already on screen play at once, in document order. One observer per page marks them (`CHOREOGRAPHY` in `src/lib/motion.ts`); the first matching rule wins. Frontier lab and the story frame keep their own motion. |
+| Charts | Catalog, domain and report-count bars sweep from their baseline. Publication density sweeps across and its events pop in. Review dots pop, and Observatory domain bands drop in sequence. Bars glide to new values instead of jumping. |
+| Diagrams | The Evidence protocol flow and the Ontology diagram step in with their connectors drawing between steps. Agent monitor's plan draws its dependencies, then its queued steps pop in. |
+| Headline numbers | The review inventory and the Fetch & pricing and Evidence metrics count up, as the Overview's figures already did. |
+| Scrolling a page | A 2px line under the top bar tracks the page (Journal articles keep their own reading progress), and the page header recedes as the page moves on. |
+| Articles | List items step in. |
+
+Arrival motion uses clip paths and the individual `translate` and `scale` properties, never width or height, so layout sizes stay true while it plays. Blocks holding a slider, such as the publication timeline, only fade in, so a handle never moves under the pointer. Under reduced motion nothing is marked to wait, and every page renders complete and still.
+
+### Pulse studio: a chapter guide
+
+A guide now sits beside the story and follows the chapter being read.
+- **Contents.** For each chapter: what it shows, three notes on how to read it, live figures from the snapshot, things to try in the story, Journal essays, and the chapter's workspace. The workspace link carries the story's report or cell along, as the chapter heading's own link does.
+- **Try it in the story.** Each action presses one of a fixed set of story controls in its own chapter, or opens one of seven story tools. Examples: switching to the Sphere lens, drawing Compare as a spectrum, following the evidence in Lineage, and breaking the verifier in Workflow. The story ignores any other request, and a unit test checks every guide action against the story's own list.
+- **Placement.** It docks beside the story wherever the story keeps at least 761px, covers the story below that, and is a sheet on phones. It opens by default from 1,600px and remembers the reader's choice. A *Guide* button in the studio bar shows whether it is open and returns focus when it closes. While a story dialog is open, the guide dims with the dashboard's rail and top bar, and a click on it closes the dialog.
+- **Studio bar.** With the guide docked the story is narrower, so the studio bar compacts: search and the guide keep only icons, then the tour its glyph, then *Model scores* goes, since every chapter heading and the guide carry it. On phones the *Guide* button sits beside search.
+- **Motion.** Chapter notes arrive from the side the reader is moving towards. Figures count up over meters that draw, and an action confirms with a check.
+
+### A Journal series: Inside Frontier Pulse
+
+Four new essays explain the story, and the Journal's front page places them before the report desk:
+- *A guided tour of Frontier Pulse*
+- *Trace a number to its source*
+- *What a scenario can — and can’t — tell you*
+- *Keep authority separate: the Workflow chapter*
+
+Their counts and values are live figures. Quotations are the story's own text. The Scenario essay's worked example (a cutoff of about 72.0, two of four cells eligible, 36 to 72 call slots, $0.72 to $1.44) is recomputed from the snapshot by a unit test. Journal links can now open a Pulse studio chapter, for example `/dashboard?view=continuum#v=4&act=workflow`; an unknown chapter is dropped. The story's last chapter ends with the same four parts, on the home page and in the studio.
+
 ## Checks
 
 Results are recorded exactly as executed, in a 4-CPU Linux container with Node 22, Python 3.11 and the preinstalled Chromium. Browser tests ran against the production build served by `python3 -m backend.service --port 4317`.
@@ -74,6 +110,20 @@ The same machine and method; browser tests ran against the build of commit `8382
 | Earlier Pulse run, on the build before two small fixes | 73 of 73 passed in 10.4 minutes. The two fixes were the ⌘K hand-off guard for a page opened on its own and press easing on segmented buttons. That run left out `pulse-destinations.spec.ts`; the final run includes it. |
 | Visual review | Every Pulse studio chapter and story dialog at 390, 1024, 1440 and 1920 px in both themes, with and without motion. Filmstrips of the arrival, the segmented thumb and the stepper with motion on. The home page at 390 and 1440 px, checked for regressions. |
 
+### Third pass: motion, the chapter guide and the Journal series
+
+The same machine and method. The Pulse and homepage partition ran on build `index-CMQ7hkPE.js`. After it, one bullet was added to *A guided tour of Frontier Pulse* and `motion.css` was reformatted (the compiled stylesheet is byte-identical). Everything else ran on the final build of the committed tree, `index-CQ1tL_tF.js`.
+
+| Check | Result |
+| --- | --- |
+| `npm test` (Vitest) | 277 passed across 15 files. The 10 new cases check:<ul><li>reading a story place from its hash;</li><li>that the guide covers every chapter in order;</li><li>that its figures and essays exist;</li><li>that every *Try it* action is on the story's own list, in its own chapter;</li><li>that each chapter's workspace carries the story's report or cell;</li><li>that the story's closing series matches the Journal's titles;</li><li>that Journal links and related buttons open a studio chapter, and an unknown chapter is dropped;</li><li>that the Scenario essay's worked example follows from the snapshot.</li></ul> |
+| `npm run typecheck`, `npm run build` | Passed. Main chunk 1,328 kB (1,292 kB after the second pass): the guide, the four essays and the motion hooks. |
+| `npm run test:python`, `npm run check:data` | 137 passed; all four read-only reconstruction checks passed. No Python or data file changed. |
+| New `tests/e2e/pulse-guide.spec.ts` (8 cases) and `motion.spec.ts` (2 cases) | All 10 passed on the final build: the guide's 8 in 24 s, and the motion cases in the general partition. On their first run one guide case failed and exposed a real bug: a Journal link to a chapter opened Pulse studio on chapter 00, because writing the link's query parameters replaced the URL after the chapter hash was set. The hash is now set last. |
+| General partition (3 workers) | **248 of 248 passed in 6.4 minutes**, including the two motion cases. An earlier run, on the build before the last fixes, failed two cases, both caused by this pass and both fixed:<ul><li>The Journal's Methodology filter now holds three more essays, so its count moved from 4 to 7.</li><li>A pointer drag on the publication timeline missed its handle because the block was still rising into place. Blocks holding a slider now only fade in, so a handle never moves under the pointer.</li></ul> |
+| Pulse and homepage partition (1 worker) | **92 of 92 passed in 11.5 minutes**: the homepage and seven Pulse spec files, including the new guide spec. |
+| Visual review | The guide at 1920, 1600, 1440, 1366, 1280, 1200, 1100, 1024, 900, 768 and 390 px: no page overflow at any width, and the studio bar's stepper clear of its tools at every width that shows it. It was also captured docked, as a drawer and as a sheet, in both themes, with a story dialog open, and at the story's end with the series cards. Motion filmstrips of the Overview, Evidence, Ontology, Benchmark intelligence, Model scores and an article. |
+
 Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite tracked screenshots under `artifacts/`. Those rewrites were restored after each run and are not part of this change.
 
 ## Known limitations
@@ -81,7 +131,10 @@ Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite t
 - Read markers and series progress live in this browser's storage only, by design.
 - The Open Graph tags omit an image. `og:image` needs an absolute URL, and the repository does not record the production domain.
 - The Frontier Pulse story page itself is unchanged; everything above is in its integration layer and the dashboard's frame.
-- On phones the story's tool row still scrolls sideways when its tools are wider than the screen: on the home page as designed, and in the studio with *Search*, *Notebook* and *Frontier* first.
+- On phones the story's tool row still scrolls sideways when its tools are wider than the screen: on the home page as designed, and in the studio with *Search*, *Guide*, *Notebook* and *Frontier* first.
+- The chapter guide's notes are prose about the story as it renders today. A unit test checks that every guide action, figure and essay exists, but a change to what a chapter shows needs its notes reread by hand.
+- The guide is part of Pulse studio only. On the home page, the story's last chapter links to the same Journal series instead.
+- The guide's open or closed state is kept in this browser only.
 - The home page keeps its own layout. On phones its chapter index still sits at the left edge of the story, as before; only the studio replaced it with the stepper.
 - The selected evidence cell is drawn by the story's canvas as a small reticle. In some chapters it lands on or near a headline; it belongs to the preserved renderer and was left as is.
 - The main bundle still triggers Vite's size warning: 1,290 kB, up 59 kB, mostly essay text and Journal components.
