@@ -172,3 +172,34 @@ test("the Absence essay's counts and dashes are the story's own", async ({
     frame.locator('#matrix span[title="No captured combination"]').first(),
   ).toHaveText("—");
 });
+
+test("Context's table shows its page of evaluations at laptop heights", async ({
+  page,
+}) => {
+  // Six evaluations to a page; short screens slim the chapter's chrome so
+  // the table, not the heading, gets the height.
+  for (const [width, height, rows] of [
+    [1440, 900, 6],
+    [1366, 768, 5],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/dashboard?view=continuum");
+    const element = page.locator('iframe[title="Frontier Pulse"]');
+    const frame = (await (await element.elementHandle())!.contentFrame())!;
+    await expect(frame.locator("body")).toHaveAttribute("data-ready", "true");
+    await frame.evaluate(() => (window as any).__CONTINUUM__.go(3));
+    await expect(frame.locator("body")).toHaveAttribute("data-act", "3");
+    await expect(frame.locator("#matrix-summary")).toContainText(
+      "6 / 10 evaluations",
+    );
+    const visible = await frame.evaluate(() => {
+      const matrix = document.querySelector("#matrix")!;
+      const box = matrix.getBoundingClientRect();
+      return [...matrix.querySelectorAll("tbody tr")].filter(
+        (row) => row.getBoundingClientRect().bottom <= box.bottom + 1,
+      ).length;
+    });
+    expect(visible, `${width}×${height}`).toBeGreaterThanOrEqual(rows);
+  }
+});

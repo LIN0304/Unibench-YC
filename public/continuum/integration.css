@@ -972,6 +972,49 @@ kbd,
     font-size: clamp(36px, 3.8vw, 60px);
   }
 }
+/* Laptop heights (1366×768, 1440×900): Context gives its height to the
+   table. The report menu sits beside its label, the caption and baseline
+   tighten, and rows slim down, so a page of six evaluations shows whole or
+   nearly so (three rows were visible at 1366×768 before). */
+@media (min-width: 761px) and (max-height: 900px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .context .compact-heading {
+    margin-top: clamp(8px, 1.6vh, 16px);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .context .compact-heading > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .context .compact-heading > div p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .context .compact-heading .control-label {
+    margin: 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .context .context-tools {
+    margin-top: 12px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .context .matrix-shell {
+    margin-top: 6px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .context .matrix-caption {
+    padding: 4px 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .context .matrix-caption button {
+    min-height: 32px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .context .matrix td button {
+    min-height: 30px;
+    font-size: 15px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .context .section-baseline {
+    padding-top: 6px;
+  }
+}
 @media (min-width: 761px) and (max-width: 1100px) {
   .pulse-enhanced.cinematic:not(.read-mode) :is(.context, .compare, .workflow) .compact-heading {
     grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);

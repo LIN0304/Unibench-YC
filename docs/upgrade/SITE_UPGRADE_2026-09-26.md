@@ -216,6 +216,28 @@ The glossary's definitions reuse wording already checked in the series. One clai
 | `journal.spec.ts` and `pulse-guide.spec.ts` (2 workers) | **20 of 20 passed** on the final build, `index-CABmhaJh.js`. |
 | Visual review | The glossary, with all 24 live figures resolved; the chapter guide's four readings for chapter 00. |
 
+### Fifth follow-up: Context at laptop heights
+
+A visual pass over all eight studio chapters at 1440×900 and 390×844 found one layout problem the tests did not. Context's table pages six evaluations at a time, but on laptop screens its heading, tools, caption and baseline took most of the height.
+
+Rows fully visible in the studio, before and after:
+
+| Screen | Before | After |
+| --- | --- | --- |
+| 1280×720 | 2 of 6 | 3 of 6 |
+| 1366×768 | 3 of 6 | 5 of 6 |
+| 1280×800 | 3 of 6 | 5 of 6 |
+| 1536×864 | 5 of 6 | 6 of 6 |
+| 1440×900 | 5 of 6 | 6 of 6 |
+
+The fix applies only to Context, and only on screens 900px tall or less. The report menu sits beside its label, the caption and baseline tighten, and rows slim to 37px (from 41–44px). Screens from 1680×1050 up already showed all six rows and are unchanged. The home page gains too: at 1366×768 it now shows all six rows, up from four. A new case in `pulse-chapters.spec.ts` checks 1440×900 and 1366×768, and fails on the previous stylesheet.
+
+| Check | Result |
+| --- | --- |
+| Pulse and homepage partition (1 worker) | **96 of 96 passed in 12.1 minutes**, including the new laptop-height case. The stylesheet is a static file, so the JavaScript and CSS bundles are unchanged from the fourth follow-up (`index-CABmhaJh.js`). |
+| The new case against the previous stylesheet | Fails as it should: 5 rows at 1440×900. |
+| Visual review | Context at 1366×768 in the table and scanner views. The scanner still scrolls inside its space: its eleven-field table is taller than a laptop screen, and the same scanner opens as a full dialog. |
+
 Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite tracked screenshots under `artifacts/`. Those rewrites were restored after each run and are not part of this change.
 
 ## Known limitations
