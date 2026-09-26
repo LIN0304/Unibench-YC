@@ -679,14 +679,17 @@
     // The four-part guide to this story, in the Journal.
     const SERIES = [
       ["a-guided-tour-of-frontier-pulse", "A guided tour of Frontier Pulse"],
+      ["the-origins-chapter", "Everything starts somewhere: the Origins chapter"],
+      ["the-compare-chapter", "One evaluation, three views: the Compare chapter"],
       ["trace-a-number-to-its-source", "Trace a number to its source"],
-      ["what-a-scenario-can-tell-you", "What a scenario can — and can’t — tell you"],
       ["the-workflow-chapter", "Keep authority separate: the Workflow chapter"],
+      ["what-a-scenario-can-tell-you", "What a scenario can — and can’t — tell you"],
     ];
+    const parts = ["one", "two", "three", "four", "five", "six", "seven", "eight"][SERIES.length - 1] || SERIES.length;
     const series = document.createElement("section");
     series.className = "pj-series";
     series.setAttribute("aria-labelledby", "pj-series-title");
-    series.innerHTML = `<div class="pj-dock-head"><h3 id="pj-series-title">Inside Frontier Pulse</h3><p>A four-part guide in the Journal: what each chapter shows, how its tools work, and what they cannot tell you.</p></div><ol class="pj-series-list">${SERIES.map(
+    series.innerHTML = `<div class="pj-dock-head"><h3 id="pj-series-title">Inside Frontier Pulse</h3><p>A ${parts}-part guide in the Journal: what each chapter shows, how its tools work, and what they cannot tell you.</p></div><ol class="pj-series-list" style="--parts:${SERIES.length}">${SERIES.map(
       ([slug, title], i) =>
         `<li><a class="pj-series-card" href="${route("journal", { post: slug })}" target="_top" style="--part:${i + 1}"><span class="pj-series-part">Part ${i + 1} of ${SERIES.length}</span><b>${title}</b><span class="pj-dock-go">${icon(ICON.arrowUpRight, 15)}</span></a></li>`,
     ).join("")}</ol>`;

@@ -98,7 +98,11 @@ export const chapterGuides: ChapterGuide[] = [
       },
       { label: "Browse every source report", action: { tool: "sources" } },
     ],
-    articles: ["how-to-read-a-benchmark-score", "frontier-release-roundup"],
+    articles: [
+      "the-origins-chapter",
+      "how-to-read-a-benchmark-score",
+      "frontier-release-roundup",
+    ],
     workspace: {
       label: "Open this report in Model scores",
       view: "models",
@@ -177,7 +181,7 @@ export const chapterGuides: ChapterGuide[] = [
       },
       { label: "Pair two evaluations", action: { tool: "paired" } },
     ],
-    articles: ["never-average-across-benchmarks"],
+    articles: ["the-compare-chapter", "never-average-across-benchmarks"],
     workspace: {
       label: "Compare in Model scores",
       view: "models",

@@ -2600,7 +2600,7 @@ kbd,
 }
 .pj-series-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 18px 0 0;
   padding: 0;
@@ -2631,7 +2631,7 @@ kbd,
   right: 16px;
   height: 2px;
   border-radius: 0 0 2px 2px;
-  background: linear-gradient(90deg, var(--accent) calc(var(--part, 1) * 25%), var(--mp-line-strong) 0);
+  background: linear-gradient(90deg, var(--accent) calc(var(--part, 1) / var(--parts, 4) * 100%), var(--mp-line-strong) 0);
 }
 .pj-series-part {
   color: var(--accent);
@@ -3039,7 +3039,9 @@ body.cinematic:not(.read-mode) .section-heading h2 {
 }
 .pj-series-list > li:nth-child(2) > .pj-series-card.is-in { transition-delay: 70ms; }
 .pj-series-list > li:nth-child(3) > .pj-series-card.is-in { transition-delay: 140ms; }
-.pj-series-list > li:nth-child(4) > .pj-series-card.is-in { transition-delay: 210ms; }
+.pj-series-list > li:nth-child(4) > .pj-series-card.is-in { transition-delay: 70ms; }
+.pj-series-list > li:nth-child(5) > .pj-series-card.is-in { transition-delay: 140ms; }
+.pj-series-list > li:nth-child(6) > .pj-series-card.is-in { transition-delay: 210ms; }
 .pj-series-list > li > .pj-series-card.is-in:hover {
   translate: 0 -2px;
   transition-delay: 0ms;

@@ -336,10 +336,47 @@ describe("journal registry", () => {
     ]);
   });
 
+  it("works the Compare essay's distribution from the snapshot", () => {
+    // the-compare-chapter.md: the opening cohort in five equal-width bins
+    // over its own range (the story's histogram), holding 1, 1, 0, 1, 1.
+    const values = scoreObservations
+      .filter(
+        (o) =>
+          o.sourceId === "minimax-m3" &&
+          o.benchmarkId === "bankertoolbench-minimax-m3" &&
+          o.value !== null,
+      )
+      .map((o) => o.value!);
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const bins = [0, 0, 0, 0, 0];
+    for (const value of values)
+      bins[Math.min(4, Math.floor(((value - low) / (high - low)) * 5))]++;
+    expect(bins).toEqual([1, 1, 0, 1, 1]);
+  });
+
+  it("quotes each report's own counts", () => {
+    expect(resolveFigure("fig", "report.minimax-m3.cells")?.text).toBe(
+      String(
+        scoreObservations.filter((o) => o.sourceId === "minimax-m3").length,
+      ),
+    );
+    expect(resolveFigure("fig", "report.qwen3-8-max-0902.cells")?.text).toBe(
+      "0",
+    );
+    expect(resolveFigure("fig", "report.nowhere.cells")).toBeUndefined();
+    expect(resolveFigure("fig", "report.minimax-m3.score")).toBeUndefined();
+    expect(
+      resolveFigure("fig", "report.minimax-m3.cells.extra"),
+    ).toBeUndefined();
+  });
+
   it("points each Inside Frontier Pulse part at its chapter", () => {
     const chapterOf = (slug: string) =>
       postBySlug.get(slug)!.related.find((link) => link.view === "continuum")
         ?.hash;
+    expect(chapterOf("the-origins-chapter")).toBe("#v=4&act=origins");
+    expect(chapterOf("the-compare-chapter")).toBe("#v=4&act=compare");
     expect(chapterOf("the-workflow-chapter")).toBe("#v=4&act=workflow");
     expect(chapterOf("trace-a-number-to-its-source")).toBe("#v=4&act=lineage");
     expect(chapterOf("what-a-scenario-can-tell-you")).toBe("#v=4&act=horizon");
@@ -372,7 +409,16 @@ describe("journal registry", () => {
     expect(lead.kind).toBe("roundup");
     expect(briefs.map((p) => p.kind)).toEqual(["digest", "article"]);
     expect(path.map((p) => p.series?.part)).toEqual([1, 2, 3, 4]);
-    expect(pulse.map((p) => p.series?.part)).toEqual([1, 2, 3, 4]);
+    // One part per chapter it covers, in the story's own order.
+    expect(pulse.map((p) => p.series?.part)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(pulse.map((p) => p.slug)).toEqual([
+      "a-guided-tour-of-frontier-pulse",
+      "the-origins-chapter",
+      "the-compare-chapter",
+      "trace-a-number-to-its-source",
+      "the-workflow-chapter",
+      "what-a-scenario-can-tell-you",
+    ]);
   });
 
   it("builds a contiguous Start here series and relevant reading suggestions", () => {

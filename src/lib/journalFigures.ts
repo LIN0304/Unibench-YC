@@ -405,9 +405,50 @@ export function priceFigure(key: string): LiveFigure | undefined {
   };
 }
 
+const reportFields = {
+  cells: "original cells",
+  numeric: "numeric results",
+  missing: "cells without a number",
+  models: "model/configuration identities",
+  evaluations: "evaluation variants",
+} as const;
+
+/**
+ * One source report's counts, `report.<source id>.<field>`: its original
+ * cells, numeric and nonnumeric cells, configurations or evaluations.
+ */
+export function reportFigure(key: string): LiveFigure | undefined {
+  const [prefix, sourceId, field, extra] = key.split(".");
+  const source = scoreSourceById.get(sourceId);
+  if (prefix !== "report" || !source || extra !== undefined) return undefined;
+  if (!(field in reportFields)) return undefined;
+  const cells = scoreObservations.filter((o) => o.sourceId === sourceId);
+  const value = {
+    cells: cells.length,
+    numeric: cells.filter((o) => o.value !== null).length,
+    missing: cells.filter((o) => o.value === null).length,
+    models: new Set(cells.map((o) => o.modelId)).size,
+    evaluations: new Set(cells.map((o) => o.benchmarkId)).size,
+  }[field as keyof typeof reportFields];
+  return {
+    kind: "fig",
+    key,
+    text: count(value),
+    label: `${reportFields[field as keyof typeof reportFields]} in ${source.name}`,
+    detail: `${snapshot}: this report's imported cells.`,
+    to: {
+      view: "models",
+      label: "Model scores",
+      params: { scoreSource: sourceId, scoreTab: "ledger" },
+    },
+  };
+}
+
 export function resolveFigure(kind: "fig" | "obs", key: string) {
   if (kind === "obs") return observationFigure(key);
-  return key.startsWith("price.") ? priceFigure(key) : liveFigures.get(key);
+  if (key.startsWith("price.")) return priceFigure(key);
+  if (key.startsWith("report.")) return reportFigure(key);
+  return liveFigures.get(key);
 }
 
 /** Plain-text substitution for titles, deks and search. */

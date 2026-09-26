@@ -35,8 +35,8 @@ test("the front page shows every post once and filters by category and search", 
   const filters = page.getByRole("group", { name: "Filter posts by category" });
   await filters.getByRole("button", { name: /^Methodology/ }).click();
   await expect(page.locator(".jr-featured")).toHaveCount(0);
-  // Two repository documents and five essays.
-  await expect(page.locator(".jr-card")).toHaveCount(7);
+  // Two repository documents and seven essays.
+  await expect(page.locator(".jr-card")).toHaveCount(9);
   await filters.getByRole("button", { name: /^Report digests/ }).click();
   await expect(page.locator(".jr-card")).toHaveCount(fixtureSources.length);
   await filters.getByRole("button", { name: /^All/ }).click();

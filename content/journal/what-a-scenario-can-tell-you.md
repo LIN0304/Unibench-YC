@@ -4,8 +4,8 @@ dek: The Scenario chapter turns recorded scores into a hypothetical workload. It
 date: 2026-09-26
 category: methodology
 series: inside-pulse
-part: 3
-rank: 10
+part: 6
+rank: 13
 points:
   - The evidence gate is a position within one report’s recorded range for one evaluation — not a quality bar and not a success probability.
   - Calls, seconds and dollars are your own assumptions multiplied out. They are illustrations, not measurements or prices.
