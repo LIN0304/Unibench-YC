@@ -93,7 +93,7 @@ export type Reveal =
  */
 export const CHOREOGRAPHY: [selector: string, reveal: Reveal][] = [
   [
-    ".ov-kpis > *, .stats-strip > *, .fl-evidence-totals > *, .live-metrics > *, .evidence-metrics > *, .rv-inventory > *, .jr-points, .jr-note, .jr-callout",
+    ".ov-kpis > *, .stats-strip > *, .fl-evidence-totals > *, .live-metrics > *, .evidence-metrics > *, .rv-inventory > *, .comparison-summary > *, .jr-points, .jr-note, .jr-callout",
     "lift",
   ],
   [

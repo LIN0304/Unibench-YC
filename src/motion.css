@@ -233,6 +233,49 @@
   animation-delay: 240ms;
 }
 
+/* Comparison lab: presence marks pop in row by row, and each benchmark's
+   report bars sweep in, total first, then distinct reports. */
+.comparison-membership-table tbody tr:nth-child(2),
+.mention-chart-row:nth-child(3) {
+  --row: 1;
+}
+.comparison-membership-table tbody tr:nth-child(3),
+.mention-chart-row:nth-child(4) {
+  --row: 2;
+}
+.comparison-membership-table tbody tr:nth-child(4),
+.mention-chart-row:nth-child(5) {
+  --row: 3;
+}
+.comparison-membership-table tbody tr:nth-child(5),
+.mention-chart-row:nth-child(6) {
+  --row: 4;
+}
+.comparison-membership-table tbody tr:nth-child(6),
+.mention-chart-row:nth-child(7) {
+  --row: 5;
+}
+.comparison-membership-table tbody tr:nth-child(7) {
+  --row: 6;
+}
+.comparison-membership-table tbody tr:nth-child(8) {
+  --row: 7;
+}
+.comparison-membership-table tbody tr:nth-child(n + 9) {
+  --row: 8;
+}
+.membership-indicator.present {
+  animation: mo-pop 460ms var(--ease-spring) backwards;
+  animation-delay: calc(120ms + var(--row, 0) * 45ms);
+}
+.mention-bar {
+  animation: mo-sweep-x 900ms var(--ease-out) backwards;
+  animation-delay: calc(140ms + var(--row, 0) * 70ms);
+}
+.mention-bar.distinct {
+  animation-delay: calc(260ms + var(--row, 0) * 70ms);
+}
+
 /* Values that change glide to their new size instead of jumping. */
 :is(
   .mention-bar,

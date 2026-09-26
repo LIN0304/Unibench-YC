@@ -194,10 +194,13 @@ test("Fetch sends a registered scope and receives progress, changed prices and e
   await page.goto("/?view=live");
   await page.getByLabel("Fetch source scope").selectOption("price");
   await page.getByRole("button", { name: "Fetch now", exact: true }).click();
-  expect(service.requests).toContainEqual({
-    path: "refresh",
-    body: { scope: "price" },
-  });
+  // The routed request is recorded asynchronously, after the click resolves.
+  await expect
+    .poll(() => service.requests)
+    .toContainEqual({
+      path: "refresh",
+      body: { scope: "price" },
+    });
   await expect(
     page.getByRole("progressbar", { name: "Source fetch progress" }),
   ).toBeVisible();
@@ -227,11 +230,13 @@ test("monitor starts and stops, and source details retain linked IDs and error s
   await page
     .getByRole("button", { name: "Stop monitoring", exact: true })
     .click();
-  expect(
-    service.requests
-      .filter((request) => request.path === "monitor")
-      .map((request) => request.body.enabled),
-  ).toEqual([true, false]);
+  await expect
+    .poll(() =>
+      service.requests
+        .filter((request) => request.path === "monitor")
+        .map((request) => request.body.enabled),
+    )
+    .toEqual([true, false]);
   await page.getByRole("tab", { name: /Source ledger/ }).click();
   await page
     .getByRole("button", { name: "Inspect mapping", exact: true })
