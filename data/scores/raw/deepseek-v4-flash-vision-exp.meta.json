@@ -1,0 +1,12 @@
+{
+  "name": "DeepSeek V4 Flash Vision Exp",
+  "url": "https://api-docs.deepseek.com/news/news260821/",
+  "retrievedAt": "2026-09-07T04:32:25.534733+00:00",
+  "reportedDate": "2026-08-21",
+  "status": "retrieved",
+  "httpStatus": 200,
+  "finalUrl": "https://api-docs.deepseek.com/news/news260821/",
+  "contentType": "text/html",
+  "sha256": "0f22621e6ec8f513aab724a730f6473eed645bd702cf8e84842cc64fef7cfbc0",
+  "bytes": 25008
+}

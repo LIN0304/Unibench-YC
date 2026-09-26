@@ -1,0 +1,11 @@
+{
+  "id": "anthropic-fable-release-index",
+  "url": "https://www.anthropic.com/claude/fable",
+  "finalUrl": "https://www.anthropic.com/claude/fable",
+  "retrievedAt": "2026-09-12T09:21:42.230755+00:00",
+  "status": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "be5db62d8cf334a2f6d1cb7f7cf97ab2d350386a600013df81120dc3d052c4cf",
+  "bytes": 371309,
+  "rawPath": "data/frontier/raw/2026-09-12/anthropic-fable-release-index.html"
+}

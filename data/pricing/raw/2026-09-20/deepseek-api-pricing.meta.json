@@ -1,0 +1,10 @@
+{
+  "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+  "finalUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+  "retrievedAt": "2026-09-19T22:58:06.963317+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html",
+  "bytes": 23149,
+  "sha256": "2fecee48bf6ad791bce38d1d5504d8ad5c8b0fd4da93e6dc198ae88ff1a4506a",
+  "review": "Official schedule now explicitly excludes Chinese public holidays. Numeric rates and exact API checkpoint identities unchanged from September12 baseline."
+}

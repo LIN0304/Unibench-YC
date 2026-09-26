@@ -1,0 +1,12 @@
+{
+  "finalUrl": "https://epoch.ai/benchmarks/deepswe/review",
+  "httpStatus": 200,
+  "contentType": "text/html",
+  "etag": "",
+  "lastModified": "",
+  "url": "https://epoch.ai/benchmarks/deepswe/review",
+  "retrievedAt": "2026-09-19T23:28:56.882700+00:00",
+  "sha256": "538a2138939c8cc259593cc17716aedd33eff20fbafd4f4ff7bdca041a4d027a",
+  "rawPath": "data/reviews/raw/2026-09-20/deepswe.html",
+  "bytes": 139508
+}

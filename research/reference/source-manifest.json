@@ -1,0 +1,57 @@
+{
+  "schema": "unibench.reference-asset-manifest.v1",
+  "inspectedAt": "2026-09-13T00:44:58.195253+00:00",
+  "conversationId": "6aa127c5-bf40-83e8-91c2-0619efd6e27e",
+  "conversationTitle": "Ultra Improve UI UX Plan",
+  "provenance": "Existing files found in the user Downloads directory. Content and video container metadata inspected. No original download URL or conversation attachment ID has been independently reconciled yet.",
+  "versionFinding": "The available Frontier HTML explicitly identifies FRONTIER PULSE / 06 with hero Not a score. A system. It is not the later conversation response titled UniBench Frontier with hero The frontier. In motion. No later Frontier HTML, source ZIP, Continuum HTML, or Evidence Theatre HTML was found by bounded filename search under Downloads and Documents/ChatGPT.",
+  "embeddedDataFinding": "Frontier Pulse embeds 17 reports, 60 configurations, 274 evaluations, 1812 observations and an eight-model registry dated 2026-09-11. These are historical reference inputs, not the current project dataset.",
+  "files": [
+    {
+      "filename": "UniBench-Frontier-Pulse.html",
+      "originalPath": "/Users/raylin/Downloads/UniBench-Frontier-Pulse.html",
+      "copyPath": "/Users/raylin/Documents/ChatGPT/Unibench-astra/research/reference/UniBench-Frontier-Pulse.html",
+      "bytes": 1889857,
+      "sha256": "0a3b292a4a0e71f414fd00184b3523a7fed3be0430686433262b7e8215ae4a4d",
+      "originalCreatedAt": "2026-09-11T23:55:59.811103+00:00",
+      "originalModifiedAt": "2026-09-11T23:55:59.812191+00:00",
+      "htmlTitle": "Frontier Pulse — UniBench",
+      "hero": "Not a score.  A system."
+    },
+    {
+      "filename": "UniBench-Frontier-Pulse-Demo.mp4",
+      "originalPath": "/Users/raylin/Downloads/UniBench-Frontier-Pulse-Demo.mp4",
+      "copyPath": "/Users/raylin/Documents/ChatGPT/Unibench-astra/research/reference/UniBench-Frontier-Pulse-Demo.mp4",
+      "bytes": 4153592,
+      "sha256": "e6cd1d1f2033c0d71d1f7bd1cfc16ac02921d33743c6dbba719a91575ffe1578",
+      "originalCreatedAt": "2026-09-11T23:34:56.849821+00:00",
+      "originalModifiedAt": "2026-09-11T23:34:57.302568+00:00",
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "durationSeconds": 29.56,
+        "audioStream": false,
+        "verifiedWith": "ffprobe"
+      }
+    },
+    {
+      "filename": "UniBench-Signal-Edition.html",
+      "originalPath": "/Users/raylin/Downloads/UniBench-Signal-Edition.html",
+      "copyPath": "/Users/raylin/Documents/ChatGPT/Unibench-astra/research/reference/UniBench-Signal-Edition.html",
+      "bytes": 1877905,
+      "sha256": "274fb636592b18b99e2f93a9a6f2a1326a3c0444603d002665e2e098df8157e4",
+      "originalCreatedAt": "2026-09-11T06:07:19.608173+00:00",
+      "originalModifiedAt": "2026-09-11T06:07:19.609602+00:00",
+      "htmlTitle": "Intelligence. Decoded. — UniBench Journal / Signal Edition",
+      "hero": "Intelligence.  Decoded."
+    }
+  ],
+  "latestAttachmentCheck": {
+    "checkedOn": "2026-09-20",
+    "channel": "Authenticated ChatGPT visible UI",
+    "file": "UniBench-Frontier.html",
+    "result": "Preview unavailable for inline and final attachment controls; Download yielded no retrievable local file. No parity claim for this later artifact."
+  }
+}

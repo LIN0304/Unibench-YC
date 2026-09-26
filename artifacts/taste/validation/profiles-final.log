@@ -1,0 +1,20 @@
+
+Running 13 tests using 1 worker
+
+(node:23821) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/model-profiles.spec.ts:128:1 › provider strokes, markers, and matrix glyphs retain contrast when switching to light theme (1.5s)
+  ✓   2 tests/e2e/model-profiles.spec.ts:197:1 › the full report matrix preserves every original observation and separates absent combinations (1.3s)
+  ✓   3 tests/e2e/model-profiles.spec.ts:234:1 › matrix keyboard focus links model, evaluation window, original label, and dossier (840ms)
+  ✓   4 tests/e2e/model-profiles.spec.ts:305:3 › Profiles shows real data in the first mobile viewport at 320px (376ms)
+  ✓   5 tests/e2e/model-profiles.spec.ts:305:3 › Profiles shows real data in the first mobile viewport at 375px (396ms)
+  ✓   6 tests/e2e/model-profiles.spec.ts:382:1 › profiles expose every source cell across evaluation pages and retain exact evidence (1.1s)
+  ✓   7 tests/e2e/model-profiles.spec.ts:430:3 › profiles retain the original nonnumeric source cell: Not numerically labeled (777ms)
+  ✓   8 tests/e2e/model-profiles.spec.ts:430:3 › profiles retain the original nonnumeric source cell: N/A (max 256K) (757ms)
+  ✓   9 tests/e2e/model-profiles.spec.ts:464:3 › source profiles preserve bounded scrolling and reduced motion at 320px (328ms)
+  ✓  10 tests/e2e/model-profiles.spec.ts:464:3 › source profiles preserve bounded scrolling and reduced motion at 768px (331ms)
+  ✓  11 tests/e2e/model-profiles.spec.ts:464:3 › source profiles preserve bounded scrolling and reduced motion at 1440px (382ms)
+  ✓  12 tests/e2e/model-profiles.spec.ts:491:1 › company filters link acquired marks to exact provider selections (724ms)
+  ✓  13 tests/e2e/model-profiles.spec.ts:518:1 › automatic score orbit changes the camera while retaining exact source values (1.5s)
+
+  13 passed (11.3s)

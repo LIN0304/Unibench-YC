@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AI researcher and former astrophysicist. Working on evaluation, generalization, robustness, and interpretability of machine learning models.">
+
+<title>WeirdML | Håvard Tveit Ihle</title>
+
+<link rel="canonical" href="https://htihle.github.io/weirdml.html">
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link rel="stylesheet" href="/assets/css/main.css">
+
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>H</text></svg>">
+
+<link type="application/atom+xml" rel="alternate" href="https://htihle.github.io/feed.xml" title="Håvard Tveit Ihle" />
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>WeirdML | Håvard Tveit Ihle</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="WeirdML" />
+<meta name="author" content="Håvard Tveit Ihle" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="AI researcher and former astrophysicist. Working on evaluation, generalization, robustness, and interpretability of machine learning models." />
+<meta property="og:description" content="AI researcher and former astrophysicist. Working on evaluation, generalization, robustness, and interpretability of machine learning models." />
+<link rel="canonical" href="https://htihle.github.io/weirdml.html" />
+<meta property="og:url" content="https://htihle.github.io/weirdml.html" />
+<meta property="og:site_name" content="Håvard Tveit Ihle" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="WeirdML" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","author":{"@type":"Person","name":"Håvard Tveit Ihle"},"description":"AI researcher and former astrophysicist. Working on evaluation, generalization, robustness, and interpretability of machine learning models.","headline":"WeirdML","url":"https://htihle.github.io/weirdml.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+
+<link rel="stylesheet" href="/assets/css/weirdml-v3-sections.css">
+
+
+</head>
+<body>
+  <header class="site-header">
+  <div class="container">
+    <div class="header-content">
+      <a href="/" class="site-title">Håvard Tveit Ihle</a>
+
+      <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.querySelector('.site-nav').classList.toggle('active')">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <nav class="site-nav">
+        
+          
+          
+            <a href="/"
+               class="nav-link ">
+              Home
+            </a>
+          
+        
+          
+          
+            <a href="/blog.html"
+               class="nav-link ">
+              Blog
+            </a>
+          
+        
+          
+          
+            <a href="/cv.html"
+               class="nav-link ">
+              CV
+            </a>
+          
+        
+          
+          
+            <a href="/weirdml.html"
+               class="nav-link active">
+              WeirdML
+            </a>
+          
+        
+      </nav>
+    </div>
+  </div>
+</header>
+
+
+  <main>
+    <div class="container">
+      <link rel="stylesheet" href="/assets/css/weirdml-v3-fonts.css" id="v3-fonts-style" />
+
+<link rel="stylesheet" href="/assets/css/weirdml-v3-design.css" id="v3-refresh-style" />
+
+<div class="v3-hero">
+
+  <h1 id="weirdml-v3">WeirdML v3</h1>
+
+  <p class="weirdml-intro">WeirdML (v3) is an <strong>agentic benchmark</strong> featuring <strong>11 complex hand-made tasks</strong> made to challenge the model to explore and understand unfamiliar data, develop machine learning and data analysis pipelines and produce appropriate results despite limited data, unspecified goals and/or very limited feedback.</p>
+
+  <p>WeirdML v3 was created by me (<a href="/">Håvard Tveit Ihle</a>) at the <a href="https://www.ffi.no/en/about-ffi">Norwegian Defence Research Establishment (NDRE)</a>. API costs were supported primarily by <a href="https://epoch.ai/">EpochAI</a>, secondarily by <a href="https://metr.org/">METR</a> and <a href="https://www.ffi.no/en/about-ffi">NDRE</a>. Thanks for the support!</p>
+
+  <p>Previous versions: <a href="weirdml_v2.html">WeirdML v2</a> · <a href="weirdml_v1.html">WeirdML v1</a>.</p>
+
+  <nav class="weirdml-nav" aria-label="WeirdML v3 sections">
+  <a href="/weirdml.html" aria-current="page">Results</a>
+  <a href="/weirdml_tasks.html">Selected tasks</a>
+  <a href="/weirdml_scoring.html">Scoring</a>
+</nav>
+
+</div>
+
+<div id="results"></div>
+
+<p class="v3-standalone">
+  Open standalone: <a href="/weirdml_v3_interactive.html">Interactive plot</a> · <a href="/weirdml_v3_summary.html">Model summary</a> · <a href="/assets/data/weirdml_v3.json">Prepared data (.json)</a> · <a href="/data/weirdml_v3_results.json">Full data (.json)</a>
+</p>
+
+<div class="v3-embed">
+  <iframe title="WeirdML v3 interactive progress plot" src="/weirdml_v3_interactive.html?embed" scrolling="no"></iframe>
+</div>
+
+<p class="v3-note"><strong>In the Tokens view above, each model’s line shows its average best-so-far effective score across all 11 tasks. That model’s official score is 80% normalized area under its line on a logarithmic token axis, plus 20% of its final value.</strong> Only the interval from <strong>500k to 50M tokens</strong> contributes to the area; earlier progress is shown for context, and the best score reached before 500k carries into the scoring window. The best-so-far score is carried forward to the full 50M-token limit, even if a run ends early.</p>
+
+<p class="v3-note">The curve averages runs within each configuration, then weights each of the 11 tasks equally; hinted and hintless twins each receive half their task’s weight. Ship Detect’s cost-weighted tokens are scaled ×25: its native 20k–2M scoring window maps to 500k–50M on the combined plot. Effective scores include normalization and hint penalties; they are not raw accuracy. Select <strong>Per Task</strong> to explore any of the 15 configurations, <strong>Cost</strong> or <strong>Date</strong> to compare official scores, or <strong>Open vs Closed</strong> to compare the score frontiers over time.</p>
+
+<div class="v3-embed">
+  <iframe id="v3-summary-iframe" title="WeirdML v3 model summary" src="/weirdml_v3_summary.html?embed" scrolling="no"></iframe>
+</div>
+
+<p class="v3-note">Shaded score bands show approximate 95% run-uncertainty intervals, with variance pooled across configurations and models. Black markers show all 15 configuration means. Cost is mean API cost per run, using the same task weighting as scores. Final Best Score is the equally weighted mean final effective score. Harness shows the agent software and version used for the included runs. Only models with at least one valid run in every configuration are included.</p>
+
+<script src="/assets/js/weirdml-v3-page.js" defer=""></script>
+
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="https://x.com/htihle" aria-label="X (Twitter)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </a>
+        <a href="mailto:htihle@gmail.com" aria-label="Email">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+        </a>
+      </div>
+      <p class="footer-text">Håvard Tveit Ihle</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

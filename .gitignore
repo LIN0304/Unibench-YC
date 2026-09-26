@@ -1,0 +1,16 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
+artifacts/*.png
+
+__pycache__/
+.ruff_cache/
+.unibench-cache/
+
+# Local browser-test runs and deployment state
+test-results-*/
+.vercel/
+.env*

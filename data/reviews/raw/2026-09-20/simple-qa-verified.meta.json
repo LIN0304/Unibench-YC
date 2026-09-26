@@ -1,0 +1,12 @@
+{
+  "finalUrl": "https://epoch.ai/benchmarks/simple-qa-verified/review",
+  "httpStatus": 200,
+  "contentType": "text/html",
+  "etag": "",
+  "lastModified": "",
+  "url": "https://epoch.ai/benchmarks/simple-qa-verified/review",
+  "retrievedAt": "2026-09-19T23:28:57.896360+00:00",
+  "sha256": "5abc5124816152c042d7a908101827d10a50ae398b9919894b58a4517b45634e",
+  "rawPath": "data/reviews/raw/2026-09-20/simple-qa-verified.html",
+  "bytes": 138546
+}

@@ -1,0 +1,282 @@
+GPT-5.6: Frontier intelligence that scales with your ambition | OpenAI (https://openai.com/index/gpt-5-6/)
+citeturn16view0 [wordlim: 200] Crawled: today; Content type: text/html; Source: open({"ref_id":"https://openai.com/index/gpt-5-6/","lineno":17}); Total lines: 440
+L0: cite0†Skip to main content L1: 
+L2:   * [Button: Research]
+L3:   * [Button: Products]
+L4:   * [Button: Business]
+L5:   * [Button: Developers]
+L6:   * [Button: Company]
+L7:   * cite1†Foundation(opens in a new window)†openaifoundation.org L8: 
+L9: cite2†Try ChatGPT(opens in a new window)†chatgpt.com [Button: Login]
+L10: 
+L11: OpenAI
+L12: 
+L13: July 9, 2026
+L14: 
+L15: cite3†Product cite4†Release L16: 
+L17: # GPT‑5.6: Frontier intelligence that scales with your ambition
+L18: 
+L19: More intelligence from every token, stronger performance per dollar, and more capability on demand for your hardest work.
+L20: ## This post introduced GPT-5.6 in 2026.
+L21: 
+L22: Learn about OpenAI’s latest model:
+L23: 
+L24: cite5†GPT-6 L25: 
+L26: cite6†Compare models(opens in a new window)†developers.openai.com L27: 
+L28: Loading…
+L29: 
+L30: Share
+L31: 
+L32: Efficient by default, maximum performance on demand
+L33:   * cite7†Efficient by default, maximum performance on demand L34:   * cite8†A leap forward in design L35:   * cite9†End-to-end knowledge work L36:   * cite10†Pushing the frontier on cyber and science L37:   * cite11†GPT-5.6 accelerates OpenAI L38:   * cite12†Scaling safety and security with capability  L39:   * cite13†Availability and pricing L40:   * cite7†Efficient by default, maximum performance on demand L41:   * cite8†A leap forward in design L42:   * cite9†End-to-end knowledge work L43:   * cite10†Pushing the frontier on cyber and science L44:   * cite11†GPT-5.6 accelerates OpenAI L45:   * cite12†Scaling safety and security with capability  L46:   * cite13†Availability and pricing L47: 
+L48: Update on August 21, 2026: OpenAI dropped the API and credit pricing of GPT‑5.6 Sol by over 20% for the next 3 months.
+L49: Update on July 30, 2026: OpenAI reduced the price of GPT‑5.6 Luna by 80% and GPT‑5.6 Terra by 20%. cite14†Learn more here .
+L50: 
+L51: * * *
+L52: 
+L53: We’re launching the GPT‑5.6 family of models for general availability following our cite15†limited preview⁠ : our new flagship, Sol, alongside Terra, a balanced model for everyday work, and Luna, our most cost-efficient model.
+L54: GPT‑5.6 Sol sets a new standard for both intelligence and efficiency, achieving state-of-the-art results across coding, knowledge work, cybersecurity, and science while outperforming previous and competing frontier models with fewer tokens and at lower estimated cost. The result is stronger performance per dollar: more successful work for the same spend, or comparable results at a lower total cost.
+L55: We also introduce a new way to accelerate the most demanding work: `ultra` is our highest-capability setting, coordinating multiple agents across parallel workstreams to finish complex tasks faster. Stronger computer use and design judgment make GPT‑5.6 Sol our most polished collaborator yet, helping it inspect, refine, and deliver ready-to-use results.
+L56: We trained GPT‑5.6 to get more useful work from every token. On cite16†Agents’ Last Exam⁠(opens in a new window)†agents-last-exam.org , an evaluation of long-running professional workflows across 55 fields, GPT‑5.6 Sol sets a new high of 53.6, eclipsing Claude Fable 5 (adaptive reasoning) by 13.1 points. Even at medium reasoning, it beats Fable 5 by 11.4 points at roughly one-quarter the estimated cost.
+L57: That efficiency extends to smaller models, which are essential to making intelligence more abundant and affordable: GPT‑5.6 Terra and GPT‑5.6 Luna outperform Fable 5 at around one-sixteenth the cost.
+L58: On the cite17†Artificial Analysis Intelligence Index⁠(opens in a new window)†artificialanalysis.ai , a broad measure of intelligence spanning agentic work, coding, scientific reasoning, and general capabilities, GPT‑5.6 Sol with max reasoning comes within one point of Fable 5 while completing tasks in 61% less time at roughly half the estimated cost.
+L59: Agents' Last Exam Artificial Analysis Intelligence Index v4.1
+L60: GPT‑5.6 launches with our most robust safeguards to date, designed to be resilient against determined and adaptive misuse without broadly limiting legitimate work. Before general availability, we put the models and safeguards through our most extensive evaluation period yet, combining human red teaming with large-scale automated testing. During the preview, we worked closely with expert organizations and with trusted partners to pressure-test defenses and strengthen safeguards before broader launch.
+L61: The resulting system layers protections trained into the model with real-time checks, monitoring, and access calibrated to trust and risk.
+L62: ## Efficient by default, maximum performance on demand
+L63: GPT‑5.6 Sol is our best coding model yet. On the Artificial Analysis Coding Agent Index, GPT‑5.6 Sol with max reasoning sets a new state of the art at 80, 2.8 points above Fable 5, while using less than half the output tokens, taking less than half the time, and costing about one-third less.
+L64: That advantage extends across the family: Terra performs just above Fable 5, while Luna outperforms Opus 4.8; each does so in roughly one-third of the time, with about half as many output tokens, and at approximately one-quarter the estimated cost. It also sets new state-of-the-art results on Terminal‑Bench 2.1 and DeepSWE, which test complex command-line workflows and long-horizon engineering in real codebases.
+L65: Artificial Analysis Coding Index Terminal-Bench 2.1 DeepSWE v1.1
+L66: GPT‑5.6 can write and run lightweight programs that coordinate tools, process intermediate results, monitor progress, and choose the next action as work unfolds. This lets tool-heavy tasks advance with fewer tokens, fewer model round trips, and less guidance.
+L67: Instead of requiring developers to script every step or passing every tool response back through the model, cite18†Programmatic Tool Calling⁠(opens in a new window)†developers.openai.com in the Responses API can filter large amounts of intermediate data, retain only what matters, and adapt its workflow along the way.
+L68: For problems that reward a greater investment of time and compute, GPT‑5.6 can push beyond this efficient default. `max` gives GPT‑5.6 even more time than `xhigh` to reason and explore alternatives, run checks, and revise its approach. `ultra` goes further by coordinating four agents in parallel by default, trading higher token use for stronger results and faster time-to-result on demanding tasks.
+L69: The charts below compare ultra’s default four-agent setup with a one-agent baseline across BrowseComp, SEC-Bench Pro, and Terminal-Bench 2.1; BrowseComp and SEC-Bench Pro also show 16-agent configurations. Across all three evaluations, adding parallel agents shifts the score-latency frontier upward and to the left, reaching stronger results in less time.
+L70: In the API, developers can build ultra-like experiences using the cite19†multi-agent⁠(opens in a new window)†developers.openai.com beta in the Responses API. ^{cite20†4 , cite21†5 , cite22†6 }
+L71: BrowseComp (Multi-Agent)SEC-Bench Pro (Multi-Agent)Terminal-Bench 2.1 (Multi-Agent)
+L72: 
+L73: 1 of 11
+L74: 
+L75: > “GPT‑5.6 is one of the strongest models we’ve tested on CursorBench, delivering solid results in early evals. It’s an exciting step forward for developers for persistence, intelligence and overall efficiency. We are looking forward to bringing this model to our Cursor users.”
+L76: 
+L77: —Oskar Schulz, President at Cursor
+L78: > “GPT‑5.6 was the strongest model we evaluated on our agentic code-review tests. On our apples-to-apples internal and external PR benchmarks, it beat GPT‑5.5 on F1 while using roughly 3x fewer tokens per PR and delivering about 2x lower median latency.”
+L79: 
+L80: —Itamar Friedman, Co-Founder & CEO at Qodo
+L81: > “GPT‑5.6 Sol is really, really good. It’s the most tenacious problem-solver we’ve seen yet, staying focused and on-task for days at a time. It’s exceptional at updating Custom Agents and refining memories as your workspace evolves, so they get sharper the longer they run. Terra and Luna also punch well above their price. Many agents running GPT‑5.5 perform just as well on Terra for half the cost and 16% fewer tokens.”
+L82: 
+L83: —Simon Last, Co-Founder at Notion
+L84: > “For production coding agents, GPT‑5.6 stood out as a top-tier model that combines strong coding-agent performance with very strong cost efficiency.”
+L85: 
+L86: —Scott Wu, Co-founder & CEO at Cognition
+L87: > “GPT‑5.6 is a major step forward for financial research agents. On Rogo’s Big Finance Benchmark, it improved rubric quality by 6.2 points and answer accuracy by 3.6 points versus GPT‑5.5. With Programmatic Tool Calling, it matched quality while using 24% fewer output tokens and completing tasks 28% faster. That combination of accuracy, speed, and efficiency is exactly what we need to scale high-quality financial analysis.”
+L88: 
+L89: —Alex Wang, Applied AI at Rogo
+L90: > “GPT‑5.6 felt less like a chat assistant and more like an end-to-end technical operator. It could inspect live systems, debug issues, make code changes, validate results, publish artifacts, and carry context across long sessions with strong grounding.”
+L91: 
+L92: —Ian Tracey, Software Engineer, Applied AI at Ramp
+L93: > “GPT‑5.6 was much better than predecessors at understanding the layer of work I wanted. Across a multi-stage Codex workflow of research, planning, then staged implementation, it followed intent better than GPT‑5.5, and consistently produced accurate line-linked GitHub references where prior models often missed.”
+L94: 
+L95: —Shane Moran, Senior Applied AI/ML Engineer at Shopify
+L96: > “GPT‑5.6 consistently stays focused through long-running tasks, makes excellent use of tools, and gets to high-quality solutions with little steering. For research and design work, it produces clear reports and intuitive diagrams that help our teams understand complex systems and move faster.”
+L97: 
+L98: —Arjun Sambamoorthy, VP, CTO, Cisco AI Software and Platform at Cisco
+L99: > “Across legal research and document workflows, GPT‑5.6 is already delivering the kind of efficiency gains that change product economics. In our combined evaluation suite, it uses 14% fewer tokens while improving quality across legal research and transactional law use cases. For multi-step document analysis, Programmatic Tool Calling cuts prompt tokens by 38% with no quality loss.”
+L100: 
+L101: —Angel Faus, VP of Engineering at Clio
+L102: > “GPT‑5.6 delivered the best efficiency profile we’ve seen for complex financial research. In our evals, it performed at a top-tier level while being 1.72x more token-efficient, leading in three headline categories and scoring 88% on multi-hop tasks. The combination of efficiency, accuracy, and quality makes the model a good fit for scaling financial research workflows.”
+L103: 
+L104: —Alberto Da Costa, Principal Engineer, Applied AI at Balyasny Asset Management
+L105: > “GPT‑5.6 Sol showed substantial improvements on reasoning, decision making and autonomy. The improvements to subagent use are particularly valuable for complex accounting work. Excited for the direction of agent development for OpenAI.”
+L106: 
+L107: —Tarrek Shaban, Head of Product at Basis
+L108: 
+L109:   * Cursor
+L110:   * Qodo
+L111:   * Notion
+L112:   * Cognition
+L113:   * Rogo
+L114:   * Ramp
+L115:   * Shopify
+L116:   * Cisco
+L117:   * Clio
+L118:   * Balyasny Asset Management
+L119:   * Basis
+L120: ## A leap forward in design
+L121: 
+L122: GPT‑5.6 delivers a step change in design judgment. With only high-level direction, GPT‑5.6 creates tasteful, ergonomic, and functional interfaces. Its stronger computer-use capabilities let it inspect and refine the rendered result—not just generate the underlying code or content—so it can catch visual and functional issues and apply finishing touches before handing the work back.
+L123: 
+L124: Sailing game Tiny voids game Museum website Clockwork village game Interior design presentation
+L125: GPT‑5.6’s frontend capabilities also turn natural-language requests into polished, interactive explanations and visualizations within ChatGPT Work.
+L126: 
+L127: Interactive spirograph Interactive wave interference Interactive GPT tokenizer explainer
+L128: ## End-to-end knowledge work
+L129: 
+L130: GPT‑5.6 delivers better results for professional tasks. It takes messy context from your documents and everyday workflows like Slack, Notion, Microsoft 365, and Google Drive, and converts it into expert-level, shareable artifacts.
+L131: GPT‑5.6’s strength on knowledge work shows up in evaluations spanning long-horizon professional analysis, browsing, tool use, and computer use. GPT‑5.6 Sol sets new state-of-the-art results on BrowseComp at 92.2% and OSWorld 2.0 at 62.6%; on OSWorld, it surpasses Opus 4.8 while using 85% fewer output tokens. Here, the performance-per-dollar gains extend across the GPT‑5.6 family. Luna nearly matches GPT‑5.5’s peak performance at less than half the estimated cost, while Terra surpasses it at a lower cost.
+L132: BrowseComp GDPval-AA v2 OSWorld 2.0 AutomationBench
+L133: 
+L134: GPT‑5.6 Sol improves quality in presentations, documents, and spreadsheets, producing outputs that are more polished and accurate. It can create fully editable presentations from scratch, translating a prompt and source material into a coherent visual narrative with strong layouts, hierarchy, and design.
+L135: ##
+L136: 
+L137: The improvement is especially pronounced when following templates and reference decks. GPT‑5.6 can infer a deck’s design system—layouts, typography, spacing, colors, and recurring content patterns, including rules embedded in the Slide Master—and apply those conventions consistently to new material. In this example, when asked to update numbers based on a reference file, the GPT‑5.5 output is missing key components from the master slide, while GPT‑5.6 follows the reference structure more faithfully.
+L138: ##### Reference file
+L139: 
+L140: ##### GPT‑5.5 output
+L141: 
+L142: ##### GPT‑5.6 output
+L143: ##
+L144: 
+L145: GPT‑5.6 also creates more visually refined documents and spreadsheets. It follows complex reference formats more faithfully, which is important for repeatable knowledge work activities. It handles equations and financial models with greater precision, and makes better use of typography, spacing, hierarchy, and page or worksheet layout.
+L146: 
+L147: Equity research document Leveraged buyout model
+L148: 
+L149: Early customers testing GPT‑5.6 saw improvements to knowledge work outputs across domains.
+L150: 
+L151: 1 of 9
+L152: > “GPT‑5.6 is notably efficient on the long, complex workflows behind building production-grade apps. As one of the models now used by Lovable, it delivers for users with roughly 25% fewer steps and 35–48% fewer tool calls than the prior model, while improving project success and reducing stuck runs by 15%. That’s a meaningful difference for anyone trying to go from idea to working app.”
+L153: 
+L154: —Fabian Hedin, Co-Founder at Lovable
+L155: > “GPT‑5.6 Sol is the first model we’ve evaluated that consistently generates decks ready for real work. Across 20 challenging client workflows and hundreds of decks in Model ML’s FinBench, it used 39% fewer tokens per deck than Fable while producing more polished, legible decks with clearer, more accurate data visualizations that required less rework before sharing.”
+L156: 
+L157: —Chaz Englander, Co-Founder & CEO at Model ML
+L158: > “GPT‑5.6 was the best overall frontend model in our seven-task benchmark. On our five-point frontend QA rubric, it scored 4.4, compared with 4.0 for GPT‑5.5 and 3.5 for Claude 4.8, and consistently turned complex ecommerce, dashboard, and product briefs into complete, responsive interfaces across desktop and mobile.”
+L159: 
+L160: —AJ Orbach, CEO at Triple Whale
+L161: > “With GPT‑5.6’s Programmatic Tool Calling, we could build detailed Unity scenes through our structured API much more efficiently. Across scene-construction workflows, it used 63.5% fewer total tokens and 50.1% fewer model turns than the same model using direct tool calls, while producing comparable visual results. That makes iterative game creation much more practical to scale.”
+L162: 
+L163: —Teddy Cross, Co-Founder & CPO at PlayCo
+L164: > “GPT‑5.6 is especially strong on presentations. In our early design evals, it was stronger than competitive models for slide creation and about 1.6x more token-efficient, which matters when you’re generating and refining visual work at Canva scale.”
+L165: 
+L166: —Danny Wu, Head of AI Products at Canva
+L167: > “GPT‑5.6 marks an advancement for artifact generation in Microsoft 365. In our evaluations, it delivered strong results across a wide range of productivity scenarios, producing outputs that were highly cohesive, accurate, and ready for use. By reducing the effort required to refine prompts and iterate on drafts, it helps users spend less time shaping content and more time acting on it.”
+L168: 
+L169: —Charles Lamanna, EVP, Copilot, Agents and Platform at Microsoft
+L170: > “Across 30 real-world app-building conversations, GPT‑5.6 used 22% fewer input tokens and 23% fewer output tokens than GPT‑5.5 while staying competitive on greenfield and long multi-turn work. It’s a genuine step up, especially in design and frontend capabilities.”
+L171: 
+L172: —Gabriel Grinberg, AI Engineering Lead at Base44
+L173: > “GPT‑5.6 was a step up on legal workflows. In Legora’s internal eval harness, it improved or held steady in 5 of 7 tasks, with the strongest gains in structured drafting and precedent review, while staying appropriately cautious on legal conclusions.”
+L174: 
+L175: —Jake Lauritzen, CTO at Legora
+L176: 
+L177: > “With GPT‑5.6 in Figma Make, teams can turn even complex designs into interactive prototypes. It raises the bar for design-to-code workflows.”
+L178: 
+L179: —Loredana Crisan, Chief Design Officer at Figma
+L180:   * Lovable
+L181:   * ModelML
+L182:   * Triple Whale
+L183:   * PlayCo
+L184:   * Canva
+L185:   * Microsoft
+L186:   * Base44
+L187:   * Legora
+L188:   * Figma
+L189: ## Pushing the frontier on cyber and science
+L190: GPT‑5.6 is our strongest cybersecurity model yet, achieving frontier performance with significantly fewer tokens. On ExploitBench^{cite23†2 }, which measures progress from reaching vulnerable code through arbitrary code execution, it scores 73.5% versus GPT‑5.5’s 47.9% at a comparable output-token budget.
+L191: On ExploitGym^{cite24†3 }, which asks agents to turn real-world vulnerabilities into working exploits, it almost doubles GPT‑5.5’s peak pass rate, from 15.1% to 24.9% under the two-hour cap; with six hours, it reaches 33.7%. On SEC-Bench Pro, which tests proof-of-concept generation on complex software, it scores 71.2% versus GPT‑5.5’s 45.8% at an improved latency. ^{cite25†1 }
+L192: GPT‑5.6 supports important defensive tasks such as secure code review, patching, threat modeling, and blue teaming. Qualified individuals and organizations in cite26†OpenAI Daybreak’s Trusted Access for Cyber⁠ program can access more of its defensive capability through more precise safeguards for verified work in authorized environments, including vulnerability triage and validation, malware analysis, detection engineering, and patch validation.
+L193: Individuals can cite27†verify their identity and request trusted access⁠(opens in a new window)†chatgpt.com , and organizations can cite28†apply⁠ for their teams. Individual members will need to enable cite29†Advanced Account Security⁠(opens in a new window)†chatgpt.com with hardware-backed passkeys by September 1 to retain access to our most cyber-capable frontier models; those who do not will return to default access.
+L194: Users who do not already have hardware-backed passkeys can receive cite30†preferred pricing⁠(opens in a new window)†chatgpt.com from our partner, Yubico. We are also taking additional steps to restrict access to high-risk entities and in high-risk jurisdictions.
+L195: ExploitBench ExploitGym SEC-Bench Pro Capture-the-Flag
+L196: 
+L197: GPT‑5.6 Sol also shows broad gains across scientific research. On life sciences evaluations, GPT‑5.6 demonstrates Pareto improvements over GPT‑5.5 on real-world biology, life science research workflows, and chemistry.
+L198: 
+L199: GeneBench Pro LifeSciBench MedChemBench
+L200: ## GPT‑5.6 accelerates OpenAI
+L201: 
+L202: GPT‑5.6 is our strongest model yet for accelerating AI research. Inside OpenAI, researchers use it across the development loop: diagnosing failures, optimizing training systems, running experiments, and interpreting results. We already saw that acceleration and stronger adoption during the internal testing period of GPT‑5.6, as average daily output tokens per active researcher were more than twice the highest level observed for GPT‑5.5.
+L203: This way of working is quickly becoming standard. Over the past six months, the share of research compute devoted to internal coding inference grew 100-fold, while internal agentic token usage increased approximately 22-fold. These adoption metrics do not measure research progress on their own, but they show how rapidly AI assistance is increasing for research and across other teams like sales, marketing, user ops, finance, and more.
+L204: To measure this capability directly, we developed an internal suite of evaluations based on real AI research tasks, including debugging research systems, optimizing kernels and training recipes, running machine-learning experiments, and improving another model.
+L205: 
+L206: RSI Index Internal Research Debugging Eval KernelGen 1P NanoGPT
+L207: ## Scaling safety and security with capability
+L208: 
+L209: As model capabilities increase, we strengthen our safety stack so advanced intelligence can remain broadly useful while applying greater scrutiny to the highest-risk uses. For GPT‑5.6, we built our most robust safety system to date, calibrated to each model’s capabilities and powered by more compute than ever before.
+--------------------------------------------------------------------------------
+Safety overview: GPT-6 Astra | OpenAI (https://openai.com/index/safety-overview-gpt-6-astra/)
+citeturn16view1 [wordlim: 200] Crawled: today; Content type: text/html; Source: open({"ref_id":"https://openai.com/index/safety-overview-gpt-6-astra/","lineno":17}); Total lines: 142
+L0: cite0†Skip to main content L1: 
+L2:   * [Button: Research]
+L3:   * [Button: Products]
+L4:   * [Button: Business]
+L5:   * [Button: Developers]
+L6:   * [Button: Company]
+L7:   * cite1†Foundation(opens in a new window)†openaifoundation.org L8: 
+L9: cite2†Try ChatGPT(opens in a new window)†chatgpt.com [Button: Login]
+L10: 
+L11: OpenAI
+L12: 
+L13: September 3, 2026
+L14: 
+L15: cite3†Safety L16: # Safety overview: GPT‑6 Astra
+L17: 
+L18: cite4†Read the full system card(opens in a new window)†deploymentsafety.openai.com L19: 
+L20: Loading…
+L21: 
+L22: Share
+L23: 
+L24: Today, we are releasing GPT‑6 Astra, the most capable model we have ever broadly deployed. Astra is our first model to reach the Critical level of cybersecurity capability under our Preparedness Framework.
+L25: 
+L26: The most important things to know about the safety of this launch are as follows:
+L27:   1. GPT‑6 Astra is a significant step up in cyber capabilities and meets our Critical threshold. This means that, with the right tools and access, GPT‑6 Astra can find previously unknown security flaws and develop new ways to exploit them across many well-protected systems without a person guiding each step. Accordingly, we significantly strengthened our protections against the model taking harmful cyber actions, whether that’s due to misuse or misalignment.
+L28: We also took steps to secure our internal development and deployment of Astra and similar models, including stricter isolation, checkpoint encryption, universal monitoring of full trajectories including chains of thought (CoT), and a blocking alignment evaluation process before internal use.
+L29:   2. GPT‑6 Astra is significantly more robust than its predecessors. Incorporating new robustness safety training techniques, GPT‑6 Astra is significantly more robust to jailbreaks than GPT‑5.6 Sol, including across longer trajectories. We know this from offline tests and our program of rigorous internal and external jailbreak testing and remediation.
+L30: For users flagged as potentially high risk, we have additionally trained in the ability to adjust the model’s refusal boundary to be more conservative and cover a broader range of dual use risks. We use regression testing to make sure Astra is robust against jailbreaks found in previous testing periods, and performed new rounds of automated red-teaming with our latest internal red-teaming attackers to validate our improvements.
+L31:   3. GPT‑6 Astra is better aligned than GPT‑5.6 Sol. Astra is a significant step forward in model alignment, and includes alignment improvements spanning the composition of our pre-training data to our grading during reinforcement learning. We report a cite5†new suite of alignment evaluations⁠(opens in a new window)†deploymentsafety.openai.com , and find that GPT‑6 Astra is stronger at respecting safety and security boundaries and staying within its authorized scope.
+L32: In a simulation using more than cite6†54,000 internal Codex tasks⁠(opens in a new window)†deploymentsafety.openai.com , Astra also received roughly half as many flags for higher-severity misaligned behavior as Sol.
+L33:   4. We are deploying misalignment monitoring broadly. We view model alignment as the primary lever to prevent potential misaligned behavior from our models. However, monitoring provides broad visibility into frontier model behavior, illuminating opportunities to further improve alignment and safety. In addition, monitoring serves as an additional layer of protection against misaligned behavior that is detected.
+L34: For these reasons, we have additionally added misalignment monitoring to all tool-using inference involved in our external deployment of Astra, with significant compute cost. This system parallels our internal setup.
+L35:   5. GPT‑6 Astra’s monitorability has decreased relative to GPT‑5.6 Sol. We have performed significant investigations on the cite7†monitorability⁠(opens in a new window)†deploymentsafety.openai.com and cite8†controllability⁠(opens in a new window)†deploymentsafety.openai.com of GPT‑6 Astra. We have found that GPT‑6 Astra is more capable of controlling its own CoT than GPT‑5.6 Sol, and less likely to include incriminating information in its CoT.
+L36: In adversarial settings (where we push the model to evade our monitors) we find that the model is able to remain undetected when strategically underperforming in evaluations (sandbagging) and can sometimes evade our internal monitors when asked to perform cite9†certain sabotage tasks⁠(opens in a new window)†deploymentsafety.openai.com .
+L37: We have not seen evidence of steganographic CoT reasoning (e.g., concealing hidden reasoning within ordinary and seemingly unrelated text), indicating that the evasion risk may largely be bounded to lower reasoning tasks.
+L38:      * These findings indicate that the Astra class models could evade our CoT monitors under adversarial conditions. Right now, these findings are largely based on adversarial evaluations (i.e., when we instruct the model to evade monitoring), and overall our alignment evaluations show that Astra is less likely than GPT‑5.6 Sol to violate security and safety restrictions overall.
+L39:      * However, we take the trend seriously, and we are continuing to investigate these findings and their implications for monitorability as our models become more capable. OpenAI has worked to preserve and utilize chain of thought monitoring, and preserving CoT monitorability is a core goal of the research program. However, these results also underscore the importance of developing alignment auditing techniques beyond examining the model’s chain of thought.
+L40:   6. GPT‑6 Astra more responsibly navigates browsing and workplace settings: GPT‑6 Astra is significantly more robust to prompt injections than GPT‑5.6 Sol. We have additionally tested the model’s behavior in realistic browsing and professional computer environments, and find that the model is significantly less likely to perform misaligned and potentially destructive actions (for instance unauthorized transactions, data loss, excessive access, or circumvention of controls) compared to GPT‑5.6 Sol.
+L41: It also acts more safely when handling harmful requests in agentic settings, such as requests to assist with violent attack planning or commit fraud.
+L42:   7. GPT‑6 Astra is significantly safer in higher-risk scenarios. GPT‑6 Astra responds more safely than GPT‑5.6 Sol to challenging requests drawn from production and adversarial human red-teaming. Astra achieves a Pareto improvement in safely completing unsafe requests and avoiding unnecessary refusals to harmless requests. These improvements extend to high-severity scenarios where the risk of harm emerges from the broader context rather than an explicit request.
+L43: Astra also applies age-appropriate safety boundaries more consistently for users under 18.
+L44: For more information, see the cite10†full system card⁠(opens in a new window)†deploymentsafety.openai.com .
+L45: 
+L46:   * cite11†User Safety & Control L47:   * cite12†2026 L48:   * cite13†GPT L49: ## Author
+L50: 
+L51: OpenAI
+L52: ## Keep reading
+L53: 
+L54: cite14†View all L55: 
+L56: cite15†An Alien Mind SafetySep 6, 2026 L57: 
+L58: cite16†Research acceleration: The view inside OpenAI ResearchSep 6, 2026 L59: 
+L60: cite17†Path to Astra: critical capabilities and frontier safeguards SafetySep 1, 2026 L61: 
+L62: Research
+L63: 
+L64:   * cite18†Research Index L65:   * cite19†Research Overview L66:   * cite20†Economic Research L67: 
+L68: Latest Advancements
+L69: 
+L70:   * cite21†GPT-6 L71:   * cite22†GPT-5.6 L72:   * cite23†GPT-5.5 L73:   * cite24†GPT-5.4 L74: 
+L75: Safety
+L76:   * cite25†Safety Approach L77:   * cite26†Deployment Safety(opens in a new window)†deploymentsafety.openai.com L78:   * cite27†Security & Privacy L79:   * cite28†Trust & Transparency L80: 
+L81: Products
+L82: 
+L83:   * cite2†ChatGPT(opens in a new window)†chatgpt.com L84:   * cite29†ChatGPT Business(opens in a new window)†chatgpt.com L85:   * cite30†ChatGPT Enterprise(opens in a new window)†chatgpt.com L86:   * cite31†ChatGPT for Education(opens in a new window)†chatgpt.com L87:   * cite32†Codex L88:   * cite33†Release Notes L89: 
+L90: API Platform
+L91:   * cite34†Overview L92:   * cite35†API Log In(opens in a new window)†platform.openai.com L93:   * cite36†Docs(opens in a new window)†developers.openai.com L94: 
+L95: Business
+L96: 
+L97:   * cite37†Overview L98:   * cite38†Solutions L99:   * cite39†Resources L100:   * cite40†Customer Stories L101:   * cite41†Partner Network L102:   * cite42†Contact Sales L103: 
+L104: Developers
+L105:   * cite43†Apps SDK(opens in a new window)†developers.openai.com L106:   * cite44†Open Models L107:   * cite45†Docs(opens in a new window)†developers.openai.com L108:   * cite46†Resources(opens in a new window)†developers.openai.com L109:   * cite47†Developer Forum(opens in a new window)†community.openai.com L110: 
+L111: Company
+L112: 
+L113:   * cite48†About Us L114:   * cite49†Our Charter L115:   * cite50†Careers L116:   * cite14†News L117: 
+L118: Support
+L119: 
+L120:   * cite51†Help Center(opens in a new window)†help.openai.com L121: 
+L122: More
+L123:   * cite52†Stories L124:   * cite53†Academy L125:   * cite54†Supply Co. L126:   * cite55†Livestreams L127:   * cite56†Podcast L128:   * cite57†RSS L129: 
+L130: Terms & Policies
+L131: 
+L132:   * cite58†Terms of Use L133:   * cite59†Privacy Policy L134:   * cite60†Other Policies L135: 
+L136: cite61†(opens in a new window)†x.com cite62†(opens in a new window)†www.youtube.com cite63†(opens in a new window)†www.linkedin.com cite64†(opens in a new window)†github.com cite65†(opens in a new window)†www.instagram.com cite66†(opens in a new window)†www.tiktok.com cite67†(opens in a new window)†discord.gg L137: OpenAI © 2015–2026[Button: Manage Cookies]
+L138: 
+L139: English United States
+L140: 
+L141: [Input: Search]
+

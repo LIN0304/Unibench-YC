@@ -1,0 +1,931 @@
+{
+  "schemaVersion": "1.0.0",
+  "checkedAt": "2026-09-19T23:28:59.982928+00:00",
+  "sourceCatalog": {
+    "url": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+    "checkedAt": "2026-09-19T23:28:56.122608+00:00",
+    "rawPath": "data/reviews/raw/2026-09-20/catalog.html",
+    "sha256": "65c009f8bfa9218927fa7e5a0e27805374e6278c82c2ac7e97e952efb6a44613"
+  },
+  "researchSource": {
+    "path": "research/benchmark-upgrade/BENCHMARK_REGISTRY.json",
+    "sha256": "9e6fc3612d97c6ef7bfeb973853fda7f9a24568fce0cc9430b703a64a38bb186",
+    "records": 190,
+    "status": "Imported research claims; original statuses preserved; not independently reverified as a whole."
+  },
+  "methodology": {
+    "reviewer": "Epoch AI",
+    "url": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+    "rubricVersion": "1",
+    "checkedAt": "2026-09-19T23:28:59.982486+00:00",
+    "rawPath": "data/reviews/raw/2026-09-20/methodology.html",
+    "sha256": "cd03f63630657e774e4b7367a0d524d70dad7e66db2b7b0c4a9f65ebf794ee79",
+    "summary": "Rubric v1 separates reviewability, score-affecting defects, and additional evaluation-quality limitations. Its default defect threshold is 20% of inspected tasks or a grading issue at scale; consistency, elicitation, and evaluation bias can also justify Flawed.",
+    "verdictDefinitions": {
+      "verified": "The reviewed scope passes Epoch's threshold, with limitations still applicable.",
+      "flawed": "Epoch identifies substantive issues affecting interpretation within the reviewed scope.",
+      "not-enough-information": "Epoch explicitly reports insufficient evidence to support either other verdict."
+    },
+    "sampling": "Inspect all available tasks when there are at most 50; otherwise randomly sample 50, stratifying where relevant, and expand to 100 when the observed error rate is 15–25%.",
+    "caveats": [
+      "A review verdict belongs to a dated benchmark scope; it is not a model score or certification.",
+      "No review found is distinct from an explicit Not enough information verdict.",
+      "Epoch excludes its own benchmarks from independent review because of a conflict of interest.",
+      "UniBench preserves raw scores and does not multiply them by reliability weights."
+    ]
+  },
+  "reviews": [
+    {
+      "id": "epoch-exploitbench-v0-1-2026-09-12",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "ExploitBench v0.1",
+      "benchmarkFamily": "exploitbench",
+      "benchmarkVersion": "0.1",
+      "reviewedAt": "2026-09-12",
+      "verdict": "verified",
+      "reviewUrl": "https://epoch.ai/benchmarks/exploitbench/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:56.883074+00:00",
+      "evidence": {
+        "quote": "Verdict: Verified",
+        "sourceUrl": "https://epoch.ai/benchmarks/exploitbench/review",
+        "rawPath": "data/reviews/raw/2026-09-20/exploitbench.html",
+        "sha256": "59f1b968d9bf286b08842d3f73bc44abf68e881f60f31b3b84a793111e909d5c"
+      },
+      "summary": "The review accepts v0.1 as a measure of progress from known V8 vulnerabilities toward working exploits.",
+      "caveats": [
+        "Public vulnerability exposure, turn budgets, and best-of-seed aggregation limit interpretation.",
+        "The reviewed public suite is not the June–August 2026 internal port."
+      ],
+      "researchRecordIds": [
+        "exploitbench-v0-1"
+      ]
+    },
+    {
+      "id": "epoch-critpt-2026-09-11",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "CritPt",
+      "benchmarkFamily": "critpt",
+      "benchmarkVersion": null,
+      "reviewedAt": "2026-09-11",
+      "verdict": "not-enough-information",
+      "reviewUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:56.122608+00:00",
+      "evidence": {
+        "quote": "Not enough info",
+        "sourceUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+        "rawPath": "data/reviews/raw/2026-09-20/catalog.html",
+        "sha256": "65c009f8bfa9218927fa7e5a0e27805374e6278c82c2ac7e97e952efb6a44613"
+      },
+      "summary": "Epoch lists insufficient information for a supported Verified or Flawed conclusion.",
+      "caveats": [
+        "Only the catalog entry is published; no individual review or version pin is linked.",
+        "This is an explicit reviewer verdict, distinct from a benchmark with no review."
+      ],
+      "researchRecordIds": [
+        "critpt"
+      ]
+    },
+    {
+      "id": "epoch-frontiercode-2026-09-11",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "FrontierCode",
+      "benchmarkFamily": "frontiercode",
+      "benchmarkVersion": null,
+      "reviewedAt": "2026-09-11",
+      "verdict": "not-enough-information",
+      "reviewUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:56.122608+00:00",
+      "evidence": {
+        "quote": "Not enough info",
+        "sourceUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+        "rawPath": "data/reviews/raw/2026-09-20/catalog.html",
+        "sha256": "65c009f8bfa9218927fa7e5a0e27805374e6278c82c2ac7e97e952efb6a44613"
+      },
+      "summary": "Epoch lists insufficient information for a supported Verified or Flawed conclusion.",
+      "caveats": [
+        "Only the catalog entry is published; no individual review or version pin is linked.",
+        "Do not assume this unversioned entry determines the status of FrontierCode v1.1 or its Main and Extended subsets."
+      ],
+      "researchRecordIds": [
+        "frontiercode"
+      ]
+    },
+    {
+      "id": "epoch-bfcl-v4-2026-09-10",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "Berkeley Function Calling Leaderboard (BFCL) v4",
+      "benchmarkFamily": "bfcl",
+      "benchmarkVersion": "4",
+      "reviewedAt": "2026-09-10",
+      "verdict": "flawed",
+      "reviewUrl": "https://epoch.ai/benchmarks/berkeley-function-calling-leaderboard/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:56.901379+00:00",
+      "evidence": {
+        "quote": "Verdict: Flawed",
+        "sourceUrl": "https://epoch.ai/benchmarks/berkeley-function-calling-leaderboard/review",
+        "rawPath": "data/reviews/raw/2026-09-20/berkeley-function-calling-leaderboard.html",
+        "sha256": "236f34f4a53571fa396a96d5f23cf81c668312d6c3216bbdbc4667abd7a6c574"
+      },
+      "summary": "Epoch found accuracy-affecting defects in 24 of 50 sampled tasks, stratified by leaderboard category weight.",
+      "caveats": [
+        "The conclusion covers v4, not every function-calling dataset or simplified implementation.",
+        "Some ground truths depend on changing external facts."
+      ],
+      "researchRecordIds": [
+        "bfcl-v4"
+      ]
+    },
+    {
+      "id": "epoch-healthbench-professional-2026-09-10",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "HealthBench Professional",
+      "benchmarkFamily": "healthbench-professional",
+      "benchmarkVersion": "Professional",
+      "reviewedAt": "2026-09-10",
+      "verdict": "flawed",
+      "reviewUrl": "https://epoch.ai/benchmarks/healthbench-professional/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:56.890148+00:00",
+      "evidence": {
+        "quote": "Verdict: Flawed",
+        "sourceUrl": "https://epoch.ai/benchmarks/healthbench-professional/review",
+        "rawPath": "data/reviews/raw/2026-09-20/healthbench-professional.html",
+        "sha256": "9518b0cbf4e9d61e43b954ed435a121e9537d6e428b9930c4191f03da467a983"
+      },
+      "summary": "Epoch found errors in 25 of 50 sampled tasks, including scoring and task-structure problems.",
+      "caveats": [
+        "The audit is not a comprehensive medical review and did not require specialist knowledge for every finding.",
+        "Professional is a separate benchmark from the original HealthBench."
+      ],
+      "researchRecordIds": [
+        "healthbench-professional"
+      ]
+    },
+    {
+      "id": "epoch-simpleqa-verified-2026-09-10",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "SimpleQA Verified",
+      "benchmarkFamily": "simpleqa",
+      "benchmarkVersion": "Verified",
+      "reviewedAt": "2026-09-10",
+      "verdict": "verified",
+      "reviewUrl": "https://epoch.ai/benchmarks/simple-qa-verified/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:57.896360+00:00",
+      "evidence": {
+        "quote": "Verdict: Verified",
+        "sourceUrl": "https://epoch.ai/benchmarks/simple-qa-verified/review",
+        "rawPath": "data/reviews/raw/2026-09-20/simple-qa-verified.html",
+        "sha256": "5abc5124816152c042d7a908101827d10a50ae398b9919894b58a4517b45634e"
+      },
+      "summary": "Epoch found score-affecting defects in 5 of 50 sampled questions, below its default Flawed threshold.",
+      "caveats": [
+        "The verdict does not mean error-free, contamination-resistant, or validated for tool-assisted research.",
+        "Accuracy depends on abstention handling; the original paper and Epoch use different reporting conventions.",
+        "The review covers SimpleQA Verified, not original SimpleQA."
+      ],
+      "researchRecordIds": [
+        "simpleqa-verified"
+      ]
+    },
+    {
+      "id": "epoch-posttrainbench-v1-1-2026-09-09",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "PostTrainBench v1.1",
+      "benchmarkFamily": "posttrainbench",
+      "benchmarkVersion": "1.1",
+      "reviewedAt": "2026-09-09",
+      "verdict": "verified",
+      "reviewUrl": "https://epoch.ai/benchmarks/post-train-bench/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:57.860796+00:00",
+      "evidence": {
+        "quote": "Verdict: Verified",
+        "sourceUrl": "https://epoch.ai/benchmarks/post-train-bench/review",
+        "rawPath": "data/reviews/raw/2026-09-20/post-train-bench.html",
+        "sha256": "77be8e5b205ff2fc871edc4b72fc4a3e53846e10041af2a099b34f177d94278a"
+      },
+      "summary": "Epoch considers v1.1 informative about autonomous post-training within its constrained evaluation setup.",
+      "caveats": [
+        "Permitted techniques and selected target tasks restrict generalization.",
+        "Judge-based disqualification and weighted averages affect interpretation.",
+        "The review does not certify other versions or PostTrainBench Lite."
+      ],
+      "researchRecordIds": [
+        "posttrainbench-v1-1"
+      ]
+    },
+    {
+      "id": "epoch-deepswe-v1-1-2026-09-07",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "DeepSWE v1.1",
+      "benchmarkFamily": "deepswe",
+      "benchmarkVersion": "1.1",
+      "reviewedAt": "2026-09-07",
+      "verdict": "flawed",
+      "reviewUrl": "https://epoch.ai/benchmarks/deepswe/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:56.882700+00:00",
+      "evidence": {
+        "quote": "Verdict: Flawed",
+        "sourceUrl": "https://epoch.ai/benchmarks/deepswe/review",
+        "rawPath": "data/reviews/raw/2026-09-20/deepswe.html",
+        "sha256": "538a2138939c8cc259593cc17716aedd33eff20fbafd4f4ff7bdca041a4d027a"
+      },
+      "summary": "Epoch confirmed 23 false negatives among 113 tasks, enough to cross its review threshold.",
+      "caveats": [
+        "Most confirmed failures involved verifier interactions with agent-written tests.",
+        "The audit stopped after finding enough false negatives; it was not an exhaustive audit of every error type.",
+        "DeepSWE here is the Datacurve benchmark, not a same-named model."
+      ],
+      "researchRecordIds": [
+        "deepswe-v1-1"
+      ]
+    },
+    {
+      "id": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "Terminal-Bench 4.0.0",
+      "benchmarkFamily": "terminal-bench",
+      "benchmarkVersion": "4.0.0",
+      "reviewedAt": "2026-09-04",
+      "verdict": "flawed",
+      "reviewUrl": "https://epoch.ai/benchmarks/terminal-bench-4/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:59.004345+00:00",
+      "evidence": {
+        "quote": "Verdict: Flawed",
+        "sourceUrl": "https://epoch.ai/benchmarks/terminal-bench-4/review",
+        "rawPath": "data/reviews/raw/2026-09-20/terminal-bench-4.html",
+        "sha256": "e5fd0c2bb29603b3817fbaf2b6ee0f9886c14cebf588ff97b6c72895e043e870"
+      },
+      "summary": "Epoch identified publicly documented scoring defects in 30 of 66 tasks in version 4.0.0.",
+      "caveats": [
+        "The conclusion is explicitly version-specific; planned fixes do not change the reviewed 4.0.0 snapshot.",
+        "Versions 2.0, 2.1, 3.0 and Science are separate scopes."
+      ],
+      "researchRecordIds": [
+        "terminal-bench-4"
+      ]
+    },
+    {
+      "id": "epoch-swe-bench-verified-2026-09-03",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "SWE-bench Verified",
+      "benchmarkFamily": "swe-bench",
+      "benchmarkVersion": "Verified",
+      "reviewedAt": "2026-09-03",
+      "verdict": "flawed",
+      "reviewUrl": "https://epoch.ai/benchmarks/swe-bench-verified/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:58.917308+00:00",
+      "evidence": {
+        "quote": "Verdict: Flawed",
+        "sourceUrl": "https://epoch.ai/benchmarks/swe-bench-verified/review",
+        "rawPath": "data/reviews/raw/2026-09-20/swe-bench-verified.html",
+        "sha256": "10b87dae3516204d699eef979af152efd35c725675b8ca191bbb861728dc7637"
+      },
+      "summary": "Epoch bases its Flawed verdict on published scoring audits and evidence of reward hacking.",
+      "caveats": [
+        "The audit concerns the 500-task Verified subset, not all SWE-bench variants.",
+        "Public task exposure and scaffold choice further limit interpretation.",
+        "Verified is the subset name; it does not imply a positive independent verdict."
+      ],
+      "researchRecordIds": [
+        "swe-bench-verified"
+      ]
+    },
+    {
+      "id": "epoch-swe-bench-pro-public-2026-09-01",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "SWE-Bench Pro",
+      "benchmarkFamily": "swe-bench-pro",
+      "benchmarkVersion": "public split",
+      "reviewedAt": "2026-09-01",
+      "verdict": "flawed",
+      "reviewUrl": "https://epoch.ai/benchmarks/swe-bench-pro/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:58.473523+00:00",
+      "evidence": {
+        "quote": "Verdict: Flawed",
+        "sourceUrl": "https://epoch.ai/benchmarks/swe-bench-pro/review",
+        "rawPath": "data/reviews/raw/2026-09-20/swe-bench-pro.html",
+        "sha256": "a3ec64269d9a6536badaec5b7cbc579b017f6a8132be9bd001ddb0d5ff9c4687"
+      },
+      "summary": "Epoch cites multiple audits of the public set finding enough scoring defects for a Flawed verdict.",
+      "caveats": [
+        "The review describes public, private and held-out sets, but its cited defect audits concern the public set.",
+        "Do not assign the public-set conclusion to private or held-out tasks without evidence."
+      ],
+      "researchRecordIds": [
+        "swe-bench-pro-public"
+      ]
+    },
+    {
+      "id": "epoch-hle-original-2026-08-11",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "Humanity's Last Exam",
+      "benchmarkFamily": "hle",
+      "benchmarkVersion": "original benchmark",
+      "reviewedAt": "2026-08-11",
+      "verdict": "flawed",
+      "reviewUrl": "https://epoch.ai/benchmarks/hle/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:57.860851+00:00",
+      "evidence": {
+        "quote": "Verdict: Flawed",
+        "sourceUrl": "https://epoch.ai/benchmarks/hle/review",
+        "rawPath": "data/reviews/raw/2026-09-20/hle.html",
+        "sha256": "1e4ad8ff4abe1324b407e62dac227e2357794644cbc56f7bdb3d1b4af5aa6893"
+      },
+      "summary": "Epoch confirmed substantial accuracy-affecting errors in 22 of 48 sampled questions from the original benchmark.",
+      "caveats": [
+        "The review explicitly excludes HLE-Rolling and HLE-Verified.",
+        "Text-only or provider-specific implementations require separate scope reconciliation."
+      ],
+      "researchRecordIds": [
+        "hle"
+      ]
+    },
+    {
+      "id": "epoch-lech-mazur-writing-2026-08-10",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "Lech Mazur Writing",
+      "benchmarkFamily": "lech-mazur-writing",
+      "benchmarkVersion": null,
+      "reviewedAt": "2026-08-10",
+      "verdict": "flawed",
+      "reviewUrl": "https://epoch.ai/benchmarks/lech-mazur-writing/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:57.644065+00:00",
+      "evidence": {
+        "quote": "Verdict: Flawed",
+        "sourceUrl": "https://epoch.ai/benchmarks/lech-mazur-writing/review",
+        "rawPath": "data/reviews/raw/2026-09-20/lech-mazur-writing.html",
+        "sha256": "16f0d640681d10ec08fd2d78cf90b2283f2124e6c0210393a19ac991673df779"
+      },
+      "summary": "Epoch flags unversioned evaluator and scoring changes that make leaderboard results incomparable over time.",
+      "caveats": [
+        "The reviewed leaderboard mixes evaluator panels through an undisclosed bridging procedure.",
+        "This is not a verdict on all creative-writing benchmarks."
+      ],
+      "researchRecordIds": [
+        "lech-mazur-writing"
+      ]
+    },
+    {
+      "id": "epoch-textquests-2026-08-10",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "TextQuests",
+      "benchmarkFamily": "textquests",
+      "benchmarkVersion": null,
+      "reviewedAt": "2026-08-10",
+      "verdict": "flawed",
+      "reviewUrl": "https://epoch.ai/benchmarks/textquests/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:58.701333+00:00",
+      "evidence": {
+        "quote": "Verdict: Flawed",
+        "sourceUrl": "https://epoch.ai/benchmarks/textquests/review",
+        "rawPath": "data/reviews/raw/2026-09-20/textquests.html",
+        "sha256": "9556f78f628afc934649a42c404f2e349e4a4e7b91b3e0d6ee6db193fb8bdbfe"
+      },
+      "summary": "Epoch found errors in 74 of 327 game-progress checkpoints across 25 games.",
+      "caveats": [
+        "The audit addresses the game-progress metric; the harm score was not assessed.",
+        "Checkpoint string matching and maximum-progress aggregation can distort measured progress."
+      ],
+      "researchRecordIds": [
+        "textquests"
+      ]
+    },
+    {
+      "id": "epoch-weirdml-v2-2026-08-10",
+      "reviewer": "Epoch AI",
+      "benchmarkName": "WeirdML v2",
+      "benchmarkFamily": "weirdml",
+      "benchmarkVersion": "2",
+      "reviewedAt": "2026-08-10",
+      "verdict": "verified",
+      "reviewUrl": "https://epoch.ai/benchmarks/weirdml/review",
+      "catalogUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+      "methodologyUrl": "https://epoch.ai/data/benchmark-reviews-documentation/methodology",
+      "rubricVersion": "1",
+      "checkedAt": "2026-09-19T23:28:59.775682+00:00",
+      "evidence": {
+        "quote": "Verdict: Verified",
+        "sourceUrl": "https://epoch.ai/benchmarks/weirdml/review",
+        "rawPath": "data/reviews/raw/2026-09-20/weirdml.html",
+        "sha256": "dbe19cdefc056fad9233d99f0c9760c51c51af6ba0ab97b7f39239091e269958"
+      },
+      "summary": "Epoch accepts v2 as useful evidence of ML implementation under its fixed compute and feedback setup.",
+      "caveats": [
+        "Best-of-five attempts and the non-agentic setup restrict interpretation.",
+        "The verdict is for v2; it does not apply automatically to WeirdML v3."
+      ],
+      "researchRecordIds": [
+        "weirdml-v2"
+      ]
+    }
+  ],
+  "catalogMappings": [
+    {
+      "benchmarkId": "B0007",
+      "reviewId": "epoch-swe-bench-pro-public-2026-09-01",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The catalog record identifies the public split; the cited review audits concern that split."
+    },
+    {
+      "benchmarkId": "B0010",
+      "reviewId": "epoch-hle-original-2026-08-11",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The catalog identifies original HLE Full; the review explicitly audits original HLE."
+    },
+    {
+      "benchmarkId": "B0125",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "exact-version",
+      "appliesToRecord": true,
+      "rationale": "The catalog canonical URL pins the v4.0.0 release, exactly the reviewed version."
+    },
+    {
+      "benchmarkId": "B0128",
+      "reviewId": "epoch-deepswe-v1-1-2026-09-07",
+      "relation": "exact-version",
+      "appliesToRecord": true,
+      "rationale": "The catalog identifies the Datacurve v1.1 benchmark and versioned announcement."
+    },
+    {
+      "benchmarkId": "B0154",
+      "reviewId": "epoch-healthbench-professional-2026-09-10",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The catalog identifies the Professional dataset, matching the reviewed benchmark."
+    },
+    {
+      "benchmarkId": "B0392",
+      "reviewId": "epoch-bfcl-v4-2026-09-10",
+      "relation": "exact-version",
+      "appliesToRecord": true,
+      "rationale": "The catalog explicitly identifies BFCL v4 and its official leaderboard."
+    },
+    {
+      "benchmarkId": "B0394",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The catalog identifies the 500-task Verified subset through its dedicated canonical page."
+    },
+    {
+      "benchmarkId": "B0450",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "This catalog entry is a different version or Science track; the 4.0.0 verdict does not apply."
+    },
+    {
+      "benchmarkId": "B0451",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "This catalog entry is a different version or Science track; the 4.0.0 verdict does not apply."
+    },
+    {
+      "benchmarkId": "B0452",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "This catalog entry is a different version or Science track; the 4.0.0 verdict does not apply."
+    },
+    {
+      "benchmarkId": "B0127",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "This catalog entry is a different version or Science track; the 4.0.0 verdict does not apply."
+    },
+    {
+      "benchmarkId": "B0056",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "This provider-specific variant has a different scope from the reviewed 4.0.0 release."
+    },
+    {
+      "benchmarkId": "B0061",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "This provider-specific variant has a different scope from the reviewed 4.0.0 release."
+    },
+    {
+      "benchmarkId": "B0072",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "This provider-specific variant has a different scope from the reviewed 4.0.0 release."
+    },
+    {
+      "benchmarkId": "B0088",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "This provider-specific variant has a different scope from the reviewed 4.0.0 release."
+    },
+    {
+      "benchmarkId": "B0126",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "related-family",
+      "appliesToRecord": false,
+      "rationale": "A family discovery hub is not a pinned version or a benchmark score."
+    },
+    {
+      "benchmarkId": "B0393",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "A different SWE-bench subset is not covered by the Verified-subset verdict."
+    },
+    {
+      "benchmarkId": "B0396",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "A different SWE-bench subset is not covered by the Verified-subset verdict."
+    },
+    {
+      "benchmarkId": "B0397",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "A different SWE-bench subset is not covered by the Verified-subset verdict."
+    },
+    {
+      "benchmarkId": "B0398",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "A different SWE-bench subset is not covered by the Verified-subset verdict."
+    },
+    {
+      "benchmarkId": "B0395",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "The implementation or scaffold may differ; this record is context, not an exact review match."
+    },
+    {
+      "benchmarkId": "B0059",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "The implementation or scaffold may differ; this record is context, not an exact review match."
+    },
+    {
+      "benchmarkId": "B0375",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "The implementation or scaffold may differ; this record is context, not an exact review match."
+    },
+    {
+      "benchmarkId": "B0008",
+      "reviewId": "epoch-swe-bench-pro-public-2026-09-01",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "The private split was not the public-set audit scope; do not transfer the verdict."
+    },
+    {
+      "benchmarkId": "B0011",
+      "reviewId": "epoch-hle-original-2026-08-11",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "The review of original HLE does not establish this subset or implementation's defect rate."
+    },
+    {
+      "benchmarkId": "B0074",
+      "reviewId": "epoch-hle-original-2026-08-11",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "The review of original HLE does not establish this subset or implementation's defect rate."
+    },
+    {
+      "benchmarkId": "B0332",
+      "reviewId": "epoch-hle-original-2026-08-11",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "The review of original HLE does not establish this subset or implementation's defect rate."
+    },
+    {
+      "benchmarkId": "B0460",
+      "reviewId": "epoch-hle-original-2026-08-11",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "Epoch explicitly excludes HLE-Verified from this review."
+    },
+    {
+      "benchmarkId": "B0144",
+      "reviewId": "epoch-posttrainbench-v1-1-2026-09-09",
+      "relation": "unresolved-version",
+      "appliesToRecord": false,
+      "rationale": "The catalog does not pin v1.1; exact review applicability remains unresolved."
+    },
+    {
+      "benchmarkId": "B0491",
+      "reviewId": "epoch-posttrainbench-v1-1-2026-09-09",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "PostTrainBench Lite is a separate internal scope."
+    },
+    {
+      "benchmarkId": "B0155",
+      "reviewId": "epoch-exploitbench-v0-1-2026-09-12",
+      "relation": "unresolved-version",
+      "appliesToRecord": false,
+      "rationale": "The catalog record has no v0.1 pin; the named family alone cannot establish version identity."
+    },
+    {
+      "benchmarkId": "B0320",
+      "reviewId": "epoch-exploitbench-v0-1-2026-09-12",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "An Inspect port may use different tasks or scoring from the reviewed original."
+    },
+    {
+      "benchmarkId": "B0497",
+      "reviewId": "epoch-exploitbench-v0-1-2026-09-12",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "The internal June–August 2026 port is explicitly separate from the reviewed public suite."
+    },
+    {
+      "benchmarkId": "B0272",
+      "reviewId": "epoch-simpleqa-verified-2026-09-10",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "This mixed SimpleQA / SimpleQA Verified implementation record does not identify one reviewed subset."
+    },
+    {
+      "benchmarkId": "B0226",
+      "reviewId": "epoch-bfcl-v4-2026-09-10",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "The simplified Inspect port is not the official v4 leaderboard."
+    },
+    {
+      "benchmarkId": "B0245",
+      "reviewId": "epoch-healthbench-professional-2026-09-10",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "Original HealthBench is separate from HealthBench Professional."
+    },
+    {
+      "benchmarkId": "B0076",
+      "reviewId": "epoch-critpt-2026-09-11",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "This provider evaluation record does not resolve the unversioned review catalog entry's scope."
+    },
+    {
+      "benchmarkId": "B0129",
+      "reviewId": "epoch-frontiercode-2026-09-11",
+      "relation": "unresolved-version",
+      "appliesToRecord": false,
+      "rationale": "The review catalog omits a version, while this record explicitly identifies v1.1."
+    }
+  ],
+  "researchMappings": [
+    {
+      "researchRecordId": "exploitbench-v0-1",
+      "reviewId": "epoch-exploitbench-v0-1-2026-09-12",
+      "relation": "exact-version",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "critpt",
+      "reviewId": "epoch-critpt-2026-09-11",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "frontiercode",
+      "reviewId": "epoch-frontiercode-2026-09-11",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "bfcl-v4",
+      "reviewId": "epoch-bfcl-v4-2026-09-10",
+      "relation": "exact-version",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "healthbench-professional",
+      "reviewId": "epoch-healthbench-professional-2026-09-10",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "simpleqa-verified",
+      "reviewId": "epoch-simpleqa-verified-2026-09-10",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "posttrainbench-v1-1",
+      "reviewId": "epoch-posttrainbench-v1-1-2026-09-09",
+      "relation": "exact-version",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "deepswe-v1-1",
+      "reviewId": "epoch-deepswe-v1-1-2026-09-07",
+      "relation": "exact-version",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "terminal-bench-4",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "exact-version",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "swe-bench-verified",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "swe-bench-pro-public",
+      "reviewId": "epoch-swe-bench-pro-public-2026-09-01",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "hle",
+      "reviewId": "epoch-hle-original-2026-08-11",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "lech-mazur-writing",
+      "reviewId": "epoch-lech-mazur-writing-2026-08-10",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "textquests",
+      "reviewId": "epoch-textquests-2026-08-10",
+      "relation": "same-benchmark",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "weirdml-v2",
+      "reviewId": "epoch-weirdml-v2-2026-08-10",
+      "relation": "exact-version",
+      "appliesToRecord": true,
+      "rationale": "The research record explicitly identifies the benchmark and scope listed in this dated primary review."
+    },
+    {
+      "researchRecordId": "weirdml-v3",
+      "reviewId": "epoch-weirdml-v2-2026-08-10",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "The verified review is for v2; v3 has no corresponding review in the captured catalog."
+    },
+    {
+      "researchRecordId": "simpleqa-original",
+      "reviewId": "epoch-simpleqa-verified-2026-09-10",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "Original SimpleQA is not the curated SimpleQA Verified subset."
+    },
+    {
+      "researchRecordId": "swe-bench-family",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "related-family",
+      "appliesToRecord": false,
+      "rationale": "A family entry does not inherit the verdict of one subset."
+    },
+    {
+      "researchRecordId": "swe-bench-multilingual",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "Multilingual is a distinct subset."
+    },
+    {
+      "researchRecordId": "swe-bench-multimodal",
+      "reviewId": "epoch-swe-bench-verified-2026-09-03",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "Multimodal is a distinct subset."
+    },
+    {
+      "researchRecordId": "terminal-bench-science",
+      "reviewId": "epoch-terminal-bench-4-0-0-2026-09-04",
+      "relation": "different-version",
+      "appliesToRecord": false,
+      "rationale": "Science is a distinct track, not reviewed 4.0.0."
+    },
+    {
+      "researchRecordId": "healthbench-inspect",
+      "reviewId": "epoch-healthbench-professional-2026-09-10",
+      "relation": "implementation-variant",
+      "appliesToRecord": false,
+      "rationale": "The original HealthBench implementation differs from the reviewed Professional benchmark."
+    }
+  ],
+  "researchCatalogMappings": [
+    {
+      "researchRecordId": "swe-bench-pro-public",
+      "benchmarkId": "B0007",
+      "relation": "same-benchmark",
+      "rationale": "The catalog record identifies the public split; the cited review audits concern that split."
+    },
+    {
+      "researchRecordId": "hle",
+      "benchmarkId": "B0010",
+      "relation": "same-benchmark",
+      "rationale": "The catalog identifies original HLE Full; the review explicitly audits original HLE."
+    },
+    {
+      "researchRecordId": "terminal-bench-4",
+      "benchmarkId": "B0125",
+      "relation": "exact-version",
+      "rationale": "The catalog canonical URL pins the v4.0.0 release, exactly the reviewed version."
+    },
+    {
+      "researchRecordId": "deepswe-v1-1",
+      "benchmarkId": "B0128",
+      "relation": "exact-version",
+      "rationale": "The catalog identifies the Datacurve v1.1 benchmark and versioned announcement."
+    },
+    {
+      "researchRecordId": "healthbench-professional",
+      "benchmarkId": "B0154",
+      "relation": "same-benchmark",
+      "rationale": "The catalog identifies the Professional dataset, matching the reviewed benchmark."
+    },
+    {
+      "researchRecordId": "bfcl-v4",
+      "benchmarkId": "B0392",
+      "relation": "exact-version",
+      "rationale": "The catalog explicitly identifies BFCL v4 and its official leaderboard."
+    },
+    {
+      "researchRecordId": "swe-bench-verified",
+      "benchmarkId": "B0394",
+      "relation": "same-benchmark",
+      "rationale": "The catalog identifies the 500-task Verified subset through its dedicated canonical page."
+    }
+  ]
+}

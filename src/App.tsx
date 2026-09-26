@@ -1,0 +1,2048 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Activity,
+  ArrowDownToLine,
+  ArrowRight,
+  ArrowUpRight,
+  Atom,
+  Bookmark,
+  BookOpenText,
+  Braces,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CircleHelp,
+  Database,
+  Fingerprint,
+  GitCompareArrows,
+  Globe2,
+  House,
+  Layers3,
+  LayoutDashboard,
+  Menu,
+  Moon,
+  Newspaper,
+  Orbit,
+  Network,
+  Radio,
+  Workflow,
+  Scan,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sun,
+  X,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import {
+  atlas,
+  benchmarks,
+  byId,
+  domainCounts,
+  domainFor,
+  downloadFile,
+  emptyFilters,
+  evidenceLabels,
+  evidenceNames,
+  exportCsv,
+  exportJson,
+  filterBenchmarks,
+  leafLabel,
+  recordKinds,
+  sourceNames,
+} from "./lib/catalog";
+import type { Filters, Benchmark } from "./lib/catalog";
+import { capabilityCount, domains, ontologyFacets } from "./data/ontology";
+import {
+  CapabilityMap,
+  domainColor,
+  MiniDomainBars,
+} from "./components/CapabilityMap";
+import { Inspector } from "./components/Inspector";
+import {
+  EvidenceView,
+  OntologyView,
+  SourcesView,
+} from "./components/ReferenceViews";
+import { ComparisonView, ReleaseMatrix } from "./components/ComparisonView";
+
+import { ModelWorkspace } from "./components/models/ModelWorkspace";
+import { Overview } from "./components/overview/Overview";
+import { Journal } from "./components/journal/Journal";
+import KineticObservatory from "./components/observatory/KineticObservatory";
+import { EvidenceStrata } from "./components/observatory/EvidenceStrata";
+import { CommandPalette } from "./components/CommandPalette";
+import type { PaletteAction } from "./components/CommandPalette";
+import {
+  useScrollEdgeFades,
+  useScrollReveal,
+  withViewTransition,
+} from "./lib/motion";
+import { CountValue } from "./components/CountValue";
+import { recordResume } from "./lib/resume";
+import { readPulsePlace } from "./lib/pulse";
+import AgentMonitor from "./components/monitor/AgentMonitor";
+import { FrontierLab } from "./components/frontier/FrontierLab";
+import { ContinuumFrame } from "./components/home/ContinuumFrame";
+import {
+  frontierModelById,
+  scoreObservations,
+  scoreSources,
+} from "./lib/modelScores";
+import { postBySlug } from "./lib/journal";
+import releaseRegistry from "../data/frontier/registry.json";
+import { LiveSources } from "./components/live/LiveSources";
+import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
+
+type View =
+  | "reviews"
+  | "continuum"
+  | "live"
+  | "frontier"
+  | "dashboard"
+  | "observatory"
+  | "journal"
+  | "monitor"
+  | "models"
+  | "explore"
+  | "ontology"
+  | "releases"
+  | "sources"
+  | "evidence"
+  | "compare";
+type Sort = "name" | "mentions" | "source" | "evidence";
+const views: { id: View; label: string; icon: LucideIcon }[] = [
+  { id: "dashboard", label: "Overview", icon: LayoutDashboard },
+  { id: "continuum", label: "Continuum studio", icon: House },
+  { id: "reviews", label: "Benchmark intelligence", icon: ShieldCheck },
+  { id: "frontier", label: "Frontier lab", icon: Atom },
+  { id: "live", label: "Fetch & pricing", icon: Radio },
+  { id: "observatory", label: "Observatory", icon: Scan },
+  { id: "models", label: "Model scores", icon: Orbit },
+  { id: "monitor", label: "Agent monitor", icon: Workflow },
+  { id: "explore", label: "Benchmark catalog", icon: Network },
+  { id: "ontology", label: "Ontology", icon: Layers3 },
+  { id: "releases", label: "Report coverage", icon: Activity },
+  { id: "sources", label: "Sources", icon: Database },
+  { id: "evidence", label: "Evidence", icon: ShieldCheck },
+  { id: "compare", label: "Comparison lab", icon: GitCompareArrows },
+  { id: "journal", label: "Journal", icon: BookOpenText },
+];
+const navigationGroups: { label: string; ids: View[] }[] = [
+  {
+    label: "Discover",
+    ids: ["dashboard", "continuum", "frontier", "observatory", "models"],
+  },
+  {
+    label: "Research",
+    ids: ["reviews", "explore", "compare", "ontology", "releases"],
+  },
+  { label: "Operations", ids: ["live", "monitor", "sources", "evidence"] },
+  { label: "Learn", ids: ["journal"] },
+];
+/** Views without the catalog's ontology sidebar. */
+const instrumentViews: View[] = [
+  "dashboard",
+  "observatory",
+  "journal",
+  "reviews",
+  "live",
+  "continuum",
+  "frontier",
+  "models",
+  "monitor",
+];
+const groupOf = (v: View) =>
+  navigationGroups.find((g) => g.ids.includes(v))?.label || "Workspace";
+const validViews: string[] = views.map((v) => v.id);
+const readStored = (key: string): string[] => {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(data)
+      ? data.filter((id: unknown) => typeof id === "string" && byId.has(id))
+      : [];
+  } catch {
+    return [];
+  }
+};
+const initialParams = new URLSearchParams(window.location.search);
+const initialFilters: Filters = {
+  ...emptyFilters,
+  ...Object.fromEntries(
+    Object.entries(emptyFilters)
+      .filter(([k]) => k !== "savedOnly")
+      .map(([k]) => [k, initialParams.get(k) || ""]),
+  ),
+  savedOnly: initialParams.get("savedOnly") === "true",
+};
+const viewTitles: Record<View, [string, string]> = {
+  reviews: [
+    "Benchmark intelligence",
+    "Versioned evidence. Scoped reviews. Inspectable decisions.",
+  ],
+  continuum: [
+    "Continuum studio",
+    "The journal, connected to your evidence workspace.",
+  ],
+  live: [
+    "Fetch & pricing",
+    "Fixed official sources. Transparent pricing. Observable updates.",
+  ],
+  frontier: [
+    "Frontier lab",
+    "Discover releases. Trace their evidence. Test your assumptions.",
+  ],
+  dashboard: [
+    "Overview",
+    "The newest results, every source report and where the catalog's coverage sits — all from the local snapshot.",
+  ],
+  observatory: [
+    "Observatory",
+    "Every catalog record in motion, and every acquired score cell in publication order.",
+  ],
+  journal: [
+    "Journal",
+    "Methodology, data provenance and a digest for every imported report.",
+  ],
+  monitor: [
+    "Mission control",
+    "Plan the work. Inspect the route. Rehearse every dependency.",
+  ],
+  models: [
+    "Model intelligence",
+    "Track the frontier. Compare results. Inspect the evidence.",
+  ],
+  explore: [
+    "Frontier intelligence, mapped.",
+    "Navigate the benchmarks behind the models. Discover capabilities, trace the evidence, and compare what gets measured.",
+  ],
+  ontology: [
+    "A language for every capability.",
+    "Explore a detailed, faceted ontology. Follow a capability into the exact benchmark records that evaluate it.",
+  ],
+  releases: [
+    "What the frontier is measuring.",
+    "Compare benchmark coverage across model reports. Keep the evaluation conditions attached to every mention.",
+  ],
+  sources: [
+    "Intelligence starts at the source.",
+    "Explore the primary references, benchmark hubs, and evaluation frameworks behind the catalog.",
+  ],
+  evidence: [
+    "Built on evidence. Open to inspection.",
+    "Understand the source snapshot, classification methodology, and boundaries of every comparison.",
+  ],
+  compare: [
+    "A closer look, side by side.",
+    "Compare selected benchmark records across capability, evidence, identity, and report coverage.",
+  ],
+};
+
+function useSiteTheme() {
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    try {
+      return localStorage.getItem("unibench-theme-v2") === "light"
+        ? "light"
+        : "dark";
+    } catch {
+      return "dark";
+    }
+  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("unibench-theme", theme);
+      localStorage.setItem("unibench-theme-v2", theme);
+    } catch {
+      /* Preferences remain available in memory. */
+    }
+  }, [theme]);
+  return [theme, setTheme] as const;
+}
+
+function modelEvidenceParams(modelId: string, params = new URLSearchParams()) {
+  const rows = scoreObservations.filter((row) => row.modelId === modelId);
+  const latest = [...rows].sort((a, b) =>
+    (b.date || "").localeCompare(a.date || ""),
+  );
+  const first = latest.find((row) => row.value !== null) || latest[0];
+  params.set("model", modelId);
+  for (const key of [
+    "from",
+    "through",
+    "undated",
+    "scoreSource",
+    "scoreMetric",
+    "scoreTab",
+    "ledgerModel",
+  ])
+    params.delete(key);
+  if (first) {
+    params.set("scoreSource", first.sourceId);
+    params.set("scoreMetric", first.benchmarkId);
+  } else {
+    params.set("scoreTab", "ledger");
+    params.set("ledgerModel", modelId);
+  }
+  return params;
+}
+
+function sourceEvidenceParams(
+  sourceId: string,
+  params = new URLSearchParams(),
+) {
+  const rows = scoreObservations.filter((row) => row.sourceId === sourceId);
+  const first = rows.find((row) => row.value !== null) || rows[0];
+  for (const key of [
+    "from",
+    "through",
+    "undated",
+    "model",
+    "scoreMetric",
+    "scoreTab",
+    "ledgerModel",
+  ])
+    params.delete(key);
+  params.set("scoreSource", sourceId);
+  if (first) {
+    params.set("model", first.modelId);
+    params.set("scoreMetric", first.benchmarkId);
+  }
+  return params;
+}
+
+function SiteHome() {
+  const [, setTheme] = useSiteTheme();
+  useEffect(() => {
+    document.title = "Frontier Pulse — UniBench Journal";
+    // The journal's own theme switch writes the shared preference.
+    const follow = (event: StorageEvent) => {
+      if (event.key !== "unibench-theme-v2") return;
+      if (event.newValue === "light" || event.newValue === "dark")
+        setTheme(event.newValue);
+    };
+    window.addEventListener("storage", follow);
+    return () => window.removeEventListener("storage", follow);
+  }, [setTheme]);
+  return <ContinuumFrame />;
+}
+
+function App() {
+  const productRoute =
+    window.location.pathname.replace(/\/$/, "") === "/dashboard" ||
+    validViews.includes(initialParams.get("view") || "");
+  return productRoute ? <ProductApp /> : <SiteHome />;
+}
+
+function ProductApp() {
+  const [view, setView] = useState<View>(
+    validViews.includes(initialParams.get("view") || "")
+      ? (initialParams.get("view") as View)
+      : "dashboard",
+  );
+  const [post, setPost] = useState(initialParams.get("post") || "");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
+  // The rail's journal link returns to the chapter the reader left, if any.
+  const pulseHome = useMemo(() => `/${readPulsePlace()?.hash ?? ""}`, [view]);
+  const [frontierVisited, setFrontierVisited] = useState(
+    initialParams.get("view") === "frontier",
+  );
+  const [filters, setFilters] = useState<Filters>(initialFilters);
+  const [monitorVisited, setMonitorVisited] = useState(
+    initialParams.get("view") === "monitor",
+  );
+  const [selected, setSelected] = useState(
+    initialParams.has("selected")
+      ? initialParams.get("selected") || ""
+      : "B0125",
+  );
+  const [saved, setSaved] = useState(() => readStored("unibench-watchlist"));
+  const [compared, setCompared] = useState(() =>
+    readStored("unibench-comparison").slice(0, 6),
+  );
+  const [theme, setTheme] = useSiteTheme();
+  const [modal, setModal] = useState<"help" | "export" | null>(null);
+  const [advanced, setAdvanced] = useState(false);
+  const [mobileNav, setMobileNav] = useState(false);
+  const [toast, setToast] = useState("");
+  const [page, setPage] = useState(0);
+  const [sort, setSort] = useState<Sort>("mentions");
+  const [descending, setDescending] = useState(true);
+  const [selectedReleases, setSelectedReleases] = useState([
+    "GPT-6 Astra",
+    "Claude Fable 5.1 / Mythos 5.1",
+    "Kimi K3",
+  ]);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const navigationRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const pageTitleRef = useRef<HTMLHeadingElement>(null);
+  const pendingNavigationFocus = useRef<"heading" | "search" | null>(null);
+  const modalRef = useRef<HTMLDialogElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const filtered = useMemo(
+    () => filterBenchmarks(benchmarks, filters, saved),
+    [filters, saved],
+  );
+  const sorted = useMemo(
+    () =>
+      [...filtered].sort((a, b) => {
+        const c =
+          sort === "mentions"
+            ? a.release_appearances - b.release_appearances
+            : sort === "source"
+              ? a.source.localeCompare(b.source)
+              : sort === "evidence"
+                ? a.verification_status.localeCompare(b.verification_status)
+                : a.name.localeCompare(b.name);
+        return (descending ? -1 : 1) * c || a.id.localeCompare(b.id);
+      }),
+    [filtered, sort, descending],
+  );
+  const pageSize = 12;
+  const pages = Math.max(1, Math.ceil(sorted.length / pageSize));
+  const visiblePage = Math.min(page, pages - 1);
+  const rows = sorted.slice(
+    visiblePage * pageSize,
+    (visiblePage + 1) * pageSize,
+  );
+  const selectedItem = byId.get(selected);
+  const allCounts = useMemo(() => domainCounts(benchmarks), []);
+  const activeFilterCount = Object.entries(filters).filter(([, v]) =>
+    Boolean(v),
+  ).length;
+  const primaryCoverage = useMemo(
+    () => domainCounts(filtered, true).filter((d) => d.count > 0).length,
+    [filtered],
+  );
+  const updateFilter = (patch: Partial<Filters>) => {
+    setFilters((f) => ({ ...f, ...patch }));
+    setPage(0);
+  };
+  const reset = () => {
+    setFilters({ ...emptyFilters });
+    setPage(0);
+  };
+  const go = (
+    v: View,
+    focus: "heading" | "search" = "heading",
+    nextPost = "",
+  ) => {
+    if (v === "frontier") setFrontierVisited(true);
+    if (v === "monitor") setMonitorVisited(true);
+    setMobileNav(false);
+    if (v === view && nextPost === post) {
+      if (focus === "search") {
+        searchRef.current?.scrollIntoView({
+          block: "center",
+          behavior: "instant",
+        });
+        searchRef.current?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    pendingNavigationFocus.current = focus;
+    // Each workspace and journal post is its own history entry, so Back
+    // returns to where the reader came from.
+    history.pushState(null, "", location.href);
+    withViewTransition(() => {
+      setView(v);
+      setPost(nextPost);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+  };
+  const withParams = (edit: (params: URLSearchParams) => void) => {
+    const params = new URLSearchParams(location.search);
+    edit(params);
+    history.replaceState(null, "", `${location.pathname}?${params}`);
+  };
+  const openScoreSource = (sourceId: string, metricId?: string) => {
+    go("models");
+    withParams((params) => {
+      sourceEvidenceParams(sourceId, params);
+      params.set("view", "models");
+      if (metricId) {
+        params.set("scoreMetric", metricId);
+        const first = scoreObservations.find(
+          (row) =>
+            row.sourceId === sourceId &&
+            row.benchmarkId === metricId &&
+            row.value !== null,
+        );
+        if (first) params.set("model", first.modelId);
+      }
+    });
+    const source = scoreSources.find((s) => s.id === sourceId);
+    if (source)
+      recordResume({ kind: "report", id: sourceId, label: source.name });
+  };
+  const openScoreModel = (modelId: string) => {
+    go("models");
+    withParams((params) => {
+      modelEvidenceParams(modelId, params);
+      params.set("view", "models");
+    });
+    const model = frontierModelById.get(modelId);
+    if (model) recordResume({ kind: "model", id: modelId, label: model.name });
+  };
+  const openPost = (slug: string) => {
+    go("journal", "heading", slug);
+    const entry = postBySlug.get(slug);
+    if (entry) recordResume({ kind: "post", id: slug, label: entry.title });
+  };
+  const runPaletteAction = (action: PaletteAction) => {
+    if (action.kind === "view") go(action.view as View);
+    else if (action.kind === "report") openScoreSource(action.sourceId);
+    else if (action.kind === "model") openScoreModel(action.modelId);
+    else if (action.kind === "post") openPost(action.slug);
+    else if (action.kind === "benchmark") {
+      setSelected(action.id);
+      updateFilter({ ...emptyFilters, query: action.id });
+      go("explore");
+    } else window.location.assign(action.href);
+  };
+  const chooseDomain = (id: string) => {
+    updateFilter({ domain: id, leaf: "" });
+    go("explore");
+  };
+  const chooseLeaf = (id: string) => {
+    updateFilter({ domain: id.split(".")[0], leaf: id });
+    go("explore");
+  };
+  const notify = (message: string) => setToast(message);
+  const toggleCompare = (id: string) =>
+    setCompared((current) => {
+      if (current.includes(id)) return current.filter((x) => x !== id);
+      if (current.length >= 6) {
+        notify("Compare up to 6 records. Remove one to add another.");
+        return current;
+      }
+      return [...current, id];
+    });
+  const toggleSave = (id: string) =>
+    setSaved((current) =>
+      current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
+    );
+  const exportRows = (format: "json" | "csv") => {
+    downloadFile(
+      `unibench-${filtered.length}-records-2026-09-06.${format}`,
+      format === "json" ? exportJson(filtered) : exportCsv(filtered),
+      format === "json" ? "application/json" : "text/csv;charset=utf-8",
+    );
+    setModal(null);
+    notify(`${filtered.length} records exported as ${format.toUpperCase()}.`);
+  };
+
+  useEffect(() => {
+    if (!mobileNav) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const first =
+      navigationRef.current?.querySelector<HTMLButtonElement>("button");
+    first?.focus();
+    const trapFocus = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const items = Array.from(
+        navigationRef.current?.querySelectorAll<HTMLElement>(
+          "button, a[href], input, select, [tabindex='0']",
+        ) || [],
+      ).filter(
+        (item) =>
+          !item.hasAttribute("disabled") && item.getClientRects().length > 0,
+      );
+      const firstItem = items[0];
+      const lastItem = items.at(-1);
+      if (event.shiftKey && document.activeElement === firstItem) {
+        event.preventDefault();
+        lastItem?.focus();
+      } else if (!event.shiftKey && document.activeElement === lastItem) {
+        event.preventDefault();
+        firstItem?.focus();
+      }
+    };
+    const closeOnDesktop = () => {
+      if (window.innerWidth > 1100) setMobileNav(false);
+    };
+    document.addEventListener("keydown", trapFocus);
+    window.addEventListener("resize", closeOnDesktop);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", trapFocus);
+      window.removeEventListener("resize", closeOnDesktop);
+      menuButtonRef.current?.focus({ preventScroll: true });
+    };
+  }, [mobileNav]);
+
+  useEffect(() => {
+    const destination = pendingNavigationFocus.current;
+    if (!destination) return;
+    pendingNavigationFocus.current = null;
+    const target =
+      destination === "search" ? searchRef.current : pageTitleRef.current;
+    if (destination === "search")
+      target?.scrollIntoView({ block: "center", behavior: "instant" });
+    target?.focus({ preventScroll: true });
+  }, [view, post]);
+  useScrollReveal(mainElement, `${view}:${post}`);
+  useScrollEdgeFades(mainElement, `${view}:${post}`);
+  useEffect(() => {
+    if (!mainElement) return;
+    mainElement.classList.remove("view-enter");
+    void mainElement.offsetWidth;
+    mainElement.classList.add("view-enter");
+  }, [mainElement, view]);
+  useEffect(() => {
+    const restore = () => {
+      const params = new URLSearchParams(location.search);
+      const next = params.get("view") || "dashboard";
+      withViewTransition(() => {
+        const restored = validViews.includes(next)
+          ? (next as View)
+          : "dashboard";
+        if (restored === "monitor") setMonitorVisited(true);
+        if (restored === "frontier") setFrontierVisited(true);
+        setView(restored);
+        setPost(params.get("post") || "");
+      });
+    };
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  useEffect(() => {
+    document.title = `UniBench Dashboard — ${
+      view === "journal" && post
+        ? postBySlug.get(post)?.title || viewTitles.journal[0]
+        : viewTitles[view][0]
+    }`;
+  }, [view, post]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("unibench-watchlist", JSON.stringify(saved));
+      localStorage.setItem("unibench-comparison", JSON.stringify(compared));
+    } catch {
+      /* Selection remains usable without storage. */
+    }
+  }, [saved, compared]);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("view", view);
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value) params.set(key, String(value));
+      else params.delete(key);
+    });
+    if (instrumentViews.includes(view)) params.delete("selected");
+    else params.set("selected", selected);
+    if (view === "journal" && post) params.set("post", post);
+    else params.delete("post");
+    history.replaceState(
+      null,
+      "",
+      `${location.pathname}?${params.toString()}${location.hash}`,
+    );
+  }, [filters, view, selected, post]);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  useEffect(() => {
+    if (modal) {
+      returnFocus.current = document.activeElement as HTMLElement;
+      modalRef.current?.showModal();
+    } else if (modalRef.current?.open) {
+      modalRef.current.close();
+      returnFocus.current?.focus();
+    }
+  }, [modal]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const dialogOpen = Boolean(document.querySelector("dialog[open]"));
+      const target = e.target as HTMLElement;
+      const editable =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        target.isContentEditable;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        // Like every global shortcut, the palette stays behind other dialogs.
+        if (document.querySelector("dialog[open]:not(.palette)")) return;
+        e.preventDefault();
+        setPaletteOpen((open) => !open);
+        return;
+      }
+      if (!dialogOpen && e.key === "/" && !editable) {
+        e.preventDefault();
+        go("explore", "search");
+      }
+      if (e.key === "Escape") {
+        setModal(null);
+        setMobileNav(false);
+      }
+      if (e.key === "?" && !editable && !dialogOpen) setModal("help");
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [modal, view, post]);
+
+  return (
+    <div
+      className={`app-shell design-v2 ${instrumentViews.includes(view) ? "model-shell" : "catalog-shell"}`}
+      data-workspace={view}
+    >
+      <a className="skip-link" href="#main-content">
+        Skip to benchmark workspace
+      </a>
+      <nav className="icon-rail" aria-label="Workspace navigation">
+        <a className="rail-brand" aria-label="UniBench home" href="/">
+          <span className="brand-glyph" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="rail-brand-word">UniBench</span>
+        </a>
+        <div className="rail-navigation">
+          {navigationGroups.map((group) => (
+            <div className="rail-group" key={group.label}>
+              <span className="rail-section-label">{group.label}</span>
+              {group.ids.map((id) => {
+                const item = views.find((entry) => entry.id === id)!;
+                return (
+                  <button
+                    className="rail-button"
+                    key={id}
+                    aria-label={
+                      id === "compare" ? "Comparison workspace" : item.label
+                    }
+                    title={item.label}
+                    aria-current={view === id ? "page" : undefined}
+                    onClick={() => go(id)}
+                  >
+                    <item.icon size={17} strokeWidth={1.6} />
+                    <span className="rail-label">{item.label}</span>
+                    {id === "compare" && compared.length > 0 && (
+                      <span className="rail-badge">{compared.length}</span>
+                    )}
+                  </button>
+                );
+              })}
+              {group.label === "Learn" && (
+                <a
+                  className="rail-button"
+                  href={pulseHome}
+                  aria-label="Frontier Pulse"
+                  title="Frontier Pulse — the home page journal"
+                >
+                  <Newspaper size={17} strokeWidth={1.6} />
+                  <span className="rail-label">Frontier Pulse</span>
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="rail-footer">
+          <button
+            className="rail-button"
+            aria-label="Keyboard shortcuts and help"
+            title="Help · ?"
+            onClick={() => setModal("help")}
+          >
+            <CircleHelp size={17} />
+            <span className="rail-label">Help & shortcuts</span>
+            <kbd>?</kbd>
+          </button>
+          <span className="rail-local-note">
+            <span className="status-dot" /> Local research workspace
+          </span>
+        </div>
+      </nav>
+      <div className="workspace">
+        <header className="topbar">
+          <div className="brand">
+            <button
+              className="icon-button mobile-menu-button"
+              ref={menuButtonRef}
+              aria-label="Toggle navigation"
+              aria-expanded={mobileNav}
+              aria-controls="ontology-navigation"
+              onClick={() => setMobileNav(!mobileNav)}
+            >
+              {mobileNav ? <X size={18} /> : <Menu size={18} />}
+            </button>
+            <span className="brand-mark">
+              <Fingerprint size={23} />
+            </span>
+            <a className="brand-name" href="/" aria-label="UniBench home">
+              UNIBENCH
+            </a>
+            <span className="brand-slash">/</span>
+            <span className="brand-subtitle">
+              <span className="brand-crumb">{groupOf(view)}</span>
+              <span className="brand-crumb-sep" aria-hidden="true">
+                /
+              </span>
+              <span className="brand-crumb-current">
+                {views.find((item) => item.id === view)?.label}
+              </span>
+            </span>
+          </div>
+          <div className="topbar-actions">
+            <a
+              className="workspace-home-link"
+              href="/"
+              aria-label="Back to home"
+              title="Back to the UniBench journal"
+            >
+              <House size={16} />
+              <span>Journal</span>
+            </a>
+            <span className="status-pill">
+              <span className="status-dot" />{" "}
+              {view === "reviews"
+                ? "Version-scoped reviews"
+                : view === "continuum"
+                  ? "Connected journal"
+                  : view === "monitor"
+                    ? "Local simulation"
+                    : view === "live"
+                      ? "Official source paths"
+                      : view === "frontier"
+                        ? "Registry updated"
+                        : "Snapshot"}{" "}
+              <strong>
+                {view === "reviews"
+                  ? "Source-linked"
+                  : view === "continuum"
+                    ? "Local workspace"
+                    : view === "monitor"
+                      ? "No executor"
+                      : view === "live"
+                        ? "Local fetch"
+                        : view === "frontier"
+                          ? releaseRegistry.verifiedAt.slice(0, 10)
+                          : instrumentViews.includes(view)
+                            ? `Through ${[...scoreSources]
+                                .map((source) =>
+                                  source.retrievedAt.slice(0, 10),
+                                )
+                                .sort()
+                                .at(-1)}`
+                            : "Sep 6, 2026"}
+              </strong>
+            </span>
+            <span className="topbar-divider" />
+            <button
+              className="icon-button"
+              aria-label={
+                theme === "light"
+                  ? "Switch to dark theme"
+                  : "Switch to light theme"
+              }
+              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            >
+              {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+            </button>
+            <button
+              className="command-button"
+              aria-label="Search everything"
+              aria-haspopup="dialog"
+              onClick={() => setPaletteOpen(true)}
+            >
+              <Search size={14} />
+              <span className="command-label">Search everything</span>
+              <kbd>⌘ K</kbd>
+            </button>
+          </div>
+        </header>
+        <div className={`app-body ${mobileNav ? "mobile-nav-open" : ""}`}>
+          {mobileNav && (
+            <button
+              className="navigation-dismiss"
+              aria-label="Close navigation backdrop"
+              onClick={() => setMobileNav(false)}
+            />
+          )}
+          <aside
+            id="ontology-navigation"
+            ref={navigationRef}
+            className="sidebar"
+            role={mobileNav ? "dialog" : undefined}
+            aria-modal={mobileNav ? true : undefined}
+            aria-label={mobileNav ? "Workspace menu" : "Ontology navigation"}
+          >
+            <div className="mobile-menu-heading">
+              <span>Navigate UniBench</span>
+              <button
+                className="icon-button"
+                aria-label="Close navigation"
+                onClick={() => setMobileNav(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <nav className="mobile-global-nav" aria-label="Mobile workspaces">
+              {navigationGroups.map((group) => (
+                <div className="mobile-workspace-group" key={group.label}>
+                  <span className="rail-section-label">{group.label}</span>
+                  {group.ids.map((id) => {
+                    const item = views.find((entry) => entry.id === id)!;
+                    return (
+                      <button
+                        key={id}
+                        className="nav-item"
+                        aria-current={view === id ? "page" : undefined}
+                        onClick={() => go(id)}
+                      >
+                        <item.icon size={18} />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+              <button
+                className="nav-item"
+                onClick={() => {
+                  setMobileNav(false);
+                  setModal("help");
+                }}
+              >
+                <CircleHelp size={18} />
+                <span>Help & shortcuts</span>
+              </button>
+            </nav>
+            <div>
+              <div className="sidebar-title">
+                WORKSPACE <span>01</span>
+              </div>
+              <div className="sidebar-section">
+                <button
+                  className="nav-item"
+                  aria-current={
+                    view === "explore" && !filters.domain && !filters.savedOnly
+                      ? "page"
+                      : undefined
+                  }
+                  onClick={() => {
+                    reset();
+                    go("explore");
+                  }}
+                >
+                  <span className="nav-icon">
+                    <Globe2 size={15} />
+                  </span>
+                  <span className="nav-label">All benchmarks</span>
+                  <span className="nav-count">527</span>
+                </button>
+                <button
+                  className="nav-item"
+                  aria-current={
+                    filters.savedOnly && view === "explore" ? "page" : undefined
+                  }
+                  onClick={() => {
+                    reset();
+                    updateFilter({ savedOnly: true });
+                    go("explore");
+                  }}
+                >
+                  <span className="nav-icon">
+                    <Bookmark size={15} />
+                  </span>
+                  <span className="nav-label">Watchlist</span>
+                  <span className="nav-count">{saved.length}</span>
+                </button>
+                <button
+                  className="nav-item"
+                  aria-current={view === "compare" ? "page" : undefined}
+                  onClick={() => go("compare")}
+                >
+                  <span className="nav-icon">
+                    <GitCompareArrows size={15} />
+                  </span>
+                  <span className="nav-label">Comparison lab</span>
+                  <span className="nav-count">
+                    {compared.length.toString().padStart(2, "0")}
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div>
+              <div className="sidebar-title">
+                CAPABILITY ONTOLOGY <Layers3 size={12} />
+              </div>
+              <div className="sidebar-section">
+                {allCounts.map((d) => (
+                  <div key={d.id}>
+                    <button
+                      className="nav-item domain-nav"
+                      aria-current={
+                        filters.domain === d.id && view === "explore"
+                          ? "page"
+                          : undefined
+                      }
+                      onClick={() =>
+                        chooseDomain(filters.domain === d.id ? "" : d.id)
+                      }
+                    >
+                      <span
+                        className="legend-dot"
+                        style={{ background: domainColor(d.id) }}
+                      />
+                      <span className="nav-label">{d.shortLabel}</span>
+                      <span className="nav-count">{d.count}</span>
+                      <ChevronRight
+                        size={11}
+                        className={
+                          filters.domain === d.id ? "chevron-open" : ""
+                        }
+                      />
+                    </button>
+                    {filters.domain === d.id && (
+                      <div className="sidebar-children">
+                        {d.children.map((c) => {
+                          const count = benchmarks.filter((b) =>
+                            b.classification.leaves.includes(c.id),
+                          ).length;
+                          return (
+                            <button
+                              key={c.id}
+                              className={`sidebar-leaf ${filters.leaf === c.id ? "active" : ""}`}
+                              onClick={() => chooseLeaf(c.id)}
+                              title={c.description}
+                            >
+                              <span>{c.label}</span>
+                              <small>{count}</small>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <button
+                className="nav-item"
+                aria-current={
+                  filters.domain === "unresolved" ? "page" : undefined
+                }
+                onClick={() => chooseDomain("unresolved")}
+              >
+                <span
+                  className="legend-dot"
+                  style={{ background: "#909090" }}
+                />
+                <span className="nav-label">Unresolved</span>
+                <span className="nav-count">
+                  {
+                    benchmarks.filter(
+                      (b) => b.classification.primaryDomain === "unresolved",
+                    ).length
+                  }
+                </span>
+              </button>
+              <button className="ontology-link" onClick={() => go("ontology")}>
+                Explore full ontology <ArrowUpRight size={12} />
+              </button>
+            </div>
+            <div className="sidebar-note">
+              <div className="note-orbit">
+                <Atom size={23} strokeWidth={1} />
+              </div>
+              <strong>Context before conclusions.</strong>
+              <p>
+                A benchmark is more than a score. Keep its task, conditions, and
+                evidence together.
+              </p>
+              <button className="text-button" onClick={() => go("evidence")}>
+                Our methodology <ArrowRight size={12} />
+              </button>
+            </div>
+            <div className="sidebar-bottom">
+              <span>527 RECORDS · {capabilityCount} CAPABILITIES</span>
+              <span>
+                LOCAL WORKSPACE <span className="status-dot" />
+              </span>
+            </div>
+          </aside>
+          <main
+            ref={setMainElement}
+            className={`main-content ${instrumentViews.includes(view) ? "models-page" : ""} ${["dashboard", "observatory", "monitor"].includes(view) ? "instrument-page" : ""} ${view === "frontier" ? "frontier-page" : ""}`}
+            id="main-content"
+            data-workspace={view}
+          >
+            {view !== "journal" && (
+              <div className="page-header">
+                <div>
+                  <h1 className="page-title" ref={pageTitleRef} tabIndex={-1}>
+                    {viewTitles[view][0]}
+                  </h1>
+                  <p className="page-description">{viewTitles[view][1]}</p>
+                </div>
+                <div className="header-actions">
+                  {view === "reviews" ? (
+                    <a
+                      className="button"
+                      href="/dashboard?view=live&sourceKind=review"
+                    >
+                      <Radio size={16} /> Review source checks{" "}
+                      <ArrowUpRight size={16} />
+                    </a>
+                  ) : view === "frontier" ? (
+                    <button className="button" onClick={() => go("live")}>
+                      <Radio size={16} /> Fetch official data{" "}
+                      <ArrowUpRight size={16} />
+                    </button>
+                  ) : view === "live" ? (
+                    <button className="button" onClick={() => go("frontier")}>
+                      <Atom size={16} /> Explore releases
+                    </button>
+                  ) : view === "dashboard" || view === "observatory" ? (
+                    <>
+                      <button className="button" onClick={() => go("models")}>
+                        <Orbit size={16} /> Compare models
+                      </button>
+                      <button
+                        className="button primary"
+                        onClick={() => go("monitor")}
+                      >
+                        <Workflow size={16} /> Plan a task
+                      </button>
+                    </>
+                  ) : view === "monitor" ? (
+                    <button className="button" onClick={() => go("models")}>
+                      <Orbit size={16} /> Inspect model evidence
+                    </button>
+                  ) : view === "models" ? (
+                    <button className="button" onClick={() => go("explore")}>
+                      <Network size={16} /> Benchmark atlas{" "}
+                      <ArrowUpRight size={15} />
+                    </button>
+                  ) : view === "compare" ? (
+                    <button
+                      className="button primary"
+                      onClick={() => go("explore")}
+                    >
+                      <Network size={16} /> Add benchmarks{" "}
+                      <ArrowUpRight size={15} />
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        className="button"
+                        onClick={() => setModal("export")}
+                      >
+                        <ArrowDownToLine size={14} /> Export data
+                      </button>
+                      <button
+                        className="button primary"
+                        onClick={() => go("compare")}
+                      >
+                        <GitCompareArrows size={14} /> Compare{" "}
+                        <span className="button-count">{compared.length}</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+            {view === "explore" && (
+              <div className="stats-strip">
+                <Stat
+                  value="527"
+                  label="Benchmark records"
+                  detail="Versions, tracks & implementations"
+                  accent
+                  icon={Database}
+                />
+                <Stat
+                  value={String(domains.length)}
+                  label="Capability domains"
+                  detail={`${capabilityCount} detailed capabilities`}
+                  icon={Network}
+                />
+                <Stat
+                  value="288"
+                  label="Report mentions"
+                  detail="Across 15 release / report groups"
+                  icon={Activity}
+                />
+                <Stat
+                  value="27"
+                  label="Source hubs"
+                  detail="446 distinct benchmark references"
+                  icon={Globe2}
+                />
+                <Stat
+                  value="66"
+                  label="Report-only evals"
+                  detail="Public reference not established"
+                  icon={ShieldCheck}
+                />
+              </div>
+            )}
+            <div
+              className="view-tabs"
+              role="navigation"
+              aria-label="Atlas views"
+            >
+              {views.map((v) => (
+                <button
+                  key={v.id}
+                  className={view === v.id ? "active" : ""}
+                  aria-current={view === v.id ? "page" : undefined}
+                  onClick={() => go(v.id)}
+                >
+                  <v.icon size={14} />
+                  {v.label}
+                  {v.id === "ontology" && (
+                    <span className="tab-count">{capabilityCount}</span>
+                  )}
+                </button>
+              ))}
+              <span className="tabs-end">
+                <span className="status-dot" /> SOURCE-LINKED CATALOG
+              </span>
+            </div>
+            {view === "explore" && (
+              <>
+                <div className="context-strip">
+                  <div className="breadcrumb">
+                    <button onClick={reset}>All benchmarks</button>
+                    {filters.domain && (
+                      <>
+                        <ChevronRight size={11} />
+                        <button onClick={() => updateFilter({ leaf: "" })}>
+                          {domainFor(filters.domain)?.label || filters.domain}
+                        </button>
+                      </>
+                    )}
+                    {filters.leaf && (
+                      <>
+                        <ChevronRight size={11} />
+                        <strong>{leafLabel(filters.leaf)}</strong>
+                      </>
+                    )}
+                  </div>
+                  <span>
+                    <b>{filtered.length}</b> records in view{" "}
+                    <span> / {primaryCoverage} primary domains</span>
+                  </span>
+                </div>
+                <div
+                  className={`workspace-grid ${!selectedItem ? "without-inspector" : ""}`}
+                >
+                  <div className="data-main">
+                    <CapabilityMap
+                      items={filtered}
+                      selected={selected}
+                      domain={filters.domain}
+                      onSelect={setSelected}
+                      onDomain={chooseDomain}
+                    />
+                    <section
+                      className="panel catalog-panel"
+                      aria-label="Benchmark catalog"
+                    >
+                      <div className="panel-header">
+                        <div>
+                          <span className="panel-kicker">
+                            02 / BENCHMARK DIRECTORY
+                          </span>
+                          <h2 className="panel-title">
+                            Explore the catalog{" "}
+                            <span className="tiny-tag">{filtered.length}</span>
+                          </h2>
+                        </div>
+                        <button
+                          className={`button small ${advanced ? "is-selected" : ""}`}
+                          aria-expanded={advanced}
+                          aria-controls="advanced-filters"
+                          onClick={() => setAdvanced(!advanced)}
+                        >
+                          <SlidersHorizontal size={13} /> Filters
+                          {activeFilterCount > 0 && (
+                            <span className="tiny-tag">
+                              {activeFilterCount}
+                            </span>
+                          )}
+                        </button>
+                      </div>
+                      <div className="catalog-toolbar">
+                        <div className="search-field">
+                          <Search size={15} />
+                          <input
+                            ref={searchRef}
+                            aria-label="Search benchmark catalog"
+                            placeholder="Search benchmarks, capabilities, sources…"
+                            value={filters.query}
+                            onChange={(e) =>
+                              updateFilter({ query: e.target.value })
+                            }
+                          />
+                          {filters.query ? (
+                            <button
+                              className="icon-button"
+                              aria-label="Clear search"
+                              onClick={() => updateFilter({ query: "" })}
+                            >
+                              <X size={12} />
+                            </button>
+                          ) : (
+                            <kbd>/</kbd>
+                          )}
+                        </div>
+                        <select
+                          className="filter-select"
+                          aria-label="Filter by source"
+                          value={filters.source}
+                          onChange={(e) =>
+                            updateFilter({ source: e.target.value })
+                          }
+                        >
+                          <option value="">All sources</option>
+                          {sourceNames.map((s) => (
+                            <option key={s}>{s}</option>
+                          ))}
+                        </select>
+                        <select
+                          className="filter-select"
+                          aria-label="Filter by record type"
+                          value={filters.kind}
+                          onChange={(e) =>
+                            updateFilter({ kind: e.target.value })
+                          }
+                        >
+                          <option value="">All record types</option>
+                          {recordKinds.map((s) => (
+                            <option key={s}>{s}</option>
+                          ))}
+                        </select>
+                      </div>
+                      {advanced && (
+                        <div id="advanced-filters" className="advanced-filters">
+                          <label>
+                            Evidence status
+                            <select
+                              className="filter-select"
+                              value={filters.evidence}
+                              onChange={(e) =>
+                                updateFilter({ evidence: e.target.value })
+                              }
+                            >
+                              <option value="">All evidence states</option>
+                              {evidenceNames.map((s) => (
+                                <option key={s} value={s}>
+                                  {evidenceLabels[s] || s}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            Model release / report
+                            <select
+                              className="filter-select"
+                              value={filters.release}
+                              onChange={(e) =>
+                                updateFilter({ release: e.target.value })
+                              }
+                            >
+                              <option value="">All reports</option>
+                              {atlas.releases.map((r) => (
+                                <option key={r.name}>{r.name}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            Evaluation facet
+                            <select
+                              className="filter-select"
+                              value={filters.facet}
+                              onChange={(e) =>
+                                updateFilter({ facet: e.target.value })
+                              }
+                            >
+                              <option value="">All evaluation facets</option>
+                              {ontologyFacets.map((f) => (
+                                <optgroup key={f.id} label={f.label}>
+                                  {f.values.map((v) => (
+                                    <option
+                                      key={v.id}
+                                      value={`${f.id}:${v.id}`}
+                                    >
+                                      {v.label}
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+                      )}
+                      {activeFilterCount > 0 && (
+                        <div className="active-filters">
+                          {Object.entries(filters)
+                            .filter(([, v]) => Boolean(v))
+                            .map(([key, value]) => (
+                              <button
+                                className="filter-chip"
+                                key={key}
+                                onClick={() =>
+                                  updateFilter(
+                                    key === "domain"
+                                      ? { domain: "", leaf: "" }
+                                      : key === "savedOnly"
+                                        ? { savedOnly: false }
+                                        : { [key]: "" },
+                                  )
+                                }
+                              >
+                                {key === "domain"
+                                  ? domainFor(String(value))?.shortLabel ||
+                                    "Unresolved"
+                                  : key === "leaf"
+                                    ? leafLabel(String(value))
+                                    : key === "savedOnly"
+                                      ? "Watchlist"
+                                      : key === "cohort"
+                                        ? `Scoped cohort (${
+                                            String(value)
+                                              .split(",")
+                                              .filter((id) => byId.has(id))
+                                              .length
+                                          })`
+                                        : String(value)}
+                                <X size={10} />
+                              </button>
+                            ))}
+                          <button className="text-button" onClick={reset}>
+                            Clear all
+                          </button>
+                        </div>
+                      )}
+                      <div className="table-scroll">
+                        <table className="benchmark-table">
+                          <caption className="sr-only">
+                            Benchmark catalog. Showing {rows.length} of{" "}
+                            {filtered.length} matching records. Use row
+                            checkboxes to compare.
+                          </caption>
+                          <thead>
+                            <tr>
+                              <th className="checkbox-col">
+                                <span className="sr-only">Compare</span>
+                                <GitCompareArrows size={12} />
+                              </th>
+                              <th>
+                                <SortButton
+                                  label="BENCHMARK"
+                                  field="name"
+                                  sort={sort}
+                                  descending={descending}
+                                  onSort={(s) => {
+                                    setSort(s);
+                                    setDescending(
+                                      s === sort ? !descending : false,
+                                    );
+                                  }}
+                                />
+                              </th>
+                              <th>CAPABILITY</th>
+                              <th>
+                                <SortButton
+                                  label="EVIDENCE"
+                                  field="evidence"
+                                  sort={sort}
+                                  descending={descending}
+                                  onSort={(s) => {
+                                    setSort(s);
+                                    setDescending(
+                                      s === sort ? !descending : false,
+                                    );
+                                  }}
+                                />
+                              </th>
+                              <th>
+                                <SortButton
+                                  label="MENTIONS"
+                                  field="mentions"
+                                  sort={sort}
+                                  descending={descending}
+                                  onSort={(s) => {
+                                    setSort(s);
+                                    setDescending(
+                                      s === sort ? !descending : true,
+                                    );
+                                  }}
+                                />
+                              </th>
+                              <th>
+                                <span className="sr-only">Inspect record</span>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {rows.map((b) => (
+                              <tr
+                                key={b.id}
+                                className={
+                                  selected === b.id ? "selected-row" : ""
+                                }
+                                data-record-id={b.id}
+                              >
+                                <td>
+                                  <input
+                                    type="checkbox"
+                                    aria-label={`Compare ${b.name}`}
+                                    checked={compared.includes(b.id)}
+                                    onChange={() => toggleCompare(b.id)}
+                                  />
+                                </td>
+                                <td>
+                                  <button
+                                    className="benchmark-name"
+                                    onClick={() => setSelected(b.id)}
+                                  >
+                                    {b.name}
+                                    {saved.includes(b.id) && (
+                                      <Bookmark size={10} fill="currentColor" />
+                                    )}
+                                  </button>
+                                  <div className="benchmark-description">
+                                    <span>{b.id}</span>
+                                    <span>·</span>
+                                    {b.source}
+                                    <span className="record-kind">
+                                      {b.kind}
+                                    </span>
+                                  </div>
+                                </td>
+                                <td>
+                                  <button
+                                    className="domain-badge"
+                                    onClick={() =>
+                                      chooseDomain(
+                                        b.classification.primaryDomain,
+                                      )
+                                    }
+                                  >
+                                    <span
+                                      className="legend-dot"
+                                      style={{
+                                        background: domainColor(
+                                          b.classification.primaryDomain,
+                                        ),
+                                      }}
+                                    />
+                                    {domainFor(b.classification.primaryDomain)
+                                      ?.shortLabel || "Unresolved"}
+                                  </button>
+                                  {b.classification.domains.length > 1 && (
+                                    <span
+                                      className="cross-domain-count"
+                                      title={b.classification.domains
+                                        .map((id) => domainFor(id)?.label || id)
+                                        .join(", ")}
+                                    >
+                                      +{b.classification.domains.length - 1}
+                                    </span>
+                                  )}
+                                </td>
+                                <td>
+                                  <span
+                                    className={`evidence-badge ${b.verification_status === "report-only" ? "warning" : b.verification_status === "page-retrieved" ? "verified" : "indexed"}`}
+                                  >
+                                    <span className="evidence-dot" />
+                                    {evidenceLabels[b.verification_status]}
+                                  </span>
+                                </td>
+                                <td>
+                                  <span className="report-count">
+                                    <span
+                                      className="report-count-bar"
+                                      style={{
+                                        width: `${Math.min(30, b.release_appearances * 3)}px`,
+                                      }}
+                                    />
+                                    {b.release_appearances || "—"}
+                                  </span>
+                                </td>
+                                <td>
+                                  <button
+                                    className="row-action"
+                                    aria-label={`Inspect details for ${b.name}`}
+                                    onClick={() => setSelected(b.id)}
+                                  >
+                                    <ArrowUpRight size={14} />
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      {!rows.length && (
+                        <div className="empty-state">
+                          <Search size={25} />
+                          <h3>No matching benchmarks</h3>
+                          <p>Try a broader query or clear some filters.</p>
+                          <button className="button small" onClick={reset}>
+                            Reset filters
+                          </button>
+                        </div>
+                      )}
+                      <div className="table-footer">
+                        <span aria-live="polite">
+                          {filtered.length ? visiblePage * pageSize + 1 : 0}–
+                          {Math.min(
+                            (visiblePage + 1) * pageSize,
+                            filtered.length,
+                          )}{" "}
+                          of <strong>{filtered.length}</strong> records
+                        </span>
+                        <div className="pagination">
+                          <button
+                            className="icon-button"
+                            aria-label="Previous catalog page"
+                            disabled={visiblePage === 0}
+                            onClick={() => setPage((p) => Math.max(0, p - 1))}
+                          >
+                            <ChevronLeft size={14} />
+                          </button>
+                          <span>
+                            {visiblePage + 1} / {pages}
+                          </span>
+                          <button
+                            className="icon-button"
+                            aria-label="Next catalog page"
+                            disabled={visiblePage >= pages - 1}
+                            onClick={() => setPage(visiblePage + 1)}
+                          >
+                            <ChevronRight size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    </section>
+                    <div className="catalog-footnote">
+                      <ShieldCheck size={13} />
+                      <span>
+                        Records include benchmark versions, tracks, and
+                        implementations. Counts describe the catalog, not model
+                        performance.
+                      </span>
+                      <button onClick={() => go("evidence")}>
+                        Read the methodology <ArrowUpRight size={11} />
+                      </button>
+                    </div>
+                  </div>
+                  {selectedItem ? (
+                    <Inspector
+                      item={selectedItem}
+                      outsideCohort={!filtered.some((b) => b.id === selected)}
+                      onShow={() =>
+                        updateFilter({ ...emptyFilters, query: selected })
+                      }
+                      compared={compared.includes(selected)}
+                      saved={saved.includes(selected)}
+                      onCompare={() => toggleCompare(selected)}
+                      onSave={() => toggleSave(selected)}
+                      onClose={() => setSelected("")}
+                      onLeaf={chooseLeaf}
+                      onRelease={(name) => {
+                        updateFilter({ release: name });
+                        go("explore");
+                      }}
+                    />
+                  ) : (
+                    <aside className="inspector panel overview-inspector">
+                      <div className="panel-header">
+                        <div>
+                          <span className="panel-kicker">DISTRIBUTION</span>
+                          <h2 className="panel-title">Capability coverage</h2>
+                        </div>
+                      </div>
+                      <MiniDomainBars
+                        items={filtered}
+                        onDomain={chooseDomain}
+                      />
+                      <p className="small-note">
+                        Primary assignments partition the catalog. Select a
+                        point or a table record to open its evidence inspector.
+                      </p>
+                    </aside>
+                  )}
+                </div>
+              </>
+            )}
+            {view === "continuum" && <ContinuumFrame embedded />}
+            {view === "reviews" && <ReviewWorkspace />}
+            {view === "live" && <LiveSources />}
+            {frontierVisited && (
+              <div hidden={view !== "frontier"}>
+                <FrontierLab
+                  onOpenModel={openScoreModel}
+                  onOpenSource={openScoreSource}
+                />
+              </div>
+            )}
+            {view === "dashboard" && (
+              <Overview
+                onNavigate={(target) => go(target)}
+                onOpenSource={openScoreSource}
+                onOpenModel={openScoreModel}
+                onDomain={chooseDomain}
+                onOpenPost={openPost}
+              />
+            )}
+            {view === "observatory" && (
+              <div className="observatory-page">
+                <KineticObservatory
+                  embedded
+                  onNavigate={(target) =>
+                    go(target === "catalog" ? "explore" : "sources")
+                  }
+                  onInspect={(id) => {
+                    setSelected(id);
+                    updateFilter({ ...emptyFilters, query: id });
+                    go("explore");
+                  }}
+                />
+                <EvidenceStrata onSource={openScoreSource} />
+              </div>
+            )}
+            {view === "journal" && (
+              <Journal
+                slug={post}
+                titleRef={pageTitleRef}
+                onOpenPost={openPost}
+                onNavigate={(target) => go(target)}
+                onOpenSource={openScoreSource}
+              />
+            )}
+            {monitorVisited && (
+              <div hidden={view !== "monitor"}>
+                <AgentMonitor />
+              </div>
+            )}
+            {view === "models" && <ModelWorkspace />}
+            {view === "ontology" && (
+              <OntologyView items={benchmarks} onLeaf={chooseLeaf} />
+            )}
+            {view === "releases" && (
+              <>
+                <div className="context-strip">
+                  <span>
+                    {filtered.length} records in the current cohort ·{" "}
+                    {activeFilterCount} active filters
+                  </span>
+                  {activeFilterCount > 0 && (
+                    <button className="text-button" onClick={reset}>
+                      Clear cohort filters
+                    </button>
+                  )}
+                </div>
+                <ReleaseMatrix
+                  items={filtered}
+                  selectedReleases={selectedReleases}
+                  onToggleRelease={(name) =>
+                    setSelectedReleases((curr) =>
+                      curr.includes(name)
+                        ? curr.filter((n) => n !== name)
+                        : curr.length < 4
+                          ? [...curr, name]
+                          : (notify(
+                              "Compare up to 4 report groups. Deselect one to add another.",
+                            ),
+                            curr),
+                    )
+                  }
+                  onCell={(release, domain) => {
+                    const cohort =
+                      filterBenchmarks(filtered, {
+                        ...emptyFilters,
+                        release,
+                        domain,
+                      })
+                        .map((b) => b.id)
+                        .join(",") || "none";
+                    updateFilter({ release, domain, cohort });
+                    go("explore");
+                  }}
+                />
+              </>
+            )}
+            {view === "sources" && (
+              <SourcesView
+                onSource={(source) => {
+                  reset();
+                  updateFilter({ source });
+                  go("explore");
+                }}
+              />
+            )}
+            {view === "evidence" && <EvidenceView />}
+            {view === "compare" && (
+              <ComparisonView
+                items={compared
+                  .map((id) => byId.get(id))
+                  .filter((b): b is Benchmark => Boolean(b))}
+                onRemove={(id) => toggleCompare(id)}
+                onInspect={(id) => {
+                  setSelected(id);
+                  go("explore");
+                }}
+              />
+            )}
+            <footer className="workspace-footer">
+              <span>
+                UniBench <span>·</span> Frontier intelligence atlas
+              </span>
+              <span>
+                Acquired snapshots <span>·</span> Ontology 1.0.0 <span>·</span>{" "}
+                Local
+              </span>
+            </footer>
+          </main>
+        </div>
+      </div>
+      {compared.length > 0 &&
+        ![
+          "compare",
+          "continuum",
+          "live",
+          "frontier",
+          "dashboard",
+          "models",
+          "monitor",
+        ].includes(view) && (
+          <div className="compare-tray">
+            <div className="compare-tray-label">
+              <GitCompareArrows size={17} />
+              <strong>{compared.length} selected</strong>
+              <span> / 6</span>
+            </div>
+            <div className="compare-items">
+              {compared.map((id) => (
+                <div className="compare-item" key={id}>
+                  <span
+                    className="legend-dot"
+                    style={{
+                      background: domainColor(
+                        byId.get(id)!.classification.primaryDomain,
+                      ),
+                    }}
+                  />
+                  <span>{byId.get(id)?.name}</span>
+                  <button
+                    aria-label={`Remove ${byId.get(id)?.name} from comparison`}
+                    onClick={() => toggleCompare(id)}
+                  >
+                    <X size={12} />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <button className="text-button" onClick={() => setCompared([])}>
+              Clear
+            </button>
+            <button
+              className="button primary small"
+              onClick={() => go("compare")}
+            >
+              Compare selected <ArrowRight size={13} />
+            </button>
+          </div>
+        )}
+      <CommandPalette
+        open={paletteOpen}
+        views={views}
+        onClose={() => setPaletteOpen(false)}
+        onAction={runPaletteAction}
+      />
+      <dialog
+        ref={modalRef}
+        className="modal native-dialog"
+        aria-labelledby="modal-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          setModal(null);
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            const r = e.currentTarget.getBoundingClientRect();
+            if (
+              e.clientX < r.left ||
+              e.clientX > r.right ||
+              e.clientY < r.top ||
+              e.clientY > r.bottom
+            )
+              setModal(null);
+          }
+        }}
+      >
+        <div className="modal-header">
+          <h2 id="modal-title">
+            {modal === "export"
+              ? "Export your research"
+              : "A field guide to the atlas"}
+          </h2>
+          <button
+            className="icon-button"
+            aria-label="Close dialog"
+            onClick={() => setModal(null)}
+          >
+            <X size={17} />
+          </button>
+        </div>
+        {modal === "export" ? (
+          <div className="modal-body">
+            <p>
+              Export <strong>{filtered.length} matching records</strong> with
+              their source URLs, original fields, and ontology assignments.
+            </p>
+            <div className="export-options">
+              <button onClick={() => exportRows("json")}>
+                <Braces size={25} />
+                <strong>Structured JSON</strong>
+                <span>
+                  Full records, ontology assignments, and linked report
+                  mentions.
+                </span>
+                <ArrowDownToLine size={17} />
+              </button>
+              <button onClick={() => exportRows("csv")}>
+                <Database size={25} />
+                <strong>Spreadsheet CSV</strong>
+                <span>
+                  Flat benchmark directory with classifications and evidence
+                  links.
+                </span>
+                <ArrowDownToLine size={17} />
+              </button>
+            </div>
+            <p className="small-note">
+              Snapshot: September 6, 2026. Classification: inferred. No numeric
+              model scores in this source.
+            </p>
+          </div>
+        ) : (
+          <div className="modal-body help-content">
+            <p>
+              Start with the capability map or search the complete benchmark
+              directory. Everything is linked: select a category to filter the
+              map and table, then inspect a record to follow its evidence.
+            </p>
+            <div className="help-shortcuts">
+              <span>
+                <kbd>⌘ K</kbd>
+                <kbd>/</kbd> Search benchmarks
+              </span>
+              <span>
+                <kbd>?</kbd> Open this guide
+              </span>
+              <span>
+                <kbd>Esc</kbd> Close a dialog
+              </span>
+              <span>
+                <kbd>Tab</kbd> Navigate interactive controls
+              </span>
+            </div>
+            <h3>Four ways to investigate</h3>
+            <p>
+              <strong>Ontology:</strong> 14 domains, 122 capabilities, and
+              independent evaluation facets.
+            </p>
+            <p>
+              <strong>Compare:</strong> select up to 6 records using row
+              checkboxes or the inspector.
+            </p>
+            <p>
+              <strong>Report coverage:</strong> compare up to 4 release reports
+              in a single chart.
+            </p>
+            <p>
+              <strong>Watchlist:</strong> save benchmarks in your browser; your
+              selection persists locally.
+            </p>
+            <p className="small-note">
+              Coverage counts measure captured report mentions. They do not rank
+              model performance.
+            </p>
+            <button className="button primary" onClick={() => setModal(null)}>
+              Start exploring <ArrowRight size={14} />
+            </button>
+          </div>
+        )}
+      </dialog>
+      {toast && (
+        <div className="toast" role="status">
+          <Check size={15} />
+          {toast}
+          <button
+            aria-label="Dismiss notification"
+            onClick={() => setToast("")}
+          >
+            <X size={13} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stat({
+  value,
+  label,
+  detail,
+  accent = false,
+  icon: Icon,
+}: {
+  value: string;
+  label: string;
+  detail: string;
+  accent?: boolean;
+  icon: LucideIcon;
+}) {
+  return (
+    <div className={`stat ${accent ? "stat-accent" : ""}`}>
+      <div className="stat-top">
+        <span className="stat-label">{label}</span>
+        <Icon size={14} />
+      </div>
+      <CountValue className="stat-value" value={value} />
+      <div className="stat-detail">{detail}</div>
+    </div>
+  );
+}
+function SortButton({
+  label,
+  field,
+  sort,
+  descending,
+  onSort,
+}: {
+  label: string;
+  field: Sort;
+  sort: Sort;
+  descending: boolean;
+  onSort: (s: Sort) => void;
+}) {
+  return (
+    <button
+      className="sort-button"
+      onClick={() => onSort(field)}
+      aria-label={`Sort by ${label.toLowerCase()}${sort === field ? (descending ? ", descending" : ", ascending") : ""}`}
+    >
+      {label}
+      <ChevronDown
+        size={10}
+        style={{
+          opacity: sort === field ? 1 : 0.4,
+          transform: sort === field && !descending ? "rotate(180deg)" : "",
+        }}
+      />
+    </button>
+  );
+}
+export default App;

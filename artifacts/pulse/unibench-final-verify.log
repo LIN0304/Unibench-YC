@@ -1,0 +1,269 @@
+
+> unibench-atlas@1.0.0 verify
+> npm test && npm run test:python && npm run check:data && npm run build
+
+
+> unibench-atlas@1.0.0 test
+> vitest run
+
+
+ RUN  v4.1.11 /Users/raylin/Documents/ChatGPT/Unibench-astra
+
+
+ Test Files  12 passed (12)
+      Tests  234 passed (234)
+   Start at  07:51:42
+   Duration  610ms (transform 1.01s, setup 0ms, import 1.69s, tests 1.13s, environment 1ms)
+
+
+> unibench-atlas@1.0.0 test:python
+> python3 -m unittest discover -s tests -p 'test_*.py' -v
+
+test_all_six_routers_have_explicit_capability_boundary (test_advisory.AdvisoryTests.test_all_six_routers_have_explicit_capability_boundary) ... ok
+test_caller_allowlist_cannot_be_implied_by_candidate_presence (test_advisory.AdvisoryTests.test_caller_allowlist_cannot_be_implied_by_candidate_presence) ... ok
+test_catalog_matching_uses_exact_model_identity_and_never_missing_as_zero (test_advisory.AdvisoryTests.test_catalog_matching_uses_exact_model_identity_and_never_missing_as_zero) ... ok
+test_contract_example_is_valid_and_contract_mutation_is_isolated (test_advisory.AdvisoryTests.test_contract_example_is_valid_and_contract_mutation_is_isolated) ... ok
+test_decision_identity_changes_with_any_referenced_evidence (test_advisory.AdvisoryTests.test_decision_identity_changes_with_any_referenced_evidence) ... ok
+test_malformed_budget_numbers_never_escape_as_overflow_or_500 (test_advisory.AdvisoryTests.test_malformed_budget_numbers_never_escape_as_overflow_or_500) ... ok
+test_missing_or_corrupt_server_evidence_is_operational_unavailability (test_advisory.AdvisoryTests.test_missing_or_corrupt_server_evidence_is_operational_unavailability) ... ok
+test_pareto_tradeoff_is_not_an_arbitrary_winner (test_advisory.AdvisoryTests.test_pareto_tradeoff_is_not_an_arbitrary_winner) ... ok
+test_prompt_text_is_data_not_authorization (test_advisory.AdvisoryTests.test_prompt_text_is_data_not_authorization) ... ok
+test_read_only_proposal_has_expiry_no_probabilities_or_authority (test_advisory.AdvisoryTests.test_read_only_proposal_has_expiry_no_probabilities_or_authority) ... ok
+test_real_catalog_keeps_metadata_scores_and_reviews_distinct (test_advisory.AdvisoryTests.test_real_catalog_keeps_metadata_scores_and_reviews_distinct) ... ok
+test_remote_memory_is_subject_to_privacy_gate (test_advisory.AdvisoryTests.test_remote_memory_is_subject_to_privacy_gate) ... ok
+test_required_verifier_and_workflow_time_bounds (test_advisory.AdvisoryTests.test_required_verifier_and_workflow_time_bounds) ... ok
+test_resource_and_privacy_denials_cannot_be_overridden_by_good_evidence (test_advisory.AdvisoryTests.test_resource_and_privacy_denials_cannot_be_overridden_by_good_evidence) ... ok
+test_unknown_and_absent_evidence_abstain_even_when_minimum_zero (test_advisory.AdvisoryTests.test_unknown_and_absent_evidence_abstain_even_when_minimum_zero) ... ok
+test_unknown_fields_duplicate_ids_and_unpinned_model_rejected (test_advisory.AdvisoryTests.test_unknown_fields_duplicate_ids_and_unpinned_model_rejected) ... ok
+test_ambiguous_document_role_abstains_and_known_metadata_classifies (test_advisory.SemanticReviewTests.test_ambiguous_document_role_abstains_and_known_metadata_classifies) ... ok
+test_boolean_cannot_masquerade_as_numeric_score (test_advisory.SemanticReviewTests.test_boolean_cannot_masquerade_as_numeric_score) ... ok
+test_disabled_jev_is_not_serialized_as_a_negative_claim (test_advisory.SemanticReviewTests.test_disabled_jev_is_not_serialized_as_a_negative_claim) ... ok
+test_field_assertion_copies_original_value_and_preserves_missingness (test_advisory.SemanticReviewTests.test_field_assertion_copies_original_value_and_preserves_missingness) ... ok
+test_invalid_provider_container_types_are_rejected_without_exceptions (test_advisory.SemanticReviewTests.test_invalid_provider_container_types_are_rejected_without_exceptions) ... ok
+test_malformed_claim_and_free_text_assertions_rejected (test_advisory.SemanticReviewTests.test_malformed_claim_and_free_text_assertions_rejected) ... ok
+test_provider_failures_remain_operational_not_semantic_results (test_advisory.SemanticReviewTests.test_provider_failures_remain_operational_not_semantic_results) ... ok
+test_review_verdict_cannot_cross_version_scope (test_advisory.SemanticReviewTests.test_review_verdict_cannot_cross_version_scope) ... ok
+test_bad_requests_are_400_and_do_not_break_following_requests (test_advisory_http.AdvisoryHTTPTests.test_bad_requests_are_400_and_do_not_break_following_requests) ... ok
+test_contract_and_real_evidence_proposal_leave_source_service_unchanged (test_advisory_http.AdvisoryHTTPTests.test_contract_and_real_evidence_proposal_leave_source_service_unchanged) ... ok
+test_same_origin_and_json_boundaries_apply_to_new_route (test_advisory_http.AdvisoryHTTPTests.test_same_origin_and_json_boundaries_apply_to_new_route) ... ok
+test_semantic_pilot_and_disabled_jev_are_distinct (test_advisory_http.AdvisoryHTTPTests.test_semantic_pilot_and_disabled_jev_are_distinct) ... ok
+test_unavailable_repository_evidence_is_an_operational_503 (test_advisory_http.AdvisoryHTTPTests.test_unavailable_repository_evidence_is_an_operational_503) ... 127.0.0.1 - - [20/Sep/2026 07:51:43] "POST /api/advisory/propose HTTP/1.1" 503 -
+127.0.0.1 - - [20/Sep/2026 07:51:43] "POST /api/advisory/review HTTP/1.1" 503 -
+ok
+test_unknown_evidence_abstains_instead_of_becoming_a_zero_score (test_advisory_http.AdvisoryHTTPTests.test_unknown_evidence_abstains_instead_of_becoming_a_zero_score) ... ok
+test_inert_json_only_recovery (test_catalog_recovery.CatalogRecoveryTests.test_inert_json_only_recovery) ... ok
+test_nonobject_json_has_a_clear_error (test_catalog_recovery.CatalogRecoveryTests.test_nonobject_json_has_a_clear_error) ... ok
+test_real_check_preserves_all_original_artifacts (test_catalog_recovery.CatalogRecoveryTests.test_real_check_preserves_all_original_artifacts) ... ok
+test_all_eight_harnesses_preserve_sampling_and_network_conditions (test_deepseek_importer.DeepSeekImporterTests.test_all_eight_harnesses_preserve_sampling_and_network_conditions) ... ok
+test_base_checkpoints_never_inherit_instruct_identity (test_deepseek_importer.DeepSeekImporterTests.test_base_checkpoints_never_inherit_instruct_identity) ... ok
+test_entire_card_includes_every_original_numeric_and_missing_cell (test_deepseek_importer.DeepSeekImporterTests.test_entire_card_includes_every_original_numeric_and_missing_cell) ... ok
+test_hle_paired_cell_keeps_full_and_text_only_on_distinct_protocols (test_deepseek_importer.DeepSeekImporterTests.test_hle_paired_cell_keeps_full_and_text_only_on_distinct_protocols) ... ok
+test_pinned_source_tampering_prevents_replacing_existing_output (test_deepseek_importer.DeepSeekImporterTests.test_pinned_source_tampering_prevents_replacing_existing_output) ... ok
+test_rebuild_is_deterministic_and_check_is_read_only (test_deepseek_importer.DeepSeekImporterTests.test_rebuild_is_deterministic_and_check_is_read_only) ... ok
+test_check_accepts_matching_artifact_without_rewriting (test_frontier_importer.FrontierImporterTests.test_check_accepts_matching_artifact_without_rewriting) ... ok
+test_check_missing_artifact_does_not_create_output_directory (test_frontier_importer.FrontierImporterTests.test_check_missing_artifact_does_not_create_output_directory) ... ok
+test_check_rejects_value_drift_without_rewriting (test_frontier_importer.FrontierImporterTests.test_check_rejects_value_drift_without_rewriting) ... ok
+test_check_requires_exact_serialization_without_rewriting (test_frontier_importer.FrontierImporterTests.test_check_requires_exact_serialization_without_rewriting) ... ok
+test_failed_atomic_replace_preserves_previous_artifact (test_frontier_importer.FrontierImporterTests.test_failed_atomic_replace_preserves_previous_artifact) ... ok
+test_invalid_generated_date_cannot_overwrite_artifact (test_frontier_importer.FrontierImporterTests.test_invalid_generated_date_cannot_overwrite_artifact) ... ok
+test_invalid_matching_calendar_dates_are_rejected (test_frontier_importer.FrontierImporterTests.test_invalid_matching_calendar_dates_are_rejected) ... ok
+test_normal_rebuild_reproduces_all_preserved_artifact_bytes (test_frontier_importer.FrontierImporterTests.test_normal_rebuild_reproduces_all_preserved_artifact_bytes) ... ok
+test_real_cli_check_and_unknown_argument_preserve_repository_artifact (test_frontier_importer.FrontierImporterTests.test_real_cli_check_and_unknown_argument_preserve_repository_artifact) ... ok
+test_unknown_argument_is_rejected_before_building (test_frontier_importer.FrontierImporterTests.test_unknown_argument_is_rejected_before_building) ... ok
+test_abbreviated_flags_are_rejected_without_building (test_openai_importer.OpenAIImporterTests.test_abbreviated_flags_are_rejected_without_building) ... ok
+test_check_is_read_only_for_identical_artifact (test_openai_importer.OpenAIImporterTests.test_check_is_read_only_for_identical_artifact) ... ok
+test_check_missing_artifact_does_not_create_directories (test_openai_importer.OpenAIImporterTests.test_check_missing_artifact_does_not_create_directories) ... ok
+test_check_rejects_changed_line_endings_without_rewriting (test_openai_importer.OpenAIImporterTests.test_check_rejects_changed_line_endings_without_rewriting) ... ok
+test_invalid_calendar_date_is_rejected_before_write (test_openai_importer.OpenAIImporterTests.test_invalid_calendar_date_is_rejected_before_write) ... ok
+test_nonfinite_and_boolean_values_cannot_overwrite_existing_artifact (test_openai_importer.OpenAIImporterTests.test_nonfinite_and_boolean_values_cannot_overwrite_existing_artifact) ... ok
+test_rebuild_is_byte_identical (test_openai_importer.OpenAIImporterTests.test_rebuild_is_byte_identical) ... ok
+test_failed_publication_preserves_previous_artifact (test_pipeline_io.PipelineIOTests.test_failed_publication_preserves_previous_artifact) ... ok
+test_input_size_is_enforced_while_reading (test_pipeline_io.PipelineIOTests.test_input_size_is_enforced_while_reading) ... ok
+test_success_replaces_complete_artifact_and_removes_temporary_file (test_pipeline_io.PipelineIOTests.test_success_replaces_complete_artifact_and_removes_temporary_file) ... ok
+test_actual_openai_price_change_updates_normalized_rates_and_clears_stale (test_pricing_parser.PricingParserTests.test_actual_openai_price_change_updates_normalized_rates_and_clears_stale) ... ok
+test_appended_billing_exception_is_rejected_even_when_old_rule_remains (test_pricing_parser.PricingParserTests.test_appended_billing_exception_is_rejected_even_when_old_rule_remains) ... ok
+test_changed_denominator_currency_and_region_fail_closed (test_pricing_parser.PricingParserTests.test_changed_denominator_currency_and_region_fail_closed) ... ok
+test_changed_manual_document_requires_review_and_preserves_existing_prices (test_pricing_parser.PricingParserTests.test_changed_manual_document_requires_review_and_preserves_existing_prices) ... ok
+test_claude_context_premium_and_qwen_discount_changes_are_not_silent (test_pricing_parser.PricingParserTests.test_claude_context_premium_and_qwen_discount_changes_are_not_silent) ... ok
+test_condition_provenance_is_from_current_bytes_and_exact_model (test_pricing_parser.PricingParserTests.test_condition_provenance_is_from_current_bytes_and_exact_model) ... ok
+test_current_cache_write_rule_and_model_page_prices_must_agree (test_pricing_parser.PricingParserTests.test_current_cache_write_rule_and_model_page_prices_must_agree) ... ok
+test_current_context_breakpoint_change_rejects_unchanged_price_table (test_pricing_parser.PricingParserTests.test_current_context_breakpoint_change_rejects_unchanged_price_table) ... ok
+test_current_deepseek_schedule_preserves_public_holiday_exception_and_rates (test_pricing_parser.PricingParserTests.test_current_deepseek_schedule_preserves_public_holiday_exception_and_rates) ... ok
+test_deepseek_alias_change_cannot_reprice_old_checkpoint (test_pricing_parser.PricingParserTests.test_deepseek_alias_change_cannot_reprice_old_checkpoint) ... ok
+test_entire_catalog_has_explicit_pricing_state_and_source (test_pricing_parser.PricingParserTests.test_entire_catalog_has_explicit_pricing_state_and_source) ... ok
+test_every_source_can_confirm_its_complete_reviewed_snapshot (test_pricing_parser.PricingParserTests.test_every_source_can_confirm_its_complete_reviewed_snapshot) ... ok
+test_extended_adapters_update_actual_values_from_changed_official_sources (test_pricing_parser.PricingParserTests.test_extended_adapters_update_actual_values_from_changed_official_sources) ... ok
+test_google_published_future_rate_does_not_become_current_early (test_pricing_parser.PricingParserTests.test_google_published_future_rate_does_not_become_current_early) ... ok
+test_input_bounds_and_non_html_are_rejected (test_pricing_parser.PricingParserTests.test_input_bounds_and_non_html_are_rejected) ... ok
+test_minimax_preserves_input_context_and_priority_tiers (test_pricing_parser.PricingParserTests.test_minimax_preserves_input_context_and_priority_tiers) ... ok
+test_missing_stale_or_wrong_condition_document_fails_closed (test_pricing_parser.PricingParserTests.test_missing_stale_or_wrong_condition_document_fails_closed) ... ok
+test_new_qwen_promotion_end_date_requires_review (test_pricing_parser.PricingParserTests.test_new_qwen_promotion_end_date_requires_review) ... ok
+test_peak_and_off_peak_prices_preserve_billing_schedule (test_pricing_parser.PricingParserTests.test_peak_and_off_peak_prices_preserve_billing_schedule) ... ok
+test_qwen_currency_and_cache_modes_remain_distinct (test_pricing_parser.PricingParserTests.test_qwen_currency_and_cache_modes_remain_distinct) ... ok
+test_successful_source_check_clears_old_errors_without_pricing_harnesses (test_pricing_parser.PricingParserTests.test_successful_source_check_clears_old_errors_without_pricing_harnesses) ... ok
+test_tinker_uses_serverless_not_training_sampling_rates (test_pricing_parser.PricingParserTests.test_tinker_uses_serverless_not_training_sampling_rates) ... ok
+test_unsupported_identity_or_wrong_provider_never_mutates_ledger (test_pricing_parser.PricingParserTests.test_unsupported_identity_or_wrong_provider_never_mutates_ledger) ... ok
+test_xiaomi_cache_promotion_and_mistral_currency_are_guarded (test_pricing_parser.PricingParserTests.test_xiaomi_cache_promotion_and_mistral_currency_are_guarded) ... ok
+test_zero_unknown_and_malformed_cells_are_distinct (test_pricing_parser.PricingParserTests.test_zero_unknown_and_malformed_cells_are_distinct) ... ok
+test_added_report_geometry_uses_actual_source_count (test_pulse_reference.PulseIntegrationSemanticTests.test_added_report_geometry_uses_actual_source_count) ... ok
+test_price_formatter_retains_real_fractional_rates (test_pulse_reference.PulseIntegrationSemanticTests.test_price_formatter_retains_real_fractional_rates) ... ok
+test_registry_matches_only_explicit_ids_and_preserves_missingness (test_pulse_reference.PulseIntegrationSemanticTests.test_registry_matches_only_explicit_ids_and_preserves_missingness) ... ok
+test_changed_original_cell_is_rejected (test_pulse_reference.PulseReferenceTests.test_changed_original_cell_is_rejected) ... ok
+test_check_is_read_only_and_detects_artifact_drift (test_pulse_reference.PulseReferenceTests.test_check_is_read_only_and_detects_artifact_drift) ... ok
+test_check_missing_artifact_does_not_create_directory (test_pulse_reference.PulseReferenceTests.test_check_missing_artifact_does_not_create_directory) ... ok
+test_current_project_data_is_complete_and_resolves (test_pulse_reference.PulseReferenceTests.test_current_project_data_is_complete_and_resolves) ... ok
+test_dates_remain_source_verified_not_build_time (test_pulse_reference.PulseReferenceTests.test_dates_remain_source_verified_not_build_time) ... ok
+test_embedded_json_cannot_terminate_script_element (test_pulse_reference.PulseReferenceTests.test_embedded_json_cannot_terminate_script_element) ... ok
+test_every_original_observation_is_preserved_exactly (test_pulse_reference.PulseReferenceTests.test_every_original_observation_is_preserved_exactly) ... ok
+test_missing_original_cell_and_unresolved_new_cell_are_rejected (test_pulse_reference.PulseReferenceTests.test_missing_original_cell_and_unresolved_new_cell_are_rejected) ... ok
+test_no_unreviewed_original_specs_leak_into_current_registry (test_pulse_reference.PulseReferenceTests.test_no_unreviewed_original_specs_leak_into_current_registry) ... ok
+test_original_manifest_provider_marks_and_provenance_are_preserved (test_pulse_reference.PulseReferenceTests.test_original_manifest_provider_marks_and_provenance_are_preserved) ... ok
+test_original_style_changes_are_only_factual_counts (test_pulse_reference.PulseReferenceTests.test_original_style_changes_are_only_factual_counts) ... ok
+test_prices_retain_exact_source_currency_conditions_and_date (test_pulse_reference.PulseReferenceTests.test_prices_retain_exact_source_currency_conditions_and_date) ... ok
+test_reference_is_byte_identical_to_recovered_source (test_pulse_reference.PulseReferenceTests.test_reference_is_byte_identical_to_recovered_source) ... ok
+test_release_update_links_use_exact_fixed_registry_sources (test_pulse_reference.PulseReferenceTests.test_release_update_links_use_exact_fixed_registry_sources) ... ok
+test_renderer_and_interaction_code_is_preserved_before_owned_hooks (test_pulse_reference.PulseReferenceTests.test_renderer_and_interaction_code_is_preserved_before_owned_hooks) ... ok
+test_discovery_and_older_verification_dates_stay_separate (test_release_registry.ReleaseRegistryTests.test_discovery_and_older_verification_dates_stay_separate) ... ok
+test_every_discovery_entry_is_bound_to_a_registered_fixed_source (test_release_registry.ReleaseRegistryTests.test_every_discovery_entry_is_bound_to_a_registered_fixed_source) ... ok
+test_new_releases_retain_official_capture_hashes_and_correct_source_dates (test_release_registry.ReleaseRegistryTests.test_new_releases_retain_official_capture_hashes_and_correct_source_dates) ... ok
+test_unimported_releases_have_no_fake_scores_or_inherited_billing (test_release_registry.ReleaseRegistryTests.test_unimported_releases_have_no_fake_scores_or_inherited_billing) ... ok
+test_dangerous_url_schemes_credentials_and_ports_rejected (test_source_service.FixedSourcesTests.test_dangerous_url_schemes_credentials_and_ports_rejected) ... ok
+test_dns_rejects_loopback_private_reserved_and_mixed_answers (test_source_service.FixedSourcesTests.test_dns_rejects_loopback_private_reserved_and_mixed_answers) ... ok
+test_every_exact_model_has_inspectable_source_paths (test_source_service.FixedSourcesTests.test_every_exact_model_has_inspectable_source_paths) ... ok
+test_every_original_benchmark_has_fixed_path_and_preserved_references (test_source_service.FixedSourcesTests.test_every_original_benchmark_has_fixed_path_and_preserved_references) ... ok
+test_generated_registry_matches_current_fixed_paths (test_source_service.FixedSourcesTests.test_generated_registry_matches_current_fixed_paths) ... ok
+test_https_redirect_cannot_downgrade_security (test_source_service.FixedSourcesTests.test_https_redirect_cannot_downgrade_security) ... ok
+test_larger_response_budgets_apply_only_to_exact_reviewed_sources (test_source_service.FixedSourcesTests.test_larger_response_budgets_apply_only_to_exact_reviewed_sources) ... ok
+test_public_address_is_returned_for_pinned_connection (test_source_service.FixedSourcesTests.test_public_address_is_returned_for_pinned_connection) ... ok
+test_redirect_to_unregistered_host_cannot_be_fetched (test_source_service.FixedSourcesTests.test_redirect_to_unregistered_host_cannot_be_fetched) ... ok
+test_response_size_and_encoding_are_bounded (test_source_service.FixedSourcesTests.test_response_size_and_encoding_are_bounded) ... ok
+test_review_and_research_sources_use_explicit_fixed_paths_not_all_seeds (test_source_service.FixedSourcesTests.test_review_and_research_sources_use_explicit_fixed_paths_not_all_seeds) ... ok
+test_reviewed_source_migrations_preserve_historical_urls_and_versions (test_source_service.FixedSourcesTests.test_reviewed_source_migrations_preserve_historical_urls_and_versions) ... ok
+test_billing_dependencies_are_fetched_outside_lock_and_required_for_fresh_prices (test_source_service.SourceHTTPTests.test_billing_dependencies_are_fetched_outside_lock_and_required_for_fresh_prices) ... ok
+test_concurrent_static_asset_burst_survives_a_busy_accept_loop (test_source_service.SourceHTTPTests.test_concurrent_static_asset_burst_survives_a_busy_accept_loop) ... ok
+test_csrf_and_dns_rebinding_host_headers_are_rejected (test_source_service.SourceHTTPTests.test_csrf_and_dns_rebinding_host_headers_are_rejected) ... ok
+test_disk_and_cache_limits_preserve_previous_snapshot (test_source_service.SourceHTTPTests.test_disk_and_cache_limits_preserve_previous_snapshot) ... ok
+test_empty_and_old_price_caches_cannot_hide_new_official_ledger_identities (test_source_service.SourceHTTPTests.test_empty_and_old_price_caches_cannot_hide_new_official_ledger_identities) ... ok
+test_event_history_is_bounded (test_source_service.SourceHTTPTests.test_event_history_is_bounded) ... ok
+test_first_check_change_unchanged_and_failure_preserve_last_good_snapshot (test_source_service.SourceHTTPTests.test_first_check_change_unchanged_and_failure_preserve_last_good_snapshot) ... ok
+test_invalid_price_times_are_stale_and_acquisition_errors_remain_visible (test_source_service.SourceHTTPTests.test_invalid_price_times_are_stale_and_acquisition_errors_remain_visible) ... ok
+test_malformed_saved_state_does_not_prevent_startup_or_override_fixed_source_identity (test_source_service.SourceHTTPTests.test_malformed_saved_state_does_not_prevent_startup_or_override_fixed_source_identity) ... ok
+test_monitor_requires_reasonable_intervals_and_explicit_boolean (test_source_service.SourceHTTPTests.test_monitor_requires_reasonable_intervals_and_explicit_boolean) ... ok
+test_previous_adapter_cache_needs_current_billing_condition_verification (test_source_service.SourceHTTPTests.test_previous_adapter_cache_needs_current_billing_condition_verification) ... ok
+test_price_verification_expires_without_discarding_verified_values (test_source_service.SourceHTTPTests.test_price_verification_expires_without_discarding_verified_values) ... ok
+test_pricing_parse_updates_values_and_failure_marks_retained_values_stale (test_source_service.SourceHTTPTests.test_pricing_parse_updates_values_and_failure_marks_retained_values_stale) ... ok
+test_reviewed_large_page_fetch_uses_its_budget_without_relaxing_other_sources (test_source_service.SourceHTTPTests.test_reviewed_large_page_fetch_uses_its_budget_without_relaxing_other_sources) ... ok
+test_saved_states_restore_without_promoting_interrupted_work_to_success (test_source_service.SourceHTTPTests.test_saved_states_restore_without_promoting_interrupted_work_to_success) ... ok
+test_static_traversal_and_unknown_api_are_not_served (test_source_service.SourceHTTPTests.test_static_traversal_and_unknown_api_are_not_served) ... ok
+test_status_registry_pagination_and_coverage (test_source_service.SourceHTTPTests.test_status_registry_pagination_and_coverage) ... ok
+test_unknown_ids_and_arbitrary_url_cannot_trigger_network (test_source_service.SourceHTTPTests.test_unknown_ids_and_arbitrary_url_cannot_trigger_network) ... ok
+test_unsupported_price_layout_does_not_invent_numeric_values (test_source_service.SourceHTTPTests.test_unsupported_price_layout_does_not_invent_numeric_values) ... ok
+
+----------------------------------------------------------------------
+Ran 137 tests in 7.214s
+
+OK
+
+> unibench-atlas@1.0.0 check:data
+> python3 scripts/recover-catalog.py --check && python3 scripts/import-openai-scores.py --check && python3 scripts/import-frontier-scores.py --check && python3 scripts/import-deepseek-v41-scores.py --check
+
+{"mode": "checked", "records": 527, "source": "/Users/raylin/Documents/ChatGPT/Unibench-astra/data/raw/benchmark_atlas.original.html"}
+{"sources": 2, "models": 17, "benchmarks": 66, "observations": 542, "numeric": 388, "missing": 154, "bySource": {"openai-gpt-6-astra-2026-09-03": 240, "openai-gpt-5-6-2026-07-09": 302}}
+{
+  "mode": "checked",
+  "sources": 15,
+  "models": 53,
+  "protocolBenchmarks": 208,
+  "observations": 1270,
+  "numeric": 1097,
+  "bySource": {
+    "claude-fable-5-1-mythos-5-1": 37,
+    "deepseek-v4-flash-vision-exp": 33,
+    "deepseek-v4-pro-0813": 88,
+    "gemini-3-8-flash-flash-cyber": 171,
+    "glm-5-3": 136,
+    "glm-5-3-flash": 22,
+    "glm-5-3-flash-model-card": 36,
+    "grok-4-6": 40,
+    "inkling-small": 369,
+    "kimi-k3": 210,
+    "minimax-m3": 40,
+    "mistral-medium-3-5-glm-5-2-search-toolkit-report": 12,
+    "muse-spark-1-3": 48,
+    "nvidia-nemotron-3-ultra": 28
+  }
+}
+{"mode": "checked", "observations": 210, "sourceCells": 209, "numeric": 179}
+
+> unibench-atlas@1.0.0 build
+> npm run build:pulse && tsc -b && vite build
+
+
+> unibench-atlas@1.0.0 build:pulse
+> python3 scripts/build-pulse-reference.py
+
+{
+  "mode": "built",
+  "referenceSha256": "0a3b292a4a0e71f414fd00184b3523a7fed3be0430686433262b7e8215ae4a4d",
+  "snapshotSha256": "c134350fd5aaed55d35d93bc5d9a5c8bb99113143fa4bd3dd49907d6cbafaa32",
+  "sources": 18,
+  "configurations": 75,
+  "evaluations": 316,
+  "observations": 2022,
+  "originalObservationsPreserved": 1812,
+  "numeric": 1664,
+  "nonnumeric": 358,
+  "releases": 26,
+  "releaseMetadataVerifiedAt": "2026-09-19T23:05:01.482496+00:00",
+  "sessionHooksApplied": true
+}
+vite v6.4.3 building for production...
+transforming...
+✓ 1689 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                       1.17 kB │ gzip:   0.54 kB
+dist/assets/ibm-plex-mono-vietnamese-500-normal-C8zxqsMH.woff         5.62 kB
+dist/assets/ibm-plex-mono-vietnamese-400-normal-DDuiU_S-.woff         5.62 kB
+dist/assets/ibm-plex-mono-cyrillic-ext-500-normal-BIfNGwUT.woff       5.77 kB
+dist/assets/ibm-plex-mono-cyrillic-ext-400-normal-DMdlQ8Kv.woff       5.82 kB
+dist/assets/ibm-plex-mono-vietnamese-400-normal-BulugwFq.woff2        5.87 kB
+dist/assets/ibm-plex-mono-vietnamese-500-normal-DZ4AoWbu.woff2        6.04 kB
+dist/assets/ibm-plex-mono-cyrillic-ext-400-normal-xuaO2J-f.woff2      6.91 kB
+dist/assets/ibm-plex-mono-cyrillic-ext-500-normal-BqneJy0T.woff2      6.97 kB
+dist/assets/ibm-plex-mono-cyrillic-400-normal-CEL4l2ZJ.woff           7.20 kB
+dist/assets/ibm-plex-mono-cyrillic-500-normal-Ael50iVv.woff           7.21 kB
+dist/assets/ibm-plex-mono-cyrillic-400-normal-BSMlKf0J.woff2          8.36 kB
+dist/assets/ibm-plex-mono-cyrillic-500-normal-Bq9vWWag.woff2          8.46 kB
+dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2              10.25 kB
+dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2               11.23 kB
+dist/assets/ibm-plex-mono-latin-ext-400-normal-D3D2R8hC.woff         11.77 kB
+dist/assets/ibm-plex-mono-latin-ext-500-normal-CZ70TYgx.woff         11.77 kB
+dist/assets/ibm-plex-mono-latin-400-normal-CvHOgSBP.woff             13.14 kB
+dist/assets/ibm-plex-mono-latin-500-normal-CB9ihrfo.woff             13.16 kB
+dist/assets/ibm-plex-mono-latin-ext-400-normal-BmRBH3aV.woff2        13.35 kB
+dist/assets/ibm-plex-mono-latin-ext-500-normal-CAhNIIs5.woff2        13.43 kB
+dist/assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2            14.71 kB
+dist/assets/ibm-plex-mono-latin-500-normal-DSY6xOcd.woff2            14.89 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2                18.75 kB
+dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2                   19.00 kB
+dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2            25.96 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2                   48.26 kB
+dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2               85.07 kB
+dist/assets/vendor-CCHzbuq7.css                                       5.84 kB │ gzip:   0.93 kB
+dist/assets/BenchmarkGalaxy-D6ZAlS7h.css                             11.64 kB │ gzip:   3.08 kB
+dist/assets/index-BzBtw1f3.css                                      282.55 kB │ gzip:  50.46 kB
+dist/assets/ScoreStage-teNhQ14i.js                                    8.94 kB │ gzip:   3.78 kB
+dist/assets/BenchmarkGalaxy-DXBhEAFT.js                              24.71 kB │ gzip:   9.08 kB
+dist/assets/vendor-B8w21Utd.js                                      226.65 kB │ gzip:  67.98 kB
+dist/assets/scores-openai-BFM0svBB.js                               382.06 kB │ gzip:  16.69 kB
+dist/assets/catalog-DMgiMsTK.js                                     514.20 kB │ gzip:  40.51 kB
+dist/assets/three-DBeU9YqE.js                                       555.73 kB │ gzip: 138.73 kB
+dist/assets/scores-frontier-DzKPpyBT.js                             708.79 kB │ gzip:  37.28 kB
+dist/assets/index-oP-jT-Gz.js                                     1,097.30 kB │ gzip: 177.46 kB
+
+(!) Some chunks are larger than 800 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.42s

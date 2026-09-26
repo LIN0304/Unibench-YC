@@ -1,0 +1,11 @@
+{
+  "id": "anthropic-release-index",
+  "url": "https://www.anthropic.com/news",
+  "finalUrl": "https://www.anthropic.com/news",
+  "retrievedAt": "2026-09-12T09:25:33.469072+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "84cde533fbb73bfbaff17d7e50c5542e0a72d9ac2d7b1bac1c8ae5b45979d071",
+  "bytes": 465118,
+  "rawPath": "data/frontier/raw/2026-09-12/anthropic-release-index.html"
+}

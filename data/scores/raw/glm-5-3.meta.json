@@ -1,0 +1,12 @@
+{
+  "name": "GLM-5.3",
+  "url": "https://huggingface.co/zai-org/GLM-5.3",
+  "retrievedAt": "2026-09-07T04:32:25.592615+00:00",
+  "reportedDate": null,
+  "status": "retrieved",
+  "httpStatus": 200,
+  "finalUrl": "https://huggingface.co/zai-org/GLM-5.3",
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "fcfc6973bfda00a11815900ea6fa742cce3e46564070e3ba8cbb8c2a3cb71ae9",
+  "bytes": 441948
+}

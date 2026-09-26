@@ -1,0 +1,93 @@
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Gemini 3.8 Flash  
+Model evaluation 
+ 
+Approach, methodology & results 
+ 
+ 
+
+Approach 
+We evaluated Gemini 3.8 Flash across a range of benchmarks, including coding, knowledge work, 
+multimodal capabilities, long-context, computer use and scientific reasoning.  
+Methodology 
+All Gemini scores are pass @1 except where otherwise noted. "Single attempt" settings allow no 
+majority voting or parallel test-time compute. All of the results are run with the Gemini API for the 
+model-id gemini-3.8-flash with default sampling settings unless indicated otherwise below. To 
+reduce variance, we average over multiple trials for smaller benchmarks. 
+ 
+All the results for non-Gemini models are sourced from providers' self reported numbers unless 
+otherwise mentioned below. For GPT-5.6 Terra and Sonnet 5, we default to reporting maximum 
+thinking/reasoning settings available, but when reported results are not available we use best 
+available reasoning results. 
+Additional Details 
+Our benchmarks span several capabilities as of September, 2026: 
+ 
+●​ Coding 
+○​ DeepSWE v1.1 results are reported from the public leaderboard from 
+deepswe.datacurve.ai. We use the highest scoring thinking level for each model as 
+reported by Datacurve on the main leaderboard. Results for Gemini 3.8 Flash are self 
+computed, and use a mini-swe agent harness with high thinking. Note: We originally 
+incorrectly reported Opus 5’s score as 74% due to rounding on the Datacurve public 
+leaderboard. 
+○​ Terminal-Bench 2.1 results for Gemini models are self computed and for other 
+models are reported from the public leaderboard and Artificial Analysis. Results 
+are reported for the default agent harness (Terminus 2) only. 
+○​ Terminal-Bench 4.0 results are reported from the official public leaderboard. We use 
+the highest scoring thinking level for each model as reported by the Terminal Bench 
+authors.  
+●​ Knowledge work:  
+○​ GDPVal-AA v2 results are sourced from the Artificial Analysis public leaderboard. 
+○​ Vals Finance Agent v2 results are sourced from Vals.AI. 
+○​ Harvey’s Legal Agent Benchmark results are sourced from Vals.AI. 
+●​ Multimodal: 
+○​ GDP.PDF results for all models are self computed. 
+○​ CharXiv Reasoning results for Gemini models, GPT-5.6 Terra and Sol, and Opus 5 are 
+self computed. 
+○​ LVBench results are self computed without tools. We use 1024 frames for Gemini 
+and GPT-5.6 models and 300 frames for Claude models due to API limitations.  
+●​ Long Context:  GDM-MRCR v2 includes 128k results as a cumulative score. The full dataset 
+is available in our repository. Results are self computed.  
+2 
+
+ 
+ 
+●​ Computer use: 
+○​ OSWorld 2.0 scores for Gemini models and Sonnet 5 are self computed, maxed over 
+3 runs with a single attempt per run. We report the partial score. We use the github 
+OSWorld 2.0 docker, official evaluator, default 1080p resolution, and max step length 
+of 500 and added batched tool call in our harness for all models. We use the 
+Anthropic and Gemini CUA harness provided in the OSWorld 2.0 repo. We use 
+pyautogui for actuation with screenshot-only observation space, and for tools we 
+use UI-specific function declarations. Runs were completed before the official 
+OSWorld 2.0 team’s 08.08 patch to be compatible with competitor’s self-reported 
+numbers. GPT-5.6 Terra results are taken from the official blog post, and Opus 5 
+results are taken from the Fable 5.1 blog post. 
+●​ Scientific Reasoning: 
+○​ HLE-Verified results for all models are self computed. We report accuracy on the full 
+1,811 item verified set from https://arxiv.org/pdf/2602.13964, including the 668 
+verified items from the original HLE set, and the 1143 revised items. We exclude the 
+689 items from the original HLE set identified as uncertain. Note: a significant 
+proportion of questions were blocked by content policy filters for Sonnet 5 and a 
+small number for Opus 5. 
+○​ BioMysteryBench results for Gemini models and GPT-5.6 Terra and Sol are self 
+computed. Models are given access to a Linux terminal with pre-installed bioinfo 
+tools, Python, and R, as well as internet access. Internet access is restricted to a 
+limited allowed domain list specified by the benchmark authors. 
+○​ LABBench2 results are self computed. Models are given access to a Linux terminal 
+with pre-installed bioinfo tools, Python, and R, as well as internet access. Overall 
+performance is calculated as the macro-average across 11 sub-tasks—DbQA2, 
+FigQA2-img, FigQA2-pdf, LitQA3, PatentQA, ProtocolQA2, SourceQuality, SuppQA2, 
+TableQA2-img, TableQA2-pdf, and TrialQA. 
+ 
+3 
+
+Results 
+Gemini 3.8 Flash results as of September, 2026 are below: 
+ 
+4 

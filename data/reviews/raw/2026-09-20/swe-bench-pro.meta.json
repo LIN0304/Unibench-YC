@@ -1,0 +1,12 @@
+{
+  "finalUrl": "https://epoch.ai/benchmarks/swe-bench-pro/review",
+  "httpStatus": 200,
+  "contentType": "text/html",
+  "etag": "",
+  "lastModified": "",
+  "url": "https://epoch.ai/benchmarks/swe-bench-pro/review",
+  "retrievedAt": "2026-09-19T23:28:58.473523+00:00",
+  "sha256": "a3ec64269d9a6536badaec5b7cbc579b017f6a8132be9bd001ddb0d5ff9c4687",
+  "rawPath": "data/reviews/raw/2026-09-20/swe-bench-pro.html",
+  "bytes": 121211
+}

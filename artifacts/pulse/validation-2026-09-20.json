@@ -1,0 +1,1532 @@
+{
+  "verifiedAt": "2026-09-20T00:03:41.140377+00:00",
+  "scope": "244 distinct production browser cases passed across full and affected-suite recovery runs; fixture and real-service tests are identified in their source. Not a single pristine all-pass run.",
+  "unitTests": 234,
+  "pythonTests": 137,
+  "dataChecks": 4,
+  "productionBuild": "passed",
+  "browserCases": 244,
+  "runs": [
+    {
+      "report": "unibench-production-e2e.json",
+      "sha256": "2150b85a09228566dfe9e4a90a21abd856e2d0765494ea3992944437f66aa3c5",
+      "cases": 188,
+      "statuses": {
+        "failed": 4,
+        "passed": 182,
+        "timedOut": 2
+      },
+      "durationMs": 163905.829
+    },
+    {
+      "report": "unibench-pulse-reviews-final.json",
+      "sha256": "85864334b648b303faabb62fe0b4eef4cce858a6c39e4749f36c16cc44f69d78",
+      "cases": 56,
+      "statuses": {
+        "passed": 56
+      },
+      "durationMs": 102544.355
+    },
+    {
+      "report": "unibench-production-recovery.json",
+      "sha256": "9dfe7532648017a9b58689d0d7393c702172293f908b4da498bed21950e13a4a",
+      "cases": 44,
+      "statuses": {
+        "passed": 44
+      },
+      "durationMs": 68562.338
+    },
+    {
+      "report": "unibench-reviews-final.json",
+      "sha256": "b4b698b43b1f4276e55dd730dd521e57a29cfca7064ddd30ca596ee32efb4f9a",
+      "cases": 18,
+      "statuses": {
+        "passed": 18
+      },
+      "durationMs": 50403.542
+    }
+  ],
+  "cases": [
+    {
+      "file": "button-contracts.spec.ts",
+      "title": "all harness and scanner actions expose their before-click state and exact resulting observation",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "button-contracts.spec.ts",
+      "title": "all release cards, provider filters, empty recovery and registry export preserve their exact records",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "button-contracts.spec.ts",
+      "title": "every archive disclosure and scanner entry preserves its own source",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "button-contracts.spec.ts",
+      "title": "every model workspace action on a release opens its exact model identity",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "button-contracts.spec.ts",
+      "title": "every report workspace action on the shared archive opens its own evidence context",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "button-contracts.spec.ts",
+      "title": "scenario controls, all presets, baseline removal and exported formulas remain inspectable",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "all secondary views and a two-record comparison fit a mobile screen",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "closed inspector remains closed on reload",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "comparison keeps record identity and exposes source-backed report counts",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "constellation keyboard navigation uses one tab stop and explicit activation",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "dark theme persists and reduced motion stops nonessential animation",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "dialogs support Escape, return focus, and keyboard help",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "empty treemap results recover after clearing the query",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "evidence and source filters retain exact catalog counts through pagination and sorting",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "filtered JSON export retains source data and reports the correct scope",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "inspector explains an out-of-filter record and can reveal it in the catalog",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "keeps the page within the viewport at 1024px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "keeps the page within the viewport at 1440px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "keeps the page within the viewport at 1920px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "keeps the page within the viewport at 320px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "keeps the page within the viewport at 375px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "keeps the page within the viewport at 768px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "keyboard search opens the exact record and persists its watchlist state",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "loads all recovered records with local assets and no browser errors",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "mobile navigation drawer exposes a vertical capability list",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "ontology drilldown reaches front-end benchmark records",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "report comparison has an explicit empty selection and recovers",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "report comparison switches encodings, limits four reports, and drills into records",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "report drilldown preserves the exact filtered cohort and empty cells stay empty",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "source and evidence views preserve catalog provenance",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "dashboard.spec.ts",
+      "title": "treemap keyboard navigation reaches unresolved records without inventing a domain",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "frontier-quality.spec.ts",
+      "title": "an unscored release clears B and blocks the workload while keeping pinned A",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier-quality.spec.ts",
+      "title": "chapter navigation transfers keyboard focus to its destination",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier-quality.spec.ts",
+      "title": "reactor animation respects manual pause, offscreen state, hidden workspace and reduced motion",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier-quality.spec.ts",
+      "title": "reading mode fills the hero at 1024px after hiding the data field",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier-quality.spec.ts",
+      "title": "reading mode fills the hero at 1920px after hiding the data field",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier-quality.spec.ts",
+      "title": "the smallest viewport contains maximum workload values and expanded source details",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier.spec.ts",
+      "title": "cross-report comparisons preserve the baseline and do not invent a shared delta",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier.spec.ts",
+      "title": "eight harnesses retain exact cells, metric selection, pinned A and original-object export",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier.spec.ts",
+      "title": "frontier controls and reading surfaces remain usable at 1024px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier.spec.ts",
+      "title": "frontier controls and reading surfaces remain usable at 1440px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier.spec.ts",
+      "title": "frontier controls and reading surfaces remain usable at 1920px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier.spec.ts",
+      "title": "frontier controls and reading surfaces remain usable at 320px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier.spec.ts",
+      "title": "frontier controls and reading surfaces remain usable at 375px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier.spec.ts",
+      "title": "frontier controls and reading surfaces remain usable at 768px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier.spec.ts",
+      "title": "pinned evidence and scenario settings survive workspace navigation",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier.spec.ts",
+      "title": "scenario arithmetic exports assumptions and empty reports clear previous evidence",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "frontier.spec.ts",
+      "title": "the explicit Frontier workspace opens integrated locally served evidence",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "Record details exits galaxy fullscreen and focuses the existing record inspector",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "a lost WebGL context exposes a fallback and restores the real scene without losing selection",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "a single search result can be explicitly chosen when it differs from the current planet",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "default universe renders all 527 real benchmark planets with a nonblank WebGL frame",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "galaxy catalog filtering preserves record parity, empty state and recovery",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "galaxy controls and canvas stay readable and within the viewport at 1024px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "galaxy controls and canvas stay readable and within the viewport at 1440px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "galaxy controls and canvas stay readable and within the viewport at 1920px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "galaxy controls and canvas stay readable and within the viewport at 320px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "galaxy controls and canvas stay readable and within the viewport at 375px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "galaxy controls and canvas stay readable and within the viewport at 768px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "galaxy, constellation and treemap modes preserve selection and survive refresh",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "real planet raycasting, orbit dragging, zoom and reset update the rendered camera",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "reduced motion stops automatic rendering while manual camera controls remain usable",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "requested auto-orbit moves the real camera and suspends rendering when the galaxy is offscreen",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "the accessible planet selector opens exact evidence and restores the selected record from its URL",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "unresolved-domain filtering retains all five records without fabricating a capability",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "galaxy.spec.ts",
+      "title": "unsupported WebGL keeps the exact records and selection accessible",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "home and dashboard remain separate documents with native browser history",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "legacy root deep links retain the continuum product workspace",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "legacy root deep links retain the explore product workspace",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "legacy root deep links retain the frontier product workspace",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "legacy root deep links retain the live product workspace",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "legacy root deep links retain the models product workspace",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "the dashboard defaults to the Observatory and embeds the original studio in its Continuum view",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "the home serves the recovered Pulse experience with local assets and current evidence",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "the original Pulse home and dashboard entry fit 1024px",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "the original Pulse home and dashboard entry fit 1440px",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "the original Pulse home and dashboard entry fit 1920px",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "the original Pulse home and dashboard entry fit 320px",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "the original Pulse home and dashboard entry fit 375px",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "the original Pulse home and dashboard entry fit 768px",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "unrecognized root parameters preserve the Pulse homepage: ?campaign=release-notes",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "homepage.spec.ts",
+      "title": "unrecognized root parameters preserve the Pulse homepage: ?view=unknown",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "kinetic-dashboard.spec.ts",
+      "title": "a mission remains intact while inspecting model evidence",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "kinetic-dashboard.spec.ts",
+      "title": "kinetic home exposes the whole local evidence set and routes to the monitor",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "kinetic-dashboard.spec.ts",
+      "title": "kinetic home is readable and bounded at 1024px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "kinetic-dashboard.spec.ts",
+      "title": "kinetic home is readable and bounded at 1440px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "kinetic-dashboard.spec.ts",
+      "title": "kinetic home is readable and bounded at 1920px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "kinetic-dashboard.spec.ts",
+      "title": "kinetic home is readable and bounded at 320px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "kinetic-dashboard.spec.ts",
+      "title": "kinetic home is readable and bounded at 375px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "kinetic-dashboard.spec.ts",
+      "title": "kinetic home is readable and bounded at 768px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "kinetic-dashboard.spec.ts",
+      "title": "publication selection, replay, expanded geometry and CSV retain exact cells",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "live-backend.spec.ts",
+      "title": "real prices and mobile navigation remain readable in light theme",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "live-backend.spec.ts",
+      "title": "real service exposes a fixed evidence path for every model and benchmark",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "live-backend.spec.ts",
+      "title": "skip navigation paints only while keyboard focused",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "live-sources.spec.ts",
+      "title": "Fetch sends a registered scope and receives progress, changed prices and explicit stale state",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "live-sources.spec.ts",
+      "title": "live source and pricing surfaces remain readable at 1024px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "live-sources.spec.ts",
+      "title": "live source and pricing surfaces remain readable at 1440px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "live-sources.spec.ts",
+      "title": "live source and pricing surfaces remain readable at 1920px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "live-sources.spec.ts",
+      "title": "live source and pricing surfaces remain readable at 320px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "live-sources.spec.ts",
+      "title": "live source and pricing surfaces remain readable at 375px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "live-sources.spec.ts",
+      "title": "live source and pricing surfaces remain readable at 768px",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "live-sources.spec.ts",
+      "title": "monitor starts and stops, and source details retain linked IDs and error state",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "live-sources.spec.ts",
+      "title": "offline backend disables live mutations and labels the remaining snapshot",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "live-sources.spec.ts",
+      "title": "pricing keeps billing columns, zero cache rates, tier conditions and fixed source together",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "Profiles shows real data in the first mobile viewport at 320px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "Profiles shows real data in the first mobile viewport at 375px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "automatic score orbit changes the camera while retaining exact source values",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "company filters link acquired marks to exact provider selections",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "matrix keyboard focus links model, evaluation window, original label, and dossier",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "profiles expose every source cell across evaluation pages and retain exact evidence",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "profiles retain the original nonnumeric source cell: N/A (max 256K)",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "profiles retain the original nonnumeric source cell: Not numerically labeled",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "provider strokes, markers, and matrix glyphs retain contrast when switching to light theme",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "source profiles preserve bounded scrolling and reduced motion at 1440px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "source profiles preserve bounded scrolling and reduced motion at 320px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "source profiles preserve bounded scrolling and reduced motion at 768px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "model-profiles.spec.ts",
+      "title": "the full report matrix preserves every original observation and separates absent combinations",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "can explicitly include an undated source after excluding undated observations",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "caps comparison at six and allows replacing a selected configuration",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "drags both timeline handles with the pointer and keeps the selected dates ordered",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "drills from a model card into only that exact model's scores with a removable filter",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "filters by inclusive dates and restores source, protocol and dates through reload",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "keeps global shortcuts behind score evidence and returns focus on Escape",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "keeps missing cells explicit and exports the visible ledger with provenance",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "lists every imported model across directory pages",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "mobile workspace navigation reaches ontology and returns to model scores with the drawer closed",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "moves timeline handles with the keyboard and keeps the last-30-days preset inclusive",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "opens model intelligence with exact scores and their source visible in the first viewport",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "opens source evidence from the 3D stage's accessible score key",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "opens the complete model score layer and shows exact Astra table values",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "orbits the 3D score stage, resets the camera and keeps projected labels separated",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "renders real negative index values around a zero baseline",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "replays publication days and resets the timeline without losing a valid range",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "selects a different report and keeps its exact protocol and configuration values",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "models.spec.ts",
+      "title": "shows the actual Mythos configuration and its qualification when inspecting a score",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "Value mode uses explicit scenario rates and exports retry-inclusive assumptions",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "candidate selection opens evidence and preserves original non-numeric labels",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "complete mission topology and readable controls fit their container at 1440px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "complete mission topology and readable controls fit their container at 320px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "complete mission topology and readable controls fit their container at 375px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "follow execution is explicit and manual node selection stops automatic inspection",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "hidden tabs and an offscreen graph suspend ticks while reduced motion removes packet animation",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "mobile node details and setup sheets preserve keyboard focus and inspector tab navigation",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "monitor generates a versioned plan in setup and inspects output and original source evidence in its dock",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "monitor guards reports with unsupported step domains while retaining candidate evidence",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "monitor uses the shared light theme with equivalent exact evidence",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "monitor.spec.ts",
+      "title": "simulation failure blocks descendants and retry preserves successful predecessors",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "a missing Canvas context leaves the complete accessible ledger usable",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "camera focus and recenter animate meaningful changes without replacing selected data",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "each layout preserves all 527 real records and the keyboard-selected identity",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "evidence layers preserve identity and categorical totals through filtering",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "full ledger and JSON expose all records while search, empty states and exports stay consistent",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "instrument preserves readable controls and bounded layout at 1440px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "instrument preserves readable controls and bounded layout at 320px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "instrument preserves readable controls and bounded layout at 375px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "instrument preserves readable controls and bounded layout at 768px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "many one-pixel drag steps do not trigger a record selection on release",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "mobile prioritizes search above the scene and expands complete evidence on demand",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "navigation focuses the destination without initial autofocus or stealing search input",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "pause and offscreen visibility stop actual canvas painting, then resume it",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "reduced motion draws stable geometry and switches layouts without an animation loop",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "observatory.spec.ts",
+      "title": "the Canvas 2D instrument operates when WebGL is unavailable",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "publication-strata.spec.ts",
+      "title": "all imported publications reveal only their horizontal chart column, including repeat selection",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "publication-strata.spec.ts",
+      "title": "publication scrolling uses immediate motion and preserves empty Qwen source",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "publication-strata.spec.ts",
+      "title": "publication scrolling uses smooth motion and preserves empty Qwen source",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "all eight chapters, transport, scene lenses and coverage filters respond to real controls",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "all four provenance nodes and follow-source return to the same original observation",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "all registry cards and release-track entries select the correct model and preserve official links",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "all scenario presets and assumptions update transparent formulas, preserve baseline and export evidence",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "all source cards and source selector options preserve exact report identity",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "all twelve semantic layers, global visibility and contrast control only presentation",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "each source-list entry selects its exact report and captured/empty provider map groups export only their rows",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "every recorded provider focuses an observation belonging to that provider",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "homepage to dashboard preserves selected evidence, scanner, scenario assumptions and baseline",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "inline scanner independently selects A/B, replays, saves, exports and opens both exact observations",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "matrix paging and exact cells, all bar rows and all five distribution bins retain source evidence",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "mobile scene controls, scanner and scenario remain reachable at 375px",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "mobile scene controls, scanner and scenario remain reachable at 705px",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "mobile scene controls, scanner and scenario remain reachable at 768px",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "motion, ASCII, typography, isolation and static reading preserve the evidence selection",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "notebook saving, notes, original export, comparison, inspection and removal retain independent evidence",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "original evidence inspector opens exact dashboard evidence and official pricing identities",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "paired evaluation axes, matched points, both original inspectors and saving preserve configuration identity",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "remaining story entry buttons, report guides, modal launchers and keyboard shortcuts use their intended destinations",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "search supports exact cells, reports, chapters, arrow focus, Escape and backdrop dismissal",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "share view and fullscreen controls retain the selected evidence and expose meaningful feedback",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-buttons.spec.ts",
+      "title": "workflow nodes, single steps, failure, retry, reset, pause and replay remain a local simulation",
+      "status": "passed",
+      "run": "unibench-pulse-reviews-final.json"
+    },
+    {
+      "file": "pulse-destinations.spec.ts",
+      "title": "Pulse nonnumeric observation overrides conflicting dashboard filters and opens the original cell",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "pulse-destinations.spec.ts",
+      "title": "Pulse numeric observation overrides conflicting dashboard filters and opens the original cell",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "pulse-destinations.spec.ts",
+      "title": "Pulse pricing links select exactly one model and expose a working clear filter",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "pulse-destinations.spec.ts",
+      "title": "Pulse source links validate a fixed ID and show only that exact backend entry",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "pulse-destinations.spec.ts",
+      "title": "Pulse undated observation overrides conflicting dashboard filters and opens the original cell",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "pulse-destinations.spec.ts",
+      "title": "an arbitrary source URL is rejected without fetching it or a substitute",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "pulse-destinations.spec.ts",
+      "title": "an unknown observation stays explicit across reload and can be cleared",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "pulse-destinations.spec.ts",
+      "title": "an unknown pricing identity has no substitute model",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "pulse-destinations.spec.ts",
+      "title": "native back returns from exact pricing to the exact evidence inspector",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "pulse-destinations.spec.ts",
+      "title": "old snapshot rates remain visible as stale until an actual recent verification arrives",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "pulse-destinations.spec.ts",
+      "title": "review source checks open the review ledger and retain research filters through reload and history",
+      "status": "passed",
+      "run": "unibench-production-recovery.json"
+    },
+    {
+      "file": "pulse-parity.spec.ts",
+      "title": "Pulse retains reference typography and scene geometry at 1440px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "pulse-parity.spec.ts",
+      "title": "Pulse retains reference typography and scene geometry at 1920px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "pulse-session.spec.ts",
+      "title": "a new document's conflicting explicit URL wins over the saved private session",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "pulse-session.spec.ts",
+      "title": "an in-place shared hash updates exact evidence while retaining the current tool mode",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "pulse-session.spec.ts",
+      "title": "backend price polling updates exact rates and registry exports without altering score evidence",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "pulse-session.spec.ts",
+      "title": "keyboard-opened inspector receives exact dashboard and pricing actions",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "pulse-session.spec.ts",
+      "title": "native Back and Forward restore the original evidence and parent hash",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "pulse-session.spec.ts",
+      "title": "price polling stops on pagehide and restarts once after persisted pageshow",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "pulse-session.spec.ts",
+      "title": "registry price summaries retain fractional USD and native currency notes",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "pulse-session.spec.ts",
+      "title": "scanner, scenario baseline and notebook survive home \u2192 dashboard \u2192 home",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "SVG labels retain a readable physical size and mobile tables scroll internally",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "comparison typography remains readable for multiple selected benchmarks",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "larger typography does not disable reduced-motion preferences or search",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "model directory, score ledger and exact bars stay readable at 1440px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "model directory, score ledger and exact bars stay readable at 375px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "model observatory preserves readable type and bounded 3D layout at 1440px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "model observatory preserves readable type and bounded 3D layout at 1920px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "model observatory preserves readable type and bounded 3D layout at 320px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "model observatory preserves readable type and bounded 3D layout at 375px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "model observatory preserves readable type and bounded 3D layout at 768px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "overview typography is readable without page overflow at 1440px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "overview typography is readable without page overflow at 1920px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "overview typography is readable without page overflow at 320px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "overview typography is readable without page overflow at 375px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "overview typography is readable without page overflow at 768px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "secondary workspaces preserve font floors and bounded scrolling at 1440px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "readability.spec.ts",
+      "title": "secondary workspaces preserve font floors and bounded scrolling at 375px",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "WeirdML version reviews remain attributed, source proof is retained and native history restores selection",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "all 190 original research records are browsable with their exact identity and export scope",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "discovery references keep their source role and are never labeled primary evidence",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "editing a pending record check aborts the old request and cannot label the new input supported",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "every filter option has a real subset and search, empty state, reset, URL restore and keyboard navigation work",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "local advice proposes only eligible constraints and exports an honest no-execution record",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "review controls remain reachable and readable at 1024px",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "review controls remain reachable and readable at 1440px",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "review controls remain reachable and readable at 1920px",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "review controls remain reachable and readable at 320px",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "review controls remain reachable and readable at 375px",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "review controls remain reachable and readable at 768px",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "structured inspection compares the exact version without inventing semantic certification",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "three fresh primary captures link exact monitoring sources and keep acquisition separate from score import",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "unmapped or invalid identity stays explicit: catalog=B0003",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "unmapped or invalid identity stays explicit: catalog=B0451",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "unmapped or invalid identity stays explicit: catalog=B999999",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "reviews.spec.ts",
+      "title": "unmapped or invalid identity stays explicit: review=unknown-record",
+      "status": "passed",
+      "run": "unibench-reviews-final.json"
+    },
+    {
+      "file": "score-stage-lifecycle.spec.ts",
+      "title": "the score stage stops frame callbacks when idle, hidden, offscreen and reduced, then wakes for interaction",
+      "status": "passed",
+      "run": "unibench-production-e2e.json"
+    }
+  ],
+  "currentFiles": {
+    "src/App.tsx": "18cea468c891ec9f25d346a79912a002b3ae31de7d698c5cc823b28f356ef561",
+    "src/components/live/LiveSources.tsx": "47abc0930efda8e558826836933276f6bb208550e84acb2e2c916d3126e7457e",
+    "src/components/frontier/frontier.css": "5c5979a04442e47b3a856c6212c6120cc84f24aae04b1f2b2a9162a44215d177",
+    "src/components/reviews/ReviewWorkspace.tsx": "24e7ca074f7044bda4bbfb11a79cd80b62d03029ad7755926087fb23d4fee977",
+    "src/components/reviews/reviews.css": "ab73857b7a923a928f80ee08e67fa1d63838b7ce3d4ba6b518270975ab18a1b4",
+    "backend/advisory.py": "2f00c13be98ad734e028181ba07a5d2105294627bd1a7838a7ac25df623d561c",
+    "backend/service.py": "c06f0129869b5afdd19108e56e0bf5288009555b6806dc324ece342e25dd4f84",
+    "public/continuum/integration.js": "bcb5912671c712fc1d6be0f90cfd66324227c5fc65fbb17f17b8eb4908aae07b",
+    "public/continuum/integration.css": "c434d73f060d2966bdeb7bdccef06fad0c49d81e2575d73275cadc6ad4f938ae",
+    "public/continuum/pulse.html": "be658961126b9468e3703b4cd3d3238d9903f2859381d6694291a39ab6c97d9c"
+  },
+  "limitations": [
+    "Exact later Frontier HTML/video parity blocked by unavailable attachment.",
+    "Jev and model execution disabled.",
+    "Official source fetch is not universal score extraction."
+  ]
+}

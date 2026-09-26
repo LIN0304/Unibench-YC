@@ -1,0 +1,12 @@
+{
+  "finalUrl": "https://epoch.ai/benchmarks/textquests/review",
+  "httpStatus": 200,
+  "contentType": "text/html",
+  "etag": "",
+  "lastModified": "",
+  "url": "https://epoch.ai/benchmarks/textquests/review",
+  "retrievedAt": "2026-09-19T23:28:58.701333+00:00",
+  "sha256": "9556f78f628afc934649a42c404f2e349e4a4e7b91b3e0d6ee6db193fb8bdbfe",
+  "rawPath": "data/reviews/raw/2026-09-20/textquests.html",
+  "bytes": 134999
+}

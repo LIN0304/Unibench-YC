@@ -1,0 +1,60 @@
+[
+  [
+    [
+      "",
+      "Nemotron 3 Ultra (550B)",
+      "GLM 5.1 (744B)",
+      "Kimi K2.6 (1T)",
+      "Qwen3.5 (397B)"
+    ],
+    [
+      "Agent Productivity PinchBench",
+      "91%",
+      "84%",
+      "91%",
+      "89%"
+    ],
+    [
+      "Long-horizon Planning EnterpriseOps-Gym",
+      "33%",
+      "40%",
+      "29%",
+      "30%"
+    ],
+    [
+      "Coding Terminal-Bench 2.0",
+      "54%",
+      "64%",
+      "67%",
+      "53%"
+    ],
+    [
+      "Instruction Following IFBench",
+      "82%",
+      "77%",
+      "74%",
+      "78%"
+    ],
+    [
+      "Knowledge Work GDPVal-AA",
+      "1,448",
+      "1,594",
+      "1,508",
+      "1,192"
+    ],
+    [
+      "Professional Work Tasks ProfBench (Search)",
+      "56%",
+      "46%",
+      "56%",
+      "53%"
+    ],
+    [
+      "Long Context Ruler @1M",
+      "95%",
+      "N/A (max 256K)",
+      "N/A (max 256K)",
+      "90%"
+    ]
+  ]
+]

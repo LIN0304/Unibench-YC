@@ -1,0 +1,11 @@
+{
+  "id": "deepseek-v4-1-flash-card",
+  "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+  "finalUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+  "retrievedAt": "2026-09-12T09:21:41.094210+00:00",
+  "status": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "e10cd593e102280c6d796619622510a53d3a8cb34de3059371870cc913561f1e",
+  "bytes": 303310,
+  "rawPath": "data/frontier/raw/2026-09-12/deepseek-v4-1-flash-card.html"
+}

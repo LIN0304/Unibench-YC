@@ -1,0 +1,23 @@
+.company-mark {
+  width: var(--mark-size, 24px);
+  height: var(--mark-size, 24px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+  color: currentColor;
+}
+.company-mark.has-artwork > span {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: currentColor;
+  mask: var(--mark-url) center / contain no-repeat;
+  -webkit-mask: var(--mark-url) center / contain no-repeat;
+}
+.company-mark.text-identifier {
+  border: 1px dashed currentColor;
+  border-radius: 3px;
+  font: 500 12px var(--mono, monospace);
+}

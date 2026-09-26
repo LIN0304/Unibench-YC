@@ -1,0 +1,12 @@
+{
+  "finalUrl": "https://epoch.ai/benchmarks/berkeley-function-calling-leaderboard/review",
+  "httpStatus": 200,
+  "contentType": "text/html",
+  "etag": "",
+  "lastModified": "",
+  "url": "https://epoch.ai/benchmarks/berkeley-function-calling-leaderboard/review",
+  "retrievedAt": "2026-09-19T23:28:56.901379+00:00",
+  "sha256": "236f34f4a53571fa396a96d5f23cf81c668312d6c3216bbdbc4667abd7a6c574",
+  "rawPath": "data/reviews/raw/2026-09-20/berkeley-function-calling-leaderboard.html",
+  "bytes": 124800
+}

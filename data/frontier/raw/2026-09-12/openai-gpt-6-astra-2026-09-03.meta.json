@@ -1,0 +1,13 @@
+{
+  "id": "openai-gpt-6-astra-2026-09-03",
+  "url": "https://openai.com/index/gpt-6-astra/",
+  "finalUrl": "https://openai.com/index/gpt-6-astra/",
+  "retrievedAt": "2026-09-12T09:22:20.944971+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "88e2d85110e5417c586a0f1dd8811970d3b4cea4d350eb685eae1f9c995f99c4",
+  "bytes": 2716627,
+  "rawPath": "data/frontier/raw/2026-09-12/openai-gpt-6-astra-2026-09-03.html",
+  "previousSha256": "b8d2f080b2c553da4dd08f36f4490f05771b521737742c2a6ad0057d1eda10f6",
+  "previousRetrievedAt": "2026-09-07T04:33:35Z"
+}

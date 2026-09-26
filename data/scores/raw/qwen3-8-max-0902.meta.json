@@ -1,0 +1,12 @@
+{
+  "name": "Qwen3.8-Max-0902",
+  "url": "https://www.qianwenai.com/models/qwen3.8-max-0902",
+  "retrievedAt": "2026-09-07T04:32:24.900309+00:00",
+  "reportedDate": "2026-09-02",
+  "status": "retrieved",
+  "httpStatus": 200,
+  "finalUrl": "https://www.qianwenai.com/models/qwen3.8-max-0902",
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "63f11f18ea24fa5c53f6fef435aabdf7f45e036e7fa7f21d87989bd9720d8872",
+  "bytes": 95015
+}

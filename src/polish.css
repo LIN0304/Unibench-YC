@@ -1,0 +1,463 @@
+/*
+ * Polish layer — loaded last.
+ * 1. Motion tokens
+ * 2. One application shell for every workspace
+ * 3. Component fixes (clipping, overflow affordances, noise)
+ * 4. Interaction states (hover, press, focus)
+ * 5. Motion (view enter, scroll reveal, view transitions, ambient)
+ * 6. Reduced motion
+ */
+
+/* 1. Motion tokens ------------------------------------------------------ */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+  --dur-slow: 560ms;
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  --accent-glow: color-mix(in srgb, var(--accent) 22%, transparent);
+  --accent-hairline: color-mix(in srgb, var(--accent) 38%, var(--line));
+}
+
+html {
+  scrollbar-color: var(--line-strong) transparent;
+}
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--text-strong);
+}
+
+/* 2. Shell ---------------------------------------------------------------
+   Astra's shell keeps its own layout (labelled rail, catalog-only sidebar,
+   mobile drawer); this layer only adds motion and material. */
+.design-v2 .rail-button svg {
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+.design-v2 .rail-button:hover svg {
+  transform: translateX(1px) scale(1.08);
+}
+
+/* Brand glyph: bars rise once on load, breathe on hover. */
+.brand-glyph i {
+  transform-origin: bottom;
+  animation: glyph-rise var(--dur-slow) var(--ease-out) backwards;
+}
+.brand-glyph i:nth-child(2) {
+  animation-delay: 80ms;
+}
+.brand-glyph i:nth-child(3) {
+  animation-delay: 160ms;
+}
+.rail-brand:hover .brand-glyph i {
+  animation: glyph-breathe 900ms var(--ease-out);
+}
+.rail-brand:hover .brand-glyph i:nth-child(2) {
+  animation-delay: 70ms;
+}
+.rail-brand:hover .brand-glyph i:nth-child(3) {
+  animation-delay: 140ms;
+}
+@keyframes glyph-rise {
+  from {
+    transform: skewY(-18deg) scaleY(0);
+  }
+}
+@keyframes glyph-breathe {
+  40% {
+    transform: skewY(-18deg) scaleY(0.55);
+  }
+}
+
+/* Top bar: a quiet frosted surface so content scrolls under it legibly. */
+.design-v2 .topbar {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+}
+.design-v2 .status-dot {
+  position: relative;
+}
+.status-pill .status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  animation: status-ping 2.6s var(--ease-out) infinite;
+}
+@keyframes status-ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* 3. Component fixes ---------------------------------------------------- */
+
+/* Horizontal scrollers get an edge fade so clipped content reads as
+   "scroll for more", not as a rendering bug. */
+.strata-scroll,
+.provider-filter-rail,
+.view-tabs {
+  --fade: 36px;
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+.strata-scroll.is-scrolled-end,
+.provider-filter-rail.is-scrolled-end,
+.view-tabs.is-scrolled-end {
+  mask-image: none;
+}
+.provider-filter-rail {
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  padding-right: 36px;
+}
+.provider-filter-rail > button {
+  scroll-snap-align: start;
+}
+/* The voxel chart can scale down a little before it needs to scroll. */
+.strata-svg {
+  min-width: 940px;
+}
+/* Publication notes were clamped in a hidden 110px scroll box and appeared
+   to stop mid-sentence. Let them flow. */
+.strata-inspector > p {
+  max-height: none;
+  overflow: visible;
+}
+.strata-publication-nav {
+  column-gap: 10px;
+}
+
+/* Model registry: undated is the common case, so say it quietly. */
+.model-card-release.is-undated {
+  opacity: 0.62;
+}
+.model-directory-card {
+  transition:
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    transform var(--dur-base) var(--ease-out);
+}
+.model-directory-card:hover {
+  border-color: var(--accent-hairline);
+}
+.model-card-open {
+  transition:
+    transform var(--dur-base) var(--ease-spring),
+    color var(--dur-fast) ease;
+}
+.model-directory-card:hover .model-card-open {
+  transform: translate(2px, -2px);
+  color: var(--accent);
+}
+
+/* Catalog stats on phones: two even columns, the fifth spans full width. */
+@media (max-width: 700px) {
+  .design-v2 .stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .design-v2 .stats-strip .stat {
+    display: block;
+    border-left: 1px solid var(--line);
+    padding: 0 14px;
+  }
+  .design-v2 .stats-strip .stat:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .design-v2 .stats-strip .stat:nth-child(5) {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+}
+
+/* 4. Interaction states ------------------------------------------------- */
+.design-v2
+  :is(button, a, [role="button"], select, input, summary):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
+}
+.design-v2 .obs-canvas:focus-visible,
+.design-v2 .strata-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.design-v2 .button,
+.design-v2 .command-button,
+.design-v2 .icon-button {
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
+}
+.design-v2 .button:active:not(:disabled),
+.design-v2 .icon-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.design-v2 .button.primary:hover:not(:disabled),
+.strata-inspector .button.primary:hover {
+  box-shadow: 0 6px 22px -6px var(--accent-glow);
+}
+.design-v2 .button svg {
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+.design-v2 .button:hover svg:last-child:not(:first-child) {
+  transform: translate(2px, -2px);
+}
+
+/* Panels pick up a hairline accent when they contain focus. */
+.design-v2 .panel {
+  transition: border-color var(--dur-base) ease;
+}
+.design-v2 .panel:focus-within {
+  border-color: var(--accent-hairline);
+}
+
+/* Table rows and list rows: a clear hover band. */
+.design-v2 tbody tr {
+  transition: background-color var(--dur-fast) ease;
+}
+.design-v2 tbody tr:hover {
+  background: var(--surface-hover);
+}
+
+/* Strata columns rise slightly on hover. */
+.strata-column {
+  transition:
+    transform var(--dur-base) var(--ease-spring),
+    opacity var(--dur-base) ease;
+  transform-box: fill-box;
+}
+.strata-column:hover {
+  transform: translateY(-4px);
+}
+
+/* Segmented controls / tabs: a smooth active state. */
+.design-v2 [aria-pressed="true"],
+.design-v2 [aria-selected="true"] {
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+/* Dialog + toast entrances. */
+.design-v2 dialog[open] {
+  animation: dialog-in var(--dur-base) var(--ease-out);
+}
+.design-v2 dialog[open]::backdrop {
+  animation: fade-in var(--dur-base) ease;
+  backdrop-filter: blur(3px);
+}
+.toast {
+  animation: toast-in var(--dur-slow) var(--ease-spring);
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 5. Motion ------------------------------------------------------------- */
+
+/* Entering a workspace: header, then sections, cascade in. */
+.main-content.view-enter > * {
+  animation: section-in var(--dur-slow) var(--ease-out) backwards;
+}
+.main-content.view-enter > :nth-child(1) {
+  animation-delay: 0ms;
+}
+.main-content.view-enter > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.main-content.view-enter > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.main-content.view-enter > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.main-content.view-enter > :nth-child(n + 5) {
+  animation-delay: 240ms;
+}
+.main-content.view-enter .page-title {
+  animation: title-in 700ms var(--ease-out) backwards;
+}
+@keyframes section-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes title-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.01em;
+    filter: blur(6px);
+  }
+}
+
+/* Stat tiles stagger on first paint. */
+.stats-strip > * {
+  animation: section-in var(--dur-slow) var(--ease-out) backwards;
+}
+.stats-strip > :nth-child(2) {
+  animation-delay: 70ms;
+}
+.stats-strip > :nth-child(3) {
+  animation-delay: 140ms;
+}
+.stats-strip > :nth-child(4) {
+  animation-delay: 210ms;
+}
+.stats-strip > :nth-child(5) {
+  animation-delay: 280ms;
+}
+
+/* Scroll reveal (classes set by useScrollReveal). */
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.reveal-in {
+  animation: section-in 460ms var(--ease-out) backwards;
+}
+/* Charts inside a section wait to draw until the section is revealed. */
+.reveal-pending * {
+  animation-play-state: paused !important;
+}
+
+/* Cross-workspace view transition. */
+::view-transition-old(root) {
+  animation: vt-out 180ms ease both;
+}
+::view-transition-new(root) {
+  animation: vt-in 320ms var(--ease-out) both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Keep the shell chrome still while the page swaps. */
+.icon-rail {
+  view-transition-name: rail;
+}
+.topbar {
+  view-transition-name: topbar;
+}
+::view-transition-group(rail),
+::view-transition-group(topbar) {
+  animation: none;
+}
+
+/* Strata voxels: the selected column shimmers once. */
+.strata-column.is-selected .strata-voxels {
+  animation: voxel-pulse 900ms var(--ease-out);
+}
+@keyframes voxel-pulse {
+  30% {
+    filter: brightness(1.45);
+  }
+}
+
+/* Mission graph running step: a soft travelling glow. */
+.dag-node.running {
+  animation: node-glow 1.6s ease-in-out infinite;
+}
+@keyframes node-glow {
+  50% {
+    box-shadow: 0 0 0 4px var(--accent-glow);
+  }
+}
+
+/* 6. Reduced motion ----------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending {
+    opacity: 1;
+    transform: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* Mission graph: dependencies carrying work show flowing dashes. */
+.dag-edge.running > path {
+  stroke-dasharray: 5 5;
+  animation: dash-flow 700ms linear infinite;
+}
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+/* Mobile drawer: slides in over its backdrop. */
+@media (max-width: 1100px) {
+  .design-v2 .navigation-dismiss {
+    animation: fade-in var(--dur-base) ease;
+  }
+  .design-v2 .mobile-nav-open .sidebar {
+    animation: drawer-in var(--dur-base) var(--ease-out);
+  }
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+/* Light theme: the observatory stage stays dark, but its search/filter row
+   and data ledger sit on the page and must use page colours. */
+[data-theme="light"] .kinetic-observatory .obs-ledger-tools,
+[data-theme="light"] .kinetic-observatory .obs-ledger {
+  --obs-panel: var(--surface);
+  --obs-line: var(--line);
+  --obs-text: var(--text);
+  --obs-muted: var(--muted);
+  --obs-acid: var(--accent);
+  color: var(--text);
+}
+[data-theme="light"] .obs-ledger-actions button:hover {
+  background: var(--surface-hover);
+  color: var(--accent-dark);
+}
+[data-theme="light"] .obs-ledger-actions button > span {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+}

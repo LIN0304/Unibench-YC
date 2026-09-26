@@ -1,0 +1,93 @@
+{
+  "repository": "https://github.com/lobehub/lobe-icons",
+  "commit": "a94750e3f5f8fc33757b839d85030e742284e43a",
+  "retrievedAt": "2026-09-08T15:49:43.951114+00:00",
+  "note": "Community-maintained brand artwork, MIT collection. Brand rights remain with their owners. Assets are original SVG bytes; unsupported providers use textual identifiers.",
+  "assets": [
+    {
+      "id": "openai",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/openai.svg",
+      "sha256": "a595df6b423920c67a7f8f73c063e4bfb72d415948097b6cac063a2366bb5186",
+      "bytes": 1687
+    },
+    {
+      "id": "anthropic",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/anthropic.svg",
+      "sha256": "e833fdfa7e7187a86a05b870925067556a506dcd4239089aed73e1e58c9366a3",
+      "bytes": 368
+    },
+    {
+      "id": "google",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/google.svg",
+      "sha256": "c4bb45d362cb0a98b33b1f2fb424db2a5cd95a90e1043ae4e387de81a5e64951",
+      "bytes": 900
+    },
+    {
+      "id": "deepseek",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/deepseek.svg",
+      "sha256": "8f9443e351b6dacce71871790201b799d92e8bf96a45ef79aeb5e9bf4db423e2",
+      "bytes": 2189
+    },
+    {
+      "id": "meta",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/meta.svg",
+      "sha256": "805ef9a35305393eb5a89be46b0708c9b119b3308ca44aaedd1457ff04857060",
+      "bytes": 1735
+    },
+    {
+      "id": "alibaba",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/alibaba.svg",
+      "sha256": "9ecd942970e4616933c9e1c014f58ad31ea4c1775efefc4f41b55ea166f443ee",
+      "bytes": 1412
+    },
+    {
+      "id": "nvidia",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/nvidia.svg",
+      "sha256": "5a419b99e0ffdbfbe8caa7ec25581054eae03024da59cb860c54ea55ac8e7e73",
+      "bytes": 1030
+    },
+    {
+      "id": "mistral",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/mistral.svg",
+      "sha256": "a06cfa54e7deff7f7544175b006b7f8a03fbc5624c44f7d553a44d07ea96e629",
+      "bytes": 418
+    },
+    {
+      "id": "xai",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/xai.svg",
+      "sha256": "89eb7de9f0d02a41cfecd9109e253d7fd3529e27467dee4254faa67f3ac21451",
+      "bytes": 372
+    },
+    {
+      "id": "minimax",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/minimax.svg",
+      "sha256": "bb96e2005081494716de6af5fd030701ae551ee68393ad61b325c07325607848",
+      "bytes": 1334
+    },
+    {
+      "id": "moonshot",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/moonshot.svg",
+      "sha256": "435f41b74e6a87639b6bf860e9628f20cbe7d6229bece412d548f4cea3081852",
+      "bytes": 4028
+    },
+    {
+      "id": "zai",
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/zai.svg",
+      "sha256": "e748cb5108ce37b116d7a5ba97d37e0ae97eadf6849b0de11afb248e244a01e1",
+      "bytes": 319
+    },
+    {
+      "id": "thinkingmachines",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "id": "xiaomi",
+      "url": "https://raw.githubusercontent.com/simple-icons/simple-icons/777807a262bb7384ff406fd4b35fdcd02e9514c3/icons/xiaomi.svg",
+      "sha256": "8866d12a70d85ab43acd3b9c80f1b37792d91160d8273efffdf817af5fd608cb",
+      "bytes": 903,
+      "license": "CC0 collection; brand rights retained by owner",
+      "repository": "https://github.com/simple-icons/simple-icons",
+      "commit": "777807a262bb7384ff406fd4b35fdcd02e9514c3"
+    }
+  ]
+}

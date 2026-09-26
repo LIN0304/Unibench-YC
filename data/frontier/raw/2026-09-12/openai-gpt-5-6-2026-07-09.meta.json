@@ -1,0 +1,13 @@
+{
+  "id": "openai-gpt-5-6-2026-07-09",
+  "url": "https://openai.com/index/gpt-5-6/",
+  "finalUrl": "https://openai.com/index/gpt-5-6/",
+  "retrievedAt": "2026-09-12T09:22:22.285999+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "483b64e4a3c637bc61284e17f659a8c6492f4d4a5e2ffc2b297d3cfee3d472f1",
+  "bytes": 1389842,
+  "rawPath": "data/frontier/raw/2026-09-12/openai-gpt-5-6-2026-07-09.html",
+  "previousSha256": "1e05e2b398e8bef1bea401c59cc07beedfe4fad009a538d1e1f1c6e048dc0671",
+  "previousRetrievedAt": "2026-09-07T04:33:35Z"
+}

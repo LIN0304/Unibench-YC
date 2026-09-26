@@ -1,0 +1,1413 @@
+1:"$Sreact.fragment"
+2:I[215203,["/landing-ui/assets/_next/static/chunks/c6a210e5acce99c2.js","/landing-ui/assets/_next/static/chunks/21cefeb5a460e2ad.js"],"default"]
+3:I[451283,["/landing-ui/assets/_next/static/chunks/c6a210e5acce99c2.js","/landing-ui/assets/_next/static/chunks/21cefeb5a460e2ad.js"],"default"]
+1a:I[453071,[],"default"]
+:HL["/landing-ui/assets/_next/static/chunks/d81efd51c1c737a1.css","style"]
+:HL["/landing-ui/assets/_next/static/chunks/73bb09bf1f108ea0.css","style"]
+:HL["/landing-ui/assets/_next/static/chunks/57fc35d9af333788.css","style"]
+:HL["/landing-ui/assets/_next/static/chunks/3cb13374d0a14f9e.css","style"]
+:HL["/landing-ui/assets/_next/static/chunks/379959211a2d3491.css","style"]
+:HL["/landing-ui/assets/_next/static/chunks/c182fd02938644c7.css","style"]
+:HL["/landing-ui/assets/_next/static/chunks/743b922c845d20b5.css","style"]
+:HL["/landing-ui/assets/_next/static/chunks/a48e6cd9253acacb.css","style"]
+:HL["/landing-ui/assets/_next/static/chunks/b3637a621af18c53.css","style"]
+:HL["/landing-ui/assets/_next/static/chunks/b12081463686e85b.css","style"]
+:HL["/landing-ui/assets/_next/static/chunks/40de07a9f856ae95.css","style"]
+:HL["/landing-ui/assets/_next/static/media/8c2eb9ceedecfc8e-s.p.21935807.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/landing-ui/assets/_next/static/media/eed3adf542f2fd04.p.4d6de65a.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/landing-ui/assets/_next/static/chunks/5510e844f96adf1e.css","style"]
+
+0:{"P":null,"b":"ovXD-qpGEMsHCwpuQFQVl","c":["","blog","kimi-k3"],"q":"","i":false,"f":[[["",{"children":["(lang)",{"children":[["lang","en","d"],{"children":["blog",{"children":[["id","kimi-k3","d"],{"children":["__PAGE__",{}]}]}]},"$undefined","$undefined",true]}]}],[["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L3",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L3",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:f:0:1:0:props:children:1:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:f:0:1:0:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:f:0:1:0:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:f:0:1:0:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/d81efd51c1c737a1.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/73bb09bf1f108ea0.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","2",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/57fc35d9af333788.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","3",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/3cb13374d0a14f9e.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","4",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/379959211a2d3491.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","5",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/c182fd02938644c7.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","6",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/743b922c845d20b5.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","7",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/a48e6cd9253acacb.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","8",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/b3637a621af18c53.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","9",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/b12081463686e85b.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","10",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/40de07a9f856ae95.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/landing-ui/assets/_next/static/chunks/103e58688c9c6712.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/landing-ui/assets/_next/static/chunks/b8dc284db8de2a86.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/landing-ui/assets/_next/static/chunks/2a5ca3c24aa74afb.js","async":true,"nonce":"$undefined"}],"$L4","$L5","$L6","$L7","$L8","$L9","$La","$Lb","$Lc","$Ld","$Le","$Lf","$L10","$L11","$L12","$L13","$L14"],"$L15"]}],{"children":["$L16",{"children":["$L17",{"children":["$L18",{},null,false,false]},null,false,false]},null,false,false]},null,false,false]},null,false,false]},null,false,false],"$L19",false]],"m":"$undefined","G":["$1a",[]],"S":true}
+
+1c:I[140818,["/landing-ui/assets/_next/static/chunks/c6a210e5acce99c2.js","/landing-ui/assets/_next/static/chunks/21cefeb5a460e2ad.js"],"OutletBoundary"]
+1d:"$Sreact.suspense"
+1f:I[140818,["/landing-ui/assets/_next/static/chunks/c6a210e5acce99c2.js","/landing-ui/assets/_next/static/chunks/21cefeb5a460e2ad.js"],"ViewportBoundary"]
+21:I[140818,["/landing-ui/assets/_next/static/chunks/c6a210e5acce99c2.js","/landing-ui/assets/_next/static/chunks/21cefeb5a460e2ad.js"],"MetadataBoundary"]
+4:["$","script","script-3",{"src":"/landing-ui/assets/_next/static/chunks/8bdea6740ecce48c.js","async":true,"nonce":"$undefined"}]
+5:["$","script","script-4",{"src":"/landing-ui/assets/_next/static/chunks/e6be649559f172ea.js","async":true,"nonce":"$undefined"}]
+6:["$","script","script-5",{"src":"/landing-ui/assets/_next/static/chunks/7a41730e72f0a645.js","async":true,"nonce":"$undefined"}]
+7:["$","script","script-6",{"src":"/landing-ui/assets/_next/static/chunks/eb75bdfb46eab793.js","async":true,"nonce":"$undefined"}]
+8:["$","script","script-7",{"src":"/landing-ui/assets/_next/static/chunks/4dd94edc8284659f.js","async":true,"nonce":"$undefined"}]
+9:["$","script","script-8",{"src":"/landing-ui/assets/_next/static/chunks/47133108238fc8dd.js","async":true,"nonce":"$undefined"}]
+a:["$","script","script-9",{"src":"/landing-ui/assets/_next/static/chunks/d80d54f73040ac75.js","async":true,"nonce":"$undefined"}]
+b:["$","script","script-10",{"src":"/landing-ui/assets/_next/static/chunks/64db28daef02d1c4.js","async":true,"nonce":"$undefined"}]
+c:["$","script","script-11",{"src":"/landing-ui/assets/_next/static/chunks/4e03cdebef3937f0.js","async":true,"nonce":"$undefined"}]
+d:["$","script","script-12",{"src":"/landing-ui/assets/_next/static/chunks/354fad271115dde1.js","async":true,"nonce":"$undefined"}]
+e:["$","script","script-13",{"src":"/landing-ui/assets/_next/static/chunks/2c60749d8200a370.js","async":true,"nonce":"$undefined"}]
+f:["$","script","script-14",{"src":"/landing-ui/assets/_next/static/chunks/af3cb94511be94c0.js","async":true,"nonce":"$undefined"}]
+10:["$","script","script-15",{"src":"/landing-ui/assets/_next/static/chunks/3338d7a8f5936af9.js","async":true,"nonce":"$undefined"}]
+11:["$","script","script-16",{"src":"/landing-ui/assets/_next/static/chunks/06ebe1d0c49e5af4.js","async":true,"nonce":"$undefined"}]
+12:["$","script","script-17",{"src":"/landing-ui/assets/_next/static/chunks/e06adf8e9c6d0a83.js","async":true,"nonce":"$undefined"}]
+13:["$","script","script-18",{"src":"/landing-ui/assets/_next/static/chunks/6f3b76a0701a760f.js","async":true,"nonce":"$undefined"}]
+14:["$","script","script-19",{"src":"/landing-ui/assets/_next/static/chunks/bae22112c9692282.js","async":true,"nonce":"$undefined"}]
+16:["$","$1","c",{"children":[[["$","script","script-0",{"src":"/landing-ui/assets/_next/static/chunks/c73a67d61c582e04.js","async":true,"nonce":"$undefined"}]],["$","$L2",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L3",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"flex min-h-screen flex-col items-center justify-center bg-(--Bg-Primary) px-4 text-center","children":[["$","h1",null,{"className":"text-6xl font-bold text-(--Labels-Primary)","children":"404"}],["$","p",null,{"className":"mt-4 text-lg text-(--Labels-Secondary)","children":"This page could not be found."}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]]}]
+17:["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L3",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}]
+18:["$","$1","c",{"children":["$L1b",[["$","link","0",{"rel":"stylesheet","href":"/landing-ui/assets/_next/static/chunks/5510e844f96adf1e.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"s
+rc":"/landing-ui/assets/_next/static/chunks/2a15fb211d913798.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/landing-ui/assets/_next/static/chunks/2071233a6712a241.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/landing-ui/assets/_next/static/chunks/8364e7f89bd82c9b.js","async":true,"nonce":"$undefined"}]],["$","$L1c",null,{"children":["$","$1d",null,{"name":"Next.MetadataOutlet","children":"$@1e"}]}]]}]
+19:["$","$1","h",{"children":[null,["$","$L1f",null,{"children":"$L20"}],["$","div",null,{"hidden":true,"children":["$","$L21",null,{"children":["$","$1d",null,{"name":"Next.Metadata","children":"$L22"}]}]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}]
+
+23:I[551030,["/landing-ui/assets/_next/static/chunks/103e58688c9c6712.js","/landing-ui/assets/_next/static/chunks/b8dc284db8de2a86.js","/landing-ui/assets/_next/static/chunks/2a5ca3c24aa74afb.js","/landing-ui/assets/_next/static/chunks/8bdea6740ecce48c.js","/landing-ui/assets/_next/static/chunks/e6be649559f172ea.js","/landing-ui/assets/_next/static/chunks/7a41730e72f0a645.js","/landing-ui/assets/_next/static/chunks/eb75bdfb46eab793.js","/landing-ui/assets/_next/static/chunks/4dd94edc8284659f.js","/landing-ui/assets/_next/static/chunks/47133108238fc8dd.js","/landing-ui/assets/_next/static/chunks/d80d54f73040ac75.js","/landing-ui/assets/_next/static/chunks/64db28daef02d1c4.js","/landing-ui/assets/_next/static/chunks/4e03cdebef3937f0.js","/landing-ui/assets/_next/static/chunks/354fad271115dde1.js","/landing-ui/assets/_next/static/chunks/2c60749d8200a370.js","/landing-ui/assets/_next/static/chunks/af3cb94511be94c0.js","/landing-ui/assets/_next/static/chunks/3338d7a8f5936af9.js","/landing-ui/assets/_next/static/chunks/06ebe1d0c49e5af4.js","/landing-ui/assets/_next/static/chunks/e06adf8e9c6d0a83.js","/landing-ui/assets/_next/static/chunks/6f3b76a0701a760f.js","/landing-ui/assets/_next/static/chunks/bae22112c9692282.js","/landing-ui/assets/_next/static/chunks/c73a67d61c582e04.js","/landing-ui/assets/_next/static/chunks/2a15fb211d913798.js","/landing-ui/assets/_next/static/chunks/2071233a6712a241.js","/landing-ui/assets/_next/static/chunks/8364e7f89bd82c9b.js"],"SiteChromeBridge"]
+
+24:I[356175,["/landing-ui/assets/_next/static/chunks/103e58688c9c6712.js","/landing-ui/assets/_next/static/chunks/b8dc284db8de2a86.js","/landing-ui/assets/_next/static/chunks/2a5ca3c24aa74afb.js","/landing-ui/assets/_next/static/chunks/8bdea6740ecce48c.js","/landing-ui/assets/_next/static/chunks/e6be649559f172ea.js","/landing-ui/assets/_next/static/chunks/7a41730e72f0a645.js","/landing-ui/assets/_next/static/chunks/eb75bdfb46eab793.js","/landing-ui/assets/_next/static/chunks/4dd94edc8284659f.js","/landing-ui/assets/_next/static/chunks/47133108238fc8dd.js","/landing-ui/assets/_next/static/chunks/d80d54f73040ac75.js","/landing-ui/assets/_next/static/chunks/64db28daef02d1c4.js","/landing-ui/assets/_next/static/chunks/4e03cdebef3937f0.js","/landing-ui/assets/_next/static/chunks/354fad271115dde1.js","/landing-ui/assets/_next/static/chunks/2c60749d8200a370.js","/landing-ui/assets/_next/static/chunks/af3cb94511be94c0.js","/landing-ui/assets/_next/static/chunks/3338d7a8f5936af9.js","/landing-ui/assets/_next/static/chunks/06ebe1d0c49e5af4.js","/landing-ui/assets/_next/static/chunks/e06adf8e9c6d0a83.js","/landing-ui/assets/_next/static/chunks/6f3b76a0701a760f.js","/landing-ui/assets/_next/static/chunks/bae22112c9692282.js","/landing-ui/assets/_next/static/chunks/c73a67d61c582e04.js","/landing-ui/assets/_next/static/chunks/2a15fb211d913798.js","/landing-ui/assets/_next/static/chunks/2071233a6712a241.js","/landing-ui/assets/_next/static/chunks/8364e7f89bd82c9b.js"],"default"]
+
+:HL["https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1","image",{"imageSrcSet":"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1%2Fformat%2Cwebp%2Fresize%2Cw_480 480w, https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1%2Fformat%2Cwebp%2Fresize%2Cw_800 800w, https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1%2Fformat%2Cwebp%2Fresize%2Cw_1040 1040w, https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1%2Fformat%2Cwebp%2Fresize%2Cw_1440 1440w","imageSizes":"(max-width: 768px) 100vw, 1040px"}]
+
+1b:["$","$L23",null,{"relatedFeature":"$undefined","pageType":"blog_page","children":[["$","link",null,{"rel":"preconnect","href":"https://kimi-file.kimi.ai"}],["$","link",null,{"rel":"preconnect","href":"https://statics.kimi.ai"}],["$","link",null,{"rel":"preload","as":"image","href":"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1","imageSrcSet":"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1%2Fformat%2Cwebp%2Fresize%2Cw_480 480w, https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1%2Fformat%2Cwebp%2Fresize%2Cw_800 800w, https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1%2Fformat%2Cwebp%2Fresize%2Cw_1040 1040w, https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1%2Fformat%2Cwebp%2Fresize%2Cw_1440 1440w","imageSizes":"(max-width: 768px) 100vw, 1040px"}],["$","script",null,{"type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://www.kimi.ai/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Research\",\"item\":\"https://www.kimi.ai/blog/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Kimi K3\",\"item\":\"https://www.kimi.ai/blog/kimi-k3\"}]},{\"@type\":\"Article\",\"headline\":\"Kimi K3 Tech Blog: Open Frontier Intelligence\",\"mainEntityOfPage\":{\"@type\":\"WebPage\",\"@id\":\"https://www.kimi.ai/blog/kimi-k3\"},\"author\":{\"@type\":\"Organization\",\"name\":\"Kimi\",\"url\":\"https://www.kimi.ai/\"},\"publisher\":{\"@type\":\"Organization\",\"name\":\"Kimi\",\"url\":\"https://www.kimi.ai/\",\"logo\":{\"@type\":\"ImageObject\",\"url\":\"https://statics.kimi.ai/kimi-web-seo/assets/kimi-logo-CegIMkbU.png\"}},\"image\":[\"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\"]}]}"}}],["$","div",null,{"className":"BlogRuntime-module__H1NB8a__root landing-runtime landing-blog-runtime docs-page-root blog-v2 blog-v2--x3","style":{"--page-body-font":"var(--font-misans)","--page-body-letter-spacing":"0"},"children":[["$","div",null,{"className":"layout report-content blog-v2-page-container","style":{"maxWidth":"1440px"},"children":[["$","div",null,{"className":"blog-v2-hero-wrapper","children":["$","$L24",null,{"title":["Kimi K3: Open Frontier Intelligence"],"subtitle":"$undefined","ctas":[{"text":"Try Kimi K3","link":"https://www.kimi.com/","newTab":true}],"image":{"src":"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs7176rtp4tqfofnsg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1","alt":"Kimi K3 hero visual","aspectRatio":"1920/879"},"video":"$undefined","breadcrumb":[{"text":"Home","href":"/"},{"text":"Research","href":"/blog/"},{"text":"Kimi K3","href":"$undefined"}],"breadcrumbIsBack":false,"pageType":"blog_page","relatedFeature":"$undefined","locale":"en","variant":"x3"}]}],["$","div",null,{"className":"blog-v2-main","children":[false,["$","section",null,{"className":"pb-20 w-full","children":["$","div",null,{"className":"max-w-none markdown","children":[["$","p","p-0",{"children":"Today, we are introducing Kimi K3 — our most capable model. Kimi K3 is a 2.8T-parameter model built on our Kimi Delta Attention and Attention Residuals, with native vision capabilities and a 1-million-token context window. It is the world's first open 3T-class model, designed for frontier intelligence across long-horizon coding, knowledge work, and reasoning."}],"\n","$L25","\n","$L26","\n","$L27","\n","$L28","\n","$L29","\n","$L2a","\n","$L2b","\n","$L2c","\n","$L2d","\n","$L2e","\n","$L2f","\n","$L30","\n","$L31","\n","$L32","\n","$L33","\n","$L34","\n","$L35","\n","$L36","\n","$L37","\n","$L38","\n","$L39","\n","$L3a","\n","$L3b","\n","$L3c","\n","$L3d","\n","$L3e","\n","$L3f","\n","$L40","\n","$L41","\n","$L42","\n","$L43","\n","$L44","\n","$L45","\n","$L46","\n","$L47","\n","$L48","\n","$L49","\n","$L4a","\n","$L4b","\n","$L4c","\n","$L4d","\n","$L4e","\n","$L4f","\n","$L50","\n","$L51","\n","$L52","\n","$L53","\n","$L54","\n","$L55","\n","$L56","\n","$L57","\n","$L58","\n","$L59","\n","$L5a","\n","$L5b","\n","$L5c","\n","$L5d","\n","$L5e","\n","$L5f","\n","$L60","\n","$L61","\n","$L62","\n","$L63","\n","$L64","\n","$L65","\n","$L66","\n","$L67","\n","$L68","\n","$L69","\n","$L6a","\n","$L6b","\n","$L6c","\n","$L6d","\n","$L6e","\n","$L6f"]}]}]]}]]}],"$L70"]}]]}]
+
+71:I[477580,["/landing-ui/assets/_next/static/chunks/103e58688c9c6712.js","/landing-ui/assets/_next/static/chunks/b8dc284db8de2a86.js","/landing-ui/assets/_next/static/chunks/2a5ca3c24aa74afb.js","/landing-ui/assets/_next/static/chunks/8bdea6740ecce48c.js","/landing-ui/assets/_next/static/chunks/e6be649559f172ea.js","/landing-ui/assets/_next/static/chunks/7a41730e72f0a645.js","/landing-ui/assets/_next/static/chunks/eb75bdfb46eab793.js","/landing-ui/assets/_next/static/chunks/4dd94edc8284659f.js","/landing-ui/assets/_next/static/chunks/47133108238fc8dd.js","/landing-ui/assets/_next/static/chunks/d80d54f73040ac75.js","/landing-ui/assets/_next/static/chunks/64db28daef02d1c4.js","/landing-ui/assets/_next/static/chunks/4e03cdebef3937f0.js","/landing-ui/assets/_next/static/chunks/354fad271115dde1.js","/landing-ui/assets/_next/static/chunks/2c60749d8200a370.js","/landing-ui/assets/_next/static/chunks/af3cb94511be94c0.js","/landing-ui/assets/_next/static/chunks/3338d7a8f5936af9.js","/landing-ui/assets/_next/static/chunks/06ebe1d0c49e5af4.js","/landing-ui/assets/_next/static/chunks/e06adf8e9c6d0a83.js","/landing-ui/assets/_next/static/chunks/6f3b76a0701a760f.js","/landing-ui/assets/_next/static/chunks/bae22112c9692282.js","/landing-ui/assets/_next/static/chunks/c73a67d61c582e04.js","/landing-ui/assets/_next/static/chunks/2a15fb211d913798.js","/landing-ui/assets/_next/static/chunks/2071233a6712a241.js","/landing-ui/assets/_next/static/chunks/8364e7f89bd82c9b.js"],"CustomCodeBlockRenderer"]
+
+72:I[58096,["/landing-ui/assets/_next/static/chunks/103e58688c9c6712.js","/landing-ui/assets/_next/static/chunks/b8dc284db8de2a86.js","/landing-ui/assets/_next/static/chunks/2a5ca3c24aa74afb.js","/landing-ui/assets/_next/static/chunks/8bdea6740ecce48c.js","/landing-ui/assets/_next/static/chunks/e6be649559f172ea.js","/landing-ui/assets/_next/static/chunks/7a41730e72f0a645.js","/landing-ui/assets/_next/static/chunks/eb75bdfb46eab793.js","/landing-ui/assets/_next/static/chunks/4dd94edc8284659f.js","/landing-ui/assets/_next/static/chunks/47133108238fc8dd.js","/landing-ui/assets/_next/static/chunks/d80d54f73040ac75.js","/landing-ui/assets/_next/static/chunks/64db28daef02d1c4.js","/landing-ui/assets/_next/static/chunks/4e03cdebef3937f0.js","/landing-ui/assets/_next/static/chunks/354fad271115dde1.js","/landing-ui/assets/_next/static/chunks/2c60749d8200a370.js","/landing-ui/assets/_next/static/chunks/af3cb94511be94c0.js","/landing-ui/assets/_next/static/chunks/3338d7a8f5936af9.js","/landing-ui/assets/_next/static/chunks/06ebe1d0c49e5af4.js","/landing-ui/assets/_next/static/chunks/e06adf8e9c6d0a83.js","/landing-ui/assets/_next/static/chunks/6f3b76a0701a760f.js","/landing-ui/assets/_next/static/chunks/bae22112c9692282.js","/landing-ui/assets/_next/static/chunks/c73a67d61c582e04.js","/landing-ui/assets/_next/static/chunks/2a15fb211d913798.js","/landing-ui/assets/_next/static/chunks/2071233a6712a241.js","/landing-ui/assets/_next/static/chunks/8364e7f89bd82c9b.js"],"default"]
+
+7c:I[503060,["/landing-ui/assets/_next/static/chunks/103e58688c9c6712.js","/landing-ui/assets/_next/static/chunks/b8dc284db8de2a86.js","/landing-ui/assets/_next/static/chunks/2a5ca3c24aa74afb.js","/landing-ui/assets/_next/static/chunks/8bdea6740ecce48c.js","/landing-ui/assets/_next/static/chunks/e6be649559f172ea.js","/landing-ui/assets/_next/static/chunks/7a41730e72f0a645.js","/landing-ui/assets/_next/static/chunks/eb75bdfb46eab793.js","/landing-ui/assets/_next/static/chunks/4dd94edc8284659f.js","/landing-ui/assets/_next/static/chunks/47133108238fc8dd.js","/landing-ui/assets/_next/static/chunks/d80d54f73040ac75.js","/landing-ui/assets/_next/static/chunks/64db28daef02d1c4.js","/landing-ui/assets/_next/static/chunks/4e03cdebef3937f0.js","/landing-ui/assets/_next/static/chunks/354fad271115dde1.js","/landing-ui/assets/_next/static/chunks/2c60749d8200a370.js","/landing-ui/assets/_next/static/chunks/af3cb94511be94c0.js","/landing-ui/assets/_next/static/chunks/3338d7a8f5936af9.js","/landing-ui/assets/_next/static/chunks/06ebe1d0c49e5af4.js","/landing-ui/assets/_next/static/chunks/e06adf8e9c6d0a83.js","/landing-ui/assets/_next/static/chunks/6f3b76a0701a760f.js","/landing-ui/assets/_next/static/chunks/bae22112c9692282.js","/landing-ui/assets/_next/static/chunks/c73a67d61c582e04.js","/landing-ui/assets/_next/static/chunks/2a15fb211d913798.js","/landing-ui/assets/_next/static/chunks/2071233a6712a241.js","/landing-ui/assets/_next/static/chunks/8364e7f89bd82c9b.js"],"default"]
+
+25:["$","p","p-1",{"children":"While its overall performance still trails the most powerful proprietary models, Claude Fable 5 and GPT 5.6 Sol, Kimi K3 demonstrated frontier-level performance across our evaluation suite, consistently outperforming other tested models."}]
+
+26:["$","div","div-0",{"className":"blog-v2-media","style":{"display":"flex","flexDirection":"column"},"children":["\n",["$","$L71","pre-0,code-0",{"className":"language-blogPicture","node":{"type":"element","tagName":"code","properties":{"className":["language-blogPicture"]},"children":[{"type":"text","value":"{ \"lightSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chl6mdcmosb3rnlehg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"darkSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chlgn6rtp4tqfnnmjg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"alt\": \"Kimi K3 benchmark comparison\", \"aspectRatio\": \"7110/4242\", \"imgStyle\": { \"clipPath\": \"inset(1px)\" } }\n"}],"position":{"start":{"line":7,"column":1,"offset":678},"end":{"line":9,"column":4,"offset":1131}}},"children":"{ \"lightSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chl6mdcmosb3rnlehg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"darkSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chlgn6rtp4tqfnnmjg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"alt\": \"Kimi K3 benchmark comparison\", \"aspectRatio\": \"7110/4242\", \"imgStyle\": { \"clipPath\": \"inset(1px)\" } }\n","frontmatter":{"title":"Kimi K3 Tech Blog: Open Frontier Intelligence","titleTemplate":false,"layout":"blog-v2","layoutWidth":1440,"bodyFont":"var(--font-misans)","bodyLetterSpacing":"0","breadcrumb":[{"text":"Home","href":"/"},{"text":"Research","href":"/blog/"},{"text":"Kimi K3"}],"breadcrumbIsBack":false,"breadcrumbAlign":"center","head":[["meta",{"name":"description","content":"Kimi K3 is the world's first open 3T-class model — frontier performance across coding, knowledge work, and reasoning, with native multimodality and 1M context."}]]}}],"\n",["$","$L71","pre-1,code-0",{"className":"language-blogPicture","node":{"type":"element","tagName":"code","properties":{"className":["language-blogPicture"]},"children":[{"type":"text","value":"{ \"lightSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chkpqav1fc645qbcj0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"darkSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chlbnf2ena6205244g?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"alt\": \"Kimi K3 benchmark comparison\", \"aspectRatio\": \"7110/5722\", \"imgStyle\": { \"clipPath\": \"inset(1px)\" } }\n"}],"position":{"start":{"line":11,"column":1,"offset":1133},"end":{"line":13,"column":4,"offset":1586}}},"children":"{ \"lightSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chkpqav1fc645qbcj0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"darkSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chlbnf2ena6205244g?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"alt\": \"Kimi K3 benchmark comparison\", \"aspectRatio\": \"7110/5722\", \"imgStyle\": { \"clipPath\": \"inset(1px)\" } }\n","frontmatter":"$26:props:children:1:props:frontmatter"}],"\n"]}]
+
+27:["$","div","div-1",{"className":"blog-v2-media","style":{"display":"grid","gridTemplateColumns":"repeat(2, minmax(0, 1fr))","gap":"16px"},"children":["\n",["$","$L71","pre-0,code-0",{"className":"language-blogPicture","node":{"type":"element","tagName":"code","properties":{"className":["language-blogPicture"]},"children":[{"type":"text","value":"{ \"lightSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs73v6rtp4tqfofoag?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"darkSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/1d9cv7rt3v89kkemm3860?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"alt\": \"Kimi K3 showcase\", \"aspectRatio\": \"1500/960\", \"imgStyle\": { \"borderRadius\": \"12px\" } }\n"}],"position":{"start":{"line":19,"column":1,"offset":1709},"end":{"line":21,"column":4,"offset":2146}}},"children":"{ \"lightSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs73v6rtp4tqfofoag?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"darkSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/1d9cv7rt3v89kkemm3860?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"alt\": \"Kimi K3 showcase\", \"aspectRatio\": \"1500/960\", \"imgStyle\": { \"borderRadius\": \"12px\" } }\n","frontmatter":"$26:props:children:1:props:frontmatter"}],"\n",["$","$L71","pre-1,code-0",{"className":"language-blogPicture","node":{"type":"element","tagName":"code","properties":{"className":["language-blogPicture"]},"children":[{"type":"text","value":"{ \"lightSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs73n6rtp4tqfofo9g?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"darkSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs73f6rtp4tqfofo7g?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"alt\": \"Kimi K3 showcase\", \"aspectRatio\": \"1500/960\", \"imgStyle\": { \"borderRadius\": \"12px\" } }\n"}],"position":{"start":{"line":23,"column":1,"offset":2148},"end":{"line":25,"column":4,"offset":2584}}},"children":"{ \"lightSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs73n6rtp4tqfofo9g?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"darkSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs73f6rtp4tqfofo7g?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"alt\": \"Kimi K3 showcase\", \"aspectRatio\": \"1500/960\", \"imgStyle\": { \"borderRadius\": \"12px\" } }\n","frontmatter":"$26:props:children:1:props:frontmatter"}],"\n"]}]
+
+28:["$","p","p-2",{"children":["Kimi K3 is available today on ",["$","$L72","a-0",{"href":"https://www.kimi.com/","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"Kimi.ai"}],", ",["$","$L72","a-1",{"href":"https://www.kimi.com/products/kimi-work","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"Kimi Work"}],", ",["$","$L72","a-2",{"href":"https://www.kimi.com/code","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"Kimi Code"}],", and the ",["$","$L72","a-3",{"href":"https://platform.kimi.ai/","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"Kimi API"}],". At launch, Kimi K3 will use max thinking effort by default, with low- and high-effort modes to be introduced in subsequent updates. We are currently working closely with inference partners and open-source maintainers to align technical details and ensure a reliable rollout across the ecosystem. The full model weights will be released by July 27, 2026. Further details on the architecture, training, and evaluations will be released alongside the Kimi K3 technical report."]}]
+29:["$","h2","h2-0",{"node":{"type":"element","tagName":"h2","properties":{},"children":[{"type":"text","value":"An Open 3T-Class Model","position":{"start":{"line":31,"column":4,"offset":3277},"end":{"line":31,"column":26,"offset":3299}}}],"position":{"start":{"line":31,"column":1,"offset":3274},"end":{"line":31,"column":26,"offset":3299}}},"id":"an-open-3t-class-model","children":"An Open 3T-Class Model"}]
+2a:["$","p","p-3",{"children":"Kimi K3 is the first open model to reach 2.8 trillion parameters. It marks the latest step in Kimi's sustained push at the scaling frontier: for nine of the past twelve months, Kimi models have set the upper bound of open-model sizes."}]
+2b:["$","$L71","pre-0,code-0",{"className":"language-modelSizeFrontier","node":{"type":"element","tagName":"code","properties":{"className":["language-modelSizeFrontier"]},"children":[{"type":"text","value":"{ \"url\": \"/images/blog/kimi-k3/model-size-frontier.json\" }\n"}],"position":{"start":{"line":35,"column":1,"offset":3537},"end":{"line":37,"column":4,"offset":3620}}},"children":"{ \"url\": \"/images/blog/kimi-k3/model-size-frontier.json\" }\n","frontmatter":"$26:props:children:1:props:frontmatter"}]
+2c:["$","p","p-4",{"children":"Kimi K3 is built on Kimi Delta Attention (KDA) and Attention Residuals (AttnRes), two architectural updates designed to improve how information flows across sequence length and model depth. We have also scaled up Mixture of Experts (MoE) sparsity, effectively activating 16 out of 896 experts when paired with a Stable LatentMoE framework. Together with refined training and data recipes, these structural changes yield an approximate 2.5× improvement in overall scaling efficiency compared to Kimi K2, allowing the model to convert compute into intelligence more effectively."}]
+2d:["$","$L71","pre-1,code-0",{"className":"language-blockAttnRes","node":{"type":"element","tagName":"code","properties":{"className":["language-blockAttnRes"]},"children":[{"type":"text","value":"{ \"url\": \"/images/blog/kimi-k3/block-attn-res.json\" }\n"}],"position":{"start":{"line":41,"column":1,"offset":4200},"end":{"line":43,"column":4,"offset":4273}}},"children":"{ \"url\": \"/images/blog/kimi-k3/block-attn-res.json\" }\n","frontmatter":"$26:props:children:1:props:frontmatter"}]
+2e:["$","h2","h2-1",{"node":{"type":"element","tagName":"h2","properties":{},"children":[{"type":"text","value":"Coding","position":{"start":{"line":45,"column":4,"offset":4278},"end":{"line":45,"column":10,"offset":4284}}}],"position":{"start":{"line":45,"column":1,"offset":4275},"end":{"line":45,"column":10,"offset":4284}}},"id":"coding","children":"Coding"}]
+2f:["$","p","p-5",{"children":"Kimi K3 has strong long-horizon coding performance. Operating with minimal human oversight, it can sustain long engineering sessions, navigate massive repositories, and or
+chestrate terminal tools."}]
+30:["$","p","p-6",{"children":"Kimi K3 also excels in tasks blending software engineering with visual reasoning — it leverages screenshots and visuals to optimize game dev, frontend, and CAD."}]
+31:["$","p","p-7",{"children":"The case studies below show how Kimi K3's coding capability translates into open-ended software creation and scientific research."}]
+32:["$","h3","h3-0",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Kernel Optimization","position":{"start":{"line":53,"column":5,"offset":4781},"end":{"line":53,"column":24,"offset":4800}}}],"position":{"start":{"line":53,"column":1,"offset":4777},"end":{"line":53,"column":24,"offset":4800}}},"id":"kernel-optimization","children":"Kernel Optimization"}]
+33:["$","p","p-8",{"children":"We tested the models' capability to optimize GPU kernels. Each model works independently in an identical sandbox, with up to 24 hours to profile, rewrite, and benchmark four tasks spanning AttnRes, KDA, and a 512-head-dimension MLA kernel across NVIDIA Hopper GPUs and GPGPU from an alternative vendor. Kimi K3 performed competitively with Fable 5 (with fallback) and substantially outperformed Opus 4.8, GPT 5.6 Sol, and GPT 5.5."}]
+73:T73a,
+{
+  "url": "/images/blog/kimi-k3/kernel-arena.json",
+  "descriptions": {
+    "attnres": "Given the FLA Triton implementation of AttnRes at its production shape (96 layers, model dim 8192, 8192 tokens), the task is to make the training-side operation as fast as possible without changing the numerics. Across 15 hours of iterations nonstop, K3 designed a novel two-phase kernel algorithm, fused kernels while preserving the same numerics, and cut forward+backward time from 283.6 ms to 114.4 ms. Notably, K3 and Fable 5 (w/ potential fallback) both achieved similar performance, with K3 optimizing faster per iteration.",
+    "dsa": "Starting from a TileLang implementation of the DSA kernel end-to-end, the task targets a realistic training setting with 1M-token sequences, with model hyperparameters aligned with DeepSeek-V3.2. Each model optimized the DSA training kernel while preserving the numerics. K3 cut end-to-end time by 55.1% versus the baseline, second to Fable 5's 57.3%.",
+    "mla": "Under this setting, we offer no kernel baseline, and instead let each model write an MLA kernel with a 512 head dimension from scratch — at the production shape of batch 1, 64 heads, 8192 tokens — and the scoreboard is raw achieved throughput rather than a ratio. K3's kernel reached 517.8 TFLOPS on forward+backward, over half of the NVIDIA Hopper GPUs' theoretical BF16 peak, ahead of the next-best model's 492.7 TFLOPS.",
+    "kda-gpgpu": "The same rules as the other arenas, applied to the FLA Triton implementation of KDA — but on GPGPU from an alternative vendor. The software stack and memory behavior are different enough that CUDA tuning experience does not carry over, so the performance model has to be rebuilt from profiling. K3 cut forward+backward time by 73.6% versus the baseline — likely with some headroom still left."
+  }
+}
+
+74:T73a,
+{
+  "url": "/images/blog/kimi-k3/kernel-arena.json",
+  "descriptions": {
+    "attnres": "Given the FLA Triton implementation of AttnRes at its production shape (96 layers, model dim 8192, 8192 tokens), the task is to make the training-side operation as fast as possible without changing the numerics. Across 15 hours of iterations nonstop, K3 designed a novel two-phase kernel algorithm, fused kernels while preserving the same numerics, and cut forward+backward time from 283.6 ms to 114.4 ms. Notably, K3 and Fable 5 (w/ potential fallback) both achieved similar performance, with K3 optimizing faster per iteration.",
+    "dsa": "Starting from a TileLang implementation of the DSA kernel end-to-end, the task targets a realistic training setting with 1M-token sequences, with model hyperparameters aligned with DeepSeek-V3.2. Each model optimized the DSA training kernel while preserving the numerics. K3 cut end-to-end time by 55.1% versus the baseline, second to Fable 5's 57.3%.",
+    "mla": "Under this setting, we offer no kernel baseline, and instead let each model write an MLA kernel with a 512 head dimension from scratch — at the production shape of batch 1, 64 heads, 8192 tokens — and the scoreboard is raw achieved throughput rather than a ratio. K3's kernel reached 517.8 TFLOPS on forward+backward, over half of the NVIDIA Hopper GPUs' theoretical BF16 peak, ahead of the next-best model's 492.7 TFLOPS.",
+    "kda-gpgpu": "The same rules as the other arenas, applied to the FLA Triton implementation of KDA — but on GPGPU from an alternative vendor. The software stack and memory behavior are different enough that CUDA tuning experience does not carry over, so the performance model has to be rebuilt from profiling. K3 cut forward+backward time by 73.6% versus the baseline — likely with some headroom still left."
+  }
+}
+
+34:["$","$L71","pre-2,code-0",{"className":"language-kernelArena","node":{"type":"element","tagName":"code","properties":{"className":["language-kernelArena"]},"children":[{"type":"text","value":"$73"}],"position":{"start":{"line":57,"column":1,"offset":5234},"end":{"line":67,"column":4,"offset":7094}}},"children":"$74","frontmatter":"$26:props:children:1:props:frontmatter"}]
+35:["$","p","p-9",{"children":"Claude Fable 5 was evaluated by a third party, and its results may include fallback behavior. Across most models, some trajectories include small, acceptable precision shortcuts that remain within our numerical tolerance. GPGPU denotes general-purpose GPUs used for computation beyond graphics rendering."}]
+36:["$","p","p-10",{"children":"In the late stages of Kimi K3 development, an early version of Kimi K3 handled the majority of the team's kernel optimization works."}]
+37:["$","h3","h3-1",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"GPU Compiler Development","position":{"start":{"line":73,"column":5,"offset":7540},"end":{"line":73,"column":29,"offset":7564}}}],"position":{"start":{"line":73,"column":1,"offset":7536},"end":{"line":73,"column":29,"offset":7564}}},"id":"gpu-compiler-development","children":"GPU Compiler Development"}]
+38:["$","p","p-11",{"children":"We further tested whether Kimi K3 could build a GPU programming system from scratch. Kimi K3 developed MiniTriton, a compact Triton-like compiler with its own tile-level IR layer over MLIR, optimization passes, and a PTX code-generation pipeline. Across supported roofline benchmarks, MiniTriton delivers performance on par with or better than Triton and torch.compile — beating Triton on certain workloads. Beyond microbenchmarks, MiniTriton sustains end-to-end nanoGPT training with stable convergence, the loss curve closely tracking the reference with only minor divergence — validating the full pipeline on a realistic workload. These results demonstrate that Kimi K3 can build a coherent end-to-end compiler — from DSL frontend and IR passes to PTX codegen and runtime — rather than isolated kernels; its from-scratch Tensor Core path already rivals Triton’s extensively optimized stack."}]
+39:["$","div","div-2",{"className":"blog-v2-media","children":["\n",["$","$L71","pre-0,code-0",{"className":"language-blogPicture","node":{"type":"element","tagName":"code","properties":{"className":["language-blogPicture"]},"children":[{"type":"text","value":"{ \"lightSrc\": \"/images/blog/kimi-k3/roofline_cuda_core_light.svg\", \"darkSrc\": \"/images/blog/kimi-k3/roofline_cuda_core_dark.svg\", \"alt\": \"MiniTriton CUDA-core roofline on NVIDIA L20\", \"aspectRatio\": \"828/518.4\" }\n"}],"position":{"start":{"line":79,"column":1,"offset":8490},"end":{"line":81,"column":4,"offset":8721}}},"children":"{ \"lightSrc\": \"/images/blog/kimi-k3/roofline_cuda_core_light.svg\", \"darkSrc\": \"/images/blog/kimi-k3/roofline_cuda_core_dark.svg\", \"alt\": \"MiniTriton CUDA-core roofline on NVIDIA L20\", \"aspectRatio\": \"828/518.4\" }\n","frontmatter":"$26:props:children:1:props:frontmatter"}],"\n"]}]
+3a:["$","h3","h3-2",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Game Dev and Digital Creation","position":{"start":{"line":85,"column":5,"offset":8735},"end":{"line":85,"column":34,"offset":8764}}}],"position":{"start":{"line":85,"column":1,"offset":8731},"end":{"line":85,"column":34,"offset":8764}}},"id":"game-dev-and-digital-creation","children":"Game Dev and Digital Creation"}]
+3b:["$","p","p-12",{"children":"Kimi K3 combines strong 3D reasoning, coding, and vision capabilities to turn concepts, images, and videos into fully playable interactive experiences. Kimi K3 achieves true \"vision in the loop\" by seamlessly iterating between code and live screenshots—instantly seeing and refining outputs."}]
+75:T1e4e,
+{
+  "ariaLabel": "Kimi K3 game development cases",
+  "pageType": "blog_page",
+  "relatedFeature": "kimi-K3",
+  "variant": "game-v2",
+  "tabs": [
+    {
+      "label": "3D Open World",
+      "url": "https://horseback-open-world.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/01-open-world.mp4",
+      "title": "Kimi K3 3D open world game",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/01-open-world.png",
+      "thumbnailAlt": "A rider exploring Kimi K3's procedural 3D open world",
+      "captionTitle": "Case 1: 3D Open World",
+      "captionDescription": "Kimi K3 built a fully procedural browser-based 3D exploration game using Three.js WebGPU and GPU compute. It procedurally generated the environment, while using a 3D asset generation tool to create the rider and horse models, producing an expansive open world with forests, a log-cabin village, snowy mountains, and dynamic weather. External assets used: animated cowboy and horse models and terrain data."
+    },
+    {
+      "label": "3D GBA Emulator",
+      "url": "https://smoke-pocket-museum.ok.kimi.link/",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/02-gba-emulator.mp4",
+      "title": "Kimi K3 3D Game Boy Advance emulator",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/02-gba-emulator.png",
+      "thumbnailAlt": "Kimi K3's interactive 3D Game Boy Advance emulator",
+      "captionTitle": "Case 2: 3D GBA Emulator",
+      "captionDescription": "Kimi K3 built a Game Boy Advance emulator by adapting a licensed 3D model, integrating a real mGBA WASM core, and enhancing both the interface and gameplay through recursive self-improvement. External assets used: AGB-001 model. Special thanks to Nintendo. Thank you for creating the Game Boy Advance, a handheld console that truly defined an era. And thank you for being there with us throughout our childhood. Those memories will stay with us, always."
+    },
+    {
+      "label": "Cyberpunk Web-Swinging Game",
+      "url": "https://spider-punk.ok.kimi.link",
+      "videoUrl": "https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/1/2026-07-16/1d9chj4pl51jas5brssp0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1",
+      "title": "Kimi K3 cyberpunk web-swinging game",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/03-cyberpunk-web-swing.png",
+      "thumbnailAlt": "A character web-swinging through Kimi K3's cyberpunk city",
+      "captionTitle": "Case 3: Cyberpunk Web-Swinging Game",
+      "captionDescription": "Kimi K3 built a browser-based web-swinging experience set in a cyberpunk megacity, converting and optimizing hundreds of Blender assets into a real-time 3D world. It designed realistic traversal mechanics using semi-implicit-Euler pendulum swing physics with energy-conserving rope constraints, and polished gameplay into a smooth 120 FPS experience. External assets used: Cyberpunk Megapolis city models, Customizable Survivors Pack."
+    },
+    {
+      "label": "3D Mechanical Typewriter",
+      "url": "https://mechanical-typewriter.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/04-typewriter.mp4",
+      "title": "Kimi K3 3D mechanical typewriter",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/04-typewriter.png",
+      "thumbnailAlt": "Kimi K3's interactive 1930s mechanical typewriter",
+      "captionTitle": "Case 4: 3D Mechanical Typewriter",
+      "captionDescription": "Given a spec for a museum-grade 1930s typewriter web app, Kimi K3 used 4 subagents to build a Vite/TypeScript/React/Three.js app. It delivered 242 individually animated parts and real OOXML (.docx) export."
+    },
+    {
+      "label": "Voxel-Art Colosseum",
+      "url": "https://voxel-art-colosseum.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/05-voxel-colosseum.mp4",
+      "title": "Kimi K3 voxel-art Colosseum",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/05-voxel-colosseum.jpg",
+      "thumbnailAlt": "Kimi K3's interactive voxel-art Roman Colosseum",
+      "captionTitle": "Case 5: Voxel-Art Colosseum",
+      "captionDescription": "Kimi K3 built an interactive voxel-art Roman Colosseum with gladiator duels, animated crowds, wildlife, and physics-driven interactions. It iteratively self-improved the environment and gameplay through 20+ rounds, using headless-Chrome screenshot inspection to detect and fix visual and gameplay issues."
+    },
+    {
+      "label": "3D Fighting Game",
+      "url": "https://moonbase-webgpu-arena.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/06-fighting-game.mp4",
+      "title": "Kimi K3 3D fighting game",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/06-fighting-game.png",
+      "thumbnailAlt": "Kimi K3's browser-based 3D fighting game",
+      "captionTitle": "Case 6: 3D Fighting Game",
+      "captionDescription": "Kimi K3 built a browser-based 3D fighting game on a custom WebGPU engine, featuring combo combat, AI opponents, cinematic cameras, and procedurally generated arenas. It integrated open assets, engineered the rendering and gameplay systems, and delivered a polished, high-performance experience. External assets used: Dual Sword Animation Pack, Sword Animations Pack, Knights."
+    },
+    {
+      "label": "Wuxia Style RPG",
+      "url": "https://g4ho6wlhva47a.ok.kimi.link/",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/07-wuxia-rpg.mp4",
+      "title": "Kimi K3 Wuxia-style RPG",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/07-wuxia-rpg.jpg",
+      "thumbnailAlt": "Kimi K3's browser-based 3D martial arts RPG",
+      "captionTitle": "Case 7: Wuxia Style RPG",
+      "captionDescription": "Kimi K3 built a browser-based 3D martial arts RPG featuring melee combat, quests, inventory, dynamic weather, and explorable interiors. It modeled the game environment in Blender with improved collisions and PBR retexturing, integrated and adapted open assets, and designed the complete gameplay experience. External assets used: G2 Monk."
+    },
+    {
+      "label": "4v4 FPS Arena",
+      "url": "https://4v4-fps-arena.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/08-fps-arena.mp4",
+      "title": "Kimi K3 4v4 FPS arena",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/08-fps-arena.png",
+      "thumbnailAlt": "Kimi K3's 4v4 first-person shooter arena",
+      "captionTitle": "Case 8: 4v4 FPS Arena",
+      "captionDescription": "Kimi K3 built a 4v4 FPS arena featuring eight weapons, AI teammates and opponents, destructible environments, and physics-driven combat. It procedurally generated the game's characters, weapons, environments, and visual effects, designing a complete multiplayer-style gameplay experience."
+    },
+    {
+      "label": "Recreating Interstellar’s Gargantua",
+      "url": "https://blackhole-visualizer.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/09-gargantua.mp4",
+      "title": "Kimi K3 Interstellar Gargantua recreation",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/09-gargantua.jpg",
+      "thumbnailAlt": "Kimi K3's recreation of Interstellar's Gargantua black hole",
+      "captionTitle": "Case 9: Recreating Interstellar’s Gargantua",
+      "captionDescription": "Kimi K3 recreates Interstellar’s Gargantua by watching itself work: 62 self-screenshots, each one read, diagnosed, and acted on."
+    }
+  ]
+}
+
+76:T1e4e,
+{
+  "ariaLabel": "Kimi K3 game development cases",
+  "pageType": "blog_page",
+  "relatedFeature": "kimi-K3",
+  "variant": "game-v2",
+  "tabs": [
+    {
+      "label": "3D Open World",
+      "url": "https://horseback-open-world.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/01-open-world.mp4",
+      "title": "Kimi K3 3D open world game",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/01-open-world.png",
+      "thumbnailAlt": "A rider exploring Kimi K3's procedural 3D open world",
+      "captionTitle": "Case 1: 3D Open World",
+      "captionDescription": "Kimi K3 built a fully procedural browser-based 3D exploration game using Three.js WebGPU and GPU compute. It procedurally generated the environment, while using a 3D asset generation tool to create the rider and horse models, producing an expansive open world with forests, a log-cabin village, snowy mountains, and dynamic weather. External assets used: animated cowboy and horse models and terrain data."
+    },
+    {
+      "label": "3D GBA Emulator",
+      "url": "https://smoke-pocket-museum.ok.kimi.link/",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/02-gba-emulator.mp4",
+      "title": "Kimi K3 3D Game Boy Advance emulator",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/02-gba-emulator.png",
+      "thumbnailAlt": "Kimi K3's interactive 3D Game Boy Advance emulator",
+      "captionTitle": "Case 2: 3D GBA Emulator",
+      "captionDescription": "Kimi K3 built a Game Boy Advance emulator by adapting a licensed 3D model, integrating a real mGBA WASM core, and enhancing both the interface and gameplay through recursive self-improvement. External assets used: AGB-001 model. Special thanks to Nintendo. Thank you for creating the Game Boy Advance, a handheld console that truly defined an era. And thank you for being there with us throughout our childhood. Those memories will stay with us, always."
+    },
+    {
+      "label": "Cyberpunk Web-Swinging Game",
+      "url": "https://spider-punk.ok.kimi.link",
+      "videoUrl": "https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/1/2026-07-16/1d9chj4pl51jas5brssp0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1",
+      "title": "Kimi K3 cyberpunk web-swinging game",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/03-cyberpunk-web-swing.png",
+      "thumbnailAlt": "A character web-swinging through Kimi K3's cyberpunk city",
+      "captionTitle": "Case 3: Cyberpunk Web-Swinging Game",
+      "captionDescription": "Kimi K3 built a browser-based web-swinging experience set in a cyberpunk megacity, converting and optimizing hundreds of Blender assets into a real-time 3D world. It designed realistic traversal mechanics using semi-implicit-Euler pendulum swing physics with energy-conserving rope constraints, and polished gameplay into a smooth 120 FPS experience. External assets used: Cyberpunk Megapolis city models, Customizable Survivors Pack."
+    },
+    {
+      "label": "3D Mechanical Typewriter",
+      "url": "https://mechanical-typewriter.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/04-typewriter.mp4",
+      "title": "Kimi K3 3D mechanical typewriter",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/04-typewriter.png",
+      "thumbnailAlt": "Kimi K3's interactive 1930s mechanical typewriter",
+      "captionTitle": "Case 4: 3D Mechanical Typewriter",
+      "captionDescription": "Given a spec for a museum-grade 1930s typewriter web app, Kimi K3 used 4 subagents to build a Vite/TypeScript/React/Three.js app. It delivered 242 individually animated parts and real OOXML (.docx) export."
+    },
+    {
+      "label": "Voxel-Art Colosseum",
+      "url": "https://voxel-art-colosseum.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/05-voxel-colosseum.mp4",
+      "title": "Kimi K3 voxel-art Colosseum",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/05-voxel-colosseum.jpg",
+      "thumbnailAlt": "Kimi K3's interactive voxel-art Roman Colosseum",
+      "captionTitle": "Case 5: Voxel-Art Colosseum",
+      "captionDescription": "Kimi K3 built an interactive voxel-art Roman Colosseum with gladiator duels, animated crowds, wildlife, and physics-driven interactions. It iteratively self-improved the environment and gameplay through 20+ rounds, using headless-Chrome screenshot inspection to detect and fix visual and gameplay issues."
+    },
+    {
+      "label": "3D Fighting Game",
+      "url": "https://moonbase-webgpu-arena.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/06-fighting-game.mp4",
+      "title": "Kimi K3 3D fighting game",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/06-fighting-game.png",
+      "thumbnailAlt": "Kimi K3's browser-based 3D fighting game",
+      "captionTitle": "Case 6: 3D Fighting Game",
+      "captionDescription": "Kimi K3 built a browser-based 3D fighting game on a custom WebGPU engine, featuring combo combat, AI opponents, cinematic cameras, and procedurally generated arenas. It integrated open assets, engineered the rendering and gameplay systems, and delivered a polished, high-performance experience. External assets used: Dual Sword Animation Pack, Sword Animations Pack, Knights."
+    },
+    {
+      "label": "Wuxia Style RPG",
+      "url": "https://g4ho6wlhva47a.ok.kimi.link/",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/07-wuxia-rpg.mp4",
+      "title": "Kimi K3 Wuxia-style RPG",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/07-wuxia-rpg.jpg",
+      "thumbnailAlt": "Kimi K3's browser-based 3D martial arts RPG",
+      "captionTitle": "Case 7: Wuxia Style RPG",
+      "captionDescription": "Kimi K3 built a browser-based 3D martial arts RPG featuring melee combat, quests, inventory, dynamic weather, and explorable interiors. It modeled the game environment in Blender with improved collisions and PBR retexturing, integrated and adapted open assets, and designed the complete gameplay experience. External assets used: G2 Monk."
+    },
+    {
+      "label": "4v4 FPS Arena",
+      "url": "https://4v4-fps-arena.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/08-fps-arena.mp4",
+      "title": "Kimi K3 4v4 FPS arena",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/08-fps-arena.png",
+      "thumbnailAlt": "Kimi K3's 4v4 first-person shooter arena",
+      "captionTitle": "Case 8: 4v4 FPS Arena",
+      "captionDescription": "Kimi K3 built a 4v4 FPS arena featuring eight weapons, AI teammates and opponents, destructible environments, and physics-driven combat. It procedurally generated the game's characters, weapons, environments, and visual effects, designing a complete multiplayer-style gameplay experience."
+    },
+    {
+      "label": "Recreating Interstellar’s Gargantua",
+      "url": "https://blackhole-visualizer.ok.kimi.link",
+      "videoUrl": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/videos/09-gargantua.mp4",
+      "title": "Kimi K3 Interstellar Gargantua recreation",
+      "thumbnail": "https://statics.kimi.ai/kimi-blogs/kimi-k3/game-cases/09-gargantua.jpg",
+      "thumbnailAlt": "Kimi K3's recreation of Interstellar's Gargantua black hole",
+      "captionTitle": "Case 9: Recreating Interstellar’s Gargantua",
+      "captionDescription": "Kimi K3 recreates Interstellar’s Gargantua by watching itself work: 62 self-screenshots, each one read, diagnosed, and acted on."
+    }
+  ]
+}
+
+3c:["$","$L71","pre-3,code-0",{"className":"language-blogIframeTabs","node":{"type":"element","tagName":"code","properties":{"className":["language-blogIframeTabs"]},"children":[{"type":"text","value":"$75"}],"position":{"start":{"line":89,"column":1,"offset":9059},"end":{"line":188,"column":4,"offset":16832}}},"children":"$76","frontmatter":"$26:props:children:1:props:frontmatter"}]
+3d:["$","h3","h3-3",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Chip Design","position":{"start":{"line":190,"column":5,"offset":16838},"end":{"line":190,"column":16,"offset":16849}}}],"position":{"start":{"line":190,"column":1,"offset":16834},"end":{"line":190,"column":16,"offset":16849}}},"id":"chip-design","children":"Chip Design"}]
+3e:["$","p","p-13",{"children":"As an early proof of concept, Kimi K3 designed a chip to serve a nano model built on its own architecture. In a single 48-hour autonomous run, K3 built, optimized, and verified the chip using open-source EDA tools on the Nangate 45nm library. Within 4 mm², the chip closes timing at 100 MHz and sustains over 8,700 tokens/s decode throughput in simulation, packing 1.46M standard cells, 0.277 MB of SRAM, and an INT4 MAC array with fused dequantization. A chip built by a model, for a model, reflects K3's long-horizon agentic capabilities."}]
+3f:["$","$L71","pre-4,code-0",{"className":"language-videoList","node":{"type":"element","tagName":"code","properties":{"className":["language-videoList"]},"children":[{"type":"text","value":"{\n  \"column\": 1,\n  \"autoplay\": true,\n  \"captionAlign\": \"left\",\n  \"rounded\": true,\n  \"fullWidth\": true,\n  \"list\": [\n    {\n      \"url\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/chip-design/fallback-720p.mp4\",\n      \"hlsSrc\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/chip-design/hls/master.m3u8\",\n      \"type\": \"video\"\n    }\n  ]\n}\n"}],"position":{"start":{"line":194,"column":1,"offset":17393},"end":{"line":209,"column":4,"offset":17743}}},"children":"{\n  \"column\": 1,\n  \"autoplay\": true,\n  \"captionAlign\": \"left\",\n  \"rounded\": true,\n  \"fullWidth\": true,\n  \"list\": [\n    {\n      \"url\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/chip-design/fallback-720p.mp4\",\n      \"hlsSrc\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/chip-design/hls/master.m3u8\",\n      \"type\": \"video\"\n    }\n  ]\n}\n","frontmatter":"$26:props:children:1:props:frontmatter"}]
+40:["$","h3","h3-4",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Coding for Research","position":{"start":{"line":211,"column":5,"offset":17749},"end":{"line":211,"column":24,"offset":17768}}}],"position":{"start":{"line":211,"column":1,"offset":17745},"end":{"line":211,"column":24,"offset":17768}}},"id":"coding-for-research","children":"Coding for Research"}]
+41:["$","p","p-14",{"children":"Kimi K3 bridges scientific literature and executable code, autonomously implementing, validating, and analyzing complex computational research workflows."}]
+42:["$","p","p-15",{"children":"In one case, Kimi K3 completed in about two hours what would typically require one to two weeks of work by an experienced researcher. To reproduce the I–Love–Q universal relations in computational astrophysics, it reviewed and cross-validated 20+ papers, implemented the full numerical pipeline, evaluated 300+ equations of state, identified inconsistencies in published formulas, generated 3,000+ lines of Python code, and produced an interactive HTML dashboard for exploring the results."}]
+43:["$","$L71","pre-5,code-0",{"className":"language-blogIframeTabs","node":{"type":"element","tagName":"code","properties":{"className":["language-blogIframeTabs"]},"children":[{"type":"text","value":"{\n  \"ariaLabel\": \"Kimi K3 Coding for Research interactive preview\",\n  \"pageType\": \"blog_page\",\n  \"relatedFeature\": \"kimi-K3\",\n  \"variant\": \"article\",\n  \"hideTabs\": true,\n  \"tabs\": [\n    {\n      \"label\": \"Coding for Research\",\n      \"type\": \"iframe\",\n     
+ \"url\": \"https://coding-science.ok.kimi.link/\",\n      \"title\": \"Kimi K3 Coding for Research interactive preview\"\n    }\n  ]\n}\n"}],"position":{"start":{"line":217,"column":1,"offset":18416},"end":{"line":233,"column":4,"offset":18817}}},"children":"{\n  \"ariaLabel\": \"Kimi K3 Coding for Research interactive preview\",\n  \"pageType\": \"blog_page\",\n  \"relatedFeature\": \"kimi-K3\",\n  \"variant\": \"article\",\n  \"hideTabs\": true,\n  \"tabs\": [\n    {\n      \"label\": \"Coding for Research\",\n      \"type\": \"iframe\",\n      \"url\": \"https://coding-science.ok.kimi.link/\",\n      \"title\": \"Kimi K3 Coding for Research interactive preview\"\n    }\n  ]\n}\n","frontmatter":"$26:props:children:1:props:frontmatter"}]
+44:["$","h2","h2-2",{"node":{"type":"element","tagName":"h2","properties":{},"children":[{"type":"text","value":"Knowledge Work","position":{"start":{"line":235,"column":4,"offset":18822},"end":{"line":235,"column":18,"offset":18836}}}],"position":{"start":{"line":235,"column":1,"offset":18819},"end":{"line":235,"column":18,"offset":18836}}},"id":"knowledge-work","children":"Knowledge Work"}]
+45:["$","p","p-16",{"children":"Kimi K3 advances end-to-end knowledge work. Beyond public benchmarks, Kimi K3 (max) demonstrates consistent gains across our internal evaluations, which are derived from recurring patterns and challenges observed in real-world user-agent workflows. These consistent advantages across distinct production-oriented workflows reflect a broad improvement in Kimi K3's agentic knowledge work capabilities."}]
+46:["$","div","div-3",{"className":"blog-v2-media","children":["\n",["$","$L71","pre-0,code-0",{"className":"language-blogPicture","node":{"type":"element","tagName":"code","properties":{"className":["language-blogPicture"]},"children":[{"type":"text","value":"{ \"lightSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9cg76vf2ena6204uv80?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"darkSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs71f6rtp4tqfofntg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"alt\": \"Internal Knowledge Work Bench\", \"aspectRatio\": \"1280/915\" }\n"}],"position":{"start":{"line":241,"column":1,"offset":19269},"end":{"line":243,"column":4,"offset":19679}}},"children":"{ \"lightSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9cg76vf2ena6204uv80?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"darkSrc\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs71f6rtp4tqfofntg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\", \"alt\": \"Internal Knowledge Work Bench\", \"aspectRatio\": \"1280/915\" }\n","frontmatter":"$26:props:children:1:props:frontmatter"}],"\n"]}]
+47:["$","h3","h3-5",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Research with Interactive Visualization","position":{"start":{"line":247,"column":5,"offset":19693},"end":{"line":247,"column":44,"offset":19732}}}],"position":{"start":{"line":247,"column":1,"offset":19689},"end":{"line":247,"column":44,"offset":19732}}},"id":"research-with-interactive-visualization","children":"Research with Interactive Visualization"}]
+48:["$","p","p-17",{"children":"Below are a few examples of what Kimi K3 in Kimi Work can produce across financial consulting and scientific research:"}]
+49:["$","h3","h3-6",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Case 1: Interactive 42 years of AI ASIC industry research website","position":{"start":{"line":251,"column":5,"offset":19858},"end":{"line":251,"column":70,"offset":19923}}}],"position":{"start":{"line":251,"column":1,"offset":19854},"end":{"line":251,"column":70,"offset":19923}}},"id":"case-1-interactive-42-years-of-ai-asic-industry-research-website","children":"Case 1: Interactive 42 years of AI ASIC industry research website"}]
+4a:["$","p","p-18",{"children":"An interactive research report you can dr
+ill into: 42 years of the ASIC industry, created through 120+ rounds of recursive self-improvement. Kimi K3 transforms evidence into bespoke charts, animated diagrams, and interactive visual narratives. It pulled data via 2.8k+ web searches/fetches and 1.1k+ terminal data pulls, across 11k+ pages spanning 87 quarterly reports and 99 original PDFs."}]
+4b:["$","$L71","pre-6,code-0",{"className":"language-blogIframeTabs","node":{"type":"element","tagName":"code","properties":{"className":["language-blogIframeTabs"]},"children":[{"type":"text","value":"{\n  \"ariaLabel\": \"42 years of AI ASIC industry research website\",\n  \"pageType\": \"blog_page\",\n  \"relatedFeature\": \"kimi-K3\",\n  \"variant\": \"article\",\n  \"hideTabs\": true,\n  \"tabs\": [\n    {\n      \"label\": \"AI ASIC Industry Research\",\n      \"type\": \"iframe\",\n      \"url\": \"https://asic42.ok.kimi.link/\",\n      \"title\": \"42 years of AI ASIC industry research website\"\n    }\n  ]\n}\n"}],"position":{"start":{"line":255,"column":1,"offset":20317},"end":{"line":271,"column":4,"offset":20712}}},"children":"{\n  \"ariaLabel\": \"42 years of AI ASIC industry research website\",\n  \"pageType\": \"blog_page\",\n  \"relatedFeature\": \"kimi-K3\",\n  \"variant\": \"article\",\n  \"hideTabs\": true,\n  \"tabs\": [\n    {\n      \"label\": \"AI ASIC Industry Research\",\n      \"type\": \"iframe\",\n      \"url\": \"https://asic42.ok.kimi.link/\",\n      \"title\": \"42 years of AI ASIC industry research website\"\n    }\n  ]\n}\n","frontmatter":"$26:props:children:1:props:frontmatter"}]
+4c:["$","h3","h3-7",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Case 2: Fusion Industry Research","position":{"start":{"line":273,"column":5,"offset":20718},"end":{"line":273,"column":37,"offset":20750}}}],"position":{"start":{"line":273,"column":1,"offset":20714},"end":{"line":273,"column":37,"offset":20750}}},"id":"case-2-fusion-industry-research","children":"Case 2: Fusion Industry Research"}]
+4d:["$","p","p-19",{"children":"A consulting-style industry report with interactive visualizations—including timelines, Funnel Chart, Range Bar Chart, Gantt Charts, and publication-quality slides."}]
+4e:["$","$L71","pre-7,code-0",{"className":"language-blogIframeTabs","node":{"type":"element","tagName":"code","properties":{"className":["language-blogIframeTabs"]},"children":[{"type":"text","value":"{\n  \"ariaLabel\": \"Kimi K3 presentation case\",\n  \"pageType\": \"blog_page\",\n  \"relatedFeature\": \"kimi-K3\",\n  \"tabs\": [\n    {\n      \"label\": \"Slides\",\n      \"type\": \"pptx\",\n      \"url\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/1/2026-07-16/1d9ccb9d3v89kkemkgs30?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\",\n      \"title\": \"Fusion Industry Research presentation\"\n    }\n  ]\n}\n"}],"position":{"start":{"line":277,"column":1,"offset":20918},"end":{"line":291,"column":4,"offset":21338}}},"children":"{\n  \"ariaLabel\": \"Kimi K3 presentation case\",\n  \"pageType\": \"blog_page\",\n  \"relatedFeature\": \"kimi-K3\",\n  \"tabs\": [\n    {\n      \"label\": \"Slides\",\n      \"type\": \"pptx\",\n      \"url\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/1/2026-07-16/1d9ccb9d3v89kkemkgs30?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\",\n      \"title\": \"Fusion Industry Research presentation\"\n    }\n  ]\n}\n","frontmatter":"$26:props:children:1:props:frontmatter"}]
+4f:["$","h3","h3-8",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Case 3: GWTC-5 Gravitational-wave Analysis","position":{"start":{"line":293,"column":5,"offset":21344},"end":{"line":293,"column":47,"offset":21386}}}],"position":{"start":{"line":293,"column":1,"offset":21340},"end":{"line":293,"column":47,"offset":21386}}},"id":"case-3-gwtc-5-gravitational-wave-analysis","children":"Case 3: GWTC-5 Gravitational-wave Analysis"}]
+50:["$","p","p-20",{"children":"An analysis of 391 gravitational-wave events using 20+ concurrent subagents, prod
+ucing 7 scientific visualizations, 2 tables, and a literature synthesis from 10+ papers."}]
+51:["$","$L71","pre-8,code-0",{"className":"language-blogIframeTabs","node":{"type":"element","tagName":"code","properties":{"className":["language-blogIframeTabs"]},"children":[{"type":"text","value":"{\n  \"ariaLabel\": \"Kimi K3 presentation case\",\n  \"pageType\": \"blog_page\",\n  \"relatedFeature\": \"kimi-K3\",\n  \"tabs\": [\n    {\n      \"label\": \"Slides\",\n      \"type\": \"pptx\",\n      \"url\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/1/2026-07-16/1d9ccb9ff2ena6204j7q0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\",\n      \"title\": \"GWTC-5 gravitational-wave analysis presentation\"\n    }\n  ]\n}\n"}],"position":{"start":{"line":297,"column":1,"offset":21559},"end":{"line":311,"column":4,"offset":21989}}},"children":"{\n  \"ariaLabel\": \"Kimi K3 presentation case\",\n  \"pageType\": \"blog_page\",\n  \"relatedFeature\": \"kimi-K3\",\n  \"tabs\": [\n    {\n      \"label\": \"Slides\",\n      \"type\": \"pptx\",\n      \"url\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/1/2026-07-16/1d9ccb9ff2ena6204j7q0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\",\n      \"title\": \"GWTC-5 gravitational-wave analysis presentation\"\n    }\n  ]\n}\n","frontmatter":"$26:props:children:1:props:frontmatter"}]
+52:["$","p","p-21",{"children":"Kimi K3 is also particularly effective at producing infographic-style presentations, such as the fully editable heatmap and annual report shown below:"}]
+
+53:["$","$L71","pre-9,code-0",{"className":"language-blogIframeTabs","node":{"type":"element","tagName":"code","properties":{"className":["language-blogIframeTabs"]},"children":[{"type":"text","value":"{\n  \"ariaLabel\": \"Kimi K3 infographic presentation cases\",\n  \"pageType\": \"blog_page\",\n  \"relatedFeature\": \"kimi-K3\",\n  \"layout\": \"grid\",\n  \"tabs\": [\n    {\n      \"label\": \"Urban Heat Island\",\n      \"type\": \"pptx\",\n      \"url\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/1/2026-07-16/1d9ccb953v89kkemkgs20?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\",\n      \"title\": \"Urban Heat Island infographic presentation\"\n    },\n    {\n      \"label\": \"Annual Reading Report\",\n      \"type\": \"pptx\",\n      \"url\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/1/2026-07-16/1d9ccb8vf2ena6204j7p0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\",\n      \"title\": \"2024 Annual Reading Report presentation\"\n    }\n  ]\n}\n"}],"position":{"start":{"line":315,"column":1,"offset":22143},"end":{"line":336,"column":4,"offset":22907}}},"children":"{\n  \"ariaLabel\": \"Kimi K3 infographic presentation cases\",\n  \"pageType\": \"blog_page\",\n  \"relatedFeature\": \"kimi-K3\",\n  \"layout\": \"grid\",\n  \"tabs\": [\n    {\n      \"label\": \"Urban Heat Island\",\n      \"type\": \"pptx\",\n      \"url\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/1/2026-07-16/1d9ccb953v89kkemkgs20?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\",\n      \"title\": \"Urban Heat Island infographic presentation\"\n    },\n    {\n      \"label\": \"Annual Reading Report\",\n      \"type\": \"pptx\",\n      \"url\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/1/2026-07-16/1d9ccb8vf2ena6204j7p0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\",\n      \"title\": \"2024 Annual Reading Report presentation\"\n    }\n  ]\n}\n","frontmatter":"$26:props:children:1:props:frontmatter"}]
+
+54:["$","h3","h3-9",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Widgets and Dashboard","position":{"start":{"line":338,"column":5,"offset":22913},"end":{"line":338,"column":26,"offset":22934}}}],"position":{"start":{"line":338,"column":1,"offset":22909},"end":{"line":338,"column":26,"offset":22934}}},"id":"widgets-and-dashboard","children":"Widgets and Dashboard"}]
+55:["$","p","p-22",{"children":"In Kimi Work, we introduce two new features - Widgets and Dashboard - which make interactions with Kimi K3 more visual and persistent. Widgets let you generate interactive components directly within a chat, with connections to local data or external plugins for continuous updates. Dashboard brings the widgets you care about most into one persistent, personalized view organized around a topic, project, or goal."}]
+56:["$","$L71","pre-10,code-0",{"className":"language-videoList","node":{"type":"element","tagName":"code","properties":{"className":["language-videoList"]},"children":[{"type":"text","value":"{\n  \"column\": 1,\n  \"autoplay\": true,\n  \"rounded\": true,\n  \"fullWidth\": true,\n  \"list\": [\n    {\n      \"url\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/widgets-dashboard/fallback-720p.mp4\",\n      \"hlsSrc\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/widgets-dashboard/hls/master.m3u8\",\n      \"type\": \"video\"\n    }\n  ]\n}\n"}],"position":{"start":{"line":342,"column":1,"offset":23351},"end":{"line":356,"column":4,"offset":23687}}},"children":"{\n  \"column\": 1,\n  \"autoplay\": true,\n  \"rounded\": true,\n  \"fullWidth\": true,\n  \"list\": [\n    {\n      \"url\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/widgets-dashboard/fallback-720p.mp4\",\n      \"hlsSrc\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/widgets-dashboard/hls/master.m3u8\",\n      \"type\": \"video\"\n    }\n  ]\n}\n","frontmatter":"$26:props:children:1:props:frontmatter"}]
+57:["$","h3","h3-10",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Video Editing","position":{"start":{"line":358,"column":5,"offset":23693},"end":{"line":358,"column":18,"offset":23706}}}],"position":{"start":{"line":358,"column":1,"offset":23689},"end":{"line":358,"column":18,"offset":23706}}},"id":"video-editing","children":"Video Editing"}]
+58:["$","p","p-23",{"children":"Kimi K3 excels at motion design, animation, and video editing because its native multimodal architecture understands text, images, and video within the same model."}]
+59:["$","p","p-24",{"children":"In one example, K3 created a 3Blue1Brown-style motion-graphics explainer of its own architecture, translating technical ideas into animated diagrams and transitions."}]
+
+5a:["$","$L71","pre-11,code-0",{"className":"language-videoList","node":{"type":"element","tagName":"code","properties":{"className":["language-videoList"]},"children":[{"type":"text","value":"{\n  \"column\": 1,\n  \"autoplay\": true,\n  \"rounded\": true,\n  \"fullWidth\": true,\n  \"list\": [\n    {\n      \"url\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/video-editing-demo/fallback-720p.mp4\",\n      \"hlsSrc\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/video-editing-demo/hls/master.m3u8\",\n      \"type\": \"video\",\n      \"poster\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs71pl51jas5bsle4g?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\"\n    }\n  ]\n}\n"}],"position":{"start":{"line":364,"column":1,"offset":24040},"end":{"line":379,"column":4,"offset":24543}}},"children":"{\n  \"column\": 1,\n  \"autoplay\": true,\n  \"rounded\": true,\n  \"fullWidth\": true,\n  \"list\": [\n    {\n      \"url\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/video-editing-demo/fallback-720p.mp4\",\n      \"hlsSrc\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/video-editing-demo/hls/master.m3u8\",\n      \"type\": \"video\",\n      \"poster\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs71pl51jas5bsle4g?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\"\n    }\n  ]\n}\n","frontmatter":"$26:props:children:1:props:frontmatter"}]
+
+5b:["$","p","p-25",{"children":"In another, Kimi K3 edited its own teaser video from 56 source clips, handling clip selection, motion-matched cuts, frame-accurate beat synchronization, audio processing, and multiple rounds of revision. A high-density short video like this would typically take an experienced editor one to two working days, or a beginner three to five."}]
+
+5c:["$","$L71","pre-12,code-0",{"className":"language-videoList","node":{"type":"element","tagName":"code","properties":{"className":["language-videoList"]},"children":[{"type":"text","value":"{\n  \"column\": 1,\n  \"autoplay\": true,\n  \"rounded\": true,\n  \"fullWidth\": true,\n  \"list\": [\n    {\n      \"url\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/video-editing-brand/fallback-720p.mp4\",\n      \"hlsSrc\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/video-editing-brand/hls/master.m3u8\",\n      \"type\": \"video\",\n      \"poster\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs6qnf2ena6205q3j0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\"\n    }\n  ]\n}\n"}],"position":{"start":{"line":383,"column":1,"offset":24884},"end":{"line":398,"column":4,"offset":25389}}},"children":"{\n  \"column\": 1,\n  \"autoplay\": true,\n  \"rounded\": true,\n  \"fullWidth\": true,\n  \"list\": [\n    {\n      \"url\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/video-editing-brand/fallback-720p.mp4\",\n      \"hlsSrc\": \"https://statics.kimi.ai/kimi-blogs/kimi-k3/video-editing-brand/hls/master.m3u8\",\n      \"type\": \"video\",\n      \"poster\": \"https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-17/d9cs6qnf2ena6205q3j0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1\"\n    }\n  ]\n}\n","frontmatter":"$26:props:children:1:props:frontmatter"}]
+
+5d:["$","h3","h3-11",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Architecture and Infrastructure","position":{"start":{"line":400,"column":5,"offset":25395},"end":{"line":400,"column":36,"offset":25426}}}],"position":{"start":{"line":400,"column":1,"offset":25391},"end":{"line":400,"column":36,"offset":25426}}},"id":"architecture-and-infrastructure","children":"Architecture and Infrastructure"}]
+5e:["$","p","p-26",{"children":"Kimi K3 is built on Kimi Delta Attention (KDA) and Attention Residuals (AttnRes). KDA provides an efficient foundation for scaling attention, while AttnRes selectively retrieves representations across depth rather than accumulating them uniformly. Together, they form the architectural backbone of a model designed to scale well beyond the trillion-parameter regime."}]
+5f:["$","p","p-27",{"children":"Kimi K3 uses Stable LatentMoE, effectively activating 16 of 896 experts. At this level of sparsity, routing and optimization become first-order challenges. Quantile Balancing derives expert allocation directly from router-score quantiles, eliminating heuristic updates and a sensitive balancing hyperparameter, while Per-Head Muon extends Muon by optimizing attention heads independently for more adaptive learning at scale. Sigmoid Tanh Unit (SiTU) and Gated MLA improve activation control and attention selectivity respectively. Together, these advances enable stable and efficient training at the 2.8-trillion-parameter scale."}]
+60:["$","p","p-28",{"children":"Kimi K3 applies quantization-aware training from the SFT stage onward, using MXFP4 weights with MXFP8 activations for broad hardware compatibility. To prevent expert imbalance from degrading throughput at large expert-parallel scales, we introduce a fully balanced expert-parallel training method with static shapes and no host synchronization on the critical path. Since inference efficiency likewise benefits from larger high-bandwidth communication domains, we recommend deploying Kimi K3 on supernode configurations with 64 or more accelerators. Finally, as KDA poses new challenges for conventional prefix caching, we have contributed a corresponding implementation to the vLLM community, to be released alongside the model. KDA with prefill cache allows us to serve Kimi K3 at a highly competitive token price despite its scale and long context."}]
+61:["$","p","p-29",{"children":"More technical details will be available in our coming report."}]
+62:["$","h2","h2-3",{"node":{"type":"element","tagName":"h2","properties":{},"children":[{"type":"text","value":"Availability","position":{"start":{"line":410,"column":4,"offset":27347},"end":{"line":410,"column":16,"offset":27359}}}],"position":{"start":{"line":410,"column":1,"offset":27344},"end":{"line":410,"column":16,"offset":27359}}},"id":"availability","children":"Availability"}]
+
+63:["$","ul","ul-0",{"children":["\n",["$","li","li-0",{"children":["Kimi K3 Agents: Download or update to the latest Kimi app from your mobile app store, available on iOS, Android, and HarmonyOS, or visit ",["$","$L72","a-0",{"href":"https://www.kimi.com/","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"kimi.ai"}],"."]}],"\n",["$","li","li-1",{"children":["Work with Kimi K3: Download the latest ",["$","$L72","a-0",{"href":"https://www.kimi.com/products/kimi-work","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"Kimi Work desktop app"}],", version 3.1.0 or later, available for Windows and Apple silicon Macs."]}],"\n",["$","li","li-2",{"children":["Code with Kimi K3: Run ",["$","$L72","a-0",{"href":"https://www.kimi.com/code","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"Kimi Code"}]," in your terminal and select Kimi K3 using the ",["$","$L71","code-0",{"node":{"type":"element","tagName":"code","properties":{},"children":[{"type":"text","value":"/model","position":{"start":{"line":414,"column":111,"offset":27821},"end":{"line":414,"column":119,"offset":27829}}}],"position":{"start":{"line":414,"column":111,"offset":27821},"end":{"line":414,"column":119,"offset":27829}}},"children":"/model","frontmatter":"$26:props:children:1:props:frontmatter"}]," command."]}],"\n",["$","li","li-3",{"children":["Build with the Kimi API: Visit the ",["$","$L72","a-0",{"href":"https://platform.kimi.ai/","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"Kimi API Platform"}]," and select ",["$","$L71","code-0",{"node":{"type":"element","tagName":"code","properties":{},"children":[{"type":"text","value":"kimi-k3","position":{"start":{"line":415,"column":96,"offset":27934},"end":{"line":415,"column":105,"offset":27943}}}],"position":{"start":{"line":415,"column":96,"offset":27934},"end":{"line":415,"column":105,"offset":27943}}},"children":"kimi-k3","frontmatter":"$26:props:children:1:props:frontmatter"}],". Pricing is $0.30/MTok for cache-hit input, $3.00/MTok for cache-miss input, and $15.00/MTok for output. Powered by Mooncake's disaggregated inference architecture, the official Kimi API achieves a cache hit rate above 90% in coding workloads."]}],"\n",["$","li","li-4",{"children":["Bring Kimi to your organization: ",["$","$L72","a-0",{"href":"https://www.kimi.com/membership/pricing","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"Kimi Enterprise"}]," provides enterprise-grade data privacy and member management, with complete separation between personal and organization accounts. Visit the pricing page and select “Get Kimi Enterprise” to subscribe for your team."]}],"\n"]}]
+
+64:["$","h3","h3-12",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Full Benchmark Table","position":{"start":{"line":418,"column":5,"offset":28505},"end":{"line":418,"column":25,"offset":28525}}}],"position":{"start":{"line":418,"column":1,"offset":28501},"end":{"line":418,"column":25,"offset":28525}}},"id":"full-benchmark-table","children":"Full Benchmark Table"}]
+77:T4364,
+{"options":{"variant":"sheet","modelColumnAlignment":"edges"},"data": [
+  {
+    "benchmark": "DeepSWE",
+    "type": "Coding",
+    "comment": "Kimi Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "67.5" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "70.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "73.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "59.0" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "67.0" },
+      { "model": "GLM-5.2\n(max)", "value": "46.2" }
+    ]
+  },
+  {
+    "benchmark": "Program Bench",
+    "type": "Coding",
+    "comment": "Kimi Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "77.8" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "76.8" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "77.6" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "71.9" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "70.8" },
+      { "model": "GLM-5.2\n(max)", "value": "63.7" }
+    ]
+  },
+  {
+    "benchmark": "Terminal Bench 2.1",
+    "type": "Coding",
+    "comment": "Kimi Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "88.3" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "84.6" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "88.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "84.6" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "83.4" },
+      { "model": "GLM-5.2\n(max)", "value": "82.7" }
+    ]
+  },
+  {
+    "benchmark": "FrontierSWE",
+    "type": "Coding",
+    "comment": "Dominance as of 26/7/16 · Kimi Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "81.2" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "86.6" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "71.3" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "66.7" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "64.9" },
+      { "model": "GLM-5.2\n(max)", "value": "67.3" }
+    ]
+  },
+  {
+    "benchmark": "SWE Marathon",
+    "type": "Coding",
+    "comment": "Claude Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "42.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "35.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "39.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "40.0" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "14.0" },
+      { "model": "GLM-5.2\n(max)", "value": "13.0" }
+    ]
+  },
+  {
+    "benchmark": "PostTrain Bench",
+    "type": "Coding",
+    "comment": "Claude Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "36.6" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "41.4" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "34.6" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "34.1" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "28.4" },
+      { "model": "GLM-5.2\n(max)", "value": "34.3" }
+    ]
+  },
+  {
+    "benchmark": "MLS Bench",
+    "type": "Coding",
+    "comment": "Kimi Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "48.3" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "49.9" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "46.2" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "42.8" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "35.5" },
+      { "model": "GLM-5.2\n(max)", "value": "40.4" }
+    ]
+  },
+  {
+    "benchmark": "Kimi Code Bench 2.0 (Internal)",
+    "type": "Coding",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "72.9" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "76.9" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "64.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "71.7" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "69.0" },
+      { "model": "GLM-5.2\n(max)", "value": "64.2" }
+    ]
+  },
+  {
+    "benchmark": "GDPval-AA v2 (Elo-score)",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "1668" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "1760" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "1748" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "1600" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "1494" },
+      { "model": "GLM-5.2\n(max)", "value": "1514" }
+    ]
+  },
+  {
+    "benchmark": "BrowseComp",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "91.2" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "88.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "90.4" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "84.3" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "84.4" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "DeepSearchQA (f1-score)",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "95.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "94.2" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "null" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "93.1" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "null" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "Toolathlon-Verified",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "73.2" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "77.9" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "74.9" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "76.2" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "73.5" },
+      { "model": "GLM-5.2\n(max)", "value": "59.9" }
+    ]
+  },
+  {
+    "benchmark": "MCP Atlas",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "84.2" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "84.7" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "83.6" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "83.6" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "82.8" },
+      { "model": "GLM-5.2\n(max)", "value": "82.6" }
+    ]
+  },
+  {
+    "benchmark": "Automation Bench",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "30.8" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "29.1" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "29.7" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "27.2" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "22.7" },
+      { "model": "GLM-5.2\n(max)", "value": "12.9" }
+    ]
+  },
+  {
+    "benchmark": "Job Bench",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "52.9" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "57.4" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "46.5" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "48.4" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "38.3" },
+      { "model": "GLM-5.2\n(max)", "value": "43.4" }
+    ]
+  },
+  {
+    "benchmark": "AA-Briefcase (Elo-score)",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "1548" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "1583" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "1495" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "1354" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "1158" },
+      { "model": "GLM-5.2\n(max)", "value": "1260" }
+    ]
+  },
+  {
+    "benchmark": "APEX-Agents",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "41.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "43.3" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "39.9" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "39.4" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "38.5" },
+      { "model": "GLM-5.2\n(max)", "value": "35.6" }
+    ]
+  },
+  {
+    "benchmark": "Office QA Pro",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "63.3" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "69.9*" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "63.2*" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "63.9*" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "60.9*" },
+      { "model": "GLM-5.2\n(max)", "value": "41.4" }
+    ]
+  },
+  {
+    "benchmark": "SpreadsheetBench 2",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "34.8" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "34.7*" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "32.4*" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "31.55*" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "29.05*" },
+      { "model": "GLM-5.2\n(max)", "value": "28.12" }
+    ]
+  },
+  {
+    "benchmark": "DECK-Bench (Internal)",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "73.5" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "73.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "74.7" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "66.9" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "68.2" },
+      { "model": "GLM-5.2\n(max)", "value": "68.6" }
+    ]
+  },
+  {
+    "benchmark": "GPQA-Diamond",
+    "type": "Reasoning & Knowledge",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "93.5" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "92.6" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "94.1" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "91.0" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "93.5" },
+      { "model": "GLM-5.2\n(max)", "value": "91.2" }
+    ]
+  },
+  {
+    "benchmark": "HLE-Full",
+    "type": "Reasoning & Knowledge",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "43.5" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "53.3" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "44.5" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "49.8*" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "41.4*" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "HLE-Full w/ tools",
+    "type": "Reasoning & Knowledge",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "56.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "63.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "58.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "57.9*" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "52.2*" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "MMMU-Pro",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "81.6" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "81.2" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "83.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "78.9" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "81.2" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "MMMU-Pro w/ python",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "83.4" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "86.5" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "84.6" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "82.7" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "83.2" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "CharXiv (RQ)",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "84.8" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "88.9" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "84.6" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "80.5" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "84.1" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "CharXiv (RQ) w/ python",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "91.3" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "93.5" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "89.1" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "89.9" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "89.0" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "MathVision",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "94.3" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "94.8" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "95.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "86.7" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "92.2" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "MathVision w/ python",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "97.8" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "98.6" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "97.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "97.1" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "96.8" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "BabyVision w/ python",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "85.7" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "90.5" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "88.9" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "81.2" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "83.6" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "ZeroBench_main (pass@5)",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "23.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "23.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "17.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "17.0" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "22.0" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "ZeroBench_main w/ python (pass@5)",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "41.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "46.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "35.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "34.0" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "41.0" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "WorldVQA ForceAnswer",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "51.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "56.7" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "41.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "39.1" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "38.5" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "OmniDocBench",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "91.1" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "89.8" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "85.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "87.9" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "89.4" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "PerceptionBench",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "58.5" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "57.2" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "59.7" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "47.2" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "55.8" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  }
+]}
+
+78:T4364,
+{"options":{"variant":"sheet","modelColumnAlignment":"edges"},"data": [
+  {
+    "benchmark": "DeepSWE",
+    "type": "Coding",
+    "comment": "Kimi Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "67.5" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "70.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "73.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "59.0" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "67.0" },
+      { "model": "GLM-5.2\n(max)", "value": "46.2" }
+    ]
+  },
+  {
+    "benchmark": "Program Bench",
+    "type": "Coding",
+    "comment": "Kimi Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "77.8" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "76.8" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "77.6" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "71.9" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "70.8" },
+      { "model": "GLM-5.2\n(max)", "value": "63.7" }
+    ]
+  },
+  {
+    "benchmark": "Terminal Bench 2.1",
+    "type": "Coding",
+    "comment": "Kimi Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "88.3" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "84.6" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "88.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "84.6" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "83.4" },
+      { "model": "GLM-5.2\n(max)", "value": "82.7" }
+    ]
+  },
+  {
+    "benchmark": "FrontierSWE",
+    "type": "Coding",
+    "comment": "Dominance as of 26/7/16 · Kimi Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "81.2" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "86.6" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "71.3" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "66.7" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "64.9" },
+      { "model": "GLM-5.2\n(max)", "value": "67.3" }
+    ]
+  },
+  {
+    "benchmark": "SWE Marathon",
+    "type": "Coding",
+    "comment": "Claude Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "42.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "35.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "39.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "40.0" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "14.0" },
+      { "model": "GLM-5.2\n(max)", "value": "13.0" }
+    ]
+  },
+  {
+    "benchmark": "PostTrain Bench",
+    "type": "Coding",
+    "comment": "Claude Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "36.6" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "41.4" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "34.6" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "34.1" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "28.4" },
+      { "model": "GLM-5.2\n(max)", "value": "34.3" }
+    ]
+  },
+  {
+    "benchmark": "MLS Bench",
+    "type": "Coding",
+    "comment": "Kimi Code",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "48.3" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "49.9" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "46.2" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "42.8" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "35.5" },
+      { "model": "GLM-5.2\n(max)", "value": "40.4" }
+    ]
+  },
+  {
+    "benchmark": "Kimi Code Bench 2.0 (Internal)",
+    "type": "Coding",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "72.9" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "76.9" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "64.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "71.7" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "69.0" },
+      { "model": "GLM-5.2\n(max)", "value": "64.2" }
+    ]
+  },
+  {
+    "benchmark": "GDPval-AA v2 (Elo-score)",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "1668" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "1760" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "1748" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "1600" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "1494" },
+      { "model": "GLM-5.2\n(max)", "value": "1514" }
+    ]
+  },
+  {
+    "benchmark": "BrowseComp",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "91.2" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "88.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "90.4" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "84.3" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "84.4" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "DeepSearchQA (f1-score)",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "95.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "94.2" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "null" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "93.1" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "null" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "Toolathlon-Verified",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "73.2" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "77.9" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "74.9" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "76.2" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "73.5" },
+      { "model": "GLM-5.2\n(max)", "value": "59.9" }
+    ]
+  },
+  {
+    "benchmark": "MCP Atlas",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "84.2" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "84.7" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "83.6" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "83.6" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "82.8" },
+      { "model": "GLM-5.2\n(max)", "value": "82.6" }
+    ]
+  },
+  {
+    "benchmark": "Automation Bench",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "30.8" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "29.1" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "29.7" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "27.2" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "22.7" },
+      { "model": "GLM-5.2\n(max)", "value": "12.9" }
+    ]
+  },
+  {
+    "benchmark": "Job Bench",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "52.9" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "57.4" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "46.5" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "48.4" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "38.3" },
+      { "model": "GLM-5.2\n(max)", "value": "43.4" }
+    ]
+  },
+  {
+    "benchmark": "AA-Briefcase (Elo-score)",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "1548" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "1583" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "1495" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "1354" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "1158" },
+      { "model": "GLM-5.2\n(max)", "value": "1260" }
+    ]
+  },
+  {
+    "benchmark": "APEX-Agents",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "41.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "43.3" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "39.9" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "39.4" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "38.5" },
+      { "model": "GLM-5.2\n(max)", "value": "35.6" }
+    ]
+  },
+  {
+    "benchmark": "Office QA Pro",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "63.3" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "69.9*" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "63.2*" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "63.9*" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "60.9*" },
+      { "model": "GLM-5.2\n(max)", "value": "41.4" }
+    ]
+  },
+  {
+    "benchmark": "SpreadsheetBench 2",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "34.8" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "34.7*" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "32.4*" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "31.55*" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "29.05*" },
+      { "model": "GLM-5.2\n(max)", "value": "28.12" }
+    ]
+  },
+  {
+    "benchmark": "DECK-Bench (Internal)",
+    "type": "Agentic",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "73.5" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "73.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "74.7" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "66.9" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "68.2" },
+      { "model": "GLM-5.2\n(max)", "value": "68.6" }
+    ]
+  },
+  {
+    "benchmark": "GPQA-Diamond",
+    "type": "Reasoning & Knowledge",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "93.5" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "92.6" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "94.1" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "91.0" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "93.5" },
+      { "model": "GLM-5.2\n(max)", "value": "91.2" }
+    ]
+  },
+  {
+    "benchmark": "HLE-Full",
+    "type": "Reasoning & Knowledge",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "43.5" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "53.3" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "44.5" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "49.8*" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "41.4*" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "HLE-Full w/ tools",
+    "type": "Reasoning & Knowledge",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "56.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "63.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "58.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "57.9*" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "52.2*" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "MMMU-Pro",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "81.6" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "81.2" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "83.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "78.9" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "81.2" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "MMMU-Pro w/ python",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "83.4" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "86.5" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "84.6" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "82.7" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "83.2" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "CharXiv (RQ)",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "84.8" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "88.9" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "84.6" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "80.5" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "84.1" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "CharXiv (RQ) w/ python",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "91.3" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "93.5" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "89.1" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "89.9" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "89.0" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "MathVision",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "94.3" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "94.8" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "95.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "86.7" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "92.2" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "MathVision w/ python",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "97.8" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "98.6" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "97.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "97.1" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "96.8" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "BabyVision w/ python",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "85.7" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "90.5" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "88.9" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "81.2" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "83.6" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "ZeroBench_main (pass@5)",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "23.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "23.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "17.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "17.0" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "22.0" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "ZeroBench_main w/ python (pass@5)",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "41.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "46.0" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "35.0" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "34.0" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "41.0" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "WorldVQA ForceAnswer",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "51.0" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "56.7" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "41.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "39.1" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "38.5" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "OmniDocBench",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "91.1" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "89.8" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "85.8" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "87.9" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "89.4" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  },
+  {
+    "benchmark": "PerceptionBench",
+    "type": "Vision",
+    "comment": "",
+    "metric": "",
+    "scores": [
+      { "model": "Kimi K3\n(max)", "value": "58.5" },
+      { "model": "Claude Fable 5\n(max, with fallback)", "value": "57.2" },
+      { "model": "GPT 5.6 Sol\n(max)", "value": "59.7" },
+      { "model": "Claude Opus 4.8\n(max)", "value": "47.2" },
+      { "model": "GPT 5.5\n(xhigh)", "value": "55.8" },
+      { "model": "GLM-5.2\n(max)", "value": "null" }
+    ]
+  }
+]}
+
+65:["$","$L71","pre-13,code-0",{"className":"language-benchmarkTable","node":{"type":"element","tagName":"code","properties":{"className":["language-benchmarkTable"]},"children":[{"type":"text","value":"$77"}],"position":{"start":{"line":420,"column":1,"offset":28527},"end":{"line":913,"column":4,"offset":45799}}},"children":"$78","frontmatter":"$26:props:children:1:props:frontmatter"}]
+66:["$","h2","h2-4",{"node":{"type":"element","tagName":"h2","properties":{},"children":[{"type":"text","value":"Footnotes","position":{"start":{"line":915,"column":4,"offset":45804},"end":{"line":915,"column":13,"offset":45813}}}],"position":{"start":{"line":915,"column":1,"offset":45801},"end":{"line":915,"column":13,"offset":45813}}},"id":"footnotes","children":"Footnotes"}]
+67:["$","p","p-30",{"children":"All Kimi K3 results reported below are obtained with the reasoning effort set to 'max', setting temperature = 1.0 and top-p = 1.0. Depending on the benchmark, each model is evaluated under one of three agentic harnesses — Kimi Code, Claude Code, or Codex — as specified in the notes below."}]
+68:["$","h3","h3-13",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Coding benchmarks","position":{"start":{"line":919,"column":5,"offset":46110},"end":{"line":919,"column":22,"offset":46127}}}],"position":{"start":{"line":919,"column":1,"offset":46106},"end":{"line":919,"column":22,"offset":46127}}},"id":"coding-benchmarks","children":"Coding benchmarks"}]
+
+69:["$","ol","ol-0",{"children":["\n",["$","li","li-0",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"DeepSWE."}]," Kimi K3 is evaluated with the Kimi Code harness. The GLM-5.2 score is taken from the GLM-5.2 release blog (",["$","$L72","a-0",{"href":"https://z.ai/blog/glm-5.2","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://z.ai/blog/glm-5.2"}],"); all remaining scores are from the official DeepSWE leaderboard (",["$","$L72","a-1",{"href":"https://deepswe.datacurve.ai/","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://deepswe.datacurve.ai/"}],"), under which Kimi K3 attains 67.3 with the mini-SWE-agent harness. We report the DeepSWE v1.1 tasks."]}],"\n",["$","li","li-1",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"Terminal-Bench 2.1."}]," Kimi K3 is evaluated with the Kimi Code harness. For all other models, we report the best score across harnesses: GLM-5.2 with Claude Code (",["$","$L72","a-0",{"href":"https://z.ai/blog/glm-5.2","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://z.ai/blog/glm-5.2"}],"); Claude Opus 4.8 and Claude Fable 5 with Terminus 2 (",["$","$L72","a-1",{"href":"https://artificialanalysis.ai/evaluations/terminalbench-v2-1","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://artificialanalysis.ai/evaluations/terminalbench-v2-1"}],"); GPT 5.5 and GPT 5.6 Sol with Codex (",["$","$L72","a-2",{"href":"https://openai.com/index/previewing-gpt-5-6-sol/","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://openai.com/index/previewing-gpt-5-6-sol/"}],")."]}],"\n",["$","li","li-2",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"Program Bench."}]," Kimi K3 is evaluated with the Kimi Code harness. The GLM-5.2 score is from ",["$","$L72","a-0",{"href":"https://z.ai/blog/glm-5.2","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://z.ai/blog/glm-5.2"}],"; all other scores are from ",["$","$L72","a-1",{"href":"https://www.vals.ai/benchmarks/programbench","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://www.vals.ai/benchmarks/programbench"}],"."]}],"\n",["$","li","li-3",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"SWE Marathon."}]," Kimi K3, Claude Opus 4.8, and Claude Fable 5 are evaluated with the Claude Code harness; GPT-5.6 Sol is evaluated with the Codex harness. The GLM-5.2 score is from ",["$","$L72","a-0",{"href":"https://z.ai/blog/glm-5.2","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://z.ai/blog/glm-5.2"}],". Our evaluation is based on an H20-calibrated branch of the official v1.1 tasks (",["$","$L72","a-1",{"href":"https://www.swe-marathon.org/","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://www.swe-marathon.org/"}],"): the Docker images, performance gates, and reference oracles for the GPU tasks have been recalibrated for H20, while the correctness and anti-cheat validators remain unchanged. Additionally, Claude Fable 5 hit fallbacks on 35% of the tasks in our evaluation, which may have negatively impacted its measured performance."]}],"\n",["$","li","li-4",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"FrontierSWE."}]," Kimi K3 is evaluated with the Kimi Code harness and GPT-5.6 Sol with the Codex harness; all other results are from ",["$","$L72","a-0",{"href":"https://www.frontierswe.com/","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://www.frontierswe.com/"}],". Dominance scores are recomputed from the raw scores using the official evaluation script and are current as of July 16, 2026."]}],"\n","$L79","\n","$L7a","\n","$L7b","\n"]}]
+
+6a:["$","h3","h3-14",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Productivity and agentic benchmarks","position":{"start":{"line":930,"column":5,"offset":49078},"end":{"line":930,"column":40,"offset":49113}}}],"position":{"start":{"line":930,"column":1,"offset":49074},"end":{"line":930,"column":40,"offset":49113}}},"id":"productivity-and-agentic-benchmarks","children":"Productivity and agentic benchmarks"}]
+
+6b:["$","ol","ol-1",{"children":["\n",["$","li","li-0",{"children":"For OfficeQA Pro, each test case provides the agent with the entire PDF corpus, with all PDFs rendered as images and no machine-readable text available."}],"\n",["$","li","li-1",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"OfficeQA Pro and SpreadsheetBench 2."}]," Kimi K3, GLM-5.2, Claude Opus 4.8, and Claude Fable 5 are evaluated with the Claude Code harness; GPT 5.5 and GPT 5.6 Sol are evaluated with the Codex harness."]}],"\n",["$","li","li-2",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"MCP Atlas."}]," All models are evaluated on the 500-task public subset with a 100-turn limit, using Gemini 3.1 Pro as the judge."]}],"\n",["$","li","li-3",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"AutomationBench."}]," All models are evaluated on the 600-task public subset, following the official GitHub setup in all other respects."]}],"\n",["$","li","li-4",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"BrowseComp."}]," We adopt the context-compaction strategy used in the Claude model cards, triggered at 300K tokens. When evaluated with a 1M-token context window and no context management, Kimi K3 achieves a score of 90.4. The results of Claude Fable 5, Claude Opus 4.8, GPT 5.6 Sol, and GPT 5.5 are cited from ",["$","$L72","a-0",{"href":"https://www.anthropic.com/news/claude-fable-5-mythos-5","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://www.anthropic.com/news/claude-fable-5-mythos-5"}]," and ",["$","$L72","a-1",{"href":"https://openai.com/index/gpt-5-6/","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://openai.com/index/gpt-5-6/"}],"."]}],"\n",["$","li","li-5",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"GDPval-AA, AA-Briefcase, and APEX-Agents"}]," scores are cited from ",["$","$L72","a-0",{"href":"https://artificialanalysis.ai/","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://artificialanalysis.ai/"}],"."]}],"\n"]}]
+
+6c:["$","h3","h3-15",{"node":{"type":"element","tagName":"h3","properties":{},"children":[{"type":"text","value":"Multimodal benchmarks","position":{"start":{"line":939,"column":5,"offset":50265},"end":{"line":939,"column":26,"offset":50286}}}],"position":{"start":{"line":939,"column":1,"offset":50261},"end":{"line":939,"column":26,"offset":50286}}},"id":"multimodal-benchmarks","children":"Multimodal benchmarks"}]
+6d:["$","ol","ol-2",{"children":["\n",["$","li","li-0",{"children":"Except for ZeroBench, which follows the official setting and is run five times, all multimodal scores are averaged over three runs. MMMU-Pro is evaluated following the official protocol, preserving the original input order and prepending images to the text input."}],"\n",["$","li","li-1",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"PerceptionBench."}]," PerceptionBench (",["$","$L72","a-0",{"href":"https://www.kimi.com/blog/perception-bench","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://www.kimi.com/blog/perception-bench"}],") is a benchmark that focuses on atomic visual perception capabilities."]}],"\n"]}]
+6e:["$","h2","h2-5",{"node":{"type":"element","tagName":"h2","properties":{},"children":[{"type":"text","value":"Limitations","position":{"start":{"line":944,"column":4,"offset":50716},"end":{"line":944,"column":15,"offset":50727}}}],"position":{"start":{"line":944,"column":1,"offset":50713},"end":{"line":944,"column":15,"offset":50727}}},"id":"limitations","children":"Limitations"}]
+
+6f:["$","ol","ol-3",{"children":["\n",["$","li","li-0",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"Sensitivity to thinking history."}]," K3 was trained in the preserved thinking history mode. If the agent harness fails to pass back all the historical thinking content as required, or if an ongoing session with another model is switched over to K3, generation quality may become highly unstable. We recommend using a harness with verified compatibility, such as Kimi Code, and avoiding switching to K3 in the middle of a session."]}],"\n",["$","li","li-1",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"Excessive proactiveness."}]," K3's training places particular emphasis on long-horizon, challenging tasks. As a result, when it encounters minor issues or ambiguous user intent during task execution, it may make unexpected decisions on the user's behalf. If your application requires the agent to operate within well-defined boundaries and refrain from excessive improvisation, please impose more explicit behavioral constraints on K3 in the system prompt or in ",["$","$L71","code-0",{"node":{"type":"element","tagName":"code","properties":{},"children":[{"type":"text","value":"AGENTS.md","position":{"start":{"line":947,"column":465,"offset":51626},"end":{"line":947,"column":476,"offset":51637}}}],"position":{"start":{"line":947,"column":465,"offset":51626},"end":{"line":947,"column":476,"offset":51637}}},"children":"AGENTS.md","frontmatter":"$26:props:children:1:props:frontmatter"}],"."]}],"\n",["$","li","li-2",{"children":"Despite being a highly competitive model overall, K3 nonetheless exhibits a noticeable gap in user experience compared with Claude Fable 5 and GPT 5.6 Sol."}],"\n"]}]
+
+70:["$","$L7c",null,{"items":[{"level":2,"text":"An Open 3T-Class Model","slug":"an-open-3t-class-model"},{"level":2,"text":"Coding","slug":"coding"},{"level":3,"text":"Kernel Optimization","slug":"kernel-optimization"},{"level":3,"text":"GPU Compiler Development","slug":"gpu-compiler-development"},{"level":3,"text":"Game Dev and Digital Creation","slug":"game-dev-and-digital-creation"},{"level":3,"text":"Chip Design","slug":"chip-design"},{"level":3,"text":"Coding for Research","slug":"coding-for-research"},{"level":2,"text":"Knowledge Work","slug":"knowledge-work"},{"level":3,"text":"Research with Interactive Visualization","slug":"research-with-interactive-visualization"},{"level":3,"text":"Case 1: Interactive 42 years of AI ASIC industry research website","slug":"case-1-interactive-42-years-of-ai-asic-industry-research-website"},{"level":3,"text":"Case 2: Fusion Industry Research","slug":"case-2-fusion-industry-research"},{"level":3,"text":"Case 3: GWTC-5 Gravitational-wave Analysis","slug":"case-3-gwtc-5-gravitational-wave-analysis"},{"level":3,"text":"Widgets and Dashboard","slug":"widgets-and-dashboard"},{"level":3,"text":"Video Editing","slug":"video-editing"},{"level":3,"text":"Architecture and Infrastructure","slug":"architecture-and-infrastructure"},{"level":2,"text":"Availability","slug":"availability"},{"level":3,"text":"Full Benchmark Table","slug":"full-benchmark-table"},{"level":2,"text":"Footnotes","slug":"footnotes"},{"level":3,"text":"Coding benchmarks","slug":"coding-benchmarks"},{"level":3,"text":"Productivity and agentic benchmarks","slug":"productivity-and-agentic-benchmarks"},{"level":3,"text":"Multimodal benchmarks","slug":"multimodal-benchmarks"},{"level":2,"text":"Limitations","slug":"limitations"}],"variant":"x3"}]
+
+79:["$","li","li-5",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"PostTrain Bench."}]," Scores for GLM-5.2, GPT-5.5, and Claude Opus 4.8 are adopted from the official PostTrainBench (",["$","$L72","a-0",{"href":"https://posttrainbench.com/","pageType":"article_page","moduleId":"article_content","relatedFeature":"$undefined","children":"https://posttrainbench.com/"}],") results. Kimi K3, Claude Fable 5, and GPT-5.6 Sol are evaluated with the official Harbor implementation at maximum reasoning effort, averaged over three runs on H20 GPU (instead of H100 in the official setting) — Kimi K3 and Claude Fable 5 with the Claude Code harness, and GPT-5.6 Sol with the Codex harness."]}]
+7a:["$","li","li-6",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"MLS Bench Lite."}]," Kimi K3 is evaluated with the Kimi Code harness; GLM-5.2 and the Claude models with the Claude Code harness; GPT-5.5 and GPT-5.6 Sol with the Codex harness."]}]
+7b:["$","li","li-7",{"children":[["$","strong","strong-0",{"className":"font-semibold text-(--Labels-Primary)","children":"KCB 2.0."}]," Kimi K3 is evaluated with both the Kimi Code and Claude Code harnesses; GLM-5.2, Claude Opus 4.8, and Claude Fable 5 with the Claude Code harness; GPT-5.5 and GPT-5.6 Sol with the Codex harness. All models are evaluated at maximum reasoning effort, except GPT-5.5, which uses the \"xhigh\" setting. We also note that on this in-house benchmark, 10% of the tasks entered GPT-5.6 Sol's cyber guard."]}]
+
+7e:I[498849,["/landing-ui/assets/_next/static/chunks/103e58688c9c6712.js","/landing-ui/assets/_next/static/chunks/b8dc284db8de2a86.js","/landing-ui/assets/_next/static/chunks/2a5ca3c24aa74afb.js","/landing-ui/assets/_next/static/chunks/8bdea6740ecce48c.js","/landing-ui/assets/_next/static/chunks/e6be649559f172ea.js","/landing-ui/assets/_next/static/chunks/7a41730e72f0a645.js","/landing-ui/assets/_next/static/chunks/eb75bdfb46eab793.js","/landing-ui/assets/_next/static/chunks/4dd94edc8284659f.js","/landing-ui/assets/_next/static/chunks/47133108238fc8dd.js","/landing-ui/assets/_next/static/chunks/d80d54f73040ac75.js","/landing-ui/assets/_next/static/chunks/64db28daef02d1c4.js","/landing-ui/assets/_next/static/chunks/4e03cdebef3937f0.js","/landing-ui/assets/_next/static/chunks/354fad271115dde1.js","/landing-ui/assets/_next/static/chunks/2c60749d8200a370.js","/landing-ui/assets/_next/static/chunks/af3cb94511be94c0.js","/landing-ui/assets/_next/static/chunks/3338d7a8f5936af9.js","/landing-ui/assets/_next/static/chunks/06ebe1d0c49e5af4.js","/landing-ui/assets/_next/static/chunks/e06adf8e9c6d0a83.js","/landing-ui/assets/_next/static/chunks/6f3b76a0701a760f.js","/landing-ui/assets/_next/static/chunks/bae22112c9692282.js"],"LogosProvider"]
+7f:I[586885,["/landing-ui/assets/_next/static/chunks/103e58688c9c6712.js","/landing-ui/assets/_next/static/chunks/b8dc284db8de2a86.js","/landing-ui/assets/_next/static/chunks/2a5ca3c24aa74afb.js","/landing-ui/assets/_next/static/chunks/8bdea6740ecce48c.js","/landing-ui/assets/_next/static/chunks/e6be649559f172ea.js","/landing-ui/assets/_next/static/chunks/7a41730e72f0a645.js","/landing-ui/assets/_next/static/chunks/eb75bdfb46eab793.js","/landing-ui/assets/_next/static/chunks/4dd94edc8284659f.js","/landing-ui/assets/_next/static/chunks/47133108238fc8dd.js","/landing-ui/assets/_next/static/chunks/d80d54f73040ac75.js","/landing-ui/assets/_next/static/chunks/64db28daef02d1c4.js","/landing-ui/assets/_next/static/chunks/4e03cdebef3937f0.js","/landing-ui/assets/_next/static/chunks/354fad271115dde1.js","/landing-ui/assets/_next/static/chunks/2c60749d8200a370.js","/landing-ui/assets/_next/static/chunks/af3cb94511be94c0.js","/landing-ui/assets/_next/static/chunks/3338d7a8f5936af9.js","/landing-ui/assets/_next/static/chunks/06ebe1d0c49e5af4.js","/landing-ui/assets/_next/static/chunks/e06adf8e9c6d0a83.js","/landing-ui/assets/_next/static/chunks/6f3b76a0701a760f.js","/landing-ui/assets/_next/static/chunks/bae22112c9692282.js"],"default"]
+:HL["https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;500;600;700;900&display=swap","style"]
+7d:T45d,
+          (function () {
+            var root = document.documentElement;
+            var parseCustomThemeSetting = function(a){if(!a)return null;let b=a.trim();try{let a=JSON.parse(b);"string"==typeof a&&(b=a.trim())}catch{}return"system"===b||"dark"===b||"light"===b?b:null};
+            var customTheme = null;
+            try {
+              customTheme = parseCustomThemeSetting(
+                window.localStorage.getItem('CUSTOM_THEME')
+              );
+            } catch (e) {}
+            var prefersDark;
+            if (customTheme === 'dark' || customTheme === 'light') {
+              prefersDark = customTheme === 'dark';
+            } else {
+              prefersDark = false;
+              try {
+                prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+              } catch (e) {}
+              if (window.INJECT_ENV && window.INJECT_ENV.theme === 'dark') {
+                prefersDark = true;
+              }
+            }
+            root.classList.remove('dark', 'light');
+            root.classList.add(prefersDark ? 'dark' : 'light');
+          })();
+        
+15:["$","html",null,{"lang":"en","suppressHydrationWarning":true,"children":[["$","head",null,{"children":[["$","meta",null,{"name":"googlebot","content":"notranslate"}],["$","meta",null,{"name":"msvalidate.01","content":"38E0A3C40C0983D8FED5BD0B59E78653"}],null,["$","meta",null,{"name":"sogou_site_verification","content":"K4KQFuej81"}],["$","script",null,{"id":"oversea-bootstrap","suppressHydrationWarning":true,"dangerouslySetInnerHTML":{"__html":"window.OVERSEA = true;"}}],["$","link",null,{"href":"https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;500;600;700;900&display=swap","rel":"stylesheet"}],[["$","script",null,{"async":true,"src":"https://www.googletagmanager.com/gtag/js?id=G-YXD8W70SZP"}],["$","script",null,{"id":"ga-gtag-init","suppressHydrationWarning":true,"dangerouslySetInnerHTML":{"__html":"window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', 'G-YXD8W70SZP');"}}],["$","script",null,{"id":"gtm-init","suppressHydrationWarning":true,"dangerouslySetInnerHTML":{"__html":"(function(w,d,s,l,i){\n  w[l]=w[l]||[];\n  w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'});\n  var f=d.getElementsByTagName(s)[0],\n      j=d.createElement(s),\n      dl=l!='dataLayer'?'&l='+l:'';\n  j.async=true;\n  j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;\n  f.parentNode.insertBefore(j,f);\n})(window,document,'script','dataLayer','GTM-NT26Q3C9');"}}],null],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$7d"}}]]}],["$","$L7e",null,{"children":["$","body",null,{"className":"lora_f1bd61eb-module__nWyKSa__variable antialiased","children":["$","$L7f",null,{"isGeoOverSea":true,"mainAppOrigin":"https://www.kimi.ai","platformOrigin":"https://platform.kimi.ai","siteOrigin":"https://www.kimi.ai","pinnedSiteOrigin":null,"headerNavigation":{"navKey":"landing-header-global","items":[{"itemKey":"products","kind":"group","placement":"nav","title":"Products","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/products/"},"openInNewTab":false,"children":[{"itemKey":"kimi","kind":"link","placement":"nav","title":"Kimi","description":"All-in-one agentic AI workspace","tag":"","icon":"KimiIcon","target":{"kind":"internalRoute","path":"/"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-work","kind":"link","placement":"nav","title":"Kimi Work","description":"AI desktop agent for knowledge workers","tag":"","icon":"KimiWorkIcon","target":{"kind":"internalRoute","path":"/products/kimi-work"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-code","kind":"link","placement":"nav","title":"Kimi Code","description":"AI code agent for terminal & IDE","tag":"","icon":"CodeIcon","target":{"kind":"internalRoute","path":"/code"},"openInNewTab":true,"children":[]},{"itemKey":"webbridge","kind":"link","placement":"nav","title":"Kimi Browser Extension","description":"A browser extension for AI agents","tag":"","icon":"WebBridgeIcon","target":{"kind":"internalRoute","path":"/products/kimi-webbridge"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-platform","kind":"link","placement":"nav","title":"Kimi Platform","description":"Access the latest Kimi models","tag":"","icon":"KimiPlatformIcon","target":{"kind":"externalUrl","url":"https://platform.kimi.ai/"},"openInNewTab":true,"children":[]}]},{"itemKey":"features","kind":"group","placement":"nav","title":"Features","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/features/"},"openInNewTab":false,"children":[{"itemKey":"slides","kind":"link","placement":"nav","title":"Slides","description":"AI presentation maker","tag":"","icon":"SlidesIcon","target":{"kind":"internalRoute","path":"/features/slides"},"openInNewTab":false,"children":[]},{"itemKey":"websites","kind":"link","placement":"nav","title":"Websites","description":"AI website builder","tag":"","icon":"WebsitesIcon","target":{"kind":"internalRoute","path":"/features/websites"},"openInNewTab":false,"children":[]},{"itemKey":"deep-search","kind":"link","placement":"nav","title":"Deep Research","description":"Get thorough & multi-format reports","tag":"","icon":"DeepSearchIcon","target":{"kind":"internalRoute","path":"/features/deep-research"},"openInNewTab":false,"children":[]},{"itemKey":"sheets","kind":"link","placement":"nav","title":"Sheets","description":"Build Excel formulas, pivots & charts","tag":"","icon":"SheetsIcon","target":{"kind":"internalRoute","path":"/features/sheets"},"openInNewTab":false,"children":[]},{"itemKey":"docs","kind":"link","placement":"nav","title":"Docs","description":"Create, convert & review documents","tag":"","icon":"DocumentsIcon","target":{"kind":"internalRoute","path":"/features/docs"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-claw","kind":"link","placement":"nav","title":"Kimi Claw","description":"Deploy 24/7 AI agents in one click","tag":"","icon":"ClawIcon","target":{"kind":"internalRoute","path":"/resources/kimi-claw-introduction"},"openInNewTab":false,"children":[]}]},{"itemKey":"research","kind":"group","placement":"nav","title":"Research","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/blog/"},"openInNewTab":false,"children":[{"itemKey":"kimi-k3","kind":"link","placement":"nav","title":"Kimi K3","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/blog/kimi-k3"},"openInNewTab":false,"children":[]},{"itemKey":"perception-bench","kind":"link","placement":"nav","title":"PerceptionBench","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/blog/perception-bench"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-k2-6","kind":"link","placement":"nav","title":"Kimi K2.6","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/blog/kimi-k2-6"},"openInNewTab":false,"children":[]},{"itemKey":"agent-swarm","kind":"link","placement":"nav","title":"Agent Swarm","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/blog/agent-swarm"},"openInNewTab":false,"children":[]},{"itemKey":"worldvqa","kind":"link","placement":"nav","title":"WorldVQA","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/blog/worldvqa"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-k2-5","kind":"link","placement":"nav","title":"Kimi K2.5","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/blog/kimi-k2-5"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-vendor-verifier","kind":"link","placement":"nav","title":"Kimi Vendor Verifier","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/blog/kimi-vendor-verifier"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-k2-thinking","kind":"link","placement":"nav","title":"Kimi K2 Thinking","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/blog/kimi-k2-thinking"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-k2","kind":"link","placement":"nav","title":"Kimi K2","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/blog/kimi-k2"},"openInNewTab":false,"children":[]}]},{"itemKey":"resources","kind":"group","placement":"nav","title":"Resources","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/"},"openInNewTab":false,"children":[{"itemKey":"kimi-code-introduction","kind":"link","placement":"nav","title":"Kimi Code Introduction","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/kimi-code-introduction"},"openInNewTab":false,"children":[]},{"itemKey":"parallel-agent","kind":"link","placement":"nav","title":"Parallel Agent","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/parallel-agent"},"openInNewTab":false,"children":[]},{"itemKey":"multi-agent","kind":"link","placement":"nav","title":"Multi Agent","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/multi-agent"},"openInNewTab":false,"children":[]},{"itemKey":"hermes-agent","kind":"link","placement":"nav","title":"Hermes Agent Overview","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/hermes-agent"},"openInNewTab":false,"children":[]},{"itemKey":"hermes-agent-api-integration","kind":"link","placement":"nav","title":"Hermes API Integration","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/hermes-agent-api-integration"},"openInNewTab":false,"children":[]},{"itemKey":"openclaw-saas","kind":"link","placement":"nav","title":"OpenClaw SaaS","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/openclaw-saas"},"openInNewTab":false,"children":[]},{"itemKey":"how-to-install-openclaw-on-mac","kind":"link","placement":"nav","title":"How to Install OpenClaw on Mac","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/how-to-install-openclaw-on-mac"},"openInNewTab":false,"children":[]},{"itemKey":"best-free-ai-tools-for-excel","kind":"link","placement":"nav","title":"AI Tools for Excel","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/best-free-ai-tools-for-excel"},"openInNewTab":false,"children":[]},{"itemKey":"what-is-vibe-coding","kind":"link","placement":"nav","title":"Vibe Coding Guide","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/what-is-vibe-coding"},"openInNewTab":false,"children":[]},{"itemKey":"how-to-vibe-code","kind":"link","placement":"nav","title":"How to Vibe Code","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/how-to-vibe-code"},"openInNewTab":false,"children":[]},{"itemKey":"how-to-build-a-website-from-scratch","kind":"link","placement":"nav","title":"How to Build a Website from Scratch","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/how-to-build-a-website-from-scratch"},"openInNewTab":false,"children":[]},{"itemKey":"shipping-refactor-moonshot-ai-kimi-code-cli","kind":"link","placement":"nav","title":"Refactor moonshot.ai with Kimi Code CLI","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/shipping-a-refactor-of-moonshot-ai-with-kimi-code-cli"},"openInNewTab":false,"children":[]},{"itemKey":"showcases","kind":"link","placement":"nav","title":"Kimi AI Examples and Showcases","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/showcases/"},"openInNewTab":false,"children":[]}]},{"itemKey":"pricing","kind":"link","placement":"nav","title":"Pricing","description":"","tag":"","icon":"","target":{"kind":"action","actionId":"pricing"},"openInNewTab":false,"children":[]},{"itemKey":"helpCenter","kind":"link","placement":"nav","title":"Help","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/help"},"openInNewTab":false,"children":[]},{"itemKey":"models","kind":"group","placement":"nav","title":"Models","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/ai-models/"},"openInNewTab":false,"children":[{"itemKey":"kimi-k3","kind":"link","placement":"nav","title":"Kimi K3","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/ai-models/kimi-k3"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-k2-7-code","kind":"link","placement":"nav","title":"Kimi K2.7 Code","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/kimi-k2-7-code"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-k2-6","kind":"link","placement":"nav","title":"Kimi K2.6","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/ai-models/kimi-k2-6"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-k2-5","kind":"link","placement":"nav","title":"Kimi K2.5","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/ai-models/kimi-k2-5"},"openInNewTab":false,"children":[]}]},{"itemKey":"business","kind":"link","placement":"secondary","title":"For Business","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/business"},"openInNewTab":false,"children":[]},{"itemKey":"try_kimi","kind":"link","placement":"primary","title":"Try Kimi","description":"","tag":"","icon":"","target":{"kind":"action","actionId":"try-kimi"},"openInNewTab":false,"children":[]}]},"footerNavigation":{"navKey":"landing-footer-global","items":[{"itemKey":"products","kind":"group","placement":"nav","title":"Products","description":"","tag":"","icon":"","openInNewTab":false,"children":[{"itemKey":"kimi","kind":"link","placement":"nav","title":"Kimi","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-work","kind":"link","placement":"nav","title":"Kimi Work","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/products/kimi-work"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-code","kind":"link","placement":"nav","title":"Kimi Code","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/code"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-webbridge","kind":"link","placement":"nav","title":"Kimi Browser Extension","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/products/kimi-webbridge"},"openInNewTab":false,"children":[]},{"itemKey":"kimi-platform","kind":"link","placement":"nav","title":"Kimi Platform","description":"","tag":"","icon":"","target":{"kind":"externalUrl","url":"https://platform.kimi.ai/"},"openInNewTab":false,"children":[]},{"itemKey":"pricing","kind":"link","placement":"nav","title":"Pricing","description":"","tag":"","icon":"","target":{"kind":"action","actionId":"pricing"},"openInNewTab":false,"children":[]},{"itemKey":"download","kind":"link","placement":"nav","title":"Download","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/products/download"},"openInNewTab":false,"children":[]}]},{"itemKey":"features","kind":"group","placement":"nav","title":"Features","description":"","tag":"","icon":"","openInNewTab":false,"children":[{"itemKey":"ai-agents","kind":"link","placement":"nav","title":"AI Agent","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/agent"},"openInNewTab":false,"children":[]},{"itemKey":"ultra-mode","kind":"link","placement":"nav","title":"Agent Swarm","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/agent-swarm"},"openInNewTab":false,"children":[]},{"itemKey":"ai-website-builder","kind":"link","placement":"nav","title":"AI Website Builder","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/websites"},"openInNewTab":false,"children":[]},{"itemKey":"ai-document-agent","kind":"link","placement":"nav","title":"AI Document Agent","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/docs"},"openInNewTab":false,"children":[]},{"itemKey":"ai-slides-generator","kind":"link","placement":"nav","title":"AI Slides Generator","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/slides"},"openInNewTab":false,"children":[]},{"itemKey":"ai-excel-agent","kind":"link","placement":"nav","title":"AI Sheets Agent","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/sheets"},"openInNewTab":false,"children":[]},{"itemKey":"deep-research","kind":"link","placement":"nav","title":"Deep Research","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/deep-research"},"openInNewTab":false,"children":[]}]},{"itemKey":"capabilities","kind":"group","placement":"nav","title":"Capabilities","description":"","tag":"","icon":"","openInNewTab":false,"children":[{"itemKey":"python-code-generator","kind":"link","placement":"nav","title":"AI Python Generator","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/capabilities/ai-python-code-generator"},"openInNewTab":false,"children":[]},{"itemKey":"cplusplus-code-generator","kind":"link","placement":"nav","title":"AI C++ Generator","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/capabilities/ai-cplusplus-code-generator"},"openInNewTab":false,"children":[]},{"itemKey":"html-code-generator","kind":"link","placement":"nav","title":"AI HTML Generator","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/capabilities/ai-html-code-generator"},"openInNewTab":false,"children":[]},{"itemKey":"java-code-generator","kind":"link","placement":"nav","title":"AI Java Generator","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/capabilities/ai-java-code-generator"},"openInNewTab":false,"children":[]},{"itemKey":"js-code-generator","kind":"link","placement":"nav","title":"AI JS Generator","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/capabilities/ai-javascript-code-generator"},"openInNewTab":false,"children":[]},{"itemKey":"rust-code-generator","kind":"link","placement":"nav","title":"AI Rust Generator","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/capabilities/ai-rust-code-generator"},"openInNewTab":false,"children":[]}]},{"itemKey":"company","kind":"group","placement":"nav","title":"Company","description":"","tag":"","icon":"","openInNewTab":false,"children":[{"itemKey":"about-us","kind":"link","placement":"nav","title":"About us","description":"","tag":"","icon":"","target":{"kind":"externalUrl","url":"https://www.moonshot.ai/about"},"openInNewTab":false,"children":[]},{"itemKey":"moonshot-ai","kind":"link","placement":"nav","title":"Moonshot AI","description":"","tag":"","icon":"","target":{"kind":"externalUrl","url":"https://www.moonshot.ai/"},"openInNewTab":false,"children":[]},{"itemKey":"brand-guideline","kind":"link","placement":"nav","title":"Brand Guideline","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/resources/kimi-brand"},"openInNewTab":false,"children":[]},{"itemKey":"pr-contact","kind":"link","placement":"nav","title":"PR Contact","description":"","tag":"","icon":"","target":{"kind":"externalUrl","url":"mailto:globalpr@moonshot.ai"},"openInNewTab":false,"children":[]},{"itemKey":"terms-of-service","kind":"link","placement":"nav","title":"Terms of Service","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/user/agreement/modelUse?version=v2"},"openInNewTab":false,"children":[]},{"itemKey":"privacy-policy","kind":"link","placement":"nav","title":"Privacy Policy","description":"","tag":"","icon":"","target":{"kind":"internalRoute","path":"/user/agreement/userPrivacy?version=v2"},"openInNewTab":false,"children":[]}]}]},"routeLang":"en","landingKitPrerendered":true,"mismatchGate":null,"children":"$L80"}]}]}]]}]
+
+80:["$","$L2",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L3",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"flex min-h-screen flex-col items-center justify-center bg-(--Bg-Primary) px-4 text-center","children":[["$","h1",null,{"className":"text-6xl font-bold text-(--Labels-Primary)","children":"404"}],["$","p",null,{"className":"mt-4 text-lg text-(--Labels-Secondary)","children":"This page could not be found."}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]
+
+20:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+
+81:I[293052,["/landing-ui/assets/_next/static/chunks/c6a210e5acce99c2.js","/landing-ui/assets/_next/static/chunks/21cefeb5a460e2ad.js"],"IconMark"]
+1e:null
+
+22:[["$","title","0",{"children":"Kimi K3 Tech Blog: Open Frontier Intelligence"}],["$","meta","1",{"name":"description","content":"Kimi K3 is the world's first open 3T-class model — frontier performance across coding, knowledge work, and reasoning, with native multimodality and 1M context."}],["$","link","2",{"rel":"canonical","href":"https://www.kimi.ai/blog/kimi-k3"}],["$","link","3",{"rel":"alternate","hrefLang":"en","href":"https://www.kimi.ai/blog/kimi-k3"}],["$","link","4",{"rel":"alternate","hrefLang":"x-default","href":"https://www.kimi.ai/blog/kimi-k3"}],["$","meta","5",{"property":"og:title","content":"Kimi K3 Tech Blog: Open Frontier Intelligence"}],["$","meta","6",{"property":"og:description","content":"Kimi K3 is the world's first open 3T-class model — frontier performance across coding, knowledge work, and reasoning, with native multimodality and 1M context."}],["$","meta","7",{"property":"og:url","content":"https://www.kimi.ai/blog/kimi-k3"}],["$","meta","8",{"name":"twitter:card","content":"summary"}],["$","meta","9",{"name":"twitter:title","content":"Kimi K3 Tech Blog: Open Frontier Intelligence"}],["$","meta","10",{"name":"twitter:description","content":"Kimi K3 is the world's first open 3T-class model — frontier performance across coding, knowledge work, and reasoning, with native multimodality and 1M context."}],["$","link","11",{"rel":"icon","href":"/favicon.ico?favicon.36c2dc54.ico","sizes":"64x64","type":"image/x-icon"}],["$","$L81","12",{}]]

@@ -1,0 +1,1633 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-09-09T04:21:02.515610+00:00",
+  "data": {
+    "baselinePath": "/tmp/unibench-data-before-20260908.json",
+    "baselineSha256": "bfbc6bbf6b09be86576d73accaf1e6d4d70d59968adfb6dda767e9d58aa61eef",
+    "expectedFileCount": 122,
+    "currentFileCount": 122,
+    "matchedFileCount": 122,
+    "added": [],
+    "missing": [],
+    "changed": [],
+    "files": [
+      {
+        "path": "data/raw/atlas.json",
+        "bytes": 623404,
+        "expectedSha256": "2e0b915fef4af5440fcfcc6c9934260e2131cf12638be3400c4f18ad394d298e",
+        "actualSha256": "2e0b915fef4af5440fcfcc6c9934260e2131cf12638be3400c4f18ad394d298e",
+        "status": "match"
+      },
+      {
+        "path": "data/raw/benchmark_atlas.original.html",
+        "bytes": 533651,
+        "expectedSha256": "3fe7a49908535190f4f386889671f31351eddcbce9d3508b35c09f669f6e6edc",
+        "actualSha256": "3fe7a49908535190f4f386889671f31351eddcbce9d3508b35c09f669f6e6edc",
+        "status": "match"
+      },
+      {
+        "path": "data/raw/source-recovery-verification.json",
+        "bytes": 4796,
+        "expectedSha256": "88255e6321e95f70a93bcfc696557039d8663a69c6dfba89bfa60c7d576d1854",
+        "actualSha256": "88255e6321e95f70a93bcfc696557039d8663a69c6dfba89bfa60c7d576d1854",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/frontier.json",
+        "bytes": 822688,
+        "expectedSha256": "96cc689e767e7cc407be88bb09096b3a23227640303f6f281798dc44ec04a5a2",
+        "actualSha256": "96cc689e767e7cc407be88bb09096b3a23227640303f6f281798dc44ec04a5a2",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/openai.json",
+        "bytes": 441750,
+        "expectedSha256": "a1a6fd78df7783d2c483236332cc0bb0cf6f0eea04efb1526e6b3b1372dcaaa4",
+        "actualSha256": "a1a6fd78df7783d2c483236332cc0bb0cf6f0eea04efb1526e6b3b1372dcaaa4",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/claude-fable-5-1-mythos-5-1.html",
+        "bytes": 449754,
+        "expectedSha256": "cb68375b5d4f48f530139b36af0398b49571b75b9b6eee857a5ef4c3e1087b42",
+        "actualSha256": "cb68375b5d4f48f530139b36af0398b49571b75b9b6eee857a5ef4c3e1087b42",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/claude-fable-5-1-mythos-5-1.meta.json",
+        "bytes": 458,
+        "expectedSha256": "044eb003536c73e02677ff4a5edfc42a5bd0ab7ea02cc4afe91c75c8325ff170",
+        "actualSha256": "044eb003536c73e02677ff4a5edfc42a5bd0ab7ea02cc4afe91c75c8325ff170",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/claude-fable-5-1-mythos-5-1.tables.json",
+        "bytes": 1804,
+        "expectedSha256": "46f86f6c5df6117ba7a8ae6d00c703e3762ef3bc6af11c4efe0c934178354ac2",
+        "actualSha256": "46f86f6c5df6117ba7a8ae6d00c703e3762ef3bc6af11c4efe0c934178354ac2",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/claude-fable-5-1-mythos-5-1.text.txt",
+        "bytes": 37727,
+        "expectedSha256": "461d984b687012ca4b0a41226c4930199ff4966192ce0f9fb96baeec202bb1d4",
+        "actualSha256": "461d984b687012ca4b0a41226c4930199ff4966192ce0f9fb96baeec202bb1d4",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-flash-vision-exp-chart-1.png",
+        "bytes": 304439,
+        "expectedSha256": "4b3cca9a4075fb05ad51cdc819e106d9baea19ac5f1ab38aa38a370c02bf26f3",
+        "actualSha256": "4b3cca9a4075fb05ad51cdc819e106d9baea19ac5f1ab38aa38a370c02bf26f3",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-flash-vision-exp-chart-1.png.meta.json",
+        "bytes": 204,
+        "expectedSha256": "462ebb8606bfd3af1124d0c7847115902ea9901fe0196e53959eb0ecb7fcb876",
+        "actualSha256": "462ebb8606bfd3af1124d0c7847115902ea9901fe0196e53959eb0ecb7fcb876",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-flash-vision-exp.html",
+        "bytes": 25008,
+        "expectedSha256": "0f22621e6ec8f513aab724a730f6473eed645bd702cf8e84842cc64fef7cfbc0",
+        "actualSha256": "0f22621e6ec8f513aab724a730f6473eed645bd702cf8e84842cc64fef7cfbc0",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-flash-vision-exp.meta.json",
+        "bytes": 427,
+        "expectedSha256": "468ee97148d1abdefae83515db20246b956613b57dd0f56857d2bb88d01468ab",
+        "actualSha256": "468ee97148d1abdefae83515db20246b956613b57dd0f56857d2bb88d01468ab",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-flash-vision-exp.tables.json",
+        "bytes": 2,
+        "expectedSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "actualSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-flash-vision-exp.text.txt",
+        "bytes": 2825,
+        "expectedSha256": "325e0839bb46f31d9ae2e9cfb9b15efe8d8483e96ab3001dea78aa797ab14b72",
+        "actualSha256": "325e0839bb46f31d9ae2e9cfb9b15efe8d8483e96ab3001dea78aa797ab14b72",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-pro-0813-chart-1.png",
+        "bytes": 768350,
+        "expectedSha256": "3db7b1327004c842e38c5594e7c507efa0959d00becd59922bacdc5a86f4ecc1",
+        "actualSha256": "3db7b1327004c842e38c5594e7c507efa0959d00becd59922bacdc5a86f4ecc1",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-pro-0813-chart-1.png.meta.json",
+        "bytes": 216,
+        "expectedSha256": "07ce74f1a011425d177f5021fbb4e16d094fc16f9f20016d5a037f49cdfbd204",
+        "actualSha256": "07ce74f1a011425d177f5021fbb4e16d094fc16f9f20016d5a037f49cdfbd204",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-pro-0813.html",
+        "bytes": 25804,
+        "expectedSha256": "dd7d54040bdc4dc060fcca3a39d61a8ec52f59ce05c8ddb4f3df1d7e8fb802f4",
+        "actualSha256": "dd7d54040bdc4dc060fcca3a39d61a8ec52f59ce05c8ddb4f3df1d7e8fb802f4",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-pro-0813.meta.json",
+        "bytes": 430,
+        "expectedSha256": "9c7b3557372dce9d85938030cbc17b1d7194ba6407e37c929edd78ff270012d4",
+        "actualSha256": "9c7b3557372dce9d85938030cbc17b1d7194ba6407e37c929edd78ff270012d4",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-pro-0813.tables.json",
+        "bytes": 2,
+        "expectedSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "actualSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/deepseek-v4-pro-0813.text.txt",
+        "bytes": 3223,
+        "expectedSha256": "73a0a7253aaa19d4f8e570e2bc6ab5f87e037c543c6a35f136333aed02c273dd",
+        "actualSha256": "73a0a7253aaa19d4f8e570e2bc6ab5f87e037c543c6a35f136333aed02c273dd",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-cyber-methodology-page-3.png",
+        "bytes": 112048,
+        "expectedSha256": "2632f0caabc04412249107f5a3a6bc65f87c3818838902d83c4324806b5176ef",
+        "actualSha256": "2632f0caabc04412249107f5a3a6bc65f87c3818838902d83c4324806b5176ef",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-cyber-methodology-page-4.png",
+        "bytes": 29023,
+        "expectedSha256": "25670eb2a5c53bd2219ec57cfb4e162d82e44009958fba64399094f2c21a5f7c",
+        "actualSha256": "25670eb2a5c53bd2219ec57cfb4e162d82e44009958fba64399094f2c21a5f7c",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-cyber-methodology.pdf",
+        "bytes": 694550,
+        "expectedSha256": "c74aca1a4fd0e70bba949863fd0638917de7452e6536b07f2dd17408cf8596d0",
+        "actualSha256": "c74aca1a4fd0e70bba949863fd0638917de7452e6536b07f2dd17408cf8596d0",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-cyber-methodology.pdf.meta.json",
+        "bytes": 228,
+        "expectedSha256": "6d0c898baa16ec2fe8f0f1ac51845f079d2bc46c832143fb21daa54b4f98e900",
+        "actualSha256": "6d0c898baa16ec2fe8f0f1ac51845f079d2bc46c832143fb21daa54b4f98e900",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-cyber-methodology.text.txt",
+        "bytes": 1955,
+        "expectedSha256": "661502285a08fa1a2e5b3fce71cb958041f24e4bb36f1e917e82ca48bc2c9fd7",
+        "actualSha256": "661502285a08fa1a2e5b3fce71cb958041f24e4bb36f1e917e82ca48bc2c9fd7",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-1.webp",
+        "bytes": 100230,
+        "expectedSha256": "3343387ccc4ea5219f6ef38f568b18d78e8488459309de6572e30c83e81bfd3a",
+        "actualSha256": "3343387ccc4ea5219f6ef38f568b18d78e8488459309de6572e30c83e81bfd3a",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-1.webp.meta.json",
+        "bytes": 291,
+        "expectedSha256": "d617ce5b2f91286076fb1f5124fef4eb598a6984510aeca25b1e5ef095fc14ca",
+        "actualSha256": "d617ce5b2f91286076fb1f5124fef4eb598a6984510aeca25b1e5ef095fc14ca",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-2.webp",
+        "bytes": 24676,
+        "expectedSha256": "01cb317de3000b72179842766fe941768cb0bec67ffddbc863ee69c5531db262",
+        "actualSha256": "01cb317de3000b72179842766fe941768cb0bec67ffddbc863ee69c5531db262",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-2.webp.meta.json",
+        "bytes": 282,
+        "expectedSha256": "a42e0f3e3c89c014e2171fba09cd6291c859ed02c632dbe37a3b930b61fc86c5",
+        "actualSha256": "a42e0f3e3c89c014e2171fba09cd6291c859ed02c632dbe37a3b930b61fc86c5",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-3.webp",
+        "bytes": 710,
+        "expectedSha256": "c5e69f6b135b773997c576a540155cd7535ae74273932bb3c6d33b140033a09b",
+        "actualSha256": "c5e69f6b135b773997c576a540155cd7535ae74273932bb3c6d33b140033a09b",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-3.webp.meta.json",
+        "bytes": 280,
+        "expectedSha256": "f838ead349b6266b3a7e401fc121628c5deaa5da9352859507779241d98e9a14",
+        "actualSha256": "f838ead349b6266b3a7e401fc121628c5deaa5da9352859507779241d98e9a14",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-4.webp",
+        "bytes": 696,
+        "expectedSha256": "355e9db31dfcf71a31a1513f5b7b019063df9f4a3a065c0445971fe70e5673d6",
+        "actualSha256": "355e9db31dfcf71a31a1513f5b7b019063df9f4a3a065c0445971fe70e5673d6",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-4.webp.meta.json",
+        "bytes": 280,
+        "expectedSha256": "87cc32932231e11c916addbd6f434bff935b260af8ebd881d1c752b565627f3b",
+        "actualSha256": "87cc32932231e11c916addbd6f434bff935b260af8ebd881d1c752b565627f3b",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-5.webp",
+        "bytes": 762,
+        "expectedSha256": "2c1833dae4c0fd1181178cc7bdcac83a027102382bb8ba405f87ed3c27f2b2a9",
+        "actualSha256": "2c1833dae4c0fd1181178cc7bdcac83a027102382bb8ba405f87ed3c27f2b2a9",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-5.webp.meta.json",
+        "bytes": 279,
+        "expectedSha256": "1a1d8b365e3157c7077e1c74bd6699536ed6c60ec3ebf8fbc5566a95a3d397d5",
+        "actualSha256": "1a1d8b365e3157c7077e1c74bd6699536ed6c60ec3ebf8fbc5566a95a3d397d5",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-6.webp",
+        "bytes": 19582,
+        "expectedSha256": "23cf4a917d04ff91e6567872d2fb0820ba4db7110515db18dcf2915e5637daa7",
+        "actualSha256": "23cf4a917d04ff91e6567872d2fb0820ba4db7110515db18dcf2915e5637daa7",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-6.webp.meta.json",
+        "bytes": 282,
+        "expectedSha256": "a364ab4b08c8613eacf05bcbe4fd3dfdc8145a16c20a00560437971578d44427",
+        "actualSha256": "a364ab4b08c8613eacf05bcbe4fd3dfdc8145a16c20a00560437971578d44427",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-7.webp",
+        "bytes": 19728,
+        "expectedSha256": "ec977a96145f6fd5ca1a2159a95f683d11148b49fb64ab1b49ffa0574b13bed8",
+        "actualSha256": "ec977a96145f6fd5ca1a2159a95f683d11148b49fb64ab1b49ffa0574b13bed8",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-7.webp.meta.json",
+        "bytes": 282,
+        "expectedSha256": "f2f18a6e2c7f005ee5e97cd472b6e136599cd67b9f74b5b1891e055410d6f6b4",
+        "actualSha256": "f2f18a6e2c7f005ee5e97cd472b6e136599cd67b9f74b5b1891e055410d6f6b4",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-8.webp",
+        "bytes": 32792,
+        "expectedSha256": "6179440c1c80329548f863448fbbd891150c55d2995d80f5644efe78d05a2330",
+        "actualSha256": "6179440c1c80329548f863448fbbd891150c55d2995d80f5644efe78d05a2330",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-8.webp.meta.json",
+        "bytes": 282,
+        "expectedSha256": "35eb3016311210dcf882c4a32eaef48ec2c06d8573b16dde54bde2a9d3aa973f",
+        "actualSha256": "35eb3016311210dcf882c4a32eaef48ec2c06d8573b16dde54bde2a9d3aa973f",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-9.webp",
+        "bytes": 28476,
+        "expectedSha256": "b88907e10508f875cd07a39bec0620cd75121c151f9780c7bf4fb0038f861ce0",
+        "actualSha256": "b88907e10508f875cd07a39bec0620cd75121c151f9780c7bf4fb0038f861ce0",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber-chart-9.webp.meta.json",
+        "bytes": 282,
+        "expectedSha256": "639394557dfd84190395b226a14b38991cd13bf7e09394cb9f68fc349337fa1f",
+        "actualSha256": "639394557dfd84190395b226a14b38991cd13bf7e09394cb9f68fc349337fa1f",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber.html",
+        "bytes": 406618,
+        "expectedSha256": "9d8bdfb63f494bc7edd649f9d7820f1e240e3b5b32f9634bae88d351b914a608",
+        "actualSha256": "9d8bdfb63f494bc7edd649f9d7820f1e240e3b5b32f9634bae88d351b914a608",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber.meta.json",
+        "bytes": 557,
+        "expectedSha256": "e76768e2c2dbc8c5d80d7545ce49347e3ffa75a6a711e60c178123c097c7f211",
+        "actualSha256": "e76768e2c2dbc8c5d80d7545ce49347e3ffa75a6a711e60c178123c097c7f211",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber.tables.json",
+        "bytes": 2,
+        "expectedSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "actualSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-flash-cyber.text.txt",
+        "bytes": 12678,
+        "expectedSha256": "56c43a5b6ef798c5912171be6bf352334d80299e320becf55683fac2a68a6bde",
+        "actualSha256": "56c43a5b6ef798c5912171be6bf352334d80299e320becf55683fac2a68a6bde",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-methodology-page-4.png",
+        "bytes": 190321,
+        "expectedSha256": "03b983c31ae63beb08695ff67142454fdf3281731b915f7ea113b4a6fa141ca5",
+        "actualSha256": "03b983c31ae63beb08695ff67142454fdf3281731b915f7ea113b4a6fa141ca5",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-methodology.pdf",
+        "bytes": 635167,
+        "expectedSha256": "6c9a1793455330efece88254fd0342d8d0680c560f506f67f982bbabc3eed07a",
+        "actualSha256": "6c9a1793455330efece88254fd0342d8d0680c560f506f67f982bbabc3eed07a",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-methodology.pdf.meta.json",
+        "bytes": 222,
+        "expectedSha256": "9d0548f6cf1fd010777155c4fd57350b8ef25d9891e6e56d5d9f78eb0e1b8070",
+        "actualSha256": "9d0548f6cf1fd010777155c4fd57350b8ef25d9891e6e56d5d9f78eb0e1b8070",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/gemini-3-8-flash-methodology.text.txt",
+        "bytes": 4760,
+        "expectedSha256": "8939358bce0da6dda40e16dccd73a4915287f75401b68f43fb35822995da739e",
+        "actualSha256": "8939358bce0da6dda40e16dccd73a4915287f75401b68f43fb35822995da739e",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3-flash-card-chart.png",
+        "bytes": 1127922,
+        "expectedSha256": "ea9de7784afc1e3ce4d72fac927e683043823307042aa2f4ae616357074b372a",
+        "actualSha256": "ea9de7784afc1e3ce4d72fac927e683043823307042aa2f4ae616357074b372a",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3-flash-card-chart.png.meta.json",
+        "bytes": 244,
+        "expectedSha256": "a1b5101b27c4307cd969479eac150fd05cb150ed4798502ad3aff516958a272b",
+        "actualSha256": "a1b5101b27c4307cd969479eac150fd05cb150ed4798502ad3aff516958a272b",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3-flash-card.md",
+        "bytes": 8027,
+        "expectedSha256": "e6c5d41400e28f5a89418a0d15b09b9c113314a7553d40d7d4a8a72fcdb87d02",
+        "actualSha256": "e6c5d41400e28f5a89418a0d15b09b9c113314a7553d40d7d4a8a72fcdb87d02",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3-flash-card.md.meta.json",
+        "bytes": 218,
+        "expectedSha256": "77a92921550cf36fa6cb334f3c3fdece4fd51e7a886f07104934bab92760a2e9",
+        "actualSha256": "77a92921550cf36fa6cb334f3c3fdece4fd51e7a886f07104934bab92760a2e9",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3-flash.html",
+        "bytes": 33529,
+        "expectedSha256": "9a6aa25408e0092f4901424456ba9d934ae82a7efec5a48822ce84b9917602e9",
+        "actualSha256": "9a6aa25408e0092f4901424456ba9d934ae82a7efec5a48822ce84b9917602e9",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3-flash.meta.json",
+        "bytes": 414,
+        "expectedSha256": "ea620bfdabe0a2f1adca7f489bb48fcfe489e01cfd3fcbd143eb08a0fc45e7ef",
+        "actualSha256": "ea620bfdabe0a2f1adca7f489bb48fcfe489e01cfd3fcbd143eb08a0fc45e7ef",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3-flash.tables.json",
+        "bytes": 966,
+        "expectedSha256": "982c9ff97b2fa9a06831fc9e32ad13cdd9f8555aeefa80917d96423c21ba7bc1",
+        "actualSha256": "982c9ff97b2fa9a06831fc9e32ad13cdd9f8555aeefa80917d96423c21ba7bc1",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3-flash.text.txt",
+        "bytes": 8069,
+        "expectedSha256": "9a9116dea3ac2d75a7d5dc517668d8c261807341281edf3abeb7940cfef82ce8",
+        "actualSha256": "9a9116dea3ac2d75a7d5dc517668d8c261807341281edf3abeb7940cfef82ce8",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3.html",
+        "bytes": 441948,
+        "expectedSha256": "fcfc6973bfda00a11815900ea6fa742cce3e46564070e3ba8cbb8c2a3cb71ae9",
+        "actualSha256": "fcfc6973bfda00a11815900ea6fa742cce3e46564070e3ba8cbb8c2a3cb71ae9",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3.meta.json",
+        "bytes": 398,
+        "expectedSha256": "cde3f1249ec0cc44faf74d5bede21de09d9b90d7803a0074eafee88053814868",
+        "actualSha256": "cde3f1249ec0cc44faf74d5bede21de09d9b90d7803a0074eafee88053814868",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3.tables.json",
+        "bytes": 2631,
+        "expectedSha256": "7cfe7e8cfa1bfc4c86a90a0bd752d395e19c2770673ba644407101105b4ddf59",
+        "actualSha256": "7cfe7e8cfa1bfc4c86a90a0bd752d395e19c2770673ba644407101105b4ddf59",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/glm-5-3.text.txt",
+        "bytes": 16278,
+        "expectedSha256": "f0b4f0d6e3559448efaae886ec8c624cb2a17e0f2a1fc894b32284b9e929c225",
+        "actualSha256": "f0b4f0d6e3559448efaae886ec8c624cb2a17e0f2a1fc894b32284b9e929c225",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/grok-4-6.flight.txt",
+        "bytes": 149225,
+        "expectedSha256": "7b7469caff8923d1659aa8136367a9053d15424c54eb21c276d2f7a5dd04cb60",
+        "actualSha256": "7b7469caff8923d1659aa8136367a9053d15424c54eb21c276d2f7a5dd04cb60",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/grok-4-6.html",
+        "bytes": 245188,
+        "expectedSha256": "7203a04a3792afbced41b6bef8a3f9112e0fa854cdebe32d322d3b12efe1f6fa",
+        "actualSha256": "7203a04a3792afbced41b6bef8a3f9112e0fa854cdebe32d322d3b12efe1f6fa",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/grok-4-6.meta.json",
+        "bytes": 383,
+        "expectedSha256": "c1feee0deb484029d7ef863d57c977cf3a1598dff1158b3ea1ce385781b9c43b",
+        "actualSha256": "c1feee0deb484029d7ef863d57c977cf3a1598dff1158b3ea1ce385781b9c43b",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/grok-4-6.tables.json",
+        "bytes": 2,
+        "expectedSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "actualSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/grok-4-6.text.txt",
+        "bytes": 5967,
+        "expectedSha256": "a5bb816af330841a534bae3c2c6dae7595fab7f239335859d1ec9f87745e704f",
+        "actualSha256": "a5bb816af330841a534bae3c2c6dae7595fab7f239335859d1ec9f87745e704f",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/inkling-small.html",
+        "bytes": 255932,
+        "expectedSha256": "3673adb416aa9f29b088087e23b0522f8dd3dd54ad19adbe6c3f42bf933ff3b4",
+        "actualSha256": "3673adb416aa9f29b088087e23b0522f8dd3dd54ad19adbe6c3f42bf933ff3b4",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/inkling-small.meta.json",
+        "bytes": 422,
+        "expectedSha256": "953262d9b81aa59cb545fe42a0150e61316fbb3d1c68c7b0c3156e495251715b",
+        "actualSha256": "953262d9b81aa59cb545fe42a0150e61316fbb3d1c68c7b0c3156e495251715b",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/inkling-small.tables.json",
+        "bytes": 10467,
+        "expectedSha256": "6c075764f396de374926a3cbcad93b62cdbbdfb16ef22502c7cfa090d86500dd",
+        "actualSha256": "6c075764f396de374926a3cbcad93b62cdbbdfb16ef22502c7cfa090d86500dd",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/inkling-small.text.txt",
+        "bytes": 19828,
+        "expectedSha256": "721cec7fbdf9b13ea8287a8845f9f8c0986c987623f6608c3dee86237b4f9e44",
+        "actualSha256": "721cec7fbdf9b13ea8287a8845f9f8c0986c987623f6608c3dee86237b4f9e44",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/kimi-k3-chart-1.img",
+        "bytes": 304526,
+        "expectedSha256": "b303b0ee56f47d73e859e022fb56690e43517bb3e017603496611e9f901188a8",
+        "actualSha256": "b303b0ee56f47d73e859e022fb56690e43517bb3e017603496611e9f901188a8",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/kimi-k3-chart-1.img.meta.json",
+        "bytes": 290,
+        "expectedSha256": "5d5c976ca73050a0f06727af5c8deddb7e9188bd9e246f637b1963c3e99c72fd",
+        "actualSha256": "5d5c976ca73050a0f06727af5c8deddb7e9188bd9e246f637b1963c3e99c72fd",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/kimi-k3-chart-2.img",
+        "bytes": 394934,
+        "expectedSha256": "0c161e65ba99f5f0170c3352bf42cc06eca14a6d1327b56c55dff955f0bc3354",
+        "actualSha256": "0c161e65ba99f5f0170c3352bf42cc06eca14a6d1327b56c55dff955f0bc3354",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/kimi-k3-chart-2.img.meta.json",
+        "bytes": 290,
+        "expectedSha256": "f0f8dbd544b14ab64445f8cfa4d673948dbc01be758dd52427027d6363ecf4fa",
+        "actualSha256": "f0f8dbd544b14ab64445f8cfa4d673948dbc01be758dd52427027d6363ecf4fa",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/kimi-k3.embedded-charts.json",
+        "bytes": 26396,
+        "expectedSha256": "6c3f843b04a1cc14195d4a9b5f1497cd6c0328ee1ceea6053d6cacf8c131b17a",
+        "actualSha256": "6c3f843b04a1cc14195d4a9b5f1497cd6c0328ee1ceea6053d6cacf8c131b17a",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/kimi-k3.flight.txt",
+        "bytes": 163049,
+        "expectedSha256": "d2f2e678750bd4fdddee6085cae960b555723d3c10b2051cbc13e0bdb773f6be",
+        "actualSha256": "d2f2e678750bd4fdddee6085cae960b555723d3c10b2051cbc13e0bdb773f6be",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/kimi-k3.html",
+        "bytes": 336437,
+        "expectedSha256": "ce99d3d5e609bb43e532a44ead3784140636c788b30a44e2c0ebbda3d8b196d6",
+        "actualSha256": "ce99d3d5e609bb43e532a44ead3784140636c788b30a44e2c0ebbda3d8b196d6",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/kimi-k3.meta.json",
+        "bytes": 394,
+        "expectedSha256": "87464f71442f54bf7106c403a80f0a655f42ea060cd860524ef4c7d119de6197",
+        "actualSha256": "87464f71442f54bf7106c403a80f0a655f42ea060cd860524ef4c7d119de6197",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/kimi-k3.tables.json",
+        "bytes": 2,
+        "expectedSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "actualSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/kimi-k3.text.txt",
+        "bytes": 19343,
+        "expectedSha256": "7b222cb259f66c8143c0ef0ad90268acb1b53c71ebf97eca68552f8cd7e3fae7",
+        "actualSha256": "7b222cb259f66c8143c0ef0ad90268acb1b53c71ebf97eca68552f8cd7e3fae7",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/minimax-m3-chart-1.png",
+        "bytes": 257126,
+        "expectedSha256": "bf9e5f12d89f1804fed3e5b7629ff4f5d15615701da406fcfadd06c481a6ca58",
+        "actualSha256": "bf9e5f12d89f1804fed3e5b7629ff4f5d15615701da406fcfadd06c481a6ca58",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/minimax-m3-chart-1.png.meta.json",
+        "bytes": 213,
+        "expectedSha256": "7748194dadab3d6c805ef95982d824dbfda8f11934a359c65c22003785113539",
+        "actualSha256": "7748194dadab3d6c805ef95982d824dbfda8f11934a359c65c22003785113539",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/minimax-m3.html",
+        "bytes": 127638,
+        "expectedSha256": "3f0cfe5fd9c6683a4a2d7c2b2c12ca133f1ff85c5658842ecc92db58f6ee7b4e",
+        "actualSha256": "3f0cfe5fd9c6683a4a2d7c2b2c12ca133f1ff85c5658842ecc92db58f6ee7b4e",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/minimax-m3.meta.json",
+        "bytes": 409,
+        "expectedSha256": "86df85411f42b76771fdf68bac5255d2be3416066bbbb66214927aef19c481ab",
+        "actualSha256": "86df85411f42b76771fdf68bac5255d2be3416066bbbb66214927aef19c481ab",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/minimax-m3.tables.json",
+        "bytes": 2,
+        "expectedSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "actualSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/minimax-m3.text.txt",
+        "bytes": 23985,
+        "expectedSha256": "a245c9d3c67992b712e6936bada5210c772da75c75b4ae24fcb7bc7d5e6396ad",
+        "actualSha256": "a245c9d3c67992b712e6936bada5210c772da75c75b4ae24fcb7bc7d5e6396ad",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-1.svg",
+        "bytes": 6498,
+        "expectedSha256": "13decfe46bdc7e008e32f6a6f878d3d9871ed3437807b95a3766c66b1ec5f68b",
+        "actualSha256": "13decfe46bdc7e008e32f6a6f878d3d9871ed3437807b95a3766c66b1ec5f68b",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-1.svg.meta.json",
+        "bytes": 238,
+        "expectedSha256": "8be4cb431773c8fb1e90df18dca62c784ba0820529752ea9305e7d5c7b6e46e8",
+        "actualSha256": "8be4cb431773c8fb1e90df18dca62c784ba0820529752ea9305e7d5c7b6e46e8",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-2.svg",
+        "bytes": 5461,
+        "expectedSha256": "8c54ed42f3431a87fc7dbcce9e5b717b8d5c74025ff7e3660f14badf72ec5c8c",
+        "actualSha256": "8c54ed42f3431a87fc7dbcce9e5b717b8d5c74025ff7e3660f14badf72ec5c8c",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-2.svg.meta.json",
+        "bytes": 246,
+        "expectedSha256": "58e09abef33f5b47f94db859563faee504f8ac2773b3ada2316ace799372d6db",
+        "actualSha256": "58e09abef33f5b47f94db859563faee504f8ac2773b3ada2316ace799372d6db",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-3.svg",
+        "bytes": 6492,
+        "expectedSha256": "f69e0cfc44ca611877c2926083dc6be506065ea537d80280c01f58d0b0c65cc1",
+        "actualSha256": "f69e0cfc44ca611877c2926083dc6be506065ea537d80280c01f58d0b0c65cc1",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-3.svg.meta.json",
+        "bytes": 244,
+        "expectedSha256": "8150c5bddf460f9e14c260a7c3ef87ec141faa140e746ae8d8387c59f59fc18f",
+        "actualSha256": "8150c5bddf460f9e14c260a7c3ef87ec141faa140e746ae8d8387c59f59fc18f",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-4.svg",
+        "bytes": 5454,
+        "expectedSha256": "467b71387b72a4f6f284f7dc4e29a4e01566f79a5285c1e954b51204b8609557",
+        "actualSha256": "467b71387b72a4f6f284f7dc4e29a4e01566f79a5285c1e954b51204b8609557",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-4.svg.meta.json",
+        "bytes": 238,
+        "expectedSha256": "04bdefd7f44abda4c8b722758d54b6684c78152a8ceb9f98c0193da5e4805bc3",
+        "actualSha256": "04bdefd7f44abda4c8b722758d54b6684c78152a8ceb9f98c0193da5e4805bc3",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report.html",
+        "bytes": 263578,
+        "expectedSha256": "286195a9673f8ed169a192bb3ac9c4a192c6b938e029ddc5eefd9619cacefd01",
+        "actualSha256": "286195a9673f8ed169a192bb3ac9c4a192c6b938e029ddc5eefd9619cacefd01",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report.meta.json",
+        "bytes": 455,
+        "expectedSha256": "ddf4f29de5434cd41d78583c3e54d6f430052b7f6fb9db5608edf0d674f3f7c4",
+        "actualSha256": "ddf4f29de5434cd41d78583c3e54d6f430052b7f6fb9db5608edf0d674f3f7c4",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report.tables.json",
+        "bytes": 370,
+        "expectedSha256": "3105e1c89127b4599f37c5ac7f259cb3f586b99e0a9a0d1487f294b6b96e62f9",
+        "actualSha256": "3105e1c89127b4599f37c5ac7f259cb3f586b99e0a9a0d1487f294b6b96e62f9",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/mistral-medium-3-5-glm-5-2-search-toolkit-report.text.txt",
+        "bytes": 15985,
+        "expectedSha256": "540a2e4a4186005c56d04e668ddb059a6f57f859724b99573d2a2b9a3d819fb9",
+        "actualSha256": "540a2e4a4186005c56d04e668ddb059a6f57f859724b99573d2a2b9a3d819fb9",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/muse-spark-1-3-chart-1.webp",
+        "bytes": 59720,
+        "expectedSha256": "f3ebe2a54d79082c9b5cfacfade4fda6f809ade61e86218fe74045fd76cce92a",
+        "actualSha256": "f3ebe2a54d79082c9b5cfacfade4fda6f809ade61e86218fe74045fd76cce92a",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/muse-spark-1-3-chart-1.webp.meta.json",
+        "bytes": 237,
+        "expectedSha256": "459a16a43a1bf1fc447e24515ce00343ba71248eb9eec07e7e645b12c27d1a38",
+        "actualSha256": "459a16a43a1bf1fc447e24515ce00343ba71248eb9eec07e7e645b12c27d1a38",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/muse-spark-1-3-methodology.pdf",
+        "bytes": 584759,
+        "expectedSha256": "315a5d1de2932bf772caf1945aa2c7460a1e040c5df3d8b6bbfb53eddea864fe",
+        "actualSha256": "315a5d1de2932bf772caf1945aa2c7460a1e040c5df3d8b6bbfb53eddea864fe",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/muse-spark-1-3-methodology.pdf.meta.json",
+        "bytes": 237,
+        "expectedSha256": "d4b02c1acce1d283622bcb5558f5dc73356e2e4c2b85467483e4bb2bff98016a",
+        "actualSha256": "d4b02c1acce1d283622bcb5558f5dc73356e2e4c2b85467483e4bb2bff98016a",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/muse-spark-1-3-methodology.text.txt",
+        "bytes": 7832,
+        "expectedSha256": "02672651d1173038e866429feb03d2fc809ce913c362d11de9fbb865fa91f295",
+        "actualSha256": "02672651d1173038e866429feb03d2fc809ce913c362d11de9fbb865fa91f295",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/muse-spark-1-3.html",
+        "bytes": 192030,
+        "expectedSha256": "bbadcc9b1f7e7f064081cac4268cc274e2e5bbe30709c084d47aab280cf2412c",
+        "actualSha256": "bbadcc9b1f7e7f064081cac4268cc274e2e5bbe30709c084d47aab280cf2412c",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/muse-spark-1-3.meta.json",
+        "bytes": 449,
+        "expectedSha256": "5a3e5d2e6f0366a409c1a683de9e757539d586135ee6fbfc541a76f807a20868",
+        "actualSha256": "5a3e5d2e6f0366a409c1a683de9e757539d586135ee6fbfc541a76f807a20868",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/muse-spark-1-3.tables.json",
+        "bytes": 2,
+        "expectedSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "actualSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/muse-spark-1-3.text.txt",
+        "bytes": 10656,
+        "expectedSha256": "e537be43aa189ff933262e1da8ed4a6e4a70fff3170fb4572b3bec70f4a77a9a",
+        "actualSha256": "e537be43aa189ff933262e1da8ed4a6e4a70fff3170fb4572b3bec70f4a77a9a",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/nvidia-nemotron-3-ultra.html",
+        "bytes": 283910,
+        "expectedSha256": "126c4f5fbd0ecf378c534cf49a570277418903461006fc2b9e1f8146ca7a133a",
+        "actualSha256": "126c4f5fbd0ecf378c534cf49a570277418903461006fc2b9e1f8146ca7a133a",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/nvidia-nemotron-3-ultra.meta.json",
+        "bytes": 588,
+        "expectedSha256": "a5a7c3781b3883bf1ea4138fb1028ae40c0b3379429b380c6bccf26d466463ed",
+        "actualSha256": "a5a7c3781b3883bf1ea4138fb1028ae40c0b3379429b380c6bccf26d466463ed",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/nvidia-nemotron-3-ultra.tables.json",
+        "bytes": 895,
+        "expectedSha256": "c28f5aa667126dc15162381a201d0fc43a8d4971e0e4ad57c15eec663198a369",
+        "actualSha256": "c28f5aa667126dc15162381a201d0fc43a8d4971e0e4ad57c15eec663198a369",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/nvidia-nemotron-3-ultra.text.txt",
+        "bytes": 17159,
+        "expectedSha256": "286b9b7cc224a383054609bbebfdd36c865e205e0afecde1048b43058fbd5a21",
+        "actualSha256": "286b9b7cc224a383054609bbebfdd36c865e205e0afecde1048b43058fbd5a21",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/openai-gpt-5-6.web.txt",
+        "bytes": 27462,
+        "expectedSha256": "1e05e2b398e8bef1bea401c59cc07beedfe4fad009a538d1e1f1c6e048dc0671",
+        "actualSha256": "1e05e2b398e8bef1bea401c59cc07beedfe4fad009a538d1e1f1c6e048dc0671",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/openai-gpt-6-astra.web.txt",
+        "bytes": 29466,
+        "expectedSha256": "b8d2f080b2c553da4dd08f36f4490f05771b521737742c2a6ad0057d1eda10f6",
+        "actualSha256": "b8d2f080b2c553da4dd08f36f4490f05771b521737742c2a6ad0057d1eda10f6",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/openai-publication-dates.web.txt",
+        "bytes": 34208,
+        "expectedSha256": "aeb5b91664955311041544201cfd82231cf1a07a7a73e6c30f1194bfc807a957",
+        "actualSha256": "aeb5b91664955311041544201cfd82231cf1a07a7a73e6c30f1194bfc807a957",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/qwen3-8-max-0902.html",
+        "bytes": 95015,
+        "expectedSha256": "63f11f18ea24fa5c53f6fef435aabdf7f45e036e7fa7f21d87989bd9720d8872",
+        "actualSha256": "63f11f18ea24fa5c53f6fef435aabdf7f45e036e7fa7f21d87989bd9720d8872",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/qwen3-8-max-0902.meta.json",
+        "bytes": 436,
+        "expectedSha256": "ec16b995cac15de1ed1773c9ab5908b813c12b60108638686f120c4fdd052804",
+        "actualSha256": "ec16b995cac15de1ed1773c9ab5908b813c12b60108638686f120c4fdd052804",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/qwen3-8-max-0902.tables.json",
+        "bytes": 2,
+        "expectedSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "actualSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/qwen3-8-max-0902.text.txt",
+        "bytes": 5285,
+        "expectedSha256": "178798aca29561306f762ee66df2f0ae9c249c54b22e9479a157b4b3a3239367",
+        "actualSha256": "178798aca29561306f762ee66df2f0ae9c249c54b22e9479a157b4b3a3239367",
+        "status": "match"
+      },
+      {
+        "path": "data/scores/raw/visual-transcription-hashes.json",
+        "bytes": 2279,
+        "expectedSha256": "0a36842363f158edf1fd039dad704676fb4fea8a860e546ff8afa23af46b9087",
+        "actualSha256": "0a36842363f158edf1fd039dad704676fb4fea8a860e546ff8afa23af46b9087",
+        "status": "match"
+      }
+    ]
+  },
+  "catalog": {
+    "recordCount": 527,
+    "evidenceAcquisitionCategories": {
+      "page-retrieved": 375,
+      "search-indexed-primary": 80,
+      "source-linked": 6,
+      "report-only": 66
+    },
+    "categoryMeaning": "Acquisition status, not confidence or model capability"
+  },
+  "scoreLayer": {
+    "models": 60,
+    "benchmarks": 274,
+    "sources": 17,
+    "observations": 1812,
+    "numeric": 1485,
+    "missing": 327,
+    "zeroObservationSources": [
+      "qwen3-8-max-0902"
+    ]
+  },
+  "companyMarks": {
+    "manifest": {
+      "path": "public/company-marks/provenance.json",
+      "bytes": 4355,
+      "sha256": "a156b57d2a44e7e20a2495c49eff2a9aa9ff8208c27146781c16753c303753be"
+    },
+    "expectedSvgCount": 13,
+    "checkedSvgCount": 13,
+    "files": [
+      {
+        "id": "openai",
+        "path": "public/company-marks/openai.svg",
+        "expectedSha256": "a595df6b423920c67a7f8f73c063e4bfb72d415948097b6cac063a2366bb5186",
+        "actualSha256": "a595df6b423920c67a7f8f73c063e4bfb72d415948097b6cac063a2366bb5186",
+        "expectedBytes": 1687,
+        "actualBytes": 1687,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/openai.svg",
+        "status": "match"
+      },
+      {
+        "id": "anthropic",
+        "path": "public/company-marks/anthropic.svg",
+        "expectedSha256": "e833fdfa7e7187a86a05b870925067556a506dcd4239089aed73e1e58c9366a3",
+        "actualSha256": "e833fdfa7e7187a86a05b870925067556a506dcd4239089aed73e1e58c9366a3",
+        "expectedBytes": 368,
+        "actualBytes": 368,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/anthropic.svg",
+        "status": "match"
+      },
+      {
+        "id": "google",
+        "path": "public/company-marks/google.svg",
+        "expectedSha256": "c4bb45d362cb0a98b33b1f2fb424db2a5cd95a90e1043ae4e387de81a5e64951",
+        "actualSha256": "c4bb45d362cb0a98b33b1f2fb424db2a5cd95a90e1043ae4e387de81a5e64951",
+        "expectedBytes": 900,
+        "actualBytes": 900,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/google.svg",
+        "status": "match"
+      },
+      {
+        "id": "deepseek",
+        "path": "public/company-marks/deepseek.svg",
+        "expectedSha256": "8f9443e351b6dacce71871790201b799d92e8bf96a45ef79aeb5e9bf4db423e2",
+        "actualSha256": "8f9443e351b6dacce71871790201b799d92e8bf96a45ef79aeb5e9bf4db423e2",
+        "expectedBytes": 2189,
+        "actualBytes": 2189,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/deepseek.svg",
+        "status": "match"
+      },
+      {
+        "id": "meta",
+        "path": "public/company-marks/meta.svg",
+        "expectedSha256": "805ef9a35305393eb5a89be46b0708c9b119b3308ca44aaedd1457ff04857060",
+        "actualSha256": "805ef9a35305393eb5a89be46b0708c9b119b3308ca44aaedd1457ff04857060",
+        "expectedBytes": 1735,
+        "actualBytes": 1735,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/meta.svg",
+        "status": "match"
+      },
+      {
+        "id": "alibaba",
+        "path": "public/company-marks/alibaba.svg",
+        "expectedSha256": "9ecd942970e4616933c9e1c014f58ad31ea4c1775efefc4f41b55ea166f443ee",
+        "actualSha256": "9ecd942970e4616933c9e1c014f58ad31ea4c1775efefc4f41b55ea166f443ee",
+        "expectedBytes": 1412,
+        "actualBytes": 1412,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/alibaba.svg",
+        "status": "match"
+      },
+      {
+        "id": "nvidia",
+        "path": "public/company-marks/nvidia.svg",
+        "expectedSha256": "5a419b99e0ffdbfbe8caa7ec25581054eae03024da59cb860c54ea55ac8e7e73",
+        "actualSha256": "5a419b99e0ffdbfbe8caa7ec25581054eae03024da59cb860c54ea55ac8e7e73",
+        "expectedBytes": 1030,
+        "actualBytes": 1030,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/nvidia.svg",
+        "status": "match"
+      },
+      {
+        "id": "mistral",
+        "path": "public/company-marks/mistral.svg",
+        "expectedSha256": "a06cfa54e7deff7f7544175b006b7f8a03fbc5624c44f7d553a44d07ea96e629",
+        "actualSha256": "a06cfa54e7deff7f7544175b006b7f8a03fbc5624c44f7d553a44d07ea96e629",
+        "expectedBytes": 418,
+        "actualBytes": 418,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/mistral.svg",
+        "status": "match"
+      },
+      {
+        "id": "xai",
+        "path": "public/company-marks/xai.svg",
+        "expectedSha256": "89eb7de9f0d02a41cfecd9109e253d7fd3529e27467dee4254faa67f3ac21451",
+        "actualSha256": "89eb7de9f0d02a41cfecd9109e253d7fd3529e27467dee4254faa67f3ac21451",
+        "expectedBytes": 372,
+        "actualBytes": 372,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/xai.svg",
+        "status": "match"
+      },
+      {
+        "id": "minimax",
+        "path": "public/company-marks/minimax.svg",
+        "expectedSha256": "bb96e2005081494716de6af5fd030701ae551ee68393ad61b325c07325607848",
+        "actualSha256": "bb96e2005081494716de6af5fd030701ae551ee68393ad61b325c07325607848",
+        "expectedBytes": 1334,
+        "actualBytes": 1334,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/minimax.svg",
+        "status": "match"
+      },
+      {
+        "id": "moonshot",
+        "path": "public/company-marks/moonshot.svg",
+        "expectedSha256": "435f41b74e6a87639b6bf860e9628f20cbe7d6229bece412d548f4cea3081852",
+        "actualSha256": "435f41b74e6a87639b6bf860e9628f20cbe7d6229bece412d548f4cea3081852",
+        "expectedBytes": 4028,
+        "actualBytes": 4028,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/moonshot.svg",
+        "status": "match"
+      },
+      {
+        "id": "zai",
+        "path": "public/company-marks/zai.svg",
+        "expectedSha256": "e748cb5108ce37b116d7a5ba97d37e0ae97eadf6849b0de11afb248e244a01e1",
+        "actualSha256": "e748cb5108ce37b116d7a5ba97d37e0ae97eadf6849b0de11afb248e244a01e1",
+        "expectedBytes": 319,
+        "actualBytes": 319,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/lobehub/lobe-icons/a94750e3f5f8fc33757b839d85030e742284e43a/packages/static-svg/icons/zai.svg",
+        "status": "match"
+      },
+      {
+        "id": "xiaomi",
+        "path": "public/company-marks/xiaomi.svg",
+        "expectedSha256": "8866d12a70d85ab43acd3b9c80f1b37792d91160d8273efffdf817af5fd608cb",
+        "actualSha256": "8866d12a70d85ab43acd3b9c80f1b37792d91160d8273efffdf817af5fd608cb",
+        "expectedBytes": 903,
+        "actualBytes": 903,
+        "rootIsSvg": true,
+        "pinnedUrl": "https://raw.githubusercontent.com/simple-icons/simple-icons/777807a262bb7384ff406fd4b35fdcd02e9514c3/icons/xiaomi.svg",
+        "status": "match"
+      }
+    ],
+    "componentAssetIds": [
+      "alibaba",
+      "anthropic",
+      "deepseek",
+      "google",
+      "meta",
+      "minimax",
+      "mistral",
+      "moonshot",
+      "nvidia",
+      "openai",
+      "xai",
+      "xiaomi",
+      "zai"
+    ],
+    "unresolvedComponentAssets": [],
+    "recordedAcquisitionFailures": [
+      {
+        "id": "thinkingmachines",
+        "error": "HTTP Error 404: Not Found"
+      }
+    ],
+    "licenses": [
+      {
+        "path": "public/company-marks/LICENSE",
+        "bytes": 1064,
+        "sha256": "add9d7531d1b21646317a8958e38fc727506fa39d24bdecb44154d943c82753a"
+      },
+      {
+        "path": "public/company-marks/SIMPLE_ICONS_LICENSE.md",
+        "bytes": 6569,
+        "sha256": "9046848b63a5c92bff14e4accca80bd987e0623b74adf9226ce5198d312b79d5"
+      }
+    ]
+  },
+  "browserCoverage": {
+    "productionBaseUrl": "http://127.0.0.1:4318",
+    "fullRun": {
+      "log": {
+        "path": "artifacts/taste/validation/production-browser-final.log",
+        "bytes": 23374,
+        "sha256": "722ac0402d93adf277c678b513a1ea509f97e491f9b6705f699407120d440eb8"
+      },
+      "passed": 127,
+      "failed": 3,
+      "failureStage": "browserContext.close",
+      "failureReason": "ENOSPC: no space left on device, write",
+      "failedCases": [
+        "tests/e2e/observatory.spec.ts:18:1 › each layout preserves all 527 real records and the keyboard-selected identity",
+        "tests/e2e/observatory.spec.ts:43:1 › navigation focuses the destination without initial autofocus or stealing search input",
+        "tests/e2e/observatory.spec.ts:77:1 › evidence layers preserve identity and categorical totals through filtering"
+      ]
+    },
+    "recoveryRun": {
+      "log": {
+        "path": "artifacts/taste/validation/production-browser-recovery.log",
+        "bytes": 622,
+        "sha256": "1fa0fd4fb2b7be1affe4b963cf4af31ad9a6341872ffaeed605906b0489b3d7d"
+      },
+      "passed": 3,
+      "workers": 1,
+      "trace": "off",
+      "passedCases": [
+        "tests/e2e/observatory.spec.ts:18:1 › each layout preserves all 527 real records and the keyboard-selected identity",
+        "tests/e2e/observatory.spec.ts:43:1 › navigation focuses the destination without initial autofocus or stealing search input",
+        "tests/e2e/observatory.spec.ts:77:1 › evidence layers preserve identity and categorical totals through filtering"
+      ]
+    },
+    "distinctCasesWithPassingResult": 131,
+    "unrecoveredFullRunFailures": [],
+    "singleCleanFullRun": false,
+    "caseIdentity": "Relative spec file and test title; source line numbers are excluded so moved tests are not double-counted.",
+    "targetedFinalRun": {
+      "log": {
+        "path": "artifacts/taste/validation/profiles-final.log",
+        "bytes": 1986,
+        "sha256": "5aafde15572450ab5adde40806f8bca3e392f84fcb09d952658f7eea24f163aa"
+      },
+      "passed": 13,
+      "workers": 1,
+      "passedCases": [
+        "tests/e2e/model-profiles.spec.ts › Profiles shows real data in the first mobile viewport at 320px",
+        "tests/e2e/model-profiles.spec.ts › Profiles shows real data in the first mobile viewport at 375px",
+        "tests/e2e/model-profiles.spec.ts › automatic score orbit changes the camera while retaining exact source values",
+        "tests/e2e/model-profiles.spec.ts › company filters link acquired marks to exact provider selections",
+        "tests/e2e/model-profiles.spec.ts › matrix keyboard focus links model, evaluation window, original label, and dossier",
+        "tests/e2e/model-profiles.spec.ts › profiles expose every source cell across evaluation pages and retain exact evidence",
+        "tests/e2e/model-profiles.spec.ts › profiles retain the original nonnumeric source cell: N/A",
+        "tests/e2e/model-profiles.spec.ts › profiles retain the original nonnumeric source cell: Not numerically labeled",
+        "tests/e2e/model-profiles.spec.ts › provider strokes, markers, and matrix glyphs retain contrast when switching to light theme",
+        "tests/e2e/model-profiles.spec.ts › source profiles preserve bounded scrolling and reduced motion at 1440px",
+        "tests/e2e/model-profiles.spec.ts › source profiles preserve bounded scrolling and reduced motion at 320px",
+        "tests/e2e/model-profiles.spec.ts › source profiles preserve bounded scrolling and reduced motion at 768px",
+        "tests/e2e/model-profiles.spec.ts › the full report matrix preserves every original observation and separates absent combinations"
+      ],
+      "newCasesBeyondEarlierRuns": [
+        "tests/e2e/model-profiles.spec.ts › provider strokes, markers, and matrix glyphs retain contrast when switching to light theme"
+      ],
+      "scope": "After light-theme source-profile contrast fix and final production rebuild"
+    },
+    "entireSuiteRerunAfterFinalChange": false,
+    "casesPassedOnFinalRebuild": 13
+  },
+  "buildSourceManifest": {
+    "path": "artifacts/taste/final-build-source-sha256.json",
+    "bytes": 51622,
+    "sha256": "d53e03e8de77070c1089209bfddcc36a9c8ce1dc5f43253cf1905815fcf07677"
+  },
+  "limitations": [
+    "Hashes establish preservation of the captured local dataset, not unavailable ChatGPT attachments.",
+    "External source-site completeness and independent score reproduction were not validated.",
+    "The application/build manifest excludes Markdown. The separate release manifest hashes packaged final documents, research, screenshots and logs."
+  ],
+  "localDocumentationLinks": {
+    "scope": [
+      "README.md",
+      "docs/DATA.md",
+      "docs/DESIGN.md",
+      "docs/FRONTIER_SCORE_SOURCES.md",
+      "docs/GALAXY.md",
+      "docs/KINETIC_DESIGN.md",
+      "docs/KINETIC_VALIDATION_2026-09-09.md",
+      "docs/ONTOLOGY.md",
+      "docs/SCORE_SOURCES.md",
+      "docs/TASTE_VALIDATION_2026-09-09.md",
+      "docs/VALIDATION.md",
+      "research/GRAPHIFY_DESIGN_REVIEW_2026-09-08.md",
+      "research/MOTION_REFERENCE_STUDY_2026-09-08.md",
+      "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+      "research/TASTE_SUPPLEMENTAL_REVIEW_2.md",
+      "research/TASTE_SUPPLEMENTAL_VIDEO_REVIEW.md",
+      "research/source-recovery.md",
+      "src/components/models/README.md",
+      "src/components/monitor/README.md"
+    ],
+    "method": "Resolve local inline Markdown link/image file and directory destinations; remote URLs and heading fragments are not validated.",
+    "checkedLinkCount": 56,
+    "missingCount": 0,
+    "links": [
+      {
+        "source": "README.md",
+        "line": 31,
+        "target": "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "resolvedPath": "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 31,
+        "target": "research/MOTION_REFERENCE_STUDY_2026-09-08.md",
+        "resolvedPath": "research/MOTION_REFERENCE_STUDY_2026-09-08.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 31,
+        "target": "research/GRAPHIFY_DESIGN_REVIEW_2026-09-08.md",
+        "resolvedPath": "research/GRAPHIFY_DESIGN_REVIEW_2026-09-08.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 80,
+        "target": "docs/GALAXY.md",
+        "resolvedPath": "docs/GALAXY.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 114,
+        "target": "docs/VALIDATION.md",
+        "resolvedPath": "docs/VALIDATION.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 146,
+        "target": "research/MOTION_REFERENCE_STUDY_2026-09-08.md",
+        "resolvedPath": "research/MOTION_REFERENCE_STUDY_2026-09-08.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 146,
+        "target": "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "resolvedPath": "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 148,
+        "target": "docs/SCORE_SOURCES.md",
+        "resolvedPath": "docs/SCORE_SOURCES.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 149,
+        "target": "docs/FRONTIER_SCORE_SOURCES.md",
+        "resolvedPath": "docs/FRONTIER_SCORE_SOURCES.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 150,
+        "target": "docs/DATA.md",
+        "resolvedPath": "docs/DATA.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 151,
+        "target": "docs/ONTOLOGY.md",
+        "resolvedPath": "docs/ONTOLOGY.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 152,
+        "target": "docs/DESIGN.md",
+        "resolvedPath": "docs/DESIGN.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 153,
+        "target": "docs/KINETIC_DESIGN.md",
+        "resolvedPath": "docs/KINETIC_DESIGN.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 154,
+        "target": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "resolvedPath": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 155,
+        "target": "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "resolvedPath": "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 156,
+        "target": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "resolvedPath": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 157,
+        "target": "research/source-recovery.md",
+        "resolvedPath": "research/source-recovery.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "README.md",
+        "line": 158,
+        "target": "docs/VALIDATION.md",
+        "resolvedPath": "docs/VALIDATION.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/DESIGN.md",
+        "line": 24,
+        "target": "VALIDATION.md",
+        "resolvedPath": "docs/VALIDATION.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/DESIGN.md",
+        "line": 38,
+        "target": "GALAXY.md",
+        "resolvedPath": "docs/GALAXY.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/DESIGN.md",
+        "line": 135,
+        "target": "SCORE_SOURCES.md",
+        "resolvedPath": "docs/SCORE_SOURCES.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/DESIGN.md",
+        "line": 135,
+        "target": "FRONTIER_SCORE_SOURCES.md",
+        "resolvedPath": "docs/FRONTIER_SCORE_SOURCES.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/FRONTIER_SCORE_SOURCES.md",
+        "line": 3,
+        "target": "SCORE_SOURCES.md",
+        "resolvedPath": "docs/SCORE_SOURCES.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/KINETIC_DESIGN.md",
+        "line": 64,
+        "target": "../research/MOTION_REFERENCE_STUDY_2026-09-08.md",
+        "resolvedPath": "research/MOTION_REFERENCE_STUDY_2026-09-08.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/KINETIC_DESIGN.md",
+        "line": 64,
+        "target": "../research/GRAPHIFY_DESIGN_REVIEW_2026-09-08.md",
+        "resolvedPath": "research/GRAPHIFY_DESIGN_REVIEW_2026-09-08.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "line": 19,
+        "target": "../artifacts/kinetic/validation/",
+        "resolvedPath": "artifacts/kinetic/validation",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "line": 19,
+        "target": "../artifacts/kinetic/data-integrity.json",
+        "resolvedPath": "artifacts/kinetic/data-integrity.json",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "line": 35,
+        "target": "../artifacts/kinetic/observatory-1440.png",
+        "resolvedPath": "artifacts/kinetic/observatory-1440.png",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "line": 35,
+        "target": "../artifacts/kinetic/observatory-375.png",
+        "resolvedPath": "artifacts/kinetic/observatory-375.png",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "line": 36,
+        "target": "../artifacts/kinetic/strata-1440.png",
+        "resolvedPath": "artifacts/kinetic/strata-1440.png",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "line": 37,
+        "target": "../artifacts/kinetic/profiles-preview.png",
+        "resolvedPath": "artifacts/kinetic/profiles-preview.png",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "line": 38,
+        "target": "../artifacts/kinetic/monitor-preview.png",
+        "resolvedPath": "artifacts/kinetic/monitor-preview.png",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "line": 44,
+        "target": "../research/MOTION_REFERENCE_STUDY_2026-09-08.md",
+        "resolvedPath": "research/MOTION_REFERENCE_STUDY_2026-09-08.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "line": 44,
+        "target": "../research/GRAPHIFY_DESIGN_REVIEW_2026-09-08.md",
+        "resolvedPath": "research/GRAPHIFY_DESIGN_REVIEW_2026-09-08.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/SCORE_SOURCES.md",
+        "line": 15,
+        "target": "FRONTIER_SCORE_SOURCES.md",
+        "resolvedPath": "docs/FRONTIER_SCORE_SOURCES.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/SCORE_SOURCES.md",
+        "line": 19,
+        "target": "../README.md",
+        "resolvedPath": "README.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/SCORE_SOURCES.md",
+        "line": 28,
+        "target": "FRONTIER_SCORE_SOURCES.md",
+        "resolvedPath": "docs/FRONTIER_SCORE_SOURCES.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/SCORE_SOURCES.md",
+        "line": 66,
+        "target": "VALIDATION.md",
+        "resolvedPath": "docs/VALIDATION.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 9,
+        "target": "../artifacts/taste/validation/build.log",
+        "resolvedPath": "artifacts/taste/validation/build.log",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 10,
+        "target": "../artifacts/taste/validation/unit.log",
+        "resolvedPath": "artifacts/taste/validation/unit.log",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 11,
+        "target": "../artifacts/taste/validation/python.log",
+        "resolvedPath": "artifacts/taste/validation/python.log",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 12,
+        "target": "../artifacts/taste/validation/production-browser-final.log",
+        "resolvedPath": "artifacts/taste/validation/production-browser-final.log",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 13,
+        "target": "../artifacts/taste/validation/production-browser-recovery.log",
+        "resolvedPath": "artifacts/taste/validation/production-browser-recovery.log",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 14,
+        "target": "../artifacts/taste/validation/profiles-final.log",
+        "resolvedPath": "artifacts/taste/validation/profiles-final.log",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 15,
+        "target": "../artifacts/taste/data-integrity.json",
+        "resolvedPath": "artifacts/taste/data-integrity.json",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 16,
+        "target": "../public/company-marks/provenance.json",
+        "resolvedPath": "public/company-marks/provenance.json",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 17,
+        "target": "../artifacts/taste/data-integrity.json",
+        "resolvedPath": "artifacts/taste/data-integrity.json",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 21,
+        "target": "../artifacts/taste/final-models-profiles-light-1440.png",
+        "resolvedPath": "artifacts/taste/final-models-profiles-light-1440.png",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 41,
+        "target": "../artifacts/taste/final-build-source-sha256.json",
+        "resolvedPath": "artifacts/taste/final-build-source-sha256.json",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "line": 45,
+        "target": "../research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "resolvedPath": "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/VALIDATION.md",
+        "line": 3,
+        "target": "KINETIC_VALIDATION_2026-09-09.md",
+        "resolvedPath": "docs/KINETIC_VALIDATION_2026-09-09.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "docs/VALIDATION.md",
+        "line": 3,
+        "target": "KINETIC_DESIGN.md",
+        "resolvedPath": "docs/KINETIC_DESIGN.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "line": 94,
+        "target": "TASTE_SUPPLEMENTAL_VIDEO_REVIEW.md",
+        "resolvedPath": "research/TASTE_SUPPLEMENTAL_VIDEO_REVIEW.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "line": 94,
+        "target": "TASTE_SUPPLEMENTAL_REVIEW_2.md",
+        "resolvedPath": "research/TASTE_SUPPLEMENTAL_REVIEW_2.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "line": 94,
+        "target": "GRAPHIFY_DESIGN_REVIEW_2026-09-08.md",
+        "resolvedPath": "research/GRAPHIFY_DESIGN_REVIEW_2026-09-08.md",
+        "status": "exists",
+        "fragmentChecked": false
+      },
+      {
+        "source": "research/TASTE_REFERENCE_STUDY_2026-09-09.md",
+        "line": 94,
+        "target": "../docs/TASTE_VALIDATION_2026-09-09.md",
+        "resolvedPath": "docs/TASTE_VALIDATION_2026-09-09.md",
+        "status": "exists",
+        "fragmentChecked": false
+      }
+    ]
+  }
+}

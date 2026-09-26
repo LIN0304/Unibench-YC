@@ -1,0 +1,424 @@
+/* Publication strata: one isometric voxel per acquired score cell. */
+.instrument-kicker {
+  font: 500 12px var(--sans, inherit);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.evidence-strata {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.strata-header {
+  display: flex;
+  gap: 24px;
+  padding: 25px 26px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.strata-header h2 {
+  font-size: clamp(23px, 2vw, 29px);
+  font-weight: 450;
+  letter-spacing: -0.04em;
+  margin-top: 8px;
+}
+.strata-header p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 5px;
+}
+.strata-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+}
+.strata-main {
+  min-width: 0;
+}
+.strata-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px 0;
+  font: 12px var(--mono);
+  color: var(--subtle);
+}
+.strata-readout strong {
+  color: var(--text);
+  font-weight: 400;
+}
+.strata-readout > span:last-child {
+  margin-left: auto;
+}
+.strata-scroll {
+  overflow: auto;
+  scrollbar-color: var(--line-strong) var(--surface-muted);
+}
+.strata-svg {
+  width: 100%;
+  min-width: 1150px;
+  height: auto;
+  color: var(--muted);
+}
+.strata-column {
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0.08;
+  transition: opacity 0.5s;
+}
+.strata-column.is-revealed {
+  opacity: 0.65;
+}
+.strata-column.is-revealed.is-selected {
+  opacity: 1;
+}
+.strata-column:hover {
+  opacity: 1;
+}
+.strata-column:hover .strata-count {
+  fill: var(--accent);
+}
+.strata-voxel {
+  color: var(--strata-color);
+  stroke: var(--bg);
+  stroke-width: 0.5;
+}
+.strata-voxel .voxel-top {
+  fill: currentColor;
+}
+.strata-voxel .voxel-left {
+  fill: color-mix(in srgb, currentColor 45%, var(--bg));
+}
+.strata-voxel .voxel-right {
+  fill: color-mix(in srgb, currentColor 70%, var(--bg));
+}
+.strata-voxel.is-missing path {
+  fill: var(--surface-muted);
+  stroke: var(--subtle);
+  stroke-width: 0.55;
+}
+.strata-column text {
+  fill: var(--muted);
+  font: 13px var(--mono);
+}
+.strata-column.is-selected text {
+  fill: var(--accent);
+}
+.strata-column .strata-count {
+  fill: var(--subtle);
+  font-size: 12px;
+}
+.strata-voxels {
+  transition: opacity 0.4s;
+}
+.strata-voxel {
+  transition: transform 0.7s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.strata-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border-block: 1px solid var(--line);
+  padding: 12px 18px;
+}
+.strata-controls > span {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.strata-controls .icon-button {
+  width: 36px;
+  height: 36px;
+}
+.strata-scrubber {
+  flex: 1;
+  min-width: 80px;
+  display: flex;
+}
+.strata-scrubber input {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.strata-report-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+  padding: 16px 24px;
+  max-height: 226px;
+  overflow: auto;
+}
+.strata-report-list button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+  padding: 11px 0;
+  color: var(--muted);
+}
+.strata-report-list button > span:first-child {
+  font: 12px var(--mono);
+  color: var(--subtle);
+}
+.strata-report-list button > span:nth-child(2) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.strata-report-list button > small {
+  margin-left: auto;
+  font: 12px var(--mono);
+}
+.strata-report-list button[aria-pressed="true"],
+.strata-report-list button:hover {
+  color: var(--accent-dark);
+}
+.strata-inspector {
+  border-left: 1px solid var(--line);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: var(--surface);
+  min-width: 0;
+}
+.strata-provider-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 24px 0 19px;
+}
+.strata-inspector h3 {
+  font-size: 23px;
+  font-weight: 450;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+.strata-date {
+  margin: 12px 0 17px;
+  font: 12px var(--mono);
+  color: var(--subtle);
+}
+.strata-count-pair {
+  display: flex;
+  gap: 30px;
+  border-block: 1px solid var(--line);
+  width: 100%;
+  padding: 16px 0;
+}
+.strata-count-pair strong {
+  display: block;
+  font: 30px var(--mono);
+  color: var(--accent);
+}
+.strata-count-pair span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.strata-inspector > p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 16px 0;
+  max-height: 110px;
+  overflow: auto;
+}
+.strata-inspector dl {
+  width: 100%;
+  font-size: 12px;
+  margin: 0 0 18px;
+}
+.strata-inspector dl > div {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 5px 0;
+}
+.strata-inspector dt {
+  color: var(--muted);
+}
+.strata-inspector dd {
+  margin: 0;
+  font-family: var(--mono);
+}
+.strata-inspector .button {
+  width: 100%;
+  justify-content: center;
+  margin-top: 8px;
+}
+.strata-inspector > a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 16px;
+  text-underline-offset: 4px;
+}
+.strata-caption {
+  border-top: 1px solid var(--line);
+  padding: 16px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  font: 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+.strata-caption > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+}
+.strata-caption p {
+  max-width: 680px;
+}
+.solid-voxel,
+.hollow-voxel {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+}
+.hollow-voxel {
+  margin-left: 10px;
+  border: 1px solid var(--subtle);
+  background: transparent;
+}
+.strata-publication-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  grid-column: 1 / -1;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0 12px;
+}
+.evidence-strata .strata-publication-nav button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 0 3px;
+  min-height: 36px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  color: var(--text);
+}
+.evidence-strata .strata-publication-nav button:first-child {
+  justify-content: flex-start;
+}
+.evidence-strata .strata-publication-nav button:last-child {
+  justify-content: flex-end;
+}
+.evidence-strata .strata-publication-nav button:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--surface-hover);
+}
+.evidence-strata .strata-publication-nav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.evidence-strata .strata-publication-nav button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.strata-publication-index {
+  font: 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.evidence-strata .strata-no-cells {
+  border-left: 2px solid var(--line-strong);
+  padding-left: 10px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.6;
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1200px) {
+  .strata-workspace {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  .strata-inspector {
+    padding: 20px;
+  }
+}
+@media (max-width: 800px) {
+  .strata-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .strata-inspector {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 24px;
+  }
+  .strata-inspector > .instrument-kicker,
+  .strata-inspector h3,
+  .strata-inspector > p,
+  .strata-inspector > dl {
+    grid-column: 1/-1;
+  }
+  .strata-provider-marks {
+    margin: 15px 0;
+  }
+  .strata-date {
+    margin: 0;
+  }
+  .strata-count-pair {
+    grid-column: 1/-1;
+  }
+  .strata-inspector .button {
+    margin: 0;
+  }
+}
+@media (max-width: 500px) {
+  .strata-header {
+    display: block;
+    padding: 22px 18px;
+  }
+  .strata-header .button {
+    margin-top: 18px;
+  }
+  .strata-readout {
+    padding: 18px;
+    gap: 9px;
+  }
+  .strata-readout > span:last-child {
+    margin-left: 0;
+  }
+  .strata-controls {
+    flex-wrap: wrap;
+  }
+  .strata-controls > span {
+    width: 100%;
+  }
+  .strata-report-list {
+    padding: 12px 18px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .strata-inspector {
+    display: flex;
+    padding: 22px 18px;
+    gap: 8px;
+  }
+  .strata-caption {
+    padding: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strata-column,
+  .strata-voxel,
+  .strata-voxels {
+    transition: none;
+  }
+}

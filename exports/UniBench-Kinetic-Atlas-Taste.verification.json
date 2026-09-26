@@ -1,0 +1,12 @@
+{
+  "fileCount": 321,
+  "uncompressedBytes": 20910794,
+  "output": "/Users/raylin/Documents/ChatGPT/Unibench-astra/exports/UniBench-Kinetic-Atlas-Taste.zip",
+  "createdAt": "2026-09-09T04:21:02.770001+00:00",
+  "archiveBytes": 11197775,
+  "archiveSha256": "917ad27e90e5f4262a873f42e25a5e7a960e3f54a9c56c2b2ebc073cbe286f7f",
+  "archiveMemberCount": 322,
+  "crcVerification": "passed for every archive member",
+  "verifiedFileCount": 321,
+  "verification": "Every archived file matched its pre-package SHA-256 and byte length without extraction"
+}

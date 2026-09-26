@@ -1,0 +1,13 @@
+{
+  "id": "deepseek-v4-pro-0813",
+  "url": "https://api-docs.deepseek.com/zh-cn/news/news260813",
+  "finalUrl": "https://api-docs.deepseek.com/zh-cn/news/news260813/",
+  "retrievedAt": "2026-09-12T09:22:25.635671+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html",
+  "sha256": "d12f7aa854eaeed251f92259d4adc9f2ca87f8a7e10dfdab47cdf63c92f45407",
+  "bytes": 26005,
+  "rawPath": "data/frontier/raw/2026-09-12/deepseek-v4-pro-0813.html",
+  "previousSha256": "dd7d54040bdc4dc060fcca3a39d61a8ec52f59ce05c8ddb4f3df1d7e8fb802f4",
+  "previousRetrievedAt": "2026-09-07T04:32:25.019856+00:00"
+}

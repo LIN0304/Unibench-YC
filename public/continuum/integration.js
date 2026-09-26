@@ -1,0 +1,790 @@
+/* Site design: the journal shares the dashboard's theme (Midnight Pro), and its
+   canvases draw with the same tokens through the checked __PULSE_INK__ seam. */
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const FONT = '"Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  // "r,g,b" ink mirroring the colour tokens in integration.css: amber marks,
+  // cool-white text, slate for evidence that was not recorded.
+  const INK = {
+    dark: { mark: "255,162,76", fg: "230,232,238", missing: "142,154,184", line: "160,168,184" },
+    light: { mark: "173,80,0", fg: "28,32,41", missing: "91,102,128", line: "98,106,122" },
+  };
+  const theme = () => (root.dataset.theme === "light" ? "light" : "dark");
+  const inks = {};
+  globalThis.__PULSE_INK__ = () => (inks[theme()] ??= Object.freeze({ ...INK[theme()], font: FONT }));
+  function apply(next) {
+    if ((next !== "light" && next !== "dark") || root.dataset.theme === next) return;
+    const swap = () => {
+      root.dataset.theme = next;
+      // The journal redraws its canvases (and re-measures) on resize.
+      window.dispatchEvent(new Event("resize"));
+      window.dispatchEvent(new CustomEvent("unibench:theme", { detail: next }));
+    };
+    // A cross-fade between themes, where the browser supports it.
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(swap);
+    else swap();
+  }
+  globalThis.__PULSE_THEME__ = {
+    get: theme,
+    set(next) {
+      apply(next);
+      try {
+        localStorage.setItem("unibench-theme", next);
+        localStorage.setItem("unibench-theme-v2", next);
+      } catch { /* The choice still applies to this page. */ }
+    },
+  };
+  // The dashboard writes the same key; embedded journals follow it live.
+  window.addEventListener("storage", (event) => {
+    if (event.key === "unibench-theme-v2" && event.newValue) apply(event.newValue);
+  });
+  // Inter arrives after the journal sized its kinetic letters; measure again.
+  document.fonts?.ready.then(() => window.dispatchEvent(new Event("resize")));
+})();
+
+/* Host integration only. The supplied journal owns its scenes and original evidence. */
+(() => {
+  "use strict";
+  const key = "unibench.pulse.workspace.v1";
+  const app = window.__CONTINUUM__;
+  if (!app || document.body.dataset.ready !== "true") return;
+  const registry = JSON.parse(document.getElementById("frontier-data").textContent);
+  // The original floating legend covered Context's save button. Give it a fixed
+  // place in the transport so it never competes with chapter content.
+  document.querySelector(".transport").insertBefore(document.getElementById("semantic-legend"), document.getElementById("inspect-button"));
+  const parentHash = window.parent !== window ? window.parent.location.hash : location.hash;
+  let saved;
+  try { saved = JSON.parse(sessionStorage.getItem(key) || "null"); } catch { /* Private storage may be unavailable. */ }
+  // A shared explicit URL owns the selected evidence; only matching sessions restore private controls.
+  if (saved?.schema === 1 && (!parentHash || parentHash === saved.hash)) {
+    if (!parentHash && typeof saved.hash === "string" && saved.hash.startsWith("#v=4&")) {
+      history.replaceState(null, "", location.pathname + location.search + saved.hash);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+    app.restoreSession(saved);
+  }
+  let lastHash = "";
+  function save() {
+    const session = app.exportSession();
+    try { sessionStorage.setItem(key, JSON.stringify(session)); } catch { /* In-memory work remains usable. */ }
+    if (session.hash !== lastHash) {
+      lastHash = session.hash;
+      window.parent.postMessage({ type: "unibench:pulse-state", hash: session.hash }, location.origin);
+    }
+    return session;
+  }
+  function route(view, values = {}) {
+    const params = new URLSearchParams({ view, ...values });
+    return `/dashboard?${params}`;
+  }
+  function link(label, href, id) {
+    const a = document.createElement("a");
+    a.textContent = label; a.href = href; a.target = "_top";
+    if (id) a.id = id;
+    return a;
+  }
+  function update() {
+    const state = app.getState();
+    const session = save();
+    const workspace = document.getElementById("legacy-link");
+    // The journal's own place is kept in the session; the dashboard opens on its Overview.
+    workspace.href = route("dashboard");
+    workspace.textContent = new URLSearchParams(location.search).get("mode") === "workspace"
+      ? "Model scores ↗" : "Open dashboard ↗";
+    if (new URLSearchParams(location.search).get("mode") === "workspace") workspace.href = route("models", { observation: state.cell || "" });
+    const content = document.getElementById("tool-content");
+    if (!document.getElementById("tool-dialog").open) return;
+    const track = content.querySelector(".frontier-release-track");
+    if (track && !content.querySelector(".pulse-chronology-note")) {
+      const note = document.createElement("p"); note.className = "pulse-chronology-note";
+      note.textContent = "Release order: newest first · equal spacing, not elapsed time · unconfirmed dates last";
+      track.before(note);
+    }
+    if (document.getElementById("export-inspected") && !content.querySelector(".pulse-workspace-actions")) {
+      const row = app.index.maps.observations.get(state.cell);
+      if (row) {
+        const actions = document.createElement("div");
+        actions.className = "dialog-actions pulse-workspace-actions";
+        actions.append(link("Open exact evidence in dashboard ↗", route("models", { observation: row.id }), "pulse-evidence"));
+        actions.append(link("Official API pricing ↗", route("live", { priceModel: row.modelId }), "pulse-pricing"));
+        const metric = app.index.maps.benchmarks.get(row.benchmarkId);
+        actions.append(link("Benchmark review & scope ↗", route("reviews", metric?.catalogIds?.length ? { catalog: metric.catalogIds[0] } : {}), "pulse-review"));
+        actions.append(link("Continue in dashboard ↗", route("continuum") + session.hash, "pulse-continue"));
+        content.append(actions);
+      }
+    }
+    for (const card of content.querySelectorAll(".frontier-card")) {
+      if (card.querySelector(".pulse-release-pricing")) continue;
+      const id = card.querySelector("[data-frontier-select]")?.dataset.frontierSelect;
+      const release = registry.models.find(model => model.id === id);
+      if (!release) continue;
+      const a = release.pricing
+        ? link("Official pricing & conditions ↗", route("live", { priceModel: release.pricing.modelId }))
+        : link("Release source & update status ↗", route("live", release.liveSourceId ? { liveSource: release.liveSourceId } : {}));
+      a.className = "pulse-release-pricing";
+      card.querySelector(".dialog-actions")?.append(a);
+      // Summary prices are dated; the workbench exposes every tier and its source conditions.
+      const note = document.createElement("small"); note.className = "pulse-price-date";
+      const price = release.pricing;
+      note.textContent = price?.priceStatus === "verified" && release.pricingVerifiedAt
+        ? `Pricing checked ${release.pricingVerifiedAt.slice(0,10)} · ${price.currency || "currency not recorded"} · ${price.stale || Date.now()-Date.parse(release.pricingVerifiedAt)>86400000 ? "last known rate; refresh needed" : "verified rate"} · see all billing tiers and conditions`
+        : "No verified API rate in this release record · inspect source availability";
+      card.append(note);
+      const releaseDate = document.createElement("small"); releaseDate.className = "pulse-price-date";
+      releaseDate.textContent = `Release source checked ${release.verifiedAt?.slice(0,10) || "date not recorded"}`;
+      card.append(releaseDate);
+    }
+  }
+  let queued = false;
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  }
+  document.addEventListener("click", schedule);
+  document.addEventListener("input", schedule);
+  document.addEventListener("change", schedule);
+  document.addEventListener("keydown", schedule);
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("popstate", schedule);
+  window.addEventListener("hashchange", schedule);
+  window.addEventListener("pagehide", save);
+  document.addEventListener("click", event => {
+    const anchor = event.target.closest("a[target='_top']");
+    if (anchor) save();
+  }, true);
+  // Prices refresh every 3 s while the local backend answers; on a static host
+  // (or when it is down) the page backs off to one quiet retry per minute.
+  const PRICE_INTERVAL = 3000, PRICE_BACKOFF = 60000;
+  let priceFingerprint = "", pricingRequest = false, priceDelay = PRICE_INTERVAL;
+  async function syncPrices() {
+    if (document.hidden || pricingRequest) return;
+    pricingRequest = true;
+    try {
+      const response = await fetch("/api/prices", { signal: AbortSignal.timeout(5000) });
+      if (!response.ok) { priceDelay = PRICE_BACKOFF; return; }
+      priceDelay = PRICE_INTERVAL;
+      const snapshot = await response.json();
+      if (!Array.isArray(snapshot.models)) return;
+      const fingerprint = JSON.stringify(snapshot.models);
+      if (fingerprint === priceFingerprint) return;
+      priceFingerprint = fingerprint;
+      for (const release of registry.models) {
+        const price = snapshot.models.find(row => row.modelId === (release.pricing?.modelId || release.scoreModelIds?.[0] || release.id));
+        if (price) { release.pricing = price; release.pricingVerifiedAt = price.verifiedAt; }
+      }
+      window.__LAB__?.updatePricing(snapshot.models);
+      schedule();
+    } catch { priceDelay = PRICE_BACKOFF; /* Static deployments keep clearly dated, last known prices. */ }
+    finally { pricingRequest = false; }
+  }
+  let priceTimer = 0, pricePolling = false;
+  function pollPrices() {
+    priceTimer = setTimeout(async () => {
+      await syncPrices();
+      if (pricePolling) pollPrices();
+    }, priceDelay);
+  }
+  function startPricePolling() {
+    if (pricePolling) return;
+    pricePolling = true;
+    syncPrices();
+    pollPrices();
+  }
+  function stopPricePolling() {
+    pricePolling = false;
+    clearTimeout(priceTimer);
+    priceTimer = 0;
+  }
+  document.addEventListener("visibilitychange", syncPrices);
+  window.addEventListener("pagehide", stopPricePolling);
+  window.addEventListener("pageshow", startPricePolling);
+  startPricePolling();
+  update();
+})();
+
+/* Reader experience layer: navigation, announcements, sharing and reading mode.
+   It only adds controls around the journal and drives it through its public
+   API (window.__CONTINUUM__), so the reference renderer stays untouched. */
+(() => {
+  "use strict";
+  const app = window.__CONTINUUM__;
+  if (!app || document.body.dataset.ready !== "true") return;
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const chapters = [...document.querySelectorAll(".side-index button")].map((button, act) => ({
+    act,
+    button,
+    name: (button.getAttribute("aria-label") || "").split(": ")[1] || `Chapter ${act + 1}`,
+  }));
+  const last = chapters.length - 1;
+  const inWorkspace = new URLSearchParams(location.search).get("mode") === "workspace";
+
+  // Chapter navigator: names beside the index, current chapter emphasised.
+  document.body.classList.add("pulse-enhanced");
+  // The journal sizes its kinetic headline letters at start-up, before this
+  // layer's type scale applies; its resize handler measures them again.
+  window.dispatchEvent(new Event("resize"));
+
+  // A resize re-measures chapter offsets but keeps the scroll position, which
+  // would land the reader in another chapter. Hold their place instead. The
+  // place is read from the live scroll position against the offsets still in
+  // use (the journal's own timeline only updates on its next frame).
+  const place = () => {
+    const offsets = app.getOffsets?.() || [0];
+    const y = window.scrollY;
+    let act = 0;
+    while (act < offsets.length - 1 && y >= offsets[act + 1]) act++;
+    const span = act === offsets.length - 1 ? offsets[1] - offsets[0] : offsets[act + 1] - offsets[act];
+    return { act, local: Math.min(1, Math.max(0, (y - offsets[act]) / Math.max(1, span || 1))) };
+  };
+  // Only a real change of viewport moves chapter offsets; re-measure requests
+  // (fonts, this layer) keep the size and must never pull the reader back.
+  let anchor = null, anchorTimer = 0, size = `${innerWidth}x${innerHeight}`;
+  window.addEventListener("resize", () => {
+    const next = `${innerWidth}x${innerHeight}`;
+    if (next === size) return;
+    size = next;
+    if (document.body.classList.contains("read-mode") || /stop/i.test($("#tour-button")?.textContent || "")) return;
+    anchor ??= place();
+    clearTimeout(anchorTimer);
+    anchorTimer = setTimeout(() => {
+      const { act, local } = anchor;
+      anchor = null;
+      app.go(act, local, false);
+    }, 180);
+  });
+  // A reader who navigates during that moment keeps their own choice.
+  for (const type of ["pointerdown", "keydown", "wheel", "touchstart"]) {
+    window.addEventListener(type, () => { clearTimeout(anchorTimer); anchor = null; }, { capture: true, passive: true });
+  }
+  for (const chapter of chapters) {
+    chapter.button.append(make("span", "pulse-index-name", chapter.name));
+  }
+
+  // Polite announcements for screen readers when the chapter changes.
+  const live = make("div", "pulse-sr");
+  live.setAttribute("aria-live", "polite");
+  document.body.append(live);
+
+  // Scrubber: chapter ticks and a hover preview of the chapter under the pointer.
+  const scrub = $("#story-scrub");
+  const track = make("div", "pulse-scrub");
+  scrub.before(track);
+  track.append(scrub);
+  const ticks = make("div", "pulse-scrub-ticks");
+  ticks.setAttribute("aria-hidden", "true");
+  for (const chapter of chapters) {
+    const tick = make("i");
+    tick.style.left = `${(chapter.act / last) * 100}%`;
+    ticks.append(tick);
+  }
+  const preview = make("div", "pulse-scrub-preview");
+  preview.setAttribute("aria-hidden", "true");
+  track.append(ticks, preview);
+  scrub.addEventListener("pointermove", (event) => {
+    const box = scrub.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+    const chapter = chapters[Math.round(x * last)];
+    preview.textContent = `${String(chapter.act).padStart(2, "0")} · ${chapter.name}`;
+    preview.style.left = `${x * 100}%`;
+    preview.classList.add("is-visible");
+  });
+  scrub.addEventListener("pointerleave", () => preview.classList.remove("is-visible"));
+
+  // Transport additions: reading mode, share link and keyboard help.
+  const tools = make("div", "pulse-tools");
+  const readButton = make("button", "pulse-tool pulse-read", "Read as article");
+  readButton.type = "button";
+  readButton.addEventListener("click", () => {
+    // The journal toggles reading mode from its own #reading-toggle control.
+    const trigger = make("button");
+    trigger.id = "reading-toggle";
+    trigger.hidden = true;
+    document.body.append(trigger);
+    trigger.click();
+    trigger.remove();
+    sync(true);
+  });
+  const shareButton = make("button", "pulse-tool pulse-share", "Copy link");
+  shareButton.type = "button";
+  shareButton.setAttribute("aria-label", "Copy a link to this exact view");
+  shareButton.addEventListener("click", async () => {
+    const top = window.parent !== window ? window.parent.location : location;
+    const url = `${top.origin}${top.pathname === "/dashboard" ? "/" : top.pathname}${location.hash}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("Link to this view copied.");
+    } catch {
+      toast("Copy is unavailable here; the address bar holds this exact view.");
+    }
+  });
+  const helpButton = make("button", "pulse-tool pulse-help", "?");
+  helpButton.type = "button";
+  helpButton.setAttribute("aria-label", "Keyboard shortcuts");
+  helpButton.setAttribute("aria-expanded", "false");
+  const help = make("div", "pulse-shortcuts");
+  help.id = "pulse-shortcuts";
+  help.hidden = true;
+  helpButton.setAttribute("aria-controls", help.id);
+  for (const [keys, label] of [
+    ["J / K", "Next / previous chapter"],
+    ["⌘K or /", "Search the evidence"],
+    ["I", "Inspect the selected cell"],
+    ["B", "Pin to your notebook"],
+    ["Scroll", "Move through the story"],
+  ]) {
+    const row = make("div");
+    row.append(make("kbd", "", keys), make("span", "", label));
+    help.append(row);
+  }
+  const toggleHelp = (open = help.hidden) => {
+    help.hidden = !open;
+    helpButton.setAttribute("aria-expanded", String(open));
+  };
+  helpButton.addEventListener("click", () => toggleHelp());
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !help.hidden) toggleHelp(false);
+  });
+  document.addEventListener("click", (event) => {
+    if (!help.hidden && !help.contains(event.target) && event.target !== helpButton) toggleHelp(false);
+  });
+  tools.append(readButton, shareButton, helpButton);
+  $(".transport").append(tools, help);
+
+  // First visit: the help button glows once instead of an overlay that could
+  // cover the story.
+  const GUIDE_KEY = "unibench.pulse.guide.v1";
+  try {
+    if (!localStorage.getItem(GUIDE_KEY)) {
+      helpButton.classList.add("is-new");
+      localStorage.setItem(GUIDE_KEY, "seen");
+    }
+  } catch { /* Without storage the hint simply never glows. */ }
+
+  function toast(message) {
+    const node = $("#toast");
+    if (!node) return;
+    node.hidden = false;
+    node.textContent = message;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => { node.hidden = true; }, 2800);
+  }
+
+  // Search dialog: jump to a chapter or straight into a dashboard workspace.
+  const destinations = [
+    ["Overview", "dashboard"],
+    ["Model scores", "models"],
+    ["Frontier lab", "frontier"],
+    ["Observatory", "observatory"],
+    ["Journal", "journal"],
+  ];
+  function enhanceSearch() {
+    const results = $("#search-results");
+    if (!results || $(".pulse-jump")) return;
+    const jump = make("div", "pulse-jump");
+    const chaptersRow = make("div", "pulse-jump-row");
+    chaptersRow.append(make("span", "pulse-jump-label", "Chapters"));
+    for (const chapter of chapters) {
+      const button = make("button", "pulse-jump-chip", `${String(chapter.act).padStart(2, "0")} ${chapter.name}`);
+      button.type = "button";
+      button.addEventListener("click", () => { app.close(); app.go(chapter.act); });
+      chaptersRow.append(button);
+    }
+    const workspaceRow = make("div", "pulse-jump-row");
+    workspaceRow.append(make("span", "pulse-jump-label", "Dashboard"));
+    for (const [label, view] of destinations) {
+      const link = make("a", "pulse-jump-chip", `${label} ↗`);
+      link.href = `/dashboard?view=${view}`;
+      link.target = "_top";
+      workspaceRow.append(link);
+    }
+    jump.append(chaptersRow, workspaceRow);
+    results.before(jump);
+  }
+
+  // Scrollable stages fade at the edge that still has more to show. Tables
+  // keep their sticky header crisp, so they only ever fade at the foot.
+  // The report deck scrolls sideways, so it fades along that axis.
+  const scrollers = ".matrix, #protocol-inline, .comparison-chart, .event-console, .scenario-scene, .source-deck";
+  const watched = new WeakSet();
+  function markOverflow(node) {
+    const sideways = node.matches(".source-deck");
+    const room = sideways ? node.scrollWidth - node.clientWidth : node.scrollHeight - node.clientHeight;
+    const offset = sideways ? node.scrollLeft : node.scrollTop;
+    const before = room > 2 && offset > 2 && !node.matches(".matrix");
+    const after = room > 2 && offset < room - 2;
+    const value = before && after ? "both" : after ? "end" : before ? "start" : "";
+    if (value) node.dataset.pjMore = value;
+    else delete node.dataset.pjMore;
+  }
+  function watchScrollers(root) {
+    const nodes = [...root.querySelectorAll(scrollers)];
+    if (root.matches(scrollers)) nodes.push(root);
+    for (const node of nodes) {
+      if (!watched.has(node)) {
+        watched.add(node);
+        node.addEventListener("scroll", () => markOverflow(node), { passive: true });
+      }
+      markOverflow(node);
+    }
+  }
+
+  // Keep the navigator, announcer and choreography in step with the story.
+  let shownAct = -1, shownRead = null;
+  function sync(force = false) {
+    const state = app.getState();
+    const act = Number(state.act) || 0;
+    const read = document.body.classList.contains("read-mode");
+    const activePanel = document.querySelectorAll(".panel")[act];
+    if (activePanel) watchScrollers(activePanel);
+    if (read !== shownRead || force) {
+      shownRead = read;
+      readButton.textContent = read ? "Interactive story" : "Read as article";
+      readButton.setAttribute("aria-pressed", String(read));
+    }
+    if ($("#tool-dialog")?.open) enhanceSearch();
+    if (act === shownAct) return;
+    const first = shownAct === -1;
+    shownAct = act;
+    document.body.dataset.pulseChapter = String(act);
+    scrub.setAttribute("aria-valuetext", `Chapter ${act + 1} of ${chapters.length}: ${chapters[act]?.name || ""}`);
+    if (!first) live.textContent = `Chapter ${act + 1} of ${chapters.length}: ${chapters[act]?.name || ""}`;
+    const panel = document.querySelectorAll(".panel")[act];
+    if (panel && !first) {
+      panel.classList.remove("pulse-enter");
+      void panel.offsetWidth;
+      panel.classList.add("pulse-enter");
+    }
+  }
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; sync(); });
+  };
+  for (const type of ["scroll", "resize", "popstate", "hashchange"]) window.addEventListener(type, schedule, { passive: true });
+  for (const type of ["click", "keydown", "input"]) document.addEventListener(type, schedule);
+  sync();
+
+  // Tell the host page the journal is interactive so its intro can fade.
+  if (window.parent !== window) window.parent.postMessage({ type: "unibench:pulse-ready" }, location.origin);
+  if (inWorkspace) document.body.classList.add("pulse-in-workspace");
+})();
+
+/* Site integration: the journal wears the dashboard's chrome, every chapter
+   opens its evidence in the matching dashboard workspace, bars use the
+   dashboard's provider colours, and chapter arrivals are choreographed
+   (count-ups, staggered reveals). Presentation only: state and evidence are
+   read through window.__CONTINUUM__. */
+(() => {
+  "use strict";
+  const app = window.__CONTINUUM__;
+  if (!app || document.body.dataset.ready !== "true") return;
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const inWorkspace = new URLSearchParams(location.search).get("mode") === "workspace";
+  const route = (view, values = {}) => `/dashboard?${new URLSearchParams({ view, ...values })}`;
+  const icon = (paths, size = 16) =>
+    `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  // Lucide paths (ISC), the icon set the dashboard uses.
+  const ICON = {
+    arrowUpRight: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+    arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    overview: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+    models: '<circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.941-15.416"/><path d="M13.5 2.1a10 10 0 0 0-9.841 15.416"/>',
+    frontier: '<circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/>',
+    observatory: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>',
+    journal: '<path d="M12 7v14"/><path d="M16 12h2"/><path d="M16 8h2"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/><path d="M6 12h2"/><path d="M6 8h2"/>',
+    monitor: '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+  };
+  const motionOff = () =>
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    app.getState().motion === false ||
+    document.body.classList.contains("read-mode");
+  if (inWorkspace) document.body.classList.add("pulse-in-workspace");
+
+  // Brand: the dashboard's mark and wordmark, with the journal as a crumb.
+  const brand = $(".masthead .brand");
+  if (brand) {
+    const glyph = document.createElement("span");
+    glyph.className = "pj-glyph";
+    glyph.setAttribute("aria-hidden", "true");
+    glyph.innerHTML = "<i></i><i></i><i></i>";
+    brand.prepend(glyph);
+    const edition = $(".edition", brand);
+    if (edition) edition.textContent = "Frontier Pulse";
+  }
+
+  // Theme: the same light/dark choice as the dashboard (the dashboard's own
+  // switch serves the journal when it is embedded there).
+  const nav = $(".masthead nav");
+  if (nav && !inWorkspace && globalThis.__PULSE_THEME__) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "pj-theme-toggle";
+    const paint = () => {
+      const light = globalThis.__PULSE_THEME__.get() === "light";
+      toggle.innerHTML = icon(light ? ICON.moon : ICON.sun);
+      toggle.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
+      toggle.title = toggle.getAttribute("aria-label");
+    };
+    toggle.addEventListener("click", () => {
+      globalThis.__PULSE_THEME__.set(globalThis.__PULSE_THEME__.get() === "light" ? "dark" : "light");
+      paint();
+    });
+    window.addEventListener("unibench:theme", paint);
+    paint();
+    // As in the dashboard's top bar, the theme switch sits before search.
+    nav.before(toggle);
+  }
+
+  // Labels in sentence case, like every dashboard label. Only all-caps label
+  // text is rewritten; status tags the journal reads back stay as they are.
+  const PROPER = { unibench: "UniBench", ai: "AI", api: "API", usd: "USD", id: "ID", mcp: "MCP" };
+  const sentence = (text) =>
+    text
+      .toLowerCase()
+      .replace(/[a-z]+/g, (word) => PROPER[word] || word)
+      .replace(/(^\s*|[.!?]\s+|\/\s+|—\s+|\[\s*)([a-z])/g, (_, lead, letter) => lead + letter.toUpperCase())
+      .replace(/\s([a-z])$/, (_, letter) => ` ${letter.toUpperCase()}`);
+  const LABELS = [
+    ".eyebrow > span:not([id])",
+    ".hero-coordinate > span",
+    ".hero-stats span",
+    "#frontier-reactor-core span",
+    "#frontier-reactor-core small",
+    ".section-baseline > span",
+    ".coverage-big > span",
+    ".control-label",
+    ".trace-node small",
+    ".workflow-details .micro",
+    ".event-console > div > span:not([id])",
+    ".semantic-legend > span:last-child",
+    ".frontier-rail-head > span",
+    ".frontier-rail-head button",
+    ".source-card > span",
+    ".workflow-node small",
+    ".matrix th:first-child",
+    ".lab-title > span",
+    ".scenario-context > span",
+    ".policy-stat > span",
+    ".scenario-gate > span",
+    ".policy-flow span",
+    ".policy-flow small",
+    ".scan-head > span",
+    ".scan-table th",
+    ".detail-grid dt",
+    ".frontier-kpis span",
+    ".search-result > span",
+    ".spectrum-axis > span",
+    ".hist-column small",
+  ].join(",");
+  const cased = new WeakSet();
+  function caseLabels(root = document.body) {
+    const scope = root.matches?.(LABELS) ? [root, ...$$(LABELS, root)] : $$(LABELS, root);
+    for (const element of scope) {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (cased.has(node)) continue;
+        const text = node.nodeValue;
+        if (/[A-Z]{2}/.test(text) && !/[a-z]/.test(text)) node.nodeValue = sentence(text);
+        cased.add(node);
+      }
+    }
+  }
+  caseLabels();
+  // The journal re-renders these regions; each change is re-cased once.
+  const RENDERED = "#source-deck, #lineage-graph, #workflow-graph, #scenario-studio, #protocol-inline, #frontier-rail, #matrix, #tool-content, #comparison-chart";
+  const pending = new Set();
+  new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      const region = mutation.target.closest?.(RENDERED);
+      if (region) pending.add(region);
+    }
+    if (!pending.size) return;
+    requestAnimationFrame(() => {
+      for (const region of pending) caseLabels(region);
+      pending.clear();
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+
+  // Every chapter opens its evidence in the matching dashboard workspace.
+  const OPEN = [
+    null,
+    { label: "Open reports in Model scores", short: "Model scores", href: (s) => route("models", { scoreSource: s.report, scoreTab: "ledger" }) },
+    { label: "Open coverage in the Observatory", short: "Observatory", href: () => route("observatory") },
+    { label: "Open this cell in Model scores", short: "Model scores", href: (s) => route("models", s.cell ? { observation: s.cell } : { scoreSource: s.report }) },
+    { label: "Compare in Model scores", short: "Model scores", href: (s) => route("models", { scoreSource: s.report, ...(s.metric ? { scoreMetric: s.metric } : {}) }) },
+    { label: "Trace in the evidence ledger", short: "Ledger", href: (s) => route("models", s.cell ? { observation: s.cell } : { scoreSource: s.report }) },
+    { label: "Open Agent monitor", short: "Agent monitor", href: () => route("monitor") },
+    { label: "Open Frontier lab", short: "Frontier lab", href: () => route("frontier") },
+  ];
+  const deepLinks = [];
+  $$(".panel").forEach((panel, act) => {
+    const spec = OPEN[act];
+    const eyebrow = $(".eyebrow", panel);
+    if (!spec || !eyebrow) return;
+    const a = document.createElement("a");
+    a.className = "pj-open";
+    a.target = "_top";
+    a.setAttribute("aria-label", spec.label);
+    a.innerHTML = `<span class="pj-open-long">${spec.label}</span><span class="pj-open-short" aria-hidden="true">${spec.short}</span>${icon(ICON.arrowUpRight, 14)}`;
+    eyebrow.append(a);
+    deepLinks.push([a, spec]);
+  });
+  // The field's own call to action, beside the scroll cue.
+  const scrollCue = $(".hero-note .text-link");
+  if (scrollCue) {
+    const cta = document.createElement("a");
+    cta.className = "pj-cta";
+    cta.href = route("dashboard");
+    cta.target = "_top";
+    cta.innerHTML = `<span>Explore the dashboard</span>${icon(ICON.arrowRight, 16)}`;
+    const row = document.createElement("div");
+    row.className = "pj-hero-actions";
+    scrollCue.before(row);
+    row.append(cta, scrollCue);
+  }
+  // The story ends in the dashboard: one card per workspace it drew from.
+  const DOCK = [
+    ["dashboard", "Overview", "The newest results, every source report and where coverage sits.", ICON.overview],
+    ["models", "Model scores", "Every original cell, with its source, conditions and ledger.", ICON.models],
+    ["frontier", "Frontier lab", "Discover releases. Trace their evidence. Test your assumptions.", ICON.frontier],
+    ["observatory", "Observatory", "Every catalog record in motion and every cell in publication order.", ICON.observatory],
+    ["monitor", "Agent monitor", "Plan the work. Inspect the route. Rehearse every dependency.", ICON.monitor],
+    ["journal", "Journal", "Methodology, data provenance and a digest for every report.", ICON.journal],
+  ];
+  const finale = $(".panel.horizon");
+  if (finale) {
+    const dock = document.createElement("section");
+    dock.className = "pj-dock";
+    dock.setAttribute("aria-labelledby", "pj-dock-title");
+    dock.innerHTML = `<div class="pj-dock-head"><h3 id="pj-dock-title">Continue in the dashboard</h3><p>Every chart in this story opens as a live workspace over the same evidence.</p></div><div class="pj-dock-grid">${DOCK.map(
+      ([view, title, text, paths]) =>
+        `<a class="pj-dock-card" href="${route(view)}" target="_top"><span class="pj-dock-icon">${icon(paths, 18)}</span><b>${title}</b><span class="pj-dock-text">${text}</span><span class="pj-dock-go">${icon(ICON.arrowUpRight, 15)}</span></a>`,
+    ).join("")}</div>`;
+    finale.append(dock);
+  }
+
+  // Provider colours shared with the dashboard's charts.
+  const PROVIDER = {
+    OpenAI: "#99eab5", Anthropic: "#e9b19b", Google: "#8ebaf3", DeepSeek: "#9aa8f5", "Moonshot AI": "#c2b0f2",
+    Moonshot: "#c2b0f2", Meta: "#80bcd3", Alibaba: "#d5abd8", Zhipu: "#c1d394", "Z.ai": "#c1d394", NVIDIA: "#b1d788",
+    Mistral: "#e8bf79", "Mistral AI": "#e8bf79", xAI: "#b4c0cd", SpaceXAI: "#b4c0cd", MiniMax: "#dfaaaa",
+    "Thinking Machines Lab": "#abcfdb", Xiaomi: "#e6b78c",
+  };
+  const providerColor = (provider = "") =>
+    PROVIDER[provider] || ["#a3b5d9", "#c3afd7", "#bdd09d", "#d5b7a0"][[...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
+  const modelOf = (observationId) => app.index.maps.models.get(app.index.maps.observations.get(observationId)?.modelId);
+  const modelByName = new Map([...app.index.maps.models.values()].map((m) => [m.name, m]));
+  function paintProviders() {
+    for (const row of $$("#comparison-chart [data-ob]")) {
+      const model = modelOf(row.dataset.ob);
+      if (model) row.style.setProperty("--pj-provider", providerColor(model.provider));
+    }
+    for (const th of $$("#matrix thead th:not(:first-child)")) {
+      if (th.querySelector(".pj-dot")) continue;
+      const model = modelByName.get(th.textContent.trim());
+      if (!model) continue;
+      const dot = document.createElement("i");
+      dot.className = "pj-dot";
+      dot.style.setProperty("--pj-provider", providerColor(model.provider));
+      th.prepend(dot);
+    }
+  }
+  for (const id of ["comparison-chart", "matrix"]) {
+    const node = document.getElementById(id);
+    if (node) new MutationObserver(paintProviders).observe(node, { childList: true, subtree: false });
+  }
+  paintProviders();
+
+  // Arrivals: counts run up and groups settle in sequence.
+  const format = new Intl.NumberFormat("en");
+  function countUp(element) {
+    if (element.pjCounting) return;
+    const target = element.textContent.trim();
+    const value = Number(target.replace(/,/g, ""));
+    if (!/^[\d,]+$/.test(target) || !Number.isFinite(value) || value < 2) return;
+    element.pjCounting = true;
+    const start = performance.now(), duration = 900;
+    let written = null;
+    const step = (now) => {
+      // Another writer owns the element now; leave its value alone.
+      if (written !== null && element.textContent !== written) { element.pjCounting = false; return; }
+      const t = Math.min(1, (now - start) / duration);
+      written = t < 1 ? format.format(Math.round(value * (1 - (1 - t) ** 3))) : target;
+      element.textContent = written;
+      if (t < 1) requestAnimationFrame(step);
+      else element.pjCounting = false;
+    };
+    requestAnimationFrame(step);
+  }
+  const COUNTS = [".hero-stats b", ".coverage-big strong", "#frontier-reactor-core b"].join(",");
+  const GROUPS = [".hero-stats > div", ".provider-orbit > button", ".frontier-rail > button", ".source-card", ".trace-node", ".workflow-node", ".policy-stat", ".pj-dock-card"];
+  function arrive(panel) {
+    for (const selector of GROUPS) $$(selector, panel).forEach((element, i) => element.style.setProperty("--pj-i", Math.min(i, 12)));
+    if (!motionOff()) $$(COUNTS, panel).forEach(countUp);
+  }
+
+  // Transport: the chapter's name in sentence case beside its number.
+  const activeLabel = $("#active-label");
+  const chapterName = document.createElement("span");
+  chapterName.className = "pj-chapter";
+  chapterName.setAttribute("aria-hidden", "true");
+  activeLabel?.after(chapterName);
+  const names = ["The field", "Origins", "Absence", "Context", "Compare", "Lineage", "Workflow", "Scenario"];
+
+  // The story's closing cards arrive as the reader reaches them.
+  const dockCards = $$(".pj-dock-card");
+  if ("IntersectionObserver" in window && dockCards.length) {
+    const reveal = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("is-in");
+        reveal.unobserve(entry.target);
+      }
+    }, { threshold: 0.2 });
+    dockCards.forEach((card) => { card.classList.add("pj-await"); reveal.observe(card); });
+  }
+
+  let shown = -1;
+  function sync() {
+    const state = app.getState();
+    const act = Number(state.act) || 0;
+    document.body.dataset.pjMotion = motionOff() ? "off" : "on";
+    for (const [a, spec] of deepLinks) {
+      const href = spec.href(state);
+      if (a.getAttribute("href") !== href) a.setAttribute("href", href);
+    }
+    // The selected evaluation is marked wherever it is charted.
+    for (const row of $$("#comparison-chart .pj-selected")) if (row.dataset.ob !== state.cell) row.classList.remove("pj-selected");
+    if (state.cell) $(`#comparison-chart [data-ob="${CSS.escape(state.cell)}"]`)?.classList.add("pj-selected");
+    if (act === shown) return;
+    const first = shown === -1;
+    shown = act;
+    chapterName.innerHTML = `<b>${String(act).padStart(2, "0")}</b><span>${names[act] || ""}</span>`;
+    const panel = $$(".panel")[act];
+    if (!panel) return;
+    arrive(panel);
+    // The first chapter also arrives on load, not only on a chapter change.
+    if (first && !motionOff()) panel.classList.add("pulse-enter");
+  }
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; sync(); });
+  };
+  for (const type of ["scroll", "popstate", "hashchange", "resize"]) window.addEventListener(type, schedule, { passive: true });
+  for (const type of ["click", "keydown", "input", "change"]) document.addEventListener(type, schedule);
+  sync();
+})();

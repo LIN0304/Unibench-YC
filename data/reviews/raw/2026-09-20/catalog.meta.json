@@ -1,0 +1,12 @@
+{
+  "finalUrl": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+  "httpStatus": 200,
+  "contentType": "text/html",
+  "etag": "",
+  "lastModified": "",
+  "url": "https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks",
+  "retrievedAt": "2026-09-19T23:28:56.122608+00:00",
+  "sha256": "65c009f8bfa9218927fa7e5a0e27805374e6278c82c2ac7e97e952efb6a44613",
+  "rawPath": "data/reviews/raw/2026-09-20/catalog.html",
+  "bytes": 88430
+}

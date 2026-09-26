@@ -1,0 +1,79 @@
+[
+  [
+    [
+      "Benchmark",
+      "GLM-5.3-Flash",
+      "GLM-5.2"
+    ],
+    [
+      "Terminal Bench 2.1",
+      "84.3",
+      "81.0"
+    ],
+    [
+      "DeepSWE v1.1",
+      "63.4",
+      "46.2"
+    ],
+    [
+      "NL2Repo",
+      "56.3",
+      "48.9"
+    ],
+    [
+      "Toolathlon Verified",
+      "78.4",
+      "59.9"
+    ],
+    [
+      "AutomationBench v1.0.6",
+      "48.8",
+      "26.2"
+    ],
+    [
+      "Agents’ Last Exam",
+      "26.3",
+      "20.4"
+    ],
+    [
+      "HLE with Tools",
+      "55.3",
+      "54.7"
+    ],
+    [
+      "GDPval-AA v2",
+      "1773",
+      "1504"
+    ]
+  ],
+  [
+    [
+      "Benchmark",
+      "GLM-5.3-Flash"
+    ],
+    [
+      "OfficeQA Pro",
+      "62.4"
+    ],
+    [
+      "CharXiv Reasoning with Tools",
+      "89.4"
+    ],
+    [
+      "Chartography with Tools",
+      "78.0"
+    ],
+    [
+      "BabyVision",
+      "53.4"
+    ],
+    [
+      "MVBench",
+      "77.8"
+    ],
+    [
+      "MMVU",
+      "80.5"
+    ]
+  ]
+]

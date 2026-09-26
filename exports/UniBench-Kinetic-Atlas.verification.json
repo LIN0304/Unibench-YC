@@ -1,0 +1,19 @@
+{
+  "archive": "/Users/raylin/Documents/ChatGPT/Unibench-astra/exports/UniBench-Kinetic-Atlas.zip",
+  "bytes": 8911303,
+  "files": 290,
+  "sha256": "338fe65115befe426616de6499ab482a3a4f53af519be3725a911982ba468d31",
+  "allEntryHashesMatch": true,
+  "extractedBuildSmoke": {
+    "status": "passed",
+    "server": "Python standard library HTTP server",
+    "views": [
+      "dashboard",
+      "monitor",
+      "model profiles"
+    ],
+    "publicationCells": 1812,
+    "pageErrors": []
+  },
+  "checkedAt": "2026-09-08T16:34:02.894Z"
+}

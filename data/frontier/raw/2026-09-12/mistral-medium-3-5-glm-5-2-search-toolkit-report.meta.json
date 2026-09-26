@@ -1,0 +1,13 @@
+{
+  "id": "mistral-medium-3-5-glm-5-2-search-toolkit-report",
+  "url": "https://mistral.ai/news/agentic-search/",
+  "finalUrl": "https://mistral.ai/news/agentic-search/",
+  "retrievedAt": "2026-09-12T09:22:24.358159+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=UTF-8",
+  "sha256": "704d4f7c2f892b2a679ecbd39820814d5a6187807a00819289ed4ebcff097048",
+  "bytes": 270412,
+  "rawPath": "data/frontier/raw/2026-09-12/mistral-medium-3-5-glm-5-2-search-toolkit-report.html",
+  "previousSha256": "286195a9673f8ed169a192bb3ac9c4a192c6b938e029ddc5eefd9619cacefd01",
+  "previousRetrievedAt": "2026-09-07T04:32:27.815782+00:00"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Mistral Medium 3.5 + GLM-5.2 — Search Toolkit report",
+  "url": "https://mistral.ai/news/agentic-search/",
+  "retrievedAt": "2026-09-07T04:32:27.815782+00:00",
+  "reportedDate": "2026-08-20",
+  "status": "retrieved",
+  "httpStatus": 200,
+  "finalUrl": "https://mistral.ai/news/agentic-search/",
+  "contentType": "text/html; charset=UTF-8",
+  "sha256": "286195a9673f8ed169a192bb3ac9c4a192c6b938e029ddc5eefd9619cacefd01",
+  "bytes": 263578
+}

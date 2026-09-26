@@ -1,0 +1,13 @@
+{
+  "id": "glm-5-3",
+  "url": "https://huggingface.co/zai-org/GLM-5.3",
+  "finalUrl": "https://huggingface.co/zai-org/GLM-5.3",
+  "retrievedAt": "2026-09-12T09:22:23.526358+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "77947526659e975f473168a086a6e14dfc7e2f0c4b0d92e42ca8a9ca531d272a",
+  "bytes": 443653,
+  "rawPath": "data/frontier/raw/2026-09-12/glm-5-3.html",
+  "previousSha256": "fcfc6973bfda00a11815900ea6fa742cce3e46564070e3ba8cbb8c2a3cb71ae9",
+  "previousRetrievedAt": "2026-09-07T04:32:25.592615+00:00"
+}

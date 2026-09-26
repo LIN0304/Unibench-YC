@@ -1,0 +1,134 @@
+"""Small, checked integration seams in the immutable Pulse reference."""
+
+
+def transform(html: str) -> str:
+    def replace(old: str, new: str) -> None:
+        nonlocal html
+        if html.count(old) != 1:
+            raise ValueError(f"Pulse integration anchor changed: {old[:90]}")
+        html = html.replace(old, new)
+
+    # The site theme is applied before first paint, so a light-theme reader never
+    # sees a dark frame. The integration layer owns every colour after that.
+    replace(
+        '<meta name="theme-color" content="#111612">',
+        '<meta name="theme-color" content="#0b0d12">'
+        "<script>try{document.documentElement.dataset.theme=localStorage.getItem('unibench-theme-v2')==='light'?'light':'dark'}"
+        "catch(e){document.documentElement.dataset.theme='dark'}</script>",
+    )
+    # Canvas ink and label type follow the site's design tokens when the
+    # integration layer provides them; the reference palette is the fallback.
+    replace(
+        "const paper=state.tone==='paper',rgb=paper?'45,70,48':'181,208,153',fg=paper?'39,59,43':'227,235,214',missing=paper?'155,82,53':'216,148,111';",
+        "const paper=state.tone==='paper',pulseInk=globalThis.__PULSE_INK__?.(paper),rgb=pulseInk?.mark||(paper?'45,70,48':'181,208,153'),fg=pulseInk?.fg||(paper?'39,59,43':'227,235,214'),missing=pulseInk?.missing||(paper?'155,82,53':'216,148,111');",
+    )
+    replace(
+        "const paper=s.tone==='paper',rgb=paper?'44,69,61':'192,213,173',white=paper?'21,34,32':'237,237,223',amber=paper?'152,86,40':'230,168,111';",
+        "const paper=s.tone==='paper',pulseInk=globalThis.__PULSE_INK__?.(paper),rgb=pulseInk?.line||(paper?'44,69,61':'192,213,173'),white=pulseInk?.fg||(paper?'21,34,32':'237,237,223'),amber=pulseInk?.mark||(paper?'152,86,40':'230,168,111');",
+    )
+    replace(
+        "ctx.font=`${size}px 'SFMono-Regular',Consolas,monospace`",
+        "ctx.font=`${size}px ${globalThis.__PULSE_INK__?.()?.font||\"'SFMono-Regular',Consolas,monospace\"}`",
+    )
+
+    replace(
+        "const registry=validateRegistry(raw),byName=new Map(index.data.models.map(m=>[m.name.toLowerCase(),m]));",
+        "const registry=validateRegistry(raw);",
+    )
+    replace(
+        "const snap=index.maps.models.get(m.modelId)||index.maps.models.get(m.id)||byName.get(m.name.toLowerCase())||null;\n  const observations=snap?index.data.observations.filter(o=>o.modelId===snap.id):[];",
+        "const ids=(m.scoreModelIds||[]).filter(id=>index.maps.models.has(id)),snap=index.maps.models.get(ids[0])||null;\n  const observations=index.data.observations.filter(o=>ids.includes(o.modelId));",
+    )
+    # These fields were not recovered in the reviewed registry; absence is not a publisher claim.
+    html = html.replace("'Not published'", "'Not recorded'")
+    html = html.replace("esc(m.releaseDate)", "esc(m.releaseDate||'Date unconfirmed')")
+    html = html.replace("esc(m.releaseDate.slice(5))", "esc(m.releaseDate?m.releaseDate.slice(5):'—')")
+    html = html.replace("FRONTIER REGISTRY / VERIFIED ${esc(frontier.asOf)}", "FRONTIER REGISTRY / UPDATED ${esc(frontier.asOf)}")
+    html = html.replace("['Model/API id','modelId']", "['Registry identity','modelId']")
+    replace(
+        "const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));",
+        """[['Field','Not a score. A system.'],['Origins','Everything starts somewhere.'],['Absence','Read between the numbers.'],['Context','Look closer. Then decide.'],['Compare','Beyond the leaderboard.'],['Lineage','A number is not enough.'],['Workflow','Intention into action.'],['Scenario','Change the assumptions. See the consequences.']].forEach(([short,title],i)=>Object.assign(CHAPTERS[i],{short,title}));
+const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));""",
+    )
+    replace("Number(n).toFixed(n<1?2:0)", "new Intl.NumberFormat('en',{maximumFractionDigits:6}).format(n)")
+    replace("a=s/17*Math.PI*2", "a=s/index.data.sources.length*Math.PI*2")
+    replace("x=.045+s*.055+col*.0043", "x=.045+s*(.88/Math.max(1,index.data.sources.length-1))+col*.0043")
+    replace("for(let k=0;k<17;k++){let a=k*Math.PI*2/17", "for(let k=0;k<index.data.sources.length;k++){let a=k*Math.PI*2/index.data.sources.length")
+    replace("r.total/369*100", "r.total/Math.max(1,...reports.map(r=>r.total))*100")
+    html = html.replace("button,a,select,input,textarea,h1,h2,p,table", "button,a,select,input,textarea,label,output,summary,details,h1,h2,p,table,.policy-panel,.scenario-output,.scan-selects")
+    html = html.replace("button,a,select,input,textarea,h1,h2,p,dialog,table", "button,a,select,input,textarea,label,output,summary,details,h1,h2,p,dialog,table,.policy-panel,.scenario-output,.scan-selects")
+    # Keep the kinetic reveal, but never replace meaningful headings with random glyphs.
+    replace("if(reveal<1&&g!==' '){const threshold=(i/h.chars.length)*.55+.2;if(reveal<threshold)g=':/+*<>[]{}01_'[(i*7+Math.floor(reveal*16))%12];}", "")
+    replace("ASCII decoding, split-letter motion, word highlights.", "Letter reveals, split-letter motion, word highlights.")
+    replace(
+        "if(restored.cell!==state.cell||restored.report!==state.report||restored.act!==state.act){state={...state,...restored};state.metric=current()?.benchmarkId||null;refresh();go(restored.act,0,false);}",
+        "if(X.encode({...state,...restored})!==X.encode(state)){state={...state,...restored};state.metric=current()?.benchmarkId||null;layouts=X.makeLayouts(index,state.lens);refresh();go(restored.act,0,false);}",
+    )
+    replace(
+        "function renderFrontierChrome(){const ordered=[...frontier.models].sort((a,b)=>b.releaseDate.localeCompare(a.releaseDate));",
+        "function renderFrontierChrome(){const all=[...frontier.models].sort((a,b)=>b.releaseDate.localeCompare(a.releaseDate)),ordered=all.slice(0,8);const selected=all.find(m=>m.id===frontierSelected);if(selected&&!ordered.includes(selected))ordered[ordered.length-1]=selected;",
+    )
+
+    replace(
+        "return {refresh,tick,toolHTML,afterTool,pulse,resize:()=>semantic.resize()",
+        """function exportSession(){return {scanA,scanB,pairedMetric,scanner,snapshotA,frontierSelected,frontierA,frontierB,enabled,strength,layerState:{...layerState}};}
+ function restoreSession(saved){if(!saved||typeof saved!=='object')return;
+  const valid=id=>index.maps.observations.has(id)?id:null;
+  const release=id=>frontier.models.some(m=>m.id===id);
+  scanA=valid(saved.scanA);scanB=valid(saved.scanB);
+  pairedMetric=index.maps.benchmarks.has(saved.pairedMetric)?saved.pairedMetric:null;
+  scanner=saved.scanner===true;
+  if(release(saved.frontierSelected))frontierSelected=saved.frontierSelected;
+  if(release(saved.frontierA))frontierA=saved.frontierA;
+  if(release(saved.frontierB))frontierB=saved.frontierB;
+  enabled=saved.enabled!==false;strength=Number.isFinite(saved.strength)?Math.min(1,Math.max(0,saved.strength)):.72;
+  for(const key of Object.keys(layerState))if(typeof saved.layerState?.[key]==='boolean')layerState[key]=saved.layerState[key];
+  const base=saved.snapshotA;snapshotA=null;
+  if(base&&index.maps.sources.has(base.report)&&index.maps.benchmarks.has(base.metric)){
+   const r=L.evaluatePolicy(index,base.report,base.metric,L.sanitizePolicy(base.policy));
+   snapshotA={report:r.report,metric:r.metric,baseCalls:r.baseCalls,maxUSD:r.maxUSD,policy:r.policy};
+  }
+  const s=api.getState();lastCell=s.cell;lastReport=s.report;lastKey='';
+  $('#protocol-inline').hidden=!scanner;$('#matrix').hidden=scanner;
+  $('#lab-show-scanner').setAttribute('aria-pressed',String(scanner));
+  $('#lab-show-matrix').setAttribute('aria-pressed',String(!scanner));
+  refresh();api.invalidate();
+ }
+ function updatePricing(rows){if(!Array.isArray(rows))return;
+  for(const m of frontier.models){const price=rows.find(p=>p.modelId===(m.pricing?.modelId||m.scoreModelIds?.[0]||m.id));if(!price)continue;
+   m.pricing=price;m.pricingVerifiedAt=price.verifiedAt;m.pricingSourceUrl=price.sourceUrl;m.pricingConditions=price.conditions;m.pricingTiers=price.tiers;
+   const usd=price.priceStatus==='verified'&&price.currency==='USD';
+   m.inputUSDPerMTok=usd&&Number.isFinite(price.input)?price.input:null;
+   m.outputUSDPerMTok=usd&&Number.isFinite(price.output)?price.output:null;
+  }
+  if(document.querySelector('#tool-dialog')?.open&&document.querySelector('#tool-content .frontier-title'))api.renderTool();
+ }
+ return {exportSession,restoreSession,updatePricing,refresh,tick,toolHTML,afterTool,pulse,resize:()=>semantic.resize()""",
+    )
+    replace(
+        "window.__CONTINUUM__={index,getState:",
+        """function exportSession(){return {schema:1,hash:X.encode(state),display:{chart:state.chart,sort:state.sort,kind:state.kind,isolate:state.isolate,intensity:state.intensity,motion:state.motion,textMotion:state.textMotion,read:state.read,window:state.window,originView:state.originView},lab:lab?.exportSession()};}
+function restoreSession(saved){if(!saved||saved.schema!==1)return;
+ const d=saved.display||{};
+ if(['bars','spectrum','distribution'].includes(d.chart))state.chart=d.chart;
+ if(['all','numeric','missing'].includes(d.kind))state.kind=d.kind;
+ if(['columns','landscape'].includes(d.originView))state.originView=d.originView;
+ for(const k of ['sort','isolate','motion','textMotion','read'])if(typeof d[k]==='boolean')state[k]=d[k];
+ if(Number.isFinite(d.intensity))state.intensity=Math.max(0,Math.min(1,d.intensity));
+ if(Number.isInteger(d.window))state.window=Math.max(0,Math.min(metrics().length-1,d.window));
+ document.body.classList.toggle('read-mode',state.read);
+ panels.forEach((p,i)=>{p.inert=!state.read&&i!==state.act;p.setAttribute('aria-hidden',String(p.inert));if(state.read)p.style.opacity='1';});
+ $$('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===state.kind)));
+ $$('[data-chart]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chart===state.chart)));
+ refresh();lab?.restoreSession(saved.lab);measure();go(state.act,0,false);invalidate();
+}
+window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
+    )
+    replace("window.__LAB__={stats:()=>lab.stats(),", "window.__LAB__={updatePricing:rows=>lab.updatePricing(rows),stats:()=>lab.stats(),")
+    # Old companion pages cannot resolve added observations. Use the current ledger.
+    start = "function legacyLinks(){"
+    end = "\nfunction selectCell("
+    a, b = html.index(start), html.index(end, html.index(start))
+    html = html[:a] + """function legacyLinks(){const p=new URLSearchParams({view:'models',observation:state.cell||'',scoreSource:state.report});$('#legacy-link').href='/dashboard?view=continuum'+X.encode(state);$('#legacy-link').target='_top';$('#legacy-link').textContent='Open dashboard ↗';$('#theatre-link').href='/dashboard?'+p;$('#theatre-link').target='_top';$('#theatre-link').textContent='Exact evidence ↗';}
+""".rstrip() + html[b:]
+    return html

@@ -1,0 +1,408 @@
+import { useEffect, useMemo, useState } from "react";
+import { ArrowDownToLine, Pin, X } from "lucide-react";
+import { downloadFile } from "../../lib/catalog";
+import {
+  calculateScenario,
+  normalizeScenario,
+  scenarioFormulas,
+  scenarioPresets,
+} from "../../lib/frontierLab";
+import type { ScenarioAssumptions } from "../../lib/frontierLab";
+import type { ScoreDataset } from "../../lib/modelScores";
+
+interface Props {
+  dataset: ScoreDataset;
+  sourceId: string;
+  benchmarkId: string;
+}
+type ScenarioResult = ReturnType<typeof calculateScenario>;
+interface Baseline {
+  sourceId: string;
+  benchmarkId: string;
+  result: ScenarioResult;
+}
+
+const currency = (value: number) =>
+  value.toLocaleString("en", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+const duration = (seconds: number) =>
+  seconds < 3600
+    ? `${(seconds / 60).toLocaleString("en", { maximumFractionDigits: 1 })} min`
+    : `${(seconds / 3600).toLocaleString("en", { maximumFractionDigits: 1 })} h`;
+const controls: {
+  key: Exclude<keyof ScenarioAssumptions, "threshold" | "requireConditions">;
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  unit?: string;
+}[] = [
+  { key: "workItems", label: "Work items", min: 1, max: 10000, step: 1 },
+  { key: "fanOut", label: "Candidate fan-out", min: 1, max: 32, step: 1 },
+  {
+    key: "validationCalls",
+    label: "Validation calls / item",
+    min: 0,
+    max: 16,
+    step: 1,
+  },
+  { key: "retryLimit", label: "Retries / call", min: 0, max: 10, step: 1 },
+  {
+    key: "secondsPerCall",
+    label: "Assumed seconds / call",
+    min: 0,
+    max: 86400,
+    step: 1,
+  },
+  {
+    key: "costPerCall",
+    label: "Assumed USD / call",
+    min: 0,
+    max: 10000,
+    step: 0.001,
+  },
+];
+
+function NumberInput({
+  label,
+  value,
+  minimum,
+  maximum,
+  step,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  minimum: number;
+  maximum: number;
+  step: number | "any";
+  onChange: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => setDraft(String(value)), [value]);
+  return (
+    <input
+      aria-label={label}
+      type="number"
+      min={minimum}
+      max={maximum}
+      step={step}
+      value={draft}
+      onChange={(event) => {
+        setDraft(event.target.value);
+        if (
+          event.target.value !== "" &&
+          Number.isFinite(event.target.valueAsNumber)
+        )
+          onChange(event.target.valueAsNumber);
+      }}
+      onBlur={() => setDraft(String(value))}
+    />
+  );
+}
+
+export function ScenarioStudio({ dataset, sourceId, benchmarkId }: Props) {
+  const benchmark = dataset.benchmarks.find((item) => item.id === benchmarkId);
+  const source = dataset.sources.find((item) => item.id === sourceId);
+  const [assumptions, setAssumptions] = useState<ScenarioAssumptions>({
+    ...scenarioPresets.Verified,
+    threshold: 0,
+  });
+  const [preset, setPreset] = useState("Verified");
+  const [baseline, setBaseline] = useState<Baseline | null>(null);
+  const result = useMemo(
+    () =>
+      calculateScenario(dataset.observations, benchmark, sourceId, assumptions),
+    [dataset, benchmark, sourceId, assumptions],
+  );
+
+  useEffect(() => {
+    const values = dataset.observations
+      .filter(
+        (row) =>
+          row.sourceId === sourceId &&
+          row.benchmarkId === benchmarkId &&
+          row.value !== null &&
+          Number.isFinite(row.value),
+      )
+      .map((row) => row.value!);
+    const threshold = values.length
+      ? benchmark?.direction === "lower"
+        ? Math.max(...values)
+        : Math.min(...values)
+      : 0;
+    setAssumptions((current) => ({ ...current, threshold }));
+  }, [sourceId, benchmarkId, benchmark?.direction, dataset]);
+
+  const change = (key: keyof ScenarioAssumptions, value: number | boolean) => {
+    setPreset("");
+    setAssumptions((current) =>
+      normalizeScenario({ ...current, [key]: value }),
+    );
+  };
+  const exportScenario = () =>
+    downloadFile(
+      "unibench-scenario.json",
+      JSON.stringify(
+        {
+          schemaVersion: "unibench-scenario/1",
+          exportedAt: new Date().toISOString(),
+          notice:
+            "Local arithmetic sandbox. All cost and duration values are user assumptions. No real API calls, provider prices, latency measurements, or success-rate predictions. Qualified configurations are candidates, not a recommendation or actual allocation.",
+          source,
+          benchmark,
+          assumptions: result.assumptions,
+          formulas: scenarioFormulas,
+          result,
+          baseline,
+        },
+        null,
+        2,
+      ),
+    );
+
+  return (
+    <section
+      className="fl-section fl-scenario fl-reveal"
+      id="frontier-scenario"
+      tabIndex={-1}
+      aria-labelledby="frontier-scenario-heading"
+    >
+      <div className="fl-section-heading">
+        <div>
+          <span className="fl-kicker">03 / SCENARIO STUDIO</span>
+          <h3 id="frontier-scenario-heading">
+            Change the assumptions.
+            <br />
+            Follow the consequences.
+          </h3>
+          <p>
+            Filter one evaluation, then explore a hypothetical workload. Every
+            formula is inspectable.
+          </p>
+        </div>
+        <span className="fl-section-glyph" aria-hidden="true">
+          IF → THEN
+        </span>
+      </div>
+      <div className="fl-scenario-context">
+        <span className="fl-kicker">FOLLOWS THE PROTOCOL SCANNER</span>
+        <strong>{benchmark?.name || "Select an evaluation above"}</strong>
+        <span>{source?.name || "No report selected"}</span>
+        <span>
+          {benchmark
+            ? `${benchmark.direction} is better · ${benchmark.unit}`
+            : "No evidence available"}
+        </span>
+      </div>
+      <div className="fl-scenario-layout">
+        <div className="fl-scenario-inputs">
+          <div className="fl-button-row" aria-label="Scenario presets">
+            {Object.entries(scenarioPresets).map(([name, values]) => (
+              <button
+                key={name}
+                className={`fl-chip ${preset === name ? "is-active" : ""}`}
+                aria-pressed={preset === name}
+                onClick={() => {
+                  setPreset(name);
+                  setAssumptions((current) => ({ ...current, ...values }));
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <label className="fl-threshold">
+            Evidence threshold{" "}
+            <span>
+              {benchmark?.direction === "lower" ? "at most ≤" : "at least ≥"} ·{" "}
+              {benchmark?.unit || "native units"}
+            </span>
+            <NumberInput
+              label="Scenario evidence threshold"
+              minimum={-1e9}
+              maximum={1e9}
+              step="any"
+              value={assumptions.threshold}
+              onChange={(value) => change("threshold", value)}
+            />
+          </label>
+          <label className="fl-checkbox">
+            <input
+              type="checkbox"
+              checked={assumptions.requireConditions}
+              onChange={(event) =>
+                change("requireConditions", event.target.checked)
+              }
+            />
+            <span>
+              Require recorded conditions
+              <small>
+                Presence of source text; not proof of complete protocol detail.
+              </small>
+            </span>
+          </label>
+          <div className="fl-number-grid">
+            {controls.map((control) => (
+              <label key={control.key}>
+                {control.label}
+                <NumberInput
+                  label={control.label}
+                  minimum={control.min}
+                  maximum={control.max}
+                  step={control.step}
+                  value={assumptions[control.key]}
+                  onChange={(value) => change(control.key, value)}
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+        <div
+          className="fl-scenario-output"
+          data-testid="frontier-scenario-result"
+          data-blocked={result.blocked}
+        >
+          <div className="fl-output-status" role="status">
+            <span className="fl-kicker">
+              {result.blocked ? "[ BLOCKED ]" : "[ HYPOTHETICAL WORKLOAD ]"}
+            </span>
+            <strong>
+              {result.blocked
+                ? "No qualifying evidence."
+                : `${result.candidates.length} candidate configurations`}
+            </strong>
+            <p>
+              {result.blocked
+                ? "Adjust the threshold or select another source / evaluation. No candidates or call slots have been invented."
+                : `Fan-out uses ${result.activeFanOut} of ${assumptions.fanOut} requested slots, capped by the evidence pool. Candidate ranking and validation-model assignment are unspecified.`}
+            </p>
+          </div>
+          <div
+            className="fl-packet-path"
+            aria-label={
+              result.blocked
+                ? "Workload blocked because no candidates qualify"
+                : `${assumptions.workItems} work items, ${result.activeFanOut} branches, ${assumptions.validationCalls} validations per item, up to ${assumptions.retryLimit} retries per call`
+            }
+          >
+            <span>
+              <b>{assumptions.workItems}</b>items
+            </span>
+            <i aria-hidden="true">→</i>
+            <span>
+              <b>{result.activeFanOut}</b>fan-out
+            </span>
+            <i aria-hidden="true">→</i>
+            <span>
+              <b>{assumptions.validationCalls}</b>checks
+            </span>
+            <i aria-hidden="true">↻</i>
+            <span>
+              <b>{assumptions.retryLimit}</b>retries
+            </span>
+          </div>
+          <dl className="fl-scenario-totals">
+            <div>
+              <dt>Base → maximum call slots</dt>
+              <dd>
+                {result.blocked
+                  ? "Blocked"
+                  : `${result.baseCalls.toLocaleString("en")} → ${result.maximumCalls.toLocaleString("en")}`}
+              </dd>
+            </div>
+            <div>
+              <dt>Assumed serial time</dt>
+              <dd>
+                {result.blocked
+                  ? "—"
+                  : `${duration(result.serialSeconds[0])} – ${duration(result.serialSeconds[1])}`}
+              </dd>
+            </div>
+            <div>
+              <dt>Hypothetical cost / USD</dt>
+              <dd>
+                {result.blocked
+                  ? "—"
+                  : `${currency(result.hypotheticalCost[0])} – ${currency(result.hypotheticalCost[1])}`}
+              </dd>
+            </div>
+          </dl>
+          <p className="fl-fine">
+            No API calls are made. Cost and time are your assumptions. These
+            calculations do not predict model success.
+          </p>
+          <div className="fl-button-row">
+            <button
+              className="fl-button"
+              onClick={() => setBaseline({ sourceId, benchmarkId, result })}
+            >
+              <Pin size={15} />
+              Pin baseline
+            </button>
+            <button className="fl-button" onClick={exportScenario}>
+              <ArrowDownToLine size={15} />
+              Export scenario
+            </button>
+          </div>
+          {baseline && (
+            <div className="fl-baseline" aria-live="polite">
+              <div>
+                <span className="fl-kicker">PINNED BASELINE</span>
+                <button
+                  className="fl-button"
+                  aria-label="Remove scenario baseline"
+                  onClick={() => setBaseline(null)}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+              <p>
+                {baseline.result.blocked
+                  ? "Baseline was blocked."
+                  : `${baseline.result.baseCalls}–${baseline.result.maximumCalls} call slots · ${currency(baseline.result.hypotheticalCost[0])}–${currency(baseline.result.hypotheticalCost[1])}`}
+              </p>
+              <p>
+                {baseline.sourceId !== sourceId ||
+                baseline.benchmarkId !== benchmarkId
+                  ? "Different evidence context; workload totals are not like-for-like."
+                  : result.blocked || baseline.result.blocked
+                    ? "No workload delta while either scenario is blocked."
+                    : `Maximum call-slot change: ${result.maximumCalls - baseline.result.maximumCalls >= 0 ? "+" : ""}${result.maximumCalls - baseline.result.maximumCalls}.`}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+      <details className="fl-formulas">
+        <summary>
+          Inspect formulas and qualifying evidence ({result.qualified.length}{" "}
+          retained observations)
+        </summary>
+        <dl>
+          {Object.entries(scenarioFormulas).map(([name, formula]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{formula}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="fl-candidate-list">
+          {result.qualified.map((row) => (
+            <div key={row.id}>
+              <span>
+                {dataset.models.find((model) => model.id === row.modelId)
+                  ?.name || row.modelId}
+              </span>
+              <b>{row.displayValue}</b>
+            </div>
+          ))}
+        </div>
+      </details>
+    </section>
+  );
+}

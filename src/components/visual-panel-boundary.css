@@ -1,0 +1,8 @@
+.visual-panel-recovery { min-height: 280px; padding: clamp(24px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; background: var(--surface); color: var(--text); }
+.visual-panel-recovery h3 { margin: 0; font-size: clamp(24px, 3vw, 36px); letter-spacing: -.035em; }
+.visual-panel-recovery p { margin: 0; max-width: 520px; color: var(--muted); line-height: 1.65; }
+.visual-recovery-mark { color: var(--accent); font: 32px var(--mono); }
+.visual-panel-recovery > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.visual-panel-recovery button { min-height: 40px; padding: 10px 16px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); cursor: pointer; }
+.visual-panel-recovery button:first-child { background: var(--accent); color: var(--accent-ink, #221912); border-color: var(--accent); }
+.visual-panel-recovery button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

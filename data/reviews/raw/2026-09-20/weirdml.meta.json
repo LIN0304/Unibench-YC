@@ -1,0 +1,12 @@
+{
+  "finalUrl": "https://epoch.ai/benchmarks/weirdml/review",
+  "httpStatus": 200,
+  "contentType": "text/html",
+  "etag": "",
+  "lastModified": "",
+  "url": "https://epoch.ai/benchmarks/weirdml/review",
+  "retrievedAt": "2026-09-19T23:28:59.775682+00:00",
+  "sha256": "dbe19cdefc056fad9233d99f0c9760c51c51af6ba0ab97b7f39239091e269958",
+  "rawPath": "data/reviews/raw/2026-09-20/weirdml.html",
+  "bytes": 130153
+}

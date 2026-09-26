@@ -1,0 +1,13 @@
+{
+  "id": "qwen3-8-max-0902",
+  "url": "https://www.qianwenai.com/models/qwen3.8-max-0902",
+  "finalUrl": "https://www.qianwenai.com/models/qwen3.8-max-0902",
+  "retrievedAt": "2026-09-12T09:22:22.909818+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "9046fa7381170acd25d21dfc1f8f8d0a3cae88d2580e1d7a0dec51f5d0b7b6b5",
+  "bytes": 95227,
+  "rawPath": "data/frontier/raw/2026-09-12/qwen3-8-max-0902.html",
+  "previousSha256": "63f11f18ea24fa5c53f6fef435aabdf7f45e036e7fa7f21d87989bd9720d8872",
+  "previousRetrievedAt": "2026-09-07T04:32:24.900309+00:00"
+}

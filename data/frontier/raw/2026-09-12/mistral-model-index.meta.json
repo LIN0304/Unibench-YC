@@ -1,0 +1,11 @@
+{
+  "id": "mistral-model-index",
+  "url": "https://docs.mistral.ai/resources/changelogs",
+  "finalUrl": "https://docs.mistral.ai/resources/changelogs",
+  "retrievedAt": "2026-09-12T09:25:29.002835+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "e0d3976b7d4fe19d234f5c65a78891eb24297c5c334e0cd6430685fec87de4d5",
+  "bytes": 1454428,
+  "rawPath": "data/frontier/raw/2026-09-12/mistral-model-index.html"
+}

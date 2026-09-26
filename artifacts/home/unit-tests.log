@@ -1,0 +1,13 @@
+
+> unibench-atlas@1.0.0 test
+> vitest run
+
+
+ RUN  v4.1.11 /Users/raylin/Documents/ChatGPT/Unibench-astra
+
+
+ Test Files  11 passed (11)
+      Tests  221 passed (221)
+   Start at  19:07:26
+   Duration  5.92s (transform 9.41s, setup 0ms, import 16.83s, tests 8.05s, environment 6ms)
+

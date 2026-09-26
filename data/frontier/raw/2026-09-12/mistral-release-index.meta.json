@@ -1,0 +1,11 @@
+{
+  "id": "mistral-release-index",
+  "url": "https://mistral.ai/news/",
+  "finalUrl": "https://mistral.ai/news/",
+  "retrievedAt": "2026-09-12T09:25:33.319213+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=UTF-8",
+  "sha256": "0ffda601de1e88ec3d466b43b3dd7b4d05d2bf67d66e3cdf601a0d53e93c5dea",
+  "bytes": 1245841,
+  "rawPath": "data/frontier/raw/2026-09-12/mistral-release-index.html"
+}

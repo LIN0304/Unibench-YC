@@ -1,0 +1,13 @@
+{
+  "id": "glm-5-3-flash-model-card",
+  "url": "https://huggingface.co/zai-org/GLM-5.3-Flash",
+  "finalUrl": "https://huggingface.co/zai-org/GLM-5.3-Flash",
+  "retrievedAt": "2026-09-12T09:22:25.090743+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "d9ff803d279066e02e06193e1fac1a376990b1c31703196b44e68edf3286caf7",
+  "bytes": 684786,
+  "rawPath": "data/frontier/raw/2026-09-12/glm-5-3-flash-model-card.html",
+  "previousSha256": "e6c5d41400e28f5a89418a0d15b09b9c113314a7553d40d7d4a8a72fcdb87d02",
+  "previousRetrievedAt": "2026-09-07T04:40:03.661827+00:00"
+}

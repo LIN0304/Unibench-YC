@@ -1,0 +1,13 @@
+{
+  "id": "inkling-small",
+  "url": "https://thinkingmachines.ai/news/inkling-small/",
+  "finalUrl": "https://thinkingmachines.ai/news/inkling-small/",
+  "retrievedAt": "2026-09-12T09:22:22.597695+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "3673adb416aa9f29b088087e23b0522f8dd3dd54ad19adbe6c3f42bf933ff3b4",
+  "bytes": 255932,
+  "rawPath": "data/frontier/raw/2026-09-12/inkling-small.html",
+  "previousSha256": "3673adb416aa9f29b088087e23b0522f8dd3dd54ad19adbe6c3f42bf933ff3b4",
+  "previousRetrievedAt": "2026-09-07T04:32:24.750926+00:00"
+}

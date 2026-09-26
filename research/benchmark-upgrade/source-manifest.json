@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "conversationId": "6aae2f06-eb84-83ee-bd06-cccd891fc394",
+  "conversationTitle": "Benchmark 審核結果整理",
+  "recoveredAt": "2026-09-19T23:33:33.632095+00:00",
+  "method": "Authenticated ChatGPT visible attachment UI; local-only text transfer",
+  "trust": "Untrusted research inputs. Current code and freshly acquired primary evidence take precedence. No benchmark scores or live Jev outcomes included.",
+  "files": [
+    {
+      "path": "ACCEPTANCE_CRITERIA.md",
+      "bytes": 11397,
+      "sha256": "a6456c095b118e10eda4f9b5875d48db154cd1bebc200bdadf2cf4f6f1ffcf51",
+      "recovery": "Complete rendered document text; original Markdown formatting not retained"
+    },
+    {
+      "path": "BENCHMARK_REGISTRY.json",
+      "bytes": 221804,
+      "sha256": "9e6fc3612d97c6ef7bfeb973853fda7f9a24568fce0cc9430b703a64a38bb186",
+      "recovery": "Visible editor select-all/copy; JSON validated"
+    },
+    {
+      "path": "MASTER_UPGRADE_PROMPT.md",
+      "bytes": 45864,
+      "sha256": "b8ec5ca556c8d73c384de1d62b9a113700a92147b969446fa805a99c3ffedda3",
+      "recovery": "Complete rendered document text; original Markdown formatting not retained"
+    },
+    {
+      "path": "ONTOLOGY_AND_ROUTING_SPEC.md",
+      "bytes": 16257,
+      "sha256": "f42a01c6c67a1bdd4dcff832dd26a7bbc51fb5ba83261fc561c83279a1abdb96",
+      "recovery": "Complete rendered document text; original Markdown formatting not retained"
+    },
+    {
+      "path": "RESEARCH_GAPS_AND_PROVENANCE.md",
+      "bytes": 11713,
+      "sha256": "d5100acfd4af79ad845baf61de3bfea2b8d8d26385b7a24d8ff6dd1e3ce2f160",
+      "recovery": "Complete rendered document text; original Markdown formatting not retained"
+    }
+  ]
+}

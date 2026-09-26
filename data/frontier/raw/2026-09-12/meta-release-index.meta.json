@@ -1,0 +1,11 @@
+{
+  "id": "meta-release-index",
+  "url": "https://research.meta.ai/blog/",
+  "finalUrl": "https://research.meta.ai/",
+  "retrievedAt": "2026-09-12T09:25:32.561319+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "708320065476175aecbd2cb0e0c902072f4fb21d98277e8786c634417f1076e8",
+  "bytes": 210674,
+  "rawPath": "data/frontier/raw/2026-09-12/meta-release-index.html"
+}

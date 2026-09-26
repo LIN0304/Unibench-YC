@@ -1,0 +1,251 @@
+{
+  "service": "unibench-local-sources/1",
+  "running": false,
+  "registryVersion": "c64875ba58c7582b49e10c76595ec64bcb3ffb93ac3fa7045746591b6be09e9f",
+  "summary": {
+    "total": 509,
+    "checked": 509,
+    "changed": 9,
+    "errors": 0
+  },
+  "counts": {
+    "total": 509,
+    "checked": 509,
+    "changed": 9,
+    "errors": 0
+  },
+  "refresh": {
+    "running": false,
+    "queued": 0,
+    "completed": 17,
+    "total": 17,
+    "jobId": "a88ad94f74d0a10e",
+    "startedAt": "2026-09-12T10:36:15.756661+00:00",
+    "finishedAt": "2026-09-12T10:36:25.336631+00:00"
+  },
+  "monitor": {
+    "enabled": false,
+    "intervalSeconds": 900,
+    "nextRunAt": null,
+    "sourceIds": []
+  },
+  "lastEventId": 182,
+  "events": [
+    {
+      "id": 153,
+      "type": "pricing-updated",
+      "sourceId": "pricing-b88c4950bbf391969358",
+      "at": "2026-09-12T10:36:18.159246+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 154,
+      "type": "changed",
+      "sourceId": "pricing-b88c4950bbf391969358",
+      "at": "2026-09-12T10:36:18.159295+00:00",
+      "message": "Source bytes changed; review is required before changing benchmark/pricing data"
+    },
+    {
+      "id": 155,
+      "type": "baseline",
+      "sourceId": "benchmark-f17eac9e959a9adf21c9",
+      "at": "2026-09-12T10:36:18.457264+00:00",
+      "message": "First successful source baseline recorded"
+    },
+    {
+      "id": 156,
+      "type": "pricing-updated",
+      "sourceId": "pricing-ece7a0a55f7b2ff76c9d",
+      "at": "2026-09-12T10:36:19.884547+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 157,
+      "type": "unchanged",
+      "sourceId": "pricing-ece7a0a55f7b2ff76c9d",
+      "at": "2026-09-12T10:36:19.884597+00:00",
+      "message": "Source bytes unchanged"
+    },
+    {
+      "id": 158,
+      "type": "pricing-updated",
+      "sourceId": "pricing-cced2068a91683d1e6f0",
+      "at": "2026-09-12T10:36:19.957927+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 159,
+      "type": "changed",
+      "sourceId": "pricing-cced2068a91683d1e6f0",
+      "at": "2026-09-12T10:36:19.957996+00:00",
+      "message": "Source bytes changed; review is required before changing benchmark/pricing data"
+    },
+    {
+      "id": 160,
+      "type": "pricing-stale",
+      "sourceId": "pricing-0da9cac4e3887c0c3e2e",
+      "at": "2026-09-12T10:36:20.163610+00:00",
+      "message": "Official pricing could not be parsed or retrieved; previous values remain explicitly stale"
+    },
+    {
+      "id": 161,
+      "type": "changed",
+      "sourceId": "pricing-0da9cac4e3887c0c3e2e",
+      "at": "2026-09-12T10:36:20.163661+00:00",
+      "message": "Source bytes changed; review is required before changing benchmark/pricing data"
+    },
+    {
+      "id": 162,
+      "type": "pricing-updated",
+      "sourceId": "pricing-50846cd1ff366c72be42",
+      "at": "2026-09-12T10:36:20.344123+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 163,
+      "type": "changed",
+      "sourceId": "pricing-50846cd1ff366c72be42",
+      "at": "2026-09-12T10:36:20.344180+00:00",
+      "message": "Source bytes changed; review is required before changing benchmark/pricing data"
+    },
+    {
+      "id": 164,
+      "type": "pricing-updated",
+      "sourceId": "pricing-3c33795d03a0c2a49ae2",
+      "at": "2026-09-12T10:36:20.480166+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 165,
+      "type": "unchanged",
+      "sourceId": "pricing-3c33795d03a0c2a49ae2",
+      "at": "2026-09-12T10:36:20.480228+00:00",
+      "message": "Source bytes unchanged"
+    },
+    {
+      "id": 166,
+      "type": "pricing-updated",
+      "sourceId": "pricing-dd71e2f8c85c7de0572c",
+      "at": "2026-09-12T10:36:20.825931+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 167,
+      "type": "changed",
+      "sourceId": "pricing-dd71e2f8c85c7de0572c",
+      "at": "2026-09-12T10:36:20.827544+00:00",
+      "message": "Source bytes changed; review is required before changing benchmark/pricing data"
+    },
+    {
+      "id": 168,
+      "type": "pricing-updated",
+      "sourceId": "pricing-0dc61a86f372d0f8d168",
+      "at": "2026-09-12T10:36:21.263107+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 169,
+      "type": "changed",
+      "sourceId": "pricing-0dc61a86f372d0f8d168",
+      "at": "2026-09-12T10:36:21.263186+00:00",
+      "message": "Source bytes changed; review is required before changing benchmark/pricing data"
+    },
+    {
+      "id": 170,
+      "type": "pricing-updated",
+      "sourceId": "pricing-7ccb97bb9a47c2f16589",
+      "at": "2026-09-12T10:36:21.285294+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 171,
+      "type": "unchanged",
+      "sourceId": "pricing-7ccb97bb9a47c2f16589",
+      "at": "2026-09-12T10:36:21.285371+00:00",
+      "message": "Source bytes unchanged"
+    },
+    {
+      "id": 172,
+      "type": "pricing-updated",
+      "sourceId": "pricing-667e800254a1c2b105b2",
+      "at": "2026-09-12T10:36:21.784804+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 173,
+      "type": "unchanged",
+      "sourceId": "pricing-667e800254a1c2b105b2",
+      "at": "2026-09-12T10:36:21.784852+00:00",
+      "message": "Source bytes unchanged"
+    },
+    {
+      "id": 174,
+      "type": "pricing-updated",
+      "sourceId": "pricing-5b1c57cd65242d3e03e4",
+      "at": "2026-09-12T10:36:21.858830+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 175,
+      "type": "unchanged",
+      "sourceId": "pricing-5b1c57cd65242d3e03e4",
+      "at": "2026-09-12T10:36:21.858882+00:00",
+      "message": "Source bytes unchanged"
+    },
+    {
+      "id": 176,
+      "type": "pricing-stale",
+      "sourceId": "pricing-89483a008eb7ed3a1b35",
+      "at": "2026-09-12T10:36:22.416731+00:00",
+      "message": "Official pricing could not be parsed or retrieved; previous values remain explicitly stale"
+    },
+    {
+      "id": 177,
+      "type": "changed",
+      "sourceId": "pricing-89483a008eb7ed3a1b35",
+      "at": "2026-09-12T10:36:22.416779+00:00",
+      "message": "Source bytes changed; review is required before changing benchmark/pricing data"
+    },
+    {
+      "id": 178,
+      "type": "pricing-updated",
+      "sourceId": "pricing-52835e284d53bdea4ff7",
+      "at": "2026-09-12T10:36:22.920974+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 179,
+      "type": "changed",
+      "sourceId": "pricing-52835e284d53bdea4ff7",
+      "at": "2026-09-12T10:36:22.921076+00:00",
+      "message": "Source bytes changed; review is required before changing benchmark/pricing data"
+    },
+    {
+      "id": 180,
+      "type": "pricing-updated",
+      "sourceId": "pricing-00eaf917ab1113cfe23b",
+      "at": "2026-09-12T10:36:25.336363+00:00",
+      "message": "Official pricing parsed successfully; exact model identities and source conditions retained"
+    },
+    {
+      "id": 181,
+      "type": "unchanged",
+      "sourceId": "pricing-00eaf917ab1113cfe23b",
+      "at": "2026-09-12T10:36:25.336435+00:00",
+      "message": "Source bytes unchanged"
+    },
+    {
+      "id": 182,
+      "type": "refresh-completed",
+      "sourceId": null,
+      "at": "2026-09-12T10:36:25.337978+00:00",
+      "message": "Checked 17 sources"
+    }
+  ],
+  "coverage": {
+    "benchmarkRecords": 527,
+    "withFixedSource": 527,
+    "modelRecords": 75,
+    "withModelSource": 75
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "openai-model-index",
+  "url": "https://developers.openai.com/api/docs/models",
+  "finalUrl": "https://developers.openai.com/api/docs/models",
+  "retrievedAt": "2026-09-12T09:21:42.993429+00:00",
+  "status": 200,
+  "contentType": "text/html",
+  "sha256": "d38712419748f36e52fedaca6729c8d7c360e26d3370d9e614412caa071e312a",
+  "bytes": 379131,
+  "rawPath": "data/frontier/raw/2026-09-12/openai-model-index.html"
+}

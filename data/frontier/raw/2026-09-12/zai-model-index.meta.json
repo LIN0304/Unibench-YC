@@ -1,0 +1,11 @@
+{
+  "id": "zai-model-index",
+  "url": "https://autoclaw.z.ai/models/",
+  "finalUrl": "https://autoclaw.z.ai/models/",
+  "retrievedAt": "2026-09-12T09:25:27.752278+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html",
+  "sha256": "268e09e7ed00930e8566f47d940e0f69a56e57015406d4fd74d104b8486fed01",
+  "bytes": 45896,
+  "rawPath": "data/frontier/raw/2026-09-12/zai-model-index.html"
+}

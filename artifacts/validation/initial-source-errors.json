@@ -1,0 +1,359 @@
+[
+  {
+    "id": "benchmark-634924f783c64db032c3",
+    "kind": "benchmark",
+    "name": "AA Text-to-Image Arena",
+    "title": "AA Text-to-Image Arena",
+    "url": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
+    "host": "artificialanalysis.ai",
+    "relatedIds": [
+      "B0205"
+    ],
+    "referenceRole": "canonical",
+    "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification.",
+    "state": {
+      "status": "error",
+      "checkedAt": "2026-09-12T09:48:58.596784+00:00",
+      "lastCheckedAt": "2026-09-12T09:48:58.596784+00:00",
+      "lastSuccessAt": null,
+      "sha256": null,
+      "contentChanged": null,
+      "changeCount": 0,
+      "error": "The read operation timed out"
+    },
+    "status": "error",
+    "checkedAt": "2026-09-12T09:48:58.596784+00:00",
+    "lastCheckedAt": "2026-09-12T09:48:58.596784+00:00",
+    "lastSuccessAt": null,
+    "sha256": null,
+    "contentChanged": null,
+    "changeCount": 0,
+    "error": "The read operation timed out"
+  },
+  {
+    "id": "benchmark-afaca9819a0de738ee3f",
+    "kind": "benchmark",
+    "name": "DesignArena \u2014 Text-to-Speech",
+    "title": "DesignArena \u2014 Text-to-Speech",
+    "url": "https://www.designarena.ai/leaderboard/tts",
+    "host": "www.designarena.ai",
+    "relatedIds": [
+      "B0197"
+    ],
+    "referenceRole": "canonical",
+    "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification.",
+    "state": {
+      "status": "error",
+      "checkedAt": "2026-09-12T09:49:51.232776+00:00",
+      "lastCheckedAt": "2026-09-12T09:49:51.232776+00:00",
+      "lastSuccessAt": null,
+      "sha256": null,
+      "contentChanged": null,
+      "changeCount": 0,
+      "error": "Source response exceeded the time limit"
+    },
+    "status": "error",
+    "checkedAt": "2026-09-12T09:49:51.232776+00:00",
+    "lastCheckedAt": "2026-09-12T09:49:51.232776+00:00",
+    "lastSuccessAt": null,
+    "sha256": null,
+    "contentChanged": null,
+    "changeCount": 0,
+    "error": "Source response exceeded the time limit"
+  },
+  {
+    "id": "benchmark-5fc339fd0131d5481ed2",
+    "kind": "benchmark",
+    "name": "DesignArena \u2014 UI Components",
+    "title": "DesignArena \u2014 UI Components",
+    "url": "https://www.designarena.ai/leaderboard/ui-components",
+    "host": "www.designarena.ai",
+    "relatedIds": [
+      "B0170"
+    ],
+    "referenceRole": "canonical",
+    "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification.",
+    "state": {
+      "status": "error",
+      "checkedAt": "2026-09-12T09:49:51.456152+00:00",
+      "lastCheckedAt": "2026-09-12T09:49:51.456152+00:00",
+      "lastSuccessAt": null,
+      "sha256": null,
+      "contentChanged": null,
+      "changeCount": 0,
+      "error": "The read operation timed out"
+    },
+    "status": "error",
+    "checkedAt": "2026-09-12T09:49:51.456152+00:00",
+    "lastCheckedAt": "2026-09-12T09:49:51.456152+00:00",
+    "lastSuccessAt": null,
+    "sha256": null,
+    "contentChanged": null,
+    "changeCount": 0,
+    "error": "The read operation timed out"
+  },
+  {
+    "id": "benchmark-d71fa0ba9245ad1cc431",
+    "kind": "benchmark",
+    "name": "DesignArena \u2014 Video",
+    "title": "DesignArena \u2014 Video",
+    "url": "https://www.designarena.ai/leaderboard/video",
+    "host": "www.designarena.ai",
+    "relatedIds": [
+      "B0192"
+    ],
+    "referenceRole": "canonical",
+    "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification.",
+    "state": {
+      "status": "error",
+      "checkedAt": "2026-09-12T09:49:51.505185+00:00",
+      "lastCheckedAt": "2026-09-12T09:49:51.505185+00:00",
+      "lastSuccessAt": null,
+      "sha256": null,
+      "contentChanged": null,
+      "changeCount": 0,
+      "error": "The read operation timed out"
+    },
+    "status": "error",
+    "checkedAt": "2026-09-12T09:49:51.505185+00:00",
+    "lastCheckedAt": "2026-09-12T09:49:51.505185+00:00",
+    "lastSuccessAt": null,
+    "sha256": null,
+    "contentChanged": null,
+    "changeCount": 0,
+    "error": "The read operation timed out"
+  },
+  {
+    "id": "benchmark-e0bdedf21a32900a4c0c",
+    "kind": "benchmark",
+    "name": "DesignArena \u2014 Video Editing",
+    "title": "DesignArena \u2014 Video Editing",
+    "url": "https://www.designarena.ai/leaderboard/video-to-video",
+    "host": "www.designarena.ai",
+    "relatedIds": [
+      "B0193"
+    ],
+    "referenceRole": "canonical",
+    "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification.",
+    "state": {
+      "status": "error",
+      "checkedAt": "2026-09-12T09:49:51.624697+00:00",
+      "lastCheckedAt": "2026-09-12T09:49:51.624697+00:00",
+      "lastSuccessAt": null,
+      "sha256": null,
+      "contentChanged": null,
+      "changeCount": 0,
+      "error": "The read operation timed out"
+    },
+    "status": "error",
+    "checkedAt": "2026-09-12T09:49:51.624697+00:00",
+    "lastCheckedAt": "2026-09-12T09:49:51.624697+00:00",
+    "lastSuccessAt": null,
+    "sha256": null,
+    "contentChanged": null,
+    "changeCount": 0,
+    "error": "The read operation timed out"
+  },
+  {
+    "id": "benchmark-ccf0edcbbf697a482592",
+    "kind": "benchmark",
+    "name": "Legal Research Bench",
+    "title": "Legal Research Bench",
+    "url": "https://www.vals.ai/benchmarks/legal_research",
+    "host": "www.vals.ai",
+    "relatedIds": [
+      "B0284"
+    ],
+    "referenceRole": "canonical",
+    "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification.",
+    "state": {
+      "status": "error",
+      "checkedAt": "2026-09-12T09:50:25.186891+00:00",
+      "lastCheckedAt": "2026-09-12T09:50:25.186891+00:00",
+      "lastSuccessAt": null,
+      "sha256": null,
+      "contentChanged": null,
+      "changeCount": 0,
+      "error": "Source response exceeds the byte limit"
+    },
+    "status": "error",
+    "checkedAt": "2026-09-12T09:50:25.186891+00:00",
+    "lastCheckedAt": "2026-09-12T09:50:25.186891+00:00",
+    "lastSuccessAt": null,
+    "sha256": null,
+    "contentChanged": null,
+    "changeCount": 0,
+    "error": "Source response exceeds the byte limit"
+  },
+  {
+    "id": "benchmark-f17eac9e959a9adf21c9",
+    "kind": "benchmark",
+    "name": "MLS-Bench-Lite",
+    "title": "MLS-Bench-Lite",
+    "url": "https://mls-bench.com/",
+    "host": "mls-bench.com",
+    "relatedIds": [
+      "B0416"
+    ],
+    "referenceRole": "canonical",
+    "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification.",
+    "state": {
+      "status": "error",
+      "checkedAt": "2026-09-12T09:50:35.187783+00:00",
+      "lastCheckedAt": "2026-09-12T09:50:35.187783+00:00",
+      "lastSuccessAt": null,
+      "sha256": null,
+      "contentChanged": null,
+      "changeCount": 0,
+      "error": "Source response exceeds the byte limit"
+    },
+    "status": "error",
+    "checkedAt": "2026-09-12T09:50:35.187783+00:00",
+    "lastCheckedAt": "2026-09-12T09:50:35.187783+00:00",
+    "lastSuccessAt": null,
+    "sha256": null,
+    "contentChanged": null,
+    "changeCount": 0,
+    "error": "Source response exceeds the byte limit"
+  },
+  {
+    "id": "benchmark-c819ef71cbf348023e59",
+    "kind": "benchmark",
+    "name": "OSWorld / OSWorld-Verified",
+    "title": "OSWorld / OSWorld-Verified",
+    "url": "https://osworld-v1.xlang.ai/",
+    "host": "osworld-v1.xlang.ai",
+    "relatedIds": [
+      "B0147"
+    ],
+    "referenceRole": "canonical",
+    "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification. The original official OSWorld URL redirects through HTTP to its maintained v1/OSWorld-Verified site. The HTTPS destination was independently retrieved with certificate verification and preserves this benchmark's version; OSWorld 2.0 remains a separate catalog record.",
+    "historicalUrl": "https://os-world.github.io/",
+    "migration": {
+      "url": "https://osworld-v1.xlang.ai/",
+      "verifiedAt": "2026-09-12T09:59:17.417542+00:00",
+      "reason": "The original official OSWorld URL redirects through HTTP to its maintained v1/OSWorld-Verified site. The HTTPS destination was independently retrieved with certificate verification and preserves this benchmark's version; OSWorld 2.0 remains a separate catalog record.",
+      "verificationUrl": "https://osworld-v1.xlang.ai/",
+      "sha256": "bf37e00ce23e8c5472d485a6eb3b291ffa2de220b44040402516e41cbc48c516"
+    },
+    "state": {
+      "status": "error",
+      "checkedAt": "2026-09-12T09:50:44.503040+00:00",
+      "lastCheckedAt": "2026-09-12T09:50:44.503040+00:00",
+      "lastSuccessAt": null,
+      "sha256": null,
+      "contentChanged": null,
+      "changeCount": 0,
+      "error": "Source redirect would downgrade HTTPS"
+    },
+    "status": "error",
+    "checkedAt": "2026-09-12T09:50:44.503040+00:00",
+    "lastCheckedAt": "2026-09-12T09:50:44.503040+00:00",
+    "lastSuccessAt": null,
+    "sha256": null,
+    "contentChanged": null,
+    "changeCount": 0,
+    "error": "Source redirect would downgrade HTTPS"
+  },
+  {
+    "id": "benchmark-fea4ec477f74de9ddb68",
+    "kind": "benchmark",
+    "name": "PartBench",
+    "title": "PartBench",
+    "url": "https://normal.ai/",
+    "host": "normal.ai",
+    "relatedIds": [
+      "B0164"
+    ],
+    "referenceRole": "canonical",
+    "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification. The original Normal company reference now redirects to its Normal hardware-design research site at normal.ai. The HTTPS destination was retrieved with certificate verification. This remains a company source reference for PartBench, not independent verification of its measurements.",
+    "historicalUrl": "https://www.normalfactory.com/",
+    "migration": {
+      "url": "https://normal.ai/",
+      "verifiedAt": "2026-09-12T09:59:17.417542+00:00",
+      "reason": "The original Normal company reference now redirects to its Normal hardware-design research site at normal.ai. The HTTPS destination was retrieved with certificate verification. This remains a company source reference for PartBench, not independent verification of its measurements.",
+      "verificationUrl": "https://normal.ai/",
+      "sha256": "306c21cfef6717355058019a306eedec8ec6814f58e97884adc124fcaa2ede36"
+    },
+    "state": {
+      "status": "error",
+      "checkedAt": "2026-09-12T09:50:48.867153+00:00",
+      "lastCheckedAt": "2026-09-12T09:50:48.867153+00:00",
+      "lastSuccessAt": null,
+      "sha256": null,
+      "contentChanged": null,
+      "changeCount": 0,
+      "error": "Redirect host is outside the fixed source registry"
+    },
+    "status": "error",
+    "checkedAt": "2026-09-12T09:50:48.867153+00:00",
+    "lastCheckedAt": "2026-09-12T09:50:48.867153+00:00",
+    "lastSuccessAt": null,
+    "sha256": null,
+    "contentChanged": null,
+    "changeCount": 0,
+    "error": "Redirect host is outside the fixed source registry"
+  },
+  {
+    "id": "benchmark-c94d5f9b5eff20b4173a",
+    "kind": "benchmark",
+    "name": "Valkyrie",
+    "title": "Valkyrie",
+    "url": "https://github.com/vals-ai/Valkyrie",
+    "host": "github.com",
+    "relatedIds": [
+      "B0167"
+    ],
+    "referenceRole": "canonical",
+    "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification.",
+    "state": {
+      "status": "error",
+      "checkedAt": "2026-09-12T09:51:16.104601+00:00",
+      "lastCheckedAt": "2026-09-12T09:51:16.104601+00:00",
+      "lastSuccessAt": null,
+      "sha256": null,
+      "contentChanged": null,
+      "changeCount": 0,
+      "error": "The read operation timed out"
+    },
+    "status": "error",
+    "checkedAt": "2026-09-12T09:51:16.104601+00:00",
+    "lastCheckedAt": "2026-09-12T09:51:16.104601+00:00",
+    "lastSuccessAt": null,
+    "sha256": null,
+    "contentChanged": null,
+    "changeCount": 0,
+    "error": "The read operation timed out"
+  },
+  {
+    "id": "release-ea74e2fffbc502106773",
+    "kind": "release",
+    "name": "GPT-6 Astra",
+    "title": "GPT-6 Astra",
+    "url": "https://openai.com/index/gpt-6-astra/",
+    "host": "openai.com",
+    "relatedIds": [
+      "gpt-6-astra"
+    ],
+    "referenceRole": "primary",
+    "notes": "Release day independently corroborated by the dated official safety overview. Original reported scores and report protocols retained.",
+    "state": {
+      "status": "error",
+      "checkedAt": "2026-09-12T09:51:25.590836+00:00",
+      "lastCheckedAt": "2026-09-12T09:51:25.590836+00:00",
+      "lastSuccessAt": null,
+      "sha256": null,
+      "contentChanged": null,
+      "changeCount": 0,
+      "error": "Source returned HTTP 403"
+    },
+    "status": "error",
+    "checkedAt": "2026-09-12T09:51:25.590836+00:00",
+    "lastCheckedAt": "2026-09-12T09:51:25.590836+00:00",
+    "lastSuccessAt": null,
+    "sha256": null,
+    "contentChanged": null,
+    "changeCount": 0,
+    "error": "Source returned HTTP 403"
+  }
+]

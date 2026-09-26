@@ -1,0 +1,1522 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-09-12T09:26:18.845178+00:00",
+  "scope": "Every source report and model/configuration identity in the local score ledger was checked against retained official evidence on September 12, 2026. Table equality and asset hashes validate the ingested numerical evidence; they do not establish that all prose, all linked appendices, every provider release, or all model weights were audited.",
+  "sourceCount": 18,
+  "modelCount": 75,
+  "providerCount": 15,
+  "observationCount": 2022,
+  "sources": [
+    {
+      "sourceId": "deepseek-v4-1-flash-2026-09-10",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:21:41.094210+00:00",
+      "retainedScoreSnapshotAt": "2026-09-12T09:21:41.094210+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/deepseek-v4-1-flash-card.html",
+      "currentSha256": "e10cd593e102280c6d796619622510a53d3a8cb34de3059371870cc913561f1e",
+      "scoreEvidenceStatus": "newly-imported",
+      "methods": [
+        "new pinned official model card; deterministic importer validates 209 source cells and 210 split observations"
+      ],
+      "directCellComparisons": 209,
+      "observationCount": 210
+    },
+    {
+      "sourceId": "claude-fable-5-1-mythos-5-1",
+      "url": "https://www.anthropic.com/claude-fable-and-mythos-5-1",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:20.945681+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:19.610680+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/claude-fable-5-1-mythos-5-1.html",
+      "currentSha256": "4cb9e8ecc6c7046c0f9079e9a91d02b8a4597e5fd48b21decb6562615e5efba3",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "all original HTML tables, headers, displayed values and in-table footnotes are identical"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 37
+    },
+    {
+      "sourceId": "muse-spark-1-3",
+      "url": "https://research.meta.ai/blog/introducing-muse-spark-1-3",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:21.091472+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:19.610020+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/muse-spark-1-3.html",
+      "currentSha256": "463da51be00eb4274b0be9e053f304244784df2037ffef62d7384aaaa203aa9a",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "2 original chart/methodology assets re-fetched with identical SHA-256"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 48
+    },
+    {
+      "sourceId": "gemini-3-8-flash-flash-cyber",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/3-8-flash-and-3-8-flash-cyber/",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:21.846006+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:19.610778+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/gemini-3-8-flash-flash-cyber.html",
+      "currentSha256": "1ee95bf9d4b33ca8ca7bd5ba65c6c255c4672474cd940f2933599cc9629f3e95",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "9 original chart/methodology assets re-fetched with identical SHA-256"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 171
+    },
+    {
+      "sourceId": "kimi-k3",
+      "url": "https://www.kimi.ai/blog/kimi-k3",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:21.631553+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:19.610834+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/kimi-k3.html",
+      "currentSha256": "10c05971e8d7d226a0c41b4f0db3785dbfeee607fbc81e35e0224bd217a247e0",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "all 35 embedded comparison rows, six columns and row comments are identical"
+      ],
+      "directCellComparisons": 210,
+      "observationCount": 210
+    },
+    {
+      "sourceId": "grok-4-6",
+      "url": "https://x.ai/news/grok-4-6",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:21.954053+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:19.610882+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/grok-4-6.html",
+      "currentSha256": "bab63cb63fc8f293301877f1e854708813cf4cd8aef7614b3b7c4369f680e366",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "complete visible evaluation grid, headers and original score strings match"
+      ],
+      "directCellComparisons": 40,
+      "observationCount": 40
+    },
+    {
+      "sourceId": "minimax-m3",
+      "url": "https://www.minimax.io/blog/minimax-m3",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:22.777420+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:19.610924+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/minimax-m3.html",
+      "currentSha256": "3f0cfe5fd9c6683a4a2d7c2b2c12ca133f1ff85c5658842ecc92db58f6ee7b4e",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "1 original chart/methodology assets re-fetched with identical SHA-256"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 40
+    },
+    {
+      "sourceId": "inkling-small",
+      "url": "https://thinkingmachines.ai/news/inkling-small/",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:22.597695+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:24.750926+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/inkling-small.html",
+      "currentSha256": "3673adb416aa9f29b088087e23b0522f8dd3dd54ad19adbe6c3f42bf933ff3b4",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "all original HTML tables, headers, displayed values and in-table footnotes are identical"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 369
+    },
+    {
+      "sourceId": "qwen3-8-max-0902",
+      "url": "https://www.qianwenai.com/models/qwen3.8-max-0902",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:22.909818+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:24.900309+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/qwen3-8-max-0902.html",
+      "currentSha256": "9046fa7381170acd25d21dfc1f8f8d0a3cae88d2580e1d7a0dec51f5d0b7b6b5",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "official product page still has no HTML comparison table; exact snapshot independently registered"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 0
+    },
+    {
+      "sourceId": "deepseek-v4-pro-0813",
+      "url": "https://api-docs.deepseek.com/zh-cn/news/news260813",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:25.635671+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:25.019856+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/deepseek-v4-pro-0813.html",
+      "currentSha256": "d12f7aa854eaeed251f92259d4adc9f2ca87f8a7e10dfdab47cdf63c92f45407",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "1 original chart/methodology assets re-fetched with identical SHA-256"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 88
+    },
+    {
+      "sourceId": "deepseek-v4-flash-vision-exp",
+      "url": "https://api-docs.deepseek.com/news/news260821/",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:23.690912+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:25.534733+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html",
+      "currentSha256": "f381bb106aa6d046a7a32015715e4e283320ad1fcf6b608ad439599600cf5784",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "1 original chart/methodology assets re-fetched with identical SHA-256"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 33
+    },
+    {
+      "sourceId": "glm-5-3",
+      "url": "https://huggingface.co/zai-org/GLM-5.3",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:23.526358+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:25.592615+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/glm-5-3.html",
+      "currentSha256": "77947526659e975f473168a086a6e14dfc7e2f0c4b0d92e42ca8a9ca531d272a",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "all original HTML tables, headers, displayed values and in-table footnotes are identical",
+        "1 original chart/methodology assets re-fetched with identical SHA-256"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 136
+    },
+    {
+      "sourceId": "glm-5-3-flash",
+      "url": "https://autoclaw.z.ai/blog/model/glm-5.3-flash/",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:23.997770+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:26.075177+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/glm-5-3-flash.html",
+      "currentSha256": "1a9f8e0f83566084a91e86d0b4fd4090130bd35a1ae4b7707597cb75a763ac00",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "all original HTML tables, headers, displayed values and in-table footnotes are identical",
+        "1 original chart/methodology assets re-fetched with identical SHA-256"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 22
+    },
+    {
+      "sourceId": "nvidia-nemotron-3-ultra",
+      "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-ultra-powers-faster-more-efficient-reasoning-for-long-running-agents/",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:25.933598+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:27.760326+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/nvidia-nemotron-3-ultra.html",
+      "currentSha256": "2bb401b97eef8ce993c387cac43804368a8e17c7005b5ee3494bb1b33a0c698a",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "all original HTML tables, headers, displayed values and in-table footnotes are identical"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 28
+    },
+    {
+      "sourceId": "mistral-medium-3-5-glm-5-2-search-toolkit-report",
+      "url": "https://mistral.ai/news/agentic-search/",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:24.358159+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:32:27.815782+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/mistral-medium-3-5-glm-5-2-search-toolkit-report.html",
+      "currentSha256": "704d4f7c2f892b2a679ecbd39820814d5a6187807a00819289ed4ebcff097048",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "all original HTML tables, headers, displayed values and in-table footnotes are identical",
+        "4 original chart/methodology assets re-fetched with identical SHA-256"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 12
+    },
+    {
+      "sourceId": "glm-5-3-flash-model-card",
+      "url": "https://huggingface.co/zai-org/GLM-5.3-Flash",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:25.090743+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:40:03.661827+00:00",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/glm-5-3-flash-model-card.html",
+      "currentSha256": "d9ff803d279066e02e06193e1fac1a376990b1c31703196b44e68edf3286caf7",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "1 original chart/methodology assets re-fetched with identical SHA-256"
+      ],
+      "directCellComparisons": 0,
+      "observationCount": 36
+    },
+    {
+      "sourceId": "openai-gpt-6-astra-2026-09-03",
+      "url": "https://openai.com/index/gpt-6-astra/",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:20.944971+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:33:35Z",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/openai-gpt-6-astra-2026-09-03.html",
+      "currentSha256": "88e2d85110e5417c586a0f1dd8811970d3b4cea4d350eb685eae1f9c995f99c4",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "every table cell and model header match after removing footnote superscripts"
+      ],
+      "directCellComparisons": 240,
+      "observationCount": 240
+    },
+    {
+      "sourceId": "openai-gpt-5-6-2026-07-09",
+      "url": "https://openai.com/index/gpt-5-6/",
+      "httpStatus": 200,
+      "verifiedAt": "2026-09-12T09:22:22.285999+00:00",
+      "retainedScoreSnapshotAt": "2026-09-07T04:33:35Z",
+      "currentSnapshotPath": "data/frontier/raw/2026-09-12/openai-gpt-5-6-2026-07-09.html",
+      "currentSha256": "483b64e4a3c637bc61284e17f659a8c6492f4d4a5e2ffc2b297d3cfee3d472f1",
+      "scoreEvidenceStatus": "verified-unchanged",
+      "methods": [
+        "every table cell and model header match after removing footnote superscripts"
+      ],
+      "directCellComparisons": 302,
+      "observationCount": 302
+    }
+  ],
+  "models": [
+    {
+      "modelId": "claude-fable-5",
+      "name": "Claude Fable 5",
+      "provider": "Anthropic",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "claude-fable-5-1-mythos-5-1",
+        "deepseek-v4-pro-0813",
+        "gemini-3-8-flash-flash-cyber",
+        "glm-5-3",
+        "grok-4-6",
+        "kimi-k3",
+        "openai-gpt-5-6-2026-07-09",
+        "openai-gpt-6-astra-2026-09-03"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "claude-fable-5-1",
+      "name": "Claude Fable 5.1",
+      "provider": "Anthropic",
+      "role": "current-registry",
+      "sourceIds": [
+        "claude-fable-5-1-mythos-5-1",
+        "openai-gpt-6-astra-2026-09-03"
+      ],
+      "registryId": "claude-fable-5-1",
+      "releaseMetadataVerified": true,
+      "notes": "Release day verified in the official Fable announcement index. Fable safeguard fallback and Mythos configurations remain separate."
+    },
+    {
+      "modelId": "claude-haiku-4-5",
+      "name": "Claude Haiku 4.5",
+      "provider": "Anthropic",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "claude-mythos-5",
+      "name": "Claude Mythos 5",
+      "provider": "Anthropic",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber",
+        "openai-gpt-5-6-2026-07-09"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "claude-mythos-5-1",
+      "name": "Claude Mythos 5.1",
+      "provider": "Anthropic",
+      "role": "current-registry",
+      "sourceIds": [
+        "claude-fable-5-1-mythos-5-1"
+      ],
+      "registryId": "claude-mythos-5-1",
+      "releaseMetadataVerified": true,
+      "notes": "Restricted-access variant with different safeguards. Not equivalent to Fable 5.1 production configuration."
+    },
+    {
+      "modelId": "claude-mythos-fable-5-1-fewer-safeguards",
+      "name": "Claude Mythos (Fable 5.1, fewer safeguards)",
+      "provider": "Anthropic",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "openai-gpt-6-astra-2026-09-03"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "claude-mythos-fable-5-fewer-safeguards",
+      "name": "Claude Mythos (Fable 5, fewer safeguards)",
+      "provider": "Anthropic",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "openai-gpt-6-astra-2026-09-03"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "claude-mythos-preview",
+      "name": "Claude Mythos Preview",
+      "provider": "Anthropic",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "openai-gpt-5-6-2026-07-09"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "claude-opus-4-7",
+      "name": "Claude Opus 4.7",
+      "provider": "Anthropic",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "minimax-m3"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "claude-opus-4-8",
+      "name": "Claude Opus 4.8",
+      "provider": "Anthropic",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "deepseek-v4-flash-vision-exp",
+        "deepseek-v4-pro-0813",
+        "gemini-3-8-flash-flash-cyber",
+        "glm-5-3",
+        "glm-5-3-flash-model-card",
+        "inkling-small",
+        "kimi-k3",
+        "openai-gpt-5-6-2026-07-09"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "claude-opus-5",
+      "name": "Claude Opus 5",
+      "provider": "Anthropic",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "claude-fable-5-1-mythos-5-1",
+        "deepseek-v4-1-flash-2026-09-10",
+        "gemini-3-8-flash-flash-cyber",
+        "muse-spark-1-3",
+        "openai-gpt-6-astra-2026-09-03"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "claude-sonnet-5",
+      "name": "Claude Sonnet 5",
+      "provider": "Anthropic",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "deepseek-v4-1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "provider": "DeepSeek",
+      "role": "current-registry",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": "deepseek-v4-1-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Main instruct configuration plus eight separately identified agent harnesses. Base-checkpoint evaluations are excluded from this release card. Earlier V4 Flash API aliases now route to V4.1 Flash; historical benchmark identities remain unchanged."
+    },
+    {
+      "modelId": "deepseek-v4-1-flash-base",
+      "name": "DeepSeek V4.1 Flash Base",
+      "provider": "DeepSeek",
+      "role": "base-checkpoint",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "deepseek-v4-1-flash-harness-claude-code",
+      "name": "DeepSeek V4.1 Flash · Claude Code",
+      "provider": "DeepSeek",
+      "role": "current-registry",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": "deepseek-v4-1-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Main instruct configuration plus eight separately identified agent harnesses. Base-checkpoint evaluations are excluded from this release card. Earlier V4 Flash API aliases now route to V4.1 Flash; historical benchmark identities remain unchanged."
+    },
+    {
+      "modelId": "deepseek-v4-1-flash-harness-codex",
+      "name": "DeepSeek V4.1 Flash · Codex",
+      "provider": "DeepSeek",
+      "role": "current-registry",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": "deepseek-v4-1-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Main instruct configuration plus eight separately identified agent harnesses. Base-checkpoint evaluations are excluded from this release card. Earlier V4 Flash API aliases now route to V4.1 Flash; historical benchmark identities remain unchanged."
+    },
+    {
+      "modelId": "deepseek-v4-1-flash-harness-dsh-minimal",
+      "name": "DeepSeek V4.1 Flash · DSH Minimal",
+      "provider": "DeepSeek",
+      "role": "current-registry",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": "deepseek-v4-1-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Main instruct configuration plus eight separately identified agent harnesses. Base-checkpoint evaluations are excluded from this release card. Earlier V4 Flash API aliases now route to V4.1 Flash; historical benchmark identities remain unchanged."
+    },
+    {
+      "modelId": "deepseek-v4-1-flash-harness-dsh-ptc",
+      "name": "DeepSeek V4.1 Flash · DSH PTC",
+      "provider": "DeepSeek",
+      "role": "current-registry",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": "deepseek-v4-1-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Main instruct configuration plus eight separately identified agent harnesses. Base-checkpoint evaluations are excluded from this release card. Earlier V4 Flash API aliases now route to V4.1 Flash; historical benchmark identities remain unchanged."
+    },
+    {
+      "modelId": "deepseek-v4-1-flash-harness-dsh-standard",
+      "name": "DeepSeek V4.1 Flash · DSH Standard",
+      "provider": "DeepSeek",
+      "role": "current-registry",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": "deepseek-v4-1-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Main instruct configuration plus eight separately identified agent harnesses. Base-checkpoint evaluations are excluded from this release card. Earlier V4 Flash API aliases now route to V4.1 Flash; historical benchmark identities remain unchanged."
+    },
+    {
+      "modelId": "deepseek-v4-1-flash-harness-mini-swe",
+      "name": "DeepSeek V4.1 Flash · mini-SWE",
+      "provider": "DeepSeek",
+      "role": "current-registry",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": "deepseek-v4-1-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Main instruct configuration plus eight separately identified agent harnesses. Base-checkpoint evaluations are excluded from this release card. Earlier V4 Flash API aliases now route to V4.1 Flash; historical benchmark identities remain unchanged."
+    },
+    {
+      "modelId": "deepseek-v4-1-flash-harness-opencode",
+      "name": "DeepSeek V4.1 Flash · OpenCode",
+      "provider": "DeepSeek",
+      "role": "current-registry",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": "deepseek-v4-1-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Main instruct configuration plus eight separately identified agent harnesses. Base-checkpoint evaluations are excluded from this release card. Earlier V4 Flash API aliases now route to V4.1 Flash; historical benchmark identities remain unchanged."
+    },
+    {
+      "modelId": "deepseek-v4-1-flash-harness-pi",
+      "name": "DeepSeek V4.1 Flash · Pi",
+      "provider": "DeepSeek",
+      "role": "current-registry",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": "deepseek-v4-1-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Main instruct configuration plus eight separately identified agent harnesses. Base-checkpoint evaluations are excluded from this release card. Earlier V4 Flash API aliases now route to V4.1 Flash; historical benchmark identities remain unchanged."
+    },
+    {
+      "modelId": "deepseek-v4-flash",
+      "name": "DeepSeek V4 Flash",
+      "provider": "DeepSeek",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10",
+        "gemini-3-8-flash-flash-cyber",
+        "inkling-small"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical benchmark scores retain their original checkpoint identities. Current legacy V4 Flash and Vision Exp API aliases route to V4.1 Flash; do not relabel these observations.",
+      "apiLifecycle": "retired-alias-routes-to-v4-1-flash",
+      "lifecycleSourceUrl": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/"
+    },
+    {
+      "modelId": "deepseek-v4-flash-0731",
+      "name": "DeepSeek V4 Flash 0731",
+      "provider": "DeepSeek",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "deepseek-v4-flash-vision-exp",
+        "deepseek-v4-pro-0813"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical benchmark scores retain their original checkpoint identities. Current legacy V4 Flash and Vision Exp API aliases route to V4.1 Flash; do not relabel these observations.",
+      "apiLifecycle": "retired-alias-routes-to-v4-1-flash",
+      "lifecycleSourceUrl": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/"
+    },
+    {
+      "modelId": "deepseek-v4-flash-base",
+      "name": "DeepSeek V4 Flash Base",
+      "provider": "DeepSeek",
+      "role": "base-checkpoint",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "deepseek-v4-flash-preview",
+      "name": "DeepSeek V4 Flash Preview",
+      "provider": "DeepSeek",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "deepseek-v4-pro-0813"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "deepseek-v4-flash-vision-exp",
+      "name": "DeepSeek V4 Flash Vision Exp",
+      "provider": "DeepSeek",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "deepseek-v4-flash-vision-exp",
+        "glm-5-3-flash-model-card"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical benchmark scores retain their original checkpoint identities. Current legacy V4 Flash and Vision Exp API aliases route to V4.1 Flash; do not relabel these observations.",
+      "apiLifecycle": "retired-alias-routes-to-v4-1-flash",
+      "lifecycleSourceUrl": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/"
+    },
+    {
+      "modelId": "deepseek-v4-pro",
+      "name": "DeepSeek V4 Pro",
+      "provider": "DeepSeek",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10",
+        "gemini-3-8-flash-flash-cyber"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "The September 10 announcement scheduled a September 14 reroute, but the currently retrieved pricing documentation explicitly continues V4 Pro service after September 14 with unchanged billing until further notice. Preserve this official-document discrepancy and all historical checkpoint identities.",
+      "apiLifecycle": "continued-service-in-current-pricing-docs",
+      "lifecycleSourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "earlierAnnouncementUrl": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/"
+    },
+    {
+      "modelId": "deepseek-v4-pro-0813",
+      "name": "DeepSeek V4 Pro 0813",
+      "provider": "DeepSeek",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "deepseek-v4-pro-0813",
+        "glm-5-3"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "The September 10 announcement scheduled a September 14 reroute, but the currently retrieved pricing documentation explicitly continues V4 Pro service after September 14 with unchanged billing until further notice. Preserve this official-document discrepancy and all historical checkpoint identities.",
+      "apiLifecycle": "continued-service-in-current-pricing-docs",
+      "lifecycleSourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "earlierAnnouncementUrl": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/"
+    },
+    {
+      "modelId": "deepseek-v4-pro-base",
+      "name": "DeepSeek V4 Pro Base",
+      "provider": "DeepSeek",
+      "role": "base-checkpoint",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "deepseek-v4-pro-preview",
+      "name": "DeepSeek V4 Pro Preview",
+      "provider": "DeepSeek",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "deepseek-v4-pro-0813"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gemini-3-1-pro",
+      "name": "Gemini 3.1 Pro",
+      "provider": "Google",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small",
+        "minimax-m3"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gemini-3-1-pro-preview",
+      "name": "Gemini 3.1 Pro Preview",
+      "provider": "Google",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "openai-gpt-5-6-2026-07-09"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gemini-3-5-flash",
+      "name": "Gemini 3.5 Flash",
+      "provider": "Google",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "openai-gpt-5-6-2026-07-09"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gemini-3-5-flash-cyber",
+      "name": "Gemini 3.5 Flash Cyber",
+      "provider": "Google",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gemini-3-5-flash-lite",
+      "name": "Gemini 3.5 Flash-Lite",
+      "provider": "Google",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gemini-3-7-flash",
+      "name": "Gemini 3.7 Flash",
+      "provider": "Google",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber",
+        "glm-5-3-flash-model-card"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gemini-3-8-flash",
+      "name": "Gemini 3.8 Flash",
+      "provider": "Google",
+      "role": "current-registry",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber",
+        "openai-gpt-6-astra-2026-09-03"
+      ],
+      "registryId": "gemini-3-8-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Original reported chart values retained alongside methodology caveats."
+    },
+    {
+      "modelId": "gemini-3-8-flash-cyber",
+      "name": "Gemini 3.8 Flash Cyber",
+      "provider": "Google",
+      "role": "current-registry",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber"
+      ],
+      "registryId": "gemini-3-8-flash-cyber",
+      "releaseMetadataVerified": true,
+      "notes": "Specialized cyber model; distinct from the general Gemini 3.8 Flash."
+    },
+    {
+      "modelId": "glm-5-1",
+      "name": "GLM-5.1",
+      "provider": "Z.ai",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "nvidia-nemotron-3-ultra"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "glm-5-2",
+      "name": "GLM-5.2",
+      "provider": "Z.ai",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "deepseek-v4-pro-0813",
+        "glm-5-3",
+        "glm-5-3-flash",
+        "glm-5-3-flash-model-card",
+        "kimi-k3",
+        "mistral-medium-3-5-glm-5-2-search-toolkit-report"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "glm-5-3",
+      "name": "GLM-5.3",
+      "provider": "Z.ai",
+      "role": "current-registry",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10",
+        "gemini-3-8-flash-flash-cyber",
+        "glm-5-3"
+      ],
+      "registryId": "glm-5-3",
+      "releaseMetadataVerified": true,
+      "notes": "Official current model card verified. Stable release day remains unknown; a card update is not a launch date."
+    },
+    {
+      "modelId": "glm-5-3-flash",
+      "name": "GLM-5.3-Flash",
+      "provider": "Z.ai",
+      "role": "current-registry",
+      "sourceIds": [
+        "glm-5-3-flash",
+        "glm-5-3-flash-model-card"
+      ],
+      "registryId": "glm-5-3-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Official model card verified. AutoClaw displays the request date as publication date; it is not used as a release day."
+    },
+    {
+      "modelId": "gpt-5-5",
+      "name": "GPT-5.5",
+      "provider": "OpenAI",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small",
+        "kimi-k3",
+        "minimax-m3",
+        "openai-gpt-5-6-2026-07-09"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gpt-5-5-cyber",
+      "name": "GPT-5.5-Cyber",
+      "provider": "OpenAI",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gpt-5-6-luna",
+      "name": "GPT-5.6 Luna",
+      "provider": "OpenAI",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber",
+        "inkling-small",
+        "openai-gpt-5-6-2026-07-09"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gpt-5-6-sol",
+      "name": "GPT-5.6 Sol",
+      "provider": "OpenAI",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "claude-fable-5-1-mythos-5-1",
+        "deepseek-v4-1-flash-2026-09-10",
+        "gemini-3-8-flash-flash-cyber",
+        "glm-5-3",
+        "grok-4-6",
+        "kimi-k3",
+        "muse-spark-1-3",
+        "openai-gpt-5-6-2026-07-09",
+        "openai-gpt-6-astra-2026-09-03"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gpt-5-6-sol-ultra",
+      "name": "GPT-5.6 Sol Ultra",
+      "provider": "OpenAI",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "openai-gpt-5-6-2026-07-09"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gpt-5-6-terra",
+      "name": "GPT-5.6 Terra",
+      "provider": "OpenAI",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber",
+        "glm-5-3-flash-model-card",
+        "openai-gpt-5-6-2026-07-09"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "gpt-6-astra",
+      "name": "GPT-6 Astra",
+      "provider": "OpenAI",
+      "role": "current-registry",
+      "sourceIds": [
+        "openai-gpt-6-astra-2026-09-03"
+      ],
+      "registryId": "gpt-6-astra",
+      "releaseMetadataVerified": true,
+      "notes": "Release day independently corroborated by the dated official safety overview. Original reported scores and report protocols retained."
+    },
+    {
+      "modelId": "grok-4-3",
+      "name": "Grok 4.3",
+      "provider": "SpaceXAI",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "grok-4-5",
+      "name": "Grok 4.5",
+      "provider": "SpaceXAI",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "grok-4-6"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "grok-4-6",
+      "name": "Grok 4.6",
+      "provider": "SpaceXAI",
+      "role": "current-registry",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber",
+        "grok-4-6"
+      ],
+      "registryId": "grok-4-6",
+      "releaseMetadataVerified": true,
+      "notes": "Current release confirmed in the official news index; source provider name retained."
+    },
+    {
+      "modelId": "hy4-preview",
+      "name": "Hy4 Preview",
+      "provider": "Tencent",
+      "role": "current-registry",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber"
+      ],
+      "registryId": "hy4-preview",
+      "releaseMetadataVerified": true,
+      "notes": "Official Tencent release resolves the previously unknown provider. Existing comparator observations keep their original label."
+    },
+    {
+      "modelId": "inkling",
+      "name": "Inkling",
+      "provider": "Thinking Machines Lab",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber",
+        "inkling-small"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "inkling-small",
+      "name": "Inkling-Small",
+      "provider": "Thinking Machines Lab",
+      "role": "current-registry",
+      "sourceIds": [
+        "inkling-small"
+      ],
+      "registryId": "inkling-small",
+      "releaseMetadataVerified": true,
+      "notes": "Official current page is byte-identical to the retained score snapshot."
+    },
+    {
+      "modelId": "kimi-k2-6",
+      "name": "Kimi K2.6",
+      "provider": "Moonshot AI",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small",
+        "nvidia-nemotron-3-ultra"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "kimi-k3",
+      "name": "Kimi K3",
+      "provider": "Moonshot AI",
+      "role": "current-registry",
+      "sourceIds": [
+        "deepseek-v4-1-flash-2026-09-10",
+        "deepseek-v4-pro-0813",
+        "gemini-3-8-flash-flash-cyber",
+        "glm-5-3",
+        "kimi-k3"
+      ],
+      "registryId": "kimi-k3",
+      "releaseMetadataVerified": true,
+      "notes": "Release day confirmed independently in the official research index, distinct from the FrontierSWE evaluation-snapshot footnote."
+    },
+    {
+      "modelId": "mimo-v2-5",
+      "name": "MiMo V2.5",
+      "provider": "Xiaomi",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "mimo-v2-5-pro",
+      "name": "MiMo V2.5 Pro",
+      "provider": "Xiaomi",
+      "role": "current-registry",
+      "sourceIds": [],
+      "registryId": "mimo-v2-5-pro",
+      "releaseMetadataVerified": true,
+      "notes": "Official model card confirms Pro as a distinct checkpoint from MiMo V2.5. Release day not established. Benchmark tables are retained but not imported in this refresh."
+    },
+    {
+      "modelId": "minimax-m2-7",
+      "name": "MiniMax M2.7",
+      "provider": "MiniMax",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "minimax-m3",
+      "name": "MiniMax M3",
+      "provider": "MiniMax",
+      "role": "current-registry",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber",
+        "minimax-m3"
+      ],
+      "registryId": "minimax-m3",
+      "releaseMetadataVerified": true,
+      "notes": "Generalist M3 remains distinct from newer specialized music and video releases. The score page is byte-identical to the retained snapshot."
+    },
+    {
+      "modelId": "mistral-medium-3-5",
+      "name": "Mistral Medium 3.5",
+      "provider": "Mistral AI",
+      "role": "current-registry",
+      "sourceIds": [
+        "mistral-medium-3-5-glm-5-2-search-toolkit-report"
+      ],
+      "registryId": "mistral-medium-3-5",
+      "releaseMetadataVerified": true,
+      "notes": "Official documentation says April 28, legal model lifecycle April 29, and product announcement May 22. Date conflict remains unresolved; no release day is assigned."
+    },
+    {
+      "modelId": "muse-spark-1-2",
+      "name": "Muse Spark 1.2",
+      "provider": "Meta",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber",
+        "muse-spark-1-3"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "muse-spark-1-3",
+      "name": "Muse Spark 1.3",
+      "provider": "Meta",
+      "role": "current-registry",
+      "sourceIds": [
+        "muse-spark-1-3"
+      ],
+      "registryId": "muse-spark-1-3",
+      "releaseMetadataVerified": true,
+      "notes": "Current official report retrieved; benchmark-image values retained."
+    },
+    {
+      "modelId": "nvidia-nemotron-3-5-lightning",
+      "name": "NVIDIA Nemotron 3.5 Lightning",
+      "provider": "NVIDIA",
+      "role": "current-registry",
+      "sourceIds": [],
+      "registryId": "nvidia-nemotron-3-5-lightning",
+      "releaseMetadataVerified": true,
+      "notes": "Newly registered execution-focused model. Benchmark tables are not imported in this refresh; no scores inherited from Nemotron 3 Ultra."
+    },
+    {
+      "modelId": "nvidia-nemotron-3-nano-omni",
+      "name": "NVIDIA Nemotron 3 Nano Omni",
+      "provider": "NVIDIA",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "nvidia-nemotron-3-ultra",
+      "name": "NVIDIA Nemotron 3 Ultra",
+      "provider": "NVIDIA",
+      "role": "current-registry",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber",
+        "inkling-small",
+        "nvidia-nemotron-3-ultra"
+      ],
+      "registryId": "nvidia-nemotron-3-ultra",
+      "releaseMetadataVerified": true,
+      "notes": "Retained as the provider's frontier reasoning / orchestration model; 3.5 Lightning serves a different role."
+    },
+    {
+      "modelId": "qwen3-5-397b-a17b",
+      "name": "Qwen3.5 397B-A17B",
+      "provider": "Alibaba",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small",
+        "nvidia-nemotron-3-ultra"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "qwen3-5-omni-plus",
+      "name": "Qwen3.5 Omni-Plus",
+      "provider": "Alibaba",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "qwen3-8",
+      "name": "Qwen3.8",
+      "provider": "Alibaba",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "qwen3-8-flash",
+      "name": "Qwen3.8-Flash",
+      "provider": "Alibaba",
+      "role": "current-registry",
+      "sourceIds": [],
+      "registryId": "qwen3-8-flash",
+      "releaseMetadataVerified": true,
+      "notes": "Official current-model guide confirms this distinct variant. Release day not established. Scores from this guide are not imported yet; no score transfer from Qwen Max."
+    },
+    {
+      "modelId": "qwen3-8-max",
+      "name": "Qwen3.8-Max",
+      "provider": "Alibaba",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "gemini-3-8-flash-flash-cyber",
+        "glm-5-3"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    },
+    {
+      "modelId": "qwen3-8-max-0902",
+      "name": "Qwen3.8-Max-0902",
+      "provider": "Alibaba",
+      "role": "current-registry",
+      "sourceIds": [],
+      "registryId": "qwen3-8-max-0902",
+      "releaseMetadataVerified": true,
+      "notes": "Exact dated snapshot. Official product documentation has no benchmark comparison table; no score transfer from Qwen3.8-Max."
+    },
+    {
+      "modelId": "qwen3-omni",
+      "name": "Qwen3-Omni",
+      "provider": "Alibaba",
+      "role": "historical-comparator",
+      "sourceIds": [
+        "inkling-small"
+      ],
+      "registryId": null,
+      "releaseMetadataVerified": false,
+      "notes": "Historical reported checkpoint identity; current API availability is not inferred from old scores."
+    }
+  ],
+  "visualAssetChecks": [
+    {
+      "id": "muse-spark-1-3-methodology.pdf",
+      "url": "https://research.meta.ai/static/muse-spark-1-3-multimodal-evaluation-methodology",
+      "previousSha256": "315a5d1de2932bf772caf1945aa2c7460a1e040c5df3d8b6bbfb53eddea864fe",
+      "retrievedAt": "2026-09-12T09:28:50.403858+00:00",
+      "httpStatus": 200,
+      "bytes": 584759,
+      "sha256": "315a5d1de2932bf772caf1945aa2c7460a1e040c5df3d8b6bbfb53eddea864fe",
+      "finalUrl": "https://research.meta.ai/static/muse-spark-1-3-multimodal-evaluation-methodology",
+      "status": "unchanged"
+    },
+    {
+      "id": "minimax-m3-chart-1.png",
+      "url": "https://filecdn.minimax.chat/public/20260619-222405-1781879125997.png",
+      "previousSha256": "bf9e5f12d89f1804fed3e5b7629ff4f5d15615701da406fcfadd06c481a6ca58",
+      "retrievedAt": "2026-09-12T09:28:50.404140+00:00",
+      "httpStatus": 200,
+      "bytes": 257126,
+      "sha256": "bf9e5f12d89f1804fed3e5b7629ff4f5d15615701da406fcfadd06c481a6ca58",
+      "finalUrl": "https://filecdn.minimax.chat/public/20260619-222405-1781879125997.png",
+      "status": "unchanged"
+    },
+    {
+      "id": "glm-5-3-flash-card-chart.png",
+      "url": "https://raw.githubusercontent.com/zai-org/GLM-5/refs/heads/main/resources/bench_53.png",
+      "previousSha256": "ea9de7784afc1e3ce4d72fac927e683043823307042aa2f4ae616357074b372a",
+      "retrievedAt": "2026-09-12T09:28:50.404212+00:00",
+      "httpStatus": 200,
+      "bytes": 1127922,
+      "sha256": "ea9de7784afc1e3ce4d72fac927e683043823307042aa2f4ae616357074b372a",
+      "finalUrl": "https://raw.githubusercontent.com/zai-org/GLM-5/refs/heads/main/resources/bench_53.png",
+      "status": "unchanged"
+    },
+    {
+      "id": "mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-3.svg",
+      "url": "https://mistral.ai/cms-media/api/media/file/officeqa-pro_-one-shot-rag-vs-agentic-search%20(1).svg",
+      "previousSha256": "f69e0cfc44ca611877c2926083dc6be506065ea537d80280c01f58d0b0c65cc1",
+      "retrievedAt": "2026-09-12T09:28:50.404261+00:00",
+      "httpStatus": 200,
+      "bytes": 6492,
+      "sha256": "f69e0cfc44ca611877c2926083dc6be506065ea537d80280c01f58d0b0c65cc1",
+      "finalUrl": "https://mistral.ai/cms-media/api/media/file/officeqa-pro_-one-shot-rag-vs-agentic-search%20(1).svg",
+      "status": "unchanged"
+    },
+    {
+      "id": "muse-spark-1-3-chart-1.webp",
+      "url": "https://research.meta.ai/articles/introducing-muse-1-3/benchmarks/benchmark-scorecard-v6.webp",
+      "previousSha256": "f3ebe2a54d79082c9b5cfacfade4fda6f809ade61e86218fe74045fd76cce92a",
+      "retrievedAt": "2026-09-12T09:28:50.845972+00:00",
+      "httpStatus": 200,
+      "bytes": 59720,
+      "sha256": "f3ebe2a54d79082c9b5cfacfade4fda6f809ade61e86218fe74045fd76cce92a",
+      "finalUrl": "https://research.meta.ai/articles/introducing-muse-1-3/benchmarks/benchmark-scorecard-v6.webp",
+      "status": "unchanged"
+    },
+    {
+      "id": "gemini-3-8-flash-cyber-methodology.pdf",
+      "url": "https://deepmind.google/models/evals-methodology/gemini-3-8-flash-cyber",
+      "previousSha256": "c74aca1a4fd0e70bba949863fd0638917de7452e6536b07f2dd17408cf8596d0",
+      "retrievedAt": "2026-09-12T09:28:51.301387+00:00",
+      "httpStatus": 200,
+      "bytes": 694550,
+      "sha256": "c74aca1a4fd0e70bba949863fd0638917de7452e6536b07f2dd17408cf8596d0",
+      "finalUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-8_flash_cyber_model_evaluation.pdf",
+      "status": "unchanged"
+    },
+    {
+      "id": "mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-4.svg",
+      "url": "https://mistral.ai/cms-media/api/media/file/officeqa-pro_-one-shot-rag-vs-agentic-search.svg",
+      "previousSha256": "467b71387b72a4f6f284f7dc4e29a4e01566f79a5285c1e954b51204b8609557",
+      "retrievedAt": "2026-09-12T09:28:51.472085+00:00",
+      "httpStatus": 200,
+      "bytes": 5454,
+      "sha256": "467b71387b72a4f6f284f7dc4e29a4e01566f79a5285c1e954b51204b8609557",
+      "finalUrl": "https://mistral.ai/cms-media/api/media/file/officeqa-pro_-one-shot-rag-vs-agentic-search.svg",
+      "status": "unchanged"
+    },
+    {
+      "id": "gemini-3-8-flash-flash-cyber-chart-7.webp",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-cyber__evals__rw-vuln.width-1200.format-webp.webp",
+      "previousSha256": "ec977a96145f6fd5ca1a2159a95f683d11148b49fb64ab1b49ffa0574b13bed8",
+      "retrievedAt": "2026-09-12T09:28:51.719348+00:00",
+      "httpStatus": 200,
+      "bytes": 19728,
+      "sha256": "ec977a96145f6fd5ca1a2159a95f683d11148b49fb64ab1b49ffa0574b13bed8",
+      "finalUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-cyber__evals__rw-vuln.width-1200.format-webp.webp",
+      "status": "unchanged"
+    },
+    {
+      "id": "deepseek-v4-flash-vision-exp-chart-1.png",
+      "url": "https://api-docs.deepseek.com/img/v4_260821_benchmark_en.png",
+      "previousSha256": "4b3cca9a4075fb05ad51cdc819e106d9baea19ac5f1ab38aa38a370c02bf26f3",
+      "retrievedAt": "2026-09-12T09:28:52.151522+00:00",
+      "httpStatus": 200,
+      "bytes": 304439,
+      "sha256": "4b3cca9a4075fb05ad51cdc819e106d9baea19ac5f1ab38aa38a370c02bf26f3",
+      "finalUrl": "https://api-docs.deepseek.com/img/v4_260821_benchmark_en.png",
+      "status": "unchanged"
+    },
+    {
+      "id": "deepseek-v4-pro-0813-chart-1.png",
+      "url": "https://api-docs.deepseek.com/zh-cn/img/v4_260813_benchmark_table_cn.png",
+      "previousSha256": "3db7b1327004c842e38c5594e7c507efa0959d00becd59922bacdc5a86f4ecc1",
+      "retrievedAt": "2026-09-12T09:28:52.984227+00:00",
+      "httpStatus": 200,
+      "bytes": 768350,
+      "sha256": "3db7b1327004c842e38c5594e7c507efa0959d00becd59922bacdc5a86f4ecc1",
+      "finalUrl": "https://api-docs.deepseek.com/zh-cn/img/v4_260813_benchmark_table_cn.png",
+      "status": "unchanged"
+    },
+    {
+      "id": "gemini-3-8-flash-flash-cyber-chart-8.webp",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3-8-cyber__evals__cwe-ben.width-1200.format-webp.webp",
+      "previousSha256": "6179440c1c80329548f863448fbbd891150c55d2995d80f5644efe78d05a2330",
+      "retrievedAt": "2026-09-12T09:28:53.103239+00:00",
+      "httpStatus": 200,
+      "bytes": 32792,
+      "sha256": "6179440c1c80329548f863448fbbd891150c55d2995d80f5644efe78d05a2330",
+      "finalUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3-8-cyber__evals__cwe-ben.width-1200.format-webp.webp",
+      "status": "unchanged"
+    },
+    {
+      "id": "mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-1.svg",
+      "url": "https://mistral.ai/cms-media/api/media/file/financebench_-one-shot-rag-vs-agentic-search.svg",
+      "previousSha256": "13decfe46bdc7e008e32f6a6f878d3d9871ed3437807b95a3766c66b1ec5f68b",
+      "retrievedAt": "2026-09-12T09:28:53.264464+00:00",
+      "httpStatus": 200,
+      "bytes": 6498,
+      "sha256": "13decfe46bdc7e008e32f6a6f878d3d9871ed3437807b95a3766c66b1ec5f68b",
+      "finalUrl": "https://mistral.ai/cms-media/api/media/file/financebench_-one-shot-rag-vs-agentic-search.svg",
+      "status": "unchanged"
+    },
+    {
+      "id": "gemini-3-8-flash-flash-cyber-chart-1.webp",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-flash__evals__table_l.width-1200.format-webp_2pLdBp5.webp",
+      "previousSha256": "3343387ccc4ea5219f6ef38f568b18d78e8488459309de6572e30c83e81bfd3a",
+      "retrievedAt": "2026-09-12T09:28:53.519293+00:00",
+      "httpStatus": 200,
+      "bytes": 100230,
+      "sha256": "3343387ccc4ea5219f6ef38f568b18d78e8488459309de6572e30c83e81bfd3a",
+      "finalUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-flash__evals__table_l.width-1200.format-webp_2pLdBp5.webp",
+      "status": "unchanged"
+    },
+    {
+      "id": "mistral-medium-3-5-glm-5-2-search-toolkit-report-chart-2.svg",
+      "url": "https://mistral.ai/cms-media/api/media/file/financebench_-one-shot-rag-vs-agentic-search%20(1)-1.svg",
+      "previousSha256": "8c54ed42f3431a87fc7dbcce9e5b717b8d5c74025ff7e3660f14badf72ec5c8c",
+      "retrievedAt": "2026-09-12T09:28:53.711069+00:00",
+      "httpStatus": 200,
+      "bytes": 5461,
+      "sha256": "8c54ed42f3431a87fc7dbcce9e5b717b8d5c74025ff7e3660f14badf72ec5c8c",
+      "finalUrl": "https://mistral.ai/cms-media/api/media/file/financebench_-one-shot-rag-vs-agentic-search%20(1)-1.svg",
+      "status": "unchanged"
+    },
+    {
+      "id": "gemini-3-8-flash-methodology.pdf",
+      "url": "https://deepmind.google/models/evals-methodology/gemini-3-8-flash",
+      "previousSha256": "6c9a1793455330efece88254fd0342d8d0680c560f506f67f982bbabc3eed07a",
+      "retrievedAt": "2026-09-12T09:28:53.800679+00:00",
+      "httpStatus": 200,
+      "bytes": 635167,
+      "sha256": "6c9a1793455330efece88254fd0342d8d0680c560f506f67f982bbabc3eed07a",
+      "finalUrl": "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-8_flash_model_evaluation.pdf",
+      "status": "unchanged"
+    },
+    {
+      "id": "gemini-3-8-flash-flash-cyber-chart-9.webp",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-flash_evals_attack__l.width-1200.format-webp.webp",
+      "previousSha256": "b88907e10508f875cd07a39bec0620cd75121c151f9780c7bf4fb0038f861ce0",
+      "retrievedAt": "2026-09-12T09:28:53.887715+00:00",
+      "httpStatus": 200,
+      "bytes": 28476,
+      "sha256": "b88907e10508f875cd07a39bec0620cd75121c151f9780c7bf4fb0038f861ce0",
+      "finalUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-flash_evals_attack__l.width-1200.format-webp.webp",
+      "status": "unchanged"
+    },
+    {
+      "id": "gemini-3-8-flash-flash-cyber-chart-6.webp",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-cyber__evals__cybergy.width-1200.format-webp.webp",
+      "previousSha256": "23cf4a917d04ff91e6567872d2fb0820ba4db7110515db18dcf2915e5637daa7",
+      "retrievedAt": "2026-09-12T09:28:54.200353+00:00",
+      "httpStatus": 200,
+      "bytes": 19582,
+      "sha256": "23cf4a917d04ff91e6567872d2fb0820ba4db7110515db18dcf2915e5637daa7",
+      "finalUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-cyber__evals__cybergy.width-1200.format-webp.webp",
+      "status": "unchanged"
+    },
+    {
+      "id": "gemini-3-8-flash-flash-cyber-chart-4.webp",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-flash_evals_harveys-le.width-100.format-webp.webp",
+      "previousSha256": "355e9db31dfcf71a31a1513f5b7b019063df9f4a3a065c0445971fe70e5673d6",
+      "retrievedAt": "2026-09-12T09:28:54.200516+00:00",
+      "httpStatus": 200,
+      "bytes": 696,
+      "sha256": "355e9db31dfcf71a31a1513f5b7b019063df9f4a3a065c0445971fe70e5673d6",
+      "finalUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-flash_evals_harveys-le.width-100.format-webp.webp",
+      "status": "unchanged"
+    },
+    {
+      "id": "gemini-3-8-flash-flash-cyber-chart-3.webp",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-flash_evals_vals-finan.width-100.format-webp.webp",
+      "previousSha256": "c5e69f6b135b773997c576a540155cd7535ae74273932bb3c6d33b140033a09b",
+      "retrievedAt": "2026-09-12T09:28:54.533686+00:00",
+      "httpStatus": 200,
+      "bytes": 710,
+      "sha256": "c5e69f6b135b773997c576a540155cd7535ae74273932bb3c6d33b140033a09b",
+      "finalUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-flash_evals_vals-finan.width-100.format-webp.webp",
+      "status": "unchanged"
+    },
+    {
+      "id": "kimi-k3-chart-2.img",
+      "url": "https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chkpqav1fc645qbcj0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1",
+      "previousSha256": "0c161e65ba99f5f0170c3352bf42cc06eca14a6d1327b56c55dff955f0bc3354",
+      "retrievedAt": "2026-09-12T09:28:54.584593+00:00",
+      "httpStatus": 200,
+      "bytes": 394934,
+      "sha256": "0c161e65ba99f5f0170c3352bf42cc06eca14a6d1327b56c55dff955f0bc3354",
+      "finalUrl": "https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chkpqav1fc645qbcj0?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1",
+      "status": "unchanged"
+    },
+    {
+      "id": "gemini-3-8-flash-flash-cyber-chart-2.webp",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3-8-flash__evals__deepswe.width-1200.format-webp.webp",
+      "previousSha256": "01cb317de3000b72179842766fe941768cb0bec67ffddbc863ee69c5531db262",
+      "retrievedAt": "2026-09-12T09:28:54.857512+00:00",
+      "httpStatus": 200,
+      "bytes": 24676,
+      "sha256": "01cb317de3000b72179842766fe941768cb0bec67ffddbc863ee69c5531db262",
+      "finalUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3-8-flash__evals__deepswe.width-1200.format-webp.webp",
+      "status": "unchanged"
+    },
+    {
+      "id": "kimi-k3-chart-1.img",
+      "url": "https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chl6mdcmosb3rnlehg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1",
+      "previousSha256": "b303b0ee56f47d73e859e022fb56690e43517bb3e017603496611e9f901188a8",
+      "retrievedAt": "2026-09-12T09:28:55.246066+00:00",
+      "httpStatus": 200,
+      "bytes": 304526,
+      "sha256": "b303b0ee56f47d73e859e022fb56690e43517bb3e017603496611e9f901188a8",
+      "finalUrl": "https://kimi-file.kimi.ai/prod-chat-kimi/kfs/4/2/2026-07-16/1d9chl6mdcmosb3rnlehg?x-tos-process=image%2Fauto-orient%2C1%2Fstrip%2Fignore-error%2C1",
+      "status": "unchanged"
+    },
+    {
+      "id": "gemini-3-8-flash-flash-cyber-chart-5.webp",
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-flash_evals_HLE_light.width-100.format-webp.webp",
+      "previousSha256": "2c1833dae4c0fd1181178cc7bdcac83a027102382bb8ba405f87ed3c27f2b2a9",
+      "retrievedAt": "2026-09-12T09:28:55.315915+00:00",
+      "httpStatus": 200,
+      "bytes": 762,
+      "sha256": "2c1833dae4c0fd1181178cc7bdcac83a027102382bb8ba405f87ed3c27f2b2a9",
+      "finalUrl": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-3.8-flash_evals_HLE_light.width-100.format-webp.webp",
+      "status": "unchanged"
+    }
+  ],
+  "releaseRegistry": {
+    "path": "data/frontier/raw/2026-09-12/registry-reviewed.json",
+    "sha256": "d831bcb02e80066467090b0dfca9bb97b8f4a661558df7e9a401f3d8094eaaa8",
+    "entries": 20
+  },
+  "limitations": [
+    "Model weights are not downloaded or served by this project; retained files are report evidence and metadata.",
+    "Current registry coverage is a reviewed selection within represented providers, not an exhaustive worldwide model inventory.",
+    "MiMo V2.5 Pro, Qwen3.8-Flash and Nemotron 3.5 Lightning have current official metadata but no imported score observations.",
+    "GLM release days and MiMo V2.5 Pro / Qwen3.8-Flash release days remain unknown; conflicting Mistral dates are not resolved by guessing.",
+    "Original report publication dates remain separate from independently verified model release dates and verification timestamps."
+  ]
+}

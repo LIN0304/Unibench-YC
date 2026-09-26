@@ -1,0 +1,13 @@
+test_check_accepts_matching_artifact_without_rewriting (test_frontier_importer.FrontierImporterTests.test_check_accepts_matching_artifact_without_rewriting) ... ok
+test_check_missing_artifact_does_not_create_output_directory (test_frontier_importer.FrontierImporterTests.test_check_missing_artifact_does_not_create_output_directory) ... ok
+test_check_rejects_value_drift_without_rewriting (test_frontier_importer.FrontierImporterTests.test_check_rejects_value_drift_without_rewriting) ... ok
+test_check_requires_exact_serialization_without_rewriting (test_frontier_importer.FrontierImporterTests.test_check_requires_exact_serialization_without_rewriting) ... ok
+test_invalid_generated_date_cannot_overwrite_artifact (test_frontier_importer.FrontierImporterTests.test_invalid_generated_date_cannot_overwrite_artifact) ... ok
+test_normal_rebuild_reproduces_all_preserved_artifact_bytes (test_frontier_importer.FrontierImporterTests.test_normal_rebuild_reproduces_all_preserved_artifact_bytes) ... ok
+test_real_cli_check_and_unknown_argument_preserve_repository_artifact (test_frontier_importer.FrontierImporterTests.test_real_cli_check_and_unknown_argument_preserve_repository_artifact) ... ok
+test_unknown_argument_is_rejected_before_building (test_frontier_importer.FrontierImporterTests.test_unknown_argument_is_rejected_before_building) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.932s
+
+OK

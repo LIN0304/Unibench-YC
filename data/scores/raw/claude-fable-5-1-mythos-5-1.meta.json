@@ -1,0 +1,12 @@
+{
+  "name": "Claude Fable 5.1 / Mythos 5.1",
+  "url": "https://www.anthropic.com/claude-fable-and-mythos-5-1",
+  "retrievedAt": "2026-09-07T04:32:19.610680+00:00",
+  "reportedDate": "2026-09-01",
+  "status": "retrieved",
+  "httpStatus": 200,
+  "finalUrl": "https://www.anthropic.com/claude-fable-and-mythos-5-1",
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "cb68375b5d4f48f530139b36af0398b49571b75b9b6eee857a5ef4c3e1087b42",
+  "bytes": 449754
+}

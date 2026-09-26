@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "overrides": {
+    "https://os-world.github.io/": {
+      "url": "https://osworld-v1.xlang.ai/",
+      "verifiedAt": "2026-09-12T09:59:17.417542+00:00",
+      "reason": "The original official OSWorld URL redirects through HTTP to its maintained v1/OSWorld-Verified site. The HTTPS destination was independently retrieved with certificate verification and preserves this benchmark's version; OSWorld 2.0 remains a separate catalog record.",
+      "verificationUrl": "https://osworld-v1.xlang.ai/",
+      "sha256": "bf37e00ce23e8c5472d485a6eb3b291ffa2de220b44040402516e41cbc48c516"
+    },
+    "https://www.normalfactory.com/": {
+      "url": "https://normal.ai/",
+      "verifiedAt": "2026-09-12T09:59:17.417542+00:00",
+      "reason": "The original Normal company reference now redirects to its Normal hardware-design research site at normal.ai. The HTTPS destination was retrieved with certificate verification. This remains a company source reference for PartBench, not independent verification of its measurements.",
+      "verificationUrl": "https://normal.ai/",
+      "sha256": "306c21cfef6717355058019a306eedec8ec6814f58e97884adc124fcaa2ede36"
+    },
+    "https://www.vals.ai/benchmarks/legal_research": {
+      "maxBytes": 8388608,
+      "verifiedAt": "2026-09-12T10:14:05.363892+00:00",
+      "reason": "The official page exceeds the default 4 MiB response budget. Its Content-Length was reviewed during the September 12 complete source sweep; only this exact source has an 8 MiB cap. The aggregate cache quota and all network safeguards remain unchanged.",
+      "verificationUrl": "https://www.vals.ai/benchmarks/legal_research",
+      "verifiedContentLength": 4765789
+    },
+    "https://mls-bench.com/": {
+      "maxBytes": 8388608,
+      "verifiedAt": "2026-09-12T10:14:05.364029+00:00",
+      "reason": "The official page exceeds the default 4 MiB response budget. Its Content-Length was reviewed during the September 12 complete source sweep; only this exact source has an 8 MiB cap. The aggregate cache quota and all network safeguards remain unchanged.",
+      "verificationUrl": "https://mls-bench.com/",
+      "verifiedContentLength": 6819090
+    }
+  }
+}

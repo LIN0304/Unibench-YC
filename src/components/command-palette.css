@@ -1,0 +1,142 @@
+/* Command palette — one search for every workspace, report, model, benchmark,
+   journal post and Frontier Pulse chapter. */
+.palette {
+  width: min(680px, calc(100vw - 24px));
+  max-height: min(620px, calc(100dvh - 48px));
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 40px 120px -30px #000c;
+  overflow: hidden;
+}
+.palette[open] {
+  animation: palette-in 220ms var(--ease-out);
+}
+.palette::backdrop {
+  background: color-mix(in srgb, #05070b 62%, transparent);
+  backdrop-filter: blur(6px);
+}
+.palette-box {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.palette-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--subtle);
+}
+.palette-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 17px;
+}
+.palette-search input::placeholder {
+  color: var(--subtle);
+}
+.palette kbd {
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-muted);
+  font: 500 12px var(--sans);
+  color: var(--muted);
+}
+.palette-results {
+  flex: 1;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.palette-group {
+  display: block;
+  padding: 12px 10px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--subtle);
+}
+.palette-item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.palette-item[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+.palette-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 540;
+  color: var(--text-strong);
+}
+.palette-detail {
+  overflow: hidden;
+  max-width: 240px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--subtle);
+}
+.palette-empty {
+  padding: 28px 12px;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+.palette-foot {
+  display: flex;
+  gap: 18px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--subtle);
+}
+.palette-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.palette-foot span:last-child {
+  margin-left: auto;
+}
+@media (max-width: 560px) {
+  .palette {
+    margin-top: 8px;
+  }
+  .palette-detail {
+    display: none;
+  }
+}
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+/* The whole search row is the focus context; no second ring on the input. */
+.design-v2 .palette-search input:focus-visible,
+.palette-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

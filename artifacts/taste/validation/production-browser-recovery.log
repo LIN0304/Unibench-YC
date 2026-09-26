@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:22709) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/observatory.spec.ts:18:1 › each layout preserves all 527 real records and the keyboard-selected identity (1.0s)
+  ✓  2 tests/e2e/observatory.spec.ts:43:1 › navigation focuses the destination without initial autofocus or stealing search input (726ms)
+  ✓  3 tests/e2e/observatory.spec.ts:77:1 › evidence layers preserve identity and categorical totals through filtering (592ms)
+
+  3 passed (3.3s)

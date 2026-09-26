@@ -1,0 +1,13 @@
+{
+  "finalUrl": "https://www.vals.ai/benchmarks/cua_bench",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "etag": "\"b8b3ac371bd1b3b0355ca94b8ee11856\"",
+  "lastModified": "Sat, 19 Sep 2026 23:35:47 GMT",
+  "id": "cua-bench",
+  "url": "https://www.vals.ai/benchmarks/cua_bench",
+  "retrievedAt": "2026-09-19T23:35:46.797688+00:00",
+  "sha256": "34d39c8d21367e2c85b90cf43d5e5d7840a01cf05515a1a1597a054d030a2e7b",
+  "rawPath": "data/reviews/raw/2026-09-20/cua-bench-primary.html",
+  "bytes": 282330
+}

@@ -1,0 +1,14 @@
+{
+  "requestedUrl": "https://platform.qianwenai.com/docs/changelog/models",
+  "url": "https://platform.qianwenai.com/docs/changelog/models",
+  "finalUrl": "https://platform.qianwenai.com/docs/changelog/models",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "etag": "",
+  "lastModified": "",
+  "retrievedAt": "2026-09-19T23:05:01.482496+00:00",
+  "bytes": 618772,
+  "sha256": "dabf041b063b86e2c51bd3e19d5054fe604eaf78a7db742d8dae32418f872af0",
+  "id": "qwen-model-changelog",
+  "rawPath": "data/frontier/raw/2026-09-20/qwen-model-changelog.html"
+}

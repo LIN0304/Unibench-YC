@@ -1,0 +1,1130 @@
+[
+  {
+    "options": {
+      "variant": "sheet",
+      "modelColumnAlignment": "edges"
+    },
+    "data": [
+      {
+        "benchmark": "DeepSWE",
+        "type": "Coding",
+        "comment": "Kimi Code",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "67.5"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "70.0"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "73.0"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "59.0"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "67.0"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "46.2"
+          }
+        ]
+      },
+      {
+        "benchmark": "Program Bench",
+        "type": "Coding",
+        "comment": "Kimi Code",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "77.8"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "76.8"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "77.6"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "71.9"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "70.8"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "63.7"
+          }
+        ]
+      },
+      {
+        "benchmark": "Terminal Bench 2.1",
+        "type": "Coding",
+        "comment": "Kimi Code",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "88.3"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "84.6"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "88.8"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "84.6"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "83.4"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "82.7"
+          }
+        ]
+      },
+      {
+        "benchmark": "FrontierSWE",
+        "type": "Coding",
+        "comment": "Dominance as of 26/7/16 · Kimi Code",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "81.2"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "86.6"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "71.3"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "66.7"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "64.9"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "67.3"
+          }
+        ]
+      },
+      {
+        "benchmark": "SWE Marathon",
+        "type": "Coding",
+        "comment": "Claude Code",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "42.0"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "35.0"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "39.0"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "40.0"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "14.0"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "13.0"
+          }
+        ]
+      },
+      {
+        "benchmark": "PostTrain Bench",
+        "type": "Coding",
+        "comment": "Claude Code",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "36.6"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "41.4"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "34.6"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "34.1"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "28.4"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "34.3"
+          }
+        ]
+      },
+      {
+        "benchmark": "MLS Bench",
+        "type": "Coding",
+        "comment": "Kimi Code",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "48.3"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "49.9"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "46.2"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "42.8"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "35.5"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "40.4"
+          }
+        ]
+      },
+      {
+        "benchmark": "Kimi Code Bench 2.0 (Internal)",
+        "type": "Coding",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "72.9"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "76.9"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "64.8"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "71.7"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "69.0"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "64.2"
+          }
+        ]
+      },
+      {
+        "benchmark": "GDPval-AA v2 (Elo-score)",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "1668"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "1760"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "1748"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "1600"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "1494"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "1514"
+          }
+        ]
+      },
+      {
+        "benchmark": "BrowseComp",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "91.2"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "88.0"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "90.4"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "84.3"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "84.4"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "DeepSearchQA (f1-score)",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "95.0"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "94.2"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "null"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "93.1"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "null"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "Toolathlon-Verified",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "73.2"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "77.9"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "74.9"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "76.2"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "73.5"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "59.9"
+          }
+        ]
+      },
+      {
+        "benchmark": "MCP Atlas",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "84.2"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "84.7"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "83.6"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "83.6"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "82.8"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "82.6"
+          }
+        ]
+      },
+      {
+        "benchmark": "Automation Bench",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "30.8"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "29.1"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "29.7"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "27.2"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "22.7"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "12.9"
+          }
+        ]
+      },
+      {
+        "benchmark": "Job Bench",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "52.9"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "57.4"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "46.5"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "48.4"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "38.3"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "43.4"
+          }
+        ]
+      },
+      {
+        "benchmark": "AA-Briefcase (Elo-score)",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "1548"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "1583"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "1495"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "1354"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "1158"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "1260"
+          }
+        ]
+      },
+      {
+        "benchmark": "APEX-Agents",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "41.0"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "43.3"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "39.9"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "39.4"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "38.5"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "35.6"
+          }
+        ]
+      },
+      {
+        "benchmark": "Office QA Pro",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "63.3"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "69.9*"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "63.2*"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "63.9*"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "60.9*"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "41.4"
+          }
+        ]
+      },
+      {
+        "benchmark": "SpreadsheetBench 2",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "34.8"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "34.7*"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "32.4*"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "31.55*"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "29.05*"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "28.12"
+          }
+        ]
+      },
+      {
+        "benchmark": "DECK-Bench (Internal)",
+        "type": "Agentic",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "73.5"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "73.0"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "74.7"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "66.9"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "68.2"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "68.6"
+          }
+        ]
+      },
+      {
+        "benchmark": "GPQA-Diamond",
+        "type": "Reasoning & Knowledge",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "93.5"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "92.6"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "94.1"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "91.0"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "93.5"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "91.2"
+          }
+        ]
+      },
+      {
+        "benchmark": "HLE-Full",
+        "type": "Reasoning & Knowledge",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "43.5"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "53.3"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "44.5"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "49.8*"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "41.4*"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "HLE-Full w/ tools",
+        "type": "Reasoning & Knowledge",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "56.0"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "63.0"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "58.0"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "57.9*"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "52.2*"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "MMMU-Pro",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "81.6"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "81.2"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "83.0"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "78.9"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "81.2"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "MMMU-Pro w/ python",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "83.4"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "86.5"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "84.6"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "82.7"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "83.2"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "CharXiv (RQ)",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "84.8"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "88.9"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "84.6"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "80.5"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "84.1"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "CharXiv (RQ) w/ python",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "91.3"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "93.5"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "89.1"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "89.9"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "89.0"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "MathVision",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "94.3"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "94.8"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "95.8"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "86.7"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "92.2"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "MathVision w/ python",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "97.8"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "98.6"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "97.8"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "97.1"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "96.8"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "BabyVision w/ python",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "85.7"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "90.5"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "88.9"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "81.2"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "83.6"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "ZeroBench_main (pass@5)",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "23.0"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "23.0"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "17.0"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "17.0"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "22.0"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "ZeroBench_main w/ python (pass@5)",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "41.0"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "46.0"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "35.0"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "34.0"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "41.0"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "WorldVQA ForceAnswer",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "51.0"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "56.7"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "41.8"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "39.1"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "38.5"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "OmniDocBench",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "91.1"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "89.8"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "85.8"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "87.9"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "89.4"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "benchmark": "PerceptionBench",
+        "type": "Vision",
+        "comment": "",
+        "metric": "",
+        "scores": [
+          {
+            "model": "Kimi K3\n(max)",
+            "value": "58.5"
+          },
+          {
+            "model": "Claude Fable 5\n(max, with fallback)",
+            "value": "57.2"
+          },
+          {
+            "model": "GPT 5.6 Sol\n(max)",
+            "value": "59.7"
+          },
+          {
+            "model": "Claude Opus 4.8\n(max)",
+            "value": "47.2"
+          },
+          {
+            "model": "GPT 5.5\n(xhigh)",
+            "value": "55.8"
+          },
+          {
+            "model": "GLM-5.2\n(max)",
+            "value": "null"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "id": "grok-4-6",
+  "url": "https://x.ai/news/grok-4-6",
+  "finalUrl": "https://x.ai/news/grok-4-6",
+  "retrievedAt": "2026-09-12T09:22:21.954053+00:00",
+  "httpStatus": 200,
+  "contentType": "text/html; charset=utf-8",
+  "sha256": "bab63cb63fc8f293301877f1e854708813cf4cd8aef7614b3b7c4369f680e366",
+  "bytes": 244256,
+  "rawPath": "data/frontier/raw/2026-09-12/grok-4-6.html",
+  "previousSha256": "7203a04a3792afbced41b6bef8a3f9112e0fa854cdebe32d322d3b12efe1f6fa",
+  "previousRetrievedAt": "2026-09-07T04:32:19.610882+00:00"
+}
