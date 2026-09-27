@@ -23,7 +23,9 @@ const SYSTEM_QUERY = "(prefers-reduced-motion: reduce)";
 export type MotionSetting = "system" | "reduced";
 
 const systemQuery = () =>
-  typeof window === "undefined" ? null : (window.matchMedia?.(SYSTEM_QUERY) ?? null);
+  typeof window === "undefined"
+    ? null
+    : (window.matchMedia?.(SYSTEM_QUERY) ?? null);
 
 /** True when the operating system asks for reduced motion. */
 export const systemReducesMotion = () => Boolean(systemQuery()?.matches);
@@ -98,7 +100,11 @@ export function reducedMotionQuery() {
 
 /** Live reduced-motion state from either source, for rendering. */
 export function useReducedMotion() {
-  return useSyncExternalStore(subscribeMotion, prefersReducedMotion, () => false);
+  return useSyncExternalStore(
+    subscribeMotion,
+    prefersReducedMotion,
+    () => false,
+  );
 }
 
 /** The Motion switch and whether the system already reduces motion. */
@@ -143,6 +149,7 @@ let transitionGeneration = 0;
 export function withViewTransition(
   update: () => void,
   direction: TransitionDirection = "none",
+  options?: { shared?: HTMLElement | null },
 ) {
   const doc = document as TransitionDocument;
   if (!doc.startViewTransition || prefersReducedMotion() || doc.hidden) {
@@ -152,11 +159,32 @@ export function withViewTransition(
   const root = document.documentElement;
   const generation = ++transitionGeneration;
   root.dataset.vt = direction;
-  const transition = doc.startViewTransition(() => flushSync(update));
+  // A shared element (a clicked model name) is the same entity as the page
+  // title it opens, so it takes over the title's transition name for this
+  // transition and flies into place; the old title steps aside meanwhile.
+  const shared = options?.shared ?? null;
+  const renamed: [HTMLElement, string][] = [];
+  if (shared?.isConnected) {
+    for (const title of document.querySelectorAll<HTMLElement>(".page-title")) {
+      renamed.push([title, title.style.viewTransitionName]);
+      title.style.viewTransitionName = "none";
+    }
+    renamed.push([shared, shared.style.viewTransitionName]);
+    shared.style.viewTransitionName = "page-title";
+  }
+  const transition = doc.startViewTransition(() => {
+    // The new page's title must carry the name again before it is captured.
+    for (const [element, name] of renamed)
+      if (element !== shared) element.style.viewTransitionName = name;
+    if (shared) shared.style.viewTransitionName = "";
+    flushSync(update);
+  });
   // A newer transition owns the attribute; only the latest one clears it.
   transition.finished
     .catch(() => undefined)
     .then(() => {
+      for (const [element, name] of renamed)
+        element.style.viewTransitionName = name;
       if (generation === transitionGeneration) delete root.dataset.vt;
     });
 }
@@ -250,11 +278,11 @@ export type Reveal =
  */
 export const CHOREOGRAPHY: [selector: string, reveal: Reveal][] = [
   [
-    ".ov-kpis > *, .stats-strip > *, .fl-evidence-totals > *, .live-metrics > *, .evidence-metrics > *, .rv-inventory > *, .comparison-summary > *, .jr-points, .jr-note, .jr-callout",
+    ".ov-kpis > *, .stats-strip > *, .fl-evidence-totals > *, .live-metrics > *, .evidence-metrics > *, .rv-inventory > *, .comparison-summary > *, .jr-points, .jr-note, .jr-callout, .mc-figures > *",
     "lift",
   ],
   [
-    ".live-section-heading, .jr-section-head, .model-directory-heading, .strata-header, .comparison-heading, .release-chart-panel > .panel-header, .ov-card-head, .jr-masthead, .jr-prose > h2, .jr-roundup h2, .jr-more > h2",
+    ".live-section-heading, .jr-section-head, .model-directory-heading, .strata-header, .comparison-heading, .release-chart-panel > .panel-header, .ov-card-head, .jr-masthead, .jr-prose > h2, .jr-roundup h2, .jr-more > h2, .mc-kicker, .mc-section-head",
     "wipe",
   ],
   [
@@ -266,7 +294,7 @@ export const CHOREOGRAPHY: [selector: string, reveal: Reveal][] = [
     "right",
   ],
   [
-    ".jr-featured-art, .jr-banner, .jr-table, .obs-instrument, .protocol-flow, .ontology-diagram, .comparison-empty, .live-connection",
+    ".jr-featured-art, .jr-banner, .jr-table, .obs-instrument, .protocol-flow, .ontology-diagram, .comparison-empty, .live-connection, .mc-coverage, .mc-family",
     "zoom",
   ],
   [
@@ -274,7 +302,7 @@ export const CHOREOGRAPHY: [selector: string, reveal: Reveal][] = [
     "cascade",
   ],
   [
-    ".panel, .evidence-strata, .timeline-v2, .live-intro, .live-control-room, .rv-intro, .rv-legend, .rv-featured, .mission-command, .mission-flight, .data-notice, .view-intro, .jr-front, .jr-path, .jr-essays, .jr-desk, .jr-featured, .jr-toolbar, .jr-article-head, .jr-prose > :is(ul, ol), .jr-series, .jr-related, .jr-pager",
+    ".panel, .evidence-strata, .timeline-v2, .live-intro, .live-control-room, .rv-intro, .rv-legend, .rv-featured, .mission-command, .mission-flight, .data-notice, .view-intro, .jr-front, .jr-path, .jr-essays, .jr-desk, .jr-featured, .jr-toolbar, .jr-article-head, .jr-prose > :is(ul, ol), .jr-series, .jr-related, .jr-pager, .mc-band, .mc-rate, .mc-scope, .mc-sources, .mc-dateline",
     "rise",
   ],
 ];
@@ -489,12 +517,27 @@ export function useSlidingIndicator(
         return;
       }
       const frameBox = root.getBoundingClientRect();
-      const x = box.left - frameBox.left - root.clientLeft + root.scrollLeft;
-      const y = box.top - frameBox.top - root.clientTop + root.scrollTop;
+      // Client rects include ancestor transforms, such as a zoom or lift
+      // reveal still playing; divide them out so the indicator is sized in
+      // the container's own untransformed pixels.
+      const sx = root.offsetWidth ? frameBox.width / root.offsetWidth : 1;
+      const sy = root.offsetHeight ? frameBox.height / root.offsetHeight : 1;
+      const scaleX = sx > 0 ? sx : 1;
+      const scaleY = sy > 0 ? sy : 1;
+      const x =
+        (box.left - frameBox.left) / scaleX - root.clientLeft + root.scrollLeft;
+      const y =
+        (box.top - frameBox.top) / scaleY - root.clientTop + root.scrollTop;
       root.style.setProperty("--indicator-x", `${x.toFixed(1)}px`);
       root.style.setProperty("--indicator-y", `${y.toFixed(1)}px`);
-      root.style.setProperty("--indicator-w", `${box.width.toFixed(1)}px`);
-      root.style.setProperty("--indicator-h", `${box.height.toFixed(1)}px`);
+      root.style.setProperty(
+        "--indicator-w",
+        `${(box.width / scaleX).toFixed(1)}px`,
+      );
+      root.style.setProperty(
+        "--indicator-h",
+        `${(box.height / scaleY).toFixed(1)}px`,
+      );
       if (root.dataset.indicator === "ready") return;
       // First placement lands without travel; later ones glide.
       root.dataset.indicator = "placed";

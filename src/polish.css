@@ -30,9 +30,79 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  /* Breaking the frame (docs/DESIGN.md, "Two break families"): the page
+     gutter a bleed may reach, the hang lane that claims (names, unit and
+     currency glyphs, [n] numbers) hang into, and how far a claim crosses a
+     seam. Evidence tokens draw scales: ghost ticks for the rest of a
+     cohort, spines between rows and the zero tick of a true zero. */
+  --page-gutter: 32px;
+  --hang-lane: 64px;
+  --cross: clamp(16px, 2vw, 36px);
+  --topbar-h: 62px;
+  --ev-ghost: color-mix(in srgb, var(--muted) 60%, transparent);
+  --ev-spine: color-mix(in srgb, var(--text) 14%, transparent);
+  --ev-spine-strong: color-mix(in srgb, var(--text) 30%, transparent);
+  --ev-splice-gap: 6px;
+  --ev-zero: var(--text-strong);
+  /* Planes: ground < evidence < claim < rail < sheet. */
+  --z-ground: 0;
+  --z-evidence: 1;
+  --z-claim: 2;
+  --z-rail: 3;
+  --z-sheet: 40;
   --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
   --accent-glow: color-mix(in srgb, var(--accent) 22%, transparent);
   --accent-hairline: color-mix(in srgb, var(--accent) 38%, var(--line));
+}
+
+@media (max-width: 1000px) {
+  :root {
+    --page-gutter: 20px;
+    --hang-lane: 48px;
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --page-gutter: 16px;
+    --hang-lane: 0px;
+  }
+}
+[data-theme="light"] {
+  --ev-ghost: color-mix(in srgb, var(--muted) 72%, transparent);
+  --ev-spine: color-mix(in srgb, var(--text) 18%, transparent);
+  --ev-spine-strong: color-mix(in srgb, var(--text) 38%, transparent);
+}
+/* Bleeds reach the page gutter but never scroll the page sideways. clip,
+   not hidden, so sticky descendants keep working. */
+.design-v2 .main-content {
+  overflow-x: clip;
+}
+.design-v2.model-shell .models-page[data-workspace="model"] {
+  max-width: none;
+}
+/* The card's poster name arrives with its own wipe; the shell's title-in
+   would reflow it. */
+.main-content[data-workspace="model"].view-enter .page-title {
+  animation: none;
+}
+/* Model names are words, not figures: tabular spacing turned "GPT-6" into
+   "GPT - 6". */
+:where(
+    h1,
+    h2,
+    h3,
+    .score-model-name,
+    .ov-result-name,
+    .model-directory-card h3,
+    .ov-depth-name,
+    .jr-best,
+    .mc-name
+  ) {
+  font-variant-numeric: normal;
+}
+/* The Model scores rail entry stays lit while one of its cards is open. */
+.rail-button[aria-current="true"] {
+  color: var(--text-strong);
 }
 
 html {
@@ -551,4 +621,23 @@ html {
 [data-theme="light"] .obs-ledger-actions button > span {
   color: var(--accent-dark);
   background: var(--accent-soft);
+}
+
+/* Model Card breadcrumb: Discover / Model scores / <name>. */
+.brand-crumb-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--motion-ack) var(--ease-standard);
+}
+.brand-crumb-link:hover,
+.brand-crumb-link:focus-visible {
+  color: var(--text-strong);
+  text-decoration-color: var(--accent);
 }

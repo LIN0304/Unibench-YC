@@ -102,6 +102,9 @@ import type { FigureDestination } from "./lib/journalFigures";
 import releaseRegistry from "../data/frontier/registry.json";
 import { LiveSources } from "./components/live/LiveSources";
 import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
+import { ModelCard } from "./components/modelcard/ModelCard";
+import type { OpenModelCardDetail } from "./components/modelcard/ModelCardLink";
+import { identityName } from "./lib/modelCardData";
 
 type View =
   | "reviews"
@@ -118,7 +121,8 @@ type View =
   | "releases"
   | "sources"
   | "evidence"
-  | "compare";
+  | "compare"
+  | "model";
 type Sort = "name" | "mentions" | "source" | "evidence";
 const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Overview", icon: LayoutDashboard },
@@ -151,18 +155,24 @@ const navigationGroups: { label: string; ids: View[] }[] = [
 ];
 /** Rail order: moving further down it travels "forward", up it "back". */
 const navigationOrder = navigationGroups.flatMap((group) => group.ids);
+/** A Model Card sits just past Model scores: opening one goes deeper. */
+const railPosition = (v: View) =>
+  v === "model"
+    ? navigationOrder.indexOf("models") + 0.5
+    : navigationOrder.indexOf(v);
 function travelDirection(
-  from: { view: View; post: string },
-  to: { view: View; post: string },
+  from: { view: View; post: string; model?: string },
+  to: { view: View; post: string; model?: string },
 ): TransitionDirection {
   if (from.view === to.view) {
-    // Opening a Journal post goes deeper; closing it returns.
+    // Opening a Journal post goes deeper; closing it returns. One card to
+    // another is a sideways step between unrelated identities.
     if (!from.post && to.post) return "forward";
     if (from.post && !to.post) return "back";
     return "none";
   }
-  const a = navigationOrder.indexOf(from.view);
-  const b = navigationOrder.indexOf(to.view);
+  const a = railPosition(from.view);
+  const b = railPosition(to.view);
   if (a < 0 || b < 0) return "none";
   return b > a ? "forward" : "back";
 }
@@ -177,10 +187,14 @@ const instrumentViews: View[] = [
   "frontier",
   "models",
   "monitor",
+  "model",
 ];
 const groupOf = (v: View) =>
-  navigationGroups.find((g) => g.ids.includes(v))?.label || "Workspace";
-const validViews: string[] = views.map((v) => v.id);
+  v === "model"
+    ? "Discover"
+    : navigationGroups.find((g) => g.ids.includes(v))?.label || "Workspace";
+// A Model Card is a view without a rail entry of its own.
+const validViews: string[] = [...views.map((v) => v.id), "model"];
 const readStored = (key: string): string[] => {
   try {
     const data = JSON.parse(localStorage.getItem(key) || "[]");
@@ -202,6 +216,10 @@ const initialFilters: Filters = {
   savedOnly: initialParams.get("savedOnly") === "true",
 };
 const viewTitles: Record<View, [string, string]> = {
+  model: [
+    "Model card",
+    "One identity's reported results, with every source, unit and missing value kept.",
+  ],
   reviews: [
     "Benchmark intelligence",
     "Versioned evidence. Scoped reviews. Inspectable decisions.",
@@ -367,6 +385,15 @@ function ProductApp() {
       : "dashboard",
   );
   const [post, setPost] = useState(initialParams.get("post") || "");
+  // The identity a Model Card shows; `model=` is shared with Model scores.
+  const [cardModel, setCardModel] = useState(
+    initialParams.get("view") === "model"
+      ? initialParams.get("model") || ""
+      : "",
+  );
+  // Remounts Model scores when a new model or report is opened while it is
+  // already showing, since it reads the URL only on mount.
+  const [modelsRevision, setModelsRevision] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
   const [progressLine, setProgressLine] = useState<HTMLDivElement | null>(null);
@@ -409,8 +436,8 @@ function ProductApp() {
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
   const railNavigationRef = useRef<HTMLDivElement>(null);
   // The place being shown, for back/forward travel direction.
-  const placeRef = useRef({ view, post });
-  placeRef.current = { view, post };
+  const placeRef = useRef({ view, post, model: cardModel });
+  placeRef.current = { view, post, model: cardModel };
   const pendingNavigationFocus = useRef<"heading" | "search" | null>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -461,11 +488,14 @@ function ProductApp() {
     v: View,
     focus: "heading" | "search" = "heading",
     nextPost = "",
+    nextModel?: string,
+    shared?: HTMLElement | null,
   ) => {
     if (v === "frontier") setFrontierVisited(true);
     if (v === "monitor") setMonitorVisited(true);
     setMobileNav(false);
-    if (v === view && nextPost === post) {
+    const targetModel = v === "model" ? (nextModel ?? cardModel) : cardModel;
+    if (v === view && nextPost === post && targetModel === cardModel) {
       if (focus === "search") {
         searchRef.current?.scrollIntoView({
           block: "center",
@@ -479,21 +509,35 @@ function ProductApp() {
     // Each workspace and journal post is its own history entry, so Back
     // returns to where the reader came from.
     history.pushState(null, "", location.href);
+    const leavingCard = view === "model" && v === "models" ? cardModel : "";
     withViewTransition(
       () => {
         setView(v);
         setPost(nextPost);
+        setCardModel(targetModel);
         window.scrollTo({ top: 0, behavior: "instant" });
       },
-      travelDirection({ view, post }, { view: v, post: nextPost }),
+      travelDirection(
+        { view, post, model: cardModel },
+        { view: v, post: nextPost, model: targetModel },
+      ),
+      { shared },
     );
+    // Model scores opens on the model whose card was showing.
+    if (leavingCard)
+      withParams((params) => modelEvidenceParams(leavingCard, params));
   };
   const withParams = (edit: (params: URLSearchParams) => void) => {
     const params = new URLSearchParams(location.search);
     edit(params);
     history.replaceState(null, "", `${location.pathname}?${params}`);
   };
-  const openScoreSource = (sourceId: string, metricId?: string) => {
+  const openScoreSource = (
+    sourceId: string,
+    metricId?: string,
+    modelId?: string,
+  ) => {
+    if (view === "models") setModelsRevision((n) => n + 1);
     go("models");
     withParams((params) => {
       sourceEvidenceParams(sourceId, params);
@@ -508,12 +552,14 @@ function ProductApp() {
         );
         if (first) params.set("model", first.modelId);
       }
+      if (modelId) params.set("model", modelId);
     });
     const source = scoreSources.find((s) => s.id === sourceId);
     if (source)
       recordResume({ kind: "report", id: sourceId, label: source.name });
   };
   const openScoreModel = (modelId: string) => {
+    if (view === "models") setModelsRevision((n) => n + 1);
     go("models");
     withParams((params) => {
       modelEvidenceParams(modelId, params);
@@ -522,6 +568,34 @@ function ProductApp() {
     const model = frontierModelById.get(modelId);
     if (model) recordResume({ kind: "model", id: modelId, label: model.name });
   };
+  const openModelCard = (
+    id: string,
+    opts?: { observationId?: string; shared?: HTMLElement | null },
+  ) => {
+    go("model", "heading", "", id, opts?.shared);
+    withParams((params) => {
+      params.set("view", "model");
+      params.set("model", id);
+      for (const key of [
+        "scoreSource",
+        "scoreMetric",
+        "scoreTab",
+        "ledgerModel",
+        "observation",
+        "from",
+        "through",
+        "undated",
+      ])
+        params.delete(key);
+      if (opts?.observationId) params.set("mcObs", opts.observationId);
+      else params.delete("mcObs");
+    });
+    const label = identityName(id);
+    if (label) recordResume({ kind: "model", id, label });
+  };
+  // Every surface links to cards through ModelCardLink's window event.
+  const openModelCardRef = useRef(openModelCard);
+  openModelCardRef.current = openModelCard;
   const openPost = (slug: string) => {
     go("journal", "heading", slug);
     const entry = postBySlug.get(slug);
@@ -529,6 +603,8 @@ function ProductApp() {
   };
   // Journal figures and links open the exact workspace state they cite.
   const openDestination = (to: FigureDestination) => {
+    if (to.view === "models" && view === "models")
+      setModelsRevision((n) => n + 1);
     go(to.view);
     if (to.params)
       withParams((params) => {
@@ -547,7 +623,7 @@ function ProductApp() {
   const runPaletteAction = (action: PaletteAction) => {
     if (action.kind === "view") go(action.view as View);
     else if (action.kind === "report") openScoreSource(action.sourceId);
-    else if (action.kind === "model") openScoreModel(action.modelId);
+    else if (action.kind === "model") openModelCard(action.modelId);
     else if (action.kind === "post") openPost(action.slug);
     else if (action.kind === "benchmark") {
       setSelected(action.id);
@@ -647,37 +723,44 @@ function ProductApp() {
     if (destination === "search")
       target?.scrollIntoView({ block: "center", behavior: "instant" });
     target?.focus({ preventScroll: true });
-  }, [view, post]);
+  }, [view, post, cardModel]);
   useSlidingIndicator(
     railNavigationRef,
-    '.rail-button[aria-current="page"]',
+    '.rail-button:is([aria-current="page"], [aria-current="true"])',
     view,
   );
-  useScrollReveal(mainElement, `${view}:${post}`);
-  useScrollEdgeFades(mainElement, `${view}:${post}`);
-  useScrollProgress(progressLine, pageHeader, `${view}:${post}`);
+  const placeKey = `${view}:${post}:${view === "model" ? cardModel : ""}`;
+  useScrollReveal(mainElement, placeKey);
+  useScrollEdgeFades(mainElement, placeKey);
+  useScrollProgress(progressLine, pageHeader, placeKey);
   useEffect(() => {
     if (!mainElement) return;
     mainElement.classList.remove("view-enter");
     void mainElement.offsetWidth;
     mainElement.classList.add("view-enter");
-  }, [mainElement, view]);
+  }, [mainElement, view, cardModel]);
   useEffect(() => {
     const restore = () => {
       const params = new URLSearchParams(location.search);
       const next = params.get("view") || "dashboard";
       const restored = validViews.includes(next) ? (next as View) : "dashboard";
       const restoredPost = params.get("post") || "";
+      const restoredModel =
+        restored === "model"
+          ? params.get("model") || ""
+          : placeRef.current.model;
       withViewTransition(
         () => {
           if (restored === "monitor") setMonitorVisited(true);
           if (restored === "frontier") setFrontierVisited(true);
           setView(restored);
           setPost(restoredPost);
+          setCardModel(restoredModel);
         },
         travelDirection(placeRef.current, {
           view: restored,
           post: restoredPost,
+          model: restoredModel,
         }),
       );
     };
@@ -688,10 +771,23 @@ function ProductApp() {
     // Tabs name the page first: workspaces by their navigation label,
     // Journal posts by their title.
     const entry = view === "journal" && post ? postBySlug.get(post) : undefined;
+    const cardName = view === "model" ? identityName(cardModel) : null;
     document.title = entry
       ? `${entry.title} — UniBench Journal`
-      : `${views.find((item) => item.id === view)?.label} — UniBench`;
-  }, [view, post]);
+      : view === "model"
+        ? cardName
+          ? `${cardName} — Model card — UniBench`
+          : "Model not found — UniBench"
+        : `${views.find((item) => item.id === view)?.label} — UniBench`;
+  }, [view, post, cardModel]);
+  useEffect(() => {
+    const open = (event: Event) => {
+      const detail = (event as CustomEvent<OpenModelCardDetail>).detail;
+      if (detail?.modelId) openModelCardRef.current(detail.modelId, detail);
+    };
+    window.addEventListener("unibench:open-model-card", open);
+    return () => window.removeEventListener("unibench:open-model-card", open);
+  }, []);
   useEffect(() => {
     try {
       localStorage.setItem("unibench-watchlist", JSON.stringify(saved));
@@ -711,12 +807,16 @@ function ProductApp() {
     else params.set("selected", selected);
     if (view === "journal" && post) params.set("post", post);
     else params.delete("post");
+    // `model` is shared with Model scores and never deleted; the card's own
+    // selected result (mcObs) only lives on the card.
+    if (view === "model") params.set("model", cardModel);
+    else params.delete("mcObs");
     history.replaceState(
       null,
       "",
       `${location.pathname}?${params.toString()}${location.hash}`,
     );
-  }, [filters, view, selected, post]);
+  }, [filters, view, selected, post, cardModel]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 4000);
@@ -811,7 +911,13 @@ function ProductApp() {
                       id === "compare" ? "Comparison workspace" : item.label
                     }
                     title={item.label}
-                    aria-current={view === id ? "page" : undefined}
+                    aria-current={
+                      view === id
+                        ? "page"
+                        : view === "model" && id === "models"
+                          ? "true"
+                          : undefined
+                    }
                     onClick={() => go(id)}
                   >
                     <item.icon size={17} strokeWidth={1.6} />
@@ -882,8 +988,23 @@ function ProductApp() {
               <span className="brand-crumb-sep" aria-hidden="true">
                 /
               </span>
+              {view === "model" && (
+                <>
+                  <button
+                    className="brand-crumb-link"
+                    onClick={() => go("models")}
+                  >
+                    Model scores
+                  </button>
+                  <span className="brand-crumb-sep" aria-hidden="true">
+                    /
+                  </span>
+                </>
+              )}
               <span className="brand-crumb-current">
-                {views.find((item) => item.id === view)?.label}
+                {view === "model"
+                  ? identityName(cardModel) || "Model not found"
+                  : views.find((item) => item.id === view)?.label}
               </span>
             </span>
           </div>
@@ -1011,7 +1132,13 @@ function ProductApp() {
                       <button
                         key={id}
                         className="nav-item"
-                        aria-current={view === id ? "page" : undefined}
+                        aria-current={
+                          view === id
+                            ? "page"
+                            : view === "model" && id === "models"
+                              ? "true"
+                              : undefined
+                        }
                         onClick={() => go(id)}
                       >
                         <item.icon size={18} />
@@ -1191,7 +1318,7 @@ function ProductApp() {
             id="main-content"
             data-workspace={view}
           >
-            {view !== "journal" && (
+            {view !== "journal" && view !== "model" && (
               <div className="page-header" ref={setPageHeader}>
                 <div>
                   <h1 className="page-title" ref={pageTitleRef} tabIndex={-1}>
@@ -1852,7 +1979,17 @@ function ProductApp() {
                 <AgentMonitor />
               </div>
             )}
-            {view === "models" && <ModelWorkspace />}
+            {view === "models" && <ModelWorkspace key={modelsRevision} />}
+            {view === "model" && (
+              <ModelCard
+                key={cardModel}
+                modelId={cardModel}
+                titleRef={pageTitleRef}
+                onOpenModelCard={openModelCard}
+                onOpenScores={openScoreModel}
+                onOpenSource={openScoreSource}
+              />
+            )}
             {view === "ontology" && (
               <OntologyView items={benchmarks} onLeaf={chooseLeaf} />
             )}
@@ -1943,6 +2080,7 @@ function ProductApp() {
           "dashboard",
           "models",
           "monitor",
+          "model",
         ].includes(view) && (
           <div className="compare-tray">
             <div className="compare-tray-label">
