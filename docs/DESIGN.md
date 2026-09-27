@@ -118,7 +118,7 @@ Motion explains a change. Few things loop: the small status pulse and, on Fronti
 
 | Moment                      | Treatment                                                               |
 | --------------------------- | ----------------------------------------------------------------------- |
-| Changing workspace          | Cross-fade view transition; header and sections cascade in              |
+| Changing workspace          | The page travels the way the rail runs: moving further down lifts the old page away and raises the new one 16px from below, returning reverses it, and the page title wipes in. One amber indicator glides down the rail to the new workspace. Header and sections cascade in |
 | Scrolling to a section      | Each kind of block arrives once, in its own way: metric cards lift, section headings wipe up, paired columns slide in from their own side, charts and figures come into focus, card grids cascade and panels rise. Charts start drawing only when revealed |
 | Scrolling a page            | A 2px line under the top bar tracks the page, and the page header recedes as the page moves on |
 | Headline numbers            | Count up once when first visible                                        |
@@ -133,7 +133,9 @@ Motion explains a change. Few things loop: the small status pulse and, on Fronti
 | Frontier Pulse's chapters | An amber edge reads each chapter in once when it arrives, and its figure resolves in that order; a new selection locks on with a ring; a redraw of the same evidence stays still; re-sorted rows glide; scenario figures roll to new values |
 | Dialogs, drawer and toasts  | Short opacity and translation entrances                                 |
 
-Durations sit between 140ms and 1,000ms on a shared `cubic-bezier(0.22, 1, 0.36, 1)` ease. Arrival motion uses clip paths and the individual `translate` and `scale` properties, never width or height, so layout sizes stay true while it plays. Blocks holding a slider only fade in and wait in place, so a handle never moves under the pointer. `prefers-reduced-motion` removes transitions, animations, view transitions and count-ups; nothing is marked to wait, and content is never hidden waiting for an animation that will not run.
+Timing follows what a motion means, using the Taste motion playbook's layers (the values are this product's choices, not measurements of any reference): `--motion-ack` 110ms acknowledges an input, `--motion-disclose` 200ms reveals something local, `--motion-continuity` 340ms keeps a larger change trackable, and `--motion-settle` 560ms settles decoration. `--ease-standard` never overshoots and is used for anything that moves a value or a selection; the overshooting `--ease-spring` is kept for marks that carry no value, since a bar or meter that overshoots shows a value that never existed. Other durations sit between 140ms and 1,000ms on a shared `cubic-bezier(0.22, 1, 0.36, 1)` ease. Arrival motion uses clip paths and the individual `translate` and `scale` properties, never width or height, so layout sizes stay true while it plays. Blocks holding a slider only fade in and wait in place, so a handle never moves under the pointer. `prefers-reduced-motion` removes transitions, animations, view transitions and count-ups; nothing is marked to wait, and content is never hidden waiting for an animation that will not run. The top bar's **Reduce motion** switch does exactly the same for this browser: it is stored locally, applies before the first frame (`<html data-motion="reduced">`), releases anything still waiting when switched mid-page, and stops script-driven motion (canvases, 3D stages, replays) through the same `reducedMotionQuery()` the components use instead of reading the media query directly. It can only reduce motion: when the system already asks for less, the switch shows as pressed and cannot be turned off.
+
+Count-ups are decoration: the moving figure is hidden from assistive technology, which reads the exact value, and a figure that changes later travels from the number on screen instead of restarting at zero. Measured values — scores, prices, percentages — never count, roll or overshoot.
 
 ## Responsive behaviour
 
@@ -172,7 +174,7 @@ src/
     journalFigures.ts             Live figures and official rates computed from the snapshot
     frontMatter.ts                Strict front matter for essays
     markdown.ts                   Dependency-free Markdown reader (no HTML)
-    motion.ts                     View transitions, count-up, scroll choreography and progress, FLIP, edge fades
+    motion.ts                     Motion preference (system + Reduce motion switch), directional view transitions, count-up, scroll choreography and progress, FLIP, sliding indicators, edge fades
     pulse.ts / resume.ts          Pulse chapters and the reader's saved place; local resume memory
     pulseGuide.ts                 The chapter guide's notes, figures, actions, reading and workspaces
 public/continuum/

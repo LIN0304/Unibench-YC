@@ -84,3 +84,110 @@ test("under reduced motion every page renders complete and still", async ({
     await expect(page.locator(".reveal-pending"), view).toHaveCount(0);
   }
 });
+
+// The dashboard's own Motion switch (src/lib/motion.ts) is equivalent to the
+// system preference: it applies before the first frame, persists in this
+// browser, releases anything waiting to arrive, and can only reduce motion.
+test("the Motion switch reduces motion everywhere and survives a reload", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dashboard?view=dashboard");
+  const toggle = page.getByRole("button", { name: "Reduce motion" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect
+    .poll(() => page.locator(".reveal-pending[data-reveal]").count())
+    .toBeGreaterThan(0);
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
+  // Switched mid-page: blocks still waiting become visible at once.
+  const waiting = page.locator(".reveal-pending[data-reveal]").last();
+  await expect(waiting).toHaveCSS("opacity", "1");
+  await expect(waiting).toHaveCSS("animation-name", "none");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
+  await expect(page.locator("[data-reveal]")).toHaveCount(0);
+  await expect(page.locator(".reveal-pending")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Reduce motion" }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion", /./);
+});
+
+test("a system request for reduced motion cannot be switched off", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/dashboard?view=dashboard");
+  const toggle = page.getByRole("button", { name: "Reduce motion" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toBeDisabled();
+});
+
+test("page changes travel the rail's way and one indicator follows the selection", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dashboard?view=dashboard");
+  const html = page.locator("html");
+  const rail = page.locator(".rail-navigation");
+  await expect(rail).toHaveAttribute("data-indicator", "ready");
+  const indicatorTop = () =>
+    rail.evaluate((node) =>
+      parseFloat(node.style.getPropertyValue("--indicator-y")),
+    );
+  const buttonTop = (name: string) =>
+    page
+      .locator(`.rail-button[aria-label="${name}"]`)
+      .evaluate((button) => {
+        const frame = button.closest(".rail-navigation")!;
+        return (
+          button.getBoundingClientRect().top -
+          frame.getBoundingClientRect().top +
+          frame.scrollTop
+        );
+      });
+
+  // Only one selection style is drawn once the indicator is placed.
+  await expect(
+    page.locator('.rail-button[aria-current="page"]'),
+  ).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  expect(Math.abs((await indicatorTop()) - (await buttonTop("Overview")))).toBeLessThan(1);
+
+  // Transitions are feature-detected; the direction is only exposed while
+  // one runs, so read it synchronously after the click where supported.
+  const supported = await page.evaluate(
+    () => "startViewTransition" in document,
+  );
+  await page.locator('.rail-button[aria-label="Model scores"]').click();
+  if (supported)
+    expect(await html.evaluate((node) => node.dataset.vt)).toBe("forward");
+  await expect(page.locator(".page-title")).toHaveText("Model intelligence");
+  await expect(html).not.toHaveAttribute("data-vt", /./);
+  await expect
+    .poll(async () =>
+      Math.abs((await indicatorTop()) - (await buttonTop("Model scores"))),
+    )
+    .toBeLessThan(1);
+
+  await page.locator('.rail-button[aria-label="Overview"]').click();
+  if (supported)
+    expect(await html.evaluate((node) => node.dataset.vt)).toBe("back");
+  await expect(page.locator(".page-title")).toHaveText("Overview");
+  await expect(html).not.toHaveAttribute("data-vt", /./);
+});
+
+test("a counting figure is decoration; assistive technology reads the exact value", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/dashboard?view=dashboard");
+  const figure = page.locator(".ov-kpis strong").first();
+  await expect(figure.locator(".sr-only")).toHaveText("527");
+  await expect(figure.locator('[aria-hidden="true"]')).toHaveText("527");
+  await expect(figure).toHaveAttribute("data-count", "settled");
+});
