@@ -19,6 +19,13 @@
     <title>Frontier Pulse — UniBench</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // The dashboard's Motion switch applies before the first frame.
+      try {
+        if (localStorage.getItem("unibench-motion") === "reduced")
+          document.documentElement.dataset.motion = "reduced";
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,6 +1,10 @@
 import { useCountUp } from "../lib/motion";
 
-/** A number that counts up once when it first scrolls into view. */
+/**
+ * A number that counts up once when it first scrolls into view, and travels
+ * to a new value when it changes. The moving figure is presentation only:
+ * assistive technology reads the exact value, never an intermediate count.
+ */
 export function CountValue({
   value,
   className,
@@ -15,14 +19,23 @@ export function CountValue({
   const numeric = Number.isFinite(target);
   const [ref, shown] = useCountUp(numeric ? target : 0);
   const label = typeof value === "number" ? value.toLocaleString("en") : value;
+  const settled = !numeric || shown === target;
   return (
     <Tag
       className={className}
+      data-count={settled ? "settled" : "counting"}
       ref={(node: HTMLElement | null) => {
         ref.current = node;
       }}
     >
-      {numeric ? shown.toLocaleString("en") : label}
+      {numeric ? (
+        <>
+          <span aria-hidden="true">{shown.toLocaleString("en")}</span>
+          <span className="sr-only">{label}</span>
+        </>
+      ) : (
+        label
+      )}
     </Tag>
   );
 }

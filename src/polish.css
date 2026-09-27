@@ -11,10 +11,25 @@
 /* 1. Motion tokens ------------------------------------------------------ */
 :root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Overshoots. Only for marks that carry no value (icons, dots, badges):
+     a bar or meter that overshoots shows a value that never existed. */
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --dur-fast: 140ms;
   --dur-base: 240ms;
   --dur-slow: 560ms;
+  /* Motion grammar, by what the motion means (Taste motion playbook §4):
+     acknowledge an input, disclose something local, keep continuity across
+     a larger change, settle decoration. Durations are this product's chosen
+     values, not measurements of any reference. */
+  --motion-ack: 110ms;
+  --motion-disclose: 200ms;
+  --motion-continuity: 340ms;
+  --motion-settle: 560ms;
+  /* Standard: no overshoot, for anything that moves a value or a selection.
+     Enter decelerates into place; exit accelerates away. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
   --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
   --accent-glow: color-mix(in srgb, var(--accent) 22%, transparent);
   --accent-hairline: color-mix(in srgb, var(--accent) 38%, var(--line));
@@ -354,12 +369,28 @@ html {
   animation-play-state: paused !important;
 }
 
-/* Cross-workspace view transition. */
+/* Cross-workspace view transition. Unrelated pages crossfade in place;
+   the travel direction (withViewTransition sets <html data-vt>) follows
+   the navigation's order, so moving further down the rail lifts the old
+   page away and raises the new one from below, and returning reverses it.
+   Displacement stays small (16px): direction, not a slide show. */
 ::view-transition-old(root) {
   animation: vt-out 180ms ease both;
 }
 ::view-transition-new(root) {
   animation: vt-in 320ms var(--ease-out) both;
+}
+:root[data-vt="forward"]::view-transition-old(root) {
+  animation: vt-out-up 200ms var(--ease-exit) both;
+}
+:root[data-vt="forward"]::view-transition-new(root) {
+  animation: vt-in-up var(--motion-continuity) var(--ease-enter) 60ms both;
+}
+:root[data-vt="back"]::view-transition-old(root) {
+  animation: vt-out-down 200ms var(--ease-exit) both;
+}
+:root[data-vt="back"]::view-transition-new(root) {
+  animation: vt-in-down var(--motion-continuity) var(--ease-enter) 60ms both;
 }
 @keyframes vt-out {
   to {
@@ -369,6 +400,52 @@ html {
 @keyframes vt-in {
   from {
     opacity: 0;
+  }
+}
+@keyframes vt-out-up {
+  to {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes vt-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes vt-out-down {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes vt-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+/* The page title is the one element that persists as "where am I"; it
+   travels with the page rather than fading with everything else. */
+.page-title {
+  view-transition-name: page-title;
+}
+::view-transition-group(page-title) {
+  animation-duration: var(--motion-continuity);
+  animation-timing-function: var(--ease-standard);
+}
+::view-transition-old(page-title) {
+  animation: vt-out 140ms ease both;
+}
+::view-transition-new(page-title) {
+  animation: vt-title-in var(--motion-continuity) var(--ease-enter) both;
+}
+@keyframes vt-title-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(8px);
   }
 }
 /* Keep the shell chrome still while the page swaps. */
@@ -403,7 +480,10 @@ html {
   }
 }
 
-/* 6. Reduced motion ----------------------------------------------------- */
+/* 6. Reduced motion -----------------------------------------------------
+   The system preference and the dashboard's Motion switch
+   (<html data-motion="reduced">) are equivalent. Switching mid-page must
+   not strand anything waiting to arrive. */
 @media (prefers-reduced-motion: reduce) {
   .reveal-pending {
     opacity: 1;
@@ -413,6 +493,16 @@ html {
   ::view-transition-new(root) {
     animation: none;
   }
+}
+:root[data-motion="reduced"] .reveal-pending {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+:root[data-motion="reduced"]::view-transition-old(*),
+:root[data-motion="reduced"]::view-transition-new(*),
+:root[data-motion="reduced"]::view-transition-group(*) {
+  animation: none !important;
 }
 
 /* Mission graph: dependencies carrying work show flowing dashes. */

@@ -1609,6 +1609,9 @@
     transform: none !important;
   }
 }
+:root[data-motion="reduced"] :is(.fl-evidence-field, .frontier-lab .fl-hero :is(h1, h2)) {
+  transform: none !important;
+}
 
 /* Workspace edition keeps the narrative compact and the instruments close. */
 .frontier-lab[data-presentation="workspace"] .fl-topline {

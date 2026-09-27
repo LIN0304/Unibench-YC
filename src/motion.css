@@ -5,6 +5,8 @@
    2. Chart and diagram motion: bars sweep, columns rise, points pop, paths
       draw, steps arrive in sequence; bars glide when their values change.
    3. Scroll-linked motion: a progress line and a receding page header.
+   4. Selection: one sliding indicator per selection group
+      (useSlidingIndicator) instead of each item lighting up on its own.
    Every rule here is motion only. Without JS, or under reduced motion
    (readability.css removes every animation and transition), each page
    renders complete and still. Arrival motion uses clip-path and the
@@ -406,4 +408,82 @@
     translate: 0 calc(var(--header-scroll, 0) * 0.14px);
     opacity: calc(1 - var(--header-scroll, 0) / 560);
   }
+}
+
+/* ---- 4. Selection ----------------------------------------------------- */
+/* One indicator per selection group glides to the chosen item
+   (useSlidingIndicator sets the geometry). It uses the standard ease, never
+   the spring: a selection is not a value, but an overshoot would briefly
+   point at a neighbour. Consumers choose the look with
+   data-indicator-style="pill" (a filled track behind the item) or
+   "underline" (a 2px amber bar under it), or style ::after themselves. */
+.has-sliding-indicator {
+  position: relative;
+  isolation: isolate;
+}
+.has-sliding-indicator::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: var(--indicator-w, 0);
+  height: var(--indicator-h, 0);
+  transform: translate(var(--indicator-x, 0), var(--indicator-y, 0));
+  border-radius: 10px;
+  background: var(--accent-soft);
+  opacity: 0;
+  pointer-events: none;
+}
+.has-sliding-indicator:is([data-indicator="placed"], [data-indicator="ready"])::after {
+  opacity: 1;
+}
+.has-sliding-indicator[data-indicator="ready"]::after {
+  transition:
+    transform var(--motion-continuity) var(--ease-standard),
+    width var(--motion-continuity) var(--ease-standard),
+    height var(--motion-continuity) var(--ease-standard),
+    opacity var(--motion-disclose) ease;
+}
+.has-sliding-indicator[data-indicator-style="underline"]::after {
+  z-index: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: translate(
+    var(--indicator-x, 0),
+    calc(var(--indicator-y, 0px) + var(--indicator-h, 0px) - 2px)
+  );
+}
+
+/* The rail: one amber edge and one soft fill travel between workspaces.
+   Each button keeps its own selected look until the indicator is placed,
+   so the rail reads correctly without JS or before layout. */
+.design-v2 .rail-navigation.has-sliding-indicator::after {
+  left: 0;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.design-v2
+  .rail-navigation.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  .rail-button[aria-current="page"] {
+  background: transparent;
+}
+.design-v2
+  .rail-navigation.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  .rail-button[aria-current="page"]::before {
+  opacity: 0;
+  animation: none;
+}
+
+/* The Motion switch in the top bar reads amber while motion is reduced. */
+.motion-toggle[aria-pressed="true"] svg {
+  color: var(--accent);
 }

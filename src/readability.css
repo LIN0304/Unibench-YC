@@ -2235,6 +2235,14 @@ input[type="checkbox"] {
     scroll-behavior: auto !important;
   }
 }
+/* The dashboard's Motion switch asks for the same stillness. */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
 
 @media print {
   .map-svg {

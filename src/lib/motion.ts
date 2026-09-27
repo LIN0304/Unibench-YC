@@ -1,32 +1,184 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { RefObject } from "react";
 import { flushSync } from "react-dom";
 
+/* ---- Motion preference ------------------------------------------------ */
+/*
+ * Two sources ask for reduced motion: the operating system's
+ * `prefers-reduced-motion` and the dashboard's own Motion switch, which is
+ * stored in this browser and mirrored on <html data-motion="reduced"> (set
+ * before first paint by index.html). Either one is enough. The switch can
+ * only reduce motion; it never overrides a system request for less.
+ */
+const MOTION_KEY = "unibench-motion";
+const MOTION_EVENT = "unibench:motion";
+const SYSTEM_QUERY = "(prefers-reduced-motion: reduce)";
+
+export type MotionSetting = "system" | "reduced";
+
+const systemQuery = () =>
+  typeof window === "undefined" ? null : (window.matchMedia?.(SYSTEM_QUERY) ?? null);
+
+/** True when the operating system asks for reduced motion. */
+export const systemReducesMotion = () => Boolean(systemQuery()?.matches);
+
+/** The dashboard's own Motion switch: "reduced", or follow the system. */
+export function readMotionSetting(): MotionSetting {
+  if (typeof document === "undefined") return "system";
+  return document.documentElement.dataset.motion === "reduced"
+    ? "reduced"
+    : "system";
+}
+
+export function setMotionSetting(setting: MotionSetting) {
+  const root = document.documentElement;
+  if (setting === "reduced") root.dataset.motion = "reduced";
+  else delete root.dataset.motion;
+  try {
+    localStorage.setItem(MOTION_KEY, setting);
+  } catch {
+    /* The setting still applies for this page. */
+  }
+  window.dispatchEvent(new Event(MOTION_EVENT));
+}
+
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
-  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  (systemReducesMotion() || readMotionSetting() === "reduced");
 
+/** Calls `listener` whenever either source of the preference changes. */
+function subscribeMotion(listener: () => void) {
+  const media = systemQuery();
+  media?.addEventListener("change", listener);
+  window.addEventListener(MOTION_EVENT, listener);
+  // Another tab changing the switch.
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== MOTION_KEY) return;
+    const next = event.newValue === "reduced" ? "reduced" : "system";
+    if (next === readMotionSetting()) return;
+    if (next === "reduced") document.documentElement.dataset.motion = "reduced";
+    else delete document.documentElement.dataset.motion;
+    listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    media?.removeEventListener("change", listener);
+    window.removeEventListener(MOTION_EVENT, listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/**
+ * A stand-in for `matchMedia("(prefers-reduced-motion: reduce)")` that also
+ * follows the dashboard's Motion switch. It has the parts components use:
+ * `matches` and change listeners.
+ */
+export function reducedMotionQuery() {
+  const listeners = new Map<() => void, () => void>();
+  return {
+    get matches() {
+      return prefersReducedMotion();
+    },
+    addEventListener(_type: "change", listener: () => void) {
+      if (!listeners.has(listener))
+        listeners.set(listener, subscribeMotion(listener));
+    },
+    removeEventListener(_type: "change", listener: () => void) {
+      listeners.get(listener)?.();
+      listeners.delete(listener);
+    },
+  };
+}
+
+/** Live reduced-motion state from either source, for rendering. */
+export function useReducedMotion() {
+  return useSyncExternalStore(subscribeMotion, prefersReducedMotion, () => false);
+}
+
+/** The Motion switch and whether the system already reduces motion. */
+export function useMotionSetting() {
+  const setting = useSyncExternalStore(
+    subscribeMotion,
+    readMotionSetting,
+    () => "system" as MotionSetting,
+  );
+  const system = useSyncExternalStore(
+    subscribeMotion,
+    systemReducesMotion,
+    () => false,
+  );
+  return { setting, system, reduced: system || setting === "reduced" };
+}
+
+/* ---- View transitions ------------------------------------------------- */
 type TransitionDocument = Document & {
-  startViewTransition?: (update: () => void) => unknown;
+  startViewTransition?: (update: () => void) => {
+    finished: Promise<void>;
+  };
 };
 
-/** Runs a synchronous React state update inside a View Transition when supported. */
-export function withViewTransition(update: () => void) {
+/**
+ * Which way a page change travels. "forward" moves deeper or further down
+ * the navigation (the new page rises from below), "back" returns (it
+ * settles from above), "none" crossfades unrelated content in place.
+ */
+export type TransitionDirection = "forward" | "back" | "none";
+
+let transitionGeneration = 0;
+
+/**
+ * Runs a synchronous React state update inside a View Transition when
+ * supported. The direction is exposed as <html data-vt="…"> for the
+ * duration of the transition only, so polish.css can move the old and new
+ * pages the way the reader is travelling. The state update itself never
+ * waits for the animation: without the API, under reduced motion or in a
+ * hidden tab it simply applies.
+ */
+export function withViewTransition(
+  update: () => void,
+  direction: TransitionDirection = "none",
+) {
   const doc = document as TransitionDocument;
   if (!doc.startViewTransition || prefersReducedMotion() || doc.hidden) {
     update();
     return;
   }
-  doc.startViewTransition(() => flushSync(update));
+  const root = document.documentElement;
+  const generation = ++transitionGeneration;
+  root.dataset.vt = direction;
+  const transition = doc.startViewTransition(() => flushSync(update));
+  // A newer transition owns the attribute; only the latest one clears it.
+  transition.finished
+    .catch(() => undefined)
+    .then(() => {
+      if (generation === transitionGeneration) delete root.dataset.vt;
+    });
 }
 
-/** Counts from zero to `value` once, the first time the element is visible. */
+/* ---- Count-up ---------------------------------------------------------- */
+const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
+
+/**
+ * Counts from zero to `value` the first time the element is visible. When
+ * `value` later changes, the figure travels from what is currently shown to
+ * the new value (latest target wins) instead of jumping or restarting from
+ * zero. The count is presentation only: callers must expose the exact value
+ * to assistive technology (see CountValue).
+ */
 export function useCountUp(value: number, duration = 900) {
   const ref = useRef<HTMLElement | null>(null);
   const [shown, setShown] = useState(() =>
     prefersReducedMotion() ? value : 0,
   );
   const started = useRef(false);
+  const displayed = useRef(shown);
+  displayed.current = shown;
 
   useEffect(() => {
     const node = ref.current;
@@ -38,21 +190,26 @@ export function useCountUp(value: number, duration = 900) {
       setShown(value);
       return;
     }
-    if (started.current) {
-      setShown(value);
-      return;
-    }
     let frame = 0;
-    const run = () => {
-      started.current = true;
+    const animate = (from: number, length: number) => {
       const start = performance.now();
       const tick = (now: number) => {
         // rAF timestamps can precede the performance.now() taken when scheduling.
-        const t = Math.min(1, Math.max(0, (now - start) / duration));
-        setShown(Math.round(value * (1 - Math.pow(1 - t, 4))));
+        const t = Math.min(1, Math.max(0, (now - start) / length));
+        setShown(Math.round(from + (value - from) * easeOutQuart(t)));
         if (t < 1) frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
+    };
+    if (started.current) {
+      // Retarget from the figure on screen; hidden tabs never paint.
+      if (document.hidden || displayed.current === value) setShown(value);
+      else animate(displayed.current, Math.min(duration, 520));
+      return () => cancelAnimationFrame(frame);
+    }
+    const run = () => {
+      started.current = true;
+      animate(0, duration);
     };
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -302,4 +459,64 @@ export function useFlip(container: RefObject<HTMLElement | null>, key: string) {
       }
     positions.current = next;
   }, [container, key]);
+}
+
+/**
+ * One indicator that slides to the selected item, instead of each item
+ * drawing its own (Taste motion grammar: "select — move one indicator").
+ * The container gets `--indicator-x/-y/-w/-h` (px, in its own scrolled
+ * coordinates) and `data-indicator`: "placed" for the first, unanimated
+ * placement, "ready" once later moves may glide, "none" when nothing is
+ * selected or the selection is not laid out. motion.css draws it for
+ * `.has-sliding-indicator`; until JS runs, items keep their own selected
+ * style, so nothing depends on this for meaning.
+ */
+export function useSlidingIndicator(
+  container: RefObject<HTMLElement | null>,
+  selector: string,
+  key: unknown,
+) {
+  useLayoutEffect(() => {
+    const root = container.current;
+    if (!root) return;
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      const active = root.querySelector<HTMLElement>(selector);
+      const box = active?.getBoundingClientRect();
+      if (!active || !box || (!box.width && !box.height)) {
+        root.dataset.indicator = "none";
+        return;
+      }
+      const frameBox = root.getBoundingClientRect();
+      const x = box.left - frameBox.left - root.clientLeft + root.scrollLeft;
+      const y = box.top - frameBox.top - root.clientTop + root.scrollTop;
+      root.style.setProperty("--indicator-x", `${x.toFixed(1)}px`);
+      root.style.setProperty("--indicator-y", `${y.toFixed(1)}px`);
+      root.style.setProperty("--indicator-w", `${box.width.toFixed(1)}px`);
+      root.style.setProperty("--indicator-h", `${box.height.toFixed(1)}px`);
+      if (root.dataset.indicator === "ready") return;
+      // First placement lands without travel; later ones glide.
+      root.dataset.indicator = "placed";
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          if (root.dataset.indicator === "placed")
+            root.dataset.indicator = "ready";
+        });
+      });
+    };
+    place();
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(place);
+    };
+    const resize = new ResizeObserver(schedule);
+    resize.observe(root);
+    for (const child of root.children) resize.observe(child);
+    void document.fonts?.ready.then(schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+    };
+  }, [container, selector, key]);
 }

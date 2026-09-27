@@ -14,6 +14,7 @@ import {
   ChevronRight,
   CircleHelp,
   Database,
+  Equal,
   Fingerprint,
   GitCompareArrows,
   Globe2,
@@ -32,6 +33,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sun,
+  Waves,
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -75,11 +77,15 @@ import { EvidenceStrata } from "./components/observatory/EvidenceStrata";
 import { CommandPalette } from "./components/CommandPalette";
 import type { PaletteAction } from "./components/CommandPalette";
 import {
+  setMotionSetting,
+  useMotionSetting,
   useScrollEdgeFades,
   useScrollProgress,
   useScrollReveal,
+  useSlidingIndicator,
   withViewTransition,
 } from "./lib/motion";
+import type { TransitionDirection } from "./lib/motion";
 import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
 import { chapterForHref, readPulsePlace } from "./lib/pulse";
@@ -143,6 +149,23 @@ const navigationGroups: { label: string; ids: View[] }[] = [
   { label: "Operations", ids: ["live", "monitor", "sources", "evidence"] },
   { label: "Learn", ids: ["journal"] },
 ];
+/** Rail order: moving further down it travels "forward", up it "back". */
+const navigationOrder = navigationGroups.flatMap((group) => group.ids);
+function travelDirection(
+  from: { view: View; post: string },
+  to: { view: View; post: string },
+): TransitionDirection {
+  if (from.view === to.view) {
+    // Opening a Journal post goes deeper; closing it returns.
+    if (!from.post && to.post) return "forward";
+    if (from.post && !to.post) return "back";
+    return "none";
+  }
+  const a = navigationOrder.indexOf(from.view);
+  const b = navigationOrder.indexOf(to.view);
+  if (a < 0 || b < 0) return "none";
+  return b > a ? "forward" : "back";
+}
 /** Views without the catalog's ontology sidebar. */
 const instrumentViews: View[] = [
   "dashboard",
@@ -367,6 +390,7 @@ function ProductApp() {
     readStored("unibench-comparison").slice(0, 6),
   );
   const [theme, setTheme] = useSiteTheme();
+  const motion = useMotionSetting();
   const [modal, setModal] = useState<"help" | "export" | null>(null);
   const [advanced, setAdvanced] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
@@ -383,6 +407,10 @@ function ProductApp() {
   const navigationRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
+  const railNavigationRef = useRef<HTMLDivElement>(null);
+  // The place being shown, for back/forward travel direction.
+  const placeRef = useRef({ view, post });
+  placeRef.current = { view, post };
   const pendingNavigationFocus = useRef<"heading" | "search" | null>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -451,11 +479,14 @@ function ProductApp() {
     // Each workspace and journal post is its own history entry, so Back
     // returns to where the reader came from.
     history.pushState(null, "", location.href);
-    withViewTransition(() => {
-      setView(v);
-      setPost(nextPost);
-      window.scrollTo({ top: 0, behavior: "instant" });
-    });
+    withViewTransition(
+      () => {
+        setView(v);
+        setPost(nextPost);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      },
+      travelDirection({ view, post }, { view: v, post: nextPost }),
+    );
   };
   const withParams = (edit: (params: URLSearchParams) => void) => {
     const params = new URLSearchParams(location.search);
@@ -617,6 +648,11 @@ function ProductApp() {
       target?.scrollIntoView({ block: "center", behavior: "instant" });
     target?.focus({ preventScroll: true });
   }, [view, post]);
+  useSlidingIndicator(
+    railNavigationRef,
+    '.rail-button[aria-current="page"]',
+    view,
+  );
   useScrollReveal(mainElement, `${view}:${post}`);
   useScrollEdgeFades(mainElement, `${view}:${post}`);
   useScrollProgress(progressLine, pageHeader, `${view}:${post}`);
@@ -630,15 +666,20 @@ function ProductApp() {
     const restore = () => {
       const params = new URLSearchParams(location.search);
       const next = params.get("view") || "dashboard";
-      withViewTransition(() => {
-        const restored = validViews.includes(next)
-          ? (next as View)
-          : "dashboard";
-        if (restored === "monitor") setMonitorVisited(true);
-        if (restored === "frontier") setFrontierVisited(true);
-        setView(restored);
-        setPost(params.get("post") || "");
-      });
+      const restored = validViews.includes(next) ? (next as View) : "dashboard";
+      const restoredPost = params.get("post") || "";
+      withViewTransition(
+        () => {
+          if (restored === "monitor") setMonitorVisited(true);
+          if (restored === "frontier") setFrontierVisited(true);
+          setView(restored);
+          setPost(restoredPost);
+        },
+        travelDirection(placeRef.current, {
+          view: restored,
+          post: restoredPost,
+        }),
+      );
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
@@ -753,7 +794,10 @@ function ProductApp() {
           </span>
           <span className="rail-brand-word">UniBench</span>
         </a>
-        <div className="rail-navigation">
+        <div
+          className="rail-navigation has-sliding-indicator"
+          ref={railNavigationRef}
+        >
           {navigationGroups.map((group) => (
             <div className="rail-group" key={group.label}>
               <span className="rail-section-label">{group.label}</span>
@@ -898,6 +942,26 @@ function ProductApp() {
               onClick={() => setTheme(theme === "light" ? "dark" : "light")}
             >
               {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+            </button>
+            <button
+              className="icon-button motion-toggle"
+              aria-label="Reduce motion"
+              aria-pressed={motion.reduced}
+              disabled={motion.system}
+              title={
+                motion.system
+                  ? "Motion is reduced by your system setting"
+                  : motion.reduced
+                    ? "Motion reduced — press to follow your system setting"
+                    : "Reduce motion across the dashboard"
+              }
+              onClick={() =>
+                setMotionSetting(
+                  motion.setting === "reduced" ? "system" : "reduced",
+                )
+              }
+            >
+              {motion.reduced ? <Equal size={16} /> : <Waves size={16} />}
             </button>
             <button
               className="command-button"
