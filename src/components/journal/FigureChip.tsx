@@ -1,0 +1,97 @@
+import { useState } from "react";
+import type { CSSProperties, MouseEvent } from "react";
+import { ArrowUpRight } from "lucide-react";
+import type { FigureDestination, LiveFigure } from "../../lib/journalFigures";
+import { resolveFigure } from "../../lib/journalFigures";
+import type { FigureKind } from "../../lib/markdown";
+
+export type OpenDestination = (to: FigureDestination) => void;
+
+export const hrefFor = (to: FigureDestination) =>
+  `/dashboard?${new URLSearchParams({ view: to.view, ...to.params })}${to.hash ?? ""}`;
+
+/** Plain left clicks stay in the app; modified clicks open a new tab. */
+export const inApp = (event: MouseEvent) =>
+  event.button === 0 &&
+  !event.metaKey &&
+  !event.ctrlKey &&
+  !event.shiftKey &&
+  !event.altKey;
+
+const CARD = 264;
+
+/**
+ * A number in prose that carries its evidence: the value, what it counts and
+ * where it came from, one click from the workspace that holds its records.
+ */
+export function FigureChip({
+  kind,
+  figureKey,
+  onOpen,
+}: {
+  kind: FigureKind;
+  figureKey: string;
+  onOpen: OpenDestination;
+}) {
+  const figure = resolveFigure(kind, figureKey);
+  const [align, setAlign] = useState<"center" | "start" | "end">("center");
+  const [side, setSide] = useState<"above" | "below">("above");
+  if (!figure)
+    return <span className="jr-fig-missing">[figure unavailable]</span>;
+  // Keep the card inside the viewport, whichever edge the chip is near.
+  const place = (target: HTMLElement) => {
+    const rect = target.getBoundingClientRect();
+    const middle = rect.left + rect.width / 2;
+    setSide(rect.top < 220 ? "below" : "above");
+    setAlign(
+      middle - CARD / 2 < 12
+        ? "start"
+        : middle + CARD / 2 > window.innerWidth - 12
+          ? "end"
+          : "center",
+    );
+  };
+  return (
+    <a
+      className={`jr-fig is-${figure.kind}${figure.missing ? " is-missing" : ""}`}
+      href={hrefFor(figure.to)}
+      aria-label={describe(figure)}
+      style={
+        figure.color
+          ? ({ "--fig-cell": figure.color } as CSSProperties)
+          : undefined
+      }
+      onMouseEnter={(e) => place(e.currentTarget)}
+      onFocus={(e) => place(e.currentTarget)}
+      onClick={(e) => {
+        if (!inApp(e)) return;
+        e.preventDefault();
+        onOpen(figure.to);
+      }}
+    >
+      <span className="jr-fig-cell" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
+      <span className="jr-fig-value">{figure.text}</span>
+      <span
+        className="jr-fig-card"
+        data-align={align}
+        data-side={side}
+        aria-hidden="true"
+      >
+        <b>{figure.text}</b>
+        <span>{figure.label}</span>
+        <small>{figure.detail}</small>
+        <em>
+          Open in {figure.to.label} <ArrowUpRight size={13} />
+        </em>
+      </span>
+    </a>
+  );
+}
+
+const describe = (figure: LiveFigure) =>
+  `${figure.text}: ${figure.label}. ${figure.detail} Opens ${figure.to.label}.`;

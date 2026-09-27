@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const destinations = [
   ["Overview", "dashboard"],
-  ["Continuum studio", "continuum"],
+  ["Pulse studio", "continuum"],
   ["Frontier lab", "frontier"],
   ["Observatory", "observatory"],
   ["Model scores", "models"],

@@ -22,6 +22,7 @@ import {
 } from "../lib/catalog";
 import type { Benchmark } from "../lib/catalog";
 import { domainColor } from "./CapabilityMap";
+import { CountValue } from "./CountValue";
 
 export function OntologyView({
   items,
@@ -218,7 +219,7 @@ export function EvidenceView() {
       <div className="evidence-metrics">
         {states.map(([status, count]) => (
           <div className="panel" key={status}>
-            <strong>{count}</strong>
+            <CountValue as="strong" value={count} />
             <span>{status.replaceAll("-", " ")}</span>
           </div>
         ))}

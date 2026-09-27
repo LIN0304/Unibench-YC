@@ -72,7 +72,7 @@ async function boot(page: Page, hash = ""): Promise<Frame> {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`/${hash}`);
-  const iframe = page.locator('iframe[title="UniBench Continuum"]');
+  const iframe = page.locator('iframe[title="Frontier Pulse"]');
   await expect(iframe).toBeVisible();
   const frame = await iframe
     .elementHandle()
@@ -396,15 +396,19 @@ test("all four provenance nodes and follow-source return to the same original ob
   const selected = (await state(frame)).cell;
   for (const kind of ["source", "model", "evaluation", "observation"]) {
     await click(frame.locator(`[data-trace="${kind}"]`), info);
-    await expect(frame.locator("#dialog-kind")).toContainText(
-      `TRACE-${kind.toUpperCase()}`,
+    await expect(frame.locator("#dialog-kind")).toHaveAttribute(
+      "data-kind",
+      `trace-${kind}`,
     );
     await click(frame.locator('#tool-content [data-open="inspect"]'), info);
     await inspect(frame, selected);
     await close(frame, info);
   }
   await click(frame.locator("#follow-trace"), info);
-  await expect(frame.locator("#dialog-kind")).toContainText("TRACE-SOURCE");
+  await expect(frame.locator("#dialog-kind")).toHaveAttribute(
+    "data-kind",
+    "trace-source",
+  );
 });
 
 test("workflow nodes, single steps, failure, retry, reset, pause and replay remain a local simulation", async ({
@@ -1027,14 +1031,14 @@ test("homepage to dashboard preserves selected evidence, scanner, scenario assum
   );
   await page
     .getByRole("navigation", { name: "Workspace navigation", exact: true })
-    .getByRole("button", { name: "Continuum studio", exact: true })
+    .getByRole("button", { name: "Pulse studio", exact: true })
     .click();
   await expect(page.locator(".app-shell")).toHaveAttribute(
     "data-workspace",
     "continuum",
   );
   frame = (await page
-    .locator('iframe[title="UniBench Continuum"]')
+    .locator('iframe[title="Frontier Pulse"]')
     .elementHandle()
     .then((handle) => handle!.contentFrame()))!;
   await expect(frame.locator("body")).toHaveAttribute("data-ready", "true");
@@ -1070,7 +1074,7 @@ test("original evidence inspector opens exact dashboard evidence and official pr
   await expect(page.getByRole("dialog")).toContainText(selected);
   await page.goto("/");
   frame = (await page
-    .locator('iframe[title="UniBench Continuum"]')
+    .locator('iframe[title="Frontier Pulse"]')
     .elementHandle()
     .then((handle) => handle!.contentFrame()))!;
   await expect(frame.locator("body")).toHaveAttribute("data-ready", "true");
@@ -1099,7 +1103,7 @@ for (const width of [375, 705, 768]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const frame = (await page
-      .locator('iframe[title="UniBench Continuum"]')
+      .locator('iframe[title="Frontier Pulse"]')
       .elementHandle()
       .then((handle) => handle!.contentFrame()))!;
     await expect(frame.locator("body")).toHaveAttribute("data-ready", "true");
@@ -1208,8 +1212,9 @@ test("remaining story entry buttons, report guides, modal launchers and keyboard
         frame.locator(".panel.active [data-open]").nth(entry.index),
         info,
       );
-      await expect(frame.locator("#dialog-kind")).toContainText(
-        entry.kind.toUpperCase(),
+      await expect(frame.locator("#dialog-kind")).toHaveAttribute(
+        "data-kind",
+        entry.kind,
       );
       await close(frame, info);
     }

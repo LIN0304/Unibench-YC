@@ -6,7 +6,7 @@ const registryFixture = JSON.parse(
 );
 
 async function expectHome(page: Page): Promise<Frame> {
-  const element = page.locator('iframe[title="UniBench Continuum"]');
+  const element = page.locator('iframe[title="Frontier Pulse"]');
   await expect(element).toBeVisible();
   await expect(page.locator(".app-shell")).toHaveCount(0);
   const frame = await element
@@ -148,7 +148,7 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
     await expect(page.locator(".app-shell")).toBeVisible();
     expect(new URL(page.url()).pathname).toBe("/dashboard");
     const back = page
-      .getByRole("link", { name: "Back to home", exact: true })
+      .getByRole("link", { name: "Back to Frontier Pulse", exact: true })
       .first();
     await expect(back).toBeVisible();
     await back.click();
@@ -166,7 +166,7 @@ test("home and dashboard remain separate documents with native browser history",
   await frame.getByRole("link", { name: /^Open dashboard/ }).click();
   await expect(page.locator(".app-shell")).toBeVisible();
   await page
-    .getByRole("link", { name: "Back to home", exact: true })
+    .getByRole("link", { name: "Back to Frontier Pulse", exact: true })
     .first()
     .click();
   await expectHome(page);
@@ -222,7 +222,7 @@ test("the dashboard defaults to the Overview and embeds the original studio in i
     "continuum",
   );
   const frame = await page
-    .locator('iframe[title="UniBench Continuum"]')
+    .locator('iframe[title="Frontier Pulse"]')
     .elementHandle()
     .then((handle) => handle!.contentFrame());
   await expect(frame!.locator("body")).toHaveAttribute("data-ready", "true");

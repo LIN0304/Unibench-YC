@@ -10,7 +10,7 @@ const other = fixtureObservations.find((row) => row.sourceId === "openai-gpt-6-a
 const hash = (cell = first.id, act = "context") => `#${new URLSearchParams({ v: "4", act, report, cell, lens: "orbit", material: "solid" })}`;
 
 async function frameOf(page: Page): Promise<Frame> {
-  const element = page.locator('iframe[title="UniBench Continuum"]');
+  const element = page.locator('iframe[title="Frontier Pulse"]');
   await expect(element).toBeVisible();
   const frame = await element.elementHandle().then((handle) => handle!.contentFrame());
   await expect(frame!.locator("body")).toHaveAttribute("data-ready", "true");
@@ -69,7 +69,7 @@ test("scanner, scenario baseline and notebook survive home → dashboard → hom
   await click(frame.getByRole("link", { name: /^Open dashboard/ }));
   // The dashboard opens on its Overview; the journal session continues in the studio.
   await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", "dashboard");
-  await click(page.getByRole("navigation", { name: "Workspace navigation", exact: true }).getByRole("button", { name: "Continuum studio", exact: true }));
+  await click(page.getByRole("navigation", { name: "Workspace navigation", exact: true }).getByRole("button", { name: "Pulse studio", exact: true }));
   await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", "continuum");
   frame = await frameOf(page);
   expect((await state(frame)).policy).toMatchObject({ items: 4, usd: 0.25 });
@@ -78,7 +78,7 @@ test("scanner, scenario baseline and notebook survive home → dashboard → hom
   await click(frame.locator("#notebook-open"));
   await expect(frame.locator(`[data-note="${first.id}"]`)).toHaveValue("Pulse cross-workspace evidence note");
   await click(frame.locator("#dialog-close"));
-  await click(page.getByRole("link", { name: "Back to home", exact: true }).first());
+  await click(page.getByRole("link", { name: "Back to Frontier Pulse", exact: true }).first());
   frame = await frameOf(page);
   expect((await state(frame)).cell).toBe(first.id);
   expect((await state(frame)).policy.items).toBe(4);

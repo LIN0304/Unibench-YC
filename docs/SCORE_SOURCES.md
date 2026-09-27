@@ -4,13 +4,16 @@ The score layer is separate from the original 527-record benchmark atlas. It con
 
 ## Combined observatory coverage
 
-The imported collections contain **60 named model/configuration identities, 274 benchmark/protocol identities, and 1,812 observations from 17 source reports**. Of those observations, **1,485 are numeric and 327 are explicitly missing or not numerically labeled**. This describes the reports imported into this snapshot, not complete coverage of all models, benchmarks, leaderboards or experiments worldwide.
+The imported collections contain **2,022 observations from 18 source reports, across 316 benchmark/protocol identities and 72 named model/configuration identities**. Three further identities come from reviewed release metadata and have no imported observations, for **75** in total. Of the observations, **1,664 are numeric and 358 are explicitly missing or not numerically labeled**. This describes the reports imported into this snapshot, not complete coverage of all models, benchmarks, leaderboards or experiments worldwide.
 
 | Collection                                           | Sources | Model/configuration identities within collection | Benchmark/protocol identities | Observations | Numeric | Missing |
 | ---------------------------------------------------- | ------: | -----------------------------------------------: | ----------------------------: | -----------: | ------: | ------: |
 | OpenAI release comparison tables                     |       2 |                                               17 |                            66 |          542 |     388 |     154 |
 | Other frontier reports and GLM model-card supplement |      15 |                                               53 |                           208 |        1,270 |   1,097 |     173 |
-| Combined, model identities deduplicated              |      17 |                                               60 |                           274 |        1,812 |   1,485 |     327 |
+| DeepSeek V4.1 Flash official model card              |       1 |                                               18 |                            42 |          210 |     179 |      31 |
+| Combined, model identities deduplicated              |      18 |                                               72 |                           316 |        2,022 |   1,664 |     358 |
+
+The first two collections formed the original September 7 score layer of 1,812 observations from 17 reports; those observations are preserved unchanged. The DeepSeek V4.1 Flash model card was added on September 12 by `scripts/import-deepseek-v41-scores.py`. Its instruct, base and eight agent-harness configurations remain separate identities.
 
 The [frontier source manifest](FRONTIER_SCORE_SOURCES.md) documents all 14 original non-OpenAI report URLs plus one supplemental GLM-5.3-Flash model card. It includes Kimi, DeepSeek, Anthropic, Google, Meta, Z.ai, NVIDIA, MiniMax, Thinking Machines, SpaceXAI and Mistral. The Qwen3.8-Max-0902 product page was retrieved but contains no score table; that snapshot remains visible without invented performance values.
 

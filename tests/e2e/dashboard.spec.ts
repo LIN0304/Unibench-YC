@@ -379,9 +379,7 @@ test("dialogs support Escape, return focus, and keyboard help", async ({
   await expect(trigger).toBeFocused();
   await page.keyboard.press("?");
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByRole("dialog")).toContainText(
-    "A field guide to the atlas",
-  );
+  await expect(page.getByRole("dialog")).toContainText("Help & shortcuts");
   await page.getByRole("button", { name: "Close dialog", exact: true }).click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
 });

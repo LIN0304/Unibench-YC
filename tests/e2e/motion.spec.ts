@@ -1,0 +1,86 @@
+import { expect, test } from "@playwright/test";
+
+// Scroll choreography (useScrollReveal) and scroll-linked motion
+// (useScrollProgress). Blocks below the fold wait, then arrive as the reader
+// reaches them, each kind in its own way; a progress line tracks the page.
+// Under reduced motion nothing waits: every page renders complete and still.
+
+test("sections arrive as the reader scrolls, and a line tracks the page", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dashboard?view=dashboard");
+  const waiting = page.locator(".reveal-pending[data-reveal]");
+  await expect.poll(() => waiting.count()).toBeGreaterThan(0);
+  // Several kinds of arrival, not one fade for everything.
+  const kinds = await page
+    .locator("[data-reveal]")
+    .evaluateAll(
+      (nodes) => new Set(nodes.map((n) => n.getAttribute("data-reveal"))).size,
+    );
+  expect(kinds).toBeGreaterThan(2);
+
+  const target = page.locator(".reveal-pending[data-reveal]").last();
+  const id = await target.evaluate((node) => {
+    node.setAttribute("data-test-reveal", "");
+    return node.getAttribute("data-reveal");
+  });
+  expect(id).toBeTruthy();
+  const marked = page.locator("[data-test-reveal]");
+  await marked.scrollIntoViewIfNeeded();
+  await expect(marked).toHaveClass(/reveal-in/);
+  await expect(marked).not.toHaveClass(/reveal-pending/);
+  await expect(marked).toHaveCSS("opacity", "1", { timeout: 4_000 });
+
+  const line = page.locator(".scroll-progress");
+  await expect(line).toHaveClass(/is-scrollable/);
+  await expect
+    .poll(() =>
+      line.evaluate((node) =>
+        Number(getComputedStyle(node).getPropertyValue("--scroll-progress")),
+      ),
+    )
+    .toBeGreaterThan(0);
+});
+
+test("a block holding a slider waits in place, so its handles never move", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dashboard?view=models");
+  const timeline = page.locator(".timeline-v2");
+  await expect(timeline).toHaveAttribute("data-reveal", "fade");
+  await expect(timeline).toHaveClass(/reveal-pending/);
+  // Waiting, it is only transparent. A pointer aimed at a handle before the
+  // reveal still lands on it after.
+  await expect(timeline).toHaveCSS("transform", "none");
+  const top = () =>
+    timeline.evaluate(
+      (node) => node.getBoundingClientRect().top + window.scrollY,
+    );
+  await expect
+    .poll(() =>
+      page
+        .locator(".model-workspace")
+        .evaluate((node) => node.getAnimations().length),
+    )
+    .toBe(0);
+  const before = await top();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect(timeline).toHaveClass(/reveal-in/);
+  expect(Math.abs((await top()) - before)).toBeLessThan(1);
+});
+
+test("under reduced motion every page renders complete and still", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const view of ["dashboard", "evidence", "reviews", "journal"]) {
+    await page.goto(`/dashboard?view=${view}`);
+    await expect(page.locator(".main-content")).toBeVisible();
+    await expect(page.locator("[data-reveal]"), view).toHaveCount(0);
+    await expect(page.locator(".reveal-pending"), view).toHaveCount(0);
+  }
+});

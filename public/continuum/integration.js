@@ -602,8 +602,239 @@
     }
   }
   caseLabels();
+  // One highlight slides to the selected release rather than jumping from
+  // row to row; it follows each row's size as fonts and the window change.
+  const rail = $("#frontier-rail");
+  const railSizes = "ResizeObserver" in window ? new ResizeObserver(() => placeMark()) : null;
+  function placeMark() {
+    const row = rail && $(":scope > button.selected", rail);
+    rail?.classList.toggle("pj-marked", Boolean(row));
+    if (!row) return;
+    rail.style.setProperty("--pj-mark-x", `${row.offsetLeft}px`);
+    rail.style.setProperty("--pj-mark-y", `${row.offsetTop}px`);
+    rail.style.setProperty("--pj-mark-w", `${row.offsetWidth}px`);
+    rail.style.setProperty("--pj-mark-h", `${row.offsetHeight}px`);
+  }
+  // The release rail's own label says whether a release has cells in this
+  // snapshot ("36 evidence cells") or only a registry entry; rows with cells
+  // are marked so their label can carry the accent.
+  function markRail() {
+    const rows = $$("#frontier-rail > button");
+    for (const row of rows)
+      row.dataset.evidence = /^\d/.test($("small", row)?.textContent.trim() || "") ? "cells" : "registry";
+    if (railSizes) {
+      railSizes.disconnect();
+      rows.forEach((row) => railSizes.observe(row));
+    }
+    placeMark();
+  }
+  markRail();
+
+  // Field: the release radar. The story draws one node per newest release,
+  // in the rail's order clockwise from the top; each node takes its full
+  // name and its evidence status from its own label. While motion is on a
+  // sweep circles the radar and each node pings as the sweep passes it. The
+  // beam points at the selected release, or at the release under the
+  // pointer in the radar or the rail, and the two light up together.
+  const reactor = $("#frontier-reactor");
+  const field = $(".panel.hero");
+  let beam = null;
+  let chosen = null;
+  let hotId = null;
+  if (reactor) {
+    reactor.classList.add("pj-radar");
+    reactor.insertAdjacentHTML("afterbegin", '<i class="pj-radar-sweep" aria-hidden="true"></i><i class="pj-radar-beam" aria-hidden="true"></i>');
+  }
+  const SPRING = "cubic-bezier(0.34, 1.32, 0.64, 1)";
+  const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+  function aim() {
+    const nodes = $$(".reactor-node", reactor);
+    const hot = hotId ? nodes.findIndex((node) => node.dataset.frontierSelect === hotId) : -1;
+    const target = hot >= 0 ? hot : nodes.findIndex((node) => node.classList.contains("selected"));
+    reactor.classList.toggle("pj-aimed", target >= 0);
+    if (target < 0) return;
+    const angle = (target / nodes.length) * 360;
+    // Turn the short way round, so the beam never spins past the ring.
+    beam = beam === null ? angle : beam + ((((angle - beam) % 360) + 540) % 360) - 180;
+    reactor.style.setProperty("--pj-beam", `${beam}deg`);
+  }
+  function markReactor() {
+    if (!reactor) return;
+    const nodes = $$(".reactor-node", reactor);
+    nodes.forEach((node, i) => {
+      const [name = "", , status = ""] = (node.getAttribute("aria-label") || "").split(";").map((part) => part.trim());
+      node.dataset.evidence = /^\d/.test(status) ? "cells" : "registry";
+      node.dataset.side = ["top", "right", "right", "right", "bottom", "left", "left", "left"][Math.round((i / nodes.length) * 8) % 8];
+      node.style.setProperty("--i", i);
+      node.style.setProperty("--n", nodes.length);
+      node.classList.toggle("pj-hot", node.dataset.frontierSelect === hotId);
+      const label = $("span", node);
+      if (label && label.textContent !== name) label.textContent = name;
+      if (label) label.dataset.status = status.replace(" snapshot", "");
+    });
+    // The story draws the nodes afresh on every change; the new pings take
+    // up the sweep's own time, so each still flashes as the sweep passes.
+    const sweep = $(".pj-radar-sweep", reactor)?.getAnimations().find((run) => run.animationName === "pj-sweep");
+    if (sweep && sweep.startTime !== null)
+      for (const node of nodes)
+        for (const ping of node.getAnimations({ subtree: true })) if (ping.animationName === "pj-ping") ping.startTime = sweep.startTime;
+    // A newly selected release locks on: its dot settles into place with a
+    // ring, once, where the beam arrives.
+    const selected = $(".reactor-node.selected", reactor);
+    const id = selected?.dataset.frontierSelect || null;
+    if (selected && chosen !== null && id !== chosen && !motionOff()) {
+      selected.animate({ scale: ["2.6", "1.25"] }, { duration: 620, easing: SPRING, pseudoElement: "::before" });
+      selected.animate({ opacity: [0.9, 0], scale: ["1", "4"] }, { duration: 900, easing: EASE, pseudoElement: "::after" });
+    }
+    chosen = id;
+    aim();
+  }
+  // The radar arrives with its chapter: the nodes rise into place in the
+  // sweep's order, then the beam reaches out to the selected release.
+  function arriveRadar() {
+    if (!reactor || motionOff()) return;
+    $$(".reactor-node", reactor).forEach((node, i) =>
+      node.animate({ opacity: [0, 1], scale: ["0.2", "1"] }, { duration: 560, delay: 280 + i * 70, easing: SPRING, fill: "backwards" }));
+    $(".pj-radar-beam", reactor)?.animate({ scale: ["0 1", "1 1"] }, { duration: 700, delay: 860, easing: EASE, fill: "backwards" });
+  }
+  // Rail and radar name the same releases: pointing at either lights both.
+  function light() {
+    for (const element of $$("[data-frontier-select]", field || document))
+      element.classList.toggle("pj-hot", element.dataset.frontierSelect === hotId);
+  }
+  function point(id) {
+    if (id === hotId) return;
+    hotId = id;
+    light();
+    if (reactor) aim();
+  }
+  if (field) {
+    const target = (event) => event.target.closest?.("[data-frontier-select]")?.dataset.frontierSelect || null;
+    field.addEventListener("pointerover", (event) => point(target(event)));
+    field.addEventListener("pointerleave", () => point(null));
+    field.addEventListener("focusin", (event) => point(target(event)));
+    field.addEventListener("focusout", () => point(null));
+  }
+  markReactor();
+
+  // Workflow: a track runs through the stages and fills to the furthest one
+  // the simulation has reached, with a token at its head; the stage in hand
+  // beats while the simulation runs.
+  const workflow = $("#workflow-graph");
+  let simulated = 0;
+  let blocked = false;
+  let traced = $("#run-events li:last-child")?.textContent || "";
+  function markWorkflow() {
+    if (!workflow) return;
+    const nodes = $$(".workflow-node", workflow);
+    if (nodes.length < 2) return;
+    // The story redraws every stage and the whole trace on each change, even
+    // when a stage is only selected to read about it. Only what the change
+    // brought is fresh: a stage simulated since the last redraw (from the
+    // first stage again when the run restarts), a gate that has just failed,
+    // and a new trace line.
+    const done = nodes.filter((node) => node.matches(".done"));
+    const since = done.length < simulated ? 0 : simulated;
+    done.forEach((node, i) => node.classList.toggle("pj-fresh", i >= since));
+    simulated = done.length;
+    const failed = nodes.find((node) => node.matches(".failed"));
+    failed?.classList.toggle("pj-fresh", !blocked);
+    blocked = Boolean(failed);
+    const line = $("#run-events li:last-child");
+    line?.classList.toggle("pj-fresh", line.textContent !== traced);
+    traced = line?.textContent || "";
+    // A stage counts once the simulation has reached it: simulated, failed,
+    // or in hand while it runs. Selecting a stage to read about it does not.
+    const status = ($("#run-status")?.textContent || "").trim().toLowerCase();
+    const reach = status === "running" ? ".done, .failed, .active" : ".done, .failed";
+    const reached = nodes.reduce((last, node, i) => (node.matches(reach) ? i : last), 0);
+    const first = nodes[0], last = nodes[nodes.length - 1];
+    workflow.style.setProperty("--pj-track-start", `${first.offsetLeft + first.offsetWidth / 2}px`);
+    workflow.style.setProperty("--pj-track-end", `${workflow.clientWidth - last.offsetLeft - last.offsetWidth / 2}px`);
+    workflow.style.setProperty("--pj-track-y", `${first.offsetTop + first.offsetHeight / 2}px`);
+    workflow.style.setProperty("--pj-flow", reached / (nodes.length - 1));
+    workflow.dataset.pjRun = status;
+  }
+  markWorkflow();
+  window.addEventListener("resize", () => requestAnimationFrame(markWorkflow), { passive: true });
+
+  // Scenario: when the assumptions change, each figure rolls from its old
+  // value to its new one, and the allocation diagram's paths run briefly.
+  const NUMBER = /\d[\d,]*(?:\.\d+)?/g;
+  const FIGURES = ".policy-stat b, .scenario-gate strong, .policy-flow b, .scenario-estimates b";
+  // One roll per figure: a redraw that lands on the same value carries the
+  // roll on in the new element; a new value rolls from what is on screen.
+  function roll(flights, i, element, from, to, start) {
+    const a = from.match(NUMBER), b = to.match(NUMBER);
+    if (!a || !b || a.length !== b.length || from === to || from.replace(NUMBER, "#") !== to.replace(NUMBER, "#")) return (flights[i] = null);
+    const flight = { from, to, start, written: from };
+    flights[i] = flight;
+    const value = (text) => Number(text.replace(/,/g, ""));
+    const shape = b.map((text) => ({ places: (text.split(".")[1] || "").length, grouped: text.includes(",") }));
+    let written = element.textContent;
+    const step = (now) => {
+      if (flights[i] !== flight || !element.isConnected || element.textContent !== written) return;
+      const t = Math.max(0, Math.min(1, (now - start) / 460));
+      const eased = 1 - (1 - t) ** 3;
+      let k = 0;
+      written = t < 1
+        ? to.replace(NUMBER, () => {
+            const n = k++;
+            const v = value(a[n]) + (value(b[n]) - value(a[n])) * eased;
+            return v.toLocaleString("en", { minimumFractionDigits: shape[n].places, maximumFractionDigits: shape[n].places, useGrouping: shape[n].grouped });
+          })
+        : to;
+      element.textContent = flight.written = written;
+      if (t < 1) requestAnimationFrame(step);
+      else flights[i] = null;
+    };
+    requestAnimationFrame(step);
+  }
+  // The studio redraws its output on every input, and all of itself on a
+  // committed change, so the figures are followed through the studio.
+  const studio = $("#scenario-studio");
+  if (studio) {
+    const figuresOf = () => $$("[data-scenario-output] " + FIGURES.split(", ").join(", [data-scenario-output] "), studio);
+    let shown = figuresOf().map((figure) => figure.textContent);
+    const flights = [];
+    new MutationObserver((mutations) => {
+      // The rolls' own writes are not the story's.
+      if (mutations.every((mutation) => mutation.target.matches?.(FIGURES))) return;
+      const figures = figuresOf();
+      const now = figures.map((figure) => figure.textContent);
+      if (!motionOff()) {
+        figures.forEach((figure, i) => {
+          const flight = flights[i];
+          if (flight && flight.to === now[i]) roll(flights, i, figure, flight.from, now[i], flight.start);
+          else if (shown[i] !== undefined && shown[i] !== now[i]) roll(flights, i, figure, flight?.written ?? shown[i], now[i], performance.now());
+        });
+        if (now.join("|") !== shown.join("|")) {
+          const flow = $("[data-scenario-output] .policy-flow", studio);
+          flow?.classList.add("pj-flowing");
+          setTimeout(() => flow?.classList.remove("pj-flowing"), 1800);
+        }
+      }
+      shown = now;
+    }).observe(studio, { childList: true, subtree: true });
+  }
+
+  // Absence: between its two counts, one bar splits all original cells into
+  // the numeric share and the nonnumeric share.
+  const counts = $$(".coverage-labels .coverage-big");
+  const amounts = counts.map((count) => Number(($("strong", count)?.textContent || "0").replace(/,/g, "")));
+  const total = amounts.reduce((sum, n) => sum + n, 0);
+  if (counts.length === 2 && total > 0) {
+    const [numeric, missing] = amounts.map((n) => (n / total) * 100);
+    counts[0].insertAdjacentHTML(
+      "afterend",
+      `<div class="pj-split" aria-hidden="true" style="--numeric:${numeric}%"><div class="pj-split-bar"><i class="pj-split-numeric"></i><i class="pj-split-missing"></i></div><div class="pj-split-key"><span>${Math.round(numeric)}% numeric</span><em>of ${total.toLocaleString("en")} original cells</em><span>${Math.round(missing)}% nonnumeric</span></div></div>`,
+    );
+  }
+  // The home page is Frontier Pulse; "Journal" names the article section.
+  for (const label of $$(".hero .eyebrow > span:not([id]):not(.eyebrow-right)"))
+    if (label.textContent.trim() === "UniBench research journal") label.textContent = "UniBench · Frontier Pulse";
   // The journal re-renders these regions; each change is re-cased once.
-  const RENDERED = "#source-deck, #lineage-graph, #workflow-graph, #scenario-studio, #protocol-inline, #frontier-rail, #matrix, #tool-content, #comparison-chart";
+  const RENDERED = "#source-deck, #lineage-graph, #workflow-graph, #scenario-studio, #protocol-inline, #frontier-rail, #frontier-reactor-nodes, #matrix, #tool-content, #comparison-chart";
   const pending = new Set();
   new MutationObserver((mutations) => {
     for (const mutation of mutations) {
@@ -612,7 +843,13 @@
     }
     if (!pending.size) return;
     requestAnimationFrame(() => {
-      for (const region of pending) caseLabels(region);
+      for (const region of pending) {
+        caseLabels(region);
+        if (region.id === "frontier-rail") markRail();
+        if (region.id === "frontier-reactor-nodes") markReactor();
+        if (region.id === "frontier-rail" || region.id === "frontier-reactor-nodes") light();
+        if (region.id === "workflow-graph") markWorkflow();
+      }
       pending.clear();
     });
   }).observe(document.body, { childList: true, subtree: true });
@@ -661,7 +898,7 @@
     ["frontier", "Frontier lab", "Discover releases. Trace their evidence. Test your assumptions.", ICON.frontier],
     ["observatory", "Observatory", "Every catalog record in motion and every cell in publication order.", ICON.observatory],
     ["monitor", "Agent monitor", "Plan the work. Inspect the route. Rehearse every dependency.", ICON.monitor],
-    ["journal", "Journal", "Methodology, data provenance and a digest for every report.", ICON.journal],
+    ["journal", "Journal", "Essays, the release roundup and a digest for every imported report.", ICON.journal],
   ];
   const finale = $(".panel.horizon");
   if (finale) {
@@ -673,6 +910,29 @@
         `<a class="pj-dock-card" href="${route(view)}" target="_top"><span class="pj-dock-icon">${icon(paths, 18)}</span><b>${title}</b><span class="pj-dock-text">${text}</span><span class="pj-dock-go">${icon(ICON.arrowUpRight, 15)}</span></a>`,
     ).join("")}</div>`;
     finale.append(dock);
+    // The Journal's guide to this story, in story order (its series
+    // "Inside Frontier Pulse"; a unit test keeps the two lists in step).
+    const SERIES = [
+      ["a-guided-tour-of-frontier-pulse", "A guided tour of Frontier Pulse"],
+      ["the-field-chapter", "One mark, one original cell: the Field chapter"],
+      ["the-origins-chapter", "Everything starts somewhere: the Origins chapter"],
+      ["the-absence-chapter", "Absence is information: the Absence chapter"],
+      ["the-context-chapter", "Same cell, different perspective: the Context chapter"],
+      ["the-compare-chapter", "One evaluation, three views: the Compare chapter"],
+      ["trace-a-number-to-its-source", "Trace a number to its source"],
+      ["the-workflow-chapter", "Keep authority separate: the Workflow chapter"],
+      ["what-a-scenario-can-tell-you", "What a scenario can — and can’t — tell you"],
+    ];
+    const parts = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][SERIES.length - 1] || SERIES.length;
+    const article = /^(eight|eleven|8|11|18)\b/.test(String(parts)) ? "An" : "A";
+    const series = document.createElement("section");
+    series.className = "pj-series";
+    series.setAttribute("aria-labelledby", "pj-series-title");
+    series.innerHTML = `<div class="pj-dock-head"><h3 id="pj-series-title">Inside Frontier Pulse</h3><p>${article} ${parts}-part guide in the Journal: what each chapter shows, how its tools work, and what they cannot tell you.</p></div><ol class="pj-series-list" style="--parts:${SERIES.length}">${SERIES.map(
+      ([slug, title], i) =>
+        `<li><a class="pj-series-card" href="${route("journal", { post: slug })}" target="_top" style="--part:${i + 1}"><span class="pj-series-part">Part ${i + 1} of ${SERIES.length}</span><b>${title}</b><span class="pj-dock-go">${icon(ICON.arrowUpRight, 15)}</span></a></li>`,
+    ).join("")}</ol>`;
+    finale.append(series);
   }
 
   // Provider colours shared with the dashboard's charts.
@@ -707,6 +967,46 @@
   }
   paintProviders();
 
+  // Compare: the story redraws the chart on every change. A redraw of the
+  // same marks in the same view (a new selection, a new order) stays still
+  // instead of growing every bar again, and rows that change place glide
+  // from where they were.
+  const chart = document.getElementById("comparison-chart");
+  let drawn = { marks: "", width: 0, places: new Map() };
+  function settleChart() {
+    const marks = $$("[data-ob]", chart);
+    const key = `${chart.firstElementChild?.className || ""}|${marks.map((mark) => mark.dataset.ob).sort().join(" ")}`;
+    const steady = key === drawn.marks;
+    chart.classList.toggle("pj-steady", steady);
+    const places = new Map(marks.map((mark) => [mark.dataset.ob, mark.offsetTop]));
+    if (steady && drawn.width === chart.clientWidth && !motionOff())
+      for (const mark of marks) {
+        const dy = (drawn.places.get(mark.dataset.ob) ?? mark.offsetTop) - mark.offsetTop;
+        if (Math.abs(dy) > 1) mark.animate({ translate: [`0 ${dy}px`, "0 0"] }, { duration: 620, easing: "cubic-bezier(0.34, 1.32, 0.64, 1)" });
+      }
+    drawn = { marks: key, width: chart.clientWidth, places };
+  }
+  if (chart) {
+    new MutationObserver(settleChart).observe(chart, { childList: true });
+    settleChart();
+    chart.classList.remove("pj-steady");
+  }
+  // The same holds for the report deck, the matrix and the workflow stages:
+  // once a chapter has arrived, a redraw of the same marks (a selection, a
+  // simulation step) is steady and does not play the arrival again; marks
+  // that are new (a new report, the next page) arrive as usual.
+  const STEADY = ["#source-deck", "#matrix", "#workflow-graph"];
+  const identity = (region) =>
+    $$("[data-ob], [data-source], [data-step]", region).map((mark) => mark.dataset.ob || mark.dataset.source || mark.dataset.step).sort().join(" ");
+  for (const region of STEADY.map((selector) => $(selector)).filter(Boolean)) {
+    let seen = identity(region);
+    new MutationObserver(() => {
+      const now = identity(region);
+      region.toggleAttribute("data-pj-steady", now === seen);
+      seen = now;
+    }).observe(region, { childList: true, subtree: region.id === "matrix" });
+  }
+
   // Arrivals: counts run up and groups settle in sequence.
   const format = new Intl.NumberFormat("en");
   function countUp(element) {
@@ -720,7 +1020,8 @@
     const step = (now) => {
       // Another writer owns the element now; leave its value alone.
       if (written !== null && element.textContent !== written) { element.pjCounting = false; return; }
-      const t = Math.min(1, (now - start) / duration);
+      // A frame can be stamped before the count began; hold it at the start.
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
       written = t < 1 ? format.format(Math.round(value * (1 - (1 - t) ** 3))) : target;
       element.textContent = written;
       if (t < 1) requestAnimationFrame(step);
@@ -732,6 +1033,10 @@
   const GROUPS = [".hero-stats > div", ".provider-orbit > button", ".frontier-rail > button", ".source-card", ".trace-node", ".workflow-node", ".policy-stat", ".pj-dock-card"];
   function arrive(panel) {
     for (const selector of GROUPS) $$(selector, panel).forEach((element, i) => element.style.setProperty("--pj-i", Math.min(i, 12)));
+    $$("#source-guides > button", panel).forEach((guide, i) => guide.style.setProperty("--pj-g", i));
+    for (const region of $$("[data-pj-steady]", panel)) region.removeAttribute("data-pj-steady");
+    // Arrival reads every mark in anew, so nothing is left fresh from before.
+    for (const mark of $$(".pj-fresh", panel)) mark.classList.remove("pj-fresh");
     if (!motionOff()) $$(COUNTS, panel).forEach(countUp);
   }
 
@@ -744,7 +1049,7 @@
   const names = ["The field", "Origins", "Absence", "Context", "Compare", "Lineage", "Workflow", "Scenario"];
 
   // The story's closing cards arrive as the reader reaches them.
-  const dockCards = $$(".pj-dock-card");
+  const dockCards = $$(".pj-dock-card, .pj-series-card");
   if ("IntersectionObserver" in window && dockCards.length) {
     const reveal = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -775,6 +1080,7 @@
     const panel = $$(".panel")[act];
     if (!panel) return;
     arrive(panel);
+    if (panel === field) arriveRadar();
     // The first chapter also arrives on load, not only on a chapter change.
     if (first && !motionOff()) panel.classList.add("pulse-enter");
   }
@@ -787,4 +1093,275 @@
   for (const type of ["scroll", "popstate", "hashchange", "resize"]) window.addEventListener(type, schedule, { passive: true });
   for (const type of ["click", "keydown", "input", "change"]) document.addEventListener(type, schedule);
   sync();
+})();
+
+/* Pulse studio and shared polish. Dialogs name their place and tool instead of
+   the build's codename, and segmented controls slide one selection between
+   their choices. Inside the dashboard (?mode=workspace) the story becomes a
+   workspace: the chapter index is a stepper in the studio bar, search is scoped
+   to the story while ⌘K stays the dashboard's search everything, and the host
+   dims its own chrome while a story dialog is open. Presentation only; the
+   story is driven through window.__CONTINUUM__. */
+(() => {
+  "use strict";
+  const app = window.__CONTINUUM__;
+  if (!app || document.body.dataset.ready !== "true") return;
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const inWorkspace = new URLSearchParams(location.search).get("mode") === "workspace";
+  const hosted = window.parent !== window;
+  const tell = (message) => {
+    if (hosted) window.parent.postMessage(message, location.origin);
+  };
+  const still = () =>
+    document.body.dataset.pjMotion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Dialogs: "Pulse studio · Evidence ledger", not "CONTINUUM / LEDGER". The
+  // tool's key stays readable on data-kind.
+  const TOOLS = {
+    search: "Search",
+    notebook: "Notebook",
+    frontier: "Frontier registry",
+    motion: "Motion",
+    layers: "Layers",
+    ledger: "Evidence ledger",
+    paired: "Paired evaluations",
+    cohort: "Cohort",
+    "lab-cohort": "Cohort",
+    sources: "Source reports",
+    inspect: "Inspector",
+    protocol: "Protocol scanner",
+    map: "Coverage map",
+    "map-group": "Coverage group",
+    bin: "Distribution bin",
+    "trace-source": "Trace · Source",
+    "trace-model": "Trace · Model",
+    "trace-evaluation": "Trace · Evaluation",
+    "trace-observation": "Trace · Original cell",
+  };
+  const kind = $("#dialog-kind");
+  function nameDialog() {
+    const match = /^CONTINUUM \/ (.+)$/.exec(kind.textContent.trim());
+    if (!match) return;
+    const key = match[1].toLowerCase();
+    const tool = TOOLS[key] || key.replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase());
+    kind.dataset.kind = key;
+    kind.textContent = `${inWorkspace ? "Pulse studio" : "Frontier Pulse"} · ${tool}`;
+  }
+  if (kind) {
+    new MutationObserver(nameDialog).observe(kind, { childList: true, characterData: true, subtree: true });
+    nameDialog();
+  }
+
+  // Segmented controls: the selection is one thumb that slides to the pressed
+  // choice. It is the group's ::before, placed with the pressed button's own
+  // layout box, so no markup is added and clicks always reach the buttons.
+  const groups = $$(".lens-switch, .segmented, .filter-row, .origin-modes").filter((group) =>
+    group.querySelector(":scope > button[aria-pressed]"),
+  );
+  function placeThumb(group) {
+    const pressed = group.querySelector(':scope > button[aria-pressed="true"]');
+    if (!pressed || !pressed.offsetWidth) {
+      group.classList.remove("pj-seg-on");
+      return;
+    }
+    group.style.setProperty("--pj-thumb-x", `${pressed.offsetLeft}px`);
+    group.style.setProperty("--pj-thumb-y", `${pressed.offsetTop}px`);
+    group.style.setProperty("--pj-thumb-w", `${pressed.offsetWidth}px`);
+    group.style.setProperty("--pj-thumb-h", `${pressed.offsetHeight}px`);
+    group.classList.add("pj-seg-on");
+  }
+  const placeThumbs = () => groups.forEach(placeThumb);
+  for (const group of groups) {
+    group.classList.add("pj-seg");
+    new MutationObserver(() => placeThumb(group)).observe(group, {
+      attributes: true,
+      attributeFilter: ["aria-pressed"],
+      subtree: true,
+    });
+  }
+  placeThumbs();
+  // Slide only between choices, never in from the corner on arrival.
+  requestAnimationFrame(() => requestAnimationFrame(() => groups.forEach((group) => group.classList.add("pj-seg-ready"))));
+  if ("ResizeObserver" in window) {
+    const resized = new ResizeObserver((entries) => entries.forEach((entry) => placeThumb(entry.target)));
+    groups.forEach((group) => resized.observe(group));
+  }
+  window.addEventListener("resize", placeThumbs, { passive: true });
+  document.fonts?.ready.then(placeThumbs);
+
+  if (!inWorkspace) return;
+
+  // Chapter stepper: the index sits in the studio bar; chapters already read
+  // are marked, and the current one fills as the reader moves through it.
+  const steps = $$(".side-index button");
+  // The stepper sits left of the tools, so it comes first in tab order too;
+  // the dashboard owns the primary navigation.
+  $(".masthead")?.before($(".side-index"));
+  $(".masthead nav")?.setAttribute("aria-label", "Story tools");
+  // Chapter guide: the dashboard keeps a guide to each chapter beside the
+  // story. This button shows or hides it; the host reports which (ContinuumFrame).
+  const guideButton = document.createElement("button");
+  if (hosted) {
+    guideButton.id = "pj-guide";
+    guideButton.type = "button";
+    guideButton.title = "Chapter guide";
+    guideButton.setAttribute("aria-pressed", "false");
+    guideButton.innerHTML =
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg><span>Guide</span>';
+    guideButton.addEventListener("click", () => tell({ type: "unibench:guide-toggle" }));
+    $(".masthead nav")?.append(guideButton);
+  }
+  steps.forEach((step, i) => step.style.setProperty("--pj-step", i));
+  $$(".masthead nav > *").forEach((tool, i) => tool.style.setProperty("--pj-tool", i));
+  function paintSteps() {
+    const act = Number(app.getState().act) || 0;
+    const timeline = app.getTimeline?.() || { act, local: 0 };
+    steps.forEach((step, i) => {
+      const fill = i < act ? 1 : i > act || timeline.act !== act ? 0 : Math.min(1, Math.max(0, timeline.local));
+      step.style.setProperty("--pj-fill", fill.toFixed(3));
+      step.classList.toggle("is-past", i < act);
+    });
+  }
+  let painting = false;
+  const schedule = () => {
+    if (painting) return;
+    painting = true;
+    requestAnimationFrame(() => {
+      painting = false;
+      paintSteps();
+    });
+  };
+  for (const type of ["scroll", "resize", "popstate", "hashchange"]) window.addEventListener(type, schedule, { passive: true });
+  for (const type of ["click", "keydown"]) document.addEventListener(type, schedule);
+  paintSteps();
+
+  // Search here finds evidence in the story (/). ⌘K is the dashboard's search
+  // everything, wherever the focus is.
+  const search = $("#search-open");
+  if (search) {
+    const label = [...search.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim());
+    if (label) label.nodeValue = "Find evidence ";
+    const key = $("kbd", search);
+    if (key) key.textContent = "/";
+    search.setAttribute("aria-keyshortcuts", "/");
+    search.title = "Find evidence in this story (/)";
+  }
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      // Opened on its own, the page keeps its own ⌘K search.
+      if (!hosted || !(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== "k") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if ($("#tool-dialog")?.open) app.close();
+      tell({ type: "unibench:open-palette" });
+    },
+    true,
+  );
+  const shortcuts = $("#pulse-shortcuts");
+  if (shortcuts) {
+    for (const row of $$(":scope > div", shortcuts)) {
+      if ($("kbd", row)?.textContent !== "⌘K or /") continue;
+      $("kbd", row).textContent = "/";
+      $("span", row).textContent = "Find evidence in this story";
+      const everything = document.createElement("div");
+      everything.innerHTML = "<kbd>⌘K</kbd><span>Search everything in UniBench</span>";
+      row.after(everything);
+    }
+  }
+
+  // The host dims its rail and top bar while a story dialog is open, and a
+  // click there closes the dialog, as a backdrop click does here.
+  const dialog = $("#tool-dialog");
+  let reported = false;
+  const report = () => {
+    const open = Boolean(dialog?.open);
+    if (open === reported) return;
+    reported = open;
+    tell({ type: "unibench:pulse-dialog", open });
+  };
+  if (dialog) new MutationObserver(report).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+  window.addEventListener("pagehide", () => {
+    if (!reported) return;
+    reported = false;
+    tell({ type: "unibench:pulse-dialog", open: false });
+  });
+  // The guide may open these tools, and press only these controls, each in its
+  // own chapter. Workflow runs restart so every press plays the same way.
+  const OPENS = new Set(["frontier", "notebook", "search", "ledger", "sources", "paired", "inspect"]);
+  const restartRun = (fail) => () => {
+    $("#run-reset")?.click();
+    const gate = $("#run-fail");
+    if (gate) gate.checked = fail;
+  };
+  const PRESS = {
+    "lens-sphere": [0, '.lens-switch [data-lens="sphere"]'],
+    "origins-landscape": [1, '[data-origin-view="landscape"]'],
+    "absence-missing": [2, '.filter-row [data-kind="missing"]'],
+    "absence-numeric": [2, '.filter-row [data-kind="numeric"]'],
+    "context-scanner": [3, "#lab-show-scanner"],
+    "compare-spectrum": [4, '.chart-toolbar [data-chart="spectrum"]'],
+    "compare-distribution": [4, '.chart-toolbar [data-chart="distribution"]'],
+    "lineage-follow": [5, "#follow-trace"],
+    "workflow-play": [6, "#run-play", restartRun(false)],
+    "workflow-break": [6, "#run-play", restartRun(true)],
+    "scenario-lean": [7, '#scenario-studio [data-policy-preset="lean"]'],
+    "scenario-redundant": [7, '#scenario-studio [data-policy-preset="redundant"]'],
+  };
+  const validAct = (act) => Number.isInteger(act) && act >= 0 && act < steps.length;
+  function perform({ act, press, tool }) {
+    const control = typeof press === "string" && Object.hasOwn(PRESS, press) ? PRESS[press] : null;
+    const opens = typeof tool === "string" && OPENS.has(tool) ? tool : null;
+    if (!control && !opens) return;
+    const chapter = control ? control[0] : validAct(act) ? act : null;
+    if (dialog?.open) app.close();
+    if (chapter !== null && Number(app.getState().act) !== chapter) app.go(chapter);
+    // The chapter becomes interactive on the story's next frame.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (opens) {
+          app.open(opens);
+          return;
+        }
+        const [, selector, prepare] = control;
+        const target = $(selector);
+        if (!target) return;
+        prepare?.();
+        if (target.disabled) return;
+        target.click();
+        // Show the reader which control the guide pressed. Some controls
+        // re-render when pressed, so the ring goes on the current one.
+        if (still()) return;
+        requestAnimationFrame(() => {
+          const pressed = $(selector);
+          if (!pressed) return;
+          pressed.classList.remove("pj-guided");
+          void pressed.offsetWidth;
+          pressed.classList.add("pj-guided");
+          setTimeout(() => pressed.classList.remove("pj-guided"), 2400);
+        });
+      }),
+    );
+  }
+  window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin || event.source !== window.parent) return;
+    const { type, act } = event.data || {};
+    if (type === "unibench:pulse-close" && dialog?.open) app.close();
+    if (type === "unibench:pulse-go" && validAct(act)) {
+      if (dialog?.open) app.close();
+      app.go(act);
+    }
+    if (type === "unibench:pulse-do") perform(event.data);
+    if (type === "unibench:guide-state" && guideButton.isConnected) {
+      guideButton.setAttribute("aria-pressed", String(event.data.open === true));
+      if (event.data.focus === true) guideButton.focus({ preventScroll: true });
+    }
+  });
+
+  // Arrival: the studio bar settles from above and the transport from below.
+  if (!still()) {
+    document.body.classList.add("pj-arrive");
+    setTimeout(() => document.body.classList.remove("pj-arrive"), 1600);
+  }
 })();

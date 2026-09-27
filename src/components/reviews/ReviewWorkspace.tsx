@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Search,
 } from "lucide-react";
+import { CountValue } from "../CountValue";
 import { benchmarks, downloadFile, safeUrl } from "../../lib/catalog";
 import {
   benchmarkReviews,
@@ -806,11 +807,11 @@ export function ReviewWorkspace() {
         </div>
         <div className="rv-inventory">
           <div>
-            <strong>{researchRecords.length}</strong>
+            <CountValue as="strong" value={researchRecords.length} />
             <span>RESEARCH RECORDS</span>
           </div>
           <div>
-            <strong>{benchmarkReviews.length}</strong>
+            <CountValue as="strong" value={benchmarkReviews.length} />
             <span>SCOPED REVIEWS</span>
           </div>
           <p>

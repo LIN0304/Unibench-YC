@@ -160,11 +160,11 @@ test("feed, coverage, model depth and journal drill into the exact slice and bac
 
   await page
     .getByRole("region", { name: "From the Journal", exact: true })
-    .getByRole("link", { name: /Where the scores come from/ })
+    .getByRole("link", { name: /Start here: UniBench in five minutes/ })
     .click();
-  await expect(page).toHaveURL(/post=where-the-scores-come-from/);
+  await expect(page).toHaveURL(/post=start-here/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Where the scores come from",
+    "Start here: UniBench in five minutes",
   );
 });
 
