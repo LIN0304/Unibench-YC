@@ -81,3 +81,29 @@
     min-height: 520px;
   }
 }
+
+/* Map views: one raised pill slides to the chosen view (useSlidingIndicator).
+   The pressed button keeps its own fill until the pill is placed, so the
+   choice reads without JS. */
+.map-panel .segmented-control.has-sliding-indicator::after {
+  border-radius: 4px;
+  background: var(--surface-strong);
+  box-shadow: 0 1px 3px #0002;
+}
+.map-panel
+  .segmented-control:is([data-indicator="placed"], [data-indicator="ready"])
+  button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Distribution panel (shown while no record is inspected): rows glide to a
+   new rank by domain id (useFlip needs the list as their offset parent), and
+   a change of the longest bar re-scales the bars at once instead of gliding
+   across two scales. */
+.mini-domain-bars {
+  position: relative;
+}
+.mini-domain-bars[data-rescaled] .mini-bar-track > span {
+  transition: none;
+}

@@ -13,6 +13,11 @@ import { Maximize2, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Benchmark } from "../lib/catalog";
 import { domainCounts, domainFor } from "../lib/catalog";
 import { domains } from "../data/ontology";
+import {
+  prefersReducedMotion,
+  useFlip,
+  useSlidingIndicator,
+} from "../lib/motion";
 import "./capability-map.css";
 import { VisualPanelBoundary } from "./VisualPanelBoundary";
 
@@ -81,6 +86,8 @@ export function CapabilityMap({
       `${location.pathname}?${params}${location.hash}`,
     );
   }, [mode]);
+  const modeSwitch = useRef<HTMLDivElement>(null);
+  useSlidingIndicator(modeSwitch, 'button[aria-pressed="true"]', mode);
   const [hover, setHover] = useState<string>("");
   const [zoom, setZoom] = useState(1);
   const [rovingRecord, setRovingRecord] = useState(selected);
@@ -240,7 +247,11 @@ export function CapabilityMap({
             <span className="live-point" />
           </h2>
         </div>
-        <div className="segmented-control" aria-label="Map visualization">
+        <div
+          className="segmented-control has-sliding-indicator"
+          ref={modeSwitch}
+          aria-label="Map visualization"
+        >
           <button
             aria-pressed={mode === "galaxy"}
             onClick={() => setMode("galaxy")}
@@ -289,10 +300,7 @@ export function CapabilityMap({
                     '[aria-label="Benchmark inspector"]',
                   );
                   inspector?.scrollIntoView({
-                    behavior: matchMedia("(prefers-reduced-motion: reduce)")
-                      .matches
-                      ? "instant"
-                      : "smooth",
+                    behavior: prefersReducedMotion() ? "instant" : "smooth",
                     block: "start",
                   });
                   inspector?.focus({ preventScroll: true });
@@ -687,11 +695,29 @@ export function MiniDomainBars({
     .sort((a, b) => b.count - a.count)
     .filter((d) => d.count > 0);
   const max = Math.max(1, ...rows.map((d) => d.count));
+  const list = useRef<HTMLDivElement>(null);
+  // When filtering reorders the domains, each row glides to its new rank
+  // by domain id instead of another domain's row taking its place.
+  useFlip(list, rows.map((d) => d.id).join(" "));
+  // Bar lengths are relative to the largest domain. When that reference
+  // changes, the bars take their new lengths at once: a glide would pass
+  // through lengths that belong to neither scale. Counts on the same scale
+  // still glide.
+  const scale = useRef(max);
+  const rescaled = scale.current !== max;
+  useEffect(() => {
+    scale.current = max;
+  });
   return (
-    <div className="mini-domain-bars">
+    <div
+      className="mini-domain-bars"
+      ref={list}
+      data-rescaled={rescaled || undefined}
+    >
       {rows.map((d) => (
         <button
           key={d.id}
+          data-flip={d.id}
           onClick={() => onDomain(d.id)}
           aria-label={`Explore ${d.label}`}
         >

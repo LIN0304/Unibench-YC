@@ -21,6 +21,7 @@ import {
   safeUrl,
 } from "../../lib/catalog";
 import { buildGalaxyLayout } from "../../lib/galaxyLayout";
+import { useReducedMotion } from "../../lib/motion";
 import { createGalaxyScene } from "./createGalaxyScene";
 import type { GalaxyScene } from "./createGalaxyScene";
 import "./galaxy.css";
@@ -54,9 +55,9 @@ export default function BenchmarkGalaxy({
     "loading",
   );
   const [orbiting, setOrbiting] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  // The scene follows the same preference itself (it stops orbit and camera
+  // flights); this copy only labels and disables the orbit control.
+  const reducedMotion = useReducedMotion();
   const [query, setQuery] = useState("");
   const [hovered, setHovered] = useState("");
   const [fullscreen, setFullscreen] = useState(false);
@@ -119,17 +120,13 @@ export default function BenchmarkGalaxy({
     } catch {
       setState("fallback");
     }
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onMotion = () => setReducedMotion(motion.matches);
     const onFullscreen = () =>
       setFullscreen(document.fullscreenElement === root.current);
-    motion.addEventListener("change", onMotion);
     document.addEventListener("fullscreenchange", onFullscreen);
     return () => {
       live = false;
       scene.current?.dispose();
       scene.current = null;
-      motion.removeEventListener("change", onMotion);
       document.removeEventListener("fullscreenchange", onFullscreen);
     };
   }, []);
@@ -435,7 +432,9 @@ export default function BenchmarkGalaxy({
           <span />
           <i />
         </div>
-        <div className="galaxy-record-name">
+        {/* Keyed by record: another planet's details crossfade in rather
+            than morphing from the previous planet's. */}
+        <div className="galaxy-record-name" key={record?.id || "none"}>
           <span>
             {record
               ? `${record.id} / ${domainFor(record.classification.primaryDomain)?.shortLabel || "Unresolved"}`

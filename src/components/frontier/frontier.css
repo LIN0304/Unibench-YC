@@ -1233,6 +1233,42 @@
     transform: translateY(0);
   }
 }
+/* A different release or observation is a different record: its text is
+   keyed by id and crossfades in place. It follows the lab's own motion
+   switch as well as reduced motion. */
+.frontier-lab[data-motion="true"] .fl-swap {
+  animation: fl-swap-in var(--motion-disclose) var(--ease-enter) backwards;
+}
+@keyframes fl-swap-in {
+  from {
+    opacity: 0.25;
+    translate: 0 3px;
+  }
+}
+/* Presets and harness evaluations: one outlined fill travels to the chosen
+   chip (useSlidingIndicator). A chip keeps its own highlight until the
+   indicator is placed, so the choice reads without JS. With the lab's
+   motion switch off, the indicator moves without gliding. */
+.frontier-lab .fl-chip-group.has-sliding-indicator::after {
+  border-radius: 2px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-dark);
+}
+.frontier-lab
+  .fl-chip-group:is([data-indicator="placed"], [data-indicator="ready"])
+  .fl-chip.is-active {
+  background: transparent;
+  border-color: transparent;
+}
+.frontier-lab .fl-chip-group[data-indicator="ready"] .fl-chip {
+  transition:
+    background-color var(--motion-ack) ease,
+    border-color var(--motion-ack) ease,
+    color var(--motion-ack) ease;
+}
+.frontier-lab[data-motion="false"] .fl-chip-group::after {
+  transition: none;
+}
 @media (min-width: 1440px) {
   .fl-hero {
     min-height: 550px;

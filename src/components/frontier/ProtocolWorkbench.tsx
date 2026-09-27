@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowUpRight, Pin, ScanLine, X } from "lucide-react";
 import { downloadFile, safeUrl } from "../../lib/catalog";
 import { compareRecordedFields, rawScoreDelta } from "../../lib/frontierLab";
 import type { ScoreDataset, ScoreObservation } from "../../lib/modelScores";
+import { useSlidingIndicator } from "../../lib/motion";
 
 interface Props {
   dataset: ScoreDataset;
@@ -31,9 +32,18 @@ function ObservationCard({
       <span className="fl-kicker">
         <b>{label}</b> ORIGINAL OBSERVATION
       </span>
-      <h4>{model?.name || "No matching observation"}</h4>
-      <div className="fl-original-score">{row?.displayValue || "—"}</div>
-      <p className="fl-metric-name">{metric?.name || "Choose an evaluation"}</p>
+      {/* A different observation crossfades in, keyed by its id; the value
+          is the source's exact display string, never an interpolated one.
+          The conditions disclosure below keeps its open state. */}
+      <h4 className="fl-swap" key={`model-${row?.id}`}>
+        {model?.name || "No matching observation"}
+      </h4>
+      <div className="fl-original-score fl-swap" key={`value-${row?.id}`}>
+        {row?.displayValue || "—"}
+      </div>
+      <p className="fl-metric-name fl-swap" key={`metric-${row?.id}`}>
+        {metric?.name || "Choose an evaluation"}
+      </p>
       <p className="fl-fine">
         {row?.value === null
           ? "Original nonnumeric cell · missing is not zero"
@@ -76,6 +86,7 @@ export function ProtocolWorkbench({
   const [modelId, setModelId] = useState("");
   const [pinnedA, setPinnedA] = useState<ScoreObservation | null>(null);
   const [scanRevision, setScanRevision] = useState(0);
+  const harnessChips = useRef<HTMLDivElement>(null);
   const sourceRows = useMemo(
     () => dataset.observations.filter((row) => row.sourceId === sourceId),
     [dataset, sourceId],
@@ -102,6 +113,11 @@ export function ProtocolWorkbench({
       (row) =>
         row.benchmarkId === metric.id && row.modelId.includes("-harness-"),
     ),
+  );
+  useSlidingIndicator(
+    harnessChips,
+    'button[aria-pressed="true"]',
+    `${sourceId}:${harnessMetrics.length}:${activeMetric?.id}`,
   );
 
   useEffect(() => {
@@ -246,7 +262,10 @@ export function ProtocolWorkbench({
           <span className="fl-kicker">
             HARNESS LAB / SAME MODEL, DIFFERENT SCAFFOLDS
           </span>
-          <div className="fl-button-row">
+          <div
+            className="fl-button-row fl-chip-group has-sliding-indicator"
+            ref={harnessChips}
+          >
             {harnessMetrics.map((metric) => (
               <button
                 key={metric.id}
@@ -363,7 +382,8 @@ export function ProtocolWorkbench({
           <details
             className="fl-protocol-row"
             key={field.key}
-            style={{ animationDelay: `${index * 55}ms` }}
+            // Capped, so a long field list still finishes its scan quickly.
+            style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
           >
             <summary>
               <span>{field.label}</span>

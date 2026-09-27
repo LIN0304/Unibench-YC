@@ -1490,3 +1490,31 @@
 .obs-domain-select select {
   font-family: inherit;
 }
+
+/* ---- Motion ------------------------------------------------------------
+   Select: one fill travels between the four layouts (useSlidingIndicator).
+   Each tab keeps its own fill until the indicator is placed, so the choice
+   reads without JS; the label turns amber at once while the fill follows. */
+.obs-layout-tabs.has-sliding-indicator::after {
+  border-radius: 0;
+  background: #24272f;
+  box-shadow: inset 0 -1px 0
+    color-mix(in srgb, var(--obs-acid) 55%, transparent);
+}
+.obs-layout-tabs:is([data-indicator="placed"], [data-indicator="ready"])
+  button[aria-pressed="true"] {
+  background: transparent;
+}
+
+/* A new selection is a different record, so its text crossfades in rather
+   than morphing from the previous one. Only text is keyed; the controls
+   beside it keep their place, focus and open state. */
+.obs-record-swap {
+  animation: obs-record-in var(--motion-disclose) var(--ease-enter) backwards;
+}
+@keyframes obs-record-in {
+  from {
+    opacity: 0.25;
+    translate: 0 3px;
+  }
+}

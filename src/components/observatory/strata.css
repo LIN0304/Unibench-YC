@@ -422,3 +422,15 @@
     transition: none;
   }
 }
+/* Choosing another publication crossfades its details in: a different report
+   is a different record, not a morph of the previous one. During replay this
+   stays subordinate to the columns rising in the chart. */
+.strata-swap {
+  animation: strata-swap-in var(--motion-disclose) var(--ease-enter) backwards;
+}
+@keyframes strata-swap-in {
+  from {
+    opacity: 0.25;
+    translate: 0 3px;
+  }
+}

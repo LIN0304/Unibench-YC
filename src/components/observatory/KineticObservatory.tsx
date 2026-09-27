@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowDownToLine,
@@ -39,6 +39,7 @@ import {
   observatoryModes,
 } from "../../lib/observatory";
 import type { ObservatoryMode } from "../../lib/observatory";
+import { useReducedMotion, useSlidingIndicator } from "../../lib/motion";
 import ObservatoryCanvas, { observatoryLayout } from "./ObservatoryCanvas";
 import "./observatory.css";
 
@@ -79,8 +80,30 @@ export default function KineticObservatory({
     id: number;
     type: "reset" | "focus";
   }>({ id: 0, type: "reset" });
-  const [reducedMotion, setReducedMotion] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  // Either the system preference or the dashboard's Motion switch stops the
+  // atlas rotation and layout morphs, live, through the canvas props.
+  const reducedMotion = useReducedMotion();
+  const layoutTabs = useRef<HTMLDivElement>(null);
+  // The instrument arrives with a brief zoom (the page's scroll
+  // choreography), and the indicator's first placement can be measured
+  // inside that scale. Placing it again when the arrival ends keeps the
+  // fill exactly on its tab; nothing else waits for this event.
+  const [instrumentArrived, setInstrumentArrived] = useState(0);
+  useEffect(() => {
+    const instrument =
+      layoutTabs.current?.closest<HTMLElement>(".obs-instrument");
+    if (!instrument) return;
+    const settle = (event: AnimationEvent) => {
+      if (event.target === instrument)
+        setInstrumentArrived((count) => count + 1);
+    };
+    instrument.addEventListener("animationend", settle);
+    return () => instrument.removeEventListener("animationend", settle);
+  }, []);
+  useSlidingIndicator(
+    layoutTabs,
+    'button[aria-pressed="true"]',
+    `${mode}:${instrumentArrived}`,
   );
   const descriptionId = useId();
   const tableId = useId();
@@ -106,13 +129,6 @@ export default function KineticObservatory({
   );
   const isOutsideFilter = !visibleIds.has(selected);
   const selectedPosition = items.findIndex((item) => item.id === selected);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
 
   const select = (id: string) => {
     setSelected(id);
@@ -302,7 +318,8 @@ export default function KineticObservatory({
       <div className="obs-instrument">
         <div className="obs-toolbar">
           <div
-            className="obs-layout-tabs"
+            className="obs-layout-tabs has-sliding-indicator"
+            ref={layoutTabs}
             role="group"
             aria-label="Visualization layout"
           >
@@ -535,8 +552,12 @@ export default function KineticObservatory({
                 <Plus size={14} />
               </button>
             </div>
+            {/* The record's own text is keyed by its id, so a new selection
+                crossfades in (unrelated records never morph into each other)
+                while the controls around it keep their focus and state. */}
             <div
-              className="obs-selected-domain"
+              key={`domain-${record.id}`}
+              className="obs-selected-domain obs-record-swap"
               style={{ color: selectedGroup?.color }}
             >
               <CircleDot size={14} />
@@ -548,8 +569,15 @@ export default function KineticObservatory({
                   "Unknown"}
               </span>
             </div>
-            <h2>{record.name}</h2>
-            <span className="obs-record-id">{record.id}</span>
+            <h2 key={`name-${record.id}`} className="obs-record-swap">
+              {record.name}
+            </h2>
+            <span
+              key={`id-${record.id}`}
+              className="obs-record-id obs-record-swap"
+            >
+              {record.id}
+            </span>
             <p className="obs-sr-only" aria-live="polite" aria-atomic="true">
               Selected {record.name}. Evidence:{" "}
               {evidenceLabels[record.verification_status] ||
@@ -572,7 +600,10 @@ export default function KineticObservatory({
               </p>
             )}
             <div className="obs-inspector-rule" />
-            <dl className="obs-record-facts">
+            <dl
+              key={`facts-${record.id}`}
+              className="obs-record-facts obs-record-swap"
+            >
               <div>
                 <dt>Evidence</dt>
                 <dd>
@@ -601,7 +632,10 @@ export default function KineticObservatory({
                 <dd>{record.classification.confidence}</dd>
               </div>
             </dl>
-            <p className="obs-record-note">
+            <p
+              key={`note-${record.id}`}
+              className="obs-record-note obs-record-swap"
+            >
               {record.notes ||
                 record.classification.rationale[0] ||
                 "Inspect the source links for the original benchmark definition and evaluation conditions."}

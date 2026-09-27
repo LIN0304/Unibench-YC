@@ -726,3 +726,58 @@
     font-size: 22px;
   }
 }
+
+/* ---- Motion ------------------------------------------------------------
+   Compared columns and report rows move by record id (useColumnFlip and
+   useFlip in ComparisonView). The mention rows need their chart as offset
+   parent for that. */
+.mention-chart {
+  position: relative;
+}
+/* A removed column's footprint folds away where it stood (aria-hidden,
+   unlabelled) while its neighbours close the gap; the table itself is
+   already in its final state. */
+.comparison-exit-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.comparison-column-exit {
+  position: absolute;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  transform-origin: center;
+}
+/* When the shared axis changes, its labels are redrawn and the bars re-grow
+   from zero on the new scale: shorter than the arrival sweep, and the rows
+   start together, since they were measured together. */
+.mention-axis,
+.release-bar-axis {
+  animation: comparison-axis-in var(--motion-disclose) var(--ease-standard)
+    backwards;
+}
+@keyframes comparison-axis-in {
+  from {
+    opacity: 0;
+  }
+}
+.mention-chart[data-restaged] .mention-bar,
+.release-bars[data-restaged] .release-bar-fill {
+  animation: mo-sweep-x var(--motion-settle) var(--ease-standard) backwards;
+}
+/* Grouped bars / Matrix: one raised pill slides to the chosen encoding. The
+   pressed button keeps its own fill until the pill is placed. */
+.release-chart-panel .segmented-control.has-sliding-indicator::after {
+  border-radius: 4px;
+  background: var(--surface-strong);
+  box-shadow: 0 1px 3px #0002;
+}
+.release-chart-panel
+  .segmented-control:is([data-indicator="placed"], [data-indicator="ready"])
+  button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Benchmark } from "../../lib/catalog";
+import { reducedMotionQuery } from "../../lib/motion";
 import type {
   GalaxyLayout,
   GalaxyPlanet,
@@ -283,7 +284,9 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
   const selectedPosition = new THREE.Vector3();
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Follows the system preference and the dashboard's Motion switch alike:
+  // either one stops auto-orbit and camera flights while the scene is open.
+  const motion = reducedMotionQuery();
   let frame = 0;
   let visible = true;
   let disposed = false;

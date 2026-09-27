@@ -458,6 +458,15 @@
 .galaxy-record-name {
   min-width: 0;
   flex: 1;
+  /* Another planet is another record: its details crossfade in (keyed by
+     id) instead of morphing out of the previous planet's. */
+  animation: galaxy-record-in var(--motion-disclose) var(--ease-enter) backwards;
+}
+@keyframes galaxy-record-in {
+  from {
+    opacity: 0.25;
+    translate: 0 3px;
+  }
 }
 .galaxy-record-name > span {
   display: block;

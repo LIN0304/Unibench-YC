@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownToLine, Pin, X } from "lucide-react";
 import { downloadFile } from "../../lib/catalog";
 import {
@@ -9,6 +9,7 @@ import {
 } from "../../lib/frontierLab";
 import type { ScenarioAssumptions } from "../../lib/frontierLab";
 import type { ScoreDataset } from "../../lib/modelScores";
+import { useSlidingIndicator } from "../../lib/motion";
 
 interface Props {
   dataset: ScoreDataset;
@@ -113,6 +114,10 @@ export function ScenarioStudio({ dataset, sourceId, benchmarkId }: Props) {
     threshold: 0,
   });
   const [preset, setPreset] = useState("Verified");
+  // One indicator marks the chosen preset; editing any value leaves no
+  // preset chosen, and the indicator fades rather than pointing at one.
+  const presets = useRef<HTMLDivElement>(null);
+  useSlidingIndicator(presets, 'button[aria-pressed="true"]', preset);
   const [baseline, setBaseline] = useState<Baseline | null>(null);
   const result = useMemo(
     () =>
@@ -201,7 +206,11 @@ export function ScenarioStudio({ dataset, sourceId, benchmarkId }: Props) {
       </div>
       <div className="fl-scenario-layout">
         <div className="fl-scenario-inputs">
-          <div className="fl-button-row" aria-label="Scenario presets">
+          <div
+            className="fl-button-row fl-chip-group has-sliding-indicator"
+            ref={presets}
+            aria-label="Scenario presets"
+          >
             {Object.entries(scenarioPresets).map(([name, values]) => (
               <button
                 key={name}

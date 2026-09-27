@@ -17,6 +17,7 @@ import {
   scoreSources,
 } from "../../lib/modelScores";
 import { releaseCoverage } from "../../lib/frontierLab";
+import { prefersReducedMotion, reducedMotionQuery } from "../../lib/motion";
 import type { ReleaseRegistry } from "../../lib/frontierLab";
 import type { ScoreDataset } from "../../lib/modelScores";
 import { CompanyMark } from "../CompanyMark";
@@ -60,9 +61,9 @@ export function FrontierLab({
   const [allReleases, setAllReleases] = useState(false);
   const [allReports, setAllReports] = useState(false);
   const [showField, setShowField] = useState(true);
-  const [motion, setMotion] = useState(
-    () => !matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  // Starts off when the system or the dashboard's Motion switch asks for
+  // less motion, and turns off live if either does later.
+  const [motion, setMotion] = useState(() => !prefersReducedMotion());
   const [requestedModel, setRequestedModel] = useState<{
     id: string;
     revision: number;
@@ -124,10 +125,7 @@ export function FrontierLab({
     if (!section) return;
     section.focus({ preventScroll: true });
     section.scrollIntoView({
-      behavior:
-        motion && !matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "smooth"
-          : "instant",
+      behavior: motion && !prefersReducedMotion() ? "smooth" : "instant",
       block: "start",
     });
   };
@@ -135,7 +133,7 @@ export function FrontierLab({
   useEffect(() => {
     const container = root.current;
     if (!container) return;
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const media = reducedMotionQuery();
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -487,11 +485,16 @@ export function FrontierLab({
           >
             <div className="fl-selected-identity">
               <span className="fl-kicker">SELECTED RELEASE</span>
-              <h4>
+              {/* Another release is another record: its name and notes are
+                  keyed by id and crossfade in, while the actions below keep
+                  their place and focus. */}
+              <h4 className="fl-swap" key={`name-${selected.id}`}>
                 <CompanyMark provider={selected.provider} size={28} />
                 {selected.name}
               </h4>
-              <p>{selected.notes}</p>
+              <p className="fl-swap" key={`notes-${selected.id}`}>
+                {selected.notes}
+              </p>
               <div className="fl-button-row">
                 {safeUrl(selected.sourceUrl) && (
                   <a
@@ -532,7 +535,10 @@ export function FrontierLab({
                 )}
               </div>
             </div>
-            <dl className="fl-release-facts">
+            <dl
+              className="fl-release-facts fl-swap"
+              key={`facts-${selected.id}`}
+            >
               <div>
                 <dt>Documented release</dt>
                 <dd>{selected.releasedAt || "Day not established"}</dd>

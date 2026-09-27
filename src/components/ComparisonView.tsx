@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { RefObject } from "react";
 import {
   ArrowUpRight,
   BarChart3,
@@ -20,9 +21,138 @@ import {
 } from "../lib/catalog";
 import { domains } from "../data/ontology";
 import { domainColor } from "./CapabilityMap";
+import {
+  prefersReducedMotion,
+  useFlip,
+  useSlidingIndicator,
+} from "../lib/motion";
 import "./comparison.css";
 
 const reportColors = ["#536f8c", "#b96844", "#758955", "#94709f"];
+// The motion tokens from polish.css, for Web Animations that cannot read them.
+const EASE_STANDARD = "cubic-bezier(0.2, 0, 0, 1)";
+const EASE_ENTER = "cubic-bezier(0.05, 0.7, 0.1, 1)";
+const EASE_EXIT = "cubic-bezier(0.3, 0, 0.8, 0.15)";
+
+/**
+ * Compared records are the table's columns. When one is added or removed,
+ * every cell of each remaining column moves together to the column's new
+ * place, matched by record id (`data-column`), so a column never seems to
+ * turn into another record; new columns fade in. An interrupted move
+ * retargets from where the column is drawn, not from where it was laid out.
+ * At most six columns move, so the work stays small.
+ */
+function useColumnFlip(table: RefObject<HTMLTableElement | null>, key: string) {
+  const lefts = useRef(new Map<string, number>());
+  const running = useRef<Animation[]>([]);
+  useLayoutEffect(() => {
+    const root = table.current;
+    const previous = lefts.current;
+    const headers = root
+      ? [...root.querySelectorAll<HTMLElement>("thead th[data-column]")]
+      : [];
+    const origin = () => root?.getBoundingClientRect().left ?? 0;
+    // Where each column is drawn now, including any move still under way.
+    const drawnAt = origin();
+    const drawn = new Map(
+      headers.map((th) => [
+        th.dataset.column!,
+        th.getBoundingClientRect().left - drawnAt,
+      ]),
+    );
+    running.current.forEach((animation) => animation.cancel());
+    running.current = [];
+    const laidAt = origin();
+    const laid = new Map(
+      headers.map((th) => [
+        th.dataset.column!,
+        th.getBoundingClientRect().left - laidAt,
+      ]),
+    );
+    lefts.current = laid;
+    if (
+      !root ||
+      !previous.size ||
+      prefersReducedMotion() ||
+      typeof root.animate !== "function"
+    )
+      return;
+    for (const [id, left] of laid) {
+      const cells = root.querySelectorAll<HTMLElement>(
+        `[data-column="${CSS.escape(id)}"]`,
+      );
+      const before = previous.get(id);
+      if (before === undefined) {
+        cells.forEach((cell) =>
+          running.current.push(
+            cell.animate([{ opacity: 0 }, { opacity: 1 }], {
+              duration: 200,
+              easing: EASE_ENTER,
+            }),
+          ),
+        );
+        continue;
+      }
+      // Previous layout plus whatever offset the column was still showing.
+      const offset = before + (drawn.get(id)! - left) - left;
+      if (Math.abs(offset) < 0.5) continue;
+      cells.forEach((cell) =>
+        running.current.push(
+          cell.animate(
+            [{ transform: `translateX(${offset}px)` }, { transform: "none" }],
+            { duration: 340, easing: EASE_STANDARD },
+          ),
+        ),
+      );
+    }
+  }, [table, key]);
+  useEffect(
+    () => () => running.current.forEach((animation) => animation.cancel()),
+    [],
+  );
+}
+
+/**
+ * A removed column leaves at once for assistive technology and for layout:
+ * only its footprint, an unlabelled, aria-hidden tint, folds away where it
+ * stood while its neighbours close the gap. The footprint is removed when
+ * its animation ends or, failing that, by a timer; nothing depends on it.
+ */
+function foldColumnAway(layer: HTMLElement | null, column: string) {
+  const table = layer?.parentElement?.querySelector("table");
+  if (!layer || !table || prefersReducedMotion()) return;
+  const cells = [
+    ...table.querySelectorAll<HTMLElement>(
+      `[data-column="${CSS.escape(column)}"]`,
+    ),
+  ];
+  if (!cells.length || typeof layer.animate !== "function") return;
+  const frame = layer.getBoundingClientRect();
+  const first = cells[0].getBoundingClientRect();
+  const last = cells[cells.length - 1].getBoundingClientRect();
+  const footprint = document.createElement("div");
+  footprint.className = "comparison-column-exit";
+  footprint.style.left = `${first.left - frame.left}px`;
+  footprint.style.top = `${first.top - frame.top}px`;
+  footprint.style.width = `${first.width}px`;
+  footprint.style.height = `${last.bottom - first.top}px`;
+  layer.append(footprint);
+  let timer = 0;
+  const done = () => {
+    window.clearTimeout(timer);
+    footprint.remove();
+  };
+  timer = window.setTimeout(done, 480);
+  footprint
+    .animate(
+      [
+        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: "scaleX(0.6)" },
+      ],
+      { duration: 180, easing: EASE_EXIT, fill: "forwards" },
+    )
+    .finished.then(done, done);
+}
 const snapshot = "Source catalog · 06 Sep 2026";
 const csvCell = (value: unknown) =>
   `"${String(value ?? "")
@@ -44,6 +174,30 @@ export function ComparisonView({
 }: ComparisonProps) {
   const [showAll, setShowAll] = useState(false);
   const selected = items.slice(0, 6);
+  const columnKey = selected.map((b) => b.id).join(" ");
+  const table = useRef<HTMLTableElement>(null);
+  const exitLayer = useRef<HTMLDivElement>(null);
+  const mentionChart = useRef<HTMLDivElement>(null);
+  const focusAfterRemoval = useRef("");
+  useColumnFlip(table, columnKey);
+  useFlip(mentionChart, columnKey);
+  // Removing a column removes the focused button with it; keyboard users
+  // land on the neighbour that took its place instead of the page body.
+  useLayoutEffect(() => {
+    const id = focusAfterRemoval.current;
+    focusAfterRemoval.current = "";
+    if (!id) return;
+    table.current
+      ?.querySelector<HTMLElement>(`[data-remove="${CSS.escape(id)}"]`)
+      ?.focus({ preventScroll: true });
+  }, [columnKey]);
+  const remove = (id: string) => {
+    const index = selected.findIndex((b) => b.id === id);
+    focusAfterRemoval.current =
+      selected[index + 1]?.id || selected[index - 1]?.id || "";
+    foldColumnAway(exitLayer.current, id);
+    onRemove(id);
+  };
   const rows = useMemo(
     () =>
       selected.map((b) => {
@@ -69,6 +223,11 @@ export function ComparisonView({
       Math.max(0, ...rows.flatMap((row) => [row.mentions, row.reports])) / 2,
     ) * 2,
   );
+  // Once the shared axis has changed, later re-draws use the short restage
+  // instead of the arrival sweep.
+  const firstMax = useRef(max);
+  const restaged = useRef(false);
+  if (max !== firstMax.current) restaged.current = true;
   const shared = domains.filter(
     (domain) =>
       selected.length > 1 &&
@@ -192,7 +351,12 @@ export function ComparisonView({
           tabIndex={0}
           aria-label="Scrollable capability comparison table"
         >
-          <table className="comparison-membership-table">
+          <div
+            className="comparison-exit-layer"
+            ref={exitLayer}
+            aria-hidden="true"
+          />
+          <table className="comparison-membership-table" ref={table}>
             <caption className="sr-only">
               Inferred domain membership for the selected benchmarks. A dash
               means not assigned in this catalog classification, not an absence
@@ -202,7 +366,7 @@ export function ComparisonView({
               <tr>
                 <th scope="col">Evaluation domain</th>
                 {selected.map((b) => (
-                  <th key={b.id} scope="col">
+                  <th key={b.id} scope="col" data-column={b.id}>
                     <div className="comparison-column-heading">
                       <button
                         onClick={() => onInspect(b.id)}
@@ -213,7 +377,8 @@ export function ComparisonView({
                       </button>
                       <button
                         className="icon-button"
-                        onClick={() => onRemove(b.id)}
+                        data-remove={b.id}
+                        onClick={() => remove(b.id)}
                         aria-label={`Remove ${b.name} from comparison`}
                       >
                         <X size={12} />
@@ -239,7 +404,7 @@ export function ComparisonView({
                       domain.id,
                     );
                     return (
-                      <td key={b.id}>
+                      <td key={b.id} data-column={b.id}>
                         <span
                           className={`membership-indicator ${present ? "present" : ""}`}
                           style={
@@ -267,13 +432,15 @@ export function ComparisonView({
               <tr className="comparison-metadata-row">
                 <th scope="row">Classification status</th>
                 {selected.map((b) => (
-                  <td key={b.id}>{b.classification.confidence}</td>
+                  <td key={b.id} data-column={b.id}>
+                    {b.classification.confidence}
+                  </td>
                 ))}
               </tr>
               <tr className="comparison-metadata-row">
                 <th scope="row">Evidence state</th>
                 {selected.map((b) => (
-                  <td key={b.id}>
+                  <td key={b.id} data-column={b.id}>
                     {evidenceLabels[b.verification_status] ||
                       b.verification_status}
                   </td>
@@ -282,25 +449,31 @@ export function ComparisonView({
               <tr className="comparison-metadata-row">
                 <th scope="row">Benchmark family</th>
                 {selected.map((b) => (
-                  <td key={b.id}>{b.family || "Not specified"}</td>
+                  <td key={b.id} data-column={b.id}>
+                    {b.family || "Not specified"}
+                  </td>
                 ))}
               </tr>
               <tr className="comparison-metadata-row">
                 <th scope="row">Version / track</th>
                 {selected.map((b) => (
-                  <td key={b.id}>{b.version_or_track || "Not specified"}</td>
+                  <td key={b.id} data-column={b.id}>
+                    {b.version_or_track || "Not specified"}
+                  </td>
                 ))}
               </tr>
               <tr className="comparison-metadata-row">
                 <th scope="row">Source collection</th>
                 {selected.map((b) => (
-                  <td key={b.id}>{b.source}</td>
+                  <td key={b.id} data-column={b.id}>
+                    {b.source}
+                  </td>
                 ))}
               </tr>
               <tr className="comparison-metadata-row">
                 <th scope="row">Specific capabilities</th>
                 {selected.map((b) => (
-                  <td key={b.id}>
+                  <td key={b.id} data-column={b.id}>
                     <div className="comparison-leaves">
                       {b.classification.leaves.length
                         ? b.classification.leaves.map((id) => (
@@ -339,20 +512,30 @@ export function ComparisonView({
         </div>
         <div
           className="mention-chart"
+          ref={mentionChart}
+          data-restaged={restaged.current || undefined}
           role="img"
           aria-label={`Report presence. ${rows.map((row) => `${row.benchmark.name}: ${row.mentions} mentions in ${row.reports} distinct reports`).join("; ")}.`}
         >
-          <div className="mention-axis">
+          {/* The axis is part of the claim: when its maximum changes the
+              labels are redrawn and every bar re-grows from zero on the new
+              scale, rather than gliding from a length on the old one. */}
+          <div className="mention-axis" key={`axis-${max}`}>
             <span>0</span>
             <span>{Math.ceil(max / 2)}</span>
             <span>{max}</span>
           </div>
           {rows.map((row) => (
-            <div className="mention-chart-row" key={row.benchmark.id}>
+            <div
+              className="mention-chart-row"
+              key={row.benchmark.id}
+              data-flip={row.benchmark.id}
+            >
               <span className="mention-row-name">{row.benchmark.name}</span>
               <div className="mention-pair">
                 <div className="mention-track">
                   <span
+                    key={`mentions-${max}`}
                     className="mention-bar"
                     style={{ width: `${(row.mentions / max) * 100}%` }}
                   />
@@ -360,6 +543,7 @@ export function ComparisonView({
                 </div>
                 <div className="mention-track">
                   <span
+                    key={`reports-${max}`}
                     className="mention-bar distinct"
                     style={{ width: `${(row.reports / max) * 100}%` }}
                   />
@@ -378,6 +562,40 @@ export function ComparisonView({
   );
 }
 
+/**
+ * Each selected report keeps its colour for as long as it stays selected.
+ * Colours used to follow list position, so deselecting one report recoloured
+ * the others and a bar appeared to change owner; now a new report takes the
+ * first free colour and the rest keep theirs. The first selection still reads
+ * in list order.
+ */
+function useReportColors(names: string[]) {
+  const slots = useRef(new Map<string, number>());
+  // `key` stands for the names; the array itself is new on every render.
+  const key = names.join("\n");
+  const assigned = useMemo(() => {
+    const next = new Map<string, number>();
+    for (const name of names) {
+      const kept = slots.current.get(name);
+      if (kept !== undefined) next.set(name, kept);
+    }
+    const taken = new Set(next.values());
+    for (const name of names) {
+      if (next.has(name)) continue;
+      let slot = 0;
+      while (taken.has(slot)) slot += 1;
+      taken.add(slot);
+      next.set(name, slot);
+    }
+    return next;
+  }, [key]);
+  useEffect(() => {
+    slots.current = assigned;
+  }, [assigned]);
+  return (name: string) =>
+    reportColors[(assigned.get(name) ?? 0) % reportColors.length];
+}
+
 type ReleaseProps = {
   items: Benchmark[];
   selectedReleases: string[];
@@ -392,9 +610,12 @@ export function ReleaseMatrix({
   onCell,
 }: ReleaseProps) {
   const [mode, setMode] = useState<"bars" | "matrix">("bars");
+  const encoding = useRef<HTMLDivElement>(null);
+  useSlidingIndicator(encoding, 'button[aria-pressed="true"]', mode);
   const selected = atlas.releases
     .filter((release) => selectedReleases.includes(release.name))
     .slice(0, 4);
+  const colorOf = useReportColors(selected.map((release) => release.name));
   const chart = useMemo(() => {
     const buckets = items.some(
       (item) => item.classification.primaryDomain === "unresolved",
@@ -419,6 +640,9 @@ export function ReleaseMatrix({
     2,
     Math.ceil(Math.max(0, ...chart.flatMap((row) => row.counts)) / 2) * 2,
   );
+  const firstMax = useRef(max);
+  const restaged = useRef(false);
+  if (max !== firstMax.current) restaged.current = true;
   const exportCoverage = () =>
     downloadFile(
       "unibench-report-coverage.csv",
@@ -465,10 +689,7 @@ export function ReleaseMatrix({
       </div>
       <div className="release-selector" aria-label="Select reports to compare">
         {atlas.releases.map((release) => {
-          const index = selected.findIndex(
-            (item) => item.name === release.name,
-          );
-          const pressed = index >= 0;
+          const pressed = selected.some((item) => item.name === release.name);
           return (
             <button
               key={release.name}
@@ -482,8 +703,8 @@ export function ReleaseMatrix({
                 style={
                   pressed
                     ? {
-                        background: reportColors[index],
-                        borderColor: reportColors[index],
+                        background: colorOf(release.name),
+                        borderColor: colorOf(release.name),
                       }
                     : undefined
                 }
@@ -514,7 +735,8 @@ export function ReleaseMatrix({
             </p>
           </div>
           <div
-            className="segmented-control"
+            className="segmented-control has-sliding-indicator"
+            ref={encoding}
             aria-label="Report coverage visualization"
           >
             <button
@@ -534,9 +756,9 @@ export function ReleaseMatrix({
         {selected.length ? (
           <>
             <div className="release-chart-legend">
-              {selected.map((release, index) => (
+              {selected.map((release) => (
                 <span key={release.name}>
-                  <i style={{ background: reportColors[index] }} />
+                  <i style={{ background: colorOf(release.name) }} />
                   {release.name}
                 </span>
               ))}
@@ -544,9 +766,13 @@ export function ReleaseMatrix({
             {mode === "bars" ? (
               <div
                 className="release-bars"
+                data-restaged={restaged.current || undefined}
                 aria-label="Report coverage grouped bar chart"
               >
-                <div className="release-bar-axis">
+                {/* A new maximum redraws the axis and re-grows every bar
+                    from zero on the new scale (keys include it) instead of
+                    gliding from a length on the old one. */}
+                <div className="release-bar-axis" key={`axis-${max}`}>
                   <span>0</span>
                   <span>{Math.ceil(max / 2)}</span>
                   <span>{max} records</span>
@@ -566,10 +792,11 @@ export function ReleaseMatrix({
                           aria-label={`${release.name}, ${row.domain.label}: ${row.counts[index]} captured records. Explore these records.`}
                         >
                           <span
+                            key={`fill-${max}`}
                             className="release-bar-fill"
                             style={{
                               width: `${(row.counts[index] / max) * 100}%`,
-                              background: reportColors[index],
+                              background: colorOf(release.name),
                             }}
                           />
                           <strong>{row.counts[index]}</strong>
@@ -595,11 +822,11 @@ export function ReleaseMatrix({
                   <thead>
                     <tr>
                       <th scope="col">Capability domain</th>
-                      {selected.map((release, index) => (
+                      {selected.map((release) => (
                         <th key={release.name} scope="col">
                           <span
                             className="release-th-marker"
-                            style={{ background: reportColors[index] }}
+                            style={{ background: colorOf(release.name) }}
                           />
                           {release.name}
                         </th>
@@ -618,7 +845,7 @@ export function ReleaseMatrix({
                               }
                               aria-label={`${release.name}, ${row.domain.label}: ${row.counts[index]} captured records. Explore these records.`}
                               style={{
-                                background: `color-mix(in srgb, ${reportColors[index]} ${5 + (row.counts[index] / max) * 27}%, var(--surface))`,
+                                background: `color-mix(in srgb, ${colorOf(release.name)} ${5 + (row.counts[index] / max) * 27}%, var(--surface))`,
                               }}
                             >
                               {row.counts[index]}
@@ -651,10 +878,10 @@ export function ReleaseMatrix({
       </section>
       {selected.length > 0 && (
         <div className="release-source-cards">
-          {selected.map((release, index) => (
+          {selected.map((release) => (
             <article key={release.name} className="release-source-card">
               <div className="release-source-heading">
-                <i style={{ background: reportColors[index] }} />
+                <i style={{ background: colorOf(release.name) }} />
                 <h3>{release.name}</h3>
                 {safeUrl(release.url) && (
                   <a

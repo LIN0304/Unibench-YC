@@ -18,6 +18,7 @@ import {
   scoreObservations,
   scoreSources,
 } from "../../lib/modelScores";
+import { useReducedMotion } from "../../lib/motion";
 import { CompanyMark } from "../CompanyMark";
 import "./strata.css";
 
@@ -49,9 +50,9 @@ export function EvidenceStrata({
   );
   const [playing, setPlaying] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [reduced, setReduced] = useState(
-    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  // The system preference or the dashboard's Motion switch: either stops the
+  // replay and makes column scrolling immediate, live.
+  const reduced = useReducedMotion();
   const section = useRef<HTMLElement>(null);
   const chartScroller = useRef<HTMLDivElement>(null);
   const [revealRequest, setRevealRequest] = useState(0);
@@ -75,20 +76,14 @@ export function EvidenceStrata({
     ),
   ];
   useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => {
-      setReduced(media.matches);
-      if (media.matches) setPlaying(false);
-    };
-    media.addEventListener("change", update);
+    if (reduced) setPlaying(false);
+  }, [reduced]);
+  useEffect(() => {
     const observer = new IntersectionObserver(([entry]) =>
       setVisible(entry.isIntersecting),
     );
     if (section.current) observer.observe(section.current);
-    return () => {
-      observer.disconnect();
-      media.removeEventListener("change", update);
-    };
+    return () => observer.disconnect();
   }, []);
   useEffect(() => {
     if (!playing || !visible || reduced) return;
@@ -409,7 +404,12 @@ export function EvidenceStrata({
               <ChevronRight size={15} />
             </button>
           </div>
-          <div className="strata-provider-marks">
+          {/* The publication's own text is keyed by its id and crossfades
+              in; the browse and export controls keep their place and focus. */}
+          <div
+            className="strata-provider-marks strata-swap"
+            key={`marks-${selected.source.id}`}
+          >
             {providers.map((provider) => (
               <span
                 key={provider}
@@ -420,11 +420,19 @@ export function EvidenceStrata({
               </span>
             ))}
           </div>
-          <h3>{selected.source.name}</h3>
-          <span className="strata-date">
+          <h3 className="strata-swap" key={`name-${selected.source.id}`}>
+            {selected.source.name}
+          </h3>
+          <span
+            className="strata-date strata-swap"
+            key={`date-${selected.source.id}`}
+          >
             {selected.source.publishedAt || "Publication date unknown"}
           </span>
-          <div className="strata-count-pair">
+          <div
+            className="strata-count-pair strata-swap"
+            key={`counts-${selected.source.id}`}
+          >
             <div>
               <strong>{numeric}</strong>
               <span>numeric values</span>
@@ -440,8 +448,10 @@ export function EvidenceStrata({
               collection.
             </p>
           )}
-          <p>{selected.source.notes}</p>
-          <dl>
+          <p className="strata-swap" key={`notes-${selected.source.id}`}>
+            {selected.source.notes}
+          </p>
+          <dl className="strata-swap" key={`facts-${selected.source.id}`}>
             <div>
               <dt>Captured</dt>
               <dd>{selected.source.retrievedAt.slice(0, 10)}</dd>

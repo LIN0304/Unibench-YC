@@ -1,0 +1,50 @@
+/* Catalog record inspector motion.
+   Open: the record the inspector opens with discloses from the heading, its
+   owning seam, downward. Swap: any later record is a different entity, so it
+   crossfades in place (the same verb the observatory, strata and galaxy
+   readouts use); nothing morphs from one record into another. The heading
+   and its close button never move. Under reduced motion (either source)
+   readability.css removes both, and the record is simply there. */
+.inspector-record[data-arrival="open"] {
+  animation: inspector-disclose var(--motion-continuity) var(--ease-enter)
+    backwards;
+}
+.inspector-record[data-arrival="swap"] {
+  animation: inspector-swap var(--motion-disclose) var(--ease-enter) backwards;
+}
+/* When the page's scroll choreography is already bringing the panel in,
+   the record does not disclose a second time inside it. */
+.inspector[data-reveal] > .inspector-record[data-arrival="open"] {
+  animation: none;
+}
+@keyframes inspector-disclose {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes inspector-swap {
+  from {
+    opacity: 0.25;
+    translate: 0 3px;
+  }
+}
+
+/* Compare / Save: the new icon lands with a small spring. Icons carry no
+   value, so an overshoot cannot misstate anything. */
+.inspector-ack {
+  display: inline-flex;
+}
+.inspector-ack[data-ack] {
+  animation: inspector-ack var(--motion-disclose) var(--ease-spring) backwards;
+}
+@keyframes inspector-ack {
+  from {
+    opacity: 0.4;
+    scale: 0.55;
+  }
+}
