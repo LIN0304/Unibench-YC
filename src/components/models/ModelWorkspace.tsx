@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { byId, downloadFile, safeUrl } from "../../lib/catalog";
+import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
 import {
   frontierModels,
   frontierModelById,
@@ -48,6 +49,7 @@ import { Timeline } from "./Timeline";
 import { SourceProfiles } from "./SourceProfiles";
 import { CompanyMark } from "../CompanyMark";
 import { VisualPanelBoundary } from "../VisualPanelBoundary";
+import { useRankGlide } from "./useRankGlide";
 import "./models.css";
 import "./profiles.css";
 const ScoreStage = lazy(() =>
@@ -312,6 +314,34 @@ export function ModelWorkspace() {
     requestedObservationId,
     initialObservation,
   ]);
+  // Once the reader has switched views, a view that arrives fades in; the
+  // first one is left to the page's scroll choreography.
+  const [shownTab, setShownTab] = useState(tab);
+  const [tabSwitched, setTabSwitched] = useState(false);
+  if (shownTab !== tab) {
+    setShownTab(tab);
+    setTabSwitched(true);
+  }
+  // One underline and one pill travel between the choices instead of
+  // each button lighting up on its own.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const presentationRef = useRef<HTMLDivElement>(null);
+  useSlidingIndicator(tabsRef, "button.active", tab);
+  useSlidingIndicator(
+    presentationRef,
+    'button[aria-pressed="true"]',
+    `${tab}:${mode}`,
+  );
+  // What the bars measure. When it changes, every bar is a new mark that
+  // grows from the zero baseline (the old length says nothing about the
+  // new evaluation), while its row keeps the model's identity and glides
+  // to its new rank. Selecting a model changes neither.
+  const measureKey = `${source?.id || ""}:${metric?.id || ""}`;
+  const barsRef = useRef<HTMLDivElement>(null);
+  useRankGlide(
+    barsRef,
+    `${tab}:${mode}:${measureKey}:${numericRows.map((o) => o.modelId).join()}`,
+  );
   const ledgerPages = Math.max(1, Math.ceil(ledgerRows.length / 24));
   const shownLedger = ledgerRows.slice(
     Math.min(ledgerPage, ledgerPages - 1) * 24,
@@ -348,9 +378,7 @@ export function ModelWorkspace() {
     setSelected(o.modelId);
     setTab("observatory");
     document.getElementById("model-observatory")?.scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
+      behavior: prefersReducedMotion() ? "instant" : "smooth",
       block: "start",
     });
   };
@@ -394,7 +422,12 @@ export function ModelWorkspace() {
           <span>source reports</span>
         </div>
       </div>
-      <div className="model-workspace-tabs" aria-label="Model score views">
+      <div
+        className="model-workspace-tabs has-sliding-indicator"
+        data-indicator-style="underline"
+        aria-label="Model score views"
+        ref={tabsRef}
+      >
         <button
           className={tab === "observatory" ? "active" : ""}
           onClick={() => setTab("observatory")}
@@ -431,7 +464,7 @@ export function ModelWorkspace() {
       {tab === "observatory" && (
         <>
           <div
-            className={`observatory-layout ${mode === "profiles" ? "with-profiles" : ""}`}
+            className={`observatory-layout ${mode === "profiles" ? "with-profiles" : ""} ${tabSwitched ? "tab-arrived" : ""}`}
           >
             <section className="score-theater panel">
               <div className="score-theater-heading">
@@ -452,8 +485,10 @@ export function ModelWorkspace() {
                   </p>
                 </div>
                 <div
-                  className="segmented-control"
+                  className="segmented-control has-sliding-indicator"
+                  data-indicator-style="pill"
                   aria-label="Comparison presentation"
+                  ref={presentationRef}
                 >
                   <button
                     aria-pressed={mode === "bars"}
@@ -570,14 +605,18 @@ export function ModelWorkspace() {
                   </Suspense>
                   </VisualPanelBoundary>
                 ) : (
-                  <div className="exact-score-bars">
+                  <div className="exact-score-bars" ref={barsRef}>
                     {signed && (
                       <p className="signed-score-note">
                         This index includes negative scores. Bars extend from
                         the zero baseline in both directions.
                       </p>
                     )}
-                    <div className="score-bar-axis">
+                    {/* A new domain's ticks settle with the new bars. */}
+                    <div
+                      className="score-bar-axis"
+                      key={`${measureKey}:${minimum}:${maximum}`}
+                    >
                       <span>{minimum}</span>
                       <span>{signed ? "Signed index" : maximum / 2}</span>
                       <span>
@@ -589,7 +628,8 @@ export function ModelWorkspace() {
                       const m = frontierModelById.get(o.modelId);
                       return (
                         <button
-                          key={o.id}
+                          key={o.modelId}
+                          data-flip={o.modelId}
                           onClick={() => inspectScore(o)}
                           className={selected === o.modelId ? "selected" : ""}
                         >
@@ -613,12 +653,13 @@ export function ModelWorkspace() {
                               />
                             )}
                             <i
+                              key={measureKey}
                               style={{
                                 left: `${scorePosition(Math.min(0, o.value))}%`,
                                 width: `${(Math.abs(o.value) / (maximum - minimum)) * 100}%`,
                                 background: providerColor(m?.provider || ""),
                                 transformOrigin: o.value < 0 ? "right" : "left",
-                                animationDelay: `${rank * 45}ms`,
+                                animationDelay: `${90 + Math.min(rank, 8) * 24}ms`,
                               }}
                             />
                           </div>
@@ -700,7 +741,7 @@ export function ModelWorkspace() {
                 <span className="model-eyebrow">MODEL DOSSIER</span>
                 <Fingerprint size={17} />
               </div>
-              <div className="model-focus-identity">
+              <div className="model-focus-identity" key={selected}>
                 <span
                   className="model-provider-badge"
                   style={
@@ -745,7 +786,9 @@ export function ModelWorkspace() {
                 }
               >
                 <span>{metric?.name || "Selected evaluation"}</span>
-                <strong>
+                {/* A measurement swaps; it never counts through values that
+                    were not reported. */}
+                <strong key={selectedActiveScore?.id || "none"}>
                   {selectedActiveScore
                     ? reportedLabel(selectedActiveScore)
                     : "—"}
@@ -1018,7 +1061,7 @@ export function ModelWorkspace() {
       )}
       {tab === "ledger" && (
         <section
-          className="panel score-ledger"
+          className={`panel score-ledger ${tabSwitched ? "tab-arrived" : ""}`}
           aria-label="Every published model score"
         >
           <div className="model-directory-heading">

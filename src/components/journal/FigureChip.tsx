@@ -20,6 +20,13 @@ export const inApp = (event: MouseEvent) =>
 
 const CARD = 264;
 
+interface Placement {
+  align: "center" | "start" | "end";
+  side: "above" | "below";
+  /** Half the chip's width: where the card grows from when not centred. */
+  x: number;
+}
+
 /**
  * A number in prose that carries its evidence: the value, what it counts and
  * where it came from, one click from the workspace that holds its records.
@@ -34,21 +41,34 @@ export function FigureChip({
   onOpen: OpenDestination;
 }) {
   const figure = resolveFigure(kind, figureKey);
-  const [align, setAlign] = useState<"center" | "start" | "end">("center");
-  const [side, setSide] = useState<"above" | "below">("above");
+  const [placement, setPlacement] = useState<Placement>({
+    align: "center",
+    side: "above",
+    x: 24,
+  });
   if (!figure)
     return <span className="jr-fig-missing">[figure unavailable]</span>;
-  // Keep the card inside the viewport, whichever edge the chip is near.
+  // Keep the card inside the viewport, whichever edge the chip is near, and
+  // let it grow out of the chip itself.
   const place = (target: HTMLElement) => {
     const rect = target.getBoundingClientRect();
     const middle = rect.left + rect.width / 2;
-    setSide(rect.top < 220 ? "below" : "above");
-    setAlign(
-      middle - CARD / 2 < 12
-        ? "start"
-        : middle + CARD / 2 > window.innerWidth - 12
-          ? "end"
-          : "center",
+    const next: Placement = {
+      side: rect.top < 220 ? "below" : "above",
+      align:
+        middle - CARD / 2 < 12
+          ? "start"
+          : middle + CARD / 2 > window.innerWidth - 12
+            ? "end"
+            : "center",
+      x: Math.round(rect.width / 2),
+    };
+    setPlacement((current) =>
+      current.side === next.side &&
+      current.align === next.align &&
+      current.x === next.x
+        ? current
+        : next,
     );
   };
   return (
@@ -78,8 +98,9 @@ export function FigureChip({
       <span className="jr-fig-value">{figure.text}</span>
       <span
         className="jr-fig-card"
-        data-align={align}
-        data-side={side}
+        data-align={placement.align}
+        data-side={placement.side}
+        style={{ "--fig-x": `${placement.x}px` } as CSSProperties}
         aria-hidden="true"
       >
         <b>{figure.text}</b>

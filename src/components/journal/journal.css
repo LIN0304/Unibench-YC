@@ -110,6 +110,28 @@
 .jr-filters button[aria-pressed="true"] small {
   color: var(--accent-dark);
 }
+/* One selected surface travels between categories (useSlidingIndicator),
+   drawn like a selected chip: a strong fill, its edge and an amber
+   hairline. Until it is placed, the chip draws its own. */
+.jr-filters.has-sliding-indicator::after {
+  border-radius: 999px;
+  background: var(--surface-strong);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    inset 0 0 0 2px var(--accent-hairline);
+}
+.jr-filters:is([data-indicator="placed"], [data-indicator="ready"])
+  button[aria-pressed="true"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.jr-filters[data-indicator="ready"] button {
+  transition:
+    background-color var(--motion-ack) ease,
+    border-color var(--motion-ack) ease,
+    color var(--motion-continuity) var(--ease-standard);
+}
 .jr-search {
   display: flex;
   align-items: center;
@@ -290,6 +312,7 @@
 
 /* Post grid --------------------------------------------------------------- */
 .jr-grid {
+  position: relative; /* offset parent for keyed FLIP (useKeyedFlip) */
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: 22px;
@@ -377,12 +400,13 @@
   height: 3px;
   pointer-events: none;
 }
+/* Scroll-linked, so it follows the scroll exactly: no easing, no lag. */
 .jr-progress i {
   display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--accent), #ffcf8f);
   transform-origin: left;
-  transition: transform 120ms linear;
+  transform: scaleX(var(--read, 0));
 }
 .jr-crumbs {
   display: flex;
@@ -565,6 +589,22 @@
   width: 2px;
   border-radius: 2px;
   background: var(--accent);
+}
+/* One marker on the rail travels to the current section as the reader
+   moves (useSlidingIndicator), retargeting mid-way when sections pass
+   quickly. The entry's own marker stands in until it is placed. */
+.jr-toc ol.has-sliding-indicator::after {
+  left: -18px;
+  width: 2px;
+  height: max(0px, calc(var(--indicator-h, 0px) - 16px));
+  border-radius: 2px;
+  background: var(--accent);
+  transform: translateY(calc(var(--indicator-y, 0px) + 8px));
+}
+.jr-toc
+  ol:is([data-indicator="placed"], [data-indicator="ready"])
+  a[aria-current="location"]::before {
+  opacity: 0;
 }
 
 /* Prose ------------------------------------------------------------------- */
@@ -1548,8 +1588,8 @@
   background: color-mix(in srgb, var(--accent) 11%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent);
   transition:
-    background-color var(--dur-fast) ease,
-    box-shadow var(--dur-fast) ease;
+    background-color var(--motion-ack) ease,
+    box-shadow var(--motion-ack) ease;
 }
 .jr-prose a.jr-fig,
 a.jr-fig {
@@ -1625,19 +1665,38 @@ a.jr-fig {
   white-space: normal;
   translate: -50% 0;
   pointer-events: none;
+  /* The card grows out of its chip: the origin sits on the chip's centre,
+     10px past the card's edge. --fig-x is half the chip's width, set when
+     the card is placed. */
+  opacity: 0;
+  scale: 0.94;
+  transform-origin: 50% calc(100% + 10px);
+  transition-property: opacity, scale, display;
+  transition-duration: var(--motion-ack);
+  transition-timing-function: var(--ease-exit);
+  transition-behavior: allow-discrete;
 }
 .jr-fig-card[data-align="start"] {
   left: 0;
   translate: none;
+  transform-origin: var(--fig-x, 24px) calc(100% + 10px);
 }
 .jr-fig-card[data-align="end"] {
   left: auto;
   right: 0;
   translate: none;
+  transform-origin: calc(100% - var(--fig-x, 24px)) calc(100% + 10px);
 }
 .jr-fig-card[data-side="below"] {
   top: calc(100% + 10px);
   bottom: auto;
+  transform-origin: 50% -10px;
+}
+.jr-fig-card[data-side="below"][data-align="start"] {
+  transform-origin: var(--fig-x, 24px) -10px;
+}
+.jr-fig-card[data-side="below"][data-align="end"] {
+  transform-origin: calc(100% - var(--fig-x, 24px)) -10px;
 }
 .jr-fig-card b {
   font-size: 22px;
@@ -1658,19 +1717,32 @@ a.jr-fig {
   font-weight: 600;
   color: var(--accent-dark);
 }
+/* Opening discloses over --motion-disclose; leaving closes faster. Both
+   are transitions, so leaving mid-way reverses from the current size and
+   opacity, and the card is only taken out of layout once it has closed
+   (display transitions discretely at the end). Without discrete display
+   transitions the card simply appears and disappears. */
 @media (hover: hover) {
   .jr-fig:hover .jr-fig-card {
     display: grid;
-    animation: jr-fig-in 160ms var(--ease-out);
+    opacity: 1;
+    scale: 1;
+    transition-duration: var(--motion-disclose);
+    transition-timing-function: var(--ease-standard);
   }
 }
 .jr-fig:focus-visible .jr-fig-card {
   display: grid;
+  opacity: 1;
+  scale: 1;
+  transition-duration: var(--motion-disclose);
+  transition-timing-function: var(--ease-standard);
 }
-@keyframes jr-fig-in {
-  from {
+@starting-style {
+  .jr-fig:hover .jr-fig-card,
+  .jr-fig:focus-visible .jr-fig-card {
     opacity: 0;
-    transform: translateY(4px);
+    scale: 0.94;
   }
 }
 .jr-fig-missing {

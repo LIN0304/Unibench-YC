@@ -34,7 +34,7 @@ import type {
   JournalLink,
   JournalPost,
 } from "../../lib/journal";
-import { prefersReducedMotion } from "../../lib/motion";
+import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
 import { shortDate } from "../../lib/overview";
 import { inApp } from "./FigureChip";
 import type { OpenDestination } from "./FigureChip";
@@ -42,6 +42,7 @@ import { JournalCover } from "./JournalCover";
 import { Markdown, renderInline } from "./Markdown";
 import { ReleaseRoundup } from "./ReleaseRoundup";
 import { ReportDigest } from "./ReportDigest";
+import { useKeyedFlip } from "./useKeyedFlip";
 import "./journal.css";
 
 interface Props {
@@ -62,6 +63,12 @@ const filterLabels: Record<JournalCategory, string> = {
   news: "News",
   digest: "Report digests",
 };
+
+/** Cards cascade in for the first few, then arrive together. */
+const STAGGER_CARDS = 8;
+const cardLag = (i: number) => ({
+  animationDelay: `${Math.min(i, STAGGER_CARDS) * 35}ms`,
+});
 
 /* Posts a reader has finished, remembered in this browser only. */
 const READ_KEY = "unibench-journal-read";
@@ -196,6 +203,13 @@ function JournalIndex({ titleRef, onOpenPost }: Props) {
   );
   const front = category === "all" && !deferred;
   const latest = journalPosts[0];
+  // One indicator travels between categories, and a filtered grid keeps
+  // each post's identity: cards that stay glide to their new place (matched
+  // by slug), new ones rise in, and a big change simply snaps.
+  const filtersRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLUListElement>(null);
+  useSlidingIndicator(filtersRef, 'button[aria-pressed="true"]', category);
+  useKeyedFlip(gridRef, `${category}|${deferred}`);
 
   return (
     <div className="jr jr-index">
@@ -231,7 +245,8 @@ function JournalIndex({ titleRef, onOpenPost }: Props) {
 
       <div className="jr-toolbar">
         <div
-          className="jr-filters"
+          className="jr-filters has-sliding-indicator"
+          ref={filtersRef}
           role="group"
           aria-label="Filter posts by category"
         >
@@ -276,12 +291,13 @@ function JournalIndex({ titleRef, onOpenPost }: Props) {
       {front ? (
         <JournalFront read={read} onOpenPost={onOpenPost} />
       ) : filtered.length ? (
-        <ul className="jr-grid" aria-label={`${filtered.length} posts`}>
+        <ul
+          className="jr-grid"
+          ref={gridRef}
+          aria-label={`${filtered.length} posts`}
+        >
           {filtered.map((p, i) => (
-            <li
-              key={p.slug}
-              style={{ animationDelay: `${Math.min(i, 12) * 35}ms` }}
-            >
+            <li key={p.slug} data-flip={p.slug} style={cardLag(i)}>
               <PostCard
                 post={p}
                 read={read.has(p.slug)}
@@ -379,10 +395,7 @@ function JournalFront({
         </div>
         <ul className="jr-grid" aria-label={`${essays.length} essays`}>
           {essays.map((p, i) => (
-            <li
-              key={p.slug}
-              style={{ animationDelay: `${Math.min(i, 12) * 35}ms` }}
-            >
+            <li key={p.slug} style={cardLag(i)}>
               <PostCard
                 post={p}
                 read={read.has(p.slug)}
@@ -454,7 +467,8 @@ function JournalArticle({
   onOpen,
 }: Props & { post: JournalPost }) {
   const articleRef = useRef<HTMLElement>(null);
-  const [progress, setProgress] = useState(0);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const tocRef = useRef<HTMLOListElement>(null);
   const [activeHeading, setActiveHeading] = useState("");
   const [copied, setCopied] = useState<"" | "link" | "citation">("");
   const [read] = useState(readPosts);
@@ -495,15 +509,24 @@ function JournalArticle({
     (p) => p.series!.part === series.part + 1,
   );
 
+  // Reading progress follows the scroll directly, once per frame at most.
+  // It is written to the bar itself rather than through React state, so
+  // scrolling never re-renders the article; only a change of section does.
   useEffect(() => {
     let finished = false;
+    let frame = 0;
     const update = () => {
+      frame = 0;
       const el = articleRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const total = rect.height - window.innerHeight;
       const value = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 1;
-      setProgress(value);
+      const bar = progressRef.current;
+      if (bar) {
+        bar.style.setProperty("--read", value.toFixed(4));
+        bar.setAttribute("aria-valuenow", String(Math.round(value * 100)));
+      }
       if (value > 0.92 && !finished) {
         finished = true;
         markRead(post.slug);
@@ -515,14 +538,22 @@ function JournalArticle({
       }
       setActiveHeading(current);
     };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, [headings, post]);
+
+  // One marker travels down the contents as the reader moves between
+  // sections, instead of each entry lighting up on its own.
+  useSlidingIndicator(tocRef, 'a[aria-current="location"]', activeHeading);
 
   useEffect(() => {
     if (!copied) return;
@@ -559,13 +590,14 @@ function JournalArticle({
     <div className="jr jr-reader">
       <div
         className="jr-progress"
+        ref={progressRef}
         role="progressbar"
         aria-label="Reading progress"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round(progress * 100)}
+        aria-valuenow={0}
       >
-        <i style={{ transform: `scaleX(${progress})` }} />
+        <i />
       </div>
 
       <nav className="jr-crumbs" aria-label="Journal">
@@ -724,7 +756,7 @@ function JournalArticle({
           {headings.length > 1 && (
             <aside className="jr-toc" aria-label="On this page">
               <span>On this page</span>
-              <ol>
+              <ol className="has-sliding-indicator" ref={tocRef}>
                 {headings.map((h) => (
                   <li key={h.id}>
                     <a

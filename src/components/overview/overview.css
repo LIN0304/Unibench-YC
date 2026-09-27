@@ -160,17 +160,19 @@
   border-radius: var(--panel-radius);
   box-shadow: var(--shadow);
   transition:
-    border-color var(--dur-base) ease,
-    background-color var(--dur-base) ease,
-    transform var(--dur-base) var(--ease-out);
+    border-color var(--motion-ack) var(--ease-standard),
+    background-color var(--motion-ack) var(--ease-standard),
+    scale var(--motion-ack) var(--ease-standard);
 }
+/* Hover acknowledges in place (border and fill) instead of lifting the
+   card, so its edge never slides out from under the pointer; a press
+   compresses it slightly. */
 .ov-kpi:hover {
   border-color: var(--accent-hairline);
   background: var(--surface-strong);
-  transform: translateY(-2px);
 }
 .ov-kpi:active {
-  transform: translateY(0) scale(0.99);
+  scale: 0.99;
 }
 .ov-kpi-label {
   display: flex;
@@ -185,8 +187,8 @@
   flex-shrink: 0;
   color: var(--subtle);
   transition:
-    transform var(--dur-base) var(--ease-spring),
-    color var(--dur-fast) ease;
+    transform var(--motion-disclose) var(--ease-spring),
+    color var(--motion-ack) ease;
 }
 .ov-kpi:hover .ov-kpi-label svg {
   color: var(--accent);
@@ -210,19 +212,24 @@
   height: 18px;
   margin-top: 8px;
 }
+/* KPI mini charts draw once their card has arrived: --reveal-delay is the
+   card's own arrival delay (useScrollReveal), and a card waiting below the
+   fold holds these animations paused until it is revealed. */
 .ov-kpi-composition {
   gap: 2px;
   height: 6px;
   margin-top: 14px;
   border-radius: 3px;
   overflow: hidden;
+  /* The composition is one bar: it is uncovered from the left as a whole,
+     so every capability keeps its true share at every moment. */
+  animation: ov-sweep-x var(--motion-settle) var(--ease-out) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 220ms);
 }
 .ov-kpi-composition i {
   height: 100%;
   min-width: 2px;
   opacity: 0.9;
-  transform-origin: left;
-  animation: ov-grow-x 900ms var(--ease-out) backwards 200ms;
 }
 .ov-kpi-marks {
   gap: 4px;
@@ -249,16 +256,8 @@
   border-color: transparent;
   background: var(--accent);
   opacity: 0.85;
-  animation: ov-pop 420ms var(--ease-out) backwards;
-}
-.ov-kpi-cells i:nth-child(20n + 1) {
-  animation-delay: 120ms;
-}
-.ov-kpi-cells i:nth-child(4n + 2) {
-  animation-delay: 220ms;
-}
-.ov-kpi-cells i:nth-child(3n) {
-  animation-delay: 320ms;
+  animation: ov-pop 280ms var(--ease-out) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms + var(--lag, 0ms));
 }
 .ov-kpi-ticks {
   position: relative;
@@ -275,7 +274,8 @@
   background: var(--accent);
   opacity: 0.8;
   transform-origin: bottom;
-  animation: ov-grow-y 700ms var(--ease-out) backwards 250ms;
+  animation: ov-grow-y 480ms var(--ease-out) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 220ms + var(--lag, 0ms));
 }
 
 /* Selects and chips ------------------------------------------------------ */
@@ -398,6 +398,25 @@
   border-color: var(--accent-button);
   font-weight: 560;
 }
+/* One filled pill glides to the chosen evaluation (useSlidingIndicator);
+   the chip keeps its own fill until the pill is placed, so the choice reads
+   without JS. Label colours cross over in step with the pill, so a label
+   never sits dark-on-dark while the pill is still on its way. */
+.ov-chips.has-sliding-indicator::after {
+  border-radius: 999px;
+  background: var(--accent-button);
+}
+.ov-chips:is([data-indicator="placed"], [data-indicator="ready"])
+  .ov-chip[aria-pressed="true"] {
+  background: transparent;
+  border-color: transparent;
+}
+.ov-chips[data-indicator="ready"] .ov-chip {
+  transition:
+    background-color var(--motion-ack) ease,
+    border-color var(--motion-ack) ease,
+    color var(--motion-continuity) var(--ease-standard);
+}
 .ov-eval-bar .ov-select {
   flex-shrink: 0;
   margin-left: auto;
@@ -425,6 +444,11 @@
   grid-column: 4;
   height: 16px;
 }
+/* A new measure brings a new axis: its labels arrive with the bars. */
+.ov-scale-label,
+.ov-scale-ticks {
+  animation: ov-fade-in var(--motion-disclose) var(--ease-standard);
+}
 .ov-scale-ticks span {
   position: absolute;
   bottom: 0;
@@ -451,7 +475,7 @@
   min-height: 46px;
   padding: 4px 8px;
   border-radius: 10px;
-  transition: background-color var(--dur-fast) ease;
+  transition: background-color var(--motion-ack) ease;
 }
 .ov-result:hover {
   background: var(--surface-hover);
@@ -501,17 +525,23 @@
   border-radius: 5px;
   background: color-mix(in srgb, var(--line) 70%, transparent);
 }
+/* Each bar is keyed by its measure. On a new report or evaluation it is a
+   new mark, so it grows from the zero line (the right end for a negative
+   value) rather than stretching from a length that meant something else.
+   No overshoot: a bar never shows a value that was not reported. The first
+   rows grow in rank order, the rest together (--lag is capped). */
 .ov-track i {
   position: absolute;
   top: 0;
   bottom: 0;
   border-radius: 5px;
   background: var(--bar);
-  transform-origin: left;
-  animation: ov-grow-x 780ms var(--ease-out) backwards;
-  transition:
-    left 560ms var(--ease-out),
-    width 560ms var(--ease-out);
+  transform-origin: left center;
+  animation: ov-grow-x var(--motion-settle) var(--ease-out) backwards;
+  animation-delay: calc(90ms + var(--lag, 0ms));
+}
+.ov-track i.is-negative {
+  transform-origin: right center;
 }
 .ov-result.is-top .ov-track i {
   box-shadow:
@@ -536,7 +566,7 @@
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  animation: ov-fade-in 360ms var(--ease-out);
+  animation: ov-fade-in var(--motion-disclose) var(--ease-out);
 }
 .ov-result.is-missing .ov-value {
   font-size: 13px;
@@ -621,16 +651,41 @@
   gap: 2px;
 }
 /* Stacked (narrow) layout: a short list that expands in place, so phones
-   never trap scrolling inside a small box. */
-.ov-feed-body:not(.is-expanded) .is-extra {
-  display: none;
+   never trap scrolling inside a small box. The rest of the feed opens from
+   the seam under the sixth report: its row grows from 0fr to 1fr while the
+   list inside is clipped, so reports are uncovered in order, top first.
+   The transition reverses from wherever it is if pressed again mid-way.
+   Collapsed, the rest is also hidden from focus and assistive technology;
+   visibility only switches off once the seam has closed. */
+.ov-feed-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--motion-continuity) var(--ease-standard),
+    visibility 0s linear var(--motion-continuity);
+}
+.ov-feed-more.is-open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--motion-continuity) var(--ease-standard),
+    visibility 0s;
+}
+.ov-feed-more > .ov-feed-list {
+  min-height: 0;
+  overflow: hidden;
+  /* Room inside the clip for focus rings; the negative margin keeps the
+     rows aligned with the first six and 2px below them. */
+  margin: -4px;
+  padding: 6px 4px 4px;
 }
 .ov-feed-toggle {
   align-self: flex-start;
   margin: 8px 0 0 -10px;
 }
 .ov-feed-toggle svg {
-  transition: transform var(--dur-base) var(--ease-out);
+  transition: transform var(--motion-continuity) var(--ease-standard);
 }
 .ov-feed-toggle[aria-expanded="true"] svg {
   transform: rotate(180deg);
@@ -642,7 +697,7 @@
     flex: 1;
     min-height: 320px;
   }
-  .ov-row-lead .ov-feed-list {
+  .ov-row-lead .ov-feed-scroll {
     position: absolute;
     inset: 0;
     overflow-y: auto;
@@ -650,16 +705,21 @@
     overscroll-behavior: contain;
     mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
   }
-  .ov-row-lead .ov-feed-body .is-extra {
-    display: block;
+  .ov-row-lead .ov-feed-more {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: none;
   }
   .ov-row-lead .ov-feed-toggle {
     display: none;
   }
 }
+/* Rows arrive in feed order (--lag is capped); each coverage meter then
+   sweeps from its baseline once its row is there. */
 .ov-feed-list > li {
   position: relative;
   animation: ov-fade-up 460ms var(--ease-out) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + var(--lag, 0ms));
 }
 .ov-feed-item {
   display: grid;
@@ -671,7 +731,7 @@
   padding: 9px 46px 9px 10px;
   border-radius: 12px;
   text-align: left;
-  transition: background-color var(--dur-fast) ease;
+  transition: background-color var(--motion-ack) ease;
 }
 .ov-feed-item:hover {
   background: var(--surface-hover);
@@ -726,8 +786,8 @@
   background: var(--accent);
   opacity: 0.75;
   transform-origin: left;
-  animation: ov-grow-x 820ms var(--ease-out) backwards;
-  animation-delay: inherit;
+  animation: ov-grow-x var(--motion-settle) var(--ease-out) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 160ms + var(--lag, 0ms));
 }
 .ov-feed-item time {
   align-self: start;
@@ -780,7 +840,8 @@
   border-radius: 8px;
   text-align: left;
   animation: ov-fade-up 420ms var(--ease-out) backwards;
-  transition: background-color var(--dur-fast) ease;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 120ms + var(--lag, 0ms));
+  transition: background-color var(--motion-ack) ease;
 }
 .ov-hbar {
   grid-template-columns: minmax(92px, 28%) minmax(0, 1fr) 34px;
@@ -822,9 +883,10 @@
   background: var(--bar);
   opacity: 0.88;
   transform-origin: left;
-  animation: ov-grow-x 820ms var(--ease-out) backwards;
-  animation-delay: inherit;
-  transition: opacity var(--dur-fast) ease;
+  /* Each bar sweeps from its baseline just after its row appears. */
+  animation: ov-grow-x var(--motion-settle) var(--ease-out) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms + var(--lag, 0ms));
+  transition: opacity var(--motion-ack) ease;
 }
 .ov-hbar:hover .ov-hbar-track i,
 .ov-depth-item:hover .ov-depth-track i {
@@ -952,10 +1014,12 @@
   width: 100%;
   border-radius: 6px 6px 2px 2px;
   overflow: hidden;
-  transform-origin: bottom;
-  animation: ov-grow-y 760ms var(--ease-out) backwards;
-  animation-delay: inherit;
-  transition: filter var(--dur-fast) ease;
+  /* Columns rise from the baseline in publication order (--lag spreads the
+     run over a bounded time). The whole stack is uncovered, not scaled, so
+     numeric and missing keep their proportions and dashed edges. */
+  animation: ov-sweep-y var(--motion-settle) var(--ease-out) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 160ms + var(--lag, 0ms));
+  transition: filter var(--motion-ack) ease;
 }
 .ov-column-stack i {
   min-height: 0;
@@ -988,7 +1052,7 @@
 .ov-depth-go {
   color: var(--subtle);
   opacity: 0;
-  transition: opacity var(--dur-fast) ease;
+  transition: opacity var(--motion-ack) ease;
 }
 .ov-depth-item:hover .ov-depth-go {
   opacity: 1;
@@ -1171,14 +1235,17 @@
   border-radius: var(--panel-radius);
   background: var(--surface-muted);
   transition:
-    border-color var(--dur-base) ease,
-    background-color var(--dur-base) ease,
-    transform var(--dur-base) var(--ease-out);
+    border-color var(--motion-ack) var(--ease-standard),
+    background-color var(--motion-ack) var(--ease-standard),
+    scale var(--motion-ack) var(--ease-standard);
 }
+/* Like the KPI cards: acknowledged in place, never lifted from the pointer. */
 .ov-shortcut:hover {
   border-color: var(--accent-hairline);
   background: var(--surface);
-  transform: translateY(-2px);
+}
+.ov-shortcut:active {
+  scale: 0.99;
 }
 .ov-shortcut-icon {
   display: grid;
@@ -1239,6 +1306,22 @@
 @keyframes ov-grow-y {
   from {
     transform: scaleY(0);
+  }
+}
+@keyframes ov-sweep-x {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes ov-sweep-y {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 @keyframes ov-pop {

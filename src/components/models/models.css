@@ -94,6 +94,20 @@
   left: 0;
   right: 0;
 }
+/* The active view's underline is one mark that travels between the tabs
+   (useSlidingIndicator), drawn where each tab's own underline sits. A tab
+   keeps its own underline until the indicator is placed, so the tabs read
+   correctly without JS. */
+.model-workspace-tabs.has-sliding-indicator[data-indicator-style="underline"]::after {
+  transform: translate(
+    var(--indicator-x, 0),
+    calc(var(--indicator-y, 0px) + var(--indicator-h, 0px) - 3px)
+  );
+}
+.model-workspace-tabs:is([data-indicator="placed"], [data-indicator="ready"])
+  > button.active::after {
+  opacity: 0;
+}
 .model-workspace-tabs > button > span {
   font: 12px var(--mono);
   padding: 3px 6px;
@@ -145,6 +159,18 @@
 }
 .score-theater-heading .segmented-control {
   flex-shrink: 0;
+}
+/* Bars / Profiles / 3D: one raised pill slides to the chosen view. */
+.score-theater-heading .segmented-control.has-sliding-indicator::after {
+  border-radius: 4px;
+  background: var(--surface-strong);
+  box-shadow: 0 1px 3px #0002;
+}
+.score-theater-heading
+  .segmented-control:is([data-indicator="placed"], [data-indicator="ready"])
+  button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
 }
 .score-theater-heading .segmented-control button {
   display: flex;
@@ -231,9 +257,14 @@
 .exact-score-bars {
   --identity-width: 245px;
   --value-width: 82px;
+  /* The rows' offset parent, so a reorder can measure them (useRankGlide). */
+  position: relative;
   padding: 12px 22px 13px;
 }
+/* A new domain's ticks are keyed with it and arrive with the first bars,
+   never ahead of them over the old evaluation's lengths. */
 .score-bar-axis {
+  animation: score-axis-settle 360ms var(--ease-standard) 90ms both;
   display: flex;
   justify-content: space-between;
   margin-left: calc(var(--identity-width) + 12px);
@@ -266,7 +297,7 @@
   opacity: 0;
   z-index: 0;
   border-radius: 4px;
-  transition: opacity 180ms;
+  transition: opacity var(--motion-disclose) var(--ease-standard);
 }
 .exact-score-bars > button:hover::before {
   opacity: 0.55;
@@ -323,10 +354,15 @@
   height: 100%;
   border-radius: 0;
   opacity: 0.78;
+  /* Within one evaluation a bar may glide to a rescaled length (the
+     comparison changed the domain). A new evaluation remounts the bar,
+     which then grows from zero; no curve here overshoots its value. */
   transition:
-    width 600ms var(--ease),
-    opacity 200ms;
-  animation: score-grow 720ms var(--ease) both;
+    width var(--motion-settle) var(--ease-standard),
+    left var(--motion-settle) var(--ease-standard),
+    background-color var(--motion-disclose) ease,
+    opacity var(--motion-disclose) ease;
+  animation: score-grow var(--motion-settle) var(--ease-standard) both;
   transform-origin: left;
 }
 .exact-score-bars > button.selected .exact-score-track > i {
@@ -459,6 +495,18 @@
   margin-top: 5px;
   overflow-wrap: anywhere;
   max-width: 100%;
+}
+/* The dossier headline is a measurement. When the model or evaluation
+   changes it swaps with a short wipe, the same verb as the 3D stage's
+   readout, and never counts through values nobody reported. A newly
+   selected model's identity simply fades in. */
+.model-focus-current > strong,
+.stage-selected-score strong {
+  animation: focus-score-swap var(--motion-disclose) var(--ease-standard) both;
+}
+.model-focus-identity {
+  animation: focus-identity-swap var(--motion-disclose) var(--ease-standard)
+    both;
 }
 .model-focus-current > small {
   display: flex;
@@ -1162,6 +1210,38 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+/* A view reached from the tabs fades in where it will stay, so nothing
+   below it (the timeline's handles included) moves. */
+.model-workspace .tab-arrived {
+  animation: tab-view-arrive var(--motion-disclose) var(--ease-standard) both;
+}
+@keyframes tab-view-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes score-axis-settle {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes focus-score-swap {
+  from {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+    translate: 0 0.16em;
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    translate: 0 0;
+  }
+}
+@keyframes focus-identity-swap {
+  from {
+    opacity: 0;
   }
 }
 @keyframes score-grow {

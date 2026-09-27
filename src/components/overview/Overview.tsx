@@ -49,6 +49,9 @@ interface Props {
 }
 
 const numericShare = collectionTotals.numeric / collectionTotals.cells;
+const numericCells = Math.round(numericShare * 40);
+/** A drawn sequence spreads over at most this long, however many marks. */
+const SEQUENCE_MS = 300;
 const retrieved = collectionTotals.scoresRetrieved;
 const retrievedRange =
   retrieved.length > 1
@@ -61,6 +64,8 @@ function Kpis({ onNavigate }: Pick<Props, "onNavigate">) {
   const last = dated.at(-1)?.source.publishedAt;
   const dayOf = (d: string) => Date.parse(`${d}T00:00:00Z`);
   const range = first && last ? dayOf(last) - dayOf(first) || 1 : 1;
+  // Publication ticks rise in date order, the whole run bounded in time.
+  const tickStep = Math.min(24, SEQUENCE_MS / Math.max(1, dated.length - 1));
   return (
     <div className="ov-kpis" aria-label="Collection totals">
       <button className="ov-kpi" onClick={() => onNavigate("explore")}>
@@ -109,10 +114,19 @@ function Kpis({ onNavigate }: Pick<Props, "onNavigate">) {
           {collectionTotals.missing} missing kept explicit
         </span>
         <span className="ov-kpi-viz ov-kpi-cells" aria-hidden="true">
+          {/* A unit chart: numeric cells fill in reading order, like the
+              count above them, then stop. */}
           {Array.from({ length: 40 }, (_, i) => (
             <i
               key={i}
-              className={i < Math.round(numericShare * 40) ? "is-on" : ""}
+              className={i < numericCells ? "is-on" : ""}
+              style={
+                i < numericCells
+                  ? ({
+                      "--lag": `${Math.round((i / Math.max(1, numericCells - 1)) * SEQUENCE_MS)}ms`,
+                    } as CSSProperties)
+                  : undefined
+              }
             />
           ))}
         </span>
@@ -128,13 +142,16 @@ function Kpis({ onNavigate }: Pick<Props, "onNavigate">) {
           {collectionTotals.sources - collectionTotals.datedSources} undated
         </span>
         <span className="ov-kpi-viz ov-kpi-ticks" aria-hidden="true">
-          {dated.map((s) => (
+          {dated.map((s, i) => (
             <i
               key={s.source.id}
-              style={{
-                left: `${((dayOf(s.source.publishedAt!) - dayOf(first!)) / range) * 100}%`,
-                height: `${30 + Math.min(70, (s.cells / 369) * 70)}%`,
-              }}
+              style={
+                {
+                  left: `${((dayOf(s.source.publishedAt!) - dayOf(first!)) / range) * 100}%`,
+                  height: `${30 + Math.min(70, (s.cells / 369) * 70)}%`,
+                  "--lag": `${Math.round(i * tickStep)}ms`,
+                } as CSSProperties
+              }
             />
           ))}
         </span>

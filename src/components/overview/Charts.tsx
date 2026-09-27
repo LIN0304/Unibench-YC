@@ -11,6 +11,12 @@ import {
   sourceSummaries,
 } from "../../lib/overview";
 
+/** Lists stagger for their first rows only, then arrive together. */
+const STAGGER_ROWS = 8;
+const rowLag = (i: number) => `${Math.min(i, STAGGER_ROWS) * 30}ms`;
+/** A drawn sequence spreads over at most this long, however many marks. */
+const SEQUENCE_MS = 320;
+
 const evidenceOrder = [
   "page-retrieved",
   "search-indexed-primary",
@@ -56,7 +62,7 @@ export function CoverageChart({
                   {
                     "--bar": d.color,
                     "--share": d.count / max,
-                    animationDelay: `${i * 35}ms`,
+                    "--lag": rowLag(i),
                   } as CSSProperties
                 }
               >
@@ -87,6 +93,8 @@ export function PublicationVolume({
     ...sourceSummaries.filter((s) => !s.source.publishedAt),
   ];
   const max = Math.max(...ordered.map((s) => s.cells), 1);
+  // Columns rise in publication order; the whole run stays bounded in time.
+  const step = Math.min(40, SEQUENCE_MS / Math.max(1, ordered.length - 1));
   return (
     <section className="ov-card ov-volume" aria-labelledby="ov-volume-title">
       <header className="ov-card-head">
@@ -133,7 +141,9 @@ export function PublicationVolume({
                 onClick={() => onOpenSource(s.source.id)}
                 aria-label={`${s.source.name}, ${shortDate(date, true)}: ${s.numeric} numeric and ${s.missing} missing cells. Open in Model scores`}
                 data-tip={`${s.source.name}\n${shortDate(date, true)} · ${s.numeric} numeric · ${s.missing} missing`}
-                style={{ animationDelay: `${i * 40}ms` } as CSSProperties}
+                style={
+                  { "--lag": `${Math.round(i * step)}ms` } as CSSProperties
+                }
               >
                 <span
                   className="ov-column-stack"
@@ -186,7 +196,7 @@ export function ModelDepthChart({
                 {
                   "--bar": providerColor(d.model.provider),
                   "--share": d.numeric / max,
-                  animationDelay: `${i * 40}ms`,
+                  "--lag": rowLag(i),
                 } as CSSProperties
               }
             >

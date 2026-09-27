@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, BookOpenText, CircleDashed } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
@@ -12,7 +12,8 @@ import {
   sourceSummaries,
   sourceSummaryById,
 } from "../../lib/overview";
-import { useFlip } from "../../lib/motion";
+import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
+import { useKeyedFlip } from "../journal/useKeyedFlip";
 
 interface Props {
   onOpenSource: (sourceId: string, metricId?: string) => void;
@@ -20,6 +21,8 @@ interface Props {
 }
 
 const QUICK_EVALUATIONS = 5;
+/** Bars stagger by rank for the first few rows only, then grow together. */
+const STAGGER_ROWS = 8;
 const reports = sourceSummaries.filter((s) => s.numeric > 0);
 
 export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
@@ -36,8 +39,35 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
     [sourceId, metric],
   );
   const summary = sourceSummaryById.get(sourceId)!;
+  // One measure is one report's evaluation. Changing it is a change of what
+  // the bars mean, so rows keep their identity (they glide, matched by model
+  // configuration) while each bar grows again from zero for the new measure
+  // instead of stretching from the previous measure's length.
+  const measure = `${sourceId}:${metric}`;
   const rowsRef = useRef<HTMLOListElement>(null);
-  useFlip(rowsRef, `${sourceId}:${metric}`);
+  const chipsRef = useRef<HTMLDivElement>(null);
+  useKeyedFlip(rowsRef, measure, { enter: true });
+  useSlidingIndicator(chipsRef, '.ov-chip[aria-pressed="true"]', measure);
+
+  // The chip row scrolls sideways; keep the chosen evaluation (and the pill
+  // travelling to it) in view, e.g. after a new report resets the choice.
+  useEffect(() => {
+    const row = chipsRef.current;
+    const chip = row?.querySelector<HTMLElement>(
+      '.ov-chip[aria-pressed="true"]',
+    );
+    if (!row || !chip) return;
+    const fade = 28; // the row's right-edge mask
+    const start = chip.offsetLeft - 2;
+    const end = chip.offsetLeft + chip.offsetWidth + fade - row.clientWidth;
+    const left =
+      start < row.scrollLeft ? start : end > row.scrollLeft ? end : null;
+    if (left !== null)
+      row.scrollTo({
+        left,
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
+  }, [measure]);
 
   const quick = evaluations.slice(0, QUICK_EVALUATIONS);
   const inQuick = quick.some((e) => e.benchmark.id === metric);
@@ -49,6 +79,11 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
     : [results.min, (results.min + results.max) / 2, results.max];
   const tickLabel = (value: number) =>
     `${Number.isInteger(value) ? value : value.toFixed(1)}${unit === "%" ? "%" : ""}`;
+  const scaleLabel = `${
+    results.benchmark?.direction === "lower"
+      ? "Lower is better"
+      : "Higher is better"
+  }${unit && unit !== "%" ? ` · ${unit}` : ""}`;
 
   const chooseSource = (id: string) => {
     setSourceId(id);
@@ -95,7 +130,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
       </header>
 
       <div className="ov-eval-bar" role="group" aria-label="Evaluation">
-        <div className="ov-chips">
+        <div className="ov-chips has-sliding-indicator" ref={chipsRef}>
           {quick.map((e) => (
             <button
               key={e.benchmark.id}
@@ -128,14 +163,13 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
         </label>
       </div>
 
+      {/* The axis is part of the claim: when the measure changes, its ticks
+          are relabelled visibly, together with the bars. */}
       <div className="ov-scale" aria-hidden="true">
-        <span className="ov-scale-label">
-          {results.benchmark?.direction === "lower"
-            ? "Lower is better"
-            : "Higher is better"}
-          {unit && unit !== "%" ? ` · ${unit}` : ""}
+        <span className="ov-scale-label" key={scaleLabel}>
+          {scaleLabel}
         </span>
-        <span className="ov-scale-ticks">
+        <span className="ov-scale-ticks" key={measure}>
           {ticks.map((t, i) => (
             <span key={i} style={{ left: `${position(t)}%` }}>
               {tickLabel(t)}
@@ -153,6 +187,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
           const provider = row.model?.provider || "Unknown";
           const start = position(Math.min(0, row.value));
           const width = (Math.abs(row.value) / span) * 100;
+          const lag = `${Math.min(rank, STAGGER_ROWS) * 30}ms`;
           return (
             <li
               key={row.observation.modelId}
@@ -178,15 +213,21 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
                     style={{ left: `${position(0)}%` }}
                   />
                 )}
+                {/* Keyed by measure: a new measure's bar is a new mark and
+                    grows from the zero line, whichever side it lies on. */}
                 <i
-                  style={{
-                    left: `${start}%`,
-                    width: `${width}%`,
-                    animationDelay: `${rank * 45}ms`,
-                  }}
+                  key={measure}
+                  className={row.value < 0 ? "is-negative" : undefined}
+                  style={
+                    {
+                      left: `${start}%`,
+                      width: `${width}%`,
+                      "--lag": lag,
+                    } as CSSProperties
+                  }
                 />
               </span>
-              <span className="ov-value" key={metric}>
+              <span className="ov-value" key={measure}>
                 {row.observation.displayValue}
               </span>
             </li>
