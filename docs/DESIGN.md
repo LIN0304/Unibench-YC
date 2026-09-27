@@ -132,7 +132,7 @@ Motion explains a change. Few things loop: the small status pulse and, on Fronti
 | Frontier Pulse's release rail | One highlight slides to the selected release instead of jumping between rows |
 | Dialogs, drawer and toasts  | Short opacity and translation entrances                                 |
 
-Durations sit between 140ms and 1,000ms on a shared `cubic-bezier(0.22, 1, 0.36, 1)` ease. Arrival motion uses clip paths and the individual `translate` and `scale` properties, never width or height, so layout sizes stay true while it plays. Blocks holding a slider only fade in, so a handle never moves under the pointer. `prefers-reduced-motion` removes transitions, animations, view transitions and count-ups; nothing is marked to wait, and content is never hidden waiting for an animation that will not run.
+Durations sit between 140ms and 1,000ms on a shared `cubic-bezier(0.22, 1, 0.36, 1)` ease. Arrival motion uses clip paths and the individual `translate` and `scale` properties, never width or height, so layout sizes stay true while it plays. Blocks holding a slider only fade in and wait in place, so a handle never moves under the pointer. `prefers-reduced-motion` removes transitions, animations, view transitions and count-ups; nothing is marked to wait, and content is never hidden waiting for an animation that will not run.
 
 ## Responsive behaviour
 

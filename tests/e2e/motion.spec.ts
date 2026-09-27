@@ -44,6 +44,35 @@ test("sections arrive as the reader scrolls, and a line tracks the page", async 
     .toBeGreaterThan(0);
 });
 
+test("a block holding a slider waits in place, so its handles never move", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dashboard?view=models");
+  const timeline = page.locator(".timeline-v2");
+  await expect(timeline).toHaveAttribute("data-reveal", "fade");
+  await expect(timeline).toHaveClass(/reveal-pending/);
+  // Waiting, it is only transparent. A pointer aimed at a handle before the
+  // reveal still lands on it after.
+  await expect(timeline).toHaveCSS("transform", "none");
+  const top = () =>
+    timeline.evaluate(
+      (node) => node.getBoundingClientRect().top + window.scrollY,
+    );
+  await expect
+    .poll(() =>
+      page
+        .locator(".model-workspace")
+        .evaluate((node) => node.getAnimations().length),
+    )
+    .toBe(0);
+  const before = await top();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect(timeline).toHaveClass(/reveal-in/);
+  expect(Math.abs((await top()) - before)).toBeLessThan(1);
+});
+
 test("under reduced motion every page renders complete and still", async ({
   page,
 }) => {

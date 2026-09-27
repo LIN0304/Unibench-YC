@@ -14,8 +14,12 @@
    ========================================================================== */
 
 /* ---- 1. Scroll choreography ------------------------------------------- */
+/* Each kind sets its own offset below. A block that only fades keeps its
+   place while it waits, overriding polish.css's generic 14px drop, which
+   it would otherwise shed in one jump as it arrives. */
 .reveal-pending[data-reveal] {
   opacity: 0;
+  transform: none;
 }
 .reveal-pending:is([data-reveal="rise"], [data-reveal="cascade"]) {
   transform: translateY(18px);
