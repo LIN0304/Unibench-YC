@@ -602,19 +602,125 @@
     }
   }
   caseLabels();
+  // One highlight slides to the selected release rather than jumping from
+  // row to row; it follows each row's size as fonts and the window change.
+  const rail = $("#frontier-rail");
+  const railSizes = "ResizeObserver" in window ? new ResizeObserver(() => placeMark()) : null;
+  function placeMark() {
+    const row = rail && $(":scope > button.selected", rail);
+    rail?.classList.toggle("pj-marked", Boolean(row));
+    if (!row) return;
+    rail.style.setProperty("--pj-mark-x", `${row.offsetLeft}px`);
+    rail.style.setProperty("--pj-mark-y", `${row.offsetTop}px`);
+    rail.style.setProperty("--pj-mark-w", `${row.offsetWidth}px`);
+    rail.style.setProperty("--pj-mark-h", `${row.offsetHeight}px`);
+  }
   // The release rail's own label says whether a release has cells in this
   // snapshot ("36 evidence cells") or only a registry entry; rows with cells
   // are marked so their label can carry the accent.
   function markRail() {
-    for (const row of $$("#frontier-rail > button"))
+    const rows = $$("#frontier-rail > button");
+    for (const row of rows)
       row.dataset.evidence = /^\d/.test($("small", row)?.textContent.trim() || "") ? "cells" : "registry";
+    if (railSizes) {
+      railSizes.disconnect();
+      rows.forEach((row) => railSizes.observe(row));
+    }
+    placeMark();
   }
   markRail();
+
+  // Field: the release radar. The story draws one node per newest release,
+  // in the rail's order clockwise from the top; each node takes its full
+  // name and its evidence status from its own label. While motion is on a
+  // sweep circles the radar and each node pings as the sweep passes it. The
+  // beam points at the selected release, or at the release under the
+  // pointer in the radar or the rail, and the two light up together.
+  const reactor = $("#frontier-reactor");
+  const field = $(".panel.hero");
+  let beam = null;
+  let chosen = null;
+  let hotId = null;
+  if (reactor) {
+    reactor.classList.add("pj-radar");
+    reactor.insertAdjacentHTML("afterbegin", '<i class="pj-radar-sweep" aria-hidden="true"></i><i class="pj-radar-beam" aria-hidden="true"></i>');
+  }
+  const SPRING = "cubic-bezier(0.34, 1.32, 0.64, 1)";
+  const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+  function aim() {
+    const nodes = $$(".reactor-node", reactor);
+    const hot = hotId ? nodes.findIndex((node) => node.dataset.frontierSelect === hotId) : -1;
+    const target = hot >= 0 ? hot : nodes.findIndex((node) => node.classList.contains("selected"));
+    reactor.classList.toggle("pj-aimed", target >= 0);
+    if (target < 0) return;
+    const angle = (target / nodes.length) * 360;
+    // Turn the short way round, so the beam never spins past the ring.
+    beam = beam === null ? angle : beam + ((((angle - beam) % 360) + 540) % 360) - 180;
+    reactor.style.setProperty("--pj-beam", `${beam}deg`);
+  }
+  function markReactor() {
+    if (!reactor) return;
+    const nodes = $$(".reactor-node", reactor);
+    nodes.forEach((node, i) => {
+      const [name = "", , status = ""] = (node.getAttribute("aria-label") || "").split(";").map((part) => part.trim());
+      node.dataset.evidence = /^\d/.test(status) ? "cells" : "registry";
+      node.dataset.side = ["top", "right", "right", "right", "bottom", "left", "left", "left"][Math.round((i / nodes.length) * 8) % 8];
+      node.style.setProperty("--i", i);
+      node.style.setProperty("--n", nodes.length);
+      node.classList.toggle("pj-hot", node.dataset.frontierSelect === hotId);
+      const label = $("span", node);
+      if (label && label.textContent !== name) label.textContent = name;
+      if (label) label.dataset.status = status.replace(" snapshot", "");
+    });
+    // The story draws the nodes afresh on every change; the new pings take
+    // up the sweep's own time, so each still flashes as the sweep passes.
+    const sweep = $(".pj-radar-sweep", reactor)?.getAnimations().find((run) => run.animationName === "pj-sweep");
+    if (sweep && sweep.startTime !== null)
+      for (const node of nodes)
+        for (const ping of node.getAnimations({ subtree: true })) if (ping.animationName === "pj-ping") ping.startTime = sweep.startTime;
+    // A newly selected release locks on: its dot settles into place with a
+    // ring, once, where the beam arrives.
+    const selected = $(".reactor-node.selected", reactor);
+    const id = selected?.dataset.frontierSelect || null;
+    if (selected && chosen !== null && id !== chosen && !motionOff()) {
+      selected.animate({ scale: ["2.6", "1.25"] }, { duration: 620, easing: SPRING, pseudoElement: "::before" });
+      selected.animate({ opacity: [0.9, 0], scale: ["1", "4"] }, { duration: 900, easing: EASE, pseudoElement: "::after" });
+    }
+    chosen = id;
+    aim();
+  }
+  // The radar arrives with its chapter: the nodes rise into place in the
+  // sweep's order, then the beam reaches out to the selected release.
+  function arriveRadar() {
+    if (!reactor || motionOff()) return;
+    $$(".reactor-node", reactor).forEach((node, i) =>
+      node.animate({ opacity: [0, 1], scale: ["0.2", "1"] }, { duration: 560, delay: 280 + i * 70, easing: SPRING, fill: "backwards" }));
+    $(".pj-radar-beam", reactor)?.animate({ scale: ["0 1", "1 1"] }, { duration: 700, delay: 860, easing: EASE, fill: "backwards" });
+  }
+  // Rail and radar name the same releases: pointing at either lights both.
+  function light() {
+    for (const element of $$("[data-frontier-select]", field || document))
+      element.classList.toggle("pj-hot", element.dataset.frontierSelect === hotId);
+  }
+  function point(id) {
+    if (id === hotId) return;
+    hotId = id;
+    light();
+    if (reactor) aim();
+  }
+  if (field) {
+    const target = (event) => event.target.closest?.("[data-frontier-select]")?.dataset.frontierSelect || null;
+    field.addEventListener("pointerover", (event) => point(target(event)));
+    field.addEventListener("pointerleave", () => point(null));
+    field.addEventListener("focusin", (event) => point(target(event)));
+    field.addEventListener("focusout", () => point(null));
+  }
+  markReactor();
   // The home page is Frontier Pulse; "Journal" names the article section.
   for (const label of $$(".hero .eyebrow > span:not([id]):not(.eyebrow-right)"))
     if (label.textContent.trim() === "UniBench research journal") label.textContent = "UniBench · Frontier Pulse";
   // The journal re-renders these regions; each change is re-cased once.
-  const RENDERED = "#source-deck, #lineage-graph, #workflow-graph, #scenario-studio, #protocol-inline, #frontier-rail, #matrix, #tool-content, #comparison-chart";
+  const RENDERED = "#source-deck, #lineage-graph, #workflow-graph, #scenario-studio, #protocol-inline, #frontier-rail, #frontier-reactor-nodes, #matrix, #tool-content, #comparison-chart";
   const pending = new Set();
   new MutationObserver((mutations) => {
     for (const mutation of mutations) {
@@ -626,6 +732,8 @@
       for (const region of pending) {
         caseLabels(region);
         if (region.id === "frontier-rail") markRail();
+        if (region.id === "frontier-reactor-nodes") markReactor();
+        if (region.id === "frontier-rail" || region.id === "frontier-reactor-nodes") light();
       }
       pending.clear();
     });
@@ -757,7 +865,8 @@
     const step = (now) => {
       // Another writer owns the element now; leave its value alone.
       if (written !== null && element.textContent !== written) { element.pjCounting = false; return; }
-      const t = Math.min(1, (now - start) / duration);
+      // A frame can be stamped before the count began; hold it at the start.
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
       written = t < 1 ? format.format(Math.round(value * (1 - (1 - t) ** 3))) : target;
       element.textContent = written;
       if (t < 1) requestAnimationFrame(step);
@@ -812,6 +921,7 @@
     const panel = $$(".panel")[act];
     if (!panel) return;
     arrive(panel);
+    if (panel === field) arriveRadar();
     // The first chapter also arrives on load, not only on a chapter change.
     if (first && !motionOff()) panel.classList.add("pulse-enter");
   }

@@ -114,7 +114,7 @@ Cards and panels use a 16px radius, controls 10px and chips a full pill. Surface
 
 ## Motion
 
-Motion explains a change; nothing loops for decoration apart from the small status pulse.
+Motion explains a change. Few things loop: the small status pulse and, on Frontier Pulse's opening field, a slow glow, the scroll cue's nudge and the release radar's sweep. All of them stop with reduced motion and with the story's own motion setting.
 
 | Moment                      | Treatment                                                               |
 | --------------------------- | ----------------------------------------------------------------------- |
@@ -128,6 +128,8 @@ Motion explains a change; nothing loops for decoration apart from the small stat
 | Reading an article          | A progress bar tracks the article; the contents highlight the section; list items step in |
 | Hovering a live figure      | Its evidence card rises 4px into place; touch devices open the target directly |
 | Pulse studio's chapter guide | Notes arrive from the side the reader is moving towards; figures count up over drawn meters; an action confirms with a check |
+| Frontier Pulse's release radar | A sweep circles the newest releases every eight seconds and each one pings as it passes; the beam turns the short way to the release named, and a new selection locks on with a ring |
+| Frontier Pulse's release rail | One highlight slides to the selected release instead of jumping between rows |
 | Dialogs, drawer and toasts  | Short opacity and translation entrances                                 |
 
 Durations sit between 140ms and 1,000ms on a shared `cubic-bezier(0.22, 1, 0.36, 1)` ease. Arrival motion uses clip paths and the individual `translate` and `scale` properties, never width or height, so layout sizes stay true while it plays. Blocks holding a slider only fade in, so a handle never moves under the pointer. `prefers-reduced-motion` removes transitions, animations, view transitions and count-ups; nothing is marked to wait, and content is never hidden waiting for an animation that will not run.

@@ -240,6 +240,36 @@ The fix applies only to Context, and only on screens 900px tall or less. The rep
 
 Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite tracked screenshots under `artifacts/`. Those rewrites were restored after each run and are not part of this change.
 
+### Sixth follow-up: the release radar, the rail's highlight and the field on short screens
+
+The field's reactor drew the eight newest releases as empty circles on a tilted ring, with names cut to eleven characters (*Q 3.8-Omni-*). Every release sat at the same depth, so the ring said nothing the rail beside it did not say better. It is now a release radar:
+
+- One flat ring holds a dot per release, in the rail's order clockwise from the top. A dot is filled where the snapshot holds evidence cells and hollow where the release is registry only.
+- Each dot names itself in full with what the snapshot holds (*DeepSeek V4.1 Flash · 36 evidence cells*). The selected release is named until another is pointed at, in the radar or the rail, which light up together, and a beam turns the short way to the release named.
+- While motion is on, a sweep circles the ring every eight seconds and each dot pings as the sweep passes. The story redraws the dots on every change, so the new pings take the sweep's start time and stay in step. A new selection locks on with a ring. On arrival the rings grow, the dots rise in the sweep's order and the beam reaches out.
+- Without motion the radar is still, and its core is centred. The story's reduced-motion rule had left the core 61px off centre.
+- The radar is dropped on phones, where the field's copy already covered it, and it stays out of the studio as before.
+
+Around it:
+
+- **The rail's highlight slides.** One highlight moves to the selected release, with a little give, instead of jumping between rows. It follows row sizes as fonts load and the window changes, on the home page, in the studio and in the phone strip.
+- **Short screens.** On the home page the field's note had covered the top of the figures at 1280×720, and all of them at 1024×640. From 800px tall down the note tightens; from 760px its second link (*Scroll into the evidence*) yields to the transport's next step; from 660px the provider strip yields and the figures move down. The studio's grid layout is unchanged.
+- **Count-ups.** A count could show a negative first frame (*-2*) when the browser stamped the frame before the count began; it now holds at the start.
+- **Writing.** The Field essay gains a paragraph on the radar. It says the sweep is a way of reading the list, not a live feed: the releases are the snapshot's, dated at the head of the rail. `DESIGN.md` now lists the few things that loop, all of which stop with reduced motion and the story's motion setting, and adds the radar and rail to its motion table.
+
+The first Pulse run caught one regression of this change: at 768px the radar's core captions were 9px, under the story's 11px floor (`pulse-experience.spec.ts`). The core now keeps 11px captions in an 80px circle from 1,100px down. The same review found the note's fading edge dimming the radar's left dot and label at 768px; the radar now sits on the rail's layer.
+
+Three new cases in `pulse-chapters.spec.ts` hold the radar to the rail (names, statuses, order, ring geometry, the core's count and centring, the beam and the hover link), check the sweep and ping timing across a redraw and the rail's highlight, and check the figures at three short screen sizes.
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 283 passed across 15 files. |
+| `npm run build` (includes `tsc -b`) | Passed. Main chunk `index-Cnh2Qyh5.js`, 1,365 kB. |
+| General partition (3 workers) | **248 of 248 passed in 6.5 minutes** on `index-B0lRkxsS.js`. After that build only the Field essay's wording, the radar's core size below 1,100px and its layer changed; `journal.spec.ts` was run again on the final build with the Pulse partition. |
+| Pulse and homepage partition (1 worker) | **111 of 111 passed in 12.5 minutes** with `journal.spec.ts`, on the final build. The first run, before the 768px fix, passed 98 of 99. After the final run, two edits to the static layer (a comment moved; the 250px radar kept to screens taller than 800px) were rechecked with `pulse-chapters`, `pulse-experience`, `homepage` and `pulse-parity`: 40 of 40. |
+| The new cases against the previous layer | All three fail as they should: no radar, no sweep, and the figures covered at 1280×720. With the ping sync removed a ping lags the sweep by 1,250ms; without the core's `translate` it sits 61px off centre. |
+| Visual review | The radar at 1920, 1600, 1440, 1366×768, 1280×720, 1024, 900, 800, 768 and 761px wide, in both themes and without motion; its arrival, frame by frame; hover, selection and lock-on; the rail's highlight on the home page, in the studio and on a phone; the field at five short sizes. No width overflows the page. |
+
 ## Known limitations
 
 - Read markers and series progress live in this browser's storage only, by design.
@@ -251,7 +281,7 @@ Some specs (`frontier`, `frontier-quality`, `live-backend`, `monitor`) rewrite t
 - The guide's open or closed state is kept in this browser only.
 - The home page keeps its own layout. On phones its chapter index still sits at the left edge of the story, as before; only the studio replaced it with the stepper.
 - The selected evidence cell is drawn by the story's canvas as a small reticle. In some chapters it lands on or near a headline; it belongs to the preserved renderer and was left as is.
-- The main bundle still triggers Vite's size warning: 1,290 kB, up 59 kB, mostly essay text and Journal components.
+- The main bundle still triggers Vite's size warning: 1,365 kB, up 134 kB from 1,231 kB, mostly essay text and Journal components.
 - `src/components/home/BlogHome.tsx` and `home.css` were already unused before this change. They were left in place; remove them in a separate change.
 - Several workspaces keep numbered uppercase section labels such as *01 / RESEARCH DIRECTORY*. They are consistent with each other but not with the sentence-case rule in the design system; this is a candidate for a separate pass.
 - Five files touched by one-line renames were not Prettier-formatted before this change. They were left as they were so the diff stays minimal.

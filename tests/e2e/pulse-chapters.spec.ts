@@ -2,7 +2,8 @@ import { expect, test, type Frame, type Page } from "@playwright/test";
 
 // The Journal's Inside Frontier Pulse essays quote the story. These checks
 // hold the Field, Absence and Context essays' examples to the story as it
-// renders, so an essay and its chapter cannot drift apart unnoticed.
+// renders, so an essay and its chapter cannot drift apart unnoticed. The
+// field's release radar and rail are checked here too.
 
 async function studio(page: Page): Promise<Frame> {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -16,6 +17,21 @@ async function studio(page: Page): Promise<Frame> {
 }
 const nextFrame = (frame: Frame) =>
   frame.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+// The home page is the story itself; the studio drops the radar.
+async function home(
+  page: Page,
+  { width = 1440, height = 900, reduce = true } = {},
+): Promise<Frame> {
+  await page.setViewportSize({ width, height });
+  if (reduce) await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const element = page.locator('iframe[title="Frontier Pulse"]');
+  await expect(element).toBeVisible();
+  const frame = (await (await element.elementHandle())!.contentFrame())!;
+  await expect(frame.locator("body")).toHaveAttribute("data-ready", "true");
+  return frame;
+}
+const turn = (beam: string) => ((parseFloat(beam) % 360) + 360) % 360;
 
 test("the field's release rail says what the snapshot holds for each release", async ({
   page,
@@ -201,5 +217,182 @@ test("Context's table shows its page of evaluations at laptop heights", async ({
       ).length;
     });
     expect(visible, `${width}×${height}`).toBeGreaterThanOrEqual(rows);
+  }
+});
+
+test("the field's release radar names the rail's releases in full, in the rail's order", async ({
+  page,
+}) => {
+  const frame = await home(page);
+  const radar = frame.locator("#frontier-reactor.pj-radar");
+  await expect(radar).toBeVisible();
+  await expect(radar.locator(".reactor-node")).toHaveCount(8);
+  const read = () =>
+    frame.evaluate(() => {
+      const radar = document.querySelector<HTMLElement>("#frontier-reactor")!;
+      const box = radar.getBoundingClientRect();
+      const cx = box.left + box.width / 2,
+        cy = box.top + box.height / 2;
+      const core = radar
+        .querySelector("#frontier-reactor-core")!
+        .getBoundingClientRect();
+      const rows = [...document.querySelectorAll("#frontier-rail > button")];
+      return {
+        core: Math.hypot(
+          core.left + core.width / 2 - cx,
+          core.top + core.height / 2 - cy,
+        ),
+        beam: radar.style.getPropertyValue("--pj-beam"),
+        sweep: getComputedStyle(radar.querySelector(".pj-radar-sweep")!)
+          .animationName,
+        nodes: [...radar.querySelectorAll<HTMLElement>(".reactor-node")].map(
+          (node, i) => {
+            const at = node.getBoundingClientRect();
+            const label = node.querySelector("span")!;
+            const row = rows[i];
+            return {
+              id: node.dataset.frontierSelect,
+              rowId: row?.getAttribute("data-frontier-select"),
+              name: label.textContent,
+              rowName: row?.querySelector("b")?.textContent,
+              status: getComputedStyle(label, "::after").content,
+              rowStatus: row?.querySelector("small")?.textContent,
+              evidence: node.dataset.evidence,
+              rowEvidence: row?.getAttribute("data-evidence"),
+              x: at.left + at.width / 2 - cx,
+              y: at.top + at.height / 2 - cy,
+              named: getComputedStyle(label).opacity === "1",
+              selected: node.classList.contains("selected"),
+            };
+          },
+        ),
+      };
+    });
+  const rest = await read();
+  // Each node is the rail's release in the same place, named in full with
+  // what the snapshot holds for it.
+  for (const node of rest.nodes) {
+    expect(node.id).toBe(node.rowId);
+    expect(node.name).toBe(node.rowName);
+    expect(node.status).toBe(JSON.stringify(` · ${node.rowStatus}`));
+    expect(node.evidence).toBe(node.rowEvidence);
+  }
+  expect(rest.nodes.filter((node) => node.evidence === "cells").length).toBeGreaterThan(0);
+  // One ring, clockwise from the top in the rail's order, around a centred
+  // core (which the reference's reduced-motion rule used to displace).
+  const radius = Math.hypot(rest.nodes[0].x, rest.nodes[0].y);
+  rest.nodes.forEach((node, i) => {
+    expect(Math.hypot(node.x, node.y)).toBeCloseTo(radius, 0);
+    const angle = ((Math.atan2(node.x, -node.y) * 180) / Math.PI + 360) % 360;
+    expect(Math.abs(((angle - i * 45 + 540) % 360) - 180)).toBeLessThan(2);
+  });
+  expect(rest.core).toBeLessThan(1);
+  // Its centre counts the whole registry, as the Field essay says.
+  await expect(frame.locator("#frontier-reactor-core b")).toHaveText(
+    (await frame.locator("#frontier-count").textContent())!.trim(),
+  );
+  // Without motion there is no sweep; the selected release alone is named,
+  // and the beam points at it.
+  expect(rest.sweep).toBe("none");
+  const selected = rest.nodes.findIndex((node) => node.selected);
+  expect(rest.nodes.map((node) => node.named)).toEqual(
+    rest.nodes.map((_, i) => i === selected),
+  );
+  expect(turn(rest.beam)).toBe(selected * 45);
+
+  // Pointing at a rail row names its release on the radar instead.
+  await frame.locator("#frontier-rail > button").nth(6).hover();
+  await expect(frame.locator(".reactor-node").nth(6)).toHaveClass(/pj-hot/);
+  const hovered = await read();
+  expect(hovered.nodes.map((node) => node.named)).toEqual(
+    hovered.nodes.map((_, i) => i === 6),
+  );
+  expect(turn(hovered.beam)).toBe(270);
+  // Selecting on the radar selects the same release in the rail.
+  await frame.locator(".reactor-node").nth(7).click();
+  await frame.locator(".hero-title").hover();
+  await expect(frame.locator("#frontier-rail > button").nth(7)).toHaveClass(/selected/);
+  expect(turn((await read()).beam)).toBe(315);
+});
+
+test("the radar's sweep pings each release as it passes, and the rail's highlight follows the selection", async ({
+  page,
+}) => {
+  const frame = await home(page, { reduce: false });
+  await expect(frame.locator("body")).toHaveAttribute("data-pj-motion", "on");
+  const timing = () =>
+    frame.evaluate(async () => {
+      const radar = document.querySelector("#frontier-reactor")!;
+      await Promise.all(radar.getAnimations({ subtree: true }).map((run) => run.ready));
+      const named = (run: Animation, name: string) =>
+        (run as CSSAnimation).animationName === name;
+      const sweep = radar
+        .querySelector(".pj-radar-sweep")!
+        .getAnimations()
+        .find((run) => named(run, "pj-sweep"))!;
+      const { duration, iterations } = sweep.effect!.getTiming();
+      return {
+        duration,
+        iterations,
+        pings: [...radar.querySelectorAll(".reactor-node")].map((node) => {
+          const ping = node
+            .getAnimations({ subtree: true })
+            .find((run) => named(run, "pj-ping"))!;
+          return {
+            lag: Math.abs(Number(ping.startTime) - Number(sweep.startTime)),
+            at: Number(ping.effect!.getTiming().delay) / Number(duration),
+          };
+        }),
+      };
+    });
+  // The sweep circles for good; the ping of the release at 1/8 of the turn
+  // flashes 1/8 of a period after the sweep sets out, and so on round.
+  const first = await timing();
+  expect(first.iterations).toBe(Infinity);
+  expect(first.pings.map((ping) => ping.at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 8));
+  for (const ping of first.pings) expect(ping.lag).toBeLessThan(1);
+  // The story redraws the nodes on a new selection; their pings keep time.
+  await frame.locator(".reactor-node").nth(3).click();
+  await expect(frame.locator(".reactor-node").nth(3)).toHaveClass(/selected/);
+  for (const ping of (await timing()).pings) expect(ping.lag).toBeLessThan(1);
+  // One highlight comes to rest on the selected row.
+  await expect
+    .poll(() =>
+      frame.evaluate(() => {
+        const rail = document.querySelector<HTMLElement>("#frontier-rail")!;
+        const row = rail.querySelector<HTMLElement>(":scope > button.selected")!;
+        const mark = getComputedStyle(rail, "::before");
+        return [mark.translate, mark.width, mark.height].join(" / ") ===
+          `${row.offsetLeft}px ${row.offsetTop}px / ${row.offsetWidth}px / ${row.offsetHeight}px`;
+      }),
+    )
+    .toBe(true);
+});
+
+test("the field keeps its figures clear of its promise on short screens", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [1280, 720],
+    [1024, 640],
+    [1366, 768],
+  ] as const) {
+    const frame = await home(page, { width, height });
+    const covered = await frame.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>(".hero-stats b")]
+        .filter((figure) => {
+          const box = figure.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            box.left + box.width / 2,
+            box.top + box.height * 0.25,
+          );
+          return !figure.contains(hit);
+        })
+        .map((figure) => figure.textContent),
+    );
+    expect(covered, `${width}×${height}`).toEqual([]);
+    await expect(
+      frame.getByRole("link", { name: "Explore the dashboard" }),
+    ).toBeVisible();
   }
 });
