@@ -645,11 +645,6 @@
     flex-direction: column;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .is-spinning {
-    animation: none;
-  }
-}
 
 /* Source operations stay above the ledger rather than becoming a second landing page. */
 .live-intro {
@@ -1028,4 +1023,205 @@
 
 .live-source-detail code {
   display: block;
+}
+
+/* Motion -----------------------------------------------------------------
+   Motion only, driven by real request and service state. readability.css
+   removes every animation and transition under either reduced-motion
+   source; the words (button names, FETCH IN PROGRESS, the progress count,
+   each row's status) carry the same states without it. */
+
+/* Commands (Taste recipe MOTION-UI-01): idle, requesting, working, done,
+   error. The label and the hit target never change size; only the icon
+   and a thin edge inside the button change. */
+.live-button,
+.live-text-button {
+  position: relative;
+}
+.live-button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+  /* Marching dashes rather than a filling bar: no denominator exists yet,
+     so nothing may look like a fraction. Held still under reduced motion,
+     they still read as busy. */
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 8px,
+    transparent 8px 16px
+  );
+  transition: opacity var(--motion-ack) ease;
+}
+.live-button[data-state="requesting"]::after {
+  opacity: 0.8;
+  animation: live-march 640ms linear infinite;
+}
+@keyframes live-march {
+  to {
+    background-position: 16px 0;
+  }
+}
+/* A command that is busy reads as busy, not as unavailable. */
+:is(.live-button, .live-text-button):is(
+    [data-state="requesting"],
+    [data-state="working"]
+  ):disabled {
+  opacity: 1;
+  cursor: progress;
+}
+/* Finished (reported by the service): one ring settles outward. */
+.live-button[data-state="done"] {
+  animation: live-settle var(--motion-settle) var(--ease-standard);
+}
+@keyframes live-settle {
+  from {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 6px;
+  }
+}
+.live-button[data-state="error"] {
+  border-color: var(--negative);
+}
+.live-button[data-state="error"]:not(.live-primary),
+.live-text-button[data-state="error"] {
+  color: var(--negative);
+}
+/* Start/Stop monitoring share one cell, so the control keeps its width. */
+.live-label-stack {
+  display: inline-grid;
+}
+.live-label-stack > span {
+  grid-area: 1 / 1;
+}
+.live-label-stack > [data-current="false"] {
+  visibility: hidden;
+}
+
+/* Fetch progress (MOTION-UI-03): the count and percentage are the truth;
+   the fill follows them linearly. Without a reported total the track shows
+   travelling stripes instead of a made-up 0%. */
+.live-fetch-progress progress {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 14%, var(--line));
+}
+.live-fetch-progress progress::-webkit-progress-bar {
+  background: transparent;
+}
+.live-fetch-progress progress::-webkit-progress-value {
+  background: var(--accent);
+  transition: width 180ms linear;
+}
+.live-fetch-progress progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.live-fetch-progress progress:indeterminate {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      var(--accent) 0 6px,
+      transparent 6px 12px
+    ),
+    color-mix(in srgb, var(--accent) 14%, var(--line));
+  background-size:
+    17px 100%,
+    auto;
+  animation: live-march-x 700ms linear infinite;
+}
+.live-fetch-progress progress:indeterminate::-webkit-progress-bar {
+  background: transparent;
+}
+@keyframes live-march-x {
+  to {
+    background-position:
+      17px 0,
+      0 0;
+  }
+}
+/* The global reduced-motion rule does not reach the progress value's own
+   pseudo-element, so the fill snaps here too. */
+@media (prefers-reduced-motion: reduce) {
+  .live-fetch-progress progress::-webkit-progress-value {
+    transition: none;
+  }
+}
+:root[data-motion="reduced"]
+  .live-fetch-progress
+  progress::-webkit-progress-value {
+  transition: none;
+}
+
+/* A row whose fetch result or price changed is acknowledged once, by id:
+   a tint in the result's colour that settles away. The status text and
+   values change at once; the tint only says where. */
+.live-source-row,
+.live-price-row {
+  position: relative;
+  isolation: isolate;
+}
+.live-row-ack {
+  --row-ack: var(--accent);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--row-ack) 13%, transparent);
+  box-shadow: inset 3px 0 0 var(--row-ack);
+  animation: live-row-ack 1100ms var(--ease-standard);
+}
+.live-row-ack[data-tone="changed"] {
+  --row-ack: var(--warning);
+}
+.live-row-ack[data-tone="error"] {
+  --row-ack: var(--negative);
+}
+@keyframes live-row-ack {
+  from,
+  25% {
+    opacity: 1;
+  }
+}
+
+/* Rows glide by id when filters or pages change (useKeyedRowFlip). */
+.live-price-list,
+.live-source-list {
+  position: relative;
+}
+
+/* View tabs: one underline slides to the selected view
+   (useSlidingIndicator). Each tab keeps its own underline until the
+   indicator is placed. */
+.live-tabs.has-sliding-indicator::after {
+  background: var(--accent-dark);
+}
+.live-tabs.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  button[aria-selected="true"] {
+  border-bottom-color: transparent;
+}
+
+/* Disclosures open from their own seam: a source's mapping from the row
+   above it, conditions and activity from their summary. */
+.live-source-detail,
+.live-workspace details[open] > :not(summary) {
+  animation: live-disclose var(--motion-disclose) var(--ease-enter) backwards;
+}
+@keyframes live-disclose {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
 }

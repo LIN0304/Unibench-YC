@@ -1,5 +1,11 @@
-import { useId } from "react";
-import { ArrowUpRight, FileText, GitBranch, ListChecks } from "lucide-react";
+import { useId, useRef } from "react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  FileText,
+  GitBranch,
+  ListChecks,
+} from "lucide-react";
 import type {
   Candidate,
   PlanStep,
@@ -9,6 +15,7 @@ import type {
 } from "../../lib/taskPlan";
 import type { ScoreSource } from "../../lib/modelScores";
 import { scoreBenchmarkById } from "../../lib/modelScores";
+import { useSlidingIndicator } from "../../lib/motion";
 import { CompanyMark } from "../CompanyMark";
 
 export type InspectorTab = "step" | "routing" | "evidence";
@@ -45,6 +52,12 @@ export function MissionInspector({
   onCandidate: (id: string) => void;
 }) {
   const scope = useId();
+  const tabList = useRef<HTMLDivElement>(null);
+  // One underline slides between the inspector views.
+  useSlidingIndicator(tabList, '[aria-selected="true"]', tab);
+  // The same lineage the graph highlights, in words: what this step waits
+  // on (Depends on) and what waits on it (Unblocks).
+  const dependents = plan.steps.filter((s) => s.dependsOn.includes(step.id));
   const tabs: { id: InspectorTab; label: string; icon: typeof ListChecks }[] = [
     { id: "step", label: "Step", icon: ListChecks },
     { id: "routing", label: "Routing", icon: GitBranch },
@@ -61,9 +74,11 @@ export function MissionInspector({
         <h3>{step.title}</h3>
       </header>
       <div
-        className="inspector-tabs"
+        className="inspector-tabs has-sliding-indicator"
+        data-indicator-style="underline"
         role="tablist"
         aria-label="Mission inspector views"
+        ref={tabList}
       >
         {tabs.map(({ id, label, icon: Icon }, index) => (
           <button
@@ -133,6 +148,23 @@ export function MissionInspector({
                     </button>
                   ))
                 : "Entry point · no dependencies"}
+            </dd>
+          </div>
+          <div>
+            <dt>Unblocks</dt>
+            <dd>
+              {dependents.length
+                ? dependents.map((dependent) => (
+                    <button
+                      className="dependency-link"
+                      key={dependent.id}
+                      onClick={() => onStep(dependent.id)}
+                    >
+                      {dependent.title}
+                      <ArrowDownRight size={12} />
+                    </button>
+                  ))
+                : "Final step · nothing depends on it"}
             </dd>
           </div>
           <div>

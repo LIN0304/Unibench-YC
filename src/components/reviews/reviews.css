@@ -928,12 +928,6 @@
     padding: 18px 14px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .review-workspace * {
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
 .rv-method {
   border-bottom: 1px solid var(--rv-line);
   padding: 9px 28px;
@@ -1338,5 +1332,71 @@
 @media (max-width: 600px) {
   .review-workspace :is(input, select, textarea) {
     font-size: 16px;
+  }
+}
+
+/* Motion -----------------------------------------------------------------
+   Motion only: readability.css removes every animation and transition
+   under either reduced-motion source (the system preference or the Motion
+   switch), and each state below reads the same without it. */
+
+/* Records glide by id when filters or pages change (useKeyedRowFlip);
+   they measure their place against the list itself. */
+.rv-records {
+  position: relative;
+}
+
+/* Dossier tabs: one slab slides to the selected tab (useSlidingIndicator)
+   instead of each tab lighting up on its own. Until it is placed, the
+   selected tab keeps its own fill and underline. */
+.rv-tabs.has-sliding-indicator::after {
+  border-radius: 0;
+  background: var(--rv-surface);
+  box-shadow: inset 0 -2px 0 var(--rv-accent);
+}
+.rv-tabs.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  button[aria-selected="true"] {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+/* Featured trails: the accent fill slides from one trail to the next; the
+   chosen trail's border marks the destination at once and its label fades
+   to the fill's text colour over the same travel. */
+.rv-featured.has-sliding-indicator::after {
+  border-radius: 0;
+  background: var(--rv-accent);
+}
+.rv-featured.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  button[aria-pressed="true"] {
+  background: transparent;
+}
+.rv-featured.has-sliding-indicator[data-indicator="ready"] button {
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color var(--motion-continuity) var(--ease-standard);
+}
+
+/* Disclosure opens from its own summary: the revealed proof settles down
+   out of the seam it was folded into. */
+.review-workspace details[open] > :not(summary) {
+  animation: rv-disclose var(--motion-disclose) var(--ease-enter) backwards;
+}
+/* A new advisory result or check arrives below the action that asked for
+   it; it is complete and announced at once, only its arrival moves. */
+.rv-plan-result {
+  animation: rv-disclose var(--motion-disclose) var(--ease-enter) backwards;
+}
+@keyframes rv-disclose {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
   }
 }

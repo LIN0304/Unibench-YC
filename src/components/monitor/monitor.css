@@ -420,7 +420,13 @@
   height: 2px;
   background: var(--mn-accent);
   transform-origin: left;
-  transition: transform 0.35s;
+  /* Simulated ticks are exact progress: linear, no overshoot
+     (Taste recipe MOTION-UI-03). */
+  transition: transform 180ms linear;
+}
+/* A reset or retry is a new attempt, not progress running backwards. */
+.dag-node.queued .dag-node-progress {
+  transition: none;
 }
 .dag-node.failed .dag-node-progress {
   background: var(--negative);
@@ -985,6 +991,10 @@
   display: flex;
   gap: 8px;
 }
+.setup-routing-options {
+  display: flex;
+  gap: 8px;
+}
 .setup-routing-mode legend {
   font-size: 12px;
   color: var(--mn-dim);
@@ -1064,15 +1074,6 @@
 @keyframes dag-packet-flow {
   to {
     stroke-dashoffset: -64;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .agent-monitor *,
-  .agent-monitor *:before,
-  .agent-monitor *:after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
   }
 }
 @media (max-width: 1100px) {
@@ -1282,5 +1283,173 @@
   .candidate-row-values {
     justify-content: flex-start;
     gap: 24px;
+  }
+}
+
+/* Motion -----------------------------------------------------------------
+   Motion only. readability.css removes every animation and transition
+   under either reduced-motion source (system preference or the Motion
+   switch); every state below is then shown still, with the same classes,
+   words and the inspector's Depends on / Unblocks lineage. */
+
+/* Selection lineage (Taste recipe MOTION-DIAGRAM-01). The selected step's
+   declared dependencies and dependents are drawn bold in their own state
+   colour; everything else steps back. A selection highlight, not traffic:
+   nothing new moves along these edges. */
+.dag-edge > path {
+  transition:
+    opacity var(--motion-disclose) var(--ease-standard),
+    stroke var(--motion-disclose) ease;
+}
+.dag-edge.is-dimmed > path {
+  opacity: 0.4;
+}
+.dag-lineage-edge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--mn-text) 62%, transparent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  pointer-events: none;
+  /* Drawn along the edge's own direction, from the dependency to the step
+     that waits on it: upstream edges arrive, downstream edges leave. */
+  animation: dag-lineage-draw 160ms var(--ease-standard) backwards;
+}
+.dag-lineage-edge.is-downstream {
+  animation-delay: 100ms;
+}
+.dag-lineage.is-initial > .dag-lineage-edge {
+  animation-delay: 900ms;
+}
+.dag-lineage-edge.running,
+.dag-lineage-edge.succeeded {
+  stroke: var(--mn-accent);
+}
+.dag-lineage-edge.failed,
+.dag-lineage-edge.blocked {
+  stroke: var(--negative);
+}
+@keyframes dag-lineage-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+/* Linked steps get a hairline ring; the rest dim slightly. The ring uses
+   outline, so it never competes with the focus ring or the running glow. */
+.dag-node {
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    outline-color var(--motion-disclose) ease;
+}
+.dag-node:is(.is-upstream, .is-downstream) {
+  outline: 1px solid var(--accent-hairline);
+  outline-offset: 2px;
+}
+/* Stepping back never costs text contrast: unrelated steps lose their
+   lift (and a waiting step its strong border), not their legibility. */
+.dag-node.is-dimmed:not(:hover, :focus-visible) {
+  box-shadow: none;
+}
+.dag-node.is-dimmed.queued:not(:hover, :focus-visible) {
+  border-color: var(--line);
+}
+.graph-legend .legend-lineage {
+  width: 12px;
+  height: 0;
+  border: 0;
+  border-top: 2px solid color-mix(in srgb, var(--mn-text) 62%, transparent);
+  border-radius: 0;
+}
+
+/* Running work only moves while the simulation advances. Paused, failed,
+   offscreen or in a hidden tab, the dashes hold still and the running
+   step stops glowing; its state stays in words and colour. */
+.agent-monitor[data-running="false"] .dag-edge.running > path {
+  animation-play-state: paused;
+}
+.agent-monitor[data-running="false"] .dag-node.running {
+  animation: none;
+}
+
+/* A step that completes acknowledges it once: its check settles in. The
+   icon carries no value, so it may overshoot a little. */
+.dag-node.succeeded .dag-node-index svg {
+  animation: dag-check var(--motion-continuity) var(--ease-spring) backwards;
+}
+@keyframes dag-check {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+.mission-progress i {
+  transition: background-color var(--motion-ack) ease;
+}
+
+/* Capability / Value and the setup's routing lens: one pill slides to the
+   chosen mode (useSlidingIndicator). Each button keeps its own fill until
+   the pill is placed. */
+.routing-modes.has-sliding-indicator::after {
+  border-radius: 3px;
+  background: var(--accent-soft);
+}
+.setup-routing-options.has-sliding-indicator::after {
+  border-radius: 4px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--mn-accent);
+}
+.routing-modes.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  button[aria-pressed="true"],
+.setup-routing-options.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  button[aria-pressed="true"] {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Inspector views: one underline slides to the open view. */
+.inspector-tabs.has-sliding-indicator::after {
+  background: var(--mn-accent);
+}
+.inspector-tabs.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  button[aria-selected="true"] {
+  border-bottom-color: transparent;
+}
+
+/* Disclosures open from their own summary. */
+:is(.agent-monitor, .monitor-dialog) details[open] > :not(summary) {
+  animation: mn-disclose var(--motion-disclose) var(--ease-enter) backwards;
+}
+@keyframes mn-disclose {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+/* On phones the step sheet rises from the bottom edge it is attached to. */
+@media (max-width: 650px) {
+  .agent-monitor .mission-detail-sheet[open] {
+    animation: mn-sheet-in var(--motion-continuity) var(--ease-enter);
+  }
+}
+@keyframes mn-sheet-in {
+  from {
+    translate: 0 48px;
+    opacity: 0.4;
   }
 }

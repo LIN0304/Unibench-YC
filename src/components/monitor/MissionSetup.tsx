@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Sparkles } from "lucide-react";
 import type { FrontierModel, ScoreSource } from "../../lib/modelScores";
 import type {
@@ -7,6 +8,7 @@ import type {
   Workload,
 } from "../../lib/taskPlan";
 import { SKILL_LABELS } from "../../lib/taskPlan";
+import { useSlidingIndicator } from "../../lib/motion";
 import { CompanyMark } from "../CompanyMark";
 import { MonitorDialog } from "./MonitorDialog";
 
@@ -52,6 +54,9 @@ export function MissionSetup({
   playing: boolean;
 }) {
   const value = (raw: string) => (raw.trim() === "" ? null : Number(raw));
+  const lens = useRef<HTMLDivElement>(null);
+  // The routing lens uses the same sliding pill as the command bar.
+  useSlidingIndicator(lens, '[aria-pressed="true"]', `${panel}:${mode}`);
   return (
     <MonitorDialog
       open={panel !== null}
@@ -106,16 +111,23 @@ export function MissionSetup({
             </label>
             <fieldset className="setup-routing-mode">
               <legend>Routing lens</legend>
-              {(["capability", "value"] as const).map((item) => (
-                <button
-                  key={item}
-                  aria-pressed={mode === item}
-                  disabled={locked}
-                  onClick={() => onMode(item)}
-                >
-                  {item === "capability" ? "Capability" : "Value"}
-                </button>
-              ))}
+              {/* The pill measures against this row: a fieldset's legend
+                  would offset it. */}
+              <div
+                className="setup-routing-options has-sliding-indicator"
+                ref={lens}
+              >
+                {(["capability", "value"] as const).map((item) => (
+                  <button
+                    key={item}
+                    aria-pressed={mode === item}
+                    disabled={locked}
+                    onClick={() => onMode(item)}
+                  >
+                    {item === "capability" ? "Capability" : "Value"}
+                  </button>
+                ))}
+              </div>
             </fieldset>
             <p className="monitor-fine">
               atlas-skills/1.0 expands this goal into an explicit local

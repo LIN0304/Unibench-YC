@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   ArrowDownToLine,
@@ -6,13 +6,16 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  CircleAlert,
   Database,
   Radio,
   RefreshCw,
   Search,
 } from "lucide-react";
 import { CountValue } from "../CountValue";
+import { useKeyedRowFlip } from "../reviews/useKeyedRowFlip";
 import { benchmarks, downloadFile, safeUrl } from "../../lib/catalog";
+import { useSlidingIndicator } from "../../lib/motion";
 import { liveRequest, priceLabel, sourceTime } from "../../lib/liveSources";
 import type {
   LiveSource,
@@ -43,6 +46,51 @@ const scopeNames: Record<string, string> = {
   review: "External benchmark reviews",
   research: "Research source checks",
 };
+/*
+ * A fetch or monitoring command has one of these states, and only a real
+ * request or the service's own report moves it (Taste recipe MOTION-UI-01):
+ * idle; requesting while its request is in flight (no denominator yet);
+ * working while the service reports the fetch running; done for a short
+ * acknowledgement once the service reports it finished; error when the
+ * request failed, until the next try.
+ */
+type CommandState = "idle" | "requesting" | "working" | "done" | "error";
+const busy = (state: CommandState) =>
+  state === "requesting" || state === "working";
+/** The command a request belongs to: the scope fetch, one source, monitoring. */
+type CommandTarget = "all" | "monitor" | `source:${string}`;
+/** A row's result status after a fetch; "checking" is not a result yet. */
+const settledStatus = new Set([
+  "changed",
+  "unchanged",
+  "error",
+  "ok",
+  "fetched",
+]);
+const ackTone = (status: string) =>
+  status === "error" ? "error" : status === "changed" ? "changed" : "ok";
+type RowAck = { token: number; tone: string };
+/** What a reader compares in a price row: its rates and evidence state. */
+const priceSignature = (entry: ModelPrice) =>
+  JSON.stringify([
+    entry.input,
+    entry.cachedInput,
+    entry.output,
+    entry.priceStatus,
+    Boolean(entry.stale || entry.freshness?.status === "stale"),
+    entry.tiers?.map((tier) => [tier.input, tier.cachedInput, tier.output]),
+  ]);
+
+/**
+ * A brief highlight that settles. Give it `key={ack.token}` so each new
+ * result remounts it and plays it once; the row itself never remounts.
+ */
+function RowAck({ ack }: { ack?: RowAck }) {
+  return ack ? (
+    <span className="live-row-ack" data-tone={ack.tone} aria-hidden="true" />
+  ) : null;
+}
+
 const statusLabel: Record<string, string> = {
   pending: "Not fetched",
   unchecked: "Not fetched",
@@ -54,7 +102,7 @@ const statusLabel: Record<string, string> = {
   error: "Fetch failed",
 };
 
-function PriceRow({ entry }: { entry: ModelPrice }) {
+function PriceRow({ entry, ack }: { entry: ModelPrice; ack?: RowAck }) {
   const [tierId, setTierId] = useState("");
   const selectedTier = entry.tiers?.find((tier) => tier.id === tierId);
   const price = selectedTier || entry;
@@ -78,7 +126,12 @@ function PriceRow({ entry }: { entry: ModelPrice }) {
   const cell = (value: number | null) =>
     value == null ? missing : priceLabel(value, price.currency);
   return (
-    <article className="live-price-row" data-price-model={entry.modelId}>
+    <article
+      className="live-price-row"
+      data-price-model={entry.modelId}
+      data-row-key={entry.modelId}
+    >
+      <RowAck ack={ack} key={ack?.token} />
       <div className="live-price-identity">
         <span>{entry.provider}</span>
         <h3>{entry.modelName}</h3>
@@ -196,6 +249,40 @@ function PriceRow({ entry }: { entry: ModelPrice }) {
   );
 }
 
+function SourceFetchButton({
+  name,
+  state,
+  disabled,
+  onFetch,
+}: {
+  name: string;
+  state: CommandState;
+  disabled: boolean;
+  onFetch: () => void;
+}) {
+  return (
+    <button
+      className="live-text-button"
+      data-state={state}
+      aria-busy={busy(state)}
+      disabled={disabled}
+      aria-label={`Fetch ${name}`}
+      onClick={onFetch}
+    >
+      {state === "error" ? (
+        <CircleAlert size={13} aria-hidden="true" />
+      ) : (
+        <RefreshCw
+          size={13}
+          aria-hidden="true"
+          className={busy(state) ? "is-spinning" : ""}
+        />
+      )}
+      Fetch source
+    </button>
+  );
+}
+
 export function LiveSources() {
   const [priceModelId, setPriceModelId] = useState(
     () => new URLSearchParams(location.search).get("priceModel") || "",
@@ -216,7 +303,30 @@ export function LiveSources() {
   const [online, setOnline] = useState(false);
   const [error, setError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
-  const [pending, setPending] = useState(false);
+  // The command whose request is in flight, the one whose last request
+  // failed, and a short "finished" acknowledgement once the service
+  // reports the fetch it accepted as done.
+  const [request, setRequest] = useState<CommandTarget | null>(null);
+  const [failedCommand, setFailedCommand] = useState<CommandTarget | null>(
+    null,
+  );
+  const [finished, setFinished] = useState<CommandTarget | null>(null);
+  const awaiting = useRef<{ target: CommandTarget; after: number } | null>(
+    null,
+  );
+  // When the view on screen was requested; an older response that arrives
+  // late never replaces a newer one.
+  const viewStamp = useRef(0);
+  const pending = request !== null;
+  // Rows whose fetch result changed since the last poll, by source id.
+  const [acks, setAcks] = useState<Record<string, RowAck>>({});
+  const results = useRef(new Map<string, string>());
+  const [priceAcks, setPriceAcks] = useState<Record<string, RowAck>>({});
+  const priceResults = useRef(new Map<string, string>());
+  const ackCount = useRef(0);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const priceListRef = useRef<HTMLDivElement>(null);
+  const sourceListRef = useRef<HTMLDivElement>(null);
   const [scope, setScope] = useState("all");
   const [intervalSeconds, setIntervalSeconds] = useState(900);
   const [kind, setKind] = useState(() => {
@@ -275,6 +385,7 @@ export function LiveSources() {
         if (kind) params.set("kind", kind === "price" ? "pricing" : kind);
         if (query.trim()) params.set("query", query.trim());
       }
+      const sentAt = performance.now();
       const result = await Promise.allSettled([
         liveRequest<LiveStatus>("status", { signal }),
         liveSourceId && !requestedSource
@@ -285,7 +396,8 @@ export function LiveSources() {
             ),
         liveRequest<PricingSnapshot>("prices", { signal }),
       ]);
-      if (signal?.aborted) return;
+      if (signal?.aborted || sentAt < viewStamp.current) return;
+      viewStamp.current = sentAt;
       if (result[0].status === "fulfilled") {
         const next = result[0].value;
         setStatus(next);
@@ -337,24 +449,140 @@ export function LiveSources() {
     path: "refresh" | "monitor",
     body: Record<string, unknown>,
     message: string,
+    target: CommandTarget,
   ) => {
-    setPending(true);
+    setRequest(target);
+    setFailedCommand(null);
+    setFinished(null);
     setError("");
     setActionMessage("");
     try {
       await liveRequest(path, { method: "POST", body: JSON.stringify(body) });
       setActionMessage(message);
+      // A fetch is only finished when the service says so, not when it
+      // accepts the request.
+      if (path === "refresh")
+        awaiting.current = { target, after: performance.now() };
       await refreshView();
     } catch (reason) {
+      awaiting.current = null;
+      setFailedCommand(target);
       setError(
         reason instanceof Error
           ? reason.message
           : "The request could not be completed.",
       );
     } finally {
-      setPending(false);
+      setRequest(null);
     }
   };
+
+  // Completion comes from the service's own report: once an accepted fetch
+  // is no longer running, acknowledge it once and say so in words.
+  useEffect(() => {
+    const accepted = awaiting.current;
+    if (
+      !accepted ||
+      request ||
+      !status ||
+      status.refresh.running ||
+      viewStamp.current < accepted.after
+    )
+      return;
+    awaiting.current = null;
+    setFinished(accepted.target);
+    setActionMessage(
+      "Fetch finished. Each source row shows its latest result.",
+    );
+  }, [status, request]);
+  // The acknowledgement is presentation: it settles back to idle.
+  useEffect(() => {
+    if (!finished) return;
+    const timer = window.setTimeout(() => setFinished(null), 1400);
+    return () => window.clearTimeout(timer);
+  }, [finished]);
+
+  // Acknowledge a row once when its fetch result changes between polls
+  // (a new status or a new check time). Rows are matched by source id, and
+  // rows that were not on the previous page or result set never flash.
+  useEffect(() => {
+    const previous = results.current;
+    const next = new Map(
+      sources.map((source) => [
+        source.id,
+        `${source.state.status}|${source.state.checkedAt ?? ""}`,
+      ]),
+    );
+    results.current = next;
+    const changedRows = sources.filter((source) => {
+      const before = previous.get(source.id);
+      return (
+        before !== undefined &&
+        before !== next.get(source.id) &&
+        settledStatus.has(source.state.status)
+      );
+    });
+    setAcks((current) => {
+      const kept = Object.fromEntries(
+        Object.entries(current).filter(([id]) => next.has(id)),
+      );
+      if (
+        !changedRows.length &&
+        Object.keys(kept).length === Object.keys(current).length
+      )
+        return current;
+      for (const source of changedRows)
+        kept[source.id] = {
+          token: ++ackCount.current,
+          tone: ackTone(source.state.status),
+        };
+      return kept;
+    });
+  }, [sources]);
+
+  // The same acknowledgement for a price row whose rates or evidence state
+  // changed between two reports from the service. The bundled snapshot is
+  // only a starting point, so replacing it on load never flashes.
+  useEffect(() => {
+    if (!pricing || pricing === initialPricing) return;
+    const previous = priceResults.current;
+    const next = new Map(
+      pricing.models.map((entry) => [entry.modelId, priceSignature(entry)]),
+    );
+    priceResults.current = next;
+    const changedRows = pricing.models.filter(
+      (entry) =>
+        previous.has(entry.modelId) &&
+        previous.get(entry.modelId) !== next.get(entry.modelId),
+    );
+    if (!changedRows.length) return;
+    setPriceAcks((current) => {
+      const kept = { ...current };
+      for (const entry of changedRows)
+        kept[entry.modelId] = {
+          token: ++ackCount.current,
+          tone:
+            entry.stale || entry.freshness?.status === "stale"
+              ? "error"
+              : "changed",
+        };
+      return kept;
+    });
+  }, [pricing]);
+
+  const commandState = (
+    target: CommandTarget,
+    working: boolean,
+  ): CommandState =>
+    request === target
+      ? "requesting"
+      : working
+        ? "working"
+        : failedCommand === target
+          ? "error"
+          : finished === target
+            ? "done"
+            : "idle";
   const prices = useMemo(
     () =>
       (pricing?.models || []).filter(
@@ -375,9 +603,22 @@ export function LiveSources() {
   const changed = status?.counts.changed ?? 0;
   const failed = status?.counts.errors ?? status?.counts.error ?? 0;
   const count = status?.counts.total ?? status?.counts.sources ?? 0;
-  const percent = status?.refresh.total
-    ? Math.round((100 * status.refresh.completed) / status.refresh.total)
-    : 0;
+  // Progress is only a fraction when the service reports a denominator;
+  // otherwise it is indeterminate, never a made-up 0% (MOTION-UI-03).
+  const refreshTotal = status?.refresh.total ?? 0;
+  const refreshDone = Math.min(status?.refresh.completed ?? 0, refreshTotal);
+  const percent = refreshTotal
+    ? Math.round((100 * refreshDone) / refreshTotal)
+    : null;
+  const refreshing = Boolean(status?.refresh.running);
+  const fetchState = commandState("all", refreshing);
+  const monitorState = commandState("monitor", false);
+  const monitorLabels = ["Start monitoring", "Stop monitoring"];
+  const monitorLabel = monitorLabels[status?.monitor.enabled ? 1 : 0];
+  useSlidingIndicator(tabsRef, '[aria-selected="true"]', tab);
+  // Filters and pages keep each row's identity (keyed by model or source id).
+  useKeyedRowFlip(priceListRef, prices.map((entry) => entry.modelId).join("|"));
+  useKeyedRowFlip(sourceListRef, sources.map((source) => source.id).join("|"));
 
   return (
     <div
@@ -448,19 +689,27 @@ export function LiveSources() {
           </label>
           <button
             className="live-button live-primary"
-            disabled={!online || pending || status?.refresh.running}
+            data-state={fetchState}
+            aria-busy={busy(fetchState)}
+            disabled={!online || pending || refreshing}
             onClick={() =>
               void mutate(
                 "refresh",
                 { scope },
                 `Fetch requested for ${scopeNames[scope].toLowerCase()}. Progress and source results update below.`,
+                "all",
               )
             }
           >
-            <RefreshCw
-              size={17}
-              className={status?.refresh.running ? "is-spinning" : ""}
-            />
+            {fetchState === "error" ? (
+              <CircleAlert size={17} aria-hidden="true" />
+            ) : (
+              <RefreshCw
+                size={17}
+                aria-hidden="true"
+                className={busy(fetchState) ? "is-spinning" : ""}
+              />
+            )}
             Fetch now
           </button>
           <label>
@@ -480,6 +729,8 @@ export function LiveSources() {
           </label>
           <button
             className="live-button"
+            data-state={monitorState}
+            aria-busy={busy(monitorState)}
             disabled={!online || pending}
             aria-pressed={Boolean(status?.monitor.enabled)}
             onClick={() =>
@@ -489,11 +740,28 @@ export function LiveSources() {
                 status?.monitor.enabled
                   ? "Monitoring stopped."
                   : `Monitoring ${scopeNames[scope].toLowerCase()}.`,
+                "monitor",
               )
             }
           >
-            <Activity size={17} />
-            {status?.monitor.enabled ? "Stop monitoring" : "Start monitoring"}
+            {monitorState === "error" ? (
+              <CircleAlert size={17} aria-hidden="true" />
+            ) : (
+              <Activity size={17} aria-hidden="true" />
+            )}
+            {/* Both labels share one cell so switching never resizes the
+                control; only the visible one is part of its name. */}
+            <span className="live-label-stack">
+              {monitorLabels.map((label) => (
+                <span
+                  key={label}
+                  aria-hidden={label === monitorLabel ? undefined : true}
+                  data-current={label === monitorLabel}
+                >
+                  {label}
+                </span>
+              ))}
+            </span>
           </button>
         </div>
         <p className="live-note">
@@ -509,14 +777,23 @@ export function LiveSources() {
           </p>
         )}
         {status?.refresh.running && (
-          <div className="live-fetch-progress">
-            <progress
-              aria-label="Source fetch progress"
-              value={status.refresh.completed}
-              max={status.refresh.total || 1}
-            />
+          <div
+            className="live-fetch-progress"
+            data-progress={percent === null ? "indeterminate" : "determinate"}
+          >
+            {percent === null ? (
+              <progress aria-label="Source fetch progress" />
+            ) : (
+              <progress
+                aria-label="Source fetch progress"
+                value={refreshDone}
+                max={refreshTotal}
+              />
+            )}
             <span>
-              {status.refresh.completed} / {status.refresh.total} · {percent}%
+              {percent === null
+                ? "Fetching · total not reported yet"
+                : `${refreshDone} / ${refreshTotal} · ${percent}%`}
             </span>
           </div>
         )}
@@ -550,7 +827,13 @@ export function LiveSources() {
           </div>
         ))}
       </div>
-      <div className="live-tabs" role="tablist" aria-label="Live data views">
+      <div
+        className="live-tabs has-sliding-indicator"
+        data-indicator-style="underline"
+        role="tablist"
+        aria-label="Live data views"
+        ref={tabsRef}
+      >
         <button
           role="tab"
           aria-selected={tab === "pricing"}
@@ -682,9 +965,13 @@ export function LiveSources() {
             </button>
           )}
         </div>
-        <div className="live-price-list">
+        <div className="live-price-list" ref={priceListRef}>
           {prices.map((entry) => (
-            <PriceRow entry={entry} key={entry.modelId} />
+            <PriceRow
+              entry={entry}
+              key={entry.modelId}
+              ack={priceAcks[entry.modelId]}
+            />
           ))}
         </div>
         {!prices.length && (
@@ -810,13 +1097,15 @@ export function LiveSources() {
             </select>
           </label>
         </div>
-        <div className="live-source-list">
+        <div className="live-source-list" ref={sourceListRef}>
           {sources.map((source) => (
             <article
               className="live-source-row"
               key={source.id}
               data-source-id={source.id}
+              data-row-key={source.id}
             >
+              <RowAck ack={acks[source.id]} key={acks[source.id]?.token} />
               <div className="live-source-main">
                 <span className="live-source-kind">{source.kind}</span>
                 <div>
@@ -859,21 +1148,22 @@ export function LiveSources() {
                     ? "Close evidence"
                     : "Inspect mapping"}
                 </button>
-                <button
-                  className="live-text-button"
-                  disabled={!online || pending || status?.refresh.running}
-                  aria-label={`Fetch ${source.name}`}
-                  onClick={() =>
+                <SourceFetchButton
+                  name={source.name}
+                  state={commandState(
+                    `source:${source.id}`,
+                    refreshing && source.state.status === "checking",
+                  )}
+                  disabled={!online || pending || refreshing}
+                  onFetch={() =>
                     void mutate(
                       "refresh",
                       { sourceIds: [source.id] },
                       `Fetch requested for ${source.name}. Its source row shows the latest result.`,
+                      `source:${source.id}`,
                     )
                   }
-                >
-                  <RefreshCw size={13} />
-                  Fetch source
-                </button>
+                />
               </div>
               {expanded === source.id && (
                 <div className="live-source-detail">

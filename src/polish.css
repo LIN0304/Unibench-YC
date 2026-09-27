@@ -505,8 +505,9 @@ html {
   animation: none !important;
 }
 
-/* Mission graph: dependencies carrying work show flowing dashes. */
-.dag-edge.running > path {
+/* Mission graph: dependencies carrying work show flowing dashes. The
+   travelling packet (monitor.css) keeps its own single-dash pattern. */
+.dag-edge.running > path:not(.dag-packet) {
   stroke-dasharray: 5 5;
   animation: dash-flow 700ms linear infinite;
 }

@@ -17,6 +17,7 @@ import {
   scoreSources,
 } from "../../lib/modelScores";
 import { downloadFile } from "../../lib/catalog";
+import { useSlidingIndicator } from "../../lib/motion";
 import {
   attemptedScenarioCost,
   advanceRun,
@@ -75,6 +76,9 @@ export default function AgentMonitor() {
   );
   const host = useRef<HTMLDivElement>(null);
   const flightRef = useRef<HTMLElement>(null);
+  const modesRef = useRef<HTMLDivElement>(null);
+  // One pill slides between Capability and Value.
+  useSlidingIndicator(modesRef, '[aria-pressed="true"]', mode);
   const [sceneVisible, setSceneVisible] = useState(true);
   const [pageVisible, setPageVisible] = useState(!document.hidden);
   const previousRun = useRef(run);
@@ -332,9 +336,10 @@ export default function AgentMonitor() {
             <ArrowRight size={14} />
           </button>
           <div
-            className="routing-modes"
+            className="routing-modes has-sliding-indicator"
             role="group"
             aria-label="Mission routing mode"
+            ref={modesRef}
           >
             <button
               aria-pressed={mode === "capability"}

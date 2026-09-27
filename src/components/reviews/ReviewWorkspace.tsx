@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { CountValue } from "../CountValue";
 import { benchmarks, downloadFile, safeUrl } from "../../lib/catalog";
+import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
 import {
   benchmarkReviews,
   catalogIdsForResearchRecord,
@@ -24,6 +25,7 @@ import {
   type ResearchRecord,
 } from "../../lib/benchmarkReviews";
 import sourceRegistry from "../../../data/live/source-registry.json";
+import { motionToken, useKeyedRowFlip } from "./useKeyedRowFlip";
 import "./reviews.css";
 
 const label = (value: string) => {
@@ -610,6 +612,9 @@ function StructuredRecordCheck({ record }: { record: ResearchRecord }) {
 
 export function ReviewWorkspace() {
   const inspectorRef = useRef<HTMLElement>(null);
+  const recordsRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const featuredRef = useRef<HTMLDivElement>(null);
   const revealFrame = useRef<number | null>(null);
   const [selectedId, setSelectedId] = useState(initialRecord);
   const [query, setQuery] = useState(
@@ -688,7 +693,12 @@ export function ReviewWorkspace() {
       if (revealFrame.current !== null)
         window.cancelAnimationFrame(revealFrame.current);
       revealFrame.current = window.requestAnimationFrame(() => {
-        inspectorRef.current?.scrollIntoView({ block: "start" });
+        // On one column the evidence sits below the directory: travel to it
+        // so the reader sees where it came from, unless motion is reduced.
+        inspectorRef.current?.scrollIntoView({
+          block: "start",
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+        });
         inspectorRef.current?.focus({ preventScroll: true });
         revealFrame.current = null;
       });
@@ -759,6 +769,54 @@ export function ReviewWorkspace() {
     safePage * pageSize,
     (safePage + 1) * pageSize,
   );
+  // A filter or page change keeps each record's identity: rows that stay
+  // glide to their new place, arriving rows fade in (Taste: keyed reorder).
+  useKeyedRowFlip(recordsRef, visible.map((record) => record.id).join("|"));
+  // One slab slides between the dossier tabs instead of each tab lighting
+  // up, and one fill between the featured trails when the selection moves
+  // from one to another.
+  useSlidingIndicator(featuredRef, '[aria-pressed="true"]', selectedId);
+  useSlidingIndicator(
+    tabsRef,
+    '[aria-selected="true"]',
+    `${selectedId}:${tab}`,
+  );
+  // Opening another record discloses its dossier from the seam it came
+  // through: the directory's edge on wide screens. On one column the page
+  // already travels down to it, so there it only fades up. The new record
+  // is readable at once; only its arrival moves.
+  const disclosure = useRef<Animation | null>(null);
+  const disclosedId = useRef(selectedId);
+  useLayoutEffect(() => {
+    const panel = inspectorRef.current;
+    if (disclosedId.current === selectedId) return;
+    disclosedId.current = selectedId;
+    // A selection that interrupts a disclosure continues from what is shown
+    // now rather than dipping back (latest selection wins).
+    const shown =
+      panel && disclosure.current?.playState === "running"
+        ? getComputedStyle(panel)
+        : null;
+    const from = {
+      opacity: shown ? shown.opacity : "0.35",
+      transform: shown ? shown.transform : "translateX(-14px)",
+    };
+    disclosure.current?.cancel();
+    disclosure.current = null;
+    if (!panel || prefersReducedMotion() || typeof panel.animate !== "function")
+      return;
+    const wide = window.matchMedia("(min-width: 981px)").matches;
+    disclosure.current = panel.animate(
+      wide
+        ? [from, { opacity: 1, transform: "none" }]
+        : [{ opacity: from.opacity }, { opacity: 1 }],
+      {
+        duration: 240,
+        easing: motionToken("--ease-enter", "cubic-bezier(0.05, 0.7, 0.1, 1)"),
+      },
+    );
+  }, [selectedId]);
+  useEffect(() => () => disclosure.current?.cancel(), []);
   const match = matches.get(selected.id)!;
   const siblings = researchRecords.filter(
     (record) =>
@@ -890,7 +948,11 @@ export function ReviewWorkspace() {
           captured: {methodMetadata.checkedAt.slice(0, 10)} UTC.
         </p>
       </details>
-      <div className="rv-featured" aria-label="Featured research records">
+      <div
+        className="rv-featured has-sliding-indicator"
+        aria-label="Featured research records"
+        ref={featuredRef}
+      >
         {["weirdml-v2", "weirdml-v3", "cua-bench"].map((id) => (
           <button
             key={id}
@@ -1010,7 +1072,7 @@ export function ReviewWorkspace() {
               Clear filters
             </button>
           </div>
-          <div className="rv-records">
+          <div className="rv-records" ref={recordsRef}>
             {visible.map((record) => (
               <button
                 type="button"
@@ -1019,6 +1081,7 @@ export function ReviewWorkspace() {
                 onClick={() => select(record.id)}
                 aria-pressed={record.id === selectedId}
                 data-research-id={record.id}
+                data-row-key={record.id}
               >
                 <span className="rv-record-kind">
                   {label(record.entity_kind)}
@@ -1174,9 +1237,10 @@ export function ReviewWorkspace() {
               </div>
             )}
             <div
-              className="rv-tabs"
+              className="rv-tabs has-sliding-indicator"
               role="tablist"
               aria-label="Research record details"
+              ref={tabsRef}
             >
               {[
                 ["scope", "Review scope"],

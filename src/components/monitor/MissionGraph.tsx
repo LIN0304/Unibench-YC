@@ -32,6 +32,29 @@ export function MissionGraph({
     () => buildMissionLayout(plan.steps, width),
     [plan.steps, width],
   );
+  // The selected step's declared dependencies (upstream) and the steps
+  // that depend on it (downstream). Selecting a step highlights exactly
+  // these edges and dims the rest: a selection, not traffic
+  // (Taste recipe MOTION-DIAGRAM-01).
+  const lineage = useMemo(() => {
+    const direction = (edge: { from: string; to: string }) =>
+      edge.to === selected
+        ? "upstream"
+        : edge.from === selected
+          ? "downstream"
+          : null;
+    const nodes = new Map<string, "upstream" | "downstream">();
+    for (const edge of layout.edges) {
+      const side = direction(edge);
+      if (side) nodes.set(side === "upstream" ? edge.from : edge.to, side);
+    }
+    return { direction, nodes };
+  }, [layout.edges, selected]);
+  // While the plan first draws itself, the first highlight waits for it;
+  // once the reader selects another step, highlights follow at once.
+  const [firstSelection] = useState(selected);
+  const selectionMoved = useRef(false);
+  if (selected !== firstSelection) selectionMoved.current = true;
   return (
     <div
       ref={host}
@@ -70,10 +93,11 @@ export function MissionGraph({
           </defs>
           {layout.edges.map((edge) => {
             const state = run.find((r) => r.id === edge.to)!;
+            const side = lineage.direction(edge);
             return (
               <g
                 key={`${edge.from}-${edge.to}`}
-                className={`dag-edge ${state.status}`}
+                className={`dag-edge ${state.status} ${side ? `is-${side}` : "is-dimmed"}`}
               >
                 <path d={edge.path} markerEnd={`url(#${markerId})`} />
                 {state.status === "running" && (
@@ -82,6 +106,27 @@ export function MissionGraph({
               </g>
             );
           })}
+          {/* The highlight redraws along each linked edge in its own
+              direction, dependency first, whenever the selection changes
+              (the key); it never repeats while the selection stays. */}
+          <g
+            className={`dag-lineage ${selectionMoved.current ? "" : "is-initial"}`}
+            key={selected}
+          >
+            {layout.edges.map((edge) => {
+              const side = lineage.direction(edge);
+              if (!side) return null;
+              const state = run.find((r) => r.id === edge.to)!;
+              return (
+                <path
+                  key={`${edge.from}-${edge.to}`}
+                  className={`dag-lineage-edge ${state.status} is-${side}`}
+                  d={edge.path}
+                  pathLength={1}
+                />
+              );
+            })}
+          </g>
           {!layout.mobile && (
             <text className="dag-completion-label" x="18" y="375">
               VERIFY → HANDOFF
@@ -103,7 +148,7 @@ export function MissionGraph({
           return (
             <button
               key={step.id}
-              className={`dag-node ${state.status} ${selected === step.id ? "selected" : ""}`}
+              className={`dag-node ${state.status} ${selected === step.id ? "selected" : lineage.nodes.has(step.id) ? `is-${lineage.nodes.get(step.id)}` : "is-dimmed"}`}
               style={{
                 left: box.x,
                 top: box.y,
@@ -153,6 +198,10 @@ export function MissionGraph({
         <span>
           <i className="legend-blocked" />
           Blocked
+        </span>
+        <span>
+          <i className="legend-lineage" />
+          Linked to selection
         </span>
         <span>Arrow = dependency</span>
       </div>
