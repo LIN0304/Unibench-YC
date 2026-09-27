@@ -270,6 +270,47 @@ Three new cases in `pulse-chapters.spec.ts` hold the radar to the rail (names, s
 | The new cases against the previous layer | All three fail as they should: no radar, no sweep, and the figures covered at 1280×720. With the ping sync removed a ping lags the sweep by 1,250ms; without the core's `translate` it sits 61px off centre. |
 | Visual review | The radar at 1920, 1600, 1440, 1366×768, 1280×720, 1024, 900, 800, 768 and 761px wide, in both themes and without motion; its arrival, frame by frame; hover, selection and lock-on; the rail's highlight on the home page, in the studio and on a phone; the field at five short sizes. No width overflows the page. |
 
+### Seventh follow-up: every chapter, read in
+
+A second visual pass looked at all eight chapters: on the home page and in the studio, at 1440 and 390px, and in their live states (a simulation run, the spectrum and distribution views, a scenario change). It found three kinds of problem:
+- **Static figures.** The lineage path and the workflow stages sat still. The workflow's only connectors were 12px arrows.
+- **Motion that repeated.** The story redraws a chapter's figure on every change, and the existing arrival motion replayed each time. Every click in the matrix faded the whole table back in. Every re-sort regrew every bar. Every simulation step made all six stage cards blink.
+- **A missing proportion.** The Absence chapter showed 1,664 and 358 but not what share of the 2,022 cells each is. The story says so only in reading mode.
+
+**Design thesis.** Frontier Pulse is an evidence instrument, not a leaderboard. The release radar's sweep becomes the story's way of reading evidence:
+- **Arrival.** When a chapter arrives, an amber edge passes down it once, and the chapter's figure resolves in the order that edge reaches it.
+- **Selection.** A new selection locks on with the radar's contracting ring.
+- **Steady redraws.** A redraw of the same evidence stays still.
+- **Change.** Evidence that changes glides or rolls to its new state.
+- **Values.** Counts count up, but a score's value never animates its size, only its arrival.
+
+The direction is unchanged: graphite, cool white, one amber signal. Everything runs only while the story's motion is on.
+
+Per chapter:
+- **Origins.** The eighteen column guides rise left to right; each report card's share of cells fills in the same order; the selected card locks on.
+- **Absence.** A split bar between the two counts: 82% numeric, 18% nonnumeric, of 2,022 original cells. Its two shares grow towards each other and meet at the split. The share the filter or the pointer sets aside dims.
+- **Context.** The matrix is read column by column. The pointer's row and column light up together, so a cell is read against its own row. The selected cell locks on.
+- **Compare.** Bars are slimmer capsules and grow in row order. A re-sort keeps the bars drawn and glides the rows to their new places. Spectrum marks travel out from the start of the scale to their values.
+- **Lineage.** The trace path draws from the publication to the cell, and each of the four steps lights as the trace arrives.
+- **Workflow.** A track through the stages fills to the furthest stage the simulation has reached, with a token at its head. Selecting a stage to read about it moves nothing. The stage in hand beats while the simulation runs. Otherwise only what a step brings moves: a newly simulated stage draws its check, a gate that has just failed shakes once, and a new trace line slides in.
+- **Scenario.** When an assumption changes, each figure rolls from its old value to its new one, through the studio's own redraws, and the allocation diagram's paths run for three short cycles.
+
+A new `tests/e2e/pulse-motion.spec.ts` covers all of this with the Web Animations API, so it does not depend on timing.
+
+Found while validating, and fixed:
+- **The workflow replayed its news.** A re-read of the diff found that after a failed verification, reading about any other stage shook the failed gate again and slid the last trace line in again. The story redraws every stage and the whole trace on each change. Now only what a step brings is marked fresh: a stage simulated since the last redraw (from the first stage again when a run restarts), a gate that has just failed, and a new trace line. Arriving at the chapter clears the marks, so a failed gate rises with the other stages. A seventh case covers this. It failed on the layer before the fix: the gate still shook and the line still slid in.
+- **A timeline handle that moved.** The general partition failed one Model scores case: a pointer drag on the publication timeline missed its handle. It passed alone, but failed 2 of 9 repeats across three workers, so it was not a one-off. The trace showed the cause. This PR's motion layer gives a block holding a slider a fade-only reveal, but the base stylesheet's generic 14px drop for waiting blocks still applied to it. The timeline waited 14px low and snapped up as it was revealed. A test that measured it inside that window aimed about 1px below the 26px handle. A waiting block that only fades now keeps its place. The third pass above said such blocks "only fade in"; that held only once they had arrived. A new `motion.spec.ts` case checks that the waiting timeline has no offset and does not move when revealed.
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 283 passed across 15 files. |
+| `npm run build` | Passed, including `tsc -b`. The main bundle is `index-BezEkAVN.js`, 1,365 kB. |
+| General partition (3 workers) | **249 of 249 passed in 6.6 minutes** on the final build, including the new `motion.spec.ts` case. An earlier run, before the slider fix, passed 247 of 248; the one failure was the timeline drag described above. |
+| Pulse and homepage partition (1 worker) | **118 of 118 passed in 13.6 minutes** on the final build, with `journal.spec.ts` and all seven `pulse-motion.spec.ts` cases. |
+| The new spec against the previous layer | All seven cases fail. Six fail because the motion is missing. "Without motion the chapters arrive still" fails there only because the workflow run state it waits for is new; it also fails on its own terms when the chapter sweep loses its motion gate. |
+| The timeline drag case, 3 workers | Before the fix, 2 of 9 repeats failed. After it, **18 of 18** passed. |
+| Visual review | All eight chapters settled at 1440 on the home page, and Absence and Workflow in the studio. Arrival films of Context, Compare and Lineage; a re-sort; the spectrum view; a full simulation run; a scenario change. Chapter layout on phones is unchanged: the new track and split bar are desktop-only. |
+
 ## Known limitations
 
 - Read markers and series progress live in this browser's storage only, by design.

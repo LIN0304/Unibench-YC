@@ -716,6 +716,120 @@
     field.addEventListener("focusout", () => point(null));
   }
   markReactor();
+
+  // Workflow: a track runs through the stages and fills to the furthest one
+  // the simulation has reached, with a token at its head; the stage in hand
+  // beats while the simulation runs.
+  const workflow = $("#workflow-graph");
+  let simulated = 0;
+  let blocked = false;
+  let traced = $("#run-events li:last-child")?.textContent || "";
+  function markWorkflow() {
+    if (!workflow) return;
+    const nodes = $$(".workflow-node", workflow);
+    if (nodes.length < 2) return;
+    // The story redraws every stage and the whole trace on each change, even
+    // when a stage is only selected to read about it. Only what the change
+    // brought is fresh: a stage simulated since the last redraw (from the
+    // first stage again when the run restarts), a gate that has just failed,
+    // and a new trace line.
+    const done = nodes.filter((node) => node.matches(".done"));
+    const since = done.length < simulated ? 0 : simulated;
+    done.forEach((node, i) => node.classList.toggle("pj-fresh", i >= since));
+    simulated = done.length;
+    const failed = nodes.find((node) => node.matches(".failed"));
+    failed?.classList.toggle("pj-fresh", !blocked);
+    blocked = Boolean(failed);
+    const line = $("#run-events li:last-child");
+    line?.classList.toggle("pj-fresh", line.textContent !== traced);
+    traced = line?.textContent || "";
+    // A stage counts once the simulation has reached it: simulated, failed,
+    // or in hand while it runs. Selecting a stage to read about it does not.
+    const status = ($("#run-status")?.textContent || "").trim().toLowerCase();
+    const reach = status === "running" ? ".done, .failed, .active" : ".done, .failed";
+    const reached = nodes.reduce((last, node, i) => (node.matches(reach) ? i : last), 0);
+    const first = nodes[0], last = nodes[nodes.length - 1];
+    workflow.style.setProperty("--pj-track-start", `${first.offsetLeft + first.offsetWidth / 2}px`);
+    workflow.style.setProperty("--pj-track-end", `${workflow.clientWidth - last.offsetLeft - last.offsetWidth / 2}px`);
+    workflow.style.setProperty("--pj-track-y", `${first.offsetTop + first.offsetHeight / 2}px`);
+    workflow.style.setProperty("--pj-flow", reached / (nodes.length - 1));
+    workflow.dataset.pjRun = status;
+  }
+  markWorkflow();
+  window.addEventListener("resize", () => requestAnimationFrame(markWorkflow), { passive: true });
+
+  // Scenario: when the assumptions change, each figure rolls from its old
+  // value to its new one, and the allocation diagram's paths run briefly.
+  const NUMBER = /\d[\d,]*(?:\.\d+)?/g;
+  const FIGURES = ".policy-stat b, .scenario-gate strong, .policy-flow b, .scenario-estimates b";
+  // One roll per figure: a redraw that lands on the same value carries the
+  // roll on in the new element; a new value rolls from what is on screen.
+  function roll(flights, i, element, from, to, start) {
+    const a = from.match(NUMBER), b = to.match(NUMBER);
+    if (!a || !b || a.length !== b.length || from === to || from.replace(NUMBER, "#") !== to.replace(NUMBER, "#")) return (flights[i] = null);
+    const flight = { from, to, start, written: from };
+    flights[i] = flight;
+    const value = (text) => Number(text.replace(/,/g, ""));
+    const shape = b.map((text) => ({ places: (text.split(".")[1] || "").length, grouped: text.includes(",") }));
+    let written = element.textContent;
+    const step = (now) => {
+      if (flights[i] !== flight || !element.isConnected || element.textContent !== written) return;
+      const t = Math.max(0, Math.min(1, (now - start) / 460));
+      const eased = 1 - (1 - t) ** 3;
+      let k = 0;
+      written = t < 1
+        ? to.replace(NUMBER, () => {
+            const n = k++;
+            const v = value(a[n]) + (value(b[n]) - value(a[n])) * eased;
+            return v.toLocaleString("en", { minimumFractionDigits: shape[n].places, maximumFractionDigits: shape[n].places, useGrouping: shape[n].grouped });
+          })
+        : to;
+      element.textContent = flight.written = written;
+      if (t < 1) requestAnimationFrame(step);
+      else flights[i] = null;
+    };
+    requestAnimationFrame(step);
+  }
+  // The studio redraws its output on every input, and all of itself on a
+  // committed change, so the figures are followed through the studio.
+  const studio = $("#scenario-studio");
+  if (studio) {
+    const figuresOf = () => $$("[data-scenario-output] " + FIGURES.split(", ").join(", [data-scenario-output] "), studio);
+    let shown = figuresOf().map((figure) => figure.textContent);
+    const flights = [];
+    new MutationObserver((mutations) => {
+      // The rolls' own writes are not the story's.
+      if (mutations.every((mutation) => mutation.target.matches?.(FIGURES))) return;
+      const figures = figuresOf();
+      const now = figures.map((figure) => figure.textContent);
+      if (!motionOff()) {
+        figures.forEach((figure, i) => {
+          const flight = flights[i];
+          if (flight && flight.to === now[i]) roll(flights, i, figure, flight.from, now[i], flight.start);
+          else if (shown[i] !== undefined && shown[i] !== now[i]) roll(flights, i, figure, flight?.written ?? shown[i], now[i], performance.now());
+        });
+        if (now.join("|") !== shown.join("|")) {
+          const flow = $("[data-scenario-output] .policy-flow", studio);
+          flow?.classList.add("pj-flowing");
+          setTimeout(() => flow?.classList.remove("pj-flowing"), 1800);
+        }
+      }
+      shown = now;
+    }).observe(studio, { childList: true, subtree: true });
+  }
+
+  // Absence: between its two counts, one bar splits all original cells into
+  // the numeric share and the nonnumeric share.
+  const counts = $$(".coverage-labels .coverage-big");
+  const amounts = counts.map((count) => Number(($("strong", count)?.textContent || "0").replace(/,/g, "")));
+  const total = amounts.reduce((sum, n) => sum + n, 0);
+  if (counts.length === 2 && total > 0) {
+    const [numeric, missing] = amounts.map((n) => (n / total) * 100);
+    counts[0].insertAdjacentHTML(
+      "afterend",
+      `<div class="pj-split" aria-hidden="true" style="--numeric:${numeric}%"><div class="pj-split-bar"><i class="pj-split-numeric"></i><i class="pj-split-missing"></i></div><div class="pj-split-key"><span>${Math.round(numeric)}% numeric</span><em>of ${total.toLocaleString("en")} original cells</em><span>${Math.round(missing)}% nonnumeric</span></div></div>`,
+    );
+  }
   // The home page is Frontier Pulse; "Journal" names the article section.
   for (const label of $$(".hero .eyebrow > span:not([id]):not(.eyebrow-right)"))
     if (label.textContent.trim() === "UniBench research journal") label.textContent = "UniBench · Frontier Pulse";
@@ -734,6 +848,7 @@
         if (region.id === "frontier-rail") markRail();
         if (region.id === "frontier-reactor-nodes") markReactor();
         if (region.id === "frontier-rail" || region.id === "frontier-reactor-nodes") light();
+        if (region.id === "workflow-graph") markWorkflow();
       }
       pending.clear();
     });
@@ -852,6 +967,46 @@
   }
   paintProviders();
 
+  // Compare: the story redraws the chart on every change. A redraw of the
+  // same marks in the same view (a new selection, a new order) stays still
+  // instead of growing every bar again, and rows that change place glide
+  // from where they were.
+  const chart = document.getElementById("comparison-chart");
+  let drawn = { marks: "", width: 0, places: new Map() };
+  function settleChart() {
+    const marks = $$("[data-ob]", chart);
+    const key = `${chart.firstElementChild?.className || ""}|${marks.map((mark) => mark.dataset.ob).sort().join(" ")}`;
+    const steady = key === drawn.marks;
+    chart.classList.toggle("pj-steady", steady);
+    const places = new Map(marks.map((mark) => [mark.dataset.ob, mark.offsetTop]));
+    if (steady && drawn.width === chart.clientWidth && !motionOff())
+      for (const mark of marks) {
+        const dy = (drawn.places.get(mark.dataset.ob) ?? mark.offsetTop) - mark.offsetTop;
+        if (Math.abs(dy) > 1) mark.animate({ translate: [`0 ${dy}px`, "0 0"] }, { duration: 620, easing: "cubic-bezier(0.34, 1.32, 0.64, 1)" });
+      }
+    drawn = { marks: key, width: chart.clientWidth, places };
+  }
+  if (chart) {
+    new MutationObserver(settleChart).observe(chart, { childList: true });
+    settleChart();
+    chart.classList.remove("pj-steady");
+  }
+  // The same holds for the report deck, the matrix and the workflow stages:
+  // once a chapter has arrived, a redraw of the same marks (a selection, a
+  // simulation step) is steady and does not play the arrival again; marks
+  // that are new (a new report, the next page) arrive as usual.
+  const STEADY = ["#source-deck", "#matrix", "#workflow-graph"];
+  const identity = (region) =>
+    $$("[data-ob], [data-source], [data-step]", region).map((mark) => mark.dataset.ob || mark.dataset.source || mark.dataset.step).sort().join(" ");
+  for (const region of STEADY.map((selector) => $(selector)).filter(Boolean)) {
+    let seen = identity(region);
+    new MutationObserver(() => {
+      const now = identity(region);
+      region.toggleAttribute("data-pj-steady", now === seen);
+      seen = now;
+    }).observe(region, { childList: true, subtree: region.id === "matrix" });
+  }
+
   // Arrivals: counts run up and groups settle in sequence.
   const format = new Intl.NumberFormat("en");
   function countUp(element) {
@@ -878,6 +1033,10 @@
   const GROUPS = [".hero-stats > div", ".provider-orbit > button", ".frontier-rail > button", ".source-card", ".trace-node", ".workflow-node", ".policy-stat", ".pj-dock-card"];
   function arrive(panel) {
     for (const selector of GROUPS) $$(selector, panel).forEach((element, i) => element.style.setProperty("--pj-i", Math.min(i, 12)));
+    $$("#source-guides > button", panel).forEach((guide, i) => guide.style.setProperty("--pj-g", i));
+    for (const region of $$("[data-pj-steady]", panel)) region.removeAttribute("data-pj-steady");
+    // Arrival reads every mark in anew, so nothing is left fresh from before.
+    for (const mark of $$(".pj-fresh", panel)) mark.classList.remove("pj-fresh");
     if (!motionOff()) $$(COUNTS, panel).forEach(countUp);
   }
 
