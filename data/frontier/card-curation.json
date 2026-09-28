@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "notes": "Hand-reviewed relations for Model Cards. Lineage links are drawn between identities and never transfer a score or a price. Release-registry groups, pricing references and API lifecycle notes are derived from their own records and are not repeated here. sourcePublishers names who published each report, using the exact model provider string, so a card can mark a publisher's own launch report.",
+  "lineage": [
+    {
+      "from": "deepseek-v4-1-flash-base",
+      "to": "deepseek-v4-1-flash",
+      "relation": "base-checkpoint-of",
+      "evidence": "The DeepSeek V4.1 Flash model card reports DeepSeek-V4.1-Flash-Base in its separate base-evaluation table; the release registry excludes base-checkpoint evaluations from the V4.1 Flash release group."
+    },
+    {
+      "from": "deepseek-v4-flash-base",
+      "to": "deepseek-v4-flash",
+      "relation": "base-checkpoint-of",
+      "evidence": "The DeepSeek V4.1 Flash model card's base-evaluation table labels this column DeepSeek-V4-Flash-Base."
+    },
+    {
+      "from": "deepseek-v4-pro-base",
+      "to": "deepseek-v4-pro",
+      "relation": "base-checkpoint-of",
+      "evidence": "The DeepSeek V4.1 Flash model card's base-evaluation table labels this column DeepSeek-V4-Pro-Base."
+    },
+    {
+      "from": "deepseek-v4-flash-0731",
+      "to": "deepseek-v4-flash",
+      "relation": "dated-snapshot-of",
+      "evidence": "Reported as DeepSeek-V4-Flash-0731, a dated V4 Flash checkpoint, in DeepSeek's V4 Pro 0813 and V4 Flash Vision Exp reports."
+    },
+    {
+      "from": "deepseek-v4-pro-0813",
+      "to": "deepseek-v4-pro",
+      "relation": "dated-snapshot-of",
+      "evidence": "DeepSeek's 13 Aug 2026 note announces the V4 Pro general-availability release, and its table reports the model as DeepSeek-V4-Pro-0813."
+    },
+    {
+      "from": "deepseek-v4-flash-preview",
+      "to": "deepseek-v4-flash",
+      "relation": "preview-of",
+      "evidence": "Reported as DeepSeek-V4-Flash-Preview in DeepSeek's V4 Pro 0813 report, as a column separate from later V4 Flash checkpoints."
+    },
+    {
+      "from": "deepseek-v4-pro-preview",
+      "to": "deepseek-v4-pro",
+      "relation": "preview-of",
+      "evidence": "Reported as DeepSeek-V4-Pro-Preview in DeepSeek's V4 Pro 0813 report, as a column separate from the dated V4 Pro checkpoint."
+    },
+    {
+      "from": "deepseek-v4-flash-vision-exp",
+      "to": "deepseek-v4-flash",
+      "relation": "variant-of",
+      "evidence": "DeepSeek's 21 Aug 2026 release note calls DeepSeek-V4-Flash-Vision-Exp an experimental multimodal model that matches DeepSeek-V4-Flash on text capabilities."
+    },
+    {
+      "from": "deepseek-v4-1-flash",
+      "to": "deepseek-v4-flash",
+      "relation": "successor-version-of",
+      "evidence": "The DeepSeek V4.1 Flash release notes say earlier V4 Flash API aliases now route to V4.1 Flash while historical benchmark identities remain unchanged."
+    },
+    {
+      "from": "claude-mythos-fable-5-fewer-safeguards",
+      "to": "claude-fable-5",
+      "relation": "reduced-safeguards-configuration-of",
+      "evidence": "The GPT-6 Astra report notes that some Fable-labelled cells measure Mythos configurations with fewer safeguards; these cells sit under the Claude Fable 5 column label."
+    },
+    {
+      "from": "claude-mythos-fable-5-1-fewer-safeguards",
+      "to": "claude-fable-5-1",
+      "relation": "reduced-safeguards-configuration-of",
+      "evidence": "The GPT-6 Astra report notes that some Fable-labelled cells measure Mythos configurations with fewer safeguards; these cells sit under the Claude Fable 5.1 column label."
+    },
+    {
+      "from": "qwen3-8-max-0902",
+      "to": "qwen3-8-max",
+      "relation": "dated-snapshot-of",
+      "evidence": "The official Qwen3.8-Max-0902 page describes the dated snapshot alias qwen3.8-max-2026-09-02; the registry records no score transfer from Qwen3.8-Max."
+    },
+    {
+      "from": "gemini-3-1-pro-preview",
+      "to": "gemini-3-1-pro",
+      "relation": "preview-of",
+      "evidence": "Reported as Gemini 3.1 Pro Preview in the GPT-5.6 launch comparison, a column separate from Gemini 3.1 Pro in other reports."
+    },
+    {
+      "from": "gpt-5-6-sol-ultra",
+      "to": "gpt-5-6-sol",
+      "relation": "variant-of",
+      "evidence": "The GPT-5.6 launch comparison reports Sol Ultra as a four-agent configuration, in a column separate from GPT-5.6 Sol."
+    },
+    {
+      "from": "gemini-3-8-flash-cyber",
+      "to": "gemini-3-8-flash",
+      "relation": "variant-of",
+      "evidence": "Google's Gemini 3.8 Flash / Flash Cyber post introduces a specialized cyber model; the registry keeps it distinct from the general Gemini 3.8 Flash."
+    }
+  ],
+  "sourcePublishers": {
+    "deepseek-v4-1-flash-2026-09-10": "DeepSeek",
+    "deepseek-v4-pro-0813": "DeepSeek",
+    "deepseek-v4-flash-vision-exp": "DeepSeek",
+    "claude-fable-5-1-mythos-5-1": "Anthropic",
+    "muse-spark-1-3": "Meta",
+    "gemini-3-8-flash-flash-cyber": "Google",
+    "kimi-k3": "Moonshot AI",
+    "grok-4-6": "SpaceXAI",
+    "minimax-m3": "MiniMax",
+    "inkling-small": "Thinking Machines Lab",
+    "qwen3-8-max-0902": "Alibaba",
+    "glm-5-3": "Z.ai",
+    "glm-5-3-flash": "Z.ai",
+    "glm-5-3-flash-model-card": "Z.ai",
+    "nvidia-nemotron-3-ultra": "NVIDIA",
+    "mistral-medium-3-5-glm-5-2-search-toolkit-report": "Mistral AI",
+    "openai-gpt-6-astra-2026-09-03": "OpenAI",
+    "openai-gpt-5-6-2026-07-09": "OpenAI"
+  }
+}

@@ -1,12 +1,138 @@
-/* Stub: the owning work unit replaces this body (docs/MODEL_CARDS.md). */
+import { useLayoutEffect, useRef } from "react";
+import type { CSSProperties } from "react";
 import type { ScaleSpec } from "../../lib/modelCard.types";
+import "./evidence.css";
 
-export function DimensionHead(p: {
+/** Where a tick sits on the scale, as a percentage of the head (0–100). */
+const at = (scale: ScaleSpec, value: number) => {
+  const span = scale.max - scale.min;
+  if (!(span > 0)) return 0;
+  return Math.min(100, Math.max(0, ((value - scale.min) / span) * 100));
+};
+
+// Ticks are nice values; the format still caps them at two decimals and
+// groups thousands ("1,500"). A hyphen-minus, not "−", so a negative tick
+// reads the same as the report's own "-9.0".
+const tickFormat = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
+});
+const tickLabel = (tick: number) => tickFormat.format(tick === 0 ? 0 : tick);
+
+/** "% · higher is better", "Elo · this report's range, not from zero · …". */
+function scaleWords(scale: ScaleSpec) {
+  const qualifier =
+    scale.kind === "range"
+      ? scale.caption || "this report's range, not from zero"
+      : scale.kind === "signed"
+        ? scale.caption || "signed · zero line"
+        : "";
+  return [
+    scale.unit,
+    qualifier,
+    scale.direction === "higher" ? "higher is better" : "lower is better",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Minimum clear space between two printed tick labels. */
+const LABEL_GAP = 6;
+
+/**
+ * The scale printed outside the frame, like a dimension line on a drawing:
+ * the unit and direction in words, nice ticks, and extension lines that
+ * cross the frame rule and continue as the rows' spine. Place it in the
+ * same lane as the ScaleTracks it measures; it uses the same positions.
+ * `placement` says which side of the frame it sits on; `compact` is the
+ * inline head printed above a row whose scale breaks from the row above.
+ * It repeats what every row already says in its name, so it is aria-hidden.
+ */
+export function DimensionHead({
+  scale,
+  placement = "above",
+  compact = false,
+  className,
+}: {
   scale: ScaleSpec;
   placement?: "above" | "below";
   compact?: boolean;
   className?: string;
 }) {
-  void p;
-  return null;
+  const ref = useRef<HTMLDivElement>(null);
+  const tickKey = scale.ticks.join(",");
+
+  // At narrow widths some labels would collide. Keep the first and last and
+  // as many between as fit; the thinned ticks keep their extension lines.
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const labels = [...root.querySelectorAll<HTMLElement>(".ev-head-label")];
+    if (labels.length < 2) return;
+    const fit = () => {
+      for (const label of labels) {
+        label.removeAttribute("data-thin");
+        label.removeAttribute("data-clamp");
+      }
+      // A centred label near an end would leave the plot lane: anchor it
+      // inward instead, so it never runs into the next lane's text.
+      const frame = root.getBoundingClientRect();
+      for (const label of labels) {
+        const box = label.getBoundingClientRect();
+        if (box.left < frame.left - 0.5) label.dataset.clamp = "start";
+        else if (box.right > frame.right + 0.5) label.dataset.clamp = "end";
+      }
+      const boxes = labels.map((label) => label.getBoundingClientRect());
+      if (!boxes.some((box) => box.width > 0)) return;
+      const last = boxes[boxes.length - 1];
+      let right = boxes[0].right;
+      for (let i = 1; i < labels.length; i++) {
+        const box = boxes[i];
+        const isLast = i === labels.length - 1;
+        const clear =
+          box.left >= right + LABEL_GAP &&
+          (isLast || box.right + LABEL_GAP <= last.left);
+        if (clear) right = box.right;
+        else labels[i].setAttribute("data-thin", "");
+      }
+    };
+    fit();
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    observer?.observe(root);
+    // Web fonts change label widths once they load.
+    document.fonts?.ready.then(fit).catch(() => undefined);
+    return () => observer?.disconnect();
+  }, [tickKey, scale.min, scale.max, compact, placement]);
+
+  if (scale.kind === "none") return null;
+  return (
+    <div
+      ref={ref}
+      className={["ev-head", className].filter(Boolean).join(" ")}
+      data-placement={placement}
+      data-kind={scale.kind}
+      data-direction={scale.direction}
+      data-compact={compact || undefined}
+      aria-hidden="true"
+    >
+      <span className="ev-head-words">{scaleWords(scale)}</span>
+      <span className="ev-head-scale">
+        {scale.ticks.map((tick) => {
+          const x = at(scale, tick);
+          return (
+            <span
+              key={tick}
+              className="ev-head-tick"
+              style={{ "--at": `${x}%` } as CSSProperties}
+              // A label on the scale's own end anchors inward.
+              data-edge={x <= 0.5 ? "start" : x >= 99.5 ? "end" : undefined}
+              data-zero={(scale.kind === "signed" && tick === 0) || undefined}
+            >
+              <span className="ev-head-label">{tickLabel(tick)}</span>
+            </span>
+          );
+        })}
+      </span>
+    </div>
+  );
 }
