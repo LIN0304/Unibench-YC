@@ -2235,10 +2235,14 @@ input[type="checkbox"] {
     scroll-behavior: auto !important;
   }
 }
-/* The dashboard's Motion switch asks for the same stillness. */
-:root[data-motion="reduced"] *,
-:root[data-motion="reduced"] *::before,
-:root[data-motion="reduced"] *::after {
+/* The dashboard's Motion switch asks for the same stillness. This keys on
+   the root's motion-reduced class (lib/motion.ts), not on [data-motion]:
+   style is invalidated by attribute name alone, so a catch-all on
+   data-motion restyled the whole subtree of every component that flips its
+   own data-motion, such as the strata replay's ~13,000 voxel nodes. */
+:root.motion-reduced *,
+:root.motion-reduced *::before,
+:root.motion-reduced *::after {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;

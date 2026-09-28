@@ -15,9 +15,18 @@ import { flushSync } from "react-dom";
  * stored in this browser and mirrored on <html data-motion="reduced"> (set
  * before first paint by index.html). Either one is enough. The switch can
  * only reduce motion; it never overrides a system request for less.
+ *
+ * The switch is also mirrored as the class `motion-reduced` on <html>, for
+ * the catch-all rules that must reach every element (readability.css,
+ * motion.css). Browsers invalidate style by attribute name alone, whatever
+ * element a rule anchors on, and components publish their own state as
+ * data-motion too (the strata replay, the observatory canvas): keyed on
+ * [data-motion], each play or pause of the strata replay restyled all of
+ * its ~13,000 voxel nodes. Only the root ever carries the class.
  */
 const MOTION_KEY = "unibench-motion";
 const MOTION_EVENT = "unibench:motion";
+const MOTION_CLASS = "motion-reduced";
 const SYSTEM_QUERY = "(prefers-reduced-motion: reduce)";
 
 export type MotionSetting = "system" | "reduced";
@@ -38,10 +47,23 @@ export function readMotionSetting(): MotionSetting {
     : "system";
 }
 
-export function setMotionSetting(setting: MotionSetting) {
+function applyMotionSetting(setting: MotionSetting) {
   const root = document.documentElement;
   if (setting === "reduced") root.dataset.motion = "reduced";
   else delete root.dataset.motion;
+  root.classList.toggle(MOTION_CLASS, setting === "reduced");
+}
+
+// index.html sets only the attribute before first paint; the class follows
+// here, before anything renders.
+if (typeof document !== "undefined")
+  document.documentElement.classList.toggle(
+    MOTION_CLASS,
+    readMotionSetting() === "reduced",
+  );
+
+export function setMotionSetting(setting: MotionSetting) {
+  applyMotionSetting(setting);
   try {
     localStorage.setItem(MOTION_KEY, setting);
   } catch {
@@ -64,8 +86,7 @@ function subscribeMotion(listener: () => void) {
     if (event.key !== MOTION_KEY) return;
     const next = event.newValue === "reduced" ? "reduced" : "system";
     if (next === readMotionSetting()) return;
-    if (next === "reduced") document.documentElement.dataset.motion = "reduced";
-    else delete document.documentElement.dataset.motion;
+    applyMotionSetting(next);
     listener();
   };
   window.addEventListener("storage", onStorage);

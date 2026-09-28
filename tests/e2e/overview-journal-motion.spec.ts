@@ -103,22 +103,54 @@ test("the report feed opens from its seam and a second press reverses it", async
 
   // Press, then press again part-way through: the seam turns back from
   // where it is (or from fully open, on a slow machine) instead of
-  // snapping shut.
-  const afterReverse = await page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
+  // snapping shut. The second press waits, frame by frame, until the seam
+  // has visibly started to open, not for a fixed time: on a loaded machine
+  // a timer can fire before the first press has drawn a single frame. The
+  // height is then read in the frame that draws the second press, once it
+  // is committed: a reversal only lasts as long as the way already opened
+  // (a few pixels reverse in ~10ms), so any later frame may find it closed.
+  const seam = await page.evaluate(
+    (closed) =>
+      new Promise<{
+        opened: number;
+        afterReverse: number;
+        closing: boolean;
+      } | null>((resolve) => {
         const button = document.querySelector<HTMLElement>(".ov-feed-toggle")!;
         const more = document.querySelector(".ov-feed-more")!;
+        const height = () => more.getBoundingClientRect().height;
+        const deadline = performance.now() + 5000;
         button.click();
-        setTimeout(() => {
-          button.click();
-          requestAnimationFrame(() =>
-            resolve(more.getBoundingClientRect().height),
-          );
-        }, 150);
+        const opening = () => {
+          const opened = height();
+          if (opened > closed + 1) {
+            button.click();
+            // React commits the press in a microtask queued by the click;
+            // these run after it and before this frame is drawn.
+            queueMicrotask(() =>
+              queueMicrotask(() =>
+                resolve({
+                  opened,
+                  afterReverse: height(),
+                  closing: !more.classList.contains("is-open"),
+                }),
+              ),
+            );
+          } else if (performance.now() > deadline) resolve(null);
+          else requestAnimationFrame(opening);
+        };
+        requestAnimationFrame(opening);
       }),
+    closed,
   );
-  expect(afterReverse).toBeGreaterThan(closed + 1);
+  expect(seam, "the seam never started to open").not.toBeNull();
+  expect(seam!.closing, "the second press was committed").toBe(true);
+  expect(
+    seam!.afterReverse,
+    `reversing from ${seam!.opened}px open`,
+  ).toBeGreaterThan(closed + 1);
+  // It turns back from where it was drawn, not from fully open or closed.
+  expect(Math.abs(seam!.afterReverse - seam!.opened)).toBeLessThan(1.5);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(page.locator(".ov-feed-more")).toHaveCSS("visibility", "hidden");
   await expect(items.filter({ visible: true })).toHaveCount(6);
