@@ -25,13 +25,6 @@
   letter-spacing: 0.065em;
   line-height: 1.5;
 }
-.signal-mark {
-  width: 5px;
-  height: 5px;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-  border-radius: 50%;
-}
 .model-scope-strip {
   display: flex;
   align-items: center;
@@ -65,21 +58,33 @@
   border-radius: 50%;
   background: currentColor;
 }
-.model-workspace-tabs {
+/* The views strip and the undated switch share one bar. The strip itself
+   never wraps: a view that dropped to a second line would sit under the
+   first line's underline. */
+.model-workspace-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 23px;
+  gap: 4px 23px;
   min-height: 65px;
   margin-bottom: 4px;
 }
+.model-workspace-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 23px;
+  min-width: 0;
+}
 .model-workspace-tabs > button {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
   position: relative;
   min-height: 48px;
   color: var(--muted);
+  white-space: nowrap;
 }
 .model-workspace-tabs > button.active {
   color: var(--text-strong);
@@ -115,7 +120,7 @@
   color: var(--muted);
   background: var(--surface-muted);
 }
-.model-workspace-tabs > label {
+.model-undated-toggle {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -129,33 +134,70 @@
   height: 15px;
   flex-shrink: 0;
 }
+/* The layout reserves the gap the evaluation kicker hangs into, so the
+   kicker crosses nothing above the panel but empty ground. */
 .observatory-layout {
+  --kicker-cross: var(--cross, 24px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 295px;
   gap: 16px;
   align-items: stretch;
+  margin-top: calc(var(--kicker-cross) + 6px);
 }
+/* An open frame: nothing in the comparison is cropped. Only the 3D stage
+   needs a clip, and it gets one of its own (.score-theater-field). */
 .score-theater {
+  --theater-inset: 22px;
   min-width: 0;
-  overflow: hidden;
+}
+.model-workspace .score-theater {
+  overflow: visible;
+}
+.model-workspace .observatory-layout.with-profiles .score-theater {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.score-theater-field {
+  overflow: clip;
 }
 .score-theater-heading {
+  --heading-pad-top: 12px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  padding: 15px 22px 13px;
+  gap: 12px 16px;
+  padding: var(--heading-pad-top) var(--theater-inset) 13px;
 }
-.score-theater h2 {
-  font-size: 25px;
-  font-weight: 550;
-  line-height: 1.3;
-  letter-spacing: -0.035em;
-  margin-top: 0;
+.score-theater-heading > div:first-child {
+  min-width: 0;
 }
-.score-theater-heading p,
-.score-theater-heading .model-eyebrow {
-  display: none;
+/* The evaluation kicker (A7): its first line rises --kicker-cross above
+   the panel's top edge, and the edge crosses its capitals about two thirds
+   of the way down. Below the edge its ground is the panel's own surface,
+   so the rule stops under the name like a legend; above it the letters
+   stand on the page. It covers only the rule and the reserved gap, never a
+   control. */
+.score-theater .score-kicker {
+  --kicker-drop: 0.16em;
+  position: relative;
+  z-index: var(--z-claim, 2);
+  margin: calc(
+      var(--kicker-drop) - var(--heading-pad-top) - var(--kicker-cross)
+    )
+    0 0 -10px;
+  padding: 0 10px;
+  color: var(--text-strong);
+  font-size: clamp(28px, 1.2rem + 1.25vw, 40px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  background: linear-gradient(
+    to bottom,
+    transparent calc(var(--kicker-cross) - var(--kicker-drop) - 1px),
+    var(--surface) calc(var(--kicker-cross) - var(--kicker-drop) - 1px)
+  );
 }
 .score-theater-heading .segmented-control {
   flex-shrink: 0;
@@ -183,7 +225,7 @@
 .score-selectors {
   display: grid;
   grid-template-columns: 1.14fr 1fr;
-  padding: 0 22px 14px;
+  padding: 0 var(--theater-inset, 22px) 14px;
   gap: 12px;
 }
 .score-selectors label {
@@ -211,7 +253,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 16px;
-  padding: 0 22px 13px;
+  padding: 0 var(--theater-inset, 22px) 13px;
   color: var(--muted);
   font: 12px var(--mono);
 }
@@ -239,7 +281,7 @@
   flex-wrap: wrap;
   gap: 9px;
   border-block: 1px solid var(--line);
-  padding: 9px 22px;
+  padding: 9px var(--theater-inset, 22px);
   color: var(--muted);
   font-size: 12px;
 }
@@ -254,33 +296,69 @@
   font-size: 12px;
   text-decoration-color: var(--line-strong);
 }
+/* ---- Compare: an open plot frame --------------------------------------
+   The ruler is printed above the plot (DimensionHead, .score-bar-axis) with
+   its unit and direction in words, and its extension lines run on down
+   through every row as one spine. The frame is open on the right: along
+   the rows the panel's border gives way and the values stand on the line
+   where it ran, while the ruler's rule overruns the plot by 24px toward
+   them. Only ground is crossed: the border, the rules and the padding. */
 .exact-score-bars {
   --identity-width: 245px;
   --value-width: 82px;
+  --plot-gap: 12px;
+  --row-pad: 5px;
+  --overrun: 24px;
   /* The rows' offset parent, so a reorder can measure them (useRankGlide). */
   position: relative;
-  padding: 12px 22px 13px;
+  /* Reaches over the panel's right border so the rows run to the open
+     edge; the values end on the line the border drew. */
+  margin-right: -1px;
+  padding: 12px 1px 13px var(--theater-inset, 22px);
+  background: var(--surface);
+}
+.score-plot-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--identity-width) minmax(0, 1fr) var(--value-width);
+  column-gap: var(--plot-gap);
+  align-items: end;
+  margin-bottom: 8px;
+}
+.score-rank-caption {
+  grid-column: 1;
+  padding-bottom: 1px;
+  color: var(--muted);
+  font: 12px/1.45 var(--mono);
+  letter-spacing: 0;
+  text-wrap: balance;
 }
 /* A new domain's ticks are keyed with it and arrive with the first bars,
-   never ahead of them over the old evaluation's lengths. */
+   never ahead of them over the old evaluation's lengths. The extension
+   lines reach exactly to the first row, where its spine takes over. */
 .score-bar-axis {
+  --ev-ext-reach: 9px;
+  grid-column: 2;
   animation: score-axis-settle 360ms var(--ease-standard) 90ms both;
-  display: flex;
-  justify-content: space-between;
-  margin-left: calc(var(--identity-width) + 12px);
-  margin-right: calc(var(--value-width) + 12px);
-  font: 12px var(--mono);
-  color: var(--muted);
-  padding-bottom: 12px;
+}
+/* The rule runs past the plot's end, toward the values. */
+.score-plot-head::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: calc(var(--value-width) + var(--plot-gap) - var(--overrun));
+  width: var(--overrun);
+  height: 1px;
+  background: var(--ev-spine-strong);
 }
 .exact-score-bars > button {
   display: grid;
   grid-template-columns: var(--identity-width) minmax(0, 1fr) var(--value-width);
   align-items: center;
   width: 100%;
-  gap: 12px;
+  column-gap: var(--plot-gap);
   min-height: 50px;
-  padding: 5px 0;
+  padding: var(--row-pad) 0;
   border-bottom: 1px solid var(--score-grid);
   text-align: left;
   position: relative;
@@ -289,21 +367,25 @@
 .exact-score-bars > button:last-child {
   border-bottom: 0;
 }
+/* Hover is neutral; amber marks only the selected row. The layer stops at
+   the open edge, never past it. */
 .exact-score-bars > button::before {
   content: "";
   position: absolute;
-  inset: 2px -10px;
-  background: var(--accent-soft);
+  inset: 2px 0 2px -14px;
+  background: var(--surface-hover);
   opacity: 0;
   z-index: 0;
-  border-radius: 4px;
+  border-radius: 4px 0 0 4px;
   transition: opacity var(--motion-disclose) var(--ease-standard);
 }
 .exact-score-bars > button:hover::before {
-  opacity: 0.55;
+  opacity: 0.75;
 }
 .exact-score-bars > button.selected::before {
-  opacity: 0.7;
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 var(--accent);
+  opacity: 1;
 }
 .exact-score-bars > button > * {
   position: relative;
@@ -315,20 +397,43 @@
   gap: 2px 9px;
   align-items: center;
 }
-.score-rank {
+/* The competition rank over the report's whole cohort, padded. A tie's
+   "=" hangs left of the number on the same line, so every rank keeps one
+   column. */
+.score-rank-lane {
+  position: relative;
   grid-row: span 2;
+  font: 12px/1.5 var(--mono);
+}
+.score-rank {
   color: var(--muted);
-  font: 12px var(--mono);
+}
+.score-rank-tie {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  margin-right: 1px;
+  color: var(--text);
+  font-weight: 600;
 }
 .score-provider-mark {
   grid-row: span 2;
   color: var(--text);
 }
+/* The span's text is the exact full name; a configuration takes its own
+   line rather than being cut. */
 .score-model-name {
+  display: block;
+  min-width: 0;
   font-size: 14px;
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.4;
   overflow-wrap: anywhere;
+}
+.score-name-config {
+  display: block;
+  font-size: 13px;
+  font-weight: 420;
 }
 .score-row-identity small {
   grid-column: 3;
@@ -336,67 +441,82 @@
   line-height: 1.5;
   color: var(--muted);
 }
+/* The track fills the row's height so the spine can run through it. */
 .exact-score-track {
   position: relative;
-  height: 18px;
-  width: 100%;
-  border-radius: 2px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--score-grid) 0,
-    var(--score-grid) 1px,
-    transparent 1px,
-    transparent 25%
-  );
+  display: block;
+  align-self: stretch;
+  min-height: 18px;
 }
 .exact-score-track > i {
   position: absolute;
-  height: 100%;
-  border-radius: 0;
-  opacity: 0.78;
+  top: 50%;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 0 2px 2px 0;
+  /* Provider ink, darkened in the light theme (.ev-ink) so every
+     provider's bar holds 3:1 against the panel. */
+  background: var(--ev-ink-drawn);
   /* A new evaluation or a rescaled domain remounts the bar, which grows
      from zero on the new ruler; lengths never glide between scales, and
-     no curve here overshoots its value. Only selection colour moves. */
-  transition:
-    background-color var(--motion-disclose) ease,
-    opacity var(--motion-disclose) ease;
+     no curve here overshoots its value. */
+  transition: opacity var(--motion-disclose) ease;
   animation: score-grow var(--motion-settle) var(--ease-standard) both;
   transform-origin: left;
 }
-.exact-score-bars > button.selected .exact-score-track > i {
-  background: var(--accent) !important;
-  opacity: 0.9;
+/* Elo and ratings: a dot on this report's range, not a bar from zero. */
+.exact-score-track > i.score-dot {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  animation-name: score-dot-in;
 }
-.exact-score-value {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 5px;
-  font: 500 18px var(--mono);
-  white-space: nowrap;
-  letter-spacing: -0.045em;
+.exact-score-bars .exact-score-track > i.score-dot::after {
+  display: none;
 }
-.exact-score-value > svg {
-  color: var(--muted);
-  opacity: 0;
-  transition: opacity 150ms;
-  flex-shrink: 0;
+/* A negative bar's value end is its left end. */
+.exact-score-bars .exact-score-track > i[data-sign="negative"]::after {
+  right: auto;
+  left: 0;
 }
-.exact-score-bars > button:hover .exact-score-value > svg,
-.exact-score-bars > button:focus-visible .exact-score-value > svg {
-  opacity: 1;
+.score-spine {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(-1px - var(--row-pad));
+  bottom: calc(-1 * var(--row-pad));
+  z-index: -1;
+  pointer-events: none;
 }
-.exact-score-bars > button.selected .exact-score-value {
-  color: var(--accent-dark);
+.score-spine > span {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  translate: -0.5px 0;
+  background: var(--ev-spine);
+}
+.exact-score-bars > button.selected .score-spine > span {
+  background: var(--ev-spine-strong);
 }
 .score-zero-line {
   position: absolute;
-  top: -6px;
-  bottom: -6px;
+  top: calc(-1px - var(--row-pad));
+  bottom: calc(-1 * var(--row-pad));
   width: 1px;
-  background: var(--text);
-  opacity: 0.7;
+  background: color-mix(in srgb, var(--ev-zero, var(--text)) 72%, transparent);
   z-index: 1;
+}
+/* Values stand on the open frame line, in neutral ink. */
+.exact-score-value {
+  justify-self: end;
+  color: var(--text-strong);
+  font: 500 18px var(--mono);
+  white-space: nowrap;
+  letter-spacing: -0.045em;
+  text-align: right;
+}
+.exact-score-bars > button.selected .exact-score-value {
+  color: var(--accent-dark);
 }
 .signed-score-note {
   font-size: 13px;
@@ -404,27 +524,54 @@
   color: var(--muted);
   margin-bottom: 14px;
 }
-.score-qualification,
-.missing-score-note {
+.score-qualification {
   display: flex;
   gap: 9px;
-  padding: 8px 22px;
+  padding: 8px var(--theater-inset, 22px);
   color: var(--muted);
   border-top: 1px solid var(--line);
   align-items: flex-start;
-}
-.score-qualification {
   background: color-mix(in srgb, var(--bg) 42%, transparent);
+  border-radius: 0 0 3px 3px;
 }
-.score-qualification > svg,
-.missing-score-note > svg {
+.score-qualification > svg {
   flex-shrink: 0;
   margin-top: 3px;
 }
-.score-qualification p,
-.missing-score-note {
+.score-qualification p {
   font-size: 12px;
   line-height: 1.8;
+}
+/* Rows without a number, grouped by the words the report printed, each
+   with its own mark: never a bar, never zero. */
+.missing-score-note {
+  padding: 10px var(--theater-inset, 22px);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.missing-score-note > p {
+  margin: 0 0 4px;
+}
+.missing-score-note ul {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.missing-score-note li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.missing-score-note li > .ev-mark {
+  translate: 0 1px;
+}
+.missing-score-note strong {
+  color: var(--text);
+  font-weight: 560;
 }
 .model-focus {
   padding: 19px 19px 16px;
@@ -439,11 +586,6 @@
   justify-content: space-between;
   margin-bottom: 14px;
   color: var(--muted);
-}
-.model-focus-identity {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 .model-provider-badge,
 .directory-provider-symbol {
@@ -463,12 +605,58 @@
   font: 12px var(--mono);
   line-height: 1.7;
 }
-.model-focus h2 {
-  font-size: 22px;
-  font-weight: 550;
-  letter-spacing: -0.035em;
-  line-height: 1.3;
+/* Cover strip: the identity as its card opens it. The name is set large,
+   its configuration on a second line; the tally counts the whole snapshot,
+   as the card does, and the link is the way into that card. */
+.model-focus-cover {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.model-focus-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.model-focus-identity .model-provider-badge {
+  width: 34px;
+  height: 34px;
+}
+.model-focus .model-focus-name {
+  margin-top: 4px;
+  color: var(--text-strong);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
   overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.model-focus-config {
+  display: block;
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.model-focus-tally {
+  color: var(--muted);
+  font: 12px/1.5 var(--mono);
+  letter-spacing: 0;
+}
+.model-focus-cover .model-focus-cardlink {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.model-focus-cardlink .mc-link-name,
+.score-evidence-cardlink .mc-link-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 .model-focus-current {
   display: flex;
@@ -502,9 +690,15 @@
 .stage-selected-score strong {
   animation: focus-score-swap var(--motion-disclose) var(--ease-standard) both;
 }
-.model-focus-identity {
+.model-focus-cover {
   animation: focus-identity-swap var(--motion-disclose) var(--ease-standard)
     both;
+}
+/* Words for a missing value are not a measurement: set as text. */
+.model-focus-current > strong[data-missing] {
+  color: var(--text);
+  font: 520 20px/1.35 var(--sans);
+  letter-spacing: -0.01em;
 }
 .model-focus-current > small {
   display: flex;
@@ -609,10 +803,12 @@
   margin-left: auto;
   font-size: 13px;
 }
-.model-directory,
-.score-ledger {
-  margin-top: 18px;
-  overflow: hidden;
+/* Nothing here is cropped: the tiles' evidence strips ride their bottom
+   edges and the ledger's running head hangs in the page margin. */
+.model-workspace .model-directory,
+.model-workspace .score-ledger {
+  margin-top: 24px;
+  overflow: visible;
 }
 .model-directory-heading {
   display: flex;
@@ -671,24 +867,71 @@
 .model-directory-toolbar > select {
   width: 180px;
 }
+/* Tiles are uniform: every row takes the tallest tile's height, and no
+   size encodes anything. The 24px row gap holds the lower half of each
+   tile's evidence strip. */
 .model-directory-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 0 22px 18px;
-  gap: 0 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 24px 22px;
+  padding: 4px 22px 24px;
 }
 .model-directory-card {
+  --tile-bg: var(--surface);
   position: relative;
+  display: flex;
   min-width: 0;
-  border-top: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--tile-bg);
   transition: background 160ms;
 }
+.model-directory .model-directory-card:hover {
+  --tile-bg: var(--surface-hover);
+  border-color: var(--line-strong);
+}
 .model-directory-card.selected {
-  background: color-mix(in srgb, var(--accent-soft) 50%, transparent);
+  --tile-bg: color-mix(in srgb, var(--accent-soft) 50%, var(--surface));
   box-shadow: inset 2px 0 var(--accent);
 }
-.model-directory-card:hover {
-  background: var(--surface-hover);
+/* No number in the window: the same tile, drawn dashed, in words. */
+.model-directory-card.is-empty {
+  border-style: dashed;
+}
+.model-card-none {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: right;
+}
+.model-directory .model-directory-card:hover .model-card-open {
+  color: var(--text);
+}
+/* The card link and the compare toggle share the tile's right lane. */
+.model-directory-cardlink.mc-link-icon {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+}
+/* One evidence mark per report, riding the tile's bottom border: half in
+   the tile, half in the gap below. Its ground is the tile's fill above the
+   line and the panel's below, so the border stops under the marks. */
+.model-directory-strip {
+  position: absolute;
+  z-index: 1;
+  bottom: -0.5px;
+  left: calc(var(--strip-start, 55px) - 5px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 5px;
+  translate: 0 50%;
+  background: linear-gradient(
+    to bottom,
+    var(--tile-bg) 50%,
+    var(--surface) 50%
+  );
 }
 .model-card-main {
   display: grid;
@@ -696,9 +939,9 @@
   align-items: center;
   gap: 11px;
   width: calc(100% - 40px);
-  min-height: 80px;
+  min-height: 84px;
   text-align: left;
-  padding: 12px 5px 12px 10px;
+  padding: 14px 5px 16px 10px;
 }
 .directory-provider-symbol {
   width: 32px;
@@ -751,8 +994,7 @@
 .model-card-compare {
   position: absolute;
   right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
+  bottom: 10px;
   display: grid;
   place-items: center;
   width: 30px;
@@ -761,11 +1003,22 @@
   border: 1px solid var(--line);
   color: var(--muted);
 }
-.model-card-compare:hover,
+/* Amber is the selection: a model in the comparison, never a hover. */
+.model-card-compare:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+  color: var(--text);
+}
 .model-card-compare.active {
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-dark);
+}
+.model-directory
+  .provider-filter-rail
+  > button:hover:not([aria-pressed="true"]) {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
 }
 .model-pagination {
   display: flex;
@@ -822,13 +1075,32 @@
 .ledger-model-filter button {
   margin-left: auto;
 }
+/* The ledger's running head hangs in the page margin beside the header
+   row (A-family): real text, rotated to read up the table's edge, over
+   nothing but the empty gutter. Narrower pages have no margin wide enough,
+   so there it sits in the flow above the table. */
+.score-ledger-frame {
+  position: relative;
+}
+.score-ledger-hang {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 8px);
+  color: var(--muted);
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  pointer-events: none;
+}
 .score-ledger-scroll {
   overflow-x: auto;
   scrollbar-width: thin;
 }
 .score-ledger table {
   width: 100%;
-  min-width: 920px;
+  min-width: 1040px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -838,12 +1110,12 @@
 .score-ledger th {
   font: 500 12px var(--mono);
   color: var(--muted);
-  padding: 13px 18px;
+  padding: 13px 16px;
   border-block: 1px solid var(--line);
   white-space: nowrap;
 }
 .score-ledger td {
-  padding: 14px 18px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--line);
   font-size: 12px;
   vertical-align: middle;
@@ -851,19 +1123,15 @@
 .score-ledger tbody tr:hover {
   background: var(--surface-hover);
 }
+/* Cell text starts on its header's x: the buttons carry no inline padding. */
 .score-ledger td > button {
   text-align: left;
   line-height: 1.6;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding-inline: 0;
   font-size: 13px;
-}
-.score-ledger td > button > i {
-  width: 5px;
-  height: 18px;
-  border-radius: 1px;
-  flex-shrink: 0;
 }
 .score-ledger td > small {
   display: block;
@@ -871,17 +1139,42 @@
   font-size: 12px;
   color: var(--muted);
 }
+.score-ledger .ledger-cardlink {
+  margin-left: 4px;
+  vertical-align: middle;
+}
+/* Score: the verbatim value in neutral ink over a small magnitude track on
+   its own cohort's ruler (no peers, no rank: one cell, one mark). */
+.score-ledger .ledger-score {
+  width: 150px;
+}
 .score-ledger .score-value-cell {
+  display: inline-grid;
+  justify-items: start;
+  gap: 5px;
+  color: var(--text-strong);
   font: 500 17px var(--mono);
-  color: var(--accent-dark);
+  letter-spacing: -0.03em;
   white-space: nowrap;
 }
-.score-ledger .score-value-cell.not-reported {
-  color: var(--muted);
-  font-size: 12px;
+.score-value-track {
+  display: block;
+  width: 56px;
 }
-.score-ledger .score-value-cell > svg {
-  opacity: 0.6;
+.score-value-track .ev-track {
+  min-height: 10px;
+  height: 10px;
+}
+.score-ledger .score-value-cell.not-reported {
+  display: inline-flex;
+  color: var(--muted);
+  font-family: var(--sans);
+  letter-spacing: 0;
+  white-space: normal;
+}
+.score-value-cell.not-reported .score-value-text {
+  font-size: 13px;
+  line-height: 1.4;
 }
 .score-ledger .score-source-button {
   font-size: 12px;
@@ -890,6 +1183,29 @@
 }
 .score-ledger .score-source-button:hover {
   color: var(--text);
+}
+.score-ledger .ledger-date {
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+/* Conditions: the first sentence, and the whole note one click away. */
+.score-ledger .ledger-conditions {
+  min-width: 220px;
+  max-width: 340px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.ledger-conditions summary {
+  cursor: pointer;
+  color: var(--text);
+}
+.ledger-conditions summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.ledger-conditions details > p {
+  margin-top: 5px;
 }
 .model-provenance-footer {
   display: flex;
@@ -1081,18 +1397,6 @@
   line-height: 1.7;
   font-size: 14px;
 }
-.score-stage-loading {
-  min-height: 380px;
-  display: grid;
-  place-content: center;
-  gap: 15px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-}
-.score-stage-loading svg {
-  margin: auto;
-}
 .score-evidence-dialog {
   width: min(740px, calc(100vw - 32px));
   max-height: calc(100dvh - 48px);
@@ -1187,12 +1491,20 @@
 }
 .score-evidence-detail footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+  gap: 12px 15px;
   margin-top: 23px;
   font-size: 13px;
   color: var(--muted);
+}
+.score-evidence-detail footer > span {
+  margin-right: auto;
+}
+.score-evidence-detail footer .score-evidence-cardlink {
+  color: var(--text);
+  font-size: 14px;
 }
 .score-evidence-detail footer a {
   display: inline-flex;
@@ -1242,6 +1554,11 @@
     opacity: 0;
   }
 }
+@keyframes score-dot-in {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes score-grow {
   from {
     transform: scaleX(0);
@@ -1249,6 +1566,11 @@
   to {
     transform: scaleX(1);
   }
+}
+/* Reports' evidence rail: its chips snap to the content edge, not to the
+   panel's border. */
+.model-directory .provider-filter-rail {
+  scroll-padding-inline: 22px;
 }
 @media (min-width: 1700px) {
   .observatory-layout {
@@ -1264,39 +1586,36 @@
   .score-model-name {
     font-size: 16px;
   }
-  .exact-score-track {
+  .score-name-config {
+    font-size: 14px;
+  }
+  .exact-score-track > i:not(.score-dot) {
     height: 21px;
+    margin-top: -10.5px;
   }
   .exact-score-value {
     font-size: 20px;
   }
-  .model-focus-current > strong {
+  .model-focus-current > strong:not([data-missing]) {
     font-size: 50px;
   }
   .model-card-main {
     grid-template-columns: 36px minmax(0, 1fr) 90px 70px 18px;
+  }
+  .model-directory-card {
+    --strip-start: 57px;
   }
 }
 @media (max-width: 1250px) {
   .observatory-layout {
     grid-template-columns: minmax(0, 1fr) 260px;
   }
+  .score-theater {
+    --theater-inset: 17px;
+  }
   .exact-score-bars {
     --identity-width: 198px;
     --value-width: 75px;
-  }
-  .score-theater-heading,
-  .score-selectors {
-    padding-left: 17px;
-    padding-right: 17px;
-  }
-  .score-source-context,
-  .score-ontology-links {
-    padding-left: 17px;
-    padding-right: 17px;
-  }
-  .exact-score-bars {
-    padding-inline: 17px;
   }
   .score-row-identity {
     grid-template-columns: 18px 22px minmax(0, 1fr);
@@ -1305,11 +1624,17 @@
   .score-model-name {
     font-size: 13px;
   }
+  .score-name-config {
+    font-size: 12px;
+  }
   .exact-score-value {
     font-size: 16px;
   }
+  .model-focus .model-focus-name {
+    font-size: 28px;
+  }
   .model-directory-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .model-card-main {
     grid-template-columns: 34px minmax(0, 1fr) 110px 75px 16px;
@@ -1317,7 +1642,7 @@
   .model-workspace-tabs {
     gap: 18px;
   }
-  .model-workspace-tabs > label {
+  .model-undated-toggle {
     font-size: 12px;
   }
   .model-scope-strip {
@@ -1327,31 +1652,36 @@
     display: none;
   }
 }
+/* One column: the dossier lays out as two columns beside itself. */
 @media (max-width: 1050px) {
   .observatory-layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .model-focus {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 14px 20px;
   }
   .model-focus-top {
     grid-column: 1 / -1;
     margin-bottom: 0;
   }
-  .model-focus-identity {
-    align-self: center;
+  .model-focus-cover {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    padding-bottom: 0;
+    border-bottom: 0;
   }
   .model-focus-current {
     grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-row: 2;
     margin: 0;
     padding: 12px 16px;
     border: 1px solid var(--line);
     border-radius: 5px;
   }
-  .model-focus-current > strong {
+  .model-focus-current > strong:not([data-missing]) {
     font-size: 36px;
   }
   .model-focus-count {
@@ -1365,9 +1695,6 @@
   .model-focus .model-focus-ledger {
     margin: 0;
   }
-  .model-workspace-tabs > label {
-    margin-left: auto;
-  }
   .exact-score-bars {
     --identity-width: 250px;
     --value-width: 88px;
@@ -1375,8 +1702,22 @@
   .score-model-name {
     font-size: 14px;
   }
+  .score-name-config {
+    font-size: 13px;
+  }
   .exact-score-value {
     font-size: 18px;
+  }
+}
+/* No page margin wide enough to hang the ledger's head in: it joins the
+   flow above the table. */
+@media (max-width: 1000px) {
+  .score-ledger-hang {
+    position: static;
+    display: block;
+    padding: 0 22px 10px;
+    writing-mode: horizontal-tb;
+    rotate: none;
   }
 }
 @media (max-width: 700px) {
@@ -1398,13 +1739,21 @@
   .model-scope-strip > div > span {
     font-size: 12px;
   }
-  .model-workspace-tabs {
-    gap: 6px 17px;
-    padding: 8px 0 12px;
+  /* The views stay on one line; a phone too narrow for them scrolls the
+     strip (useSlidingIndicator follows its scroll). */
+  .model-workspace-bar {
+    gap: 4px 16px;
+    min-height: 0;
+    padding: 8px 0 10px;
     margin-bottom: 0;
   }
+  .model-workspace-tabs {
+    flex: 1 1 100%;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
   .model-workspace-tabs > button {
-    font-size: 13px;
     gap: 5px;
   }
   .model-workspace-tabs > button > svg {
@@ -1414,32 +1763,20 @@
     font-size: 12px;
     padding: 2px 4px;
   }
-  .model-workspace-tabs > label {
+  .model-undated-toggle {
     flex-basis: 100%;
     margin-left: 0;
     font-size: 13px;
     min-height: 32px;
   }
+  .score-theater {
+    --theater-inset: 15px;
+  }
   .score-theater-heading {
-    padding: 15px 15px 12px;
-    align-items: flex-start;
     gap: 10px;
-  }
-  .score-theater h2 {
-    font-size: 23px;
-  }
-  .score-theater-heading .model-eyebrow {
-    font-size: 12px;
-    letter-spacing: 0;
-  }
-  .score-theater-heading .signal-mark {
-    display: none;
-  }
-  .score-theater-heading .segmented-control {
-    align-self: flex-end;
+    padding-bottom: 12px;
   }
   .score-theater-heading .segmented-control button {
-    font-size: 12px;
     padding: 6px 8px;
     min-height: 36px;
   }
@@ -1448,7 +1785,6 @@
   }
   .score-selectors {
     grid-template-columns: 1fr;
-    padding: 0 15px 14px;
     gap: 11px;
   }
   .score-selectors label {
@@ -1461,7 +1797,7 @@
   }
   .score-source-context,
   .score-ontology-links {
-    padding: 10px 15px;
+    padding-block: 10px;
     font-size: 12px;
   }
   .score-source-context {
@@ -1473,18 +1809,30 @@
   .score-ontology-links > a {
     font-size: 12px;
   }
+  /* Each track sits under its name here, so a spine running row to row
+     would cross the names: the ruler's ticks stay inside each track. */
+  /* A phone's plot spans the panel, so the frame closes again: the ruler's
+     last label keeps clear of the edge. */
   .exact-score-bars {
     --identity-width: 0px;
-    --value-width: 68px;
-    padding: 17px 15px;
+    --value-width: 77px;
+    margin-right: 0;
+    padding: 17px var(--theater-inset);
+  }
+  .score-plot-head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    margin-bottom: 6px;
   }
   .score-bar-axis {
-    margin-left: 0;
-    margin-right: 0;
-    padding-bottom: 10px;
+    --ev-ext-reach: 0px;
+    grid-column: 1;
+  }
+  .score-plot-head::after {
+    display: none;
   }
   .exact-score-bars > button {
-    grid-template-columns: minmax(0, 1fr) 77px;
+    grid-template-columns: minmax(0, 1fr) var(--value-width);
     gap: 8px 12px;
     padding: 11px 0 13px;
     min-height: 74px;
@@ -1499,7 +1847,7 @@
   .score-model-name {
     font-size: 14px;
   }
-  .score-rank,
+  .score-rank-lane,
   .score-provider-mark {
     grid-row: auto;
   }
@@ -1511,16 +1859,29 @@
     grid-row: 1;
     font-size: 17px;
   }
-  .exact-score-value > svg {
-    display: none;
-  }
   .exact-score-track {
     grid-column: 1 / -1;
-    height: 9px;
+    align-self: auto;
+    min-height: 12px;
+    height: 12px;
+  }
+  .exact-score-track > i:not(.score-dot) {
+    height: 10px;
+    margin-top: -5px;
+  }
+  .exact-score-track > i.score-dot {
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+  }
+  .score-spine,
+  .score-zero-line {
+    top: -2px;
+    bottom: -2px;
   }
   .score-qualification,
   .missing-score-note {
-    padding: 12px 15px;
+    padding-block: 12px;
   }
   .score-qualification p,
   .missing-score-note {
@@ -1531,18 +1892,18 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 14px;
   }
-  .model-focus h2 {
-    font-size: 20px;
-  }
-  .model-focus-identity {
-    grid-column: 1 / -1;
-  }
+  .model-focus-cover,
   .model-focus-current {
     grid-column: 1 / -1;
     grid-row: auto;
+  }
+  .model-focus .model-focus-name {
+    font-size: 28px;
+  }
+  .model-focus-current {
     padding: 14px;
   }
-  .model-focus-current > strong {
+  .model-focus-current > strong:not([data-missing]) {
     font-size: 40px;
   }
   .model-focus-count {
@@ -1579,15 +1940,22 @@
   .model-search input {
     height: 43px;
   }
+  .model-directory .provider-filter-rail {
+    padding-inline-start: 15px;
+    scroll-padding-inline: 15px;
+  }
   .model-directory-grid {
-    padding: 0 15px 15px;
+    padding: 4px 15px 24px;
+  }
+  .model-directory-card {
+    --strip-start: 41px;
   }
   .model-card-main {
-    grid-template-columns: 28px minmax(0, 1fr) 51px;
+    grid-template-columns: 28px minmax(0, 1fr) 72px;
     gap: 9px;
-    width: calc(100% - 41px);
+    width: calc(100% - 44px);
     min-height: 91px;
-    padding: 12px 4px;
+    padding: 12px 4px 16px;
   }
   .directory-provider-symbol {
     width: 27px;
@@ -1606,7 +1974,8 @@
   .model-card-compare {
     width: 35px;
     height: 38px;
-    right: 0;
+    right: 4px;
+    bottom: 8px;
     min-height: 38px !important;
   }
   .model-pagination {
@@ -1632,8 +2001,38 @@
   .ledger-total {
     margin-left: auto;
   }
-  .score-ledger .score-value-cell.not-reported {
-    font-size: 13px;
+  .score-ledger-hang {
+    padding-inline: 15px;
+  }
+  /* The model column stays put while the table scrolls, and the score is
+     the next column, so a phone shows who and how much without scrolling. */
+  .score-ledger th,
+  .score-ledger td {
+    padding: 12px 10px;
+  }
+  .score-ledger th:first-child,
+  .score-ledger td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 128px;
+    min-width: 128px;
+    max-width: 128px;
+    background: var(--surface);
+    box-shadow: inset -1px 0 var(--line);
+  }
+  .score-ledger thead th:first-child {
+    background: var(--bg);
+  }
+  .score-ledger tbody tr:hover td:first-child {
+    background: var(--surface-hover);
+  }
+  .score-ledger .ledger-score {
+    width: 104px;
+    min-width: 104px;
+  }
+  .score-ledger td:first-child > button {
+    overflow-wrap: anywhere;
   }
   .stage-key {
     grid-template-columns: 1fr;
@@ -1675,7 +2074,6 @@
     grid-template-columns: 1fr;
   }
   .score-evidence-detail footer {
-    flex-wrap: wrap;
     font-size: 13px;
   }
   .model-provenance-footer {
@@ -1687,32 +2085,25 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
-    padding-block: 6px 8px;
   }
   .model-workspace .model-workspace-tabs > button {
     justify-content: center;
     padding-inline: 0;
-    font-size: 14px;
-    white-space: nowrap;
-  }
-  .model-workspace-tabs > label {
-    grid-column: 1 / -1;
   }
   .model-workspace-tabs > button > span {
     display: none;
   }
-  .score-theater h2 {
-    font-size: 21px;
-  }
-  .score-theater-heading {
-    flex-wrap: nowrap;
-  }
-  .score-theater-heading .segmented-control {
-    align-self: auto;
+  /* The narrow profile heading centres its row; the kicker still hangs
+     from the top. */
+  .model-workspace.profiles-active .score-theater-heading {
+    align-items: flex-start;
   }
   .model-card-main {
-    grid-template-columns: minmax(0, 1fr) 52px;
+    grid-template-columns: minmax(0, 1fr) 72px;
     padding-inline: 5px;
+  }
+  .model-directory-card {
+    --strip-start: 5px;
   }
   .directory-provider-symbol {
     display: none;
@@ -1724,6 +2115,7 @@
 @media (prefers-reduced-motion: reduce) {
   .model-workspace,
   .exact-score-track > i,
+  .score-bar-axis,
   .score-evidence-dialog[open] {
     animation: none !important;
   }

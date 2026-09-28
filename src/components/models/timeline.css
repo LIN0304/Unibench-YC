@@ -6,6 +6,9 @@
   --timeline-text: var(--text, #e7eef4);
   --timeline-accent: var(--accent, #ffa24c);
   min-width: 0;
+  /* Its own frame, a full gutter below the comparison: two panels never
+     share one doubled border. */
+  margin-top: 24px;
   padding: 17px 20px 12px;
   border: 1px solid var(--timeline-line);
   border-radius: 8px;

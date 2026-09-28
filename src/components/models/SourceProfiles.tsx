@@ -14,19 +14,11 @@ import {
 import { CompanyMark } from "../CompanyMark";
 import { SourceMatrix } from "./SourceMatrix";
 import { prefersReducedMotion } from "../../lib/motion";
+import { relativeRank } from "../../lib/cohort";
 
-export function relativeRank(
-  value: number,
-  values: number[],
-  direction: "higher" | "lower",
-) {
-  if (values.length < 2) return 0.5;
-  const worse = values.filter((v) =>
-    direction === "higher" ? v < value : v > value,
-  ).length;
-  const tied = values.filter((v) => v === value).length;
-  return (worse + (tied - 1) / 2) / (values.length - 1);
-}
+// The midrank now lives with the other cohort rules; it is re-exported so
+// existing imports keep working.
+export { relativeRank };
 
 interface Props {
   rows: ScoreObservation[];
