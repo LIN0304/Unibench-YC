@@ -81,11 +81,24 @@ samp {
   color: var(--accent);
   opacity: 1;
 }
+/* The amber edge sits inside the button's left edge, exactly where the
+   sliding indicator draws it, so the look does not jump when the indicator
+   takes over. (At -12px it fell outside the scrolling rail, which clips
+   it, at every width.) */
 .design-v2 .rail-button[aria-current="page"]::before {
-  left: -12px;
+  left: 0;
   width: 3px;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 2px 2px 0;
   animation: rail-indicator var(--dur-base) var(--ease-spring);
+}
+/* The travelling indicator (motion.css) draws the same straight edge. An
+   inset shadow followed the 10px corners and bent into a bracket. */
+.design-v2 .icon-rail .rail-navigation.has-sliding-indicator::after {
+  box-shadow: none;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 50% / 3px
+      calc(100% - 20px) no-repeat,
+    var(--accent-soft);
 }
 @keyframes rail-indicator {
   from {
@@ -129,10 +142,78 @@ samp {
 .brand-crumb-sep {
   color: var(--line-strong);
 }
-.design-v2 .brand-crumb-current,
+/* The current page reads strong in every shell; the generic subtitle-span
+   colour in design-v2.css used to outrank it on instrument pages only. */
+.design-v2 .brand-subtitle > .brand-crumb-current,
 .catalog-shell .brand-subtitle .brand-crumb-current {
   font-weight: 600;
   color: var(--text-strong);
+}
+/* "You are here" changes with the page. During the page's view transition
+   the old label is wiped away as the new one is revealed behind the same
+   edge, travelling the way the page does (up going forward, down going
+   back). The two clips are complementary, so when the label does not
+   change (opening a Journal post) nothing visibly moves. Labels keep their
+   natural width and are never stretched. Without view transitions or with
+   reduced motion the label simply changes. */
+.design-v2 .brand-crumb-current {
+  view-transition-name: crumb-current;
+}
+::view-transition-group(crumb-current) {
+  animation-duration: var(--motion-disclose);
+  animation-timing-function: var(--ease-standard);
+}
+::view-transition-old(crumb-current),
+::view-transition-new(crumb-current) {
+  width: auto;
+  height: auto;
+  animation-duration: var(--motion-disclose);
+  animation-timing-function: var(--ease-standard);
+  animation-fill-mode: both;
+}
+::view-transition-old(crumb-current) {
+  animation-name: crumb-out-up;
+}
+::view-transition-new(crumb-current) {
+  animation-name: crumb-in-up;
+}
+:root[data-vt="back"]::view-transition-old(crumb-current) {
+  animation-name: crumb-out-down;
+}
+:root[data-vt="back"]::view-transition-new(crumb-current) {
+  animation-name: crumb-in-down;
+}
+@keyframes crumb-out-up {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes crumb-in-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes crumb-out-down {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+@keyframes crumb-in-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 .design-v2 .status-pill {
   display: inline-flex;
@@ -462,6 +543,98 @@ samp {
   text-transform: none;
   letter-spacing: 0.01em;
   font-weight: 600;
+}
+
+/* Dialogs and toasts ---------------------------------------------------- */
+/* One grammar for every modal (help, export, score evidence, monitor
+   sheets; the command palette has its own, dropping from its trigger):
+   the surface rises 8px into place as it fades in, and the backdrop dims
+   with it (Taste grammar "reveal hierarchy", --motion-disclose). Closing
+   removes the surface at once, because several dialogs swap or drop their
+   content as they close and a fading surface would show the wrong content;
+   only the backdrop lifts, quickly. Focus returns without waiting. */
+.design-v2 dialog:not(.palette)[open] {
+  animation: surface-in var(--motion-disclose) var(--ease-enter);
+}
+.design-v2 dialog:not(.palette)[open]::backdrop {
+  animation: backdrop-in var(--motion-disclose) linear;
+}
+@keyframes surface-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Where it can be animated, the backdrop fades out after close; the closed
+   dialog stays in the top layer only for that fade, hidden and inert to
+   the pointer. The backdrop inherits from its dialog, so it states its own
+   visibility or the fade would be hidden along with the surface. */
+@supports (transition-behavior: allow-discrete) {
+  .design-v2 dialog:not(.palette) {
+    visibility: hidden;
+    /* An older entrance keyed on .modal would otherwise replay, unseen. */
+    animation: none;
+    transition:
+      display var(--motion-ack) allow-discrete,
+      overlay var(--motion-ack) allow-discrete;
+  }
+  .design-v2 dialog:not(.palette)[open] {
+    visibility: visible;
+  }
+  .design-v2 dialog:not(.palette)::backdrop {
+    visibility: visible;
+    opacity: 0;
+    pointer-events: none;
+    /* Linear, so the page starts to clear the moment the dialog closes. */
+    transition:
+      opacity var(--motion-ack) linear,
+      display var(--motion-ack) allow-discrete,
+      overlay var(--motion-ack) allow-discrete;
+  }
+  .design-v2 dialog:not(.palette)[open]::backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+/* ::backdrop is not matched by the global reduced-motion rule's `*`. */
+@media (prefers-reduced-motion: reduce) {
+  .design-v2 dialog::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-motion="reduced"] .design-v2 dialog::backdrop {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* A toast confirms something that already happened (grammar "complete"):
+   it rises 8px into its resting place without overshoot, then its check
+   mark, a glyph that carries no value, settles with a small spring. */
+.design-v2 .toast {
+  animation: surface-in var(--motion-disclose) var(--ease-enter);
+}
+/* Only the mark's size springs; its opacity fades linearly, since opacity
+   cannot overshoot and a spring would only make it snap in early. */
+.design-v2 .toast > svg:first-child {
+  animation:
+    toast-mark-in var(--motion-continuity) var(--ease-spring) 90ms backwards,
+    toast-mark-fade var(--motion-disclose) linear 90ms backwards;
+}
+@keyframes toast-mark-in {
+  from {
+    scale: 0.4;
+  }
+}
+@keyframes toast-mark-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Links styled as navigation items (e.g. Frontier Pulse, a full page). */

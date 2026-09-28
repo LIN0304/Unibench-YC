@@ -13,6 +13,81 @@
   const theme = () => (root.dataset.theme === "light" ? "light" : "dark");
   const inks = {};
   globalThis.__PULSE_INK__ = () => (inks[theme()] ??= Object.freeze({ ...INK[theme()], font: FONT }));
+
+  // Motion: two sources ask for reduced motion, as in the dashboard — the
+  // system setting and the dashboard's own Motion switch (stored as
+  // "unibench-motion" and mirrored on the host page's <html data-motion>).
+  // The switch is mirrored on this document's <html data-motion="reduced">,
+  // where integration.css repeats the story's own reduced-motion rules, and
+  // the story's scripts see it as a system request: its motion menu can only
+  // reduce motion further, never override it. Every change, from either
+  // source, is announced here as "unibench:motion".
+  const MOTION_KEY = "unibench-motion";
+  const REDUCE = /prefers-reduced-motion:\s*reduce/;
+  const systemQuery = matchMedia("(prefers-reduced-motion: reduce)");
+  const nativeMatches = Object.getOwnPropertyDescriptor(MediaQueryList.prototype, "matches")?.get;
+  const systemReduces = () => Boolean(nativeMatches ? nativeMatches.call(systemQuery) : systemQuery.matches);
+  const switched = () => root.dataset.motion === "reduced";
+  const hostRoot = () => {
+    try { return window.parent !== window ? window.parent.document.documentElement : null; } catch { return null; }
+  };
+  function readSwitch() {
+    // Inside the dashboard the host page's own mirror is the truth; it also
+    // holds the switch when this browser cannot store it.
+    const host = hostRoot();
+    if (host) return host.dataset.motion === "reduced";
+    try { return localStorage.getItem(MOTION_KEY) === "reduced"; } catch { return false; }
+  }
+  const announceMotion = () => window.dispatchEvent(new Event("unibench:motion"));
+  function mirrorSwitch() {
+    const next = readSwitch();
+    if (next === switched()) return;
+    if (next) root.dataset.motion = "reduced";
+    else delete root.dataset.motion;
+    announceMotion();
+  }
+  if (readSwitch()) root.dataset.motion = "reduced";
+  if (nativeMatches) {
+    // The story asked the system once, at start-up; its question now counts
+    // the switch too. Every other media query answers as before.
+    Object.defineProperty(MediaQueryList.prototype, "matches", {
+      configurable: true,
+      enumerable: true,
+      get() {
+        return nativeMatches.call(this) || (switched() && REDUCE.test(this.media));
+      },
+    });
+  }
+  globalThis.__PULSE_MOTION__ = {
+    reduced: () => systemReduces() || switched(),
+    system: systemReduces,
+    switched,
+  };
+  systemQuery.addEventListener("change", announceMotion);
+  // Another tab, or this page when it is opened on its own.
+  window.addEventListener("storage", (event) => {
+    if (event.key === MOTION_KEY || event.key === null) mirrorSwitch();
+  });
+  // The host page's switch, live. The host announces its own changes; its
+  // attribute also follows other tabs. Both are released with this page.
+  let watchedHost = null;
+  function watchHost() {
+    const host = hostRoot();
+    if (!host || watchedHost) return;
+    const hostWindow = window.parent;
+    const observer = new MutationObserver(mirrorSwitch);
+    observer.observe(host, { attributes: true, attributeFilter: ["data-motion"] });
+    hostWindow.addEventListener("unibench:motion", mirrorSwitch);
+    watchedHost = () => {
+      observer.disconnect();
+      try { hostWindow.removeEventListener("unibench:motion", mirrorSwitch); } catch { /* The host is gone. */ }
+      watchedHost = null;
+    };
+  }
+  watchHost();
+  window.addEventListener("pagehide", () => watchedHost?.());
+  window.addEventListener("pageshow", () => { watchHost(); mirrorSwitch(); });
+
   function apply(next) {
     if ((next !== "light" && next !== "dark") || root.dataset.theme === next) return;
     const swap = () => {
@@ -22,7 +97,7 @@
       window.dispatchEvent(new CustomEvent("unibench:theme", { detail: next }));
     };
     // A cross-fade between themes, where the browser supports it.
-    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(swap);
+    if (document.startViewTransition && !globalThis.__PULSE_MOTION__.reduced()) document.startViewTransition(swap);
     else swap();
   }
   globalThis.__PULSE_THEME__ = {
@@ -506,8 +581,10 @@
     journal: '<path d="M12 7v14"/><path d="M16 12h2"/><path d="M16 8h2"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/><path d="M6 12h2"/><path d="M6 8h2"/>',
     monitor: '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
   };
+  // The system setting or the dashboard's Motion switch, the story's own
+  // motion menu, or reading mode.
   const motionOff = () =>
-    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    globalThis.__PULSE_MOTION__.reduced() ||
     app.getState().motion === false ||
     document.body.classList.contains("read-mode");
   if (inWorkspace) document.body.classList.add("pulse-in-workspace");
@@ -758,13 +835,19 @@
   markWorkflow();
   window.addEventListener("resize", () => requestAnimationFrame(markWorkflow), { passive: true });
 
-  // Scenario: when the assumptions change, each figure rolls from its old
-  // value to its new one, and the allocation diagram's paths run briefly.
+  // Scenario: when the assumptions change, each count rolls from its old
+  // value to its new one, and the allocation diagram's paths run while the
+  // assumptions keep changing.
   const NUMBER = /\d[\d,]*(?:\.\d+)?/g;
   const FIGURES = ".policy-stat b, .scenario-gate strong, .policy-flow b, .scenario-estimates b";
+  // Only counts (cells, slots, items, attempts) roll. The gate is a score and
+  // the envelopes estimate time and cost: a figure in between would be one no
+  // policy produced, so those change exactly.
+  const ROLLS = ".policy-stat b, .policy-flow b";
   // One roll per figure: a redraw that lands on the same value carries the
   // roll on in the new element; a new value rolls from what is on screen.
   function roll(flights, i, element, from, to, start) {
+    if (!element.matches(ROLLS)) return (flights[i] = null);
     const a = from.match(NUMBER), b = to.match(NUMBER);
     if (!a || !b || a.length !== b.length || from === to || from.replace(NUMBER, "#") !== to.replace(NUMBER, "#")) return (flights[i] = null);
     const flight = { from, to, start, written: from };
@@ -797,6 +880,9 @@
     const figuresOf = () => $$("[data-scenario-output] " + FIGURES.split(", ").join(", [data-scenario-output] "), studio);
     let shown = figuresOf().map((figure) => figure.textContent);
     const flights = [];
+    // Only the latest change settles the paths: an earlier change's timer
+    // never stops them while the reader is still adjusting the policy.
+    let flowTimer = 0;
     new MutationObserver((mutations) => {
       // The rolls' own writes are not the story's.
       if (mutations.every((mutation) => mutation.target.matches?.(FIGURES))) return;
@@ -809,9 +895,11 @@
           else if (shown[i] !== undefined && shown[i] !== now[i]) roll(flights, i, figure, flight?.written ?? shown[i], now[i], performance.now());
         });
         if (now.join("|") !== shown.join("|")) {
-          const flow = $("[data-scenario-output] .policy-flow", studio);
-          flow?.classList.add("pj-flowing");
-          setTimeout(() => flow?.classList.remove("pj-flowing"), 1800);
+          $("[data-scenario-output] .policy-flow", studio)?.classList.add("pj-flowing");
+          clearTimeout(flowTimer);
+          flowTimer = setTimeout(() => {
+            for (const flow of $$(".policy-flow.pj-flowing", studio)) flow.classList.remove("pj-flowing");
+          }, 1800);
         }
       }
       shown = now;
@@ -970,21 +1058,32 @@
   // Compare: the story redraws the chart on every change. A redraw of the
   // same marks in the same view (a new selection, a new order) stays still
   // instead of growing every bar again, and rows that change place glide
-  // from where they were.
+  // from where they are on screen. Rows follow their evaluation, never their
+  // rank; a row's place is its rank, so it settles without overshooting into
+  // a neighbour's. A second order mid-glide carries on from there, and past
+  // GLIDES rows they simply take their places.
   const chart = document.getElementById("comparison-chart");
-  let drawn = { marks: "", width: 0, places: new Map() };
+  const GLIDES = 80;
+  let drawn = { marks: "", width: 0, places: new Map(), glides: new Map() };
   function settleChart() {
     const marks = $$("[data-ob]", chart);
     const key = `${chart.firstElementChild?.className || ""}|${marks.map((mark) => mark.dataset.ob).sort().join(" ")}`;
     const steady = key === drawn.marks;
     chart.classList.toggle("pj-steady", steady);
     const places = new Map(marks.map((mark) => [mark.dataset.ob, mark.offsetTop]));
-    if (steady && drawn.width === chart.clientWidth && !motionOff())
+    const glides = new Map();
+    if (steady && drawn.width === chart.clientWidth && !motionOff() && marks.length <= GLIDES)
       for (const mark of marks) {
-        const dy = (drawn.places.get(mark.dataset.ob) ?? mark.offsetTop) - mark.offsetTop;
-        if (Math.abs(dy) > 1) mark.animate({ translate: [`0 ${dy}px`, "0 0"] }, { duration: 620, easing: "cubic-bezier(0.34, 1.32, 0.64, 1)" });
+        const id = mark.dataset.ob;
+        // On screen, a gliding row is still short of its last place by what
+        // its glide has left to travel.
+        const glide = drawn.glides.get(id);
+        const left = glide ? glide.dy * (1 - (glide.run.effect.getComputedTiming().progress ?? 1)) : 0;
+        const dy = (drawn.places.get(id) ?? mark.offsetTop) + left - mark.offsetTop;
+        if (Math.abs(dy) > 1) glides.set(id, { dy, run: mark.animate({ translate: [`0 ${dy}px`, "0 0"] }, { duration: 620, easing: EASE }) });
       }
-    drawn = { marks: key, width: chart.clientWidth, places };
+    for (const glide of drawn.glides.values()) glide.run.cancel();
+    drawn = { marks: key, width: chart.clientWidth, places, glides };
   }
   if (chart) {
     new MutationObserver(settleChart).observe(chart, { childList: true });
@@ -1093,6 +1192,41 @@
   for (const type of ["scroll", "popstate", "hashchange", "resize"]) window.addEventListener(type, schedule, { passive: true });
   for (const type of ["click", "keydown", "input", "change"]) document.addEventListener(type, schedule);
   sync();
+
+  // Motion reduced mid-story, from the system or the dashboard's switch: the
+  // story reacts to its own menu at once, but to these only on its next
+  // frame. A running tour stops, as it does for a system request, and the
+  // story redraws still (its scroll handler asks for the frame). This
+  // layer's own scripted motion already under way (a radar still rising, a
+  // row still gliding) lands where it was going; its CSS motion stops with
+  // data-pj-motion.
+  window.addEventListener("unibench:motion", () => {
+    if (globalThis.__PULSE_MOTION__.reduced()) {
+      const tour = $("#tour-button");
+      if (tour && /stop/i.test(tour.textContent || "")) tour.click();
+      for (const run of document.getAnimations())
+        if (!(run instanceof CSSAnimation) && !(run instanceof CSSTransition) && run.effect?.getComputedTiming().endTime !== Infinity) run.finish();
+    }
+    window.dispatchEvent(new Event("scroll"));
+    schedule();
+  });
+
+  // The story says why motion is off in its own words ("your system
+  // requests…"). When the dashboard's switch is the reason, say so.
+  const SYSTEM_REASON = /^Your system requests reduced motion/;
+  const toastNode = $("#toast");
+  function nameReason(root) {
+    const motion = globalThis.__PULSE_MOTION__;
+    if (!motion.switched() || motion.system()) return;
+    const note = $("#motion-toggle", root)?.closest(".motion-row")?.querySelector("small");
+    if (note && SYSTEM_REASON.test(note.textContent))
+      note.textContent = "The dashboard’s Reduce motion switch is on; that preference takes priority.";
+    if (toastNode && /system reduced-motion request to play the tour/.test(toastNode.textContent))
+      toastNode.textContent = "The dashboard’s Reduce motion switch is on; turn it off to play the tour.";
+  }
+  const toolContent = $("#tool-content");
+  if (toolContent) new MutationObserver(() => nameReason(toolContent)).observe(toolContent, { childList: true, subtree: true });
+  if (toastNode) new MutationObserver(() => nameReason(document)).observe(toastNode, { childList: true, characterData: true, subtree: true });
 })();
 
 /* Pulse studio and shared polish. Dialogs name their place and tool instead of
@@ -1114,7 +1248,7 @@
     if (hosted) window.parent.postMessage(message, location.origin);
   };
   const still = () =>
-    document.body.dataset.pjMotion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.body.dataset.pjMotion === "off" || globalThis.__PULSE_MOTION__.reduced();
 
   // Dialogs: "Pulse studio · Evidence ledger", not "CONTINUUM / LEDGER". The
   // tool's key stays readable on data-kind.
@@ -1310,6 +1444,7 @@
     "scenario-redundant": [7, '#scenario-studio [data-policy-preset="redundant"]'],
   };
   const validAct = (act) => Number.isInteger(act) && act >= 0 && act < steps.length;
+  let guided = null, guidedTimer = 0;
   function perform({ act, press, tool }) {
     const control = typeof press === "string" && Object.hasOwn(PRESS, press) ? PRESS[press] : null;
     const opens = typeof tool === "string" && OPENS.has(tool) ? tool : null;
@@ -1331,15 +1466,22 @@
         if (target.disabled) return;
         target.click();
         // Show the reader which control the guide pressed. Some controls
-        // re-render when pressed, so the ring goes on the current one.
+        // re-render when pressed, so the ring goes on the current one. Only
+        // the latest press rings; an earlier ring's timer never cuts it short.
         if (still()) return;
         requestAnimationFrame(() => {
           const pressed = $(selector);
           if (!pressed) return;
+          if (guided && guided !== pressed) guided.classList.remove("pj-guided");
+          clearTimeout(guidedTimer);
           pressed.classList.remove("pj-guided");
           void pressed.offsetWidth;
           pressed.classList.add("pj-guided");
-          setTimeout(() => pressed.classList.remove("pj-guided"), 2400);
+          guided = pressed;
+          guidedTimer = setTimeout(() => {
+            pressed.classList.remove("pj-guided");
+            guided = null;
+          }, 2400);
         });
       }),
     );

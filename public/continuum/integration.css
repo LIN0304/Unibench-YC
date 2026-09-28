@@ -1,3 +1,24 @@
+/* The dashboard's Motion switch. integration.js mirrors it on this document's
+   <html data-motion="reduced">, and it asks for the same stillness as a system
+   reduced-motion request. These repeat the story's own reduced-motion rules
+   for it, first in the cascade and at the same specificity (:where adds
+   none), so the switch lands exactly where a system request does. The story's
+   scripts already count the switch; this layer's own rules follow it through
+   data-pj-motion, or repeat their media query below. */
+:where(:root[data-motion="reduced"]) * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+:where(:root[data-motion="reduced"]) .kinetic-letter { transform: none !important; }
+:where(:root[data-motion="reduced"]) .trace-path { stroke-dashoffset: 0 !important; }
+:where(:root[data-motion="reduced"]) :is(.source-card, .workflow-node, .trace-node) { transform: none !important; opacity: 1 !important; }
+:where(:root[data-motion="reduced"]) .word { color: var(--fg) !important; }
+:where(:root[data-motion="reduced"]) .scan-row { animation: none !important; }
+:where(:root[data-motion="reduced"]) .provider-orbit *,
+:where(:root[data-motion="reduced"]) .policy-flow * { transition: none !important; }
+:where(:root[data-motion="reduced"]) .frontier-reactor,
+:where(:root[data-motion="reduced"]) .frontier-reactor *,
+:where(:root[data-motion="reduced"]) .frontier-rail > button { transition: none !important; transform: none !important; }
+:where(:root[data-motion="reduced"]) .frontier-reactor .reactor-node { position: relative; left: auto; top: auto; display: none; }
+:where(:root[data-motion="reduced"]) .frontier-reactor .reactor-ring { transform: rotateX(67deg) !important; }
+
 /* Editorial adaptation; the immutable reference and its data renderer are retained. */
 .pulse-workspace-actions { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 18px; flex-wrap: wrap; }
 .pulse-price-date { display: block; margin-top: 12px; color: var(--muted); line-height: 1.6; }
@@ -611,6 +632,9 @@ kbd,
   .pulse-help.is-new {
     animation: none !important;
   }
+}
+:where(:root[data-motion="reduced"]) :is(.panel.pulse-enter *, .pulse-help.is-new) {
+  animation: none !important;
 }
 
 /* Phones: one clean transport row (prev, scrubber, next, layers, inspect);
@@ -2780,6 +2804,9 @@ kbd,
     translate: none;
   }
 }
+:where(:root[data-motion="reduced"]) .pulse-enhanced :is(.source-card, .trace-node, .workflow-node, .pj-dock-card, .pj-cta, .pj-open svg):hover {
+  translate: none;
+}
 
 /* ---- Rhythm under the 64px top bar. -------------------------------------- */
 @media (min-width: 761px) {
@@ -4540,7 +4567,10 @@ body.cinematic:not(.read-mode) .section-heading h2 {
   animation: pj-event 520ms var(--pj-ease) both;
 }
 
-/* ---- Scenario: the allocation diagram's paths run after each change. ---- */
+/* ---- Scenario: the allocation diagram's paths run while the policy is
+   changing, and settle 1.8s after the last change (integration.js). Each
+   cycle moves the dashes by whole periods (4 + 7), so a longer run never
+   jumps. -------------------------------------------------------------------- */
 @keyframes pj-flow {
   to {
     stroke-dashoffset: -22;
@@ -4548,7 +4578,7 @@ body.cinematic:not(.read-mode) .section-heading h2 {
 }
 .pulse-enhanced[data-pj-motion="on"] .policy-flow.pj-flowing path {
   stroke-opacity: 0.75;
-  animation: pj-flow 600ms linear 3;
+  animation: pj-flow 600ms linear infinite;
 }
 .pulse-enhanced .policy-flow path {
   transition: stroke-opacity 400ms ease;

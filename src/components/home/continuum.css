@@ -189,7 +189,15 @@
 .continuum-embedded.has-guide > .continuum-frame {
   width: calc(100% - var(--pg-width));
 }
+/* The guide enters from the edge it docks to and leaves the same way
+   (ContinuumFrame keeps it, inert, while it leaves). These are transitions,
+   not keyframes, so a guide reopened mid-exit turns back from where it is
+   instead of starting over; @starting-style gives the entry its first frame.
+   Beside the story the guide has its own column (the story makes room at
+   once), so it settles into it with a short shift and a fade; over the story
+   (below) it slides the whole way from its edge. */
 .pg-dock {
+  --pg-away: 24px 0;
   position: absolute;
   top: 0;
   right: 0;
@@ -197,7 +205,23 @@
   width: var(--pg-width);
   border-left: 1px solid var(--line);
   background: var(--surface);
-  animation: pg-dock-in 460ms var(--ease-out) both;
+  transition:
+    translate var(--motion-continuity) var(--ease-enter),
+    opacity var(--motion-disclose) ease;
+}
+@starting-style {
+  .pg-dock {
+    opacity: 0;
+    translate: var(--pg-away);
+  }
+}
+.pg-dock[data-state="closing"] {
+  opacity: 0;
+  translate: var(--pg-away);
+  pointer-events: none;
+  transition:
+    translate var(--motion-disclose) var(--ease-exit),
+    opacity var(--motion-disclose) ease;
 }
 .pg-scrim {
   display: none;
@@ -238,13 +262,16 @@
   border-radius: 50%;
   background: var(--accent);
 }
+/* One ping each time the guide follows the story to a chapter (PulseGuide
+   keys the dot by chapter), not a loop competing with the story's motion. */
 .pg-live i::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   background: var(--accent);
-  animation: pg-ping 2.6s ease-out infinite;
+  opacity: 0;
+  animation: pg-ping 1.2s var(--ease-out);
 }
 .pg-close {
   display: grid;
@@ -328,13 +355,24 @@
   padding: 16px 18px 24px;
   scrollbar-width: thin;
 }
+/* Notes arrive in reading order, the steps capped (PulseGuide), so the last
+   is readable within about half a second. A chapter change mid-arrival lands
+   as one short step for the whole body: the reader is passing through. */
 .pg-body > * {
   --pg-from: 16px;
-  animation: pg-in 540ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 55ms);
+  animation: pg-in var(--motion-continuity) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
 }
 .pg-body[data-dir="prev"] > * {
   --pg-from: -16px;
+}
+.pg-body[data-pace="quick"] > * {
+  --pg-from: 6px;
+  animation-duration: var(--motion-disclose);
+  animation-delay: 0ms;
+}
+.pg-body[data-pace="quick"][data-dir="prev"] > * {
+  --pg-from: -6px;
 }
 .pg-kicker {
   display: flex;
@@ -397,7 +435,9 @@
   font: 600 11px/1.5 var(--mono);
 }
 
-/* Live figures: each value counts up, and a meter draws under it. */
+/* Live figures: a figure new to the chapter counts up, and a rule draws
+   under it. One the previous chapter showed too is the same number, so it
+   simply stays, as every figure does on a quick arrival (data-still). */
 .pg-figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
@@ -434,6 +474,9 @@
 }
 .pg-figures li:nth-child(3)::after {
   animation-delay: 420ms;
+}
+.pg-figures li[data-still]::after {
+  animation: none;
 }
 .pg-figure-value {
   color: var(--text-strong);
@@ -506,19 +549,22 @@
 .pg-try button:active {
   scale: 0.985;
 }
+/* Each press is acknowledged where it was made: the icon (no value, so it
+   may spring) turns to a check, and a ring flashes once. PulseGuide keys
+   both by press, so pressing again acknowledges again. */
 .pg-try button.is-done .pg-try-icon {
   background: var(--positive-soft);
   color: var(--positive);
   animation: pg-pop 460ms var(--ease-spring) both;
 }
-.pg-try button.is-done::after {
-  content: "";
+.pg-try-ring {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px var(--positive);
+  opacity: 0;
   pointer-events: none;
-  animation: pg-flash 1.2s ease-out both;
+  animation: pg-flash 1.2s ease-out;
 }
 .pg-status {
   position: absolute;
@@ -695,18 +741,44 @@
     background: color-mix(in srgb, var(--bg) 58%, transparent);
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
-    animation: pg-fade 260ms ease both;
+    transition: opacity var(--motion-continuity) ease;
   }
+  @starting-style {
+    .pg-scrim {
+      opacity: 0;
+    }
+  }
+  /* The backdrop lifts in step with the leaving drawer. */
+  .pg-scrim[data-state="closing"] {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-disclose) var(--ease-exit);
+  }
+  /* Over the story, the drawer slides the whole way in from its edge and
+     stays opaque: it covers the story rather than appearing on it. */
   .pg-dock {
+    --pg-away: 100% 0;
     z-index: 4;
     width: min(380px, calc(100% - 48px));
     box-shadow: var(--shadow);
-    animation-name: pg-drawer-in;
+  }
+  .pg-dock,
+  .pg-dock[data-state="closing"] {
+    transition-property: translate;
+  }
+  @starting-style {
+    .pg-dock {
+      opacity: 1;
+    }
+  }
+  .pg-dock[data-state="closing"] {
+    opacity: 1;
   }
 }
 /* Phones: a sheet from the foot of the story. */
 @container pulse-host (max-width: 760px) {
   .pg-dock {
+    --pg-away: 0 100%;
     top: auto;
     left: 0;
     width: auto;
@@ -715,32 +787,9 @@
     border-top: 1px solid var(--line);
     border-left: 0;
     border-radius: 18px 18px 0 0;
-    animation-name: pg-sheet-in;
   }
   .pg-head {
     height: 48px;
-  }
-}
-
-@keyframes pg-dock-in {
-  from {
-    opacity: 0;
-    translate: 20px 0;
-  }
-}
-@keyframes pg-drawer-in {
-  from {
-    translate: 100% 0;
-  }
-}
-@keyframes pg-sheet-in {
-  from {
-    translate: 0 100%;
-  }
-}
-@keyframes pg-fade {
-  from {
-    opacity: 0;
   }
 }
 @keyframes pg-in {

@@ -415,7 +415,10 @@ export function CapabilityMap({
                       const [x, y] = anchors[id] || anchors.unresolved;
                       return (
                         <path
-                          key={id}
+                          // Keyed by the selected record too, so every edge of
+                          // a new selection fades in together rather than a
+                          // shared domain's edge jumping to the new start.
+                          key={`${active.b.id}:${id}`}
                           className="relationship-edge"
                           d={`M${active.x},${active.y} Q${(active.x + x) / 2},${Math.min(active.y, y) - 70} ${x},${y}`}
                           fill="none"

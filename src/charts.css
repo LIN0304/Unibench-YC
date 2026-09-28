@@ -360,18 +360,16 @@ kbd {
   fill-opacity: 0.2;
   stroke-width: 2;
 }
+/* A selected record's secondary domains. Membership is a relation, not a
+   flow: the dashes used to march for 1.5s on every hover, which read as
+   something travelling. The edges now simply appear, briefly. */
 .relationship-edge {
   stroke-dashoffset: 0;
-  animation: draw-relation 1.5s ease-out 1;
+  animation: draw-relation var(--motion-disclose, 200ms) linear 1;
 }
 @keyframes draw-relation {
   from {
-    stroke-dashoffset: 30;
-    opacity: 0.2;
-  }
-  to {
-    stroke-dashoffset: 0;
-    opacity: 1;
+    opacity: 0;
   }
 }
 .map-controls {

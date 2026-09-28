@@ -21,6 +21,28 @@ import { hrefFor, inApp } from "../journal/FigureChip";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+/**
+ * A chapter's notes arrive in reading order, at most this many steps apart
+ * (continuum.css spaces the steps), so the last note is readable as soon
+ * as the first few.
+ */
+const STAGGER_CAP = 5;
+/**
+ * A full arrival takes about this long (the capped stagger plus one note's
+ * entrance). A chapter change within it — scrolling or stepping through
+ * several chapters — lands as one quick step instead of replaying the
+ * cascade for chapters the reader is passing through.
+ */
+const ARRIVAL_MS = 560;
+
+type Arrival = {
+  act: number;
+  /** The chapter the guide showed before this one. */
+  from: number;
+  dir: "next" | "prev";
+  pace: "full" | "quick";
+  at: number;
+};
 
 /**
  * Pulse studio's chapter guide: beside the story, it follows the chapter being
@@ -48,11 +70,31 @@ export function PulseGuide({
 }) {
   const guide = chapterGuides[act] ?? chapterGuides[0];
   const chapter = pulseChapters[guide.act];
-  // Content enters from the side the reader is moving towards.
-  const [shown, setShown] = useState({ act: guide.act, dir: "next" });
-  if (shown.act !== guide.act)
-    setShown({ act: guide.act, dir: guide.act > shown.act ? "next" : "prev" });
-  const [sent, setSent] = useState<string | null>(null);
+  // Content enters from the side the reader is moving towards. The latest
+  // chapter always wins: a change mid-arrival replaces the notes at once
+  // and arrives quickly, rather than queueing behind the one before.
+  const [arrival, setArrival] = useState<Arrival>(() => ({
+    act: guide.act,
+    from: guide.act,
+    dir: "next",
+    pace: "full",
+    at: -Infinity,
+  }));
+  if (arrival.act !== guide.act) {
+    const at = performance.now();
+    setArrival({
+      act: guide.act,
+      from: arrival.act,
+      dir: guide.act > arrival.act ? "next" : "prev",
+      pace: at - arrival.at < ARRIVAL_MS ? "quick" : "full",
+      at,
+    });
+  }
+  // Each press is acknowledged, a repeated one too; only the latest shows.
+  const [sent, setSent] = useState<{ label: string; press: number } | null>(
+    null,
+  );
+  const presses = useRef(0);
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
@@ -68,6 +110,16 @@ export function PulseGuide({
     const figure = resolveFigure("fig", key);
     return figure ? [figure] : [];
   });
+  // A figure the previous chapter also showed is the same number: it stays
+  // put instead of counting up again as if it were new. A quick arrival
+  // shows every figure as it is.
+  const unchanged = new Set(
+    arrival.pace === "quick"
+      ? guide.figures
+      : arrival.from !== guide.act
+        ? (chapterGuides[arrival.from]?.figures ?? [])
+        : [],
+  );
   const posts = guide.articles.flatMap((slug) => {
     const post = postBySlug.get(slug);
     return post ? [post] : [];
@@ -76,13 +128,14 @@ export function PulseGuide({
   const previous = pulseChapters[guide.act - 1];
   const next = pulseChapters[guide.act + 1];
   let i = 0;
-  const step = () => ({ "--i": i++ }) as CSSProperties;
+  const step = () => ({ "--i": Math.min(i++, STAGGER_CAP) }) as CSSProperties;
 
   return (
     <aside className="pulse-guide" aria-labelledby="pg-title" tabIndex={-1}>
       <header className="pg-head">
         <span className="pg-live">
-          <i aria-hidden="true" />
+          {/* Pings once each time the guide follows the story to a chapter. */}
+          <i aria-hidden="true" key={guide.act} />
           Chapter guide
         </span>
         <button
@@ -109,7 +162,12 @@ export function PulseGuide({
         ))}
       </nav>
       <div className="pg-scroll" ref={scroller}>
-        <div className="pg-body" key={guide.act} data-dir={shown.dir}>
+        <div
+          className="pg-body"
+          key={guide.act}
+          data-dir={arrival.dir}
+          data-pace={arrival.pace}
+        >
           <p className="pg-kicker" style={step()}>
             <span>{pad(guide.act)}</span> {chapter.name}
           </p>
@@ -133,16 +191,28 @@ export function PulseGuide({
             <section className="pg-section" style={step()}>
               <h3>In the snapshot</h3>
               <ul className="pg-figures">
-                {figures.map((figure) => (
-                  <li key={figure.key}>
-                    <CountValue
-                      className="pg-figure-value"
-                      value={figure.text}
-                      as="strong"
-                    />
-                    <span>{sentence(figure.label)}</span>
-                  </li>
-                ))}
+                {figures.map((figure) => {
+                  const still = unchanged.has(figure.key);
+                  return (
+                    <li key={figure.key} data-still={still ? "" : undefined}>
+                      {still ? (
+                        <strong
+                          className="pg-figure-value"
+                          data-count="settled"
+                        >
+                          {figure.text}
+                        </strong>
+                      ) : (
+                        <CountValue
+                          className="pg-figure-value"
+                          value={figure.text}
+                          as="strong"
+                        />
+                      )}
+                      <span>{sentence(figure.label)}</span>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           )}
@@ -151,7 +221,7 @@ export function PulseGuide({
             <h3>Try it in the story</h3>
             <div className="pg-try">
               {guide.tryThis.map(({ label, action }) => {
-                const done = sent === label;
+                const done = sent?.label === label;
                 const Icon = done
                   ? Check
                   : action.tool
@@ -164,12 +234,24 @@ export function PulseGuide({
                     className={done ? "is-done" : undefined}
                     onClick={() => {
                       onAction(guide.act, action);
-                      setSent(label);
+                      setSent({ label, press: ++presses.current });
                     }}
                   >
-                    <span className="pg-try-icon" aria-hidden="true">
+                    {/* Keyed by press, so a repeated press acknowledges again. */}
+                    <span
+                      className="pg-try-icon"
+                      aria-hidden="true"
+                      key={done ? sent.press : "idle"}
+                    >
                       <Icon size={15} />
                     </span>
+                    {done && (
+                      <span
+                        className="pg-try-ring"
+                        aria-hidden="true"
+                        key={`ring-${sent.press}`}
+                      />
+                    )}
                     <span className="pg-try-label">{label}</span>
                     <span className="pg-try-hint">
                       {action.tool ? "Opens a panel" : "In the story"}
@@ -179,7 +261,7 @@ export function PulseGuide({
               })}
             </div>
             <p className="pg-status" role="status">
-              {sent ? `${sent}: done in the story.` : ""}
+              {sent ? `${sent.label}: done in the story.` : ""}
             </p>
           </section>
 

@@ -2,6 +2,7 @@
    journal post and Frontier Pulse chapter. */
 .palette {
   width: min(680px, calc(100vw - 24px));
+  height: min(620px, calc(100dvh - 12vh - 24px));
   max-height: min(620px, calc(100dvh - 48px));
   margin: 12vh auto auto;
   padding: 0;
@@ -12,16 +13,17 @@
   box-shadow: 0 40px 120px -30px #000c;
   overflow: hidden;
 }
-.palette[open] {
-  animation: palette-in 220ms var(--ease-out);
-}
 .palette::backdrop {
   background: color-mix(in srgb, #05070b 62%, transparent);
   backdrop-filter: blur(6px);
 }
+/* A fixed frame: while the reader types, results change inside a still
+   box and the footer stays at the bottom, instead of the dialog's edge and
+   footer riding up and down under every keystroke. */
 .palette-box {
   display: flex;
   flex-direction: column;
+  height: 100%;
   max-height: inherit;
 }
 .palette-search {
@@ -68,19 +70,47 @@
   color: var(--subtle);
 }
 .palette-item {
+  border-radius: 10px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.palette-item-body {
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr) auto 14px;
   align-items: center;
   gap: 12px;
   min-height: 42px;
   padding: 6px 10px;
-  border-radius: 10px;
-  color: var(--muted);
-  cursor: pointer;
+}
+/* Headings travel with their first row. */
+.palette-group {
+  position: relative;
 }
 .palette-item[aria-selected="true"] {
   background: var(--accent-soft);
   color: var(--accent-dark);
+}
+/* One highlight glides between results (useSlidingIndicator); the option
+   keeps its own fill until the highlight is placed, so the choice reads
+   without JS. It moves at the local-selection pace, quicker than the rail's
+   page-level glide, because arrow keys repeat. */
+.palette .palette-results.has-sliding-indicator::after {
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+.palette .palette-results.has-sliding-indicator[data-indicator="ready"]::after {
+  transition-duration: var(--motion-disclose);
+}
+.palette-results:is([data-indicator="placed"], [data-indicator="ready"])
+  .palette-item[aria-selected="true"] {
+  background: transparent;
+}
+/* The option's own fill hands over to the highlight in one step (a fading
+   fill under the placed highlight would read as a darker second
+   selection); only its text colour acknowledges the move. */
+.palette .palette-item,
+.palette .palette-item[aria-selected="true"] {
+  transition: color var(--motion-ack) ease;
 }
 .palette-label {
   overflow: hidden;
@@ -121,18 +151,114 @@
   margin-left: auto;
 }
 @media (max-width: 560px) {
+  /* On a phone the on-screen keyboard covers the lower half anyway, so the
+     palette hugs its results rather than holding an empty frame. */
   .palette {
+    height: fit-content;
     margin-top: 8px;
+  }
+  .palette-box {
+    height: auto;
   }
   .palette-detail {
     display: none;
   }
 }
+
+/* Opening and closing (Taste grammar "reveal hierarchy"): the palette
+   drops in from the top, where its trigger lives, and leaves the same way.
+   Opening decelerates; closing is quicker and accelerates away. Focus and
+   the dialog's closed state never wait for either. Selectors carry
+   .design-v2 so they outrank the shell's generic dialog motion. */
+.design-v2 .palette[open],
+.palette[open] {
+  transform-origin: 50% 0;
+  animation: palette-in var(--motion-disclose) var(--ease-enter);
+}
 @keyframes palette-in {
   from {
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    translate: 0 -8px;
+    scale: 0.98;
   }
+}
+/* Where closing can be animated, both directions are transitions, so a
+   reopen during the exit reverses from where the palette is on screen. */
+@supports (transition-behavior: allow-discrete) {
+  .design-v2 .palette {
+    opacity: 0;
+    translate: 0 -4px;
+    scale: 0.99;
+    transform-origin: 50% 0;
+    pointer-events: none;
+    /* Opacity is linear so the close reads at once; movement accelerates. */
+    transition:
+      opacity var(--motion-ack) linear,
+      translate var(--motion-ack) var(--ease-exit),
+      scale var(--motion-ack) var(--ease-exit),
+      display var(--motion-ack) allow-discrete,
+      overlay var(--motion-ack) allow-discrete;
+  }
+  .design-v2 .palette[open] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    pointer-events: auto;
+    animation: none;
+    transition:
+      opacity var(--motion-disclose) linear,
+      translate var(--motion-disclose) var(--ease-enter),
+      scale var(--motion-disclose) var(--ease-enter),
+      display var(--motion-disclose) allow-discrete,
+      overlay var(--motion-disclose) allow-discrete;
+  }
+  @starting-style {
+    .design-v2 .palette[open] {
+      opacity: 0;
+      translate: 0 -8px;
+      scale: 0.98;
+    }
+  }
+  .design-v2 .palette::backdrop {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--motion-ack) linear,
+      display var(--motion-ack) allow-discrete,
+      overlay var(--motion-ack) allow-discrete;
+  }
+  .design-v2 .palette[open]::backdrop {
+    opacity: 1;
+    pointer-events: auto;
+    animation: none;
+    transition:
+      opacity var(--motion-disclose) linear,
+      display var(--motion-disclose) allow-discrete,
+      overlay var(--motion-disclose) allow-discrete;
+  }
+  @starting-style {
+    .design-v2 .palette[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  /* Choosing a result hands the stage to the page transition. */
+  .design-v2 .palette[data-exit="instant"]:not([open]),
+  .design-v2 .palette[data-exit="instant"]:not([open])::backdrop {
+    transition: none;
+  }
+}
+/* Results for a new query are animated from CommandPalette.tsx. */
+
+/* ::backdrop is not matched by the global reduced-motion rule's `*`. */
+@media (prefers-reduced-motion: reduce) {
+  .palette::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-motion="reduced"] .palette::backdrop {
+  animation: none !important;
+  transition: none !important;
 }
 /* The whole search row is the focus context; no second ring on the input. */
 .design-v2 .palette-search input:focus-visible,
