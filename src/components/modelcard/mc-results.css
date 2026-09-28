@@ -1,0 +1,987 @@
+/* ==========================================================================
+   Results by capability (.mc-results; docs/MODEL_CARDS.md, "Results by
+   capability"). Owned by McChapters.
+   1. Tokens and lanes
+   2. Section head, report filter, CSV
+   3. Bands: full-bleed ground, the kicker crossing the seam, tally, tools
+   4. Report sub-heads
+   5. Dimension lines: inline heads, the stuck plate
+   6. Rows: hang, label, plot, value on the open edge, note and stub
+   7. Promotion into the cohort chart
+   8. Paging, disclosure, closing line
+   9. Table view
+   10. Phone layout (two-line rows, no hang lane)
+   11. Motion
+   The three laws of the break hold throughout: only band ground is cut by
+   the clip edge; a crossing element (kicker, domain rule, unit glyph,
+   report number) lies over fills, rules and padding, never over a mark,
+   value, label or control; and every mark compares one exact cohort.
+   Global stylesheets load after this one, so selectors that meet a global
+   rule carry the .mc-results scope to win on specificity.
+   ========================================================================== */
+
+/* ---- 1. Tokens and lanes ---------------------------------------------- */
+/* The card shell sets the --mc-* tokens on .mc; the fallbacks keep this
+   section whole without them. Custom properties holding cqi resolve where
+   they are used, so nothing between .mc and a band is a size container. */
+.mc-results {
+  --mcr-hang: var(--hang-lane, 64px);
+  --mcr-cross: var(--mc-cross, clamp(18px, 2.4cqi, 40px));
+  --mcr-kicker: var(--mc-type-kicker, clamp(2rem, 5.2cqi, 5.5rem));
+  --mcr-band-a: var(--mc-band-a, #0e1118);
+  --mcr-band-b: var(--mc-band-b, var(--surface));
+  --mcr-label: minmax(170px, min(280px, 32%));
+  --mcr-value: 8rem;
+  --mcr-note: 4.5rem;
+  /* One lane template for rows, dimension lines, the stuck plate and the
+     promoted chart: fixed and fractional tracks only, so every plot starts
+     and ends at the same x without subgrid. */
+  --mcr-cols: [hang] var(--mcr-hang) [label] var(--mcr-label) [plot]
+    minmax(0, 1fr) [value] var(--mcr-value) [note] var(--mcr-note);
+  --mcr-row-pad: 9px;
+  /* What a band leaves at its foot for the next kicker: its reach above
+     the seam (the cross plus the type's ascent over the capitals) and 8px. */
+  --mcr-reserve: calc(var(--mcr-cross) + 0.25 * var(--mcr-kicker) + 8px);
+  --mcr-band-end: calc(32px + var(--mcr-reserve));
+  position: relative;
+  /* Band ground sits at z-index -1; isolation keeps it inside this
+     section, above the page and under every mark. */
+  isolation: isolate;
+  color: var(--text);
+}
+[data-theme="light"] .mc-results {
+  --mcr-band-a: var(--mc-band-a, #ffffff);
+  --mcr-band-b: var(--mc-band-b, #eef0f4);
+}
+
+/* ---- 2. Section head, report filter, CSV ------------------------------ */
+.mc-results .mc-results-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 24px;
+  padding-inline-start: var(--mcr-hang);
+  /* The first kicker crosses into this head's foot. */
+  padding-bottom: calc(20px + var(--mcr-reserve));
+}
+.mc-results .mc-results-head > :not(.mc-results-title, .mc-csv) {
+  grid-column: 1 / -1;
+}
+/* A fallback only: the shell's .mc-section-head sets every section head. */
+:where(.mc-results .mc-results-title) {
+  color: var(--text-strong);
+  font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.mc-results .mc-results-head .mc-results-title {
+  margin: 0;
+}
+.mc-results .mc-results-deck {
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.mc-results .mc-results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+/* The report filter is the current selection: the one amber chip. */
+.mc-results .mc-results-actions .mc-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-strong);
+  font: 600 14px/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.mc-results .mc-results-actions .mc-filter-chip:hover {
+  background: color-mix(in srgb, var(--accent) 22%, var(--accent-soft));
+}
+.mc-results .mc-filter-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.mc-results .mc-results-head .mc-csv {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius, 10px);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 520;
+  white-space: nowrap;
+}
+.mc-results .mc-results-head .mc-csv:hover {
+  border-color: var(--subtle);
+  color: var(--text-strong);
+}
+
+/* ---- 3. Bands --------------------------------------------------------- */
+/* A band is ground: its tint runs from page edge to page edge, under the
+   rail lane, and the card's clip edge may cut it (Law 1). The tint is a
+   spread shadow clipped to the band's height, so the band's own box, and
+   every row in it, stays in the flow column. Tints alternate and carry at
+   most 3% of the domain colour, never under text at a lower contrast. */
+.mc-results .mc-band {
+  --mcr-ground: color-mix(
+    in srgb,
+    var(--mc-domain, transparent) 3%,
+    var(--mcr-band-a)
+  );
+  --ev-mark-ground: var(--mcr-ground);
+  position: relative;
+  padding-bottom: var(--mcr-band-end);
+}
+.mc-results .mc-band[data-tone="b"] {
+  --mcr-ground: color-mix(
+    in srgb,
+    var(--mc-domain, transparent) 3%,
+    var(--mcr-band-b)
+  );
+}
+.mc-results .mc-band:last-of-type {
+  padding-bottom: 32px;
+}
+.mc-results .mc-band::before,
+.mc-results .mc-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--mcr-ground);
+  box-shadow: 0 0 0 100vmax var(--mcr-ground);
+  clip-path: inset(0 -100vmax);
+  pointer-events: none;
+}
+/* The seam itself: one hairline where two grounds meet, so the kicker's
+   crossing reads even where the two tints are close. */
+.mc-results .mc-band::after {
+  bottom: auto;
+  height: 1px;
+  background: var(--line);
+  box-shadow: 0 0 0 100vmax var(--line);
+}
+
+/* The lead: the kicker across the seam, then the tally in the flow column
+   and the view controls. */
+.mc-results .mc-band-lead {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 28px;
+  padding-inline-start: var(--mcr-hang);
+  padding-bottom: 12px;
+}
+/* A3: the chapter kicker crosses the band's top seam. Its capitals start
+   --mcr-cross above the seam (0.14em is Inter's space over the capitals at
+   line-height 1), over the band above's reserved foot, which holds only
+   ground. It sits on the claim plane, above that band's ground. */
+.mc-results .mc-band .mc-kicker {
+  flex: 1 0 100%;
+  min-width: 0;
+  position: relative;
+  z-index: var(--z-claim, 2);
+  margin-top: calc(-0.14em - var(--mcr-cross));
+  margin-inline-start: -0.045em;
+  color: var(--text-strong);
+  font-size: var(--mcr-kicker);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: normal;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.mc-results .mc-band .mc-kicker:focus {
+  outline: none;
+}
+.mc-results .mc-band .mc-kicker:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+/* The 6px domain rule hangs in the hang lane beside the kicker's capitals
+   and crosses the seam with them; on phones it takes the page gutter. */
+.mc-results .mc-band-lead::before {
+  content: "";
+  position: absolute;
+  z-index: var(--z-claim, 2);
+  top: calc(-1 * var(--mcr-cross));
+  left: max(-11px, calc(var(--mcr-hang) - 22px));
+  width: 6px;
+  height: calc(0.72 * var(--mcr-kicker));
+  border-radius: 1px;
+  background: var(--mc-domain, var(--muted));
+  pointer-events: none;
+}
+/* The tally keeps the line; the controls move under it when both do not
+   fit beside each other. */
+.mc-results .mc-band-meta {
+  flex: 1 1 24rem;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  max-width: 78ch;
+}
+.mc-results .mc-tally {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.mc-results .mc-tally-counts {
+  color: var(--text);
+  font-weight: 560;
+}
+.mc-results .mc-catalog {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.mc-results .mc-catalog-lead {
+  color: var(--text);
+}
+.mc-results .mc-band-tools {
+  flex: 0 1 auto;
+  margin-inline-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+}
+/* Chart | Table: one raised pill slides to the chosen view. */
+.mc-results .mc-view.has-sliding-indicator::after {
+  border-radius: 4px;
+  background: var(--surface-strong);
+  box-shadow: 0 1px 3px #0003;
+}
+[data-theme="light"] .mc-results .mc-view.has-sliding-indicator::after {
+  box-shadow:
+    0 1px 3px #0d10171f,
+    inset 0 0 0 1px var(--line);
+}
+.mc-results
+  .mc-view:is([data-indicator="placed"], [data-indicator="ready"])
+  button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+.mc-results .mc-view button {
+  gap: 6px;
+  min-height: 34px;
+  font-size: 14px;
+}
+.mc-results .mc-view button[aria-pressed="true"] {
+  color: var(--text-strong);
+}
+.mc-results .mc-skip-next {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.mc-results .mc-skip-next:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+/* ---- 4. Report sub-heads ---------------------------------------------- */
+/* A5: the report number hangs in the hang lane, the name starts at the
+   frame's text edge. */
+.mc-results .mc-report-head {
+  position: relative;
+  padding: 18px 0 8px var(--mcr-hang);
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: normal;
+}
+.mc-results
+  .mc-chart
+  > .mc-group:is(:first-child, .mc-stuck-anchor + *)
+  .mc-report-head {
+  padding-top: 6px;
+}
+.mc-results .mc-report-n {
+  float: left;
+  width: calc(var(--mcr-hang) - 12px);
+  margin-inline-start: calc(-1 * var(--mcr-hang));
+  margin-inline-end: 12px;
+  color: var(--muted);
+  font: 600 13px/1.55 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.mc-results .mc-report-date {
+  color: var(--muted);
+  font: 500 12px/1.45 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mc-results .mc-report-by {
+  vertical-align: 1px;
+}
+
+/* ---- 5. Dimension lines ----------------------------------------------- */
+/* B1: an inline head prints the scale above a row whose scale breaks from
+   the row above, in the plot lane; its extension lines cross the row's top
+   rule (6px padding + the 1px rule) and meet the row's spine. */
+.mc-results .mc-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-results .mc-dimline {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--mcr-cols);
+  padding: 12px 0 6px;
+  --ev-ext-reach: 7px;
+}
+.mc-results .mc-dimline-scale {
+  grid-column: plot;
+}
+/* The stuck plate: a zero-height sticky anchor at the top of the chart,
+   with the plate hanging from it over the rows scrolling beneath. It names
+   the chapter and shows the scale of the first row showing below it, on
+   the band's own ground (McChapters picks the row, sets the plate's height
+   from the chart's tallest scale head and says when it prints the scale). */
+.mc-results .mc-chart {
+  position: relative;
+}
+.mc-results .mc-stuck-anchor {
+  position: sticky;
+  top: var(--mcr-stick-top, calc(var(--topbar-h, 62px) + 8px));
+  z-index: 3;
+  height: 0;
+  pointer-events: none;
+}
+/* The plate starts at the top bar's foot: the 8px above the stick line is
+   its own ground, so rows never show through between bar and plate. */
+.mc-results .mc-stuck {
+  position: absolute;
+  inset-inline: 0;
+  top: -8px;
+  display: grid;
+  grid-template-columns: var(--mcr-cols);
+  align-items: end;
+  box-sizing: border-box;
+  /* Set per chart, so the row it speaks for never depends on what it
+     shows. */
+  height: 58px;
+  padding: 14px 0 6px;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--mcr-ground);
+  visibility: hidden;
+  --ev-ext-reach: 6px;
+}
+/* While shown it takes the pointer, so a click on it never lands on a row
+   hidden beneath it. */
+.mc-results .mc-stuck[data-shown] {
+  visibility: visible;
+  pointer-events: auto;
+}
+.mc-results .mc-stuck-label {
+  grid-column: label;
+  align-self: center;
+  padding-inline-end: 16px;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.mc-results .mc-stuck-ref {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.mc-results .mc-stuck-head {
+  grid-column: plot;
+}
+/* An inline head crossing the plate's edge lies over the plate, whole, on
+   its own ground, until it reaches the plate's head slot and the plate's
+   copy (the same scale at the same x and y) takes over. Only the head's
+   plot lane is filled, so the chapter name on the plate stays in view. */
+.mc-results :is(.mc-dimline, .mc-promo)[data-lift] {
+  position: relative;
+  z-index: 4;
+}
+.mc-results .mc-dimline[data-lift] .mc-dimline-scale,
+.mc-results .mc-promo[data-lift] .ev-cohort-head > .ev-head {
+  background: var(--mcr-ground);
+}
+
+/* ---- 6. Rows ---------------------------------------------------------- */
+/* li > button, at least 44px. The button spans the hang lane, so the unit
+   glyph is part of the control; the frame (its rules) starts at the label
+   lane. Rows touch: one 1px rule and no gap, so a continuous spine reads as
+   one line from row to row. */
+.mc-results .mc-item {
+  position: relative;
+}
+.mc-results .mc-rows .mc-row {
+  --ev-row-pad-block: var(--mcr-row-pad);
+  /* What the row's tint over the band makes, as one solid colour: the
+     splice tag and hollow marks fill with it where they interrupt a rule,
+     so they never show as a patch of plain band on a hovered or selected
+     row. Mixing in sRGB matches the translucent tint laid over the band. */
+  --mcr-row-ground: var(--mcr-ground);
+  --ev-mark-ground: var(--mcr-row-ground);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--mcr-cols);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--mcr-row-pad) 0;
+  border: 0;
+  border-top: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.mc-results .mc-rows .mc-row::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: var(--mcr-hang);
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+/* The last row of a report closes the frame below. */
+.mc-results .mc-rows > .mc-item:last-child > .mc-row {
+  border-bottom: 1px solid transparent;
+}
+.mc-results .mc-rows > .mc-item:last-child > .mc-row::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: var(--mcr-hang);
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+.mc-results .mc-rows .mc-row:hover {
+  --mcr-row-ground: color-mix(in srgb, var(--text) 4%, var(--mcr-ground));
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+/* Amber is the cursor: the selected row's outline and its stub. */
+.mc-results .mc-rows .mc-row[aria-expanded="true"] {
+  --mcr-row-ground: color-mix(in srgb, var(--accent) 6%, var(--mcr-ground));
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  border-radius: 2px;
+}
+.mc-results .mc-rows .mc-row:focus-visible {
+  z-index: 1;
+  box-shadow: var(--focus-ring);
+  border-radius: 2px;
+}
+.mc-results .mc-rows .mc-row[aria-expanded="true"]:focus-visible {
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    var(--focus-ring);
+}
+
+/* Label lane. The UnitGlyph is the label's first child and floats into
+   the hang lane (A4); nothing on its way crops x overflow. */
+.mc-results .mc-row-label {
+  grid-column: label;
+  display: block;
+  min-width: 0;
+  padding-inline-end: 18px;
+}
+.mc-results .mc-row-eval {
+  display: block;
+  color: var(--text-strong);
+  font-size: 14px;
+  font-weight: 540;
+  line-height: 1.35;
+  font-variant-numeric: normal;
+  overflow-wrap: break-word;
+}
+.mc-results .mc-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 3px;
+}
+.mc-results .mc-row-norank {
+  color: var(--muted);
+  font: 500 12px/1.3 var(--mono);
+}
+.mc-results .mc-row-meta .mc-chip-scope {
+  color: var(--warning);
+}
+.mc-results .mc-row-meta .ev-chip {
+  min-height: 18px;
+  padding: 0 7px;
+}
+.mc-results .mc-chip-also {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Plot lane: the track fills the row's height so the spine reaches the
+   row box (--ev-row-pad-block). */
+.mc-results .mc-row-plot {
+  grid-column: plot;
+  position: relative;
+  display: grid;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 24px;
+}
+/* Range rows need 28px for a ghost that steps below a tied value dot. */
+.mc-results .mc-row[data-kind="range"] .mc-row-plot {
+  min-height: 28px;
+}
+/* A splice: the line resumes under a new report, marked with its number.
+   The tag stands in the row's top padding, clear of the marks, and masks
+   only the spine behind it, with the row's own ground. */
+.mc-results .mc-splice {
+  position: absolute;
+  top: calc(-1 * var(--mcr-row-pad) + 2px);
+  left: 6px;
+  z-index: 1;
+  padding: 0 3px;
+  background: var(--mcr-row-ground);
+  color: var(--muted);
+  font: 500 12px/1.1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* B3: the value sits on the plot frame's open right edge. The source stub
+   runs from the value into the note lane to the report number, and draws
+   on focus or selection. */
+.mc-results .mc-row-value {
+  grid-column: value;
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding-inline-start: 10px;
+}
+.mc-results .mc-value {
+  min-width: 0;
+  color: var(--text-strong);
+  font: 620 15px/1.25 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+}
+/* Missing: the mark and its words stand where the number would be. */
+.mc-results .mc-missing {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--sans);
+  letter-spacing: 0;
+}
+.mc-results .mc-missing .ev-mark {
+  flex: none;
+}
+.mc-results .mc-stub {
+  flex: 1 1 auto;
+  align-self: center;
+  min-width: 10px;
+  height: 1px;
+  margin-inline: 8px -6px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.mc-results .mc-row-note {
+  grid-column: note;
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding-inline-start: 6px;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.mc-results .mc-note-date {
+  position: absolute;
+  top: calc(50% + 9px);
+  left: 6px;
+  color: var(--text);
+  white-space: nowrap;
+  opacity: 0;
+}
+/* One stub at a time: the focused row's, else the selected row's. */
+.mc-results
+  .mc-row:is(:focus-visible, [aria-expanded="true"])
+  :is(.mc-stub, .mc-note-date) {
+  transform: scaleX(1);
+  opacity: 1;
+}
+.mc-results .mc-row:is(:focus-visible, [aria-expanded="true"]) .mc-note-n {
+  color: var(--text-strong);
+}
+.mc-results:has(.mc-row:focus-visible)
+  .mc-row[aria-expanded="true"]:not(:focus-visible)
+  :is(.mc-stub, .mc-note-date) {
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+/* ---- 7. Promotion ----------------------------------------------------- */
+/* B4: the row grows in place into its cohort chart. On the one-line layout
+   the chart takes the row's own lanes (place in the hang lane, names in
+   the label lane), so its ticks sit exactly under the row's spine. */
+.mc-results .mc-promo {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.mc-results .mc-promo-inner {
+  min-height: 0;
+  overflow-y: clip;
+}
+.mc-results .mc-promo-inner > * {
+  padding: 6px 0 16px;
+}
+.mc-results:not([data-phone]) .mc-promo .ev-cohort-head,
+.mc-results:not([data-phone]) .mc-promo .ev-cohort-row {
+  grid-template-columns:
+    [pos] var(--mcr-hang) [name] var(--mcr-label) [plot] minmax(0, 1fr)
+    [value] var(--mcr-value) [end] var(--mcr-note);
+  column-gap: 0;
+  padding-inline-end: 0;
+}
+.mc-results:not([data-phone]) .mc-promo .ev-cohort-pos {
+  padding-inline-end: 12px;
+}
+.mc-results:not([data-phone]) .mc-promo .ev-cohort-name {
+  padding-inline-end: 18px;
+}
+.mc-results:not([data-phone]) .mc-promo .ev-cohort-value {
+  padding-inline-start: 10px;
+  text-align: start;
+}
+.mc-results .mc-promo .ev-cohort-head {
+  padding-bottom: 2px;
+}
+.mc-results .mc-promo-empty {
+  padding: 8px 0 16px var(--mcr-hang);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---- 8. Paging, disclosure, closing line ------------------------------ */
+.mc-results :is(.mc-more, .mc-disclose) {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius, 10px);
+  background: color-mix(in srgb, var(--surface-strong) 60%, transparent);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 540;
+}
+.mc-results :is(.mc-more, .mc-disclose):hover {
+  border-color: var(--subtle);
+  color: var(--text-strong);
+}
+.mc-results .mc-more {
+  margin: 14px 0 0 var(--mcr-hang);
+}
+.mc-results .mc-more-count {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.mc-results .mc-disclose-hide {
+  min-height: 36px;
+}
+.mc-results .mc-not-evaluated {
+  padding: 20px 0 4px var(--mcr-hang);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mc-results .mc-not-evaluated:focus {
+  outline: none;
+}
+.mc-results .mc-not-evaluated:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.mc-results .mc-not-evaluated-lead {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---- 9. Table view ---------------------------------------------------- */
+/* The chapter as a real table. It scrolls inside its own region, never the
+   page. */
+.mc-results .mc-results-table-wrap {
+  margin-inline-start: var(--mcr-hang);
+  overflow-x: auto;
+  border-radius: 2px;
+}
+.mc-results .mc-results-table-wrap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mc-results .mc-results-table {
+  width: 100%;
+  min-width: 50rem;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mc-results .mc-results-table caption {
+  padding: 2px 0 10px;
+  caption-side: top;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: start;
+}
+.mc-results .mc-results-table :is(th, td) {
+  padding: 8px 14px 8px 0;
+  border-top: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.mc-results .mc-results-table thead th {
+  border-top: 0;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mc-results .mc-results-table tbody th {
+  min-width: 12rem;
+  color: var(--text-strong);
+  font-weight: 540;
+  font-variant-numeric: normal;
+}
+.mc-results .mc-results-table-n {
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.mc-results .mc-results-table-value {
+  color: var(--text-strong);
+  font-family: var(--mono);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mc-results .mc-results-table-nowrap {
+  white-space: nowrap;
+}
+.mc-results .mc-results-table-missing {
+  color: var(--muted);
+}
+.mc-results .mc-results-table td:nth-of-type(1) {
+  min-width: 11rem;
+}
+.mc-results .mc-results-table-conditions {
+  min-width: 16rem;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mc-results .mc-results-table tr[data-selected] > :first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+  padding-inline-start: 10px;
+}
+
+/* ---- 10. Phone layout -------------------------------------------------- */
+/* Below 700px of card (McChapters sets data-phone from the card's width,
+   the same measure the card uses): no hang lane, the unit glyph leads the
+   label, and each row takes two lines: the label, then plot + value. */
+.mc-results[data-phone] {
+  --mcr-hang: 0px;
+  --mcr-value: 6.5rem;
+  --mcr-note: 2.75rem;
+  --mcr-cols: [plot] minmax(0, 1fr) [value] var(--mcr-value) [note]
+    var(--mcr-note);
+  --mcr-row-pad: 10px;
+}
+.mc-results[data-phone] .mc-band-tools {
+  margin-inline-start: 0;
+  justify-content: flex-start;
+}
+.mc-results[data-phone] .mc-results-head {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mc-results[data-phone] .mc-results-head .mc-csv {
+  grid-row: 3;
+  justify-self: start;
+}
+.mc-results[data-phone] .mc-report-n {
+  float: none;
+  width: auto;
+  margin: 0 6px 0 0;
+}
+/* Rows and their dimension lines step in from the text edge together, so
+   the selected outline never touches the label and plots stay aligned. */
+.mc-results[data-phone] .mc-rows .mc-row {
+  grid-template-rows: auto auto;
+  row-gap: 8px;
+  padding-inline: 8px;
+}
+.mc-results[data-phone] :is(.mc-dimline, .mc-promo-inner > *) {
+  padding-inline: 8px;
+}
+.mc-results[data-phone] .mc-row-label {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  padding-inline-end: 0;
+}
+.mc-results[data-phone] .mc-row-eval {
+  display: inline;
+}
+.mc-results[data-phone] :is(.mc-row-plot, .mc-row-value, .mc-row-note) {
+  grid-row: 2;
+}
+.mc-results[data-phone] .mc-row-plot {
+  min-height: 20px;
+}
+.mc-results[data-phone] .mc-row[data-kind="range"] .mc-row-plot {
+  min-height: 28px;
+}
+.mc-results[data-phone] .mc-row-value {
+  padding-inline-start: 8px;
+}
+.mc-results[data-phone] .mc-value {
+  font-size: 14px;
+}
+.mc-results[data-phone] .mc-note-date {
+  display: none;
+}
+/* The glyph leads the label on its line instead of hanging. */
+.mc-results[data-phone] .mc-row .ev-unit[data-hang] {
+  float: none;
+  display: inline;
+  width: auto;
+  margin: 0 8px 0 0;
+  text-align: start;
+}
+.mc-results[data-phone] .mc-row .ev-unit[data-hang] .ev-unit-note {
+  display: inline;
+  margin: 0;
+}
+/* Here each plot sits under its label, so a spine running from row to row
+   would cross the labels (Law 2): every track keeps its ticks to itself. */
+.mc-results[data-phone] .mc-row .ev-spine[data-join-top] {
+  top: 0;
+  bottom: 0;
+}
+/* With no line running between rows there is nothing to splice, and the
+   plot's top is its marks: the tag would sit on the bar and the ghosts
+   (Law 2). The report number it repeats stays in the note lane beside the
+   value and in the report head just above. */
+.mc-results[data-phone] .mc-splice {
+  display: none;
+}
+.mc-results[data-phone] .mc-dimline {
+  padding-top: 10px;
+}
+
+/* ---- 11. Motion ------------------------------------------------------- */
+/* Everything here is motion only; readability.css removes it under the
+   system preference and the Motion switch, and the promoted state, the
+   stub and the plate then simply render. Value marks never use the
+   spring curve; bars grow once as their band arrives (evidence.css). */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .mc-results .mc-stub {
+    transition: transform var(--motion-disclose) var(--ease-standard);
+  }
+  :root:not([data-motion="reduced"]) .mc-results .mc-note-date {
+    transition: opacity var(--motion-disclose) var(--ease-standard);
+  }
+  /* Promotion: the previous row retires, then this one grows, then the peers'
+     labels fade in. */
+  :root:not([data-motion="reduced"]) .mc-results .mc-promo[data-state="open"] {
+    animation: mcr-grow var(--motion-continuity) var(--ease-standard) both;
+  }
+  :root:not([data-motion="reduced"])
+    .mc-results
+    .mc-promo[data-state="open"][data-after] {
+    animation-delay: var(--motion-ack);
+  }
+  :root:not([data-motion="reduced"])
+    .mc-results
+    .mc-promo[data-state="leaving"] {
+    animation: mcr-retire var(--motion-ack) var(--ease-exit) both;
+  }
+  :root:not([data-motion="reduced"])
+    .mc-results
+    .mc-promo[data-state="open"]
+    :is(.ev-cohort-pos, .ev-cohort-name, .ev-cohort-value, .ev-cohort-missing) {
+    animation: mcr-fade var(--motion-disclose) var(--ease-standard) both;
+    animation-delay: var(--motion-continuity);
+  }
+  :root:not([data-motion="reduced"])
+    .mc-results
+    .mc-promo[data-state="open"][data-after]
+    :is(.ev-cohort-pos, .ev-cohort-name, .ev-cohort-value, .ev-cohort-missing) {
+    animation-delay: calc(var(--motion-ack) + var(--motion-continuity));
+  }
+}
+@keyframes mcr-grow {
+  from {
+    grid-template-rows: 0fr;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+@keyframes mcr-retire {
+  from {
+    grid-template-rows: 1fr;
+  }
+  to {
+    grid-template-rows: 0fr;
+  }
+}
+@keyframes mcr-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
