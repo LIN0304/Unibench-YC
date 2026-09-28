@@ -5,7 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -91,22 +90,6 @@ const readRecents = (): string[] => {
     return [];
   }
 };
-
-/* command-palette.css drops the detail column at phone width, where it
-   would crush the label. A model's detail is data, though: without it a
-   registry-only release reads like a scored model. On phones those rows
-   move the detail under the label instead, at the stylesheet's breakpoint. */
-const PHONE_QUERY = "(max-width: 560px)";
-const phoneQuery = () =>
-  typeof window === "undefined"
-    ? null
-    : (window.matchMedia?.(PHONE_QUERY) ?? null);
-const isPhoneWidth = () => Boolean(phoneQuery()?.matches);
-function subscribePhoneWidth(listener: () => void) {
-  const query = phoneQuery();
-  query?.addEventListener("change", listener);
-  return () => query?.removeEventListener("change", listener);
-}
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
@@ -252,11 +235,6 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
   const [active, setActive] = useState(0);
   const [recents, setRecents] = useState(readRecents);
   const reduced = useReducedMotion();
-  const phone = useSyncExternalStore(
-    subscribePhoneWidth,
-    isPhoneWidth,
-    () => false,
-  );
   // Row geometry after the last layout, by stable row key, and whether the
   // next results come from the reader typing (the only change that moves rows).
   const rowTops = useRef(new Map<string, number>());
@@ -524,10 +502,6 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
             const heading = item.group !== lastGroup ? item.group : "";
             lastGroup = item.group;
             const Icon = item.group === "Recent" ? History : item.icon;
-            // A model's detail stays on phones, on a second line under the
-            // label (see PHONE_QUERY); the icons centre across both lines,
-            // and the name wraps rather than losing its tail ("· Codex").
-            const stacked = Boolean(item.wholeDetail && phone);
             return (
               <li
                 key={`${item.group}:${item.id}`}
@@ -547,63 +521,23 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
                   onMouseMove={() => setActive(index)}
                   onClick={() => choose(item)}
                 >
+                  {/* A model's detail is data, so command-palette.css shows
+                      it whole (data-whole): the name wraps instead, and on
+                      phones the detail moves under the name. */}
                   <span
                     className="palette-item-body"
-                    style={stacked ? { rowGap: "2px" } : undefined}
+                    data-whole={item.wholeDetail ? "" : undefined}
                   >
-                    <Icon
-                      size={16}
-                      aria-hidden="true"
-                      style={
-                        stacked
-                          ? { gridColumn: "1", gridRow: "1 / span 2" }
-                          : undefined
-                      }
-                    />
-                    <span
-                      className="palette-label"
-                      style={
-                        stacked
-                          ? {
-                              gridColumn: "2 / 4",
-                              gridRow: "1",
-                              whiteSpace: "normal",
-                            }
-                          : undefined
-                      }
-                    >
-                      {item.label}
-                    </span>
-                    {/* Details are capped with an ellipsis, but a model's
-                        counts are data: the reports count is what tells
-                        Inkling from Inkling-Small, and "Registry only" is
-                        what tells a release with no results from a scored
-                        model. Those show whole (the label column gives way
-                        instead) and, on phones, wrap under the label rather
-                        than disappear with the other details. */}
-                    <span
-                      className="palette-detail"
-                      style={
-                        stacked
-                          ? {
-                              display: "block",
-                              gridColumn: "2 / 4",
-                              gridRow: "2",
-                              maxWidth: "none",
-                              whiteSpace: "normal",
-                            }
-                          : item.wholeDetail
-                            ? { maxWidth: "none" }
-                            : undefined
-                      }
-                    >
-                      {stacked
+                    <Icon size={16} aria-hidden="true" />
+                    <span className="palette-label">{item.label}</span>
+                    <span className="palette-detail">
+                      {item.wholeDetail
                         ? // A wrap falls between the parts, never inside
                           // one ("2 reports" stays together).
                           item.detail.split(" · ").map((part, i) => (
                             <Fragment key={i}>
                               {i ? " · " : ""}
-                              <span style={{ whiteSpace: "nowrap" }}>
+                              <span className="palette-detail-part">
                                 {part}
                               </span>
                             </Fragment>
@@ -611,15 +545,7 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
                         : item.detail}
                     </span>
                     {index === active && (
-                      <CornerDownLeft
-                        size={14}
-                        aria-hidden="true"
-                        style={
-                          stacked
-                            ? { gridColumn: "4", gridRow: "1 / span 2" }
-                            : undefined
-                        }
-                      />
+                      <CornerDownLeft size={14} aria-hidden="true" />
                     )}
                   </span>
                 </div>

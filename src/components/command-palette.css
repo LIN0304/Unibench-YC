@@ -188,6 +188,10 @@
     grid-column: 1;
     grid-row: 1 / span 2;
   }
+  .palette-item-body[data-whole] > .palette-detail ~ svg {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
   .palette-item-body[data-whole] .palette-label {
     grid-column: 2 / 4;
     grid-row: 1;
