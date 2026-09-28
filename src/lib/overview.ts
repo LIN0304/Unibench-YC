@@ -14,6 +14,8 @@ import type {
   ScoreObservation,
   ScoreSource,
 } from "./modelScores";
+import { competitionRank, scaleFor } from "./cohort";
+import type { RankEntry, ScaleSpec } from "./modelCard.types";
 
 /** The evaluation the Model scores workspace opens with; preferred on ties. */
 export const PREFERRED_EVALUATION = "terminal-bench-4-0";
@@ -66,6 +68,16 @@ export const sourceSummaries: SourceSummary[] = scoreSources
 export const sourceSummaryById = new Map(
   sourceSummaries.map((s) => [s.source.id, s]),
 );
+
+/**
+ * The newest dated report, whatever it holds: the one report the Overview's
+ * bulk marks point at in amber (the feed's first row, the last publication
+ * tick and the last Evidence-over-time column). One id, so two reports that
+ * share a date never both claim it.
+ */
+export const newestSourceId = sourceSummaries.find(
+  (s) => s.source.publishedAt,
+)?.source.id;
 
 /** The newest dated report that contains numeric results. */
 export const latestSourceId =
@@ -159,6 +171,45 @@ export function resultsFor(sourceId: string, benchmarkId: string): ResultSet {
     missing: rows.filter((o) => o.value === null),
     ...extent,
   };
+}
+
+const modelName = (modelId: string) =>
+  frontierModelById.get(modelId)?.name || modelId;
+
+/**
+ * Competition ranks for one result set, keyed by observation id. A result's
+ * place is 1 + the results strictly better than it within this report and
+ * evaluation only, so tied values share a place ("=2 of 9") and a row's
+ * place never depends on where it happens to sit in the list. The `ranked`
+ * order itself is left as it is; this only labels it.
+ */
+export function rankLabels(set: ResultSet): Map<string, RankEntry> {
+  const labels = new Map<string, RankEntry>();
+  const benchmark = set.benchmark;
+  if (!benchmark) return labels;
+  const cohort = [...set.ranked.map((r) => r.observation), ...set.missing];
+  for (const row of set.ranked) {
+    const rank = competitionRank(row.observation, cohort, benchmark, modelName);
+    if (rank) labels.set(row.observation.id, rank);
+  }
+  return labels;
+}
+
+/** The numeral printed beside a row: "=2" for a tie, "" for a lone result. */
+export const rankNumeral = (rank: RankEntry | undefined) =>
+  rank?.rankable ? `${rank.tied ? "=" : ""}${rank.position}` : "";
+
+/**
+ * The scale a result set is drawn on: the shared cohort scale (nice ticks,
+ * percentages on 0–100, Elo on this report's range), the same one the Model
+ * Card uses for this report and evaluation.
+ */
+export function resultScale(set: ResultSet): ScaleSpec {
+  return scaleFor(
+    set.benchmark?.unit || "",
+    set.benchmark?.direction ?? "higher",
+    set.ranked.map((r) => r.value),
+  );
 }
 
 export interface DomainCoverage {

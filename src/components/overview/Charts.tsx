@@ -1,15 +1,18 @@
 import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
+import { ModelCardLink } from "../modelcard/ModelCardLink";
 import { evidenceLabels } from "../../lib/catalog";
 import { providerColor } from "../../lib/modelScores";
 import {
   catalogCoverage,
   collectionTotals,
   modelDepth,
+  newestSourceId,
   shortDate,
   sourceSummaries,
 } from "../../lib/overview";
+import type { SourceSummary } from "../../lib/overview";
 
 /** Lists stagger for their first rows only, then arrive together. */
 const STAGGER_ROWS = 8;
@@ -95,6 +98,9 @@ export function PublicationVolume({
   const max = Math.max(...ordered.map((s) => s.cells), 1);
   // Columns rise in publication order; the whole run stays bounded in time.
   const step = Math.min(40, SEQUENCE_MS / Math.max(1, ordered.length - 1));
+  // Bulk columns are neutral ink. Amber marks only the newest report, the
+  // one place this chart points (the same report the feed's first row is).
+  const isNewest = (s: SourceSummary) => s.source.id === newestSourceId;
   return (
     <section className="ov-card ov-volume" aria-labelledby="ov-volume-title">
       <header className="ov-card-head">
@@ -105,6 +111,9 @@ export function PublicationVolume({
         <span className="ov-legend" aria-hidden="true">
           <span>
             <i className="is-numeric" /> Numeric
+          </span>
+          <span>
+            <i className="is-numeric is-newest" /> Newest
           </span>
           <span>
             <i className="is-missing" /> Missing
@@ -127,11 +136,12 @@ export function PublicationVolume({
             : undatedStart
               ? "Undated"
               : "";
+          const newest = isNewest(s);
           return (
             <div
               role="listitem"
               key={s.source.id}
-              className={`ov-column-slot ${undatedStart ? "is-undated-start" : ""}`}
+              className={`ov-column-slot ${undatedStart ? "is-undated-start" : ""} ${newest ? "is-newest" : ""}`}
             >
               <button
                 className="ov-column"
@@ -139,8 +149,8 @@ export function PublicationVolume({
                   i < 3 ? "start" : i > ordered.length - 4 ? "end" : undefined
                 }
                 onClick={() => onOpenSource(s.source.id)}
-                aria-label={`${s.source.name}, ${shortDate(date, true)}: ${s.numeric} numeric and ${s.missing} missing cells. Open in Model scores`}
-                data-tip={`${s.source.name}\n${shortDate(date, true)} · ${s.numeric} numeric · ${s.missing} missing`}
+                aria-label={`${newest ? "Newest report: " : ""}${s.source.name}, ${shortDate(date, true)}: ${s.numeric} numeric and ${s.missing} missing cells. Open in Model scores`}
+                data-tip={`${newest ? "Newest report\n" : ""}${s.source.name}\n${shortDate(date, true)} · ${s.numeric} numeric · ${s.missing} missing`}
                 style={
                   { "--lag": `${Math.round(i * step)}ms` } as CSSProperties
                 }
@@ -182,21 +192,25 @@ export function ModelDepthChart({
       <header className="ov-card-head">
         <div>
           <h2 id="ov-depth-title">Most-reported models</h2>
-          <p>Published numeric results per model — reporting depth, not rank</p>
+          <p className="ov-depth-caption">Reporting depth — not a ranking</p>
         </div>
       </header>
+      {/* Each row keeps its button into Model scores; the card link beside
+          it is a sibling, never nested, so both stay one control each. */}
       <ol className="ov-depth-list">
         {top.map((d, i) => (
-          <li key={d.model.id}>
+          <li
+            key={d.model.id}
+            style={{ "--lag": rowLag(i) } as CSSProperties}
+          >
             <button
               className="ov-depth-item"
               onClick={() => onOpenModel(d.model.id)}
-              aria-label={`${d.model.name}: ${d.numeric} numeric results across ${d.reports} reports. Open model`}
+              aria-label={`${d.model.name}: ${d.numeric} numeric results across ${d.reports} reports. Open in Model scores`}
               style={
                 {
                   "--bar": providerColor(d.model.provider),
                   "--share": d.numeric / max,
-                  "--lag": rowLag(i),
                 } as CSSProperties
               }
             >
@@ -222,9 +236,19 @@ export function ModelDepthChart({
                 aria-hidden="true"
               />
             </button>
+            <ModelCardLink
+              modelId={d.model.id}
+              variant="icon"
+              className="ov-depth-cardlink"
+            />
           </li>
         ))}
       </ol>
+      <p className="ov-card-note">
+        Counts of numbers publishers printed for each model, across every
+        report and unit. More results means more evidence, not a better
+        model.
+      </p>
     </section>
   );
 }

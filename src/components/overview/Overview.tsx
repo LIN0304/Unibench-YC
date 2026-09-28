@@ -15,6 +15,7 @@ import { providerColor } from "../../lib/modelScores";
 import {
   catalogCoverage,
   collectionTotals,
+  newestSourceId,
   shortDate,
   sourceSummaries,
 } from "../../lib/overview";
@@ -142,9 +143,13 @@ function Kpis({ onNavigate }: Pick<Props, "onNavigate">) {
           {collectionTotals.sources - collectionTotals.datedSources} undated
         </span>
         <span className="ov-kpi-viz ov-kpi-ticks" aria-hidden="true">
+          {/* Neutral ticks; amber marks only the newest report. */}
           {dated.map((s, i) => (
             <i
               key={s.source.id}
+              className={
+                s.source.id === newestSourceId ? "is-newest" : undefined
+              }
               style={
                 {
                   left: `${((dayOf(s.source.publishedAt!) - dayOf(first!)) / range) * 100}%`,

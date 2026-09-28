@@ -5,6 +5,10 @@
   display: grid;
   gap: 20px;
   min-width: 0;
+  /* Bulk marks (counts, shares, columns) are neutral ink; amber is kept for
+     the current selection, the primary action and the newest report. Mixed
+     from the text colour so it holds 3:1 on the card in both themes. */
+  --ov-ink-neutral: color-mix(in srgb, var(--text) 56%, var(--surface));
 }
 
 .ov ol,
@@ -254,8 +258,7 @@
 }
 .ov-kpi-cells i.is-on {
   border-color: transparent;
-  background: var(--accent);
-  opacity: 0.85;
+  background: var(--ov-ink-neutral);
   animation: ov-pop 280ms var(--ease-out) backwards;
   animation-delay: calc(var(--reveal-delay, 0ms) + 200ms + var(--lag, 0ms));
 }
@@ -271,11 +274,14 @@
   width: 3px;
   margin-left: -1.5px;
   border-radius: 2px 2px 0 0;
-  background: var(--accent);
-  opacity: 0.8;
+  background: var(--ov-ink-neutral);
   transform-origin: bottom;
   animation: ov-grow-y 480ms var(--ease-out) backwards;
   animation-delay: calc(var(--reveal-delay, 0ms) + 220ms + var(--lag, 0ms));
+}
+
+.ov-kpi-ticks i.is-newest {
+  background: var(--accent);
 }
 
 /* Selects and chips ------------------------------------------------------ */
@@ -363,6 +369,7 @@
 }
 .ov-chips {
   display: flex;
+  align-items: center;
   gap: 6px;
   min-width: 0;
   overflow-x: auto;
@@ -373,19 +380,30 @@
 .ov-chips::-webkit-scrollbar {
   display: none;
 }
+/* A chip is never wider than the row's clear part (its width less the 28px
+   fade and the 2px padding), so a long evaluation name wraps onto a second
+   line instead of being cropped by either edge of the scroller. Chips that
+   fit keep one line and the row's usual 34px height. */
 .ov-chip {
   flex-shrink: 0;
+  max-width: calc(100% - 26px);
   min-height: 34px;
-  padding: 0 13px;
+  padding: 6px 13px;
   border: 1px solid var(--line);
   border-radius: 999px;
   font-size: 14px;
+  line-height: 1.25;
   color: var(--muted);
-  white-space: nowrap;
+  text-wrap: balance;
   transition:
     background-color var(--dur-fast) ease,
     border-color var(--dur-fast) ease,
     color var(--dur-fast) ease;
+}
+/* Room after the last chip for the fade, so the row can scroll that chip
+   clear of it rather than leave its end under the mask when chosen. */
+.ov-chip:last-child {
+  margin-inline-end: 27px;
 }
 .ov-chip:hover {
   color: var(--text);
@@ -422,78 +440,145 @@
   margin-left: auto;
 }
 
-/* Result rows ------------------------------------------------------------- */
-.ov-scale,
-.ov-result {
-  --cols: 22px 24px minmax(118px, 32%) minmax(0, 1fr) 76px;
+/* Latest results ----------------------------------------------------------
+   One report, one evaluation, drawn as a framed plot that breaks its frame
+   in three truthful places:
+   - the evaluation's name is set into the card's top frame line (a legend
+     notch) and the report chip hangs on the top-right border;
+   - each competition place ("=2") hangs outside the row frame, in this
+     card's own left padding, which is widened into a numeral lane;
+   - the axis is a dimension line printed below the frame; its extension
+     lines cross the frame's last rule and run up through every row as the
+     spine, so each bar reads against the same ticks.
+   Only ground is crossed: rules, padding and the gap above the card. */
+.ov-results {
+  --ov-pad-top: 22px;
+  --ov-rank-lane: 40px;
+  --ov-row-pad: 7px;
+  --ov-axis-gap: 8px;
+  padding-inline-start: var(--ov-rank-lane);
 }
-.ov-scale {
-  display: grid;
-  grid-template-columns: var(--cols);
-  column-gap: 12px;
-  align-items: end;
-  padding: 0 8px 8px;
-  font-size: 12px;
-  color: var(--subtle);
+/* Room above the row for the kicker and chip that cross the top edge. */
+.ov-row-lead {
+  margin-top: 8px;
 }
-.ov-scale-label {
-  grid-column: 1 / 4;
+.ov-results-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  margin-bottom: 16px;
 }
-.ov-scale-ticks {
-  position: relative;
-  grid-column: 4;
-  height: 16px;
-}
-/* A new measure brings a new axis: its labels arrive with the bars. */
-.ov-scale-label,
-.ov-scale-ticks {
-  animation: ov-fade-in var(--motion-disclose) var(--ease-standard);
-}
-.ov-scale-ticks span {
-  position: absolute;
-  bottom: 0;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.ov-scale-ticks span:first-child {
-  transform: none;
-}
-.ov-scale-ticks span:last-child {
-  transform: translateX(-100%);
-}
-.ov-rows {
-  position: relative;
+.ov-results-title {
   display: grid;
   gap: 2px;
 }
-.ov-result {
+.ov-results-title .ov-results-source {
+  margin-top: 4px;
+}
+/* The kicker's first line is centred on the top border, and the border
+   stops under it, like a legend. */
+.ov-results-head .ov-kicker {
+  order: -1;
+  align-self: flex-start;
+  max-width: calc(100% - var(--ov-chip-room, 0px) + 10px);
+  margin: calc(-1 * var(--ov-pad-top) - 0.5px - 0.575em) 0 8px -10px;
+  padding: 0 0 2px;
+  font-size: clamp(1.25rem, 0.85rem + 1.3cqi, 1.625rem);
+  font-weight: 640;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  animation: ov-fade-in var(--motion-disclose) var(--ease-standard);
+}
+/* The ground that hides the rule belongs to each line of words, not to the
+   kicker's box: a wrapped (balanced) name is narrower than its box, and a
+   box-wide ground would erase the frame where nothing sits. Every line
+   fragment clones the 10px margin and paints the card's own surface from
+   the rule down; half-leading is symmetric, so a fragment's 50% is its
+   line's centre, which the kicker's margin places on the border. Lines
+   below the first sit on that same surface, where the ground is unseen. */
+.ov-kicker-text {
+  padding-inline: 10px;
+  background: linear-gradient(
+    to bottom,
+    transparent calc(50% - 0.5px),
+    var(--surface) calc(50% - 0.5px)
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@container overview (min-width: 561px) {
+  .ov-results {
+    --ov-chip-room: 246px;
+  }
+  /* The report chip rides the top-right border: half outside the card, half
+     in its padding, over nothing but the rule. */
+  .ov-report-chip {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 20px;
+    translate: 0 calc(-50% - 0.5px);
+  }
+  .ov-report-chip select {
+    max-width: 210px;
+    min-height: 34px;
+    background-color: var(--surface-strong);
+  }
+}
+/* The head's kicker and chip hang across the card's top edge; a clip-path
+   wipe would crop them and then release them with a jump, so the head
+   rises instead. */
+.ov-results-head.reveal-pending[data-reveal] {
+  clip-path: none;
+}
+.ov-results-head.reveal-in[data-reveal] {
+  animation-name: mo-rise;
+}
+
+/* Rows share one fixed column template, so every track starts and ends at
+   the same x as the axis below. They meet on 1px rules with no gap, which
+   is what lets the spine read as one continuous line. */
+.ov-rows {
+  position: relative;
+  display: grid;
+}
+.ov-result,
+.ov-axis {
+  --cols: 24px minmax(150px, 34%) minmax(0, 1fr) 6rem;
   display: grid;
   grid-template-columns: var(--cols);
   align-items: center;
   column-gap: 12px;
-  min-height: 46px;
-  padding: 4px 8px;
-  border-radius: 10px;
+}
+.ov-result {
+  position: relative;
+  min-height: 50px;
+  padding-block: var(--ov-row-pad);
+  border-top: 1px solid var(--line);
   transition: background-color var(--motion-ack) ease;
 }
+.ov-result:first-child {
+  border-top-color: var(--line-strong);
+}
 .ov-result:hover {
-  background: var(--surface-hover);
+  background: color-mix(in srgb, var(--surface-hover) 72%, transparent);
 }
+/* The place hangs in the numeral lane, right-aligned against the frame. */
 .ov-rank {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--subtle);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  translate: 0 -50%;
+  color: var(--muted);
+  font: 600 12.5px/1.2 var(--mono);
   font-variant-numeric: tabular-nums;
-}
-.ov-result.is-top .ov-rank {
-  color: var(--on-accent);
-  background: var(--accent);
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 .ov-result-mark,
 .ov-depth-mark {
@@ -505,107 +590,231 @@
   display: grid;
   min-width: 0;
 }
-.ov-result-name strong,
-.ov-depth-name strong {
-  font-size: 14px;
-  font-weight: 560;
-  color: var(--text-strong);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .ov-result-name small,
 .ov-depth-name small {
   font-size: 12px;
   color: var(--subtle);
 }
+/* Names: base on the first line, configuration on the second, each wrapping
+   rather than truncating, so eight harnesses of one model stay distinct. */
+.ov-name-link {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-width: 0;
+  min-height: 24px;
+}
+.ov-name-link .mc-link-name {
+  display: grid;
+  min-width: 0;
+}
+.ov-name-base {
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.3;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+.ov-name-config {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+/* " · " stays in the link's text (its name is the exact identity name);
+   the line break already separates the configuration on screen. */
+.ov-name-sep {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ov-name-link:is(:hover, :focus-visible) :is(.ov-name-base, .ov-name-config) {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+/* The plot cell spans the whole row box, padding included, so the tick
+   hairlines drawn on it meet the next row's through the 1px rule. */
 .ov-track {
   position: relative;
-  height: 10px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--line) 70%, transparent);
+  align-self: stretch;
+  min-width: 40px;
+  margin-block: calc(-1 * var(--ov-row-pad));
+  background: var(--ov-spine, none);
 }
 /* Each bar is keyed by its measure. On a new report or evaluation it is a
    new mark, so it grows from the zero line (the right end for a negative
    value) rather than stretching from a length that meant something else.
-   No overshoot: a bar never shows a value that was not reported. The first
-   rows grow in rank order, the rest together (--lag is capped). */
+   The standard curve, no overshoot: a bar never shows a value that was not
+   reported. The first rows grow in rank order, the rest together (--lag is
+   capped). */
 .ov-track i {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 5px;
+  top: 50%;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 0 2px 2px 0;
   background: var(--bar);
   transform-origin: left center;
-  animation: ov-grow-x var(--motion-settle) var(--ease-out) backwards;
+  animation: ov-grow-x var(--motion-settle) var(--ease-standard) backwards;
   animation-delay: calc(90ms + var(--lag, 0ms));
 }
 .ov-track i.is-negative {
+  border-radius: 2px 0 0 2px;
   transform-origin: right center;
 }
-.ov-result.is-top .ov-track i {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--bar) 60%, transparent),
-    0 0 18px -4px var(--bar);
+/* Elo and ratings have an arbitrary zero: a dot on this report's range. */
+.ov-dot {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--bar);
+  animation: ov-fade-in var(--motion-continuity) var(--ease-standard) 90ms
+    backwards;
+}
+/* A printed 0 is a value, not a gap: a tick on the zero line. */
+.ov-zero-tick {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 1px;
+  background: var(--ev-zero);
 }
 .ov-zero {
   position: absolute;
-  top: -4px;
-  bottom: -4px;
+  inset-block: 0;
   width: 1px;
-  background: var(--subtle);
-}
-.ov-track.is-empty {
-  background: transparent;
-  border: 1px dashed var(--line-strong);
+  margin-left: -0.5px;
+  background: color-mix(in srgb, var(--ev-zero) 72%, transparent);
 }
 .ov-value {
   justify-self: end;
   font-size: 15px;
   font-weight: 620;
+  line-height: 1.25;
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  animation: ov-fade-in var(--motion-disclose) var(--ease-out);
+  text-align: end;
+  overflow-wrap: anywhere;
+  animation: ov-fade-in var(--motion-disclose) var(--ease-standard);
 }
-.ov-result.is-missing .ov-value {
-  font-size: 13px;
-  font-weight: 450;
-  color: var(--subtle);
+/* The axis: printed below the frame, whose last rule is its top border.
+   The dimension line sits a gap below it and its extension lines reach up
+   across the rule into the last row's spine. */
+.ov-axis {
+  align-items: start;
+  padding: var(--ov-axis-gap) 0 16px;
+  border-top: 1px solid var(--line-strong);
 }
-.ov-result.is-missing .ov-rank {
-  color: var(--subtle);
+.ov-axis-words {
+  grid-column: 1 / 3;
+  display: grid;
+  gap: 2px;
+  padding-top: 2px;
+  animation: ov-fade-in var(--motion-disclose) var(--ease-standard);
 }
-.ov-result.is-missing .ov-result-name strong {
+.ov-scale-label {
+  font-size: 12.5px;
+  font-weight: 560;
+  line-height: 1.35;
+  color: var(--text);
+}
+.ov-rank-note {
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--muted);
 }
+.ov-dim {
+  --ev-ext-reach: calc(var(--ov-axis-gap) + 4px);
+  grid-column: 3;
+  animation: ov-fade-in var(--motion-disclose) var(--ease-standard);
+}
+/* The unit and direction are stated in words beside the axis. */
+.ov-dim .ev-head-words {
+  display: none;
+}
+/* Rows without a number come after the axis, outside the scale: the kind
+   of missing in words beside its mark, never a bar at zero. */
+.ov-missing {
+  grid-column: 3 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.ov-result.is-missing {
+  min-height: 46px;
+}
+.ov-result.is-missing .ov-name-base {
+  color: var(--text);
+}
 @container overview (max-width: 560px) {
-  .ov-scale,
-  .ov-result {
-    --cols: 20px 22px minmax(0, 1fr) 64px;
+  .ov-results {
+    --ov-pad-top: 18px;
+    --ov-rank-lane: 34px;
+  }
+  .ov-result,
+  .ov-axis {
+    --cols: 22px minmax(0, 1fr) auto;
   }
   .ov-result {
-    grid-template-areas: "rank mark name value" ". . track track";
-    row-gap: 6px;
-    padding: 8px;
+    grid-template-areas: "mark name value" ". track track";
+    align-items: start;
+    row-gap: 8px;
+    padding-block: 9px;
+    --ov-row-pad: 9px;
   }
+  .ov-result.is-missing {
+    grid-template-areas: "mark name name" ". missing missing";
+  }
+  /* Here the plot sits under the name, so a spine cannot run from row to
+     row without crossing names: each track keeps its own ticks, and the
+     axis's extension lines reach only the last row's track. */
   .ov-rank {
-    grid-area: rank;
+    top: calc(var(--ov-row-pad) + 9px);
+    right: calc(100% + 8px);
   }
   .ov-result-mark {
     grid-area: mark;
+    margin-top: 1px;
   }
   .ov-result-name {
     grid-area: name;
   }
   .ov-track {
     grid-area: track;
+    align-self: auto;
+    height: 14px;
+    margin: 0;
   }
   .ov-value {
     grid-area: value;
+    max-width: 7.5rem;
   }
-  .ov-scale {
-    display: none;
+  .ov-missing {
+    grid-area: missing;
+  }
+  .ov-axis {
+    grid-template-areas: ". head head" ". words words";
+    row-gap: 8px;
+  }
+  .ov-dim {
+    --ev-ext-reach: calc(var(--ov-axis-gap) + var(--ov-row-pad) + 3px);
+    grid-area: head;
+  }
+  .ov-axis-words {
+    grid-area: words;
   }
   .ov-eval-bar {
     flex-wrap: wrap;
@@ -626,6 +835,15 @@
   }
   .ov-card {
     padding: 18px 16px;
+  }
+  .ov-results {
+    padding-inline-start: var(--ov-rank-lane);
+  }
+  .ov-results-head {
+    gap: 10px;
+  }
+  .ov-results-head .ov-kicker {
+    margin-bottom: -2px;
   }
   .ov-card-foot > div {
     width: 100%;
@@ -783,11 +1001,14 @@
   display: block;
   height: 100%;
   border-radius: 2px;
-  background: var(--accent);
-  opacity: 0.75;
+  background: var(--ov-ink-neutral);
   transform-origin: left;
   animation: ov-grow-x var(--motion-settle) var(--ease-out) backwards;
   animation-delay: calc(var(--reveal-delay, 0ms) + 160ms + var(--lag, 0ms));
+}
+/* The feed lists newest first: only the newest report's meter is amber. */
+.ov-feed-scroll > .ov-feed-list:first-child > li:first-child .ov-feed-meter i {
+  background: var(--accent);
 }
 .ov-feed-item time {
   align-self: start;
@@ -839,9 +1060,13 @@
   padding: 3px 8px;
   border-radius: 8px;
   text-align: left;
+  transition: background-color var(--motion-ack) ease;
+}
+/* Rows arrive in order; a depth row arrives whole, button and card link. */
+.ov-hbar,
+.ov-depth-list > li {
   animation: ov-fade-up 420ms var(--ease-out) backwards;
   animation-delay: calc(var(--reveal-delay, 0ms) + 120ms + var(--lag, 0ms));
-  transition: background-color var(--motion-ack) ease;
 }
 .ov-hbar {
   grid-template-columns: minmax(92px, 28%) minmax(0, 1fr) 34px;
@@ -971,6 +1196,10 @@
 }
 .ov-legend .is-numeric,
 .ov-column-stack .is-numeric {
+  background: var(--ov-ink-neutral);
+}
+.ov-legend .is-newest,
+.ov-column-slot.is-newest .ov-column-stack .is-numeric {
   background: var(--accent);
 }
 .ov-legend .is-missing,
@@ -1025,9 +1254,6 @@
   min-height: 0;
   flex-basis: 0;
 }
-.ov-column-stack .is-numeric {
-  opacity: 0.88;
-}
 .ov-column-stack .is-missing {
   border-radius: 6px 6px 0 0;
 }
@@ -1045,9 +1271,22 @@
 }
 
 /* Model depth ------------------------------------------------------------- */
+.ov-depth-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px;
+  align-items: center;
+  column-gap: 4px;
+}
 .ov-depth-item {
   grid-template-columns: 22px minmax(0, 1fr) minmax(60px, 32%) 34px 14px;
   min-height: 44px;
+}
+.ov-depth-name strong {
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.3;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
 }
 .ov-depth-go {
   color: var(--subtle);
@@ -1356,10 +1595,17 @@
   .company-mark {
   filter: brightness(0.58) saturate(1.5);
 }
-[data-theme="light"]
-  .ov
-  :is(.ov-track i, .ov-hbar-track i, .ov-depth-track i, .ov-hbar-label i) {
+[data-theme="light"] .ov :is(.ov-hbar-track i, .ov-hbar-label i) {
   background: color-mix(in srgb, var(--bar) 72%, #1c2029);
+}
+/* Provider ink on white: the evidence primitives' mix (evidence.css), so a
+   bar here and the same model's bar on its card are drawn alike. */
+[data-theme="light"] .ov :is(.ov-track i, .ov-dot, .ov-depth-track i) {
+  background: color-mix(in oklab, var(--bar) 58%, #1c2029);
+}
+/* Full strength on white, or the lightest inks drop under 3:1 on the track. */
+[data-theme="light"] .ov .ov-depth-track i {
+  opacity: 1;
 }
 [data-theme="light"] .ov-kpi-composition i {
   filter: brightness(0.8) saturate(1.3);
@@ -1406,11 +1652,33 @@
   font-size: 12.5px;
   color: var(--subtle);
 }
-.ov-resume-item span {
-  max-width: 260px;
+.ov-resume-label {
+  max-width: 320px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* A model comes back as its card link, in the same pill as its
+   neighbours (these rules outrank the link's own button variant). */
+.ov-resume > .mc-link {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-color: var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 450;
+}
+.ov-resume > .mc-link:hover {
+  border-color: var(--accent-hairline);
+  background: var(--surface-hover);
+}
+.ov-resume-model .mc-link-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
 }
 .ov-resume-pulse {
   border-color: color-mix(in srgb, #d7f879 40%, var(--line));
