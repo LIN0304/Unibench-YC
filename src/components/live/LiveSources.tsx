@@ -69,7 +69,9 @@ const settledStatus = new Set([
 ]);
 const ackTone = (status: string) =>
   status === "error" ? "error" : status === "changed" ? "changed" : "ok";
-type RowAck = { token: number; tone: string };
+type RowAck = { token: number; tone: string; at: number };
+/** How long an acknowledgement plays (live.css `live-row-ack`). */
+const ACK_MS = 1100;
 /** What a reader compares in a price row: its rates and evidence state. */
 const priceSignature = (entry: ModelPrice) =>
   JSON.stringify([
@@ -84,10 +86,29 @@ const priceSignature = (entry: ModelPrice) =>
 /**
  * A brief highlight that settles. Give it `key={ack.token}` so each new
  * result remounts it and plays it once; the row itself never remounts.
+ * It plays only while it is younger than its animation (data-fresh), so
+ * showing its tab again or re-including a filtered row never replays an
+ * old result; the settled mark stays, invisible, carrying its tone.
  */
 function RowAck({ ack }: { ack?: RowAck }) {
+  const [fresh, setFresh] = useState(
+    () => !!ack && performance.now() - ack.at < ACK_MS,
+  );
+  useEffect(() => {
+    if (!fresh || !ack) return;
+    const timer = window.setTimeout(
+      () => setFresh(false),
+      Math.max(0, ACK_MS - (performance.now() - ack.at)),
+    );
+    return () => window.clearTimeout(timer);
+  }, [fresh, ack]);
   return ack ? (
-    <span className="live-row-ack" data-tone={ack.tone} aria-hidden="true" />
+    <span
+      className="live-row-ack"
+      data-tone={ack.tone}
+      data-fresh={fresh || undefined}
+      aria-hidden="true"
+    />
   ) : null;
 }
 
@@ -535,6 +556,7 @@ export function LiveSources() {
         kept[source.id] = {
           token: ++ackCount.current,
           tone: ackTone(source.state.status),
+          at: performance.now(),
         };
       return kept;
     });
@@ -555,9 +577,16 @@ export function LiveSources() {
         previous.has(entry.modelId) &&
         previous.get(entry.modelId) !== next.get(entry.modelId),
     );
-    if (!changedRows.length) return;
     setPriceAcks((current) => {
-      const kept = { ...current };
+      // Only models in the current report keep an acknowledgement.
+      const kept = Object.fromEntries(
+        Object.entries(current).filter(([id]) => next.has(id)),
+      );
+      if (
+        !changedRows.length &&
+        Object.keys(kept).length === Object.keys(current).length
+      )
+        return current;
       for (const entry of changedRows)
         kept[entry.modelId] = {
           token: ++ackCount.current,
@@ -565,6 +594,7 @@ export function LiveSources() {
             entry.stale || entry.freshness?.status === "stale"
               ? "error"
               : "changed",
+          at: performance.now(),
         };
       return kept;
     });

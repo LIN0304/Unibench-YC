@@ -553,7 +553,9 @@ samp {
    removes the surface at once, because several dialogs swap or drop their
    content as they close and a fading surface would show the wrong content;
    only the backdrop lifts, quickly. Focus returns without waiting. */
-.design-v2 dialog:not(.palette)[open] {
+/* The monitor's phone step sheet keeps its own rise from the bottom edge
+   (monitor.css); the shared backdrop grammar still applies to it. */
+.design-v2 dialog:not(.palette, .mission-detail-sheet)[open] {
   animation: surface-in var(--motion-disclose) var(--ease-enter);
 }
 .design-v2 dialog:not(.palette)[open]::backdrop {

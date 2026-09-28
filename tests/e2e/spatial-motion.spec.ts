@@ -244,3 +244,70 @@ test("a report keeps its colour when another report is deselected", async ({
   const after = await legend();
   for (const name of rest) expect(after[name]).toBe(before[name]);
 });
+
+test("after a resize, a removal glides each column from where it is drawn", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem("seeded")) {
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem(
+        "unibench-comparison",
+        JSON.stringify(["B0070", "B0125", "B0007", "B0001"]),
+      );
+    }
+    const moves: [string, string][] = [];
+    (window as Window & { columnStarts: [string, string][] }).columnStarts =
+      moves;
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (keyframes, options) {
+      if (
+        this instanceof HTMLTableCellElement &&
+        this.matches("th[data-column]")
+      )
+        moves.push([
+          this.dataset.column!,
+          JSON.stringify((keyframes as Keyframe[])[0]),
+        ]);
+      return animate.call(this, keyframes, options);
+    };
+  });
+  await page.goto("/?view=compare");
+  const headers = page.locator(".comparison-membership-table thead th");
+  await expect(headers).toHaveCount(5);
+  const lefts = () =>
+    page.evaluate(() => {
+      const table = document.querySelector(".comparison-membership-table")!;
+      const at = table.getBoundingClientRect().left;
+      return Object.fromEntries(
+        [...table.querySelectorAll<HTMLElement>("thead th[data-column]")].map(
+          (th) => [th.dataset.column!, th.getBoundingClientRect().left - at],
+        ),
+      );
+    });
+  await page.setViewportSize({ width: 1300, height: 900 });
+  await page.waitForTimeout(400);
+  const drawn = await lefts();
+  await page
+    .getByRole("button", {
+      name: "Remove Terminal-Bench 4.0 from comparison",
+      exact: true,
+    })
+    .click();
+  await expect(headers).toHaveCount(4);
+  await page.waitForTimeout(700);
+  const laid = await lefts();
+  const starts = await page.evaluate(
+    () =>
+      (window as Window & { columnStarts: [string, string][] }).columnStarts,
+  );
+  const moved = starts.filter(([id]) => id in laid && id in drawn);
+  expect(moved.length).toBeGreaterThan(0);
+  for (const [id, frame] of moved) {
+    const offset = Number(/translateX\((-?[\d.]+)px\)/.exec(frame)?.[1] ?? NaN);
+    // The glide starts where the column was drawn at the new width.
+    expect(Math.abs(offset - (drawn[id] - laid[id])), id).toBeLessThan(2);
+  }
+});

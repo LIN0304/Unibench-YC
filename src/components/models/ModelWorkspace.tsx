@@ -652,8 +652,12 @@ export function ModelWorkspace() {
                                 style={{ left: `${scorePosition(0)}%` }}
                               />
                             )}
+                            {/* Keyed by the domain too: a rescaled axis is a
+                                new ruler, so bars regrow on it rather than
+                                gliding through lengths that belong to
+                                neither scale. */}
                             <i
-                              key={measureKey}
+                              key={`${measureKey}:${minimum}:${maximum}`}
                               style={{
                                 left: `${scorePosition(Math.min(0, o.value))}%`,
                                 width: `${(Math.abs(o.value) / (maximum - minimum)) * 100}%`,

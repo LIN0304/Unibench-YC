@@ -43,21 +43,29 @@ test("a new evaluation regrows bars from zero while rows keep their identity", a
   await tag(page);
   // Gemini 3.8 Flash ranks sixth on Terminal-Bench 4.0 and second on DeepSWE.
   await page.getByLabel("Score evaluation").selectOption("deepswe-v1-1");
-  const gemini = page.locator('.exact-score-bars > button[data-flip="gemini-3-8-flash"]');
+  const gemini = page.locator(
+    '.exact-score-bars > button[data-flip="gemini-3-8-flash"]',
+  );
   await expect(gemini.locator(".score-rank")).toHaveText("02");
   // Same row element: the model was never swapped for another in place.
   await expect(gemini).toHaveAttribute("data-before", "");
-  await expect(page.locator(".exact-score-bars > button:not([data-before])")).toHaveCount(0);
+  await expect(
+    page.locator(".exact-score-bars > button:not([data-before])"),
+  ).toHaveCount(0);
   // Every bar is a new mark that grows from the baseline.
-  await expect(page.locator(".exact-score-track > i[data-before]")).toHaveCount(0);
+  await expect(page.locator(".exact-score-track > i[data-before]")).toHaveCount(
+    0,
+  );
   const grows = await page
     .locator(".exact-score-track > i")
     .evaluateAll((bars) =>
       bars.map((bar) =>
-        bar.getAnimations().some(
-          (animation) =>
-            (animation as CSSAnimation).animationName === "score-grow",
-        ),
+        bar
+          .getAnimations()
+          .some(
+            (animation) =>
+              (animation as CSSAnimation).animationName === "score-grow",
+          ),
       ),
     );
   expect(grows).toEqual(Array(6).fill(true));
@@ -65,7 +73,8 @@ test("a new evaluation regrows bars from zero while rows keep their identity", a
   await expect(page.locator(".score-bar-axis[data-before]")).toHaveCount(0);
   expect(
     (await glides(page)).some(
-      (call) => call.startsWith("gemini-3-8-flash:") && call.includes("translateY"),
+      (call) =>
+        call.startsWith("gemini-3-8-flash:") && call.includes("translateY"),
     ),
   ).toBe(true);
   // The headline is the exact new value at once, in a new element.
@@ -77,13 +86,20 @@ test("a new evaluation regrows bars from zero while rows keep their identity", a
     .poll(() =>
       page
         .locator(".exact-score-bars")
-        .evaluate((root) => root.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length),
+        .evaluate(
+          (root) =>
+            root
+              .getAnimations({ subtree: true })
+              .filter((a) => a.playState === "running").length,
+        ),
     )
     .toBe(0);
   const scales = await page
     .locator(".exact-score-track > i")
     .evaluateAll((bars) => bars.map((bar) => getComputedStyle(bar).transform));
-  expect(scales.every((t) => t === "none" || t === "matrix(1, 0, 0, 1, 0, 0)")).toBe(true);
+  expect(
+    scales.every((t) => t === "none" || t === "matrix(1, 0, 0, 1, 0, 0)"),
+  ).toBe(true);
 });
 
 test("selecting a model moves only the highlight; no bar changes", async ({
@@ -97,16 +113,24 @@ test("selecting a model moves only the highlight; no bar changes", async ({
   await page.getByLabel("Search all models").fill("GPT-5.6 Sol");
   await page
     .locator(".model-card-main")
-    .filter({ has: page.getByRole("heading", { name: "GPT-5.6 Sol", exact: true }) })
+    .filter({
+      has: page.getByRole("heading", { name: "GPT-5.6 Sol", exact: true }),
+    })
     .click();
-  await expect(page.locator(".exact-score-bars > button.selected")).toHaveAttribute(
-    "data-flip",
-    "gpt-5-6-sol",
+  await expect(
+    page.locator(".exact-score-bars > button.selected"),
+  ).toHaveAttribute("data-flip", "gpt-5-6-sol");
+  await expect(
+    page.locator(".exact-score-track > i:not([data-before])"),
+  ).toHaveCount(0);
+  await expect(page.locator(".score-bar-axis")).toHaveAttribute(
+    "data-before",
+    "",
   );
-  await expect(page.locator(".exact-score-track > i:not([data-before])")).toHaveCount(0);
-  await expect(page.locator(".score-bar-axis")).toHaveAttribute("data-before", "");
   expect((await glides(page)).length).toBe(before);
-  await expect(page.locator(".model-focus-current > strong")).toHaveText("37.3%");
+  await expect(page.locator(".model-focus-current > strong")).toHaveText(
+    "37.3%",
+  );
 });
 
 test("one indicator travels between the score views and presentations", async ({
@@ -119,25 +143,37 @@ test("one indicator travels between the score views and presentations", async ({
       const button = root.querySelector(active)!.getBoundingClientRect();
       const frame = root.getBoundingClientRect();
       return Math.abs(
-        parseFloat((root as HTMLElement).style.getPropertyValue("--indicator-x")) -
+        parseFloat(
+          (root as HTMLElement).style.getPropertyValue("--indicator-x"),
+        ) -
           (button.left - frame.left - root.clientLeft + root.scrollLeft),
       );
     }, active);
   const presentation = ".score-theater-heading .segmented-control";
-  await expect(page.locator(presentation)).toHaveAttribute("data-indicator", "ready");
+  await expect(page.locator(presentation)).toHaveAttribute(
+    "data-indicator",
+    "ready",
+  );
   await page
     .locator(presentation)
     .getByRole("button", { name: "Profiles", exact: true })
     .click();
-  await expect.poll(() => offset(presentation, 'button[aria-pressed="true"]')).toBeLessThan(1);
+  await expect
+    .poll(() => offset(presentation, 'button[aria-pressed="true"]'))
+    .toBeLessThan(1);
   // Only the traveling pill is drawn; the pressed button has no fill of its own.
   await expect(
-    page.locator(presentation).getByRole("button", { name: "Profiles", exact: true }),
+    page
+      .locator(presentation)
+      .getByRole("button", { name: "Profiles", exact: true }),
   ).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
   const tabs = ".model-workspace-tabs";
   await expect(page.locator(tabs)).toHaveAttribute("data-indicator", "ready");
-  await page.locator(tabs).getByRole("button", { name: /^Every score/ }).click();
+  await page
+    .locator(tabs)
+    .getByRole("button", { name: /^Every score/ })
+    .click();
   await expect.poll(() => offset(tabs, "button.active")).toBeLessThan(1);
   expect(
     await page
@@ -156,7 +192,9 @@ test("the Motion switch lands reorders, bars and the 3D orbit at once", async ({
   const before = (await glides(page)).length;
   await page.getByLabel("Score evaluation").selectOption("deepswe-v1-1");
   await expect(
-    page.locator('.exact-score-bars > button[data-flip="gemini-3-8-flash"] .score-rank'),
+    page.locator(
+      '.exact-score-bars > button[data-flip="gemini-3-8-flash"] .score-rank',
+    ),
   ).toHaveText("02");
   expect((await glides(page)).length).toBe(before);
   expect(
@@ -175,7 +213,9 @@ test("the Motion switch lands reorders, bars and the 3D orbit at once", async ({
   ).toBeDisabled();
   // Releasing the switch gives the orbit back; engaging it mid-orbit stops it.
   await page.getByRole("button", { name: "Reduce motion" }).click();
-  const orbit = page.getByRole("button", { name: "Start automatic score orbit" });
+  const orbit = page.getByRole("button", {
+    name: "Start automatic score orbit",
+  });
   await expect(orbit).toBeEnabled();
   await orbit.click();
   await expect(
@@ -185,4 +225,34 @@ test("the Motion switch lands reorders, bars and the 3D orbit at once", async ({
   await expect(
     page.getByRole("button", { name: "Start automatic score orbit" }),
   ).toBeDisabled();
+});
+
+// A comparison that rescales a non-% axis draws a new ruler: bars on it are
+// new marks that regrow, never old lengths gliding between two scales.
+test("a rescaled axis regrows its bars instead of gliding across scales", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(
+    "/?view=models&scoreSource=deepseek-v4-1-flash-2026-09-10&scoreMetric=hle-pass-1-instruct-full-set-deepseek-v4-1-flash-2026-09-10&model=kimi-k3",
+  );
+  const kimi = page.locator(
+    '.exact-score-bars > button[data-flip="kimi-k3"] .exact-score-track > i',
+  );
+  await expect(kimi).toHaveCount(1);
+  const axisBefore = await page.locator(".score-bar-axis").innerText();
+  await kimi.evaluate((node) => ((node as HTMLElement).dataset.before = ""));
+  await page.getByRole("button", { name: "Compare this model" }).click();
+  await expect(page.locator(".score-bar-axis")).not.toHaveText(axisBefore);
+  await expect(kimi).not.toHaveAttribute("data-before", /.*/);
+  expect(
+    await kimi.evaluate((node) =>
+      node
+        .getAnimations()
+        .some((animation) => !(animation as CSSAnimation).animationName),
+    ),
+  ).toBe(false);
+  expect(
+    await kimi.evaluate((node) => getComputedStyle(node).transitionProperty),
+  ).not.toMatch(/width|left/);
 });

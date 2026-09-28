@@ -106,6 +106,28 @@ function useColumnFlip(table: RefObject<HTMLTableElement | null>, key: string) {
       );
     }
   }, [table, key]);
+  // A resize moves columns without a change of key; keep the remembered
+  // layout current so the next add or remove starts from where columns are
+  // drawn, not from where they were before the resize. A table mid-glide is
+  // not laid out where it is drawn, so it is left alone until it settles.
+  useEffect(() => {
+    const root = table.current;
+    if (!root || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (
+        running.current.some((animation) => animation.playState === "running")
+      )
+        return;
+      const at = root.getBoundingClientRect().left;
+      lefts.current = new Map(
+        [...root.querySelectorAll<HTMLElement>("thead th[data-column]")].map(
+          (th) => [th.dataset.column!, th.getBoundingClientRect().left - at],
+        ),
+      );
+    });
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [table]);
   useEffect(
     () => () => running.current.forEach((animation) => animation.cancel()),
     [],

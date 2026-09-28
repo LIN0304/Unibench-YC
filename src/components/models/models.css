@@ -354,12 +354,10 @@
   height: 100%;
   border-radius: 0;
   opacity: 0.78;
-  /* Within one evaluation a bar may glide to a rescaled length (the
-     comparison changed the domain). A new evaluation remounts the bar,
-     which then grows from zero; no curve here overshoots its value. */
+  /* A new evaluation or a rescaled domain remounts the bar, which grows
+     from zero on the new ruler; lengths never glide between scales, and
+     no curve here overshoots its value. Only selection colour moves. */
   transition:
-    width var(--motion-settle) var(--ease-standard),
-    left var(--motion-settle) var(--ease-standard),
     background-color var(--motion-disclose) ease,
     opacity var(--motion-disclose) ease;
   animation: score-grow var(--motion-settle) var(--ease-standard) both;

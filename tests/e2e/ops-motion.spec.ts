@@ -86,6 +86,20 @@ for (const reduced of ["none", "media", "switch"] as const) {
   }) => {
     await prepare(page, reduced);
     const service = await mockLive(page);
+    // Record every acknowledgement that actually plays, by source id.
+    await page.addInitScript(() => {
+      const played: string[] = [];
+      (window as unknown as { __acks: string[] }).__acks = played;
+      document.addEventListener(
+        "animationstart",
+        (event) => {
+          if (event.animationName !== "live-row-ack") return;
+          const row = (event.target as HTMLElement).parentElement;
+          played.push(row?.dataset.sourceId || "?");
+        },
+        true,
+      );
+    });
     await page.goto("/?view=live&liveTab=sources");
     await expect(page.getByTestId("live-sources")).toHaveAttribute(
       "data-connected",
@@ -130,15 +144,28 @@ for (const reduced of ["none", "media", "switch"] as const) {
       timeout: 3000,
     });
 
-    // Each row whose result changed is acknowledged by its own id and tone.
+    // Each row whose result changed is acknowledged by its own id and tone,
+    // and plays once (only with motion on).
     const ack = (id: string) =>
       page.locator(`[data-source-id="${id}"] > .live-row-ack`);
     await expect(ack("fixture-a")).toHaveAttribute("data-tone", "error");
     await expect(ack("fixture-b")).toHaveAttribute("data-tone", "changed");
-    const animation = await ack("fixture-a").evaluate(
-      (el) => getComputedStyle(el).animationName,
-    );
-    expect(animation).toBe(reduced === "none" ? "live-row-ack" : "none");
+    // Each real change plays once (fixture-a changes twice: to "changed",
+    // then to "error"); nothing plays with motion reduced.
+    const played = () =>
+      page.evaluate(() =>
+        (window as unknown as { __acks: string[] }).__acks.slice(),
+      );
+    await expect
+      .poll(async () => [...new Set(await played())].sort())
+      .toEqual(reduced === "none" ? ["fixture-a", "fixture-b"] : []);
+    // Settled, an acknowledgement never replays when its tab is shown again.
+    await expect(ack("fixture-a")).not.toHaveAttribute("data-fresh", /.*/);
+    const settled = await played();
+    await page.getByRole("tab", { name: "API pricing" }).click();
+    await page.getByRole("tab", { name: "Source ledger" }).click();
+    await page.waitForTimeout(200);
+    expect(await played()).toEqual(settled);
     // The acknowledgement never hides or replaces the status text.
     await expect(page.locator('[data-source-id="fixture-a"]')).toContainText(
       "Fetch failed",

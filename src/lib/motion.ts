@@ -401,9 +401,12 @@ export function useScrollProgress(
       const progress = room > 8 ? Math.min(1, window.scrollY / room) : 0;
       line.style.setProperty("--scroll-progress", progress.toFixed(4));
       line.classList.toggle("is-scrollable", room > 8);
+      // The receding header is motion; under reduced motion it stays put.
       header?.style.setProperty(
         "--header-scroll",
-        String(Math.min(240, Math.max(0, window.scrollY))),
+        prefersReducedMotion()
+          ? "0"
+          : String(Math.min(240, Math.max(0, window.scrollY))),
       );
     };
     const schedule = () => {

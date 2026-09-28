@@ -402,9 +402,11 @@
   );
   box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
 }
-/* The page title recedes as the reader moves into the content. */
+/* The page title recedes as the reader moves into the content. It is a
+   scroll-linked position, not an animation, so the Reduce motion switch
+   has to be excluded here explicitly. */
 @media (prefers-reduced-motion: no-preference) {
-  .page-header > :first-child {
+  :root:not([data-motion="reduced"]) .page-header > :first-child {
     translate: 0 calc(var(--header-scroll, 0) * 0.14px);
     opacity: calc(1 - var(--header-scroll, 0) / 560);
   }

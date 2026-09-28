@@ -1178,6 +1178,10 @@
   pointer-events: none;
   background: color-mix(in srgb, var(--row-ack) 13%, transparent);
   box-shadow: inset 3px 0 0 var(--row-ack);
+}
+/* Only a fresh result plays; a settled mark never replays when its tab is
+   shown again (LiveSources RowAck). */
+.live-row-ack[data-fresh] {
   animation: live-row-ack 1100ms var(--ease-standard);
 }
 .live-row-ack[data-tone="changed"] {

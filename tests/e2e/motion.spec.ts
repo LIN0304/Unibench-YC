@@ -141,22 +141,23 @@ test("page changes travel the rail's way and one indicator follows the selection
       parseFloat(node.style.getPropertyValue("--indicator-y")),
     );
   const buttonTop = (name: string) =>
-    page
-      .locator(`.rail-button[aria-label="${name}"]`)
-      .evaluate((button) => {
-        const frame = button.closest(".rail-navigation")!;
-        return (
-          button.getBoundingClientRect().top -
-          frame.getBoundingClientRect().top +
-          frame.scrollTop
-        );
-      });
+    page.locator(`.rail-button[aria-label="${name}"]`).evaluate((button) => {
+      const frame = button.closest(".rail-navigation")!;
+      return (
+        button.getBoundingClientRect().top -
+        frame.getBoundingClientRect().top +
+        frame.scrollTop
+      );
+    });
 
   // Only one selection style is drawn once the indicator is placed.
-  await expect(
-    page.locator('.rail-button[aria-current="page"]'),
-  ).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  expect(Math.abs((await indicatorTop()) - (await buttonTop("Overview")))).toBeLessThan(1);
+  await expect(page.locator('.rail-button[aria-current="page"]')).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  expect(
+    Math.abs((await indicatorTop()) - (await buttonTop("Overview"))),
+  ).toBeLessThan(1);
 
   // Transitions are feature-detected; the direction is only exposed while
   // one runs, so read it synchronously after the click where supported.
@@ -190,4 +191,22 @@ test("a counting figure is decoration; assistive technology reads the exact valu
   await expect(figure.locator(".sr-only")).toHaveText("527");
   await expect(figure.locator('[aria-hidden="true"]')).toHaveText("527");
   await expect(figure).toHaveAttribute("data-count", "settled");
+});
+
+test("with the Motion switch on, the page title stays put as the page scrolls", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() =>
+    localStorage.setItem("unibench-motion", "reduced"),
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dashboard?view=models");
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
+  await page.evaluate(() => window.scrollTo(0, 400));
+  const title = page.locator(".page-header > :first-child");
+  await expect(title).toHaveCSS("opacity", "1");
+  expect(
+    await title.evaluate((node) => getComputedStyle(node).translate),
+  ).toMatch(/^(none|0px)$/);
 });
