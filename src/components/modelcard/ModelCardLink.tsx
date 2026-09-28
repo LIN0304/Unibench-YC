@@ -30,6 +30,7 @@ export function ModelCardLink({
   observationId,
   variant = "text",
   shared = false,
+  current = false,
 }: {
   modelId: string;
   children?: ReactNode;
@@ -37,6 +38,9 @@ export function ModelCardLink({
   observationId?: string;
   variant?: "text" | "button" | "icon";
   shared?: boolean;
+  /** The card already open: marked as the current page, and a plain click
+      stays put (a modified click still opens a new tab). */
+  current?: boolean;
 }) {
   const nameRef = useRef<HTMLSpanElement>(null);
   const name = identityName(modelId) ?? modelId;
@@ -47,11 +51,13 @@ export function ModelCardLink({
         .filter(Boolean)
         .join(" ")}
       href={modelCardHref(modelId, observationId)}
+      aria-current={current ? "page" : undefined}
       aria-label={icon ? `${name} model card` : undefined}
       title={icon ? `${name} model card` : undefined}
       onClick={(event) => {
         if (!inApp(event)) return;
         event.preventDefault();
+        if (current) return;
         window.dispatchEvent(
           new CustomEvent<OpenModelCardDetail>("unibench:open-model-card", {
             detail: {

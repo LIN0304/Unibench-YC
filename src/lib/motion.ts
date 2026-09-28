@@ -220,10 +220,13 @@ const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
  * zero. The count is presentation only: callers must expose the exact value
  * to assistive technology (see CountValue).
  */
-export function useCountUp(value: number, duration = 900) {
+export function useCountUp(value: number, duration = 900, from = 0) {
   const ref = useRef<HTMLElement | null>(null);
+  // A count may start above zero, so a display numeral never shows a lone
+  // "0" or a single digit on its way up.
+  const origin = Math.min(from, value);
   const [shown, setShown] = useState(() =>
-    prefersReducedMotion() ? value : 0,
+    prefersReducedMotion() ? value : origin,
   );
   const started = useRef(false);
   const displayed = useRef(shown);
@@ -258,7 +261,7 @@ export function useCountUp(value: number, duration = 900) {
     }
     const run = () => {
       started.current = true;
-      animate(0, duration);
+      animate(origin, duration);
     };
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -267,15 +270,29 @@ export function useCountUp(value: number, duration = 900) {
     });
     observer.observe(node);
     // Hidden documents never paint; show the final value rather than zero.
+    // When the figure is already on screen (the observer is only late, as on
+    // a busy machine) that is its first run, so a late intersection cannot
+    // restart the count after the reader saw the final value.
     const fallback = window.setTimeout(() => {
-      if (!started.current) setShown(value);
+      if (started.current) return;
+      const box = node.getBoundingClientRect();
+      const onScreen =
+        box.bottom > 0 &&
+        box.top < window.innerHeight &&
+        box.right > 0 &&
+        box.left < window.innerWidth;
+      if (document.hidden || onScreen) {
+        started.current = true;
+        observer.disconnect();
+      }
+      setShown(value);
     }, 1600);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
       window.clearTimeout(fallback);
     };
-  }, [value, duration]);
+  }, [value, duration, origin]);
 
   return [ref, shown] as const;
 }

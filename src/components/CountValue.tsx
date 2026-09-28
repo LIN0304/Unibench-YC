@@ -9,15 +9,18 @@ export function CountValue({
   value,
   className,
   as: Tag = "div",
+  from = 0,
 }: {
   value: string | number;
   className?: string;
   as?: "div" | "strong" | "span";
+  /** Where the count starts; a display numeral starts at 10, never at "0". */
+  from?: number;
 }) {
   const target =
     typeof value === "number" ? value : Number(value.replace(/,/g, ""));
   const numeric = Number.isFinite(target);
-  const [ref, shown] = useCountUp(numeric ? target : 0);
+  const [ref, shown] = useCountUp(numeric ? target : 0, 900, from);
   const label = typeof value === "number" ? value.toLocaleString("en") : value;
   const settled = !numeric || shown === target;
   return (
