@@ -13,9 +13,11 @@ import {
   Search,
 } from "lucide-react";
 import { CountValue } from "../CountValue";
+import { ModelCardLink } from "../modelcard/ModelCardLink";
 import { useKeyedRowFlip } from "../reviews/useKeyedRowFlip";
 import { benchmarks, downloadFile, safeUrl } from "../../lib/catalog";
 import { useSlidingIndicator } from "../../lib/motion";
+import { identityName } from "../../lib/modelCardData";
 import { liveRequest, priceLabel, sourceTime } from "../../lib/liveSources";
 import type {
   LiveSource,
@@ -155,7 +157,18 @@ function PriceRow({ entry, ack }: { entry: ModelPrice; ack?: RowAck }) {
       <RowAck ack={ack} key={ack?.token} />
       <div className="live-price-identity">
         <span>{entry.provider}</span>
-        <h3>{entry.modelName}</h3>
+        {/* A priced identity in this snapshot has a Model Card; a price for
+            an id the snapshot does not hold gets no link to a missing page. */}
+        <div className="live-price-name">
+          <h3>{entry.modelName}</h3>
+          {identityName(entry.modelId) && (
+            <ModelCardLink
+              modelId={entry.modelId}
+              variant="icon"
+              className="live-cardlink"
+            />
+          )}
+        </div>
         <span className={`live-state ${stale ? "is-error" : ""}`}>
           {stale
             ? entry.priceStatus === "verified"

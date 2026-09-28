@@ -27,6 +27,7 @@ export type FigureView =
   | "dashboard"
   | "observatory"
   | "models"
+  | "model"
   | "explore"
   | "ontology"
   | "evidence"

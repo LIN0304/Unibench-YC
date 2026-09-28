@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   BookOpenText,
@@ -11,8 +19,10 @@ import {
   Search,
   Target,
 } from "lucide-react";
+import releaseRegistry from "../../data/frontier/registry.json";
 import { benchmarks } from "../lib/catalog";
-import { frontierModels } from "../lib/modelScores";
+import { identitySummaries } from "../lib/modelCardData";
+import { frontierModels, scoreObservations } from "../lib/modelScores";
 import { shortDate, sourceSummaries } from "../lib/overview";
 import { categoryLabels, journalPosts } from "../lib/journal";
 import { pulseChapters } from "../lib/pulse";
@@ -33,6 +43,9 @@ interface Item {
   icon: LucideIcon;
   label: string;
   detail: string;
+  /** The detail is data (a model's provider and counts, or that it has no
+      imported results): shown whole, and kept on phones. */
+  wholeDetail?: boolean;
   haystack: string;
   action: PaletteAction;
 }
@@ -79,6 +92,49 @@ const readRecents = (): string[] => {
   }
 };
 
+/* command-palette.css drops the detail column at phone width, where it
+   would crush the label. A model's detail is data, though: without it a
+   registry-only release reads like a scored model. On phones those rows
+   move the detail under the label instead, at the stylesheet's breakpoint. */
+const PHONE_QUERY = "(max-width: 560px)";
+const phoneQuery = () =>
+  typeof window === "undefined"
+    ? null
+    : (window.matchMedia?.(PHONE_QUERY) ?? null);
+const isPhoneWidth = () => Boolean(phoneQuery()?.matches);
+function subscribePhoneWidth(listener: () => void) {
+  const query = phoneQuery();
+  query?.addEventListener("change", listener);
+  return () => query?.removeEventListener("change", listener);
+}
+
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
+/**
+ * Other names a model is found by: its id, the labels reports printed for it
+ * ("DS-V4.1-Flash", "Source column: Codex."), and the release it belongs to.
+ * Search text only; the option always shows the identity's own name.
+ */
+function modelAliases() {
+  const aliases = new Map<string, Set<string>>();
+  const add = (id: string, label: string | undefined) => {
+    const clean = label?.replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    const set = aliases.get(id) ?? new Set<string>();
+    set.add(clean);
+    aliases.set(id, set);
+  };
+  for (const o of scoreObservations)
+    add(
+      o.modelId,
+      o.reportedModelLabel ||
+        /^Source column: ([\s\S]*?)\.(?:\s|$)/.exec(o.conditions)?.[1],
+    );
+  for (const release of releaseRegistry.models)
+    for (const id of release.scoreModelIds) add(id, release.name);
+  return aliases;
+}
+
 function buildItems(views: Props["views"]): Item[] {
   const item = (
     id: string,
@@ -97,6 +153,7 @@ function buildItems(views: Props["views"]): Item[] {
     action,
     haystack: `${label} ${detail} ${extra}`.toLowerCase(),
   });
+  const aliases = modelAliases();
   return [
     ...views.map((v) =>
       item(`view:${v.id}`, "Workspaces", v.icon, v.label, "Workspace", {
@@ -127,12 +184,38 @@ function buildItems(views: Props["views"]): Item[] {
         { kind: "report", sourceId: s.source.id },
       ),
     ),
-    ...frontierModels.map((m) =>
-      item(`model:${m.id}`, "Models", Orbit, m.name, m.provider, {
-        kind: "model",
-        modelId: m.id,
-      }),
-    ),
+    // Models open their Model Card. The detail counts this identity's own
+    // cells, never a family's or a release's.
+    ...frontierModels.map((m) => {
+      const summary = identitySummaries.get(m.id);
+      return {
+        ...item(
+          `model:${m.id}`,
+          "Models",
+          Orbit,
+          m.name,
+          `${m.provider} · ${summary?.numeric ?? 0} numeric · ${plural(summary?.reports ?? 0, "report")}`,
+          { kind: "model", modelId: m.id },
+          `${m.id} ${[...(aliases.get(m.id) ?? [])].join(" ")}`,
+        ),
+        wholeDetail: true,
+      };
+    }),
+    // Releases with no imported score identity still have a card.
+    ...releaseRegistry.models
+      .filter((release) => !release.scoreModelIds.length)
+      .map((release) => ({
+        ...item(
+          `model:${release.id}`,
+          "Models",
+          Orbit,
+          release.name,
+          "Registry only · no imported results",
+          { kind: "model", modelId: release.id },
+          `${release.id} ${release.provider}`,
+        ),
+        wholeDetail: true,
+      })),
     ...journalPosts.map((p) =>
       item(
         `post:${p.slug}`,
@@ -169,6 +252,11 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
   const [active, setActive] = useState(0);
   const [recents, setRecents] = useState(readRecents);
   const reduced = useReducedMotion();
+  const phone = useSyncExternalStore(
+    subscribePhoneWidth,
+    isPhoneWidth,
+    () => false,
+  );
   // Row geometry after the last layout, by stable row key, and whether the
   // next results come from the reader typing (the only change that moves rows).
   const rowTops = useRef(new Map<string, number>());
@@ -436,6 +524,10 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
             const heading = item.group !== lastGroup ? item.group : "";
             lastGroup = item.group;
             const Icon = item.group === "Recent" ? History : item.icon;
+            // A model's detail stays on phones, on a second line under the
+            // label (see PHONE_QUERY); the icons centre across both lines,
+            // and the name wraps rather than losing its tail ("· Codex").
+            const stacked = Boolean(item.wholeDetail && phone);
             return (
               <li
                 key={`${item.group}:${item.id}`}
@@ -455,12 +547,79 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
                   onMouseMove={() => setActive(index)}
                   onClick={() => choose(item)}
                 >
-                  <span className="palette-item-body">
-                    <Icon size={16} aria-hidden="true" />
-                    <span className="palette-label">{item.label}</span>
-                    <span className="palette-detail">{item.detail}</span>
+                  <span
+                    className="palette-item-body"
+                    style={stacked ? { rowGap: "2px" } : undefined}
+                  >
+                    <Icon
+                      size={16}
+                      aria-hidden="true"
+                      style={
+                        stacked
+                          ? { gridColumn: "1", gridRow: "1 / span 2" }
+                          : undefined
+                      }
+                    />
+                    <span
+                      className="palette-label"
+                      style={
+                        stacked
+                          ? {
+                              gridColumn: "2 / 4",
+                              gridRow: "1",
+                              whiteSpace: "normal",
+                            }
+                          : undefined
+                      }
+                    >
+                      {item.label}
+                    </span>
+                    {/* Details are capped with an ellipsis, but a model's
+                        counts are data: the reports count is what tells
+                        Inkling from Inkling-Small, and "Registry only" is
+                        what tells a release with no results from a scored
+                        model. Those show whole (the label column gives way
+                        instead) and, on phones, wrap under the label rather
+                        than disappear with the other details. */}
+                    <span
+                      className="palette-detail"
+                      style={
+                        stacked
+                          ? {
+                              display: "block",
+                              gridColumn: "2 / 4",
+                              gridRow: "2",
+                              maxWidth: "none",
+                              whiteSpace: "normal",
+                            }
+                          : item.wholeDetail
+                            ? { maxWidth: "none" }
+                            : undefined
+                      }
+                    >
+                      {stacked
+                        ? // A wrap falls between the parts, never inside
+                          // one ("2 reports" stays together).
+                          item.detail.split(" · ").map((part, i) => (
+                            <Fragment key={i}>
+                              {i ? " · " : ""}
+                              <span style={{ whiteSpace: "nowrap" }}>
+                                {part}
+                              </span>
+                            </Fragment>
+                          ))
+                        : item.detail}
+                    </span>
                     {index === active && (
-                      <CornerDownLeft size={14} aria-hidden="true" />
+                      <CornerDownLeft
+                        size={14}
+                        aria-hidden="true"
+                        style={
+                          stacked
+                            ? { gridColumn: "4", gridRow: "1 / span 2" }
+                            : undefined
+                        }
+                      />
                     )}
                   </span>
                 </div>

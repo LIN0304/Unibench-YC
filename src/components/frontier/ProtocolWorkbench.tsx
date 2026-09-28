@@ -12,6 +12,66 @@ interface Props {
   onSelection: (sourceId: string, benchmarkId: string) => void;
 }
 
+type Delta = NonNullable<ReturnType<typeof rawScoreDelta>>;
+
+const deltaText = (delta: Delta) =>
+  `${delta.value > 0 ? "+" : ""}${delta.value.toLocaleString("en", { maximumFractionDigits: 6 })} ${delta.unit}`;
+
+/**
+ * Why two cells share no delta, in the reader's terms. rawScoreDelta decides
+ * whether there is one; this only names the first condition it failed.
+ */
+function notComparableReason(
+  a: ScoreObservation | null,
+  b: ScoreObservation | null,
+) {
+  if (!a || !b) return "needs two observations — no delta is computed.";
+  if (a.sourceId !== b.sourceId || a.benchmarkId !== b.benchmarkId)
+    return "different report or evaluation — no delta is computed.";
+  if (a.value === null || b.value === null) {
+    const which =
+      a.value === null && b.value === null
+        ? "A and B have"
+        : a.value === null
+          ? "A has"
+          : "B has";
+    return `${which} no number, and missing is not zero — no delta is computed.`;
+  }
+  // A missing unit or a value that is not finite: nothing to subtract.
+  return "these cells cannot be subtracted — no delta is computed.";
+}
+
+/**
+ * The seam between the A and B plates (break B6). One hairline axis crosses
+ * it, with the delta set on the seam, only when rawScoreDelta found the same
+ * report, the same evaluation and two numbers. Otherwise the line stops at
+ * each plate and the seam carries "≈": the plates are not measured against
+ * each other. Decorative: the delta and its reason are read from .fl-delta.
+ */
+function PlateJoint({
+  delta,
+  pairKey,
+}: {
+  delta: Delta | null;
+  pairKey: string;
+}) {
+  return (
+    <div
+      className="fl-joint"
+      data-join={delta ? "continuous" : "break"}
+      aria-hidden="true"
+      // A new pair draws its axis again; the same pair keeps it still.
+      key={`${delta ? "continuous" : "break"}:${pairKey}`}
+    >
+      <i className="fl-joint-cap">A</i>
+      <i className="fl-joint-line" data-end="a" />
+      <span className="fl-joint-mark">{delta ? deltaText(delta) : "≈"}</span>
+      <i className="fl-joint-line" data-end="b" />
+      <i className="fl-joint-cap">B</i>
+    </div>
+  );
+}
+
 function ObservationCard({
   label,
   row,
@@ -27,6 +87,7 @@ function ObservationCard({
   return (
     <article
       className="fl-observation"
+      data-plate={label.toLowerCase()}
       data-testid={`frontier-observation-${label.toLowerCase()}`}
     >
       <span className="fl-kicker">
@@ -333,13 +394,24 @@ export function ProtocolWorkbench({
       <div className="fl-observation-pair">
         <ObservationCard label="A" row={currentA} dataset={dataset} />
         <ObservationCard label="B" row={currentB} dataset={dataset} />
+        <PlateJoint
+          delta={delta}
+          pairKey={`${currentA?.id ?? ""}:${currentB?.id ?? ""}`}
+        />
       </div>
       <div className="fl-delta" aria-live="polite">
         <span>RAW DELTA / B − A</span>
         <strong>
-          {delta
-            ? `${delta.value > 0 ? "+" : ""}${delta.value.toLocaleString("en", { maximumFractionDigits: 6 })} ${delta.unit}`
-            : "Not comparable"}
+          {delta ? (
+            deltaText(delta)
+          ) : (
+            <>
+              Not comparable
+              <span className="fl-delta-reason">
+                : {notComparableReason(currentA, currentB)}
+              </span>
+            </>
+          )}
         </strong>
         <p>
           {delta

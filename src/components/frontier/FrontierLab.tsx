@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Database,
+  IdCard,
   Search,
 } from "lucide-react";
 import registryData from "../../../data/frontier/registry.json";
@@ -17,10 +18,12 @@ import {
   scoreSources,
 } from "../../lib/modelScores";
 import { releaseCoverage } from "../../lib/frontierLab";
+import { identityName } from "../../lib/modelCardData";
 import { prefersReducedMotion, reducedMotionQuery } from "../../lib/motion";
 import type { ReleaseRegistry } from "../../lib/frontierLab";
 import type { ScoreDataset } from "../../lib/modelScores";
 import { CompanyMark } from "../CompanyMark";
+import { ModelCardLink } from "../modelcard/ModelCardLink";
 import { EvidenceField } from "./EvidenceField";
 import { ProtocolWorkbench } from "./ProtocolWorkbench";
 import { ScenarioStudio } from "./ScenarioStudio";
@@ -82,6 +85,10 @@ export function FrontierLab({
   const selected =
     releaseEntries.find((entry) => entry.id === selectedId) ||
     releaseEntries[0];
+  // The release's own identity comes first in its registry entry; a
+  // release with no imported scores has a registry-only card of its own.
+  const cardId = selected ? selected.scoreModelIds[0] || selected.id : "";
+  const cardName = cardId ? identityName(cardId) : null;
   const releaseSource = fixedSources.sources.find(
     (source) =>
       source.kind === "release" &&
@@ -524,6 +531,18 @@ export function FrontierLab({
                     Model workspace
                     <ArrowUpRight size={15} />
                   </button>
+                )}
+                {cardName && (
+                  <ModelCardLink
+                    modelId={cardId}
+                    variant="button"
+                    className="fl-button fl-card-link"
+                  >
+                    <IdCard size={15} aria-hidden="true" />
+                    {/* Seen as "Model card", heard as "<Model> model card". */}
+                    <span className="sr-only">{cardName}</span>
+                    <span aria-hidden="true">Model card</span>
+                  </ModelCardLink>
                 )}
                 {releaseSource && (
                   <a

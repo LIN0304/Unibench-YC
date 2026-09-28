@@ -816,6 +816,30 @@
   gap: 7px;
   white-space: nowrap;
 }
+/* Best-model names open that model's card at this result. They read as the
+   table's names, not as prose links, until pointed at. */
+.jr-prose .jr-table a.jr-best-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--text-strong);
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+}
+.jr-prose .jr-table a.jr-best-link:hover {
+  text-decoration-color: var(--accent);
+}
+/* Tied names keep the full 24px target: each sits on its own 24px line box,
+   so the tie line never crowds the best name's target above it. */
+.jr-best-tie {
+  white-space: normal;
+}
+.jr-prose .jr-table .jr-best-tie a.jr-best-link {
+  min-width: 24px;
+  font-weight: 500;
+  color: var(--muted);
+}
 
 /* Digest ------------------------------------------------------------------ */
 .jr-digest {
@@ -864,6 +888,7 @@
   gap: 8px;
 }
 .jr-model-chips li {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -871,6 +896,37 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+/* The name is the chip's one link (its Model Card); its hit area stretches
+   over the whole chip, and the chip carries the hover and focus states. */
+.jr-prose .jr-model-chips a.jr-chip-link {
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.jr-model-chips .jr-chip-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.jr-model-chips .jr-chip-link:focus-visible {
+  outline: none;
+}
+.jr-model-chips li:has(.jr-chip-link:hover) {
+  border-color: var(--accent-hairline);
+  background: var(--surface-hover);
+}
+.jr-model-chips li:has(.jr-chip-link:hover) .mc-link-name {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+.jr-model-chips li:has(.jr-chip-link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .jr-model-chips li > span:last-child {
   display: grid;
@@ -1863,6 +1919,14 @@ a.jr-fig {
   align-items: center;
   gap: 4px;
   font-size: 14px;
+}
+.jr-release-side a.jr-release-card {
+  min-height: 32px;
+}
+.jr-release-card .mc-link-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* Keep reading ------------------------------------------------------------ */

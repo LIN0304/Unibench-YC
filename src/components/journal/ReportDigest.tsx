@@ -1,6 +1,9 @@
 import { ArrowDownToLine, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
+import { ModelCardLink } from "../modelcard/ModelCardLink";
 import { downloadFile, safeUrl } from "../../lib/catalog";
+import { competitionRank } from "../../lib/cohort";
+import { identityName } from "../../lib/modelCardData";
 import {
   frontierModelById,
   providerColor,
@@ -35,6 +38,7 @@ export function ReportDigest({ summary, onOpenSource }: Props) {
         (a.model?.name || "").localeCompare(b.model?.name || ""),
     );
   const url = safeUrl(source.url);
+  const nameOf = (id: string) => identityName(id) ?? id;
 
   return (
     <div className="jr-digest">
@@ -72,6 +76,9 @@ export function ReportDigest({ summary, onOpenSource }: Props) {
           <h2 id="models-in-this-report" tabIndex={-1}>
             Models in this report
           </h2>
+          {/* Each chip opens its model's card. The name is the link, and
+              its hit area covers the whole chip (journal.css), so the
+              provider and count stay plain text beside it. */}
           <ul className="jr-model-chips">
             {models.map(({ model, id, numeric }) => (
               <li key={id}>
@@ -82,7 +89,11 @@ export function ReportDigest({ summary, onOpenSource }: Props) {
                   />
                 </span>
                 <span>
-                  <strong>{model?.name || id}</strong>
+                  <strong>
+                    <ModelCardLink modelId={id} className="jr-chip-link" shared>
+                      {model?.name || id}
+                    </ModelCardLink>
+                  </strong>
                   <small>
                     {model?.provider} · {numeric} numeric
                   </small>
@@ -117,6 +128,20 @@ export function ReportDigest({ summary, onOpenSource }: Props) {
               <tbody>
                 {evaluations.map(({ benchmark, numeric, total }) => {
                   const best = resultsFor(source.id, benchmark.id).ranked[0];
+                  // A shared best value is a tie, not a winner: every cell
+                  // at the top of this exact cohort is named.
+                  const tiedAtTop = best
+                    ? (competitionRank(
+                        best.observation,
+                        rows.filter((o) => o.benchmarkId === benchmark.id),
+                        benchmark,
+                        nameOf,
+                      )?.cohort.filter(
+                        (cell) =>
+                          cell.value === best.value &&
+                          cell.observationId !== best.observation.id,
+                      ) ?? [])
+                    : [];
                   return (
                     <tr key={benchmark.id}>
                       <td>
@@ -148,10 +173,34 @@ export function ReportDigest({ summary, onOpenSource }: Props) {
                                 size={16}
                               />
                             </span>
-                            {best.model?.name || best.observation.modelId}
+                            {/* Opens the card with this very result in
+                                its inspector. */}
+                            <ModelCardLink
+                              modelId={best.observation.modelId}
+                              observationId={best.observation.id}
+                              className="jr-best-link"
+                              shared
+                            >
+                              {best.model?.name || best.observation.modelId}
+                            </ModelCardLink>
                           </span>
                         ) : (
                           <span className="jr-muted">No numeric value</span>
+                        )}
+                        {tiedAtTop.length > 0 && (
+                          <small className="jr-best-tie">
+                            = tied with{" "}
+                            {tiedAtTop.map((cell, index) => (
+                              <span key={cell.observationId}>
+                                {index > 0 && ", "}
+                                <ModelCardLink
+                                  modelId={cell.modelId}
+                                  observationId={cell.observationId}
+                                  className="jr-best-link"
+                                />
+                              </span>
+                            ))}
+                          </small>
                         )}
                       </td>
                       <td className="jr-num">

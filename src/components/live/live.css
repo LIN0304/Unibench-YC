@@ -324,6 +324,18 @@
   letter-spacing: -0.035em;
   font-weight: 500;
 }
+/* The Model Card icon link follows the name's last word, so it stays
+   beside the name however the name wraps, with its 24px target intact. */
+.live-price-name {
+  min-width: 0;
+}
+.live-price-name h3 {
+  display: inline;
+}
+.live-price-name .live-cardlink {
+  margin-left: 6px;
+  vertical-align: -3px;
+}
 .live-price-values {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

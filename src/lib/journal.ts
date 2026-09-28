@@ -94,6 +94,11 @@ export interface RoundupRelease {
   numeric: number;
   /** A model ID with at least one observation, for opening the ledger. */
   scoredModelId: string | null;
+  /**
+   * The identity whose Model Card this release opens: its own score
+   * identity, or, for a release with none, its registry-only card.
+   */
+  cardModelId: string;
 }
 
 export interface RoundupPost extends BasePost {
@@ -223,6 +228,8 @@ const views: FigureView[] = [
   "dashboard",
   "observatory",
   "models",
+  // A Model Card: `/dashboard?view=model&model=<id>`.
+  "model",
   "explore",
   "ontology",
   "evidence",
@@ -372,6 +379,7 @@ const roundupPost: RoundupPost = (() => {
         scoredModelId:
           r.scoreModelIds.find((id) => rows.some((o) => o.modelId === id)) ||
           null,
+        cardModelId: r.scoreModelIds[0] || r.id,
       };
     })
     .sort((a, b) =>

@@ -1,6 +1,8 @@
-import { ArrowUpRight, Info } from "lucide-react";
+import { ArrowUpRight, IdCard, Info } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
+import { ModelCardLink } from "../modelcard/ModelCardLink";
 import { safeUrl } from "../../lib/catalog";
+import { identityName } from "../../lib/modelCardData";
 import { providerColor } from "../../lib/modelScores";
 import { roundupSections } from "../../lib/journal";
 import type { RoundupPost } from "../../lib/journal";
@@ -54,6 +56,7 @@ export function ReleaseRoundup({ post, onOpen, onOpenModel }: Props) {
           <ol className="jr-releases">
             {section.releases.map((r) => {
               const source = safeUrl(r.sourceUrl);
+              const cardName = identityName(r.cardModelId);
               return (
                 <li key={r.id} className="jr-release">
                   <span
@@ -90,6 +93,18 @@ export function ReleaseRoundup({ post, onOpen, onOpenModel }: Props) {
                       <span className="jr-release-none">
                         No imported scores yet
                       </span>
+                    )}
+                    {/* Every release has a card: its scored identity's, or
+                        a registry-only card that keeps the absence visible. */}
+                    {cardName && (
+                      <ModelCardLink
+                        modelId={r.cardModelId}
+                        className="jr-release-card"
+                      >
+                        <IdCard size={14} aria-hidden="true" />
+                        <span className="sr-only">{cardName}</span>
+                        <span aria-hidden="true">Model card</span>
+                      </ModelCardLink>
                     )}
                     {source && (
                       <a href={source} target="_blank" rel="noreferrer">

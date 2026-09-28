@@ -128,6 +128,22 @@
   font-size: 12.5px;
   color: var(--subtle);
 }
+/* A model's detail is data: the reports count tells Inkling from
+   Inkling-Small, and "Registry only" tells a release with no results from a
+   scored model. It shows whole, and the label column gives way instead. A
+   wrap falls between its parts, never inside one ("2 reports"). */
+.palette-item-body[data-whole] .palette-detail {
+  max-width: none;
+}
+/* The name wraps rather than losing its tail ("· Claude Code" is what tells
+   harness identities apart). */
+.palette-item-body[data-whole] .palette-label {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.palette-detail-part {
+  white-space: nowrap;
+}
 .palette-empty {
   padding: 28px 12px;
   font-size: 14px;
@@ -162,6 +178,25 @@
   }
   .palette-detail {
     display: none;
+  }
+  /* A model's detail moves under its label rather than disappearing with
+     the other details, and the icons centre across both lines. */
+  .palette-item-body[data-whole] {
+    row-gap: 2px;
+  }
+  .palette-item-body[data-whole] > svg:first-child {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .palette-item-body[data-whole] .palette-label {
+    grid-column: 2 / 4;
+    grid-row: 1;
+  }
+  .palette-item-body[data-whole] .palette-detail {
+    display: block;
+    grid-column: 2 / 4;
+    grid-row: 2;
+    white-space: normal;
   }
 }
 

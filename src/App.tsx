@@ -585,6 +585,10 @@ function ProductApp() {
         "from",
         "through",
         "undated",
+        "liveTab",
+        "liveSource",
+        "sourceKind",
+        "priceModel",
       ])
         params.delete(key);
       if (opts?.observationId) params.set("mcObs", opts.observationId);
@@ -603,6 +607,13 @@ function ProductApp() {
   };
   // Journal figures and links open the exact workspace state they cite.
   const openDestination = (to: FigureDestination) => {
+    // A card link names its model in the URL; go("model") alone would keep
+    // the card that was open before.
+    if (to.view === "model") {
+      if (to.params?.model)
+        openModelCard(to.params.model, { observationId: to.params.mcObs });
+      return;
+    }
     if (to.view === "models" && view === "models")
       setModelsRevision((n) => n + 1);
     go(to.view);
@@ -787,6 +798,18 @@ function ProductApp() {
     };
     window.addEventListener("unibench:open-model-card", open);
     return () => window.removeEventListener("unibench:open-model-card", open);
+  }, []);
+  // Any surface can open another workspace in place with a
+  // "unibench:open-destination" event carrying a FigureDestination.
+  const openDestinationRef = useRef(openDestination);
+  openDestinationRef.current = openDestination;
+  useEffect(() => {
+    const open = (event: Event) => {
+      const detail = (event as CustomEvent<FigureDestination>).detail;
+      if (detail?.view) openDestinationRef.current(detail);
+    };
+    window.addEventListener("unibench:open-destination", open);
+    return () => window.removeEventListener("unibench:open-destination", open);
   }, []);
   useEffect(() => {
     try {

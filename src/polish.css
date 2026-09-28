@@ -96,7 +96,8 @@
     .model-directory-card h3,
     .ov-depth-name,
     .jr-best,
-    .mc-name
+    .mc-name,
+    .palette-label
   ) {
   font-variant-numeric: normal;
 }

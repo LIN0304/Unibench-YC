@@ -71,6 +71,13 @@
 .frontier-lab .fl-button svg {
   flex: 0 0 auto;
 }
+/* The Model card link (ModelCardLink) wears the lab's button: its icon and
+   words sit in one name span, spaced like the lab's own buttons. */
+.frontier-lab .fl-card-link .mc-link-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
 .frontier-lab .fl-primary {
   background: var(--accent);
   color: var(--on-accent);
@@ -784,6 +791,119 @@
   grid-column: 2;
   font-size: 13px;
   color: var(--muted);
+}
+.fl-delta > strong:has(.fl-delta-reason) {
+  line-height: 1.35;
+}
+.fl-delta-reason {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+/* The A/B joint (break B6). The plates share one grid cell row and the
+   joint lies across both, in a lane each plate reserves below its content,
+   so the axis only ever crosses padding and the plates' own rules. The
+   delta tag sits on the seam between them. When there is no delta, the
+   line stops at each plate's content edge and the seam holds "≈". */
+.fl-observation-pair {
+  --fl-plate-pad: 25px;
+  --fl-pair-gap: 15px;
+  --fl-joint-lane: 34px;
+  gap: var(--fl-pair-gap);
+}
+.fl-observation-pair > .fl-observation {
+  grid-row: 1;
+  padding-bottom: calc(var(--fl-plate-pad) + var(--fl-joint-lane));
+}
+.fl-observation-pair > [data-plate="a"] {
+  grid-column: 1;
+}
+.fl-observation-pair > [data-plate="b"] {
+  grid-column: 2;
+}
+.fl-joint {
+  --fl-joint-ink: color-mix(in srgb, var(--text) 62%, transparent);
+  position: relative;
+  z-index: var(--z-evidence);
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-self: end;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: center;
+  margin: 0 var(--fl-plate-pad) calc(var(--fl-plate-pad) - 6px);
+  pointer-events: none;
+}
+.fl-joint-cap {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  font: 500 12px/1 var(--mono);
+  font-style: normal;
+}
+.fl-joint-line {
+  height: 1px;
+  background: var(--fl-joint-ink);
+}
+.fl-joint-line[data-end="a"] {
+  transform-origin: right center;
+}
+.fl-joint-line[data-end="b"] {
+  transform-origin: left center;
+}
+.fl-joint-mark {
+  padding: 3px 10px;
+  color: var(--text-strong);
+  background: var(--surface);
+  border: 1px solid var(--fl-joint-ink);
+  border-radius: 2px;
+  font: 500 13px/1.4 var(--mono);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* No delta: the ends turn down like a stopped dimension line, short of the
+   plate edge, and the seam between them is exactly the pair's gap plus the
+   two paddings, so neither line enters the other plate. */
+.fl-joint[data-join="break"] {
+  --fl-joint-ink: var(--ev-ghost);
+}
+.fl-joint[data-join="break"] .fl-joint-line {
+  height: 7px;
+  border-top: 1px solid var(--fl-joint-ink);
+  background: none;
+  align-self: center;
+  translate: 0 3px;
+}
+.fl-joint[data-join="break"] .fl-joint-line[data-end="a"] {
+  border-right: 1px solid var(--fl-joint-ink);
+}
+.fl-joint[data-join="break"] .fl-joint-line[data-end="b"] {
+  border-left: 1px solid var(--fl-joint-ink);
+}
+.fl-joint[data-join="break"] .fl-joint-mark {
+  width: calc(var(--fl-pair-gap) + 2 * var(--fl-plate-pad));
+  padding: 0;
+  text-align: center;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: 500 20px/1 var(--mono);
+}
+/* A new comparison draws its axis out from the seam, once. The delta itself
+   never moves; only the rule that carries it arrives. */
+.frontier-lab[data-motion="true"] .fl-joint[data-join="continuous"] .fl-joint-line {
+  animation: fl-joint-draw var(--motion-continuity) var(--ease-standard)
+    backwards;
+}
+@keyframes fl-joint-draw {
+  from {
+    scale: 0 1;
+  }
 }
 .fl-scan-heading {
   display: flex;
@@ -1520,6 +1640,66 @@
   }
   .fl-delta > p {
     grid-column: auto;
+  }
+  /* Stacked plates: the seam runs across the page, so the joint turns
+     upright between them and reaches 12px into each plate's padding. */
+  .fl-observation-pair {
+    --fl-plate-pad: 19px;
+    --fl-joint-lane: 0px;
+    gap: 0;
+  }
+  .fl-observation-pair > [data-plate="a"] {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .fl-observation-pair > [data-plate="b"] {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  .fl-joint {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: stretch;
+    grid-template-columns: none;
+    grid-template-rows: 12px auto 12px;
+    justify-items: center;
+    margin: -12px 0;
+  }
+  .fl-joint-cap {
+    display: none;
+  }
+  .fl-joint-line {
+    width: 1px;
+    height: auto;
+    align-self: stretch;
+  }
+  .fl-joint-line[data-end="a"] {
+    transform-origin: center bottom;
+  }
+  .fl-joint-line[data-end="b"] {
+    transform-origin: center top;
+  }
+  .fl-joint[data-join="break"] .fl-joint-line {
+    width: 0;
+    height: 9px;
+    border-top: 0;
+    align-self: center;
+    translate: none;
+  }
+  .fl-joint[data-join="break"] .fl-joint-line[data-end="a"] {
+    align-self: start;
+  }
+  .fl-joint[data-join="break"] .fl-joint-line[data-end="b"] {
+    align-self: end;
+  }
+  .fl-joint[data-join="break"] .fl-joint-mark {
+    width: auto;
+    padding: 3px 0;
+  }
+  @keyframes fl-joint-draw {
+    from {
+      scale: 1 0;
+    }
   }
   .fl-protocol-row > div {
     grid-template-columns: 1fr;

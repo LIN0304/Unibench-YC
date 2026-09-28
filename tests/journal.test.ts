@@ -299,6 +299,19 @@ describe("journal registry", () => {
       label: "models",
       params: { scoreTab: "ledger" },
     });
+    // A Model Card link keeps its identity and selected result.
+    expect(
+      destinationForHref("/dashboard?view=model&model=gpt-5-6-sol"),
+    ).toEqual({
+      view: "model",
+      label: "model",
+      params: { model: "gpt-5-6-sol" },
+    });
+    expect(
+      destinationForHref(
+        "/dashboard?view=model&model=deepseek-v4-1-flash&mcObs=obs-1",
+      )?.params,
+    ).toEqual({ model: "deepseek-v4-1-flash", mcObs: "obs-1" });
     expect(destinationForHref("/dashboard?view=nowhere")).toBeNull();
     expect(destinationForHref("https://example.com")).toBeNull();
   });
