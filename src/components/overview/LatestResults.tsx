@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { ArrowUpRight, BookOpenText } from "lucide-react";
+import { ArrowUpRight, BookOpenText, ChevronDown } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
 import { DimensionHead } from "../evidence/DimensionHead";
 import { EvidenceMark } from "../evidence/EvidenceMark";
@@ -202,8 +202,17 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
             <span className="ov-kicker-text">{results.benchmark.name}</span>
           </p>
         )}
+        {/* The report chip hangs on the top-right border at every width. On
+            narrow cards it shows only the report's date (the source line
+            under the title names it in full), and the native select lies
+            transparent over that face, so the picker, its name and its
+            keyboard stay the browser's own. */}
         <label className="ov-select ov-report-chip">
           <span className="sr-only">Report</span>
+          <span className="ov-report-face" aria-hidden="true">
+            {shortDate(summary.source.publishedAt)}
+            <ChevronDown size={14} strokeWidth={1.8} />
+          </span>
           <select
             aria-label="Latest results report"
             value={sourceId}

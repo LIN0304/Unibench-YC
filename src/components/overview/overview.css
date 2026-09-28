@@ -463,14 +463,18 @@
   margin-top: 8px;
 }
 .ov-results-head {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "kicker chip"
+    "title title";
+  align-items: start;
+  justify-content: stretch;
+  gap: 0 var(--ov-chip-gap);
   margin-bottom: 16px;
 }
 .ov-results-title {
+  grid-area: title;
   display: grid;
   gap: 2px;
 }
@@ -478,11 +482,12 @@
   margin-top: 4px;
 }
 /* The kicker's first line is centred on the top border, and the border
-   stops under it, like a legend. */
+   stops under it, like a legend. Its column ends where the chip's begins,
+   so a long name wraps short of the chip rather than running under it. */
 .ov-results-head .ov-kicker {
-  order: -1;
-  align-self: flex-start;
-  max-width: calc(100% - var(--ov-chip-room, 0px) + 10px);
+  grid-area: kicker;
+  justify-self: start;
+  max-width: calc(100% + 10px);
   margin: calc(-1 * var(--ov-pad-top) - 0.5px - 0.575em) 0 8px -10px;
   padding: 0 0 2px;
   font-size: clamp(1.25rem, 0.85rem + 1.3cqi, 1.625rem);
@@ -511,23 +516,83 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+/* The report chip rides the top-right border at every width: centred on
+   the rule, half outside the card and half in its end padding, over nothing
+   but the rule. It sits in the head's grid beside the kicker, pulled up
+   across the card's top padding and half its own height, so it stays in
+   flow: the kicker's column always ends short of it, and it rises with the
+   head as the head reveals instead of being placed against the card and
+   jumping once the rise ends. Its lower half ends above the title row, so
+   it adds no height to the head. */
+.ov-report-chip {
+  grid-area: chip;
+  position: relative;
+  z-index: 1;
+  max-width: none;
+  margin: calc(-1 * var(--ov-pad-top) - 0.5px - var(--ov-chip-height) / 2) -4px
+    0 0;
+}
+.ov-report-face {
+  display: none;
+}
 @container overview (min-width: 561px) {
   .ov-results {
-    --ov-chip-room: 246px;
-  }
-  /* The report chip rides the top-right border: half outside the card, half
-     in its padding, over nothing but the rule. */
-  .ov-report-chip {
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    right: 20px;
-    translate: 0 calc(-50% - 0.5px);
+    --ov-chip-gap: 36px;
+    --ov-chip-height: 34px;
   }
   .ov-report-chip select {
     max-width: 210px;
-    min-height: 34px;
+    min-height: var(--ov-chip-height);
     background-color: var(--surface-strong);
+  }
+}
+/* On a narrow card the chip's face is the report's date alone (the source
+   line under the title names the report in full), with the native select
+   laid transparent over it, so the picker, its name and its keys stay the
+   browser's own. */
+@container overview (max-width: 560px) {
+  .ov-results {
+    --ov-chip-gap: 14px;
+    --ov-chip-height: 28px;
+  }
+  .ov-results .ov-report-chip {
+    width: auto;
+  }
+  .ov-report-face {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    min-height: var(--ov-chip-height);
+    padding: 0 7px 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--control-radius);
+    background: var(--surface-strong);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: border-color var(--dur-fast) ease;
+  }
+  .ov-report-face svg {
+    flex-shrink: 0;
+    color: var(--muted);
+  }
+  .ov-results .ov-report-chip select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    opacity: 0;
+  }
+  .ov-report-chip:hover .ov-report-face {
+    border-color: var(--subtle);
+  }
+  .ov-report-chip:has(select:focus-visible) .ov-report-face {
+    box-shadow: var(--focus-ring);
   }
 }
 /* The head's kicker and chip hang across the card's top edge; a clip-path
@@ -840,7 +905,7 @@
     padding-inline-start: var(--ov-rank-lane);
   }
   .ov-results-head {
-    gap: 10px;
+    row-gap: 10px;
   }
   .ov-results-head .ov-kicker {
     margin-bottom: -2px;
