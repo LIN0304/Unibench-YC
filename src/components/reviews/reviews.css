@@ -1340,7 +1340,7 @@
    under either reduced-motion source (the system preference or the Motion
    switch), and each state below reads the same without it. */
 
-/* Records glide by id when filters or pages change (useKeyedRowFlip);
+/* Records glide by id when filters or pages change (useFlip);
    they measure their place against the list itself. */
 .rv-records {
   position: relative;

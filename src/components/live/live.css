@@ -1215,7 +1215,7 @@
   }
 }
 
-/* Rows glide by id when filters or pages change (useKeyedRowFlip). */
+/* Rows glide by id when filters or pages change (useFlip). */
 .live-price-list,
 .live-source-list {
   position: relative;

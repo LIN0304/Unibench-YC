@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { CountValue } from "../CountValue";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
-import { useKeyedRowFlip } from "../reviews/useKeyedRowFlip";
+import { DIRECTORY_ROWS, useFlip } from "../../lib/flip";
 import { benchmarks, downloadFile, safeUrl } from "../../lib/catalog";
 import { useSlidingIndicator } from "../../lib/motion";
 import { identityName } from "../../lib/modelCardData";
@@ -660,8 +660,16 @@ export function LiveSources() {
   const monitorLabel = monitorLabels[status?.monitor.enabled ? 1 : 0];
   useSlidingIndicator(tabsRef, '[aria-selected="true"]', tab);
   // Filters and pages keep each row's identity (keyed by model or source id).
-  useKeyedRowFlip(priceListRef, prices.map((entry) => entry.modelId).join("|"));
-  useKeyedRowFlip(sourceListRef, sources.map((source) => source.id).join("|"));
+  useFlip(
+    priceListRef,
+    prices.map((entry) => entry.modelId).join("|"),
+    DIRECTORY_ROWS,
+  );
+  useFlip(
+    sourceListRef,
+    sources.map((source) => source.id).join("|"),
+    DIRECTORY_ROWS,
+  );
 
   return (
     <div

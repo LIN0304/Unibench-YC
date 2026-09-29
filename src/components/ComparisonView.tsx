@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { RefObject } from "react";
 import {
   ArrowUpRight,
   BarChart3,
@@ -21,17 +20,13 @@ import {
 } from "../lib/catalog";
 import { domains } from "../data/ontology";
 import { domainColor } from "./CapabilityMap";
-import {
-  prefersReducedMotion,
-  useFlip,
-  useSlidingIndicator,
-} from "../lib/motion";
+import { prefersReducedMotion, useSlidingIndicator } from "../lib/motion";
+import { SETTLING_ROWS, useFlip } from "../lib/flip";
+import type { FlipItem, FlipOptions } from "../lib/flip";
 import "./comparison.css";
 
 const reportColors = ["#536f8c", "#b96844", "#758955", "#94709f"];
-// The motion tokens from polish.css, for Web Animations that cannot read them.
-const EASE_STANDARD = "cubic-bezier(0.2, 0, 0, 1)";
-const EASE_ENTER = "cubic-bezier(0.05, 0.7, 0.1, 1)";
+// --ease-exit (polish.css), for a Web Animation that cannot read it.
 const EASE_EXIT = "cubic-bezier(0.3, 0, 0.8, 0.15)";
 
 /**
@@ -39,100 +34,30 @@ const EASE_EXIT = "cubic-bezier(0.3, 0, 0.8, 0.15)";
  * every cell of each remaining column moves together to the column's new
  * place, matched by record id (`data-column`), so a column never seems to
  * turn into another record; new columns fade in. An interrupted move
- * retargets from where the column is drawn, not from where it was laid out.
- * At most six columns move, so the work stays small.
+ * retargets from where the column is drawn. Columns have fractional widths,
+ * so their headers are measured to the sub-pixel ("rect"). At most six
+ * columns move, so the work stays small.
  */
-function useColumnFlip(table: RefObject<HTMLTableElement | null>, key: string) {
-  const lefts = useRef(new Map<string, number>());
-  const running = useRef<Animation[]>([]);
-  useLayoutEffect(() => {
-    const root = table.current;
-    const previous = lefts.current;
-    const headers = root
-      ? [...root.querySelectorAll<HTMLElement>("thead th[data-column]")]
-      : [];
-    const origin = () => root?.getBoundingClientRect().left ?? 0;
-    // Where each column is drawn now, including any move still under way.
-    const drawnAt = origin();
-    const drawn = new Map(
-      headers.map((th) => [
-        th.dataset.column!,
-        th.getBoundingClientRect().left - drawnAt,
-      ]),
-    );
-    running.current.forEach((animation) => animation.cancel());
-    running.current = [];
-    const laidAt = origin();
-    const laid = new Map(
-      headers.map((th) => [
-        th.dataset.column!,
-        th.getBoundingClientRect().left - laidAt,
-      ]),
-    );
-    lefts.current = laid;
-    if (
-      !root ||
-      !previous.size ||
-      prefersReducedMotion() ||
-      typeof root.animate !== "function"
-    )
-      return;
-    for (const [id, left] of laid) {
-      const cells = root.querySelectorAll<HTMLElement>(
-        `[data-column="${CSS.escape(id)}"]`,
-      );
-      const before = previous.get(id);
-      if (before === undefined) {
-        cells.forEach((cell) =>
-          running.current.push(
-            cell.animate([{ opacity: 0 }, { opacity: 1 }], {
-              duration: 200,
-              easing: EASE_ENTER,
-            }),
+const tableColumns = (table: HTMLElement): FlipItem[] =>
+  [...table.querySelectorAll<HTMLElement>("thead th[data-column]")].map(
+    (th) => {
+      const id = th.dataset.column!;
+      return {
+        id,
+        el: th,
+        moving: () =>
+          table.querySelectorAll<HTMLElement>(
+            `[data-column="${CSS.escape(id)}"]`,
           ),
-        );
-        continue;
-      }
-      // Previous layout plus whatever offset the column was still showing.
-      const offset = before + (drawn.get(id)! - left) - left;
-      if (Math.abs(offset) < 0.5) continue;
-      cells.forEach((cell) =>
-        running.current.push(
-          cell.animate(
-            [{ transform: `translateX(${offset}px)` }, { transform: "none" }],
-            { duration: 340, easing: EASE_STANDARD },
-          ),
-        ),
-      );
-    }
-  }, [table, key]);
-  // A resize moves columns without a change of key; keep the remembered
-  // layout current so the next add or remove starts from where columns are
-  // drawn, not from where they were before the resize. A table mid-glide is
-  // not laid out where it is drawn, so it is left alone until it settles.
-  useEffect(() => {
-    const root = table.current;
-    if (!root || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      if (
-        running.current.some((animation) => animation.playState === "running")
-      )
-        return;
-      const at = root.getBoundingClientRect().left;
-      lefts.current = new Map(
-        [...root.querySelectorAll<HTMLElement>("thead th[data-column]")].map(
-          (th) => [th.dataset.column!, th.getBoundingClientRect().left - at],
-        ),
-      );
-    });
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, [table]);
-  useEffect(
-    () => () => running.current.forEach((animation) => animation.cancel()),
-    [],
+      };
+    },
   );
-}
+const COLUMNS: FlipOptions = {
+  items: tableColumns,
+  measure: "rect",
+  axis: "x",
+  holdChange: true,
+};
 
 /**
  * A removed column leaves at once for assistive technology and for layout:
@@ -201,8 +126,8 @@ export function ComparisonView({
   const exitLayer = useRef<HTMLDivElement>(null);
   const mentionChart = useRef<HTMLDivElement>(null);
   const focusAfterRemoval = useRef("");
-  useColumnFlip(table, columnKey);
-  useFlip(mentionChart, columnKey);
+  useFlip(table, columnKey, COLUMNS);
+  useFlip(mentionChart, columnKey, SETTLING_ROWS);
   // Removing a column removes the focused button with it; keyboard users
   // land on the neighbour that took its place instead of the page body.
   useLayoutEffect(() => {

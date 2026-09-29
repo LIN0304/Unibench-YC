@@ -143,6 +143,18 @@ export function useMotionSetting() {
   return { setting, system, reduced: system || setting === "reduced" };
 }
 
+/**
+ * Reads a motion token (--motion-continuity, --ease-standard, …) from
+ * :root, so motion made in script follows the CSS grammar in polish.css:
+ * Web Animations cannot read custom properties themselves.
+ */
+export function motionToken(name: string, fallback: string) {
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+  return value || fallback;
+}
+
 /* ---- View transitions ------------------------------------------------- */
 type TransitionDocument = Document & {
   startViewTransition?: (update: () => void) => {
@@ -496,43 +508,8 @@ export function useScrollEdgeFades(root: HTMLElement | null, key: string) {
   }, [root, key]);
 }
 
-/**
- * FLIP-animates children marked with `data-flip="<stable key>"` whenever `key`
- * changes: rows that move glide to their new place, new rows fade in.
- * The container must be the rows' offset parent (position: relative).
- */
-export function useFlip(container: RefObject<HTMLElement | null>, key: string) {
-  const positions = useRef(new Map<string, number>());
-  useLayoutEffect(() => {
-    const root = container.current;
-    if (!root) return;
-    const rows = [...root.querySelectorAll<HTMLElement>("[data-flip]")];
-    const next = new Map(rows.map((row) => [row.dataset.flip!, row.offsetTop]));
-    const animate = !prefersReducedMotion() && positions.current.size > 0;
-    if (animate && typeof rows[0]?.animate === "function")
-      for (const row of rows) {
-        const before = positions.current.get(row.dataset.flip!);
-        const after = next.get(row.dataset.flip!)!;
-        if (before === undefined)
-          row.animate(
-            [
-              { opacity: 0, transform: "translateY(8px)" },
-              { opacity: 1, transform: "none" },
-            ],
-            { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-          );
-        else if (Math.abs(before - after) > 0.5)
-          row.animate(
-            [
-              { transform: `translateY(${before - after}px)` },
-              { transform: "none" },
-            ],
-            { duration: 460, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-          );
-      }
-    positions.current = next;
-  }, [container, key]);
-}
+/* Keyed FLIP (lists, grids and table columns that keep identity through a
+   change) is one primitive of its own: useFlip in ./flip.ts. */
 
 /**
  * One indicator that slides to the selected item, instead of each item

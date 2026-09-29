@@ -327,7 +327,7 @@
     var(--identity-width) minmax(0, 1fr)
     minmax(var(--value-width), max-content);
   column-gap: var(--plot-gap);
-  /* The rows' offset parent, so a reorder can measure them (useRankGlide). */
+  /* The rows' offset parent, so a reorder can measure them (useFlip). */
   position: relative;
   /* Reaches over the panel's right border so the rows run to the open
      edge; the values end on the line the border drew. */

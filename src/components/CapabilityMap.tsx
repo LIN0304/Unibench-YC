@@ -13,11 +13,8 @@ import { Maximize2, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Benchmark } from "../lib/catalog";
 import { domainCounts, domainFor } from "../lib/catalog";
 import { domains } from "../data/ontology";
-import {
-  prefersReducedMotion,
-  useFlip,
-  useSlidingIndicator,
-} from "../lib/motion";
+import { prefersReducedMotion, useSlidingIndicator } from "../lib/motion";
+import { SETTLING_ROWS, useFlip } from "../lib/flip";
 import "./capability-map.css";
 import { VisualPanelBoundary } from "./VisualPanelBoundary";
 
@@ -701,7 +698,7 @@ export function MiniDomainBars({
   const list = useRef<HTMLDivElement>(null);
   // When filtering reorders the domains, each row glides to its new rank
   // by domain id instead of another domain's row taking its place.
-  useFlip(list, rows.map((d) => d.id).join(" "));
+  useFlip(list, rows.map((d) => d.id).join(" "), SETTLING_ROWS);
   // Bar lengths are relative to the largest domain. When that reference
   // changes, the bars take their new lengths at once: a glide would pass
   // through lengths that belong to neither scale. Counts on the same scale

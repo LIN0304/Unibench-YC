@@ -10,7 +10,12 @@ import {
 } from "lucide-react";
 import { CountValue } from "../CountValue";
 import { benchmarks, downloadFile, safeUrl } from "../../lib/catalog";
-import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
+import {
+  motionToken,
+  prefersReducedMotion,
+  useSlidingIndicator,
+} from "../../lib/motion";
+import { DIRECTORY_ROWS, useFlip } from "../../lib/flip";
 import {
   benchmarkReviews,
   catalogIdsForResearchRecord,
@@ -25,7 +30,6 @@ import {
   type ResearchRecord,
 } from "../../lib/benchmarkReviews";
 import sourceRegistry from "../../../data/live/source-registry.json";
-import { motionToken, useKeyedRowFlip } from "./useKeyedRowFlip";
 import "./reviews.css";
 
 const label = (value: string) => {
@@ -771,7 +775,11 @@ export function ReviewWorkspace() {
   );
   // A filter or page change keeps each record's identity: rows that stay
   // glide to their new place, arriving rows fade in (Taste: keyed reorder).
-  useKeyedRowFlip(recordsRef, visible.map((record) => record.id).join("|"));
+  useFlip(
+    recordsRef,
+    visible.map((record) => record.id).join("|"),
+    DIRECTORY_ROWS,
+  );
   // One slab slides between the dossier tabs instead of each tab lighting
   // up, and one fill between the featured trails when the selection moves
   // from one to another.

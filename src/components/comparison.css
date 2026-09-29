@@ -728,9 +728,9 @@
 }
 
 /* ---- Motion ------------------------------------------------------------
-   Compared columns and report rows move by record id (useColumnFlip and
-   useFlip in ComparisonView). The mention rows need their chart as offset
-   parent for that. */
+   Compared columns and report rows move by record id (useFlip in
+   ComparisonView). The mention rows need their chart as offset parent for
+   that. */
 .mention-chart {
   position: relative;
 }

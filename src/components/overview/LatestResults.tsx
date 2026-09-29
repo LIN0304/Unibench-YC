@@ -22,7 +22,8 @@ import {
   sourceSummaryById,
 } from "../../lib/overview";
 import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
-import { useKeyedFlip } from "../journal/useKeyedFlip";
+import { useFlip } from "../../lib/flip";
+import type { FlipOptions } from "../../lib/flip";
 
 interface Props {
   onOpenSource: (sourceId: string, metricId?: string) => void;
@@ -32,6 +33,17 @@ interface Props {
 const QUICK_EVALUATIONS = 5;
 /** Bars stagger by rank for the first few rows only, then grow together. */
 const STAGGER_ROWS = 8;
+/*
+ * Result rows keep their model configuration's identity across measures:
+ * they travel with the individual `translate`, so their own transforms
+ * compose with it; rows new to the measure fade in; rows off screen at
+ * both ends snap, and above 80 travelling rows the change applies at once.
+ */
+const RESULT_ROWS: FlipOptions = {
+  property: "translate",
+  maxMoving: 80,
+  enter: { easing: "ease-out" },
+};
 const reports = sourceSummaries.filter((s) => s.numeric > 0);
 
 const ordinal = (n: number) =>
@@ -127,7 +139,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
   const measure = `${sourceId}:${metric}`;
   const rowsRef = useRef<HTMLOListElement>(null);
   const chipsRef = useRef<HTMLDivElement>(null);
-  useKeyedFlip(rowsRef, measure, { enter: true });
+  useFlip(rowsRef, measure, RESULT_ROWS);
   useSlidingIndicator(chipsRef, '.ov-chip[aria-pressed="true"]', measure);
 
   // The chip row scrolls sideways; keep the chosen evaluation (and the pill

@@ -42,7 +42,8 @@ import { JournalCover } from "./JournalCover";
 import { Markdown, renderInline } from "./Markdown";
 import { ReleaseRoundup } from "./ReleaseRoundup";
 import { ReportDigest } from "./ReportDigest";
-import { useKeyedFlip } from "./useKeyedFlip";
+import { useFlip } from "../../lib/flip";
+import type { FlipOptions } from "../../lib/flip";
 import "./journal.css";
 
 interface Props {
@@ -69,6 +70,18 @@ const STAGGER_CARDS = 8;
 const cardLag = (i: number) => ({
   animationDelay: `${Math.min(i, STAGGER_CARDS) * 35}ms`,
 });
+/*
+ * A filtered grid keeps each post's identity: a card that stays glides
+ * from where it is drawn to its new place with the individual `translate`,
+ * so its hover lift and entrance still compose; cards keep their own
+ * entrance, so none fades in here. Cards off screen at both ends snap, and
+ * above 80 travelling cards the change applies at once.
+ */
+const GRID_CARDS: FlipOptions = {
+  property: "translate",
+  maxMoving: 80,
+  enter: false,
+};
 
 /* Posts a reader has finished, remembered in this browser only. */
 const READ_KEY = "unibench-journal-read";
@@ -209,7 +222,7 @@ function JournalIndex({ titleRef, onOpenPost }: Props) {
   const filtersRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLUListElement>(null);
   useSlidingIndicator(filtersRef, 'button[aria-pressed="true"]', category);
-  useKeyedFlip(gridRef, `${category}|${deferred}`);
+  useFlip(gridRef, `${category}|${deferred}`, GRID_CARDS);
 
   return (
     <div className="jr jr-index">

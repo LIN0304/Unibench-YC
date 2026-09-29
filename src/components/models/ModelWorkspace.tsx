@@ -28,6 +28,8 @@ import {
 } from "lucide-react";
 import { byId, downloadFile, safeUrl } from "../../lib/catalog";
 import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
+import { useFlip } from "../../lib/flip";
+import type { FlipOptions } from "../../lib/flip";
 import {
   frontierModels,
   frontierModelById,
@@ -65,12 +67,25 @@ import { DimensionHead } from "../evidence/DimensionHead";
 import { EvidenceMark } from "../evidence/EvidenceMark";
 import { ScaleTrack } from "../evidence/ScaleTrack";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
-import { useRankGlide } from "./useRankGlide";
 import "./models.css";
 import "./profiles.css";
 const ScoreStage = lazy(() =>
   import("./ScoreStage").then((m) => ({ default: m.ScoreStage })),
 );
+/*
+ * Score rows keep their model's identity when the ranking changes: a row
+ * glides from where it is drawn to its new rank on the page's continuity
+ * pace and curve, and never overshoots it; a new row fades in on the same
+ * curve and a row that left is simply gone. Rows only travel vertically.
+ * Above 40 rows the new order simply appears (Taste: bounded work). A new
+ * order cancels all the motion of the last one.
+ */
+const RANK_GLIDE: FlipOptions = {
+  axis: "y",
+  maxItems: 40,
+  enter: { easing: "--ease-standard" },
+  holdChange: true,
+};
 const compact = (n: number) => new Intl.NumberFormat("en").format(n);
 const count = (n: number, one: string, many = `${one}s`) =>
   `${compact(n)} ${n === 1 ? one : many}`;
@@ -536,9 +551,10 @@ export function ModelWorkspace() {
   const measureKey = `${source?.id || ""}:${metric?.id || ""}`;
   const rulerKey = `${measureKey}:${scale.min}:${scale.max}`;
   const barsRef = useRef<HTMLDivElement>(null);
-  useRankGlide(
+  useFlip(
     barsRef,
     `${tab}:${mode}:${measureKey}:${numericRows.map((o) => o.modelId).join()}`,
+    RANK_GLIDE,
   );
   const ledgerPages = Math.max(1, Math.ceil(ledgerRows.length / 24));
   const shownLedger = ledgerRows.slice(
