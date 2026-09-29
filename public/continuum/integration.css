@@ -213,6 +213,10 @@ dialog::backdrop { background: #050805c9; backdrop-filter: blur(8px); }
   .read-mode .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "eyebrow" "title" "note" "lenses" "stats" "releases" "providers"; gap: 24px; }
   .read-mode .hero-title { font-size: 12vw; }
   .read-mode .frontier-rail { max-height: 70px; }
+  /* The absence totals line sits at 75% of the chapter, which on a phone is
+     where the filters of the footer above it end up; it moves to the foot of
+     the chapter, below the footer, where the chapter is otherwise empty. */
+  .read-mode .absence::after { top: auto; bottom: 112px; right: 6vw; line-height: 1.45; }
 }
 
 /* ==========================================================================
