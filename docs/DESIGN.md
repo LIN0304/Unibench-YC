@@ -6,7 +6,7 @@ UniBench is an evidence workspace for exploring benchmark capabilities and compa
 
 The interface should feel like a premium analytical product: clear navigation, a shared comparison scale, readable evidence and direct drilldown. Every page answers one question first and keeps the exact records one click away.
 
-Amber identifies the current place, the primary action and the top of a ranking. Provider colours identify model organizations. Capability colours identify ontology domains. None of these colours implies independent validation or model quality.
+Amber identifies the current place, the current selection and the primary action. It never marks the top of a ranking or fills bulk bars. Provider colours identify model organizations. Capability colours identify ontology domains. None of these colours implies independent validation or model quality.
 
 The benchmark catalog and the model score collection keep separate meanings. A report mentioning a benchmark is coverage evidence; a numeric result is a score observation with its own model identity, protocol, unit, conditions and source.
 
@@ -21,8 +21,9 @@ One product, four surfaces, and one name for each:
 | **Pulse studio** | The same story inside the dashboard, continuing the reader's session. | `/dashboard?view=continuum` |
 | **Dashboard** | The workspaces, opening on the Overview. | `/dashboard` |
 | **Journal** | Essays, the release roundup and a digest for every imported report. | `/dashboard?view=journal` |
+| **Model Card** | One identity's reported results, with every source, unit and missing value kept. | `/dashboard?view=model&model=<id>` |
 
-Browser tabs name the page first: *Overview — UniBench*, *Journal — UniBench*, or a post's title followed by *UniBench Journal*.
+Browser tabs name the page first: *Overview — UniBench*, *Journal — UniBench*, a post's title followed by *UniBench Journal*, or a model's name followed by *Model card — UniBench*.
 
 ## The signature motif: evidence cells
 
@@ -69,6 +70,28 @@ The Journal reads like a publication, not a file listing. Its front page shows e
 
 A category filter or a search replaces the front page with a single grid of matching posts. An article opens with its key points, cites live figures in its text, and ends with its series, the workspaces it points to and three related posts. *Copy link* and *Cite* sit in the byline; print hides the reading chrome. Reading progress marks a post as read in this browser only.
 
+## Model Cards
+
+Every identity has its own page, the **Model Card**, at `/dashboard?view=model&model=<id>` (for example `/dashboard?view=model&model=gpt-5-6-sol`). There are 81: the 75 score identities and the 6 releases the registry lists without imported results. Adding `&mcObs=<observation id>` opens the card on one result. An unknown id shows an alert — "No model with the id … is in this snapshot. No other model was substituted." — and nothing else. The card is not a rail destination; the rail keeps *Model scores* marked while a card is open, and the top bar reads *Discover / Model scores / <name>*.
+
+Every surface that names a model links to its card the same way: a real link, named "<Model> model card", that opens the card in place. The links are on the Overview's latest results, reporting depth and resume strip; in Model scores' dossier, evidence dialog, directory and Every score ledger; on the Frontier lab's **Model card** button; on Journal digest chips, best results and the release roundup; on Fetch & pricing rows; and in ⌘K, where a model opens its card. A modified click opens a new tab.
+
+**The motif: a poster name over a dateline.** The model's name is set as a poster across the cover plate and crosses its bottom seam. From 10 numeric results, the count of them shares the name's baseline, at no more than 0.72 times the name's size. Below 10, and at zero, the same facts are written in words; a lone "0" is never drawn. One rule runs under both to the page edge. It becomes the model's **dateline**: one slot per report in publication order, each a stack of cells (filled for a number, hollow for not reported, dashed for plotted without a number, slashed for not applicable), with undated reports in their own bin. Dates closer than 56px share one label, such as *2–3 Sep 2026*, so labels never overprint. The merge follows the dateline's width: on GPT-5.6 Sol's card, 10 Sep has its own label only where the dateline is about 776px wide or more; below that the three dates read *2–10 Sep 2026*. A dateline narrower than 520px names its ticks by report number, such as *[3–6]*, and lists the dates beneath. The same slots return under **Sources** as a staircase of report ticks.
+
+The card reads top to bottom:
+
+1. **Cover.** Provider plate, role, release date as verified, recorded or not established, the name, the count, the dateline, a one-paragraph deck, *Open in Model scores*, *Download CSV*, the names reports used for this model, and the configurations released together (each with its own count).
+2. **At a glance.** Up to five equal figures, chosen by comparison size: in each capability, the result its report compares with the most other models. Not the best five.
+3. **Results by capability.** One band per capability in ontology order, rows grouped by report, never ordered by value. Eight rows show per band; *Show all* expands in place. A *Chart | Table* switch gives the same rows as a table.
+4. **Where the evidence comes from.** A real table of reports by capability. A report row filters the chapters to that report.
+5. **Family.** Recorded relations only (base checkpoint, snapshot, preview, harness configuration, pricing reference, lifecycle alias), under the caption "Scores never transfer along these lines." From 1,180px of card width the right-hand column of nodes stands in the rail lane, and its edges cross the diagram's right frame rule to reach them. Narrower, the diagram stays in the flow column, and where its columns cannot fit it becomes a list. Each node is a link to that identity's own card, with its own count.
+6. **Price.** Official rates as published, in their own currency. A harness configuration says "Not a separate API SKU" and links to its reference identity without borrowing a single digit of its rate.
+7. **Scope notes**, when a benchmark review applies, then the caveat, the numbered sources and a pager: *Previous* and *Next in* the same provider.
+
+A card's density follows its numeric results: *instrument* (13 or more), *compact* (4–12), *specimen* (1–3, every result shown as its cohort chart), *plotted* (cells but no numbers), *registered* (priced, but in no report) and *registry only*. Sections a density has nothing for are left out, never shown empty.
+
+Selecting a row or figure grows it in place into its cohort chart on the same scale and opens the **inspector**: the value as reported, the evaluation, the report and the conditions, set as four offset planes, then the whole cohort with competition ranks. It sits in a sticky rail when the card is at least 1,180px wide, in a side sheet below that and in a bottom sheet on phones. Escape closes it and returns focus to the row.
+
 ## Navigation and composition
 
 The labelled rail groups destinations into Discover, Research, Operations and Learn, and links back to Frontier Pulse. Below 1,100px it becomes a focus-trapped drawer. Only the benchmark catalog adds its ontology sidebar. The top bar shows where you are (for example *Discover / Overview*), the snapshot status, the theme switch and **Search everything** (⌘K): one command palette over workspaces, Pulse chapters, reports, models, journal posts and all 527 benchmarks, with recents. `/` still jumps straight to the catalog search; inside Pulse studio it finds evidence in the story.
@@ -85,6 +108,38 @@ Percentage charts use a 0–100 scale, expanding only if an imported value excee
 
 Most-reported models counts published numeric results per model. It measures reporting depth, not performance, and says so in its subtitle.
 
+Ranks are competition ranks inside one report and one evaluation: one plus the number of models strictly better, so a tie shares its place and is marked "=" (*=1 of 9*). Ranks are never combined across reports, and there are no win counts or average percentiles.
+
+Missing values keep their kind in words and glyph: *Not reported*, *Plotted without a number* and *Not applicable*. A fourth kind, *Absent from its recorded table*, is counted only where the report's table grid was recorded; elsewhere absences are not inferred.
+
+## Breaking the frame
+
+Benchmark displays may break their frame, but only in two ways, plus one continuous structure. Nothing else crosses a frame. The rules draw on the Taste motion playbook; the choices are this product's own.
+
+**A. Claim hang (typography).** Words that name a claim hang outside its frame: the card's poster name crosses the cover seam, chapter kickers cross their band's top seam, unit and direction glyphs ("% ↑", "USD ↓") and currency codes hang in a lane left of the row, report numbers `[n]` outdent, the next-identity link runs into the page gutter, and evaluation kickers overhang the Compare and Latest results panels. Guardrails: values, bars, data ticks and controls never hang. The block below reserves the space a hanging line needs, so the name is never clipped. A hung glyph is real text of 12px or more, is part of its row's accessible name and also says its direction in words.
+
+**B. Measurement joints (scales).** A scale is printed outside its frame as a dimension line, with ticks and "unit · higher is better", and its extension lines pierce the frame to become the spine the rows hang from. Plot frames are open on the right, so the value sits on the open edge. A source stub (a hairline to `[n] date`) pierces into the note lane for the focused or selected row only. A selected row grows into its cohort chart on the same scale. Directory evidence strips ride the tile's bottom border. In the Frontier lab, one axis crosses the seam between A and B only when a delta is computed; otherwise it breaks with "≈" and "Not comparable". Family edges cross into the rail lane to sibling nodes. Guardrails: nice ticks only; one stub at a time; a promotion never changes the scale; and no line may imply a comparison the data does not support.
+
+**C. One continuous structure.** The cover's rule becomes the model's dateline and bleeds to the page edge; the same slots return at Sources.
+
+Every break obeys three laws:
+
+1. **Crop only what carries no information.** Only band tints may be cut by the clip edge.
+2. **Overlap only ground** — fills, rules and padding — never a mark, value, label or control.
+3. **One comparison per mark,** against an exact cohort: the same report and the same evaluation.
+
+The browser tests hold the card to the second law directly: every visible text on the card is hit-tested at its centre, at phone and desktop widths, and must not be covered.
+
+### The joint grammar
+
+Consecutive rows join by their **scale key** (the scale's kind and domain, the unit and the direction) and their report:
+
+- **Continuous:** same scale and same report. The spine runs straight through.
+- **Splice:** same scale, different report. The spine stops for a 6px gap marked with the next report's number, because two reports' numbers are not directly comparable.
+- **Break:** a different scale, a row with no scale, or the first row. The spine ends, and a compact scale head is printed above the row.
+
+A chapter's first row joins the previous chapter's last row by the same rule, so a spine can run truthfully through a band seam. Joints are computed in `src/lib/cohort.ts` and unit-tested.
+
 ## Colour
 
 | Token                | Dark      | Light     | Purpose                              |
@@ -96,7 +151,7 @@ Most-reported models counts published numeric results per model. It measures rep
 | `--muted`            | `#a0a6b3` | `#555c6b` | Supporting text                      |
 | `--subtle`           | `#858c9a` | `#646b7a` | Metadata                             |
 | `--line`             | `#222632` | `#e1e4ea` | Borders and rules                    |
-| `--accent`           | `#ffa24c` | `#ad5000` | Current place, primary action, focus |
+| `--accent`           | `#ffa24c` | `#ad5000` | Current place, current selection, primary action, focus |
 | `--accent-dark`      | `#ffb46b` | `#9a4800` | Accent text                          |
 | `--positive`         | `#5fd4a0` | `#16794a` | Live and healthy states              |
 
@@ -110,7 +165,7 @@ The scale uses 15px body text, a 14px floor for controls and a 12px floor for an
 
 ## Shape and depth
 
-Cards and panels use a 16px radius, controls 10px and chips a full pill. Surfaces separate by one-pixel borders and a soft shadow rather than heavy fills. Hover lifts cards by two or three pixels and warms their border towards amber.
+Cards and panels use a 16px radius, controls 10px and chips a full pill. Surfaces separate by one-pixel borders and a soft shadow rather than heavy fills. Hover lifts cards by two or three pixels and warms their border towards amber. The Model Card is flatter still: hairline frames, square band edges, no drop shadows and no hover lifts. Its inspector's planes separate by a 12px offset, not by shadow.
 
 ## Motion
 
@@ -131,6 +186,9 @@ Motion explains a change. Few things loop: the small status pulse and, on Fronti
 | Frontier Pulse's release radar | A sweep circles the newest releases every eight seconds and each one pings as it passes; the beam turns the short way to the release named, and a new selection locks on with a ring |
 | Frontier Pulse's release rail | One highlight slides to the selected release instead of jumping between rows |
 | Frontier Pulse's chapters | An amber edge reads each chapter in once when it arrives, and its figure resolves in that order; a new selection locks on with a ring; a redraw of the same evidence stays still; re-sorted rows glide; scenario figures roll to new values |
+| Opening a Model Card        | A clicked model name flies into the card's title; one card to the next is a sideways step in which the configuration switcher stays put and the rest crossfades |
+| Arriving on a Model Card    | The name wipes in, the count of numeric results counts up once from 10, chapter kickers wipe, and each chapter's bars grow together from their baseline as the chapter arrives |
+| Selecting a result on a card | The previous promotion retires, the row grows into its cohort chart, then the peer labels fade in; the source stub draws; the rail crossfades or the sheet slides in |
 | Dialogs, drawer and toasts  | Short opacity and translation entrances                                 |
 
 Timing follows what a motion means, using the Taste motion playbook's layers (the values are this product's choices, not measurements of any reference): `--motion-ack` 110ms acknowledges an input, `--motion-disclose` 200ms reveals something local, `--motion-continuity` 340ms keeps a larger change trackable, and `--motion-settle` 560ms settles decoration. `--ease-standard` never overshoots and is used for anything that moves a value or a selection; the overshooting `--ease-spring` is kept for marks that carry no value, since a bar or meter that overshoots shows a value that never existed. Other durations sit between 140ms and 1,000ms on a shared `cubic-bezier(0.22, 1, 0.36, 1)` ease. Arrival motion uses clip paths and the individual `translate` and `scale` properties, never width or height, so layout sizes stay true while it plays. Blocks holding a slider only fade in and wait in place, so a handle never moves under the pointer. `prefers-reduced-motion` removes transitions, animations, view transitions and count-ups; nothing is marked to wait, and content is never hidden waiting for an animation that will not run. The top bar's **Reduce motion** switch does exactly the same for this browser: it is stored locally, applies before the first frame (`<html data-motion="reduced">`), releases anything still waiting when switched mid-page, and stops script-driven motion (canvases, 3D stages, replays) through the same `reducedMotionQuery()` the components use instead of reading the media query directly. It can only reduce motion: when the system already asks for less, the switch shows as pressed and cannot be turned off.
@@ -143,11 +201,14 @@ The design is checked from 320px to 1,920px without page-level horizontal scroll
 
 - **Wide (≥1,000px Overview width):** results sit beside the report feed, which scrolls within the results card's height; charts and reading rows share their rows.
 - **Medium:** rows stack; the report feed shows six reports with a *Show all* control instead of a nested scroll area.
+- **Model Cards:** the inspector rail appears from 1,180px of card width, a side sheet takes its place to 700px, and a bottom sheet below that. On phones, bands after the first start as disclosures, and on any dateline narrower than 520px the labels become report numbers with the dates listed below.
 - **Phones (320–700px):** KPI cards stay two across, result rows put the bar beneath the model name, journal teasers become compact rows, and the top bar shortens to the current page name, then to the brand alone on the narrowest screens. Tables scroll inside their own frames.
 
 ## Accessibility
 
 Controls have meaningful names and a visible amber focus ring. Charts are built from buttons with complete accessible names, so every bar can be reached and read by keyboard and screen reader; tooltips only repeat what the name already says and exist only while hovered or focused. Journal articles use real headings, a labelled table of contents and focus management when jumping to a section or opening a post.
+
+On a Model Card, rows and figures are buttons whose names carry the value, unit, direction, rank and report; Enter or Space selects one and Escape returns to it. There are no single-key shortcuts. Every diagram has a table or list equivalent, and a missing value is always written in words.
 
 Accessibility, overflow, keyboard behaviour and rendering are verified in the browser test suite against the running application. A CSS rule existing is not proof that the behaviour passed.
 
@@ -166,9 +227,15 @@ src/
     journal/                      Journal front page, reader, live figure chips, roundup, digests, covers
     observatory/                  Point field, publication strata and their styles
     home/                         Frontier Pulse host frame, branded intro and Pulse studio's chapter guide
+    modelcard/                    Model Card: cover, headline figures, results by capability, inspector, dateline, coverage map, family, rate card, scope notes, endmatter; ModelCardLink
+    evidence/                     Shared evidence primitives: scale heads, scale tracks, cohort charts, evidence marks, unit glyphs, rank marks
     frontier/ live/ reviews/      Frontier lab, Fetch & pricing, Benchmark intelligence
     models/ monitor/ galaxy/      Task-specific workspaces
   lib/
+    cohort.ts                     Cell states, competition ranks, scales, nice ticks and the joint grammar
+    modelCard.ts / modelCardData.ts  Card routes and the card model built from the snapshot; names and counts for links
+    modelCardLayout.ts            Dateline and family layouts
+    identityName.ts               Splits a model name into its base and configuration, losslessly
     overview.ts                   Report summaries, rankings, coverage and model depth
     journal.ts                    Journal posts: essays, repository documents, the release roundup and digests
     journalFigures.ts             Live figures and official rates computed from the snapshot

@@ -36,6 +36,7 @@ npm run serve
 | **Dashboard product** | [`/dashboard?view=dashboard`](http://127.0.0.1:4317/dashboard?view=dashboard) | Opens the **Overview**: the newest results, every report, coverage charts, most-reported models, the Journal and a resume strip; ⌘K searches everything. |
 | **Journal** | [`/dashboard?view=journal`](http://127.0.0.1:4317/dashboard?view=journal) | Essays with live figures, a release roundup regenerated from the registry, methodology articles from `docs/` and a generated digest for every imported report, each with its own URL. Start with [`post=start-here`](http://127.0.0.1:4317/dashboard?view=journal&post=start-here). |
 | **Fetch & pricing** | [`/dashboard?view=live`](http://127.0.0.1:4317/dashboard?view=live) | Opens the product's source monitoring and official API pricing workspace directly. |
+| **Model Card** | [`/dashboard?view=model&model=gpt-5-6-sol`](http://127.0.0.1:4317/dashboard?view=model&model=gpt-5-6-sol) | One page per model identity: 81 in all, the 75 score identities and 6 registry-only releases. The name over a dateline of its reports, results by capability in their original units with every missing value in words, where the evidence comes from, family, official price and sources. Add `&mcObs=<observation id>` to open it on one result. Every surface that names a model links here as “&lt;Model&gt; model card”; an unknown id shows an alert and no other model. |
 
 The blog runs the recovered **Frontier Pulse / 06** HTML, retaining its eight scroll chapters, semantic layers, scanner and scenarios. It is presented in the dashboard's Midnight Pro design system: Inter, graphite and amber, and the same light/dark theme switch. Its background canvas draws with the same colour tokens.
 
@@ -103,6 +104,8 @@ The model workspace uses a dark instrument theme with readable score labels, per
 Scores use their original units and improvement direction. Percentages, Elo ratings, indices, Brier scores and task counts are not averaged into a universal rank. Indices containing negative values use bars extending from a visible zero baseline in both directions. Source rows may still compare different agent harnesses; inspect their conditions before drawing a conclusion.
 
 The Three.js score stage is loaded only when the 3D view is needed. It supports pointer orbit and selection, a camera reset, and a parallel list of keyboard-accessible exact values. The value list remains available when WebGL is unavailable. Reduced-motion preferences suppress the stage's animated transitions, and the 2D bars and ledger provide additional ways to inspect the same values.
+
+Each model also has its own **Model Card** at `/dashboard?view=model&model=<id>`: the dossier's *Open model card*, the directory and ledger card icons and the evidence dialog all open it, and the card's *Open in Model scores* returns here on the same model. See [the design system](docs/DESIGN.md#model-cards).
 
 Publication window, selected model, source, evaluation and undated-source preference are reflected in the URL. Saved scores are retrieved source snapshots. Fetch & pricing can detect source-page changes, but it does not automatically extract benchmark scores from arbitrary changed pages or synchronize every leaderboard.
 
