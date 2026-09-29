@@ -489,7 +489,10 @@
   // The report deck and the provider chips scroll sideways, and the release
   // rail does on phones (a column on tablets), so each fades along the axis
   // it actually scrolls; a chip is never sliced mid-label without a cue.
-  const scrollers = ".matrix, #protocol-inline, .comparison-chart, .event-console, .scenario-scene, .source-deck, .provider-orbit, #frontier-rail";
+  // The field, Context, Compare and Workflow scroll as whole chapters only on
+  // a phone (the first three only on one too short for them); elsewhere their
+  // overflow is clipped, so they have nothing more to show.
+  const scrollers = ".matrix, #protocol-inline, .comparison-chart, .event-console, .scenario-scene, .source-deck, .provider-orbit, #frontier-rail, .panel:is(.hero, .context, .compare, .workflow)";
   const watched = new WeakSet();
   function markOverflow(node) {
     const sideways =
@@ -497,7 +500,8 @@
       (node.matches("#frontier-rail") &&
         node.scrollWidth - node.clientWidth > node.scrollHeight - node.clientHeight);
     node.dataset.pjAxis = sideways ? "x" : "y";
-    const room = sideways ? node.scrollWidth - node.clientWidth : node.scrollHeight - node.clientHeight;
+    const clipped = node.matches(".panel") && !/auto|scroll/.test(getComputedStyle(node).overflowY);
+    const room = clipped ? 0 : sideways ? node.scrollWidth - node.clientWidth : node.scrollHeight - node.clientHeight;
     const offset = sideways ? node.scrollLeft : node.scrollTop;
     const before = room > 2 && offset > 2 && !node.matches(".matrix");
     const after = room > 2 && offset < room - 2;

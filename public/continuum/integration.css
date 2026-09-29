@@ -681,6 +681,137 @@ kbd,
     display: none;
   }
 }
+/* The field on phones is one column in reading order: headline, promise and
+   its two actions, lenses, figures, then the release rail above the
+   transport. Percentage offsets stacked these blocks on top of each other
+   (the lenses covered the primary action at 320px); in a grid no block can
+   land on another. When a short phone cannot hold the column, the field
+   scrolls inside the chapter and its lower edge fades above the transport. */
+@media (max-width: 760px) {
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    /* max-content rows: once the column overflows, auto rows would shrink
+       the scrolling release rail to its border. */
+    grid-template-rows: repeat(3, max-content) minmax(0, 1fr) repeat(3, max-content);
+    grid-template-areas: "eyebrow" "title" "note" "." "lenses" "stats" "releases";
+    padding-bottom: 76px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .hero > .eyebrow {
+    grid-area: eyebrow;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .hero-title {
+    grid-area: title;
+    margin: 18px 0 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) :is(.hero-note, .hero-coordinate, .hero-stats, .frontier-rail) {
+    position: relative;
+    inset: auto;
+    background: none;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .hero-note {
+    grid-area: note;
+    max-width: none;
+    margin-top: 12px;
+    padding: 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .hero-coordinate {
+    grid-area: lenses;
+    align-self: end;
+    padding: 12px 0 10px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .hero-stats {
+    grid-area: stats;
+    padding: 12px 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .frontier-rail {
+    grid-area: releases;
+    width: auto;
+    margin: 4px 0 0;
+  }
+  /* Scrolled, a chapter also fades out under the translucent masthead, so no
+     line of its headline shows through the bar. */
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) :is(.hero, .context, .compare, .workflow)[data-pj-more="end"] {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 128px), transparent calc(100% - 64px));
+    mask-image: linear-gradient(180deg, #000 calc(100% - 128px), transparent calc(100% - 64px));
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) :is(.hero, .context, .compare, .workflow)[data-pj-more="start"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent 100px, #000 124px);
+    mask-image: linear-gradient(180deg, transparent 100px, #000 124px);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) :is(.hero, .context, .compare, .workflow)[data-pj-more="both"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent 100px, #000 124px, #000 calc(100% - 128px), transparent calc(100% - 64px));
+    mask-image: linear-gradient(180deg, transparent 100px, #000 124px, #000 calc(100% - 128px), transparent calc(100% - 64px));
+  }
+}
+/* Short phones: Context and Compare scroll inside their chapter, as Workflow
+   and the studio do, instead of squeezing the table to one row and clipping
+   the chart's last rows, its caption (the only place the unit and direction
+   are spelled out) and the cohort rows under the transport. The table and
+   the chart take their natural height, and what follows them stays in flow. */
+@media (max-width: 760px) and (max-height: 740px) {
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) :is(.context, .compare) {
+    padding-bottom: 76px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .context :is(.matrix-shell, .matrix, #protocol-inline, .scan-table-wrap) {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .context .section-baseline {
+    position: relative;
+    inset: auto;
+    flex: none;
+    margin-top: 12px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .compare .comparison-chart {
+    flex: 1 0 auto;
+    min-height: 200px;
+  }
+}
+/* On a narrow phone the evaluation count takes its own line above the
+   paging buttons instead of wrapping into a four-line sliver. */
+@media (max-width: 400px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .context .matrix-caption {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    height: auto;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .context #matrix-summary {
+    flex: 1 0 100%;
+  }
+}
+/* The transport stays one row down to 320px (it wrapped Inspect below the
+   screen): the scrubber gives way first, the percentage goes below 350px
+   since the scrubber already shows the position, the layers button keeps a
+   24px target, and Inspect is never cut, as it carries a value. */
+@media (max-width: 400px) {
+  .pulse-enhanced .transport {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .pulse-enhanced .transport .pulse-scrub {
+    min-width: 44px;
+  }
+  .pulse-enhanced .transport #semantic-legend {
+    min-width: 24px;
+  }
+  .pulse-enhanced .transport #inspect-button {
+    flex: none;
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 350px) {
+  .pulse-enhanced .transport #progress-label {
+    display: none;
+  }
+}
 
 /* Enlarged point labels must not capture clicks meant for neighbouring points. */
 .paired-point span,
@@ -3240,8 +3371,11 @@ body:not([data-pulse-chapter="0"]) .hero .reactor-node::after {
     scale: 0.4;
   }
 }
+/* Each bin's count sits above its rod; the chart keeps room for it, or a
+   full bin's count is clipped away by the chart's own scroll box. */
 .pulse-enhanced .distribution {
   gap: 14px;
+  padding-top: 40px;
 }
 .pulse-enhanced .hist-rod {
   width: min(96px, 58%);
