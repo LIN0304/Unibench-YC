@@ -135,13 +135,15 @@
   flex-shrink: 0;
 }
 /* The layout reserves the gap the evaluation kicker hangs into, so the
-   kicker crosses nothing above the panel but empty ground. */
+   kicker crosses nothing above the panel but empty ground. Each panel hugs
+   its own content: stretched to the dossier's height, a short evaluation
+   left an empty band of panel under its last row. */
 .observatory-layout {
   --kicker-cross: var(--cross, 24px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 295px;
   gap: 16px;
-  align-items: stretch;
+  align-items: start;
   margin-top: calc(var(--kicker-cross) + 6px);
 }
 /* An open frame: nothing in the comparison is cropped. Only the 3D stage
@@ -213,6 +215,12 @@
   button[aria-pressed="true"] {
   background: transparent;
   box-shadow: none;
+}
+/* The pill already marks the pressed view, so the button drops its own
+   raised shadow. A keyboard focus still draws the ring, which the pressed
+   shadows (this panel's and the shared one) would otherwise replace. */
+.score-theater-heading .segmented-control button[aria-pressed]:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 .score-theater-heading .segmented-control button {
   display: flex;
@@ -302,13 +310,23 @@
    through every row as one spine. The frame is open on the right: along
    the rows the panel's border gives way and the values stand on the line
    where it ran, while the ruler's rule overruns the plot by 24px toward
-   them. Only ground is crossed: the border, the rules and the padding. */
+   them. Only ground is crossed: the border, the rules and the padding.
+   The value gutter is one column shared by every row (a subgrid), at
+   least --value-width and as wide as the cohort's longest verbatim value:
+   a value such as "77.4 Index score" widens the gutter and the plot gives
+   up the room, so no value ever runs back over a bar, and every row keeps
+   the same plot width, so the bars stay on one ruler. */
 .exact-score-bars {
   --identity-width: 245px;
   --value-width: 82px;
   --plot-gap: 12px;
   --row-pad: 5px;
   --overrun: 24px;
+  display: grid;
+  grid-template-columns:
+    var(--identity-width) minmax(0, 1fr)
+    minmax(var(--value-width), max-content);
+  column-gap: var(--plot-gap);
   /* The rows' offset parent, so a reorder can measure them (useRankGlide). */
   position: relative;
   /* Reaches over the panel's right border so the rows run to the open
@@ -317,11 +335,13 @@
   padding: 12px 1px 13px var(--theater-inset, 22px);
   background: var(--surface);
 }
+.exact-score-bars > * {
+  grid-column: 1 / -1;
+}
 .score-plot-head {
   position: relative;
   display: grid;
-  grid-template-columns: var(--identity-width) minmax(0, 1fr) var(--value-width);
-  column-gap: var(--plot-gap);
+  grid-template-columns: subgrid;
   align-items: end;
   margin-bottom: 8px;
 }
@@ -341,22 +361,26 @@
   grid-column: 2;
   animation: score-axis-settle 360ms var(--ease-standard) 90ms both;
 }
-/* The rule runs past the plot's end, toward the values. */
+/* The rule runs past the plot's end, toward the values. Placed in the
+   plot's own column (both lines named: an absolute item's "auto" line is
+   the container's edge), it starts where the plot ends at any gutter
+   width. */
 .score-plot-head::after {
   content: "";
   position: absolute;
+  grid-column: 2 / 3;
+  grid-row: 1 / 2;
   bottom: 0;
-  right: calc(var(--value-width) + var(--plot-gap) - var(--overrun));
+  left: 100%;
   width: var(--overrun);
   height: 1px;
   background: var(--ev-spine-strong);
 }
 .exact-score-bars > button {
   display: grid;
-  grid-template-columns: var(--identity-width) minmax(0, 1fr) var(--value-width);
+  grid-template-columns: subgrid;
   align-items: center;
   width: 100%;
-  column-gap: var(--plot-gap);
   min-height: 50px;
   padding: var(--row-pad) 0;
   border-bottom: 1px solid var(--score-grid);
@@ -580,6 +604,20 @@
   min-width: 0;
   overflow: hidden;
 }
+/* Beside a taller comparison (profiles, 3D, a long evaluation) the dossier
+   is a rail: it stays in view under the top bar while the rows scroll past.
+   Only where the viewport holds a whole dossier; there a long name that
+   still overflows scrolls inside the rail, so its last controls can always
+   be reached. A shorter viewport scrolls the dossier with the page. */
+@media (min-width: 1051px) and (min-height: 880px) {
+  .model-focus {
+    position: sticky;
+    top: calc(var(--topbar-h, 62px) + 16px);
+    max-height: calc(100dvh - var(--topbar-h, 62px) - 32px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
 .model-focus-top {
   display: flex;
   align-items: center;
@@ -650,7 +688,6 @@
 }
 .model-focus-cover .model-focus-cardlink {
   margin-top: 6px;
-  font-size: 14px;
 }
 .model-focus-cardlink .mc-link-name,
 .score-evidence-cardlink .mc-link-name {
@@ -949,6 +986,34 @@
   border-radius: 6px;
   font-size: 12px;
 }
+/* Every tile holds room for the longest name block at the name column's
+   width, with a shorter block centred in that room, so a page of short
+   names draws the same tile as a page with the longest one and paging
+   never resizes the grid. The column is a query container because its
+   width, not the viewport's, decides how the names wrap: the columns
+   around it change at several breakpoints. */
+.model-card-name {
+  container: card-name / inline-size;
+}
+.model-card-name-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Two 14px name lines, the provider line and the release line. */
+  min-height: calc(2 * 1.6 * 14px + 2 * 1.6 * 12px + 4px);
+}
+/* Under 150px the longest registered names take a third line. */
+@container card-name (max-width: 149px) {
+  .model-card-name-block {
+    min-height: calc(3 * 1.6 * 14px + 2 * 1.6 * 12px + 4px);
+  }
+}
+/* Under 130px (a 320px phone) the release date wraps as well. */
+@container card-name (max-width: 129px) {
+  .model-card-name-block {
+    min-height: calc(3 * 1.6 * 14px + 3 * 1.6 * 12px + 4px);
+  }
+}
 .model-card-main h3 {
   font-size: 14px;
   font-weight: 500;
@@ -1013,12 +1078,6 @@
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent-dark);
-}
-.model-directory
-  .provider-filter-rail
-  > button:hover:not([aria-pressed="true"]) {
-  border-color: var(--line-strong);
-  background: var(--surface-hover);
 }
 .model-pagination {
   display: flex;
@@ -1139,9 +1198,28 @@
   font-size: 12px;
   color: var(--muted);
 }
+/* The card link rides the end of the name's first line. The name wraps
+   inside its own button, which always leaves the icon's width free, so the
+   pair never splits and every row keeps one shape: name and link, then the
+   provider. */
+.score-ledger td:first-child {
+  white-space: nowrap;
+}
+.score-ledger td:first-child > button {
+  max-width: calc(100% - 28px);
+  align-items: flex-start;
+  vertical-align: top;
+  white-space: normal;
+}
+.score-ledger td:first-child > button > .company-mark {
+  margin-top: 1px;
+}
+.score-ledger td:first-child > small {
+  white-space: normal;
+}
 .score-ledger .ledger-cardlink {
   margin-left: 4px;
-  vertical-align: middle;
+  vertical-align: top;
 }
 /* Score: the verbatim value in neutral ink over a small magnitude track on
    its own cohort's ruler (no peers, no rank: one cell, one mark). */
@@ -1195,17 +1273,27 @@
   color: var(--muted);
   line-height: 1.55;
 }
+/* The summary is a control, so it takes the control floor (14px text, a
+   24px target) while the note it opens stays at the cell's 12px. */
 .ledger-conditions summary {
+  min-height: 24px;
+  padding-block: 1px;
   cursor: pointer;
   color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
 }
 .ledger-conditions summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 2px;
 }
+/* The whole note wraps inside the column its row already has: opening it
+   never widens the column and reflows the table, which on a phone would
+   slide the note's own summary under the sticky model column. */
 .ledger-conditions details > p {
   margin-top: 5px;
+  contain: inline-size;
 }
 .model-provenance-footer {
   display: flex;
@@ -1504,7 +1592,6 @@
 }
 .score-evidence-detail footer .score-evidence-cardlink {
   color: var(--text);
-  font-size: 14px;
 }
 .score-evidence-detail footer a {
   display: inline-flex;
@@ -1816,6 +1903,9 @@
   .exact-score-bars {
     --identity-width: 0px;
     --value-width: 77px;
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(var(--value-width), max-content);
     margin-right: 0;
     padding: 17px var(--theater-inset);
   }
@@ -1832,7 +1922,6 @@
     display: none;
   }
   .exact-score-bars > button {
-    grid-template-columns: minmax(0, 1fr) var(--value-width);
     gap: 8px 12px;
     padding: 11px 0 13px;
     min-height: 74px;
@@ -2031,8 +2120,29 @@
     width: 104px;
     min-width: 104px;
   }
+  /* 128px leaves no room for the card link beside the name, so it takes
+     the far end of the provider line instead: the same place in every
+     row, and the name keeps the column's whole width. */
+  .score-ledger td:first-child {
+    white-space: normal;
+  }
   .score-ledger td:first-child > button {
+    display: flex;
+    max-width: none;
+    align-items: center;
     overflow-wrap: anywhere;
+  }
+  .score-ledger td:first-child > button > .company-mark {
+    margin-top: 0;
+  }
+  .score-ledger .ledger-cardlink {
+    float: right;
+    margin: 2px 0 0 4px;
+  }
+  /* A phone's ledger controls are 44px tall; the note's summary too. */
+  .ledger-conditions summary {
+    min-height: 44px;
+    padding-block: 11px;
   }
   .stage-key {
     grid-template-columns: 1fr;

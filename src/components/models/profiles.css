@@ -52,7 +52,12 @@
     border-color 180ms,
     background 180ms;
 }
-.provider-filter-rail > button:hover,
+/* Hover is neutral; amber marks only the filter that is on. */
+.provider-filter-rail > button:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
 .provider-filter-rail > button[aria-pressed="true"] {
   color: var(--text);
   background: var(--accent-soft);
@@ -413,13 +418,6 @@
   font-size: 12px;
   color: var(--muted);
 }
-.observatory-layout.with-profiles {
-  align-items: start;
-}
-.observatory-layout.with-profiles .model-focus {
-  position: sticky;
-  top: 20px;
-}
 .stage-orbit-control {
   display: flex;
   align-items: center;
@@ -633,11 +631,6 @@
   }
   to {
     stroke-dashoffset: 0;
-  }
-}
-@media (max-width: 1050px) {
-  .observatory-layout.with-profiles .model-focus {
-    position: static;
   }
 }
 @media (max-width: 700px) {

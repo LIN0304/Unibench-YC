@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, FocusEvent } from "react";
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -96,6 +96,26 @@ const valueWords = (
   const printed =
     !unit || displayValue.toLowerCase().includes(unit.toLowerCase());
   return printed ? better : `${unit === "%" ? "percent" : unit}, ${better}`;
+};
+/**
+ * On a phone the ledger's model column is sticky, and a control that focus
+ * scrolls only partly into view (or one wider than the room beside the
+ * column) can start underneath it. Scroll the ledger back until the focused
+ * control, ring included, starts clear of the column. Only keyboard focus
+ * moves the table: a click or tap already lands where the reader aimed, and
+ * scrolling on its mousedown would slide the control out from under the
+ * pointer before the click completes.
+ */
+const keepFocusClearOfStickyColumn = (event: FocusEvent<HTMLElement>) => {
+  const target = event.target as HTMLElement;
+  if (!target.matches(":focus-visible")) return;
+  const cell = target.closest("td, th");
+  const column = cell?.parentElement?.firstElementChild;
+  if (!cell || !column || cell === column) return;
+  if (getComputedStyle(column).position !== "sticky") return;
+  const clear = column.getBoundingClientRect().right + 4;
+  const covered = clear - target.getBoundingClientRect().left;
+  if (covered > 0) event.currentTarget.scrollLeft -= covered;
 };
 /**
  * A conditions note as its first sentence and the rest, so a ledger row
@@ -1286,15 +1306,21 @@ export function ModelWorkspace() {
                       <CompanyMark provider={m.provider} size={24} />
                     </span>
                     <span className="model-card-name">
-                      <h3>{m.name}</h3>
-                      <span className="model-card-provider">
-                        <i style={{ background: providerColor(m.provider) }} />
-                        {m.provider}
-                      </span>
-                      <span
-                        className={`model-card-release ${m.releasedAt ? "" : "is-undated"}`}
-                      >
-                        {m.releasedAt ? `Released ${m.releasedAt}` : "Undated"}
+                      <span className="model-card-name-block">
+                        <h3>{m.name}</h3>
+                        <span className="model-card-provider">
+                          <i
+                            style={{ background: providerColor(m.provider) }}
+                          />
+                          {m.provider}
+                        </span>
+                        <span
+                          className={`model-card-release ${m.releasedAt ? "" : "is-undated"}`}
+                        >
+                          {m.releasedAt
+                            ? `Released ${m.releasedAt}`
+                            : "Undated"}
+                        </span>
                       </span>
                     </span>
                     <span className="model-card-count">
@@ -1479,6 +1505,7 @@ export function ModelWorkspace() {
               className="score-ledger-scroll"
               tabIndex={0}
               aria-label="Scrollable score ledger"
+              onFocus={keepFocusClearOfStickyColumn}
             >
               <table>
                 <caption className="sr-only">
