@@ -39,6 +39,7 @@ import { EvidenceMark } from "../evidence/EvidenceMark";
 import { RankMark } from "../evidence/RankMark";
 import { ScaleTrack } from "../evidence/ScaleTrack";
 import { UnitGlyph, unitWords } from "../evidence/UnitGlyph";
+import { ToDetails } from "./McHeadline";
 import { ModelCardLink } from "./ModelCardLink";
 import "./mc-results.css";
 
@@ -634,6 +635,16 @@ export function McChapters(p: {
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [phone, setPhone] = useState(false);
 
+  // Paging never hides the selected result, and the rows a selection
+  // showed stay shown after it clears: Escape and Close return focus to the
+  // row that opened the inspector, so that row must still be there. Held as
+  // observation ids, so a report filter keeps a row shown only where it is
+  // still in the list. Hiding a band forgets its rows; each card starts
+  // with none (the app mounts a new card per model).
+  const [revealed, setRevealed] = useState<ReadonlySet<string>>(NONE);
+  if (selectedId && !revealed.has(selectedId))
+    setRevealed(new Set(revealed).add(selectedId));
+
   // Rows switch to two lines below PHONE (the card's container width, the
   // same measure the card's own layout uses); the stuck scale plate only
   // exists in the one-line layout.
@@ -703,11 +714,16 @@ export function McChapters(p: {
           : c.results.filter((r) => r.sourceNumber === reportFilter);
       const view = tables.has(c.key) ? "table" : "chart";
       const isCollapsed = collapsed.has(c.key);
-      // Paging never hides the selected result.
+      // Paging never hides the selected result, nor a row an earlier
+      // selection showed (see revealed).
       const selectedAt = rows.findIndex((r) => r.observationId === selectedId);
+      let revealedAt = -1;
+      if (revealed.size)
+        for (const [i, r] of rows.entries())
+          if (revealed.has(r.observationId)) revealedAt = i;
       const limit = showAll.has(c.key)
         ? rows.length
-        : Math.max(PAGE, selectedAt + 1);
+        : Math.max(PAGE, selectedAt + 1, revealedAt + 1);
       const shown = rows.slice(0, limit);
       const drawn = view === "chart" && !isCollapsed;
       const visible: RowPlan[] = [];
@@ -765,6 +781,7 @@ export function McChapters(p: {
     collapsed,
     showAll,
     selectedId,
+    revealed,
     flatIndex,
     tracks,
   ]);
@@ -954,8 +971,23 @@ export function McChapters(p: {
         ? `${band} button.mc-row, ${band} .mc-results-table-wrap`
         : `${band} .mc-disclose`;
       toggle(setCollapsed, key, !open);
+      // A band opened again starts from its first page.
+      if (open) return;
+      const ids = new Set(
+        chapters
+          .find((c) => c.key === key)
+          ?.results.map((r) => r.observationId),
+      );
+      setRevealed((current) => {
+        const kept = [...current].filter((id) => !ids.has(id));
+        return kept.length === current.size
+          ? current
+          : kept.length
+            ? new Set(kept)
+            : NONE;
+      });
     },
-    [toggle],
+    [toggle, chapters],
   );
 
   // The chip that clears the report filter leaves with it, so the keyboard
@@ -1544,6 +1576,12 @@ const Row = memo(function Row({
           </span>
         </span>
       </button>
+      {/* In the rail layout the inspector comes after every chapter in the
+          page's order: this link, hidden until it has focus, is the
+          keyboard's short way there from the row that opened it. Selecting
+          keeps focus on the row. Outside the rail the inspector is a modal
+          sheet that takes focus itself, and the stylesheet drops the link. */}
+      {expanded && <ToDetails />}
       {description && (
         <span id={descId} hidden>
           {description}

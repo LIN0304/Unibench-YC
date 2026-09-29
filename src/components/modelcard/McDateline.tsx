@@ -10,15 +10,17 @@ import "./mc-diagrams.css";
 /**
  * The inline size of an element, in whole pixels, kept current by a
  * ResizeObserver. It starts at 0: the first layout effect measures before
- * the browser paints, so nothing is drawn at a guessed width.
+ * the browser paints, so nothing is drawn at a guessed width. It is the
+ * laid-out width (offsetWidth), not the client rect's: a scroll reveal may
+ * be scaling the element when the observer first reports, and a transform
+ * never reports again when it ends.
  */
 export function useInlineSize(ref: RefObject<HTMLElement | null>) {
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const measure = () =>
-      setWidth(Math.round(element.getBoundingClientRect().width));
+    const measure = () => setWidth(element.offsetWidth);
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
@@ -92,12 +94,19 @@ function summary(card: ModelCard, layout: DatelineLayout) {
     parts.push(
       `${layout.undatedSlots.length} undated, kept apart from the dates`,
     );
+  // The name describes what is drawn: the release is a mark on the ruler,
+  // so with no ruler (no report here is dated) it is named as not placed.
   const release = card.release;
+  let said: string | null = null;
   if (release.releasedAt && release.state === "verified")
-    parts.push(`release on ${spokenDay(release.releasedAt)}, verified`);
+    said = `release on ${spokenDay(release.releasedAt)}, verified`;
   else if (release.releasedAt && release.state === "recorded-unverified")
+    said = `release date recorded as ${spokenDay(release.releasedAt)}, not verified`;
+  if (said)
     parts.push(
-      `release date recorded as ${spokenDay(release.releasedAt)}, not verified`,
+      layout.release
+        ? said
+        : `${said}, not placed: no report here is dated, so there is no date ruler`,
     );
   return `${parts.join("; ")}. Each report's cells are listed in the table that follows.`;
 }
@@ -254,8 +263,11 @@ function Stack({
   ink: string;
 }) {
   const marks = stackMarks(slot);
+  // A stack with fewer cells than the layout's columns is only as wide as
+  // its marks, so it stays centred on its [n] and its leader's stem.
+  const own = Math.max(1, Math.min(columns, marks.length));
   const width =
-    columns * DATELINE.markPitch - (DATELINE.markPitch - DATELINE.markSize);
+    own * DATELINE.markPitch - (DATELINE.markPitch - DATELINE.markSize);
   return (
     <span
       className="mc-dl-stack"
@@ -264,7 +276,7 @@ function Stack({
           left: slot.x - width / 2,
           top,
           width,
-          "--mc-dl-cols": columns,
+          "--mc-dl-cols": own,
         } as CSSProperties
       }
     >

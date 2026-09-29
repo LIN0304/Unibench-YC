@@ -156,7 +156,20 @@ function useStagger(
         (head) => head.querySelector<HTMLElement>(".mc-cov-col-label")!,
       );
       if (!heads.length || !labels.every(Boolean)) return;
-      const cols = heads.map((head) => head.getBoundingClientRect());
+      // The table is a scroll-reveal target, scaled while it waits; label
+      // widths are layout px, so column boxes are divided back to them.
+      const scale =
+        root.offsetWidth > 0
+          ? root.getBoundingClientRect().width / root.offsetWidth || 1
+          : 1;
+      const cols = heads.map((head) => {
+        const box = head.getBoundingClientRect();
+        return {
+          left: box.left / scale,
+          right: box.right / scale,
+          width: box.width / scale,
+        };
+      });
       const widths = labels.map((label) => label.scrollWidth);
       if (!widths.some((w) => w > 0)) return;
       // Where each label prints: centred on its column, except the last,

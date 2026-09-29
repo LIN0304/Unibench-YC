@@ -73,9 +73,14 @@
 .mc-sheet :is(.mc-sheet-title, .mc-chain-name, .mc-facts dd, .mc-report-line, .mc-conditions, .mc-plane-note, .mc-claim-note, .mc-scope-note, .mc-also-note) {
   font-variant-numeric: normal;
 }
-/* Jump targets clear the sticky top bar. */
-.mc [id] {
-  scroll-margin-top: calc(var(--topbar-h, 62px) + 16px);
+/* Nothing on the card scrolls in under the sticky top bar: jump targets,
+   and every control the browser brings into view as focus moves, which
+   Shift+Tab otherwise leaves at the viewport's top edge, behind the bar
+   (WCAG 2.4.11). scroll-margin on the controls would not change focus
+   scrolling; the scrollport's padding does, and it also stands for the
+   jump targets' own margin, which would now count twice. */
+:root:has(.mc) {
+  scroll-padding-top: calc(var(--topbar-h, 62px) + 16px);
 }
 
 /* Headline figures ("At a glance" on instrument and compact cards) span the
@@ -101,6 +106,11 @@
   gap: var(--mc-section-gap);
   min-width: 0;
 }
+/* A flow whose sections all draw nothing would still take a grid row and
+   its gap. */
+.mc-flow:empty {
+  display: none;
+}
 .mc-slot {
   min-width: 0;
 }
@@ -121,7 +131,37 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: 2px 4px 16px 2px;
+  /* Focus that moves down the rail (Tab through a nine-report list) scrolls
+     each control only as far as the top of the faded foot below, so the
+     focused link and its ring are never in the fade. */
+  scroll-padding-bottom: 48px;
+  /* Focus that moves up the rail (Shift+Tab) stops short of the box's top
+     edge, which would clip the top of its ring. */
+  scroll-padding-top: 8px;
   scrollbar-width: thin;
+}
+/* With a result selected, the chain scrolls under its sticky "Selected
+   result" bar (43px: a 36px Close, 6px below it and the hairline, stuck
+   2px down at the rail's padding edge). Focus moving up the chain stops
+   below the bar, ring and all, never behind it (WCAG 2.4.11). Close,
+   in the bar, is always in view: with focus on it the padding goes, since
+   a Close the browser found outside the padded view would scroll the chain
+   but not the page, leaving a rail that rides up past the end of its lane
+   (and Close with it) under the top bar. */
+.mc-rail-inner:has(> .mc-inspector > .mc-inspector-bar) {
+  scroll-padding-top: calc(2px + 43px + 8px);
+}
+.mc-rail-inner:has(> .mc-inspector > .mc-inspector-bar :focus) {
+  scroll-padding-top: 0;
+}
+/* While more of the rail lies below its edge (the shell sets data-overflow
+   until it is scrolled to the end), its foot fades out: the line the edge
+   cuts reads as "more below", even where scrollbars overlay and show
+   nothing. The fade is on the box, not the content, so it stays at the
+   edge as the rail scrolls. */
+.mc-rail-inner[data-overflow] {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
 }
 
 /* Section heads the shell owns (At a glance, Sources). */
@@ -150,6 +190,13 @@ a.mc-ref {
 a.mc-ref:hover {
   color: var(--text-strong);
   text-decoration-color: var(--accent);
+}
+/* A run of report numbers ("GPT-5.6 Sol" [1][3][5][6]) sets them edge to
+   edge at 19px each: each takes a 24px target instead, so neighbours no
+   longer share their spacing circle. */
+.mc-meta a.mc-ref {
+  justify-content: center;
+  min-width: 24px;
 }
 .mc :is(a, button, summary):focus-visible,
 .mc [tabindex="-1"]:focus-visible {
@@ -464,6 +511,14 @@ a.mc-ref:hover {
 }
 
 @container mc (max-width: 667px) {
+  /* On phones most names wrap, and at 0.92 one line's descenders meet the
+     next line's ascenders ("5.1," into "fewer"). The leading opens where
+     names wrap; the half-leading it adds under the last line is taken back
+     from the margin, so the baseline still crosses the seam by --mc-cross. */
+  .design-v2.model-shell .models-page .mc .mc-title.page-title {
+    line-height: 1.02;
+    margin-bottom: calc(-1 * (var(--mc-cross) + 0.15em));
+  }
   .design-v2.model-shell
     .models-page
     .mc
@@ -472,20 +527,24 @@ a.mc-ref:hover {
     grid-column: text-start / text-end;
     margin-inline-end: 0;
   }
-  /* The numeral moves under the name, clear of its descenders, and the rule
-     runs directly beneath it. */
+  /* C1 on phones: the numeral moves under the name, clear of its
+     descenders, with its caption beneath it. The one rule then runs under
+     both, and the dateline hangs from it, its axis on the rule, as on cards
+     without a numeral. */
   .mc-cover[data-numeral] .mc-numeral-block {
     grid-column: text-start / text-end;
     grid-row: num-start;
     align-self: start;
     margin: calc(var(--mc-rule-drop) + 6px) 0 0;
   }
-  .mc-cover[data-numeral] .mc-rule {
-    margin-top: 8px;
-  }
   .mc-cover[data-numeral] .mc-numeral-caption {
     grid-column: text-start / text-end;
+    grid-row: base-start;
     margin-top: 18px;
+  }
+  .mc-cover[data-numeral] .mc-rule {
+    grid-row: line-start;
+    margin-top: 20px;
   }
   .mc-cover[data-numeral] .mc-dateline-slot {
     grid-column: text-start / text-end;
@@ -699,6 +758,8 @@ a.mc-ref:hover {
 /* Every figure has its own hang lane, left of its frame, for the unit
    glyph (A4): it never reaches into the figure before it. */
 .mc-figures > li {
+  /* Holds the selected figure's "Details of this result" link. */
+  position: relative;
   display: flex;
   min-width: 0;
   padding-inline-start: var(--hang-lane);
@@ -742,9 +803,11 @@ a.mc-ref:hover {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
+/* At least two lines; McHeadline reserves the tallest block on the card
+   (--mc-fig-eval-h), so every value starts on the same line. */
 .mc-figure-eval {
   display: block;
-  min-height: calc(2 * 1.35em);
+  min-height: var(--mc-fig-eval-h, calc(2 * 1.35em));
   color: var(--text-strong);
   font: 580 13.5px/1.35 var(--sans);
   overflow-wrap: anywhere;
@@ -788,6 +851,17 @@ a.mc-ref:hover {
   display: block;
   min-height: 20px;
 }
+/* A publisher chip ("Report by Thinking Machines Lab") can be wider than a
+   figure's measure: it wraps inside the figure rather than running past
+   its frame into the next figure, or off the page where the clip would cut
+   the publisher's name. A 9px radius is the pill on one line and a rounded
+   box on two. */
+.mc .mc-figure .ev-chip {
+  max-width: 100%;
+  border-radius: 9px;
+  text-align: start;
+  white-space: normal;
+}
 .mc-figure-plot {
   display: grid;
   height: 28px;
@@ -810,6 +884,13 @@ a.mc-ref:hover {
   color: var(--muted);
   font: 500 12px/1.35 var(--mono);
 }
+/* The figures arrive with the "lift" reveal, but on the standard curve:
+   each carries a value and its strip, and --ease-spring would carry them
+   past their resting size and place before settling (a value mark never
+   overshoots, SPEC §11). */
+.mc-figures > .reveal-in[data-reveal="lift"] {
+  animation-timing-function: var(--ease-standard);
+}
 .mc-glance-caption {
   max-width: 88ch;
   margin: 16px 0 0;
@@ -829,12 +910,19 @@ a.mc-ref:hover {
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
+/* Specimens stand one to a row, so no grid row makes them equal: each
+   takes the height of the tallest (--mc-fig-h, measured by McHeadline),
+   and, as in the five-figure glance, what follows the rank (the strip, or
+   the report line) sits at the figure's foot. */
 .mc-specimen > .mc-figure {
   align-self: start;
-  min-height: 0;
+  min-height: var(--mc-fig-h, 0px);
 }
-.mc-specimen > .mc-figure .mc-figure-plot {
-  margin-top: 6px;
+.mc-specimen > .mc-figure .mc-figure-rank {
+  padding-bottom: 6px;
+}
+.mc-specimen > .mc-figure .mc-figure-rank + * {
+  margin-top: auto;
 }
 @container mc-glance (min-width: 760px) {
   /* Beside its chart a specimen's figure is 13–17rem wide. */
@@ -856,6 +944,51 @@ a.mc-ref:hover {
   margin: 0;
   color: var(--muted);
   font-size: 13px;
+}
+
+/* "Details of this result" follows the selected figure in the rail layout
+   (McHeadline): the keyboard's short way to the inspector, which comes
+   after every result in the page's order. Hidden until it has focus; then
+   it stands just under the figure, in the gap between specimens or in room
+   the list makes below its one row of figures, so it never covers a mark,
+   a value or a label. */
+.mc-to-details {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius, 10px);
+  background: var(--bg);
+  color: var(--text-strong);
+  font: 540 14px/20px var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mc-to-details:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.mc-figures > li > .mc-to-details:focus {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: var(--hang-lane);
+  z-index: 1;
+}
+/* The rail layout always sets the five-figure glance in one row, and the
+   last specimen has only the caption's margin below it: room for the link. */
+.mc-figures:not([data-variant="specimen"]):has(> li > .mc-to-details:focus),
+.mc-figures[data-variant="specimen"]:has(
+    > li:last-child > .mc-to-details:focus
+  ) {
+  padding-bottom: 34px;
 }
 
 /* ---- 5. Inspector ------------------------------------------------------ */
@@ -941,6 +1074,14 @@ a.mc-ref:hover {
   display: grid;
   gap: 14px;
   font-size: 13px;
+}
+/* The aside takes focus from "Details of this result". Its ring sits on
+   the aside's own edge, in the rail's padding (2px at the top and left,
+   4px at the right): inside the scroll box, which would clip a ring set
+   further out, and outside the aside, so it never runs over the chain's
+   heading or under the sticky bar and the planes. */
+.mc .mc-inspector[data-mode="rail"]:focus-visible {
+  outline-offset: 0;
 }
 .mc-inspector-bar {
   position: sticky;
@@ -1117,22 +1258,23 @@ a.mc-ref:hover {
   border-radius: 999px;
   font-size: 12px;
 }
-/* A scope note is a caution about the benchmark: neutral outline, warning
-   text, never red. */
-.mc-scope-note {
+/* A scope note in the inspector's chain (rail or sheet) is a caution about
+   the benchmark: neutral outline, warning text, never red. Scoped to the
+   chain, so markup elsewhere that shares the class keeps its own look. */
+.mc-chain .mc-scope-note {
   margin-top: 10px;
   padding-left: 10px;
   border-left: 2px solid color-mix(in srgb, var(--warning) 70%, transparent);
 }
-.mc-scope-note p {
+.mc-chain .mc-scope-note p {
   margin: 0 0 6px;
   line-height: 1.5;
 }
-.mc-scope-verdict {
+.mc-chain .mc-scope-verdict {
   color: var(--warning);
   font-weight: 620;
 }
-.mc-scope-note a,
+.mc-chain .mc-scope-note a,
 .mc-out {
   display: inline-flex;
   align-items: center;

@@ -96,6 +96,57 @@ function UnknownCard({
   );
 }
 
+/**
+ * The sticky rail's own scroll box, capped at the viewport's height. While
+ * more of it lies below its bottom edge (the reports of a nine-report card,
+ * a long chain), its foot fades (data-overflow), so the line the edge cuts
+ * reads as "more below" even where scrollbars overlay and show nothing. At
+ * the end of its content the fade clears, so the last line reads whole.
+ */
+function RailInner({
+  children,
+  view,
+}: {
+  children: ReactNode;
+  /** What the rail shows (a selection, or "In this card"). */
+  view: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  // The box stays while its content is replaced: a new selection starts at
+  // the top of its chain, not wherever the previous content was scrolled.
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.scrollTop = 0;
+  }, [view]);
+  useLayoutEffect(() => {
+    const inner = ref.current;
+    if (!inner) return;
+    const update = () => {
+      const below = inner.scrollHeight - inner.clientHeight - inner.scrollTop;
+      if (below > 1) inner.dataset.overflow = "";
+      else delete inner.dataset.overflow;
+    };
+    update();
+    inner.addEventListener("scroll", update, { passive: true });
+    // The box resizes with the viewport; its content changes with every
+    // selection ("In this card" or a chain), which a resize would miss.
+    const resize =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    resize?.observe(inner);
+    const content = new MutationObserver(update);
+    content.observe(inner, { childList: true, subtree: true });
+    return () => {
+      inner.removeEventListener("scroll", update);
+      resize?.disconnect();
+      content.disconnect();
+    };
+  }, []);
+  return (
+    <div ref={ref} className="mc-rail-inner">
+      {children}
+    </div>
+  );
+}
+
 /** Where the inspector lives: the sticky rail, a side sheet or a bottom sheet. */
 type Layout = "rail" | "side" | "bottom";
 // Measured on the card's own box (it spans the page gutters), so the
@@ -107,6 +158,48 @@ const readObservation = () =>
   typeof window === "undefined"
     ? null
     : new URLSearchParams(window.location.search).get("mcObs");
+
+/**
+ * What shows a result on the card: its row in the chapters when it has one
+ * (the row sits beside the rail), else its headline figure or specimen.
+ */
+function resultElement(root: HTMLElement | null, observationId: string) {
+  if (!root) return null;
+  const key = CSS.escape(observationId);
+  return (
+    root.querySelector<HTMLElement>(`[data-observation-id="${key}"]`) ??
+    root.querySelector<HTMLElement>(`[data-observation="${key}"]`)
+  );
+}
+
+/**
+ * The scroll position that stands a result beside the rail: its middle at
+ * the middle of the view under the top bar. The rail's lane ends with the
+ * results, and past that end the sticky rail rides up under the top bar
+ * with it (a card with one to three results is not much taller than the
+ * rail): then the page scrolls back towards the rail's sticky place, as
+ * far as the result stays whole in view.
+ */
+function besideRailTop(el: HTMLElement, root: HTMLElement | null) {
+  const box = el.getBoundingClientRect();
+  const y = window.scrollY;
+  const view = window.innerHeight;
+  const bar =
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) ||
+    0;
+  const centred = y + box.top + box.height / 2 - (bar + view) / 2;
+  const inner = root?.querySelector<HTMLElement>(".mc-rail-inner");
+  const lane = inner?.parentElement?.getBoundingClientRect();
+  if (!inner || !lane) return Math.max(0, centred);
+  const stick = parseFloat(getComputedStyle(inner).top) || 0;
+  // The furthest the page scrolls with the rail still at its sticky place,
+  // and the least that keeps the result's foot in view.
+  const stuck = y + lane.bottom - inner.offsetHeight - stick;
+  const whole = y + box.bottom - view + 16;
+  const top =
+    centred > stuck ? Math.min(centred, Math.max(stuck, whole)) : centred;
+  return Math.max(0, Math.round(top));
+}
 
 /** Moves focus to a section's heading (or the section), then scrolls to it. */
 function focusSection(target: HTMLElement | null) {
@@ -164,7 +257,12 @@ function CardView({
   selectedRef.current = selectedId;
   // What opened the inspector, so closing it returns focus there.
   const origin = useRef<HTMLElement | null>(null);
-  const returnFocus = useRef<HTMLElement | null>(null);
+  const returnFocus = useRef<{
+    target: HTMLElement | null;
+    observationId: string;
+    /** The section that held the target, in case closing unmounts it. */
+    section: HTMLElement | null;
+  } | null>(null);
   const selected = selectedId ? (index.get(selectedId)?.result ?? null) : null;
   const missing = selectedId && !selected ? selectedId : null;
 
@@ -209,25 +307,43 @@ function CardView({
     const current = selectedRef.current;
     if (!current) return;
     const root = rootRef.current;
-    const back =
-      origin.current?.isConnected
-        ? origin.current
-        : root?.querySelector<HTMLElement>(
-            `[data-observation-id="${CSS.escape(current)}"], [data-observation="${CSS.escape(current)}"]`,
-          );
+    const back = origin.current?.isConnected
+      ? origin.current
+      : resultElement(root, current);
     origin.current = null;
-    returnFocus.current = back ?? null;
+    returnFocus.current = {
+      target: back ?? null,
+      observationId: current,
+      section: back?.closest<HTMLElement>("section") ?? null,
+    };
     setSelectedId(null);
     announce("Closed the selected result.");
   }, [announce]);
 
   // Focus returns once the sheet (if any) has closed: a modal dialog makes
-  // everything behind it inert until then.
+  // everything behind it inert until then. A row past a chapter's first
+  // page was only shown because it was selected, so closing can unmount
+  // it: then focus stays in that chapter, on the "Show all" control that
+  // brings the row back, else goes to the same result where it is still
+  // drawn (a headline figure), else to the chapter's heading; never to the
+  // top of the page.
   useEffect(() => {
     if (selectedId || !returnFocus.current) return;
-    const target = returnFocus.current;
+    const { target, observationId, section } = returnFocus.current;
     returnFocus.current = null;
-    if (target.isConnected) target.focus();
+    if (target?.isConnected) {
+      target.focus();
+      return;
+    }
+    const inSection = (selector: string) =>
+      section?.isConnected ? section.querySelector<HTMLElement>(selector) : null;
+    const fallback =
+      inSection(".mc-more") ??
+      resultElement(rootRef.current, observationId) ??
+      inSection("h2, h3");
+    if (!fallback) return;
+    if (!fallback.matches("a, button, [tabindex]")) fallback.tabIndex = -1;
+    fallback.focus();
   }, [selectedId]);
 
   const select = useCallback(
@@ -253,21 +369,42 @@ function CardView({
 
   // Selecting a figure above the fold, before the rail has stuck, would
   // open the chain below the viewport: bring the rail up to its sticky
-  // place, as far as the selected figure stays on screen.
+  // place, as far as the selected figure stays on screen. At the end of the
+  // rail's lane (the last specimen of a short card) the rail rides up under
+  // the top bar with the lane's end, hiding the chain's head: bring it back
+  // down the same way. The lane ends where the family begins, so a
+  // selection made below it (a scope note) finds the rail scrolled away
+  // above: then the selected result is brought beside the rail, and focus
+  // goes with the view.
   useEffect(() => {
     if (!selectedId || layout !== "rail") return;
-    const inner = rootRef.current?.querySelector<HTMLElement>(".mc-rail-inner");
+    const root = rootRef.current;
+    const inner = root?.querySelector<HTMLElement>(".mc-rail-inner");
     const from = origin.current;
-    if (!inner || !from?.isConnected) return;
+    if (!root || !inner || !from?.isConnected) return;
+    const behavior = prefersReducedMotion() ? "instant" : "smooth";
     const stick = parseFloat(getComputedStyle(inner).top) || 0;
-    const top = inner.getBoundingClientRect().top;
+    const box = inner.getBoundingClientRect();
+    const railFlow = root.querySelector(".mc-flow[data-beside-rail]");
+    if (box.bottom < stick + 160 && !railFlow?.contains(from)) {
+      const target = resultElement(root, selectedId);
+      if (!target || target === from) return;
+      window.scrollTo({ top: besideRailTop(target, root), behavior });
+      target.focus({ preventScroll: true });
+      return;
+    }
+    const top = box.top;
+    if (top < stick - 1) {
+      const by = Math.max(
+        top - stick,
+        from.getBoundingClientRect().bottom - window.innerHeight + 16,
+      );
+      if (by < -8) window.scrollBy({ top: by, behavior });
+      return;
+    }
     if (top <= stick + 1 || top < window.innerHeight * 0.4) return;
     const by = Math.min(top - stick, from.getBoundingClientRect().top - stick);
-    if (by > 8)
-      window.scrollBy({
-        top: by,
-        behavior: prefersReducedMotion() ? "instant" : "smooth",
-      });
+    if (by > 8) window.scrollBy({ top: by, behavior });
   }, [selectedId, layout]);
 
   // In the rail, Escape closes the selection from anywhere on the page. A
@@ -285,20 +422,44 @@ function CardView({
   }, [selectedId, layout, close]);
 
   // A deep link (mcObs in the URL) names a result: once the card is laid
-  // out, bring its row beside the rail and let Escape return focus to it.
+  // out, bring it beside the rail and let Escape return focus to it. That
+  // is its row, or on a card with one to three results (or none printed)
+  // its specimen or hollow figure, which carries the result instead.
   const arrived = useRef(false);
   useEffect(() => {
     if (arrived.current || !layout) return;
     arrived.current = true;
     const first = selectedRef.current;
     if (!first || !index.has(first)) return;
-    const row = rootRef.current?.querySelector<HTMLElement>(
-      `[data-observation-id="${CSS.escape(first)}"]`,
-    );
-    if (!row) return;
-    origin.current = row;
-    if (layout === "rail") row.scrollIntoView({ block: "center" });
+    const shown = resultElement(rootRef.current, first);
+    if (!shown) return;
+    origin.current = shown;
+    if (layout === "rail")
+      window.scrollTo({
+        top: besideRailTop(shown, rootRef.current),
+        behavior: "instant",
+      });
   }, [layout, index]);
+
+  // Crossing the rail's width with a result open swaps a sheet for the
+  // rail (or back). A sheet that unmounts takes focus with it, and the
+  // next Tab would start from the top of the page: focus goes to the
+  // selected result instead, which the rail stands beside. A new sheet
+  // takes focus itself, as a modal dialog does.
+  const laidOut = useRef<Layout | null>(null);
+  useEffect(() => {
+    const before = laidOut.current;
+    laidOut.current = layout;
+    if (!before || !layout || before === layout || layout !== "rail") return;
+    const current = selectedRef.current;
+    if (!current) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active.isConnected) return;
+    const target = origin.current?.isConnected
+      ? origin.current
+      : resultElement(rootRef.current, current);
+    target?.focus();
+  }, [layout]);
 
   /* ---- Report filter, set by the coverage map ---- */
   const [reportFilter, setReportFilter] = useState<number | null>(null);
@@ -331,9 +492,6 @@ function CardView({
   const showCoverage =
     d === "instrument" ||
     ((d === "compact" || d === "specimen") && card.coverage.reports >= 2);
-  // With one to three results the family explains the identity better than
-  // anything below it, so it moves up under the figures.
-  const familyEarly = d === "specimen" || d === "plotted";
   const showScope = card.reviews.length > 0;
   const hasChapters =
     d === "instrument" ||
@@ -345,13 +503,16 @@ function CardView({
       {children}
     </div>
   );
-  const family = slot("mc-sec-family", <McFamily card={card} />);
+  // The inspector lives in the sticky rail (a card at least 1180px wide
+  // with results); narrower, it is a sheet.
+  const rail = layout === "rail" && hasCells;
   const headline = (
     <McHeadline
       key="glance"
       card={card}
       selectedId={selectedId}
       onSelect={select}
+      railDetails={rail}
     />
   );
   // Five equal figures need the card's full measure, so they span the rail
@@ -359,9 +520,18 @@ function CardView({
   // figures are the results themselves: they stay in the flow, beside the
   // rail their selection opens.
   const wideGlance = d === "instrument" || d === "compact";
-  const flow: ReactNode[] = [
-    !wideGlance && headline,
-    familyEarly && family,
+  // Registered and registry-only cards have no results to headline
+  // (McHeadline draws nothing for them), so only specimens and hollow
+  // figures count as something beside the rail.
+  const glanceBeside = d === "specimen" || d === "plotted";
+  // Beside the rail: every result and where it comes from. The rail's grid
+  // area ends with them, so the family below has the rail lane to itself
+  // and its diagram can cross the frame into it (the sticky rail never
+  // travels through its nodes). On a card with one to three results that
+  // puts the family directly under them, where it explains the identity
+  // better than anything below it.
+  const besideRail: ReactNode[] = [
+    glanceBeside && headline,
     hasChapters && (
       <McChapters
         key="chapters"
@@ -381,7 +551,9 @@ function CardView({
           onReportFilter={filterByReport}
         />,
       ),
-    !familyEarly && family,
+  ];
+  const afterRail: ReactNode[] = [
+    slot("mc-sec-family", <McFamily card={card} />),
     slot("mc-sec-price", <McRateCard card={card} />),
     showScope &&
       slot("mc-sec-scope", <McScopeNotes card={card} onSelect={select} />),
@@ -392,10 +564,10 @@ function CardView({
       : d === "registered" || d === "registry-only"
         ? null
         : "At a glance";
+  // In page order, which the "In this card" list follows.
   const sections: CardSection[] = [
     glance && { id: "mc-glance", label: glance },
-    familyEarly && { id: "mc-sec-family", label: "Family" },
-    (d === "instrument" || d === "compact") && {
+    wideGlance && {
       id: "mc-results",
       label: "Results by capability",
     },
@@ -405,7 +577,7 @@ function CardView({
       id: "mc-sec-coverage",
       label: "Where the evidence comes from",
     },
-    !familyEarly && { id: "mc-sec-family", label: "Family" },
+    { id: "mc-sec-family", label: "Family" },
     { id: "mc-sec-price", label: "Price" },
     showScope && { id: "mc-sec-scope", label: "Scope notes" },
     card.sources.length > 0 && { id: "mc-sec-sources", label: "Sources" },
@@ -464,7 +636,6 @@ function CardView({
       </div>
     ) : null;
 
-  const rail = layout === "rail" && hasCells;
   const inspector = {
     card,
     result: selected,
@@ -507,19 +678,28 @@ function CardView({
       <McCover card={card} titleRef={titleRef} actions={actions} />
       <div className="mc-body" data-rail={rail || undefined}>
         {wideGlance && headline}
-        <div className="mc-flow">{flow}</div>
+        {/* A card with no results (registered, registry only) has nothing
+            here; an empty flow would still take a grid row and its gap. */}
+        {besideRail.some(Boolean) && (
+          <div className="mc-flow" data-beside-rail="">
+            {besideRail}
+          </div>
+        )}
         {rail && (
           <div className="mc-rail">
-            <div className="mc-rail-inner">
+            <RailInner view={selectedId ?? ""}>
               <McInspector
                 {...inspector}
                 mode="rail"
                 sections={sections}
                 onJump={jump}
               />
-            </div>
+            </RailInner>
           </div>
         )}
+        <div className="mc-flow" data-after-rail="">
+          {afterRail}
+        </div>
       </div>
       <McEndmatter card={card} onOpenSource={onOpenSource} />
       {layout && layout !== "rail" && hasCells && (

@@ -158,6 +158,12 @@ export function McEndmatter({
   onOpenSource: (sourceId: string) => void;
 }) {
   const reports = card.sources.filter((s) => s.cells > 0).length;
+  // A report retrieved for this model names it but prints no score: the
+  // caveat then says no report publishes results for it, not that none
+  // includes it (the Sources list below shows that one).
+  const retrievedOnly = card.sources.some(
+    (s) => s.status === "retrieved-no-scores",
+  );
   const dated = card.sources.filter((s) => s.dated);
   const { previous, next, scope } = card.pager;
 
@@ -170,7 +176,9 @@ export function McEndmatter({
             ? `These results come from ${plural(reports, "report")} whose ${
                 reports === 1 ? "publisher chose" : "publishers chose"
               } the comparators. Units differ between rows and are never combined. A missing value means no number was printed — not zero.`
-            : `No report in this snapshot includes ${card.identity.name}, so this card shows no result. Scores and prices are never carried over from related identities.`}
+            : `No report in this snapshot ${
+                retrievedOnly ? "publishes results for" : "includes"
+              } ${card.identity.name}, so this card shows no result. Scores and prices are never carried over from related identities.`}
         </p>
       </div>
 

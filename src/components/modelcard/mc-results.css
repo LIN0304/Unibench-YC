@@ -699,6 +699,20 @@
   font-size: 13px;
   line-height: 1.5;
 }
+/* "Details of this result" follows the selected row in the rail layout,
+   the keyboard's short way to the inspector (its look is the card shell's
+   .mc-to-details). Hidden until it has focus; then it opens a line of its
+   own between the row and its cohort chart, in the label lane, so it lies
+   over nothing. Outside the rail the inspector is a modal sheet that takes
+   focus itself, and the link is not there at all. */
+.mc:not([data-layout="rail"]) .mc-results .mc-item > .mc-to-details {
+  display: none;
+}
+.mc-results .mc-item > .mc-to-details:focus {
+  display: flex;
+  width: fit-content;
+  margin: 6px 0 4px var(--mcr-hang);
+}
 
 /* ---- 8. Paging, disclosure, closing line ------------------------------ */
 .mc-results :is(.mc-more, .mc-disclose) {

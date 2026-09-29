@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef } from "react";
+import type { CSSProperties, RefObject } from "react";
+import { ArrowRight } from "lucide-react";
 import type {
   CardResult,
   ModelCard,
@@ -53,21 +55,87 @@ function widestRun(results: CardResult[]) {
   return Math.max(2.5, Math.round(widest * 100) / 100);
 }
 
-/** The two ends of a figure's strip, and the caveat a range scale carries. */
+/**
+ * Figures are equal (SPEC §5.3), and so are their parts. Each evaluation
+ * block reserves the height of the tallest one on the card (a name that
+ * takes three lines, a hanging "lower is better"), so every value starts
+ * on the same line, across a row and from row to row. Specimens stand one
+ * to a row beside their charts, with nothing to share a grid row with, so
+ * each also takes the height of the tallest. Which label wraps depends on
+ * the width and on the web font, so the heights are measured, with nothing
+ * reserved, whenever the list changes size, the fonts arrive or the card
+ * changes.
+ */
+function useEqualFigures(
+  ref: RefObject<HTMLOListElement | null>,
+  specimen: boolean,
+  cardId: string,
+) {
+  useLayoutEffect(() => {
+    const list = ref.current;
+    if (!list) return;
+    let frame = 0;
+    const measure = () => {
+      const figures = [
+        ...list.querySelectorAll<HTMLElement>(":scope > li > .mc-figure"),
+      ];
+      if (!figures.length) return;
+      list.style.removeProperty("--mc-fig-eval-h");
+      list.style.removeProperty("--mc-fig-h");
+      const evals = figures.map(
+        (figure) =>
+          figure.querySelector<HTMLElement>(".mc-figure-eval")?.offsetHeight ??
+          0,
+      );
+      list.style.setProperty("--mc-fig-eval-h", `${Math.max(...evals)}px`);
+      if (!specimen) return;
+      const tallest = Math.max(...figures.map((figure) => figure.offsetHeight));
+      list.style.setProperty("--mc-fig-h", `${tallest}px`);
+    };
+    measure();
+    // Reserving the heights changes the list's height once more; measuring
+    // again then finds the same heights, so the observer settles.
+    const observer =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(measure);
+          });
+    observer?.observe(list);
+    let live = true;
+    document.fonts?.ready
+      .then(() => {
+        if (live) measure();
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [ref, specimen, cardId]);
+}
+
+/**
+ * The two ends of a figure's strip, and the caveat a range scale carries.
+ * The labels sit at the strip's edges, so they print the scale's own ends
+ * (where the track places a value), never the first and last nice ticks: on
+ * a range scale those fall inside the domain, and a dot read against them
+ * would read as the wrong number.
+ */
 function ScaleEnds({ scale }: { scale: ScaleSpec }) {
-  if (scale.kind === "none" || !scale.ticks.length) return null;
-  const first = scale.ticks[0];
-  const last = scale.ticks[scale.ticks.length - 1];
+  if (scale.kind === "none" || scale.max <= scale.min) return null;
   return (
     <span className="mc-figure-scale" aria-hidden="true">
-      <span>{endLabel(first)}</span>
+      <span>{endLabel(scale.min)}</span>
       {scale.kind === "range" && (
         <span className="mc-figure-scale-note">range, not from zero</span>
       )}
       {scale.kind === "signed" && (
         <span className="mc-figure-scale-note">zero line</span>
       )}
-      <span>{endLabel(last)}</span>
+      <span>{endLabel(scale.max)}</span>
     </span>
   );
 }
@@ -160,6 +228,31 @@ function Figure({
 }
 
 /**
+ * The keyboard's short way from the selected figure to its details. In the
+ * rail layout the inspector comes after every result in the page's order,
+ * so Tab from a selected figure would cross the rest of the card first.
+ * This link follows the figure, hidden until it has focus, and moves focus
+ * to the inspector (whose Close is then one Tab away); selecting keeps
+ * focus on the figure, as the spec asks. Escape or Close returns focus to
+ * the figure.
+ */
+export function ToDetails() {
+  return (
+    <a
+      className="mc-to-details"
+      href="#mc-inspector"
+      onClick={(event) => {
+        // Focus moves without a fragment in the URL, which the app owns.
+        event.preventDefault();
+        document.getElementById("mc-inspector")?.focus();
+      }}
+    >
+      Details of this result <ArrowRight size={15} aria-hidden="true" />
+    </a>
+  );
+}
+
+/**
  * A figure grown into its full comparison: every model in the exact cohort
  * on the figure's own scale, each name a card link, this model outlined.
  */
@@ -168,11 +261,14 @@ function Specimen({
   result,
   selected,
   onSelect,
+  details,
 }: {
   card: ModelCard;
   result: CardResult;
   selected: boolean;
   onSelect: (observationId: string, el: HTMLElement) => void;
+  /** The inspector stands beside the figure (the rail layout). */
+  details: boolean;
 }) {
   const comparison = comparisonFor(result);
   const summaryId = `mc-specimen-${result.observationId}`;
@@ -185,6 +281,7 @@ function Specimen({
         onSelect={onSelect}
         describedBy={comparison ? summaryId : undefined}
       />
+      {details && selected && <ToDetails />}
       <div className="mc-specimen-chart">
         {comparison ? (
           <CohortChart
@@ -213,6 +310,33 @@ function Specimen({
 }
 
 /**
+ * The plotted card's caption says only what its specimens show: a cell is
+ * shown among its peers only where a model in the same report printed a
+ * number; where none did, the specimen says so, and so does this.
+ */
+function plottedCaption(cells: CardResult[]) {
+  const amongPeers = cells.filter((cell) => comparisonFor(cell)).length;
+  const alone = cells.length - amongPeers;
+  const lead = "This model is plotted without a number";
+  const tail = " Hollow is never zero.";
+  if (!alone)
+    return `${lead}: ${
+      cells.length === 1 ? "its cell is" : "its cells are"
+    } shown among the models in the same report that printed one.${tail}`;
+  if (!amongPeers)
+    return `${lead}, and ${
+      cells.length === 1
+        ? "no model in that report printed a number for this evaluation"
+        : "for each of its cells, no model in the same report printed a number"
+    }.${tail}`;
+  return `${lead}: ${amongPeers} of its ${cells.length} cells ${
+    amongPeers === 1 ? "is" : "are"
+  } shown among the models in the same report that printed one; for the other${
+    alone === 1 ? "" : ` ${alone.toLocaleString("en")}`
+  }, no model in the same report printed a number.${tail}`;
+}
+
+/**
  * "At a glance": up to five results chosen by a declared rule that is not
  * performance (the comparison size), all at the same size. A card with one
  * to three numeric results shows every one of them already promoted into
@@ -223,16 +347,26 @@ export function McHeadline({
   card,
   selectedId,
   onSelect,
+  railDetails = false,
 }: {
   card: ModelCard;
   selectedId: string | null;
   onSelect: (observationId: string, el: HTMLElement) => void;
+  /**
+   * The inspector lives in the rail beside the figures (not in a sheet,
+   * which takes focus itself): the selected figure is followed by a link
+   * to it.
+   */
+  railDetails?: boolean;
 }) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const specimens = card.density === "specimen" || card.density === "plotted";
+  useEqualFigures(listRef, specimens, card.identity.id);
   if (card.density === "registered" || card.density === "registry-only")
     return null;
   const all = card.chapters.flatMap((chapter) => chapter.results);
 
-  if (card.density === "specimen" || card.density === "plotted") {
+  if (specimens) {
     const plotted = card.density === "plotted";
     const shown = plotted ? all : all.filter((r) => r.state === "numeric");
     return (
@@ -246,6 +380,7 @@ export function McHeadline({
           {plotted ? "At a glance" : "Every numeric result"}
         </h2>
         <ol
+          ref={listRef}
           className="mc-figures"
           data-variant="specimen"
           style={{ "--mc-figure-ems": widestRun(shown) } as CSSProperties}
@@ -257,14 +392,13 @@ export function McHeadline({
               result={result}
               selected={selectedId === result.observationId}
               onSelect={onSelect}
+              details={railDetails}
             />
           ))}
         </ol>
         <p className="mc-glance-caption">
           {plotted
-            ? `This model is plotted without a number: ${
-                shown.length === 1 ? "its cell is" : "its cells are"
-              } shown among the models in the same report that printed one. Hollow is never zero.`
+            ? plottedCaption(shown)
             : "Each result with every model in its own report and evaluation, on that comparison’s scale. Results from different reports are never compared."}
         </p>
       </section>
@@ -284,6 +418,7 @@ export function McHeadline({
       </h2>
       {picks.length > 0 ? (
         <ol
+          ref={listRef}
           className="mc-figures"
           style={{ "--mc-figure-ems": widestRun(picks) } as CSSProperties}
         >
@@ -295,6 +430,9 @@ export function McHeadline({
                 selected={selectedId === result.observationId}
                 onSelect={onSelect}
               />
+              {railDetails && selectedId === result.observationId && (
+                <ToDetails />
+              )}
             </li>
           ))}
         </ol>

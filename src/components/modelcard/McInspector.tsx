@@ -74,9 +74,12 @@ export function spokenValue(result: CardResult) {
     return shown.includes("%")
       ? shown.replace(/\s*%/g, " percent")
       : `${shown} percent`;
+  // The unit as the glyph speaks it ("US dollars" for USD), without the
+  // direction, which the caller adds where it belongs.
+  const spoken = unitWords(unit, "higher").replace(/, higher is better$/, "");
   return shown.toLowerCase().includes(unit.toLowerCase())
     ? shown
-    : `${shown} ${unit}`;
+    : `${shown} ${spoken}`;
 }
 
 /** "tied, 1 of 9" / "5 of 9" / "only result in this report". */
@@ -103,10 +106,16 @@ export function resultName(card: ModelCard, result: CardResult) {
   if (result.state !== "numeric")
     return `${evaluationLabel(result)}: ${result.stateLabel} by ${report}, ${date}${own}. Not zero.`;
   const rank = rankWords(result.rank);
-  return `${evaluationLabel(result)}: ${spokenValue(result)}, ${unitWords(
-    result.evaluation.unit,
-    result.evaluation.direction,
-  )}${rank ? `, ${rank}` : ""} in ${report}, ${date}${own}.`;
+  // spokenValue already speaks the unit ("58 percent"), so only the
+  // direction follows it: "58 percent, higher is better", never the unit
+  // twice.
+  const direction =
+    result.evaluation.direction === "higher"
+      ? "higher is better"
+      : "lower is better";
+  return `${evaluationLabel(result)}: ${spokenValue(result)}, ${direction}${
+    rank ? `, ${rank}` : ""
+  } in ${report}, ${date}${own}.`;
 }
 
 /** Every result on a card by observation id, with the capability it sits in. */
@@ -219,6 +228,9 @@ export function McInspector(props: Props) {
       className="mc-inspector"
       data-mode="rail"
       aria-label="Selected result"
+      // The "Details of this result" link after a selected figure moves
+      // focus here; Close is then the next Tab.
+      tabIndex={-1}
     >
       <div className="mc-inspector-bar">
         <p className="mc-inspector-kicker">Selected result</p>

@@ -33,6 +33,13 @@
   margin-inline-start: var(--hang-lane, 64px);
   min-width: 0;
 }
+/* Their heads start at the same text edge, as At a glance and Sources do,
+   so the card keeps one heading column. The box stays at the gutter, like
+   the shell's own heads, and only the words move in. */
+:is(.mc-coverage-section, .mc-family-section, .mc-rate-section, .mc-scope)
+  > .mc-section-head {
+  padding-inline-start: var(--hang-lane, 64px);
+}
 .mc-coverage-section,
 .mc-family-section,
 .mc-rate-section,
@@ -243,14 +250,36 @@
   margin-top: 6px;
   font-size: 13px;
 }
+/* An inline-flex summary loses the native disclosure marker, so it draws
+   the same chevron as the cover's "All n configurations": pointing at the
+   words while closed, down once open. */
 .mc-dateline .mc-dl-table summary {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: 28px;
   color: var(--text);
   font-size: 14px;
   font-weight: 560;
   cursor: pointer;
+  list-style: none;
+}
+.mc-dateline .mc-dl-table summary::-webkit-details-marker {
+  display: none;
+}
+.mc-dateline .mc-dl-table summary::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+}
+.mc-dateline .mc-dl-table[open] summary::before {
+  rotate: 45deg;
+  /* Turned down, the corner's weight sits low: lift it to the words. */
+  translate: 0 -2px;
 }
 .mc-dateline .mc-dl-table table {
   width: 100%;
@@ -298,28 +327,6 @@
 .mc-dateline[data-variant="sources"] .mc-dl-order {
   color: var(--muted);
   text-align: start;
-}
-
-/* C1 on phones. Where the card stacks the numeral above its caption, the
-   caption's rule ran under the numeral while the dateline hung below the
-   caption: two lines where the structure is one. The count keeps its
-   caption; the one rule runs under both, and the dateline hangs from it,
-   as on cards without a numeral. These place the shell's cover parts, so
-   they are pinned together here with the rest of C1 until the shell's
-   own phone cover carries them. */
-@container mc (max-width: 667px) {
-  .mc .mc-cover[data-numeral] .mc-numeral-caption {
-    grid-row: base-start;
-  }
-  .mc .mc-cover[data-numeral] .mc-rule {
-    grid-row: line-start;
-    margin-top: 20px;
-  }
-  .mc .mc-cover[data-numeral] .mc-dateline-slot {
-    grid-column: text-start / text-end;
-    grid-row: line-start;
-    margin: 20px 0 0;
-  }
 }
 
 /* ---- 3. Sources staircase --------------------------------------------- */
@@ -1108,6 +1115,13 @@
   color: var(--muted);
   font-size: 14px;
   font-style: italic;
+}
+/* In the tier table the words sit among 13px figures: they take the
+   column's scale and stay muted, rather than standing out larger. */
+.mc-rate-section .mc-rate-tiers .mc-rate-none {
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
 }
 @media (max-width: 700px) {
   /* No hang lane on phones: the code leads its line. */

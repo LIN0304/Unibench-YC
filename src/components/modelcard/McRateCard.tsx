@@ -1,6 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import type { ModelCard, PricingTier } from "../../lib/modelCard.types";
+import type { FigureDestination } from "../../lib/journalFigures";
 import { formatDay } from "../../lib/modelCardLayout";
+import { hrefFor, inApp } from "../journal/FigureChip";
 import { ModelCardLink } from "./ModelCardLink";
 import "./mc-diagrams.css";
 
@@ -185,6 +187,11 @@ function Footer({ pricing, modelId }: { pricing: Pricing; modelId: string }) {
       pricing.verificationMethod.replace(/-/g, " "))
     : null;
   const freshness = pricing.freshness;
+  const live: FigureDestination = {
+    view: "live",
+    label: "Fetch & pricing",
+    params: { liveTab: "pricing", priceModel: modelId },
+  };
   return (
     <footer className="mc-rate-footer">
       {pricing.verifiedAt && (
@@ -221,13 +228,33 @@ function Footer({ pricing, modelId }: { pricing: Pricing; modelId: string }) {
             {" · "}
           </>
         )}
-        Baseline snapshot {formatDay(pricing.snapshotDate)} ·{" "}
-        <a
-          className="mc-rate-live"
-          href={`/dashboard?view=live&priceModel=${encodeURIComponent(modelId)}`}
-        >
-          live status in Fetch &amp; pricing
-        </a>
+        Baseline snapshot {formatDay(pricing.snapshotDate)}
+        {/* Live pricing lists only identities the ledger holds; for any
+            other, the link would open an empty list. */}
+        {pricing.state !== "not-in-ledger" && (
+          <>
+            {" · "}
+            <a
+              className="mc-rate-live"
+              href={hrefFor(live)}
+              onClick={(event) => {
+                // A plain click opens Live pricing in place, keeping the
+                // app and this card's model; a modified click keeps the
+                // real link for a new tab.
+                if (!inApp(event)) return;
+                event.preventDefault();
+                window.dispatchEvent(
+                  new CustomEvent<FigureDestination>(
+                    "unibench:open-destination",
+                    { detail: live },
+                  ),
+                );
+              }}
+            >
+              live status in Fetch &amp; pricing
+            </a>
+          </>
+        )}
       </p>
     </footer>
   );

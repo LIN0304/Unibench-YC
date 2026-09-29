@@ -149,6 +149,38 @@ const RAIL_MIN = 1180;
 const LANE_GAP = 24;
 
 /**
+ * An element's border box in viewport px as laid out, without any
+ * transform on the element itself. The figure is a scroll-reveal target:
+ * while it waits it is scaled about its centre, and a transform reaches
+ * no ResizeObserver, so a box read from getBoundingClientRect then would
+ * stay wrong. Its parent is left alone by the reveal, so the box is
+ * measured from the parent's box and the element's layout offsets.
+ */
+function layoutBox(el: HTMLElement) {
+  const parent = el.parentElement;
+  if (!parent) return el.getBoundingClientRect();
+  const outer = parent.getBoundingClientRect();
+  // Offsets count from the nearest positioned ancestor: the parent itself,
+  // or the one the parent shares with the element.
+  const left =
+    el.offsetParent === parent
+      ? outer.left + parent.clientLeft + el.offsetLeft
+      : outer.left + el.offsetLeft - parent.offsetLeft;
+  const top =
+    el.offsetParent === parent
+      ? outer.top + parent.clientTop + el.offsetTop
+      : outer.top + el.offsetTop - parent.offsetTop;
+  return {
+    left,
+    top,
+    right: left + el.offsetWidth,
+    bottom: top + el.offsetHeight,
+    width: el.offsetWidth,
+    height: el.offsetHeight,
+  };
+}
+
+/**
  * The rail lane for this figure, when the card is wide enough to have one
  * (≥1180). It is read from geometry, not from the shell's markup, so the
  * diagram meets the lane wherever the shell puts the family: the lane is
@@ -165,7 +197,7 @@ function railLane(figure: HTMLElement): RailLane | null {
   if (!probe || !root || probe.offsetWidth <= 0) return null;
   if (root.getBoundingClientRect().width < RAIL_MIN) return null;
   const body = figure.closest<HTMLElement>(".mc-body");
-  const own = figure.getBoundingClientRect();
+  const own = layoutBox(figure);
   const gap = body
     ? Math.round(parseFloat(getComputedStyle(body).columnGap) || 0)
     : LANE_GAP;
@@ -211,13 +243,19 @@ const PASS_LANE = 6;
  */
 function edgePaths(root: HTMLElement, layout: FamilyLayout): EdgePath[] {
   const origin = root.getBoundingClientRect();
+  // Client rects include the scroll reveal's zoom on the figure, which no
+  // ResizeObserver reports: divide it out, so the edges are drawn in the
+  // diagram's own untransformed pixels, the space the SVG is laid out in,
+  // and stay on their nodes whenever they were measured.
+  const kx = root.offsetWidth > 0 ? origin.width / root.offsetWidth || 1 : 1;
+  const ky = root.offsetHeight > 0 ? origin.height / root.offsetHeight || 1 : 1;
   const local = (r: DOMRect) => ({
-    left: r.left - origin.left,
-    right: r.right - origin.left,
-    top: r.top - origin.top,
-    bottom: r.bottom - origin.top,
-    mid: r.top - origin.top + r.height / 2,
-    height: r.height,
+    left: (r.left - origin.left) / kx,
+    right: (r.right - origin.left) / kx,
+    top: (r.top - origin.top) / ky,
+    bottom: (r.bottom - origin.top) / ky,
+    mid: (r.top - origin.top + r.height / 2) / ky,
+    height: r.height / ky,
   });
   const boxes = new Map<string, ReturnType<typeof local>>();
   for (const el of root.querySelectorAll<HTMLElement>(".mc-fnode"))
@@ -487,19 +525,26 @@ export function McFamily({ card }: { card: ModelCard }) {
             width - FRAME_PAD - (columns - 1) * (MIN_COLUMN + COLUMN_GAP),
           ),
         );
+  // Beside, the frame's columns share the figure less its left padding and
+  // the half of the last column gap that stays inside the frame's rule; the
+  // other half is the lane's own gap.
   const railed = Boolean(
     !layout.isolated &&
       width > 0 &&
       rail &&
       layout.railColumn !== null &&
       (rail.place === "beside"
-        ? fits(width - 2 * FRAME_PAD, columns - 1)
+        ? fits(width - FRAME_PAD - (COLUMN_GAP - rail.gap), columns - 1)
         : laneWidth >= MIN_LANE),
   );
+  // Where the card opens its rail lane, the family is drawn only with its
+  // right column in the lane (B7); if the lane cannot be made, the list
+  // shows, never a diagram that silently keeps every column in the frame.
+  const breaks = Boolean(rail) && layout.railColumn !== null;
   const drawn =
     !layout.isolated &&
     width > 0 &&
-    (railed || fits(width - 2 * FRAME_PAD, columns));
+    (breaks ? railed : fits(width - 2 * FRAME_PAD, columns));
 
   // Whether the rail lane is open, and how wide, is read from the card's
   // own geometry and tokens, so the diagram meets the lane exactly wherever
@@ -518,14 +563,21 @@ export function McFamily({ card }: { card: ModelCard }) {
       );
     };
     read();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(read);
-    observer.observe(figure);
-    return () => observer.disconnect();
+    // A reveal's end changes no size, so no ResizeObserver hears of it:
+    // read the lane again then, as the figure finally stands.
+    figure.addEventListener("animationend", read);
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read);
+    observer?.observe(figure);
+    return () => {
+      observer?.disconnect();
+      figure.removeEventListener("animationend", read);
+    };
   }, []);
 
   useLayoutEffect(() => {
     const root = diagramRef.current;
+    const figure = figureRef.current;
     if (!drawn || !root) {
       setPaths([]);
       return;
@@ -535,8 +587,13 @@ export function McFamily({ card }: { card: ModelCard }) {
     const observer =
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(draw);
     observer?.observe(root);
+    // The figure's own reveal (and any inside it) ends without a resize.
+    figure?.addEventListener("animationend", draw);
     document.fonts?.ready.then(draw).catch(() => undefined);
-    return () => observer?.disconnect();
+    return () => {
+      observer?.disconnect();
+      figure?.removeEventListener("animationend", draw);
+    };
   }, [drawn, layout, rail]);
 
   const nameById = new Map(nodes.map((n) => [n.id, n.name]));

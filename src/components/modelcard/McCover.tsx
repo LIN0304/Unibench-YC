@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, MouseEvent, ReactNode, RefObject } from "react";
+import { useRef } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type {
   CardRole,
@@ -8,9 +8,9 @@ import type {
 } from "../../lib/modelCard.types";
 import { cardDate } from "../../lib/modelCard";
 import { longestSegment } from "../../lib/identityName";
-import { useCountUp, useSlidingIndicator } from "../../lib/motion";
+import { useSlidingIndicator } from "../../lib/motion";
 import { CompanyMark } from "../CompanyMark";
-import { inApp } from "../journal/FigureChip";
+import { CountValue } from "../CountValue";
 import { McDateline } from "./McDateline";
 import { ModelCardLink } from "./ModelCardLink";
 import { plural, scrollToElement } from "./McInspector";
@@ -64,22 +64,12 @@ const configurationLabel = (node: FamilyNode, rootName: string) =>
     : node.name;
 
 function Switcher({ card }: { card: ModelCard }) {
-  const navRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const nodes = configurations(card);
   const currentId = card.identity.id;
-  // ModelCardLink has no way to say "this page", so the current entry's
-  // link is marked here, before the indicator below looks for it. Every
-  // other entry loses the mark: the switcher stays mounted from card to card.
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    for (const link of nav.querySelectorAll<HTMLAnchorElement>("a.mc-switch")) {
-      if (link.closest<HTMLElement>(".mc-switch-item")?.dataset.current)
-        link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    }
-  }, [currentId]);
+  // The current entry's link carries aria-current="page" (ModelCardLink's
+  // `current`), which is what the sliding indicator looks for; the
+  // switcher stays mounted from card to card, so it re-places on each id.
   useSlidingIndicator(listRef, 'a[aria-current="page"]', currentId);
   if (nodes.length < 2) return null;
   const rootName = nodes[0].name;
@@ -90,25 +80,23 @@ function Switcher({ card }: { card: ModelCard }) {
       ? nodes.slice(0, SWITCHER_VISIBLE)
       : [...nodes.slice(0, SWITCHER_VISIBLE - 1), nodes[at]];
   const rest = nodes.filter((node) => !visible.includes(node));
-  // A plain click on the page's own entry stays put (it would only close
-  // the selected result); a modified click still opens it in a new tab.
-  const stay = (event: MouseEvent) => {
-    if (!inApp(event)) return;
-    event.preventDefault();
-    event.stopPropagation();
-  };
   // Each link shows its own count ("Codex 2"); its accessible name stays
   // "<Name> model card" and the count follows it as its own words. No
   // shared name here: the switcher itself persists from card to card
-  // (view-transition-name mc-switcher) while the rest crossfades.
+  // (view-transition-name mc-switcher) while the rest crossfades. A plain
+  // click on the page's own entry stays put (ModelCardLink's `current`); a
+  // modified click still opens it in a new tab.
   const item = (node: FamilyNode) => (
     <li
       key={node.id}
       className="mc-switch-item"
       data-current={node.current || undefined}
-      onClickCapture={node.current ? stay : undefined}
     >
-      <ModelCardLink modelId={node.id} className="mc-switch">
+      <ModelCardLink
+        modelId={node.id}
+        className="mc-switch"
+        current={node.current}
+      >
         <span className="mc-switch-name" aria-hidden="true">
           {configurationLabel(node, rootName)}
         </span>
@@ -123,7 +111,7 @@ function Switcher({ card }: { card: ModelCard }) {
     </li>
   );
   return (
-    <nav ref={navRef} className="mc-switcher" aria-label="Configurations">
+    <nav className="mc-switcher" aria-label="Configurations">
       <p className="mc-switcher-title">
         {nodes.length} configurations, released together · each keeps its own
         results
@@ -215,39 +203,6 @@ function coverageFacts(card: ModelCard, { reports = true } = {}) {
 }
 
 /**
- * The count of numeric results at display size. It is the shared count-up
- * (useCountUp, the hook behind CountValue, with CountValue's markup), run
- * over the distance above the floor, so the figure on screen travels from
- * 10 to the count and never shows a single digit. It counts once, and on a
- * change travels from the figure shown; under reduced motion it is the
- * final count from the first paint. Assistive technology reads the exact
- * count only.
- */
-function Numeral({ value }: { value: number }) {
-  const target = Math.max(0, value - NUMERAL_FLOOR);
-  const [ref, counted] = useCountUp(target);
-  // Once the count has landed it stays. Under load the hook's fallback can
-  // show the final count before its first count-up starts from the floor;
-  // a count that has arrived never runs backwards.
-  const [landed, setLanded] = useState<number | null>(null);
-  if (counted === target && landed !== target) setLanded(target);
-  const above = landed === target ? target : counted;
-  const shown = Math.min(value, above + NUMERAL_FLOOR);
-  return (
-    <strong
-      className="mc-numeral"
-      data-count={shown === value ? "settled" : "counting"}
-      ref={(node: HTMLElement | null) => {
-        ref.current = node;
-      }}
-    >
-      <span aria-hidden="true">{shown.toLocaleString("en")}</span>
-      <span className="sr-only">{value.toLocaleString("en")}</span>
-    </strong>
-  );
-}
-
-/**
  * A report number in the cover's small print. It jumps to that report under
  * Sources without writing a fragment into the URL, which the app owns.
  */
@@ -305,11 +260,23 @@ function CoverageWords({ card }: { card: ModelCard }) {
     const retrieved = card.sources.filter(
       (s) => s.status === "retrieved-no-scores",
     );
+    // The ledger's own state, never "priced" for a rate nobody published;
+    // the rate card further down says the same thing at length.
+    const ledger = {
+      verified: "Priced in the ledger",
+      "not-published":
+        "In the pricing ledger, but the provider has not published a rate",
+      unavailable: "In the pricing ledger without an official rate",
+      "not-in-ledger": "Not in the pricing ledger",
+    }[card.pricing.state];
+    // A report retrieved for this model does include it; it just prints no
+    // score, so the claim is about results, not about being mentioned.
+    const reports = retrieved.length
+      ? "no report in this snapshot publishes results for it"
+      : "no report in this snapshot includes it";
     caption = (
       <>
-        {card.pricing.state === "not-in-ledger"
-          ? "No report in this snapshot includes it."
-          : "Priced in the ledger; no report in this snapshot includes it."}
+        {ledger}; {reports}.
         {retrieved.map((s) => (
           <span key={s.number}>
             {" "}
@@ -413,7 +380,17 @@ export function McCover({
       </h1>
       {numeral && (
         <p className="mc-numeral-block">
-          <Numeral value={card.coverage.numeric} />
+          {/* The shared count-up, from the floor: the figure on screen
+              travels from 10 to the count and never shows a single digit.
+              It counts once, travels from the figure shown when the card
+              changes, and is the final count from the first paint under
+              reduced motion. Assistive technology reads the exact count. */}
+          <CountValue
+            as="strong"
+            className="mc-numeral"
+            value={card.coverage.numeric}
+            from={NUMERAL_FLOOR}
+          />
         </p>
       )}
       <span className="mc-rule" aria-hidden="true" />
