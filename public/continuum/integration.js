@@ -1114,23 +1114,42 @@
 
   // Arrivals: counts run up and groups settle in sequence.
   const format = new Intl.NumberFormat("en");
+  // A figure counts up once, the first time its chapter arrives; coming back
+  // shows the number as it stands instead of restarting it. It counts from 10
+  // (never a lone "0" at display size), and while it moves the moving figure
+  // is hidden from assistive technology, which reads a copy of the exact value.
+  const counted = new WeakSet();
   function countUp(element) {
-    if (element.pjCounting) return;
+    if (element.pjCounting || counted.has(element)) return;
     const target = element.textContent.trim();
     const value = Number(target.replace(/,/g, ""));
     if (!/^[\d,]+$/.test(target) || !Number.isFinite(value) || value < 2) return;
+    counted.add(element);
     element.pjCounting = true;
+    const from = Math.min(10, value);
+    const exact = document.createElement("span");
+    exact.className = "sr-only pj-count-exact";
+    exact.textContent = target;
+    element.setAttribute("aria-hidden", "true");
+    element.after(exact);
+    // Start at once, so the exact value never shows again before the count.
+    element.textContent = format.format(from);
+    const done = () => {
+      element.pjCounting = false;
+      element.removeAttribute("aria-hidden");
+      exact.remove();
+    };
     const start = performance.now(), duration = 900;
-    let written = null;
+    let written = element.textContent;
     const step = (now) => {
       // Another writer owns the element now; leave its value alone.
-      if (written !== null && element.textContent !== written) { element.pjCounting = false; return; }
+      if (element.textContent !== written) return done();
       // A frame can be stamped before the count began; hold it at the start.
       const t = Math.max(0, Math.min(1, (now - start) / duration));
-      written = t < 1 ? format.format(Math.round(value * (1 - (1 - t) ** 3))) : target;
+      written = t < 1 ? format.format(Math.round(from + (value - from) * (1 - (1 - t) ** 3))) : target;
       element.textContent = written;
       if (t < 1) requestAnimationFrame(step);
-      else element.pjCounting = false;
+      else done();
     };
     requestAnimationFrame(step);
   }

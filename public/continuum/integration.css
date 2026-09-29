@@ -3079,6 +3079,16 @@ body.cinematic:not(.read-mode) .section-heading h2 {
   display: inline-block;
   animation: mp-nudge 2.4s ease-in-out infinite;
 }
+/* The hero's loops (the glow, the nudge, the radar sweep and its pings) serve
+   the landing only. While another chapter is read they pause, so nothing
+   loops unseen; returning picks them up where they stopped. */
+body:not([data-pulse-chapter="0"]) .hero::before,
+body:not([data-pulse-chapter="0"]) .hero :is(.text-link span, .pj-radar-sweep),
+body:not([data-pulse-chapter="0"]) .hero .reactor-node::after {
+  /* The radar's own rules restate the animation shorthand, which resets the
+     play state; pausing is all this does, so it may outrank them. */
+  animation-play-state: paused !important;
+}
 @keyframes mp-nudge {
   0%, 60%, 100% {
     translate: 0 0;
