@@ -4,7 +4,7 @@
  * 2. One application shell for every workspace
  * 3. Component fixes (clipping, overflow affordances, noise)
  * 4. Interaction states (hover, press, focus)
- * 5. Motion (view enter, scroll reveal, view transitions, ambient)
+ * 5. Motion (scroll reveal, view transitions)
  * 6. Reduced motion
  */
 
@@ -37,7 +37,23 @@
      cohort, spines between rows and the zero tick of a true zero. */
   --page-gutter: 32px;
   --hang-lane: 64px;
-  --cross: clamp(16px, 2vw, 36px);
+  /* How far a claim crosses a seam: kickers and poster names by --cross (the
+     Model Card's --mc-cross), figure numerals and section-size names by
+     --cross-figure (0.34em of the crossing text's own size), label-size
+     kickers, legend chips and 15px plate names by --cross-label. Display
+     sizes carry the Model Card's --mc-type-* values. No view writes a
+     literal crossing depth or display size. */
+  --cross: clamp(18px, 2.4cqi, 40px);
+  --cross-figure: 0.34em;
+  --cross-label: 10px;
+  --type-poster: clamp(2.75rem, 9cqi, 9rem);
+  --type-kicker: clamp(2rem, 5.2cqi, 5.5rem);
+  --type-figure: clamp(2rem, 3.6cqi, 3.5rem);
+  --type-section: clamp(1.375rem, 2.2cqi, 2rem);
+  /* An informative hairline (a dash that means something, a ring, a
+     lineage mark): at least 3.73:1 on #12151c, #0e1016 and #0b0d12.
+     --line-strong stays decoration only. */
+  --line-mark: #6a7180;
   --topbar-h: 62px;
   --ev-ghost: color-mix(in srgb, var(--muted) 60%, transparent);
   --ev-spine: color-mix(in srgb, var(--text) 14%, transparent);
@@ -68,6 +84,8 @@
   }
 }
 [data-theme="light"] {
+  /* At least 3.66:1 on #fff, 3.21:1 on #eef0f4 and 3.36:1 on #f4f5f8. */
+  --line-mark: #7f8694;
   --ev-ghost: color-mix(in srgb, var(--muted) 72%, transparent);
   --ev-spine: color-mix(in srgb, var(--text) 18%, transparent);
   --ev-spine-strong: color-mix(in srgb, var(--text) 38%, transparent);
@@ -79,11 +97,6 @@
 }
 .design-v2.model-shell .models-page[data-workspace="model"] {
   max-width: none;
-}
-/* The card's poster name arrives with its own wipe; the shell's title-in
-   would reflow it. */
-.main-content[data-workspace="model"].view-enter .page-title {
-  animation: none;
 }
 /* Model names are words, not figures: tabular spacing turned "GPT-6" into
    "GPT - 6". */
@@ -161,27 +174,10 @@ html {
   backdrop-filter: saturate(1.4) blur(10px);
   -webkit-backdrop-filter: saturate(1.4) blur(10px);
 }
+/* The status dot is still: the catalog is a dated snapshot, and a view that
+   is live says so in words. */
 .design-v2 .status-dot {
   position: relative;
-}
-.status-pill .status-dot::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  border: 1px solid var(--accent);
-  animation: status-ping 2.6s var(--ease-out) infinite;
-}
-@keyframes status-ping {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.8;
-  }
-  70%,
-  100% {
-    transform: scale(1.9);
-    opacity: 0;
-  }
 }
 
 /* 3. Component fixes ---------------------------------------------------- */
@@ -203,6 +199,32 @@ html {
 .view-tabs.is-scrolled-end {
   mask-image: none;
 }
+/* The shared edge fade for any other horizontal scroller: the right edge
+   fades while there is more to see, the left edge once the reader has
+   scrolled past the start (useScrollEdgeFades keeps both classes current). */
+.edge-fade-x {
+  --fade: 24px;
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+.edge-fade-x.is-scrolled-start {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+.edge-fade-x.is-scrolled-end {
+  mask-image: none;
+}
+.edge-fade-x.is-scrolled-start.is-scrolled-end {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+}
 .provider-filter-rail {
   scrollbar-width: none;
   scroll-snap-type: x proximity;
@@ -210,10 +232,6 @@ html {
 }
 .provider-filter-rail > button {
   scroll-snap-align: start;
-}
-/* The voxel chart can scale down a little before it needs to scroll. */
-.strata-svg {
-  min-width: 940px;
 }
 /* Publication notes were clamped in a hidden 110px scroll box and appeared
    to stop mid-sentence. Let them flow. */
@@ -324,17 +342,6 @@ html {
   background: var(--surface-hover);
 }
 
-/* Strata columns rise slightly on hover. */
-.strata-column {
-  transition:
-    transform var(--dur-base) var(--ease-spring),
-    opacity var(--dur-base) ease;
-  transform-box: fill-box;
-}
-.strata-column:hover {
-  transform: translateY(-4px);
-}
-
 /* Segmented controls / tabs: a smooth active state. */
 .design-v2 [aria-pressed="true"],
 .design-v2 [aria-selected="true"] {
@@ -374,27 +381,15 @@ html {
 
 /* 5. Motion ------------------------------------------------------------- */
 
-/* Entering a workspace: header, then sections, cascade in. */
-.main-content.view-enter > * {
-  animation: section-in var(--dur-slow) var(--ease-out) backwards;
-}
-.main-content.view-enter > :nth-child(1) {
-  animation-delay: 0ms;
-}
-.main-content.view-enter > :nth-child(2) {
-  animation-delay: 60ms;
-}
-.main-content.view-enter > :nth-child(3) {
-  animation-delay: 120ms;
-}
-.main-content.view-enter > :nth-child(4) {
-  animation-delay: 180ms;
-}
-.main-content.view-enter > :nth-child(n + 5) {
-  animation-delay: 240ms;
-}
-.main-content.view-enter .page-title {
-  animation: title-in 700ms var(--ease-out) backwards;
+/* The view transition below is the page's one arrival; blocks below the
+   fold and blocks nested in a page's sections arrive through the scroll
+   choreography (motion.css). section-in stays for .reveal-in's fallback. */
+/* Model scores' workspace carries a fade-in of its own (models.css) that the
+   shell's old section cascade used to override. Left alone it would be a
+   second page arrival under the view transition, and its "both" fill would
+   hold a transform on the workspace for as long as the page is open. */
+.design-v2.app-shell .main-content > .model-workspace {
+  animation: none;
 }
 @keyframes section-in {
   from {
@@ -402,53 +397,11 @@ html {
     transform: translateY(12px);
   }
 }
-@keyframes title-in {
-  from {
-    opacity: 0;
-    letter-spacing: 0.01em;
-    filter: blur(6px);
-  }
-}
-/* Each new place replays the entrance: App.tsx flips main's data-enter, and
-   these twins give the same motion a new name, which restarts it at the
-   next style update without forcing the page to lay out again. The card
-   keeps its own title motion (see above). */
-.main-content.view-enter[data-enter="b"] > * {
-  animation-name: section-in-again;
-}
-.main-content.view-enter[data-enter="b"]:not([data-workspace="model"])
-  .page-title {
-  animation-name: title-in-again;
-}
-@keyframes section-in-again {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-@keyframes title-in-again {
-  from {
-    opacity: 0;
-    letter-spacing: 0.01em;
-    filter: blur(6px);
-  }
-}
 
-/* Stat tiles stagger on first paint. */
-.stats-strip > * {
-  animation: section-in var(--dur-slow) var(--ease-out) backwards;
-}
-.stats-strip > :nth-child(2) {
-  animation-delay: 70ms;
-}
-.stats-strip > :nth-child(3) {
-  animation-delay: 140ms;
-}
-.stats-strip > :nth-child(4) {
-  animation-delay: 210ms;
-}
-.stats-strip > :nth-child(5) {
-  animation-delay: 280ms;
+/* A scope count that changes after its first arrival swaps in place
+   (CountValue changes="swap") instead of counting again. */
+.count-swap {
+  animation: mo-fade var(--motion-disclose) var(--ease-standard) backwards;
 }
 
 /* Scroll reveal (classes set by useScrollReveal). Waiting to scroll in is
@@ -558,26 +511,6 @@ html {
   animation: none;
 }
 
-/* Strata voxels: the selected column shimmers once. */
-.strata-column.is-selected .strata-voxels {
-  animation: voxel-pulse 900ms var(--ease-out);
-}
-@keyframes voxel-pulse {
-  30% {
-    filter: brightness(1.45);
-  }
-}
-
-/* Mission graph running step: a soft travelling glow. */
-.dag-node.running {
-  animation: node-glow 1.6s ease-in-out infinite;
-}
-@keyframes node-glow {
-  50% {
-    box-shadow: 0 0 0 4px var(--accent-glow);
-  }
-}
-
 /* 6. Reduced motion -----------------------------------------------------
    The system preference and the dashboard's Motion switch
    (<html data-motion="reduced">) are equivalent. Switching mid-page must
@@ -601,18 +534,6 @@ html {
 :root[data-motion="reduced"]::view-transition-new(*),
 :root[data-motion="reduced"]::view-transition-group(*) {
   animation: none !important;
-}
-
-/* Mission graph: dependencies carrying work show flowing dashes. The
-   travelling packet (monitor.css) keeps its own single-dash pattern. */
-.dag-edge.running > path:not(.dag-packet) {
-  stroke-dasharray: 5 5;
-  animation: dash-flow 700ms linear infinite;
-}
-@keyframes dash-flow {
-  to {
-    stroke-dashoffset: -10;
-  }
 }
 
 /* Mobile drawer: slides in over its backdrop. */

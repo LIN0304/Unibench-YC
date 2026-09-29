@@ -50,17 +50,23 @@ const LABEL_GAP_EM = 0.75;
  * `placement` says which side of the frame it sits on; `compact` is the
  * inline head printed above a row whose scale breaks from the row above.
  * It repeats what every row already says in its name, so it is aria-hidden.
+ * `words` replaces the unit-and-direction line for a count head: a count of
+ * records has no better direction, so it says what it counts instead
+ * ("distinct catalog records · a count, not a ranking"). `data-scale-max`
+ * exposes the scale's last tick, so a test can check it contains its data.
  */
 export function DimensionHead({
   scale,
   placement = "above",
   compact = false,
   className,
+  words,
 }: {
   scale: ScaleSpec;
   placement?: "above" | "below";
   compact?: boolean;
   className?: string;
+  words?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const tickKey = scale.ticks.join(",");
@@ -112,11 +118,12 @@ export function DimensionHead({
       className={["ev-head", className].filter(Boolean).join(" ")}
       data-placement={placement}
       data-kind={scale.kind}
-      data-direction={scale.direction}
+      data-direction={words !== undefined ? "count" : scale.direction}
       data-compact={compact || undefined}
+      data-scale-max={scale.max}
       aria-hidden="true"
     >
-      <span className="ev-head-words">{scaleWords(scale)}</span>
+      <span className="ev-head-words">{words ?? scaleWords(scale)}</span>
       <span className="ev-head-scale">
         {scale.ticks.map((tick) => {
           const x = at(scale, tick);

@@ -33,6 +33,8 @@ type Props = {
   onClose: () => void;
   onLeaf: (id: string) => void;
   onRelease: (name: string) => void;
+  /** Opens one report's cohort for this record in Model scores. */
+  onOpenScores?: (sourceId: string, benchmarkId: string) => void;
 };
 export function Inspector({
   item: b,

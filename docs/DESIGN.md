@@ -6,7 +6,7 @@ UniBench is an evidence workspace for exploring benchmark capabilities and compa
 
 The interface should feel like a premium analytical product: clear navigation, a shared comparison scale, readable evidence and direct drilldown. Every page answers one question first and keeps the exact records one click away.
 
-Amber identifies the current place, the current selection and the primary action. It never marks the top of a ranking or fills bulk bars. Provider colours identify model organizations. Capability colours identify ontology domains. None of these colours implies independent validation or model quality.
+Amber identifies the current place, the current selection and the primary action. It never marks the top of a ranking or fills bulk bars. Provider colours identify model organizations. Capability colours identify ontology domains. Every view draws a domain in its one colour from the ontology, through the same light-theme mix as provider ink. No domain ink sits in amber's hue family: multimodal is green and creation is orchid. Informative hairlines use `--line-mark`; `--line-strong` is decoration. Cautions, stale and unreachable states are words (with a warning glyph where a state is stale), never amber-like ink. None of these colours implies independent validation or model quality.
 
 The benchmark catalog and the model score collection keep separate meanings. A report mentioning a benchmark is coverage evidence; a numeric result is a score observation with its own model identity, protocol, unit, conditions and source.
 
@@ -27,7 +27,7 @@ Browser tabs name the page first: *Overview — UniBench*, *Journal — UniBench
 
 ## The signature motif: evidence cells
 
-The recurring shape is the **evidence cell** — a small rounded square that stands for one real record. Filled cells are numeric results; hollow cells are values a report explicitly leaves missing. The motif appears wherever it can stay truthful:
+The recurring shape is the **evidence cell** — a small rounded square that stands for one real record. Filled cells are numeric results; hollow cells are values a report explicitly leaves missing. Report-only catalog records are hatched, never hollow; a report with no crosswalk rows is written in words from its own record ('No benchmark table on the retrieved page'), never drawn. Article covers are typographic: only real records are drawn as cells. The motif appears wherever it can stay truthful:
 
 - The Overview's numeric-results card shows the numeric share of all score cells.
 - Every report digest cover is its report: one square per score cell, rows for models, columns for evaluations, coloured by provider.
@@ -122,6 +122,8 @@ Benchmark displays may break their frame, but only in two ways, plus one continu
 
 **C. One continuous structure.** The cover's rule becomes the model's dateline and bleeds to the page edge; the same slots return at Sources.
 
+The dashboard's other workspaces use the same families and nothing new: count numerals that pierce a figure's top rule (the catalog map, the evidence status field, the coverage scope); plate names over a table rule (compared records, the review dossier, the Frontier dateline, the Journal lead, short mission goals); the map's selection plate over the frame's bottom seam; label lanes outside the Observatory field; count heads that say "a count, not a ranking" and always contain their data; the map's selection edges to a record's other capabilities; the release datelines of the Journal and of Report coverage; the timeline's replay dateline; the monitor's run ledger; and the strata's single Undated label. Crossings are `--cross`, `--cross-figure` and `--cross-label`; display sizes are the four `--type-*` tokens.
+
 Every break obeys three laws:
 
 1. **Crop only what carries no information.** Only band tints may be cut by the clip edge.
@@ -165,22 +167,24 @@ The scale uses 15px body text, a 14px floor for controls and a 12px floor for an
 
 ## Shape and depth
 
-Cards and panels use a 16px radius, controls 10px and chips a full pill. Surfaces separate by one-pixel borders and a soft shadow rather than heavy fills. Hover lifts cards by two or three pixels and warms their border towards amber. The Model Card is flatter still: hairline frames, square band edges, no drop shadows and no hover lifts. Its inspector's planes separate by a 12px offset, not by shadow.
+Cards and panels use a 16px radius, controls 10px and chips a full pill. Surfaces separate by one-pixel borders and a soft shadow rather than heavy fills. Hover strengthens a card's hairline border. Cards in the catalog views, the Journal, the Frontier lab, Benchmark intelligence and Fetch & pricing do not lift; neither does the Model Card. The Model Card is flatter still: hairline frames, square band edges, no drop shadows and no hover lifts. Its inspector's planes separate by a 12px offset, not by shadow.
 
 ## Motion
 
-Motion explains a change. Few things loop: the small status pulse and, on Frontier Pulse's opening field, a slow glow, the scroll cue's nudge and the release radar's sweep; the workflow's stage in hand also beats while a simulation runs. All of them stop with reduced motion and with the story's own motion setting.
+Motion explains a change. Only one thing in the workspaces turns by itself: the Observatory's atlas, until the reader points at it, focuses it or pauses it. Progress indicators run only while a fetch is running. The status dot in the top bar is still. Frontier Pulse keeps its own few loops (its opening field's slow glow, the scroll cue's nudge, the release radar's sweep and, while a simulation runs, the workflow's stage in hand); they stop with reduced motion and with the story's own motion setting.
 
 | Moment                      | Treatment                                                               |
 | --------------------------- | ----------------------------------------------------------------------- |
-| Changing workspace          | The page travels the way the rail runs: moving further down lifts the old page away and raises the new one 16px from below, returning reverses it, and the page title wipes in. One amber indicator glides down the rail to the new workspace. Header and sections cascade in |
-| Scrolling to a section      | Each kind of block arrives once, in its own way: metric cards lift, section headings wipe up, paired columns slide in from their own side, charts and figures come into focus, card grids cascade and panels rise. Charts start drawing only when revealed |
+| Changing workspace          | The page travels the way the rail runs: moving further down lifts the old page away and raises the new one 16px from below, returning reverses it, and the page title wipes in. One amber indicator glides down the rail to the new workspace. The view transition is the page's only arrival; nothing blurs or re-spaces its letters |
+| Scrolling to a section      | Each kind of block arrives once, in its own way: metric cards lift, section headings wipe up, paired columns slide in from their own side, charts and figures fade in, card grids cascade and panels rise. Charts start drawing only when revealed |
 | Scrolling a page            | A 2px line under the top bar tracks the page, and the page header recedes as the page moves on |
 | Headline numbers            | Count up once when first visible                                        |
 | Switching an evaluation     | Bars resize in place and rows glide to their new rank (FLIP)            |
-| Bars, columns and meters    | Grow from their baseline with a short stagger; bars glide when their values change |
-| Diagrams                    | Protocol and ontology steps arrive in sequence with their connectors; agent-plan edges draw and queued nodes pop in |
-| Reading an article          | A progress bar tracks the article; the contents highlight the section; list items step in |
+| Bars, columns and meters    | Grow together from their baseline, once, when their block arrives; a bar whose value changes glides on the standard ease |
+| Diagrams                    | Diagrams arrive whole, in one fade. A connector draws only to show a relationship the reader selected: a record's other capabilities on the map, or a mission step's lineage. The agent plan draws once per plan and never redraws when a step changes state |
+| Replaying reports           | Strata and the timeline step one report at a time, every 700ms; with Reduce motion only the steppers remain |
+| A record on a phone or tablet | A selection made by tapping opens the record as a side sheet on tablets and a bottom sheet on phones; closing it keeps the selection |
+| Reading an article          | A progress bar tracks the article; the contents highlight the section |
 | Hovering a live figure      | Its evidence card rises 4px into place; touch devices open the target directly |
 | Pulse studio's chapter guide | Notes arrive from the side the reader is moving towards; figures count up over drawn meters; an action confirms with a check |
 | Frontier Pulse's release radar | A sweep circles the newest releases every eight seconds and each one pings as it passes; the beam turns the short way to the release named, and a new selection locks on with a ring |
@@ -190,6 +194,7 @@ Motion explains a change. Few things loop: the small status pulse and, on Fronti
 | Arriving on a Model Card    | The name wipes in, the count of numeric results counts up once from 10, chapter kickers wipe, and each chapter's bars grow together from their baseline as the chapter arrives |
 | Selecting a result on a card | The previous promotion retires, the row grows into its cohort chart, then the peer labels fade in; the source stub draws; the rail crossfades or the sheet slides in |
 | Dialogs, drawer and toasts  | Short opacity and translation entrances                                 |
+| Exits                       | Everything that leaves finishes on a timer, so with Reduce motion it is simply gone |
 
 Timing follows what a motion means, using the Taste motion playbook's layers (the values are this product's choices, not measurements of any reference): `--motion-ack` 110ms acknowledges an input, `--motion-disclose` 200ms reveals something local, `--motion-continuity` 340ms keeps a larger change trackable, and `--motion-settle` 560ms settles decoration. `--ease-standard` never overshoots and is used for anything that moves a value or a selection; the overshooting `--ease-spring` is kept for marks that carry no value, since a bar or meter that overshoots shows a value that never existed. Other durations sit between 140ms and 1,000ms on a shared `cubic-bezier(0.22, 1, 0.36, 1)` ease. Arrival motion uses clip paths and the individual `translate` and `scale` properties, never width or height, so layout sizes stay true while it plays. Blocks holding a slider only fade in and wait in place, so a handle never moves under the pointer. `prefers-reduced-motion` removes transitions, animations, view transitions and count-ups; nothing is marked to wait, and content is never hidden waiting for an animation that will not run. The top bar's **Reduce motion** switch does exactly the same for this browser: it is stored locally, applies before the first frame (`<html data-motion="reduced">`), releases anything still waiting when switched mid-page, and stops script-driven motion (canvases, 3D stages, replays) through the same `reducedMotionQuery()` the components use instead of reading the media query directly. It can only reduce motion: when the system already asks for less, the switch shows as pressed and cannot be turned off.
 

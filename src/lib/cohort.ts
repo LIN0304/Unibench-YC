@@ -329,6 +329,36 @@ export function scaleFor(
   );
 }
 
+/**
+ * A zero-based count scale whose last tick is at least maxCount. Integer steps of 1, 2 or 5 × 10^k.
+ *
+ * For counts of records, reports or cells, never values. Its last tick
+ * always contains the largest count, so a bar never clamps at the scale's
+ * end, and every tick is a whole number: a 2.5 step would print fractional
+ * records. At most six ticks (the step is at least a fifth of the top).
+ */
+export function countScale(maxCount: number): ScaleSpec {
+  const top = Math.max(1, Math.ceil(maxCount));
+  const raw = top / 5;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step =
+    [1, 2, 5, 10]
+      .map((m) => m * power)
+      .find((s) => s >= raw && Number.isInteger(s) && s >= 1) ?? 1;
+  const max = Math.ceil(top / step) * step;
+  const ticks = Array.from({ length: max / step + 1 }, (_, i) => i * step);
+  return {
+    kind: "zero",
+    min: 0,
+    max,
+    ticks,
+    unit: "",
+    direction: "higher",
+    key: `count:0:${max}`,
+    caption: "",
+  };
+}
+
 /** Where a value sits on a scale, 0…1, clamped. */
 export function positionOn(scale: ScaleSpec, value: number): number {
   const span = scale.max - scale.min;

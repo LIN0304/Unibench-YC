@@ -155,6 +155,17 @@ export function motionToken(name: string, fallback: string) {
   return value || fallback;
 }
 
+/**
+ * A duration token in milliseconds, for timers that end an exit (a sheet
+ * closing, a mark retiring, a tray leaving). Under reduced motion the kill
+ * rules remove every animation and transition, so their end events never
+ * fire; the exit must finish on a timer instead, and that timer is 0.
+ */
+export function motionMs(token: string, fallback: number): number {
+  if (prefersReducedMotion()) return 0;
+  return parseFloat(motionToken(token, fallback + "ms"));
+}
+
 /* ---- View transitions ------------------------------------------------- */
 type TransitionDocument = Document & {
   startViewTransition?: (update: () => void) => {
@@ -322,9 +333,11 @@ export type Reveal =
 
 /**
  * Scroll choreography, first match wins: figures lift, headings wipe up,
- * paired columns slide in from their own side, covers and diagrams settle,
- * collections cascade and everything else rises. Blocks holding a slider
- * only fade. Frontier lab runs its own section reveals and is left to them.
+ * paired columns slide in from their own side, a few covers settle, figures
+ * fade, collections cascade and everything else rises. Blocks holding a
+ * slider only fade. Frontier lab runs its own section reveals and is left to
+ * them. A figure inside a block that is itself registered arrives with that
+ * block, never on its own (see useScrollReveal).
  */
 export const CHOREOGRAPHY: [selector: string, reveal: Reveal][] = [
   [
@@ -332,7 +345,7 @@ export const CHOREOGRAPHY: [selector: string, reveal: Reveal][] = [
     "lift",
   ],
   [
-    ".live-section-heading, .jr-section-head, .model-directory-heading, .strata-header, .comparison-heading, .release-chart-panel > .panel-header, .ov-card-head, .jr-masthead, .jr-prose > h2, .jr-roundup h2, .jr-more > h2, .mc-kicker, .mc-section-head",
+    ".live-section-heading, .jr-section-head, .model-directory-heading, .strata-header, .comparison-heading, .release-heading, .release-chart-panel > .panel-header, .ov-card-head, .jr-masthead, .jr-prose > h2, .jr-roundup h2, .jr-more > h2, .mc-kicker, .mc-section-head",
     "wipe",
   ],
   [
@@ -343,12 +356,14 @@ export const CHOREOGRAPHY: [selector: string, reveal: Reveal][] = [
     ".ov-row > :last-child, .evidence-two-col > :last-child, .strata-workspace > :last-child, .rv-layout > :last-child, .observatory-layout > :last-child",
     "right",
   ],
+  [".obs-instrument, .comparison-empty, .mc-coverage, .mc-family", "zoom"],
+  // Figures arrive whole, in one fade; their bars grow while it plays.
   [
-    ".jr-featured-art, .jr-banner, .jr-table, .obs-instrument, .protocol-flow, .ontology-diagram, .comparison-empty, .live-connection, .mc-coverage, .mc-family",
-    "zoom",
+    ".ev-status-field, .ref-ruler, .rate-ladder, .source-health, .jr-matrix, .release-dateline:not(.jr-featured *)",
+    "fade",
   ],
   [
-    ".jr-grid > li, .jr-steps > li, .jr-desk-list > li, .jr-releases > li, .ov-journal-grid > li, .ov-shortcuts > *, .model-directory-grid > *, .ontology-domain-grid > *, .facet-grid > *, .sources-grid > *, .release-selector > *, .release-bars > *, .release-source-cards > *, .live-price-list > *, .prose-panel > details, .rv-records > *",
+    ".jr-grid > li, .jr-steps > li, .jr-desk-list > li, .jr-releases > li, .ov-journal-grid > li, .ov-shortcuts > *, .model-directory-grid > *, .ontology-domain-grid > *, .facet-grid > *, .sources-grid > *, .release-source-cards > *, .live-price-list > *, .prose-panel > details, .rv-records > *",
     "cascade",
   ],
   [
@@ -363,11 +378,11 @@ const STILL = 'input[type="range"], [role="slider"]';
 
 /**
  * Plays the choreography for a view. Blocks already on screen play their
- * motion once as the page arrives (top-level sections keep .view-enter);
- * the rest wait, hidden, and play it as they scroll in, cascading when
- * several arrive together. Elements are only hidden once JS has marked them
- * pending, so content never disappears if this fails, and reduced motion
- * skips all of it.
+ * motion once as the page arrives (top-level sections arrive with the view
+ * transition instead); the rest wait, hidden, and play it as they scroll in,
+ * cascading when several arrive together. Elements are only hidden once JS
+ * has marked them pending, so content never disappears if this fails, and
+ * reduced motion skips all of it.
  */
 export function useScrollReveal(root: HTMLElement | null, key: string) {
   useLayoutEffect(() => {
@@ -378,22 +393,45 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
     )
       return;
     const seen = new Set<Element>();
-    const targets: HTMLElement[] = [];
+    const found: [HTMLElement, Reveal][] = [];
     for (const [selector, reveal] of CHOREOGRAPHY)
       for (const el of root.querySelectorAll<HTMLElement>(selector)) {
         if (seen.has(el) || el.closest(SKIP)) continue;
         seen.add(el);
+        found.push([el, reveal]);
+      }
+    // A figure (the "fade" row) inside a block that is registered itself
+    // arrives once, with that block: registering both would fade it twice.
+    // Its bars grow on the block's own arrival (motion.css keys them on the
+    // nearest revealed ancestor).
+    const targets = found
+      .filter(
+        ([el, reveal]) =>
+          reveal !== "fade" ||
+          !found.some(([other]) => other !== el && other.contains(el)),
+      )
+      .map(([el, reveal]) => {
         el.dataset.reveal =
           el.matches(STILL) || el.querySelector(STILL) ? "fade" : reveal;
-        targets.push(el);
-      }
+        return el;
+      });
     targets.sort((a, b) =>
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
     );
+    const timers = new Set<number>();
     const play = (el: HTMLElement, delay: number) => {
       el.style.setProperty("--reveal-delay", `${delay}ms`);
       el.classList.remove("reveal-pending");
       el.classList.add("reveal-in");
+      // Its figures grow once, with this arrival. Once it has played, a
+      // figure remounted inside the block (Bars → Matrix → Bars, the aside
+      // after the inspector closes) draws at rest: grow rules key on
+      // .reveal-in:not([data-grown]).
+      const timer = window.setTimeout(() => {
+        timers.delete(timer);
+        el.dataset.grown = "";
+      }, delay + 1200);
+      timers.add(timer);
     };
     const fold = window.innerHeight * 0.92;
     // Read every box before changing any class. Reading after a write
@@ -424,12 +462,93 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
       { rootMargin: "0px 0px -8% 0px" },
     );
     pending.forEach((el) => observer.observe(el));
+    // Focus never lands inside hidden or half-faded content. When it moves
+    // into a block still waiting (Tab from above, a skip link, a script), the
+    // block shows its final state this frame instead of fading in around
+    // the ring, and any arrival still running on the way up ends now.
+    // Loops (a progress indicator while a fetch runs) have no end to jump
+    // to and keep running.
+    const finish = (animations: Animation[]) => {
+      for (const animation of animations)
+        if (animation.effect?.getComputedTiming().endTime !== Infinity)
+          try {
+            animation.finish();
+          } catch {
+            /* A stopped animation (playback rate 0) has nothing to end. */
+          }
+    };
+    // A press focuses its control on pointerdown. Ending a rise then would
+    // move the control before the pointer lifts, and the click would land
+    // on whatever slid under it; so focus from a press is released once the
+    // press is over, right after its click.
+    let pressed = false;
+    let deferred: Element | null = null;
+    const press = () => {
+      pressed = true;
+    };
+    const lift = () => {
+      if (!pressed) return;
+      pressed = false;
+      const target = deferred;
+      deferred = null;
+      if (!target) return;
+      const timer = window.setTimeout(() => {
+        timers.delete(timer);
+        if (document.activeElement === target) release(target);
+      }, 0);
+      timers.add(timer);
+    };
+    const onFocus = (event: FocusEvent) => {
+      const target = event.target as Element | null;
+      if (pressed) deferred = target;
+      else release(target);
+    };
+    const release = (target: Element | null) => {
+      // 1. Every pending ancestor shows its final state: no reveal-in, no
+      //    fade, and its figures never grow later.
+      for (
+        let el = target?.closest<HTMLElement>(".reveal-pending") ?? null;
+        el;
+        el = el.parentElement?.closest<HTMLElement>(".reveal-pending") ?? null
+      ) {
+        observer.unobserve(el);
+        el.classList.remove("reveal-pending");
+        el.dataset.revealed = "focus";
+        el.dataset.grown = "";
+        // Children were paused on their first frame; they end at rest.
+        finish(el.getAnimations({ subtree: true }));
+      }
+      // 2. Every arrival still running on the path to the root ends now,
+      //    starting with the focused element's own (a cascade item the
+      //    observer played a moment ago), so the ring is never on or inside
+      //    a half-transparent block.
+      for (
+        let a: Element | null = target;
+        a && a !== root.parentElement;
+        a = a.parentElement
+      )
+        finish(a.getAnimations());
+    };
+    root.addEventListener("focusin", onFocus);
+    root.addEventListener("pointerdown", press, true);
+    // Keys end a press whose release was never seen (a drag out of the window).
+    window.addEventListener("pointerup", lift, true);
+    window.addEventListener("pointercancel", lift, true);
+    window.addEventListener("keydown", lift, true);
     return () => {
       observer.disconnect();
+      root.removeEventListener("focusin", onFocus);
+      root.removeEventListener("pointerdown", press, true);
+      window.removeEventListener("pointerup", lift, true);
+      window.removeEventListener("pointercancel", lift, true);
+      window.removeEventListener("keydown", lift, true);
+      for (const timer of timers) window.clearTimeout(timer);
       for (const el of targets) {
         el.classList.remove("reveal-pending", "reveal-in");
         el.style.removeProperty("--reveal-delay");
         delete el.dataset.reveal;
+        delete el.dataset.revealed;
+        delete el.dataset.grown;
       }
     };
   }, [root, key]);
@@ -480,18 +599,38 @@ export function useScrollProgress(
   }, [line, header, key]);
 }
 
-const EDGE_SELECTOR = ".strata-scroll, .provider-filter-rail, .view-tabs";
+const EDGE_SELECTOR =
+  ".strata-scroll, .provider-filter-rail, .view-tabs, .table-scroll, .edge-fade-x";
 
-/** Removes the right-edge fade on horizontal scrollers once there is nothing more to see. */
+/**
+ * Keeps horizontal scrollers' edge fades honest: `is-scrolled-start` once
+ * the reader has scrolled past the start, `is-scrolled-end` once there is
+ * nothing more to see. An element that does not scroll is at its end and
+ * not past its start, so it never fades. Scrollers that appear later (a
+ * mode switch, a table page) are picked up when they are inserted, and each
+ * is re-measured when its own size changes, not only when the page's does.
+ */
 export function useScrollEdgeFades(root: HTMLElement | null, key: string) {
   useEffect(() => {
     if (!root) return;
-    const update = (el: Element) =>
+    const update = (el: Element) => {
+      el.classList.toggle("is-scrolled-start", el.scrollLeft > 4);
       el.classList.toggle(
         "is-scrolled-end",
         el.scrollLeft + el.clientWidth >= el.scrollWidth - 4,
       );
-    const all = () => root.querySelectorAll(EDGE_SELECTOR).forEach(update);
+    };
+    const watched = new Set<Element>();
+    const own = new ResizeObserver((entries) => {
+      for (const entry of entries) update(entry.target);
+    });
+    const watch = (el: Element) => {
+      update(el);
+      if (watched.has(el)) return;
+      watched.add(el);
+      own.observe(el);
+    };
+    const all = () => root.querySelectorAll(EDGE_SELECTOR).forEach(watch);
     const onScroll = (event: Event) => {
       const target = event.target;
       if (target instanceof Element && target.matches(EDGE_SELECTOR))
@@ -500,9 +639,26 @@ export function useScrollEdgeFades(root: HTMLElement | null, key: string) {
     all();
     const resize = new ResizeObserver(all);
     resize.observe(root);
+    // Only insertions that bring a scroller along cost a query.
+    const inserted = new MutationObserver((records) => {
+      for (const el of watched)
+        if (!el.isConnected) {
+          own.unobserve(el);
+          watched.delete(el);
+        }
+      for (const record of records)
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (node.matches(EDGE_SELECTOR)) watch(node);
+          node.querySelectorAll(EDGE_SELECTOR).forEach(watch);
+        }
+    });
+    inserted.observe(root, { childList: true, subtree: true });
     root.addEventListener("scroll", onScroll, true);
     return () => {
       resize.disconnect();
+      own.disconnect();
+      inserted.disconnect();
       root.removeEventListener("scroll", onScroll, true);
     };
   }, [root, key]);

@@ -2191,15 +2191,9 @@ input[type="checkbox"] {
   }
 }
 
+/* Workspaces have no arrival of their own: the view transition carries the
+   page and the scroll choreography carries its sections. */
 @media (prefers-reduced-motion: no-preference) {
-  .main-content > .workspace-grid,
-  .comparison-view,
-  .release-view,
-  .ontology-workspace,
-  .source-workspace,
-  .evidence-workspace {
-    animation: workspace-arrive var(--motion-enter) var(--ease) both;
-  }
   .nav-item:hover {
     box-shadow: inset 3px 0 color-mix(in srgb, var(--accent) 70%, transparent);
   }
@@ -2212,17 +2206,6 @@ input[type="checkbox"] {
   }
   .button:active {
     transform: translateY(1px);
-  }
-}
-
-@keyframes workspace-arrive {
-  from {
-    opacity: 0.25;
-    transform: translateY(9px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 

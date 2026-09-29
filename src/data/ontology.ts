@@ -357,7 +357,8 @@ export const domains: OntologyDomain[] = [
     id: "multimodal",
     label: "Multimodal perception",
     shortLabel: "Multimodal",
-    color: "#e4ad6f",
+    // Green, not amber: amber means the current place or selection.
+    color: "#53bd7a",
     description:
       "Understand and connect non-text signals including images, documents, audio, video, and spatial data.",
     children: [
@@ -851,7 +852,8 @@ export const domains: OntologyDomain[] = [
     id: "creative",
     label: "Creation & design",
     shortLabel: "Creative",
-    color: "#dbb58a",
+    // Orchid, not tan: tan sat in amber's hue family.
+    color: "#f5befa",
     description:
       "Generate and edit expressive or designed artifacts judged for adherence, craft, utility, and preference.",
     children: [

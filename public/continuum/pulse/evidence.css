@@ -435,10 +435,12 @@
   font: 520 12px/1.2 var(--sans);
   white-space: nowrap;
 }
-/* A caution about the comparison, not about the model: neutral outline,
-   warning text, never red. */
+/* A caution about the comparison, not about the model. Its words
+   ("Conditions differ") carry the caution in text ink with a neutral
+   outline: --warning sits in amber's hue family, and amber means the
+   current place or selection. */
 .ev-chip-conditions {
-  color: var(--warning);
+  color: var(--text);
 }
 .ev-rank[data-compact] {
   gap: 3px 6px;

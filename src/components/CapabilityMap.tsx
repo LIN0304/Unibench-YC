@@ -10,7 +10,7 @@ import {
 import type { KeyboardEvent } from "react";
 import { hierarchy, treemap } from "d3-hierarchy";
 import { Maximize2, Minus, Plus, RotateCcw } from "lucide-react";
-import type { Benchmark } from "../lib/catalog";
+import type { Benchmark, Filters } from "../lib/catalog";
 import { domainCounts, domainFor } from "../lib/catalog";
 import { domains } from "../data/ontology";
 import { prefersReducedMotion, useSlidingIndicator } from "../lib/motion";
@@ -27,6 +27,11 @@ type Props = {
   domain: string;
   onSelect: (id: string) => void;
   onDomain: (id: string) => void;
+  /** Why the view may be empty: the watchlist, or the reader's filters. */
+  emptyReason?: "watchlist" | "filters";
+  /** The reader's filters and watchlist, to count records under the other filters. */
+  filters?: Filters;
+  saved?: string[];
 };
 const anchors: Record<string, [number, number]> = {
   coding: [245, 175],
@@ -690,6 +695,9 @@ export function MiniDomainBars({
 }: {
   items: Benchmark[];
   onDomain: (id: string) => void;
+  /** The reader's filters and watchlist, to count records under the other filters. */
+  filters?: Filters;
+  saved?: string[];
 }) {
   const rows = domainCounts(items, true)
     .sort((a, b) => b.count - a.count)

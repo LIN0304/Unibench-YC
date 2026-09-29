@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import {
   Activity,
   ArrowDownToLine,
@@ -67,8 +68,10 @@ import {
   OntologyView,
   SourcesView,
 } from "./components/ReferenceViews";
-import { ComparisonView, ReleaseMatrix } from "./components/ComparisonView";
-
+import { ComparisonView } from "./components/ComparisonView";
+import { ReleaseMatrix } from "./components/ReleaseMatrix";
+import { CompareTray } from "./components/CompareTray";
+import { formatDay } from "./lib/modelCardLayout";
 import { ModelWorkspace } from "./components/models/ModelWorkspace";
 import { Overview } from "./components/overview/Overview";
 import { Journal } from "./components/journal/Journal";
@@ -234,7 +237,7 @@ const viewTitles: Record<View, [string, string]> = {
   ],
   frontier: [
     "Frontier lab",
-    "Discover releases. Trace their evidence. Test your assumptions.",
+    "A current release registry, connected to exact benchmark observations and the conditions behind them.",
   ],
   dashboard: [
     "Overview",
@@ -650,8 +653,9 @@ function ProductApp() {
   // Every surface links to cards through ModelCardLink's window event.
   const openModelCardRef = useRef(openModelCard);
   openModelCardRef.current = openModelCard;
-  const openPost = (slug: string) => {
-    go("journal", "heading", slug);
+  // A clicked post title (`shared`) flies into the article's heading.
+  const openPost = (slug: string, shared?: HTMLElement | null) => {
+    go("journal", "heading", slug, undefined, shared);
     const entry = postBySlug.get(slug);
     if (entry) recordResume({ kind: "post", id: slug, label: entry.title });
   };
@@ -1287,9 +1291,7 @@ function ProductApp() {
                     <GitCompareArrows size={15} />
                   </span>
                   <span className="nav-label">Comparison lab</span>
-                  <span className="nav-count">
-                    {compared.length.toString().padStart(2, "0")}
-                  </span>
+                  <span className="nav-count">{compared.length}</span>
                 </button>
               </div>
             </div>
@@ -1312,8 +1314,13 @@ function ProductApp() {
                       }
                     >
                       <span
-                        className="legend-dot"
-                        style={{ background: domainColor(d.id) }}
+                        className="legend-dot ev-ink"
+                        style={
+                          {
+                            "--ev-ink": domainColor(d.id),
+                            background: "var(--ev-ink-drawn)",
+                          } as CSSProperties
+                        }
                       />
                       <span className="nav-label">{d.shortLabel}</span>
                       <span className="nav-count">{d.count}</span>
@@ -1460,12 +1467,21 @@ function ProductApp() {
                       >
                         <ArrowDownToLine size={14} /> Export data
                       </button>
-                      <button
-                        className="button primary"
-                        onClick={() => go("compare")}
-                      >
-                        <GitCompareArrows size={14} /> Compare{" "}
-                        <span className="button-count">{compared.length}</span>
+                      {/* Secondary, never primary: amber here would mark an
+                          action that is not the page's own, next to the
+                          amber selections in the catalog below. */}
+                      <button className="button" onClick={() => go("compare")}>
+                        <GitCompareArrows size={14} />{" "}
+                        {compared.length === 0 ? (
+                          "Comparison lab"
+                        ) : (
+                          <>
+                            Compare{" "}
+                            <span className="button-count">
+                              {compared.length}
+                            </span>
+                          </>
+                        )}
                       </button>
                     </>
                   )}
@@ -1473,37 +1489,33 @@ function ProductApp() {
               </div>
             )}
             {view === "explore" && (
+              // Every figure is read from the snapshot itself, so the line
+              // cannot drift from the catalog it summarises.
               <div className="stats-strip">
                 <Stat
-                  value="527"
-                  label="Benchmark records"
-                  detail="Versions, tracks & implementations"
-                  accent
-                  icon={Database}
+                  value={String(benchmarks.length)}
+                  label="Catalog records"
+                  detail="Versions, tracks and implementations"
                 />
                 <Stat
                   value={String(domains.length)}
                   label="Capability domains"
                   detail={`${capabilityCount} detailed capabilities`}
-                  icon={Network}
                 />
                 <Stat
-                  value="288"
+                  value={String(atlas.stats.release_benchmark_mentions)}
                   label="Report mentions"
-                  detail="Across 15 release / report groups"
-                  icon={Activity}
+                  detail={`In ${atlas.stats.release_report_groups} report groups`}
                 />
                 <Stat
-                  value="27"
+                  value={String(atlas.platforms.length)}
                   label="Source hubs"
-                  detail="446 distinct benchmark references"
-                  icon={Globe2}
+                  detail={`${atlas.stats.unique_benchmark_reference_urls} distinct benchmark references`}
                 />
                 <Stat
-                  value="66"
-                  label="Report-only evals"
-                  detail="Public reference not established"
-                  icon={ShieldCheck}
+                  value={String(atlas.stats.report_only_records)}
+                  label="Report-only records"
+                  detail="No public reference established"
                 />
               </div>
             )}
@@ -1526,8 +1538,10 @@ function ProductApp() {
                   )}
                 </button>
               ))}
+              {/* A dated snapshot, said in words: no live dot, since nothing
+                  here updates while the page is open. */}
               <span className="tabs-end">
-                <span className="status-dot" /> SOURCE-LINKED CATALOG
+                Catalog snapshot {formatDay(String(atlas.stats.snapshot_date))}
               </span>
             </div>
             {view === "explore" && (
@@ -1565,6 +1579,9 @@ function ProductApp() {
                       domain={filters.domain}
                       onSelect={setSelected}
                       onDomain={chooseDomain}
+                      emptyReason={filters.savedOnly ? "watchlist" : "filters"}
+                      filters={filters}
+                      saved={saved}
                     />
                     <section
                       className="panel catalog-panel"
@@ -1573,9 +1590,11 @@ function ProductApp() {
                       <div className="panel-header">
                         <div>
                           <span className="panel-kicker">
-                            02 / BENCHMARK DIRECTORY
+                            Benchmark directory
                           </span>
-                          <h2 className="panel-title">
+                          {/* Focusable by script only: the inspector's last
+                              fallback when the control that opened it is gone. */}
+                          <h2 className="panel-title" tabIndex={-1}>
                             Explore the catalog{" "}
                             <span className="tiny-tag">{filtered.length}</span>
                           </h2>
@@ -1853,12 +1872,15 @@ function ProductApp() {
                                     }
                                   >
                                     <span
-                                      className="legend-dot"
-                                      style={{
-                                        background: domainColor(
-                                          b.classification.primaryDomain,
-                                        ),
-                                      }}
+                                      className="legend-dot ev-ink"
+                                      style={
+                                        {
+                                          "--ev-ink": domainColor(
+                                            b.classification.primaryDomain,
+                                          ),
+                                          background: "var(--ev-ink-drawn)",
+                                        } as CSSProperties
+                                      }
                                     />
                                     {domainFor(b.classification.primaryDomain)
                                       ?.shortLabel || "Unresolved"}
@@ -1978,18 +2000,23 @@ function ProductApp() {
                         updateFilter({ release: name });
                         go("explore");
                       }}
+                      onOpenScores={(sourceId, benchmarkId) =>
+                        openScoreSource(sourceId, benchmarkId)
+                      }
                     />
                   ) : (
                     <aside className="inspector panel overview-inspector">
                       <div className="panel-header">
                         <div>
-                          <span className="panel-kicker">DISTRIBUTION</span>
+                          <span className="panel-kicker">Distribution</span>
                           <h2 className="panel-title">Capability coverage</h2>
                         </div>
                       </div>
                       <MiniDomainBars
                         items={filtered}
                         onDomain={chooseDomain}
+                        filters={filters}
+                        saved={saved}
                       />
                       <p className="small-note">
                         Primary assignments partition the catalog. Select a
@@ -2077,7 +2104,8 @@ function ProductApp() {
                 <div className="context-strip">
                   <span>
                     {filtered.length} records in the current cohort ·{" "}
-                    {activeFilterCount} active filters
+                    {activeFilterCount} active{" "}
+                    {activeFilterCount === 1 ? "filter" : "filters"}
                   </span>
                   {activeFilterCount > 0 && (
                     <button className="text-button" onClick={reset}>
@@ -2088,18 +2116,29 @@ function ProductApp() {
                 <ReleaseMatrix
                   items={filtered}
                   selectedReleases={selectedReleases}
-                  onToggleRelease={(name) =>
+                  onToggleRelease={(name) => {
+                    // The notice is a side effect, so it runs here, once,
+                    // and never inside the state updater (which React may
+                    // call twice).
+                    if (
+                      !selectedReleases.includes(name) &&
+                      selectedReleases.length >= 4
+                    ) {
+                      notify(
+                        "Compare up to 4 report groups. Deselect one to add another.",
+                      );
+                      return;
+                    }
                     setSelectedReleases((curr) =>
                       curr.includes(name)
                         ? curr.filter((n) => n !== name)
-                        : curr.length < 4
-                          ? [...curr, name]
-                          : (notify(
-                              "Compare up to 4 report groups. Deselect one to add another.",
-                            ),
-                            curr),
-                    )
-                  }
+                        : [...curr, name],
+                    );
+                  }}
+                  filters={filters}
+                  total={benchmarks.length}
+                  onShowAll={reset}
+                  onOpenScores={(sourceId) => openScoreSource(sourceId)}
                   onCell={(release, domain) => {
                     const cohort =
                       filterBenchmarks(filtered, {
@@ -2150,55 +2189,13 @@ function ProductApp() {
           </main>
         </div>
       </div>
-      {compared.length > 0 &&
-        ![
-          "compare",
-          "continuum",
-          "live",
-          "frontier",
-          "dashboard",
-          "models",
-          "monitor",
-          "model",
-        ].includes(view) && (
-          <div className="compare-tray">
-            <div className="compare-tray-label">
-              <GitCompareArrows size={17} />
-              <strong>{compared.length} selected</strong>
-              <span> / 6</span>
-            </div>
-            <div className="compare-items">
-              {compared.map((id) => (
-                <div className="compare-item" key={id}>
-                  <span
-                    className="legend-dot"
-                    style={{
-                      background: domainColor(
-                        byId.get(id)!.classification.primaryDomain,
-                      ),
-                    }}
-                  />
-                  <span>{byId.get(id)?.name}</span>
-                  <button
-                    aria-label={`Remove ${byId.get(id)?.name} from comparison`}
-                    onClick={() => toggleCompare(id)}
-                  >
-                    <X size={12} />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <button className="text-button" onClick={() => setCompared([])}>
-              Clear
-            </button>
-            <button
-              className="button primary small"
-              onClick={() => go("compare")}
-            >
-              Compare selected <ArrowRight size={13} />
-            </button>
-          </div>
-        )}
+      <CompareTray
+        compared={compared}
+        view={view}
+        onRemove={toggleCompare}
+        onClear={() => setCompared([])}
+        onOpen={() => go("compare")}
+      />
       <CommandPalette
         open={paletteOpen}
         views={views}
@@ -2356,13 +2353,14 @@ function Stat({
   label: string;
   detail: string;
   accent?: boolean;
-  icon: LucideIcon;
+  /** Optional: the catalog's snapshot line is words and figures only. */
+  icon?: LucideIcon;
 }) {
   return (
     <div className={`stat ${accent ? "stat-accent" : ""}`}>
       <div className="stat-top">
         <span className="stat-label">{label}</span>
-        <Icon size={14} />
+        {Icon && <Icon size={14} />}
       </div>
       <CountValue className="stat-value" value={value} />
       <div className="stat-detail">{detail}</div>

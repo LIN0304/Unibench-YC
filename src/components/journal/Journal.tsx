@@ -49,7 +49,8 @@ import "./journal.css";
 interface Props {
   slug: string;
   titleRef: RefObject<HTMLHeadingElement | null>;
-  onOpenPost: (slug: string) => void;
+  /** `shared`: the clicked title, which flies into the article's heading. */
+  onOpenPost: (slug: string, shared?: HTMLElement | null) => void;
   onNavigate: (view: JournalLink["view"]) => void;
   onOpenSource: (sourceId: string, metricId?: string) => void;
   onOpenModel: (modelId: string) => void;

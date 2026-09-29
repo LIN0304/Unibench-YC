@@ -1,5 +1,4 @@
-.comparison-view,
-.release-view {
+.comparison-view {
   display: flex;
   flex-direction: column;
   gap: 17px;
@@ -25,8 +24,7 @@
   line-height: 1.6;
   margin-top: 8px;
 }
-.comparison-view > .data-notice,
-.release-view > .data-notice {
+.comparison-view > .data-notice {
   margin-bottom: 0;
 }
 .comparison-summary {
@@ -258,7 +256,9 @@
   border-radius: 1px;
   flex-shrink: 0;
   transform-origin: left center;
-  animation: grow-in 450ms var(--ease) both;
+  /* No arrival on the bar's own mount: a grow keyed to the mount would
+     replay on every remount and, with a "both" fill, hold a transform on
+     the bar at rest. */
 }
 .mention-bar.distinct {
   background: #8c95a9;
@@ -316,263 +316,6 @@
   margin-top: 5px;
 }
 
-.release-selector {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.release-option {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  text-align: left;
-  padding: 9px 10px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--surface);
-  transition:
-    background var(--duration),
-    border-color var(--duration);
-}
-.release-option:hover {
-  border-color: var(--muted);
-  background: var(--surface-muted);
-}
-.release-option.selected {
-  background: var(--surface-muted);
-  color: var(--text);
-  border-color: var(--line-strong);
-}
-.release-option-check {
-  display: grid;
-  place-items: center;
-  width: 13px;
-  height: 13px;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
-  color: white;
-  flex-shrink: 0;
-}
-.release-chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 9px 17px;
-  padding: 0 18px 18px;
-}
-.release-chart-legend > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.release-chart-legend i {
-  display: block;
-  width: 7px;
-  height: 7px;
-  border-radius: 1px;
-}
-.release-bars {
-  padding: 0 39px 23px 19px;
-}
-.release-bar-axis {
-  display: flex;
-  justify-content: space-between;
-  margin-left: 115px;
-  border-bottom: 1px solid var(--line-strong);
-  padding-bottom: 8px;
-  font: 12px var(--mono);
-  color: var(--muted);
-}
-.release-bar-row {
-  display: grid;
-  grid-template-columns: 100px minmax(0, 1fr);
-  gap: 15px;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.release-bar-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-.release-domain-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-}
-.release-domain-label i {
-  width: 4px;
-  height: 4px;
-  display: block;
-  border-radius: 1px;
-}
-.release-bar-group {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--line) 0,
-    var(--line) 1px,
-    transparent 1px,
-    transparent 50%
-  );
-}
-.release-bar-track {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  width: 100%;
-  height: 13px;
-  text-align: left;
-  padding: 0;
-  border: 0;
-  border-radius: 1px;
-}
-.release-bar-track:hover {
-  background: var(--surface-muted);
-}
-.release-bar-fill {
-  display: block;
-  height: 8px;
-  border-radius: 1px;
-  flex-shrink: 0;
-  opacity: 0.82;
-  transform-origin: left center;
-  animation: grow-in 450ms var(--ease) both;
-  transition: opacity var(--duration);
-}
-.release-bar-track:hover .release-bar-fill {
-  opacity: 1;
-}
-.release-bar-track strong {
-  font: 12px var(--mono);
-  color: var(--muted);
-}
-.release-bar-track:focus-visible {
-  outline-offset: 2px;
-}
-.release-matrix {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 520px;
-  table-layout: fixed;
-}
-.release-matrix th {
-  text-align: left;
-  font-weight: 500;
-}
-.release-matrix th:first-child {
-  width: 170px;
-}
-.release-matrix thead th {
-  padding: 13px 14px;
-  background: var(--surface-muted);
-  font-size: 12px;
-  line-height: 1.6;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
-  vertical-align: top;
-}
-.release-matrix tbody th {
-  font-size: 12px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
-}
-.release-matrix tbody td {
-  border-bottom: 1px solid var(--line);
-  padding: 4px;
-}
-.release-matrix tbody tr:last-child td,
-.release-matrix tbody tr:last-child th {
-  border-bottom: 0;
-}
-.release-matrix td button {
-  display: grid;
-  place-items: center;
-  min-height: 30px;
-  width: 100%;
-  border: 1px solid transparent;
-  border-radius: 2px;
-  font: 12px var(--mono);
-  color: var(--text);
-}
-.release-matrix td button:hover {
-  border-color: var(--muted);
-}
-.release-th-marker {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 6px;
-  vertical-align: 1px;
-}
-.release-source-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px;
-}
-.release-source-card {
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--surface);
-  padding: 16px;
-  min-width: 0;
-}
-.release-source-heading {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-}
-.release-source-heading i {
-  width: 6px;
-  height: 6px;
-  margin-top: 5px;
-  border-radius: 1px;
-  flex-shrink: 0;
-}
-.release-source-heading h3 {
-  flex: 1;
-  font-weight: 600;
-  font-size: 12px;
-  line-height: 1.7;
-}
-.release-source-heading a {
-  padding-top: 2px;
-  color: var(--muted);
-}
-.release-source-heading a:hover {
-  color: var(--accent-dark);
-}
-.release-source-card > p {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.7;
-  margin-top: 10px;
-}
-.release-source-note {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.65;
-  border-top: 1px solid var(--line);
-  margin-top: 10px;
-  padding-top: 9px;
-}
-.release-source-card > span {
-  display: block;
-  font: 12px var(--mono);
-  color: var(--muted);
-  line-height: 1.7;
-  margin-top: 10px;
-}
-
 @media (min-width: 1700px) {
   .comparison-heading .panel-title {
     font-size: 25px;
@@ -584,14 +327,8 @@
   .comparison-membership-table td {
     padding: 13px 18px;
   }
-  .release-bar-row {
-    padding: 14px 0;
-  }
 }
 @media (max-width: 1100px) {
-  .release-selector {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .comparison-heading {
     align-items: flex-start;
   }
@@ -646,47 +383,6 @@
   .mention-legend {
     padding-left: 13px;
   }
-  .release-selector {
-    gap: 5px;
-  }
-  .release-option {
-    padding: 8px 7px;
-    font-size: 12px;
-    gap: 6px;
-  }
-  .release-option-check {
-    width: 11px;
-    height: 11px;
-  }
-  .release-chart-legend {
-    padding-left: 13px;
-    padding-right: 13px;
-  }
-  .release-chart-legend > span {
-    font-size: 12px;
-  }
-  .release-bars {
-    padding-left: 13px;
-    padding-right: 30px;
-  }
-  .release-bar-axis {
-    margin-left: 83px;
-    font-size: 12px;
-  }
-  .release-bar-row {
-    grid-template-columns: 75px minmax(0, 1fr);
-    gap: 8px;
-  }
-  .release-domain-label {
-    font-size: 12px;
-    gap: 5px;
-  }
-  .release-bar-track {
-    height: 15px;
-  }
-  .release-source-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .comparison-empty h2 {
     font-size: 24px;
   }
@@ -696,17 +392,6 @@
   }
 }
 @media (max-width: 420px) {
-  .release-selector {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .release-option {
-    font-size: 12px;
-    padding: 9px 10px;
-  }
-  .release-option-check {
-    width: 13px;
-    height: 13px;
-  }
   .comparison-heading .panel-title {
     font-size: 20px;
   }
@@ -754,8 +439,7 @@
 /* When the shared axis changes, its labels are redrawn and the bars re-grow
    from zero on the new scale: shorter than the arrival sweep, and the rows
    start together, since they were measured together. */
-.mention-axis,
-.release-bar-axis {
+.mention-axis {
   animation: comparison-axis-in var(--motion-disclose) var(--ease-standard)
     backwards;
 }
@@ -764,20 +448,6 @@
     opacity: 0;
   }
 }
-.mention-chart[data-restaged] .mention-bar,
-.release-bars[data-restaged] .release-bar-fill {
+.mention-chart[data-restaged] .mention-bar {
   animation: mo-sweep-x var(--motion-settle) var(--ease-standard) backwards;
-}
-/* Grouped bars / Matrix: one raised pill slides to the chosen encoding. The
-   pressed button keeps its own fill until the pill is placed. */
-.release-chart-panel .segmented-control.has-sliding-indicator::after {
-  border-radius: 4px;
-  background: var(--surface-strong);
-  box-shadow: 0 1px 3px #0002;
-}
-.release-chart-panel
-  .segmented-control:is([data-indicator="placed"], [data-indicator="ready"])
-  button[aria-pressed="true"] {
-  background: transparent;
-  box-shadow: none;
 }

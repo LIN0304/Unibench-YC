@@ -28,6 +28,7 @@ var __UB_COHORT__ = (() => {
     cohortIndex: () => cohortIndex,
     cohortKey: () => cohortKey,
     competitionRank: () => competitionRank,
+    countScale: () => countScale,
     jointBetween: () => jointBetween,
     niceTicks: () => niceTicks,
     positionOn: () => positionOn,
@@ -248,6 +249,24 @@ var __UB_COHORT__ = (() => {
       direction,
       `0\u2013${max} ${unit}`
     );
+  }
+  function countScale(maxCount) {
+    const top = Math.max(1, Math.ceil(maxCount));
+    const raw = top / 5;
+    const power = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 5, 10].map((m) => m * power).find((s) => s >= raw && Number.isInteger(s) && s >= 1) ?? 1;
+    const max = Math.ceil(top / step) * step;
+    const ticks = Array.from({ length: max / step + 1 }, (_, i) => i * step);
+    return {
+      kind: "zero",
+      min: 0,
+      max,
+      ticks,
+      unit: "",
+      direction: "higher",
+      key: `count:0:${max}`,
+      caption: ""
+    };
   }
   function positionOn(scale, value) {
     const span = scale.max - scale.min;
