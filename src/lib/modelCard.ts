@@ -779,14 +779,38 @@ function deckFor(
 ): string {
   const withCells = sources.filter((s) => s.cells > 0);
   if (!withCells.length) {
+    // A report listed here with no cell is still about this identity (its
+    // registry entry cites it), so "no report includes it" would contradict
+    // the card's own Sources list. Name those reports instead.
+    if (!sources.length)
+      return `${name} has no imported benchmark results: no report in this snapshot includes it.`;
+    const quoted = (list: CardSource[]) => {
+      const names = list.map((s) => `“${s.source.name}”`);
+      return names.length === 1
+        ? names[0]
+        : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+    };
+    // "Retrieved" is the report's recorded status; a report without it is
+    // only known to have no cell here, so it is not said to publish none.
+    const verb = (list: CardSource[], retrieved: boolean) =>
+      retrieved
+        ? list.length === 1
+          ? "was retrieved and publishes no scores"
+          : "were retrieved and publish no scores"
+        : list.length === 1
+          ? "has no imported score"
+          : "have no imported score";
+    if (sources.length === 1)
+      return `${name} has no imported benchmark results: the one report about it in this snapshot, ${quoted(
+        sources,
+      )}, ${verb(sources, sources[0].status === "retrieved-no-scores")}.`;
     const retrieved = sources.filter((s) => s.status === "retrieved-no-scores");
-    return [
-      `${name} has no imported benchmark results: no report in this snapshot includes it.`,
-      ...retrieved.map(
-        (s) =>
-          `The report “${s.source.name}” was retrieved and publishes no scores.`,
-      ),
-    ].join(" ");
+    const other = sources.filter((s) => s.status !== "retrieved-no-scores");
+    const clauses = [
+      retrieved.length ? `${quoted(retrieved)} ${verb(retrieved, true)}` : "",
+      other.length ? `${quoted(other)} ${verb(other, false)}` : "",
+    ].filter(Boolean);
+    return `${name} has no imported benchmark results. Of the ${sources.length} reports about it in this snapshot, ${clauses.join("; ")}.`;
   }
   const dated = withCells
     .filter((s) => s.dated)
@@ -1057,11 +1081,19 @@ export function buildModelCard(
       );
       for (const [key, evaluations] of grid) {
         if (printed.has(key)) continue;
-        for (const benchmarkId of evaluations) {
-          total++;
-          const domain = derived.benchById.get(benchmarkId)?.domain ?? "";
-          byDomain.set(domain, (byDomain.get(domain) ?? 0) + 1);
-        }
+        // One printed row is one absence, however many evaluations the
+        // import split it into (HLE's full set and text-only subset). It is
+        // filed under a single capability, the earliest in the ontology,
+        // so a report's capability cells add up to its total.
+        total++;
+        const [domain] = [...evaluations]
+          .map((b) => derived.benchById.get(b)?.domain ?? "")
+          .sort(
+            (a, b) =>
+              domainOrderOf(derived, a) - domainOrderOf(derived, b) ||
+              byText(a, b),
+          );
+        byDomain.set(domain, (byDomain.get(domain) ?? 0) + 1);
       }
     }
     return { total, byDomain };

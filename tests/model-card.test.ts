@@ -477,6 +477,40 @@ describe("recorded grids and absences", () => {
       for (const cell of Object.values(row.cells)) expect(cell.absent).toBe(0);
     }
   });
+
+  it("counts a split printed row once when a column is absent from it", () => {
+    // Take the HLE row out of two columns: Sol printed one evaluation in
+    // it, V4.1 Flash printed both. Either way one printed row is missing,
+    // so each column is one absence, filed under one capability.
+    const isHle = (o: (typeof cardInputs.observations)[number]) =>
+      o.sourceId === DEEPSEEK_TABLE_SOURCE &&
+      o.sourceTable === "instruct" &&
+      o.benchmarkId.startsWith("hle-pass-1-instruct-");
+    const removed = new Set(["gpt-5-6-sol", "deepseek-v4-1-flash"]);
+    const inputs: ModelCardInputs = {
+      ...cardInputs,
+      observations: cardInputs.observations.filter(
+        (o) => !(isHle(o) && removed.has(o.modelId)),
+      ),
+    };
+    const built = new Map(
+      [...removed].map((id) => {
+        const route = resolveCardRoute(id, inputs);
+        if (route.kind === "unknown") throw new Error(`Unresolved ${id}`);
+        return [id, buildModelCard(route, inputs)] as const;
+      }),
+    );
+    for (const c of built.values()) {
+      const s = c.sources.find((x) => x.source.id === DEEPSEEK_TABLE_SOURCE)!;
+      expect(s.absentPairs).toBe(1);
+      const row = c.coverageMatrix.rows.find(
+        (r) => r.sourceId === DEEPSEEK_TABLE_SOURCE,
+      )!;
+      const perCapability = Object.values(row.cells).map((x) => x.absent ?? 0);
+      expect(perCapability.reduce((a, b) => a + b, 0)).toBe(1);
+    }
+    expect(built.get("deepseek-v4-1-flash")!.coverage.absentPairs).toBe(1);
+  });
 });
 
 describe("families and relations", () => {
@@ -796,7 +830,15 @@ describe("empty and registry-only cards", () => {
     expect(c.sources.map((s) => [s.source.id, s.cells, s.status])).toEqual([
       ["qwen3-8-max-0902", 0, "retrieved-no-scores"],
     ]);
+    // The report is on the card as [1], so the deck names it rather than
+    // claiming that no report includes this identity.
+    expect(c.deck).toBe(
+      "Qwen3.8-Max-0902 has no imported benchmark results: the one report about it in this snapshot, “Qwen3.8-Max-0902”, was retrieved and publishes no scores.",
+    );
     expect(card("qwen3-8-flash").sources).toEqual([]);
+    expect(card("qwen3-8-flash").deck).toBe(
+      "Qwen3.8-Flash has no imported benchmark results: no report in this snapshot includes it.",
+    );
   });
 
   it("offers a nonnumeric row its cohort peers without ranking it", () => {
