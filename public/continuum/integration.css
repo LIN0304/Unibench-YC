@@ -4401,6 +4401,14 @@ body.cinematic:not(.read-mode) .section-heading h2 {
 .pulse-enhanced #comparison-chart.pj-steady :is(.bar-fill, .hist-rod, .spectrum-dot) {
   animation: none;
 }
+/* A mark is drawn at its true length wherever the reader stands. The story
+   scaled bars and rods with scroll progress (--chart-grow), so landing on the
+   chapter showed bars at about 60% of their length beside the full values.
+   The one-off grow below is the only arrival, and it ends at the true
+   length. */
+.pulse-enhanced #comparison-chart :is(.bar-fill, .hist-rod) {
+  transform: none;
+}
 /* Arriving at the chapter draws the chart again: bars from their baseline,
    in row order; histogram rods from the floor. */
 @keyframes pj-grow-x {
