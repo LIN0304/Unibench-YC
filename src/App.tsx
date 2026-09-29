@@ -435,9 +435,37 @@ function ProductApp() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
   const railNavigationRef = useRef<HTMLDivElement>(null);
-  // The place being shown, for back/forward travel direction.
-  const placeRef = useRef({ view, post, model: cardModel });
-  placeRef.current = { view, post, model: cardModel };
+  // The place most recently asked for, which also sets the direction of
+  // travel (back/forward included). The page on screen changes only when
+  // a navigation's update runs, a frame or more after the request inside a
+  // view transition (and at the next render without one), so a second
+  // request made in between is compared with where the reader last asked
+  // to go, not with the page still showing: that dropped card A → B → A as
+  // "already on A" and ended on B. Every update still applies, in request
+  // order, but one that runs after a newer one has applied is skipped, so
+  // the latest request always wins whichever order the updates run in.
+  const requestedPlace = useRef({
+    place: { view, post, model: cardModel },
+    order: 0,
+  });
+  const appliedOrder = useRef(0);
+  // Bumped whenever a navigation applies, so the URL is rewritten even when
+  // the latest request lands back on the page that was already showing.
+  const [placeRevision, setPlaceRevision] = useState(0);
+  /** Records a navigation; the returned update applies it unless a newer one already has. */
+  const requestPlace = (
+    place: { view: View; post: string; model: string },
+    apply: () => void,
+  ) => {
+    const order = requestedPlace.current.order + 1;
+    requestedPlace.current = { place, order };
+    return () => {
+      if (order < appliedOrder.current) return;
+      appliedOrder.current = order;
+      apply();
+      setPlaceRevision((n) => n + 1);
+    };
+  };
   const pendingNavigationFocus = useRef<"heading" | "search" | null>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -494,8 +522,13 @@ function ProductApp() {
     if (v === "frontier") setFrontierVisited(true);
     if (v === "monitor") setMonitorVisited(true);
     setMobileNav(false);
-    const targetModel = v === "model" ? (nextModel ?? cardModel) : cardModel;
-    if (v === view && nextPost === post && targetModel === cardModel) {
+    const from = requestedPlace.current.place;
+    const targetModel = v === "model" ? (nextModel ?? from.model) : from.model;
+    if (
+      v === from.view &&
+      nextPost === from.post &&
+      targetModel === from.model
+    ) {
       if (focus === "search") {
         searchRef.current?.scrollIntoView({
           block: "center",
@@ -509,18 +542,17 @@ function ProductApp() {
     // Each workspace and journal post is its own history entry, so Back
     // returns to where the reader came from.
     history.pushState(null, "", location.href);
-    const leavingCard = view === "model" && v === "models" ? cardModel : "";
+    const leavingCard =
+      from.view === "model" && v === "models" ? from.model : "";
+    const to = { view: v, post: nextPost, model: targetModel };
     withViewTransition(
-      () => {
+      requestPlace(to, () => {
         setView(v);
         setPost(nextPost);
         setCardModel(targetModel);
         window.scrollTo({ top: 0, behavior: "instant" });
-      },
-      travelDirection(
-        { view, post, model: cardModel },
-        { view: v, post: nextPost, model: targetModel },
-      ),
+      }),
+      travelDirection(from, to),
       { shared },
     );
     // Model scores opens on the model whose card was showing.
@@ -728,13 +760,16 @@ function ProductApp() {
   useEffect(() => {
     const destination = pendingNavigationFocus.current;
     if (!destination) return;
+    // A page passed through on the way to a newer request leaves the focus
+    // move to the page the reader asked for last.
+    if (appliedOrder.current !== requestedPlace.current.order) return;
     pendingNavigationFocus.current = null;
     const target =
       destination === "search" ? searchRef.current : pageTitleRef.current;
     if (destination === "search")
       target?.scrollIntoView({ block: "center", behavior: "instant" });
     target?.focus({ preventScroll: true });
-  }, [view, post, cardModel]);
+  }, [view, post, cardModel, placeRevision]);
   useSlidingIndicator(
     railNavigationRef,
     '.rail-button:is([aria-current="page"], [aria-current="true"])',
@@ -744,10 +779,14 @@ function ProductApp() {
   useScrollReveal(mainElement, placeKey);
   useScrollEdgeFades(mainElement, placeKey);
   useScrollProgress(progressLine, pageHeader, placeKey);
+  // Each new place replays the entrance. It restarts by switching main's
+  // data-enter between two identical keyframes (polish.css): a new animation
+  // name starts over at the next style update. Removing and re-adding the
+  // class needed a forced reflow of the whole page, which on a Model Card
+  // was among the longest steps of the swap.
   useEffect(() => {
     if (!mainElement) return;
-    mainElement.classList.remove("view-enter");
-    void mainElement.offsetWidth;
+    mainElement.dataset.enter = mainElement.dataset.enter === "a" ? "b" : "a";
     mainElement.classList.add("view-enter");
   }, [mainElement, view, cardModel]);
   useEffect(() => {
@@ -756,23 +795,22 @@ function ProductApp() {
       const next = params.get("view") || "dashboard";
       const restored = validViews.includes(next) ? (next as View) : "dashboard";
       const restoredPost = params.get("post") || "";
+      const from = requestedPlace.current.place;
+      // Back and Forward leave focus where it is, even when they overtake
+      // a link that asked to move it.
+      pendingNavigationFocus.current = null;
       const restoredModel =
-        restored === "model"
-          ? params.get("model") || ""
-          : placeRef.current.model;
+        restored === "model" ? params.get("model") || "" : from.model;
+      const to = { view: restored, post: restoredPost, model: restoredModel };
       withViewTransition(
-        () => {
+        requestPlace(to, () => {
           if (restored === "monitor") setMonitorVisited(true);
           if (restored === "frontier") setFrontierVisited(true);
           setView(restored);
           setPost(restoredPost);
           setCardModel(restoredModel);
-        },
-        travelDirection(placeRef.current, {
-          view: restored,
-          post: restoredPost,
-          model: restoredModel,
         }),
+        travelDirection(from, to),
       );
     };
     window.addEventListener("popstate", restore);
@@ -839,7 +877,7 @@ function ProductApp() {
       "",
       `${location.pathname}?${params.toString()}${location.hash}`,
     );
-  }, [filters, view, selected, post, cardModel]);
+  }, [filters, view, selected, post, cardModel, placeRevision]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 4000);

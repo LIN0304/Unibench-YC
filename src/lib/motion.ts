@@ -384,18 +384,22 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
       el.classList.add("reveal-in");
     };
     const fold = window.innerHeight * 0.92;
+    // Read every box before changing any class. Reading after a write
+    // forces the browser to lay the page out again, and on a Model Card's
+    // ~50 targets that alternation cost a full layout per block.
+    const boxes = targets.map((el) => el.getBoundingClientRect());
     const pending: HTMLElement[] = [];
     let arriving = 0;
-    for (const el of targets) {
-      const box = el.getBoundingClientRect();
-      if (!box.width && !box.height) continue;
+    targets.forEach((el, index) => {
+      const box = boxes[index];
+      if (!box.width && !box.height) return;
       if (box.top > fold) {
         el.classList.add("reveal-pending");
         pending.push(el);
       } else if (el.parentElement !== root) {
         play(el, 90 + Math.min(arriving++, 10) * 55);
       }
-    }
+    });
     const observer = new IntersectionObserver(
       (entries) => {
         let batch = 0;

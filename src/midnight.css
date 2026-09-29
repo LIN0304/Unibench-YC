@@ -153,9 +153,12 @@ samp {
    the old label is wiped away as the new one is revealed behind the same
    edge, travelling the way the page does (up going forward, down going
    back). The two clips are complementary, so when the label does not
-   change (opening a Journal post) nothing visibly moves. Labels keep their
-   natural width and are never stretched. Without view transitions or with
-   reduced motion the label simply changes. */
+   change (opening a Journal post) nothing visibly moves. A page that does
+   not travel (one card to another, Back between cards, a full page load)
+   crossfades, and so does its label; the two fades share one duration and
+   curve, so an unchanged label holds steady. Labels keep their natural
+   width and are never stretched. Without view transitions or with reduced
+   motion the label simply changes. */
 .design-v2 .brand-crumb-current {
   view-transition-name: crumb-current;
 }
@@ -171,10 +174,21 @@ samp {
   animation-timing-function: var(--ease-standard);
   animation-fill-mode: both;
 }
+/* Replacing the browser's own crossfade also drops the plus-lighter blend
+   it animates in; without it the two halves of an unchanged label dim
+   together halfway. */
 ::view-transition-old(crumb-current) {
-  animation-name: crumb-out-up;
+  animation-name: vt-out;
+  mix-blend-mode: plus-lighter;
 }
 ::view-transition-new(crumb-current) {
+  animation-name: vt-in;
+  mix-blend-mode: plus-lighter;
+}
+:root[data-vt="forward"]::view-transition-old(crumb-current) {
+  animation-name: crumb-out-up;
+}
+:root[data-vt="forward"]::view-transition-new(crumb-current) {
   animation-name: crumb-in-up;
 }
 :root[data-vt="back"]::view-transition-old(crumb-current) {

@@ -409,6 +409,30 @@ html {
     filter: blur(6px);
   }
 }
+/* Each new place replays the entrance: App.tsx flips main's data-enter, and
+   these twins give the same motion a new name, which restarts it at the
+   next style update without forcing the page to lay out again. The card
+   keeps its own title motion (see above). */
+.main-content.view-enter[data-enter="b"] > * {
+  animation-name: section-in-again;
+}
+.main-content.view-enter[data-enter="b"]:not([data-workspace="model"])
+  .page-title {
+  animation-name: title-in-again;
+}
+@keyframes section-in-again {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes title-in-again {
+  from {
+    opacity: 0;
+    letter-spacing: 0.01em;
+    filter: blur(6px);
+  }
+}
 
 /* Stat tiles stagger on first paint. */
 .stats-strip > * {
@@ -427,10 +451,13 @@ html {
   animation-delay: 280ms;
 }
 
-/* Scroll reveal (classes set by useScrollReveal). */
-.reveal-pending {
-  opacity: 0;
-  transform: translateY(14px);
+/* Scroll reveal (classes set by useScrollReveal). Waiting to scroll in is
+   a screen state: on paper every block prints as it rests (motion.css). */
+@media screen {
+  .reveal-pending {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 .reveal-in {
   animation: section-in 460ms var(--ease-out) backwards;

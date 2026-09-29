@@ -41,7 +41,9 @@
   height: 24px;
   color: var(--muted);
 }
+/* Hover stays neutral: amber marks only the current place, the current
+   selection and the primary action, and a card link is none of those. */
 .mc-link-icon:hover {
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--text);
+  background: var(--surface-hover);
 }

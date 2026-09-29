@@ -18,29 +18,32 @@
 /* ---- 1. Scroll choreography ------------------------------------------- */
 /* Each kind sets its own offset below. A block that only fades keeps its
    place while it waits, overriding polish.css's generic 14px drop, which
-   it would otherwise shed in one jump as it arrives. */
-.reveal-pending[data-reveal] {
-  opacity: 0;
-  transform: none;
-}
-.reveal-pending:is([data-reveal="rise"], [data-reveal="cascade"]) {
-  transform: translateY(18px);
-}
-.reveal-pending[data-reveal="lift"] {
-  transform: translateY(10px) scale(0.95);
-}
-.reveal-pending[data-reveal="left"] {
-  transform: translateX(-32px);
-}
-.reveal-pending[data-reveal="right"] {
-  transform: translateX(32px);
-}
-.reveal-pending[data-reveal="zoom"] {
-  transform: scale(1.04);
-}
-.reveal-pending[data-reveal="wipe"] {
-  transform: translateY(14px);
-  clip-path: inset(100% 0 0 0);
+   it would otherwise shed in one jump as it arrives. Waiting is a screen
+   state only; see "Printing" below. */
+@media screen {
+  .reveal-pending[data-reveal] {
+    opacity: 0;
+    transform: none;
+  }
+  .reveal-pending:is([data-reveal="rise"], [data-reveal="cascade"]) {
+    transform: translateY(18px);
+  }
+  .reveal-pending[data-reveal="lift"] {
+    transform: translateY(10px) scale(0.95);
+  }
+  .reveal-pending[data-reveal="left"] {
+    transform: translateX(-32px);
+  }
+  .reveal-pending[data-reveal="right"] {
+    transform: translateX(32px);
+  }
+  .reveal-pending[data-reveal="zoom"] {
+    transform: scale(1.04);
+  }
+  .reveal-pending[data-reveal="wipe"] {
+    transform: translateY(14px);
+    clip-path: inset(100% 0 0 0);
+  }
 }
 .reveal-in[data-reveal] {
   animation-duration: 640ms;
@@ -130,12 +133,25 @@
   }
 }
 /* On one column, sideways entrances read as a zigzag; blocks rise instead. */
-@media (max-width: 760px) {
+@media screen and (max-width: 760px) {
   .reveal-pending:is([data-reveal="left"], [data-reveal="right"]) {
     transform: translateY(18px);
   }
+}
+@media (max-width: 760px) {
   .reveal-in:is([data-reveal="left"], [data-reveal="right"]) {
     animation-name: mo-rise;
+  }
+}
+/* Printing. Nothing scrolls on paper, so a block still waiting to scroll
+   in would print blank: the rules above hide waiting blocks on screen only.
+   The charts inside them wait paused on their first frame, so on paper
+   they drop their animations and print at rest. Back on screen those
+   animations return still paused, so nothing visible replays; revealed
+   blocks keep their animations throughout, so they do not replay either. */
+@media print {
+  .reveal-pending * {
+    animation: none !important;
   }
 }
 
@@ -406,8 +422,9 @@
    scroll-linked position, not an animation, so the Reduce motion switch
    has to be excluded here explicitly, by its root class: a [data-motion]
    guard over a bare :first-child restyles the whole subtree of any element
-   that flips its own data-motion (see lib/motion.ts). */
-@media (prefers-reduced-motion: no-preference) {
+   that flips its own data-motion (see lib/motion.ts). A printed page keeps
+   the title where it rests, however far the reader had scrolled. */
+@media screen and (prefers-reduced-motion: no-preference) {
   :root:not(.motion-reduced) .page-header > :first-child {
     translate: 0 calc(var(--header-scroll, 0) * 0.14px);
     opacity: calc(1 - var(--header-scroll, 0) / 560);
