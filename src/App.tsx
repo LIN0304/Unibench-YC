@@ -292,6 +292,24 @@ function useSiteTheme() {
       return "dark";
     }
   });
+  // The mono face is first used deep in the app (a Model Card's figures,
+  // rulers and tables). Loading it only then relays out the whole card
+  // about two seconds after it opens, so warm both weights once the
+  // browser is idle after the first paint.
+  useEffect(() => {
+    const warm = () => {
+      for (const weight of ["400", "500"])
+        void document.fonts
+          ?.load(`${weight} 1em "IBM Plex Mono"`)
+          .catch(() => undefined);
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warm, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warm, 1200);
+    return () => window.clearTimeout(id);
+  }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try {
