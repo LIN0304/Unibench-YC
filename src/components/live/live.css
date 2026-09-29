@@ -325,12 +325,18 @@
   font-weight: 500;
 }
 /* The Model Card icon link follows the name's last word, so it stays
-   beside the name however the name wraps, with its 24px target intact. */
+   beside the name however the name wraps, with its 24px target intact.
+   The wrap chance between the name and the icon belongs to this box (their
+   nearest common ancestor), so nowrap here binds the icon to the last word:
+   a name that exactly fills its line takes that word down with the icon
+   instead of leaving the icon alone. The name itself still wraps. */
 .live-price-name {
   min-width: 0;
+  white-space: nowrap;
 }
 .live-price-name h3 {
   display: inline;
+  white-space: normal;
 }
 .live-price-name .live-cardlink {
   margin-left: 6px;

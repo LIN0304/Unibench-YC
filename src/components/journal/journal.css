@@ -124,7 +124,17 @@
   button[aria-pressed="true"] {
   background: transparent;
   border-color: transparent;
+}
+/* Its own hairline goes too, but only while it is not keyboard-focused:
+   on focus, polish.css's ring replaces the hairline, so the pressed chip
+   ("All" when the Journal opens) never takes focus invisibly. */
+.jr-filters:is([data-indicator="placed"], [data-indicator="ready"])
+  button[aria-pressed="true"]:not(:focus-visible) {
   box-shadow: none;
+}
+/* The ring follows the chip's pill rather than polish.css's 4px corner. */
+.design-v2 .jr-filters button:focus-visible {
+  border-radius: 999px;
 }
 .jr-filters[data-indicator="ready"] button {
   transition:
@@ -831,12 +841,15 @@
   text-decoration-color: var(--accent);
 }
 /* Tied names keep the full 24px target: each sits on its own 24px line box,
-   so the tie line never crowds the best name's target above it. */
+   so the tie line never crowds the best name's target above it. The names
+   are links, so they read at the 14px floor for text controls; only the
+   "= tied with" label stays at the cell's 12px note size. */
 .jr-best-tie {
   white-space: normal;
 }
 .jr-prose .jr-table .jr-best-tie a.jr-best-link {
   min-width: 24px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--muted);
 }

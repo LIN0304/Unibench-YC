@@ -12,9 +12,9 @@ import {
   CornerDownLeft,
   FileText,
   History,
+  IdCard,
   LayoutDashboard,
   Newspaper,
-  Orbit,
   Search,
   Target,
 } from "lucide-react";
@@ -167,15 +167,16 @@ function buildItems(views: Props["views"]): Item[] {
         { kind: "report", sourceId: s.source.id },
       ),
     ),
-    // Models open their Model Card. The detail counts this identity's own
-    // cells, never a family's or a release's.
+    // Models open their Model Card, so they carry the card glyph every other
+    // card link uses (Orbit marks the Model scores workspace). The detail
+    // counts this identity's own cells, never a family's or a release's.
     ...frontierModels.map((m) => {
       const summary = identitySummaries.get(m.id);
       return {
         ...item(
           `model:${m.id}`,
           "Models",
-          Orbit,
+          IdCard,
           m.name,
           `${m.provider} · ${summary?.numeric ?? 0} numeric · ${plural(summary?.reports ?? 0, "report")}`,
           { kind: "model", modelId: m.id },
@@ -191,7 +192,7 @@ function buildItems(views: Props["views"]): Item[] {
         ...item(
           `model:${release.id}`,
           "Models",
-          Orbit,
+          IdCard,
           release.name,
           "Registry only · no imported results",
           { kind: "model", modelId: release.id },
@@ -529,7 +530,15 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
                     data-whole={item.wholeDetail ? "" : undefined}
                   >
                     <Icon size={16} aria-hidden="true" />
-                    <span className="palette-label">{item.label}</span>
+                    <span className="palette-label">
+                      {item.label}
+                      {/* Heard as every card link is named ("<Name> model
+                          card"): choosing a model opens its card, not
+                          Model scores. */}
+                      {item.action.kind === "model" && (
+                        <span className="sr-only"> model card</span>
+                      )}
+                    </span>
                     <span className="palette-detail">
                       {item.wholeDetail
                         ? // A wrap falls between the parts, never inside
