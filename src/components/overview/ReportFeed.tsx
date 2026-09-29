@@ -50,10 +50,21 @@ export function ReportFeed({ onOpenSource, onOpenDigest }: Props) {
           </span>
           <span className="ov-feed-text">
             <strong>{s.source.name}</strong>
+            {/* Each count keeps its words together, so when the line wraps
+                it breaks between counts, never inside one. */}
             <small>
-              {s.cells
-                ? `${s.numeric.toLocaleString("en")} of ${s.cells.toLocaleString("en")} cells numeric · ${s.modelIds.length} models`
-                : "Retrieved · no score table"}
+              {s.cells ? (
+                <>
+                  <span>
+                    {s.numeric.toLocaleString("en")} of{" "}
+                    {s.cells.toLocaleString("en")}
+                  </span>{" "}
+                  <span>cells numeric ·</span>{" "}
+                  <span>{s.modelIds.length} models</span>
+                </>
+              ) : (
+                "Retrieved · no score table"
+              )}
             </small>
             <span className="ov-feed-meter" aria-hidden="true">
               <i style={{ width: `${share}%` }} />

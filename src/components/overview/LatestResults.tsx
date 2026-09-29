@@ -45,20 +45,32 @@ const rankWords = (rank: RankEntry | undefined) =>
       ? `${rank.tied ? "tied " : ""}${ordinal(rank.position)} of ${rank.cohortSize}`
       : "only result in this report";
 
-/** "%" is a symbol; the axis states the unit in words. */
-const unitInWords = (unit: string) => (unit === "%" ? "percent" : unit);
-
-/** "Higher is better · percent", plus what kind of scale it is. */
-function scaleSentence(scale: ScaleSpec) {
-  const direction =
-    scale.direction === "lower" ? "Lower is better" : "Higher is better";
-  const kind =
+/**
+ * The scale in words, in the order and spelling every dimension-line head
+ * prints them (DimensionHead): unit, then what kind of scale it is, then
+ * the direction: "% · higher is better", "Elo · this report's range, not
+ * from zero · higher is better". The head's own words are hidden here only
+ * because this card sets them in the words column beside the rank note, so
+ * the sentence must read exactly as it does on the Card and in Compare.
+ * The direction is set whole on one line, so a wrapped caption never
+ * leaves "better" alone on the second line.
+ */
+function ScaleWords({ scale }: { scale: ScaleSpec }) {
+  const qualifier =
     scale.kind === "range"
-      ? " · this report's range, not from zero"
+      ? scale.caption || "this report's range, not from zero"
       : scale.kind === "signed"
-        ? " · signed, zero line drawn"
+        ? scale.caption || "signed · zero line"
         : "";
-  return `${direction} · ${unitInWords(scale.unit)}${kind}`;
+  const lead = [scale.unit, qualifier].filter(Boolean).join(" · ");
+  return (
+    <span className="ov-scale-label">
+      {lead && `${lead} · `}
+      <span className="ov-scale-direction">
+        {scale.direction === "lower" ? "lower is better" : "higher is better"}
+      </span>
+    </span>
+  );
 }
 
 /**
@@ -340,7 +352,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
         {results.ranked.length > 0 && (
           <li className="ov-axis" data-flip="scale" aria-hidden="true">
             <span className="ov-axis-words" key={`words:${measure}`}>
-              <span className="ov-scale-label">{scaleSentence(scale)}</span>
+              <ScaleWords scale={scale} />
               <span className="ov-rank-note">
                 {ranks.size > 1
                   ? `Place among ${results.ranked.length} models in this report${tied ? " · = marks a tie" : ""}`

@@ -113,8 +113,9 @@ test("latest results switch evaluations and reports, then open the exact evaluat
   await results
     .getByLabel("All evaluations in this report")
     .selectOption(lowerIsBetter);
+  // Scale words read "% · lower is better", as in every other scale head.
   await expect(results.locator(".ov-scale-label")).toHaveText(
-    /Lower is better/,
+    /lower is better/i,
   );
   const numbers = (
     await results
