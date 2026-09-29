@@ -341,6 +341,11 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
+/* The name is one token: it never breaks at its hyphen or spaces. */
+.ev-unit-name {
+  display: inline-block;
+  white-space: nowrap;
+}
 .ev-unit-arrow {
   color: var(--text);
 }
@@ -360,14 +365,37 @@
   margin-inline-start: calc(-1 * var(--ev-hang-width, var(--hang-lane)));
   margin-inline-end: var(--ev-hang-gap, 10px);
   text-align: end;
-  overflow-wrap: break-word;
 }
 .ev-unit[data-hang] .ev-unit-note {
   display: block;
   margin-top: 2px;
   font-family: var(--sans);
 }
-/* Phones have no hang lane (--hang-lane: 0): the glyph leads the line. */
+/* An empty probe as wide as the lane, which UnitGlyph measures against
+   the name. It takes no space and never paints. */
+.ev-unit-lane {
+  position: absolute;
+  width: calc(
+    var(--ev-hang-width, var(--hang-lane)) - var(--ev-hang-gap, 10px)
+  );
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Phones have no hang lane (--hang-lane: 0), and a name wider than its
+   lane cannot hang without running into the label (data-lead, set by
+   UnitGlyph): either way the glyph leads the line. */
+.ev-unit[data-hang][data-lead] {
+  float: none;
+  width: auto;
+  margin: 0;
+  margin-inline-end: 6px;
+  text-align: start;
+}
+.ev-unit[data-hang][data-lead] .ev-unit-note {
+  display: inline;
+  margin: 0;
+}
 @media (max-width: 700px) {
   .ev-unit[data-hang] {
     float: none;
@@ -519,6 +547,22 @@
 .ev-cohort-row[data-current] .ev-cohort-name {
   color: var(--text-strong);
   font-weight: 620;
+}
+/* The chart is about the current identity, so its bar must be the
+   strongest in both themes. In dark, the pastel provider ink already
+   outshines the grey peers. In light, the pastel darkening in section 1
+   would pull the neutral peers well past muted text (about 9:1) while the
+   current bar sat near 3.5:1, so the peers stood out and the model the
+   chart is about faded. Here the peers ease toward the ground instead
+   (3.65:1 on --bg, 3.49:1 on #eef0f4) and the current bar darkens a
+   further step (4.6:1 or more for every provider), which
+   .cache/ev-contrast.mjs checks. Only the tracks change: a peer's hollow
+   "no number" mark keeps its full ink. */
+[data-theme="light"] .ev-cohort-row:not([data-current]) .ev-track {
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 75%, var(--bg));
+}
+[data-theme="light"] .ev-cohort-row[data-current] .ev-track {
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 45%, #1c2029);
 }
 /* Peers without a number: hollow rows with their words, after the numbers
    and outside the spine. No rank, no bar, never zero. */

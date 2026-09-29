@@ -29,8 +29,11 @@ const withUnit = (displayValue: string, unit: string) =>
     : `${displayValue} ${unit}`;
 
 // Peers are drawn in neutral ink and the current identity in the strong
-// text colour, so the one amber outline is the only emphasis. A surface can
-// set either on an ancestor (for example the card's provider colour).
+// text colour, so the current bar is the strongest in the chart and the
+// amber outline stays its one accent. A surface can set either on an
+// ancestor (for example the card's provider colour). In the light theme
+// evidence.css eases the peers toward the ground and darkens the current
+// bar, so a pastel provider ink never recedes behind its grey peers.
 const PEER_INK = "var(--ev-cohort-peer-ink, var(--muted))";
 const CURRENT_INK = "var(--ev-cohort-current-ink, var(--text-strong))";
 

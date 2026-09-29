@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import type { ScaleSpec } from "../../lib/modelCard.types";
+import { strideLabels } from "./labelStride";
 import "./evidence.css";
 
 /** Where a tick sits on the scale, as a percentage of the head (0–100). */
@@ -35,8 +36,11 @@ function scaleWords(scale: ScaleSpec) {
     .join(" · ");
 }
 
-/** Minimum clear space between two printed tick labels. */
-const LABEL_GAP = 6;
+/**
+ * Minimum clear space between two printed tick labels, in ems of their
+ * type: about 9px at 12px, so "3,250" and "3,300" never read as one run.
+ */
+const LABEL_GAP_EM = 0.75;
 
 /**
  * The scale printed outside the frame, like a dimension line on a drawing:
@@ -61,8 +65,11 @@ export function DimensionHead({
   const ref = useRef<HTMLDivElement>(null);
   const tickKey = scale.ticks.join(",");
 
-  // At narrow widths some labels would collide. Keep the first and last and
-  // as many between as fit; the thinned ticks keep their extension lines.
+  // At narrow widths some labels would collide. Print every k-th label at
+  // an even stride (labelStride.ts), counted from the first tick or a signed
+  // scale's zero; the thinned ticks keep their extension lines.
+  const anchor =
+    scale.kind === "signed" ? Math.max(0, scale.ticks.indexOf(0)) : 0;
   useLayoutEffect(() => {
     const root = ref.current;
     if (!root) return;
@@ -83,17 +90,11 @@ export function DimensionHead({
       }
       const boxes = labels.map((label) => label.getBoundingClientRect());
       if (!boxes.some((box) => box.width > 0)) return;
-      const last = boxes[boxes.length - 1];
-      let right = boxes[0].right;
-      for (let i = 1; i < labels.length; i++) {
-        const box = boxes[i];
-        const isLast = i === labels.length - 1;
-        const clear =
-          box.left >= right + LABEL_GAP &&
-          (isLast || box.right + LABEL_GAP <= last.left);
-        if (clear) right = box.right;
-        else labels[i].setAttribute("data-thin", "");
-      }
+      const size = parseFloat(getComputedStyle(labels[0]).fontSize) || 12;
+      const keep = new Set(strideLabels(boxes, size * LABEL_GAP_EM, anchor));
+      labels.forEach((label, i) => {
+        if (!keep.has(i)) label.setAttribute("data-thin", "");
+      });
     };
     fit();
     const observer =
@@ -102,7 +103,7 @@ export function DimensionHead({
     // Web fonts change label widths once they load.
     document.fonts?.ready.then(fit).catch(() => undefined);
     return () => observer?.disconnect();
-  }, [tickKey, scale.min, scale.max, compact, placement]);
+  }, [tickKey, scale.min, scale.max, compact, placement, anchor]);
 
   if (scale.kind === "none") return null;
   return (
