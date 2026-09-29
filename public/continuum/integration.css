@@ -731,59 +731,83 @@ kbd,
     width: auto;
     margin: 4px 0 0;
   }
-  /* Scrolled, a chapter also fades out under the translucent masthead, so no
-     line of its headline shows through the bar. */
-  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) :is(.hero, .context, .compare, .workflow)[data-pj-more="end"] {
-    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 128px), transparent calc(100% - 64px));
-    mask-image: linear-gradient(180deg, #000 calc(100% - 128px), transparent calc(100% - 64px));
+  /* Scrolled, a chapter also fades out under the translucent masthead (the
+     studio's bar is shorter), so no line of its headline shows through. */
+  .pulse-enhanced {
+    --pj-fade-top: 100px;
   }
-  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) :is(.hero, .context, .compare, .workflow)[data-pj-more="start"] {
-    -webkit-mask-image: linear-gradient(180deg, transparent 100px, #000 124px);
-    mask-image: linear-gradient(180deg, transparent 100px, #000 124px);
+  .pulse-in-workspace {
+    --pj-fade-top: calc(var(--pj-bar) - 4px);
   }
-  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) :is(.hero, .context, .compare, .workflow)[data-pj-more="both"] {
-    -webkit-mask-image: linear-gradient(180deg, transparent 100px, #000 124px, #000 calc(100% - 128px), transparent calc(100% - 64px));
-    mask-image: linear-gradient(180deg, transparent 100px, #000 124px, #000 calc(100% - 128px), transparent calc(100% - 64px));
-  }
-}
-/* Short phones: Context and Compare scroll inside their chapter, as Workflow
-   and the studio do, instead of squeezing the table to one row and clipping
-   the chart's last rows, its caption (the only place the unit and direction
-   are spelled out) and the cohort rows under the transport. The table and
-   the chart take their natural height, and what follows them stays in flow. */
-@media (max-width: 760px) and (max-height: 740px) {
-  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) :is(.context, .compare) {
-    padding-bottom: 76px;
+  .pulse-in-workspace.cinematic:not(.read-mode) .hero {
     overflow-y: auto;
     scrollbar-width: thin;
   }
-  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .context :is(.matrix-shell, .matrix, #protocol-inline, .scan-table-wrap) {
-    flex: none;
-    height: auto;
-    min-height: 0;
-    max-height: none;
+  .pulse-enhanced.cinematic:not(.read-mode) :is(.hero, .context, .compare, .workflow)[data-pj-more="end"] {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 128px), transparent calc(100% - 64px));
+    mask-image: linear-gradient(180deg, #000 calc(100% - 128px), transparent calc(100% - 64px));
   }
-  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .context .section-baseline {
-    position: relative;
-    inset: auto;
-    flex: none;
-    margin-top: 12px;
+  .pulse-enhanced.cinematic:not(.read-mode) :is(.hero, .context, .compare, .workflow)[data-pj-more="start"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent var(--pj-fade-top), #000 calc(var(--pj-fade-top) + 24px));
+    mask-image: linear-gradient(180deg, transparent var(--pj-fade-top), #000 calc(var(--pj-fade-top) + 24px));
   }
-  .pulse-enhanced.cinematic:not(.read-mode):not(.pulse-in-workspace) .compare .comparison-chart {
-    flex: 1 0 auto;
-    min-height: 200px;
+  .pulse-enhanced.cinematic:not(.read-mode) :is(.hero, .context, .compare, .workflow)[data-pj-more="both"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent var(--pj-fade-top), #000 calc(var(--pj-fade-top) + 24px), #000 calc(100% - 128px), transparent calc(100% - 64px));
+    mask-image: linear-gradient(180deg, transparent var(--pj-fade-top), #000 calc(var(--pj-fade-top) + 24px), #000 calc(100% - 128px), transparent calc(100% - 64px));
   }
 }
 /* On a narrow phone the evaluation count takes its own line above the
-   paging buttons instead of wrapping into a four-line sliver. */
+   paging buttons instead of wrapping into a four-line sliver. The caption
+   is then taller than the 46px the table's height assumes, so the shell
+   becomes a column and the table takes what the caption leaves. */
 @media (max-width: 400px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .context .matrix-shell {
+    display: flex;
+    flex-direction: column;
+  }
   .pulse-enhanced.cinematic:not(.read-mode) .context .matrix-caption {
+    flex: none;
     flex-wrap: wrap;
     row-gap: 6px;
     height: auto;
   }
   .pulse-enhanced.cinematic:not(.read-mode) .context #matrix-summary {
     flex: 1 0 100%;
+    max-width: none;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .context :is(.matrix, #protocol-inline) {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+/* Short phones: Context and Compare scroll inside their chapter, as Workflow
+   and the studio do, instead of squeezing the table to one row and clipping
+   the chart's last rows, its caption (the only place the unit and direction
+   are spelled out) and the cohort rows under the transport. The table and
+   the chart take their natural height, and what follows them stays in flow.
+   (body. outranks the phone flow rules below in both the home and studio.) */
+@media (max-width: 760px) and (max-height: 740px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) :is(.context, .compare) {
+    padding-bottom: 76px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .context :is(.matrix-shell, .matrix, #protocol-inline, .scan-table-wrap) {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .context .section-baseline {
+    position: relative;
+    inset: auto;
+    flex: none;
+    margin-top: 12px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .compare .comparison-chart {
+    flex: 1 0 auto;
+    min-height: 200px;
   }
 }
 /* The transport stays one row down to 320px (it wrapped Inspect below the

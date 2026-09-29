@@ -144,6 +144,7 @@ for (const size of [
   desktop,
   { width: 1024, height: 768 },
   { width: 390, height: 844 },
+  { width: 320, height: 640 },
 ]) {
   test(`every chapter clears the studio bar and the transport at ${size.width}px`, async ({
     page,
@@ -165,6 +166,15 @@ for (const size of [
       const target = frame.locator(`.panel.active ${selector}`).first();
       await expect(target).toBeVisible();
       const place = await target.evaluate((element) => {
+        // A short phone scrolls some chapters inside themselves; a target
+        // below the transport there is reached by scrolling its chapter.
+        const panel = element.closest<HTMLElement>(".panel")!;
+        const floor = document
+          .querySelector(".transport")!
+          .getBoundingClientRect().top;
+        const below = element.getBoundingClientRect().bottom - floor;
+        if (below > 0 && /auto|scroll/.test(getComputedStyle(panel).overflowY))
+          panel.scrollTop += below + 8;
         const box = element.getBoundingClientRect();
         const clear = (other: DOMRect) =>
           box.right <= other.left ||
