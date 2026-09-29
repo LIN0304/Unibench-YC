@@ -486,11 +486,17 @@
 
   // Scrollable stages fade at the edge that still has more to show. Tables
   // keep their sticky header crisp, so they only ever fade at the foot.
-  // The report deck scrolls sideways, so it fades along that axis.
-  const scrollers = ".matrix, #protocol-inline, .comparison-chart, .event-console, .scenario-scene, .source-deck";
+  // The report deck and the provider chips scroll sideways, and the release
+  // rail does on phones (a column on tablets), so each fades along the axis
+  // it actually scrolls; a chip is never sliced mid-label without a cue.
+  const scrollers = ".matrix, #protocol-inline, .comparison-chart, .event-console, .scenario-scene, .source-deck, .provider-orbit, #frontier-rail";
   const watched = new WeakSet();
   function markOverflow(node) {
-    const sideways = node.matches(".source-deck");
+    const sideways =
+      node.matches(".source-deck, .provider-orbit") ||
+      (node.matches("#frontier-rail") &&
+        node.scrollWidth - node.clientWidth > node.scrollHeight - node.clientHeight);
+    node.dataset.pjAxis = sideways ? "x" : "y";
     const room = sideways ? node.scrollWidth - node.clientWidth : node.scrollHeight - node.clientHeight;
     const offset = sideways ? node.scrollLeft : node.scrollTop;
     const before = room > 2 && offset > 2 && !node.matches(".matrix");

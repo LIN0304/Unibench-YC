@@ -1274,15 +1274,15 @@ kbd,
     mask-image: none;
   }
 }
-.pulse-enhanced .source-deck[data-pj-more="end"] {
+.pulse-enhanced :is(.source-deck, [data-pj-axis="x"])[data-pj-more="end"] {
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 72px), transparent);
   mask-image: linear-gradient(90deg, #000 calc(100% - 72px), transparent);
 }
-.pulse-enhanced .source-deck[data-pj-more="start"] {
+.pulse-enhanced :is(.source-deck, [data-pj-axis="x"])[data-pj-more="start"] {
   -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 72px), transparent);
   mask-image: linear-gradient(270deg, #000 calc(100% - 72px), transparent);
 }
-.pulse-enhanced .source-deck[data-pj-more="both"] {
+.pulse-enhanced :is(.source-deck, [data-pj-axis="x"])[data-pj-more="both"] {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
   mask-image: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
 }
@@ -3360,6 +3360,14 @@ body.cinematic:not(.read-mode) .section-heading h2 {
 }
 .lens-switch.pj-seg::before {
   border-radius: 8px;
+}
+/* The thumb is measured from the pressed button's offsetParent. Reading mode
+   makes the hero's lens box static, which moved that parent to the whole
+   panel: the thumb kept its old offsets, painted as a stray block under the
+   masthead, and left the pressed lens dark on dark. The switch itself is the
+   reference box in every mode; relative with no offsets moves nothing. */
+.pulse-enhanced .lens-switch.pj-seg {
+  position: relative;
 }
 .pj-seg.pj-seg-on::before {
   opacity: 1;
