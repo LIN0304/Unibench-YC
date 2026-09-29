@@ -2,7 +2,7 @@
    Results by capability (.mc-results; docs/MODEL_CARDS.md, "Results by
    capability"). Owned by McChapters.
    1. Tokens and lanes
-   2. Section head, report filter, CSV
+   2. Section head and report filter
    3. Bands: full-bleed ground, the kicker crossing the seam, tally, tools
    4. Report sub-heads
    5. Dimension lines: inline heads, the stuck plate
@@ -54,18 +54,16 @@
   --mcr-band-b: var(--mc-band-b, #eef0f4);
 }
 
-/* ---- 2. Section head, report filter, CSV ------------------------------ */
+/* ---- 2. Section head and report filter -------------------------------- */
+/* The card's one Download CSV is in the cover's actions; this head only
+   names the section and holds the report filter. */
 .mc-results .mc-results-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   padding-inline-start: var(--mcr-hang);
   /* The first kicker crosses into this head's foot. */
   padding-bottom: calc(20px + var(--mcr-reserve));
-}
-.mc-results .mc-results-head > :not(.mc-results-title, .mc-csv) {
-  grid-column: 1 / -1;
 }
 /* A fallback only: the shell's .mc-section-head sets every section head. */
 :where(.mc-results .mc-results-title) {
@@ -113,25 +111,6 @@
   font-size: 13px;
   line-height: 1.4;
 }
-.mc-results .mc-results-head .mc-csv {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--control-radius, 10px);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 520;
-  white-space: nowrap;
-}
-.mc-results .mc-results-head .mc-csv:hover {
-  border-color: var(--subtle);
-  color: var(--text-strong);
-}
-
 /* ---- 3. Bands --------------------------------------------------------- */
 /* A band is ground: its tint runs from page edge to page edge, under the
    rail lane, and the card's clip edge may cut it (Law 1). The tint is a
@@ -284,6 +263,12 @@
   background: transparent;
   box-shadow: none;
 }
+/* The pill looks the same focused or not, so the pressed button keeps the
+   product's focus ring like every other control; this comes after the rule
+   above, at the same weight, and the pressed shadow never replaces it. */
+.mc-results .mc-view button[aria-pressed]:focus-visible {
+  box-shadow: var(--focus-ring);
+}
 .mc-results .mc-view button {
   gap: 6px;
   min-height: 34px;
@@ -297,7 +282,8 @@
   align-items: center;
   min-height: 24px;
   color: var(--muted);
-  font-size: 13px;
+  /* A text control: 14px, the floor for anything the reader operates. */
+  font-size: 14px;
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
   text-underline-offset: 3px;
@@ -424,10 +410,19 @@
 /* An inline head crossing the plate's edge lies over the plate, whole, on
    its own ground, until it reaches the plate's head slot and the plate's
    copy (the same scale at the same x and y) takes over. Only the head's
-   plot lane is filled, so the chapter name on the plate stays in view. */
+   plot lane is filled, so the chapter name on the plate stays in view.
+   The lifted box still spans every lane, so it lets the pointer through:
+   the plate keeps its chapter name and report under the pointer (and a
+   click on the plate still never lands on a row). Only the promoted
+   chart's own rows, which start below the head and hold its links, take
+   the pointer back. */
 .mc-results :is(.mc-dimline, .mc-promo)[data-lift] {
   position: relative;
   z-index: 4;
+  pointer-events: none;
+}
+.mc-results .mc-promo[data-lift] .ev-cohort-rows {
+  pointer-events: auto;
 }
 .mc-results .mc-dimline[data-lift] .mc-dimline-scale,
 .mc-results .mc-promo[data-lift] .ev-cohort-head > .ev-head {
@@ -756,6 +751,9 @@
 /* The chapter as a real table. It scrolls inside its own region, never the
    page. */
 .mc-results .mc-results-table-wrap {
+  /* The caption's words measure against the visible region (cqi), not the
+     table. Nothing inside the table reads the card's cqi tokens. */
+  container-type: inline-size;
   margin-inline-start: var(--mcr-hang);
   overflow-x: auto;
   border-radius: 2px;
@@ -777,6 +775,15 @@
   color: var(--muted);
   font-size: 13px;
   text-align: start;
+}
+/* The caption box is as wide as the table; its words wrap at the visible
+   region's width and stay at its left edge while the table scrolls. */
+.mc-results .mc-results-table-caption {
+  position: sticky;
+  left: 0;
+  display: block;
+  max-width: 100cqi;
+  text-wrap: pretty;
 }
 .mc-results .mc-results-table :is(th, td) {
   padding: 8px 14px 8px 0;
@@ -842,13 +849,6 @@
 .mc-results[data-phone] .mc-band-tools {
   margin-inline-start: 0;
   justify-content: flex-start;
-}
-.mc-results[data-phone] .mc-results-head {
-  grid-template-columns: minmax(0, 1fr);
-}
-.mc-results[data-phone] .mc-results-head .mc-csv {
-  grid-row: 3;
-  justify-self: start;
 }
 .mc-results[data-phone] .mc-report-n {
   float: none;
@@ -932,56 +932,57 @@
   :root:not([data-motion="reduced"]) .mc-results .mc-note-date {
     transition: opacity var(--motion-disclose) var(--ease-standard);
   }
-  /* Promotion: the previous row retires, then this one grows, then the peers'
-     labels fade in. */
-  :root:not([data-motion="reduced"]) .mc-results .mc-promo[data-state="open"] {
-    animation: mcr-grow var(--motion-continuity) var(--ease-standard) both;
+  /* Promotion: the previous row retires, then this one grows, then the
+     peers' labels fade in. Transitions, not keyframes, so an interrupted
+     change turns back from where it is: a collapse mid-grow shrinks from
+     the height reached, a row selected again mid-retire grows back from
+     it, and the rows below move only as far as it does. A new promotion
+     starts from nothing (@starting-style); McChapters keeps a retiring one
+     until its transition has run out. */
+  :root:not([data-motion="reduced"]) .mc-results .mc-promo {
+    transition: grid-template-rows var(--motion-continuity) var(--ease-standard);
   }
   :root:not([data-motion="reduced"])
     .mc-results
     .mc-promo[data-state="open"][data-after] {
-    animation-delay: var(--motion-ack);
+    transition-delay: var(--motion-ack);
   }
   :root:not([data-motion="reduced"])
     .mc-results
     .mc-promo[data-state="leaving"] {
-    animation: mcr-retire var(--motion-ack) var(--ease-exit) both;
+    grid-template-rows: 0fr;
+    transition-duration: var(--motion-ack);
+    transition-timing-function: var(--ease-exit);
   }
   :root:not([data-motion="reduced"])
     .mc-results
-    .mc-promo[data-state="open"]
+    .mc-promo
     :is(.ev-cohort-pos, .ev-cohort-name, .ev-cohort-value, .ev-cohort-missing) {
-    animation: mcr-fade var(--motion-disclose) var(--ease-standard) both;
-    animation-delay: var(--motion-continuity);
+    transition: opacity var(--motion-disclose) var(--ease-standard)
+      var(--motion-continuity);
   }
   :root:not([data-motion="reduced"])
     .mc-results
-    .mc-promo[data-state="open"][data-after]
+    .mc-promo[data-after]
     :is(.ev-cohort-pos, .ev-cohort-name, .ev-cohort-value, .ev-cohort-missing) {
-    animation-delay: calc(var(--motion-ack) + var(--motion-continuity));
+    transition-delay: calc(var(--motion-ack) + var(--motion-continuity));
   }
-}
-@keyframes mcr-grow {
-  from {
-    grid-template-rows: 0fr;
-  }
-  to {
-    grid-template-rows: 1fr;
-  }
-}
-@keyframes mcr-retire {
-  from {
-    grid-template-rows: 1fr;
-  }
-  to {
-    grid-template-rows: 0fr;
-  }
-}
-@keyframes mcr-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+  @starting-style {
+    :root:not([data-motion="reduced"])
+      .mc-results
+      .mc-promo[data-state="open"] {
+      grid-template-rows: 0fr;
+    }
+    :root:not([data-motion="reduced"])
+      .mc-results
+      .mc-promo[data-state="open"]
+      :is(
+        .ev-cohort-pos,
+        .ev-cohort-name,
+        .ev-cohort-value,
+        .ev-cohort-missing
+      ) {
+      opacity: 0;
+    }
   }
 }

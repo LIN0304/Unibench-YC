@@ -7,10 +7,11 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { flushSync } from "react-dom";
 import type { CSSProperties, MouseEvent as ReactMouseEvent } from "react";
-import { ArrowDownToLine, ChartNoAxesColumn, Table2 } from "lucide-react";
+import { ChartNoAxesColumn, Table2 } from "lucide-react";
 import type {
   CardChapter,
   CardResult,
@@ -21,7 +22,6 @@ import type {
   ReviewRef,
   ScaleSpec,
 } from "../../lib/modelCard.types";
-import { downloadFile } from "../../lib/catalog";
 import { jointBetween } from "../../lib/cohort";
 import { cardDate } from "../../lib/modelCard";
 import {
@@ -30,11 +30,7 @@ import {
   identityName,
   identitySummaries,
 } from "../../lib/modelCardData";
-import {
-  observationsFor,
-  providerColor,
-  scoreCsv,
-} from "../../lib/modelScores";
+import { providerColor } from "../../lib/modelScores";
 import { useReducedMotion, useSlidingIndicator } from "../../lib/motion";
 import { findCapability } from "../../data/ontology";
 import { CohortChart } from "../evidence/CohortChart";
@@ -59,11 +55,10 @@ import "./mc-results.css";
 
 /** Rows shown per chapter before "Show all". */
 const PAGE = 8;
+/** No promoted row retiring. */
+const NONE: ReadonlySet<string> = new Set();
 /** Below this card width a row takes two lines and bands start collapsed. */
 const PHONE = 700;
-/** How long a promoted row takes to retire before the next one grows
-    (--motion-ack). */
-const RETIRE_MS = 110;
 /** The stuck scale plate's least height: the chapter name beside a scale
     head whose words fit one line. */
 const PLATE_MIN = 58;
@@ -349,6 +344,36 @@ function topbarFoot() {
 }
 
 /**
+ * How far the scroll reveal still holds an element below where it will
+ * settle. A band waiting to rise sits 18px low and its kicker waiting to
+ * wipe up 14px more; both shifts are gone once they have played. Only the
+ * reveal's own translations count, so a lasting transform is never undone.
+ */
+function revealShift(el: Element) {
+  let shift = 0;
+  for (
+    let node: Element | null = el;
+    node && node !== document.body;
+    node = node.parentElement
+  ) {
+    const { classList } = node;
+    if (
+      !classList.contains("reveal-pending") &&
+      !classList.contains("reveal-in")
+    )
+      continue;
+    const { transform } = getComputedStyle(node);
+    if (transform && transform !== "none")
+      shift += new DOMMatrixReadOnly(transform).m42;
+  }
+  return shift;
+}
+
+/** An element's box top where it will rest once its reveal has played. */
+const settledTop = (el: Element) =>
+  el.getBoundingClientRect().top - revealShift(el);
+
+/**
  * Where the stuck plate stands from the page's geometry alone: hung from
  * the top bar's foot over the chart that runs beneath it. Its height is
  * the chart's tallest scale head (heads wrap their words at narrow plot
@@ -362,13 +387,17 @@ interface PlateSpot {
   height: number;
   sheet: HTMLElement | null;
 }
-function plateSpot(root: HTMLElement): PlateSpot {
+function plateSpot(root: HTMLElement, settled = false): PlateSpot {
   const top = Math.round(topbarFoot());
   const line = top + 8;
   for (const sheet of root.querySelectorAll<HTMLElement>("[data-mc-chart]")) {
     // Only the one-line layout has a plate.
     if (!sheet.querySelector(".mc-stuck")) break;
-    const box = sheet.getBoundingClientRect();
+    // Settled: where the chart will stand once its band's reveal has
+    // played, for placing something that has to stay clear of the plate.
+    const lift = settled ? revealShift(sheet) : 0;
+    const rect = sheet.getBoundingClientRect();
+    const box = { top: rect.top - lift, bottom: rect.bottom - lift };
     if (box.top >= line || box.bottom <= line) continue;
     // Only the inline heads are measured: nothing on the plate itself, so
     // what the plate shows never changes its height.
@@ -465,6 +494,57 @@ const sameStuck = (a: Stuck | null, b: Stuck | null) =>
     a.liftPromo === b.liftPromo &&
     a.height === b.height);
 
+/**
+ * The plate's state lives outside the chapters' render: the scroll reads it
+ * every frame, and a change re-renders only the one plate it concerns, never
+ * the bands and rows around it.
+ */
+function plateStore() {
+  let current: Stuck | null = null;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => current,
+    set(next: Stuck | null) {
+      if (sameStuck(current, next)) return;
+      current = next;
+      for (const listener of listeners) listener();
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
+type PlateStore = ReturnType<typeof plateStore>;
+
+/**
+ * Lays the inline heads the plate state names over the plate (data-lift)
+ * and lowers any other. Written straight onto the elements for the same
+ * reason: a scroll frame never re-renders a row.
+ */
+function liftHeads(root: HTMLElement, stuck: Stuck | null) {
+  const want = new Set<Element>();
+  const item =
+    stuck?.row && (stuck.liftHead || stuck.liftPromo)
+      ? root.querySelector(
+          `[data-mc-chart="${CSS.escape(stuck.band)}"] [data-mc-row="${CSS.escape(stuck.row)}"]`,
+        )
+      : null;
+  if (item && stuck) {
+    const before = item.previousElementSibling;
+    if (stuck.liftHead && before?.classList.contains("mc-dimline"))
+      want.add(before);
+    const promo = item.querySelector(".mc-promo");
+    if (stuck.liftPromo && promo) want.add(promo);
+  }
+  for (const el of root.querySelectorAll("[data-lift]"))
+    if (!want.has(el)) el.removeAttribute("data-lift");
+  for (const el of want)
+    if (!el.hasAttribute("data-lift")) el.setAttribute("data-lift", "");
+}
+
 /* ------------------------------ component ----------------------------- */
 
 export function McChapters(p: {
@@ -546,6 +626,9 @@ export function McChapters(p: {
   }, [chapters]);
 
   /* ---- per-band view state ---- */
+  // Bands that have arrived once. A band a report filter removes mounts
+  // again when the filter clears, and its bars must not grow a second time.
+  const [arrivals] = useState<Set<string>>(() => new Set());
   const [tables, setTables] = useState<Set<string>>(() => new Set());
   const [showAll, setShowAll] = useState<Set<string>>(() => new Set());
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
@@ -687,25 +770,46 @@ export function McChapters(p: {
   ]);
 
   /* ---- promotion: the previous row retires, then the next one grows ---- */
-  const [leaving, setLeaving] = useState<string | null>(null);
-  const lastSelected = useRef(selectedId);
-  useLayoutEffect(() => {
-    const prev = lastSelected.current;
-    lastSelected.current = selectedId;
-    if (prev === selectedId) return;
-    if (!prev || reduced) {
-      setLeaving(null);
-      return;
-    }
-    const root = rootRef.current;
-    if (!root?.querySelector(`[data-mc-row="${CSS.escape(prev)}"]`)) return;
-    setLeaving(prev);
-    const timer = window.setTimeout(
-      () => setLeaving((current) => (current === prev ? null : current)),
-      RETIRE_MS,
+  // Decided while rendering, not in an effect after it: the row that was
+  // selected must keep its promotion element through the change, so its
+  // retirement turns back from the height it has reached instead of
+  // starting over from a fresh element. Every row still retiring stays
+  // until its own transition has run out (Promotion reports it), so a quick
+  // A, B, C lets A finish; a row selected again while it retires stops
+  // retiring and grows back from where it is. Reduced motion has none.
+  const [promo, setPromo] = useState<{
+    selected: string | null;
+    leaving: ReadonlySet<string>;
+  }>(() => ({ selected: selectedId, leaving: NONE }));
+  let { leaving } = promo;
+  if (promo.selected !== selectedId || (reduced && leaving.size > 0)) {
+    const drawn = new Set(
+      plans.flatMap((plan) =>
+        plan.view === "chart" && !plan.collapsed
+          ? plan.visible.map((row) => row.r.observationId)
+          : [],
+      ),
     );
-    return () => window.clearTimeout(timer);
-  }, [selectedId, reduced]);
+    const next = new Set(
+      reduced ? [] : [...leaving].filter((id) => drawn.has(id)),
+    );
+    const prev = promo.selected;
+    if (selectedId) next.delete(selectedId);
+    if (!reduced && prev && prev !== selectedId && drawn.has(prev))
+      next.add(prev);
+    leaving = next.size ? next : NONE;
+    setPromo({ selected: selectedId, leaving });
+  }
+  const onRetired = useCallback(
+    (id: string) =>
+      setPromo((current) => {
+        if (!current.leaving.has(id)) return current;
+        const next = new Set(current.leaving);
+        next.delete(id);
+        return { ...current, leaving: next.size ? next : NONE };
+      }),
+    [],
+  );
 
   /* ---- the stuck scale plate ---- */
   // One plate per chapter stays under the top bar while its rows scroll
@@ -713,32 +817,35 @@ export function McChapters(p: {
   // copy of that row's own dimension line, so it never states a scale the
   // rows beneath do not use; a row without a scale shows none. See
   // plateState for when it prints the scale and when a head lies over it.
-  const [stuck, setStuck] = useState<Stuck | null>(null);
+  const [plate] = useState(plateStore);
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || phone) {
-      setStuck(null);
+    if (!root) return;
+    if (phone) {
+      liftHeads(root, null);
+      plate.set(null);
       return;
     }
     let frame = 0;
     const read = () => {
       const spot = plateSpot(root);
       root.style.setProperty("--mcr-stick-top", `${spot.top + 8}px`);
-      return plateState(spot);
+      const next = plateState(spot);
+      liftHeads(root, next);
+      return next;
     };
-    const keep = (next: Stuck | null) => (current: Stuck | null) =>
-      sameStuck(current, next) ? current : next;
     const update = () => {
       frame = 0;
       const next = read();
       // Committed before this frame paints: a head lifted over the plate
       // and the plate's own copy of it change places in the same frame.
-      flushSync(() => setStuck(keep(next)));
+      // Only the plate that changed renders.
+      flushSync(() => plate.set(next));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    setStuck(keep(read()));
+    plate.set(read());
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule, { passive: true });
     // A promotion growing, "Show all" or a font arriving moves the rows
@@ -754,7 +861,7 @@ export function McChapters(p: {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [phone, plans]);
+  }, [phone, plans, plate]);
 
   /* ---- keyboard focus is never hidden under the plate or the bar ---- */
   // The browser leaves a focused element where it is while any of it is on
@@ -769,9 +876,6 @@ export function McChapters(p: {
     const reveal = (target: HTMLElement) => {
       if (document.activeElement !== target) return;
       if (!target.matches(":focus-visible")) return;
-      const { cover } = plateSpot(root);
-      const box = target.getBoundingClientRect();
-      if (box.top >= cover || box.bottom <= 0) return;
       const item = target.classList.contains("mc-row")
         ? target.closest(".mc-item")
         : null;
@@ -780,11 +884,21 @@ export function McChapters(p: {
       )
         ? item.previousElementSibling
         : null;
-      const top = Math.min(
-        box.top,
-        head?.getBoundingClientRect().top ?? box.top,
-      );
-      window.scrollBy({ top: top - cover - 8, behavior: "instant" });
+      // Bringing a row down can bring its own chart under the stick line,
+      // and that chart's plate then covers what was just placed below the
+      // bar; so the cover is measured again after each step (two at most
+      // in practice). Everything is measured where it will rest once a
+      // pending reveal has played, since the band rises by that much.
+      for (let step = 0; step < 3; step++) {
+        const { cover } = plateSpot(root, true);
+        const shift = revealShift(target);
+        const box = target.getBoundingClientRect();
+        if (box.top - shift >= cover || box.bottom - shift <= 0) return;
+        const top =
+          Math.min(box.top, head?.getBoundingClientRect().top ?? box.top) -
+          shift;
+        window.scrollBy({ top: top - cover - 8, behavior: "instant" });
+      }
     };
     const onFocus = (event: FocusEvent) => {
       if (!(event.target instanceof HTMLElement)) return;
@@ -854,18 +968,10 @@ export function McChapters(p: {
     if (!heading) return;
     // Only when it is off screen or under the top bar: the view stays put.
     const box = heading.getBoundingClientRect();
-    const top = box.top - topbarFoot() - 16;
+    const top = settledTop(heading) - topbarFoot() - 16;
     if (top < 0 || box.bottom > window.innerHeight)
       window.scrollBy({ top, behavior: "instant" });
   }, [onClearReportFilter]);
-
-  const downloadCsv = useCallback(() => {
-    downloadFile(
-      `unibench-${card.identity.id}-results.csv`,
-      scoreCsv(observationsFor(card.identity.id)),
-      "text/csv;charset=utf-8",
-    );
-  }, [card.identity.id]);
 
   if (!chapters.length) return null;
 
@@ -893,13 +999,6 @@ export function McChapters(p: {
         >
           {specimen ? "Other cells in these reports" : "Results by capability"}
         </h2>
-        <button type="button" className="mc-csv" onClick={downloadCsv}>
-          <ArrowDownToLine size={15} aria-hidden="true" /> Download CSV
-          <span className="sr-only">
-            {" "}
-            of every cell on this card, with its report
-          </span>
-        </button>
         <p className="mc-results-deck">
           {specimen
             ? "Each numeric result is charted above. These cells printed no number: each keeps its reason, and none of them is zero."
@@ -941,9 +1040,11 @@ export function McChapters(p: {
           ink={ink}
           selectedId={selectedId}
           leaving={leaving}
+          onRetired={onRetired}
           filtered={reportFilter !== null}
           phone={phone}
-          stuck={stuck?.band === plan.key ? stuck : null}
+          arrivals={arrivals}
+          plate={plate}
           onSelect={onSelect}
           onView={onView}
           onShowAll={onShowAll}
@@ -975,11 +1076,15 @@ interface BandProps {
   sources: Map<number, CardSource>;
   ink: string;
   selectedId: string | null;
-  leaving: string | null;
+  /** Rows whose promotion is retiring. */
+  leaving: ReadonlySet<string>;
+  onRetired: (observationId: string) => void;
   filtered: boolean;
   phone: boolean;
-  /** The plate, when it stands over this band's chart. */
-  stuck: Stuck | null;
+  /** Keys of the bands that have already arrived on this card. */
+  arrivals: Set<string>;
+  /** The stuck plate's state, read by this band's plate alone. */
+  plate: PlateStore;
   onSelect: (observationId: string, el: HTMLElement) => void;
   onView: (key: string, view: "chart" | "table") => void;
   onShowAll: (key: string, firstNew: string | null) => void;
@@ -995,9 +1100,11 @@ const Band = memo(function Band({
   ink,
   selectedId,
   leaving,
+  onRetired,
   filtered,
   phone,
-  stuck,
+  arrivals,
+  plate,
   onSelect,
   onView,
   onShowAll,
@@ -1010,13 +1117,15 @@ const Band = memo(function Band({
     'button[aria-pressed="true"]',
     `${plan.view}:${plan.collapsed}`,
   );
-  // Bars grow once, as the band arrives; rows that appear later (Show all,
-  // a cleared filter, a disclosed band) are simply drawn.
-  const arrived = useRef(false);
-  useEffect(() => {
-    arrived.current = true;
-  }, []);
   const { key, chapter, rows, all } = plan;
+  // Bars grow once, as the band first arrives; rows that appear later (Show
+  // all, a disclosed band, or the whole band back from under a cleared
+  // report filter) are simply drawn.
+  const arrived = useRef(arrivals.has(key));
+  useEffect(() => {
+    arrivals.add(key);
+    arrived.current = true;
+  }, [arrivals, key]);
   const sheetId = `mc-chart-${key}`;
 
   const count = (list: CardResult[]) => {
@@ -1050,12 +1159,6 @@ const Band = memo(function Band({
     label: findCapability(id)?.label ?? id,
   }));
 
-  const plate = stuck
-    ? (plan.visible.find((row) => row.r.observationId === stuck.row) ?? null)
-    : null;
-  const lifted = (id: string, part: "liftHead" | "liftPromo") =>
-    stuck !== null && stuck.row === id && stuck[part];
-
   const skipTarget = next ? mcKickerId(next.key) : "mc-results-end";
   const skip = (event: ReactMouseEvent<HTMLAnchorElement>) => {
     // Focus moves without a fragment in the URL, which the app owns.
@@ -1064,8 +1167,11 @@ const Band = memo(function Band({
     if (!target) return;
     target.focus({ preventScroll: true });
     // Just clear of the top bar, which would otherwise cover the kicker.
+    // Measured where the kicker comes to rest: a band still waiting for its
+    // reveal holds it lower, and it rises that far once the scroll brings
+    // it into view.
     window.scrollBy({
-      top: target.getBoundingClientRect().top - topbarFoot() - 16,
+      top: settledTop(target) - topbarFoot() - 16,
       behavior: "instant",
     });
   };
@@ -1183,32 +1289,7 @@ const Band = memo(function Band({
           />
         ) : (
           <div className="mc-chart" id={sheetId} data-mc-chart={key}>
-            {!phone && (
-              <div className="mc-stuck-anchor" aria-hidden="true">
-                <div
-                  className="mc-stuck"
-                  data-shown={plate ? "" : undefined}
-                  style={plate && stuck ? { height: stuck.height } : undefined}
-                >
-                  <span className="mc-stuck-label">
-                    {plan.label}
-                    {plate && (
-                      <span className="mc-stuck-ref">
-                        {" "}
-                        · [{plate.r.sourceNumber}]
-                      </span>
-                    )}
-                  </span>
-                  {plate?.track && stuck?.scale && (
-                    <DimensionHead
-                      scale={plate.track.scale}
-                      compact
-                      className="mc-stuck-head"
-                    />
-                  )}
-                </div>
-              </div>
-            )}
+            {!phone && <Plate plan={plan} store={plate} />}
             {reportGroups(plan.visible).map((group, g) => {
               const source = sources.get(group.number);
               const date = sourceDate(source);
@@ -1246,10 +1327,6 @@ const Band = memo(function Band({
                             className="mc-dimline"
                             aria-hidden="true"
                             data-scale-key={row.track.scale.key}
-                            data-lift={
-                              lifted(row.r.observationId, "liftHead") ||
-                              undefined
-                            }
                           >
                             <DimensionHead
                               scale={row.track.scale}
@@ -1264,12 +1341,14 @@ const Band = memo(function Band({
                           source={source}
                           ink={ink}
                           expanded={selectedId === row.r.observationId}
-                          leaving={leaving === row.r.observationId}
+                          leaving={leaving.has(row.r.observationId)}
                           afterRetire={
-                            leaving !== null && leaving !== row.r.observationId
+                            selectedId === row.r.observationId &&
+                            leaving.size > 0 &&
+                            !leaving.has(row.r.observationId)
                           }
+                          onRetired={onRetired}
                           animate={!arrived.current}
-                          lift={lifted(row.r.observationId, "liftPromo")}
                           onSelect={onSelect}
                         />
                       </Fragment>
@@ -1296,6 +1375,48 @@ const Band = memo(function Band({
   );
 });
 
+/* -------------------------------- plate ------------------------------- */
+
+/**
+ * The chart's stuck plate: a zero-height sticky anchor with the plate
+ * hanging from it. It subscribes to the plate state on its own, so the
+ * scroll re-renders this and nothing else. It names the chapter and the
+ * report of the row it stands over, and prints that row's scale when
+ * plateState says the row's own heads have passed under it.
+ */
+function Plate({ plan, store }: { plan: BandPlan; store: PlateStore }) {
+  const stuck = useSyncExternalStore(store.subscribe, () => {
+    const current = store.get();
+    return current?.band === plan.key ? current : null;
+  });
+  const row = stuck
+    ? (plan.visible.find((r) => r.r.observationId === stuck.row) ?? null)
+    : null;
+  return (
+    <div className="mc-stuck-anchor" aria-hidden="true">
+      <div
+        className="mc-stuck"
+        data-shown={row ? "" : undefined}
+        style={row && stuck ? { height: stuck.height } : undefined}
+      >
+        <span className="mc-stuck-label">
+          {plan.label}
+          {row && (
+            <span className="mc-stuck-ref"> · [{row.r.sourceNumber}]</span>
+          )}
+        </span>
+        {row?.track && stuck?.scale && (
+          <DimensionHead
+            scale={row.track.scale}
+            compact
+            className="mc-stuck-head"
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* --------------------------------- row -------------------------------- */
 
 const Row = memo(function Row({
@@ -1307,8 +1428,8 @@ const Row = memo(function Row({
   leaving,
   afterRetire,
   animate,
-  lift,
   onSelect,
+  onRetired,
 }: {
   row: RowPlan;
   card: ModelCard;
@@ -1318,9 +1439,8 @@ const Row = memo(function Row({
   leaving: boolean;
   afterRetire: boolean;
   animate: boolean;
-  /** The promoted chart's head lies over the stuck plate. */
-  lift: boolean;
   onSelect: (observationId: string, el: HTMLElement) => void;
+  onRetired: (observationId: string) => void;
 }) {
   const { r, track, joint } = row;
   // Whether the bar grows is decided once, when the row first appears.
@@ -1438,7 +1558,7 @@ const Row = memo(function Row({
           summaryId={summaryId}
           state={leaving && !expanded ? "leaving" : "open"}
           afterRetire={afterRetire}
-          lift={lift}
+          onRetired={onRetired}
         />
       )}
     </li>
@@ -1460,7 +1580,7 @@ function Promotion({
   summaryId,
   state,
   afterRetire,
-  lift,
+  onRetired,
 }: {
   r: CardResult;
   card: ModelCard;
@@ -1469,17 +1589,50 @@ function Promotion({
   summaryId: string;
   state: "open" | "leaving";
   afterRetire: boolean;
-  lift: boolean;
+  onRetired: (observationId: string) => void;
 }) {
   const cohort = useMemo(() => cohortFor(r), [r]);
   const current = card.identity.id;
+  const ref = useRef<HTMLDivElement>(null);
+  // A retiring promotion stays until its own height transition has run
+  // out, or was cut short; with none running (it had not grown yet, or
+  // motion is off) it goes at once. Never on a fixed timer, which would
+  // pull it out mid-way when the retirement started from partway.
+  const { observationId } = r;
+  useEffect(() => {
+    if (state !== "leaving") return;
+    let live = true;
+    const done = () => {
+      if (!live) return;
+      live = false;
+      onRetired(observationId);
+    };
+    // Where the Web Animations API is missing there is nothing to wait for.
+    const el = ref.current;
+    const running =
+      el && typeof el.getAnimations === "function"
+        ? el
+            .getAnimations()
+            .filter(
+              (a) =>
+                "transitionProperty" in a &&
+                a.transitionProperty === "grid-template-rows",
+            )
+        : [];
+    if (running.length)
+      void Promise.allSettled(running.map((a) => a.finished)).then(done);
+    else done();
+    return () => {
+      live = false;
+    };
+  }, [state, observationId, onRetired]);
   return (
     <div
       className="mc-promo"
+      ref={ref}
       id={id}
       data-state={state}
       data-after={afterRetire || undefined}
-      data-lift={lift || undefined}
       role="group"
       aria-label={`Every model in report ${r.sourceNumber} for ${evaluationName(r)}`}
       aria-hidden={state === "leaving" || undefined}
@@ -1538,10 +1691,16 @@ function ChapterTable({
       tabIndex={0}
     >
       <table className="mc-results-table">
+        {/* The caption belongs to the table, which is wider than a phone;
+            its words sit in a block as wide as the visible region and stay
+            in it while the table scrolls sideways, so no sentence is cut at
+            the region's edge. */}
         <caption id={captionId}>
-          {plan.label}: {plural(plan.rows.length, "result")} from{" "}
-          {plural(reports, "report")}, grouped by report in each report's own
-          order. Values are verbatim; units are never combined.
+          <span className="mc-results-table-caption">
+            {plan.label}: {plural(plan.rows.length, "result")} from{" "}
+            {plural(reports, "report")}, grouped by report in each report's own
+            order. Values are verbatim; units are never combined.
+          </span>
         </caption>
         <thead>
           <tr>
