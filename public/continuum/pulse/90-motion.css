@@ -1,1 +1,313 @@
-/* Frontier Pulse · motion. Owner: U1 core-motion. Spec: .cache/pulse-design/PULSE-SPEC.md §4. */
+/* Frontier Pulse · motion. Owner: U1 core-motion. Spec: .cache/pulse-design/PULSE-SPEC.md §4.
+   The dashboard's motion grammar on Pulse. It loads last, so it retimes the
+   legacy partials (00–08) to the shared tokens: acknowledge 110, disclose
+   200, continuity 340 and settle 560 ms; --ease-standard for anything that
+   carries a value or a selection (it never overshoots), --ease-enter for
+   what arrives, and --ease-spring only for marks that carry no value.
+   Generic retimes keep the legacy selectors' specificity (the motion gate
+   sits in :where()), so a chapter's own, more specific rules win.
+   Scroll drives place only; every arrival is event-driven and ends inside
+   its budget; reduced motion from any source is the same final picture. */
+
+/* ---- Tokens (§4.1). The one line that removes the legacy 3.4% overshoot
+   from the segmented thumb, the stepper, the radar beam, the release rail's
+   highlight and the workflow track. ---------------------------------------- */
+.pulse-enhanced {
+  --pj-spring: var(--ease-standard);
+  --pj-ease: var(--ease-out);
+}
+
+/* ---- Boot (§4.3, hook H1). While the landing is held, the story and the
+   field stay hidden; the chrome is not held. pulse/motion.js lifts it. ---- */
+body.pj-boot :is(#story, #world, .pj-horizon) {
+  visibility: hidden !important;
+}
+
+/* ---- Stillness while reading (§4.5). With motion on, nothing a reader
+   reads moves with scroll. The story writes these scroll-scrubbed values on
+   <html> every frame; restated on body they rest at their final value for
+   everything in the page. --progress stays: it is place, and only the place
+   indicators read it. --------------------------------------------------------- */
+.pulse-enhanced {
+  --draw: 1;
+  --card-reveal: 1;
+  --trace: 1;
+  --chart-grow: 1;
+}
+/* The per-letter drift, wave and tilt, and the words the scroll lit one by
+   one: every headline letter stands still and every word is lit. */
+.pulse-enhanced .kinetic-letter {
+  transform: none !important;
+}
+.pulse-enhanced .word {
+  color: var(--fg);
+  transform: none !important;
+}
+/* The folio rule no longer draws with scroll (the chrome draws it). */
+.pulse-enhanced .eyebrow::after {
+  transform: none;
+}
+/* The radar and the release rail no longer slide and fade with scroll. */
+.pulse-enhanced .frontier-reactor {
+  transform: none;
+  opacity: 1;
+}
+.pulse-enhanced .frontier-rail > button {
+  transform: none;
+  opacity: 1;
+}
+/* Report cards drifted and tilted with scroll (inline transforms), and the
+   lineage and workflow stages rose with it (--node-enter, set inline on each
+   stage, which only an !important declaration outranks). */
+.pulse-enhanced .source-card {
+  transform: none !important;
+}
+.pulse-enhanced :is(.trace-node, .workflow-node) {
+  --node-enter: 1 !important;
+}
+
+/* ---- Tone (§4.4, V13). Paper chapters (02, 04) keep the site's own
+   palette in both themes: the lift was about 2 ΔE and started hundreds of
+   colour transitions on every entry. Every token the story's paper tone
+   sets is taken from the page root (<html>), where the theme defines it, so
+   entering a paper chapter changes no computed colour at all. ------------ */
+body[data-tone="paper"],
+html[data-theme] body[data-tone="paper"] {
+  color-scheme: inherit;
+  --bg: inherit;
+  --surface: inherit;
+  --fg: inherit;
+  --muted: inherit;
+  --line: inherit;
+  --accent: inherit;
+  --missing: inherit;
+}
+
+/* ---- Retired motion (§4.1). ----------------------------------------------- */
+/* The amber full-panel reading sweep: the horizon's glide and the kicker's
+   wipe say "arrived" now. */
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter::after {
+  content: none;
+  animation: none;
+}
+/* Titles have one owner each: the poster's line wipe (below) and the
+   chapter kicker's wipe (the chrome), never a second rise around them. */
+.panel.pulse-enter :is(.section-heading, .compact-heading, .hero-title, .absence-title, .lineage-title, .final-title) {
+  animation: none;
+}
+/* The hero glow is still (and neutral: the field's styles colour it). */
+.pulse-enhanced .hero::before {
+  animation: none;
+}
+/* The scroll cue nudges three times on the landing (below), then rests. */
+.pulse-enhanced .hero-note .text-link span {
+  animation: none;
+}
+/* Tokens for the rest of the legacy motion. */
+.pulse-enhanced:where([data-pj-motion="on"]) .pulse-help.is-new {
+  animation-duration: var(--motion-settle);
+  animation-timing-function: var(--ease-standard);
+  animation-iteration-count: 1;
+}
+.pulse-enhanced[data-pj-motion="on"] dialog[open],
+.pulse-enhanced[data-pj-motion="on"] dialog[open]::backdrop,
+.pulse-enhanced[data-pj-motion="on"] #toast:not([hidden]) {
+  animation-duration: var(--motion-disclose);
+}
+.pj-chapter span {
+  animation-duration: var(--motion-disclose);
+  animation-timing-function: var(--ease-enter);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-continuity);
+  animation-timing-function: var(--ease-standard);
+}
+
+/* ---- Chapter arrivals (§4.4). A chapter arrives within 800 ms: kicker at
+   0 (the chrome), scale head or folio cluster at +120, marks from their
+   baseline together at +160, deck, captions and keys at +300. Evidence
+   frames are ground and do not arrive; their marks do. Groups arrive
+   together; no stagger grows with the length of a list. ------------------ */
+@keyframes pj-lift {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes pj-show {
+  from {
+    opacity: 0;
+  }
+}
+:where([data-pj-motion="on"]) .panel.pulse-enter .eyebrow,
+:where([data-pj-motion="on"]) .panel.pulse-enter .chart-toolbar {
+  animation: pj-lift var(--motion-disclose) var(--ease-enter) 120ms backwards;
+}
+.panel.pulse-enter :is(.matrix-shell, .comparison-chart, .lineage-graph, .workflow-graph, .source-deck, .coverage-labels) {
+  animation: none;
+}
+:where([data-pj-motion="on"]) .panel.pulse-enter :is(.final-actions, .gap-footer) {
+  animation: pj-lift var(--motion-disclose) var(--ease-enter) 300ms backwards;
+}
+/* (Prefixed with .pulse-enhanced to outrank the legacy cascade's
+   `.panel.pulse-enter :is(…, .frontier-rail > button)`.) */
+.pulse-enhanced:where([data-pj-motion="on"]) .panel.pulse-enter :is(.source-card, .trace-node, .workflow-node, .policy-stat, .pj-dock-card) {
+  animation: pj-lift var(--motion-continuity) var(--ease-standard) 160ms backwards;
+}
+/* Figures are never hidden while they count: they are shown from the first
+   frame of their chapter, and only their labels arrive. */
+.panel.pulse-enter .hero-stats > div {
+  animation: none;
+}
+
+/* ---- Chapter 00 on a later return (inside the 800 ms budget). ---------- */
+:where([data-pj-motion="on"]) .panel.hero.pulse-enter :is(.hero-note p, .pj-hero-actions, .hero-coordinate, .hero-stats span, .hero-stats .round-action) {
+  animation: pj-lift var(--motion-disclose) var(--ease-enter) 300ms backwards;
+}
+/* The rail and the legend arrive as blocks, as on the landing: a row the
+   reader reads is never itself faded or moved. */
+:where([data-pj-motion="on"]) .panel.hero.pulse-enter :is(.frontier-rail, .provider-orbit) {
+  animation: pj-show var(--motion-continuity) var(--ease-standard) 160ms backwards;
+}
+.panel.hero.pulse-enter :is(.frontier-rail, .provider-orbit) > button {
+  animation: none;
+}
+:where([data-pj-motion="on"]) .panel.pulse-enter .pj-radar :is(.reactor-ring, #frontier-reactor-core) {
+  animation: pj-ring var(--motion-continuity) var(--ease-standard) 160ms backwards;
+}
+/* The radar's cross hairs belong to its rings: they arrive with them. */
+:where([data-pj-motion="on"]) .panel.hero.pulse-enter .pj-radar::before,
+:where([data-pj-motion="on"]) .panel.hero.pulse-enter .pj-radar::after {
+  animation: pj-show var(--motion-continuity) var(--ease-standard) 160ms backwards;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter .frontier-rail.pj-marked::before {
+  animation: pj-show var(--motion-continuity) var(--ease-standard) 300ms backwards;
+}
+@keyframes pj-ring {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+/* The sweep keeps circling from the moment the radar was built, so its
+   pings keep their phase; a chapter arrival never restarts it. */
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter .pj-radar-sweep {
+  animation: pj-sweep 8s linear infinite;
+}
+
+/* ---- The landing (§4.3): chapter 00, once, at the lift. Every landing
+   motion, counts included, ends by +1,100 ms; the sweep's loop is the only
+   exclusion. The gather, the counts, the radar's rise, the beam and the
+   sweep's fade are scripted (pulse/motion.js, integration.js). ------------ */
+/* Step 1: the poster's lines wipe up, the second 60 ms behind the first.
+   The clip box is padded so no glyph is ever cut once it is shown, and it
+   starts empty (below the descenders). The glyphs rise 0.12em inside the
+   wipe; the line itself never moves, so the baseline the horizon hangs from
+   is measured where it rests. Only while headlines are allowed to move (the
+   kinetic-type toggle). */
+@keyframes pj-poster {
+  from {
+    clip-path: inset(calc(100% + 0.35em) -0.25em -0.35em -0.25em);
+  }
+  to {
+    clip-path: inset(-0.35em -0.25em -0.35em -0.25em);
+  }
+}
+@keyframes pj-poster-rise {
+  from {
+    translate: 0 0.12em;
+  }
+}
+:where([data-pj-motion="on"][data-pj-type="on"]) .panel.hero.pulse-enter .hero-title .type-line {
+  animation: pj-poster var(--motion-continuity) var(--ease-enter) backwards;
+}
+:where([data-pj-motion="on"][data-pj-type="on"]) .panel.hero.pulse-enter .hero-title .type-line > .kinetic-letter {
+  animation: pj-poster-rise var(--motion-continuity) var(--ease-enter) backwards;
+}
+:where([data-pj-motion="on"][data-pj-type="on"]) .panel.hero.pulse-enter .hero-title .type-line + .type-line,
+:where([data-pj-motion="on"][data-pj-type="on"]) .panel.hero.pulse-enter .hero-title .type-line + .type-line > .kinetic-letter {
+  animation-delay: 60ms;
+}
+/* Step 2 (+200 ms): folio, deck, action row, lens switch, figure labels and
+   the ledger action. */
+:where([data-pj-landing][data-pj-motion="on"]) .panel.hero.pulse-enter :is(.eyebrow, .hero-note p, .pj-hero-actions, .hero-coordinate, .hero-stats span, .hero-stats .round-action) {
+  animation: pj-lift var(--motion-disclose) var(--ease-enter) 200ms backwards;
+}
+/* Step 3 (+340 ms): the rail (its head and every row, as one block) and
+   the legend chips arrive together; the radar's rings and core settle. */
+:where([data-pj-landing][data-pj-motion="on"]) .panel.hero.pulse-enter :is(.frontier-rail, .provider-orbit) {
+  animation: pj-show var(--motion-disclose) var(--ease-standard) 340ms backwards;
+}
+:where([data-pj-landing][data-pj-motion="on"]) .panel.hero.pulse-enter .pj-radar :is(.reactor-ring, #frontier-reactor-core) {
+  animation: pj-ring var(--motion-settle) var(--ease-standard) 340ms backwards;
+}
+:where([data-pj-landing][data-pj-motion="on"]) .panel.hero.pulse-enter .pj-radar::before,
+:where([data-pj-landing][data-pj-motion="on"]) .panel.hero.pulse-enter .pj-radar::after {
+  animation: pj-show var(--motion-settle) var(--ease-standard) 340ms backwards;
+}
+/* Step 5 (+700 ms): with the beam, the rail's highlight is placed where it
+   stands, with no travel. */
+.pulse-enhanced[data-pj-landing][data-pj-motion="on"] .panel.hero.pulse-enter .frontier-rail.pj-marked::before {
+  animation: pj-show var(--motion-continuity) var(--ease-standard) 700ms backwards;
+}
+/* The scroll cue: three small nudges inside the landing, then rest. */
+@keyframes pj-nudge {
+  40% {
+    translate: 0 3px;
+  }
+}
+:where([data-pj-landing][data-pj-motion="on"]) .panel.hero.pulse-enter .hero-note .text-link span {
+  animation: pj-nudge var(--motion-disclose) var(--ease-standard) 440ms 3;
+}
+
+/* ---- Pace (§4.4): a chapter passed through (a change less than 700 ms
+   after the previous one; never 00 or 07, where a reader stops) settles as
+   one piece, with nothing inside it playing; the sweep keeps its phase. --- */
+@keyframes pj-pace {
+  from {
+    translate: 0 6px;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .panel[data-pj-pace="quick"].pulse-enter {
+  animation: pj-pace var(--motion-disclose) var(--ease-out) backwards;
+}
+.pulse-enhanced .panel[data-pj-pace="quick"].pulse-enter *:not(.pj-radar-sweep) {
+  animation: none !important;
+  transition-duration: 0s !important;
+}
+
+/* ---- One loop (§4.8): the radar's sweep, on chapter 00 only. It (and the
+   pings that keep time with it) pauses while the lens morph runs; off the
+   chapter the legacy rule pauses it. ------------------------------------ */
+body[data-pj-morph] .pj-radar-sweep,
+body[data-pj-morph] .pj-radar .reactor-node::after {
+  animation-play-state: paused !important;
+}
+
+/* ---- Cost (§4.10): a panel nobody can see skips rendering. The story
+   already makes every inactive panel inert and aria-hidden; the incoming
+   panel is live for the whole handoff (integration.js); read mode keeps
+   document flow. --------------------------------------------------------- */
+.pulse-enhanced:not(.read-mode) .panel:not(.active):not([data-pj-live]) {
+  content-visibility: hidden;
+}
+
+/* ---- Reduced motion (§4.9): the same final picture from every source (the
+   system, the dashboard's switch, the story's motion menu, reading mode),
+   all of which resolve to data-pj-motion="off". A safety net under every
+   unit's own gating. Pseudo-elements are not allowed inside :is(), so each
+   has its own selector (Chromium drops them silently). -------------------- */
+body[data-pj-motion="off"] *,
+body[data-pj-motion="off"] *::before,
+body[data-pj-motion="off"] *::after,
+body[data-pj-motion="off"] *::backdrop {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+body[data-pj-motion="off"] .pj-radar-sweep {
+  animation: none !important; /* pinned: animationName is none */
+}

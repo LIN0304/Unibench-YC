@@ -1,5 +1,9 @@
 """Small, checked integration seams in the immutable Pulse reference."""
 
+from html import escape
+import json
+import re
+
 
 def transform(html: str) -> str:
     def replace(old: str, new: str) -> None:
@@ -189,17 +193,106 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
     # takes its final classes and the dashboard's motion switch, and stays
     # hidden (pulse/11-boot.css) until the page is complete. If integration.js
     # never finishes, the gate lifts one task after load, and after 4 s at most.
+    # H1 (core motion, spec §4.3) extends it: when motion is allowed, pj-boot
+    # also holds the story and the field (pulse/90-motion.css) for the landing,
+    # which pulse/motion.js lifts. The chrome is never held by it. Without the
+    # loader (integration.js failed) it goes with the gate at load; the 4 s
+    # fail-safe removes it whatever happens. A reader who acts while the page
+    # is still held (a wheel, a key, a press) is noted in data-pj-moved, even
+    # before the motion module runs, so the story is then shown without the
+    # landing.
     replace(
         "<body>",
         """<body><script>(()=>{const b=document.body,d=document.documentElement;
 window.__PULSE_ENTRY__=location.hash;
 b.classList.add('pulse-enhanced','cinematic','scene-architecture','pj-pending');
 try{const h=parent!==window?parent.document.documentElement:null;
- if(h?h.dataset.motion==='reduced':localStorage.getItem('unibench-motion')==='reduced')d.dataset.motion='reduced';}catch(e){}
+ if(h?h.dataset.motion==='reduced':localStorage.getItem('unibench-motion')==='reduced')d.dataset.motion='reduced';
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&d.dataset.motion!=='reduced')b.classList.add('pj-boot');}catch(e){}
+for(const t of['pointerdown','keydown','wheel','touchstart'])addEventListener(t,e=>{if(e.isTrusted&&b.classList.contains('pj-boot'))b.dataset.pjMoved='';},{capture:true,passive:true});
 const lift=()=>b.classList.remove('pj-pending');
 addEventListener('load',()=>setTimeout(()=>{lift();
+ if(b.dataset.pjModules!=='ready')b.classList.remove('pj-boot');
  if(b.dataset.pjInit==='true'&&!b.dataset.ready){b.dataset.ready='true';
   if(parent!==window)parent.postMessage({type:'unibench:pulse-ready'},location.origin);}}),{once:true});
-setTimeout(lift,4000);})();</script>""",
+setTimeout(()=>{lift();b.classList.remove('pj-boot');},4000);})();</script>""",
     )
+
+    # Core motion hooks (spec §4.3, §4.7 and §7; owner: core-motion).
+    # H1b: a seeded morph is also the frame the story reports at once, so the
+    # landing's first painted field and __CONTINUUM__.getFrame() agree: both
+    # are the marks leaving the "2,022" numeral, never the settled field. A
+    # seed may name the time it must be complete by (`by`): it then starts on
+    # the first frame the story draws, so that frame is always its first,
+    # however late it comes, and still ends on time.
+    replace("morphFrom:f=>{if(", "morphFrom:(f,by)=>{if(")
+    replace(
+        "lensTransition={frame:f,time:performance.now()};invalidate();return true;",
+        "lensTransition={frame:f,time:by?null:performance.now(),by};latestLayout=f;invalidate();return true;",
+    )
+    # H13: the field's one morph verb (lens, Origins view, landing gather)
+    # takes 600 ms instead of 850, inside the dashboard's settle budget, on
+    # the clock it was started with (performance.now), so a frame that runs
+    # late never shows the morph behind where it should be.
+    replace(
+        "if(lensTransition){const t=reduced()?1:X.ease(X.clamp((now-lensTransition.time)/850));",
+        "if(lensTransition){const lensNow=performance.now();if(lensTransition.time===null){lensTransition.time=lensNow;"
+        "lensTransition.span=Math.max(1,Math.min(600,lensTransition.by-lensNow));}"
+        "const t=reduced()?1:X.ease(X.clamp((lensNow-lensTransition.time)/(lensTransition.span||600)));",
+    )
+    # H14: with motion off the pointer's easing is off too. The parallax it
+    # feeds is already off; the story still eased the pointer frame by frame
+    # after every move, so a page at rest kept asking for frames.
+    # H16 (spec open question 4, V11): the easing runs on time, not on frames.
+    # The story moved the pointer 15% of the way per frame and kept drawing
+    # until it arrived, so a slow device drew the whole field about 35 times
+    # after every pointer move, however long each frame took: on this runner
+    # the main thread stayed busy for 1.2 s after a pointer crossed the page
+    # (0.1 s with the pointer at rest). Now each frame moves it as far as 15%
+    # per 60th of a second would over the time the frame covers, so at 60 fps
+    # nothing changes and a slower device settles as soon, in fewer frames. A
+    # frame woken from rest counts as one 60th (pointerFrame is the time of a
+    # frame that asked for the next one, else 0).
+    replace("let pointer={x:0,y:0},targetPointer={x:0,y:0},", "let pointer={x:0,y:0},targetPointer={x:0,y:0},pointerFrame=0,")
+    replace(
+        "const dp=Math.hypot(targetPointer.x-pointer.x,targetPointer.y-pointer.y);pointer={x:X.lerp(pointer.x,targetPointer.x,.15),y:X.lerp(pointer.y,targetPointer.y,.15)};",
+        "const dp=Math.hypot(targetPointer.x-pointer.x,targetPointer.y-pointer.y),"
+        "follow=reduced()?1:1-Math.pow(.85,X.clamp((pointerFrame?now-pointerFrame:16.667)/16.667,0,15));"
+        "pointer={x:X.lerp(pointer.x,targetPointer.x,follow),y:X.lerp(pointer.y,targetPointer.y,follow)};",
+    )
+    replace(
+        "pointer});if(textPending||dp>.002||lensTransition||semanticPending)invalidate();",
+        "pointer});pointerFrame=textPending||dp>.002||lensTransition||semanticPending?now:0;if(pointerFrame)invalidate();",
+    )
+    # H15: a kinetic heading is named from its lines, not from its rendered
+    # text. The story names it at start-up, while the readiness gate still
+    # hides the page, and hidden text renders as nothing (innerText was "").
+    replace(
+        "if(!head.hasAttribute('aria-label'))head.setAttribute('aria-label',head.innerText.replace(/\\n/g,' '));",
+        "if(!head.hasAttribute('aria-label'))head.setAttribute('aria-label',[...head.querySelectorAll('[data-kinetic]')].map(line=>line.dataset.kinetic).join(' '));",
+    )
+    # H11: Absence draws its two unit fields at the same pitch and depth, so
+    # each field's area is its count (1,664 against 358). The missing field
+    # used a 15×14 px pitch against the numeric field's 16×7 px, which made
+    # it look 1.7× bigger than it is. Both fields now start on the same row.
+    replace(
+        "x=.69+(k%22)*.0105;y=.56+Math.floor(k/22)*.015;z=.06;",
+        "x=.69+(k%22)*.011;y=.54+Math.floor(k/22)*.008;z=0;",
+    )
+    # H12: the no-script source index is written from the snapshot, so it
+    # names every report and its cells (the reference listed 17 reports and
+    # 1,812 cells, before the 18th report was captured).
+    snapshot = json.loads(
+        re.search(r'<script type="application/json" id="snapshot-data">(.*?)</script>', html, re.DOTALL).group(1)
+    )
+    cells = {}
+    for row in snapshot["observations"]:
+        cells[row["sourceId"]] = cells.get(row["sourceId"], 0) + 1
+    items = "".join(
+        f"<li>{escape(source['name'], quote=False)}: {cells.get(source['id'], 0):,} original "
+        f"{'cell' if cells.get(source['id'], 0) == 1 else 'cells'}.</li>"
+        for source in snapshot["sources"]
+    )
+    start, end = "<h2>Original source index</h2><ul>", "</ul></div></noscript>"
+    replace(html[html.index(start):html.index(end) + len(end)], f"{start}{items}{end}")
     return html

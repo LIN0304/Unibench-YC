@@ -1,1 +1,1550 @@
-/* Frontier Pulse · chapters 05-06, lineage and workflow. Owner: U6 lineage-workflow. Spec: .cache/pulse-design/PULSE-SPEC.md §6.5-§6.6. */
+/* Frontier Pulse · chapters 05-06, lineage and workflow. Owner: U6 lineage-workflow. Spec: .cache/pulse-design/PULSE-SPEC.md §6.5-§6.6.
+
+   05 Lineage: a value is a chain. Four planes (publication, configuration,
+   evaluation, the original cell), each 12px lower than the last; the offset
+   is the depth, so there are no shadows. L-joints (ground) cross the seams.
+   The claim plane carries the value with its unit hung beside it, its rank
+   inside its own report and evaluation, and the conditions as printed.
+
+   06 Workflow: the stages are ticks on the track, not cards. The independent
+   verifier drops out of the contract lane into its own lane; one ring marks
+   the stage the run has in hand. Amber is only the cursor: the primary
+   action, the ring while a run is in hand, and the selected plane once the
+   reader has chosen a cell. Every motion is written under
+   [data-pj-motion="on"]; with motion off each element rests on its final
+   frame. */
+
+.pulse-enhanced {
+  --pj-lineage-pad: 16px;
+  --pj-lineage-name: clamp(22px, calc(0.9vw + 11px), 26px);
+  --pj-lineage-rule: var(--line-strong);
+  --pj-wf-rule: var(--ev-spine-strong);
+  --pj-wf-glyph: 12px;
+}
+
+/* The field is ground here: the chain is the evidence. */
+.pulse-enhanced[data-act="5"]:not(.read-mode) #world {
+  opacity: 0.16;
+}
+
+/* ==== 05 Lineage =========================================================== */
+
+/* Both chapters flow as one column from the chapter's text edge, and scroll
+   inside themselves when a short window cannot hold them. Keyboard focus
+   that lands on a control under the transport (or under the faded top edge)
+   scrolls the chapter until the control is clear of it. */
+.pulse-enhanced.cinematic:not(.read-mode) :is(.panel.lineage, .panel.workflow) {
+  padding-left: var(--pj-edge);
+  padding-right: var(--pj-edge-end);
+  scroll-padding-block: calc(var(--pj-fade-top, 100px) + 28px) 112px;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .panel.lineage {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 104px;
+  overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .panel.lineage > * {
+  flex: none;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .lineage :is(.lineage-graph, .lineage-footer) {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .lineage[data-pj-more="end"] {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 128px), transparent calc(100% - 64px));
+  mask-image: linear-gradient(180deg, #000 calc(100% - 128px), transparent calc(100% - 64px));
+}
+.pulse-enhanced.cinematic:not(.read-mode) .lineage[data-pj-more="start"] {
+  -webkit-mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px));
+  mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px));
+}
+.pulse-enhanced.cinematic:not(.read-mode) .lineage[data-pj-more="both"] {
+  -webkit-mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px), #000 calc(100% - 128px), transparent calc(100% - 64px));
+  mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px), #000 calc(100% - 128px), transparent calc(100% - 64px));
+}
+
+/* ---- The chain: one row of four planes from 761px, each 12px lower than
+   the last. The first three sit close, 12px apart, the Model Card's own
+   seam; the claim stands a wider seam off, where its unit hangs. The first
+   three share one height; the claim takes its own, and the footer rises
+   into the room it leaves under them. A plane is never narrower than its
+   longest word while the row can hold them all. ---------------------------- */
+.pulse-enhanced .lineage .lineage-graph {
+  --pj-chain: row;
+  --pj-lw-seam: 12px;
+  --pj-lw-seam-claim: clamp(12px, calc(14vw - 112px), 76px);
+  --pj-lw-claim: minmax(min(15rem, 34%), 1.8fr);
+  display: grid;
+  grid-template-columns:
+    minmax(min-content, 1fr) var(--pj-lw-seam)
+    minmax(min-content, 1fr) var(--pj-lw-seam)
+    minmax(min-content, 1fr) var(--pj-lw-seam-claim)
+    var(--pj-lw-claim);
+  grid-template-rows: auto 1fr;
+  align-items: stretch;
+  gap: 0;
+  margin-top: clamp(22px, 4.2svh, 48px);
+  z-index: 5;
+}
+/* A tall window has more room than the chain and its footer need: they sit
+   in the middle of what the kicker leaves above the transport, so no band
+   of it is left empty on its own. The kicker's gap stays as padding; the
+   auto margins take only what is spare, and none when the chapter scrolls. */
+@media (min-width: 761px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .lineage .lineage-graph {
+    margin-top: auto;
+    padding-top: clamp(22px, 4.2svh, 48px);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .lineage .lineage-footer {
+    margin-bottom: auto;
+  }
+}
+/* When even the longest words cannot all fit (a narrow tablet with long
+   names), the planes share the row evenly and a name breaks inside a word
+   rather than push the chain off the page. The module sets this only then. */
+.pulse-enhanced .lineage .lineage-graph[data-pj-tight] {
+  grid-template-columns:
+    minmax(0, 1fr) var(--pj-lw-seam)
+    minmax(0, 1fr) var(--pj-lw-seam)
+    minmax(0, 1fr) var(--pj-lw-seam-claim)
+    var(--pj-lw-claim);
+}
+.pulse-enhanced .lineage .lineage-graph > svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Joints are ground: hairlines drawn once, resting whole (dash offset 0). */
+.pulse-enhanced .lineage .lineage-graph .trace-path {
+  fill: none;
+  stroke: var(--pj-lineage-rule);
+  stroke-width: 1;
+  stroke-linecap: square;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+/* A plane: a hairline frame on the page, square, flat. Its offset is its
+   depth: 12px lower than the plane before, and the row keeps the same foot
+   line by giving back the difference underneath. */
+.pulse-enhanced .lineage .lineage-graph > .trace-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: calc(var(--pj-k, 0) * 12px) 0 calc((3 - var(--pj-k, 0)) * 12px);
+  padding: var(--pj-lineage-pad);
+  overflow: visible;
+  border: 1px solid var(--pj-lineage-rule);
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: none;
+  color: var(--text);
+  text-align: left;
+  opacity: 1;
+  transform: none;
+  translate: none;
+  transition: border-color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node[data-trace="source"] {
+  grid-area: 1 / 1;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node[data-trace="model"] {
+  grid-area: 1 / 3;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node[data-trace="evaluation"] {
+  grid-area: 1 / 5;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node[data-trace="observation"] {
+  grid-row: 1 / span 2;
+  grid-column: 7;
+  align-self: start;
+  margin-bottom: 0;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node:hover {
+  border-color: var(--accent-hairline);
+  background: var(--bg);
+  color: var(--text);
+  translate: none;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node.selected {
+  border-color: var(--pj-lineage-rule);
+  background: var(--bg);
+  color: var(--text);
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node.selected:hover {
+  border-color: var(--accent-hairline);
+}
+/* Kicker "01 · Source", the role word, then the name at display size. */
+.pulse-enhanced .lineage .lineage-graph > .trace-node > small {
+  display: block;
+  padding-right: 20px;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node > strong:not(#lineage-value) {
+  display: block;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font: 540 13px/1.3 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node > :is(#lineage-source, #lineage-model, #lineage-evaluation) {
+  display: block;
+  max-width: 100%;
+  max-height: none;
+  overflow: visible;
+  color: var(--text-strong);
+  font: 620 var(--pj-lineage-name)/1.14 var(--sans);
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+/* With break chances inside a name, lines fill greedily: balancing would
+   split "MiniMax" even where it fits whole. */
+.pulse-enhanced .lineage .lineage-graph[data-pj-soft] > .trace-node > :is(#lineage-source, #lineage-model, #lineage-evaluation) {
+  text-wrap: wrap;
+}
+.pulse-enhanced .lineage .lineage-graph[data-pj-tight] > .trace-node > :is(#lineage-source, #lineage-model, #lineage-evaluation) {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node > i {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: var(--muted);
+  font: 400 14px/1 var(--sans);
+  transition: color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node:is(:hover, :focus-visible) > i {
+  color: var(--text-strong);
+}
+/* The reference sets every span in a plane as a clipped 11px block; the
+   spans this module adds are inline text in their own voice. */
+.pulse-enhanced .lineage .trace-node :is(.pj-lw-meta, .pj-lw-unit, .pj-lw-rank, .pj-lw-cond) span {
+  display: inline;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.pulse-enhanced .lineage .trace-node .pj-lw-unit .ev-unit-name {
+  display: inline-block;
+  white-space: nowrap;
+}
+.pulse-enhanced .lineage .trace-node .pj-lw-unit .ev-unit-arrow {
+  color: var(--text);
+}
+.pulse-enhanced .lineage .trace-node .pj-lw-rank .ev-chip {
+  display: inline-flex;
+  min-height: 20px;
+  padding: 1px 7px;
+  color: var(--warning);
+  font: 520 12px/1.2 var(--sans);
+}
+.pulse-enhanced .lineage .trace-node > :is(.pj-lw-meta, .pj-lw-unit, .pj-lw-rank, .pj-lw-cond) {
+  max-width: 100%;
+  max-height: none;
+  overflow: visible;
+}
+/* Each plane's record ("[01] · 1 Jun 2026 · sha 3f0c…") sits at its foot. */
+.pulse-enhanced .lineage .pj-lw-meta {
+  display: block;
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--muted);
+  font: 500 12px/1.45 var(--code-font);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.pulse-enhanced .lineage .pj-lw-meta .pj-lw-seg {
+  white-space: nowrap;
+}
+.pulse-enhanced .lineage .pj-lw-meta .pj-lw-n {
+  color: var(--text);
+}
+
+/* ---- The claim (plane 4): the kicker; the value with its rank beside it;
+   the conditions as printed. Narrow, the rank goes under the value. ------- */
+.pulse-enhanced .lineage .lineage-graph > .trace-node[data-trace="observation"] {
+  container: pj-claim / inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  gap: 8px 16px;
+}
+.pulse-enhanced .lineage .trace-node[data-trace="observation"] > small {
+  grid-area: 1 / 1 / auto / -1;
+}
+.pulse-enhanced .lineage .trace-node[data-trace="observation"] > span:not([id]):not([class]) {
+  display: none;
+}
+.pulse-enhanced .lineage .lineage-graph #lineage-value {
+  grid-area: 2 / 1;
+  align-self: last baseline;
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 var(--pj-type-figure, 48px)/1 var(--sans);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+/* A missing value is words, not a figure. */
+.pulse-enhanced .lineage .lineage-graph > .trace-node[data-pj-state]:not([data-pj-state="numeric"]) #lineage-value {
+  font-size: var(--pj-lineage-name);
+  letter-spacing: -0.02em;
+}
+/* The unit hangs in the seam left of the claim (PA3): outside the plane,
+   inside the chain, beside the value. */
+.pulse-enhanced .lineage .trace-node > .pj-lw-unit {
+  color: var(--muted);
+  font: 500 12px/1.25 var(--code-font);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.pulse-enhanced .lineage .pj-lw-unit:not([data-lead]) {
+  grid-area: 2 / 1;
+  align-self: last baseline;
+  justify-self: start;
+  translate: calc(-100% - var(--pj-lineage-pad) - 9px) var(--pj-lw-glyph-dy, 0px);
+  text-align: end;
+  /* The horizon runs through the seam and the glyph sits on it; the line
+     passes behind the glyph, as it does behind every text. */
+  padding: 1px 0;
+  background: var(--bg);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.pulse-enhanced .lineage .pj-lw-unit[data-lead] {
+  margin-right: 2px;
+}
+.pulse-enhanced .lineage .pj-lw-unit .ev-unit-note {
+  font-family: var(--sans);
+}
+.pulse-enhanced .lineage .pj-lw-rank {
+  grid-area: 2 / 2;
+  align-self: last baseline;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  color: var(--muted);
+  font: 500 12px/1.35 var(--code-font);
+  letter-spacing: 0;
+}
+.pulse-enhanced .lineage .pj-lw-rank .ev-rank-label {
+  color: var(--text);
+  font-weight: 620;
+}
+.pulse-enhanced .lineage .pj-lw-cond {
+  grid-area: 3 / 1 / auto / -1;
+  display: block;
+  color: var(--muted);
+  font: 400 12.5px/1.5 var(--sans);
+  letter-spacing: 0;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+@container pj-claim (max-width: 17.5rem) {
+  .pulse-enhanced .lineage .pj-lw-rank {
+    grid-area: 3 / 1 / auto / -1;
+  }
+  .pulse-enhanced .lineage .pj-lw-cond {
+    grid-row: 4;
+  }
+}
+
+/* ---- The plane in hand: one outline, neutral until the reader chooses a
+   cell; it follows an open trace and returns to the cell. ----------------- */
+.pulse-enhanced .lineage .pj-lw-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  width: var(--w, 0);
+  height: var(--h, 0);
+  translate: var(--x, 0) var(--y, 0);
+  border: 2px solid var(--text-strong);
+  pointer-events: none;
+}
+body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
+  border-color: var(--accent);
+}
+.pulse-enhanced[data-pj-motion="on"] .lineage .pj-lw-ring[data-pj-placed] {
+  transition:
+    translate var(--motion-continuity) var(--ease-standard),
+    width var(--motion-continuity) var(--ease-standard),
+    height var(--motion-continuity) var(--ease-standard),
+    border-color var(--motion-disclose) var(--ease-standard);
+}
+
+/* ---- The footer rises into the room under the first three planes, beside
+   the claim, never across it: the module measures that room
+   (--pj-lw-rise) and the claim's left edge (--pj-lw-foot). ---------------- */
+.pulse-enhanced.cinematic:not(.read-mode) .lineage .lineage-footer {
+  z-index: 6;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px clamp(20px, 2.6vw, 40px);
+  box-sizing: border-box;
+  width: var(--pj-lw-foot, auto);
+  margin-top: calc(clamp(20px, 3.2svh, 32px) - var(--pj-lw-rise, 0px));
+  padding-top: clamp(14px, 2svh, 20px);
+  border-top: 1px solid var(--line);
+}
+.pulse-enhanced .lineage .lineage-footer p {
+  margin: 0;
+}
+.pulse-enhanced .lineage .lineage-footer small {
+  display: block;
+  grid-column: 1 / -1;
+  justify-self: start;
+  color: var(--muted);
+  font: 400 12px/1.5 var(--sans);
+  letter-spacing: 0;
+  text-align: left;
+}
+.pulse-enhanced .lineage #follow-trace {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--pj-radius-control, 10px);
+  font: 600 14px/1.2 var(--sans);
+  white-space: nowrap;
+}
+
+/* ---- Laptops and tablets: the same row on a tighter rhythm. ------------- */
+@media (max-width: 1279px) {
+  .pulse-enhanced .lineage .lineage-graph {
+    --pj-lineage-pad: 14px;
+  }
+  /* A record may wrap at any space here, so a long "release date not
+     recorded" never sets a plane's width. */
+  .pulse-enhanced .lineage .pj-lw-meta .pj-lw-seg {
+    white-space: normal;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .pulse-enhanced .lineage .lineage-graph {
+    --pj-lineage-pad: 12px;
+    --pj-lw-seam: 10px;
+    --pj-lw-claim: minmax(min(11rem, 30%), 1.7fr);
+  }
+  .pulse-enhanced .lineage .lineage-graph > .trace-node > small {
+    padding-right: 14px;
+  }
+  .pulse-enhanced .lineage .lineage-graph > .trace-node > i {
+    top: 10px;
+    right: 10px;
+  }
+  .pulse-enhanced .lineage .lineage-graph #lineage-value {
+    font-size: clamp(2rem, 4.4vw, 2.5rem);
+  }
+}
+/* A short window: a tighter rhythm, so the footer stays above the
+   transport. */
+@media (min-width: 761px) and (max-height: 820px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .lineage .lineage-graph {
+    padding-top: clamp(14px, 2.6svh, 22px);
+  }
+  .pulse-enhanced .lineage .lineage-graph > .trace-node {
+    gap: 4px;
+  }
+  .pulse-enhanced .lineage .pj-lw-meta {
+    padding-top: 4px;
+  }
+  .pulse-enhanced .lineage .lineage-graph > .trace-node[data-trace="observation"] {
+    row-gap: 6px;
+  }
+}
+
+/* Phones: the planes stack, each 12px further in, the Model Card's own
+   chain; the chapter scrolls and its footer stacks. */
+@media (max-width: 760px) {
+  .pulse-enhanced .lineage .lineage-graph {
+    --pj-chain: stack;
+    --pj-lineage-pad: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    row-gap: 10px;
+    margin-top: 18px;
+  }
+  .pulse-enhanced .lineage .lineage-graph > .trace-node,
+  .pulse-enhanced .lineage .lineage-graph > .trace-node[data-trace] {
+    grid-area: auto / 1;
+    align-self: stretch;
+    margin: 0 0 0 calc(var(--pj-k, 0) * 12px);
+    gap: 4px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.lineage {
+    padding-bottom: 96px;
+    overscroll-behavior: contain;
+  }
+  .pulse-enhanced .lineage .lineage-graph > .trace-node > :is(#lineage-source, #lineage-model, #lineage-evaluation) {
+    font-size: 22px;
+  }
+  .pulse-enhanced .lineage .pj-lw-meta {
+    padding-top: 2px;
+  }
+  .pulse-enhanced .lineage .lineage-graph #lineage-value {
+    font-size: 40px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .lineage .lineage-footer {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 12px;
+    width: auto;
+    margin-top: 20px;
+  }
+}
+
+/* ---- Lineage arrival: the planes step in along the chain, 60ms apart,
+   then each joint draws once. Designed end 740ms. ------------------------- */
+@keyframes pj-lw-plane {
+  from {
+    opacity: 0;
+    translate: -10px 0;
+  }
+}
+@keyframes pj-lw-joint {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes pj-lw-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes pj-lw-fade {
+  from {
+    opacity: 0;
+  }
+}
+.pulse-enhanced .panel.lineage.pulse-enter .lineage-graph,
+.pulse-enhanced .panel.lineage.pulse-enter .lineage-graph > .trace-node {
+  animation: none;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.lineage.pulse-enter .lineage-graph > .trace-node {
+  animation: pj-lw-plane var(--motion-disclose) var(--ease-enter) both;
+  animation-delay: calc(160ms + var(--pj-k, 0) * 60ms);
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.lineage.pulse-enter .lineage-graph > svg .trace-path {
+  animation: pj-lw-joint var(--motion-continuity) var(--ease-standard) both;
+  animation-delay: calc(280ms + var(--pj-k, 0) * 60ms);
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.lineage.pulse-enter .lineage-graph > .pj-lw-ring {
+  animation: pj-lw-fade var(--motion-disclose) var(--ease-standard) 340ms both;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.lineage.pulse-enter > .lineage-footer {
+  animation: pj-lw-rise var(--motion-disclose) var(--ease-enter) 300ms both;
+}
+
+/* ---- Trace dialogs: the chain as a list, then the record in words. ---- */
+#tool-content .pj-lw-chain {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 12px;
+  margin: 18px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+#tool-content .pj-lw-chain > li {
+  min-width: 0;
+}
+#tool-content .pj-lw-chain > li:nth-child(2) { padding-top: 6px; }
+#tool-content .pj-lw-chain > li:nth-child(3) { padding-top: 12px; }
+#tool-content .pj-lw-chain > li:nth-child(4) { padding-top: 18px; }
+#tool-content .pj-lw-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  min-height: 60px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--motion-ack) var(--ease-standard);
+}
+#tool-content .pj-lw-step:hover {
+  border-color: var(--accent-hairline);
+  background: var(--bg);
+  color: var(--text);
+}
+#tool-content .pj-lw-step[aria-current="step"] {
+  border-color: var(--text-strong);
+  box-shadow: inset 0 0 0 1px var(--text-strong);
+  cursor: default;
+}
+#tool-content .pj-lw-step small {
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  letter-spacing: 0;
+}
+#tool-content .pj-lw-step b {
+  color: var(--text-strong);
+  font: 600 14px/1.3 var(--sans);
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+#tool-content:has(> .pj-lw-chain) .detail-grid dt {
+  color: var(--muted);
+  font: 540 13px/1.45 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+#tool-content:has(> .pj-lw-chain) .detail-grid dd {
+  color: var(--text);
+  font: 400 14px/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+#tool-content:has(> .pj-lw-chain) .detail-grid dd.pj-lw-code {
+  font: 500 13px/1.5 var(--code-font);
+  font-variant-numeric: tabular-nums;
+}
+#tool-content:has(> .pj-lw-chain) .detail-grid dd.pj-lw-missing {
+  color: var(--muted);
+}
+/* The report's address is a link on its own line, so it keeps a full
+   24px target rather than the exemption of a link inside running text. */
+#tool-content:has(> .pj-lw-chain) .detail-grid dd a {
+  display: inline-block;
+  min-height: 24px;
+  padding: 3px 0;
+  color: var(--text);
+  line-height: 18px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  #tool-content .pj-lw-chain {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  #tool-content .pj-lw-chain > li:nth-child(n) {
+    padding-top: 0;
+  }
+  #tool-content .pj-lw-chain > li:nth-child(2) { padding-left: 12px; }
+  #tool-content .pj-lw-chain > li:nth-child(3) { padding-left: 24px; }
+  #tool-content .pj-lw-chain > li:nth-child(4) { padding-left: 36px; }
+  #tool-content .pj-lw-step {
+    min-height: 48px;
+  }
+}
+
+/* ==== 06 Workflow ========================================================== */
+
+/* The chapter reads deck, controls, track, then the stage being read and
+   the run's own trace. It scrolls inside itself on a short window. */
+@media (min-width: 761px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.workflow {
+    overflow-x: auto;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .workflow[data-pj-more="end"] {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 128px), transparent calc(100% - 64px));
+    mask-image: linear-gradient(180deg, #000 calc(100% - 128px), transparent calc(100% - 64px));
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .workflow[data-pj-more="start"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px));
+    mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px));
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .workflow[data-pj-more="both"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px), #000 calc(100% - 128px), transparent calc(100% - 64px));
+    mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px), #000 calc(100% - 128px), transparent calc(100% - 64px));
+  }
+}
+
+/* ---- Controls: one row; the primary action is the only amber. ---------- */
+.pulse-enhanced.cinematic:not(.read-mode) .workflow .workflow-controls {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: clamp(16px, 3.2svh, 32px);
+}
+.pulse-enhanced .workflow .workflow-controls > button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pj-radius-control, 10px);
+  background: var(--surface);
+  color: var(--text);
+  font: 560 14px/1.2 var(--sans);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    border-color var(--motion-ack) var(--ease-standard),
+    background-color var(--motion-ack) var(--ease-standard),
+    color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .workflow .workflow-controls > button:not(:disabled):hover {
+  border-color: var(--accent-hairline);
+  background: var(--surface);
+  color: var(--text-strong);
+}
+.pulse-enhanced .workflow .workflow-controls > button:disabled {
+  opacity: 0.45;
+}
+.pulse-enhanced .workflow .workflow-controls > #run-play {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 620;
+}
+.pulse-enhanced .workflow .workflow-controls > #run-play:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  filter: brightness(1.06);
+}
+/* Blocked, Play is not the next move: it goes quiet until the retry. */
+.pulse-enhanced .workflow .workflow-controls > #run-play:disabled {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+.pulse-enhanced .workflow .toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin-left: auto;
+  color: var(--text);
+  font: 500 14px/1.2 var(--sans);
+  letter-spacing: 0;
+  cursor: pointer;
+}
+/* "Fail the verification gate" is a switch: a boolean, like the dashboard's. */
+.pulse-enhanced .workflow .toggle-label input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .workflow .toggle-label input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition:
+    translate var(--motion-disclose) var(--ease-standard),
+    background-color var(--motion-disclose) var(--ease-standard);
+}
+.pulse-enhanced .workflow .toggle-label input:checked {
+  border-color: var(--negative);
+  background: color-mix(in srgb, var(--negative) 22%, var(--surface));
+}
+.pulse-enhanced .workflow .toggle-label input:checked::before {
+  translate: 16px 0;
+  background: var(--negative);
+}
+.pulse-enhanced .workflow .toggle-label:hover input:not(:checked) {
+  border-color: var(--accent-hairline);
+}
+
+/* ---- The track: six stages as ticks. ------------------------------------ */
+.pulse-enhanced.cinematic:not(.read-mode) .workflow #workflow-graph {
+  position: relative;
+  inset: auto;
+  height: auto;
+}
+.pulse-enhanced .workflow #workflow-graph {
+  --pj-wf-axis: x;
+  --pj-verifier-drop: 112px;
+  --pj-verifier-indent: 0px;
+  display: grid;
+  /* Equal columns and no gap: the contract lane is one unbroken rule, the
+     stages sit at equal steps along it (so the run's reach, --pj-flow, lands
+     on each tick), and the only break in it is the verifier's. */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: start;
+  gap: 0;
+  margin-top: clamp(24px, 4.2svh, 44px);
+  padding: 8px 0 var(--pj-verifier-drop);
+  isolation: isolate;
+  z-index: 5;
+}
+.pulse-enhanced .workflow #workflow-graph > .workflow-node {
+  --pj-glyph-x: 6px;
+  --pj-glyph-y: 1px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  height: auto;
+  min-height: 72px;
+  margin: 0;
+  padding: 18px clamp(0px, calc(1.6vw - 12px), 16px) 0 0;
+  border: 0;
+  border-top: 2px solid var(--pj-wf-rule);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  text-align: left;
+  opacity: 1;
+  transform: none;
+  translate: none;
+  transition: color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .workflow #workflow-graph > .workflow-node:hover,
+.pulse-enhanced .workflow #workflow-graph > .workflow-node:is(.active, .done, .failed),
+.pulse-enhanced .workflow #workflow-graph > .workflow-node:is(.active, .done, .failed):hover {
+  border-color: var(--pj-wf-rule);
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  translate: none;
+}
+/* The reference's "01 / Contract" is read from the label instead. */
+.pulse-enhanced .workflow .workflow-node > small {
+  display: none;
+}
+/* "01 · Intent" at 15px, never wrapping, the role under it. */
+.pulse-enhanced .workflow .workflow-node > b {
+  display: block;
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 15px/1.3 var(--sans);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.pulse-enhanced .workflow .workflow-node > b::before {
+  content: attr(data-pj-n) " · ";
+  color: var(--muted);
+  font: 500 13px/1 var(--code-font);
+  letter-spacing: 0;
+}
+.pulse-enhanced .workflow #workflow-graph .pj-lw-authority {
+  display: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.pulse-enhanced .workflow #workflow-graph > .workflow-node > .pj-lw-role {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font: 500 13px/1.3 var(--sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+/* The stage being read carries a hairline under its name. */
+.pulse-enhanced .workflow .workflow-node.active > b {
+  text-decoration: underline 1px var(--text-strong);
+  text-underline-offset: 5px;
+}
+.pulse-enhanced .workflow .workflow-node:hover > b {
+  text-decoration: underline 1px var(--accent-hairline);
+  text-underline-offset: 5px;
+}
+/* Status words in sentence case, inside their stage at every width. */
+.pulse-enhanced .workflow #workflow-graph > .workflow-node > span:not([class]) {
+  display: block;
+  max-width: 100%;
+  margin-top: 1px;
+  color: var(--muted);
+  font: 540 13px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+.pulse-enhanced .workflow #workflow-graph > .workflow-node > span:not([class])::first-letter {
+  text-transform: uppercase;
+}
+.pulse-enhanced .workflow #workflow-graph > .workflow-node.done > span:not([class]) {
+  color: var(--text);
+}
+.pulse-enhanced .workflow #workflow-graph > .workflow-node.failed > span:not([class]) {
+  color: var(--negative);
+}
+
+/* Status glyphs are circles on the track, never evidence squares: hollow
+   waiting, filled simulated (its check knocked out), slashed failed. */
+.pulse-enhanced .workflow #workflow-graph > .workflow-node::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--pj-wf-glyph) / -2 - 1px);
+  left: 0;
+  right: auto;
+  z-index: 2;
+  box-sizing: border-box;
+  width: var(--pj-wf-glyph);
+  height: var(--pj-wf-glyph);
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  background: var(--bg);
+  -webkit-mask: none;
+  mask: none;
+}
+.pulse-enhanced .workflow #workflow-graph > .workflow-node.done::before {
+  border: 0;
+  background: var(--text-strong);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cmask id='m'%3E%3Crect width='12' height='12' fill='white'/%3E%3Cpath d='M3.3 6.2 5.1 8 8.7 4.2' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='6' cy='6' r='6' mask='url(%23m)'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cmask id='m'%3E%3Crect width='12' height='12' fill='white'/%3E%3Cpath d='M3.3 6.2 5.1 8 8.7 4.2' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='6' cy='6' r='6' mask='url(%23m)'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.pulse-enhanced .workflow #workflow-graph > .workflow-node.failed::before {
+  border-color: var(--negative);
+  background:
+    linear-gradient(135deg, transparent calc(50% - 0.8px), var(--negative) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)),
+    var(--bg);
+}
+/* A disc of page under each contract glyph, so the fill passes behind it
+   and a knocked-out check shows the page, not the line. */
+.pulse-enhanced .workflow #workflow-graph > .workflow-node:not([data-step="4"])::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: calc(var(--pj-wf-glyph) / -2 - 4px);
+  left: -3px;
+  z-index: 1;
+  width: calc(var(--pj-wf-glyph) + 6px);
+  height: calc(var(--pj-wf-glyph) + 6px);
+  border-radius: 50%;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+/* ---- The break that carries the message: the verifier drops out of the
+   contract lane into its own, and two joints cross the lane's rule. ------- */
+.pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"] {
+  top: var(--pj-verifier-drop);
+  margin-left: var(--pj-verifier-indent);
+}
+/* On the horizontal track its lane ends where it turns back up, short of
+   Commit's labels. */
+@media (min-width: 761px) {
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"] {
+    margin-right: 12px;
+  }
+}
+.pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"]::after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: calc(-1 * var(--pj-verifier-drop) - 2px);
+  left: calc(var(--pj-wf-glyph) / 2 - 0.5px);
+  /* Back up to the contract lane at the lane's end, short of Commit and
+     clear of its labels; the contract lane carries the run the rest of the
+     way to Commit's tick. */
+  right: -1px;
+  z-index: 2;
+  height: var(--pj-verifier-drop);
+  border-left: 1px solid var(--pj-wf-rule);
+  border-right: 1px solid var(--pj-wf-rule);
+  /* The page itself, over the contract lane between the two joints. */
+  background: linear-gradient(var(--bg), var(--bg)) left top / 100% 6px no-repeat;
+  pointer-events: none;
+  transition: border-color var(--motion-continuity) var(--ease-standard);
+}
+/* The run has passed the verifier: its lane and joints carry the reach. */
+.pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"].done,
+.pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"].done:hover {
+  border-top-color: var(--text);
+}
+.pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"].done::after {
+  border-left-color: var(--text);
+  border-right-color: var(--text);
+}
+.pulse-enhanced[data-pj-motion="on"] .workflow #workflow-graph > .workflow-node[data-step="4"] {
+  transition:
+    color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-continuity) var(--ease-standard);
+}
+/* The gate failed: the joint back to Commit is broken. */
+.pulse-enhanced .workflow #workflow-graph[data-pj-broken] > .workflow-node[data-step="4"]::after {
+  border-right-color: transparent;
+  background:
+    linear-gradient(var(--negative), var(--negative)) right top / 1px calc(50% - 7px) no-repeat,
+    linear-gradient(var(--negative), var(--negative)) right bottom / 1px calc(50% - 7px) no-repeat,
+    linear-gradient(var(--bg), var(--bg)) left top / 100% 6px no-repeat;
+}
+.pulse-enhanced .workflow #workflow-graph > .pj-lw-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--pj-lane-y, calc(8px + var(--pj-verifier-drop) - 22px));
+  border-top: 1px solid var(--line);
+  pointer-events: none;
+}
+.pulse-enhanced .workflow #workflow-graph > .pj-lw-lane > span {
+  position: absolute;
+  top: 0;
+  right: calc(100% - var(--pj-lane-label-x, 100%));
+  padding-top: 6px;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+/* Each attempt at the gate keeps its line: try 1 is never erased. They hang
+   beside the verifier, next to the joint back to Commit that they explain. */
+.pulse-enhanced .workflow #workflow-graph .pj-lw-tries {
+  position: absolute;
+  top: 18px;
+  left: calc(100% + 14px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font: 500 12px/1.35 var(--code-font);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.pulse-enhanced .workflow #workflow-graph .pj-lw-try {
+  display: block;
+  color: var(--text);
+  font: 500 12px/1.35 var(--code-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Where there is no room to the right, the attempts hang to the left of
+   the verifier, in the empty stretch of its lane, their rules pointing at
+   it. */
+.pulse-enhanced .workflow #workflow-graph .pj-lw-tries[data-pj-side="left"] {
+  left: auto;
+  right: calc(100% + 14px);
+  align-items: flex-end;
+}
+.pulse-enhanced .workflow #workflow-graph .pj-lw-tries[data-pj-side="left"] .pj-lw-try {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 6px;
+}
+.pulse-enhanced .workflow #workflow-graph .pj-lw-tries[data-pj-side="left"] .pj-lw-try::before {
+  margin-right: 0;
+}
+.pulse-enhanced .workflow #workflow-graph .pj-lw-try::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  margin-right: 6px;
+  border-top: 1px solid currentColor;
+  vertical-align: middle;
+}
+.pulse-enhanced .workflow #workflow-graph .pj-lw-try[data-pj-try="failed"] {
+  color: var(--negative);
+}
+.pulse-enhanced .workflow #workflow-graph .pj-lw-try[data-pj-try="failed"]::before {
+  border-top-style: dashed;
+}
+.pulse-enhanced .workflow #workflow-graph .pj-lw-try[data-pj-try="waiting"] {
+  color: var(--muted);
+}
+
+/* ---- The ring (the graph's ::before) marks the stage in hand while a run
+   is in hand; the fill (::after) is the run's reach, scaled from the left
+   so it glides and never overshoots. --------------------------------------- */
+.pulse-enhanced .workflow #workflow-graph::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: none;
+  translate: calc(var(--pj-ring-x, 0px) - 12px) calc(var(--pj-ring-y, 0px) - 12px);
+  opacity: 0;
+  pointer-events: none;
+}
+.pulse-enhanced .workflow #workflow-graph[data-pj-ring]::before {
+  opacity: 1;
+}
+.pulse-enhanced .workflow #workflow-graph:not([data-pj-ring])::before {
+  border-color: transparent;
+}
+.pulse-enhanced[data-pj-motion="on"] .workflow #workflow-graph[data-pj-ring="on"]::before {
+  transition:
+    translate var(--motion-continuity) var(--ease-standard),
+    opacity var(--motion-disclose) var(--ease-standard);
+}
+.pulse-enhanced[data-pj-motion="on"] .workflow #workflow-graph[data-pj-ring="jump"]::before {
+  transition: opacity var(--motion-disclose) var(--ease-standard);
+}
+.pulse-enhanced .workflow #workflow-graph::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--pj-wf-y0, 0px) - 1px);
+  left: var(--pj-wf-x0, 0px);
+  right: auto;
+  bottom: auto;
+  z-index: 1;
+  width: calc(var(--pj-wf-x1, 0px) - var(--pj-wf-x0, 0px));
+  min-width: 0;
+  height: 2px;
+  background: var(--text);
+  transform-origin: left center;
+  scale: var(--pj-flow, 0) 1;
+  pointer-events: none;
+}
+.pulse-enhanced[data-pj-motion="on"] .workflow #workflow-graph::after {
+  transition: scale var(--motion-continuity) var(--ease-standard);
+}
+/* The beat (pinned) moves from the stage to the ring, and only while the
+   simulation plays. */
+.pulse-enhanced[data-pj-motion="on"] #workflow-graph[data-pj-run="running"] .workflow-node.active {
+  animation: none;
+}
+@keyframes pj-beat {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--accent-glow);
+  }
+  50% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .workflow #workflow-graph[data-pj-ring][data-pj-playing]::before {
+  animation: pj-beat calc(var(--motion-settle) * 2) var(--ease-standard) infinite;
+}
+@keyframes pj-lw-glyph {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .workflow .workflow-node.done.pj-fresh::before {
+  animation: pj-lw-glyph var(--motion-disclose) var(--ease-standard) backwards;
+}
+/* The failure is news (pinned): the gate shakes once, from where it rests. */
+@keyframes pj-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20%,
+  60% {
+    translate: -4px 0;
+  }
+  40%,
+  80% {
+    translate: 4px 0;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .workflow #workflow-graph .workflow-node.failed.pj-fresh {
+  animation: pj-shake 400ms var(--ease-standard);
+}
+
+/* ---- The stage being read hangs as a plane under its tick; the run's own
+   trace follows. ------------------------------------------------------------ */
+.pulse-enhanced.cinematic:not(.read-mode) .workflow .workflow-details {
+  position: relative;
+  inset: auto;
+  /* It may take the height left, never less than its own lines, so the
+     chapter's foot padding always counts the whole trace. */
+  flex: 1 0 auto;
+  min-height: auto;
+  margin-top: clamp(12px, 2.2svh, 24px);
+}
+.pulse-enhanced .workflow .workflow-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: clamp(12px, 2.2svh, 24px);
+}
+.pulse-enhanced .workflow .pj-lw-plane {
+  box-sizing: border-box;
+  width: min(100%, 26rem);
+  padding: 12px 16px 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  translate: var(--pj-plane-x, 0px) 0;
+}
+.pulse-enhanced[data-pj-motion="on"] .workflow .workflow-details[data-pj-placed] .pj-lw-plane {
+  transition: translate var(--motion-continuity) var(--ease-standard);
+}
+.pulse-enhanced .workflow .pj-lw-plane .micro {
+  display: block;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  letter-spacing: 0;
+}
+.pulse-enhanced .workflow #workflow-title {
+  display: block;
+  margin: 4px 0 2px;
+  color: var(--text-strong);
+  font: 620 19px/1.25 var(--sans);
+  letter-spacing: -0.015em;
+}
+.pulse-enhanced .workflow #workflow-description {
+  display: block;
+  max-width: none;
+  margin: 0;
+  color: var(--text);
+  font: 400 14px/1.5 var(--sans);
+}
+/* The run's trace shows every line: it never scrolls inside itself (a line
+   scrolled under its heading would be hidden). Wide, its lines run down
+   balanced columns, oldest first. */
+.pulse-enhanced .workflow .event-console {
+  flex: none;
+  align-self: stretch;
+  min-height: 0;
+  max-height: none;
+  padding-top: 8px;
+  overflow: visible;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  font: 500 12px/1.5 var(--code-font);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.pulse-enhanced .workflow .event-console > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--muted);
+}
+.pulse-enhanced .workflow .event-console > div > span {
+  color: var(--muted);
+  font: 500 12px/1.5 var(--code-font);
+  letter-spacing: 0;
+}
+/* #run-status keeps its exact words ("BLOCKED", "COMPLETE"); it reads in
+   sentence case. */
+.pulse-enhanced .workflow #run-status {
+  display: block;
+  color: var(--text);
+  font: 500 12px/1.5 var(--code-font);
+  letter-spacing: 0;
+  text-transform: lowercase;
+}
+.pulse-enhanced .workflow #run-status::first-letter {
+  text-transform: uppercase;
+}
+.pulse-enhanced .workflow .event-console ol {
+  margin: 6px 0 0;
+  padding: 0;
+  color: var(--text);
+  line-height: 1.9;
+  list-style: none;
+  column-width: 20rem;
+  column-gap: 40px;
+  column-fill: balance;
+}
+.pulse-enhanced .workflow .event-console li {
+  break-inside: avoid;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+/* The newest line slides in and takes an underline (pinned: pj-event). */
+.pulse-enhanced .workflow #run-events > li:last-child:not(:only-child) {
+  background: linear-gradient(var(--text-strong), var(--text-strong)) left bottom / 100% 1px no-repeat;
+}
+@keyframes pj-event {
+  from {
+    opacity: 0;
+    translate: -8px 0;
+    background-size: 0 1px;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .workflow #run-events li.pj-fresh {
+  animation: pj-event var(--motion-ack) var(--ease-enter) both;
+}
+
+/* ---- The label is a neutral chip and says what it is not. The chapter's
+   own copy shows only where the folio has dropped the badge. ------------- */
+.pulse-enhanced .workflow :is(.simulation-badge, .pj-lw-sim).ev-chip {
+  display: inline-flex;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: 520 12px/1.2 var(--sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.pulse-enhanced .workflow .pj-lw-sim.ev-chip {
+  align-items: center;
+  color: var(--muted);
+}
+.pulse-enhanced .workflow .pj-lw-sim[hidden] {
+  display: none;
+}
+
+/* ---- Workflow arrival: the stages arrive together; the verifier's joints
+   draw down into its lane; the plane and the trace follow. Designed end
+   540ms. --------------------------------------------------------------------- */
+@keyframes pj-lw-drop {
+  from {
+    scale: 1 0;
+  }
+}
+.pulse-enhanced .panel.workflow.pulse-enter :is(.workflow-graph, .workflow-controls, .workflow-details),
+.pulse-enhanced .panel.workflow.pulse-enter .workflow-graph > .workflow-node {
+  animation: none;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.workflow.pulse-enter .workflow-graph > .workflow-node {
+  animation: pj-lw-rise var(--motion-disclose) var(--ease-enter) 160ms both;
+}
+/* A redraw of the same stages (a simulation step) is steady: nothing here
+   arrives again. */
+@media (min-width: 761px) {
+  .pulse-enhanced[data-pj-motion="on"] .panel.workflow.pulse-enter #workflow-graph:not([data-pj-steady]) > .workflow-node[data-step="4"]::after {
+    transform-origin: top;
+    animation: pj-lw-drop var(--motion-continuity) var(--ease-standard) 200ms both;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.workflow.pulse-enter > :is(.workflow-controls, .workflow-details) {
+  animation: pj-lw-rise var(--motion-disclose) var(--ease-enter) 300ms both;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.workflow.pulse-enter .workflow-graph:not([data-pj-steady]) > .pj-lw-lane {
+  animation: pj-lw-fade var(--motion-disclose) var(--ease-standard) 300ms both;
+}
+
+/* Laptop heights: the same picture, a tighter rhythm, so the trace's first
+   lines stay above the transport. */
+@media (min-width: 761px) and (max-height: 820px) {
+  .pulse-enhanced .workflow #workflow-graph {
+    margin-top: clamp(16px, 2.6svh, 24px);
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node {
+    min-height: 64px;
+    padding-top: 14px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .workflow .workflow-details {
+    margin-top: 8px;
+  }
+  .pulse-enhanced .workflow .workflow-details {
+    gap: 10px;
+  }
+  .pulse-enhanced .workflow .pj-lw-plane {
+    padding: 10px 14px 12px;
+  }
+  .pulse-enhanced .workflow #workflow-title {
+    font-size: 17px;
+  }
+}
+
+/* ---- Phones: the track goes vertical as a stepper, and the verifier steps
+   one lane to the right: the same break, rotated. ------------------------- */
+@media (max-width: 760px) {
+  .pulse-enhanced .workflow #workflow-graph {
+    --pj-wf-axis: y;
+    --pj-verifier-drop: 0px;
+    --pj-verifier-indent: 32px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: 0;
+    margin-top: 22px;
+    padding: 0 0 0 7px;
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node {
+    --pj-glyph-x: 1px;
+    --pj-glyph-y: 19px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 16px;
+    min-height: 48px;
+    padding: 9px 0 9px 22px;
+    border-top: 0;
+    border-left: 2px solid var(--pj-wf-rule);
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node:is(:hover, .active, .done, .failed) {
+    border-left-color: var(--pj-wf-rule);
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node > b {
+    grid-column: 1;
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node > .pj-lw-role {
+    grid-column: 1;
+    white-space: normal;
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node > span:not([class]) {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    text-align: right;
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node::before {
+    top: calc(var(--pj-glyph-y) - var(--pj-wf-glyph) / 2);
+    left: calc(-1px - var(--pj-wf-glyph) / 2);
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node:not([data-step="4"])::after {
+    top: calc(var(--pj-glyph-y) - var(--pj-wf-glyph) / 2 - 3px);
+    left: calc(-1px - var(--pj-wf-glyph) / 2 - 3px);
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"] {
+    top: 0;
+    border-left-color: var(--pj-wf-rule);
+  }
+  /* The joints turn: out of the contract lane at the verifier's top, back
+     in at its foot. */
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"]::after {
+    top: -1px;
+    bottom: -1px;
+    left: calc(-1 * var(--pj-verifier-indent) - 2px);
+    right: auto;
+    width: var(--pj-verifier-indent);
+    height: auto;
+    border: 0;
+    border-top: 1px solid var(--pj-wf-rule);
+    border-bottom: 1px solid var(--pj-wf-rule);
+    /* The page over the contract lane beside the verifier, as on the
+       horizontal track. */
+    background: linear-gradient(var(--bg), var(--bg)) left top / 5px 100% no-repeat;
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"].done,
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"].done:hover {
+    border-left-color: var(--text);
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"].done::after {
+    border-top-color: var(--text);
+    border-bottom-color: var(--text);
+  }
+  .pulse-enhanced .workflow #workflow-graph[data-pj-broken] > .workflow-node[data-step="4"]::after {
+    border-bottom-color: transparent;
+    background:
+      linear-gradient(var(--negative), var(--negative)) left bottom / calc(50% - 5px) 1px no-repeat,
+      linear-gradient(var(--negative), var(--negative)) right bottom / calc(50% - 5px) 1px no-repeat,
+      linear-gradient(var(--bg), var(--bg)) left top / 5px 100% no-repeat;
+  }
+  .pulse-enhanced .workflow #workflow-graph .pj-lw-authority {
+    display: inline;
+  }
+  .pulse-enhanced .workflow #workflow-graph > .pj-lw-lane {
+    display: none;
+  }
+  .pulse-enhanced .workflow #workflow-graph .pj-lw-tries {
+    position: static;
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+  .pulse-enhanced .workflow #workflow-graph::after {
+    top: var(--pj-wf-y0, 0px);
+    left: calc(var(--pj-wf-x0, 0px) - 1px);
+    width: 2px;
+    height: calc(var(--pj-wf-y1, 0px) - var(--pj-wf-y0, 0px));
+    transform-origin: center top;
+    scale: 1 var(--pj-flow, 0);
+  }
+  .pulse-enhanced .workflow .pj-lw-plane {
+    width: 100%;
+    translate: none;
+  }
+}
+@media (max-width: 760px) {
+  /* The legacy phone rule scrolls the chapter in y; x must not clip. */
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.workflow {
+    overflow-x: auto;
+  }
+  .pulse-enhanced .workflow .workflow-controls > button {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .pulse-enhanced .workflow .toggle-label {
+    margin-left: 0;
+    font-size: 13px;
+  }
+  .pulse-enhanced .workflow :is(.simulation-badge, .pj-lw-sim).ev-chip {
+    white-space: normal;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .workflow .workflow-controls {
+    margin-top: 14px;
+  }
+}
+
+/* ==== Reading mode: both chapters in document flow, nothing absolute, no
+   dead band. ================================================================ */
+.pulse-enhanced.read-mode .panel:is(.lineage, .workflow) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0 !important;
+  padding-bottom: 72px;
+}
+.pulse-enhanced.read-mode .panel:is(.lineage, .workflow) > * {
+  flex: none;
+}
+.pulse-enhanced.read-mode :is(.lineage-graph, .lineage-footer, .workflow-graph, .workflow-controls, .workflow-details) {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+}
+.pulse-enhanced.read-mode .lineage .lineage-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 20rem);
+  align-items: center;
+  gap: 16px 32px;
+  margin-top: 32px;
+  padding-top: 18px;
+}
+.pulse-enhanced.read-mode .workflow .workflow-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+@media (max-width: 760px) {
+  .pulse-enhanced.read-mode .lineage .lineage-footer {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}

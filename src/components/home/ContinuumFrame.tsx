@@ -85,7 +85,14 @@ export function ContinuumFrame({
       if (event.origin !== window.location.origin) return;
       if (event.source !== frameElement()?.contentWindow) return;
       if (event.data?.type === "unibench:pulse-ready") {
+        // The story is complete and hidden under the intro. The intro starts
+        // to leave now, and on the next frame the story lands underneath it
+        // (the frame never lifts before it is complete, and lifts on its own
+        // at most a second later if this message never reaches it).
         setReady(true);
+        window.requestAnimationFrame(() =>
+          tellFrame({ type: "unibench:intro-lift" }),
+        );
         return;
       }
       if (event.data?.type === "unibench:pulse-dialog") {

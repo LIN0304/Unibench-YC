@@ -211,8 +211,16 @@
   const pad = (n) => String(n).padStart(2, "0");
   const ordinal = (sourceId) =>
     pad((index.sourceOrder?.get(sourceId) ?? index.data.sources.findIndex((s) => s.id === sourceId)) + 1);
-  const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-  const fmtDate = (iso) => (iso ? DAY.format(new Date(`${String(iso).slice(0, 10)}T00:00:00Z`)) : "Undated");
+  // "1 Jun 2026", as the dashboard writes dates (en-GB, UTC). The months are
+  // spelled out here because Chromium's en-GB short month for September is
+  // "Sept", which no other date on the site uses.
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const fmtDate = (iso) => {
+    if (!iso) return "Undated";
+    const day = new Date(`${String(iso).slice(0, 10)}T00:00:00Z`);
+    if (Number.isNaN(day.getTime())) return String(iso);
+    return `${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullYear()}`;
+  };
   const current = () => {
     const state = app.getState(), act = Number(state.act) || 0;
     return { state, act, panel: $$(".panel")[act] || null };
@@ -611,9 +619,11 @@
   // First visit: the help button glows once instead of an overlay that could
   // cover the story.
   const GUIDE_KEY = "unibench.pulse.guide.v1";
+  // It glows when the page is shown (the readiness gate lifts at "modules"),
+  // not while it is still hidden.
   try {
     if (!localStorage.getItem(GUIDE_KEY)) {
-      helpButton.classList.add("is-new");
+      globalThis.__PULSE_KIT__?.on("modules", () => helpButton.classList.add("is-new"));
       localStorage.setItem(GUIDE_KEY, "seen");
     }
   } catch { /* Without storage the hint simply never glows. */ }
@@ -716,12 +726,8 @@
     document.body.dataset.pulseChapter = String(act);
     scrub.setAttribute("aria-valuetext", `Chapter ${act + 1} of ${chapters.length}: ${chapters[act]?.name || ""}`);
     if (!first) live.textContent = `Chapter ${act + 1} of ${chapters.length}: ${chapters[act]?.name || ""}`;
-    const panel = document.querySelectorAll(".panel")[act];
-    if (panel && !first) {
-      panel.classList.remove("pulse-enter");
-      void panel.offsetWidth;
-      panel.classList.add("pulse-enter");
-    }
+    // The chapter's arrival (pulse-enter, its pace and its counts) starts in
+    // the site layer below, together with the "arrive" it announces.
   }
   let queued = false;
   const schedule = () => {
@@ -770,6 +776,18 @@
     globalThis.__PULSE_MOTION__.reduced() ||
     app.getState().motion === false ||
     document.body.classList.contains("read-mode");
+  // The dashboard's motion grammar (pulse/10-system.css, spec §1.6): scripted
+  // motion reads the same tokens as the CSS around it. Read when used, since
+  // body's own overrides apply only once the page's rules have loaded.
+  const kit = globalThis.__PULSE_KIT__;
+  const token = (name, fallback) => kit?.token(name) || fallback;
+  const duration = (name, fallback) => parseFloat(token(name, "")) || fallback;
+  // Overshoots: only for marks that carry no value (radar node rise, lock ring).
+  const SPRING = () => token("--ease-spring", "cubic-bezier(0.34, 1.4, 0.64, 1)");
+  // Never overshoots: anything that moves a value or a selection.
+  const STANDARD = () => token("--ease-standard", "cubic-bezier(0.2, 0, 0, 1)");
+  const CONTINUITY = () => duration("--motion-continuity", 340);
+  const SETTLE = () => duration("--motion-settle", 560);
 
   // Brand: the dashboard's mark and wordmark, with the journal as a crumb.
   const brand = $(".masthead .brand");
@@ -904,8 +922,6 @@
     reactor.classList.add("pj-radar");
     reactor.insertAdjacentHTML("afterbegin", '<i class="pj-radar-sweep" aria-hidden="true"></i><i class="pj-radar-beam" aria-hidden="true"></i>');
   }
-  const SPRING = "cubic-bezier(0.34, 1.32, 0.64, 1)";
-  const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
   function aim() {
     const nodes = $$(".reactor-node", reactor);
     const hot = hotId ? nodes.findIndex((node) => node.dataset.frontierSelect === hotId) : -1;
@@ -938,23 +954,39 @@
       for (const node of nodes)
         for (const ping of node.getAnimations({ subtree: true })) if (ping.animationName === "pj-ping") ping.startTime = sweep.startTime;
     // A newly selected release locks on: its dot settles into place with a
-    // ring, once, where the beam arrives.
+    // ring, once, where the beam arrives. Both marks carry no value, so they
+    // may spring; each ends on the dot's own resting style.
     const selected = $(".reactor-node.selected", reactor);
     const id = selected?.dataset.frontierSelect || null;
     if (selected && chosen !== null && id !== chosen && !motionOff()) {
-      selected.animate({ scale: ["2.6", "1.25"] }, { duration: 620, easing: SPRING, pseudoElement: "::before" });
-      selected.animate({ opacity: [0.9, 0], scale: ["1", "4"] }, { duration: 900, easing: EASE, pseudoElement: "::after" });
+      selected.animate([{ scale: "2.6" }, {}], { duration: CONTINUITY(), easing: SPRING(), pseudoElement: "::before" });
+      selected.animate({ opacity: [0.9, 0], scale: ["1", "4"] }, { duration: SETTLE(), easing: SPRING(), pseudoElement: "::after" });
     }
     chosen = id;
     aim();
   }
-  // The radar arrives with its chapter: the nodes rise into place in the
-  // sweep's order, then the beam reaches out to the selected release.
-  function arriveRadar() {
-    if (!reactor || motionOff()) return;
+  // The radar arrives with its chapter. On the landing (spec §4.3, steps
+  // 4–5) the nodes rise in the sweep's order, 30 ms apart from +340 ms, and
+  // the beam reaches out to the selected release at +700 ms: all done by
+  // 1,040 ms (the sweep's wedge fades in last, pulse/motion.js). On a later
+  // return the same order is kept inside the 800 ms arrival budget (§4.4):
+  // the nodes rise together from +160 ms with the rings, the beam reaches
+  // out once they stand, at +440 ms, and the wedge that has kept circling
+  // underneath is shown again from +500 ms, so it never sweeps an empty
+  // radar: all done by 780 ms. A new arrival replaces one still under way.
+  let rise = [];
+  function arriveRadar({ landing = false, quick = false } = {}) {
+    for (const run of rise) run.cancel();
+    rise = [];
+    if (!reactor || quick || motionOff()) return;
+    const [start, step, beamAt] = landing ? [340, 30, 700] : [160, 0, 440];
+    const span = CONTINUITY();
     $$(".reactor-node", reactor).forEach((node, i) =>
-      node.animate({ opacity: [0, 1], scale: ["0.2", "1"] }, { duration: 560, delay: 280 + i * 70, easing: SPRING, fill: "backwards" }));
-    $(".pj-radar-beam", reactor)?.animate({ scale: ["0 1", "1 1"] }, { duration: 700, delay: 860, easing: EASE, fill: "backwards" });
+      rise.push(node.animate({ opacity: [0, 1], scale: ["0.2", "1"] }, { duration: span, delay: start + i * step, easing: SPRING(), fill: "backwards" })));
+    const beam = $(".pj-radar-beam", reactor)?.animate({ scale: ["0 1", "1 1"] }, { duration: span, delay: beamAt, easing: STANDARD(), fill: "backwards" });
+    if (beam) rise.push(beam);
+    const wedge = landing ? null : $(".pj-radar-sweep", reactor);
+    if (wedge) rise.push(wedge.animate([{ opacity: 0 }, {}], { duration: duration("--motion-disclose", 200), delay: 500, easing: STANDARD(), fill: "backwards" }));
   }
   // Rail and radar name the same releases: pointing at either lights both.
   function light() {
@@ -1037,9 +1069,11 @@
     const value = (text) => Number(text.replace(/,/g, ""));
     const shape = b.map((text) => ({ places: (text.split(".")[1] || "").length, grouped: text.includes(",") }));
     let written = element.textContent;
+    const span = CONTINUITY();
     const step = (now) => {
       if (flights[i] !== flight || !element.isConnected || element.textContent !== written) return;
-      const t = Math.max(0, Math.min(1, (now - start) / 460));
+      // Motion turned off mid-roll: the count lands on its value at once.
+      const t = motionOff() ? 1 : Math.max(0, Math.min(1, (now - start) / span));
       const eased = 1 - (1 - t) ** 3;
       let k = 0;
       written = t < 1
@@ -1271,7 +1305,7 @@
         const glide = drawn.glides.get(id);
         const left = glide ? glide.dy * (1 - (glide.run.effect.getComputedTiming().progress ?? 1)) : 0;
         const dy = (drawn.places.get(id) ?? mark.offsetTop) + left - mark.offsetTop;
-        if (Math.abs(dy) > 1) glides.set(id, { dy, run: mark.animate({ translate: [`0 ${dy}px`, "0 0"] }, { duration: 620, easing: EASE }) });
+        if (Math.abs(dy) > 1) glides.set(id, { dy, run: mark.animate({ translate: [`0 ${dy}px`, "0 0"] }, { duration: CONTINUITY(), easing: STANDARD() }) });
       }
     for (const glide of drawn.glides.values()) glide.run.cancel();
     drawn = { marks: key, width: chart.clientWidth, places, glides };
@@ -1308,13 +1342,22 @@
   // shows the number as it stands instead of restarting it. It counts from 10
   // (never a lone "0" at display size), and while it moves the moving figure
   // is hidden from assistive technology, which reads a copy of the exact value.
+  // A figure the reader has already seen never counts: a chapter reached by
+  // scrolling was on screen during the handoff, so its figures stay exact
+  // (they would otherwise step back to 10). Only counts count: the field's
+  // "2,022" is the numeral the landing's marks leave, exact from its first
+  // frame (spec §1.5 point 6, §4.3).
   const counted = new WeakSet();
+  const painted = new WeakSet();
+  const counting = new Map();
+  const COUNT_MS = 800; // the arrival budget: every count ends inside it (§4.1)
   function countUp(element) {
-    if (element.pjCounting || counted.has(element)) return;
+    if (element.pjCounting || counted.has(element) || painted.has(element)) return;
     const target = element.textContent.trim();
     const value = Number(target.replace(/,/g, ""));
     if (!/^[\d,]+$/.test(target) || !Number.isFinite(value) || value < 2) return;
     counted.add(element);
+    if (element.closest(".hero-stats") && value === app.index.data.observations.length) return;
     element.pjCounting = true;
     const from = Math.min(10, value);
     const exact = document.createElement("span");
@@ -1325,33 +1368,42 @@
     // Start at once, so the exact value never shows again before the count.
     element.textContent = format.format(from);
     const done = () => {
+      counting.delete(element);
       element.pjCounting = false;
       element.removeAttribute("aria-hidden");
       exact.remove();
     };
-    const start = performance.now(), duration = 900;
+    // It ends inside its arrival's budget, counted from the arrival itself,
+    // and starts from its first painted frame, which therefore shows 10
+    // however long that frame took to come (the lift's first frame is a
+    // heavy one). Motion turned off mid-count: it lands on its value at once.
+    const end = performance.now() + COUNT_MS;
+    let begin = null;
     let written = element.textContent;
-    const step = (now) => {
+    const step = () => {
       // Another writer owns the element now; leave its value alone.
       if (element.textContent !== written) return done();
-      // A frame can be stamped before the count began; hold it at the start.
-      const t = Math.max(0, Math.min(1, (now - start) / duration));
+      const now = performance.now();
+      begin ??= now;
+      const t = motionOff() ? 1 : Math.max(0, Math.min(1, (now - begin) / Math.max(1, end - begin)));
       written = t < 1 ? format.format(Math.round(from + (value - from) * (1 - (1 - t) ** 3))) : target;
       element.textContent = written;
       if (t < 1) requestAnimationFrame(step);
       else done();
     };
+    counting.set(element, () => { if (element.textContent === written) element.textContent = target; done(); });
     requestAnimationFrame(step);
   }
   const COUNTS = [".hero-stats b", ".coverage-big strong", "#frontier-reactor-core b"].join(",");
   const GROUPS = [".hero-stats > div", ".provider-orbit > button", ".frontier-rail > button", ".source-card", ".trace-node", ".workflow-node", ".policy-stat", ".pj-dock-card"];
-  function arrive(panel) {
+  function arrive(panel, pace = "full") {
     for (const selector of GROUPS) $$(selector, panel).forEach((element, i) => element.style.setProperty("--pj-i", Math.min(i, 12)));
     $$("#source-guides > button", panel).forEach((guide, i) => guide.style.setProperty("--pj-g", i));
     for (const region of $$("[data-pj-steady]", panel)) region.removeAttribute("data-pj-steady");
     // Arrival reads every mark in anew, so nothing is left fresh from before.
     for (const mark of $$(".pj-fresh", panel)) mark.classList.remove("pj-fresh");
-    if (!motionOff()) $$(COUNTS, panel).forEach(countUp);
+    // A chapter the reader passes through (quick pace) shows its figures exact.
+    if (!motionOff() && pace !== "quick") $$(COUNTS, panel).forEach(countUp);
   }
 
   // Transport: the chapter's name in sentence case beside its number.
@@ -1375,12 +1427,92 @@
     dockCards.forEach((card) => { card.classList.add("pj-await"); reveal.observe(card); });
   }
 
-  let shown = -1;
+  // Chapter arrivals (spec §4.4). Each chapter change starts its arrival at
+  // once: pulse-enter goes on the new panel and comes off every other one,
+  // so it never needs a forced reflow to restart. A change less than 700 ms
+  // after the previous change (not the load) is a pass-through: quick pace,
+  // one short settle of the whole panel and no counts, so scrubbing or
+  // pressing Next repeatedly never queues a reading of every chapter. The
+  // latest arrival wins.
+  const panels = $$(".panel");
+  let shown = -1, lastChange = -Infinity, announced = false, pendingFirst = null;
+  // An end of the story (00 or 07) is never passed through: a quick change
+  // into one is where the reader stops (the last Previous or Next, the end of
+  // a scrub, a jump home), so it arrives in full. Chapter 00's radar rise is
+  // therefore never played inside a pass-through, which shows nothing moving.
+  const ends = [panels[0], panels[panels.length - 1]];
+  function enter(panel, { first = false, landing = false, quick = false } = {}) {
+    const now = performance.now();
+    quick ||= !first && !ends.includes(panel) && now - lastChange < 700;
+    if (!first) lastChange = now;
+    for (const other of panels) {
+      if (other === panel) continue;
+      other.classList.remove("pulse-enter");
+      delete other.dataset.pjPace;
+    }
+    if (quick) panel.dataset.pjPace = "quick";
+    else delete panel.dataset.pjPace;
+    const pace = quick ? "quick" : "full";
+    arrive(panel, pace);
+    // The radar rises only in a full arrival; settled at once, it stands.
+    if (panel === field) arriveRadar({ landing, quick });
+    if (!motionOff()) {
+      // Only a panel that never lost it (a return within one frame) needs
+      // the class re-applied, one frame later, to start again.
+      if (!panel.classList.contains("pulse-enter")) panel.classList.add("pulse-enter");
+      else {
+        panel.classList.remove("pulse-enter");
+        requestAnimationFrame(() => { if (panel.classList.contains("active")) panel.classList.add("pulse-enter"); });
+      }
+    }
+    const act = panels.indexOf(panel);
+    kit?.emit("arrive", { act, panel, first: !announced, pace });
+    announced = true;
+  }
+  // The first chapter is not announced by the first sync: it arrives at the
+  // lift (pulse/motion.js, spec §4.3), so its counts, its radar rise and
+  // pulse-enter start in the task that shows it, and "arrive" is emitted
+  // once. A reader who changes chapter before the lift gets that chapter's
+  // arrival instead.
+  kit?.provide({
+    arriveFirst: ({ landing = false, quick = false } = {}) => {
+      const panel = pendingFirst;
+      pendingFirst = null;
+      if (panel) enter(panel, { first: true, landing, quick });
+      return panel;
+    },
+  });
+  // Fail-safe: if the motion module never lifts the page (it failed to
+  // load or threw), the story is shown, still, and its first chapter
+  // announced, well inside the early script's own 4 s limit.
+  kit?.on("modules", () => setTimeout(() => {
+    const body = document.body;
+    if (body.hasAttribute("data-pj-lifted")) return;
+    body.classList.remove("pj-boot");
+    body.dataset.pjLifted = String(Math.round(performance.now()));
+    kit.emit("lift", { act: shown, landing: false });
+    const panel = pendingFirst;
+    pendingFirst = null;
+    if (panel) enter(panel, { first: true, quick: true });
+  }, 1500));
+  // Where the scroll position is now, read live (the story's own timeline
+  // updates on its next frame).
+  function position() {
+    const offsets = app.getOffsets?.() || [0];
+    const y = window.scrollY;
+    let at = 0;
+    while (at < offsets.length - 1 && y >= offsets[at + 1]) at++;
+    const span = (offsets[at + 1] ?? offsets[at] + innerHeight) - offsets[at];
+    return { at, local: (y - offsets[at]) / Math.max(1, span) };
+  }
   function sync() {
     const state = app.getState();
     const act = Number(state.act) || 0;
-    document.body.dataset.pjMotion = motionOff() ? "off" : "on";
-    globalThis.__PULSE_KIT__?.emit("sync", { state, act });
+    const body = document.body;
+    body.dataset.pjMotion = motionOff() ? "off" : "on";
+    // The kinetic-type toggle now means "headlines wipe in on arrival".
+    body.dataset.pjType = state.textMotion === false ? "off" : "on";
+    kit?.emit("sync", { state, act });
     for (const [a, spec] of deepLinks) {
       const href = spec.href(state);
       if (a.getAttribute("href") !== href) a.setAttribute("href", href);
@@ -1388,17 +1520,44 @@
     // The selected evaluation is marked wherever it is charted.
     for (const row of $$("#comparison-chart .pj-selected")) if (row.dataset.ob !== state.cell) row.classList.remove("pj-selected");
     if (state.cell) $(`#comparison-chart [data-ob="${CSS.escape(state.cell)}"]`)?.classList.add("pj-selected");
-    if (act === shown) return;
-    const first = shown === -1;
-    shown = act;
-    chapterName.innerHTML = `<b>${String(act).padStart(2, "0")}</b><span>${names[act] || ""}</span>`;
-    const panel = $$(".panel")[act];
-    if (!panel) return;
-    arrive(panel);
-    if (panel === field) arriveRadar();
-    globalThis.__PULSE_KIT__?.emit("arrive", { act, panel, first, pace: panel.dataset.pjPace || "full" });
-    // The first chapter also arrives on load, not only on a chapter change.
-    if (first && !motionOff()) panel.classList.add("pulse-enter");
+    const read = body.classList.contains("read-mode");
+    const { at, local } = position();
+    if (act !== shown) {
+      const first = shown === -1;
+      shown = act;
+      chapterName.innerHTML = `<b>${String(act).padStart(2, "0")}</b><span>${names[act] || ""}</span>`;
+      const panel = panels[act];
+      if (first) pendingFirst = panel || null;
+      else if (panel) {
+        pendingFirst = null;
+        // Reached by scrolling, the chapter becomes current mid-handoff and
+        // is shown by the crossfade that follows: its figures stay exact.
+        // Reached by a jump, it was never on screen: they count once.
+        const scrolled = at + 1 === act || (at === act && local > 0.5);
+        if (scrolled && !body.classList.contains("pj-boot")) for (const figure of $$(COUNTS, panel)) painted.add(figure);
+        enter(panel);
+      }
+    }
+    // The lift left the first arrival to a chapter change that the reader
+    // then took back before it was drawn: the chapter they are on arrives,
+    // settled, so it is still announced once.
+    if (pendingFirst && body.hasAttribute("data-pj-lifted")) {
+      const panel = pendingFirst;
+      pendingFirst = null;
+      enter(panel, { first: true, quick: true });
+    }
+    // Cost (§4.10): an inactive panel skips rendering (pulse/90-motion.css)
+    // unless the handoff shows it: the incoming panel is live from the moment
+    // the crossfade can give it any opacity.
+    panels.forEach((panel, i) => {
+      const live = !read && !panel.classList.contains("active") &&
+        (Number(panel.style.opacity || 0) > 0 || (i === at + 1 && local > 0.78));
+      if (live !== panel.hasAttribute("data-pj-live")) panel.toggleAttribute("data-pj-live", live);
+    });
+    // What this frame shows has been seen: its figures never count again.
+    if (!body.classList.contains("pj-pending") && !body.classList.contains("pj-boot"))
+      for (const panel of panels)
+        if (read || Number(panel.style.opacity || 0) > 0) for (const figure of $$(COUNTS, panel)) painted.add(figure);
   }
   let queued = false;
   const schedule = () => {
@@ -1413,20 +1572,26 @@
   // Motion reduced mid-story, from the system or the dashboard's switch: the
   // story reacts to its own menu at once, but to these only on its next
   // frame. A running tour stops, as it does for a system request, and the
-  // story redraws still (its scroll handler asks for the frame). This
-  // layer's own scripted motion already under way (a radar still rising, a
-  // row still gliding) lands where it was going; its CSS motion stops with
-  // data-pj-motion.
+  // story redraws still (its scroll handler asks for the frame).
   window.addEventListener("unibench:motion", () => {
     if (globalThis.__PULSE_MOTION__.reduced()) {
       const tour = $("#tour-button");
       if (tour && /stop/i.test(tour.textContent || "")) tour.click();
-      for (const run of document.getAnimations())
-        if (!(run instanceof CSSAnimation) && !(run instanceof CSSTransition) && run.effect?.getComputedTiming().endTime !== Infinity) run.finish();
+      settleMotion();
     }
     window.dispatchEvent(new Event("scroll"));
     schedule();
   });
+  // Whatever turned motion off (any of the four sources, announced once by
+  // the kit), this layer's own scripted motion already under way (a radar
+  // still rising, a row still gliding, a figure still counting) lands where
+  // it was going; its CSS motion stops with data-pj-motion.
+  function settleMotion() {
+    for (const run of document.getAnimations())
+      if (!(run instanceof CSSAnimation) && !(run instanceof CSSTransition) && run.effect?.getComputedTiming().endTime !== Infinity) run.finish();
+    for (const finish of [...counting.values()]) finish();
+  }
+  kit?.on("motion", ({ off }) => { if (off) settleMotion(); });
 
   // The story says why motion is off in its own words ("your system
   // requests…"). When the dashboard's switch is the reason, say so.

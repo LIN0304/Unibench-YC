@@ -1,1 +1,2225 @@
 /* Frontier Pulse · chapters 03-04, context and compare. Owner: U5 context-compare. Spec: .cache/pulse-design/PULSE-SPEC.md §6.3-§6.4. */
+
+/* ==========================================================================
+   03 Context and 04 Compare: one report at a time, in the dashboard's
+   evidence grammar.
+   1. Area tokens and the text edge
+   2. The frame and its kicker (PA5), shared by both chapters
+   3. Context: the control row, the tools, the matrix and its tracks (PB6)
+   4. Context: missing kinds, the key, the conditions plane
+   5. Context: the protocol scanner
+   6. Compare: the frame, the dimension head (PB1), rows, ranks and stubs
+   7. Compare: spectrum (PB2) and distribution (PB3)
+   8. Captions
+   9. Motion: arrivals, steady redraws, the lock
+   10. Phones, short screens and reading mode
+   The three laws hold throughout: only ground is cropped (the plane is
+   hidden rather than cut), only ground lies under marks (spines, rules, the
+   horizon), and every mark compares one exact cohort. Amber is the cursor:
+   it marks a cell or a bin only once the reader has chosen one.
+   ========================================================================== */
+
+/* ---- 1. Area tokens and the text edge ------------------------------------ */
+.pulse-enhanced .panel:is(.context, .compare) {
+  --pj-cursor: var(--text-strong);
+  --pj-cursor-tint: transparent;
+  --pj-cc-frame: var(--line-strong);
+  --pj-cc-rule: var(--ev-spine-strong);
+  --pj-cc-pad: 20px;
+  --pj-cc-eval: var(--pj-type-eval);
+  /* A value's in-cell track and a count's rod: marks, so at least 3:1. */
+  --pj-cc-ink: color-mix(in srgb, var(--text) 58%, transparent);
+  --pj-cc-lane: color-mix(in srgb, var(--text) 12%, transparent);
+  --pj-cmp-spine-ink: var(--ev-spine);
+  --ev-mark-ground: var(--surface);
+}
+/* The reader chose a cell: from now on the selection is the cursor. */
+body[data-pj-chosen~="cell"] .panel:is(.context, .compare) {
+  --pj-cursor: var(--accent);
+  --pj-cursor-tint: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+@media (min-width: 761px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.context, .compare) {
+    padding-left: var(--pj-edge);
+    padding-right: var(--pj-edge-end);
+  }
+}
+
+/* ---- 2. The frame and its kicker ------------------------------------------
+   A frame is a sheet: a hairline, a 16 px radius and the surface colour. Its
+   top rule is drawn in the horizon's ink, because chapter 03's horizon runs
+   on into it (and chapter 04's runs into its scale). The kicker is set into
+   the rule like a legend: its first line is centred on the rule, and its
+   ground hides the rule under the words only. The chip rides the rule at
+   the right and carries no control, value or bar. */
+.pulse-enhanced .panel:is(.context, .compare) :is(.matrix-shell, .pj-cmp-frame) {
+  position: relative;
+  border: 1px solid var(--pj-cc-frame);
+  border-top-color: var(--pj-cc-rule);
+  border-radius: var(--pj-radius-sheet);
+  background: var(--surface);
+}
+.pulse-enhanced .panel .pj-frame-head {
+  position: relative;
+  z-index: var(--z-claim);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 28px;
+  /* Lift the head so the kicker's first line is centred on the top rule. */
+  margin: calc(-1 * var(--pj-cc-head-top, 10px) - 0.5px - 0.55 * var(--pj-cc-eval)) 0 0 -10px;
+  font-size: var(--pj-cc-eval);
+}
+.pulse-enhanced .panel .pj-eval-kicker {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 1em/1.1 var(--sans);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+/* The ground that hides the rule belongs to each line of words, from the
+   line's middle down, so a wrapped name never erases the frame elsewhere. */
+.pulse-enhanced .panel .pj-eval-text {
+  padding-inline: 10px;
+  background: linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--surface) calc(50% - 0.5px));
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.pulse-enhanced .panel .pj-frame-chip {
+  flex: none;
+  display: block;
+  min-height: 26px;
+  margin: calc(0.55 * var(--pj-cc-eval) - 13px) 0 0;
+  padding: 4px 12px 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--muted);
+  font: 500 12px/1.2 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel :is(.pj-frame-chip, .pj-cx-plane-head, #chart-caption, .pj-ev-note) .pj-n {
+  color: var(--text-strong);
+  font: 500 12px/1.2 var(--code-font);
+  font-variant-numeric: tabular-nums;
+}
+.pulse-enhanced .panel .pj-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--text);
+  font-style: normal;
+}
+.pulse-enhanced .panel .pj-logo svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.pulse-enhanced .panel .pj-logo-initials {
+  color: var(--muted);
+  font: 600 9px/1 var(--code-font);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* ---- 3. Context: the control row, the tools, the matrix ------------------- */
+/* The report menu and its label share one 40 px line under the deck. */
+@media (min-width: 761px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context .compact-heading > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 12px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context .compact-heading > div > p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context .compact-heading .control-label {
+    margin: 0;
+  }
+}
+.pulse-enhanced .panel.context .compact-heading .control-label {
+  color: var(--muted);
+  font: 500 14px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pulse-enhanced .panel.context .compact-heading #report-select {
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding-block: 8px;
+  font-size: 14px;
+}
+/* The two views and the two dialogs: 14 px action labels, and the pressed
+   view is the dashboard's raised neutral pill, never an amber fill. */
+.pulse-enhanced .panel.context .context-tools button {
+  min-height: 36px;
+  font: 500 14px/1.2 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced .panel.context .context-tools button[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background: var(--surface-strong);
+  color: var(--text-strong);
+  box-shadow: 0 1px 3px #0003;
+}
+.pulse-enhanced .panel.context .context-tools button[aria-pressed="false"] {
+  color: var(--muted);
+}
+
+/* The frame: the kicker rises from its top rule, so the tools above leave
+   the kicker's upper half its room. */
+.pulse-enhanced .panel.context .matrix-shell {
+  --pj-cc-head-top: 8px;
+  margin-top: calc(0.55 * var(--pj-cc-eval) + 12px);
+  padding: 8px var(--pj-cc-pad) 6px;
+}
+@media (min-width: 761px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context .matrix-shell {
+    margin-top: calc(0.55 * var(--pj-cc-eval) + 12px);
+    border-bottom: 1px solid var(--pj-cc-frame);
+    background: var(--surface);
+  }
+}
+.pulse-enhanced .panel.context .matrix-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 16px;
+  height: auto;
+  min-height: 0;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* The views and dialogs lead the caption row; the page's count and its
+   arrows follow at the right. */
+.pulse-enhanced .panel.context .matrix-caption > .context-tools {
+  position: static;
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 auto 0 0;
+  padding: 0;
+}
+.pulse-enhanced .panel.context .matrix-caption > .context-tools button:last-child {
+  margin-left: 0;
+}
+.pulse-enhanced .panel.context .matrix-caption > div {
+  display: flex;
+  gap: 6px;
+}
+/* The count follows the arrows on their line when it fits, and otherwise
+   takes a short line of its own; it never breaks inside. */
+.pulse-enhanced .panel.context #matrix-summary {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin: 0;
+  text-align: end;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.pulse-enhanced .panel.context .matrix-caption button {
+  min-height: 32px;
+  font: 500 14px/1.2 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced .panel.context .matrix-caption :is(#matrix-prev, #matrix-next) {
+  width: 32px;
+  min-width: 32px;
+  padding: 0;
+}
+
+/* The table is one report as published: a row per evaluation, a column per
+   configuration. It reaches left into the hang lane (the unit glyphs hang
+   there, outside the frame) without moving the table itself. */
+.pulse-enhanced .panel.context #matrix {
+  --pj-cx-reach: calc(var(--hang-lane) + var(--pj-cc-pad) + 1px);
+  margin-left: calc(-1 * var(--pj-cx-reach));
+  padding-left: var(--pj-cx-reach);
+  scrollbar-width: thin;
+}
+.pulse-enhanced .panel.context #matrix table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.pulse-enhanced .panel.context #matrix thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 6px 9px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: 540 13px/1.25 var(--sans);
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+  vertical-align: bottom;
+}
+.pulse-enhanced .panel.context #matrix thead th:first-child {
+  padding-left: 0;
+  color: var(--muted);
+  font: 500 13px/1.25 var(--sans);
+  text-align: left;
+}
+.pulse-enhanced .panel.context #matrix thead th .pj-logo {
+  margin-right: 7px;
+  vertical-align: -3px;
+}
+.pulse-enhanced .panel.context #matrix thead th .pj-dot {
+  display: none;
+}
+/* The selected cell's column: a 2 px rule, strong until the reader chooses. */
+.pulse-enhanced .panel.context #matrix thead th[data-pj-selected] {
+  color: var(--text-strong);
+  box-shadow: inset 0 -2px 0 var(--pj-cursor);
+}
+.pulse-enhanced .panel.context #matrix table:has(td button:is(:hover, .selected)) th:not([data-pj-selected]) {
+  color: var(--text);
+}
+.pulse-enhanced .panel.context #matrix td {
+  padding: 3px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+/* The evaluation name. Its unit glyph hangs in the lane; a lower-is-better
+   row says so in words under the name, and a row without a scale says why.
+   Both are drawn from data (the cell's own text stays the name alone). */
+.pulse-enhanced .panel.context #matrix tbody td:first-child {
+  padding: 6px 14px 6px 0;
+  color: var(--text);
+  font: 540 13.5px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.pulse-enhanced .panel.context #matrix tbody td:first-child[data-pj-hang]::before {
+  content: attr(data-pj-unit) / "";
+  float: left;
+  width: calc(var(--hang-lane) - 6px);
+  margin-left: calc(-1 * var(--pj-cx-reach));
+  margin-right: calc(var(--pj-cx-reach) - var(--hang-lane) + 6px);
+  color: var(--muted);
+  font: 500 12px/1.5 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-align: end;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.context #matrix tbody td:first-child[data-pj-note]::after {
+  content: attr(data-pj-note) / attr(data-pj-note-words);
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced .panel.context #matrix tbody tr:has(button:is(:hover, :focus-visible, .selected)) td:first-child {
+  color: var(--text-strong);
+}
+/* A cell: the number first, in the strong text colour, then one quiet
+   track along its foot. The reference's within-row tint (--cell-fill) is
+   still written, but no longer painted. */
+.pulse-enhanced .panel.context #matrix td > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  width: 100%;
+  min-height: clamp(34px, 4.4vh, 44px);
+  padding: 6px 8px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-strong);
+  font: 600 17px/1.1 var(--sans);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+}
+@media (min-width: 761px) and (max-height: 900px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context #matrix td > button {
+    min-height: 32px;
+    padding-block: 5px 8px;
+  }
+  /* Values only: a missing cell keeps its 13 px words, so the report's own
+     text ("Not numerically labeled") does not wrap a row taller. */
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context #matrix td > button:not([data-pj-state]) {
+    font-size: 16px;
+  }
+}
+/* The track's lane: the whole width of the cell, as ground. */
+.pulse-enhanced .panel.context #matrix tr:not([data-pj-kind="none"]) td > button:not([data-pj-state])::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--pj-cc-lane);
+  pointer-events: none;
+}
+.pulse-enhanced .panel.context #matrix td > button > .pj-cx-track {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--pj-x0) * 100%);
+  bottom: 0;
+  display: block;
+  width: calc((var(--pj-x1) - var(--pj-x0)) * 100%);
+  min-width: 0;
+  height: 2px;
+  min-height: 0;
+  border-radius: 1px;
+  background: var(--pj-cc-ink);
+  pointer-events: none;
+}
+/* Elo and ratings have no true zero: a dot at the value, never a line. */
+.pulse-enhanced .panel.context #matrix td > button > .pj-cx-track[data-kind="range"] {
+  background: none;
+}
+.pulse-enhanced .panel.context #matrix td > button > .pj-cx-track[data-kind="range"]::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pj-cc-ink);
+}
+/* A printed zero is a tick, never mistaken for a missing value. */
+.pulse-enhanced .panel.context #matrix td > button > .pj-cx-track[data-zero]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 7px;
+  background: var(--pj-cc-ink);
+}
+.pulse-enhanced .panel.context #matrix td > button > .pj-cx-zero {
+  position: absolute;
+  left: calc(var(--pj-zero) * 100% - 0.5px);
+  bottom: 0;
+  width: 1px;
+  height: 7px;
+  background: color-mix(in srgb, var(--ev-zero) 72%, transparent);
+  pointer-events: none;
+}
+.pulse-enhanced .panel.context #matrix td > button:hover {
+  background: transparent;
+  outline-color: var(--accent-hairline);
+}
+.pulse-enhanced .panel.context #matrix td > button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* The selected cell: a 1.5 px inset outline, strong and untinted for the
+   story's own starting cell, amber with a 6% tint once the reader chose. */
+.pulse-enhanced .panel.context #matrix td > button.selected {
+  outline: 1.5px solid var(--pj-cursor);
+  outline-offset: -1.5px;
+  background: var(--pj-cursor-tint);
+  /* The lock ring (pj-lock) closes onto this resting shadow: zero spread,
+     so it is only ever seen while the ring closes. */
+  box-shadow: 0 0 0 0 var(--pj-cursor);
+  color: var(--text-strong);
+}
+.pulse-enhanced .panel.context #matrix td > button.selected:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-pj-motion="on"] .panel.context #matrix td > button {
+    transition:
+      outline-color var(--motion-ack) var(--ease-standard),
+      background-color var(--motion-ack) var(--ease-standard);
+  }
+}
+
+/* ---- 4. Context: missing kinds, the key, the conditions plane ----------- */
+/* Missing: the report's own text, its evidence mark and its words. */
+.pulse-enhanced .panel.context #matrix td > button[data-pj-state] {
+  gap: 1px 5px;
+  padding-inline: 4px;
+  color: var(--muted);
+  font: 500 13px/1.3 var(--sans);
+  letter-spacing: 0;
+  background: transparent;
+}
+.pulse-enhanced .panel.context #matrix td > button[data-pj-state].selected {
+  background: var(--pj-cursor-tint);
+}
+.pulse-enhanced .panel.context #matrix .pj-cx-mark {
+  display: inline-flex;
+  --ev-ink: var(--muted);
+}
+.pulse-enhanced .panel.context #matrix .pj-cx-said {
+  color: var(--text);
+}
+/* "null · Not reported" on one line where the cell has room; in a narrow
+   cell the words take their own line, with no stray separator leading it. */
+.pulse-enhanced .panel.context #matrix td > button[data-pj-state] {
+  container-type: inline-size;
+}
+.pulse-enhanced .panel.context #matrix .pj-cx-said::before {
+  content: "· " / "";
+}
+@container (max-width: 160px) {
+  .pulse-enhanced .panel.context #matrix .pj-cx-words {
+    flex: 1 1 100%;
+  }
+  .pulse-enhanced .panel.context #matrix .pj-cx-said::before {
+    content: none;
+  }
+}
+/* An absent combination: its dash, quiet, with a 2 px dot before it. */
+.pulse-enhanced .panel.context #matrix td > span[title="No captured combination"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--subtle);
+  font: 500 13px/1 var(--sans);
+}
+.pulse-enhanced .panel.context #matrix td > span[title="No captured combination"]::before {
+  content: "";
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pulse-enhanced .panel.context #matrix td:has(> span[title="No captured combination"]) {
+  text-align: center;
+}
+
+/* The key, in the baseline under the frame. */
+.pulse-enhanced .panel.context .section-baseline {
+  align-items: center;
+  gap: 10px 24px;
+  border-top: 0;
+}
+.pulse-enhanced .panel.context .section-baseline > .pj-cx-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  color: var(--muted);
+  font: 500 12px/1.4 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pulse-enhanced .panel.context .section-baseline > .pj-cx-key::before {
+  content: none;
+  display: none;
+}
+.pulse-enhanced .panel.context .pj-cx-key :is(.pj-cx-key-line, .pj-cx-key-marks, .pj-cx-key-marks > span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.pulse-enhanced .panel.context .pj-cx-key-marks {
+  flex-wrap: wrap;
+  column-gap: 14px;
+}
+.pulse-enhanced .panel.context .pj-cx-key .ev-mark {
+  --ev-ink: var(--muted);
+}
+.pulse-enhanced .panel.context .pj-cx-key-marks b {
+  color: var(--subtle);
+  font-weight: 500;
+}
+.pulse-enhanced .panel.context .pj-cx-key-track {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 7px;
+  border-bottom: 1px solid var(--pj-cc-lane);
+}
+.pulse-enhanced .panel.context .pj-cx-key-track::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 62%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--pj-cc-ink);
+}
+/* The key reads the matrix; the scanner is another view. So are the
+   matrix's pager and its page count: in the scanner they would page and
+   count a table that is not on screen. */
+.pulse-enhanced .panel.context:has(#protocol-inline:not([hidden])) .pj-cx-key {
+  display: none;
+}
+.pulse-enhanced .panel.context:has(#protocol-inline:not([hidden])) :is(#matrix-prev, #matrix-next, #matrix-summary) {
+  display: none;
+}
+.pulse-enhanced .panel.context #save-context {
+  flex: none;
+  /* At the right in both views, with or without the key beside it. */
+  margin-left: auto;
+  min-height: 32px;
+  color: var(--text);
+  font: 500 14px/1.2 var(--sans);
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.pulse-enhanced .panel.context #save-context:hover {
+  color: var(--text-strong);
+  text-decoration-color: var(--text);
+}
+
+/* The conditions plane: the band under the frame reads the selected cell's
+   terms. It gives way first on a short screen, and is hidden, not cut. */
+.pulse-enhanced .panel.context .pj-cx-plane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 2px 28px;
+  flex: 0 1000 auto;
+  min-height: 0;
+  margin: 10px 0 0;
+  padding: 0 var(--pj-cc-pad);
+  overflow: hidden;
+}
+.pulse-enhanced .panel.context .pj-cx-plane[hidden],
+.pulse-enhanced .panel.context .pj-cx-plane[data-pj-cut] > * {
+  visibility: hidden;
+}
+.pulse-enhanced .panel.context .pj-cx-plane[hidden] {
+  display: none;
+}
+/* The scanner lays out both observations' conditions field by field, so
+   the one-cell plane would only repeat one side of it: it steps aside, and
+   the scanner's last rows end the chapter. */
+.pulse-enhanced .panel.context:has(#protocol-inline:not([hidden])) .pj-cx-plane {
+  display: none;
+}
+.pulse-enhanced .panel.context .pj-cx-plane > p {
+  margin: 0;
+}
+.pulse-enhanced .panel.context .pj-cx-plane-head {
+  grid-column: 1;
+  color: var(--muted);
+  font: 500 13px/1.4 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced .panel.context .pj-cx-plane-head b {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.pulse-enhanced .panel.context .pj-cx-plane-conditions {
+  grid-column: 1 / -1;
+  max-width: 150ch;
+  color: var(--text);
+  font: 400 13px/1.45 var(--sans);
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+.pulse-enhanced .panel.context .pj-cx-plane-go {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+}
+.pulse-enhanced .panel.context .pj-cx-plane-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--text);
+  font: 500 14px/1.2 var(--sans);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.context .pj-cx-plane-link:hover {
+  color: var(--text-strong);
+  text-decoration-color: var(--text);
+}
+
+/* ---- 5. Context: the protocol scanner --------------------------------------
+   Sentence case and 12 px or more; the states are neutral glyphs (filled,
+   warning outline, hollow). */
+.pulse-enhanced .panel.context #protocol-inline {
+  background: none;
+  scrollbar-width: thin;
+}
+/* One scroll, not two: the reference boxes the table in its own short
+   scroller inside the scanner's, and both inside a chapter that clips. The
+   scanner is eleven recorded fields and four actions, more than a laptop
+   screen holds, so while it is shown the chapter itself scrolls, as it does
+   on a phone: the frame takes its natural height and nothing is cut. The
+   table's head scrolls with its rows rather than pinning over them (only
+   ground may overlap). The matrix fits its page and never needs this. */
+@media (min-width: 761px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context #protocol-inline .scan-table-wrap {
+    max-height: none;
+    overflow: visible;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context:has(#protocol-inline:not([hidden])) {
+    /* Both axes scroll: a chapter that scrolls hides nothing it cannot
+       also scroll to (nothing is wider today). */
+    overflow: auto;
+    scrollbar-width: thin;
+    /* What is brought into view (a focused control, a find) lands clear of
+       the masthead above and the transport below, never under them. */
+    scroll-padding-block: calc(var(--pj-cc-head, 64px) + 8px) 112px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context:has(#protocol-inline:not([hidden])) :is(.matrix-shell, #protocol-inline) {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context:has(#protocol-inline:not([hidden])) .section-baseline {
+    position: relative;
+    inset: auto;
+    flex: none;
+    margin-top: 12px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context:has(#protocol-inline:not([hidden])) #protocol-inline .scan-table thead {
+    position: static;
+  }
+  /* The chapter fades under the masthead and above the transport, only at
+     the edge that has more to show. */
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context:has(#protocol-inline:not([hidden]))[data-pj-more="end"] {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 112px), transparent calc(100% - 72px));
+    mask-image: linear-gradient(180deg, #000 calc(100% - 112px), transparent calc(100% - 72px));
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context:has(#protocol-inline:not([hidden]))[data-pj-more="start"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent var(--pj-cc-head, 64px), #000 calc(var(--pj-cc-head, 64px) + 24px));
+    mask-image: linear-gradient(180deg, transparent var(--pj-cc-head, 64px), #000 calc(var(--pj-cc-head, 64px) + 24px));
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context:has(#protocol-inline:not([hidden]))[data-pj-more="both"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent var(--pj-cc-head, 64px), #000 calc(var(--pj-cc-head, 64px) + 24px), #000 calc(100% - 112px), transparent calc(100% - 72px));
+    mask-image: linear-gradient(180deg, transparent var(--pj-cc-head, 64px), #000 calc(var(--pj-cc-head, 64px) + 24px), #000 calc(100% - 112px), transparent calc(100% - 72px));
+  }
+}
+/* A scroller with a pinned head keeps the head crisp: like the core's
+   matrix, the scanner and the Compare chart fade only at the foot, and the
+   head's own rule is their top edge. */
+.pulse-enhanced .panel.context #protocol-inline[data-pj-more="start"],
+.pulse-enhanced .panel.compare #comparison-chart[data-pj-more="start"] {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.pulse-enhanced .panel.context #protocol-inline[data-pj-more="both"],
+.pulse-enhanced .panel.compare #comparison-chart[data-pj-more="both"] {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent);
+}
+.pulse-enhanced .panel.context #protocol-inline .scan-choice > span {
+  color: var(--muted);
+  font: 500 14px/1.4 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pulse-enhanced .panel.context #protocol-inline :is(.scan-head, .scan-head span, .lab-note) {
+  color: var(--muted);
+  font: 500 12px/1.4 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pulse-enhanced .panel.context #protocol-inline .scan-choice select {
+  min-height: 36px;
+  font: 500 13px/1.3 var(--sans);
+}
+.pulse-enhanced .panel.context #protocol-inline .scan-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  color: var(--text);
+  font: 500 13px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pulse-enhanced .panel.context #protocol-inline .scan-summary > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+}
+.pulse-enhanced .panel.context #protocol-inline .scan-summary button {
+  min-height: 32px;
+  font: 500 14px/1.2 var(--sans);
+}
+.pulse-enhanced .panel.context #protocol-inline .scan-table :is(th, td) {
+  color: var(--text);
+  font: 400 12.5px/1.45 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pulse-enhanced .panel.context #protocol-inline .scan-table thead th {
+  color: var(--muted);
+  font-weight: 500;
+  /* The pinned head's own rule: the edge the rows pass under. */
+  box-shadow: inset 0 -1px 0 var(--pj-cc-rule);
+}
+.pulse-enhanced .panel.context #protocol-inline .scan-table tbody th {
+  color: var(--text-strong);
+  font-weight: 540;
+}
+.pulse-enhanced .panel.context #protocol-inline .scan-table td.scan-state {
+  color: var(--text);
+  background: none;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.context #protocol-inline .scan-row :is(td, th) {
+  background: none;
+}
+.pulse-enhanced .panel.context .pj-scan-glyph,
+.pulse-enhanced .panel.context .pj-scan-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  --ev-ink: var(--text);
+}
+.pulse-enhanced .panel.context .pj-scan-glyph[data-state="different"] {
+  width: 14px;
+  height: 10px;
+  border: 1.5px solid var(--warning);
+  border-radius: 999px;
+}
+.pulse-enhanced .panel.context .pj-scan-different {
+  min-height: 22px;
+  padding: 1px 9px;
+  border: 1px solid var(--warning);
+  border-radius: 999px;
+  color: var(--warning);
+  font: 520 12px/1.2 var(--sans);
+}
+.pulse-enhanced .panel.context .pj-scan-unknown {
+  color: var(--muted);
+  --ev-ink: var(--muted);
+}
+.pulse-enhanced .panel.context #protocol-inline .lab-actions button {
+  min-height: 32px;
+  font: 500 14px/1.2 var(--sans);
+}
+
+/* ---- 6. Compare: the frame, the head, the rows ----------------------------- */
+.pulse-enhanced .panel.compare {
+  /* One lane template for the head, the rows and the spectrum. */
+  --pj-cmp-cols: [pos] 2.25rem [name] minmax(7.5rem, 13rem) [plot] minmax(0, 1fr) [value] 6rem [note] 5.75rem;
+  --pj-cmp-gap: 12px;
+}
+.pulse-enhanced .panel.compare .pj-cmp-frame {
+  --pj-cc-head-top: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: calc(0.55 * var(--pj-cc-eval) + 14px);
+  padding: 12px var(--pj-cc-pad) 0;
+}
+@media (min-width: 761px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.compare > .pj-cmp-frame {
+    flex: 1 1 auto;
+    min-height: 160px;
+  }
+}
+.pulse-enhanced .panel.compare .pj-cmp-frame > .chart-toolbar {
+  position: relative;
+  inset: auto;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.pulse-enhanced .panel.compare .chart-toolbar #metric-select {
+  width: auto;
+  max-width: min(100%, 22rem);
+  min-width: 12rem;
+  min-height: 40px;
+  font: 500 14px/1.2 var(--sans);
+}
+.pulse-enhanced .panel.compare .chart-toolbar :is(.segmented button, #sort-button, .pair-open) {
+  min-height: 36px;
+  font: 500 14px/1.2 var(--sans);
+  letter-spacing: 0;
+}
+/* The legacy layer pins this one control's size with !important. */
+.pulse-enhanced .panel.compare .chart-toolbar .pair-open {
+  font-size: 14px !important;
+}
+.pulse-enhanced .panel.compare .chart-toolbar .pair-open {
+  margin-left: auto;
+}
+/* The view switch's thumb is the dashboard's raised neutral pill, never an
+   amber fill (spec §3.3): the view is not the reader's selection of
+   evidence. Only its colours change here; its glide stays the core's. */
+.pulse-enhanced .panel.compare .chart-toolbar .pj-seg::before {
+  background: var(--surface-strong);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 1px 3px #0003;
+}
+.pulse-enhanced .panel.compare .chart-toolbar .pj-seg.pj-seg > button[aria-pressed="true"],
+.pulse-enhanced .panel.compare .chart-toolbar .pj-seg.pj-seg > button[aria-pressed="true"]:hover {
+  color: var(--text-strong);
+}
+.pulse-enhanced .panel.compare .chart-toolbar .pj-seg.pj-seg > button[aria-pressed="false"] {
+  color: var(--muted);
+}
+/* The chart reaches left into the hang lane, as the matrix does, so the
+   unit glyph can hang outside the frame without being clipped by the
+   chart's own scroll box. */
+.pulse-enhanced .panel.compare #comparison-chart {
+  --pj-cmp-reach: calc(var(--hang-lane) + var(--pj-cc-pad) + 1px);
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 140px;
+  margin: 12px 0 0 calc(-1 * var(--pj-cmp-reach));
+  padding: 0 0 14px var(--pj-cmp-reach);
+  background: none;
+  scrollbar-width: thin;
+}
+@media (min-width: 761px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.compare #comparison-chart {
+    flex: 1 1 auto;
+    min-height: 140px;
+    margin-top: 12px;
+    background: none;
+  }
+}
+.pulse-enhanced .panel.compare #comparison-chart > .empty-state {
+  margin: 0;
+  padding: 18px 0;
+  color: var(--muted);
+  font: 400 14px/1.5 var(--sans);
+}
+
+/* The dimension head: the words at the better end, the ticks above a rule
+   that runs the frame's width (chapter 04's horizon runs on into it), and
+   extension lines that pierce the rule and become each row's spine. It
+   stays in view while the rows scroll. */
+.pulse-enhanced .panel.compare .pj-ev-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: var(--pj-cmp-cols);
+  grid-template-rows: auto auto;
+  column-gap: var(--pj-cmp-gap);
+  flex: none;
+  margin: 0;
+  padding: 6px 0 0;
+  border-bottom: 1px solid var(--pj-cc-rule);
+  background: var(--surface);
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+.pulse-enhanced .panel.compare .pj-ev-words {
+  grid-column: plot;
+  grid-row: 1;
+  color: var(--text);
+  font: 500 12px/1.3 var(--sans);
+  text-align: end;
+  text-wrap: balance;
+}
+.pulse-enhanced .panel.compare .pj-ev-head[data-direction="lower"] .pj-ev-words {
+  text-align: start;
+}
+.pulse-enhanced .panel.compare .pj-ev-aside {
+  grid-column: name;
+  grid-row: 1;
+  align-self: end;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--sans);
+}
+.pulse-enhanced .panel.compare .pj-ev-scale {
+  position: relative;
+  grid-column: plot;
+  grid-row: 2;
+  height: calc(1.3em + 9px);
+}
+.pulse-enhanced .panel.compare .pj-ev-tick {
+  position: absolute;
+  inset-block: 0;
+  left: var(--at);
+  width: 0;
+}
+.pulse-enhanced .panel.compare .pj-ev-label {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.compare .pj-ev-tick[data-edge="start"] .pj-ev-label {
+  translate: 0 0;
+}
+.pulse-enhanced .panel.compare .pj-ev-tick[data-edge="end"] .pj-ev-label {
+  translate: -100% 0;
+}
+/* Labels that would collide at this width are thinned; their lines stay. */
+.pulse-enhanced .panel.compare .pj-ev-label[data-thin] {
+  visibility: hidden;
+}
+.pulse-enhanced .panel.compare .pj-ev-tick[data-zero] .pj-ev-label {
+  color: var(--text-strong);
+}
+.pulse-enhanced .panel.compare .pj-ev-tick::after {
+  content: "";
+  position: absolute;
+  top: calc(1.3em + 3px);
+  bottom: -9px;
+  left: -0.5px;
+  width: 1px;
+  background: var(--pj-cc-rule);
+}
+.pulse-enhanced .panel.compare .pj-ev-tick[data-edge="start"]::after {
+  left: 0;
+}
+.pulse-enhanced .panel.compare .pj-ev-tick[data-edge="end"]::after {
+  left: -1px;
+}
+/* The unit glyph hangs in the lane left of the frame, level with the scale;
+   a unit too wide for the lane leads the scale inside the name column. */
+.pulse-enhanced .panel.compare .pj-ev-unit {
+  grid-column: name;
+  grid-row: 2;
+  align-self: start;
+  justify-self: end;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.compare .pj-ev-unit[data-hang] {
+  position: absolute;
+  grid-column: auto;
+  grid-row: auto;
+  top: auto;
+  bottom: 9px;
+  right: calc(100% + var(--pj-cc-pad) + 7px);
+  width: calc(var(--hang-lane) - 6px);
+  text-align: end;
+}
+.pulse-enhanced .panel.compare .pj-ev-unit .ev-unit-arrow {
+  color: var(--text);
+}
+/* Counts per bin have no unit glyph: the words say what the y head counts. */
+.pulse-enhanced .panel.compare .pj-ev-head[data-view="distribution"] .pj-ev-unit {
+  display: none;
+}
+.pulse-enhanced .panel.compare .pj-ev-head[data-kind="none"] .pj-ev-words,
+.pulse-enhanced .panel.compare .pj-ev-head[data-kind="count"] .pj-ev-words {
+  grid-column: pos / -1;
+  text-align: start;
+}
+
+/* Rows: the dashboard's cohort row. Place, name (wrapping, never cut),
+   the plot lane, the value on the open right edge, the source note. */
+.pulse-enhanced .panel.compare #comparison-chart .bars {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  gap: 0;
+  height: auto;
+  padding: 0;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bars > .bar-row {
+  flex: none;
+}
+/* The plot lane's rest, under the last row: the extension lines run on to
+   the frame's floor and fade there. Ground only (context-compare.js). */
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-rest {
+  display: grid;
+  grid-template-columns: var(--pj-cmp-cols);
+  column-gap: var(--pj-cmp-gap);
+  flex: 1 1 auto;
+  min-height: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent);
+  mask-image: linear-gradient(180deg, #000, transparent);
+}
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-rest-plot {
+  grid-column: plot;
+  background: var(--pj-cmp-spine, none) no-repeat;
+  background-size: 100% 100%;
+}
+@media (min-width: 761px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.compare #comparison-chart .bars {
+    padding-top: 0;
+  }
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row {
+  --ev-ink: var(--pj-provider, var(--muted));
+  --ev-ink-drawn: var(--ev-ink);
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--pj-cmp-cols);
+  column-gap: var(--pj-cmp-gap);
+  align-items: center;
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+}
+html[data-theme="light"] .pulse-enhanced .panel.compare #comparison-chart .bar-row {
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 58%, #1c2029);
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row:hover {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  outline-color: var(--accent-hairline);
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* The selected row: an inset outline and a 6% tint, amber only once the
+   reader chose; its name and value in the strong text colour. */
+.pulse-enhanced .panel.compare #comparison-chart .bar-row.pj-selected {
+  z-index: 1;
+  border-radius: 4px;
+  outline: 1.5px solid var(--pj-cursor);
+  outline-offset: -1.5px;
+  background: var(--pj-cursor-tint);
+  box-shadow: none;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row.pj-selected:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-pos {
+  grid-column: pos;
+  justify-self: end;
+  color: var(--muted);
+  font: 600 12px/1.3 var(--code-font);
+  font-variant-numeric: tabular-nums;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-label {
+  grid-column: name;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-block: 8px;
+  overflow: visible;
+  color: var(--text);
+  font: 540 13.5px/1.3 var(--sans);
+  letter-spacing: 0;
+  font-variant-numeric: normal;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row.pj-selected :is(.bar-label, .bar-value) {
+  color: var(--text-strong);
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-state] .bar-label {
+  color: var(--muted);
+}
+/* The plot lane fills the row's height, so the spine runs from row to row;
+   the spine is ground, and marks lie over it. */
+.pulse-enhanced .panel.compare #comparison-chart .bar-rail {
+  grid-column: plot;
+  position: relative;
+  align-self: stretch;
+  height: auto;
+  min-height: 40px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--pj-cmp-spine, none) no-repeat;
+  background-size: 100% 100%;
+  box-shadow: none;
+  overflow: visible;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-state] .bar-rail {
+  display: flex;
+  align-items: center;
+  background: none;
+}
+/* The value: a bar from zero, from the zero line (signed), or a dot (range).
+   Its length is the cohort's true scale, never the cohort's maximum. */
+.pulse-enhanced .panel.compare #comparison-chart .bar-fill {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--pj-from, 0) * 100%) !important;
+  display: block;
+  width: calc((var(--pj-at, 0) - var(--pj-from, 0)) * 100%) !important;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 0 2px 2px 0;
+  background: var(--ev-ink-drawn);
+  box-shadow: none;
+  transform: none;
+  transform-origin: left center;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-sign="negative"] .bar-fill {
+  border-radius: 2px 0 0 2px;
+  transform-origin: right center;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"] .bar-fill {
+  left: calc(var(--pj-at, 0) * 100% - 5px) !important;
+  width: 10px !important;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  transform-origin: center;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row:is([data-pj-kind="none"], [data-pj-state]) .bar-fill {
+  display: none;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-zero] .bar-rail::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--pj-from, 0) * 100%);
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 1px;
+  background: var(--ev-zero);
+}
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-zero {
+  position: absolute;
+  inset-block: 0;
+  left: clamp(0px, calc(var(--at) - 0.5px), calc(100% - 1px));
+  width: 1px;
+  background: color-mix(in srgb, var(--ev-zero) 72%, transparent);
+}
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-range {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--pj-lo) * 100%);
+  width: calc((var(--pj-hi) - var(--pj-lo)) * 100%);
+  height: 1px;
+  background: var(--ev-spine-strong);
+}
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-missing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font: 500 13px/1.3 var(--sans);
+  --ev-ink: var(--muted);
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-value {
+  grid-column: value;
+  justify-self: end;
+  color: var(--text-strong);
+  font: 600 17px/1.2 var(--sans);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-state] .bar-value {
+  color: var(--muted);
+  font: 500 13px/1.3 var(--sans);
+  white-space: normal;
+}
+/* The source stub: from the value to "[n]" and the report's date, for the
+   selected row only. It draws over --motion-disclose. */
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-note {
+  grid-column: note;
+  display: grid;
+  grid-template-columns: minmax(8px, 1fr) auto;
+  grid-template-areas: "stub n" "date date";
+  align-items: center;
+  column-gap: 5px;
+  /* The note ends inside the selected row's outline, never on it. */
+  padding-right: 8px;
+  color: var(--muted);
+  font: 500 12px/1.25 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  visibility: hidden;
+}
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-stub {
+  grid-area: stub;
+  height: 1px;
+  background: var(--pj-cursor);
+  transform-origin: left center;
+}
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-note-n {
+  grid-area: n;
+  color: var(--text-strong);
+}
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-note-date {
+  grid-area: date;
+  justify-self: end;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row.pj-selected .pj-ev-note {
+  visibility: visible;
+}
+
+/* ---- 7. Compare: spectrum and distribution --------------------------------- */
+/* Spectrum: the same plot lane as the bars, so switching views keeps the
+   axis where it was; each value is a 10 px dot on one line, its label
+   above or below by turns. */
+.pulse-enhanced .panel.compare #comparison-chart .spectrum {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--pj-cmp-cols);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: var(--pj-cmp-gap);
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 190px;
+  padding: 0;
+  background: none;
+}
+/* The spine runs down the plot lane only, from the head's rule. */
+.pulse-enhanced .panel.compare #comparison-chart .spectrum::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  grid-column: plot;
+  grid-row: 1 / -1;
+  background: var(--pj-cmp-spine, none) no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum > :is(.spectrum-line, .spectrum-dot) {
+  grid-column: plot;
+  grid-row: 1;
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  border-radius: 0;
+  background: var(--pj-cc-rule);
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-dot {
+  --ev-ink: var(--pj-provider, var(--muted));
+  --ev-ink-drawn: var(--ev-ink);
+  position: absolute;
+  top: calc(50% + var(--pj-dy, 0px)) !important;
+  left: calc(var(--pj-x, 0) * 100%) !important;
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  outline: 0;
+  transform: none;
+  translate: -50% -50%;
+}
+html[data-theme="light"] .pulse-enhanced .panel.compare #comparison-chart .spectrum-dot {
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 58%, #1c2029);
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-dot::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--ev-ink-drawn);
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-dot::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-dot:hover::after {
+  border-color: var(--accent-hairline);
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-dot.pj-selected::after {
+  border-color: var(--pj-cursor);
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-dot > span {
+  position: absolute;
+  top: auto;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-strong);
+  color: var(--text-strong);
+  font: 600 14px/1.25 var(--sans);
+  font-variant-numeric: tabular-nums;
+  transform: none;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-dot[data-pj-side="below"] > span {
+  top: calc(100% + 2px);
+  bottom: auto;
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-dot.pj-selected > span {
+  border-color: var(--line-strong);
+}
+/* The line's two ends in words: the lowest and highest value this report
+   printed, in its own precision. */
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-axis {
+  position: relative;
+  inset: auto;
+  grid-column: plot;
+  grid-row: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0 2px;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  font-variant-numeric: tabular-nums;
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-axis > span:nth-child(2) {
+  display: none;
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-axis > span:first-child::before {
+  content: "lowest " / "";
+  font-family: var(--sans);
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-axis > span:last-child::before {
+  content: "highest " / "";
+  font-family: var(--sans);
+}
+.pulse-enhanced .panel.compare #comparison-chart .spectrum-axis > span:is(:first-child, :last-child) {
+  color: var(--text-strong);
+}
+/* A cohort with fewer than two numbers has no scale (spec §1.5 point 7):
+   no line, no ends, no dot and no bins. Its one value prints verbatim in
+   the middle of the lane, still the button that inspects it; the head and
+   the caption say why there is nothing to place it on. */
+.pulse-enhanced .panel.compare #comparison-chart[data-pj-kind="none"] :is(.spectrum-line, .spectrum-axis, .distribution) {
+  display: none;
+}
+/* The empty lane says why it is empty (the caption says it for readers). */
+.pulse-enhanced .panel.compare #comparison-chart[data-pj-kind="none"][data-pj-view="distribution"]::after {
+  content: "Fewer than two numbers: nothing to divide into bins" / "";
+  margin: auto;
+  padding: 24px 0;
+  color: var(--muted);
+  font: 400 13px/1.5 var(--sans);
+  text-align: center;
+}
+.pulse-enhanced .panel.compare #comparison-chart[data-pj-kind="none"] .spectrum-dot {
+  left: 50% !important;
+  width: auto;
+  min-width: 24px;
+}
+.pulse-enhanced .panel.compare #comparison-chart[data-pj-kind="none"] .spectrum-dot::before {
+  content: none;
+}
+.pulse-enhanced .panel.compare #comparison-chart[data-pj-kind="none"] .spectrum-dot::after {
+  inset: -3px;
+  border-radius: 9px;
+}
+.pulse-enhanced .panel.compare #comparison-chart[data-pj-kind="none"] .spectrum-dot > span {
+  position: static;
+  display: block;
+  translate: none;
+}
+
+/* Distribution: a y head of cells per bin (integer ticks), neutral rods
+   from zero, and the bins' edges in the report's precision. */
+.pulse-enhanced .panel.compare #comparison-chart .distribution {
+  --pj-bin-label: 40px;
+  position: relative;
+  display: grid;
+  grid-template-columns: [y] 3.5rem repeat(5, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: 14px;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 200px;
+  padding: 34px 0 0;
+  background: var(--pj-cmp-grid, none) no-repeat;
+  background-position: calc(3.5rem + 14px) 34px;
+  background-size: calc(100% - 3.5rem - 14px) calc(100% - 34px - var(--pj-bin-label));
+}
+.pulse-enhanced .panel.compare #comparison-chart .distribution::after {
+  content: "";
+  position: absolute;
+  left: calc(3.5rem + 14px);
+  right: 0;
+  bottom: var(--pj-bin-label);
+  height: 1px;
+  background: var(--pj-cc-rule);
+  pointer-events: none;
+}
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-yaxis {
+  position: relative;
+  grid-column: y;
+  grid-row: 1;
+  margin-bottom: var(--pj-bin-label);
+}
+.pulse-enhanced .panel.compare #comparison-chart .pj-ev-ytick {
+  position: absolute;
+  right: 6px;
+  bottom: calc(var(--t) * 100%);
+  translate: 0 50%;
+  color: var(--muted);
+  font: 500 12px/1 var(--code-font);
+  font-variant-numeric: tabular-nums;
+}
+.pulse-enhanced .panel.compare #comparison-chart .hist-column {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--pj-bin-label);
+  justify-items: center;
+  align-items: end;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+}
+.pulse-enhanced .panel.compare #comparison-chart .hist-rod {
+  grid-row: 1;
+  position: relative;
+  width: min(72px, 62%);
+  height: calc(var(--pj-h, 0) * 100%);
+  min-height: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--pj-cc-ink);
+  box-shadow: none;
+  filter: none;
+  transform: none;
+  transform-origin: bottom;
+}
+.pulse-enhanced .panel.compare #comparison-chart .hist-rod b {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding: 0 0 6px;
+  translate: -50% 0;
+  color: var(--text-strong);
+  font: 600 16px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.pulse-enhanced .panel.compare #comparison-chart .hist-column small {
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+  padding-top: 7px;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pulse-enhanced .panel.compare #comparison-chart .hist-column:hover {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  outline-color: var(--accent-hairline);
+}
+.pulse-enhanced .panel.compare #comparison-chart .hist-column:hover .hist-rod {
+  filter: none;
+}
+/* A bin the reader selected: an outline, amber (only input sets a bin). */
+.pulse-enhanced .panel.compare #comparison-chart .hist-column.selected {
+  outline: 1.5px solid var(--text-strong);
+  outline-offset: -1.5px;
+}
+body[data-pj-chosen~="bin"] .panel.compare #comparison-chart .hist-column.selected {
+  outline-color: var(--accent);
+}
+.pulse-enhanced .panel.compare #comparison-chart .hist-column.selected .hist-rod {
+  background: var(--pj-cc-ink);
+}
+.pulse-enhanced .panel.compare #comparison-chart .hist-column:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- 8. Captions -------------------------------------------------------------
+   The caption lane under the chart: 13 px words, the report's number in
+   mono; its action at the right. */
+.pulse-enhanced .panel.compare .chart-bottom {
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: 12px;
+}
+@media (min-width: 761px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.compare .chart-bottom {
+    margin-top: 12px;
+    padding-top: 0;
+  }
+}
+.pulse-enhanced .panel.compare #chart-caption {
+  max-width: 110ch;
+  color: var(--text);
+  font: 400 13px/1.5 var(--sans);
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+/* The shared control voice (04) sets 13 px through an id selector, so the
+   act id is needed here to hold the 14 px action floor on wide screens. */
+.pulse-enhanced #compare .panel.compare .chart-bottom button {
+  flex: none;
+  min-height: 36px;
+  font: 500 14px/1.2 var(--sans);
+  letter-spacing: 0;
+}
+
+/* ---- 8b. The paired dialog ------------------------------------------------------
+   Two independent axes in one report. The menus say which axis, unit and
+   direction; the plot's grid is the nice ticks at their true places; the
+   points are provider ink (the chart's own marks), never amber. */
+.pulse-enhanced #tool-content .pair-choices label {
+  gap: 8px;
+  color: var(--muted);
+  font: 500 13px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pulse-enhanced #tool-content .pair-choices select {
+  min-height: 40px;
+  padding: 8px 12px;
+  font: 500 14px/1.2 var(--sans);
+}
+.pulse-enhanced #tool-content .paired-plot {
+  --pj-cmp-spine-ink: var(--ev-spine);
+  margin: 44px 16px 64px 64px;
+  border-left: 1px solid var(--ev-spine-strong);
+  border-bottom: 1px solid var(--ev-spine-strong);
+  background: var(--pj-pair-grid, none);
+}
+.pulse-enhanced #tool-content .paired-axis {
+  display: none;
+}
+.pulse-enhanced #tool-content .pj-pair-ticks {
+  position: absolute;
+  inset: 0;
+  color: var(--muted);
+  font: 500 12px/1 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.pulse-enhanced #tool-content .pj-pair-ticks > span {
+  position: absolute;
+  white-space: nowrap;
+}
+.pulse-enhanced #tool-content .pj-pair-ticks.pj-pair-x > span {
+  top: calc(100% + 8px);
+  left: var(--at);
+  translate: -50% 0;
+}
+.pulse-enhanced #tool-content .pj-pair-ticks.pj-pair-y > span {
+  right: calc(100% + 8px);
+  bottom: var(--at);
+  translate: 0 50%;
+}
+.pulse-enhanced #tool-content .pj-pair-words {
+  position: absolute;
+  color: var(--text);
+  font: 500 13px/1.3 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pulse-enhanced #tool-content .pj-pair-words b {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+/* Higher is better to the right on x and upwards on y, so each axis's
+   words sit at its far end. */
+.pulse-enhanced #tool-content .pj-pair-words.pj-pair-x {
+  top: calc(100% + 30px);
+  right: 0;
+}
+.pulse-enhanced #tool-content .pj-pair-words.pj-pair-y {
+  bottom: calc(100% + 10px);
+  left: -1px;
+}
+.pulse-enhanced #tool-content .paired-point {
+  --ev-ink: var(--pj-provider, var(--muted));
+  --ev-ink-drawn: var(--ev-ink);
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  border-radius: 50%;
+}
+html[data-theme="light"] .pulse-enhanced #tool-content .paired-point {
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 58%, #1c2029);
+}
+.pulse-enhanced #tool-content .paired-point::before {
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--ev-ink-drawn);
+  transform: none;
+}
+.pulse-enhanced #tool-content .paired-point::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+}
+.pulse-enhanced #tool-content .paired-point:hover::after {
+  border-color: var(--accent-hairline);
+}
+.pulse-enhanced #tool-content .paired-point:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pulse-enhanced #tool-content .paired-point span {
+  bottom: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-strong);
+  color: var(--text-strong);
+  font: 540 13px/1.2 var(--sans);
+}
+.pulse-enhanced #tool-content .paired-plot + .lab-note {
+  color: var(--muted);
+  font: 400 13px/1.5 var(--sans);
+}
+.pulse-enhanced #tool-content .paired-inspector {
+  gap: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pj-radius-control);
+}
+.pulse-enhanced #tool-content .paired-inspector h3 {
+  color: var(--text-strong);
+  font: 600 20px/1.2 var(--sans);
+  letter-spacing: -0.02em;
+}
+.pulse-enhanced #tool-content .paired-inspector button {
+  min-height: 36px;
+  font: 500 14px/1.2 var(--sans);
+  letter-spacing: 0;
+}
+@media (max-width: 760px) {
+  .pulse-enhanced #tool-content .paired-plot {
+    margin: 40px 8px 64px 44px;
+  }
+  .pulse-enhanced #tool-content .pj-pair-words {
+    white-space: normal;
+    max-width: 100%;
+  }
+}
+
+/* ---- 9. Motion ----------------------------------------------------------------
+   The frame stays put: it is ground, and the horizon lands on it. What
+   reads in are the marks: cells wipe in by column (each column 40 ms after
+   the last, all landing together by 560 ms), the selected cell locks on
+   once; the head prints, then every bar grows from its baseline at once.
+   A steady redraw (a new selection, a new order) never replays them. With
+   motion off from any source nothing here runs: every rule below needs
+   body[data-pj-motion="on"]. */
+.pulse-enhanced .panel:is(.context, .compare).pulse-enter :is(.matrix-shell, .comparison-chart, .chart-toolbar, .pj-cmp-frame) {
+  animation: none;
+}
+.pulse-enhanced .panel.context #matrix tbody tr {
+  animation: none;
+}
+.pulse-enhanced .panel.context #matrix td > button,
+.pulse-enhanced .panel.compare #comparison-chart :is(.bar-fill, .hist-rod, .spectrum-dot, .pj-ev-head, .pj-ev-stub) {
+  animation: none;
+}
+@keyframes pj-cc-print {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes pj-cc-dot {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@keyframes pj-cc-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pj-cc-stub {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pulse-enhanced .panel.context #matrix td:nth-child(3) { --pj-cc-col: 1; }
+.pulse-enhanced .panel.context #matrix td:nth-child(4) { --pj-cc-col: 2; }
+.pulse-enhanced .panel.context #matrix td:nth-child(5) { --pj-cc-col: 3; }
+.pulse-enhanced .panel.context #matrix td:nth-child(6) { --pj-cc-col: 4; }
+.pulse-enhanced .panel.context #matrix td:nth-child(7) { --pj-cc-col: 5; }
+.pulse-enhanced .panel.context #matrix td:nth-child(n + 8) { --pj-cc-col: 6; }
+/* New marks (arrival, the next page, a new report) wipe in by column. */
+body.pulse-enhanced[data-pj-motion="on"] .panel.context #matrix:not([data-pj-steady]) td > button {
+  animation: pj-wipe calc(var(--motion-settle) - var(--pj-cc-col, 0) * 40ms) var(--ease-enter) calc(var(--pj-cc-col, 0) * 40ms) backwards;
+}
+body.pulse-enhanced[data-pj-motion="on"] .panel.context #matrix:not([data-pj-steady]) td > button.selected {
+  animation:
+    pj-wipe calc(var(--motion-settle) - var(--pj-cc-col, 0) * 40ms) var(--ease-enter) calc(var(--pj-cc-col, 0) * 40ms) backwards,
+    pj-lock var(--motion-settle) var(--ease-standard) 200ms backwards;
+}
+/* A steady redraw: no wipe; the newly selected cell locks on once. */
+body.pulse-enhanced[data-pj-motion="on"] .panel.context #matrix[data-pj-steady] td > button {
+  animation: none;
+}
+body.pulse-enhanced[data-pj-motion="on"] .panel.context #matrix[data-pj-steady] td > button.selected {
+  animation: pj-lock var(--motion-continuity) var(--ease-standard) both;
+}
+/* Compare: the head prints, then the marks grow from their baseline, all
+   together; on a chapter's arrival a little later (spec §4.4). */
+body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.pj-steady) > .pj-ev-head {
+  animation: pj-cc-print var(--motion-disclose) var(--ease-enter) var(--pj-cc-head-at, 0ms) backwards;
+}
+body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.pj-steady) .bar-row .bar-fill {
+  animation: pj-grow-x var(--motion-continuity) var(--ease-standard) var(--pj-cc-marks-at, 120ms) backwards;
+}
+/* A range has no baseline to grow from: its dot opens where it stands. */
+body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.pj-steady) .bar-row[data-pj-kind="range"] .bar-fill {
+  animation-name: pj-cc-dot;
+}
+body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.pj-steady) .hist-column .hist-rod {
+  animation: pj-grow-y var(--motion-continuity) var(--ease-standard) var(--pj-cc-marks-at, 120ms) backwards;
+}
+body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.pj-steady) .spectrum .spectrum-dot {
+  animation: pj-cc-dot var(--motion-continuity) var(--ease-standard) var(--pj-cc-marks-at, 120ms) backwards;
+}
+/* A new view is another encoding of the same cells: it fades in whole
+   (never morphed from the last one) while its marks arrive. */
+body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.pj-steady) > :is(.bars, .spectrum, .distribution) {
+  animation: pj-cc-fade var(--motion-disclose) var(--ease-standard) backwards;
+}
+body.pulse-enhanced[data-pj-motion="on"] .panel.compare[data-pj-arriving] {
+  --pj-cc-head-at: 120ms;
+  --pj-cc-marks-at: 160ms;
+}
+body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart.pj-steady :is(.bar-fill, .hist-rod, .spectrum-dot, .pj-ev-head) {
+  animation: none;
+}
+/* The selected row's stub draws out from the value: on arrival, and when
+   the reader selects a row (context-compare.js marks it data-pj-new), never
+   on a new order of the same selection. */
+body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.pj-steady) .bar-row.pj-selected .pj-ev-stub,
+body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart .bar-row.pj-selected[data-pj-new] .pj-ev-stub {
+  animation: pj-cc-stub var(--motion-disclose) var(--ease-standard) backwards;
+}
+/* A new selection redraws the same rows: the story replaces them, so the
+   old outline is simply gone, and the new outline and tint arrive over
+   --motion-disclose (spec §4.6) while the bars hold still. */
+@keyframes pj-cc-select {
+  from {
+    outline-color: transparent;
+    background-color: transparent;
+  }
+}
+body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart.pj-steady .bar-row.pj-selected[data-pj-new] {
+  animation: pj-cc-select var(--motion-disclose) var(--ease-standard) backwards;
+}
+/* Arrival re-arms the marks already drawn: for one style pass their
+   animations are released, so they start anew (context-compare.js). */
+body.pulse-enhanced .panel[data-pj-rearm] :is(#matrix td > button, #comparison-chart .bar-fill, #comparison-chart .hist-rod, #comparison-chart .spectrum-dot, #comparison-chart > .pj-ev-head, #comparison-chart > :is(.bars, .spectrum, .distribution)) {
+  animation: none !important;
+}
+/* Captions, keys and the conditions plane print last. */
+body.pulse-enhanced[data-pj-motion="on"] .panel:is(.context, .compare).pulse-enter :is(.matrix-caption, .pj-cx-plane, .section-baseline, .chart-bottom) {
+  animation: pj-cc-print var(--motion-disclose) var(--ease-enter) 300ms backwards;
+}
+body.pulse-enhanced[data-pj-motion="on"] .panel:is(.context, .compare).pulse-enter .pj-frame-head {
+  animation: pj-cc-print var(--motion-disclose) var(--ease-enter) 120ms backwards;
+}
+
+/* ---- 10. Phones, short screens and reading mode ---------------------------- */
+@media (max-width: 760px) {
+  .pulse-enhanced .panel:is(.context, .compare) {
+    --pj-cc-pad: 12px;
+  }
+  /* A phone has no room to ride the border: the report's number and date
+     are in the caption and the conditions instead. */
+  .pulse-enhanced .panel .pj-frame-chip {
+    display: none;
+  }
+  /* A phone reads these two chapters by scrolling inside them, as short
+     phones already do (02-reader): the table, the conditions and the chart
+     take their natural height, so every row, the caption (the one place the
+     unit and direction are spelled out) and the actions are reached whole,
+     rather than the frame squeezing the rows into a one-row window. */
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.context, .compare) {
+    /* The chapter scrolls below the two chrome rows, never under them
+       (--pj-cc-chrome is measured by context-compare.js). */
+    top: var(--pj-cc-chrome, 0px);
+    bottom: var(--pj-cc-floor, 0px);
+    padding-top: max(16px, calc(120px - var(--pj-cc-chrome, 0px)));
+    padding-bottom: max(16px, calc(76px - var(--pj-cc-floor, 0px)));
+    overflow: auto;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  /* It starts below the chrome and ends above the transport, so its
+     scroll fades are short edges of its own box (the page-wide fades assume
+     a chapter that runs under both). */
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.context, .compare)[data-pj-more="end"] {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(180deg, #000 calc(100% - 36px), transparent);
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.context, .compare)[data-pj-more="start"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 24px);
+    mask-image: linear-gradient(180deg, transparent, #000 24px);
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.context, .compare)[data-pj-more="both"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 24px, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 24px, #000 calc(100% - 36px), transparent);
+  }
+  .pulse-enhanced .panel.compare #comparison-chart .spectrum-dot > span,
+  .pulse-enhanced .panel.context #protocol-inline .scan-choice > span {
+    font-size: 13px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context .matrix-shell {
+    display: flex;
+    flex-direction: column;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context :is(.matrix-shell, #matrix, #protocol-inline, .scan-table-wrap, .pj-cx-plane) {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context .pj-cx-plane {
+    overflow: visible;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context .section-baseline {
+    position: relative;
+    inset: auto;
+    flex: none;
+    margin-top: 12px;
+  }
+  .pulse-enhanced .panel.context .matrix-caption {
+    justify-content: space-between;
+    gap: 6px 10px;
+  }
+  .pulse-enhanced .panel.context .matrix-caption > .context-tools {
+    flex: 1 1 100%;
+    margin-right: 0;
+  }
+  .pulse-enhanced .panel.context :is(.context-tools, .matrix-caption) button {
+    min-height: 32px;
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .pulse-enhanced .panel.context .matrix-caption > .context-tools {
+    gap: 4px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.compare > .pj-cmp-frame {
+    flex: 1 0 auto;
+    min-height: 0;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.compare #comparison-chart {
+    flex: 1 0 auto;
+    min-height: 200px;
+    margin-top: 10px;
+  }
+  .pulse-enhanced .panel.compare .pj-ev-unit {
+    display: none;
+  }
+  /* Context: the table scrolls sideways under a sticky evaluation column,
+     fading at the edge that has more; every score stays readable. */
+  .pulse-enhanced .panel.context #matrix {
+    --pj-cx-reach: 0px;
+    margin-left: 0;
+    padding-left: 0;
+  }
+  .pulse-enhanced .panel.context #matrix table {
+    min-width: 520px;
+  }
+  .pulse-enhanced .panel.context #matrix :is(thead th, tbody td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 132px;
+    background: var(--surface);
+  }
+  .pulse-enhanced .panel.context #matrix thead th:first-child {
+    z-index: 3;
+  }
+  .pulse-enhanced .panel.context #matrix td > button {
+    min-height: 40px;
+    font-size: 16px;
+  }
+  /* The scanner's table scrolls the same way: the field names stay put at
+     the left while the two observations and their state pass under them,
+     and the far edge fades while more columns wait there. */
+  .pulse-enhanced .panel.context #protocol-inline .scan-table :is(thead th, tbody th):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+  .pulse-enhanced .panel.context #protocol-inline .scan-table-wrap[data-pj-x] {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+  }
+  /* The x fade and the core's y fade compose, one mask layer each. */
+  .pulse-enhanced .panel.context #matrix {
+    --pj-cx-mask-x: linear-gradient(#000, #000);
+    --pj-cx-mask-y: linear-gradient(#000, #000);
+    -webkit-mask-image: var(--pj-cx-mask-x), var(--pj-cx-mask-y);
+    mask-image: var(--pj-cx-mask-x), var(--pj-cx-mask-y);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .pulse-enhanced .panel.context #matrix[data-pj-x] {
+    --pj-cx-mask-x: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+  }
+  .pulse-enhanced .panel.context #matrix[data-pj-more="end"] {
+    --pj-cx-mask-y: linear-gradient(180deg, #000 calc(100% - 36px), transparent);
+  }
+  .pulse-enhanced .panel.context #matrix[data-pj-more="start"] {
+    --pj-cx-mask-y: linear-gradient(0deg, #000 calc(100% - 36px), transparent);
+  }
+  .pulse-enhanced .panel.context #matrix[data-pj-more="both"] {
+    --pj-cx-mask-y: linear-gradient(180deg, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  }
+  .pulse-enhanced .panel.context .pj-cx-plane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pulse-enhanced .panel.context .pj-cx-plane-go {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .pulse-enhanced .panel.context .section-baseline > .pj-cx-key {
+    display: none;
+  }
+  /* Compare: name and value on the first line, the bar on the second in
+     the head's column; each track keeps its own ticks. */
+  .pulse-enhanced .panel.compare {
+    /* A short last track keeps the value and the bar's end off the
+       selected row's outline. */
+    --pj-cmp-cols: [pos] 2rem [name plot] minmax(0, 1fr) [value] 5.5rem [pad] 6px;
+    --pj-cmp-gap: 8px;
+  }
+  .pulse-enhanced .panel.compare #comparison-chart {
+    --pj-cmp-reach: 0px;
+    margin-left: 0;
+    padding-left: 0;
+  }
+  .pulse-enhanced .panel.compare .pj-ev-head {
+    grid-template-rows: auto auto;
+  }
+  .pulse-enhanced .panel.compare .pj-ev-words {
+    grid-column: pos / pad;
+  }
+  .pulse-enhanced .panel.compare .pj-ev-unit,
+  .pulse-enhanced .panel.compare .pj-ev-unit[data-hang] {
+    position: static;
+    grid-column: pos;
+    grid-row: 2;
+    width: auto;
+    justify-self: start;
+    align-self: end;
+    padding-bottom: 8px;
+  }
+  .pulse-enhanced .panel.compare .pj-ev-aside {
+    display: none;
+  }
+  .pulse-enhanced .panel.compare .pj-ev-tick::after {
+    bottom: 0;
+  }
+  .pulse-enhanced .panel.compare #comparison-chart .bar-row {
+    grid-template-rows: auto auto;
+    row-gap: 2px;
+    min-height: 48px;
+    padding-block: 6px;
+  }
+  .pulse-enhanced .panel.compare #comparison-chart .pj-ev-pos {
+    grid-row: 1;
+    align-self: start;
+    padding-top: 1px;
+  }
+  .pulse-enhanced .panel.compare #comparison-chart .bar-label {
+    grid-row: 1;
+    padding-block: 0;
+  }
+  .pulse-enhanced .panel.compare #comparison-chart .bar-value {
+    grid-row: 1;
+    align-self: start;
+    font-size: 16px;
+  }
+  /* The value has line 1 to itself, so the plot takes line 2 from the name
+     to the open right edge: the widest scale a phone can give it. The head
+     and the spectrum share that lane, so ticks and marks stay in register. */
+  .pulse-enhanced .panel.compare #comparison-chart .bar-rail {
+    grid-row: 2;
+    grid-column: plot / pad;
+    min-height: 16px;
+  }
+  .pulse-enhanced .panel.compare .pj-ev-scale,
+  .pulse-enhanced .panel.compare #comparison-chart .pj-ev-rest-plot,
+  .pulse-enhanced .panel.compare #comparison-chart .spectrum::before,
+  .pulse-enhanced .panel.compare #comparison-chart .spectrum > :is(.spectrum-line, .spectrum-dot),
+  .pulse-enhanced .panel.compare #comparison-chart .spectrum-axis {
+    grid-column: plot / pad;
+  }
+  .pulse-enhanced .panel.compare #comparison-chart .pj-ev-note {
+    display: none;
+  }
+  .pulse-enhanced .panel.compare .chart-toolbar #metric-select {
+    width: 100%;
+    max-width: none;
+  }
+  .pulse-enhanced .panel.compare .chart-toolbar .pair-open {
+    margin-left: 0;
+  }
+  /* The view switch and the sort share a line where they fit (from 390). */
+  .pulse-enhanced .panel.compare .chart-toolbar .segmented {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .pulse-enhanced .panel.compare .chart-toolbar .segmented > button {
+    flex: 0 0 auto;
+  }
+  .pulse-enhanced .panel.compare .chart-toolbar :is(.segmented button, #sort-button, .pair-open) {
+    min-height: 34px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .pulse-enhanced .panel.compare .chart-toolbar .pair-open {
+    font-size: 13px !important;
+  }
+  .pulse-enhanced .panel.compare #comparison-chart .distribution {
+    grid-template-columns: [y] 2.25rem repeat(5, minmax(0, 1fr));
+    column-gap: 6px;
+  }
+  .pulse-enhanced .panel.compare #comparison-chart .distribution::after {
+    left: calc(2.25rem + 6px);
+  }
+  .pulse-enhanced .panel.compare #comparison-chart .hist-column small {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+}
+/* Laptop heights hold the table first (a page of six evaluations shows at
+   1440×900, five at 1366×768): the frame's kicker tightens, and so do the
+   caption and the rows. */
+@media (min-width: 761px) and (max-height: 820px) {
+  .pulse-enhanced .panel:is(.context, .compare) {
+    --pj-cc-eval: clamp(1.625rem, 1rem + 1.1vw, 2rem);
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context .matrix-shell {
+    margin-top: calc(0.55 * var(--pj-cc-eval) + 8px);
+  }
+  .pulse-enhanced .panel.context :is(.context-tools, .matrix-caption) button {
+    min-height: 32px;
+  }
+  .pulse-enhanced .panel.context #matrix thead th {
+    padding-block: 6px 5px;
+  }
+  .pulse-enhanced .panel.context #matrix td {
+    padding-block: 2px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context #matrix td > button {
+    min-height: 30px;
+    padding-block: 4px 7px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context #matrix td > button:not([data-pj-state]) {
+    font-size: 15px;
+  }
+  /* Where the unit leads the name's second line (below 1101 px the lane is
+     too narrow to hang it), the two lines set close so a page of six still
+     fits at 1024×768. */
+  .pulse-enhanced .panel.context #matrix tbody td:first-child {
+    padding-block: 2px;
+    line-height: 1.2;
+  }
+  .pulse-enhanced .panel.context #matrix tbody td:first-child[data-pj-note]::after {
+    margin-top: 0;
+    line-height: 1.2;
+  }
+}
+/* A 720 px laptop (1280×720) keeps the whole page of six too. */
+@media (min-width: 761px) and (max-height: 740px) {
+  .pulse-enhanced .panel.context #matrix thead th {
+    padding-block: 4px 3px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.context #matrix td > button {
+    min-height: 29px;
+    padding-block: 3px 6px;
+  }
+}
+/* Reading mode flows as an article: the frames keep their look, nothing
+   hangs outside the column, and the plane never hides. */
+.pulse-enhanced.read-mode .panel.context #matrix,
+.pulse-enhanced.read-mode .panel.compare #comparison-chart {
+  --pj-cx-reach: 0px;
+  --pj-cmp-reach: 0px;
+  margin-left: 0;
+  padding-left: 0;
+}
+.pulse-enhanced.read-mode .panel.context #matrix tbody td:first-child[data-pj-hang]::before {
+  float: none;
+  display: block;
+  width: auto;
+  margin: 0 0 2px;
+  text-align: start;
+}
+.pulse-enhanced.read-mode .panel.compare .pj-ev-unit[data-hang] {
+  position: static;
+  grid-column: name;
+  grid-row: 2;
+  width: auto;
+  justify-self: end;
+}
+.pulse-enhanced.read-mode .panel.context .pj-cx-plane {
+  flex: none;
+  overflow: visible;
+}
+/* The reference pins the key and the caption lane to the chapter's foot;
+   an article reads them straight after their frame, with no dead band. */
+.pulse-enhanced.read-mode .panel:is(.context, .compare) :is(.section-baseline, .chart-bottom) {
+  position: relative;
+  inset: auto;
+  margin-top: 14px;
+}
+.pulse-enhanced.read-mode .panel.compare #comparison-chart {
+  max-height: 70vh;
+}
