@@ -1,0 +1,4 @@
+/* Frontier Pulse · readiness. Nothing is painted until the page is complete:
+   the enhanced layout, integration.js and every module (spec §2.7). The bars
+   keep their box and background, so the frame never shifts. */
+body.pj-pending :is(.masthead > *, .side-index, .transport > *, #story, #world) { visibility: hidden !important; }

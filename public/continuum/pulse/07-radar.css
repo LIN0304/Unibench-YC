@@ -1,0 +1,334 @@
+/* ---- Field: the release radar. -------------------------------------------
+   The reactor's ring of empty circles becomes a radar of the newest
+   releases, in the rail's order clockwise from the top. A dot is filled when
+   the snapshot holds evidence cells for its release and hollow when the
+   release is registry only, and each dot names itself in full. The beam
+   points at the selected release, or at the one under the pointer in the
+   radar or the rail, and names it. While motion is on a sweep circles the
+   radar and every dot pings as the sweep passes it. */
+/* The radar sits with the rail, above the note's fading edge, so neither
+   its dots nor a name it shows are dimmed by the copy beside it. */
+.pulse-enhanced .pj-radar {
+  z-index: 5;
+  opacity: 0.94;
+}
+.pulse-enhanced .pj-radar::before {
+  inset: 12%;
+  width: auto;
+  height: auto;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat,
+    radial-gradient(closest-side, color-mix(in srgb, var(--bg) 30%, transparent), color-mix(in srgb, var(--bg) 84%, transparent));
+  transform: none;
+  opacity: 1;
+}
+.pulse-enhanced .pj-radar::after {
+  content: none;
+}
+.pulse-enhanced .pj-radar .reactor-ring {
+  inset: 12%;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+  box-shadow: inset 0 0 32px color-mix(in srgb, var(--accent) 8%, transparent), 0 0 0 5px color-mix(in srgb, var(--accent) 4%, transparent);
+  transform: none !important;
+}
+/* The bezel: a tick every 15 degrees, just outside the ring. */
+.pulse-enhanced .pj-radar .reactor-ring.ring-a::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -0.6deg, color-mix(in srgb, var(--accent) 42%, transparent) 0 1.2deg, transparent 1.2deg 15deg);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+}
+.pulse-enhanced .pj-radar .reactor-ring.ring-b {
+  inset: 22%;
+  border: 1px dashed color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: none;
+}
+.pulse-enhanced .pj-radar #frontier-reactor-nodes {
+  transform: none;
+}
+/* The core centres with translate, which the story's reduced-motion rule
+   (transform: none on everything in the reactor) leaves in place. */
+.pulse-enhanced .pj-radar #frontier-reactor-core {
+  width: 86px;
+  height: 86px;
+  transform: none;
+  translate: -50% -50%;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--bg) 70%, transparent), 0 0 40px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* Wide screens give the radar more room; short ones keep the field's own
+   180px. */
+@media (min-width: 1600px) and (min-height: 801px) {
+  .pulse-enhanced .pj-radar {
+    width: 250px;
+  }
+}
+/* On phones the field's copy covers the radar; the rail below names the
+   same releases. */
+@media (max-width: 760px) {
+  .pulse-enhanced .pj-radar {
+    display: none;
+  }
+}
+
+/* Nodes: a 24px target on the ring, drawn as a dot. */
+.pulse-enhanced .pj-radar .reactor-node {
+  --pj-a: calc(var(--i, 0) / var(--n, 8) * 360deg - 90deg);
+  position: absolute;
+  display: block;
+  left: calc(50% + cos(var(--pj-a)) * 38%);
+  top: calc(50% + sin(var(--pj-a)) * 38%);
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  translate: -50% -50%;
+  cursor: pointer;
+}
+.pulse-enhanced .pj-radar .reactor-node::before,
+.pulse-enhanced .pj-radar .reactor-node::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.pulse-enhanced .pj-radar .reactor-node::before {
+  border: 1.5px solid var(--accent);
+  background: var(--bg);
+}
+.pulse-enhanced .pj-radar .reactor-node[data-evidence="cells"]::before {
+  background: var(--accent);
+}
+.pulse-enhanced .pj-radar .reactor-node.selected::before {
+  scale: 1.25;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.pulse-enhanced .pj-radar .reactor-node:is(.pj-hot, :hover, :focus-visible)::before {
+  scale: 1.5;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.pulse-enhanced .pj-radar .reactor-node::after {
+  border: 1px solid var(--accent);
+  opacity: 0;
+}
+
+/* Labels: the full name and what the snapshot holds, set outside the ring
+   on the node's own side. The selected release is named until another is
+   pointed at. */
+.pulse-enhanced .pj-radar .reactor-node span {
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  display: block;
+  padding: 5px 9px;
+  border: 1px solid var(--mp-line-strong);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: var(--mp-shadow);
+  color: var(--mp-strong);
+  font: 500 12px/1.2 var(--sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+  transform: none;
+  translate: 16px -50%;
+  opacity: 0;
+}
+.pulse-enhanced .pj-radar .reactor-node span::after {
+  content: " · " attr(data-status);
+  color: var(--mp-subtle);
+  font-weight: 400;
+}
+.pulse-enhanced .pj-radar .reactor-node[data-evidence="cells"] span::after {
+  color: var(--accent);
+}
+.pulse-enhanced .pj-radar .reactor-node[data-side="left"] span {
+  translate: calc(-100% - 16px) -50%;
+}
+.pulse-enhanced .pj-radar .reactor-node[data-side="top"] span {
+  translate: -50% calc(-100% - 16px);
+}
+.pulse-enhanced .pj-radar .reactor-node[data-side="bottom"] span {
+  translate: -50% 16px;
+}
+.pulse-enhanced .pj-radar .reactor-node:is(.pj-hot, :hover, :focus-visible) span,
+.pulse-enhanced .pj-radar:not(:has(.reactor-node:is(.pj-hot, :hover, :focus-visible))) .reactor-node.selected span {
+  opacity: 1;
+  z-index: 3;
+}
+.pulse-enhanced .pj-radar .reactor-node.selected span {
+  color: var(--mp-strong);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .pulse-enhanced .pj-radar .reactor-node span {
+    display: block;
+    font-size: 11px;
+  }
+  /* The core keeps its captions at the story's 11px floor; the inner ring
+     would sit under it. */
+  .pulse-enhanced .pj-radar #frontier-reactor-core {
+    width: 80px;
+    height: 80px;
+  }
+  .pulse-enhanced .pj-radar #frontier-reactor-core b {
+    font-size: 20px;
+  }
+  .pulse-enhanced .pj-radar #frontier-reactor-core :is(span, small) {
+    letter-spacing: 0.04em;
+  }
+  .pulse-enhanced .pj-radar .reactor-ring.ring-b {
+    display: none;
+  }
+}
+
+/* The beam: from the core to the release it names. */
+.pulse-enhanced .pj-radar-beam {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 0.75px);
+  width: 38%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent 20%, var(--accent));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform-origin: 0 50%;
+  rotate: calc(var(--pj-beam, 0deg) - 90deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.pulse-enhanced .pj-radar.pj-aimed .pj-radar-beam {
+  opacity: 1;
+}
+
+/* The sweep: a trailing wedge with a bright leading edge. */
+.pulse-enhanced .pj-radar-sweep {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 270deg, color-mix(in srgb, var(--accent) 24%, transparent) 359.3deg, color-mix(in srgb, var(--accent) 80%, transparent) 359.3deg 360deg);
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes pj-sweep {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes pj-ping {
+  0% {
+    opacity: 0.95;
+    scale: 1;
+  }
+  16%,
+  100% {
+    opacity: 0;
+    scale: 3.6;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .pj-radar-sweep {
+  opacity: 1;
+  animation: pj-sweep 8s linear infinite;
+}
+.pulse-enhanced[data-pj-motion="on"] .pj-radar .reactor-node::after {
+  animation: pj-ping 8s var(--pj-ease) infinite;
+  animation-delay: calc(var(--i, 0) / var(--n, 8) * 8s);
+}
+.pulse-enhanced[data-pj-motion="on"] .pj-radar .reactor-node::before {
+  transition: scale 260ms var(--pj-spring), box-shadow 260ms ease;
+}
+.pulse-enhanced[data-pj-motion="on"] .pj-radar .reactor-node span {
+  transition: opacity 180ms ease;
+}
+.pulse-enhanced[data-pj-motion="on"] .pj-radar-beam {
+  transition: rotate 720ms var(--pj-spring), opacity 240ms ease;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter .pj-radar-sweep {
+  animation: pj-sweep 8s linear infinite, mp-fade 1s ease 500ms both;
+}
+.panel.pulse-enter .pj-radar :is(.reactor-ring, #frontier-reactor-core) {
+  animation: pj-radar-ring 900ms var(--pj-ease) both;
+}
+.panel.pulse-enter .pj-radar .reactor-ring.ring-b {
+  animation-delay: 120ms;
+}
+@keyframes pj-radar-ring {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* The rail's row for the release under the pointer in the radar. */
+.pulse-enhanced .frontier-rail > button.pj-hot:not(.selected) {
+  background: var(--mp-hover);
+}
+
+/* Rail: one highlight slides to the selected release, with a little give,
+   rather than jumping from row to row. Without motion the selected row
+   keeps its own fill. */
+.pulse-enhanced[data-pj-motion="on"] .frontier-rail.pj-marked {
+  isolation: isolate;
+}
+.pulse-enhanced[data-pj-motion="on"] .frontier-rail.pj-marked::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  width: var(--pj-mark-w, 0);
+  height: var(--pj-mark-h, 0);
+  translate: var(--pj-mark-x, 0) var(--pj-mark-y, 0);
+  border-radius: 10px;
+  background: var(--mp-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+  pointer-events: none;
+  transition: translate 520ms var(--pj-spring), width 420ms var(--pj-ease), height 420ms var(--pj-ease);
+}
+.pulse-enhanced[data-pj-motion="on"] .frontier-rail.pj-marked > button.selected {
+  background: transparent;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter .frontier-rail.pj-marked::before {
+  animation: mp-fade 600ms ease 420ms both;
+}
+
+/* Field at short heights: the promise and its call to action keep their
+   place above the figures. The second link ("Scroll into the evidence")
+   yields first, since the transport's next step and scrolling do the same;
+   on the shortest screens the provider strip yields too, and the figures
+   take its place. The studio lays the field out on its own grid. */
+@media (min-width: 761px) and (max-height: 800px) {
+  .pulse-enhanced.cinematic:not(.read-mode, .pulse-in-workspace) .hero-note {
+    padding-block: 12px;
+  }
+}
+@media (min-width: 761px) and (max-height: 760px) {
+  .pulse-enhanced.cinematic:not(.read-mode, .pulse-in-workspace) .pj-hero-actions .text-link {
+    display: none;
+  }
+}
+@media (min-width: 761px) and (max-height: 660px) {
+  .pulse-enhanced.cinematic:not(.read-mode, .pulse-in-workspace) .hero .provider-orbit {
+    display: none;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode, .pulse-in-workspace) .hero-stats {
+    bottom: 76px;
+  }
+}
+

@@ -12,7 +12,16 @@
   };
   const theme = () => (root.dataset.theme === "light" ? "light" : "dark");
   const inks = {};
-  globalThis.__PULSE_INK__ = () => (inks[theme()] ??= Object.freeze({ ...INK[theme()], font: FONT }));
+  // Modules add ink through the kit: per-cell ink (markFor), hollow missing
+  // cells, the selection's cursor and quiet zones for canvas labels.
+  const extra = { dark: {}, light: {} };
+  const quiet = (x, y) => Boolean(globalThis.__PULSE_KIT__?.quietAt(x, y));
+  globalThis.__PULSE_INK__ = () => (inks[theme()] ??= Object.freeze({ ...INK[theme()], font: FONT, quiet, ...extra[theme()] }));
+  globalThis.__PULSE_INK_SET__ = (next = {}) => {
+    for (const mode of ["dark", "light"]) Object.assign(extra[mode], next.both || {}, next[mode] || {});
+    for (const mode of Object.keys(inks)) delete inks[mode];
+    window.dispatchEvent(new Event("scroll")); // the story redraws on its next frame
+  };
 
   // Motion: two sources ask for reduced motion, as in the dashboard — the
   // system setting and the dashboard's own Motion switch (stored as
@@ -118,12 +127,179 @@
   document.fonts?.ready.then(() => window.dispatchEvent(new Event("resize")));
 })();
 
+/* Pulse kit: the one seam between this core and the per-area modules in
+   /continuum/pulse/ (loaded in order at the end of this file). Modules read
+   the story through it and subscribe to it; they never add body-wide
+   observers or scroll schedulers of their own. Frozen before modules run. */
+(() => {
+  "use strict";
+  const app = window.__CONTINUUM__;
+  // pjInit: the reference's init succeeded (hook S8); data-ready now waits for load (§2.7).
+  if (!app || document.body.dataset.pjInit !== "true") return;
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  // Events: sync (every scheduled frame), arrive (a chapter's arrival
+  // starts), lift (the landing is shown), modules (the page is complete),
+  // theme, motion (data-pj-motion changed, from any of the four sources),
+  // chosen (the reader made a selection of a kind), anchors. A late
+  // subscriber may ask for the last detail of an event again.
+  const listeners = new Map(), last = new Map();
+  const on = (type, fn, { replay = false } = {}) => {
+    if (!listeners.has(type)) listeners.set(type, new Set());
+    listeners.get(type).add(fn);
+    if (replay && last.has(type)) fn(last.get(type));
+    return () => listeners.get(type)?.delete(fn);
+  };
+  const emit = (type, detail = {}) => {
+    last.set(type, detail);
+    for (const fn of [...(listeners.get(type) || [])]) {
+      try { fn(detail); } catch (error) { console.error(`Frontier Pulse module (${type}):`, error); }
+    }
+  };
+  window.addEventListener("unibench:theme", () => emit("theme", { theme: document.documentElement.dataset.theme }));
+  // Motion: IIFE 4's sync writes body[data-pj-motion] from all four sources
+  // (system, dashboard switch, story menu, read mode), and every one of them
+  // schedules a sync (unibench:motion, click, input, change). The kit
+  // announces each change of the attribute once.
+  let motionWas = null;
+  on("sync", () => {
+    const now = document.body.dataset.pjMotion || "on";
+    if (now === motionWas) return;
+    const first = motionWas === null;
+    motionWas = now;
+    if (!first) emit("motion", { off: now === "off" });
+  });
+  // One mutation observer for every module. watch(selector, fn) calls
+  // fn(region) once per mutated region per batch, before the next paint.
+  // Nodes a module owns ([data-pj-own]) never re-trigger it.
+  const watchers = [];
+  const owned = (node) => node?.nodeType === 1 && Boolean(node.closest("[data-pj-own]"));
+  new MutationObserver((records) => {
+    if (!watchers.length) return;
+    const any = watchers.map((w) => w.selector).join(",");
+    const hits = new Map();
+    for (const record of records) {
+      const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+      if (!target || owned(target) || !target.closest(any)) continue;
+      if (record.type === "childList" && [...record.addedNodes, ...record.removedNodes].every(owned)) continue;
+      for (const w of watchers) {
+        const region = target.closest(w.selector);
+        if (region) (hits.get(w) || hits.set(w, new Set()).get(w)).add(region);
+      }
+    }
+    for (const [w, regions] of hits)
+      for (const region of regions) {
+        try { w.fn(region); } catch (error) { console.error(`Frontier Pulse module (watch ${w.selector}):`, error); }
+      }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  const watch = (selector, fn, { now = true } = {}) => {
+    const w = { selector, fn };
+    watchers.push(w);
+    if (now) for (const region of $$(selector)) fn(region);
+    return () => watchers.splice(watchers.indexOf(w), 1);
+  };
+  const reduced = () => globalThis.__PULSE_MOTION__.reduced();
+  const motionOff = () =>
+    reduced() || app.getState().motion === false || document.body.classList.contains("read-mode");
+  const index = app.index;
+  const pad = (n) => String(n).padStart(2, "0");
+  const ordinal = (sourceId) =>
+    pad((index.sourceOrder?.get(sourceId) ?? index.data.sources.findIndex((s) => s.id === sourceId)) + 1);
+  const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const fmtDate = (iso) => (iso ? DAY.format(new Date(`${String(iso).slice(0, 10)}T00:00:00Z`)) : "Undated");
+  const current = () => {
+    const state = app.getState(), act = Number(state.act) || 0;
+    return { state, act, panel: $$(".panel")[act] || null };
+  };
+  // The evidence horizon: one resolver per chapter, returning a viewport y or null.
+  const anchors = new Map();
+  const anchor = (act, resolve) => {
+    anchors.set(act, resolve);
+    emit("anchors", { act });
+    return () => { anchors.delete(act); emit("anchors", { act }); };
+  };
+  // Quiet zones: canvas labels are not drawn under [data-pj-quiet] blocks of
+  // the active chapter (the Semantic seam asks __PULSE_INK__().quiet).
+  let quiet = [];
+  const measureQuiet = () => {
+    quiet = $$(".panel.active [data-pj-quiet]").map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
+  };
+  const quietAt = (x, y) => quiet.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+  on("arrive", measureQuiet);
+  on("anchors", measureQuiet);
+  window.addEventListener("resize", measureQuiet, { passive: true });
+  // Choices. Amber marks a selection only once the reader has made it
+  // (.cache/design/SPEC.md §0: no default cursor on load). A kind is chosen
+  // when the reader activates one of its controls, when a trusted input is
+  // followed by a change of its value (a canvas pick, a keyboard step), or
+  // when the entry URL named it (a cell other than its report's first).
+  // Written to body[data-pj-chosen] (space-separated) and announced once.
+  const KINDS = {
+    cell: { value: (s) => s.cell || "", controls: "[data-ob]" },
+    report: { value: (s) => s.report || "", controls: "[data-source], [data-map-source], #report-select" },
+    release: { value: () => $("#frontier-rail > button.selected")?.dataset.frontierSelect || "", controls: "[data-frontier-select]" },
+    bin: { value: (s) => String(s.bin ?? ""), controls: "[data-bin]" },
+  };
+  const chosenKinds = new Set();
+  const choose = (kind) => {
+    if (chosenKinds.has(kind)) return;
+    chosenKinds.add(kind);
+    document.body.dataset.pjChosen = [...chosenKinds].join(" ");
+    emit("chosen", { kind, kinds: [...chosenKinds] });
+  };
+  const snapshot = () => {
+    const state = app.getState();
+    return Object.fromEntries(Object.entries(KINDS).map(([kind, d]) => [kind, d.value(state)]));
+  };
+  let before = null;
+  for (const type of ["pointerdown", "keydown", "input", "change"])
+    document.addEventListener(type, (event) => {
+      if (!event.isTrusted) return;
+      before ??= snapshot();
+      const activates = type !== "keydown" || /^(Enter| |Arrow)/.test(event.key);
+      for (const [kind, d] of Object.entries(KINDS)) if (activates && event.target?.closest?.(d.controls)) choose(kind);
+    }, true);
+  on("sync", () => {
+    if (!before) return;
+    const now = snapshot();
+    for (const kind of Object.keys(KINDS)) if (now[kind] !== before[kind]) choose(kind);
+    before = null;
+  });
+  {
+    const entry = new URLSearchParams(String(globalThis.__PULSE_ENTRY__ || "").replace(/^#/, ""));
+    const state = app.getState();
+    if (entry.get("cell") && entry.get("cell") === state.cell && state.cell !== index.bySource.get(state.report)?.[0]?.id) choose("cell");
+  }
+  const kit = {
+    app, index, $, $$, make, on, emit, watch, current, reduced, motionOff, ordinal, fmtDate, quietAt, measureQuiet,
+    chosen: (kind) => chosenKinds.has(kind),
+    registry: JSON.parse($("#frontier-data").textContent),
+    inWorkspace: new URLSearchParams(location.search).get("mode") === "workspace",
+    hosted: window.parent !== window,
+    // Tokens resolve on body: .pulse-enhanced (body) overrides some of :root's.
+    token: (name) => getComputedStyle(document.body).getPropertyValue(name).trim(),
+    anchor, anchors: () => anchors,
+    surface: (el) => (el.classList.add("pj-surface"), el),
+    own: (el) => (el.setAttribute("data-pj-own", ""), el),
+    cohort: () => globalThis.__UB_COHORT__ || null,
+    ink: (next) => globalThis.__PULSE_INK_SET__?.(next),
+    provide: (extra) => Object.assign(kit, extra),
+  };
+  globalThis.__PULSE_KIT__ = kit;
+})();
+
 /* Host integration only. The supplied journal owns its scenes and original evidence. */
 (() => {
   "use strict";
   const key = "unibench.pulse.workspace.v1";
   const app = window.__CONTINUUM__;
-  if (!app || document.body.dataset.ready !== "true") return;
+  if (!app || document.body.dataset.pjInit !== "true") return;
   const registry = JSON.parse(document.getElementById("frontier-data").textContent);
   // The original floating legend covered Context's save button. Give it a fixed
   // place in the transport so it never competes with chapter content.
@@ -285,7 +461,7 @@
 (() => {
   "use strict";
   const app = window.__CONTINUUM__;
-  if (!app || document.body.dataset.ready !== "true") return;
+  if (!app || document.body.dataset.pjInit !== "true") return;
   const $ = (selector, root = document) => root.querySelector(selector);
   const make = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -299,7 +475,6 @@
     name: (button.getAttribute("aria-label") || "").split(": ")[1] || `Chapter ${act + 1}`,
   }));
   const last = chapters.length - 1;
-  const inWorkspace = new URLSearchParams(location.search).get("mode") === "workspace";
 
   // Chapter navigator: names beside the index, current chapter emphasised.
   document.body.classList.add("pulse-enhanced");
@@ -557,10 +732,8 @@
   for (const type of ["scroll", "resize", "popstate", "hashchange"]) window.addEventListener(type, schedule, { passive: true });
   for (const type of ["click", "keydown", "input"]) document.addEventListener(type, schedule);
   sync();
-
-  // Tell the host page the journal is interactive so its intro can fade.
-  if (window.parent !== window) window.parent.postMessage({ type: "unibench:pulse-ready" }, location.origin);
-  if (inWorkspace) document.body.classList.add("pulse-in-workspace");
+  // The host hears "unibench:pulse-ready", and the studio layout is applied,
+  // once the page is complete: see the loader at the end of this file.
 })();
 
 /* Site integration: the journal wears the dashboard's chrome, every chapter
@@ -571,7 +744,7 @@
 (() => {
   "use strict";
   const app = window.__CONTINUUM__;
-  if (!app || document.body.dataset.ready !== "true") return;
+  if (!app || document.body.dataset.pjInit !== "true") return;
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const inWorkspace = new URLSearchParams(location.search).get("mode") === "workspace";
@@ -597,7 +770,6 @@
     globalThis.__PULSE_MOTION__.reduced() ||
     app.getState().motion === false ||
     document.body.classList.contains("read-mode");
-  if (inWorkspace) document.body.classList.add("pulse-in-workspace");
 
   // Brand: the dashboard's mark and wordmark, with the journal as a crumb.
   const brand = $(".masthead .brand");
@@ -1044,6 +1216,8 @@
     PROVIDER[provider] || ["#a3b5d9", "#c3afd7", "#bdd09d", "#d5b7a0"][[...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
   const modelOf = (observationId) => app.index.maps.models.get(app.index.maps.observations.get(observationId)?.modelId);
   const modelByName = new Map([...app.index.maps.models.values()].map((m) => [m.name, m]));
+  globalThis.__PULSE_KIT__?.provide({ route, icon, ICON, PROVIDER, providerColor, modelOf,
+    providerMark: (name) => app.index.data.providerMarks?.[name] || "" });
   function paintProviders() {
     for (const row of $$("#comparison-chart [data-ob]")) {
       const model = modelOf(row.dataset.ob);
@@ -1075,9 +1249,16 @@
   const chart = document.getElementById("comparison-chart");
   const GLIDES = 80;
   let drawn = { marks: "", width: 0, places: new Map(), glides: new Map() };
-  function settleChart() {
+  // Modules insert their own nodes ([data-pj-own]) inside these regions. Those
+  // nodes are not the story's marks: they never make a redraw count as new,
+  // and inserting or removing them is not a redraw at all.
+  const ownedNode = (node) => (node.nodeType === 1 ? node : node.parentElement)?.closest("[data-pj-own]");
+  const moduleOnly = (records) => records.every((r) => [...r.addedNodes, ...r.removedNodes].every(ownedNode));
+  function settleChart(records) {
+    if (records && moduleOnly(records)) return;
     const marks = $$("[data-ob]", chart);
-    const key = `${chart.firstElementChild?.className || ""}|${marks.map((mark) => mark.dataset.ob).sort().join(" ")}`;
+    const lead = [...chart.children].find((node) => !node.hasAttribute("data-pj-own"));
+    const key = `${lead?.className || ""}|${marks.map((mark) => mark.dataset.ob).sort().join(" ")}`;
     const steady = key === drawn.marks;
     chart.classList.toggle("pj-steady", steady);
     const places = new Map(marks.map((mark) => [mark.dataset.ob, mark.offsetTop]));
@@ -1109,9 +1290,14 @@
     $$("[data-ob], [data-source], [data-step]", region).map((mark) => mark.dataset.ob || mark.dataset.source || mark.dataset.step).sort().join(" ");
   for (const region of STEADY.map((selector) => $(selector)).filter(Boolean)) {
     let seen = identity(region);
-    new MutationObserver(() => {
+    new MutationObserver((records) => {
+      if (records && moduleOnly(records)) return;
       const now = identity(region);
-      region.toggleAttribute("data-pj-steady", now === seen);
+      // A redraw while the page is still hidden (pj-pending, until load) was
+      // never seen, so it is not steady: the story's start-up re-measure would
+      // otherwise play the matrix's lock on a hidden chapter, and the arrival
+      // would inherit that lock's clock instead of locking on anew.
+      region.toggleAttribute("data-pj-steady", now === seen && !document.body.classList.contains("pj-pending"));
       seen = now;
     }).observe(region, { childList: true, subtree: region.id === "matrix" });
   }
@@ -1194,6 +1380,7 @@
     const state = app.getState();
     const act = Number(state.act) || 0;
     document.body.dataset.pjMotion = motionOff() ? "off" : "on";
+    globalThis.__PULSE_KIT__?.emit("sync", { state, act });
     for (const [a, spec] of deepLinks) {
       const href = spec.href(state);
       if (a.getAttribute("href") !== href) a.setAttribute("href", href);
@@ -1209,6 +1396,7 @@
     if (!panel) return;
     arrive(panel);
     if (panel === field) arriveRadar();
+    globalThis.__PULSE_KIT__?.emit("arrive", { act, panel, first, pace: panel.dataset.pjPace || "full" });
     // The first chapter also arrives on load, not only on a chapter change.
     if (first && !motionOff()) panel.classList.add("pulse-enter");
   }
@@ -1268,7 +1456,7 @@
 (() => {
   "use strict";
   const app = window.__CONTINUUM__;
-  if (!app || document.body.dataset.ready !== "true") return;
+  if (!app || document.body.dataset.pjInit !== "true") return;
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const inWorkspace = new URLSearchParams(location.search).get("mode") === "workspace";
@@ -1534,5 +1722,35 @@
   if (!still()) {
     document.body.classList.add("pj-arrive");
     setTimeout(() => document.body.classList.remove("pj-arrive"), 1600);
+  }
+})();
+
+/* Per-area modules (public/continuum/pulse/), one owner each, run in this
+   order after this file and before the load event (async = false keeps the
+   order and holds load). Never import(): the specs read module-made DOM
+   straight after load. */
+(() => {
+  "use strict";
+  const kit = globalThis.__PULSE_KIT__;
+  if (!kit) return;
+  Object.freeze(kit);
+  document.body.dataset.pjModules = "loading";
+  // Every appended script holds the load event, so load means they have all
+  // run. The page becomes complete in this one task (§2.7): modules ready,
+  // studio layout, the gate lifted, data-ready, the host told, then "modules".
+  window.addEventListener("load", () => {
+    const body = document.body;
+    body.dataset.pjModules = "ready";
+    if (kit.inWorkspace) body.classList.add("pulse-in-workspace");
+    body.classList.remove("pj-pending");
+    body.dataset.ready = "true";
+    if (kit.hosted) window.parent.postMessage({ type: "unibench:pulse-ready" }, location.origin);
+    kit.emit("modules");
+  }, { once: true });
+  for (const name of ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing"]) {
+    const script = document.createElement("script");
+    script.src = `/continuum/pulse/${name}.js`;
+    script.async = false;
+    document.body.append(script);
   }
 })();

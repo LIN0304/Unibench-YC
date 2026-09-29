@@ -1,0 +1,624 @@
+/* ==========================================================================
+   Evidence primitives (.ev-*): the marks every benchmark display shares —
+   Model Cards, Model scores and Overview (docs/MODEL_CARDS.md, "Chart form
+   per data shape").
+   1. Ink: provider or domain colour, darkened in the light theme
+   2. ScaleTrack: bars from zero, diverging bars, range dots, ghosts, spine
+   3. DimensionHead: the scale printed outside the frame
+   4. EvidenceMark: filled, hollow, dashed, slashed and dotted cells
+   5. UnitGlyph: unit and direction, hanging into the hang lane
+   6. RankMark: competition rank and its chips
+   7. CohortChart: one cohort, one scale, every model labelled
+   Everything here is evidence, so the three laws of the break hold: nothing
+   that carries a value is cropped, only ground (spines, rules) may sit under
+   a mark, and each mark compares one model within one exact cohort.
+   ========================================================================== */
+
+/* ---- 1. Ink ----------------------------------------------------------- */
+/* Marks carry --ev-ink (set inline from the provider or domain colour) and
+   draw with --ev-ink-drawn. The provider colours are pastels made for the
+   dark theme; on white they fall under 3:1, so the light theme mixes them
+   toward the text colour. .cache/ev-contrast.mjs checks every provider,
+   including hash-coloured ones, against #fff and the #eef0f4 band. */
+.ev-ink {
+  --ev-ink-drawn: var(--ev-ink);
+}
+[data-theme="light"] .ev-ink {
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 58%, #1c2029);
+}
+
+/* ---- 2. ScaleTrack ---------------------------------------------------- */
+/* The track fills its cell's height (a grid or flex cell stretches it), and
+   every mark is centred on that height, so rows of any height line up. The
+   whole track is decoration for a value printed beside it: aria-hidden and
+   never a pointer target. */
+.ev-track {
+  position: relative;
+  display: block;
+  min-width: 40px;
+  min-height: 16px;
+  pointer-events: none;
+}
+.ev-track > * {
+  position: absolute;
+}
+
+/* Spine: one hairline per tick. It is ground, so rows and bands pass over
+   it. Its top end is the joint with the row above (CardResult.joinTop):
+   - continuous: same scale, same report; it runs 1px past the row box and
+     meets the row above through the rule between them;
+   - splice: same scale, another report; a gap, and a cap where it resumes;
+   - break: another scale; it starts at the row top, under the inline
+     DimensionHead printed there.
+   A row with block padding sets --ev-row-pad-block to it, so the spine
+   spans the row box rather than only the track. Without a joint (a lone
+   track, such as a ledger cell) the hairlines stay inside the track. */
+.ev-spine {
+  inset-inline: 0;
+  top: calc(-1 * var(--ev-row-pad-block, 0px));
+  bottom: calc(-1 * var(--ev-row-pad-block, 0px));
+}
+.ev-spine:not([data-join-top]) {
+  inset-block: 0;
+}
+.ev-spine[data-join-top="continuous"] {
+  top: calc(-1px - var(--ev-row-pad-block, 0px));
+  bottom: calc(-1px - var(--ev-row-pad-block, 0px));
+}
+.ev-spine[data-join-top="splice"] {
+  top: calc(var(--ev-splice-gap, 6px) - var(--ev-row-pad-block, 0px));
+}
+.ev-spine > i {
+  position: absolute;
+  inset-block: 0;
+  left: clamp(0px, calc(var(--at) - 0.5px), calc(100% - 1px));
+  width: 1px;
+  background: var(--ev-spine);
+}
+/* The splice cap: where a line resumes after the gap, like a drawing's
+   break mark. The report number beside the gap belongs to the row. */
+.ev-spine[data-join-top="splice"] > i::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -2px;
+  width: 5px;
+  height: 1px;
+  background: var(--ev-spine-strong);
+}
+/* Selected: the scale lights up to read the value against. Amber stays with
+   the row's own outline; the track never turns amber. */
+.ev-track[data-selected] .ev-spine > i {
+  background: var(--ev-spine-strong);
+}
+
+/* Signed scales draw their zero, so a bar's side of it is never a guess. */
+.ev-zero-line {
+  inset-block: -2px;
+  left: clamp(0px, calc(var(--at) - 0.5px), calc(100% - 1px));
+  width: 1px;
+  background: color-mix(in srgb, var(--ev-zero) 72%, transparent);
+}
+
+/* Ghosts: the rest of the cohort, one tick each (2×14px, a dot on a range
+   scale). They sit behind the bar and stand 3px clear of it on both sides,
+   so a peer inside the bar's length still shows. */
+.ev-ghost {
+  top: 50%;
+  left: clamp(0px, calc(var(--at) - 1px), calc(100% - 2px));
+  width: 2px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 1px;
+  background: var(--ev-ghost);
+}
+.ev-track[data-selected] .ev-ghost {
+  background: var(--muted);
+}
+/* On a range scale a peer is a dot, and a dot at or near the value would
+   vanish under the value dot. So each ghost measures its distance from the
+   value in pixels (--p and --vp are positions in percent; 1cqi is 1% of
+   this track) and steps down just enough to clear it: a tie hangs directly
+   beneath, touching nothing; from 10.4px apart it stays on the line. Only
+   y moves, and y carries nothing here; x stays the exact value. The step
+   is at most 10px, so the ghost needs 14px below the line: a row of 28px
+   or more holds it. */
+.ev-track[data-kind="range"] {
+  container-type: inline-size;
+}
+.ev-track[data-kind="range"] .ev-ghost {
+  --ev-ghost-dx: max(
+    (var(--p) - var(--vp, -1000)) * 1cqi,
+    (var(--vp, -1000) - var(--p)) * 1cqi
+  );
+  left: clamp(0px, calc(var(--at) - 4px), calc(100% - 8px));
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  translate: 0 clamp(0px, 2.5 * (10.4px - var(--ev-ghost-dx)), 10px);
+}
+
+/* The value: a bar from zero (percent, zero), from the zero line (signed),
+   or a dot (range). A bar grows from its own baseline, so a negative bar is
+   anchored on its right. */
+.ev-bar {
+  top: 50%;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 0 2px 2px 0;
+  background: var(--ev-ink-drawn);
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+.ev-bar[data-sign="negative"] {
+  border-radius: 2px 0 0 2px;
+  transform-origin: right center;
+}
+/* Elo and rating have no true zero, so the range line spans only what this
+   report printed, and the value is a dot on it. */
+.ev-range {
+  top: 50%;
+  height: 1px;
+  margin-top: -0.5px;
+  background: var(--ev-spine-strong);
+}
+.ev-dot {
+  top: 50%;
+  left: clamp(0px, calc(var(--at) - 5px), calc(100% - 10px));
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--ev-ink-drawn);
+}
+/* A true zero is a printed 0, not a missing value: a 3px tick, distinct
+   from the hollow mark that means "no number". */
+.ev-zero-tick {
+  top: 50%;
+  left: clamp(0px, calc(var(--at) - 1.5px), calc(100% - 3px));
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 1px;
+  background: var(--ev-zero);
+}
+
+/* Arrival: bars grow from their baseline, all together, with the standard
+   curve (no overshoot: a bar that overshoots shows a value that never
+   existed). Only when motion is allowed by both the system and the Motion
+   switch; otherwise the final lengths simply render. Inside a block still
+   waiting to scroll in, polish.css pauses it until the block arrives. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .ev-track[data-animate] .ev-bar {
+    animation: ev-grow var(--motion-continuity) var(--ease-standard) backwards;
+  }
+}
+@keyframes ev-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---- 3. DimensionHead ------------------------------------------------- */
+/* A dimension line printed outside the frame: the unit and direction in
+   words, the tick values, and extension lines that pierce the frame rule
+   and become the spine. Hooks for the surface placing it:
+   --ev-ext-reach  how far the extension lines run past the head (default
+                   12px, 8px compact) — enough to cross the frame rule;
+   --ev-ext-color  their colour (default the strong spine). */
+.ev-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+.ev-head[data-placement="below"] {
+  flex-direction: column-reverse;
+}
+/* The words sit at the better end: right when higher is better, left when
+   lower is. */
+.ev-head-words {
+  color: var(--text);
+  text-align: end;
+  text-wrap: balance;
+}
+.ev-head[data-direction="lower"] .ev-head-words {
+  text-align: start;
+}
+.ev-head-scale {
+  position: relative;
+  height: calc(1.3em + 7px);
+  border-bottom: 1px solid var(--ev-ext-color, var(--ev-spine-strong));
+}
+.ev-head[data-placement="below"] .ev-head-scale {
+  border-top: 1px solid var(--ev-ext-color, var(--ev-spine-strong));
+  border-bottom: 0;
+}
+.ev-head-tick {
+  position: absolute;
+  inset-block: 0;
+  left: var(--at);
+  width: 0;
+}
+/* Edge labels anchor inward, so no label leaves the plot lane. */
+.ev-head-label {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.ev-head[data-placement="below"] .ev-head-label {
+  top: auto;
+  bottom: 0;
+}
+.ev-head-tick[data-edge="start"] .ev-head-label,
+.ev-head-label[data-clamp="start"] {
+  translate: 0 0;
+}
+.ev-head-tick[data-edge="end"] .ev-head-label,
+.ev-head-label[data-clamp="end"] {
+  translate: -100% 0;
+}
+/* Labels that would collide at this width are thinned (their extension
+   lines stay); DimensionHead measures and marks them. */
+.ev-head-label[data-thin] {
+  visibility: hidden;
+}
+.ev-head-tick::after {
+  content: "";
+  position: absolute;
+  left: -0.5px;
+  top: calc(1.3em + 3px);
+  bottom: calc(-1 * var(--ev-ext-reach, 12px));
+  width: 1px;
+  background: var(--ev-ext-color, var(--ev-spine-strong));
+}
+.ev-head[data-placement="below"] .ev-head-tick::after {
+  top: calc(-1 * var(--ev-ext-reach, 12px));
+  bottom: calc(1.3em + 3px);
+}
+.ev-head-tick[data-zero] .ev-head-label {
+  color: var(--text-strong);
+}
+.ev-head-tick[data-zero]::after {
+  background: color-mix(in srgb, var(--ev-zero) 72%, transparent);
+}
+/* Compact: the inline head above a row whose scale breaks from the one
+   above. Same parts, tighter. */
+.ev-head[data-compact] {
+  gap: 1px;
+}
+.ev-head[data-compact] .ev-head-scale {
+  height: calc(1.3em + 5px);
+}
+.ev-head[data-compact] .ev-head-tick::after {
+  top: calc(1.3em + 2px);
+  bottom: calc(-1 * var(--ev-ext-reach, 8px));
+}
+.ev-head[data-compact][data-placement="below"] .ev-head-tick::after {
+  top: calc(-1 * var(--ev-ext-reach, 8px));
+  bottom: calc(1.3em + 2px);
+}
+
+/* ---- 4. EvidenceMark -------------------------------------------------- */
+/* One cell of evidence. The five states differ in outline, not only in
+   colour: filled = numeric, hollow = not reported, dashed = plotted without
+   a number, slashed = not applicable, dotted = absent from a recorded table
+   grid. A hollow mark's inside is --ev-mark-ground, so a surface can let it
+   interrupt a rule running behind it. Marks are aria-hidden; the words
+   beside them (or an sr-only count) carry the meaning. */
+.ev-mark {
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  color: var(--ev-ink-drawn);
+  vertical-align: middle;
+}
+.ev-mark :is(rect, line) {
+  fill: var(--ev-mark-ground, transparent);
+  stroke: currentColor;
+}
+.ev-mark[data-state="numeric"] rect {
+  fill: currentColor;
+}
+
+/* ---- 5. UnitGlyph ----------------------------------------------------- */
+/* "% ↑": the unit and direction as text (never an icon), 12px, with the
+   words for screen readers. Lower-is-better adds the words visibly too,
+   because it is the exception a reader would otherwise miss. */
+.ev-unit {
+  color: var(--muted);
+  font: 500 12px/1.25 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+/* The name is one token: it never breaks at its hyphen or spaces. */
+.ev-unit-name {
+  display: inline-block;
+  white-space: nowrap;
+}
+.ev-unit-arrow {
+  color: var(--text);
+}
+.ev-unit-note {
+  color: var(--text);
+}
+/* Hanging: the glyph takes the hang lane to the left of its frame without
+   moving the text that follows (zero net advance) and still counts toward
+   its container's height, so a two-line unit never runs into the next row.
+   Place it first in the frame's first text block. --ev-hang-width and
+   --ev-hang-gap adjust it for a surface with its own lane. */
+.ev-unit[data-hang] {
+  float: left;
+  width: calc(
+    var(--ev-hang-width, var(--hang-lane)) - var(--ev-hang-gap, 10px)
+  );
+  margin-inline-start: calc(-1 * var(--ev-hang-width, var(--hang-lane)));
+  margin-inline-end: var(--ev-hang-gap, 10px);
+  text-align: end;
+}
+.ev-unit[data-hang] .ev-unit-note {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--sans);
+}
+/* An empty probe as wide as the lane, which UnitGlyph measures against
+   the name. It takes no space and never paints. */
+.ev-unit-lane {
+  position: absolute;
+  width: calc(
+    var(--ev-hang-width, var(--hang-lane)) - var(--ev-hang-gap, 10px)
+  );
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Phones have no hang lane (--hang-lane: 0), and a name wider than its
+   lane cannot hang without running into the label (data-lead, set by
+   UnitGlyph): either way the glyph leads the line. */
+.ev-unit[data-hang][data-lead] {
+  float: none;
+  width: auto;
+  margin: 0;
+  margin-inline-end: 6px;
+  text-align: start;
+}
+.ev-unit[data-hang][data-lead] .ev-unit-note {
+  display: inline;
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .ev-unit[data-hang] {
+    float: none;
+    width: auto;
+    margin: 0;
+    margin-inline-end: 6px;
+    text-align: start;
+  }
+  .ev-unit[data-hang] .ev-unit-note {
+    display: inline;
+  }
+}
+
+/* ---- 6. RankMark ------------------------------------------------------ */
+.ev-rank {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.ev-rank-label {
+  color: var(--text);
+  font-weight: 620;
+}
+.ev-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 1px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font: 520 12px/1.2 var(--sans);
+  white-space: nowrap;
+}
+/* A caution about the comparison, not about the model: neutral outline,
+   warning text, never red. */
+.ev-chip-conditions {
+  color: var(--warning);
+}
+.ev-rank[data-compact] {
+  gap: 3px 6px;
+}
+.ev-rank[data-compact] .ev-chip {
+  min-height: 18px;
+  padding: 0 6px;
+}
+
+/* ---- 7. CohortChart --------------------------------------------------- */
+/* One comparison: every model in one report and evaluation, best first, on
+   the scale the row it grew from used. Head and rows share one column
+   template (fixed and fractional tracks only), so every plot starts and
+   ends at the same x as the head's ticks. */
+.ev-cohort {
+  container: ev-cohort / inline-size;
+  min-width: 0;
+}
+.ev-cohort-head,
+.ev-cohort-row {
+  display: grid;
+  grid-template-columns:
+    [pos] 2.25rem [name] minmax(7.5rem, 13rem) [plot] minmax(0, 1fr)
+    [value] 6rem [end];
+  column-gap: 12px;
+  /* Room for the current row's outline, so it never touches the value. */
+  padding-inline-end: 8px;
+}
+.ev-cohort-head > .ev-head {
+  grid-column: plot;
+  --ev-ext-reach: 6px;
+}
+.ev-cohort-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ev-cohort-row {
+  --ev-row-pad-block: 4px;
+  position: relative;
+  align-items: center;
+  min-height: 32px;
+  padding-block: 4px;
+  border-top: 1px solid var(--line);
+}
+.ev-cohort-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.ev-cohort-pos {
+  grid-column: pos;
+  padding-inline-end: 4px;
+  color: var(--muted);
+  font: 600 12px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.ev-cohort-name {
+  grid-column: name;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.3;
+  /* Names are words, not figures: the body's tabular figures widen the
+     hyphen, so "GPT-5.6" would read "GPT - 5.6". Place and value keep them. */
+  font-variant-numeric: normal;
+  overflow-wrap: anywhere;
+}
+.ev-cohort-logo {
+  display: inline-flex;
+  flex: none;
+}
+/* A provider without artwork shows its initials; they stay on one line. */
+.ev-cohort-logo .text-identifier {
+  white-space: nowrap;
+}
+/* Names are often card links: give them a 24px target without changing
+   their line. */
+.ev-cohort-name .mc-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+.ev-cohort-plot {
+  grid-column: plot;
+  align-self: stretch;
+  display: grid;
+  min-width: 0;
+}
+.ev-cohort-value {
+  grid-column: value;
+  color: var(--text-strong);
+  font: 600 13px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+/* The current identity is the one amber thing in a cohort chart. */
+.ev-cohort-row[data-current] {
+  border-radius: 4px;
+  outline: 1.5px solid var(--accent);
+  outline-offset: -1.5px;
+}
+.ev-cohort-row[data-current] .ev-cohort-name {
+  color: var(--text-strong);
+  font-weight: 620;
+}
+/* The chart is about the current identity, so its bar must be the
+   strongest in both themes. In dark, the pastel provider ink already
+   outshines the grey peers. In light, the pastel darkening in section 1
+   would pull the neutral peers well past muted text (about 9:1) while the
+   current bar sat near 3.5:1, so the peers stood out and the model the
+   chart is about faded. Here the peers ease toward the ground instead
+   (3.65:1 on --bg, 3.49:1 on #eef0f4) and the current bar darkens a
+   further step (4.6:1 or more for every provider), which
+   .cache/ev-contrast.mjs checks. Only the tracks change: a peer's hollow
+   "no number" mark keeps its full ink. */
+[data-theme="light"] .ev-cohort-row:not([data-current]) .ev-track {
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 75%, var(--bg));
+}
+[data-theme="light"] .ev-cohort-row[data-current] .ev-track {
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 45%, #1c2029);
+}
+/* Peers without a number: hollow rows with their words, after the numbers
+   and outside the spine. No rank, no bar, never zero. */
+.ev-cohort-missing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+  font-variant-numeric: normal;
+}
+.ev-cohort-row[data-state] .ev-cohort-name {
+  color: var(--muted);
+}
+.ev-cohort-row[data-state][data-current] .ev-cohort-name {
+  color: var(--text-strong);
+}
+/* Narrow (a rail, a sheet, a phone): name and value share the first line,
+   the plot takes the second, still in the head's column. */
+@container ev-cohort (max-width: 27.99rem) {
+  .ev-cohort-head,
+  .ev-cohort-row {
+    grid-template-columns:
+      [pos] 2rem [name plot] minmax(0, 1fr)
+      [value] 5.5rem [end];
+    column-gap: 8px;
+  }
+  .ev-cohort-row {
+    row-gap: 2px;
+  }
+  .ev-cohort-pos {
+    grid-row: 1 / span 2;
+    align-self: start;
+    padding-top: 4px;
+  }
+  .ev-cohort-name {
+    grid-row: 1;
+  }
+  .ev-cohort-value {
+    grid-row: 1;
+  }
+  .ev-cohort-plot {
+    grid-row: 2;
+    grid-column: plot;
+    min-height: 16px;
+  }
+  /* Here each plot sits under its name, so a spine cannot run from row to
+     row without crossing the names (Law 2): every track keeps its own
+     ticks on the shared scale, and the head's extension lines stop at its
+     rule instead of reaching for a first plot they cannot meet. */
+  .ev-cohort-row .ev-spine[data-join-top] {
+    top: 0;
+    bottom: 0;
+  }
+  .ev-cohort-head {
+    --ev-ext-reach: 0px;
+  }
+}
