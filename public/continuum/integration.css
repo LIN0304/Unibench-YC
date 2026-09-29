@@ -8,6 +8,9 @@
 :where(:root[data-motion="reduced"]) * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 :where(:root[data-motion="reduced"]) .kinetic-letter { transform: none !important; }
 :where(:root[data-motion="reduced"]) .trace-path { stroke-dashoffset: 0 !important; }
+/* The hero's breathing glow loops forever, so a near-zero duration would still
+   leave it running; the switch stops it outright, as a system request does. */
+:where(:root[data-motion="reduced"]) .hero::before { animation: none !important; }
 :where(:root[data-motion="reduced"]) :is(.source-card, .workflow-node, .trace-node) { transform: none !important; opacity: 1 !important; }
 :where(:root[data-motion="reduced"]) .word { color: var(--fg) !important; }
 :where(:root[data-motion="reduced"]) .scan-row { animation: none !important; }
@@ -2789,8 +2792,9 @@ kbd,
 .pulse-enhanced #matrix tbody tr:nth-child(4) { animation-delay: 120ms; }
 .pulse-enhanced #matrix tbody tr:nth-child(5) { animation-delay: 160ms; }
 .pulse-enhanced #matrix tbody tr:nth-child(n + 6) { animation-delay: 200ms; }
-.pulse-enhanced[data-pj-motion="off"] :is(.hero::before, #comparison-chart .bar-fill, #comparison-chart .hist-rod, #matrix tbody tr),
-.pulse-enhanced[data-pj-motion="off"] .panel.pulse-enter * {
+.pulse-enhanced[data-pj-motion="off"] :is(#comparison-chart .bar-fill, #comparison-chart .hist-rod, #matrix tbody tr),
+.pulse-enhanced[data-pj-motion="off"] .panel.pulse-enter *,
+.pulse-enhanced[data-pj-motion="off"] .hero::before {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4416,6 +4420,17 @@ body.cinematic:not(.read-mode) .section-heading h2 {
    length. */
 .pulse-enhanced #comparison-chart :is(.bar-fill, .hist-rod) {
   transform: none;
+}
+/* The same holds for the report cards' share bars and the lineage trace: the
+   story revealed them with scroll progress (--card-reveal, --trace), so a
+   reader landing on Origins saw every share at 40%, and on Lineage a trace
+   that stopped a quarter of the way to the cell it claims to reach. Their
+   time-driven arrivals (pj-grow-x, pj-trace) are the only reveal now. */
+.pulse-enhanced .source-card .mini-track i {
+  transform: none;
+}
+.pulse-enhanced .trace-path {
+  stroke-dashoffset: 0;
 }
 /* Arriving at the chapter draws the chart again: bars from their baseline,
    in row order; histogram rods from the floor. */
