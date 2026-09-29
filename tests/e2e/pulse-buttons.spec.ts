@@ -291,7 +291,9 @@ test("all source cards and source selector options preserve exact report identit
 test("matrix paging and exact cells, all bar rows and all five distribution bins retain source evidence", async ({
   page,
 }, info) => {
-  test.setTimeout(120_000);
+  // It walks every matrix page, bar row and distribution bin: 108-114s on a
+  // quiet 4-CPU runner, so a 120s budget failed whenever the runner was busy.
+  test.setTimeout(180_000);
   const frame = await boot(page);
   await chapter(frame, 3, info);
   await choose(frame.locator("#report-select"), originalReport, info);
