@@ -1362,8 +1362,13 @@ function ProductApp() {
                 onClick={() => chooseDomain("unresolved")}
               >
                 <span
-                  className="legend-dot"
-                  style={{ background: "#909090" }}
+                  className="legend-dot ev-ink"
+                  style={
+                    {
+                      "--ev-ink": domainColor("unresolved"),
+                      background: "var(--ev-ink-drawn)",
+                    } as CSSProperties
+                  }
                 />
                 <span className="nav-label">Unresolved</span>
                 <span className="nav-count">

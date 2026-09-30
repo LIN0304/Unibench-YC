@@ -1691,7 +1691,9 @@ button.legend-item[aria-pressed="true"] {
 }
 .data-notice svg {
   margin-top: 1px;
-  color: var(--warning);
+  /* Not --warning: that sits in amber's hue family, which marks only the
+     current place, selection and primary action. */
+  color: var(--muted);
 }
 .data-notice strong {
   color: var(--text);

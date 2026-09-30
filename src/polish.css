@@ -330,8 +330,10 @@ html {
 .design-v2 .panel {
   transition: border-color var(--dur-base) ease;
 }
+/* A panel holding focus is neither the focused control nor a selection,
+   so it firms its rule in neutral ink rather than amber. */
 .design-v2 .panel:focus-within {
-  border-color: var(--accent-hairline);
+  border-color: var(--line-strong);
 }
 
 /* Table rows and list rows: a clear hover band. */
@@ -516,9 +518,14 @@ html {
    (<html data-motion="reduced">) are equivalent. Switching mid-page must
    not strand anything waiting to arrive. */
 @media (prefers-reduced-motion: reduce) {
-  .reveal-pending {
+  /* :root lifts this over motion.css's per-kind offsets (0,2,0), which
+     load later; otherwise a block still waiting when the setting turns on
+     mid-page stays invisible. */
+  .reveal-pending,
+  :root .reveal-pending[data-reveal] {
     opacity: 1;
     transform: none;
+    clip-path: none;
   }
   ::view-transition-old(root),
   ::view-transition-new(root) {
