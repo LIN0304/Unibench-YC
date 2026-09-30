@@ -620,6 +620,20 @@ function auditLib() {
     return pairs;
   }
 
+  // offsetWidth is rounded to a whole pixel, so the rendered/layout ratio
+  // reads a fraction below 1 for any untransformed box of fractional width
+  // (12px text in a 21.6px chip measured 11.7px). Only a box that is
+  // actually scaled, by itself or an ancestor, takes the ratio.
+  function scaledBox(el: Element) {
+    for (let n: Element | null = el; n; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.transform !== "none" || cs.scale !== "none") return true;
+      const zoom = parseFloat(cs.getPropertyValue("zoom") || "1");
+      if (Number.isFinite(zoom) && zoom !== 1) return true;
+    }
+    return false;
+  }
+
   function textFloor(rootSelector: string, min = 12) {
     const root = document.querySelector(rootSelector);
     if (!root) throw new Error(`textFloor: no element matches ${rootSelector}`);
@@ -639,7 +653,11 @@ function auditLib() {
       if (parent instanceof SVGGraphicsElement) {
         const m = parent.getScreenCTM();
         if (m) size = fontSize * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
-      } else if (parent instanceof HTMLElement && parent.offsetWidth > 0) {
+      } else if (
+        parent instanceof HTMLElement &&
+        parent.offsetWidth > 0 &&
+        scaledBox(parent)
+      ) {
         size =
           fontSize *
           (parent.getBoundingClientRect().width / parent.offsetWidth);

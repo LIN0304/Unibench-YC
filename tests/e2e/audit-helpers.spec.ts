@@ -191,7 +191,7 @@ test("overlaps intersects rectangles, so a halo that covers a dot's edge is caug
   );
 });
 
-test("the text floor measures rendered size, scaled SVG and transformed text included", async ({
+test("the text floor measures rendered size, scaled SVG and transformed text included, rounding excluded", async ({
   page,
 }) => {
   await fixture(
@@ -201,13 +201,16 @@ test("the text floor measures rendered size, scaled SVG and transformed text inc
       <p style="font-size: 14px">fine</p>
       <svg aria-hidden="true" width="100" height="20" viewBox="0 0 1000 200"><text x="0" y="100" font-size="40">scaled</text></svg>
       <div style="transform: scale(0.5); transform-origin: 0 0; font-size: 16px">halved</div>
+      <div style="scale: 0.5; transform-origin: 0 0"><span style="font-size: 16px">nested</span></div>
+      <span style="display: inline-block; width: 21.6px; font-size: 12px; white-space: nowrap">chip</span>
       <span class="sr-only" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); font-size: 8px">screen reader only</span>
     </div>`,
   );
   const small = await textFloor(page, "#root");
-  expect(small.map((s) => s.text).sort()).toEqual(["halved", "scaled", "tiny"]);
+  expect(small.map((s) => s.text).sort()).toEqual(["halved", "nested", "scaled", "tiny"]);
   expect(small.find((s) => s.text === "scaled")!.size).toBeCloseTo(4, 1);
   expect(small.find((s) => s.text === "halved")!.size).toBeCloseTo(8, 1);
+  expect(small.find((s) => s.text === "nested")!.size).toBeCloseTo(8, 1);
 });
 
 test("targets reports controls under 24×24 but not links inside a sentence", async ({
