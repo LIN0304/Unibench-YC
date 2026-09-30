@@ -131,7 +131,7 @@ describe("domain colours", () => {
   it("retunes multimodal to green and creation to orchid", () => {
     const byId = Object.fromEntries(colours);
     expect(byId.multimodal).toBe("#53bd7a");
-    expect(byId.creative).toBe("#f5befa");
+    expect(byId.creative).toBe("#e8a8ee");
   });
 
   for (const [id, value] of colours)

@@ -852,8 +852,9 @@ export const domains: OntologyDomain[] = [
     id: "creative",
     label: "Creation & design",
     shortLabel: "Creative",
-    // Orchid, not tan: tan sat in amber's hue family.
-    color: "#f5befa",
+    // Orchid, not tan: tan sat in amber's hue family. Deep enough to keep
+    // 3:1 where a light view mixes it with its own surface (the Overview key).
+    color: "#e8a8ee",
     description:
       "Generate and edit expressive or designed artifacts judged for adherence, craft, utility, and preference.",
     children: [

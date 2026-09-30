@@ -466,16 +466,37 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
     // into a block still waiting (Tab from above, a skip link, a script), the
     // block shows its final state this frame instead of fading in around
     // the ring, and any arrival still running on the way up ends now.
-    // Loops (a progress indicator while a fetch runs) have no end to jump
-    // to and keep running.
+    //
+    // Only entrances end early: CSS animations, never CSS transitions or
+    // Web Animations. Entrances are what fade the ring: every block's
+    // arrival here, and a component's own (feed rows fading up in order, a
+    // newly focused model's identity). The rest is motion the reader
+    // started or is watching, and it plays on: a FLIP glide (a compared
+    // column gliding into the gap its removed neighbour left, whose header
+    // cell would otherwise jump while its body cells glide; a row settling
+    // after a click) and a transition (a control's 110ms acknowledgement, a
+    // panel's focus-within border). Loops (a progress indicator while a
+    // fetch runs) have no end to jump to and keep running.
+    const isEntrance = (animation: Animation) =>
+      "animationName" in animation &&
+      animation.effect?.getComputedTiming().endTime !== Infinity;
+    // On the way up, only an entrance that fades ends: one that only moves
+    // or recolours (a ring settling outward on a finished command) leaves
+    // the ring visible and plays on.
+    const fades = (animation: Animation) => {
+      const effect = animation.effect as KeyframeEffect | null;
+      return (
+        typeof effect?.getKeyframes === "function" &&
+        effect.getKeyframes().some((frame) => "opacity" in frame)
+      );
+    };
     const finish = (animations: Animation[]) => {
       for (const animation of animations)
-        if (animation.effect?.getComputedTiming().endTime !== Infinity)
-          try {
-            animation.finish();
-          } catch {
-            /* A stopped animation (playback rate 0) has nothing to end. */
-          }
+        try {
+          animation.finish();
+        } catch {
+          /* A stopped animation (playback rate 0) has nothing to end. */
+        }
     };
     // A press focuses its control on pointerdown. Ending a rise then would
     // move the control before the pointer lifts, and the click would land
@@ -504,30 +525,44 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
       else release(target);
     };
     const release = (target: Element | null) => {
+      // An open dialog is a surface with its own entrance: a sheet rising
+      // from its edge, a modal fading up 8px. Opening one moves focus into
+      // it, so ending every arrival on the way up would end that entrance
+      // on its first frame. The release stays inside the dialog instead.
+      // Nothing above it can fade the ring anyway: a modal dialog is painted
+      // in the top layer, apart from the blocks it sits in.
+      const surface = target?.closest("dialog");
+      const boundary = surface?.open ? surface : null;
       // 1. Every pending ancestor shows its final state: no reveal-in, no
       //    fade, and its figures never grow later.
       for (
         let el = target?.closest<HTMLElement>(".reveal-pending") ?? null;
-        el;
+        el && (!boundary || boundary.contains(el));
         el = el.parentElement?.closest<HTMLElement>(".reveal-pending") ?? null
       ) {
         observer.unobserve(el);
         el.classList.remove("reveal-pending");
         el.dataset.revealed = "focus";
         el.dataset.grown = "";
-        // Children were paused on their first frame; they end at rest.
-        finish(el.getAnimations({ subtree: true }));
+        // Its charts were paused on their first frame (.reveal-pending *
+        // pauses CSS animations only); they end at rest.
+        finish(el.getAnimations({ subtree: true }).filter(isEntrance));
       }
-      // 2. Every arrival still running on the path to the root ends now,
+      // 2. Every fading entrance still running on the path to the root (or
+      //    up to the open dialog, never including its entrance) ends now,
       //    starting with the focused element's own (a cascade item the
       //    observer played a moment ago), so the ring is never on or inside
       //    a half-transparent block.
       for (
         let a: Element | null = target;
-        a && a !== root.parentElement;
+        a && a !== root.parentElement && a !== boundary;
         a = a.parentElement
       )
-        finish(a.getAnimations());
+        finish(
+          a
+            .getAnimations()
+            .filter((animation) => isEntrance(animation) && fades(animation)),
+        );
     };
     root.addEventListener("focusin", onFocus);
     root.addEventListener("pointerdown", press, true);

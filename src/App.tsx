@@ -801,11 +801,11 @@ function ProductApp() {
   useScrollReveal(mainElement, placeKey);
   useScrollEdgeFades(mainElement, placeKey);
   useScrollProgress(progressLine, pageHeader, placeKey);
-  // Each new place replays the entrance. It restarts by switching main's
-  // data-enter between two identical keyframes (polish.css): a new animation
-  // name starts over at the next style update. Removing and re-adding the
-  // class needed a forced reflow of the whole page, which on a Model Card
-  // was among the longest steps of the swap.
+  // Main still flips data-enter and carries view-enter on each new place,
+  // but no stylesheet rule matches either any more: the section cascade and
+  // title entrance they drove were deleted, and the view transition is now
+  // the one page arrival. The markers stay until a follow-up removes the
+  // effect.
   useEffect(() => {
     if (!mainElement) return;
     mainElement.dataset.enter = mainElement.dataset.enter === "a" ? "b" : "a";
