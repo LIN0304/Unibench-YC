@@ -1437,14 +1437,12 @@
   overflow: hidden;
   border: 1px solid var(--line);
 }
+/* The cover is evidence (a digest draws one mark per cell), so hover never
+   scales it: a zoom would crop cells at the frame. */
 .ov-post-art svg {
   display: block;
   width: 100%;
   height: 100%;
-  transition: transform 700ms var(--ease-out);
-}
-.ov-post:hover .ov-post-art svg {
-  transform: scale(1.04);
 }
 .ov-post-cat {
   display: inline-flex;

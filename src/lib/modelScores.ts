@@ -144,10 +144,14 @@ export const timelineMax = Math.max(
   ...validDates.map(dateNumber),
   dateNumber("2026-09-07"),
 );
+// Identity inks. None sits within the amber window (ΔE 12 and 30° of hue
+// of either theme's accent, in the dark ink or the light theme's mixed ink):
+// amber marks only the current place, selection and primary action. Frontier
+// Pulse keeps the same map in public/continuum/integration.js.
 export const providerColor = (provider: string) =>
   ({
     OpenAI: "#99eab5",
-    Anthropic: "#e9b19b",
+    Anthropic: "#fec7ba",
     Google: "#8ebaf3",
     DeepSeek: "#9aa8f5",
     "Moonshot AI": "#c2b0f2",
@@ -157,13 +161,13 @@ export const providerColor = (provider: string) =>
     Zhipu: "#c1d394",
     "Z.ai": "#c1d394",
     NVIDIA: "#b1d788",
-    Mistral: "#e8bf79",
-    "Mistral AI": "#e8bf79",
+    Mistral: "#f0d368",
+    "Mistral AI": "#f0d368",
     xAI: "#b4c0cd",
     SpaceXAI: "#b4c0cd",
     MiniMax: "#dfaaaa",
     "Thinking Machines Lab": "#abcfdb",
-    Xiaomi: "#e6b78c",
+    Xiaomi: "#c6a93b",
   })[provider] ||
   ["#a3b5d9", "#c3afd7", "#bdd09d", "#d5b7a0"][
     [...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4
