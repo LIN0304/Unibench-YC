@@ -104,6 +104,11 @@
     margin-bottom: auto;
   }
 }
+/* When the row cannot hold every plane's longest word, the claim gives up
+   width first, down to 9rem; the fr share takes only what is needed. */
+.pulse-enhanced .lineage .lineage-graph[data-pj-snug] {
+  --pj-lw-claim: minmax(9rem, 1.7fr);
+}
 /* When even the longest words cannot all fit (a narrow tablet with long
    names), the planes share the row evenly and a name breaks inside a word
    rather than push the chain off the page. The module sets this only then. */
@@ -219,6 +224,36 @@
   overflow-wrap: break-word;
   text-wrap: balance;
 }
+/* The spans the module puts inside a name or a kicker are text in the
+   name's own voice, not the reference's clipped 11px blocks. */
+.pulse-enhanced .lineage .lineage-graph > .trace-node > :is(#lineage-source, #lineage-model, #lineage-evaluation) span,
+.pulse-enhanced .lineage .lineage-graph > .trace-node > small > span {
+  display: inline;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: inherit;
+}
+/* A short hyphenated identity ("GPT-6") never breaks at its hyphen. */
+.pulse-enhanced .lineage .lineage-graph .pj-lw-whole {
+  white-space: nowrap;
+}
+/* A line that breaks at a seam inside a word ends with a hyphen. It is
+   drawn, not written: the name's text and its spoken name stay the same. */
+.pulse-enhanced .lineage .lineage-graph .pj-lw-syl[data-pj-hy]::after {
+  content: "\2010" / "";
+}
+/* A wrapped kicker puts its number on its own line and drops the
+   separator: "02" over "Configuration", never "02 ·" hanging. */
+.pulse-enhanced .lineage .lineage-graph > .trace-node > small[data-pj-wrap] > .pj-lw-kn {
+  display: block;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node > small[data-pj-wrap] > .pj-lw-ksep {
+  display: none;
+}
 /* With break chances inside a name, lines fill greedily: balancing would
    split "MiniMax" even where it fits whole. */
 .pulse-enhanced .lineage .lineage-graph[data-pj-soft] > .trace-node > :is(#lineage-source, #lineage-model, #lineage-evaluation) {
@@ -249,6 +284,7 @@
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
+  overflow-wrap: inherit;
 }
 .pulse-enhanced .lineage .trace-node .pj-lw-unit .ev-unit-name {
   display: inline-block;
@@ -279,8 +315,16 @@
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
-.pulse-enhanced .lineage .pj-lw-meta .pj-lw-seg {
+/* A date, a report number and a hash never break inside; words may. Too
+   narrow for one line, the record goes one segment to a line. */
+.pulse-enhanced .lineage .pj-lw-meta .pj-lw-keep {
   white-space: nowrap;
+}
+.pulse-enhanced .lineage .pj-lw-meta[data-pj-wrap] > .pj-lw-seg {
+  display: block;
+}
+.pulse-enhanced .lineage .pj-lw-meta[data-pj-wrap] > .pj-lw-sep {
+  display: none;
 }
 .pulse-enhanced .lineage .pj-lw-meta .pj-lw-n {
   color: var(--text);
@@ -367,6 +411,22 @@
   text-wrap: pretty;
   overflow-wrap: break-word;
 }
+/* A value printed with words ("46.5 Index score") needs the claim's width
+   at figure size: the rank goes under it, and spare height stays below the
+   conditions. */
+.pulse-enhanced .lineage .lineage-graph > .trace-node[data-trace="observation"][data-pj-worded] {
+  grid-template-rows: auto auto auto 1fr;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node[data-pj-worded] #lineage-value {
+  grid-column: 1 / -1;
+  overflow-wrap: break-word;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node[data-pj-worded] .pj-lw-rank {
+  grid-area: 3 / 1 / auto / -1;
+}
+.pulse-enhanced .lineage .lineage-graph > .trace-node[data-pj-worded] .pj-lw-cond {
+  grid-row: 4;
+}
 @container pj-claim (max-width: 17.5rem) {
   .pulse-enhanced .lineage .pj-lw-rank {
     grid-area: 3 / 1 / auto / -1;
@@ -378,27 +438,29 @@
 
 /* ---- The plane in hand: one outline, neutral until the reader chooses a
    cell; it follows an open trace and returns to the cell. ----------------- */
-.pulse-enhanced .lineage .pj-lw-ring {
-  position: absolute;
-  top: 0;
-  left: 0;
+/* Its own SVG over the planes (the joints' SVG sits under them). */
+.pulse-enhanced .lineage .lineage-graph > svg.pj-lw-rings {
   z-index: 2;
-  box-sizing: border-box;
-  width: var(--w, 0);
-  height: var(--h, 0);
-  translate: var(--x, 0) var(--y, 0);
-  border: 2px solid var(--text-strong);
-  pointer-events: none;
+}
+.pulse-enhanced .lineage .pj-lw-ring {
+  fill: none;
+  stroke: var(--text-strong);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+  transform-box: view-box;
+  transform-origin: 0 0;
+  translate: var(--x, 0px) var(--y, 0px);
+  scale: var(--sx, 0) var(--sy, 0);
 }
 body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
-  border-color: var(--accent);
+  stroke: var(--accent);
 }
 .pulse-enhanced[data-pj-motion="on"] .lineage .pj-lw-ring[data-pj-placed] {
   transition:
     translate var(--motion-continuity) var(--ease-standard),
-    width var(--motion-continuity) var(--ease-standard),
-    height var(--motion-continuity) var(--ease-standard),
-    border-color var(--motion-disclose) var(--ease-standard);
+    scale var(--motion-continuity) var(--ease-standard),
+    stroke var(--motion-disclose) var(--ease-standard);
 }
 
 /* ---- The footer rises into the room under the first three planes, beside
@@ -436,15 +498,25 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   white-space: nowrap;
 }
 
+/* ---- Large, tall windows: the planes take the band under the kicker
+   rather than leave it empty. Each grows with the window's height (never
+   below its content), its name at the top and its record at its foot, and
+   the footer rises beside the claim as before. --------------------------- */
+@media (min-width: 1280px) and (min-height: 860px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .lineage .lineage-graph > .trace-node {
+    min-height: clamp(0px, calc(44svh - 250px), 320px);
+  }
+}
+@media (min-width: 1600px) and (min-height: 860px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .lineage .lineage-graph {
+    --pj-lineage-pad: 20px;
+  }
+}
+
 /* ---- Laptops and tablets: the same row on a tighter rhythm. ------------- */
 @media (max-width: 1279px) {
   .pulse-enhanced .lineage .lineage-graph {
     --pj-lineage-pad: 14px;
-  }
-  /* A record may wrap at any space here, so a long "release date not
-     recorded" never sets a plane's width. */
-  .pulse-enhanced .lineage .pj-lw-meta .pj-lw-seg {
-    white-space: normal;
   }
 }
 @media (min-width: 761px) and (max-width: 1100px) {
@@ -558,7 +630,7 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   animation: pj-lw-joint var(--motion-continuity) var(--ease-standard) both;
   animation-delay: calc(280ms + var(--pj-k, 0) * 60ms);
 }
-.pulse-enhanced[data-pj-motion="on"] .panel.lineage.pulse-enter .lineage-graph > .pj-lw-ring {
+.pulse-enhanced[data-pj-motion="on"] .panel.lineage.pulse-enter .lineage-graph > .pj-lw-rings {
   animation: pj-lw-fade var(--motion-disclose) var(--ease-standard) 340ms both;
 }
 .pulse-enhanced[data-pj-motion="on"] .panel.lineage.pulse-enter > .lineage-footer {
@@ -634,8 +706,13 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   font: 500 13px/1.5 var(--code-font);
   font-variant-numeric: tabular-nums;
 }
-#tool-content:has(> .pj-lw-chain) .detail-grid dd.pj-lw-missing {
+#tool-content:has(> .pj-lw-chain) .detail-grid dd.pj-lw-missing,
+#tool-content:has(> .pj-lw-chain) .detail-grid dd .pj-lw-algo {
   color: var(--muted);
+}
+#tool-content:has(> .pj-lw-chain) .detail-grid dd .pj-lw-n {
+  font: 500 13px/1.5 var(--code-font);
+  font-variant-numeric: tabular-nums;
 }
 /* The report's address is a link on its own line, so it keeps a full
    24px target rather than the exemption of a link inside running text. */
@@ -802,6 +879,10 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
 .pulse-enhanced .workflow #workflow-graph {
   --pj-wf-axis: x;
   --pj-verifier-drop: 112px;
+  /* The lane's rule sits this far under the tallest contract label, and
+     the verifier this far under the rule; the module reads both. */
+  --pj-lane-gap: 12px;
+  --pj-lane-step: 22px;
   --pj-verifier-indent: 0px;
   display: grid;
   /* Equal columns and no gap: the contract lane is one unbroken rule, the
@@ -827,7 +908,8 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   height: auto;
   min-height: 72px;
   margin: 0;
-  padding: 18px clamp(0px, calc(1.6vw - 12px), 16px) 0 0;
+  /* 4px at the start, so the focus ring (2px out) clears the label. */
+  padding: 18px clamp(0px, calc(1.6vw - 12px), 16px) 0 4px;
   border: 0;
   border-top: 2px solid var(--pj-wf-rule);
   border-radius: 0;
@@ -1031,7 +1113,7 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   white-space: nowrap;
 }
 /* Each attempt at the gate keeps its line: try 1 is never erased. They hang
-   beside the verifier, next to the joint back to Commit that they explain. */
+   beside the verifier in its own lane (the module puts them before it). */
 .pulse-enhanced .workflow #workflow-graph .pj-lw-tries {
   position: absolute;
   top: 18px;
@@ -1051,9 +1133,8 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   letter-spacing: 0;
   text-transform: none;
 }
-/* Where there is no room to the right, the attempts hang to the left of
-   the verifier, in the empty stretch of its lane, their rules pointing at
-   it. */
+/* Before the verifier, in the empty stretch of its lane, their rules
+   pointing at it. */
 .pulse-enhanced .workflow #workflow-graph .pj-lw-tries[data-pj-side="left"] {
   left: auto;
   right: calc(100% + 14px);
@@ -1214,6 +1295,30 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
 .pulse-enhanced[data-pj-motion="on"] .workflow .workflow-details[data-pj-placed] .pj-lw-plane {
   transition: translate var(--motion-continuity) var(--ease-standard);
 }
+/* A window too short to stack them: the stage plane and the run's trace sit
+   side by side under the track, their top rules on one line, so the trace's
+   first line arrives clear of the transport. The plane stands at the
+   track's start. The module sets this only where the stack would not fit. */
+.pulse-enhanced .workflow .workflow-details[data-pj-pack] {
+  display: grid;
+  grid-template-columns: minmax(15rem, 22rem) minmax(15rem, 1fr);
+  align-items: start;
+  align-content: start;
+  column-gap: clamp(24px, 3vw, 40px);
+}
+.pulse-enhanced .workflow .workflow-details[data-pj-pack] > .pj-lw-plane {
+  width: auto;
+  translate: none;
+}
+.pulse-enhanced .workflow .workflow-details[data-pj-pack] > .event-console {
+  min-width: 0;
+}
+/* Beside the plane the trace is narrower: its lines take narrower columns,
+   so a whole run still ends above the transport. */
+.pulse-enhanced .workflow .workflow-details[data-pj-pack] .event-console ol {
+  column-width: 13rem;
+  column-gap: 28px;
+}
 .pulse-enhanced .workflow .pj-lw-plane .micro {
   display: block;
   color: var(--muted);
@@ -1285,6 +1390,8 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
 }
 .pulse-enhanced .workflow .event-console li {
   break-inside: avoid;
+  /* A line too long for its column breaks evenly, not "try 2" alone. */
+  text-wrap: balance;
   border-bottom: 1px solid var(--line);
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -1359,8 +1466,32 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
 /* Laptop heights: the same picture, a tighter rhythm, so the trace's first
    lines stay above the transport. */
 @media (min-width: 761px) and (max-height: 820px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .workflow .workflow-controls {
+    margin-top: 14px;
+  }
   .pulse-enhanced .workflow #workflow-graph {
     margin-top: clamp(16px, 2.6svh, 24px);
+  }
+  /* The plane's label and the stage's name share one line, so the run's
+     trace starts a line higher and stays clear of the transport. */
+  .pulse-enhanced .workflow .pj-lw-plane {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 12px;
+  }
+  .pulse-enhanced .workflow .pj-lw-plane > * {
+    grid-column: 1 / -1;
+  }
+  .pulse-enhanced .workflow .pj-lw-plane > .micro {
+    grid-column: 1;
+  }
+  .pulse-enhanced .workflow .pj-lw-plane > #workflow-title {
+    grid-column: 2;
+    margin: 0;
+  }
+  .pulse-enhanced .workflow .pj-lw-plane > #workflow-description {
+    margin-top: 4px;
   }
   .pulse-enhanced .workflow #workflow-graph > .workflow-node {
     min-height: 64px;
@@ -1377,6 +1508,23 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   }
   .pulse-enhanced .workflow #workflow-title {
     font-size: 17px;
+  }
+}
+
+/* A very short window (a small laptop at 640-680px): the lane closes up a
+   little more, so the stage plane stays mostly clear of the transport. */
+@media (min-width: 761px) and (max-height: 680px) {
+  .pulse-enhanced .workflow #workflow-graph {
+    --pj-lane-gap: 8px;
+    --pj-lane-step: 16px;
+    margin-top: 14px;
+  }
+  .pulse-enhanced .workflow #workflow-graph > .workflow-node {
+    min-height: 56px;
+    padding-top: 12px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .workflow .workflow-controls {
+    margin-top: 10px;
   }
 }
 

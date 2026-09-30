@@ -32,10 +32,12 @@
     const stage = Object.fromEntries(planes.map((plane) => [plane.dataset.trace, plane]));
     for (const [k, plane] of planes.entries()) {
       plane.style.setProperty("--pj-k", k);
-      // "01 · Source": the chapter's numbering, not a path.
+      // "01 · Source": the chapter's numbering, not a path. Where a narrow
+      // plane has to wrap it, the number takes its own line and the
+      // separator goes, rather than hang at a line's end ("02 ·").
       const small = $(":scope > small", plane);
       const parts = small?.textContent.split("/").map((part) => part.trim());
-      if (parts?.length === 2) small.textContent = `${parts[0]} · ${cap(parts[1])}`;
+      if (parts?.length === 2) small.replaceChildren(make("span", "pj-lw-kn", parts[0]), make("span", "pj-lw-ksep", " · "), make("span", "pj-lw-kw", cap(parts[1])));
       $(":scope > i", plane)?.setAttribute("aria-hidden", "true");
     }
     for (const block of [$(".lineage-title", lineage), chain, $(".lineage-footer", lineage)]) block?.setAttribute("data-pj-quiet", "");
@@ -57,15 +59,22 @@
     const sourceMeta = foot("lineage-source");
     const modelMeta = foot("lineage-model");
     const evaluationMeta = foot("lineage-evaluation");
-    // Segments break only at their separators.
+    // A record reads "[01] · 1 Jun 2026 · sha 3f0c…" on one line. A date, a
+    // report number and a hash never break inside; where the plane is too
+    // narrow for the line, the record goes one segment to a line and the
+    // separators go (refresh measures it).
     const segments = (meta, parts) => {
       meta.replaceChildren();
       parts.filter(Boolean).forEach((part, i) => {
-        if (i) meta.append(" · ");
+        if (i) meta.append(make("span", "pj-lw-sep", " · "));
         const piece = typeof part === "string" ? make("span", "", part) : part;
         piece.classList.add("pj-lw-seg");
         meta.append(piece);
       });
+    };
+    const keep = (el) => {
+      el.classList.add("pj-lw-keep");
+      return el;
     };
 
     // Plane 4, the claim: the unit hung beside the value, the rank inside the
@@ -102,10 +111,20 @@
     });
 
     // One outline marks the plane in hand: the original cell, or the plane
-    // whose trace is open.
-    const ring = own(make("i", "pj-lw-ring"));
-    ring.setAttribute("aria-hidden", "true");
-    chain.append(ring);
+    // whose trace is open. It is a unit square in an SVG of its own, placed
+    // and sized by translate and scale (never width or height), with a
+    // stroke that does not scale: it glides between planes of different
+    // sizes and its line stays 2px all the way.
+    const SVG = "http://www.w3.org/2000/svg";
+    const rings = own(document.createElementNS(SVG, "svg"));
+    rings.setAttribute("class", "pj-lw-rings");
+    rings.setAttribute("aria-hidden", "true");
+    const ring = document.createElementNS(SVG, "rect");
+    ring.setAttribute("class", "pj-lw-ring");
+    ring.setAttribute("width", "1");
+    ring.setAttribute("height", "1");
+    rings.append(ring);
+    chain.append(rings);
 
     const spokenUnit = (unit, direction) =>
       `${unit === "%" ? "percent" : unit}, ${direction === "lower" ? "lower" : "higher"} is better`;
@@ -120,7 +139,7 @@
       drawn = key;
       // Plane 1: "[01] · 1 Jun 2026 · sha 3f0c…" from the report's own record.
       if (source) {
-        const date = make("time", "", fmtDate(source.publishedAt));
+        const date = keep(make("time", "", fmtDate(source.publishedAt)));
         if (source.publishedAt) date.dateTime = source.publishedAt;
         const sha = make("span", "pj-lw-sha");
         if (source.sha256) {
@@ -129,13 +148,21 @@
           seen.setAttribute("aria-hidden", "true");
           sha.append(seen, make("span", "sr-only", `capture hash beginning ${source.sha256.slice(0, 4)}`));
           sha.title = `SHA-256 ${source.sha256}`;
+          keep(sha);
         } else sha.textContent = "no capture hash";
-        segments(sourceMeta, [make("span", "pj-lw-n", `[${ordinal(source.id)}]`), date, sha]);
+        segments(sourceMeta, [keep(make("span", "pj-lw-n", `[${ordinal(source.id)}]`)), date, sha]);
       } else segments(sourceMeta, []);
       // Plane 2: who made the configuration and when it was released. The
       // registry's own record only; nothing flows back from the cell.
       const model = o && index.maps.models.get(o.modelId);
-      segments(modelMeta, model ? [model.provider || "Provider not recorded", model.releasedAt ? `released ${fmtDate(model.releasedAt)}` : "release date not recorded"] : []);
+      let released = "release date not recorded";
+      if (model?.releasedAt) {
+        released = make("span", "", "released ");
+        const when = keep(make("time", "", fmtDate(model.releasedAt)));
+        when.dateTime = model.releasedAt;
+        released.append(when);
+      }
+      segments(modelMeta, model ? [model.provider || "Provider not recorded", released] : []);
       // Plane 3: the unit and direction in words.
       const evaluation = o && index.maps.benchmarks.get(o.benchmarkId);
       segments(evaluationMeta, evaluation ? [evaluation.unit, evaluation.direction === "lower" ? "lower is better" : "higher is better"] : []);
@@ -146,6 +173,9 @@
       const benchmark = o && index.maps.benchmarks.get(o.benchmarkId);
       const kind = o && cohort ? cohort.cellState(o) : o ? (Number.isFinite(o.value) ? "numeric" : "not-reported") : "none";
       claim.dataset.pjState = kind;
+      // A number printed with words ("46.5 Index score") takes the claim's
+      // width at figure size; its rank goes under it rather than beside.
+      claim.toggleAttribute("data-pj-worded", kind === "numeric" && /[A-Za-z]/.test(value?.textContent || ""));
       let spoken = "";
       if (!o) {
         rank.append(make("span", "", "No recovered observation in this report"));
@@ -160,13 +190,23 @@
         const entry = cohort.competitionRank(o, peers, benchmark, nameOf);
         glyph.append(make("span", "ev-unit-name", benchmark.unit), " ", make("span", "ev-unit-arrow", benchmark.direction === "lower" ? "↓" : "↑"));
         if (benchmark.direction === "lower") glyph.append(make("span", "ev-unit-note", " lower is better"));
-        spoken = spokenUnit(benchmark.unit, benchmark.direction);
+        spoken = `${spokenUnit(benchmark.unit, benchmark.direction)}. `;
         if (entry && entry.rankable) {
-          const label = make("span", "ev-rank-label", entry.label);
-          if (entry.tied) label.setAttribute("aria-hidden", "true");
-          rank.append(label, ` in [${ordinal(o.sourceId)}]`);
-          if (entry.tied) rank.append(make("span", "sr-only", `tied, ${entry.position} of ${entry.cohortSize} in report ${ordinal(o.sourceId)}`));
-          if (entry.cohortNonnumeric > 0) rank.append(make("span", "ev-rank-without", `· ${entry.cohortNonnumeric} without a number`));
+          // The eye reads "=2 of 7 in [06] · 1 without a number"; a listener
+          // hears the same facts once, in order and in words.
+          const report = ordinal(o.sourceId);
+          const seen = make("span", "pj-lw-rank-seen");
+          seen.setAttribute("aria-hidden", "true");
+          seen.append(make("span", "ev-rank-label", entry.label), ` in [${report}]`);
+          rank.append(seen);
+          spoken += `${entry.tied ? "Tied, " : ""}${entry.position} of ${entry.cohortSize} in report ${report}`;
+          if (entry.cohortNonnumeric > 0) {
+            const without = make("span", "ev-rank-without", `· ${entry.cohortNonnumeric} without a number`);
+            without.setAttribute("aria-hidden", "true");
+            rank.append(without);
+            spoken += `, ${entry.cohortNonnumeric} without a number`;
+          }
+          spoken += ".";
           if (entry.conditionsNote) {
             const chip = make("span", "ev-chip ev-chip-conditions", "Conditions differ");
             chip.title = entry.conditionsNote;
@@ -177,7 +217,7 @@
           rank.append(make("span", "ev-rank-label", "Only result in this report"));
         }
       }
-      if (spoken) rank.prepend(make("span", "sr-only", `${spoken}. `));
+      if (spoken) rank.prepend(make("span", "sr-only", `${spoken} `));
       glyph.hidden = !spoken;
       breakable(conditions, o?.conditions || "");
       conditions.hidden = !o?.conditions;
@@ -234,43 +274,189 @@
       lineage.dataset.pjChain = row ? "row" : "stack";
     }
 
-    // A plane keeps its longest word whole while the row can hold every
-    // plane's. When it cannot (a narrow tablet, long names), a name may
-    // break at its own seams first: "Banker·Tool·Bench", "Qwen·3.8-·Max".
-    // Only when even that overflows do the planes share the row evenly and
-    // a word break anywhere. Measured from the plain names each time, so
-    // the choice never feeds on itself.
+    // Names are identities: a plane keeps each word of its name whole, and a
+    // short hyphenated name ("GPT-6", "o3-pro") never breaks at its hyphen.
+    // When the row cannot hold every plane's longest word (a narrow tablet,
+    // long names), a long name may break at its own seams first,
+    // "Banker·Tool·Bench" or "GLM-5.3-·Flash", and a line that ends at a seam
+    // inside a word ends with a hyphen, drawn by CSS so the name's text never
+    // changes. If that is not enough the claim gives up a little width (down
+    // to 9rem), and only then does a word break anywhere. Measured from the
+    // plain names each time, so the choice never feeds on itself.
     const names = ["#lineage-source", "#lineage-model", "#lineage-evaluation"].map((id) => $(id)).filter(Boolean);
-    const SEAMS = /(?<=[a-z])(?=[A-Z])|(?<=[-/])(?=\S)|(?<=[A-Za-z])(?=\d)/;
+    const SEAMS = /(?<=[a-z]{3})(?=[A-Z][a-z]{2})|(?<=[A-Za-z0-9]{2}[-/])(?=[A-Za-z0-9]{3})/;
+    const WHOLE = /^\S{2,9}$/;
     let softened = false;
+    // The name's DOM for its text: whole short hyphenated words, and <wbr>
+    // break chances at the seams when soft. Spans and <wbr> add no text.
+    function shapeName(name, soft) {
+      const text = name.textContent;
+      if (name.dataset.pjShape === `${soft}` && name.firstElementChild) return;
+      let shaped = false;
+      const nodes = [];
+      for (const token of text.split(/(\s+)/)) {
+        if (!token) continue;
+        const joined = /[-/]/.test(token);
+        if (/\s/.test(token) || (!joined && !soft)) {
+          nodes.push(token);
+          continue;
+        }
+        if (joined && WHOLE.test(token)) {
+          nodes.push(own(make("span", "pj-lw-whole", token)));
+          shaped = true;
+          continue;
+        }
+        const parts = soft ? token.split(SEAMS) : [token];
+        if (parts.length < 2) {
+          nodes.push(token);
+          continue;
+        }
+        shaped = true;
+        parts.forEach((part, i) => {
+          if (i) nodes.push(own(make("wbr")));
+          const piece = own(make("span", "pj-lw-syl", part));
+          // A seam after a hyphen or a slash already shows where it broke.
+          if (i < parts.length - 1 && !/[-/]$/.test(part)) piece.dataset.pjSeam = "";
+          nodes.push(piece);
+        });
+      }
+      name.dataset.pjShape = `${soft}`;
+      if (shaped) name.replaceChildren(...nodes);
+      else if (name.firstElementChild) name.textContent = text;
+    }
     function soften(on) {
       softened = on;
       chain.toggleAttribute("data-pj-soft", on);
+      for (const name of names) shapeName(name, on);
+    }
+    // A seam where the line actually broke takes its hyphen. Adding one can
+    // move a later break, so the marks are checked once more.
+    function hyphenate() {
       for (const name of names) {
-        const soft = name.querySelector("wbr");
-        if (!on) {
-          if (soft) name.textContent = name.textContent;
-          continue;
-        }
-        if (soft) continue;
-        // <wbr> adds a break chance and no text: the name reads the same.
-        const parts = name.textContent.split(SEAMS);
-        if (parts.length < 2) continue;
-        name.replaceChildren();
-        parts.forEach((part, i) => {
-          if (i) name.append(own(make("wbr")));
-          name.append(part);
-        });
+        const seams = $$(".pj-lw-syl[data-pj-seam]", name);
+        for (const piece of seams) piece.removeAttribute("data-pj-hy");
+        if (!softened || !seams.length) continue;
+        const broken = (piece) => {
+          const next = piece.nextElementSibling?.nextElementSibling;
+          const a = [...piece.getClientRects()].pop(), b = next?.getClientRects()[0];
+          return Boolean(a && b && b.top > a.top + 2);
+        };
+        for (const piece of seams) piece.toggleAttribute("data-pj-hy", broken(piece));
+        for (const piece of seams) if (piece.hasAttribute("data-pj-hy") && !broken(piece)) piece.removeAttribute("data-pj-hy");
       }
     }
     function fitChain() {
       chain.removeAttribute("data-pj-tight");
+      chain.removeAttribute("data-pj-snug");
       soften(false);
-      if (lineage.dataset.pjChain !== "row") return;
-      const over = () => chain.scrollWidth > chain.clientWidth + 1;
-      if (!over()) return;
-      soften(true);
-      if (over()) chain.setAttribute("data-pj-tight", "");
+      if (lineage.dataset.pjChain === "row") {
+        const over = () => chain.scrollWidth > chain.clientWidth + 1;
+        const room = () => lineage.scrollHeight - lineage.clientHeight;
+        const tight = () => {
+          chain.removeAttribute("data-pj-snug");
+          chain.setAttribute("data-pj-tight", "");
+        };
+        if (over()) soften(true);
+        if (over()) {
+          // A narrower claim is worth it only if it spares a broken word,
+          // and does not push the chapter past the transport when breaking
+          // the word would have kept it on one screen.
+          chain.setAttribute("data-pj-snug", "");
+          if (over()) tight();
+          else if (room() > 2) {
+            tight();
+            cutWords();
+            hyphenate();
+            if (room() > 2) {
+              chain.removeAttribute("data-pj-tight");
+              chain.setAttribute("data-pj-snug", "");
+              soften(false);
+              soften(true);
+            }
+          }
+        }
+      }
+      cutWords();
+      hyphenate();
+    }
+    // A word that must break anywhere breaks near where the browser would,
+    // but at a syllable-like seam (a vowel before a consonant, or two
+    // consonants that are not one sound), with a hyphen drawn after it:
+    // "compari-son", "bench-mark", never "comparis|on". The name's text is
+    // unchanged; only spans and a <wbr> go in.
+    const VOWEL = /[aeiouy]/i;
+    const ONE_SOUND = /^(ch|ck|gh|ng|ph|qu|sh|th|wh|wr)$/i;
+    function bareBreak(name) {
+      const walker = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
+      let prev = null;
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (let i = 0; i < node.length; i++) {
+          const ch = node.data[i];
+          if (/\s/.test(ch)) {
+            prev = null;
+            continue;
+          }
+          const range = document.createRange();
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          const rect = range.getClientRects()[0];
+          if (!rect) continue;
+          // Inside one text node a new line mid-word is a bare break; one
+          // between nodes is a seam's or a cut's, which carry their own.
+          if (prev && prev.node === node && rect.top > prev.top + 4 && !/[-/]/.test(prev.ch)) return { node, index: i };
+          prev = { node, ch, top: rect.top };
+        }
+      }
+      return null;
+    }
+    function cutWords() {
+      if (!chain.hasAttribute("data-pj-tight")) return;
+      for (const name of names) {
+        for (let guard = 0; guard < 6; guard++) {
+          const cut = bareBreak(name);
+          if (!cut) break;
+          const { node, index } = cut;
+          const text = node.data;
+          let start = index;
+          while (start > 0 && /\S/.test(text[start - 1])) start--;
+          let end = index;
+          while (end < text.length && /\S/.test(text[end])) end++;
+          const word = text.slice(start, end), k = index - start;
+          let at = Math.max(1, k - 1), best = -1;
+          for (let p = k - 1; p >= k - 3; p--) {
+            if (p < 3 || word.length - p < 2) continue;
+            const a = word[p - 1], b = word[p];
+            if (!/[a-z]/i.test(a) || !/[a-z]/i.test(b)) continue;
+            const score = VOWEL.test(a) && !VOWEL.test(b) ? 2 : !VOWEL.test(a) && !VOWEL.test(b) && !ONE_SOUND.test(a + b) ? 1 : 0;
+            if (score > best) {
+              best = score;
+              at = p;
+            }
+          }
+          // The left part is a seam like any other: hyphenate() keeps its
+          // hyphen only while the line really breaks there.
+          const left = own(make("span", "pj-lw-syl", word.slice(0, at)));
+          left.dataset.pjSeam = "";
+          left.dataset.pjHy = "";
+          const rest = own(make("span", "pj-lw-syl", text.slice(start + at)));
+          node.data = text.slice(0, start);
+          node.after(left, own(make("wbr")), rest);
+        }
+      }
+    }
+    // "02 · Configuration" and a plane's record go one part to a line, with
+    // no separators, where the plane is too narrow for them on one.
+    const oneLine = (el) => {
+      const style = getComputedStyle(el);
+      const line = px(style.lineHeight) || 16;
+      return el.getBoundingClientRect().height - px(style.paddingTop) - px(style.paddingBottom) < line * 1.5;
+    };
+    function stackWraps() {
+      for (const el of [...planes.map((plane) => $(":scope > small", plane)), sourceMeta, modelMeta, evaluationMeta]) {
+        if (!el || !el.firstElementChild) continue;
+        el.removeAttribute("data-pj-wrap");
+        if (lineage.dataset.pjChain === "row" && !oneLine(el)) el.setAttribute("data-pj-wrap", "");
+      }
     }
 
     // The footer rises into the room the claim leaves under the first three
@@ -289,14 +475,36 @@
       lineage.style.setProperty("--pj-lw-foot", `${Math.floor(edge)}px`);
     }
 
-    // Joints: the Model Card's L, from one plane's edge across the seam into
-    // the next one's corner. In a row the L turns on its side.
-    const box = (plane) => ({
-      l: plane.offsetLeft,
-      t: plane.offsetTop,
-      r: plane.offsetLeft + plane.offsetWidth,
-      b: plane.offsetTop + plane.offsetHeight,
-    });
+    // Joints. Stacked (phones), each is the Model Card's own L: down the gap
+    // from one plane, then along the next one's corner. In a row the planes
+    // stand side by side, and an L laid along the next plane's edge would
+    // read as the frame of a plane hidden behind it; so the joint leaves one
+    // plane at its kicker, turns down the 12px step in the middle of the
+    // seam, and enters the next plane at its kicker. It touches no frame
+    // but the two it joins, and its drop is the depth itself.
+    // A plane's box in the chain's coordinates, to the sub-pixel: the row
+    // puts planes at fractional x, and an outline or a joint built from
+    // rounded offsets would miss a frame by a pixel. A plane still arriving
+    // (translated) is read from its offsets, and read again once it lands.
+    const arriving = (plane) => (plane.getAnimations?.() || []).filter((a) => a.playState !== "finished");
+    const box = (plane) => {
+      if (arriving(plane).length) {
+        return { l: plane.offsetLeft, t: plane.offsetTop, r: plane.offsetLeft + plane.offsetWidth, b: plane.offsetTop + plane.offsetHeight };
+      }
+      // Edges rounded as the browser snaps a frame to the pixel grid, then
+      // put back in the SVGs' own coordinates (both SVGs fill the chain).
+      const o = rings.getBoundingClientRect(), r = plane.getBoundingClientRect();
+      return { l: Math.round(r.left) - o.left, t: Math.round(r.top) - o.top, r: Math.round(r.right) - o.left, b: Math.round(r.bottom) - o.top };
+    };
+    // The centre of the first line of a plane's kicker ("01 · Source", which
+    // may wrap on a narrow plane), in the chain's coordinates; half-pixel, so
+    // a 1px hairline lands on one row of pixels.
+    const kickerY = (plane) => {
+      const small = $(":scope > small", plane);
+      const line = small ? px(getComputedStyle(small).lineHeight) || 16 : 16;
+      const y = plane.offsetTop + plane.clientTop + (small ? small.offsetTop : 16) + line / 2;
+      return Math.round(y) + 0.5;
+    };
     function drawJoints() {
       if (!svg || !chain.clientWidth) return;
       svg.setAttribute("viewBox", `0 0 ${chain.clientWidth} ${chain.clientHeight}`);
@@ -306,7 +514,9 @@
       joints.forEach((path, k) => {
         const p = boxes[k], n = boxes[k + 1];
         if (!n) return path.setAttribute("d", "");
-        path.setAttribute("d", row ? `M${p.r} ${n.t - 6}H${n.l}V${n.t + 6}` : `M${n.l - 6} ${p.b}V${n.t}H${n.l + 6}`);
+        if (!row) return path.setAttribute("d", `M${n.l - 5.5} ${p.b}V${n.t - 0.5}H${n.l + 6}`);
+        const mid = Math.round((p.r + n.l) / 2) + 0.5;
+        path.setAttribute("d", `M${p.r} ${kickerY(planes[k])}H${mid}V${kickerY(planes[k + 1])}H${n.l}`);
       });
     }
 
@@ -323,10 +533,13 @@
     function placeRing() {
       const plane = stage[inHand()];
       const b = box(plane);
-      ring.style.setProperty("--x", `${b.l}px`);
-      ring.style.setProperty("--y", `${b.t}px`);
-      ring.style.setProperty("--w", `${b.r - b.l}px`);
-      ring.style.setProperty("--h", `${b.b - b.t}px`);
+      // The 2px line is centred on the square's edge, so the square sits
+      // 1px inside the plane: the line covers the plane's frame and one
+      // pixel within, as a 2px border would.
+      ring.style.setProperty("--x", `${b.l + 1}px`);
+      ring.style.setProperty("--y", `${b.t + 1}px`);
+      ring.style.setProperty("--sx", `${Math.max(0, b.r - b.l - 2)}`);
+      ring.style.setProperty("--sy", `${Math.max(0, b.b - b.t - 2)}`);
       ring.dataset.at = plane.dataset.trace;
       // The first placement never travels.
       if (!ringAt) requestAnimationFrame(() => ring.setAttribute("data-pj-placed", ""));
@@ -368,12 +581,22 @@
     function refresh() {
       layoutChain();
       fitChain();
+      stackWraps();
       hangGlyph();
       levelGlyph();
       drawJoints();
       placeRing();
       riseFooter();
       markMore();
+      // Placed from offsets while the planes step in; exact once they land.
+      const moving = planes.flatMap(arriving);
+      if (moving.length) {
+        Promise.all(moving.map((a) => a.finished.catch(() => null))).then(() => {
+          if (!shown()) return;
+          drawJoints();
+          placeRing();
+        });
+      }
       if (current().act === 5) {
         const y = anchorY();
         if (y !== anchored && (y === null || anchored === null || Math.abs(y - anchored) > 0.5)) {
@@ -391,10 +614,14 @@
     // cell changes the chain.
     watch("#lineage-graph", () => {
       const changed = renderChain();
-      // The story rewrites each name's text on every render; its break
-      // chances go back in before the frame paints.
-      if (softened) soften(true);
+      // The story rewrites each name's text on every render; its whole words
+      // and break chances go back in before the frame paints.
+      for (const name of names) shapeName(name, softened);
       if (changed && shown()) refresh();
+      else if (softened && shown()) {
+        cutWords();
+        hyphenate();
+      }
     }, { now: false });
     if ("ResizeObserver" in window) {
       const sizes = new ResizeObserver(() => {
@@ -413,7 +640,7 @@
       source: {
         id: "Report identity", name: "Name", url: "Address", publishedAt: "Published", retrievedAt: "Retrieved",
         kind: "Kind of report", notes: "Notes", status: "Capture status", rawPath: "Raw capture",
-        sha256: "Capture hash (SHA-256)", observationCount: "Cells", numericObservationCount: "Numeric cells",
+        sha256: "Capture hash", observationCount: "Cells", numericObservationCount: "Numeric cells",
       },
       model: { id: "Registry identity", name: "Name", provider: "Provider", releasedAt: "Release date" },
       evaluation: { id: "Evaluation identity", name: "Name", unit: "Unit", direction: "Direction", domain: "Domain", protocol: "Protocol" },
@@ -434,8 +661,11 @@
       if (stageName === "observation" && key === "value" && !Number.isFinite(record.value)) {
         return cohort ? cohort.cellStateLabel(cohort.cellState(record), record.displayValue) : "Not reported";
       }
-      // An undated report is "Undated", as everywhere else on the page.
-      if (raw === null || raw === undefined || raw === "") return key === "publishedAt" ? "Undated" : "Not recorded";
+      // An undated report is "Undated", as everywhere else on the page, and so
+      // is a cell it printed: the cell's date is its report's.
+      if (raw === null || raw === undefined || raw === "") {
+        return key === "publishedAt" || (stageName === "observation" && key === "date") ? "Undated" : "Not recorded";
+      }
       if (DATES.has(key)) return fmtDate(raw);
       if (key === "retrievedAt") {
         const when = new Date(raw);
@@ -502,22 +732,38 @@
       if (grid && record) {
         const keys = KEYS[at] || {};
         const rows = [...grid.children];
+        // A cell whose printed text is exactly its number says it once.
+        const once = at === "observation" && Number.isFinite(record.value) && String(record.displayValue ?? "").trim() === String(record.value);
+        const drop = [];
         for (let i = 0; i + 1 < rows.length; i += 2) {
           const dt = rows[i], dd = rows[i + 1];
           const key = dt.textContent.trim();
-          dt.textContent = keys[key] || words(key);
+          if (once && key === "displayValue") {
+            drop.push(dt, dd);
+            continue;
+          }
+          dt.textContent = once && key === "value" ? "Value, as printed" : keys[key] || words(key);
           const raw = Object.prototype.hasOwnProperty.call(record, key) ? record[key] : dd.textContent;
           const text = valueFor(at, key, raw, record);
-          if (key === "url" && /^https?:\/\//.test(String(raw))) {
+          if (key === "sha256" && raw) {
+            // The algorithm leads the hash, quietly, instead of lengthening the key.
+            dd.replaceChildren(make("span", "pj-lw-algo", "SHA-256 "), String(raw));
+          } else if (key === "url" && /^https?:\/\//.test(String(raw))) {
             const link = make("a", "", String(raw));
             link.href = String(raw);
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             dd.replaceChildren(link);
-          } else if (dd.textContent !== text) dd.textContent = text;
-          if (/^(sha256|id|rawPath|modelId|benchmarkId|sourceId)$/.test(key)) dd.classList.add("pj-lw-code");
+          } else if (dd.textContent !== text) {
+            // A report number ("[01]") keeps the page's mono voice for it.
+            dd.replaceChildren(...text.split(/(\[\d+\])/).filter(Boolean).map((part) => (/^\[\d+\]$/.test(part) ? make("span", "pj-lw-n", part) : part)));
+          }
+          // Identifiers read as code; the cell's configuration, evaluation and
+          // report are printed by name, so they read as words.
+          if (/^(sha256|id|rawPath)$/.test(key)) dd.classList.add("pj-lw-code");
           if (text === "Not recorded" || text === "Undated") dd.classList.add("pj-lw-missing");
         }
+        for (const row of drop) row.remove();
       }
     }
     watch("#tool-content", rewriteTrace, { now: false });
@@ -663,18 +909,20 @@
         graph.style.removeProperty("--pj-lane-y");
       } else {
         const labels = Math.max(...nodes.filter((_, i) => i !== 4).map((node) => node.offsetTop + node.offsetHeight));
-        const lane = Math.ceil(labels + 12);
+        const lane = Math.ceil(labels + (readVar(graph, "--pj-lane-gap") || 12));
         graph.style.setProperty("--pj-lane-y", `${lane}px`);
-        graph.style.setProperty("--pj-verifier-drop", `${Math.ceil(lane + 22 - nodes[0].offsetTop)}px`);
+        graph.style.setProperty("--pj-verifier-drop", `${Math.ceil(lane + (readVar(graph, "--pj-lane-step") || 22) - nodes[0].offsetTop)}px`);
         // The lane's label ends just before the verifier it names.
         graph.style.setProperty("--pj-lane-label-x", `${Math.max(0, nodes[4].offsetLeft - 12)}px`);
       }
-      // The attempts hang to the right of the verifier where the lane has
-      // room for them, and to its left where it does not.
+      // The attempts hang in the verifier's own lane, in the empty stretch
+      // before it, their rules pointing at it: to its right they would sit
+      // under Commit's column and read as Commit's status. Only a lane too
+      // short for them puts them on the right.
       const tries = $(":scope > .pj-lw-tries", nodes[4]);
       if (tries) {
-        const room = graph.clientWidth - (nodes[4].offsetLeft + nodes[4].offsetWidth) - 14;
-        if (!vertical && tries.offsetWidth > room) tries.dataset.pjSide = "left";
+        const before = nodes[4].offsetLeft - 14;
+        if (!vertical && (tries.offsetWidth <= before || before >= graph.clientWidth - (nodes[4].offsetLeft + nodes[4].offsetWidth) - 14)) tries.dataset.pjSide = "left";
         else delete tries.dataset.pjSide;
       }
       const first = at(nodes[0]), last = at(nodes[5]);
@@ -704,13 +952,38 @@
       } else if (graph.dataset.pjRing !== "jump") graph.dataset.pjRing = "on";
     }
 
+    // A window too short to hold the stage plane and the run's trace one
+    // under the other would arrive with the trace's first line (the pinned
+    // "No simulated steps yet.") under the transport. There the two sit side
+    // by side, the plane at the track's start. Measured from the stacked
+    // layout, and only on arrival or a resize, so reading another stage
+    // never moves the trace.
+    const trace = details ? $(".event-console", details) : null;
+    const within = (el, ancestor) => {
+      let y = 0;
+      for (let node = el; node && node !== ancestor; node = node.offsetParent) y += node.offsetTop;
+      return y;
+    };
+    function pack() {
+      if (!details || !responsibility || !trace) return;
+      details.removeAttribute("data-pj-pack");
+      const vertical = getComputedStyle(graph).getPropertyValue("--pj-wf-axis").trim() === "y";
+      if (vertical || document.body.classList.contains("read-mode") || !/auto|scroll/.test(getComputedStyle(workflow).overflowY)) return;
+      const line = $("#run-events > li", trace) || trace;
+      // The fold is where the chapter's own foot padding (the transport's
+      // room) begins; a line of margin keeps the idle line off its edge.
+      const fold = workflow.clientHeight - px(getComputedStyle(workflow).paddingBottom);
+      if (within(line, workflow) + line.offsetHeight > fold - 24) details.setAttribute("data-pj-pack", "");
+    }
+
     // The responsibility being read hangs as a plane under its own tick.
     function placePlane(nodes = $$(":scope > .workflow-node", graph)) {
       if (!responsibility || !details) return;
       const active = nodes.find((node) => node.classList.contains("active")) || nodes[0];
       if (!active) return;
       const vertical = getComputedStyle(graph).getPropertyValue("--pj-wf-axis").trim() === "y";
-      if (vertical) {
+      // Packed beside the trace, the plane stands at the track's start.
+      if (vertical || details.hasAttribute("data-pj-pack")) {
         details.style.setProperty("--pj-plane-x", "0px");
         return;
       }
@@ -740,17 +1013,27 @@
       graph.toggleAttribute("data-pj-playing", /pause/i.test($("#run-play").textContent) && run.status === "running");
     }, { now: false });
     watch("#run-events", recase, { now: false });
-    if ("ResizeObserver" in window) new ResizeObserver(() => {
+    // Everything that depends on the window's size, in the order it reads.
+    function fit() {
       if (!visible()) return;
-      place();
-      placePlane();
       disclose();
-    }).observe(graph);
-    document.fonts?.ready.then(() => {
-      if (!visible()) return;
       place();
+      const packed = details?.hasAttribute("data-pj-pack");
+      pack();
       placePlane();
+      // Packing changes how much the chapter has to scroll: the owners of
+      // its edge fade and of the horizon re-read it as they do on a scroll.
+      if (details && packed !== details.hasAttribute("data-pj-pack")) workflow.dispatchEvent(new Event("scroll"));
+    }
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(graph);
+    // A window can grow or shrink in height alone, which the graph never
+    // notices; the fold moves with it.
+    let resizing = 0;
+    addEventListener("resize", () => {
+      cancelAnimationFrame(resizing);
+      resizing = requestAnimationFrame(fit);
     });
+    document.fonts?.ready.then(fit);
 
     // The horizon is the stage track (spec §3.6).
     kit.anchor(6, () => {
@@ -761,10 +1044,7 @@
       return graph.getBoundingClientRect().top + first.offsetTop + readVar(first, "--pj-glyph-y");
     });
     on("arrive", ({ panel }) => {
-      if (panel !== workflow) return;
-      place();
-      placePlane();
-      disclose();
+      if (panel === workflow) fit();
     }, { replay: true });
   }
 
