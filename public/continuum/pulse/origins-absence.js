@@ -1332,7 +1332,14 @@
     const k = parseFloat(getComputedStyle(missingSeg).scale);
     const scale = Number.isFinite(k) ? k : 1;
     if (scale < 0.05) {
-      Promise.all(missingSeg.getAnimations().map((a) => a.finished.catch(() => {}))).then(drawKinds);
+      // A hidden segment (the phone hides the split) runs no animation: its
+      // backwards fill only holds the first frame, so there is nothing to
+      // wait for and nothing to draw until the layout pass shows it again.
+      // Waiting on an empty list would call back at once, forever.
+      if (!missingSeg.getClientRects().length) return;
+      const running = missingSeg.getAnimations();
+      if (running.length) Promise.all(running.map((a) => a.finished.catch(() => {}))).then(drawKinds);
+      else requestAnimationFrame(drawKinds);
       return;
     }
     const W = missingSeg.getBoundingClientRect().width / scale;
