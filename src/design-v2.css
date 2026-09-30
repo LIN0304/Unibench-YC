@@ -434,6 +434,11 @@ body {
 .design-v2 .segmented-control button.active {
   background: var(--surface-strong);
   color: var(--text);
+}
+/* The lift yields to the focus ring: this rule outranks polish.css's global
+   ring, so a focused pressed segment would otherwise show no ring at all. */
+.design-v2 .segmented-control button[aria-pressed="true"]:not(:focus-visible),
+.design-v2 .segmented-control button.active:not(:focus-visible) {
   box-shadow: 0 1px 3px #0002;
 }
 .design-v2 .map-panel {
