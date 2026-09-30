@@ -60,7 +60,9 @@
   --positive-soft: #e5f5ec;
   --warning: #8a5a00;
   --warning-soft: #fbf1dc;
-  --negative: #b42318;
+  /* Crimson, not brick: #b42318 sat within ΔE 8 and 22° of this theme's
+     accents, so error ink read as amber. 6.1:1 on the page, 5.8:1 on bands. */
+  --negative: #b4194a;
   --map-label-bg: #f4f5f8;
   --shadow: 0 1px 2px #0d101712, 0 16px 40px -20px #0d101729;
 }
