@@ -832,10 +832,11 @@ input[type="checkbox"] {
   font-size: 12px;
   color: var(--muted);
   border-radius: 3px;
+  /* Not box-shadow: it draws the focus ring, which must appear and leave
+     at once rather than fade (as for buttons in polish.css). */
   transition:
     background var(--duration),
-    color var(--duration),
-    box-shadow var(--duration);
+    color var(--duration);
 }
 .segmented-control button:hover {
   color: var(--text);
