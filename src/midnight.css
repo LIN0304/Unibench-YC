@@ -471,6 +471,16 @@ samp {
     align-items: flex-start;
     flex-direction: column;
   }
+  /* The title block's flex-basis (340px in design-v2, 100% below 760px) is
+     a width meant for the row, where it decides when the actions wrap. In
+     this column a basis is a height instead, and 340px left a band of empty
+     space between a 70px title and its action. Resetting it here, where the
+     direction turns, keeps the block as tall as its title and description.
+     The selector matches design-v2's so this later sheet wins at equal
+     weight. */
+  .design-v2 .page-header > div:first-child {
+    flex-basis: auto;
+  }
 }
 @media (max-width: 700px) {
   .design-v2 .topbar {
