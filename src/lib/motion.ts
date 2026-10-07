@@ -166,6 +166,9 @@ export function motionMs(token: string, fallback: number): number {
   return parseFloat(motionToken(token, fallback + "ms"));
 }
 
+/** One replay tick for every replay: strata and the timeline step one report per 700ms. */
+export const REPLAY_STEP_MS = 700;
+
 /* ---- View transitions ------------------------------------------------- */
 type TransitionDocument = Document & {
   startViewTransition?: (update: () => void) => {
