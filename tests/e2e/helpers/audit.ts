@@ -6,7 +6,10 @@
  *   toSrgb / parseColour  any CSS Color 4 string → sRGB through a 1×1 canvas
  *   amberScan             the amber rule (I-10), pseudo-elements included
  *   amberPixels           near-amber pixels in an element screenshot
- *   contrastOf            contrast against the background actually behind
+ *   contrastOf            contrast against the background actually behind;
+ *                         part "background" measures a mark drawn with its
+ *                         own background (a legend dot, a bar) against what
+ *                         its ancestors paint, settled
  *   overlaps              rectangle intersections of marks and text (I-8)
  *   textFloor             rendered text below 12px (I-11)
  *   targets               interactive elements under 24×24 (I-11)
@@ -20,6 +23,17 @@
  * judged at the element it comes from; a colour an element sets itself is
  * judged at that element, so a child of a selected row is never excused by
  * its row. `tests/e2e/audit-helpers.spec.ts` plants each regression.
+ *
+ * Settled (contrastOf's "background" part): a transition or finite animation
+ * on the mark or an ancestor that can change the reading is waited out (up
+ * to 3 s), so a hover band or theme swap in flight is not read halfway. That
+ * is one moving a background colour, opacity, visibility or display, the
+ * colour a currentColor mark follows, color-scheme, or a custom property;
+ * every CSS animation counts, because Chromium leaves custom properties out
+ * of its keyframes. An endless one (a pulse) never settles: it is lifted off
+ * for the one synchronous read and put straight back, so the mark is
+ * measured as the still picture reduced motion shows and the page never
+ * sees a frame of it.
  */
 import type { Locator, Page } from "@playwright/test";
 
@@ -36,6 +50,9 @@ export type AmberOffender = {
   /** Where an inherited colour comes from, when that is not the element. */
   origin?: string;
 };
+
+/** What contrastOf measures: the element's ink, or the mark its own box draws. */
+export type ContrastPart = "text" | "fill" | "stroke" | "border" | "background";
 
 export type ContrastItem = {
   path: string;
@@ -392,7 +409,11 @@ function auditLib() {
 
   /* Contrast: the element's layers painted as the browser composites them
      (backgrounds under content, each group faded by its own opacity), over
-     the white canvas. Flat colours only; background images are not read. */
+     the white canvas. Flat colours only; background images are not read.
+     Ink (text, fill, stroke, border) is drawn over the element's own
+     background, so that background is part of what is behind it. A mark
+     drawn by its own background (a legend dot, a count bar) is that
+     background, so what is behind it starts at its parent. */
   type Premultiplied = { r: number; g: number; b: number; a: number };
   const pm = (c: Colour): Premultiplied => ({
     r: (c.r / 255) * c.a,
@@ -412,7 +433,7 @@ function auditLib() {
     b: p.b * k,
     a: p.a * k,
   });
-  function paint(el: Element, fg: Colour | null): Colour {
+  function paint(el: Element | null, fg: Colour | null): Colour {
     let layer: Premultiplied = fg ? pm(fg) : { r: 0, g: 0, b: 0, a: 0 };
     for (let n: Element | null = el; n; n = n.parentElement) {
       const cs = getComputedStyle(n);
@@ -433,44 +454,130 @@ function auditLib() {
   const hex = (c: Colour) =>
     `#${[c.r, c.g, c.b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
 
+  /* Settling, for marks drawn by their own background. Only motion that can
+     change the reading matters: what paint() and visible() read (a box's
+     background colour, opacity, visibility and display) and what feeds a
+     background colour (color through currentColor, color-scheme through
+     light-dark(), a custom property through var()). The element and every
+     ancestor are looked at, because a band fading behind a dot, or a row's
+     colour easing under a currentColor dot, is as much a half-drawn picture
+     as the dot itself. */
+  const PAINTED =
+    /^(?:background(?:-color)?|opacity|visibility|display|color|color-scheme|--.+)$/;
+  const cssName = (p: string) =>
+    p.startsWith("--") ? p : p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  function movesPaint(a: Animation) {
+    if (a.playState !== "running" || !(a.effect instanceof KeyframeEffect))
+      return false;
+    // A transition moves one property and names it.
+    if (a instanceof CSSTransition) return PAINTED.test(a.transitionProperty);
+    // Chromium leaves custom properties out of a CSS animation's keyframes,
+    // even beside the properties it does list, so a pulse of a var() that
+    // feeds a background reads as no paint at all. What a CSS animation
+    // lists can never rule it out.
+    if (a instanceof CSSAnimation) return true;
+    // A script animation lists exactly the keyframes it was given.
+    return a.effect
+      .getKeyframes()
+      .some((k) => Object.keys(k).some((p) => PAINTED.test(cssName(p))));
+  }
+  const ends = (a: Animation) =>
+    Number.isFinite(Number(a.effect?.getComputedTiming().endTime));
+  function lineage(selector: string) {
+    const nodes = new Set<Element>();
+    for (const el of document.querySelectorAll(selector))
+      for (let n: Element | null = el; n && !nodes.has(n); n = n.parentElement)
+        nodes.add(n);
+    return [...nodes];
+  }
+  const moving = (nodes: Element[]) =>
+    nodes.flatMap((n) => n.getAnimations()).filter(movesPaint);
+
+  /** Waits out every transition or finite animation that is still moving
+      what the matches and their ancestors paint, for at most `budget` ms. */
+  async function settle(selector: string, budget = 3000) {
+    const deadline = performance.now() + budget;
+    for (;;) {
+      const left = deadline - performance.now();
+      // Re-read each round: a finished transition can hand over to another.
+      const finite = moving(lineage(selector)).filter(ends);
+      if (!finite.length || left <= 0) return;
+      let timer = 0;
+      await Promise.race([
+        // A cancelled animation rejects `finished`; it has stopped all the same.
+        Promise.all(finite.map((a) => a.finished.catch(() => undefined))),
+        new Promise((resolve) => (timer = window.setTimeout(resolve, left))),
+      ]);
+      clearTimeout(timer);
+    }
+  }
+
+  /* Whatever still moves after settle() (an endless pulse, or one that
+     outlasted the budget) is lifted off its element for one synchronous read
+     and put back before the page can draw a frame: the animation keeps its
+     time and its CSS ownership, and no transition starts. */
+  function withoutMotion<T>(nodes: Element[], read: () => T): T {
+    const lifted: [KeyframeEffect, Element][] = [];
+    for (const a of moving(nodes)) {
+      const effect = a.effect as KeyframeEffect;
+      if (!effect.target) continue;
+      lifted.push([effect, effect.target]);
+      effect.target = null;
+    }
+    try {
+      return read();
+    } finally {
+      for (const [effect, target] of lifted) effect.target = target;
+    }
+  }
+
   function contrastOf(
     selector: string,
-    part: "text" | "fill" | "stroke" | "border",
+    part: "text" | "fill" | "stroke" | "border" | "background",
   ) {
     const items: { path: string; ratio: number; fg: string; bg: string }[] = [];
-    for (const el of document.querySelectorAll(selector)) {
-      if (!visible(el)) continue;
-      const cs = getComputedStyle(el);
-      let value = cs.color;
-      let alpha = 1;
-      if (part === "fill") {
-        value = cs.fill;
-        alpha = parseFloat(cs.fillOpacity);
-      } else if (part === "stroke") {
-        value = cs.stroke;
-        alpha = parseFloat(cs.strokeOpacity);
-      } else if (part === "border") {
-        const side = ["top", "right", "bottom", "left"].find(
-          (s) => parseFloat(cs.getPropertyValue(`border-${s}-width`)) > 0,
-        );
-        value = side
-          ? cs.getPropertyValue(`border-${side}-color`)
-          : "transparent";
+    const measure = () => {
+      for (const el of document.querySelectorAll(selector)) {
+        if (!visible(el)) continue;
+        const cs = getComputedStyle(el);
+        let value = cs.color;
+        let alpha = 1;
+        if (part === "fill") {
+          value = cs.fill;
+          alpha = parseFloat(cs.fillOpacity);
+        } else if (part === "stroke") {
+          value = cs.stroke;
+          alpha = parseFloat(cs.strokeOpacity);
+        } else if (part === "border") {
+          const side = ["top", "right", "bottom", "left"].find(
+            (s) => parseFloat(cs.getPropertyValue(`border-${s}-width`)) > 0,
+          );
+          value = side
+            ? cs.getPropertyValue(`border-${side}-color`)
+            : "transparent";
+        } else if (part === "background") value = cs.backgroundColor;
+        const fg = parseColour(value);
+        if (!fg) continue;
+        // Ink sits on the element's own background; a background mark is
+        // that background, over whatever its ancestors paint (see paint()).
+        const own = part === "background";
+        const drawn = own
+          ? paint(el, null)
+          : paint(el, {
+              ...fg,
+              a: fg.a * (Number.isFinite(alpha) ? alpha : 1),
+            });
+        const behind = paint(own ? el.parentElement : el, null);
+        items.push({
+          path: pathOf(el),
+          ratio: Math.round(ratio(drawn, behind) * 100) / 100,
+          fg: hex(drawn),
+          bg: hex(behind),
+        });
       }
-      const fg = parseColour(value);
-      if (!fg) continue;
-      const drawn = paint(el, {
-        ...fg,
-        a: fg.a * (Number.isFinite(alpha) ? alpha : 1),
-      });
-      const behind = paint(el, null);
-      items.push({
-        path: pathOf(el),
-        ratio: Math.round(ratio(drawn, behind) * 100) / 100,
-        fg: hex(drawn),
-        bg: hex(behind),
-      });
-    }
+    };
+    if (part === "background") withoutMotion(lineage(selector), measure);
+    else measure();
     return {
       min: items.length ? Math.min(...items.map((i) => i.ratio)) : NaN,
       items,
@@ -859,6 +966,7 @@ function auditLib() {
     accents,
     amberScan,
     pngAmberPixels,
+    settle,
     contrastOf,
     overlaps,
     textFloor,
@@ -938,20 +1046,29 @@ export async function amberPixels(
  * Contrast of each matching element's drawn colour (text, SVG fill or
  * stroke, or its first drawn border) against what is painted behind it:
  * ancestor backgrounds composited through their alpha and opacity.
+ *
+ * `part: "background"` is for marks drawn with background-color (legend
+ * dots, distribution and count bars): the element's own background, through
+ * its alpha and opacity, against what its ancestors paint behind it (a dot in
+ * a tinted band is measured against the band). It reads the picture settled:
+ * transitions and finite animations on the mark or its ancestors are waited
+ * out, endless ones are set aside for the read (see the header). A mark with
+ * no background colour of its own (a gradient) reads as 1:1, as a border
+ * part with no drawn side does.
  */
 export async function contrastOf(
   page: Page,
   selector: string,
-  options: { part?: "text" | "fill" | "stroke" | "border" } = {},
+  options: { part?: ContrastPart } = {},
 ): Promise<{ min: number; items: ContrastItem[] }> {
   await lib(page);
   return page.evaluate(
-    ([selector, part]) =>
-      (window as AuditWindow).__unibenchAudit!.contrastOf(
-        selector,
-        part as "text" | "fill" | "stroke" | "border",
-      ),
-    [selector, options.part ?? "text"] as const,
+    async ([selector, part]) => {
+      const audit = (window as AuditWindow).__unibenchAudit!;
+      if (part === "background") await audit.settle(selector);
+      return audit.contrastOf(selector, part);
+    },
+    [selector, options.part ?? "text"] as [string, ContrastPart],
   );
 }
 

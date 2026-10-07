@@ -247,6 +247,340 @@ test("contrast is measured against what is painted behind, through alpha and opa
   );
 });
 
+// Legend dots, distribution bars and count bars are drawn with
+// background-color: the mark is the element's own background, and what is
+// behind it is what its ancestors paint.
+const MARKS = `<style>
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+</style>
+<div id="legend" style="color: #111111">
+  <span class="item"><i id="faint" class="dot" style="background: #b7b7b7"></i> faint</span>
+  <span class="item"><i id="firm" class="dot" style="background: #7f7f7f"></i> firm</span>
+</div>
+<div id="band" style="background: #1c2029; padding: 8px">
+  <i id="sunk" class="dot" style="background: #333333"></i>
+  <span id="chip" style="color: #777777; background: #ffffff">chip</span>
+</div>
+<i id="half" class="dot" style="background: rgba(0, 0, 0, 0.5)"></i>
+<i id="faded-dot" class="dot" style="background: #000000; opacity: 0.5"></i>
+<div id="wash" style="background: rgba(0, 0, 0, 0.75); padding: 8px">
+  <i id="glass" class="dot" style="background: rgba(255, 255, 255, 0.6)"></i>
+</div>
+<div id="tint-band" style="background: rgba(83, 189, 122, 0.25); padding: 8px">
+  <i id="tint" class="dot" style="background: rgba(28, 32, 41, 0.4)"></i>
+</div>`;
+const idOf = (path: string) => path.split("#").at(-1);
+
+test("a background mark: a 2:1 dot is reported and a 4:1 dot passes, each against the page", async ({
+  page,
+}) => {
+  await fixture(page, MARKS);
+  const dots = await contrastOf(page, "#legend .dot", { part: "background" });
+  expect(dots.items.map((i) => [idOf(i.path), i.fg, i.bg])).toEqual([
+    ["faint", "#b7b7b7", "#ffffff"],
+    ["firm", "#7f7f7f", "#ffffff"],
+  ]);
+  expect(dots.items[0].ratio).toBeCloseTo(2.01, 2);
+  expect(dots.items[1].ratio).toBeCloseTo(4, 2);
+  // Held to the 3:1 floor for marks, only the faint dot is an offender.
+  expect(
+    dots.items.filter((i) => i.ratio < 3).map((i) => idOf(i.path)),
+  ).toEqual(["faint"]);
+  expect(dots.min).toBeCloseTo(2.01, 2);
+});
+
+test("a background mark inside a tinted band is measured against the band, not the page", async ({
+  page,
+}) => {
+  await fixture(page, MARKS);
+  const sunk = await contrastOf(page, "#sunk", { part: "background" });
+  expect(sunk.items).toHaveLength(1);
+  expect(sunk.items[0].fg).toBe("#333333");
+  expect(sunk.items[0].bg).toBe("#1c2029");
+  // #333 on the band is 1.29:1; against the white page it would read 12.6:1.
+  expect(sunk.min).toBeCloseTo(1.29, 2);
+  // An element that is both: its box is a mark against the band.
+  const chip = await contrastOf(page, "#chip", { part: "background" });
+  expect(chip.items[0].bg).toBe("#1c2029");
+  expect(chip.min).toBeCloseTo(16.3, 1);
+});
+
+test("a translucent background mark is composited through its alpha, its opacity and a translucent band", async ({
+  page,
+}) => {
+  await fixture(page, MARKS);
+  // Black at 50% alpha over white is mid grey. Colours keep their alpha in
+  // 8 bits, as the browser paints them (0.5 is 128/255, so #7f7f7f); an
+  // opacity is applied as given (#808080). Both are about 4:1, not 21:1.
+  const half = await contrastOf(page, "#half", { part: "background" });
+  expect(half.items.map((i) => [i.fg, i.bg])).toEqual([["#7f7f7f", "#ffffff"]]);
+  expect(half.min).toBeCloseTo(4, 2);
+  const faded = await contrastOf(page, "#faded-dot", { part: "background" });
+  expect(faded.items.map((i) => [i.fg, i.bg])).toEqual([
+    ["#808080", "#ffffff"],
+  ]);
+  expect(faded.min).toBeCloseTo(3.98, 2);
+  // White at 60% over a 75% black wash over the page: #b3b3b3 on #404040.
+  const glass = await contrastOf(page, "#glass", { part: "background" });
+  expect(glass.items.map((i) => [i.fg, i.bg])).toEqual([
+    ["#b3b3b3", "#404040"],
+  ]);
+  expect(glass.min).toBeCloseTo(4.92, 2);
+  // A 40% ink dot in a 25% green tint: both composited, then compared.
+  const tint = await contrastOf(page, "#tint", { part: "background" });
+  expect(tint.items.map((i) => [i.fg, i.bg])).toEqual([["#8a9c95", "#d4eede"]]);
+  expect(tint.min).toBeCloseTo(2.36, 2);
+});
+
+test("text contrast is unchanged beside the background part", async ({
+  page,
+}) => {
+  await fixture(page, MARKS);
+  // Text is still ink over the element's own background: #777 on the
+  // chip's white, whatever band the chip sits in.
+  const chip = await contrastOf(page, "#chip");
+  expect(chip.items.map((i) => [i.fg, i.bg])).toEqual([["#777777", "#ffffff"]]);
+  expect(chip.min).toBeCloseTo(4.48, 2);
+  expect(await contrastOf(page, "#chip", { part: "text" })).toEqual(chip);
+  // Read as text, a dot's own background is what is behind its (inherited)
+  // ink: the reason a background mark needs its own part.
+  const asText = await contrastOf(page, "#faint");
+  expect(asText.items.map((i) => [i.fg, i.bg])).toEqual([
+    ["#111111", "#b7b7b7"],
+  ]);
+  const items = await contrastOf(page, "#legend .item");
+  expect(items.items.map((i) => [i.fg, i.bg])).toEqual([
+    ["#111111", "#ffffff"],
+    ["#111111", "#ffffff"],
+  ]);
+});
+
+test("a background mark is read settled: transitions and finite fades are waited out, an endless pulse is set aside and keeps running", async ({
+  page,
+}) => {
+  await fixture(
+    page,
+    `<style>
+      .dot { display: inline-block; width: 10px; height: 10px; }
+      #swap { background: #b7b7b7; transition: background-color 1500ms linear; }
+      #swap.firm { background: #7f7f7f; }
+      #fading.go { animation: to-half 1500ms linear forwards; }
+      @keyframes to-half { to { opacity: 0.5; } }
+      #band { background: #ffffff; padding: 8px; transition: background-color 1500ms linear; }
+      #band.dark { background: #1c2029; }
+      #pulse {
+        background: #7f7f7f;
+        animation: pulse 800ms linear infinite;
+        transition: background-color 300ms, opacity 300ms;
+      }
+      @keyframes pulse { 50% { background-color: #ffffff; opacity: 0.2; } }
+    </style>
+    <i id="swap" class="dot"></i>
+    <i id="fading" class="dot" style="background: #000000"></i>
+    <div id="band"><i id="sunk" class="dot" style="background: #333333"></i></div>
+    <i id="pulse" class="dot"></i>
+    <script>{
+      const pulse = document.getElementById("pulse");
+      window.pulseEvents = [];
+      for (const type of ["animationstart", "animationcancel", "animationend", "transitionrun", "transitioncancel"])
+        pulse.addEventListener(type, (e) => window.pulseEvents.push(type));
+    }</script>`,
+  );
+  // Let the pulse's own start event land, then start every change at once.
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+  const started = await page.evaluate(() => {
+    const w = window as unknown as {
+      pulseEvents: string[];
+      pulseAnimation: Animation;
+      startedAt: number;
+    };
+    w.pulseEvents.length = 0;
+    document.getElementById("swap")!.classList.add("firm");
+    document.getElementById("fading")!.classList.add("go");
+    document.getElementById("band")!.classList.add("dark");
+    const pulse = document.getElementById("pulse")!.getAnimations();
+    w.pulseAnimation = pulse[0];
+    w.startedAt = performance.now();
+    return {
+      moving: ["swap", "fading", "band"].map(
+        (id) => document.getElementById(id)!.getAnimations().length,
+      ),
+      pulse: pulse.length,
+      pulseTime: Number(pulse[0].currentTime),
+    };
+  });
+  expect(started.moving).toEqual([1, 1, 1]);
+  expect(started.pulse).toBe(1);
+
+  // Each linear change would read anywhere between its ends halfway through.
+  const swap = await contrastOf(page, "#swap", { part: "background" });
+  expect(swap.items[0].fg).toBe("#7f7f7f");
+  expect(swap.min).toBeCloseTo(4, 2);
+  const fading = await contrastOf(page, "#fading", { part: "background" });
+  expect(fading.items[0].fg).toBe("#808080");
+  expect(fading.min).toBeCloseTo(3.98, 2);
+  const sunk = await contrastOf(page, "#sunk", { part: "background" });
+  expect(sunk.items[0].bg).toBe("#1c2029");
+  expect(sunk.min).toBeCloseTo(1.29, 2);
+  // The endless pulse never settles: it is measured as the still picture.
+  const pulse = await contrastOf(page, "#pulse", { part: "background" });
+  expect(pulse.items.map((i) => [i.fg, i.bg])).toEqual([
+    ["#7f7f7f", "#ffffff"],
+  ]);
+  expect(pulse.min).toBeCloseTo(4, 2);
+
+  const after = await page.evaluate(async () => {
+    const w = window as unknown as {
+      pulseEvents: string[];
+      pulseAnimation: Animation;
+      startedAt: number;
+    };
+    // Animation events are dispatched on the next frames.
+    for (let i = 0; i < 3; i++)
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    const pulse = document.getElementById("pulse")!.getAnimations();
+    return {
+      elapsed: performance.now() - w.startedAt,
+      moving: ["swap", "fading", "band"].map(
+        (id) => document.getElementById(id)!.getAnimations().length,
+      ),
+      // The fade holds its end (fill: forwards), still attached.
+      fadingOpacity: getComputedStyle(document.getElementById("fading")!)
+        .opacity,
+      samePulse: pulse.length === 1 && pulse[0] === w.pulseAnimation,
+      pulseState: pulse[0]?.playState,
+      pulseTime: Number(pulse[0]?.currentTime),
+      pulseEvents: w.pulseEvents,
+    };
+  });
+  // The changes ran their full 1.5 s, and each read above was their end,
+  // never a point on the way: the waits were real.
+  expect(after.elapsed).toBeGreaterThanOrEqual(1500);
+  expect(after.moving).toEqual([0, 1, 0]);
+  expect(after.fadingOpacity).toBe("0.5");
+  // Lifting the pulse for the read neither restarted, cancelled nor
+  // transitioned it: the same animation runs on from where it was.
+  expect(after.samePulse).toBe(true);
+  expect(after.pulseState).toBe("running");
+  expect(after.pulseTime).toBeGreaterThan(started.pulseTime);
+  expect(after.pulseEvents).toEqual([]);
+});
+
+test("a background mark is settled through what feeds it: a currentColor dot's colour, a var() pulse, a mark on its way out", async ({
+  page,
+}) => {
+  await fixture(
+    page,
+    `<style>
+      @property --mark { syntax: "<color>"; inherits: true; initial-value: #7f7f7f; }
+      .dot { display: inline-block; width: 10px; height: 10px; }
+      /* currentColor marks follow color, set on the dot or eased on its row. */
+      #ink { background: currentColor; color: #b7b7b7; transition: color 1500ms linear; }
+      #row { color: #b7b7b7; transition: color 1500ms linear; }
+      #row .dot { background: currentColor; }
+      #ink.firm, #row.firm { color: #7f7f7f; }
+      /* Endless pulses of a registered colour that feeds the background.
+         Chromium lists no property for the first and only the transform
+         for the second: the custom property is left out of both. */
+      #var-dot { background: var(--mark); animation: var-pulse 800ms linear infinite; }
+      @keyframes var-pulse { 50% { --mark: #ffffff; } }
+      #var-row { animation: var-drift 800ms linear infinite; }
+      #var-row .dot { background: var(--mark); }
+      @keyframes var-drift { 50% { --mark: #ffffff; transform: translateX(1px); } }
+      /* Marks leaving through visibility or display stay drawn until the end. */
+      #leaving { background: #7f7f7f; transition: visibility 1500ms; }
+      #closing { background: #7f7f7f; transition: display 1500ms allow-discrete; }
+      #leaving.gone { visibility: hidden; }
+      #closing.gone { display: none; }
+    </style>
+    <i id="ink" class="dot"></i>
+    <div id="row"><i id="row-dot" class="dot"></i></div>
+    <i id="var-dot" class="dot"></i>
+    <div id="var-row"><i id="var-row-dot" class="dot"></i></div>
+    <i id="leaving" class="dot"></i>
+    <i id="closing" class="dot"></i>`,
+  );
+  // Each change starts on its own just before its read, so every read has
+  // to wait for its own change rather than ride on an earlier wait.
+  const change = async (ids: string[], cls: string, selector: string) => {
+    const started = await page.evaluate(
+      ([ids, cls]) => {
+        const els = ids.map((id) => document.getElementById(id)!);
+        for (const el of els) el.classList.add(cls);
+        return {
+          at: performance.now(),
+          moving: els.map((el) => el.getAnimations().length),
+        };
+      },
+      [ids, cls] as const,
+    );
+    expect(started.moving).toEqual(ids.map(() => 1));
+    const read = await contrastOf(page, selector, { part: "background" });
+    const waited = await page.evaluate(
+      (at) => performance.now() - at,
+      started.at,
+    );
+    return { read, waited };
+  };
+
+  // A colour easing from 2:1 to 4:1 would read anywhere between them.
+  for (const [id, selector] of [
+    ["ink", "#ink"],
+    ["row", "#row-dot"],
+  ]) {
+    const { read, waited } = await change([id], "firm", selector);
+    expect(read.items.map((i) => [i.fg, i.bg])).toEqual([
+      ["#7f7f7f", "#ffffff"],
+    ]);
+    expect(read.min).toBeCloseTo(4, 2);
+    expect(waited).toBeGreaterThanOrEqual(1500);
+  }
+
+  // A var() pulse is measured as the still picture on every read, whether
+  // it runs on the dot or on its row, and keeps running afterwards.
+  const pulses = await page.evaluate(() => {
+    const w = window as unknown as { varPulses: Animation[] };
+    w.varPulses = ["var-dot", "var-row"].map(
+      (id) => document.getElementById(id)!.getAnimations()[0],
+    );
+    return w.varPulses.filter(Boolean).length;
+  });
+  expect(pulses).toBe(2);
+  for (let round = 0; round < 3; round++) {
+    const read = await contrastOf(page, "#var-dot, #var-row-dot", {
+      part: "background",
+    });
+    expect(read.items.map((i) => [idOf(i.path), i.fg, i.bg])).toEqual([
+      ["var-dot", "#7f7f7f", "#ffffff"],
+      ["var-row-dot", "#7f7f7f", "#ffffff"],
+    ]);
+  }
+  const still = await page.evaluate(() => {
+    const w = window as unknown as { varPulses: Animation[] };
+    return ["var-dot", "var-row"].map((id, i) => {
+      const running = document.getElementById(id)!.getAnimations();
+      return [
+        running.length,
+        running[0] === w.varPulses[i],
+        running[0]?.playState,
+      ];
+    });
+  });
+  expect(still).toEqual([
+    [1, true, "running"],
+    [1, true, "running"],
+  ]);
+
+  // Halfway out, both marks are still drawn; settled, neither is there.
+  const leaving = await change(
+    ["leaving", "closing"],
+    "gone",
+    "#leaving, #closing",
+  );
+  expect(leaving.read.items).toEqual([]);
+  expect(leaving.waited).toBeGreaterThanOrEqual(1500);
+});
+
 test("the focus audit reports opacity, the ring and the sticky top bar", async ({
   page,
 }) => {
