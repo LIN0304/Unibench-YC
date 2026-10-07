@@ -776,8 +776,11 @@
     });
     // The outline follows the trace while its dialog is open and returns to
     // the cell when it closes.
-    watch("#dialog-kind", () => placeRing(), { now: false });
-    $("#tool-dialog")?.addEventListener("close", () => placeRing());
+    // The story rewrites #dialog-kind on every registry render, even while
+    // another chapter is on screen; placing the ring reads layout, so it waits
+    // for the chapter to be seen (its arrival places the ring anyway).
+    watch("#dialog-kind", () => shown() && placeRing(), { now: false });
+    $("#tool-dialog")?.addEventListener("close", () => shown() && placeRing());
   }
 
   /* ---- 06 Workflow ----------------------------------------------------- */
