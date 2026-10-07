@@ -301,6 +301,9 @@ html {
   box-shadow: none;
 }
 
+/* box-shadow is not eased here: it also draws the focus ring, which must
+   appear and leave at once (eased, a button kept its amber ring after
+   blur). Only the primary hover glow eases in, below. */
 .design-v2 .button,
 .design-v2 .command-button,
 .design-v2 .icon-button {
@@ -308,7 +311,6 @@ html {
     background-color var(--dur-fast) ease,
     border-color var(--dur-fast) ease,
     color var(--dur-fast) ease,
-    box-shadow var(--dur-base) ease,
     transform var(--dur-fast) var(--ease-out);
 }
 .design-v2 .button:active:not(:disabled),
@@ -317,6 +319,12 @@ html {
 }
 .design-v2 .button.primary:hover:not(:disabled),
 .strata-inspector .button.primary:hover {
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
   box-shadow: 0 6px 22px -6px var(--accent-glow);
 }
 .design-v2 .button svg {

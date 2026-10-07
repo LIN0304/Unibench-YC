@@ -1124,15 +1124,17 @@ function ProductApp() {
                       : view === "live"
                         ? "Local fetch"
                         : view === "frontier"
-                          ? releaseRegistry.verifiedAt.slice(0, 10)
+                          ? formatDay(releaseRegistry.verifiedAt.slice(0, 10))
                           : instrumentViews.includes(view)
-                            ? `Through ${[...scoreSources]
-                                .map((source) =>
-                                  source.retrievedAt.slice(0, 10),
-                                )
-                                .sort()
-                                .at(-1)}`
-                            : "Sep 6, 2026"}
+                            ? `Through ${formatDay(
+                                [...scoreSources]
+                                  .map((source) =>
+                                    source.retrievedAt.slice(0, 10),
+                                  )
+                                  .sort()
+                                  .at(-1),
+                              )}`
+                            : formatDay(String(atlas.stats.snapshot_date))}
               </strong>
             </span>
             <span className="topbar-divider" />
