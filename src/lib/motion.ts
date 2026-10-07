@@ -376,30 +376,97 @@ const SKIP = ".frontier-lab, .continuum-host";
 /** A block holding a slider only fades in, so a handle never moves under the pointer. */
 const STILL = 'input[type="range"], [role="slider"]';
 
+/*
+ * Views App keeps mounted while hidden (<div hidden> around the Agent
+ * monitor and Frontier lab) come back as the same elements. The reader saw
+ * everything in them on the first visit (arriving, or at once under reduced
+ * motion); a revisit shows the view as the reader left it, and nothing in
+ * it arrives again. A view is recorded here by its own root element (just
+ * inside the hidden wrapper) once the reader has been on it and left, so a
+ * view that is actually remounted brings new elements and its blocks still
+ * arrive. The value is true while the view is hidden: showing it again is a
+ * revisit. A view that unmounts is dropped on the next run.
+ */
+const keptViews = new Map<Element, boolean>();
+
+/**
+ * The root of the hidden view holding `el`, or null while it is shown. The
+ * outermost hidden ancestor is App's wrapper; a component's own hidden tab
+ * panel inside the view is not the view.
+ */
+function hiddenViewOf(el: Element, root: Element) {
+  let view: Element | null = null;
+  for (
+    let child = el, a = el.parentElement;
+    a && a !== root;
+    child = a, a = a.parentElement
+  )
+    if (a.hasAttribute("hidden")) view = child;
+  return view;
+}
+
+/** True when `el` belongs to a view the reader has already been on and left. */
+function inKeptView(el: Element, root: Element) {
+  for (let a: Element | null = el; a && a !== root; a = a.parentElement)
+    if (keptViews.has(a)) return true;
+  return false;
+}
+
 /**
  * Plays the choreography for a view. Blocks already on screen play their
  * motion once as the page arrives (top-level sections arrive with the view
  * transition instead); the rest wait, hidden, and play it as they scroll in,
  * cascading when several arrive together. Elements are only hidden once JS
  * has marked them pending, so content never disappears if this fails, and
- * reduced motion skips all of it.
+ * reduced motion skips all of it. An arrival plays once: a view kept
+ * mounted while hidden returns at rest (see keptViews).
  */
 export function useScrollReveal(root: HTMLElement | null, key: string) {
   useLayoutEffect(() => {
-    if (
-      !root ||
-      prefersReducedMotion() ||
-      typeof IntersectionObserver === "undefined"
-    )
-      return;
+    if (!root) return;
+    // What is on the place the reader is on now: kept views shown again,
+    // then the blocks and the hosts of views with their own reveals. A
+    // revisit is a kept view shown again after the reader left it.
+    const onPlace: Element[] = [];
+    const revisited: Element[] = [];
+    for (const [view, away] of keptViews)
+      if (!view.isConnected) keptViews.delete(view);
+      else if (!hiddenViewOf(view, root)) {
+        onPlace.push(view);
+        if (away) {
+          keptViews.set(view, false);
+          revisited.push(view);
+        }
+      }
     const seen = new Set<Element>();
     const found: [HTMLElement, Reveal][] = [];
     for (const [selector, reveal] of CHOREOGRAPHY)
       for (const el of root.querySelectorAll<HTMLElement>(selector)) {
-        if (seen.has(el) || el.closest(SKIP)) continue;
+        // A view the reader has left is never choreographed again, whether
+        // it is hidden now or shown again: everything in it rests.
+        if (seen.has(el) || el.closest(SKIP) || inKeptView(el, root)) continue;
         seen.add(el);
         found.push([el, reveal]);
       }
+    for (const el of [
+      ...found.map(([el]) => el),
+      ...root.querySelectorAll(SKIP),
+    ])
+      if (!hiddenViewOf(el, root)) onPlace.push(el);
+    // Cleanup runs once the next place is committed, so a view App keeps
+    // mounted is already hidden then if the reader has just left it. This
+    // is kept whatever the motion setting: a view first seen under reduced
+    // motion returns at rest as well once motion is back on.
+    const leave = () => {
+      for (const el of onPlace) {
+        const view = el.isConnected ? hiddenViewOf(el, root) : null;
+        if (view)
+          for (const part of view.parentElement!.children)
+            keptViews.set(part, true);
+      }
+    };
+    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined")
+      return leave;
     // A figure (the "fade" row) inside a block that is registered itself
     // arrives once, with that block: registering both would fade it twice.
     // Its bars grow on the block's own arrival (motion.css keys them on the
@@ -498,6 +565,15 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
           /* A stopped animation (playback rate 0) has nothing to end. */
         }
     };
+    // Showing a hidden subtree again restarts its CSS animations, so on a
+    // revisit every entrance the reader already watched in the view would
+    // play again from its first frame: a section's own reveal, a step's
+    // check settling, an acknowledgement on a row. They end here, before
+    // that frame is painted, and the view shows as it was left. Whatever
+    // starts after this (a new plan drawing, a row the feed adds) plays as
+    // usual, and loops have no end and keep running.
+    for (const view of revisited)
+      finish(view.getAnimations({ subtree: true }).filter(isEntrance));
     // A press focuses its control on pointerdown. Ending a rise then would
     // move the control before the pointer lifts, and the click would land
     // on whatever slid under it; so focus from a press is released once the
@@ -578,7 +654,25 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
       window.removeEventListener("pointercancel", lift, true);
       window.removeEventListener("keydown", lift, true);
       for (const timer of timers) window.clearTimeout(timer);
+      leave();
       for (const el of targets) {
+        // In a view the reader has just left, a block that arrived (or that
+        // focus showed) keeps that state: .reveal-in and its delay, so a
+        // rule or component inside that keys on them still finds its block
+        // arrived. Its figures have grown, even if the reader left before
+        // the grow timer ran, and its own rise is switched off for good:
+        // showing the view again would restart it, and so would motion
+        // coming back on (either source) while the reader is there. A block
+        // still waiting to scroll in is released below like any other and
+        // rests as well.
+        if (
+          (el.classList.contains("reveal-in") || el.dataset.revealed) &&
+          inKeptView(el, root)
+        ) {
+          el.dataset.grown = "";
+          el.style.setProperty("animation-name", "none");
+          continue;
+        }
         el.classList.remove("reveal-pending", "reveal-in");
         el.style.removeProperty("--reveal-delay");
         delete el.dataset.reveal;
