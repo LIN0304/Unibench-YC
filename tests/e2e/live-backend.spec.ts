@@ -84,7 +84,8 @@ test("real prices and mobile navigation remain readable in light theme", async (
   await page.getByRole("button", { name: "Frontier lab", exact: true }).click();
   await expect(
     page.getByRole("heading", {
-      name: "The frontier. In motion.",
+      level: 1,
+      name: "Frontier lab",
       exact: true,
     }),
   ).toBeVisible();

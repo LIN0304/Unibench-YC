@@ -73,7 +73,7 @@ test("the Motion switch ends a running galaxy orbit and turns the lab's motion o
   );
   await expect(
     page.getByRole("checkbox", { name: "Scroll motion", exact: true }),
-  ).not.toBeChecked();
+  ).toHaveCount(0);
 });
 
 test("each mode switch moves one indicator to the pressed choice", async ({
