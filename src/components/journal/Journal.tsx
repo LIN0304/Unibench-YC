@@ -1,4 +1,12 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { CSSProperties, ReactNode, RefObject } from "react";
 import {
   ArrowLeft,
@@ -21,9 +29,11 @@ import {
   journalPosts,
   journalSeries,
   postBySlug,
-  postDate,
+  journalDate,
+  postDay,
   postSearchText,
   relatedPosts,
+  reportAspect,
   roundupSections,
   seriesParts,
 } from "../../lib/journal";
@@ -35,13 +45,14 @@ import type {
   JournalPost,
 } from "../../lib/journal";
 import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
-import { shortDate } from "../../lib/overview";
 import { inApp } from "./FigureChip";
 import type { OpenDestination } from "./FigureChip";
 import { JournalCover } from "./JournalCover";
 import { Markdown, renderInline } from "./Markdown";
+import { ReleaseDateline } from "./ReleaseDateline";
 import { ReleaseRoundup } from "./ReleaseRoundup";
 import { ReportDigest } from "./ReportDigest";
+import { ReportMatrix } from "./ReportMatrix";
 import { useFlip } from "../../lib/flip";
 import type { FlipOptions } from "../../lib/flip";
 import "./journal.css";
@@ -66,17 +77,14 @@ const filterLabels: Record<JournalCategory, string> = {
   digest: "Report digests",
 };
 
-/** Cards cascade in for the first few, then arrive together. */
-const STAGGER_CARDS = 8;
-const cardLag = (i: number) => ({
-  animationDelay: `${Math.min(i, STAGGER_CARDS) * 35}ms`,
-});
+/** A filtered grid fades in at most this many new cards; the rest appear. */
+const ENTER_CAP = 8;
 /*
  * A filtered grid keeps each post's identity: a card that stays glides
- * from where it is drawn to its new place with the individual `translate`,
- * so its hover lift and entrance still compose; cards keep their own
- * entrance, so none fades in here. Cards off screen at both ends snap, and
- * above 80 travelling cards the change applies at once.
+ * from where it is drawn to its new place with the individual `translate`.
+ * New cards fade in on their own (JournalIndex), so none fades here. Cards
+ * off screen at both ends snap, and above 80 travelling cards the change
+ * applies at once.
  */
 const GRID_CARDS: FlipOptions = {
   property: "translate",
@@ -132,16 +140,25 @@ function CategoryPill({ post }: { post: JournalPost }) {
   );
 }
 
-function PostMeta({ post, read }: { post: JournalPost; read?: boolean }) {
+function PostMeta({
+  post,
+  read,
+  readId,
+}: {
+  post: JournalPost;
+  read?: boolean;
+  /** Lets a card's link describe itself as read. */
+  readId?: string;
+}) {
   return (
     <span className="jr-meta">
-      <time dateTime={post.date || undefined}>{postDate(post)}</time>
+      <time dateTime={post.date || undefined}>{journalDate(post)}</time>
       <span aria-hidden="true">·</span>
       <span>
         <Clock3 size={13} aria-hidden="true" /> {post.minutes} min read
       </span>
       {read && (
-        <span className="jr-read-badge">
+        <span className="jr-read-badge" id={readId}>
           <Check size={13} aria-hidden="true" /> Read
         </span>
       )}
@@ -149,16 +166,27 @@ function PostMeta({ post, read }: { post: JournalPost; read?: boolean }) {
   );
 }
 
-/** A post link that stays a real link for new tabs and copying. */
+type OpenPost = (slug: string, shared?: HTMLElement | null) => void;
+
+/**
+ * A post link that stays a real link for new tabs and copying. It is named
+ * by its title and described by its dek (not the whole card read aloud),
+ * and the clicked title flies into the article's heading: it is the same
+ * words, now the page's h1 (App's view transition, `page-title`).
+ */
 function PostLink({
   post,
   className,
   onOpenPost,
+  labelledBy,
+  describedBy,
   children,
 }: {
   post: JournalPost;
   className: string;
-  onOpenPost: (slug: string) => void;
+  onOpenPost: OpenPost;
+  labelledBy?: string;
+  describedBy?: string;
   children: ReactNode;
 }) {
   return (
@@ -166,10 +194,15 @@ function PostLink({
       className={className}
       data-post={post.slug}
       href={`?view=journal&post=${post.slug}`}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
       onClick={(e) => {
         if (!inApp(e)) return;
         e.preventDefault();
-        onOpenPost(post.slug);
+        onOpenPost(
+          post.slug,
+          e.currentTarget.querySelector<HTMLElement>("[data-post-title]"),
+        );
       }}
     >
       {children}
@@ -184,18 +217,28 @@ function PostCard({
 }: {
   post: JournalPost;
   read: boolean;
-  onOpenPost: (slug: string) => void;
+  onOpenPost: OpenPost;
 }) {
+  const id = useId();
   return (
-    <PostLink post={post} className="jr-card" onOpenPost={onOpenPost}>
+    <PostLink
+      post={post}
+      className="jr-card"
+      onOpenPost={onOpenPost}
+      labelledBy={`${id}-t`}
+      describedBy={`${id}-d${read ? ` ${id}-r` : ""}`}
+    >
       <div className="jr-card-art">
         <JournalCover post={post} />
       </div>
       <div className="jr-card-body">
-        <CategoryPill post={post} />
-        <h3>{post.title}</h3>
-        <p>{post.dek}</p>
-        <PostMeta post={post} read={read} />
+        {/* An article's cover already names its category. */}
+        {post.kind !== "article" && <CategoryPill post={post} />}
+        <h3 id={`${id}-t`} data-post-title="">
+          {post.title}
+        </h3>
+        <p id={`${id}-d`}>{post.dek}</p>
+        <PostMeta post={post} read={read} readId={`${id}-r`} />
       </div>
     </PostLink>
   );
@@ -219,11 +262,38 @@ function JournalIndex({ titleRef, onOpenPost }: Props) {
   const latest = journalPosts[0];
   // One indicator travels between categories, and a filtered grid keeps
   // each post's identity: cards that stay glide to their new place (matched
-  // by slug), new ones rise in, and a big change simply snaps.
+  // by slug), new ones fade in (below), and a big change simply snaps.
   const filtersRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLUListElement>(null);
   useSlidingIndicator(filtersRef, 'button[aria-pressed="true"]', category);
   useFlip(gridRef, `${category}|${deferred}`, GRID_CARDS);
+
+  // Cards new to the grid fade in (opacity only, --motion-disclose) while
+  // the ones that stay glide; only the first few on screen, so a big
+  // change never becomes a slow parade, and a card off screen just appears.
+  const shown = useRef<{ grid: HTMLUListElement | null; slugs: Set<string> }>({
+    grid: null,
+    slugs: new Set(),
+  });
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    const before = shown.current.grid === grid ? shown.current.slugs : null;
+    shown.current = {
+      grid,
+      slugs: new Set(grid ? filtered.map((p) => p.slug) : []),
+    };
+    if (!grid || prefersReducedMotion()) return;
+    let entering = 0;
+    for (const card of grid.querySelectorAll<HTMLElement>(
+      ":scope > li[data-flip]",
+    )) {
+      if (before?.has(card.dataset.flip!)) continue;
+      const box = card.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > window.innerHeight) continue;
+      if (entering++ >= ENTER_CAP) break;
+      card.classList.add("jr-enter");
+    }
+  }, [filtered]);
 
   return (
     <div className="jr jr-index">
@@ -250,7 +320,7 @@ function JournalIndex({ titleRef, onOpenPost }: Props) {
             <dt>Latest post</dt>
             <dd>
               <time dateTime={latest.date || undefined}>
-                {postDate(latest)}
+                {journalDate(latest)}
               </time>
             </dd>
           </div>
@@ -310,8 +380,8 @@ function JournalIndex({ titleRef, onOpenPost }: Props) {
           ref={gridRef}
           aria-label={`${filtered.length} posts`}
         >
-          {filtered.map((p, i) => (
-            <li key={p.slug} data-flip={p.slug} style={cardLag(i)}>
+          {filtered.map((p) => (
+            <li key={p.slug} data-flip={p.slug}>
               <PostCard
                 post={p}
                 read={read.has(p.slug)}
@@ -343,49 +413,25 @@ function JournalFront({
   onOpenPost,
 }: {
   read: Set<string>;
-  onOpenPost: (slug: string) => void;
+  onOpenPost: OpenPost;
 }) {
   const { lead, briefs, path, pulse, essays, desk } = useMemo(journalFront, []);
   return (
     <>
       <section className="jr-front" aria-label="Lead stories">
-        <PostLink post={lead} className="jr-featured" onOpenPost={onOpenPost}>
-          <div className="jr-featured-art">
-            <JournalCover post={lead} />
-            <span className="jr-featured-tag">Lead story</span>
-          </div>
-          <div className="jr-featured-body">
-            <CategoryPill post={lead} />
-            <h2>{lead.title}</h2>
-            <p>{lead.dek}</p>
-            <PostMeta post={lead} read={read.has(lead.slug)} />
-            <span className="jr-read">
-              Read the roundup <ArrowRight size={16} aria-hidden="true" />
-            </span>
-          </div>
-        </PostLink>
+        <LeadStory
+          post={lead}
+          read={read.has(lead.slug)}
+          onOpenPost={onOpenPost}
+        />
         <div className="jr-briefs">
           {briefs.map((post) => (
-            <PostLink
+            <Brief
               key={post.slug}
               post={post}
-              className="jr-brief"
+              read={read.has(post.slug)}
               onOpenPost={onOpenPost}
-            >
-              <span className="jr-brief-art">
-                <JournalCover
-                  post={post}
-                  variant="thumb"
-                  fit={post.kind === "digest" ? "meet" : "slice"}
-                />
-              </span>
-              <span className="jr-brief-kicker">
-                {post.kind === "digest" ? "Latest report" : "Changelog"}
-              </span>
-              <h3>{post.title}</h3>
-              <p>{post.dek}</p>
-              <PostMeta post={post} read={read.has(post.slug)} />
-            </PostLink>
+            />
           ))}
         </div>
       </section>
@@ -408,8 +454,8 @@ function JournalFront({
           </div>
         </div>
         <ul className="jr-grid" aria-label={`${essays.length} essays`}>
-          {essays.map((p, i) => (
-            <li key={p.slug} style={cardLag(i)}>
+          {essays.map((p) => (
+            <li key={p.slug}>
               <PostCard
                 post={p}
                 read={read.has(p.slug)}
@@ -433,41 +479,183 @@ function JournalFront({
             <h2 id="jr-desk-title">Report desk</h2>
             <p>
               A generated digest for every other imported report, newest first.
-              Each cover is its report: one square per score cell.
+              Each cover is its report: one square per score cell, drawn by what
+              the report printed.
             </p>
           </div>
         </div>
         <ol className="jr-desk-list">
           {desk.map((post) => (
-            <li key={post.slug}>
-              <PostLink post={post} className="jr-row" onOpenPost={onOpenPost}>
-                <span className="jr-row-art">
-                  <JournalCover post={post} variant="thumb" />
-                </span>
-                <span className="jr-row-main">
-                  <strong>{post.title}</strong>
-                  <small>{post.dek}</small>
-                </span>
-                <span className="jr-row-date">
-                  {post.date ? shortDate(post.date, true) : "Undated"}
-                  {read.has(post.slug) && (
-                    <span className="jr-row-read">
-                      <Check size={14} aria-hidden="true" />
-                      <span className="sr-only">Read</span>
-                    </span>
-                  )}
-                </span>
-                <ArrowRight
-                  size={16}
-                  className="jr-row-go"
-                  aria-hidden="true"
-                />
-              </PostLink>
-            </li>
+            <DeskRow
+              key={post.slug}
+              post={post}
+              read={read.has(post.slug)}
+              onOpenPost={onOpenPost}
+            />
           ))}
         </ol>
       </section>
     </>
+  );
+}
+
+/**
+ * The lead story: the release roundup under its own dateline. The figure
+ * sits on a plate; the headline, set as a kicker-size poster, crosses the
+ * plate's bottom seam into the story, over a band the plate keeps empty
+ * for it, so the headline only ever overlaps ground.
+ */
+function LeadStory({
+  post,
+  read,
+  onOpenPost,
+}: {
+  post: JournalPost;
+  read: boolean;
+  onOpenPost: OpenPost;
+}) {
+  const id = useId();
+  return (
+    <PostLink
+      post={post}
+      className="jr-featured"
+      onOpenPost={onOpenPost}
+      labelledBy={`${id}-t`}
+      describedBy={`${id}-d${read ? ` ${id}-r` : ""}`}
+    >
+      <div className="jr-featured-art">
+        <span className="jr-featured-kicker">
+          <span className="jr-kicker">Lead story</span>
+          <CategoryPill post={post} />
+        </span>
+        {post.kind === "roundup" ? (
+          <ReleaseDateline releases={post.releases} variant="lead" />
+        ) : (
+          <JournalCover post={post} />
+        )}
+      </div>
+      <div className="jr-featured-body">
+        <h2 id={`${id}-t`} data-post-title="">
+          <KeepRanges text={post.title} />
+        </h2>
+        <p id={`${id}-d`}>{post.dek}</p>
+        <PostMeta post={post} read={read} readId={`${id}-r`} />
+        <span className="jr-read">
+          Read the roundup <ArrowRight size={16} aria-hidden="true" />
+        </span>
+      </div>
+    </PostLink>
+  );
+}
+
+/**
+ * A title whose date ranges break as a whole ("June–September" never
+ * splits after its dash). The range is wrapped in a no-wrap span rather
+ * than joined with invisible characters, so the accessible name and any
+ * copied text stay exactly the title.
+ */
+function KeepRanges({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\S+–\S+)/).map((part, i) =>
+        i % 2 ? (
+          <span key={i} className="jr-nowrap">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+function Brief({
+  post,
+  read,
+  onOpenPost,
+}: {
+  post: JournalPost;
+  read: boolean;
+  onOpenPost: OpenPost;
+}) {
+  const id = useId();
+  // A report's brief takes the report's own shape, between 2:1 and the
+  // usual 16:5, so its cells are drawn as large as the frame allows.
+  const aspect =
+    post.kind === "digest" && post.summary.cells > 0
+      ? reportAspect(post.summary.source.id, 2, 16 / 5)
+      : null;
+  return (
+    <PostLink
+      post={post}
+      className="jr-brief"
+      onOpenPost={onOpenPost}
+      labelledBy={`${id}-t`}
+      describedBy={`${id}-d${read ? ` ${id}-r` : ""}`}
+    >
+      <span
+        className="jr-brief-art"
+        style={aspect ? { aspectRatio: String(aspect) } : undefined}
+      >
+        <JournalCover post={post} variant="thumb" />
+      </span>
+      <span className="jr-brief-kicker">
+        {/* Why the brief sits beside the lead: the newest report, the
+            newest changes. The cover already names it a changelog. */}
+        {post.kind === "digest" ? "Latest report" : "Latest changes"}
+      </span>
+      <h3 id={`${id}-t`} data-post-title="">
+        {post.title}
+      </h3>
+      <p id={`${id}-d`}>{post.dek}</p>
+      <PostMeta post={post} read={read} readId={`${id}-r`} />
+    </PostLink>
+  );
+}
+
+function DeskRow({
+  post,
+  read,
+  onOpenPost,
+}: {
+  post: JournalPost;
+  read: boolean;
+  onOpenPost: OpenPost;
+}) {
+  const id = useId();
+  return (
+    <li>
+      <PostLink
+        post={post}
+        className="jr-row"
+        onOpenPost={onOpenPost}
+        labelledBy={`${id}-t`}
+        describedBy={`${id}-d${read ? ` ${id}-r` : ""}`}
+      >
+        <span className="jr-row-art">
+          <JournalCover post={post} variant="thumb" />
+        </span>
+        <span className="jr-row-main">
+          <strong id={`${id}-t`} data-post-title="">
+            {post.title}
+          </strong>
+          <small id={`${id}-d`}>{post.dek}</small>
+        </span>
+        <span className="jr-row-date">
+          {post.date ? postDay(post.date) : "Undated"}
+          {read && (
+            <span className="jr-row-read">
+              <Check size={14} aria-hidden="true" />
+              <span className="sr-only" id={`${id}-r`}>
+                Read
+              </span>
+            </span>
+          )}
+        </span>
+        <ArrowRight size={16} className="jr-row-go" aria-hidden="true" />
+      </PostLink>
+    </li>
   );
 }
 
@@ -645,9 +833,7 @@ function JournalArticle({
             {post.updated && (
               <span className="jr-updated">
                 Updated{" "}
-                <time dateTime={post.updated}>
-                  {shortDate(post.updated, true)}
-                </time>
+                <time dateTime={post.updated}>{postDay(post.updated)}</time>
               </span>
             )}
             <span
@@ -680,26 +866,20 @@ function JournalArticle({
               </button>
             </span>
           </div>
+          {headings.length > 1 && (
+            <CompactContents headings={headings} onJump={jump} />
+          )}
         </header>
 
-        <div
-          className={`jr-banner ${post.kind === "article" ? "is-pattern" : ""}`}
-        >
-          <JournalCover post={post} variant="banner" />
-          {post.kind === "digest" && post.summary.cells > 0 && (
-            <span className="jr-banner-note">
-              Every square is one score cell: rows are models, columns are
-              evaluations; hollow squares are missing values.
-            </span>
-          )}
-          {post.kind === "roundup" && (
-            <span className="jr-banner-note is-top">
-              One column per tracked release, oldest to newest. Columns grow
-              with imported numeric results; a hollow square marks a release
-              with none yet.
-            </span>
-          )}
-        </div>
+        {/* The post's evidence, labelled, at its real size: the roundup's
+            release dateline, or the digest's report matrix. Articles have
+            no cells of their own and draw none. */}
+        {post.kind === "roundup" && (
+          <ReleaseDateline releases={post.releases} variant="banner" />
+        )}
+        {post.kind === "digest" && post.summary.cells > 0 && (
+          <ReportMatrix summary={post.summary} />
+        )}
 
         <div className="jr-layout">
           <div className="jr-prose">
@@ -812,7 +992,11 @@ function JournalArticle({
 
       <nav className="jr-pager" aria-label="More posts">
         {newer ? (
-          <button onClick={() => onOpenPost(newer.slug)}>
+          <button
+            onClick={(e) =>
+              onOpenPost(newer.slug, e.currentTarget.querySelector("strong"))
+            }
+          >
             <small>
               <ArrowLeft size={14} aria-hidden="true" /> Newer
             </small>
@@ -822,7 +1006,12 @@ function JournalArticle({
           <span />
         )}
         {older && (
-          <button className="is-next" onClick={() => onOpenPost(older.slug)}>
+          <button
+            className="is-next"
+            onClick={(e) =>
+              onOpenPost(older.slug, e.currentTarget.querySelector("strong"))
+            }
+          >
             <small>
               Older <ArrowRight size={14} aria-hidden="true" />
             </small>
@@ -831,6 +1020,43 @@ function JournalArticle({
         )}
       </nav>
     </div>
+  );
+}
+
+/**
+ * The article's contents below 1,040px, where the sticky "On this page"
+ * rail has no room: a disclosure under the byline. An entry moves focus to
+ * its section heading, as the rail's do, and closes the disclosure behind
+ * it. It is not a landmark; the rail stays the one complementary region.
+ */
+function CompactContents({
+  headings,
+  onJump,
+}: {
+  headings: { id: string; text: string }[];
+  onJump: (id: string) => void;
+}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  return (
+    <details className="jr-toc-compact" ref={ref}>
+      <summary>On this page · {headings.length} sections</summary>
+      <ol>
+        {headings.map((h) => (
+          <li key={h.id}>
+            <a
+              href={`#${h.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                if (ref.current) ref.current.open = false;
+                onJump(h.id);
+              }}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }
 
@@ -844,7 +1070,7 @@ function SeriesPath({
   id: SeriesId;
   posts: ArticlePost[];
   read: Set<string>;
-  onOpenPost: (slug: string) => void;
+  onOpenPost: OpenPost;
 }) {
   const series = journalSeries[id];
   const done = posts.filter((p) => read.has(p.slug)).length;
@@ -881,29 +1107,61 @@ function SeriesPath({
       </div>
       <ol className="jr-steps">
         {posts.map((post, i) => (
-          <li key={post.slug}>
-            <PostLink
-              post={post}
-              className={`jr-step ${read.has(post.slug) ? "is-read" : ""} ${post === next ? "is-next" : ""}`}
-              onOpenPost={onOpenPost}
-            >
-              <span className="jr-step-n" aria-hidden="true">
-                {read.has(post.slug) ? (
-                  <Check size={16} />
-                ) : (
-                  String(i + 1).padStart(2, "0")
-                )}
-              </span>
-              <span className="jr-step-body">
-                <h3>{post.title}</h3>
-                <p>{post.dek}</p>
-                <PostMeta post={post} read={read.has(post.slug)} />
-              </span>
-            </PostLink>
-          </li>
+          <SeriesStep
+            key={post.slug}
+            post={post}
+            number={i + 1}
+            read={read.has(post.slug)}
+            next={post === next}
+            onOpenPost={onOpenPost}
+          />
         ))}
       </ol>
     </section>
+  );
+}
+
+function SeriesStep({
+  post,
+  number,
+  read,
+  next,
+  onOpenPost,
+}: {
+  post: ArticlePost;
+  number: number;
+  read: boolean;
+  next: boolean;
+  onOpenPost: OpenPost;
+}) {
+  const id = useId();
+  return (
+    <li>
+      <PostLink
+        post={post}
+        className={`jr-step ${read ? "is-read" : ""} ${next ? "is-next" : ""}`}
+        onOpenPost={onOpenPost}
+        labelledBy={`${id}-t`}
+        describedBy={`${id}-n ${id}-d`}
+      >
+        <span className="jr-step-top">
+          <span className="jr-step-n" aria-hidden="true">
+            {read ? <Check size={16} /> : number}
+          </span>
+          {/* The next unread part says so in words, not in a colour. */}
+          <span className="jr-step-state" id={`${id}-n`}>
+            {read ? "Read" : next ? "Next" : ""}
+          </span>
+        </span>
+        <span className="jr-step-body">
+          <h3 id={`${id}-t`} data-post-title="">
+            {post.title}
+          </h3>
+          <p id={`${id}-d`}>{post.dek}</p>
+          <PostMeta post={post} />
+        </span>
+      </PostLink>
+    </li>
   );
 }
 
@@ -918,7 +1176,7 @@ function SeriesBox({
   current: ArticlePost;
   next: ArticlePost | undefined;
   read: Set<string>;
-  onOpenPost: (slug: string) => void;
+  onOpenPost: OpenPost;
 }) {
   return (
     <nav className="jr-series" aria-labelledby="jr-series-title">
@@ -932,7 +1190,7 @@ function SeriesBox({
           <li key={part.slug}>
             {part === current ? (
               <span className="jr-series-part is-current" aria-current="page">
-                <b>{String(part.series!.part).padStart(2, "0")}</b>
+                <b>{part.series!.part}</b>
                 {part.title}
               </span>
             ) : (
@@ -948,10 +1206,10 @@ function SeriesBox({
                       <span className="sr-only">Read:</span>
                     </>
                   ) : (
-                    String(part.series!.part).padStart(2, "0")
+                    part.series!.part
                   )}
                 </b>
-                {part.title}
+                <span data-post-title="">{part.title}</span>
               </PostLink>
             )}
           </li>

@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { FigureDestination, LiveFigure } from "../../lib/journalFigures";
 import { resolveFigure } from "../../lib/journalFigures";
 import type { FigureKind } from "../../lib/markdown";
+import { EvidenceMark } from "../evidence/EvidenceMark";
 
 export type OpenDestination = (to: FigureDestination) => void;
 
@@ -76,11 +77,6 @@ export function FigureChip({
       className={`jr-fig is-${figure.kind}${figure.missing ? " is-missing" : ""}`}
       href={hrefFor(figure.to)}
       aria-label={describe(figure)}
-      style={
-        figure.color
-          ? ({ "--fig-cell": figure.color } as CSSProperties)
-          : undefined
-      }
       onMouseEnter={(e) => place(e.currentTarget)}
       onFocus={(e) => place(e.currentTarget)}
       onClick={(e) => {
@@ -89,12 +85,26 @@ export function FigureChip({
         onOpen(figure.to);
       }}
     >
-      <span className="jr-fig-cell" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
+      {/* The glyph says what kind of figure this is: one exact cell in its
+          provider's ink, drawn by what the report printed (filled, hollow,
+          dashed, slashed), a count of one kind of cell in that kind's mark,
+          or four squares for any other count. */}
+      {figure.state ? (
+        <span className="jr-fig-cell is-mark" aria-hidden="true">
+          <EvidenceMark
+            state={figure.state}
+            size={8}
+            ink={figure.kind === "obs" ? figure.color : undefined}
+          />
+        </span>
+      ) : (
+        <span className="jr-fig-cell" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
       <span className="jr-fig-value">{figure.text}</span>
       <span
         className="jr-fig-card"

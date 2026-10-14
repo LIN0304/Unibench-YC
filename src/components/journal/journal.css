@@ -29,14 +29,16 @@
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--accent-dark);
+  color: var(--muted);
 }
+/* Amber marks only the current place, the current selection and the
+   primary action; a kicker is none of them. */
 .jr-kicker::before {
   content: "";
   width: 18px;
   height: 2px;
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--line-strong);
 }
 .design-v2 .jr .page-title {
   margin-top: 12px;
@@ -108,7 +110,7 @@
   box-shadow: inset 0 0 0 1px var(--accent-hairline);
 }
 .jr-filters button[aria-pressed="true"] small {
-  color: var(--accent-dark);
+  color: var(--text);
 }
 /* One selected surface travels between categories (useSlidingIndicator),
    drawn like a selected chip: a strong fill, its edge and an amber
@@ -142,36 +144,48 @@
     border-color var(--motion-ack) ease,
     color var(--motion-continuity) var(--ease-standard);
 }
+/* The field is the input itself: it carries the box and so its own focus
+   ring (amber only on the focused control). The glass and the clear button
+   sit in its padding. */
 .jr-search {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
   flex: 0 1 300px;
   min-width: 220px;
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface);
   color: var(--subtle);
-  transition: border-color var(--dur-fast) ease;
 }
-.jr-search:focus-within {
-  border-color: var(--accent);
+.jr-search > svg {
+  position: absolute;
+  left: 13px;
+  pointer-events: none;
 }
 .jr-search input {
   flex: 1;
   min-width: 0;
-  border: 0;
+  min-height: 40px;
+  padding: 0 42px 0 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
   outline: 0;
-  background: transparent;
+  background: var(--surface);
   color: var(--text);
   font-size: 14px;
+  transition: border-color var(--dur-fast) ease;
+}
+.jr-search input:hover {
+  border-color: var(--line-strong);
+}
+.design-v2 .jr .jr-search input:focus-visible {
+  border-color: var(--line-strong);
+  border-radius: var(--control-radius);
 }
 .jr-search input::placeholder {
   color: var(--subtle);
 }
 .jr-search button {
+  position: absolute;
+  right: 7px;
   display: grid;
   place-items: center;
   width: 26px;
@@ -220,85 +234,229 @@
 }
 
 /* Covers ------------------------------------------------------------------ */
+/* A report cover is its report: one mark per cell in the provider's ink,
+   drawn by what the report printed, laid out at the frame's real size and
+   always shown whole on the cover's own ground. The drawing is placed
+   absolutely, so it never feeds back into the size it is drawn at. Nothing
+   scales a cover on hover, so no cell is ever cut. */
 .jr-cover {
+  --jr-cover-ground: #0f1218;
   display: block;
   width: 100%;
   height: 100%;
 }
-.jr-cover-bg {
-  fill: #0f1218;
+[data-theme="light"] .jr-cover {
+  --jr-cover-ground: #eceff4;
+}
+.jr-cover-drawn {
+  position: relative;
+  background: var(--jr-cover-ground);
+}
+.jr-cover-drawn > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.jr-cover-cell {
+  fill: var(--ev-ink-drawn);
+}
+.jr-cover-cell[data-state] {
+  fill: none;
+  stroke: var(--ev-ink-drawn);
+}
+/* The roundup's thumbnail: its dateline's bars on a baseline. */
+.jr-cover-base {
+  stroke: var(--line-mark);
+  stroke-width: 1;
+}
+.jr-cover-bar {
+  fill: var(--ev-ink-drawn);
+}
+.jr-cover-hollow {
+  fill: none;
+  stroke: var(--ev-ink-drawn);
+  stroke-width: 1.2;
+}
+/* Typographic covers, for posts with no cells of their own: the category
+   is the headline, and the category's colour is a 2px rule that runs from
+   the cover's left edge into the word and on from it to the right edge (the
+   word interrupts the rule; nothing overlaps it). A mono line above says
+   what the post is; the ground is a faint tint of the category. The cover
+   is its own container, so its words and padding follow its own size.
+   useTypeFit (JournalCover.tsx) steps down from "full" until every word
+   fits whole: "tight" drops the line, "word" sets the headline at 12px with
+   the rule along the top instead, "wrap" lets it take two lines, "bare"
+   keeps only the tint and the rule. */
+.jr-cover-type {
+  --jr-type-pad: clamp(6px, 5.5cqi, 22px);
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--cat) 8%, var(--surface-muted));
+}
+.jr-cover-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--jr-type-pad);
+}
+.jr-cover-line {
+  min-width: 0;
+  font: 500 12px/1.4 var(--code-font);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.jr-cover-kicker {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 3cqi, 12px);
+  min-width: 0;
+  margin: auto calc(-1 * var(--jr-type-pad)) 0;
+}
+.jr-cover-kicker::before,
+.jr-cover-kicker::after {
+  content: "";
+  flex: 1 0 8px;
+  height: 2px;
+  background: var(--cat);
+}
+.jr-cover-kicker::before {
+  flex: 0 0 max(4px, calc(var(--jr-type-pad) - 4px));
+}
+.jr-cover-word {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: 640 var(--type-figure) / 1.08 var(--sans);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: var(--text-strong);
+}
+.jr-cover-type[data-fit="tight"] .jr-cover-line,
+.jr-cover-type:is([data-fit="word"], [data-fit="wrap"], [data-fit="bare"])
+  .jr-cover-line,
+.jr-cover-type[data-fit="bare"] .jr-cover-kicker {
+  display: none;
+}
+/* A small headline: in a frame under 160px, or once the display size no
+   longer fits, the word is set at 12px on its own and the category's rule
+   moves to the cover's top edge. */
+.jr-cover-type:is([data-fit="word"], [data-fit="wrap"], [data-fit="bare"])
+  .jr-cover-inner {
+  border-top: 2px solid var(--cat);
+}
+.jr-cover-type:is([data-fit="word"], [data-fit="wrap"]) .jr-cover-kicker {
+  margin-inline: 0;
+}
+.jr-cover-type:is([data-fit="word"], [data-fit="wrap"])
+  .jr-cover-kicker::before,
+.jr-cover-type:is([data-fit="word"], [data-fit="wrap"])
+  .jr-cover-kicker::after {
+  display: none;
+}
+.jr-cover-type:is([data-fit="word"], [data-fit="wrap"]) .jr-cover-word {
+  font-size: 12px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.jr-cover-type[data-fit="wrap"] .jr-cover-word {
+  white-space: normal;
+  line-height: 1.05;
+}
+@container (max-width: 159px) {
+  .jr-cover-inner {
+    border-top: 2px solid var(--cat);
+  }
+  .jr-cover-kicker {
+    margin-inline: 0;
+  }
+  .jr-cover-kicker::before,
+  .jr-cover-kicker::after {
+    display: none;
+  }
+  .jr-cover-word {
+    font-size: 12px;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
 }
 
 /* Featured story ---------------------------------------------------------- */
+/* The lead story (C2 + A9): its dateline on a plate, and its headline, a
+   kicker-size poster, crossing the plate's bottom seam by --cross. The
+   plate keeps a band of --cross + 8px free of every mark and label for it,
+   so the headline overlaps only ground. Flat: hover strengthens the
+   hairline; nothing lifts or zooms. */
 .jr-featured {
+  container: jr-lead / inline-size;
   display: grid;
   overflow: hidden;
   margin-bottom: 28px;
   border: 1px solid var(--line);
   border-radius: 22px;
   background: var(--surface);
-  box-shadow: var(--shadow);
   color: inherit;
   text-decoration: none;
-  transition:
-    border-color var(--dur-base) ease,
-    transform var(--dur-base) var(--ease-out);
+  transition: border-color var(--motion-ack) var(--ease-standard);
+  --jr-plate: color-mix(in srgb, var(--surface) 72%, var(--bg));
+}
+[data-theme="light"] .jr-featured {
+  --jr-plate: #eceff4;
 }
 .jr-featured:hover {
-  border-color: var(--accent-hairline);
-  transform: translateY(-3px);
-}
-@container journal (min-width: 860px) {
-  .jr-featured {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  }
+  border-color: var(--line-mark);
 }
 .jr-featured-art {
   position: relative;
-  width: 100%;
-  min-height: 260px;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(16px, 3.4cqi, 30px) clamp(16px, 3.4cqi, 30px)
+    calc(var(--cross) + 8px);
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--jr-plate);
 }
-@container journal (min-width: 860px) {
-  .jr-featured-art {
-    aspect-ratio: auto;
-  }
+/* A lead story without a dateline (any post but the roundup) gives its
+   cover a frame of its own: the cover fills a sized frame everywhere else. */
+.jr-featured-art > .jr-cover {
+  height: auto;
+  aspect-ratio: 16 / 6;
 }
-.jr-featured-art svg {
-  position: absolute;
-  inset: 0;
-  transition: transform 900ms var(--ease-out);
-}
-.jr-featured:hover .jr-featured-art svg {
-  transform: scale(1.035);
-}
-.jr-featured-tag {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  padding: 6px 11px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--on-accent);
-  background: var(--accent-button);
+.jr-featured-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
 }
 .jr-featured-body {
+  position: relative;
+  z-index: var(--z-claim, 2);
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: clamp(22px, 3vw, 40px);
+  min-width: 0;
+  padding: 0 clamp(16px, 3.4cqi, 30px) clamp(20px, 3.4cqi, 32px);
 }
-.jr-featured-body h2 {
-  font-size: clamp(26px, 2.6vw, 36px);
-  font-weight: 660;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+.design-v2 .jr .jr-featured-body h2 {
+  margin-top: calc(-1 * var(--cross));
+  font-size: var(--type-kicker);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
   color: var(--text-strong);
   text-wrap: balance;
 }
+.jr-nowrap {
+  white-space: nowrap;
+}
 .jr-featured-body p {
+  max-width: 62ch;
   font-size: 16px;
   line-height: 1.6;
   color: var(--muted);
@@ -308,16 +466,10 @@
   align-items: center;
   gap: 8px;
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 4px;
   font-size: 15px;
   font-weight: 600;
-  color: var(--accent-dark);
-}
-.jr-read svg {
-  transition: transform var(--dur-base) var(--ease-spring);
-}
-.jr-featured:hover .jr-read svg {
-  transform: translateX(4px);
+  color: var(--text-strong);
 }
 
 /* Post grid --------------------------------------------------------------- */
@@ -327,8 +479,15 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: 22px;
 }
-.jr-grid > li {
-  animation: jr-rise 520ms var(--ease-out) backwards;
+/* A card new to a filtered grid fades in, opacity only, while the cards
+   that stay glide (useFlip); the arrival cascade belongs to the page. */
+.jr-grid > li.jr-enter {
+  animation: jr-enter var(--motion-disclose) var(--ease-standard) backwards;
+}
+@keyframes jr-enter {
+  from {
+    opacity: 0;
+  }
 }
 .jr-card {
   display: flex;
@@ -340,26 +499,15 @@
   background: var(--surface);
   color: inherit;
   text-decoration: none;
-  transition:
-    border-color var(--dur-base) ease,
-    transform var(--dur-base) var(--ease-out),
-    box-shadow var(--dur-base) ease;
+  transition: border-color var(--motion-ack) var(--ease-standard);
 }
 .jr-card:hover {
-  border-color: var(--accent-hairline);
-  transform: translateY(-3px);
-  box-shadow: 0 18px 40px -24px #000c;
+  border-color: var(--line-mark);
 }
 .jr-card-art {
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
-}
-.jr-card-art svg {
-  transition: transform 800ms var(--ease-out);
-}
-.jr-card:hover .jr-card-art svg {
-  transform: scale(1.05);
 }
 .jr-card-body {
   display: flex;
@@ -379,10 +527,6 @@
   font-size: 14px;
   line-height: 1.6;
   color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .jr-card-body .jr-meta {
   margin-top: auto;
@@ -414,7 +558,7 @@
 .jr-progress i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), #ffcf8f);
+  background: var(--accent);
   transform-origin: left;
   transform: scaleX(var(--read, 0));
 }
@@ -441,12 +585,7 @@
 .jr-back:hover {
   background: var(--surface-hover);
 }
-.jr-back svg {
-  transition: transform var(--dur-base) var(--ease-spring);
-}
-.jr-back:hover svg {
-  transform: translateX(-3px);
-}
+
 .jr-article-head {
   display: grid;
   justify-items: start;
@@ -495,46 +634,6 @@
 .jr-copy:hover {
   color: var(--text);
   background: var(--surface-hover);
-}
-.jr-banner {
-  position: relative;
-  /* An explicit width stops aspect-ratio + min-height from widening the page. */
-  width: 100%;
-  margin: 32px 0 8px;
-  aspect-ratio: 21 / 8;
-  min-height: 200px;
-  overflow: hidden;
-  border-radius: 22px;
-}
-.jr-banner.is-pattern {
-  aspect-ratio: 21 / 5;
-  min-height: 150px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  animation: jr-rise 700ms var(--ease-out) backwards 120ms;
-}
-.jr-banner svg {
-  position: absolute;
-  inset: 0;
-}
-.jr-banner-note {
-  position: absolute;
-  left: 16px;
-  bottom: 14px;
-  max-width: min(520px, calc(100% - 32px));
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: #e6e8ee;
-  background: #0b0d12cc;
-  backdrop-filter: blur(6px);
-}
-/* The roundup's columns stand on the bottom edge; its note sits on top. */
-.jr-banner-note.is-top {
-  top: 14px;
-  bottom: auto;
 }
 .jr-layout {
   display: grid;
@@ -660,16 +759,18 @@
 .jr-prose p {
   text-wrap: pretty;
 }
+/* Links are text with an informative underline (--line-mark, ≥3:1);
+   pointing at one strengthens it to the text's own ink. */
 .jr-prose a {
-  color: var(--accent-dark);
+  color: var(--text-strong);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-decoration-color: var(--line-mark);
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
-  transition: text-decoration-color var(--dur-fast) ease;
+  transition: text-decoration-color var(--motion-ack) var(--ease-standard);
 }
 .jr-prose a:hover {
-  text-decoration-color: var(--accent);
+  text-decoration-color: currentColor;
 }
 .jr-ext {
   display: inline;
@@ -709,14 +810,13 @@
   width: 6px;
   height: 6px;
   border-radius: 2px;
-  background: var(--accent);
-  opacity: 0.85;
+  background: var(--line-mark);
 }
 .jr-prose > ol {
   list-style: decimal;
 }
 .jr-prose > ol > li::marker {
-  color: var(--accent-dark);
+  color: var(--muted);
   font-weight: 600;
 }
 .jr-prose hr {
@@ -806,7 +906,11 @@
 .jr-muted {
   color: var(--subtle);
 }
+/* A 24px target: the name is a button onto its evaluation in Model scores. */
 .jr-table-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   padding: 0;
   font-size: 14px;
   font-weight: 560;
@@ -818,7 +922,7 @@
   transition: text-decoration-color var(--dur-fast) ease;
 }
 .jr-table-link:hover {
-  text-decoration-color: var(--accent);
+  text-decoration-color: currentColor;
 }
 .jr-best {
   display: inline-flex;
@@ -838,7 +942,7 @@
   text-decoration-color: transparent;
 }
 .jr-prose .jr-table a.jr-best-link:hover {
-  text-decoration-color: var(--accent);
+  text-decoration-color: currentColor;
 }
 /* Tied names keep the full 24px target: each sits on its own 24px line box,
    so the tie line never crowds the best name's target above it. The names
@@ -864,36 +968,78 @@
   line-height: 1.65;
   color: var(--text);
 }
+/* Facts: hairline-ruled cells that fill each row, whatever their number
+   (a report without cells has fewer) and however many fit a row: they
+   wrap as flex items that grow, so a short last row widens its cells
+   instead of leaving an empty ruled cell beside them. Counts in text ink;
+   each kind of cell without a number on its own line, beside its mark. */
 .jr-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
+  display: flex;
+  flex-wrap: wrap;
   overflow: hidden;
+  margin: 0;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--line);
-}
-@container journal (min-width: 640px) {
-  .jr-facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  background: var(--surface);
 }
 .jr-facts > div {
+  flex: 1 1 150px;
+  min-width: min(100%, 150px);
+  margin: 0 -1px -1px 0;
   padding: 14px 16px;
-  background: var(--surface);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .jr-facts dt {
   font-size: 12.5px;
   color: var(--subtle);
 }
 .jr-facts dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 4px 0 0;
   font-size: 19px;
   font-weight: 620;
   line-height: 1.3;
   color: var(--text-strong);
-  text-transform: capitalize;
   font-variant-numeric: tabular-nums;
+}
+/* The evidence kind is words, not a count: a wider cell, body size. */
+.jr-facts > div:has(> .jr-facts-words) {
+  flex: 2 1 260px;
+}
+.jr-facts dd.jr-facts-words {
+  font-size: 16px;
+  font-weight: 560;
+  text-transform: capitalize;
+}
+/* Each kind without a number: its count is the figure, at the other
+   tiles' value size, and its words sit beside it at label size, so a long
+   kind ("plotted without a number") wraps as a caption, not as bold lines. */
+.jr-facts-kinds dd {
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+}
+.jr-facts-kinds dd > .ev-mark,
+.jr-facts-kinds dd > svg {
+  flex: none;
+  align-self: center;
+  margin-right: 2px;
+}
+.jr-facts-kinds .jr-facts-n {
+  flex: none;
+}
+.jr-facts-kinds .jr-facts-kind {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+}
+.jr-facts-kinds dd + dd {
+  margin-top: 2px;
 }
 .jr-model-chips {
   display: flex;
@@ -916,6 +1062,9 @@
 /* The name is the chip's one link (its Model Card); its hit area stretches
    over the whole chip, and the chip carries the hover and focus states. */
 .jr-prose .jr-model-chips a.jr-chip-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   color: var(--text-strong);
   text-decoration: none;
 }
@@ -923,23 +1072,34 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  border-radius: 12px;
 }
-.jr-model-chips .jr-chip-link:focus-visible {
+/* The ring is drawn by the focused link's own hit area, which is the whole
+   chip, so amber sits on the focused control and nowhere else. */
+.design-v2 .jr .jr-model-chips .jr-chip-link:focus-visible {
   outline: none;
+  box-shadow: none;
+}
+.jr-model-chips .jr-chip-link:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .jr-model-chips li:has(.jr-chip-link:hover) {
-  border-color: var(--accent-hairline);
+  border-color: var(--line-mark);
   background: var(--surface-hover);
 }
 .jr-model-chips li:has(.jr-chip-link:hover) .mc-link-name {
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: currentColor;
   text-underline-offset: 3px;
 }
-.jr-model-chips li:has(.jr-chip-link:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* A card link's underline is the link's own ink wherever it sits in the
+   Journal (matrix names, best results, ties, chips): hover is neither
+   place, selection nor the primary action, so it never draws amber, and
+   on keyboard focus the link's own amber ring already marks it. */
+.design-v2 .jr .mc-link-text:hover .mc-link-name,
+.design-v2 .jr .mc-link-text:focus-visible .mc-link-name {
+  text-decoration-color: currentColor;
 }
 .jr-model-chips li > span:last-child {
   display: grid;
@@ -952,13 +1112,14 @@
   font-size: 12px;
   color: var(--subtle);
 }
+/* Callouts and notes are neutral: a caution is its words, not a tint. */
 .jr-callout {
   display: flex;
   gap: 12px;
   padding: 16px 18px;
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border: 1px solid var(--line-strong);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  background: var(--surface-muted);
   font-size: 15px;
   line-height: 1.6;
   color: var(--text);
@@ -966,7 +1127,7 @@
 .jr-callout svg {
   flex-shrink: 0;
   margin-top: 3px;
-  color: var(--accent-dark);
+  color: var(--muted);
 }
 .jr-digest-actions,
 .jr-related > div {
@@ -1004,13 +1165,10 @@
   border-radius: 16px;
   text-align: left;
   background: var(--surface);
-  transition:
-    border-color var(--dur-base) ease,
-    transform var(--dur-base) var(--ease-out);
+  transition: border-color var(--motion-ack) var(--ease-standard);
 }
 .jr-pager button:hover {
-  border-color: var(--accent-hairline);
-  transform: translateY(-2px);
+  border-color: var(--line-mark);
 }
 .jr-pager button.is-next {
   text-align: right;
@@ -1044,22 +1202,8 @@
   .jr-lead {
     font-size: 17px;
   }
-  .jr-banner {
-    aspect-ratio: 16 / 9;
-    min-height: 0;
-  }
-  .jr-banner-note {
-    display: none;
-  }
   .jr-search {
     flex: 1 1 100%;
-  }
-}
-
-@keyframes jr-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
   }
 }
 
@@ -1138,19 +1282,16 @@
     align-items: stretch;
   }
 }
+/* Beside the briefs the story stands as tall as their column; the spare
+   height goes to the plate, whose dateline draws its bars taller with it,
+   so no empty band is left under the story. */
 .jr-front .jr-featured {
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   margin-bottom: 0;
 }
 .jr-front .jr-featured-art {
-  aspect-ratio: 2 / 1;
-  min-height: 0;
-}
-/* Stacked above the briefs, the lead art spans the page: keep it shorter. */
-@container journal (max-width: 979px) {
-  .jr-front .jr-featured-art {
-    aspect-ratio: 5 / 2;
-  }
+  grid-template-rows: auto minmax(0, 1fr);
 }
 .jr-briefs {
   display: grid;
@@ -1173,18 +1314,7 @@
   background: var(--surface);
   color: inherit;
   text-decoration: none;
-  transition:
-    border-color var(--dur-base) ease,
-    transform var(--dur-base) var(--ease-out);
-}
-.jr-brief::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, var(--accent), transparent 70%);
-  opacity: 0.8;
+  transition: border-color var(--motion-ack) var(--ease-standard);
 }
 .jr-brief-art {
   display: block;
@@ -1192,23 +1322,14 @@
   aspect-ratio: 16 / 5;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
-  /* The covers' own field colour, so a letterboxed cover has no seams. */
-  background: #0f1218;
-}
-.jr-brief-art svg {
-  transition: transform 800ms var(--ease-out);
-}
-.jr-brief:hover .jr-brief-art svg {
-  transform: scale(1.05);
 }
 .jr-brief:hover {
-  border-color: var(--accent-hairline);
-  transform: translateY(-3px);
+  border-color: var(--line-mark);
 }
 .jr-brief-kicker {
   font-size: 12.5px;
   font-weight: 650;
-  color: var(--accent-dark);
+  color: var(--muted);
 }
 .jr-brief h3 {
   font-size: 19px;
@@ -1222,10 +1343,6 @@
   font-size: 14.5px;
   line-height: 1.6;
   color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .jr-brief .jr-meta {
   margin-top: auto;
@@ -1249,12 +1366,14 @@
   border-radius: 999px;
   background: var(--line);
 }
+/* A series' own progress is a count, in text ink; amber is kept for the
+   article's reading progress, the reader's current place. */
 .jr-path-meter::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--text);
   transform: scaleX(var(--done, 0));
   transform-origin: left;
   transition: transform var(--dur-slow) var(--ease-out);
@@ -1287,22 +1406,21 @@
   background: var(--surface);
   color: inherit;
   text-decoration: none;
-  transition:
-    border-color var(--dur-base) ease,
-    transform var(--dur-base) var(--ease-out),
-    background-color var(--dur-base) ease;
+  transition: border-color var(--motion-ack) var(--ease-standard);
 }
 .jr-step:hover {
-  border-color: var(--accent-hairline);
-  transform: translateY(-3px);
+  border-color: var(--line-mark);
 }
+/* The next unread part says "Next" and takes the text's own ink; the
+   others keep a muted number. */
 .jr-step.is-next {
-  border-color: var(--accent-hairline);
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--accent) 9%, var(--surface)),
-    var(--surface) 55%
-  );
+  border-color: var(--line-mark);
+}
+.jr-step-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
 }
 .jr-step-n {
   display: grid;
@@ -1311,14 +1429,23 @@
   height: 38px;
   border-radius: 11px;
   font-size: 14px;
-  font-weight: 700;
-  color: var(--accent-dark);
-  background: var(--accent-soft);
+  font-weight: 650;
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
   font-variant-numeric: tabular-nums;
 }
-.jr-step.is-read .jr-step-n {
+.jr-step.is-next .jr-step-n {
+  color: var(--text-strong);
+  box-shadow: inset 0 0 0 1px var(--line-mark);
+}
+.jr-step-state {
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--text-strong);
+}
+.jr-step.is-read .jr-step-n,
+.jr-step.is-read .jr-step-state {
   color: var(--positive);
-  background: var(--positive-soft);
 }
 .jr-step-body {
   display: flex;
@@ -1337,10 +1464,6 @@
   font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .jr-step-body .jr-meta {
   margin-top: auto;
@@ -1400,10 +1523,6 @@
   font-size: 13px;
   line-height: 1.5;
   color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .jr-row-date {
   display: inline-flex;
@@ -1421,9 +1540,7 @@
 .jr-row-go {
   display: none;
   color: var(--subtle);
-  transition:
-    transform var(--dur-base) var(--ease-spring),
-    color var(--dur-fast) ease;
+  transition: color var(--motion-ack) var(--ease-standard);
 }
 @container journal (min-width: 720px) {
   .jr-row-go {
@@ -1431,8 +1548,7 @@
   }
 }
 .jr-row:hover .jr-row-go {
-  color: var(--accent-dark);
-  transform: translateX(3px);
+  color: var(--text-strong);
 }
 @container journal (max-width: 560px) {
   .jr-row {
@@ -1470,12 +1586,27 @@
   .jr-card-body h3 {
     font-size: 16px;
   }
-  .jr-card-body p {
-    -webkit-line-clamp: 2;
+  /* Two figures side by side, then the latest post under a rule of its
+     own: the strip never wraps into a row that starts after a divider. */
+  .jr-issue {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 12px 0;
   }
   .jr-issue > div {
     padding-right: 16px;
     margin-right: 16px;
+  }
+  .jr-issue > div:nth-child(2) {
+    margin-right: 0;
+    padding-right: 0;
+    border-right: 0;
+  }
+  .jr-issue > div:last-child {
+    grid-column: 1 / -1;
+    margin-right: 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--line);
   }
   .jr-issue dd {
     font-size: 19px;
@@ -1508,7 +1639,7 @@
   gap: 12px;
   padding: 20px 22px;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--line-mark);
   border-radius: 14px;
   background: var(--surface);
 }
@@ -1516,7 +1647,7 @@
   font-size: 13px;
   font-weight: 680;
   letter-spacing: 0.01em;
-  color: var(--accent-dark);
+  color: var(--muted);
 }
 .jr-points ul {
   display: grid;
@@ -1536,7 +1667,7 @@
   width: 7px;
   height: 7px;
   border-radius: 2px;
-  background: var(--accent);
+  background: var(--line-mark);
 }
 .jr-prose .jr-points + * {
   margin-top: 28px;
@@ -1544,7 +1675,7 @@
 .jr-pull {
   margin: 36px 0 !important;
   padding: 4px 0 4px 24px;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--line-mark);
 }
 .jr-pull p {
   font-size: clamp(21px, 2.1vw, 25px);
@@ -1558,16 +1689,16 @@
   display: flex;
   gap: 12px;
   padding: 16px 18px;
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border: 1px solid var(--line-strong);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  background: var(--surface-muted);
   font-size: 15px;
   line-height: 1.6;
 }
 .jr-note svg {
   flex-shrink: 0;
   margin-top: 3px;
-  color: var(--accent-dark);
+  color: var(--muted);
 }
 .jr-prose a.jr-app-link {
   text-decoration-style: dotted;
@@ -1636,7 +1767,7 @@
   box-shadow: inset 0 0 0 1px var(--accent-hairline);
 }
 .jr-series-part.is-current b {
-  color: var(--accent-dark);
+  color: var(--text-strong);
 }
 .jr-series .button {
   justify-self: start;
@@ -1646,6 +1777,10 @@
 }
 
 /* Live figures ------------------------------------------------------------ */
+/* A figure is a value in prose, not a selection: a neutral chip with a
+   hairline ring, its glyph in the provider's ink (one exact cell) or muted
+   (a count). Pointing strengthens the ring to the text's ink; keyboard
+   focus draws the amber focus ring (polish.css). */
 .jr-fig {
   position: relative;
   display: inline;
@@ -1654,21 +1789,20 @@
   white-space: nowrap;
   font-weight: 640;
   color: var(--text-strong);
-  background: color-mix(in srgb, var(--accent) 11%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
   transition:
-    background-color var(--motion-ack) ease,
-    box-shadow var(--motion-ack) ease;
+    background-color var(--motion-ack) var(--ease-standard),
+    box-shadow var(--motion-ack) var(--ease-standard);
 }
 .jr-prose a.jr-fig,
 a.jr-fig {
   color: var(--text-strong);
   text-decoration: none;
 }
-.jr-fig:hover,
-.jr-fig:focus-visible {
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+.jr-fig:hover {
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+  box-shadow: inset 0 0 0 1px var(--text-strong);
 }
 .jr-fig-value {
   font-variant-numeric: tabular-nums;
@@ -1684,29 +1818,11 @@ a.jr-fig {
   width: 4px;
   height: 4px;
   border-radius: 1px;
-  background: var(--accent);
+  background: var(--muted);
 }
-.jr-fig-cell i:nth-child(4) {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.jr-fig.is-obs .jr-fig-cell {
-  grid-template-columns: 9px;
-  vertical-align: 0.02em;
-}
-.jr-fig.is-obs .jr-fig-cell i {
-  display: none;
-}
-.jr-fig.is-obs .jr-fig-cell i:first-child {
-  display: block;
-  width: 9px;
-  height: 9px;
-  border-radius: 2.5px;
-  background: var(--fig-cell, var(--accent));
-}
-.jr-fig.is-missing .jr-fig-cell i:first-child {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--fig-cell, var(--accent));
+.jr-fig-cell.is-mark {
+  display: inline-flex;
+  vertical-align: 0;
 }
 .jr-fig.is-missing .jr-fig-value {
   font-weight: 560;
@@ -1784,7 +1900,7 @@ a.jr-fig {
   margin-top: 4px;
   font-style: normal;
   font-weight: 600;
-  color: var(--accent-dark);
+  color: var(--text-strong);
 }
 /* Opening discloses over --motion-disclose; leaving closes faster. Both
    are transitions, so leaving mid-way reverses from the current size and
@@ -1843,9 +1959,14 @@ a.jr-fig {
   border-radius: 14px;
   background: var(--surface);
 }
+/* From 760px the evidence, card and source links take a column of their
+   own, sized to what they hold but never past 20rem: a grouped release's
+   evidence pill is a sentence, and in an auto track its one-line width
+   would crush the release's name and notes into a sliver. Capped, the
+   pill wraps inside its column and the notes keep a reading measure. */
 @container journal (min-width: 760px) {
   .jr-release {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(20rem);
   }
 }
 .jr-release-mark {
@@ -1877,6 +1998,78 @@ a.jr-fig {
   line-height: 1.6;
   color: var(--muted);
 }
+/* A release that groups configurations: each one's own count, in a quiet
+   disclosure under its notes, so the total above never reads as one
+   identity's. Names are verbatim and open their own cards. */
+.jr-release-configs {
+  margin-top: 4px;
+}
+.jr-release-configs > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 13.5px;
+  font-weight: 560;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+.jr-release-configs > summary::-webkit-details-marker {
+  display: none;
+}
+.jr-release-configs > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 2px 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+  transition: rotate var(--motion-ack) var(--ease-standard);
+}
+.jr-release-configs[open] > summary::before {
+  rotate: 45deg;
+}
+.jr-release-configs > summary:hover {
+  color: var(--text-strong);
+}
+.jr-release-configs[open] > ul {
+  animation: jr-disclose var(--motion-disclose) var(--ease-enter);
+}
+.jr-release-configs > ul {
+  display: grid;
+  max-width: 32rem;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.jr-release-configs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.jr-prose a.jr-release-config {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  min-width: 0;
+  color: var(--text);
+}
+.jr-release-config-n {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.jr-release-config-n strong {
+  color: var(--text-strong);
+}
 .jr-release-side {
   grid-column: 2 / -1;
   display: flex;
@@ -1892,29 +2085,40 @@ a.jr-fig {
     justify-content: center;
   }
 }
+/* The release's evidence in words, opening its identity in Model scores.
+   Neutral: what it opens is not a selection. It wraps rather than
+   overflow, since a grouped release names its own identity's count. */
 .jr-release-evidence {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 36px;
-  padding: 0 13px;
-  border: 1px solid var(--accent-hairline);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  max-width: 100%;
+  padding: 6px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: transparent;
   font-size: 14px;
+  line-height: 1.4;
   color: var(--text);
-  white-space: nowrap;
+  text-align: left;
   font-variant-numeric: tabular-nums;
   transition:
-    background-color var(--dur-fast) ease,
-    border-color var(--dur-fast) ease;
+    background-color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-ack) var(--ease-standard);
+}
+.jr-release-evidence svg {
+  flex: none;
 }
 .jr-release-evidence strong {
   color: var(--text-strong);
 }
+.jr-release-kind {
+  white-space: nowrap;
+}
 .jr-release-evidence:hover {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: var(--line-mark);
+  background: var(--surface-hover);
 }
 .jr-release-none {
   display: inline-flex;
@@ -1951,6 +2155,844 @@ a.jr-fig {
   color: var(--text-strong);
 }
 
+/* Release dateline (C2) ---------------------------------------------------- */
+/* Every release in one figure at its real width: ordinal slots in date
+   order, each a count bar on one count head (or, without a number, a mark
+   on the baseline), leaders leaning to their true dates on the ruler (one
+   bracket per shared label), undated releases in their own bin after a "≈"
+   break. Words are 12px Plex Mono, as
+   on the Model Card's dateline, so their widths are known in advance. */
+.release-dateline {
+  min-width: 0;
+  margin: 0;
+}
+.jr-dl-plot {
+  position: relative;
+  width: 100%;
+  min-height: 1px;
+}
+.jr-dl-canvas {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.jr-dl-canvas > * {
+  position: absolute;
+}
+/* The lead's plot takes the plate's spare height (the story stands as tall
+   as the briefs beside it); the dateline measures it and lets its bars use
+   it. Its drawing is absolutely placed, so it never feeds back into the
+   row's height. */
+.release-dateline[data-variant="lead"] {
+  display: flex;
+  flex-direction: column;
+}
+.release-dateline[data-variant="lead"] > .jr-dl-plot {
+  flex: 1 0 auto;
+}
+.jr-dl-head,
+.jr-dl-lines {
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.jr-dl-head {
+  right: 0;
+  bottom: 0;
+}
+.jr-dl-lines {
+  z-index: 1;
+  overflow: visible;
+}
+.jr-dl-words,
+.jr-dl-tick,
+.jr-dl-label,
+.jr-dl-dates {
+  font: 500 12px/16px var(--code-font);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.jr-dl-words {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* Gridlines are ground behind the bars; the zero line is the baseline the
+   bars stand on, an informative line (--line-mark, at least 3:1). */
+.jr-dl-grid {
+  position: absolute;
+  right: 0;
+  height: 1px;
+  background: var(--ev-spine);
+}
+.jr-dl-grid[data-zero] {
+  background: var(--line-mark);
+}
+.jr-dl-tick {
+  position: absolute;
+  left: 0;
+  color: var(--muted);
+  text-align: right;
+}
+.jr-dl-slot {
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 3px;
+  transition: outline-color var(--motion-ack) var(--ease-standard);
+  outline: 1px solid transparent;
+  outline-offset: 2px;
+}
+.release-dateline[data-variant="banner"] .jr-dl-slot {
+  cursor: pointer;
+}
+/* Pointing at or focusing an entry in the roundup's list outlines its
+   slot, in text ink: the pointer's place, not a selection. */
+.jr-dl-slot[data-hovered] {
+  outline-color: var(--text-strong);
+}
+.jr-dl-bar {
+  display: block;
+  flex: none;
+  border-radius: 2px 2px 0 0;
+  background: var(--ev-ink-drawn);
+}
+.jr-dl-marks {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+  margin-bottom: 1px;
+}
+.jr-dl-marks .ev-mark {
+  flex: none;
+}
+.jr-dl-leader,
+.jr-dl-ruler,
+.jr-dl-rtick,
+.jr-dl-mtick,
+.jr-dl-bracket,
+.jr-dl-bin {
+  fill: none;
+  stroke: var(--line-mark);
+  stroke-width: 1;
+}
+/* Leaders are the only link from a slot to its true date on the ruler, so
+   they are informative lines: drawn at the ghost weight, as the Model
+   Card's dateline draws them, which holds 3:1 on the page and on the lead
+   plate in both themes while staying lighter than the ruler. */
+.jr-dl-leader {
+  stroke: var(--ev-ghost);
+}
+.jr-dl-label {
+  color: var(--text);
+  text-align: center;
+  white-space: nowrap;
+}
+.jr-dl-bin-label,
+.jr-dl-month {
+  color: var(--muted);
+}
+.jr-dl-break {
+  z-index: 2;
+  padding: 0 3px;
+  translate: -50% -55%;
+  color: var(--muted);
+  font: 500 14px/1 var(--code-font);
+  background: var(--jr-dl-ground, var(--bg));
+}
+.jr-featured .jr-dl-break {
+  --jr-dl-ground: var(--jr-plate);
+}
+/* The ruler runs on leftwards, past the count head's lane, to the page
+   gutter (the banner, whose figure starts there) or to the plate's edge
+   (the lead, across the plate's padding). It never runs on to the right:
+   after the "≈" the undated releases are not on a timeline. */
+.jr-dl-bleed {
+  --jr-dl-bleed: 0px;
+  left: calc(-1 * var(--jr-dl-bleed));
+  width: calc(var(--jr-dl-bleed) + var(--jr-dl-ruler-left, 0px));
+  z-index: 0;
+  height: 1px;
+  background: var(--ev-spine);
+  pointer-events: none;
+}
+.jr-featured .jr-dl-bleed {
+  --jr-dl-bleed: clamp(16px, 3.4cqi, 30px);
+}
+.jr-dl-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+.jr-dl-ref {
+  color: var(--text);
+}
+.jr-dl-caption {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.jr-dl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--text);
+}
+.jr-dl-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.jr-dl-key-bar {
+  display: inline-block;
+  width: 6px;
+  height: 12px;
+  border-radius: 1px 1px 0 0;
+  background: var(--muted);
+}
+.jr-dl-note {
+  max-width: 76ch;
+}
+/* Bars grow together from the baseline once, when the block that holds the
+   figure arrives; labels and marks are there from the first frame. The
+   resting style is the full bar, so without motion nothing waits. */
+.reveal-in:not([data-grown]) .jr-dl-bar {
+  transform-origin: 50% 100%;
+  animation: mo-grow-y var(--motion-continuity) var(--ease-standard) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+}
+.jr-article > .release-dateline,
+.jr-article > .jr-matrix {
+  margin: 36px 0 8px;
+}
+
+/* Report matrix ------------------------------------------------------------ */
+/* The digest's report, labelled: names hang in a lane left of the frame
+   rule, capabilities head their columns, every cell drawn by what the
+   report printed. Natural size; a wider grid scrolls in its own region
+   with the names staying put. */
+.jr-matrix {
+  container: jr-matrix / inline-size;
+  min-width: 0;
+  --jr-mx-ground: var(--bg);
+}
+.jr-matrix-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  padding-bottom: 6px;
+}
+/* Only the far edge fades: the name lane stays put at the near edge, so
+   fading that edge would fade the names while the cells pass under them. */
+.jr-matrix-scroll.edge-fade-x.is-scrolled-start {
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+.jr-matrix-scroll.edge-fade-x.is-scrolled-start.is-scrolled-end {
+  mask-image: none;
+}
+.jr-matrix-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.jr-mx-grid {
+  --mx-lane: 13.5rem;
+  --mx-pitch: calc(var(--mx-cell) + var(--mx-gap, 5px));
+  --mx-group-gap: 12px;
+  --mx-group-pad: 14px;
+  position: relative;
+  display: grid;
+  grid-auto-rows: minmax(calc(var(--mx-cell) + 10px), auto);
+  align-items: center;
+  width: max-content;
+}
+.jr-mx-group {
+  align-self: end;
+  position: relative;
+  min-width: 0;
+  padding: 0 var(--mx-group-pad) 8px 0;
+  font: 600 12px/1.3 var(--sans);
+  letter-spacing: 0;
+  color: var(--text);
+  white-space: nowrap;
+}
+/* The capability's rule spans only its own columns, in its ontology ink. */
+.jr-mx-group::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  width: calc(var(--mx-span) * var(--mx-pitch) - var(--mx-gap, 5px));
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ev-ink-drawn);
+}
+/* Laptop widths set the grid snug (ReportMatrix sets the 4px cell gap):
+   capabilities 6px apart and names wrapping in a narrower lane, so a
+   40-column report fits its frame whole. */
+.jr-matrix[data-snug] .jr-mx-grid {
+  --mx-lane: 8.5rem;
+  --mx-group-gap: 6px;
+  --mx-group-pad: 8px;
+}
+/* Phones keep more of the frame for cells; names wrap in a narrower lane. */
+@container jr-matrix (max-width: 559px) {
+  .jr-mx-grid {
+    --mx-lane: 8.5rem;
+  }
+  .jr-mx-name {
+    font-size: 12px;
+  }
+}
+.jr-mx-corner {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  align-self: stretch;
+  border-right: 1px solid var(--line-strong);
+  background: var(--jr-mx-ground);
+}
+.jr-mx-band {
+  z-index: 0;
+  align-self: stretch;
+  border-radius: 4px;
+  transition: background-color var(--motion-ack) var(--ease-standard);
+}
+.jr-mx-band[data-hot] {
+  background: var(--surface-hover);
+}
+.jr-mx-name {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: var(--mx-lane);
+  padding: 2px 12px 2px 0;
+  border-right: 1px solid var(--line-strong);
+  background: var(--jr-mx-ground);
+  font: 540 13px/1.3 var(--sans);
+  text-align: right;
+}
+.jr-mx-name .mc-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--text-strong);
+}
+.jr-mx-cell {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: var(--mx-pitch);
+  height: calc(var(--mx-cell) + 8px);
+  border-radius: 3px;
+  cursor: pointer;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  transition: outline-color var(--motion-ack) var(--ease-standard);
+}
+.jr-mx-cell:hover {
+  outline-color: var(--text-strong);
+}
+/* In the light theme a broken 8px stroke loses half its weight against
+   the page, so the dashed kind (a point plotted without a number) draws
+   a little heavier and deeper there: still dashed, still its provider's
+   hue, now as present as the hollow and filled marks beside it. */
+[data-theme="light"]
+  .jr
+  .ev-mark[data-size="8"][data-state="unlabeled-chart-point"] {
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 45%, #1c2029);
+}
+[data-theme="light"]
+  .jr
+  .ev-mark[data-size="8"][data-state="unlabeled-chart-point"]
+  rect {
+  stroke-width: 1.5;
+}
+/* Column numbers: each centred over its column, on as many staggered rows
+   (tiers) as two numbers need to stay apart. A number on a higher tier
+   drops an extension line to its column, between its neighbours' numbers;
+   the line ties the number to its column, so it holds 3:1 (ghost ink). */
+.jr-mx-num {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  justify-self: center;
+  display: flex;
+  justify-content: center;
+  width: var(--mx-pitch);
+  padding-bottom: calc(var(--mx-tier) * 16px + 4px);
+  font: 500 12px/16px var(--code-font);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.jr-mx-num:not([data-tier="0"])::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  bottom: 3px;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  background: var(--ev-ghost);
+}
+/* The pointed cell's column: its number in strong text, never amber. */
+.jr-mx-num[data-hot] {
+  color: var(--text-strong);
+  font-weight: 650;
+}
+.jr-mx-readout-n {
+  font: 500 12px/1 var(--code-font);
+  color: var(--text);
+}
+.jr-mx-readout {
+  min-height: 3em;
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+/* The key: what every column compares, by number, verbatim, gathered by
+   capability under the same 2px ink rule as the grid's heads. */
+.jr-mx-key {
+  margin: 0 0 12px;
+}
+.jr-mx-key > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+.jr-mx-key > summary::-webkit-details-marker {
+  display: none;
+}
+.jr-mx-key > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+  transition: rotate var(--motion-ack) var(--ease-standard);
+}
+.jr-mx-key[open] > summary::before {
+  rotate: 45deg;
+}
+.jr-mx-key-groups {
+  columns: 4 13rem;
+  column-gap: 28px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.jr-mx-key-group {
+  break-inside: avoid;
+  padding-bottom: 12px;
+}
+.jr-mx-key-label {
+  display: block;
+  width: fit-content;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--ev-ink-drawn);
+  font: 600 12px/1.3 var(--sans);
+  color: var(--text);
+}
+.jr-mx-key-group ol {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jr-mx-key-group li {
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.jr-mx-key-n {
+  padding-right: 8px;
+  font: 500 12px/1.45 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  text-align: right;
+}
+.jr-mx-caption {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.jr-mx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.jr-mx-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.jr-mx-note {
+  max-width: 76ch;
+}
+.jr-matrix-more {
+  margin-top: 12px;
+}
+.jr-matrix-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+  transition:
+    background-color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-ack) var(--ease-standard);
+}
+.jr-matrix-more > summary::-webkit-details-marker {
+  display: none;
+}
+.jr-matrix-more > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+  transition: rotate var(--motion-ack) var(--ease-standard);
+}
+.jr-matrix-more[open] > summary::before {
+  rotate: 45deg;
+}
+.jr-matrix-more > summary:hover {
+  border-color: var(--line-mark);
+  background: var(--surface-hover);
+}
+.jr-matrix-more[open] > .jr-matrix-table-scroll {
+  animation: jr-disclose var(--motion-disclose) var(--ease-enter);
+}
+/* The evaluation column and the model row stay put while the cells scroll
+   under them, so a focused cell must never be scrolled into view beneath
+   them: the scroller keeps them out of its view area with scroll-padding of
+   their own size (one width, --jr-mx-th, for both the column and the
+   padding; the header's height is measured into --jr-mx-head). Phones get a
+   narrower column, so more than one model's cells show beside it. */
+.jr-matrix-table-scroll {
+  --jr-mx-th: 184px;
+  max-height: 70vh;
+  margin-top: 12px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  scroll-padding: calc(var(--jr-mx-head, 48px) + 6px) 8px 8px
+    calc(var(--jr-mx-th) + 8px);
+}
+@container jr-matrix (max-width: 559px) {
+  .jr-matrix-table-scroll {
+    --jr-mx-th: 128px;
+  }
+}
+.jr-matrix-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.jr-matrix-table th,
+.jr-matrix-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.jr-matrix-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-width: 96px;
+  background: var(--surface-muted);
+  font-size: 12.5px;
+  font-weight: 620;
+  color: var(--muted);
+  vertical-align: bottom;
+}
+.jr-matrix-table tbody th,
+.jr-matrix-table thead th:first-child {
+  box-sizing: border-box;
+  width: var(--jr-mx-th);
+  min-width: var(--jr-mx-th);
+  max-width: var(--jr-mx-th);
+}
+.jr-matrix-table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  font-weight: 560;
+  color: var(--text-strong);
+}
+.jr-matrix-table thead th:first-child {
+  left: 0;
+  z-index: 3;
+}
+.jr-matrix-table tbody th .jr-mx-row-n {
+  margin-right: 8px;
+  font: 500 12px/1 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.jr-matrix-table tbody th small {
+  display: block;
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--subtle);
+}
+.jr-matrix-table .mc-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--text-strong);
+}
+.jr-matrix-table td:not([data-state="numeric"]) .mc-link {
+  color: var(--muted);
+}
+/* A pair the report has no cell for says so in muted words at the floor
+   size, quieter than a value but readable (4.5:1), never a near-invisible
+   glyph. */
+.jr-matrix-table td.jr-mx-none {
+  font-size: 12px;
+  line-height: 24px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+@keyframes jr-disclose {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+/* Contents on narrow pages ------------------------------------------------- */
+/* Below 1,040px the sticky rail has no room: the same entries sit in a
+   disclosure under the byline, which opens from its seam. */
+.jr-toc-compact {
+  justify-self: stretch;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+@container journal (min-width: 1040px) {
+  .jr-toc-compact {
+    display: none;
+  }
+}
+.jr-toc-compact > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+.jr-toc-compact > summary::-webkit-details-marker {
+  display: none;
+}
+.jr-toc-compact > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  margin-right: 4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+  transition: rotate var(--motion-ack) var(--ease-standard);
+}
+.jr-toc-compact[open] > summary::after {
+  rotate: -135deg;
+}
+.jr-toc-compact > ol {
+  display: grid;
+  gap: 2px;
+  padding: 0 0 12px;
+}
+.jr-toc-compact[open] > ol {
+  animation: jr-disclose var(--motion-disclose) var(--ease-enter);
+}
+.jr-toc-compact a {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-decoration: none;
+}
+.jr-toc-compact a:hover {
+  color: var(--text-strong);
+}
+
+/* Best results ------------------------------------------------------------- */
+/* Value second, so the number sits beside its evaluation. The evaluation
+   column stays in place while a mid-width table scrolls; below a 560px
+   frame each row stacks: the evaluation, then "57.9% · GPT-6 Astra", then
+   the tie line. */
+.jr-best-table td,
+.jr-best-table th {
+  background: var(--surface);
+}
+.jr-best-table thead th {
+  background: var(--surface-muted);
+}
+.jr-best-table :is(td, th):first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.jr-table.jr-best-table tbody tr:hover {
+  background: none;
+}
+.jr-best-table tbody tr:hover > td {
+  background: var(--surface-hover);
+}
+.jr-best-table .jr-best-value {
+  font-size: 15px;
+  font-weight: 620;
+  color: var(--text-strong);
+}
+.jr-best-table .jr-best-value small {
+  display: inline;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.jr-best-count-words,
+.jr-best-sep {
+  display: none;
+}
+.jr-best-sep {
+  color: var(--muted);
+}
+.jr-table.jr-best-table td.jr-best-count {
+  color: var(--muted);
+  font-weight: 500;
+}
+@container journal (max-width: 560px) {
+  .jr-table.jr-best-table {
+    overflow: visible;
+  }
+  .jr-best-table thead.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .jr-best-table table,
+  .jr-best-table tbody {
+    display: block;
+  }
+  .jr-best-table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 4px 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .jr-best-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .jr-table.jr-best-table td {
+    position: static;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .jr-table.jr-best-table td:first-child {
+    grid-column: 1 / -1;
+  }
+  .jr-best-table .jr-best-value {
+    grid-column: 1;
+    text-align: left;
+  }
+  /* "57.9% · GPT-6 Astra": the value, then who reported it. The dot is
+     markup hidden from assistive technology, and a row with no numeric
+     value has none. */
+  .jr-best-table .jr-best-sep {
+    display: inline;
+  }
+  .jr-best-table .jr-best-who {
+    grid-column: 2;
+  }
+  .jr-best-table .jr-best {
+    white-space: normal;
+  }
+  .jr-table.jr-best-table td.jr-best-count {
+    grid-column: 1 / -1;
+    text-align: left;
+    font-size: 12px;
+  }
+  .jr-best-count-words {
+    display: inline;
+  }
+}
+
+/* Roundup extras ------------------------------------------------------------ */
+.jr-release-n {
+  font: 500 12px/1 var(--code-font);
+  color: var(--text);
+}
+.jr-release-side a.jr-release-source {
+  min-height: 24px;
+}
+
 /* Print: the article and its evidence, without the reading chrome. */
 @media print {
   .jr-progress,
@@ -1961,7 +3003,9 @@ a.jr-fig {
   .jr-series,
   .jr-more,
   .jr-pager,
-  .jr-banner,
+  .jr-toc-compact,
+  .jr-mx-readout,
+  .jr-matrix-more,
   .jr-fig-card {
     display: none !important;
   }

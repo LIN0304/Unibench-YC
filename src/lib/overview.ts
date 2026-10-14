@@ -14,8 +14,8 @@ import type {
   ScoreObservation,
   ScoreSource,
 } from "./modelScores";
-import { competitionRank, scaleFor } from "./cohort";
-import type { RankEntry, ScaleSpec } from "./modelCard.types";
+import { cellState, competitionRank, scaleFor } from "./cohort";
+import type { CellState, RankEntry, ScaleSpec } from "./modelCard.types";
 
 /** The evaluation the Model scores workspace opens with; preferred on ties. */
 export const PREFERRED_EVALUATION = "terminal-bench-4-0";
@@ -28,6 +28,13 @@ export interface SourceSummary {
   modelIds: string[];
   providers: string[];
   evaluations: number;
+  /**
+   * Cells by what the report printed (cellState): numeric, not reported,
+   * plotted without a number, not applicable. `missing` is the last three
+   * together; these keep them apart, so no surface calls a plotted point or
+   * an N/A "missing".
+   */
+  kinds: Record<CellState, number>;
 }
 
 const summarize = (source: ScoreSource): SourceSummary => {
@@ -39,11 +46,19 @@ const summarize = (source: ScoreSource): SourceSummary => {
     providerCounts.set(provider, (providerCounts.get(provider) || 0) + 1);
   }
   const numeric = rows.filter((o) => o.value !== null).length;
+  const kinds: Record<CellState, number> = {
+    numeric: 0,
+    "not-reported": 0,
+    "unlabeled-chart-point": 0,
+    "not-applicable": 0,
+  };
+  for (const o of rows) kinds[cellState(o)] += 1;
   return {
     source,
     cells: rows.length,
     numeric,
     missing: rows.length - numeric,
+    kinds,
     modelIds,
     providers: [...providerCounts.entries()]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))

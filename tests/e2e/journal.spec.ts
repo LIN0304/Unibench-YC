@@ -76,7 +76,7 @@ test("articles render repository documents with contents, cross-links and histor
   await expect(page).toHaveURL(/post=where-the-scores-come-from/);
   await expect(heading(page)).toHaveText("Where the scores come from");
   await expect(heading(page)).toBeFocused();
-  await expect(page.locator(".jr-updated")).toContainText("Sep 26, 2026");
+  await expect(page.locator(".jr-updated")).toContainText("26 Sep 2026");
 
   const contents = page.getByRole("complementary", { name: "On this page" });
   await expect(contents.getByRole("link")).toHaveCount(2);
@@ -235,7 +235,7 @@ test("posts can be cited and linked", async ({ page, context }) => {
     page.getByRole("button", { name: "Citation copied" }),
   ).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
-    /^UniBench Journal\. “A review has a version\.” Methodology, Sep 26, 2026\. http/,
+    /^UniBench Journal\. “A review has a version\.” Methodology, 26 Sep 2026\. http/,
   );
 });
 

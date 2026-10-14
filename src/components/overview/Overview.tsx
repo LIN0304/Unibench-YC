@@ -203,14 +203,21 @@ function JournalTeasers({
               <span className="ov-post-art">
                 <JournalCover post={post} />
               </span>
-              <span
-                className="ov-post-cat"
-                style={
-                  { "--pill": categoryColors[post.category] } as CSSProperties
-                }
-              >
-                {categoryLabels[post.category]}
-              </span>
+              {/* An article's typographic cover already prints its category
+                  (hidden from assistive technology), so the pill would say it
+                  twice; screen readers still hear it once. */}
+              {post.kind === "article" ? (
+                <span className="sr-only">{categoryLabels[post.category]}</span>
+              ) : (
+                <span
+                  className="ov-post-cat"
+                  style={
+                    { "--pill": categoryColors[post.category] } as CSSProperties
+                  }
+                >
+                  {categoryLabels[post.category]}
+                </span>
+              )}
               <strong>{post.title}</strong>
               <small>
                 {postDate(post)} · {post.minutes} min read
