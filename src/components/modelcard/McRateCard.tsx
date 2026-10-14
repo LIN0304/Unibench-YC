@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import type { ModelCard, PricingTier } from "../../lib/modelCard.types";
 import type { FigureDestination } from "../../lib/journalFigures";
+import { rateGap } from "../../lib/liveSources";
 import { formatDay } from "../../lib/modelCardLayout";
 import { hrefFor, inApp } from "../journal/FigureChip";
 import { ModelCardLink } from "./ModelCardLink";
@@ -359,12 +360,24 @@ export function McRateCard({ card }: { card: ModelCard }) {
   } else if (pricing.state === "not-in-ledger") {
     body = <p className="mc-rate-state">Not in the pricing ledger.</p>;
   } else {
+    // Why there is no rate, in the same words as the pricing ledger's row
+    // (a base checkpoint, an internal configuration, an unreconciled
+    // billing identity), never one sentence for every kind.
+    const gap = rateGap({
+      priceStatus: pricing.state,
+      conditions: pricing.conditions,
+      verifiedAt: pricing.verifiedAt,
+    });
+    const words = gap?.words ?? "No official API rate is recorded";
     body = (
       <>
         <p className="mc-rate-state">
-          No official API rate is published for this configuration.
+          {words}
+          {/[.!?]$/.test(words) ? "" : "."}
         </p>
-        {pricing.conditions && (
+        {/* A reason the ledger has no fixed words for is its conditions,
+            verbatim, already said above. */}
+        {pricing.conditions && gap?.kind !== "other" && (
           <p className="mc-rate-note">{ledgerWords(pricing.conditions)}</p>
         )}
       </>

@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_CACHE_BYTES = 256 * 1024 * 1024
 DISK_RESERVE_BYTES = 32 * 1024 * 1024
 PRICE_MAX_AGE_SECONDS = 24 * 60 * 60
+# The five current states of a registered source; status() partitions every source over them.
+SOURCE_STATES = ("pending", "checking", "unchanged", "changed", "error")
 
 
 class LocalHTTPServer(ThreadingHTTPServer):
@@ -38,6 +40,13 @@ class LocalHTTPServer(ThreadingHTTPServer):
 
 def now():
     return datetime.now(timezone.utc).isoformat()
+
+
+def failed_check(freshness):
+    """A rate's freshness without the age-only `reason`, for a check that ran and failed. The
+    reason belongs to the age check alone; carried into a source or billing-condition failure it
+    would tell readers the rate is merely old when its source failed."""
+    return {key: value for key, value in freshness.items() if key != "reason"}
 
 
 class SourceService:
@@ -159,7 +168,7 @@ class SourceService:
             if type(version) is not int or version < 2 or not required.issubset(documented):
                 freshness = model.get("freshness", {})
                 model["stale"] = True
-                model["freshness"] = {**freshness, "status": "stale", "error": "Current billing conditions have not been checked by this adapter version. Fetch this source to verify them.",
+                model["freshness"] = {**failed_check(freshness), "status": "stale", "error": "Current billing conditions have not been checked by this adapter version. Fetch this source to verify them.",
                                       "lastSuccessAt": freshness.get("lastSuccessAt") or model.get("verifiedAt")}
         for source in self.sources:
             state = self.states.get(source["id"], {})
@@ -170,7 +179,7 @@ class SourceService:
                 if model.get("modelId", model.get("id")) in affected:
                     freshness = model.get("freshness", {})
                     model["stale"] = True
-                    model["freshness"] = {**freshness, "status": "stale", "checkedAt": state.get("lastCheckedAt"), "error": state.get("pricingError") or state.get("error"), "lastSuccessAt": freshness.get("lastSuccessAt") or model.get("verifiedAt")}
+                    model["freshness"] = {**failed_check(freshness), "status": "stale", "checkedAt": state.get("lastCheckedAt"), "error": state.get("pricingError") or state.get("error"), "lastSuccessAt": freshness.get("lastSuccessAt") or model.get("verifiedAt")}
         checked_at = now()
         current_time = datetime.fromisoformat(checked_at).timestamp()
         for model in ledger["models"]:
@@ -231,7 +240,7 @@ class SourceService:
                 for model in previous.get("models", []):
                     if model.get("modelId", model.get("id")) in affected:
                         freshness = model.get("freshness", {})
-                        model["freshness"] = {**freshness, "status": "stale", "checkedAt": now(), "error": message, "lastSuccessAt": freshness.get("lastSuccessAt") or model.get("verifiedAt")}
+                        model["freshness"] = {**failed_check(freshness), "status": "stale", "checkedAt": now(), "error": message, "lastSuccessAt": freshness.get("lastSuccessAt") or model.get("verifiedAt")}
                         model["stale"] = True
                 atomic_write(self.cache / "prices.json", json.dumps(previous, ensure_ascii=False, allow_nan=False).encode())
                 self.emit("pricing-stale", source["id"], "Official pricing could not be parsed or retrieved; previous values remain explicitly stale")
@@ -248,10 +257,21 @@ class SourceService:
         state = {"status": "pending", "checkedAt": None, "lastCheckedAt": None, "lastSuccessAt": None, "sha256": None, "contentChanged": None, "changeCount": 0, "error": None, **self.states.get(source["id"], {})}
         return {**source, "conditionSources": self.pricing_dependencies.get(source["id"], []), "state": state, **state}
 
+    def status_partition(self):
+        """Every registered source in exactly one current state. The caller holds the lock, so a
+        refresh in flight is counted as it is: its sources are `checking`, never double-counted.
+        `changed` is the last check's result, not the ever-changed counter (`counts.changed`)."""
+        partition = dict.fromkeys(SOURCE_STATES, 0)
+        for source in self.sources:
+            status = self.states.get(source["id"], {}).get("status", "pending")
+            # A state this version does not know is reported as a failure, as load_state does.
+            partition[status if status in partition else "error"] += 1
+        return partition
+
     def status(self):
         with self.lock:
             states = list(self.states.values())
-            counts = {"total": len(self.sources), "checked": sum(bool(s.get("lastCheckedAt")) for s in states), "changed": sum(s.get("changeCount", 0) > 0 for s in states), "errors": sum(s.get("status") == "error" for s in states)}
+            counts = {"total": len(self.sources), "checked": sum(bool(s.get("lastCheckedAt")) for s in states), "changed": sum(s.get("changeCount", 0) > 0 for s in states), "errors": sum(s.get("status") == "error" for s in states), "byStatus": self.status_partition()}
             return {"service": "unibench-local-sources/1", "running": self.refresh["running"], "registryVersion": self.registry_version, "summary": counts, "counts": counts, "refresh": dict(self.refresh), "monitor": dict(self.monitor), "lastEventId": self.event_id, "events": self.events[-30:], "coverage": {"benchmarkRecords": len(self.coverage), "withFixedSource": len(self.coverage), "modelRecords": len(self.model_coverage), "withModelSource": sum(bool(model["releaseSourceUrl"] or model["reports"] or model["pricingSourceUrl"]) for model in self.model_coverage)}}
 
     def listing(self, kind="", query="", limit=100, offset=0):

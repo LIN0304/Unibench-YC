@@ -498,6 +498,109 @@ class SourceHTTPTests(unittest.TestCase):
         self.assertEqual(target.read_bytes(), dependency_body)
         self.assertEqual(first["sha256"], second["sha256"])
 
+    def assert_partition(self, counts):
+        by_status = counts["byStatus"]
+        self.assertEqual(set(by_status), {"pending", "checking", "unchanged", "changed", "error"})
+        self.assertTrue(all(type(value) is int and value >= 0 for value in by_status.values()))
+        self.assertEqual(sum(by_status.values()), counts["total"])
+        return by_status
+
+    def test_status_partitions_every_source_by_its_current_state_at_rest_and_mid_refresh(self):
+        status, result = self.request("GET", "/api/status")
+        self.assertEqual(status, 200)
+        by_status = self.assert_partition(result["counts"])
+        self.assertEqual(by_status["pending"], len(self.service.sources))
+        ids = [row["id"] for row in self.service.sources if row["kind"] == "benchmark"][:3]
+        entered, release = threading.Semaphore(0), threading.Event()
+        original = self.service.fetch
+
+        def held(url, hosts, **limits):
+            entered.release()
+            release.wait(5)
+            return original(url, hosts)
+
+        self.service.fetch = held
+        self.addCleanup(release.set)
+        self.assertEqual(self.request("POST", "/api/refresh", {"sourceIds": ids})[0], 202)
+        # The pool runs two fetches at once; both are held, so two sources are checking now.
+        for _ in range(2):
+            self.assertTrue(entered.acquire(timeout=5))
+        _, result = self.request("GET", "/api/status")
+        self.assertTrue(result["refresh"]["running"])
+        by_status = self.assert_partition(result["counts"])
+        self.assertEqual(by_status["checking"], 2)
+        self.assertEqual(by_status["pending"], len(self.service.sources) - 2)
+        release.set()
+        deadline = time.monotonic() + 5
+        while self.service.status()["running"] and time.monotonic() < deadline:
+            time.sleep(0.01)
+        by_status = self.assert_partition(self.service.status()["counts"])
+        self.assertEqual(by_status["checking"], 0)
+        self.assertEqual(by_status["unchanged"], 3)
+        self.assertEqual(by_status["pending"], len(self.service.sources) - 3)
+
+    def test_status_partition_counts_the_last_result_not_the_ever_changed_counter(self):
+        self.refresh()
+        self.body = b"changed official body"
+        self.refresh()
+        counts = self.service.status()["counts"]
+        self.assertEqual(self.assert_partition(counts)["changed"], 1)
+        self.refresh()
+        counts = self.service.status()["counts"]
+        by_status = self.assert_partition(counts)
+        # Changed once since its baseline, but its current state is unchanged.
+        self.assertEqual(counts["changed"], 1)
+        self.assertEqual(by_status["changed"], 0)
+        self.assertEqual(by_status["unchanged"], 1)
+        self.failure = "Source returned HTTP 403"
+        self.refresh()
+        by_status = self.assert_partition(self.service.status()["counts"])
+        self.assertEqual(by_status["error"], 1)
+        self.assertEqual(by_status["unchanged"], 0)
+
+    def test_a_failed_source_check_is_never_reported_as_age_alone(self):
+        source = next(row for row in self.service.sources if row["kind"] == "pricing" and row.get("modelIds"))
+        self.source_id = source["id"]
+        model_id = source["modelIds"][0]
+        # Its billing conditions were checked by the current adapter, so age is its only problem here.
+        conditions = [{"url": dependency["url"], "modelIds": dependency["modelIds"]}
+                      for dependencies in self.service.pricing_dependencies.values()
+                      for dependency in dependencies if model_id in dependency["modelIds"]]
+        temporary_root = Path(self.directory.name) / "project"
+        target = temporary_root / "data/pricing/models.json"
+        target.parent.mkdir(parents=True)
+        self.service.root = temporary_root
+        model = {"modelId": model_id, "sourceUrl": source["url"], "provider": source["pricingSource"]["provider"],
+                 "priceStatus": "verified", "input": 5.0, "output": 25.0, "verifiedAt": "2026-09-12T09:44:45+00:00",
+                 "adapterVersion": 2, "conditionsSources": conditions}
+        target.write_text(json.dumps({"models": [model]}))
+        # Old and otherwise sound: stale for its age alone, and the service says so.
+        aged = self.service.prices()["models"][0]
+        self.assertEqual(aged["freshness"]["reason"], "verification-age")
+        # An earlier service wrote that age-only reason into the cache, and the source's own check
+        # then failed. The failure replaces the reason; it is never reported under it.
+        cache = Path(self.directory.name) / "prices.json"
+        cache.write_text(json.dumps({"models": [aged]}))
+        with self.service.lock:
+            self.service.states[source["id"]] = {"status": "error", "pricingStatus": "stale", "lastCheckedAt": "2026-09-30T05:15:03+00:00",
+                                                 "error": "Source returned HTTP 403", "pricingError": "Source returned HTTP 403"}
+        failed = self.service.prices()["models"][0]
+        self.assertTrue(failed["stale"])
+        self.assertNotIn("reason", failed["freshness"])
+        self.assertEqual(failed["freshness"]["error"], "Source returned HTTP 403")
+        self.assertEqual(failed["freshness"]["checkedAt"], "2026-09-30T05:15:03+00:00")
+        self.assertEqual((failed["input"], failed["output"]), (5.0, 25.0))
+        # A fetch of that source failing now writes the failure, not the age-only reason, to the cache.
+        with self.service.lock:
+            self.service.states.pop(source["id"], None)
+        cache.write_text(json.dumps({"models": [aged]}))
+        self.failure = "Source returned HTTP 403"
+        self.refresh()
+        written = json.loads(cache.read_text())["models"][0]
+        self.assertNotIn("reason", written["freshness"])
+        self.assertIn("403", written["freshness"]["error"])
+        self.assertEqual((written["input"], written["output"]), (5.0, 25.0))
+
     def test_unsupported_price_layout_does_not_invent_numeric_values(self):
         source = next(row for row in self.service.sources if row["kind"] == "pricing" and row.get("modelIds"))
         self.source_id = source["id"]
