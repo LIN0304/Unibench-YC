@@ -228,13 +228,12 @@ test("hidden tabs and an offscreen graph suspend ticks while reduced motion remo
   await openMonitor(page);
   await startClock(page);
   await page.clock.runFor(2850);
-  await expect(page.locator(".dag-packet")).toHaveCount(2);
+  await expect(page.locator(".dag-packet")).toHaveCount(0);
   expect(
     await page
-      .locator(".dag-packet")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName),
-  ).toBe("none");
+      .locator(".mission-dag")
+      .evaluate((dag) => dag.getAnimations({ subtree: true }).length),
+  ).toBe(0);
   const before = await node(page, "Map the evidence")
     .locator(".dag-node-progress")
     .getAttribute("style");

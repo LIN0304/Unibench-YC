@@ -1,15 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   ArrowDownToLine,
+  ArrowDown,
   ArrowRight,
   CircleAlert,
   Crosshair,
   Edit3,
+  Minus,
   Pause,
   Play,
+  Plus,
   RotateCcw,
   SlidersHorizontal,
 } from "lucide-react";
+import cardCuration from "../../../data/frontier/card-curation.json";
 import {
   frontierModels,
   scoreBenchmarks,
@@ -17,21 +22,28 @@ import {
   scoreSources,
 } from "../../lib/modelScores";
 import { downloadFile } from "../../lib/catalog";
+import { formatDay } from "../../lib/modelCardLayout";
 import { useSlidingIndicator } from "../../lib/motion";
 import {
   attemptedScenarioCost,
   advanceRun,
+  clampK,
   createTaskPlan,
+  DEFAULT_K,
   failRunStep,
   initialRun,
-  rankCandidates,
   retryRunStep,
+  routeRecord,
+  routeStep,
+  runClock,
   SKILL_LABELS,
+  workloadMissing,
 } from "../../lib/taskPlan";
 import type {
   RoutingMode,
   ScenarioRate,
   SkillKind,
+  StepRoute,
   Workload,
 } from "../../lib/taskPlan";
 import { MissionGraph } from "./MissionGraph";
@@ -39,6 +51,7 @@ import { MissionInspector, formatScenarioCost } from "./MissionInspector";
 import type { InspectorTab } from "./MissionInspector";
 import { MissionSetup } from "./MissionSetup";
 import { MonitorDialog } from "./MonitorDialog";
+import { RunLedger } from "./RunLedger";
 import "./monitor.css";
 
 const routingData = {
@@ -46,8 +59,25 @@ const routingData = {
   benchmarks: scoreBenchmarks,
   observations: scoreObservations,
 };
+/** Who published each report, where it is known (card curation). */
+const sourcePublishers = (
+  cardCuration as { sourcePublishers: Record<string, string | null> }
+).sourcePublishers;
 const defaultGoal =
   "Build an interactive benchmark workspace where every chart traces back to its exact source evidence.";
+/** Goals up to this length are the page's claim, set at section size. */
+const CLAIM_LENGTH = 120;
+
+type Presentation = "dock" | "inline" | "sheet";
+/*
+ * Where the step details sit, from the monitor's own width: beside the map
+ * from 880px (a 316px dock), below it from 651px (inline, never modal, so
+ * the map and its lineage stay in view), and in a bottom sheet on phones.
+ * The same rule runs before first paint and on every resize, so a monitor
+ * never arrives docked and then flips to a sheet.
+ */
+const presentationFor = (width: number): Presentation =>
+  width >= 880 ? "dock" : width > 650 ? "inline" : "sheet";
 
 export default function AgentMonitor() {
   const [goal, setGoal] = useState(defaultGoal);
@@ -60,6 +90,10 @@ export default function AgentMonitor() {
   const [selected, setSelected] = useState("brief");
   const [sourceId, setSourceId] = useState("openai-gpt-6-astra-2026-09-03");
   const [mode, setMode] = useState<RoutingMode>("capability");
+  const [k, setK] = useState(DEFAULT_K);
+  // A reader's deciding evaluation for a step whose report holds none of
+  // its declared ones, keyed by report and step.
+  const [choices, setChoices] = useState<Record<string, string>>({});
   const [rates, setRates] = useState<Record<string, ScenarioRate>>({});
   const [workload, setWorkload] = useState<Workload>({
     inputTokens: 8000,
@@ -69,7 +103,9 @@ export default function AgentMonitor() {
   const [setup, setSetup] = useState<"mission" | "rates" | null>(null);
   const [tab, setTab] = useState<InspectorTab>("step");
   const [inspectorOpen, setInspectorOpen] = useState(false);
-  const [isDocked, setIsDocked] = useState(window.innerWidth >= 1280);
+  const [presentation, setPresentation] = useState<Presentation>(() =>
+    presentationFor(window.innerWidth - 64),
+  );
   const [follow, setFollow] = useState(false);
   const [message, setMessage] = useState(
     "Select any step to inspect its contract and model evidence.",
@@ -77,6 +113,7 @@ export default function AgentMonitor() {
   const host = useRef<HTMLDivElement>(null);
   const flightRef = useRef<HTMLElement>(null);
   const modesRef = useRef<HTMLDivElement>(null);
+  const detailsHeading = useRef<HTMLHeadingElement>(null);
   // One pill slides between Capability and Value.
   useSlidingIndicator(modesRef, '[aria-pressed="true"]', mode);
   const [sceneVisible, setSceneVisible] = useState(true);
@@ -84,6 +121,7 @@ export default function AgentMonitor() {
   const previousRun = useRef(run);
   const advancing = playing && sceneVisible && pageVisible;
   const source = scoreSources.find((s) => s.id === sourceId);
+  const publisher = sourcePublishers[sourceId] ?? null;
   const step = plan.steps.find((s) => s.id === selected) || plan.steps[0];
   const stepRun = run.find((s) => s.id === step.id)!;
   const routes = useMemo(
@@ -91,52 +129,44 @@ export default function AgentMonitor() {
       Object.fromEntries(
         plan.steps.map((s) => [
           s.id,
-          rankCandidates(
-            routingData,
-            sourceId,
-            s.domains,
+          routeStep(routingData, s, sourceId, {
             mode,
             rates,
             workload,
-          ),
+            k,
+            choice: choices[`${sourceId}|${s.id}`] ?? null,
+          }),
         ]),
-      ),
-    [plan, sourceId, mode, rates, workload],
+      ) as Record<string, StepRoute>,
+    [plan, sourceId, mode, rates, workload, k, choices],
   );
-  const assignments = useMemo(
-    () =>
-      Object.fromEntries(
-        plan.steps.map((s) => [s.id, routes[s.id].find((c) => c.eligible)]),
-      ),
-    [plan, routes],
-  );
-  const candidates = routes[step.id];
+  const route = routes[step.id];
   const selectedCandidate =
-    candidates.find((c) => c.model.id === candidateId) || candidates[0];
-  const ready = plan.steps.every((s) => Boolean(assignments[s.id]));
+    route.candidates.find((c) => c.model.id === candidateId) ||
+    route.routed ||
+    route.candidates[0];
+  const ready = plan.steps.every((s) => routes[s.id].state === "routed");
+  const unrouted = plan.steps.filter((s) => routes[s.id].state !== "routed");
+  const toChoose = unrouted.filter((s) => routes[s.id].state === "choose");
   const completed = run.filter((s) => s.status === "succeeded").length;
   const failed = run.find((s) => s.status === "failed");
   const active = run.filter((s) => s.status === "running");
   const started = run.some((s) => s.attempts > 0);
-  const totalCost = plan.steps.every(
-    (s) =>
-      assignments[s.id]?.cost !== null && assignments[s.id]?.cost !== undefined,
-  )
-    ? plan.steps.reduce((sum, s) => sum + assignments[s.id]!.cost!, 0)
+  const stepCost = (id: string) => routes[id].routed?.cost ?? null;
+  const totalCost = plan.steps.every((s) => stepCost(s.id) !== null)
+    ? plan.steps.reduce((sum, s) => sum + stepCost(s.id)!, 0)
     : null;
   const incurredCost = attemptedScenarioCost(
     run,
-    Object.fromEntries(
-      plan.steps.map((s) => [s.id, assignments[s.id]?.cost ?? null]),
-    ),
+    Object.fromEntries(plan.steps.map((s) => [s.id, stepCost(s.id)])),
   );
   const phase =
     completed === plan.steps.length
       ? "Complete"
       : failed
-        ? "Failure injected"
+        ? "Failure injected · paused"
         : advancing
-          ? "Simulating"
+          ? `Simulating · tick ${runClock(run)}`
           : playing
             ? "Paused out of view"
             : started
@@ -147,12 +177,30 @@ export default function AgentMonitor() {
       (o) => o.sourceId === sourceId && o.modelId === m.id,
     ),
   );
+  const caveat =
+    publisher && sourceModels.some((m) => m.provider === publisher)
+      ? `${publisher}'s own release comparison; its ranks are publisher-reported.`
+      : null;
+  const claim = plan.goal.length <= CLAIM_LENGTH;
+  const runnable = ready && !failed && completed < plan.steps.length;
 
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    // A hidden view measures 0: keep the last real presentation. App mounts
+    // the monitor hidden a moment before it shows it, so the first real
+    // width arrives with the frame that shows the view; it is applied
+    // before that frame is painted, never one frame late.
+    const first = el.getBoundingClientRect().width;
+    if (first > 0) setPresentation(presentationFor(first));
+    const size = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (width > 0) flushSync(() => setPresentation(presentationFor(width)));
+    });
+    size.observe(el);
+    return () => size.disconnect();
+  }, []);
   useEffect(() => {
-    const size = new ResizeObserver(([entry]) =>
-      setIsDocked(entry.contentRect.width >= 1050),
-    );
-    if (host.current) size.observe(host.current);
     const observer = new IntersectionObserver(([entry]) =>
       setSceneVisible(entry.isIntersecting),
     );
@@ -160,14 +208,13 @@ export default function AgentMonitor() {
     const visibility = () => setPageVisible(!document.hidden);
     document.addEventListener("visibilitychange", visibility);
     return () => {
-      size.disconnect();
       observer.disconnect();
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
   useEffect(() => {
-    if (isDocked) setInspectorOpen(false);
-  }, [isDocked]);
+    if (presentation !== "sheet") setInspectorOpen(false);
+  }, [presentation]);
   useEffect(() => {
     if (!advancing) return;
     const timer = window.setInterval(
@@ -191,7 +238,7 @@ export default function AgentMonitor() {
         changes
           .map(
             (state) =>
-              `${plan.steps.find((s) => s.id === state.id)?.title}: ${state.status}`,
+              `${plan.steps.find((s) => s.id === state.id)?.title}: ${state.status === "succeeded" ? "complete" : state.status}`,
           )
           .join(" · "),
       );
@@ -214,7 +261,16 @@ export default function AgentMonitor() {
     setSelected(id);
     setCandidateId("");
     setTab("step");
-    if (!isDocked) setInspectorOpen(true);
+    if (presentation === "sheet") setInspectorOpen(true);
+  };
+  const showDetails = () => {
+    if (presentation === "sheet") {
+      setInspectorOpen(true);
+      return;
+    }
+    const heading = detailsHeading.current;
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "nearest" });
   };
   const reset = () => {
     setPlaying(false);
@@ -265,33 +321,38 @@ export default function AgentMonitor() {
           execution: "local simulation only",
           sourceId,
           mode,
+          rankWindow: mode === "value" ? k : null,
+          choices: Object.fromEntries(
+            Object.entries(choices)
+              .filter(([key]) => key.startsWith(`${sourceId}|`))
+              .map(([key, id]) => [key.slice(sourceId.length + 1), id]),
+          ),
           workload,
           scenarioRates: rates,
+          clock: runClock(run),
           run,
-          assignments: plan.steps.map((s) => ({
-            stepId: s.id,
-            modelId: assignments[s.id]?.model.id || null,
-            capability: assignments[s.id]?.capability ?? null,
-            coverage: assignments[s.id]?.coverage ?? null,
-            scenarioCost: assignments[s.id]?.cost ?? null,
-          })),
+          assignments: plan.steps.map((s) => routeRecord(routes[s.id])),
         },
         null,
         2,
       ),
       "application/json",
     );
-  const inspect = (
+  const inspector = (presentationNow: Presentation) => (
     <MissionInspector
+      ref={presentationNow === "sheet" ? undefined : detailsHeading}
       plan={plan}
       step={step}
       state={stepRun}
-      candidates={candidates}
+      route={route}
       selectedCandidate={selectedCandidate}
-      assigned={assignments[step.id]}
       source={source}
+      publisher={publisher}
       mode={mode}
+      advancing={advancing}
       tab={tab}
+      presentation={presentationNow}
+      locked={started}
       onTab={setTab}
       onStep={chooseStep}
       onCandidate={(id) => {
@@ -299,41 +360,59 @@ export default function AgentMonitor() {
         setFollow(false);
         setTab("evidence");
       }}
+      onChoose={(benchmarkId) =>
+        setChoices((current) => ({
+          ...current,
+          [`${sourceId}|${step.id}`]: benchmarkId,
+        }))
+      }
     />
   );
 
   return (
     <div
       ref={host}
-      className={`agent-monitor ${isDocked ? "has-inspector-dock" : "has-inspector-sheet"}`}
+      className={`agent-monitor is-${presentation} ${presentation === "dock" ? "has-inspector-dock" : "has-inspector-sheet"}`}
       data-testid="agent-monitor"
       data-running={advancing}
+      data-presentation={presentation}
     >
-      <section className="mission-command" aria-label="Mission summary">
-        <div className="mission-command-main">
-          <div>
-            <span className="monitor-eyebrow">
-              MISSION / {SKILL_LABELS[plan.skill]}
-            </span>
-            <p title={plan.goal}>{plan.goal}</p>
-          </div>
+      <section
+        className="mission-command"
+        aria-label="Mission summary"
+        data-goal={claim ? "claim" : "long"}
+      >
+        <div className="mission-command-top">
+          <span className="monitor-kicker">
+            Mission · {SKILL_LABELS[plan.skill]}
+          </span>
           <button
+            type="button"
             className="mission-edit"
             aria-label="Edit mission"
             onClick={() => setSetup("mission")}
           >
-            <Edit3 size={15} /> <span>Edit mission</span>
+            <Edit3 size={15} aria-hidden="true" /> <span>Edit mission</span>
           </button>
         </div>
         <div className="mission-command-meta">
           <button
+            type="button"
             className="mission-source"
             onClick={() => setSetup("mission")}
-            title={source?.name}
           >
-            <span>SOURCE</span>
-            <strong>{source?.name || "Unknown source"}</strong>
-            <ArrowRight size={14} />
+            <span className="mission-source-label">Source report</span>
+            <strong>
+              {source?.name || "Unknown source"}
+              <span className="mission-source-date">
+                {" "}
+                ·{" "}
+                {source?.publishedAt
+                  ? formatDay(source.publishedAt)
+                  : "Undated"}
+              </span>
+            </strong>
+            <ArrowRight size={14} aria-hidden="true" />
           </button>
           <div
             className="routing-modes has-sliding-indicator"
@@ -342,6 +421,7 @@ export default function AgentMonitor() {
             ref={modesRef}
           >
             <button
+              type="button"
               aria-pressed={mode === "capability"}
               disabled={started}
               onClick={() => setMode("capability")}
@@ -349,6 +429,7 @@ export default function AgentMonitor() {
               Capability
             </button>
             <button
+              type="button"
               aria-pressed={mode === "value"}
               disabled={started}
               onClick={() => {
@@ -359,10 +440,42 @@ export default function AgentMonitor() {
               Value
             </button>
           </div>
-          <button className="scenario-toggle" onClick={() => setSetup("rates")}>
-            <SlidersHorizontal size={14} /> Scenario rates
+          {mode === "value" && (
+            <div
+              className="rank-window"
+              role="group"
+              aria-label="Value route rank window"
+            >
+              <span id="rank-window-label">Rank {k} or better</span>
+              <button
+                type="button"
+                aria-label="Narrow the rank window"
+                disabled={started || k <= 1}
+                onClick={() => setK((v) => clampK(v - 1))}
+              >
+                <Minus size={14} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Widen the rank window"
+                disabled={started || k >= 5}
+                onClick={() => setK((v) => clampK(v + 1))}
+              >
+                <Plus size={14} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            className="scenario-toggle"
+            onClick={() => setSetup("rates")}
+          >
+            <SlidersHorizontal size={14} aria-hidden="true" /> Scenario rates
           </button>
         </div>
+        <p className="mission-goal">
+          <span>{plan.goal}</span>
+        </p>
       </section>
       <section
         ref={flightRef}
@@ -371,14 +484,20 @@ export default function AgentMonitor() {
       >
         <div className="mission-run-controls">
           <div className="run-control-buttons">
+            {/* Amber marks the one action to take now: Run, Resume or
+                Pause; while a failure stands, Retry. A disabled command is
+                never amber. */}
             <button
-              className="mission-primary"
+              type="button"
+              className={runnable ? "mission-primary" : "mission-run"}
               onClick={playing ? () => setPlaying(false) : start}
-              disabled={
-                !ready || Boolean(failed) || completed === plan.steps.length
-              }
+              disabled={!runnable}
             >
-              {playing ? <Pause size={15} /> : <Play size={15} />}
+              {playing ? (
+                <Pause size={15} aria-hidden="true" />
+              ) : (
+                <Play size={15} aria-hidden="true" />
+              )}
               {playing
                 ? "Pause simulation"
                 : started
@@ -386,46 +505,63 @@ export default function AgentMonitor() {
                   : "Run simulation"}
             </button>
             <button
+              type="button"
               className="follow-toggle"
               aria-pressed={follow}
               onClick={() => setFollow(!follow)}
             >
-              <Crosshair size={15} /> Follow execution
+              <Crosshair size={15} aria-hidden="true" /> Follow execution
             </button>
             {failed ? (
-              <button className="retry-button" onClick={retry}>
-                <RotateCcw size={15} /> Retry failed step
+              <button
+                type="button"
+                className="mission-primary retry-button"
+                onClick={retry}
+              >
+                <RotateCcw size={15} aria-hidden="true" /> Retry failed step
               </button>
             ) : (
-              <button onClick={injectFailure} disabled={!active.length}>
-                <CircleAlert size={15} /> Inject failure
+              <button
+                type="button"
+                onClick={injectFailure}
+                disabled={!active.length}
+              >
+                <CircleAlert size={15} aria-hidden="true" /> Inject failure
               </button>
             )}
-            <button onClick={reset}>
-              <RotateCcw size={15} /> Reset
+            <button type="button" onClick={reset}>
+              <RotateCcw size={15} aria-hidden="true" /> Reset
             </button>
           </div>
-          <button className="mission-export" onClick={exportPlan}>
-            <ArrowDownToLine size={15} /> Export plan
+          <button type="button" className="mission-export" onClick={exportPlan}>
+            <ArrowDownToLine size={15} aria-hidden="true" /> Export plan
           </button>
         </div>
         {!ready && (
           <p className="mission-route-warning">
-            <CircleAlert size={15} />
-            {mode === "value"
-              ? "Add valid positive scenario costs for candidates with evidence to route every step."
-              : "This report lacks comparative evidence for one or more steps. Choose a broader source."}
+            <CircleAlert size={15} aria-hidden="true" />
+            {[
+              unrouted.some((s) => routes[s.id].state === "no-evidence") &&
+                "This report lacks comparative evidence for one or more steps. Choose a broader source.",
+              toChoose.length > 0 &&
+                `It holds none of the declared evaluations for ${toChoose.length} ${toChoose.length === 1 ? "step" : "steps"}: choose one in Step details.`,
+              mode === "value" &&
+                unrouted.some((s) => routes[s.id].state === "no-route") &&
+                `Add valid positive scenario costs for the models at rank ${k} or better to route every step.`,
+            ]
+              .filter(Boolean)
+              .join(" ")
+              .replace(/^It holds/, "This report holds")}
           </p>
         )}
         <div className="mission-instrument">
           <div className="mission-map-column">
             <header className="flight-header">
-              <span className="monitor-eyebrow">DEPENDENCY MAP / 08 STEPS</span>
-              <span
-                className={`mission-phase ${failed ? "is-failed" : ""}`}
-                role="status"
-              >
-                <i />
+              <h2 className="monitor-heading">Dependency map</h2>
+              <span className="flight-count">8 steps</span>
+              {caveat && <p className="mission-caveat">{caveat}</p>}
+              <span className={`mission-phase ${failed ? "is-failed" : ""}`}>
+                <i aria-hidden="true" />
                 {phase}
               </span>
             </header>
@@ -433,36 +569,55 @@ export default function AgentMonitor() {
               plan={plan}
               run={run}
               selected={step.id}
-              assignments={assignments}
+              routes={routes}
+              advancing={advancing}
               onSelect={chooseStep}
             />
-            {!isDocked && (
+            {presentation !== "dock" && (
               <button
+                type="button"
                 className="open-step-sheet"
-                onClick={() => setInspectorOpen(true)}
+                onClick={showDetails}
               >
                 <span>
                   Selected: <strong>{step.title}</strong>
                 </span>
                 <span>
-                  Inspect step <ArrowRight size={14} />
+                  {presentation === "inline" ? (
+                    <>
+                      Details below <ArrowDown size={14} aria-hidden="true" />
+                    </>
+                  ) : (
+                    <>
+                      Inspect step <ArrowRight size={14} aria-hidden="true" />
+                    </>
+                  )}
                 </span>
               </button>
             )}
           </div>
-          {isDocked && (
+          {presentation === "dock" && (
             <aside
               className="mission-inspector-dock"
               aria-label="Mission inspector"
             >
-              {inspect}
+              {inspector("dock")}
             </aside>
           )}
+          {presentation === "inline" && (
+            <section
+              className="mission-inspector-inline"
+              aria-label="Mission inspector"
+            >
+              {inspector("inline")}
+            </section>
+          )}
+          <RunLedger plan={plan} run={run} advancing={advancing} />
         </div>
         <footer className="flight-footer">
           <div className="mission-progress">
             <strong>
-              {completed}/{plan.steps.length}
+              {completed} of {plan.steps.length}
             </strong>
             <span>complete</span>
             <div aria-hidden="true">
@@ -472,18 +627,25 @@ export default function AgentMonitor() {
             </div>
           </div>
           <span>
-            Plan <strong>{formatScenarioCost(totalCost)}</strong>
+            Plan{" "}
+            <strong>
+              {workloadMissing(workload)
+                ? "Enter tokens"
+                : formatScenarioCost(totalCost)}
+            </strong>
           </span>
           <span>
             Simulated attempts{" "}
-            <strong>{formatScenarioCost(incurredCost)}</strong>
+            <strong>
+              {started ? formatScenarioCost(incurredCost) : "No attempts yet"}
+            </strong>
             <small>incl. retries</small>
           </span>
         </footer>
       </section>
       <div className="mission-status-line">
         <span className="mission-simulation-label">
-          LOCAL SIMULATION · NO EXECUTOR
+          Local simulation · no executor
         </span>
         <p role="status">{message}</p>
       </div>
@@ -516,14 +678,14 @@ export default function AgentMonitor() {
         locked={started}
         playing={playing}
       />
-      {!isDocked && (
+      {presentation === "sheet" && (
         <MonitorDialog
           open={inspectorOpen}
           title="Step details"
           onClose={() => setInspectorOpen(false)}
           className="mission-detail-sheet"
         >
-          {inspect}
+          {inspector("sheet")}
         </MonitorDialog>
       )}
     </div>

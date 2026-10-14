@@ -1,5 +1,6 @@
-import { useId, useRef } from "react";
+import { forwardRef, useId, useLayoutEffect, useRef, useState } from "react";
 import {
+  ArrowDown,
   ArrowDownRight,
   ArrowUpRight,
   FileText,
@@ -7,52 +8,240 @@ import {
   ListChecks,
 } from "lucide-react";
 import type {
-  Candidate,
   PlanStep,
+  RouteCandidate,
   RoutingMode,
+  StepRoute,
   StepRun,
   TaskPlan,
 } from "../../lib/taskPlan";
 import type { ScoreSource } from "../../lib/modelScores";
-import { scoreBenchmarkById } from "../../lib/modelScores";
-import { useSlidingIndicator } from "../../lib/motion";
+import {
+  frontierModelById,
+  scoreBenchmarkById,
+  scoreObservations,
+} from "../../lib/modelScores";
+import {
+  cellState,
+  cellStateLabel,
+  cohortIndex,
+  cohortKey,
+  competitionRank,
+  scaleFor,
+} from "../../lib/cohort";
+import { formatDay } from "../../lib/modelCardLayout";
+import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
 import { CompanyMark } from "../CompanyMark";
+import { CohortChart } from "../evidence/CohortChart";
+import { EvidenceMark } from "../evidence/EvidenceMark";
+import { RankMark } from "../evidence/RankMark";
+import { UnitGlyph, unitWords } from "../evidence/UnitGlyph";
+import { ModelCardLink } from "../modelcard/ModelCardLink";
+import { stepStateWords } from "./MissionGraph";
 
 export type InspectorTab = "step" | "routing" | "evidence";
-export const formatScenarioCost = (value: number | null) =>
-  value === null ? "Unpriced" : `$${value.toFixed(value < 0.01 ? 5 : 3)}`;
-const indexLabel = (value: number | null) =>
-  value === null ? "—" : value.toFixed(1);
 
-export function MissionInspector({
-  plan,
-  step,
-  state,
-  candidates,
-  selectedCandidate,
-  assigned,
+const costFormat = new Intl.NumberFormat("en-US", {
+  minimumSignificantDigits: 3,
+  maximumSignificantDigits: 3,
+});
+/** A scenario cost to three significant figures ("$0.0560"), or "Unpriced". */
+export const formatScenarioCost = (value: number | null) =>
+  value === null ? "Unpriced" : `$${costFormat.format(value)}`;
+
+const nameOf = (id: string) => frontierModelById.get(id)?.name ?? id;
+// Every exact (report, evaluation) cohort, built once: a rank is always read
+// inside its own cohort, never across two.
+const cohorts = cohortIndex(scoreObservations);
+const providerOf = (id: string) => frontierModelById.get(id)?.provider ?? "";
+
+/** Why a candidate is or is not the route, in words. */
+function standingWords(c: RouteCandidate, route: StepRoute) {
+  const name = route.deciding?.benchmark.name ?? "this evaluation";
+  switch (c.standing) {
+    case "routed":
+      return route.tieBrokenByName ? "Route · =1, tie broken by name" : "Route";
+    case "eligible":
+      return route.mode === "capability"
+        ? "Also rank 1 · tie broken by name"
+        : `Within rank ${route.k} · costs more`;
+    case "not-first":
+      return `Rank ${c.rank!.position} · capability routes rank 1`;
+    case "outside-k":
+      return `Outside rank ${route.k}`;
+    case "unpriced":
+      return `Rank ${c.rank!.position} · unpriced scenario`;
+    case "no-number":
+      return `No numeric value · ${cellStateLabel(cellState(c.cell!), c.cell!.displayValue)}`;
+    default:
+      return route.deciding
+        ? `Not in ${name}`
+        : route.state === "no-evidence"
+          ? "NO COMPARATIVE EVIDENCE"
+          : "No evaluation chosen yet";
+  }
+}
+
+/**
+ * Whether the scrolling view `panel` holds more below what it shows. The
+ * docked and sheet views scroll inside a fixed height; while they do, the
+ * view fades at its foot and says so in words under it (MO-8), so nothing
+ * is ever cut at that edge without a sign.
+ */
+function useMoreBelow(
+  find: () => HTMLElement | null | undefined,
+  scrolls: boolean,
+  key: string,
+  button: { current: HTMLElement | null },
+) {
+  const [more, setMore] = useState(false);
+  useLayoutEffect(() => {
+    const panel = find();
+    if (!panel || !scrolls) {
+      setMore(false);
+      return;
+    }
+    const read = () => {
+      const next =
+        panel.scrollHeight - panel.scrollTop - panel.clientHeight > 4;
+      // The words leave once the end is reached. If they held focus (a
+      // keyboard reader pressing them on to the end), focus moves to the
+      // view itself, where it stays scrolled, before they go: it is never
+      // dropped to the page, and in the sheet it stays inside the dialog.
+      // The next Tab then walks the view's own controls.
+      if (!next && button.current && document.activeElement === button.current)
+        panel.focus({ preventScroll: true });
+      setMore(next);
+    };
+    read();
+    panel.addEventListener("scroll", read, { passive: true });
+    // The view's own height and its content's (a disclosure opening, a
+    // longer step, web fonts arriving) both change what is left below.
+    const observer = new ResizeObserver(read);
+    observer.observe(panel);
+    for (const child of panel.children) observer.observe(child);
+    return () => {
+      panel.removeEventListener("scroll", read);
+      observer.disconnect();
+    };
+    // `find` reads refs, which are current by now; the key says when.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrolls, key]);
+  return more;
+}
+
+/** "Agents' Last Exam · % ↑ · report [date]": the deciding evaluation named once. */
+function DecidingHead({
+  route,
   source,
-  mode,
-  tab,
-  onTab,
-  onStep,
-  onCandidate,
+  declared,
+  skipped,
+  ownOnly,
 }: {
-  plan: TaskPlan;
-  step: PlanStep;
-  state: StepRun;
-  candidates: Candidate[];
-  selectedCandidate?: Candidate;
-  assigned?: Candidate;
+  route: StepRoute;
   source?: ScoreSource;
-  mode: RoutingMode;
-  tab: InspectorTab;
-  onTab: (tab: InspectorTab) => void;
-  onStep: (id: string) => void;
-  onCandidate: (id: string) => void;
+  declared: number;
+  /** Names of the declared evaluations before the one that decided. */
+  skipped: string[];
+  /** The publisher, when every model with a number here is its own. */
+  ownOnly: string | null;
 }) {
+  const b = route.deciding!.benchmark;
+  return (
+    <div className="routing-head">
+      <span className="monitor-kicker">Deciding evaluation</span>
+      <p className="routing-evaluation">
+        <UnitGlyph unit={b.unit} direction={b.direction} hang />
+        <span data-verbatim>{b.name}</span>
+      </p>
+      <p className="routing-scope">
+        {b.unit} · {b.direction === "higher" ? "higher" : "lower"} is better ·{" "}
+        {source?.name ?? route.sourceId} ·{" "}
+        {source?.publishedAt ? formatDay(source.publishedAt) : "Undated"}
+      </p>
+      {route.deciding!.rationale && (
+        <p className="routing-rationale">{route.deciding!.rationale}</p>
+      )}
+      {ownOnly && (
+        <p className="routing-rationale">
+          Every model with a number here is {ownOnly}'s own: this rank compares{" "}
+          {ownOnly}'s models only.
+        </p>
+      )}
+      <p className="routing-scope">
+        {route.deciding!.chosen
+          ? "Your choice: this report holds none of the evaluations the step declares."
+          : route.deciding!.entry === 0
+            ? `The step's first declared choice, of ${declared}.`
+            : `The step's declared choice ${route.deciding!.entry! + 1} of ${declared}: this report has no ${skipped.join(" or ")} with two or more numbers.`}
+      </p>
+    </div>
+  );
+}
+
+export const MissionInspector = forwardRef<
+  HTMLHeadingElement,
+  {
+    plan: TaskPlan;
+    step: PlanStep;
+    state: StepRun;
+    route: StepRoute;
+    selectedCandidate?: RouteCandidate;
+    source?: ScoreSource;
+    publisher: string | null;
+    mode: RoutingMode;
+    advancing: boolean;
+    tab: InspectorTab;
+    presentation: "dock" | "inline" | "sheet";
+    /** Routing inputs are locked while the run has attempts. */
+    locked: boolean;
+    onTab: (tab: InspectorTab) => void;
+    onStep: (id: string) => void;
+    onCandidate: (id: string) => void;
+    onChoose: (benchmarkId: string) => void;
+  }
+>(function MissionInspector(
+  {
+    plan,
+    step,
+    state,
+    route,
+    selectedCandidate,
+    source,
+    publisher,
+    mode,
+    advancing,
+    tab,
+    presentation,
+    locked,
+    onTab,
+    onStep,
+    onCandidate,
+    onChoose,
+  },
+  headingRef,
+) {
   const scope = useId();
   const tabList = useRef<HTMLDivElement>(null);
+  // The open view, for the edge fade and its words.
+  const panels = useRef<Partial<Record<InspectorTab, HTMLElement | null>>>({});
+  const panelRefs = useRef(
+    Object.fromEntries(
+      (["step", "routing", "evidence"] as InspectorTab[]).map((id) => [
+        id,
+        (el: HTMLElement | null) => {
+          panels.current[id] = el;
+        },
+      ]),
+    ) as Record<InspectorTab, (el: HTMLElement | null) => void>,
+  );
+  const moreButton = useRef<HTMLButtonElement>(null);
+  const more = useMoreBelow(
+    () => panels.current[tab],
+    presentation !== "inline",
+    `${tab}|${step.id}|${selectedCandidate?.model.id ?? ""}|${route.state}`,
+    moreButton,
+  );
   // One underline slides between the inspector views.
   useSlidingIndicator(tabList, '[aria-selected="true"]', tab);
   // The same lineage the graph highlights, in words: what this step waits
@@ -63,14 +252,159 @@ export function MissionInspector({
     { id: "routing", label: "Routing", icon: GitBranch },
     { id: "evidence", label: "Evidence", icon: FileText },
   ];
+  const routed = route.routed;
+  const own = (provider: string) =>
+    publisher && publisher === provider ? publisher : null;
+  const reportDate = source?.publishedAt
+    ? formatDay(source.publishedAt)
+    : "Undated";
+  // Any ranked cell's entry carries the whole deciding cohort.
+  const chartRank = route.deciding
+    ? (route.candidates.find((c) => c.rank)?.rank ?? null)
+    : null;
+  const chartScale =
+    route.deciding && chartRank
+      ? scaleFor(
+          route.deciding.benchmark.unit,
+          route.deciding.benchmark.direction,
+          chartRank.cohort.map((c) => c.value),
+        )
+      : null;
+  const index = plan.steps.indexOf(step);
+  // A cohort whose numbers are all the publisher's own models compares that
+  // publisher with itself; the route says so beside its rank.
+  const ownOnly =
+    publisher &&
+    chartRank &&
+    chartRank.cohort.every((cell) => providerOf(cell.modelId) === publisher)
+      ? publisher
+      : null;
+
+  const choose = route.options.length > 0 && !route.deciding && (
+    <div className="routing-choice">
+      <p>
+        <strong>No declared evaluation in this report · choose one</strong>
+      </p>
+      <label>
+        Deciding evaluation for this step
+        <select
+          value=""
+          disabled={locked}
+          onChange={(event) => onChoose(event.target.value)}
+        >
+          <option value="" disabled>
+            Choose an evaluation
+          </option>
+          {route.options.map((option) => (
+            <option key={option.benchmarkId} value={option.benchmarkId}>
+              {option.name} · n = {option.numeric}
+              {option.cells > option.numeric
+                ? ` (${option.cells - option.numeric} without a number)`
+                : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+
+  const routeCard = (
+    <div className="step-route-card" data-state={route.state}>
+      <span className="monitor-kicker">Assigned from evidence</span>
+      {routed && route.deciding ? (
+        <>
+          <div className="step-route-model">
+            <CompanyMark provider={routed.model.provider} size={24} />
+            <strong>{routed.model.name}</strong>
+          </div>
+          <div className="step-route-rank">
+            <RankMark
+              rank={routed.rank}
+              ownProvider={own(routed.model.provider)}
+            />
+            {route.tieBrokenByName && (
+              <span className="ev-chip">tie broken by name</span>
+            )}
+          </div>
+          <p className="step-route-value">
+            <UnitGlyph
+              unit={route.deciding.benchmark.unit}
+              direction={route.deciding.benchmark.direction}
+            />
+            <strong className="step-route-figure">
+              {routed.cell?.displayValue}
+            </strong>
+            <span>
+              in <span data-verbatim>{route.deciding.benchmark.name}</span>
+            </span>
+          </p>
+          {ownOnly && (
+            <p className="step-route-note">
+              Only {ownOnly}'s own models have a number here.
+            </p>
+          )}
+          <p className="step-route-source">
+            {source?.name} · {reportDate}
+            {route.mode === "value" && (
+              <> · {formatScenarioCost(routed.cost)} per step</>
+            )}
+          </p>
+        </>
+      ) : route.state === "choose" ? (
+        choose
+      ) : route.state === "no-route" ? (
+        <p className="step-route-empty">
+          No eligible candidate: every model at rank {route.k} or better in{" "}
+          {route.deciding?.benchmark.name} needs a scenario rate.
+        </p>
+      ) : (
+        <p className="step-route-empty">
+          <span className="routing-state">NO COMPARATIVE EVIDENCE</span> This
+          report has no evaluation in this step's domains with two or more
+          numbers.
+        </p>
+      )}
+      {route.state !== "choose" && (
+        <button type="button" onClick={() => onTab("routing")}>
+          Why this model? <ArrowUpRight size={14} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+
+  // The step's claim: the route card leads the docked and sheet views, so
+  // it is in view on arrival; inline, it sits beside the contract.
+  const routeColumn = (
+    <div className="step-route-column">
+      {routeCard}
+      <div
+        className="step-domain-tags"
+        role="group"
+        aria-label="Routing domains"
+      >
+        {step.domains.map((d) => (
+          <span key={d}>{d}</span>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
-    <div className="mission-inspector">
+    <div className="mission-inspector" data-presentation={presentation}>
       <header className="mission-inspector-heading">
-        <span className="monitor-eyebrow">
-          STEP {String(plan.steps.indexOf(step) + 1).padStart(2, "0")} /{" "}
-          {plan.steps.length}
+        {presentation !== "sheet" && (
+          <h2 className="monitor-heading" ref={headingRef} tabIndex={-1}>
+            Step details
+          </h2>
+        )}
+        <span className="mission-inspector-meta">
+          <span>
+            Step {index + 1} of {plan.steps.length}
+          </span>
+          <span className={`step-status ${state.status}`}>
+            {stepStateWords(state, advancing)}
+          </span>
         </span>
-        <span className={`step-status ${state.status}`}>{state.status}</span>
         <h3>{step.title}</h3>
       </header>
       <div
@@ -80,8 +414,9 @@ export function MissionInspector({
         aria-label="Mission inspector views"
         ref={tabList}
       >
-        {tabs.map(({ id, label, icon: Icon }, index) => (
+        {tabs.map(({ id, label, icon: Icon }, i) => (
           <button
+            type="button"
             key={id}
             id={`${scope}-${id}-tab`}
             role="tab"
@@ -92,9 +427,9 @@ export function MissionInspector({
             onKeyDown={(event) => {
               const target =
                 event.key === "ArrowRight"
-                  ? (index + 1) % tabs.length
+                  ? (i + 1) % tabs.length
                   : event.key === "ArrowLeft"
-                    ? (index + tabs.length - 1) % tabs.length
+                    ? (i + tabs.length - 1) % tabs.length
                     : event.key === "Home"
                       ? 0
                       : event.key === "End"
@@ -109,7 +444,7 @@ export function MissionInspector({
               }
             }}
           >
-            <Icon size={14} />
+            <Icon size={14} aria-hidden="true" />
             {label}
           </button>
         ))}
@@ -118,212 +453,274 @@ export function MissionInspector({
         id={`${scope}-step-panel`}
         role="tabpanel"
         aria-labelledby={`${scope}-step-tab`}
-        aria-label="Selected mission step"
         className="inspector-panel mission-step-inspector"
         hidden={tab !== "step"}
         tabIndex={0}
+        ref={panelRefs.current.step}
+        data-more={(tab === "step" && more) || undefined}
       >
-        <p className="step-task">{step.task}</p>
-        <dl className="step-contract">
-          <div>
-            <dt>Deliverable</dt>
-            <dd>{step.output}</dd>
-          </div>
-          <div>
-            <dt>Acceptance</dt>
-            <dd>{step.acceptance}</dd>
-          </div>
-          <div>
-            <dt>Depends on</dt>
-            <dd>
-              {step.dependsOn.length
-                ? step.dependsOn.map((id) => (
-                    <button
-                      className="dependency-link"
-                      key={id}
-                      onClick={() => onStep(id)}
-                    >
-                      {plan.steps.find((s) => s.id === id)?.title}
-                      <ArrowUpRight size={12} />
-                    </button>
-                  ))
-                : "Entry point · no dependencies"}
-            </dd>
-          </div>
-          <div>
-            <dt>Unblocks</dt>
-            <dd>
-              {dependents.length
-                ? dependents.map((dependent) => (
-                    <button
-                      className="dependency-link"
-                      key={dependent.id}
-                      onClick={() => onStep(dependent.id)}
-                    >
-                      {dependent.title}
-                      <ArrowDownRight size={12} />
-                    </button>
-                  ))
-                : "Final step · nothing depends on it"}
-            </dd>
-          </div>
-          <div>
-            <dt>Simulated attempts</dt>
-            <dd>
-              {state.attempts}
-              <span>
-                {state.status === "running"
-                  ? ` · Tick ${state.ticks} of 3`
-                  : ""}
-              </span>
-            </dd>
-          </div>
-        </dl>
-        <div className="step-route-card">
-          <span className="monitor-eyebrow">ASSIGNED FROM EVIDENCE</span>
-          {assigned ? (
-            <>
-              <div>
-                <CompanyMark provider={assigned.model.provider} size={24} />
-                <strong>{assigned.model.name}</strong>
-              </div>
-              <p>
-                {assigned.measured}/{assigned.total} comparative evaluations ·
-                index {indexLabel(assigned.conservativeScore)}
-              </p>
-            </>
-          ) : (
-            <p>
-              No eligible candidate in the current source and cost scenario.
-            </p>
-          )}
-          <button onClick={() => onTab("routing")}>
-            Why this model? <ArrowUpRight size={14} />
-          </button>
+        {presentation !== "inline" && routeColumn}
+        <div className="step-contract-column">
+          <p className="step-task">{step.task}</p>
+          <dl className="step-contract">
+            <div>
+              <dt>Deliverable</dt>
+              <dd>{step.output}</dd>
+            </div>
+            <div>
+              <dt>Acceptance</dt>
+              <dd>{step.acceptance}</dd>
+            </div>
+            <div>
+              <dt>Depends on</dt>
+              <dd>
+                {step.dependsOn.length
+                  ? step.dependsOn.map((id) => (
+                      <button
+                        type="button"
+                        className="dependency-link"
+                        key={id}
+                        onClick={() => onStep(id)}
+                      >
+                        {plan.steps.find((s) => s.id === id)?.title}
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </button>
+                    ))
+                  : "Entry point · no dependencies"}
+              </dd>
+            </div>
+            <div>
+              <dt>Unblocks</dt>
+              <dd>
+                {dependents.length
+                  ? dependents.map((dependent) => (
+                      <button
+                        type="button"
+                        className="dependency-link"
+                        key={dependent.id}
+                        onClick={() => onStep(dependent.id)}
+                      >
+                        {dependent.title}
+                        <ArrowDownRight size={12} aria-hidden="true" />
+                      </button>
+                    ))
+                  : "Final step · nothing depends on it"}
+              </dd>
+            </div>
+            <div>
+              <dt>Simulated attempts</dt>
+              <dd>
+                {state.attempts}
+                <span>
+                  {state.status === "running"
+                    ? ` · ${stepStateWords(state, advancing)}`
+                    : ""}
+                </span>
+              </dd>
+            </div>
+          </dl>
         </div>
-        <div className="step-domain-tags" aria-label="Routing domains">
-          {step.domains.map((d) => (
-            <span key={d}>{d}</span>
-          ))}
-        </div>
+        {presentation === "inline" && routeColumn}
       </section>
       <section
         id={`${scope}-routing-panel`}
         role="tabpanel"
         aria-labelledby={`${scope}-routing-tab`}
-        aria-label="Model routing candidates"
         className="inspector-panel mission-candidates"
         hidden={tab !== "routing"}
         tabIndex={0}
+        ref={panelRefs.current.routing}
+        data-more={(tab === "routing" && more) || undefined}
       >
-        <div className="inspector-section-meta">
-          <strong>
-            {candidates.filter((c) => c.eligible).length} eligible
-          </strong>
-          <span>{candidates.length} candidates</span>
-        </div>
+        {route.deciding ? (
+          <DecidingHead
+            route={route}
+            source={source}
+            declared={step.decidingEvaluations.length}
+            skipped={step.decidingEvaluations
+              .slice(0, route.deciding.entry ?? 0)
+              .map((entry) => entry.rationale.split(":")[0])}
+            ownOnly={ownOnly}
+          />
+        ) : route.state === "choose" ? (
+          choose
+        ) : (
+          <p className="routing-empty">
+            <span className="routing-state">NO COMPARATIVE EVIDENCE</span>
+            This report has no evaluation in this step's domains (
+            {step.domains.join(", ")}) with two or more numbers, so no model can
+            be routed from it.
+          </p>
+        )}
         <details className="routing-method">
-          <summary>How routing is scored</summary>
+          <summary>How this step is routed</summary>
           <p>
-            Rank each evaluation within this source report, respecting score
-            direction. Average its ranks and multiply by coverage; missing
-            results earn no evidence credit.{" "}
+            The step declares its evaluations in order. The first one this
+            report holds with at least two numbers decides; evaluations are
+            never pooled, averaged or combined, even when their names match.
+            Ranks are standard competition ranks inside that one report and
+            evaluation, in its own direction.
+          </p>
+          <p>
             {mode === "value"
-              ? "Value divides this routing index by your scenario cost."
-              : "Capability orders candidates by this routing index."}{" "}
-            This is a heuristic, not measured task success.
+              ? `Value routes the cheapest priced model at rank ${route.k} or better; unpriced models stay listed and ineligible.`
+              : "Capability routes the model at rank 1; a tie goes to the first by name, and says so."}{" "}
+            A rank is not measured task success.
           </p>
-          <p>
-            Ranks range 0–100. Ties share ranks. Singleton comparisons and
-            ambiguous duplicate cells are excluded. Native units are never
-            averaged.
-          </p>
+          {route.deciding && !route.deciding.chosen && (
+            <ol className="routing-declared">
+              {step.decidingEvaluations.map((entry, i) => (
+                <li
+                  key={i}
+                  data-current={i === route.deciding!.entry || undefined}
+                >
+                  {entry.rationale}
+                </li>
+              ))}
+            </ol>
+          )}
         </details>
-        <div className="candidate-list">
-          {candidates.map((candidate, index) => (
-            <button
-              className={`candidate-row ${selectedCandidate?.model.id === candidate.model.id ? "selected" : ""}`}
-              key={candidate.model.id}
-              onClick={() => onCandidate(candidate.model.id)}
-              aria-label={`Inspect evidence for ${candidate.model.name}`}
-            >
-              <span className="candidate-row-main">
-                <span className="candidate-rank">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <CompanyMark provider={candidate.model.provider} size={20} />
-                <span className="candidate-name">{candidate.model.name}</span>
-                <ArrowUpRight size={14} />
+        {chartRank && chartScale && (
+          <div className="routing-cohort">
+            <CohortChart
+              rank={chartRank}
+              scale={chartScale}
+              currentModelId={routed?.model.id ?? ""}
+              providerOf={providerOf}
+              nameOf={nameOf}
+            />
+          </div>
+        )}
+        {route.candidates.length > 0 && (
+          <>
+            <div className="inspector-section-meta">
+              <strong>
+                {route.candidates.filter((c) => c.eligible).length} eligible
+              </strong>
+              <span>
+                {route.candidates.length}{" "}
+                {route.candidates.length === 1 ? "model" : "models"} with
+                evidence in this step's domains
               </span>
-              <span className="candidate-row-values">
-                <span>
-                  Rank <strong>{indexLabel(candidate.capability)}</strong>
-                </span>
-                <span>
-                  Coverage{" "}
-                  <strong>
-                    {candidate.measured}/{candidate.total}
-                  </strong>
-                </span>
-                <span>
-                  {mode === "value" ? "Index / $" : "Index"}{" "}
-                  <strong>
-                    {indexLabel(
-                      mode === "value"
-                        ? candidate.value
-                        : candidate.conservativeScore,
-                    )}
-                  </strong>
-                </span>
-              </span>
-              <span className="candidate-row-footer">
-                <span>
-                  {!candidate.eligible
-                    ? candidate.capability === null
-                      ? "NO COMPARATIVE EVIDENCE"
-                      : "UNPRICED SCENARIO"
-                    : assigned?.model.id === candidate.model.id
-                      ? "SELECTED ROUTE"
-                      : candidate.model.provider}
-                </span>
-                <span>{formatScenarioCost(candidate.cost)} / step</span>
-              </span>
-            </button>
-          ))}
-        </div>
-        <p className="monitor-fine">
-          Select a candidate to inspect every original source cell.
-        </p>
+            </div>
+            <ul className="candidate-list">
+              {route.candidates.map((candidate) => {
+                const describe = `${scope}-${candidate.model.id}-about`;
+                const numeric = Boolean(candidate.rank);
+                return (
+                  <li key={candidate.model.id}>
+                    <button
+                      type="button"
+                      className={`candidate-row ${selectedCandidate?.model.id === candidate.model.id ? "selected" : ""}`}
+                      data-standing={candidate.standing}
+                      onClick={() => onCandidate(candidate.model.id)}
+                      aria-label={`Inspect evidence for ${candidate.model.name}`}
+                      aria-describedby={describe}
+                    >
+                      <span className="candidate-row-main">
+                        <span className="candidate-rank">
+                          {candidate.rank
+                            ? candidate.rank.label.replace(/ of \d+$/, "")
+                            : "—"}
+                        </span>
+                        <CompanyMark
+                          provider={candidate.model.provider}
+                          size={20}
+                        />
+                        <span className="candidate-name">
+                          {candidate.model.name}
+                        </span>
+                        <span className="candidate-value">
+                          {numeric ? (
+                            candidate.cell?.displayValue
+                          ) : candidate.cell ? (
+                            <EvidenceMark
+                              state={cellState(candidate.cell)}
+                              size={12}
+                            />
+                          ) : null}
+                        </span>
+                      </span>
+                      <span className="candidate-row-footer">
+                        <span className="candidate-standing">
+                          {standingWords(candidate, route)}
+                        </span>
+                        <span>{formatScenarioCost(candidate.cost)} / step</span>
+                      </span>
+                      {(own(candidate.model.provider) ||
+                        candidate.conditionsDiffer) && (
+                        <span className="candidate-chips">
+                          {candidate.conditionsDiffer && (
+                            <span className="ev-chip">Conditions differ</span>
+                          )}
+                          {own(candidate.model.provider) && (
+                            <span className="ev-chip ev-chip-publisher">
+                              Report by {own(candidate.model.provider)}
+                            </span>
+                          )}
+                        </span>
+                      )}
+                    </button>
+                    <span id={describe} className="sr-only">
+                      {candidate.rank && route.deciding
+                        ? `Rank ${candidate.rank.label} in ${route.deciding.benchmark.name}, ${unitWords(route.deciding.benchmark.unit, route.deciding.benchmark.direction)}, ${source?.name}. `
+                        : ""}
+                      {standingWords(candidate, route)}.{" "}
+                      {candidate.conditionsDiffer
+                        ? "This report lists it more than once in this evaluation; conditions differ. "
+                        : ""}
+                      Scenario cost {formatScenarioCost(candidate.cost)} per
+                      step.
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="monitor-fine">
+              Select a candidate to inspect every original source cell.
+            </p>
+          </>
+        )}
       </section>
       <section
         id={`${scope}-evidence-panel`}
         role="tabpanel"
         aria-labelledby={`${scope}-evidence-tab`}
-        aria-label="Routing source observations"
         className="inspector-panel mission-evidence"
         hidden={tab !== "evidence"}
         tabIndex={0}
+        ref={panelRefs.current.evidence}
+        data-more={(tab === "evidence" && more) || undefined}
       >
-        {selectedCandidate && (
+        {selectedCandidate ? (
           <>
             <div className="evidence-model">
               <CompanyMark
                 provider={selectedCandidate.model.provider}
                 size={24}
               />
-              <strong>{selectedCandidate.model.name}</strong>
+              <ModelCardLink modelId={selectedCandidate.model.id} shared>
+                {selectedCandidate.model.name}
+              </ModelCardLink>
             </div>
             <div className="inspector-section-meta">
-              <span>{selectedCandidate.evidence.length} source cells</span>
+              <span>
+                {selectedCandidate.evidence.length}{" "}
+                {selectedCandidate.evidence.length === 1 ? "cell" : "cells"} in
+                this step's domains · {source?.name} · {reportDate}
+              </span>
               {source && (
                 <a href={source.url} target="_blank" rel="noreferrer">
-                  Source report <ArrowUpRight size={12} />
+                  Source report
+                  <span className="sr-only"> (opens in a new tab)</span>
+                  <ArrowUpRight size={12} aria-hidden="true" />
                 </a>
               )}
             </div>
             <p className="monitor-fine">
-              Original units and publisher conditions. Configuration differences
-              can limit comparisons within one report.
+              Values as the report printed them, in their own units. Each rank
+              compares this model only with the other models in the same report
+              and evaluation.
             </p>
             <div className="evidence-cell-list">
               {selectedCandidate.evidence.length ? (
@@ -331,22 +728,76 @@ export function MissionInspector({
                   const benchmark = scoreBenchmarkById.get(
                     observation.benchmarkId,
                   );
+                  const kind = cellState(observation);
+                  const rank = benchmark
+                    ? competitionRank(
+                        observation,
+                        cohorts.get(
+                          cohortKey(
+                            observation.sourceId,
+                            observation.benchmarkId,
+                          ),
+                        ) ?? [],
+                        benchmark,
+                        nameOf,
+                      )
+                    : null;
                   return (
-                    <article key={observation.id} className="evidence-cell">
-                      <h4>{benchmark?.name || observation.benchmarkId}</h4>
-                      <div className="evidence-cell-value">
-                        <strong>{observation.displayValue}</strong>
-                        <span>
-                          {observation.value === null
-                            ? "No numeric value"
-                            : benchmark?.unit}
+                    <article
+                      key={observation.id}
+                      className="evidence-cell"
+                      data-state={kind}
+                      data-deciding={
+                        observation.benchmarkId ===
+                          route.deciding?.benchmark.id || undefined
+                      }
+                    >
+                      <h4>
+                        {benchmark && (
+                          <UnitGlyph
+                            unit={benchmark.unit}
+                            direction={benchmark.direction}
+                            hang
+                          />
+                        )}
+                        <span data-verbatim>
+                          {benchmark?.name || observation.benchmarkId}
                         </span>
+                      </h4>
+                      {observation.benchmarkId ===
+                        route.deciding?.benchmark.id && (
+                        <span className="evidence-deciding">
+                          Decides this step
+                        </span>
+                      )}
+                      <div className="evidence-cell-value">
+                        {kind === "numeric" ? (
+                          <strong className="evidence-value">
+                            {observation.displayValue}
+                          </strong>
+                        ) : (
+                          <span className="evidence-missing">
+                            <EvidenceMark state={kind} size={12} />
+                            <span>
+                              No numeric value ·{" "}
+                              {cellStateLabel(kind, observation.displayValue)}
+                            </span>
+                            {kind !== "not-applicable" && (
+                              <span className="evidence-verbatim">
+                                printed as “{observation.displayValue}”
+                              </span>
+                            )}
+                          </span>
+                        )}
+                        <RankMark
+                          rank={rank}
+                          ownProvider={own(selectedCandidate.model.provider)}
+                        />
                       </div>
                       <p>
-                        {benchmark?.direction === "lower"
-                          ? "↓ Lower is better"
-                          : "↑ Higher is better"}{" "}
-                        · {observation.date || "Publication unknown"}
+                        {observation.date
+                          ? formatDay(observation.date)
+                          : "Undated"}
                       </p>
                       <details>
                         <summary>Inspect source conditions</summary>
@@ -361,7 +812,9 @@ export function MissionInspector({
                           </div>
                           <div>
                             <dt>Observation ID</dt>
-                            <dd>{observation.id}</dd>
+                            <dd>
+                              <code>{observation.id}</code>
+                            </dd>
                           </div>
                         </dl>
                       </details>
@@ -375,8 +828,28 @@ export function MissionInspector({
               )}
             </div>
           </>
+        ) : (
+          <p className="monitor-fine">
+            This report has no model with a result in this step's domains.
+          </p>
         )}
       </section>
+      {more && (
+        <button
+          ref={moreButton}
+          type="button"
+          className="inspector-more"
+          onClick={() => {
+            const panel = panels.current[tab];
+            panel?.scrollBy({
+              top: panel.clientHeight * 0.8,
+              behavior: prefersReducedMotion() ? "auto" : "smooth",
+            });
+          }}
+        >
+          More below <ArrowDown size={14} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
-}
+});
