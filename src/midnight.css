@@ -4,10 +4,23 @@
  * header, buttons, fields and panels so every workspace shares one voice.
  */
 
+/* Until Inter loads, a local face scaled to Inter's metrics stands in, so
+   text keeps its line breaks and rows do not move when Inter arrives.
+   Measured against Inter: body weights within 0.5%, bold within 2%, normal
+   line heights equal; ascent and descent are Inter's divided by size-adjust. */
+@font-face {
+  font-family: "Inter fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
+  size-adjust: 106.5%;
+  ascent-override: 90.96%;
+  descent-override: 22.65%;
+  line-gap-override: 0%;
+}
+
 :root {
   --sans:
-    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
+    "Inter Variable", "Inter", "Inter fallback", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
   /* Labels used to be set in a monospace face; Midnight Pro sets them in Inter
      with tabular figures. Code keeps a true monospace. */
   --mono: var(--sans);
