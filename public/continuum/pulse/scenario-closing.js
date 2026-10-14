@@ -36,13 +36,15 @@
   const TICK = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
   const tick = (value) => TICK.format(Object.is(value, -0) ? 0 : value);
   // The gate prints at its cohort's own precision: the most decimals any of
-  // its cells reports ("0.1238 ± 0.0086" is four). It is rounded toward the
-  // side that passes (up when higher is better, down when lower is), so the
-  // printed threshold admits exactly the cells the story admits: every cell
-  // is a multiple of that step. A cell that carries more digits than it
-  // prints adds decimals until the words and the ghosts agree. The story's
-  // own two decimals said "≤ 0.12" for a Brier cohort whose cells differ in
-  // the third, where 0.1238 passed and 0.1252 did not.
+  // its cells reports ("0.1238 ± 0.0086" is four). It is rounded to the
+  // nearest step when that printed threshold still admits exactly the cells
+  // the story admits (the Journal's worked example reads its cutoff the same
+  // way: 72.005 is "about 72.0"), and otherwise toward the side that passes
+  // (up when higher is better, down when lower is), which always does,
+  // since every cell is a multiple of that step. A cell that carries more
+  // digits than it prints adds decimals until the words and the ghosts
+  // agree. The story's own two decimals said "≤ 0.12" for a Brier cohort
+  // whose cells differ in the third, where 0.1238 passed and 0.1252 did not.
   const decimals = (text) =>
     Math.max(0, ...[...String(text ?? "").matchAll(/\d+(?:\.(\d+))?/g)].map((m) => (m[1] || "").length));
   function gateNumber(r) {
@@ -53,17 +55,28 @@
     const start = Math.min(8, Math.max(0, ...cells.map((o) => decimals(o.displayValue))));
     for (let p = start; p <= 10; p++) {
       const f = 10 ** p;
-      const at = lower ? Math.floor((r.cutoff + 1e-10) * f + 1e-9) / f : Math.ceil((r.cutoff - 1e-10) * f - 1e-9) / f;
-      const text = (Object.is(at, -0) ? 0 : at).toFixed(p);
-      const printed = Number(text);
-      if (cells.every((o) => admits(o) === (lower ? o.value <= printed + 1e-12 : o.value >= printed - 1e-12))) return text;
+      const nearest = Math.round(r.cutoff * f) / f;
+      const toward = lower ? Math.floor((r.cutoff + 1e-10) * f + 1e-9) / f : Math.ceil((r.cutoff - 1e-10) * f - 1e-9) / f;
+      for (const at of [nearest, toward]) {
+        const text = (Object.is(at, -0) ? 0 : at).toFixed(p);
+        const printed = Number(text);
+        if (cells.every((o) => admits(o) === (lower ? o.value <= printed + 1e-12 : o.value >= printed - 1e-12))) return text;
+      }
     }
     return String(r.cutoff);
   }
-  const gateText = (r) =>
-    r.cutoff === null ? null : `${r.evaluation?.direction === "lower" ? "≤" : "≥"} ${gateNumber(r)}`;
-  // Dates print "1 Jun 2026" (en-GB, UTC). A fixed month table, because
-  // Chromium's en-GB short month for September is "Sept".
+  // Each slider step prints the gate up to three times (the story's two
+  // printings and the head), so the last print is kept for its cutoff.
+  let gateMemo = { key: "", text: null };
+  const gateText = (r) => {
+    if (r.cutoff === null) return null;
+    const key = `${r.report}|${r.metric}|${r.cohort.length}|${r.evaluation?.direction}|${r.cutoff}`;
+    if (gateMemo.key !== key) gateMemo = { key, text: `${r.evaluation?.direction === "lower" ? "≤" : "≥"} ${gateNumber(r)}` };
+    return gateMemo.text;
+  };
+  // Dates print as everywhere in Pulse ("1 Jun 2026", the kit's fmtDate); a
+  // report without a date reads "Undated". The dateline's month labels use
+  // the same short months.
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const parts = (iso) => {
     const [y, m, d] = String(iso || "").slice(0, 10).split("-").map(Number);
@@ -71,7 +84,8 @@
   };
   const fullDate = (iso) => {
     const p = parts(iso);
-    return p ? `${p.d} ${MON[p.m - 1]} ${p.y}` : "Undated";
+    if (!p) return "Undated";
+    return kit.fmtDate ? kit.fmtDate(iso) : `${p.d} ${MON[p.m - 1]} ${p.y}`;
   };
   const WORD_NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve",
     "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"];
@@ -216,9 +230,15 @@
   const STEP_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
   const rangeOf = (event) => event.target.closest?.('input[type="range"][data-policy]');
   let pointerHeld = false;
+  // Letting go of the gate settles its lane (arrange, below).
+  const letGo = () => {
+    const held = studio.dataset.pjHand;
+    delete studio.dataset.pjHand;
+    if (held === "gate") arrange(true);
+  };
   const release = () => {
     pointerHeld = false;
-    delete studio.dataset.pjHand;
+    letGo();
     removeEventListener("pointerup", release, true);
     removeEventListener("pointercancel", release, true);
   };
@@ -235,10 +255,10 @@
     if (range && STEP_KEYS.has(event.key) && studio.dataset.pjHand !== range.dataset.policy) studio.dataset.pjHand = range.dataset.policy;
   });
   studio.addEventListener("keyup", (event) => {
-    if (!pointerHeld && studio.dataset.pjHand && rangeOf(event)) delete studio.dataset.pjHand;
+    if (!pointerHeld && studio.dataset.pjHand && rangeOf(event)) letGo();
   });
   studio.addEventListener("focusout", (event) => {
-    if (!pointerHeld && rangeOf(event)) delete studio.dataset.pjHand;
+    if (!pointerHeld && studio.dataset.pjHand && rangeOf(event)) letGo();
   });
 
   /* ---- The gate on its cohort (PB7) -----------------------------------------
@@ -260,8 +280,9 @@
   // Cells past the gate that "Require recorded conditions" leaves out: they
   // stay ghosts although the rule is behind them, so the head says why.
   const conditionsNote = make("span", "pj-sc-conditions");
-  const dot = () => make("span", "pj-sc-sep", "·");
-  state.append(gateWord, gateValue, dot(), pass, conditionsNote, missingNote);
+  // The "·" after the gate is drawn by CSS at the end of the gate's value,
+  // so a wrapped head never starts a line with it.
+  state.append(gateWord, gateValue, pass, conditionsNote, missingNote);
   state.dataset.pjMeta = "";
   const words = make("span", "ev-head-words pj-sc-words");
   headLine.append(state, words);
@@ -273,13 +294,20 @@
   plot.append(scaleEl, lane, rule);
   head.append(headLine, plot, single);
   let cohortKey = "", laneCells = [], laneWidth = 0, laneDirty = true, lastPass = null;
+  // The cohort's scale, its zero line (signed scales) and the lane's form
+  // for the current width (plan, below).
+  let laneScale = null, laneZero = null, lanePlan = null;
   // The head is a drawing, hidden from assistive technology; its words
   // (unit and direction, the gate, how many cells pass, the missing kinds,
   // or the kind-none words with the one cell and its value) describe the
   // gate slider, the control that moves it (spec §1.7, Glyphs).
   const gateInput = $('.policy-panel input[type="range"][data-policy="gate"]', studio);
+  // Hidden outright, not merely visually: a description referenced by
+  // aria-describedby is still read as the slider's description, but is not
+  // read a second time as page text in a screen reader's browse mode.
   const described = own(make("span", "pj-sc-sr"));
   described.id = "pj-sc-gate-words";
+  described.hidden = true;
   if (gateInput) {
     (gateInput.closest("label") || gateInput).after(described);
     const ids = (gateInput.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
@@ -306,7 +334,7 @@
       sentence(conditionsNote.textContent),
       sentence(missing),
     ].filter(Boolean).join(" ");
-    setText(described, text.replaceAll(" · ", ", "));
+    setText(described, text.replace(/[ \u00a0]· /g, ", "));
   }
 
   function buildHead(r, scale) {
@@ -320,6 +348,13 @@
     laneCells = [];
     laneWidth = 0;
     laneDirty = true;
+    laneScale = scale;
+    laneZero = null;
+    lanePlan = null;
+    delete head.dataset.pjForm;
+    delete head.dataset.pjPlaced;
+    for (const { run } of settling.values()) run.cancel();
+    settling.clear();
     const counts = kindCounts(r.cohort);
     // Missing kinds are counted in words beside the gate, never drawn on
     // the scale: a cell without a number has no place on it.
@@ -333,8 +368,10 @@
     if (scale.kind === "none") {
       // No scale to cross: the words the dashboard prints, and the cell or
       // cells themselves with their values, verbatim.
+      // Each "·" is bound to the word before it (a no-break space), so a
+      // wrapped line never starts with one.
       setText(words, scale.caption);
-      words.append(make("span", "pj-sc-words-unit", ` · ${[scale.unit, better(scale.direction)].filter(Boolean).join(" · ")}`));
+      words.append(make("span", "pj-sc-words-unit", `\u00a0· ${[scale.unit, better(scale.direction)].filter(Boolean).join("\u00a0· ")}`));
       for (const o of r.cohort.filter(numeric)) {
         const row = make("span", "pj-sc-single-row");
         row.append(make("span", "pj-sc-single-name", model(o.modelId)?.name || o.modelId), make("b", "pj-sc-single-value", o.displayValue));
@@ -347,7 +384,7 @@
     // scale other than the one its ticks and dots are placed on. A zero-based
     // scale adds its span, which its ticks already print.
     const qualifier = scale.kind === "range" || scale.kind === "signed" ? scale.caption : `${tick(scale.min)}–${tick(scale.max)}`;
-    setText(words, [scale.unit, better(scale.direction), qualifier].filter(Boolean).join(" · "));
+    setText(words, [scale.unit, better(scale.direction), qualifier].filter(Boolean).join("\u00a0· "));
     for (const value of scale.ticks) {
       const at = C.positionOn(scale, value);
       const mark = make("span", "ev-head-tick");
@@ -362,6 +399,7 @@
       const zero = make("i", "ev-zero-line pj-sc-zero");
       zero.style.setProperty("--at", `${(C.positionOn(scale, 0) * 100).toFixed(3)}%`);
       lane.append(zero);
+      laneZero = zero;
     }
     // Best first along the scale's own direction, then by name, so ties
     // always stack in the same order.
@@ -374,13 +412,74 @@
       dot.style.setProperty("--at", `${(cell.at * 100).toFixed(3)}%`);
       dot.dataset.pjOb = cell.o.id;
       const name = make("span", "pj-sc-name", cell.name);
-      lane.append(dot, name);
-      laneCells.push({ ...cell, dot, label: name });
+      // The row's guide in the list form (ground: under the rule, the dot
+      // and the name; CSS shows it only there).
+      const guide = make("i", "pj-sc-guide");
+      lane.append(guide, dot, name);
+      laneCells.push({ ...cell, dot, label: name, guide });
     }
   }
 
-  // Rows for the names: each label sits beside its dot on the side with
-  // room, in the first row where it clears every label already there.
+  // The lane takes one of two forms, chosen once per cohort and width, never
+  // by where the gate is, so moving the gate never changes the lane's form:
+  //
+  // packed: each name beside its dot or in the row right under it, never
+  //   over any dot, and on its dot's side of the gate's rule (a passing name
+  //   never reads among the ghosts, nor a ghost among the passing), set on
+  //   two or three lines, broken at its spaces, if that is what it takes. It
+  //   is used only where that holds at every one of the gate slider's 101
+  //   positions, in no more rows than the list takes and with its height
+  //   changing by one row at most.
+  // list: a ranked dot plot, best first. The names stand in a column of
+  //   their own, right-aligned against the scale, which starts after them;
+  //   each dot sits on its name's row, with a guide across the scale. No
+  //   name ever meets the rule, and the lane never re-lays: only the ghosts
+  //   change as the gate moves. Lanes narrower than 440 px (phones, the
+  //   two-column studio up to 1000 px) and dense cohorts take it.
+  //
+  // placeLane measures (the lane's width, each name's widths, once per
+  // cohort and width) and plans; arrange places, without reading the layout.
+  function measureNames() {
+    // Every run of whole words each name could set as one line, measured
+    // in one layout pass, in the passing weight and in the ghost's lighter
+    // one. A line's width includes the name's knock-out padding.
+    const box = make("span", "pj-sc-measure");
+    const runs = laneCells.map((cell) => {
+      const words = cell.name.split(/\s+/).filter(Boolean);
+      const spans = [false, true].map((ghost) => words.map((_, i) => words.map((__, j) => {
+        if (j < i) return null;
+        const span = make("span", "pj-sc-name", words.slice(i, j + 1).join(" "));
+        if (ghost) span.dataset.pjGhost = "";
+        box.append(span);
+        return span;
+      })));
+      return { cell, words, spans };
+    });
+    lane.append(box);
+    for (const { cell, words, spans } of runs) {
+      const n = words.length;
+      const [pass, ghost] = spans.map((grid) => grid.map((row) => row.map((span) => (span ? span.getBoundingClientRect().width : 0))));
+      // Every shape keeps the width it needs in either weight, so a cell
+      // whose weight flips as the gate passes it never needs another line
+      // or more room: the plan holds whichever side of the gate it is on.
+      const W = (i, j) => Math.max(pass[i][j - 1], ghost[i][j - 1]); // words i .. j-1
+      let two = Infinity, three = Infinity;
+      for (let a = 1; a < n; a++) {
+        two = Math.min(two, Math.max(W(0, a), W(a, n)));
+        for (let b = a + 1; b < n; b++) three = Math.min(three, Math.max(W(0, a), W(a, b), W(b, n)));
+      }
+      // One line; then the narrowest break into two lines, and into three,
+      // each only when it is clearly narrower. One pixel of slack: the
+      // browser breaks the name greedily at this width, which never takes
+      // more lines than the break measured here.
+      cell.forms = [{ lines: 1, w: W(0, n) }];
+      // Its one line in each weight, passing and ghost (see arrange).
+      cell.oneLine = [pass[0][n - 1], ghost[0][n - 1]];
+      if (two < W(0, n) - 4) cell.forms.push({ lines: 2, w: Math.ceil(two) + 1 });
+      if (three < Math.min(two, W(0, n)) - 4) cell.forms.push({ lines: 3, w: Math.ceil(three) + 1 });
+    }
+    box.remove();
+  }
   function placeLane() {
     if (!head.isConnected) return;
     if (!laneCells.length) {
@@ -391,29 +490,310 @@
     if (!width) return;
     laneWidth = width;
     laneDirty = false;
-    const GAP = 6, CLEAR = 10, R = 5;
-    const rows = [];
-    for (const cell of laneCells) {
-      const x = cell.at * width, w = cell.label.offsetWidth;
-      let left = x - R, right = x + R + GAP + w, side = "end";
-      if (right > width && x - R - GAP - w >= 0) {
-        side = "start";
-        left = x - R - GAP - w;
-        right = x + R;
-      }
-      let row = rows.findIndex((edge) => left >= edge + CLEAR);
-      if (row < 0) row = rows.push(-Infinity) - 1;
-      rows[row] = right;
-      cell.label.dataset.side = side;
-      setVar(cell.dot, "--pj-row", String(row));
-      setVar(cell.label, "--pj-row", String(row));
-      // A name that fits on neither side stays inside the lane, as close
-      // to its dot as the lane allows.
-      const start = side === "end" ? Math.min(x + R + GAP, width - w) : Math.max(0, x - R - GAP - w);
-      setVar(cell.label, "--pj-x", `${Math.max(0, start).toFixed(1)}px`);
-    }
-    setVar(lane, "--pj-rows", String(Math.max(1, rows.length)));
+    measureNames();
+    lanePlan = plan(width);
+    if (head.dataset.pjForm !== lanePlan.form) head.dataset.pjForm = lanePlan.form;
+    // A packed lane holds still while the gate is in hand; letting go
+    // settles it. A list never re-lays.
+    if (lanePlan.form === "list" || studio.dataset.pjHand !== "gate") arrange();
+    thinTicks();
     kit.emit("anchors", { act: ACT });
+  }
+  // GAP: a name to its dot. CLEAR: between neighbours in a row. APART:
+  // around a name away from its dot (its second line, or a name under its
+  // dot), so it is never read as the name of the next dot along. PAD: the
+  // name's knock-out padding, kept off the rule. R: the dot's radius.
+  const GAP = 6, CLEAR = 10, APART = 16, R = 5, PAD = 3;
+  // One packed layout of the lane for a rule at x = g. "own": every name on
+  // its dot's side of the rule, set on two or three lines if that is what
+  // it takes. Otherwise the compact layout: names on one line, beside their
+  // dots, where only a name with no room on its own side crosses the rule,
+  // as little as it can. Either way no name is ever drawn over a dot. The
+  // compact layout is only a fallback for a gate the slider cannot set (a
+  // restored session's fractional gate) in a lane planned as packed.
+  function layout(width, g, passRight, own) {
+    const rows = [];
+    const free = (i, left, bare) => i >= rows.length || left >= rows[i].right + (bare || rows[i].bare ? APART : CLEAR);
+    const take = (i, right, bare) => {
+      while (rows.length <= i) rows.push({ right: -Infinity, bare: false });
+      rows[i] = { right, bare };
+    };
+    const geometry = laneCells.map((cell) => {
+      const x = cell.at * width;
+      // The dot as drawn (CSS keeps it inside the lane at either end).
+      const dl = Math.min(Math.max(0, x - R), width - 2 * R), dr = dl + 2 * R;
+      // The dot's own side of the rule (a dot on the rule passes), as the
+      // span its name may use. A name's text stays inside the lane; only its
+      // knock-out padding (ground) may reach past either end.
+      let lo = -PAD, hi = width + PAD, right = true;
+      if (g !== null) {
+        right = Math.abs(x - g) < 0.5 ? passRight : x > g;
+        if (right) lo = g + 1 + PAD;
+        else hi = g - 1 - PAD;
+      }
+      const across = (start, w) => Math.max(0, right ? lo - start : start + w - hi);
+      // The places, in order: beside the dot (the open end first), then in
+      // the row under it, starting at its left edge and shifted back only as
+      // far as its side needs (against the lane's end on that side when the
+      // side is narrower than the name); each in every shape allowed.
+      const first = -PAD, last = width + PAD;
+      const options = [];
+      for (const { lines, w } of own ? cell.forms : cell.forms.slice(0, 1)) {
+        for (const side of ["end", "start"]) {
+          const start = side === "end" ? dr + GAP : dl - GAP - w;
+          if (start >= first && start + w <= last) options.push({ side, lines, w, start, cross: across(start, w) });
+        }
+        const start = Math.max(first, Math.min(last - w, Math.min(Math.max(dl, lo), hi - w)));
+        options.push({ side: "under", lines, w, start, cross: across(start, w) });
+      }
+      return { cell, dl, dr, options };
+    });
+    // In the compact layout a name with no room beside its dot on its own
+    // side drops to the row under the dot only while few do: a column of
+    // dropped names would lose which dot each belongs to. A name with no
+    // room beside its dot at all always drops, so it never covers one.
+    const drops = own || geometry.filter(({ options }) => !options.some((o) => o.side !== "under" && o.cross <= 0.5)).length <= 2;
+    const picks = [];
+    let crossed = 0;
+    for (const { cell, dl, options } of geometry) {
+      const beside = options.filter((o) => o.side !== "under");
+      const pool = drops || !beside.length ? options : beside;
+      // The first row where a place clears everything already there. A
+      // name under its dot holds the dot's row and the rows right below.
+      const fits = (o, row) => {
+        const under = o.side === "under";
+        if (!free(row, under ? dl : Math.min(o.start, dl), false)) return false;
+        for (let k = 0, more = under ? o.lines : o.lines - 1; k < more; k++) if (!free(row + 1 + k, o.start, true)) return false;
+        return true;
+      };
+      pool.forEach((o, order) => {
+        o.row = 0;
+        while (!fits(o, o.row)) o.row++;
+        o.bottom = o.row + (o.side === "under" ? o.lines : o.lines - 1);
+        // own: on its side, in as few lines as it can, then the place that
+        // grows the lane least, beside before under, the higher row.
+        // compact: on its side in the order above, else crossing least.
+        const crossing = o.cross > 0.5 ? 1 : 0;
+        o.rank = own
+          ? [crossing, crossing && o.cross, o.lines, Math.max(rows.length, o.bottom + 1), o.side === "under" ? 1 : 0, o.row]
+          : [crossing, crossing && o.cross, order];
+      });
+      const before = (a, b) => {
+        for (let i = 0; i < a.rank.length; i++) if (a.rank[i] !== b.rank[i]) return a.rank[i] < b.rank[i];
+        return false;
+      };
+      const pick = pool.reduce((best, o) => (!best || before(o, best) ? o : best), null);
+      const under = pick.side === "under";
+      const labelRow = under ? pick.row + 1 : pick.row;
+      take(pick.row, under ? dl + 2 * R : Math.max(pick.start + pick.w, dl + 2 * R), false);
+      for (let k = under ? 0 : 1; k < pick.lines; k++) take(labelRow + k, pick.start + pick.w, true);
+      if (pick.cross > 0.5) crossed++;
+      picks.push({ cell, pick, labelRow });
+    }
+    return { picks, rows: Math.max(1, rows.length), crossed };
+  }
+  // Where the gate's rule can stand: the 101 positions of the slider, which
+  // the story turns into a cutoff between the cohort's lowest and highest
+  // value (from the better end), placed on the cohort's scale.
+  function gatePositions() {
+    const values = laneCells.map((cell) => cell.o.value);
+    const lo = Math.min(...values), hi = Math.max(...values);
+    const lower = head.dataset.direction === "lower";
+    const seen = new Set(), at = [];
+    // From both ends inward: a packed lane fails, if it does, where one
+    // side of the rule is narrowest, so the plan learns it first.
+    for (let k = 0; k <= 100; k++) {
+      const g = k % 2 ? 100 - (k >> 1) : k >> 1;
+      const p = C.positionOn(laneScale, lower ? hi - ((hi - lo) * g) / 100 : lo + ((hi - lo) * g) / 100);
+      const key = p.toFixed(5);
+      if (!seen.has(key)) {
+        seen.add(key);
+        at.push(p);
+      }
+    }
+    return at;
+  }
+  // Lanes narrower than this are always lists: beside a dot on a phone
+  // there is no room for a name on a narrow side of the rule.
+  const LIST_BELOW = 440;
+  // The list's name column: up to 42% of the lane, more only when a name
+  // cannot be set in three lines within it (up to 55%), and 12 px clear
+  // of the scale.
+  const LIST_SHARE = 0.42, LIST_MOST = 0.55, LIST_GAP = 12;
+  // A packed lane may grow or shrink by one row as the gate moves (it
+  // glides); one that would swing further is a list, which never does.
+  const PACKED_SWING = 1;
+  function planList(width) {
+    const lower = head.dataset.direction === "lower";
+    const order = [...laneCells].sort((a, b) => (lower ? a.at - b.at : b.at - a.at) || a.name.localeCompare(b.name));
+    const one = (cell) => cell.forms[0].w;
+    const narrowest = (cell) => cell.forms[cell.forms.length - 1].w;
+    let col = Math.min(width * LIST_SHARE, Math.max(...order.map(one)));
+    col = Math.ceil(Math.min(width * LIST_MOST, Math.max(col, ...order.map(narrowest))));
+    let row = 0;
+    const picks = order.map((cell) => {
+      const form = cell.forms.find((f) => f.w <= col) || cell.forms[cell.forms.length - 1];
+      const pick = { cell, row, lines: form.lines };
+      row += form.lines;
+      return pick;
+    });
+    return { form: "list", picks, rows: Math.max(1, row), col, x0: col + LIST_GAP };
+  }
+  function plan(width) {
+    const list = planList(width);
+    if (width < LIST_BELOW || laneScale?.kind === "none") return list;
+    const passRight = head.dataset.direction !== "lower";
+    let fewest = Infinity, most = 0;
+    for (const at of gatePositions()) {
+      const own = layout(width, at * width, passRight, true);
+      fewest = Math.min(fewest, own.rows);
+      most = Math.max(most, own.rows);
+      if (own.crossed || most > list.rows || most - fewest > PACKED_SWING) return list;
+    }
+    return { form: "packed" };
+  }
+  // arrange(true) follows a change of the gate: a packed lane already in
+  // place glides to its new layout (settleLane, below). Its first placement
+  // and a new width or cohort place it at once.
+  function arrange(release = false) {
+    const width = laneWidth;
+    if (!width || laneDirty || !laneCells.length || !laneCells[0].forms || !lanePlan) return;
+    if (lanePlan.form === "list") {
+      const { picks, rows, col, x0 } = lanePlan;
+      const span = width - x0;
+      setVar(head, "--pj-sc-x0", `${x0}px`);
+      setVar(head, "--pj-sc-label", `${col}px`);
+      for (const { cell, row, lines } of picks) {
+        const label = cell.label;
+        if (label.dataset.side !== "list") label.dataset.side = "list";
+        // The rows hold the name in either weight; it is marked with the
+        // lines it takes in its weight now (a ghost's lighter one can fit
+        // on one line where the passing weight needs two).
+        const set = lines > 1 && cell.oneLine[cell.dot.hasAttribute("data-pj-ghost") ? 1 : 0] > col ? lines : 1;
+        if (set > 1) {
+          if (label.dataset.lines !== String(set)) label.dataset.lines = String(set);
+        } else if (label.hasAttribute("data-lines")) delete label.dataset.lines;
+        label.style.removeProperty("--pj-w");
+        label.style.removeProperty("--pj-x");
+        for (const el of [cell.dot, label, cell.guide]) setVar(el, "--pj-row", String(row));
+        setVar(cell.dot, "--pj-dx", `${(x0 + Math.min(Math.max(0, cell.at * span - R), span - 2 * R)).toFixed(1)}px`);
+      }
+      if (laneZero) setVar(laneZero, "--pj-zx", `${(x0 + C.positionOn(laneScale, 0) * span - 0.5).toFixed(1)}px`);
+      setVar(lane, "--pj-rows", String(rows));
+      head.dataset.pjPlaced = "list";
+      return;
+    }
+    // The rule's x, when there is one, and which side of it passes.
+    const g = rule.hidden || !rule.dataset.pjAt ? null : Number(rule.dataset.pjAt) * width;
+    const passRight = head.dataset.direction !== "lower";
+    // Planned as packed, the own-side layout holds at every gate the slider
+    // can set. A gate it cannot set falls back as before: the own-side
+    // layout unless it costs more than two rows over the compact one.
+    let chosen = layout(width, g, passRight, true);
+    if (chosen.crossed) {
+      const compact = layout(width, g, passRight, false);
+      if (chosen.rows > compact.rows + 2 || compact.crossed < chosen.crossed) chosen = compact;
+    }
+    const was = release && head.dataset.pjPlaced === "packed" && !motionOff() ? placed() : null;
+    for (const { cell, pick, labelRow } of chosen.picks) {
+      const label = cell.label;
+      if (label.dataset.side !== pick.side) label.dataset.side = pick.side;
+      if (pick.lines > 1) {
+        if (label.dataset.lines !== String(pick.lines)) label.dataset.lines = String(pick.lines);
+        setVar(label, "--pj-w", `${pick.w}px`);
+      } else if (label.hasAttribute("data-lines")) {
+        delete label.dataset.lines;
+        label.style.removeProperty("--pj-w");
+      }
+      setVar(cell.dot, "--pj-row", String(pick.row));
+      setVar(label, "--pj-row", String(labelRow));
+      setVar(label, "--pj-x", `${pick.start.toFixed(1)}px`);
+    }
+    setVar(lane, "--pj-rows", String(chosen.rows));
+    head.dataset.pjPlaced = "packed";
+    if (was) settleLane(was);
+  }
+  // Where the packed lane's names and dots are placed now (their custom
+  // properties: no layout is read), and its height in rows.
+  const ROW = 20; // --pj-sc-row
+  const num = (el, name) => parseFloat(el.style.getPropertyValue(name)) || 0;
+  const placed = () => ({
+    rows: num(lane, "--pj-rows") || 1,
+    cells: laneCells.map((cell) => ({ row: num(cell.dot, "--pj-row"), labelRow: num(cell.label, "--pj-row"), x: num(cell.label, "--pj-x") })),
+  });
+  // The settle glide (FLIP on the continuity token, as the dashboard's sorts
+  // glide): letting go of the gate moves each name and dot from where it was
+  // to its new place, and the lane's height with them, so the figures below
+  // glide rather than jump. Rows carry nothing, so nothing that moves is a
+  // value. A glide that starts while another runs picks up from where the
+  // element is, so stepping the gate key by key never jumps. Motion off
+  // (from any source): the lane is simply in its new place.
+  // Each running glide with where it started: [x, y] for a name or a
+  // dot, which end at 0 0; [from, to] heights for the lane.
+  const settling = new Map();
+  function glideFrom(el, frames, ends) {
+    const run = animate(el, frames, {
+      duration: parseFloat(kit.token("--motion-continuity")) || 340,
+      easing: kit.token("--ease-standard") || "cubic-bezier(0.2, 0, 0, 1)",
+    });
+    if (!run) return;
+    settling.set(el, { run, ends });
+    const done = () => {
+      if (settling.get(el)?.run === run) settling.delete(el);
+    };
+    run.finished.then(done, done);
+  }
+  // Where an element's running glide has it now, from the glide's own
+  // eased progress (no style is read); the glide is then let go, for the
+  // new one to start from there.
+  function letGoOf(el) {
+    const held = settling.get(el);
+    if (!held) return null;
+    const p = held.run.effect?.getComputedTiming().progress ?? 1;
+    held.run.cancel();
+    settling.delete(el);
+    return { p, ends: held.ends };
+  }
+  function offsetNow(el) {
+    const held = letGoOf(el);
+    return held ? held.ends.map((v) => v * (1 - held.p)) : [0, 0];
+  }
+  function settleLane(was) {
+    const now = placed();
+    now.cells.forEach((cell, i) => {
+      const before = was.cells[i], { dot, label } = laneCells[i];
+      const [dx0, dy0] = offsetNow(dot);
+      const dotY = (before.row - cell.row) * ROW + dy0;
+      if (Math.abs(dotY) > 0.5 || Math.abs(dx0) > 0.5) glideFrom(dot, [{ translate: `${dx0}px ${dotY}px` }, { translate: "0px 0px" }], [dx0, dotY]);
+      const [lx0, ly0] = offsetNow(label);
+      const labelX = before.x - cell.x + lx0, labelY = (before.labelRow - cell.labelRow) * ROW + ly0;
+      if (Math.abs(labelX) > 0.5 || Math.abs(labelY) > 0.5) glideFrom(label, [{ translate: `${labelX}px ${labelY}px` }, { translate: "0px 0px" }], [labelX, labelY]);
+    });
+    let from = was.rows * ROW;
+    const held = letGoOf(lane);
+    if (held) from = held.ends[0] + (held.ends[1] - held.ends[0]) * held.p;
+    const to = now.rows * ROW;
+    if (Math.abs(from - to) > 0.5) glideFrom(lane, [{ height: `${from}px` }, { height: `${to}px` }], [from, to]);
+  }
+  // Tick labels that would touch at this width are thinned (their ticks
+  // stay), the way the dashboard's DimensionHead does: the scale's ends and
+  // its zero always keep theirs.
+  function thinTicks() {
+    const ticks = [...scaleEl.children];
+    if (!ticks.length) return;
+    for (const t of ticks) t.firstElementChild?.removeAttribute("data-thin");
+    const boxes = ticks.map((t) => t.firstElementChild?.getBoundingClientRect());
+    const fixed = (i) => i === 0 || i === ticks.length - 1 || ticks[i].hasAttribute("data-zero");
+    const SPACE = 8;
+    let last = null;
+    ticks.forEach((t, i) => {
+      const b = boxes[i];
+      if (!b) return;
+      const next = boxes.findIndex((nb, k) => k > i && nb && fixed(k));
+      const clash = (last && b.left < last.right + SPACE) || (!fixed(i) && next > i && b.right > boxes[next].left - SPACE);
+      if (clash && !fixed(i)) t.firstElementChild.dataset.thin = "";
+      else last = b;
+    });
   }
   if ("ResizeObserver" in window)
     new ResizeObserver(() => {
@@ -439,6 +819,10 @@
     const printed = gateText(r);
     setText(gateValue, printed === null ? "No numeric gate" : `${printed} ${b.unit || ""}`.trim());
     setText(gateUnit, printed === null ? "" : b.unit || "");
+    // The slider's own value is a position (0-100), not a score: it is
+    // announced as the gate it sets, in the cohort's unit.
+    if (gateInput && gateInput.getAttribute("aria-valuetext") !== gateValue.textContent)
+      gateInput.setAttribute("aria-valuetext", gateValue.textContent);
     // The story's own two printings of the gate (the slider's readout and
     // the gate figure) take the same precision, so all three agree.
     if (printed !== null) {
@@ -473,6 +857,11 @@
       delete rule.dataset.pjGate;
       delete rule.dataset.pjAt;
     }
+    // A packed lane holds still while the gate is in hand, under the moving
+    // rule (the names knock it out), and settles to the new gate when the
+    // hand lets go; a gate set any other way (a preset, a restored session)
+    // settles at once. Either way it glides there from where it was.
+    if (lanePlan?.form === "list" || studio.dataset.pjHand !== "gate") arrange(true);
     describe(r, scale);
   }
 
@@ -494,6 +883,10 @@
     chip($(":scope > span", context), "One report · one evaluation");
     const gate = $(":scope > .scenario-gate", output);
     chip($(":scope > span", gate), gate?.classList.contains("blocked") ? "Blocked" : "Gate");
+    // The story prints "1 candidates per item" for a fan-out of one.
+    const fanout = $(":scope > small", gate);
+    if (fanout && /^1 candidates per item\b/.test(fanout.textContent.trim()))
+      fanout.textContent = fanout.textContent.replace("1 candidates per item", "1 candidate per item");
     // The report keeps its number and date, as everywhere in Pulse.
     const src = r && index.maps.sources.get(r.report);
     const small = $(":scope > small", context);
@@ -504,6 +897,10 @@
       small.append(own(make("span", "pj-sc-date", ` · ${fullDate(src.publishedAt)}`)));
     }
     for (const button of $$(":scope > div > button", context)) button.classList.add("pj-sc-link");
+    // The story prints "1 original cells": one cell reads in the singular.
+    const cohortButton = $(':scope > div > button[data-open="lab-cohort"]', context);
+    if (cohortButton && /^1 original cells\b/.test(cohortButton.textContent.trim()))
+      cohortButton.textContent = cohortButton.textContent.replace("1 original cells", "1 original cell");
     if (!r || !b) {
       head.remove();
       setText(described, "");
@@ -603,10 +1000,37 @@
     // The strip is a band across the top only on phones; on wider screens
     // it is the rail at the side, which covers nothing in the column.
     if (band && band.width > innerWidth / 2 && band.top < innerHeight / 2) ceiling = Math.max(ceiling, band.bottom);
-    setVar(panel, "--pj-sc-ceil", `${Math.max(0, Math.ceil(ceiling))}px`);
+    ceiling = Math.max(0, Math.ceil(ceiling));
+    setVar(panel, "--pj-sc-ceil", `${ceiling}px`);
+    return ceiling;
   }
   clearTransport();
   addEventListener("resize", () => requestAnimationFrame(clearTransport), { passive: true });
+
+  // "Adjust assumptions ↓" (phones, where the outputs come first) takes the
+  // reader to the controls. The story scrolls the sheet to a fixed 30 px
+  // from the chapter's top, which is under the masthead and the phone's
+  // chapter strip (they end at 92 px), so the presets it means to show were
+  // covered. The sheet is sent to 12 px under the chrome instead, the same
+  // place focus brings a control (scroll-padding-top): at once with motion
+  // off, gliding otherwise. The window hears the click after the story's
+  // own handler (on the document) has started its scroll, and replaces it
+  // in the same task, so no frame shows the covered place. In the article
+  // (reading mode) the chapter does not scroll by itself and the story's
+  // scroll moved nothing: the page is scrolled instead.
+  addEventListener("click", (event) => {
+    const button = event.target.closest?.('[data-lab-action="lab-adjust"]');
+    if (!button || !panel.contains(button)) return;
+    const sheet = $(".policy-panel", panel);
+    if (!sheet) return;
+    const ceiling = clearTransport();
+    const own = panel.scrollHeight > panel.clientHeight + 1;
+    const scroller = own ? panel : document.scrollingElement || document.documentElement;
+    const room = own ? panel.clientHeight : innerHeight;
+    const want = scroller.scrollTop + sheet.getBoundingClientRect().top - (ceiling + 12);
+    const top = Math.max(0, Math.min(scroller.scrollHeight - room, Math.round(want)));
+    (own ? panel : window).scrollTo({ top, behavior: motionOff() ? "instant" : "smooth" });
+  });
 
   /* ---- The close ------------------------------------------------------------ */
   const sources = index.data.sources;
@@ -666,11 +1090,13 @@
       const when = make("time", "pj-src-date", fullDate(src.publishedAt));
       if (dated) when.dateTime = String(src.publishedAt).slice(0, 10);
       // Each count keeps its words together: a narrow row breaks between
-      // counts, never inside "1 not reported".
+      // counts, not inside "1 not reported" (CSS lets only a count wider
+      // than the whole column break). The dot stays with the count before
+      // it, so no line starts with one.
       const count = make("span", "pj-src-cells");
       cellParts.forEach((part, i) => {
-        if (i) count.append(" · ");
-        count.append(make("span", "pj-src-count", part));
+        if (i) count.append(" ");
+        count.append(make("span", "pj-src-count", i < cellParts.length - 1 ? `${part}\u00a0·` : part));
       });
       count.dataset.pjMeta = "";
       // On a phone the arrow alone says where the row goes; the words stay
@@ -680,7 +1106,12 @@
       const stair = make("i", "pj-src-tick");
       stair.setAttribute("aria-hidden", "true");
       row.setAttribute("aria-label", `Report ${n}: ${src.name}, ${fullDate(src.publishedAt)}, ${cellWords.replaceAll(" · ", ", ")}. Open its ledger in Model scores`);
-      row.append(stair, tag, name, when, count, go);
+      // The date and the counts: two columns of the row on wider screens
+      // (the wrapper is display: contents there), one run of metadata under
+      // the name on a phone, so a narrow row spends its width on words.
+      const meta = make("span", "pj-src-meta");
+      meta.append(when, count);
+      row.append(stair, tag, name, meta, go);
       item.append(row);
       list.append(item);
     });
@@ -898,10 +1329,15 @@
     });
   }, { replay: true });
   if ("ResizeObserver" in window) new ResizeObserver(() => drawDateline(built.dateline)).observe(built.dateline);
-  document.fonts?.ready.then(() => {
+  // The names are measured in their face: again once fonts are ready, and
+  // whenever a face finishes loading later (a face is fetched when text
+  // first needs it, which can be after "ready" has already resolved).
+  const remeasure = () => {
     laneDirty = true;
     if (isActive()) placeLane();
-  });
+  };
+  document.fonts?.ready.then(remeasure);
+  document.fonts?.addEventListener?.("loadingdone", remeasure);
   let lastRead = null;
   on("sync", ({ act }) => {
     markPart();
