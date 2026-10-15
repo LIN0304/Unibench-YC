@@ -1,15 +1,31 @@
+/* The benchmark galaxy is an instrument with a dark field in both themes
+   (its capability colours need it), so it carries its own graphite tokens:
+   the dark theme's surfaces, lines and inks, fixed. Amber marks only the
+   current selection (the planet ring, a pressed control) and focus. */
 .benchmark-galaxy {
-  --galaxy-text: #ecf3fc;
-  --galaxy-muted: #a9bcd0;
-  --galaxy-line: #263c50;
+  --gx-field: #06080c;
+  --gx-bg: #0b0d12;
+  --gx-surface: #12151c;
+  --gx-surface-strong: #171b23;
+  --gx-surface-hover: #1b1f28;
+  --gx-line: #222632;
+  --gx-line-strong: #323846;
+  /* Informative hairlines and form boundaries: ≥3.7:1 on every surface here. */
+  --gx-line-mark: #6a7180;
+  --gx-text: #e6e8ee;
+  --gx-strong: #f7f8fa;
+  --gx-muted: #a0a6b3;
+  --gx-accent: #ffa24c;
   position: relative;
   width: 100%;
   min-width: 0;
-  background: #080f19;
-  color: var(--galaxy-text);
+  background: var(--gx-bg);
+  color: var(--gx-text);
   color-scheme: dark;
   font-size: 14px;
   font-family: "Inter Variable", Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "cv05", "cv08";
 }
 .benchmark-galaxy *,
 .benchmark-galaxy *::before,
@@ -22,108 +38,153 @@
 .benchmark-galaxy a {
   font: inherit;
 }
-.benchmark-galaxy button:focus-visible,
-.benchmark-galaxy input:focus-visible,
-.benchmark-galaxy select:focus-visible,
-.benchmark-galaxy a:focus-visible,
-.galaxy-canvas:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+/* A control reached by Tab scrolls clear of the sticky top bar. */
+.benchmark-galaxy :is(button, a, input, select),
+.galaxy-canvas {
+  scroll-margin-top: calc(var(--topbar-h, 62px) + 8px);
+}
+/* One focus ring, the galaxy's own amber, over the shell's ring. */
+.design-v2 .benchmark-galaxy :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--gx-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.design-v2 .benchmark-galaxy .galaxy-canvas:focus-visible {
+  outline: 2px solid var(--gx-accent);
+  outline-offset: -4px;
 }
 .benchmark-galaxy button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
+
+/* ---- Masthead: what is drawn, in words and counts ---------------------- */
 .galaxy-masthead {
+  container: galaxy-masthead / inline-size;
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 24px;
-  padding: 19px 22px 18px;
-  border-bottom: 1px solid #1b2b3c;
-  background: #0a121e;
+  gap: 10px 24px;
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid var(--gx-line);
 }
 .galaxy-masthead-title {
   display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.galaxy-masthead-title > svg {
-  color: #c9cedb;
-  flex-shrink: 0;
-}
-.galaxy-masthead-title > div {
-  display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
+  min-width: 0;
 }
-.galaxy-masthead-title span {
-  font-family: "IBM Plex Mono", monospace;
+.galaxy-kicker {
   font-size: 12px;
-  letter-spacing: 0.1em;
-  color: #9bb6c9;
-}
-.galaxy-masthead-title strong {
-  font-size: 22px;
-  letter-spacing: -0.04em;
   font-weight: 500;
-  line-height: 1.2;
-  color: #edf5ff;
+  line-height: 1.4;
+  color: var(--gx-muted);
+}
+.galaxy-headline {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--gx-strong);
+  overflow-wrap: anywhere;
 }
 .galaxy-totals {
   display: flex;
-  align-items: center;
-  gap: 20px;
-}
-.galaxy-totals > strong {
-  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 7px;
-  font-size: 22px;
-  font-weight: 500;
-  color: #e6e8ee;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--gx-muted);
 }
-.galaxy-totals > strong > span {
-  font-size: 12px;
-  font-weight: 400;
-  color: #afbed0;
-  white-space: nowrap;
+.galaxy-totals strong {
+  margin-right: 2px;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--gx-text);
 }
 .galaxy-totals > i {
-  height: 22px;
-  width: 1px;
-  background: #294053;
+  font-style: normal;
+  color: var(--gx-muted);
 }
+/* Too narrow for one line: one total per line, never a line that starts or
+   ends on a separator. */
+@container galaxy-masthead (max-width: 359px) {
+  .galaxy-totals {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .galaxy-totals > i {
+    display: none;
+  }
+}
+
+/* ---- The field ---------------------------------------------------------- */
+/* One ground, three bands: a rail for the field's own words above, the
+   stage (the canvas and the names placed on it), and a rail for the hint or
+   the hovered planet below. The rails are ground outside the canvas, so a
+   planet can never pass beneath their words, however close the camera. */
 .galaxy-viewport {
   height: clamp(480px, 48vw, 650px);
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  container: galaxy-field / inline-size;
   background:
-    radial-gradient(ellipse at 48% 54%, #102c383d, transparent 51%),
-    radial-gradient(ellipse at 70% 38%, #2236601a, transparent 48%), #040a13;
+    radial-gradient(ellipse at 50% 54%, #10141c, transparent 62%),
+    var(--gx-field);
 }
-.galaxy-viewport::after {
-  content: "";
+.galaxy-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.galaxy-stage-rail {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-width: 0;
+  padding: 0 20px;
   pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  box-shadow: inset 0 0 90px #02070d80;
+}
+.galaxy-stage-rail[data-rail="top"] {
+  height: 40px;
+  padding-top: 4px;
+}
+/* Fixed heights: the hovered planet swaps in without moving the canvas. */
+.galaxy-stage-rail[data-rail="bottom"] {
+  height: 40px;
+  padding-bottom: 2px;
 }
 .galaxy-canvas {
   width: 100%;
   height: 100%;
   position: absolute;
   inset: 0;
-  outline-offset: -4px !important;
 }
 .galaxy-canvas > canvas {
   display: block;
   width: 100%;
   height: 100%;
   cursor: grab;
-  touch-action: none;
+  /* One finger scrolls the page; two fingers turn the galaxy. */
+  touch-action: pan-y;
+  /* Close in, planets meet the rails: they fade into the ground over the
+     last 12px instead of stopping at a hard line in the middle of the field. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent
+  );
 }
 .galaxy-canvas > canvas:active {
   cursor: grabbing;
@@ -135,144 +196,297 @@
   overflow: hidden;
   z-index: 3;
 }
+/* A system's name rides beside what is drawn of it with no plate: a halo in
+   the field's own colour keeps it legible without covering a planet. */
 .benchmark-galaxy .galaxy-system-label {
   position: absolute;
   left: 0;
   top: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 30px;
-  padding: 5px 9px;
-  border: 1px solid #56708259;
-  border-left: 2px solid var(--system-color);
-  border-radius: 3px;
-  color: #f0f5fa;
-  background: #08111ceb;
-  box-shadow: 0 3px 16px #0007;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--gx-strong);
   font-size: 14px;
+  font-weight: 500;
   line-height: 18px;
   white-space: nowrap;
+  text-shadow:
+    0 0 3px var(--gx-field),
+    0 0 3px var(--gx-field),
+    0 0 2px var(--gx-field);
+  text-decoration: none;
+  text-underline-offset: 4px;
   cursor: pointer;
   pointer-events: auto;
-  font-weight: 500;
+  /* A label that has room again fades in; a label that loses its room is
+     hidden at once, so it never lingers over a planet. */
+  transition: opacity var(--motion-disclose) var(--ease-enter);
 }
-.benchmark-galaxy .galaxy-system-label:hover,
+.benchmark-galaxy .galaxy-system-label[data-hidden] {
+  opacity: 0;
+  transition: none;
+}
+.benchmark-galaxy .galaxy-system-label > i {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--system-color);
+}
+.benchmark-galaxy .galaxy-system-label.is-unresolved {
+  color: var(--gx-text);
+  font-weight: 450;
+}
+.benchmark-galaxy .galaxy-system-label.is-unresolved > i {
+  background: transparent;
+  border: 1.5px solid var(--system-color);
+}
+.benchmark-galaxy .galaxy-system-label:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--gx-line-mark);
+}
+/* The filtered system: a heavier underline in plain ink. On the field the
+   selected planet's ring stays the only amber; the index below carries the
+   pressed system's amber rule. */
 .benchmark-galaxy .galaxy-system-label[aria-pressed="true"] {
-  border-color: var(--system-color);
-  background: #152638;
-  color: white;
+  text-decoration: underline;
+  text-decoration-color: var(--gx-strong);
+  text-decoration-thickness: 2px;
 }
-.galaxy-root-label,
+/* The selected record's name, beside its planet and clear of every planet.
+   Amber stays on the ring; the name is plain ink. */
 .galaxy-selected-label {
   position: absolute;
   left: 0;
   top: 0;
-  font-family: "IBM Plex Mono", monospace;
-  white-space: nowrap;
+  /* A long name wraps to a second line; it is never cut. */
+  width: max-content;
+  max-width: 220px;
+  padding: 1px 3px;
+  color: var(--gx-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 0 3px var(--gx-field),
+    0 0 3px var(--gx-field),
+    0 0 2px var(--gx-field);
+  transition: opacity var(--motion-disclose) var(--ease-enter);
 }
-.galaxy-root-label {
-  padding: 7px 5px;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: #d9dde6;
-  background: #051119db;
-  border-bottom: 1px solid #3a4150;
-}
-.galaxy-selected-label {
-  max-width: 240px;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  padding: 7px 10px;
-  border: 1px solid #ffa24c80;
-  border-radius: 3px;
-  color: #fff4e8;
-  background: #1a140ee6;
-  font-size: 12px;
+.galaxy-selected-label[data-hidden] {
+  opacity: 0;
+  transition: none;
 }
 .galaxy-field-tag {
-  position: absolute;
-  left: 20px;
-  top: 18px;
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 8px;
-  color: #8facbf;
+  color: var(--gx-muted);
   font-size: 12px;
-  letter-spacing: 0.075em;
-  font-family: "IBM Plex Mono", monospace;
-  z-index: 3;
-  pointer-events: none;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
 }
-.galaxy-status-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #ffa24c;
-  box-shadow: 0 0 8px #ffa24c59;
-}
-.galaxy-compass {
-  position: absolute;
-  top: 16px;
-  right: 18px;
+/* Close in, the system the camera is inside, named off the field. */
+.galaxy-camera-place {
   display: flex;
+  min-width: 0;
+  margin-left: auto;
+}
+.galaxy-place-words {
+  display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #8caabc;
-  pointer-events: none;
-  z-index: 3;
-}
-.galaxy-compass > span {
-  font-family: "IBM Plex Mono", monospace;
+  color: var(--gx-text);
   font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  animation: galaxy-swap var(--motion-disclose) var(--ease-standard) backwards;
 }
-.galaxy-stage-hint {
-  position: absolute;
-  left: 20px;
-  bottom: 15px;
-  display: flex;
-  gap: 20px;
-  color: #91a8bf;
+.galaxy-place-words > i {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--system-color);
+}
+.galaxy-place-words[data-resolved="false"] > i {
+  background: transparent;
+  border: 1.5px solid var(--system-color);
+}
+/* A still dot in neutral ink: filled when the scene is live, hollow while it
+   loads or falls back. */
+.galaxy-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gx-muted);
+}
+.galaxy-field-tag:not([data-state="ready"]) .galaxy-status-dot {
+  background: transparent;
+  border: 1px solid var(--gx-muted);
+}
+.galaxy-hint {
+  margin: 0;
+  color: var(--gx-muted);
   font-size: 12px;
-  pointer-events: none;
-  z-index: 3;
+  line-height: 18px;
 }
-.galaxy-stage-hint > span + span::before {
-  content: "·";
-  margin-right: 20px;
+.galaxy-hint-coarse {
+  display: none;
 }
+@media (pointer: coarse) {
+  .galaxy-hint-fine {
+    display: none;
+  }
+  .galaxy-hint-coarse {
+    display: inline;
+  }
+}
+/* The hovered planet, in the hint's own slot: it swaps with the hint and
+   never floats over the field. */
 .galaxy-hover {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  position: absolute;
-  z-index: 4;
-  bottom: 46px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100% - 32px);
-  padding: 11px 15px;
-  border: 1px solid #46697e;
-  border-radius: 5px;
-  background: #0d1c2af0;
-  box-shadow: 0 5px 22px #0006;
-  pointer-events: none;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 18px;
+  animation: galaxy-swap var(--motion-disclose) var(--ease-standard) backwards;
 }
 .galaxy-hover > span {
   width: 7px;
   height: 7px;
+  flex-shrink: 0;
+  align-self: center;
   border-radius: 50%;
 }
 .galaxy-hover > strong {
-  color: #f3f8ff;
-  font-weight: 500;
-  font-size: 14px;
+  min-width: 0;
+  color: var(--gx-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
 }
 .galaxy-hover > small {
+  flex-shrink: 0;
+  color: var(--gx-muted);
   font-size: 12px;
-  color: #afc3d6;
+  line-height: 18px;
+  white-space: nowrap;
+}
+/* The selected name, echoed off the field when it has no room on it, beside
+   a small copy of the ring (the current selection's one amber). The hovered
+   planet takes the rail over while the pointer is on it. */
+.galaxy-selected-echo {
+  display: flex;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+  animation: galaxy-swap var(--motion-disclose) var(--ease-standard) backwards;
+}
+.galaxy-selected-echo:empty,
+.galaxy-stage-rail:has(.galaxy-hover) .galaxy-selected-echo,
+.galaxy-stage-rail:has(.galaxy-selected-echo:not(:empty)) .galaxy-hint {
+  display: none;
+}
+.galaxy-echo-ring {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  align-self: center;
+  border: 2px solid var(--gx-accent);
+  border-radius: 50%;
+}
+.galaxy-selected-echo > strong {
+  min-width: 0;
+  color: var(--gx-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.galaxy-selected-echo > small {
+  flex-shrink: 0;
+  color: var(--gx-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+/* A narrow field: the rail holds two lines, enough for the longest name
+   (the id and evidence are in the inspector, a tap away). */
+@container galaxy-field (max-width: 719px) {
+  .galaxy-stage-rail[data-rail="bottom"] {
+    height: 52px;
+  }
+  .galaxy-hover > small,
+  .galaxy-selected-echo > small {
+    display: none;
+  }
+  .galaxy-stage-rail {
+    padding: 0 14px;
+  }
+}
+/* A phone: the field names each system without its count (the index under
+   the field has every count), "Inside Coding", and the readout takes the
+   tag's place. */
+@container galaxy-field (max-width: 479px) {
+  .galaxy-label-count {
+    display: none;
+  }
+}
+@container galaxy-field (max-width: 419px) {
+  .galaxy-place-long {
+    display: none;
+  }
+  /* The longest names take three lines on the narrowest field: three 16px
+     lines sit inside the 52px rail, so no line box reaches the canvas. */
+  .galaxy-hover > strong,
+  .galaxy-selected-echo > strong {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .galaxy-stage-rail[data-rail="top"]:has(.galaxy-place-words)
+    .galaxy-field-tag {
+    display: none;
+  }
+}
+/* On a narrow touch screen the two-finger hint stays when the selected
+   name is echoed: the name above, the hint below, both inside the rail
+   (two 16px lines of name and one of hint fit its 52px). */
+@media (pointer: coarse) {
+  @container galaxy-field (max-width: 719px) {
+    .galaxy-stage-rail[data-rail="bottom"]:has(
+        .galaxy-selected-echo:not(:empty)
+      ) {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0;
+    }
+    .galaxy-stage-rail[data-rail="bottom"]:has(
+        .galaxy-selected-echo:not(:empty)
+      )
+      .galaxy-hint {
+      display: block;
+      line-height: 16px;
+    }
+    .galaxy-selected-echo > strong {
+      font-size: 12px;
+      line-height: 16px;
+    }
+  }
+}
+@keyframes galaxy-swap {
+  from {
+    opacity: 0;
+  }
 }
 .galaxy-scene-message {
   position: absolute;
@@ -284,86 +498,261 @@
   justify-content: center;
   padding: 36px;
   text-align: center;
-  background: radial-gradient(ellipse at center, #0d2135df, #050b14ed);
+  /* Opaque: the stage's own words never show through the message. */
+  background: var(--gx-field);
 }
 .galaxy-scene-message > svg {
-  color: #9fc2d7;
-  margin-bottom: 22px;
+  color: var(--gx-muted);
+  margin-bottom: 18px;
 }
 .galaxy-scene-message > strong {
-  font-size: 23px;
-  font-weight: 450;
-  color: #eaf4ff;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--gx-strong);
 }
 .galaxy-scene-message > p {
   max-width: 430px;
   font-size: 14px;
-  line-height: 1.65;
-  margin: 14px 0 0;
-  color: #a9bfd3;
+  line-height: 1.6;
+  margin: 12px 0 0;
+  color: var(--gx-muted);
 }
+
+/* ---- Camera controls ---------------------------------------------------- */
 .galaxy-control-bar {
+  container: galaxy-bar / inline-size;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 18px;
-  border-top: 1px solid #203448;
-  border-bottom: 1px solid #203448;
-  background: #0c1521;
+  gap: 8px 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--gx-line);
+  border-bottom: 1px solid var(--gx-line);
+  background: var(--gx-bg);
 }
 .galaxy-camera-actions,
 .galaxy-play-actions,
 .galaxy-zoom-actions {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+}
+/* The orbit toggle and fullscreen keep to the bar's far end, on whichever
+   row the bar wraps them to. */
+.galaxy-play-actions {
+  margin-left: auto;
+}
+/* Each group wraps as a whole: Focus planet and Overview share a row. */
+.galaxy-camera-actions {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+/* The narrowest bar: the two camera buttons keep their words and drop their
+   icons so they still share a row (three rows in all, never four). */
+@container galaxy-bar (max-width: 299px) {
+  .benchmark-galaxy .galaxy-camera-actions .galaxy-action > svg {
+    display: none;
+  }
 }
 .benchmark-galaxy .galaxy-action {
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
-  min-height: 39px;
-  padding: 9px 12px;
-  color: #dcebf5;
-  border: 1px solid #2e465c;
-  border-radius: 4px;
-  background: #111f2e;
+  min-height: 38px;
+  padding: 8px 12px;
+  color: var(--gx-text);
+  border: 1px solid var(--gx-line-strong);
+  border-radius: 8px;
+  background: var(--gx-surface);
   font-size: 14px;
+  font-weight: 500;
   line-height: 18px;
   cursor: pointer;
   text-decoration: none;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
+    background-color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-ack) var(--ease-standard),
+    color var(--motion-ack) var(--ease-standard);
   white-space: nowrap;
 }
-.benchmark-galaxy .galaxy-action:hover:not(:disabled) {
-  background: #1d3345;
-  border-color: #6f7a92;
-  color: #fff;
+.benchmark-galaxy .galaxy-action > svg {
+  color: var(--gx-muted);
+  flex-shrink: 0;
 }
-.benchmark-galaxy .galaxy-focus-action {
-  background: #2a1f15;
-  border-color: #6b4a2a;
-  color: #ffe2c4;
+.benchmark-galaxy .galaxy-action:hover:not(:disabled) {
+  background: var(--gx-surface-hover);
+  border-color: var(--gx-line-mark);
+  color: var(--gx-strong);
 }
 .benchmark-galaxy .galaxy-icon-action {
-  width: 39px;
-  padding: 9px;
+  width: 38px;
+  padding: 8px;
 }
+/* A running orbit is a pressed toggle: the one control state amber marks. */
 .benchmark-galaxy .galaxy-action[aria-pressed="true"] {
-  background: #2a1f15;
-  border-color: #b8743a;
-  color: #ffd9b3;
+  border-color: var(--gx-accent);
+  color: var(--gx-strong);
+  box-shadow: inset 0 -2px 0 var(--gx-accent);
 }
+
+/* ---- Systems index: the scene as a list -------------------------------- */
+.galaxy-systems {
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid var(--gx-line);
+}
+.galaxy-systems-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+.galaxy-systems-head > h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--gx-strong);
+}
+.galaxy-systems-head > p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--gx-muted);
+}
+.galaxy-systems-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr));
+  column-gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.galaxy-systems-index > li {
+  min-width: 0;
+  border-bottom: 1px solid var(--gx-line);
+}
+/* Unresolved records are not a capability: they follow a rule of their own,
+   across the whole index, and keep the first column's width so their count
+   lines up with the counts above. */
+.galaxy-systems-index > li.galaxy-systems-unresolved {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--gx-line-mark);
+  border-bottom: 0;
+}
+.galaxy-systems-unresolved > button {
+  grid-column: 1;
+}
+.benchmark-galaxy .galaxy-systems-index button {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 8px 8px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gx-text);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-ack) var(--ease-standard),
+    box-shadow var(--motion-ack) var(--ease-standard);
+}
+.benchmark-galaxy .galaxy-systems-index button > i {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  align-self: center;
+  border-radius: 50%;
+  background: var(--system-color);
+}
+.benchmark-galaxy .galaxy-systems-index .galaxy-systems-unresolved button > i {
+  background: transparent;
+  border: 1.5px solid var(--system-color);
+}
+.galaxy-system-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 500;
+  color: var(--gx-strong);
+}
+.galaxy-system-count {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--gx-muted);
+  text-align: right;
+}
+.galaxy-system-count > span {
+  white-space: nowrap;
+}
+/* A narrow row stacks its two counts, right-aligned, instead of starting a
+   second line with a separator; the separator stays in the name read out.
+   (The widest row, Knowledge, needs 256px of content on one line.) The button is the
+   container: a contained list item could not be the Unresolved subgrid. */
+.benchmark-galaxy .galaxy-systems-index button {
+  container-type: inline-size;
+}
+@container (max-width: 259px) {
+  .galaxy-system-count {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 20px;
+  }
+  /* The name and its dot stay on the first count's line. */
+  .benchmark-galaxy .galaxy-systems-index button > i {
+    align-self: flex-start;
+    margin-top: 6px;
+  }
+  .galaxy-system-name {
+    align-self: flex-start;
+  }
+  .galaxy-count-sep {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.galaxy-system-count b {
+  font-weight: 500;
+  color: var(--gx-text);
+}
+/* A system with nothing in view stays listed (and reachable), quieter. */
+.benchmark-galaxy .galaxy-systems-index button[data-empty] .galaxy-system-name {
+  font-weight: 400;
+  color: var(--gx-muted);
+}
+.benchmark-galaxy .galaxy-systems-index button[data-empty] > i {
+  opacity: 0.55;
+}
+.benchmark-galaxy .galaxy-systems-index button:hover {
+  background: var(--gx-surface-hover);
+}
+.benchmark-galaxy .galaxy-systems-index button[aria-pressed="true"] {
+  background: var(--gx-surface-strong);
+  box-shadow: inset 2px 0 0 var(--gx-accent);
+}
+
+/* ---- Finding a planet --------------------------------------------------- */
 .galaxy-navigation {
-  padding: 20px 22px;
+  padding: 18px 22px;
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 14px;
-  background: #0a131f;
 }
 .galaxy-navigation > label {
   min-width: 0;
@@ -378,29 +767,29 @@
   gap: 7px;
   font-size: 12px;
   font-weight: 500;
-  color: #b8cede;
+  color: var(--gx-muted);
 }
 .galaxy-navigation > label > span > small {
   font-size: 12px;
   font-weight: 400;
-  color: #9bb5c8;
+  color: var(--gx-muted);
 }
 .benchmark-galaxy .galaxy-navigation input,
 .benchmark-galaxy .galaxy-navigation select {
   width: 100%;
   min-width: 0;
-  min-height: 43px;
-  border: 1px solid #2e455a;
-  border-radius: 4px;
-  color: #e8f2ff;
-  background: #111e2c;
+  min-height: 42px;
+  border: 1px solid var(--gx-line-mark);
+  border-radius: 8px;
+  color: var(--gx-strong);
+  background: var(--gx-surface);
   font-size: 14px;
   padding: 10px 12px;
   line-height: 20px;
   box-shadow: none;
 }
 .benchmark-galaxy .galaxy-navigation input::placeholder {
-  color: #99afc3;
+  color: var(--gx-muted);
   opacity: 1;
 }
 .galaxy-search > div {
@@ -410,75 +799,77 @@
   position: absolute;
   left: 12px;
   top: 13px;
-  color: #9bb6cc;
+  color: var(--gx-muted);
 }
 .benchmark-galaxy .galaxy-search input {
   padding-left: 36px;
 }
+.galaxy-search-empty {
+  margin: -5px 22px 18px;
+  font-size: 14px;
+  color: var(--gx-text);
+}
+
+/* ---- The selected planet ------------------------------------------------ */
 .galaxy-selected-detail {
   display: flex;
   align-items: center;
-  gap: 17px;
+  gap: 16px;
   margin: 0 22px;
-  padding: 19px 0 21px;
-  border-top: 1px solid #263a4c;
+  padding: 18px 0 20px;
+  border-top: 1px solid var(--gx-line);
 }
 .galaxy-selected-icon {
   position: relative;
-  width: 54px;
-  height: 54px;
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border: 1px solid #30465c;
-  background: #0b1826;
+  border: 1px solid var(--gx-line-strong);
+  background: var(--gx-surface);
   border-radius: 50%;
 }
 .galaxy-selected-icon > span {
-  width: 27px;
-  height: 27px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: radial-gradient(
-    circle at 28% 27%,
-    #e6f5ff,
-    var(--planet-color) 36%,
-    #172838 90%
+    circle at 30% 28%,
+    color-mix(in srgb, var(--planet-color) 45%, #ffffff),
+    var(--planet-color) 45%,
+    color-mix(in srgb, var(--planet-color) 35%, #0b0d12) 95%
   );
-  box-shadow: 0 0 17px color-mix(in srgb, var(--planet-color) 18%, transparent);
 }
 .galaxy-selected-icon > i {
   position: absolute;
-  width: 43px;
-  height: 13px;
+  width: 40px;
+  height: 12px;
   border: 1px solid var(--planet-color);
   border-radius: 50%;
   transform: rotate(-25deg);
-  opacity: 0.65;
+  opacity: 0.7;
 }
 .galaxy-record-name {
   min-width: 0;
   flex: 1;
-  /* Another planet is another record: its details crossfade in (keyed by
-     id) instead of morphing out of the previous planet's. */
-  animation: galaxy-record-in var(--motion-disclose) var(--ease-enter) backwards;
-}
-@keyframes galaxy-record-in {
-  from {
-    opacity: 0.25;
-    translate: 0 3px;
-  }
+  /* Another planet is another record: its details swap in by opacity,
+     keyed by id, instead of morphing out of the previous planet's. */
+  animation: galaxy-swap var(--motion-disclose) var(--ease-standard) backwards;
 }
 .galaxy-record-name > span {
   display: block;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
   font-size: 12px;
-  color: #b4c6d7;
-  font-family: "IBM Plex Mono", monospace;
+  font-weight: 500;
+  color: var(--gx-muted);
 }
 .galaxy-record-name > strong {
-  color: #eef6ff;
+  display: block;
+  color: var(--gx-strong);
   font-size: 19px;
   font-weight: 500;
+  letter-spacing: -0.015em;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -486,7 +877,7 @@
   margin: 6px 0 0;
   font-size: 12px;
   line-height: 1.55;
-  color: #a6bacd;
+  color: var(--gx-muted);
 }
 .galaxy-record-actions {
   display: flex;
@@ -495,15 +886,16 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* ---- Legend and method -------------------------------------------------- */
 .galaxy-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 23px;
-  padding: 15px 22px 7px;
-  border-top: 1px solid #22364a;
-  color: #b8ccde;
+  gap: 10px 22px;
+  padding: 14px 22px 6px;
+  border-top: 1px solid var(--gx-line);
+  color: var(--gx-text);
   font-size: 12px;
-  background: #09121d;
 }
 .galaxy-legend > span {
   display: inline-flex;
@@ -514,14 +906,14 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: radial-gradient(circle at 25% 25%, #e8f5ff, #769bb7 60%, #273b4c);
+  background: radial-gradient(circle at 30% 28%, #e8eef6, #8b95a6 60%, #3a404c);
   flex-shrink: 0;
 }
 .galaxy-legend-ring {
   position: relative;
   width: 14px;
   height: 6px;
-  border: 1px solid #b1c6dd;
+  border: 1px solid var(--gx-muted);
   border-radius: 50%;
   transform: rotate(-28deg);
   flex-shrink: 0;
@@ -532,44 +924,33 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  border: 1px solid #bdcfe2;
+  border: 1px solid var(--gx-muted);
   left: 2px;
   top: -2px;
 }
 .galaxy-legend-link {
   width: 18px;
-  border-top: 1px dashed #afc8dc;
+  border-top: 1px dashed var(--gx-muted);
 }
 .galaxy-method-note {
   margin: 0;
-  padding: 9px 22px 17px;
-  background: #09121d;
-  color: #9db3c7;
+  padding: 8px 22px 16px;
+  color: var(--gx-muted);
   font-size: 12px;
-  line-height: 1.7;
+  line-height: 1.65;
 }
-.galaxy-search-empty {
-  margin: -5px 22px 18px;
-  font-size: 14px;
-  color: #c5d6e4;
-}
+
 .benchmark-galaxy:fullscreen {
   display: flex;
   flex-direction: column;
   overflow: auto;
-  background: #050b14;
 }
 .benchmark-galaxy:fullscreen .galaxy-viewport {
   flex: 1 0 380px;
   min-height: 380px;
   height: auto;
 }
-.benchmark-galaxy:fullscreen .galaxy-masthead,
-.benchmark-galaxy:fullscreen .galaxy-control-bar,
-.benchmark-galaxy:fullscreen .galaxy-navigation,
-.benchmark-galaxy:fullscreen .galaxy-selected-detail,
-.benchmark-galaxy:fullscreen .galaxy-legend,
-.benchmark-galaxy:fullscreen .galaxy-method-note {
+.benchmark-galaxy:fullscreen > :not(.galaxy-viewport) {
   flex-shrink: 0;
 }
 @media (min-width: 1800px) {
@@ -578,14 +959,6 @@
   }
 }
 @media (max-width: 1000px) {
-  .galaxy-totals {
-    gap: 13px;
-  }
-  .galaxy-totals > strong {
-    flex-direction: column;
-    gap: 2px;
-    font-size: 20px;
-  }
   .galaxy-navigation {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -594,47 +967,26 @@
   }
 }
 @media (max-width: 700px) {
+  /* Phones: every camera control wraps inside the panel, never past it. */
+  .design-v2 .galaxy-camera-actions {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
   .galaxy-masthead {
-    padding: 16px;
-    gap: 12px;
+    padding: 16px 14px 14px;
   }
-  .galaxy-masthead-title {
-    gap: 10px;
-  }
-  .galaxy-masthead-title > svg {
-    display: none;
-  }
-  .galaxy-masthead-title span {
-    font-size: 12px;
-    letter-spacing: 0.03em;
-  }
-  .galaxy-masthead-title strong {
+  .galaxy-headline {
     font-size: 20px;
   }
-  .galaxy-totals > strong {
-    font-size: 19px;
-  }
-  .galaxy-totals > strong > span {
-    font-size: 12px;
-  }
-  .galaxy-totals > strong:last-child,
-  .galaxy-totals > i {
-    display: none;
+  .galaxy-totals strong {
+    font-size: 17px;
   }
   .galaxy-viewport {
     height: 480px;
   }
   .galaxy-control-bar {
     flex-wrap: wrap;
-    padding: 12px;
-    gap: 8px;
-  }
-  .galaxy-camera-actions {
-    flex: 1 1 auto;
-  }
-  .galaxy-play-actions {
-    flex: 1 1 auto;
-    justify-content: flex-end;
+    padding: 12px 14px;
   }
   .benchmark-galaxy .galaxy-action {
     min-height: 44px;
@@ -642,8 +994,15 @@
   .benchmark-galaxy .galaxy-icon-action {
     width: 44px;
   }
+  .galaxy-systems {
+    padding: 16px 14px 14px;
+  }
+  .benchmark-galaxy .galaxy-systems-index button {
+    min-height: 44px;
+    align-items: center;
+  }
   .galaxy-navigation {
-    padding: 17px 15px;
+    padding: 16px 14px;
     gap: 14px;
     grid-template-columns: minmax(0, 1fr);
   }
@@ -651,7 +1010,7 @@
     grid-column: auto;
   }
   .galaxy-selected-detail {
-    margin: 0 15px;
+    margin: 0 14px;
     padding-top: 16px;
     flex-wrap: wrap;
     gap: 12px;
@@ -668,42 +1027,14 @@
     height: 44px;
   }
   .galaxy-legend {
-    padding: 15px 15px 7px;
-    gap: 13px;
+    padding: 14px 14px 6px;
+    gap: 12px;
   }
   .galaxy-method-note {
-    padding: 9px 15px 16px;
-  }
-  .galaxy-field-tag {
-    left: 14px;
-  }
-  .galaxy-stage-hint {
-    left: 14px;
-    gap: 7px;
-    flex-direction: column;
-  }
-  .galaxy-stage-hint > span + span::before {
-    display: none;
+    padding: 8px 14px 16px;
   }
 }
 @media (max-width: 375px) {
-  .galaxy-masthead-title span {
-    max-width: 180px;
-    line-height: 1.55;
-  }
-  .galaxy-totals {
-    display: none;
-  }
-  .galaxy-masthead-title strong {
-    font-size: 20px;
-  }
-  .galaxy-camera-actions {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .galaxy-play-actions {
-    justify-content: flex-start;
-  }
   .galaxy-viewport {
     height: 430px;
   }
