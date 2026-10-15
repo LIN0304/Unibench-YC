@@ -580,11 +580,6 @@ html {
 }
 [data-theme="light"] .obs-ledger-actions button:hover {
   background: var(--surface-hover);
-  color: var(--accent-dark);
-}
-[data-theme="light"] .obs-ledger-actions button > span {
-  color: var(--accent-dark);
-  background: var(--accent-soft);
 }
 
 /* Model Card breadcrumb: Discover / Model scores / <name>. */
