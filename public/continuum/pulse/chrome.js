@@ -72,6 +72,16 @@
     else if (node.getAttribute(name) !== value) node.setAttribute(name, value);
   };
 
+  // The standalone story is its own tab: it wears the site's mark (without a
+  // link the browser asked for /favicon.ico, which is not there).
+  if (!document.querySelector('link[rel~="icon"]')) {
+    const icon = document.createElement("link");
+    icon.rel = "icon";
+    icon.type = "image/svg+xml";
+    icon.href = "/favicon.svg";
+    document.head.append(icon);
+  }
+
   /* ---- Masthead (home and standalone; the studio bar is unchanged). -------
      The bar's nodes move once, now, while the readiness gate still hides
      them, so the reorder is never painted: brand, crumb, search, theme,
@@ -108,6 +118,15 @@
       search.title = "Find evidence in this story (/)";
     }
   }
+  // Where the bar's nav scrolls sideways (the studio's bar on phones, which
+  // the spec keeps as it is), a control reached by Tab is brought wholly
+  // into view: "Model scores ↗" took focus half past the edge, ring and all.
+  nav?.addEventListener("focusin", (event) => {
+    if (nav.scrollWidth <= nav.clientWidth + 1 || !(event.target instanceof Element)) return;
+    const room = nav.getBoundingClientRect(), box = event.target.getBoundingClientRect(), ring = 6;
+    if (box.right + ring > room.right) nav.scrollLeft += box.right + ring - room.right;
+    else if (box.left - ring < room.left) nav.scrollLeft -= room.left - (box.left - ring);
+  });
   function paintCrumb(act) {
     const text = `${pad(act)} ${NAMES[act] || ""}`;
     if (crumbPlace.dataset.pjAct === String(act)) return;
@@ -182,6 +201,11 @@
   // sr-only class, not .pulse-sr: that one names the live announcement.
   for (const count of $$("#pin-count, #frontier-count")) count.setAttribute("data-pj-meta", "");
   $("#active-label")?.classList.add("sr-only");
+  // The bars are surfaces (§1.4): a click on their own background, or in the
+  // gaps between the rail's rows, belongs to the chrome. It never reaches
+  // through to the field, where it picked the nearest mark and silently
+  // changed the story's cell, and hovering there shows no card.
+  for (const surface of $$(".masthead, .side-index, .transport, #toast")) kit.surface(surface);
   if (rail && "ResizeObserver" in window) new ResizeObserver(() => placeIndicator()).observe(rail);
   // The studio's bar takes its layout in the load task (pulse-in-workspace),
   // the same task that lifts the gate: place the indicator there, so the
@@ -189,16 +213,176 @@
   on("modules", () => placeIndicator(), { replay: true });
 
   /* ---- Transport. -------------------------------------------------------- */
+  // The strip between the floating bar and the window's foot is the bar's
+  // surface (20-chrome.css, ::after): a field mark glimpsed there is neither
+  // picked nor carded. A chapter control resting there (Scenario's inputs, a
+  // trace node, cut by the window's edge) keeps its pointer, though: over a
+  // control the strip steps aside. A mouse is read as it moves, a touch as it
+  // lands (the tap that follows is hit-tested again, and finds the control).
+  const transport = $(".transport");
+  const CONTROL = "button, a[href], input, select, textarea, label, summary, [role='button'], [role='slider'], [tabindex]:not([tabindex='-1'])";
+  // The strip exists from 761px (the phone bar sits on the window's foot).
+  const stripped = matchMedia("(min-width: 761px)");
+  let stripOff = false;
+  function readStrip(event) {
+    if (!transport) return;
+    const bar = stripped.matches ? transport.getBoundingClientRect() : null;
+    const inStrip = Boolean(bar?.height) && event.clientY > bar.bottom && event.clientX >= bar.left && event.clientX <= bar.right;
+    let off = false;
+    if (inStrip) {
+      const under = document.elementsFromPoint(event.clientX, event.clientY).find((node) => !transport.contains(node));
+      off = Boolean(under?.closest(CONTROL));
+    }
+    if (off === stripOff) return;
+    // Leaving a control for the ground beside it: this one move already
+    // went to the ground, so it stops here rather than carding a mark.
+    if (stripOff && inStrip && !transport.contains(event.target)) event.stopPropagation();
+    stripOff = off;
+    if (off) transport.dataset.pjStrip = "off";
+    else delete transport.dataset.pjStrip;
+  }
+  document.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "touch") readStrip(event);
+  }, { capture: true, passive: true });
+  document.addEventListener("pointerdown", readStrip, { capture: true, passive: true });
   const inspect = $("#inspect-button");
   function nameInspect() {
     const o = observation(app.getState().cell);
     const model = o && index.maps.models.get(o.modelId);
     // The visible label stays "Inspect 81.3 ↗" (the phone transport keeps one
-    // row); the name says whose value it is.
-    setAttr(inspect, "aria-label", o && model ? `Inspect ${model.name} · ${o.displayValue}` : null);
+    // row); the name says whose value it is, and for a cell without a number
+    // which kind of missing it is, in words: the report's own mark ("-",
+    // "null") is kept as printed, but a screen reader never hears only that.
+    const words = o ? stateWords(o) : "";
+    const name = o && model ? `Inspect ${model.name} · ${o.displayValue}${words && words !== o.displayValue ? ` · ${words}` : ""}` : null;
+    setAttr(inspect, "aria-label", name);
   }
-  // The story rewrites the button's label whenever the selection changes.
-  if (inspect) watch("#inspect-button", nameInspect, { now: false });
+  // A cell without a number is never a bare dash or "null" in the bar. The
+  // story prints "Inspect <displayValue> ↗"; for a missing kind the chrome
+  // prints its evidence mark and its words instead, as the hover card and
+  // the inspector do: hollow "Not reported", dashed "Plotted without a
+  // number", slashed "N/A (…)". A report's own qualifier ("— no tools")
+  // stays beside the words. A number reads as the story prints it. Either
+  // way the label is set in parts (verb, value or mark and words, arrow), so
+  // a tight row can let one part go at a time (fitInspect).
+  function labelInspect() {
+    if (!inspect) return;
+    const o = observation(app.getState().cell);
+    // Without a cell the story's own words ("Source details ↗") stay.
+    if (!o) {
+      if (inspect.dataset.pjState) delete inspect.dataset.pjState;
+      return;
+    }
+    // Already printed for this cell (the story rewrites the whole label when
+    // the selection changes, which removes this one).
+    if ($(":scope > .pj-insp", inspect)?.dataset.pjFor === o.id) return;
+    const state = stateOf(o);
+    const label = kit.own(make("span", "pj-insp"));
+    label.dataset.pjFor = o.id;
+    const parts = [make("span", "pj-insp-verb", "Inspect")];
+    if (state === "numeric") parts.push(make("span", "pj-insp-value", o.displayValue));
+    else {
+      const qualifier = o.displayValue.replace(/^[\s\-–—]+/, "").trim();
+      const said = make("span", "pj-insp-words", stateWords(o));
+      // The qualifier is its own span: on a tight row it is the first part
+      // of the label to go, so the kind's words outlast it.
+      if (state === "not-reported" && qualifier && qualifier !== "null") said.append(make("span", "pj-insp-qual", ` · ${qualifier}`));
+      parts.push(evMark(state), said);
+    }
+    parts.push(make("span", "pj-insp-go", "↗"));
+    // Spaces between the parts keep the button's text "Inspect 81.3 ↗" for
+    // anything that reads it; the row itself spaces them with its gap.
+    label.append(...parts.flatMap((part, i) => (i ? [" ", part] : [part])));
+    if (state === "numeric") delete inspect.dataset.pjState;
+    else inspect.dataset.pjState = state;
+    inspect.replaceChildren(label);
+  }
+  // The visible value is left out whole, never cropped, when the transport's
+  // row cannot hold it (a long value or state on a phone). The row gives way
+  // in steps, least telling first, until it fits:
+  //   tight  the progress figure goes (the scrub's fill already shows it);
+  //   kind   a report's qualifier goes ("Inspect [hollow] Not reported ↗");
+  //   bare   the arrow goes ("Inspect [hollow] Not reported"): the verb
+  //          still says it is an action;
+  //   words  the verb goes, the arrow returns ("[hollow] Not reported ↗";
+  //          the name still begins "Inspect");
+  //   short  "Inspect ↗": the value and the words go whole, and the mark
+  //          with them (alone it read as an empty checkbox).
+  // The name always carries the value and the words. Measured when the
+  // label, the chapter or the size changes, never on scroll frames.
+  function fitInspect() {
+    if (!inspect) return;
+    const row = inspect.closest(".transport");
+    delete inspect.dataset.pjFit;
+    if (row?.dataset.pjFit) delete row.dataset.pjFit;
+    // Without a named cell the words are the name: they stay as printed.
+    if (!row || !inspect.offsetWidth || !inspect.hasAttribute("aria-label")) return;
+    const next = $("#next-act", row);
+    // How far the row runs past its own content edge (0 when it fits).
+    const overhang = () => {
+      const box = row.getBoundingClientRect(), style = getComputedStyle(row);
+      const edge = Math.min(innerWidth, box.right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth));
+      const own = inspect.getBoundingClientRect();
+      // The row's last item, not Inspect alone: from 1101px the reader's
+      // tools follow it, and a long label pushed "?" past the bar while
+      // Inspect itself still fitted. The scrub's own floor (CSS) is what
+      // makes the row overflow instead of crowding its eight ticks together.
+      let right = own.right;
+      for (const item of row.children) {
+        if (!item.offsetWidth || /absolute|fixed/.test(getComputedStyle(item).position)) continue;
+        right = Math.max(right, item.getBoundingClientRect().right);
+      }
+      // On a line of its own: a row that wraps (any layer that lets it) puts
+      // Inspect below the bar, which is a crop too.
+      const at = next?.getBoundingClientRect();
+      if (at && at.height && Math.abs((own.top + own.bottom) / 2 - (at.top + at.bottom) / 2) > own.height / 2) return Infinity;
+      return Math.max(0, right - edge);
+    };
+    const first = overhang();
+    if (first <= 0.5) return;
+    const steps = ["tight"];
+    if ($(".pj-insp-qual", inspect)) steps.push("kind");
+    // The parts are the chrome's own label; the story's plain text (no cell)
+    // can only be shortened whole.
+    if ($(".pj-insp-go", inspect)) steps.push("bare");
+    if (inspect.dataset.pjState) steps.push("words");
+    steps.push("short");
+    let last = first;
+    for (const step of steps) {
+      if (step === "tight") row.dataset.pjFit = "tight";
+      else inspect.dataset.pjFit = step;
+      last = overhang();
+      if (last <= 0.5) return;
+    }
+    // Shortening did not help at all: the overhang is not Inspect's to fix
+    // (the studio's bar sizes to its content and re-centres, so its last
+    // item kept the same couple of pixels whatever Inspect said). Print it
+    // whole.
+    if (last >= first - 0.5) {
+      delete inspect.dataset.pjFit;
+      delete row.dataset.pjFit;
+    }
+  }
+  // "+ Layers ↗": a screen reader heard "plus Layers" and the arrow, and on
+  // phones, where only the plus shows, just "plus". The button is named for
+  // its word at every width (glyphs are never part of a name, §1.7), with
+  // the current layer when that shows too.
+  const legend = $("#semantic-legend");
+  function nameLegend() {
+    if (!legend) return;
+    const layer = $("#semantic-label", legend);
+    const shown = layer?.getClientRects().length ? layer.textContent.trim() : "";
+    setAttr(legend, "aria-label", shown ? `Layers · ${shown}` : "Layers");
+  }
+  // The story rewrites the current layer's label when the layer changes,
+  // and Inspect's label whenever the selection changes.
+  if (legend) watch("#semantic-legend", nameLegend, { now: false });
+  if (inspect)
+    watch("#inspect-button", () => {
+      nameInspect();
+      labelInspect();
+      fitInspect();
+    }, { now: false });
   /* ---- The tour's stop control. -----------------------------------------
      Below 1101px Play tour lives in Story tools; while a tour plays, the bar
      shows its stop control too, so the reader can always see how to end it. */
@@ -217,8 +401,6 @@
      turns the dialog back from where it is instead of replaying its entry
      from nothing; the latest target wins. */
   const dialog = $("#tool-dialog");
-  const EXIT = 200;
-  let closedAt = -Infinity;
   // A dialog closed while its entry is still playing would skip its exit
   // (a running animation keeps the transition from starting, so it simply
   // vanished): the entry is finished first, so the exit always plays.
@@ -234,6 +416,21 @@
     };
     dialog.addEventListener("cancel", () => { if (!motionOff()) settleEntry(); });
   }
+  // The exit counts as under way from the close until its transitions have
+  // ended, read on each frame rather than from the clock: under load the
+  // next frame can come long after the close, with the dialog still fully
+  // on screen, and a reopen then must not start it again from nothing.
+  let exiting = false, exitFrame = 0;
+  function followExit() {
+    cancelAnimationFrame(exitFrame);
+    exiting = !motionOff();
+    if (!exiting) return;
+    const check = () => {
+      exiting = !dialog.open && dialog.getAnimations().some((run) => run instanceof CSSTransition);
+      if (exiting) exitFrame = requestAnimationFrame(check);
+    };
+    exitFrame = requestAnimationFrame(check);
+  }
   // The class stays until the next close: removing it while open would start
   // the entry animation over the dialog the reader is already using.
   if (dialog)
@@ -241,9 +438,13 @@
       // A close and a reopen can arrive in one batch; read them in order.
       for (const record of records) {
         if (record.oldValue !== null) {
-          closedAt = performance.now();
           dialog.classList.remove("pj-reopen");
-        } else if (performance.now() - closedAt < EXIT && !motionOff()) dialog.classList.add("pj-reopen");
+          followExit();
+        } else {
+          cancelAnimationFrame(exitFrame);
+          if (exiting && !motionOff()) dialog.classList.add("pj-reopen");
+          exiting = false;
+        }
       }
     }).observe(dialog, { attributes: true, attributeFilter: ["open"], attributeOldValue: true });
 
@@ -406,6 +607,42 @@
         }
       }
     }
+    // The evidence ledger's table (ledger, cohort, bin and map groups): its
+    // heads in sentence case, as every label on the site is (the story wrote
+    // them in capitals), and each row's "↗" names the cell it inspects.
+    for (const table of $$(".data-table", content)) {
+      const heads = $$("thead th", table);
+      if (!heads.some((th) => /^inspect$/i.test(th.textContent.trim()))) continue;
+      for (const th of heads) {
+        const text = th.textContent.trim();
+        if (/^[A-Z ]+$/.test(text)) setText(th, text.charAt(0) + text.slice(1).toLowerCase());
+      }
+      const labelAt = heads.findIndex((th) => /^original label$/i.test(th.textContent.trim()));
+      for (const button of $$("td > button[data-ob]", table)) {
+        const o = observation(button.dataset.ob);
+        const model = o && index.maps.models.get(o.modelId), bench = o && index.maps.benchmarks.get(o.benchmarkId);
+        // A cell without a number adds its kind's words, as Inspect does,
+        // and its original label ("-", "null") gets the mark and the words
+        // beside it, never in place of it.
+        const words = model && bench ? stateWords(o) : "";
+        if (model && bench) setAttr(button, "aria-label", `Inspect ${model.name} · ${bench.name} · ${o.displayValue}${words && words !== o.displayValue ? ` · ${words}` : ""}`);
+        const label = labelAt >= 0 ? button.closest("tr")?.children[labelAt] : null;
+        if (words && words !== o.displayValue && label && !$(".pj-cell-state", label)) {
+          const note = kit.own(make("small", "pj-cell-state"));
+          note.setAttribute("data-pj-meta", "");
+          note.append(evMark(stateOf(o)), make("span", "", words));
+          label.append(note);
+        }
+        // Where the original label already is the kind's words ("N/A (max
+        // 256K)"), the words are not written twice: the label gets its mark
+        // in front, as the transport and the inspector show it.
+        if (words && words === o.displayValue && label && !$(":scope > .pj-cell-mark", label)) {
+          const mark = kit.own(make("span", "pj-cell-mark"));
+          mark.append(evMark(stateOf(o)));
+          label.prepend(mark);
+        }
+      }
+    }
     // Search: each cell result names its report number and, without a
     // number, the kind of missing.
     // A result's kind ("Report", "Cell") is metadata beside its name.
@@ -480,6 +717,11 @@
     let x = pointer.x + gap, y = pointer.y + gap;
     if (x + w > innerWidth - 8) x = pointer.x - gap - w;
     if (y + h > floor) y = pointer.y - gap - h;
+    // With the pointer in the strip beside or below the transport, the
+    // flipped card still reached under the bar, which hid its evaluation
+    // and its "[n] · date": the card always ends above the floor. The
+    // pointer is below the floor then, so the card still clears it.
+    y = Math.min(y, floor - h);
     card.style.left = `${Math.max(8, Math.round(x))}px`;
     card.style.top = `${Math.max(8, Math.round(y))}px`;
   }
@@ -510,14 +752,9 @@
     kickers.set(act, h2);
     panel.classList.add("pj-frame");
     h2.classList.add("pj-kicker");
-    // The story names a kinetic heading from its rendered text at start-up,
-    // which the readiness gate now hides (it wrote aria-label=""); name it
-    // from its lines instead. Plain headings keep their own text.
-    const lines = $$("[data-kinetic]", h2).map((line) => line.dataset.kinetic);
-    if (lines.length && !(h2.getAttribute("aria-label") || "").trim()) h2.setAttribute("aria-label", lines.join(" "));
     // Scenario's first line is plain text before a <br>: wrap it, so only
     // that line is held short of the folio's right cluster.
-    if (!lines.length && !$(".pj-kicker-first", h2)) {
+    if (!$("[data-kinetic]", h2) && !$(".pj-kicker-first", h2)) {
       const first = [];
       for (const node of h2.childNodes) {
         if (node.nodeName === "BR" || node.matches?.(".pj-folio-n")) break;
@@ -617,31 +854,79 @@
   horizon.setAttribute("aria-hidden", "true");
   horizon.dataset.pjOff = "";
   if (world) world.before(horizon);
-  let horizonAct = null, horizonY = null;
+  let horizonAct = null, horizonY = null, horizonGrace = 0, horizonGlideUntil = 0, horizonArriveUntil = 0;
   const panelShift = (panel) => {
     const m = /translateY\((-?[\d.]+)px\)/.exec(panel?.style.transform || "");
     return m ? Number(m[1]) : 0;
   };
-  function resolveHorizon({ glide = false, same = false } = {}) {
-    const { act, panel } = current();
-    let y = null;
-    const resolve = kit.anchors().get(act);
-    if (resolve && panel && innerWidth > 760 && !body.classList.contains("read-mode")) {
-      try { y = resolve(); } catch (error) { console.error("Frontier Pulse horizon anchor:", error); y = null; }
-      if (typeof y === "number" && Number.isFinite(y)) y -= panelShift(panel);
-      else y = null;
+  const hideHorizon = (act) => {
+    clearTimeout(horizonGrace);
+    horizonGrace = 0;
+    horizon.dataset.pjOff = "";
+    horizonY = null;
+    horizonAct = act;
+  };
+  // Where the horizon's height falls within the chapter rail (home, 761px
+  // and up), it starts 8px right of the rail: it passes behind the rail,
+  // never through a chapter's number, tick or pill. A chapter may also stop
+  // it short of a column of text (its resolver returns { y, end }); the
+  // element still spans the viewport, only its drawn part ends there.
+  let horizonFrom = 0, horizonTo = null;
+  function clearRail(y, end) {
+    let from = 0;
+    if (!studio && rail?.offsetWidth) {
+      const box = rail.getBoundingClientRect();
+      if (y >= box.top - 2 && y <= box.bottom + 2) from = Math.ceil(box.right + 8);
     }
+    const to = Number.isFinite(end) && end > from ? Math.floor(end) : null;
+    if (to !== horizonTo) {
+      horizonTo = to;
+      horizon.style.setProperty("--pj-horizon-to", to === null ? "100%" : `${to}px`);
+    }
+    if (from === horizonFrom) return;
+    horizonFrom = from;
+    horizon.style.setProperty("--pj-horizon-from", `${from}px`);
+  }
+  function resolveHorizon({ glide = false, same = false, final = false } = {}) {
+    const { act, panel } = current();
+    const resolve = kit.anchors().get(act);
+    if (!resolve || !panel || innerWidth <= 760 || body.classList.contains("read-mode")) return hideHorizon(act);
+    let y = null, end = null;
+    try {
+      const at = resolve();
+      if (at && typeof at === "object") ({ y, end } = at);
+      else y = at;
+    } catch (error) { console.error("Frontier Pulse horizon anchor:", error); y = null; }
+    if (typeof y === "number" && Number.isFinite(y)) y -= panelShift(panel);
+    else y = null;
     if (y === null) {
-      horizon.dataset.pjOff = "";
-      horizonY = null;
-      horizonAct = act;
+      // A chapter's anchor can be missing for a moment while it lays itself
+      // out on arrival. The horizon holds its place for that moment, so the
+      // anchor that follows is still reached by a glide; only a chapter
+      // that stays without an anchor hides it. Outside an arrival a missing
+      // anchor is the chapter's answer (Scenario's scale scrolled out of
+      // view): the line goes at once, with the content it stood on.
+      const arriving = act !== horizonAct || performance.now() < horizonArriveUntil;
+      if (horizonY === null || final || !arriving) return hideHorizon(act);
+      if (!horizonGrace) horizonGrace = setTimeout(() => {
+        horizonGrace = 0;
+        resolveHorizon({ final: true });
+      }, 360);
       return;
     }
+    clearTimeout(horizonGrace);
+    horizonGrace = 0;
     y = Math.round(y * 2) / 2;
     // The first placement, and every placement after it was hidden, never
-    // travels; only a change of chapter glides.
-    const travel = glide && horizonY !== null && (same || horizonAct !== act) && !motionOff();
+    // travels; a change of chapter glides (whichever event places it first),
+    // and so does a chapter's own anchor settling after its arrival.
+    // A placement during a glide (the chapter's layout settling) retargets
+    // it rather than cutting it short.
+    const now = performance.now();
+    const travel = horizonY !== null && !motionOff() && (horizonAct !== act || (glide && same) || now < horizonGlideUntil);
+    if (travel && (horizonAct !== act || same)) horizonGlideUntil = now + 400;
     horizon.classList.toggle("pj-glide", travel);
+    clearRail(y, end);
     if (y !== horizonY || horizon.hasAttribute("data-pj-off")) horizon.style.setProperty("--pj-horizon-y", `${y}px`);
     delete horizon.dataset.pjOff;
     horizonY = y;
@@ -664,10 +949,13 @@
   window.addEventListener("resize", queueHorizon, { passive: true });
   document.fonts?.ready.then(queueHorizon);
   on("anchors", queueHorizon);
-  // The landing draws it from the left, once (landing step 1b).
+  // The landing draws it from the left, once (landing step 1b). The lift
+  // starts every pending animation on one clock, so the draw can wait a
+  // frame before it begins: it fills backwards, or that frame painted the
+  // whole line before the draw collapsed it and drew it again.
   on("lift", () => {
     if (motionOff() || horizon.hasAttribute("data-pj-off")) return;
-    horizon.animate({ scale: ["0 1", "1 1"] }, { duration: 340, easing: kit.token("--ease-standard") || "ease-out" });
+    horizon.animate({ scale: ["0 1", "1 1"] }, { duration: 340, easing: kit.token("--ease-standard") || "ease-out", fill: "backwards" });
   });
 
   /* ---- Keeping step with the story. -------------------------------------- */
@@ -688,6 +976,8 @@
     if (act !== shownAct) {
       shownAct = act;
       paintCrumb(act);
+      // The transport's chapter label changes width with the chapter.
+      fitInspect();
     }
     fitKicker(act);
     if (panels[act + 1]?.style.opacity > 0) fitKicker(act + 1);
@@ -695,19 +985,33 @@
       shownRead = read;
       framePads();
       resolveHorizon();
+      fitInspect();
     }
   });
   // Some anchors settle after the arrival starts (Origins stands on the
   // field's columns, which finish their morph within the arrival budget), so
-  // the horizon looks again once the arrival has had time to land.
-  let settleTimers = [];
+  // the horizon looks again once the arrival has landed: when the chapter's
+  // own entrances have finished, never mid-way through one (a reading taken
+  // then sent it gliding to a passing place and back).
+  let settleTimer = 0;
+  const entering = (panel) => panel.getAnimations({ subtree: true }).some((run) =>
+    run.playState === "running" && Number.isFinite(run.effect?.getComputedTiming().endTime));
   on("arrive", ({ act }) => {
     fitKicker(act);
+    // The arrival's own budget (800ms), plus a frame's slack.
+    horizonArriveUntil = performance.now() + 900;
     resolveHorizon({ glide: true });
-    settleTimers.forEach(clearTimeout);
-    settleTimers = [400, 850].map((ms) => setTimeout(() => {
-      if (actOf() === act) resolveHorizon({ glide: true, same: true });
-    }, ms));
+    clearTimeout(settleTimer);
+    const since = performance.now();
+    const settle = () => {
+      if (actOf() !== act) return;
+      if (panels[act] && entering(panels[act]) && performance.now() - since < 1600) {
+        settleTimer = setTimeout(settle, 120);
+        return;
+      }
+      resolveHorizon({ glide: true, same: true });
+    };
+    settleTimer = setTimeout(settle, 400);
   }, { replay: true });
   on("motion", () => resolveHorizon());
   window.addEventListener("resize", () => requestAnimationFrame(() => {
@@ -715,13 +1019,23 @@
     framePads();
     placeIndicator();
     fitKicker(actOf());
+    fitInspect();
+    nameLegend();
   }), { passive: true });
   document.fonts?.ready.then(() => {
     roomed.clear();
     placeIndicator();
     fitKicker(actOf());
+    fitInspect();
   });
   placeIndicator();
   nameInspect();
+  labelInspect();
   fitKicker(actOf());
+  nameLegend();
+  // The studio's transport takes its final layout with the load task.
+  on("modules", () => {
+    fitInspect();
+    nameLegend();
+  }, { replay: true });
 })();
