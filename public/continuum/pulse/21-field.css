@@ -89,6 +89,15 @@
     --pj-poster-base: clamp(2.5rem, min(8vw, 10.5svh), 9rem);
   }
 }
+/* The deck is one size per viewport in every chapter: on tablets and on
+   screens up to 740px tall, chapters 01-07 set their lead at the type's
+   floor (20-chrome.css), so the field's deck takes it too, in the story
+   and the article alike, and never changes size from chapter 00 to 01. */
+@media (min-width: 761px) and (max-height: 740px), (min-width: 761px) and (max-width: 1100px) {
+  .pulse-enhanced .panel.hero {
+    --pj-field-deck: 1.0625rem;
+  }
+}
 /* The fit steps (field.js sets the one that lets the column clear the
    transport; it measures, so the deck's own wrapping counts). Each keeps
    the type tiers of §1.7: the deck never drops below its 17px, the lens
@@ -123,9 +132,57 @@
    and no mark runs through a letter. ------------------------------------ */
 .pulse-enhanced.cinematic:not(.read-mode) .panel.hero {
   --pj-field-halo: 0 0 1px var(--bg), 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 10px var(--bg);
+  /* The small words (13-14px labels and actions, and the rail's count)
+     sit where the field's densest bands run (the figures' row, the
+     ledger, the caption, the lane's foot): their
+     halo reaches further, a soft patch of the page's own ground around
+     the words, so a band of marks fades out before it reaches them. */
+  --pj-field-halo-wide: var(--pj-field-halo), 0 0 14px var(--bg), 0 0 18px var(--bg), 0 0 18px var(--bg);
+  /* A blur fades within a pixel or two of a thin 12-14px stroke, so a
+     dense arc still showed along a letter's edge and inside its counters
+     (the 15 of a rail date, the ledger's underline). Each glyph is also
+     drawn over a solid knockout of the same ground, its own outline
+     widened by 2.5px a side and painted first (paint-order), so a mark
+     stops short of every letter. It is drawn under the letter: the letter's
+     shape and weight do not change. */
+  --pj-field-knock: 5px;
 }
 .pulse-enhanced.cinematic:not(.read-mode) .hero :is(.eyebrow, .hero-note p, .pj-hero-actions .text-link, .pj-lens-caption, .hero-stats b, .hero-stats > div > span, .hero-stats .round-action, .frontier-rail-head, .frontier-rail > button, .pj-rail-more, .pj-field-more, .pj-radar .reactor-node span) {
   text-shadow: var(--pj-field-halo);
+  -webkit-text-stroke: var(--pj-field-knock, 0px) var(--bg);
+  paint-order: stroke fill;
+}
+/* (.panel.hero: the list above takes its most specific member's weight.) */
+.pulse-enhanced.cinematic:not(.read-mode) .panel.hero :is(.pj-hero-actions .text-link, .pj-lens-caption, .hero-stats > div > span, .hero-stats .round-action, .pj-rail-more) {
+  text-shadow: var(--pj-field-halo-wide);
+}
+/* The controls' own drawn parts take the same ground. A text action's
+   underline (5px under the baseline, about 10px over its 40px target's
+   foot) lies on a soft band of the page's ground, so an arc never runs
+   along it; the registry's pill is filled with the ground and ringed by
+   it, as its words are. */
+.pulse-enhanced.cinematic:not(.read-mode) .panel.hero :is(.pj-hero-actions .text-link, .hero-stats .round-action) {
+  background: linear-gradient(transparent, var(--bg) 3px, var(--bg) calc(100% - 3px), transparent) 0 calc(100% - 5px) / 100% 14px no-repeat;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .panel.hero #frontier-rail .frontier-rail-head button {
+  background: var(--bg);
+  box-shadow: 0 0 0 calc(var(--pj-field-knock, 0px) / 2) var(--bg);
+}
+/* Under forced colours (a high-contrast theme) the browser paints every
+   stroke in the forced text colour, so the knockout would swell each glyph
+   into a blot; the halo is dropped there anyway. The words keep their plain
+   outline-free shapes on the forced ground. */
+@media (forced-colors: active) {
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.hero {
+    --pj-field-knock: 0px;
+  }
+}
+/* While the reader selects the chapter's words (to copy them), the
+   highlight is their ground: the knockout steps aside (field.js marks the
+   chapter), since the browser would paint each word's widened outline over
+   its neighbour's highlight as a sliver of the page colour. */
+.pulse-enhanced.cinematic:not(.read-mode) .panel.hero[data-pj-selecting] {
+  --pj-field-knock: 0px;
 }
 
 /* ---- Ground: the glow is neutral and still; the lone "01" goes. -------- */
@@ -137,6 +194,36 @@
 }
 .pulse-enhanced .hero .huge-outline {
   display: none;
+}
+
+/* ---- The field's veil on act 0. The legacy vignette (01) lays the page's
+   colour over the upper half and the lower third of the field, and so
+   leaves most of act 0's marks under 3:1 on screen however their ink is
+   drawn. Here the masthead and the transport are frosted surfaces of their
+   own and every word over the field wears its halo (above), so the veil
+   keeps only the chrome's bands: the page colour at the frame's very edges,
+   gone by the masthead's foot (64px) and back only under the transport
+   (72px above the foot). The field in between is drawn as it is.
+   The stops are registered lengths, so the veil glides between the two
+   shapes as the story leaves or reaches act 0 (motion on); every other act
+   keeps the legacy stops exactly. */
+@property --pj-veil-a { syntax: "<length-percentage>"; inherits: false; initial-value: 7%; }
+@property --pj-veil-b { syntax: "<length-percentage>"; inherits: false; initial-value: 52%; }
+@property --pj-veil-c { syntax: "<length-percentage>"; inherits: false; initial-value: 70%; }
+@property --pj-veil-d { syntax: "<length-percentage>"; inherits: false; initial-value: 96%; }
+.pulse-enhanced #world::after {
+  background: linear-gradient(180deg, var(--bg) var(--pj-veil-a), transparent var(--pj-veil-b), transparent var(--pj-veil-c), var(--bg) var(--pj-veil-d));
+}
+.pulse-enhanced[data-act="0"]:not(.read-mode) #world::after {
+  --pj-veil-a: 0px;
+  --pj-veil-b: 64px;
+  --pj-veil-c: calc(100% - 72px);
+  --pj-veil-d: 100%;
+}
+.pulse-enhanced[data-pj-motion="on"] #world::after {
+  transition-property: --pj-veil-a, --pj-veil-b, --pj-veil-c, --pj-veil-d;
+  transition-duration: var(--motion-settle);
+  transition-timing-function: var(--ease-standard);
 }
 
 /* ---- Folio: the journal's name at the left, the snapshot chip at the
@@ -333,6 +420,15 @@
   background: var(--surface-strong);
   box-shadow: inset 0 0 0 1px var(--line-strong), 0 1px 2px color-mix(in srgb, var(--bg) 60%, transparent);
 }
+/* Under forced colours the thumb's fill and shadow are not drawn: it keeps
+   an outline in the theme's text colour, so the pressed lens still shows. */
+@media (forced-colors: active) {
+  .pulse-enhanced .hero .lens-switch.pj-seg::before {
+    forced-color-adjust: none;
+    background: none;
+    box-shadow: inset 0 0 0 2px CanvasText;
+  }
+}
 /* The caption follows the switch; the explanation comes first in the DOM,
    so a screen reader hears what a mark is before the three lenses. */
 .pulse-enhanced .hero .hero-coordinate > .pj-lens-caption {
@@ -348,8 +444,18 @@
 }
 .pulse-enhanced .hero .hero-coordinate .pj-lens-caption small {
   display: inline;
+  margin: 0;
   color: var(--muted);
   font: inherit;
+}
+/* Where the caption cannot hold one line, it breaks at its " · ", never
+   inside a clause (no orphaned "capability" under the rest). Each clause
+   still wraps within itself on a column narrower than it. */
+@media (min-width: 761px) {
+  .pulse-enhanced .hero .hero-coordinate .pj-lens-caption :is(span, small) {
+    display: inline-block;
+    max-width: 100%;
+  }
 }
 /* The reference's two captions give way to the one that follows the switch. */
 .pulse-enhanced .hero .hero-coordinate > span,
@@ -429,6 +535,12 @@
     color: var(--muted);
     font: 500 12px/1.45 var(--sans);
     white-space: normal;
+    /* The same local ground as the figures' own words, at its wider reach
+       and with the knockout: always shown on a touch screen, these 12px
+       words lie where the field's densest arcs cross the column. */
+    text-shadow: var(--pj-field-halo-wide, none);
+    -webkit-text-stroke: var(--pj-field-knock, 0px) var(--bg);
+    paint-order: stroke fill;
   }
 }
 /* In the caption's place, the caption steps aside while the note shows. */
@@ -543,10 +655,13 @@
   border-radius: 2px;
   background: var(--pj-provider, var(--muted));
 }
-/* In light, the provider's own light ink as the field draws it (field.js:
-   the hue kept, the lightness lowered to 3:1 at the canvas's alpha). */
+/* In light, the provider's own light ink as the field draws it: field.js
+   keeps the hue and lowers the lightness until a mark at half alpha reaches
+   3:1, and the field draws its marks at 52% to 91% alpha. The swatch shows
+   it at 72% on the page, as most marks read (well over 3:1), rather than
+   the solid ink, whose depth leaves the providers near-black and alike. */
 html[data-theme="light"] .pulse-enhanced .hero .provider-orbit > button::before {
-  background: var(--pj-provider-light, color-mix(in oklab, var(--pj-provider, var(--muted)) 48%, #1c2029));
+  background: color-mix(in srgb, var(--pj-provider-light, color-mix(in oklab, var(--pj-provider, var(--muted)) 48%, #1c2029)) 72%, var(--bg));
 }
 .pulse-enhanced .hero .provider-orbit > button > span {
   color: inherit;
@@ -574,6 +689,15 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
   border-color: var(--accent);
   box-shadow: inset 0 0 0 0.5px var(--accent);
 }
+/* Under forced colours every chip's border takes one system colour and the
+   inset is not drawn: the pressed chip's border doubles instead (its
+   padding gives the pixel back, so nothing moves). */
+@media (forced-colors: active) {
+  .pulse-enhanced .hero #provider-orbit > button[aria-pressed="true"] {
+    border-width: 2px;
+    padding: 0 11px 0 9px;
+  }
+}
 .pulse-enhanced .hero .provider-orbit > button[aria-pressed="true"] > svg {
   color: var(--text-strong);
 }
@@ -585,14 +709,16 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
 .pulse-enhanced .hero .pj-legend-pager {
   display: none;
 }
+/* The page buttons sit on the same raised ground as the chips they page:
+   a dense band of the field running behind them never erases a "‹". */
 .pulse-enhanced .hero .pj-legend-page {
-  min-width: 56px;
+  min-width: 44px;
   min-height: 32px;
   margin: 0;
-  padding: 0 10px;
-  border: 1px solid var(--line);
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: none;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   color: var(--text);
   font: 540 14px/1.2 var(--sans);
   font-variant-numeric: tabular-nums;
@@ -601,7 +727,7 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
 }
 .pulse-enhanced .hero .pj-legend-page:hover:not(:disabled) {
   border-color: var(--accent-hairline);
-  background: none;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   color: var(--text-strong);
 }
 /* Nothing waits that way: drawn plainly quieter (the reference's 35%
@@ -622,7 +748,7 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
 .pulse-enhanced .hero :is(.frontier-rail > button, .provider-orbit > button)[data-pj-out]:not(:focus-visible) {
   pointer-events: none;
 }
-.pulse-enhanced[data-pj-motion="on"] .hero :is(.hero-note p, .pj-hero-actions, .pj-lens-caption, .hero-stats > div) {
+.pulse-enhanced[data-pj-motion="on"] .hero :is(.hero > .eyebrow, .hero-title .type-line, .hero-note p, .pj-hero-actions, .pj-lens-caption, .hero-stats > div) {
   transition: opacity var(--motion-ack) var(--ease-standard);
 }
 .pulse-enhanced[data-pj-motion="on"] .hero :is(.lens-switch, .hero-stats .round-action) {
@@ -632,6 +758,12 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
   transition-property: opacity, background-color, color, border-color, box-shadow, scale;
   transition-duration: var(--motion-ack);
   transition-timing-function: var(--ease-standard);
+}
+/* A row the story has just rewritten starts out as its release was (at
+   once), never fading from shown to waiting (field.js). */
+.pulse-enhanced[data-pj-motion="on"] .hero .frontier-rail > button[data-pj-fresh],
+.pulse-enhanced.cinematic[data-pj-motion="on"]:not(.read-mode) .hero .frontier-rail > button[data-pj-fresh] > :not(:first-child) {
+  transition: none;
 }
 
 /* ---- The lane: the frontier, open and not carded. ---------------------- */
@@ -709,23 +841,26 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
   letter-spacing: 0;
   white-space: nowrap;
 }
-.pulse-enhanced .hero .frontier-rail-head button:hover {
+.pulse-enhanced .hero #frontier-rail .frontier-rail-head button:hover {
   border-color: var(--accent-hairline);
   background: none;
   color: var(--text-strong);
 }
 /* Rows: the date hangs in the row's own column, the name reads at 13.5px,
-   the status keeps the story's exact words behind a drawn glyph. */
+   the status keeps the story's exact words behind a drawn glyph. The date
+   column is the date's own width ("18 Sep" in the code face is 43px) and
+   the gaps are tight, so a long name ("Qwen3.8-LiveTranslate-Flash-
+   Realtime") keeps two lines in the studio's narrower lane, not three. */
 .pulse-enhanced .hero .frontier-rail > button {
   position: relative;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: baseline;
-  column-gap: 10px;
+  column-gap: 8px;
   row-gap: 1px;
   min-height: 40px;
   margin: 0;
-  padding: 6px 8px 6px 6px;
+  padding: 6px 6px 6px 6px;
   border: 0;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   border-radius: 0;
@@ -740,6 +875,13 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
   background: color-mix(in srgb, var(--text) 4%, transparent);
   color: var(--text-strong);
 }
+/* The knockout under a lit row's words takes the row's own ground, so it
+   never draws an outline round them there. (The selected row keeps no
+   fill when lit, so its words keep the page's ground.) */
+.pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button:not(.selected):is(:hover, .pj-hot) {
+  --pj-knock-ground: color-mix(in srgb, var(--text) 4%, var(--bg));
+  -webkit-text-stroke-color: var(--pj-knock-ground);
+}
 .pulse-enhanced .hero .frontier-rail > button > span:first-child {
   grid-column: 1;
   grid-row: 1;
@@ -751,9 +893,12 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
 .pulse-enhanced .hero .frontier-rail > button > span:first-child time {
   font: inherit;
 }
+/* The name spans the row's two lines, so where it wraps, the release's
+   configurations read beside its second line instead of opening a third
+   (the lane then shows one more whole release in the studio). */
 .pulse-enhanced .hero .frontier-rail > button > b {
   grid-column: 2;
-  grid-row: 1;
+  grid-row: 1 / span 2;
   color: inherit;
   font: 540 13.5px/1.3 var(--sans);
   letter-spacing: -0.005em;
@@ -783,12 +928,31 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
   box-sizing: border-box;
   border: 1.25px solid currentColor;
   vertical-align: 0.02em;
+  /* The glyph is the one mark that tells the two kinds apart, so it sits
+     on the same knockout as the words beside it: a ring of the row's own
+     ground, and the hollow one filled with it, so no arc of the field runs
+     through or inside it. */
+  background: var(--pj-knock-ground, var(--bg));
+  box-shadow: 0 0 0 calc(var(--pj-field-knock, 0px) / 2) var(--pj-knock-ground, var(--bg));
 }
 .pulse-enhanced .hero .frontier-rail > button[data-evidence="cells"] > small {
   color: var(--text);
 }
 .pulse-enhanced .hero .frontier-rail > button[data-evidence="cells"] > small::before {
   background: currentColor;
+}
+/* Under forced colours a box's fill is forced to the page's ground, which
+   would draw every release hollow: the glyph keeps its own fill in the
+   theme's system colours, so ■ and □ still tell the two kinds apart. */
+@media (forced-colors: active) {
+  .pulse-enhanced .hero .frontier-rail > button > small::before {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  .pulse-enhanced .hero .frontier-rail > button[data-evidence="cells"] > small::before {
+    background: CanvasText;
+  }
 }
 .pulse-enhanced .hero .frontier-rail > button > .pj-rail-configs {
   grid-column: 3;
@@ -827,12 +991,32 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
 body[data-pj-chosen~="release"] .hero .frontier-rail.pj-marked::before {
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
+/* Under forced colours a box-shadow is not drawn: the sliding outline keeps
+   its place in the theme's system colours (the reader's own pick in the
+   selection colour), so the current release still shows. */
+@media (forced-colors: active) {
+  .pulse-enhanced .hero .frontier-rail.pj-marked::before {
+    forced-color-adjust: none;
+    box-shadow: inset 0 0 0 2px CanvasText;
+  }
+  body[data-pj-chosen~="release"] .hero .frontier-rail.pj-marked::before {
+    box-shadow: inset 0 0 0 2px Highlight;
+  }
+}
+/* The reader has scrolled the selected row out of the rail's view: it
+   waits, transparent and counted (field.js), and its outline waits with it
+   rather than framing an empty band or half a row under the head. Keyboard
+   focus on the row brings both back at once. */
+.pulse-enhanced .hero .frontier-rail.pj-marked[data-pj-mark-out]:not(:has(> button.selected:focus-visible))::before {
+  opacity: 0;
+}
 .pulse-enhanced[data-pj-motion="on"] .hero .frontier-rail.pj-marked::before {
   transition:
     translate var(--motion-continuity) var(--ease-standard),
     width var(--motion-continuity) var(--ease-standard),
     height var(--motion-continuity) var(--ease-standard),
-    box-shadow var(--motion-disclose) var(--ease-standard);
+    box-shadow var(--motion-disclose) var(--ease-standard),
+    opacity var(--motion-ack) var(--ease-standard);
 }
 
 /* ---- The radar: the rail's instrument, a pointer duplicate of the list
@@ -917,6 +1101,28 @@ body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
 }
 .pulse-enhanced .hero .pj-radar .reactor-node.selected[data-evidence="cells"]::before {
   background: var(--text-strong);
+}
+/* Under forced colours the nodes keep their two kinds (filled, hollow) and
+   the selected one its ring, in the theme's system colours. */
+@media (forced-colors: active) {
+  .pulse-enhanced .hero .pj-radar .reactor-node::before {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  .pulse-enhanced .hero .pj-radar .reactor-node[data-evidence="cells"]::before,
+  .pulse-enhanced .hero .pj-radar .reactor-node.selected[data-evidence="cells"]::before {
+    background: CanvasText;
+  }
+  .pulse-enhanced .hero .pj-radar .reactor-node.selected::before {
+    border-color: CanvasText;
+    box-shadow: 0 0 0 3px Canvas, 0 0 0 4.5px CanvasText;
+  }
+  /* The reader's own pick: the system's selection colour, as amber is
+     the cursor elsewhere. */
+  body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
+    box-shadow: 0 0 0 3px Canvas, 0 0 0 4.5px Highlight;
+  }
 }
 /* The ping each node gives as the sweep passes: neutral. */
 .pulse-enhanced .hero .pj-radar .reactor-node::after {
@@ -1156,7 +1362,9 @@ body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
     align-self: stretch;
     max-height: none;
     margin-bottom: calc(var(--pj-rail-cue, 0px) - var(--pj-rail-reach, 0px));
-    padding: 0 4px 4px;
+    /* (--pj-lane-end: field.js pads the list's foot so that the furthest
+       it scrolls is a rest on whole rows.) */
+    padding: 0 4px calc(4px + var(--pj-lane-end, 0px));
     contain: size;
     overflow: auto;
     overscroll-behavior: contain;
@@ -1164,6 +1372,9 @@ body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
        may pull a glide in flight back toward a row that no longer exists. */
     overflow-anchor: none;
     scroll-padding: calc(var(--pj-rail-head, 44px) + 4px) 0 4px;
+    /* A scroll by the reader comes to rest on whole rows, in the direction
+       it was going (field.js settles it), so no row is left waiting half
+       under the head, and a nudge smaller than a row still moves one. */
     scrollbar-width: thin;
     z-index: 5;
     /* Rows scrolled up pass under the sticky head, so the rail never fades
@@ -1171,11 +1382,19 @@ body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
     -webkit-mask-image: none;
     mask-image: none;
   }
+  /* On a tall frame the rows share the lane's spare room as air
+     (--pj-rail-air, field.js), split above and below their words. */
+  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button {
+    min-height: calc(40px + var(--pj-rail-air, 0px));
+    padding-block: calc(var(--pj-rail-pad-y, 6px) + var(--pj-rail-air, 0px) / 2);
+  }
   /* While rows wait below, the rail fades out at its foot (field.js marks
-     it), and the count under it says how many. */
+     it), and the count under it says how many. The fade starts no higher
+     than the foot of the last row that reads (--pj-rail-fade-from), so it
+     only ever thins the ground under it, never that row's words. */
   .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail[data-pj-fade] {
-    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent);
-    mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent);
+    -webkit-mask-image: linear-gradient(180deg, #000 max(calc(100% - 32px), var(--pj-rail-fade-from, 0px)), transparent);
+    mask-image: linear-gradient(180deg, #000 max(calc(100% - 32px), var(--pj-rail-fade-from, 0px)), transparent);
   }
   /* A scrolled rail keeps its head: rows pass under it and fade in below. */
   .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail-head {
@@ -1205,9 +1424,18 @@ body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
     white-space: nowrap;
     pointer-events: none;
     z-index: 5;
+    /* It rises to sit right under the last row that reads (field.js), so
+       no hole of waiting rows lies between the list and its count. */
+    translate: 0 calc(-1 * var(--pj-rail-lift, 0px));
   }
   .pulse-enhanced.cinematic:not(.read-mode) .hero > .pj-rail-more[hidden] {
     display: none;
+  }
+  .pulse-enhanced.cinematic[data-pj-motion="on"]:not(.read-mode) .panel.hero > .pj-rail-more {
+    transition: opacity var(--motion-settle) var(--ease-standard), translate var(--motion-ack) var(--ease-standard);
+  }
+  body[data-pj-morph].cinematic[data-pj-motion="on"]:not(.read-mode) .panel.hero > .pj-rail-more {
+    transition: opacity var(--motion-disclose) var(--ease-standard), translate var(--motion-ack) var(--ease-standard);
   }
   /* The radar fills the rows from the spacer to the legend, 140–220px,
      aligned to the lane's end. A size container, so its core, its type and
@@ -1237,32 +1465,22 @@ body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
   .pulse-in-workspace.cinematic:not(.read-mode) .panel.hero :is(.frontier-reactor.pj-radar) {
     display: block;
   }
-  /* The legend scrolls sideways and fades at the end that has more
-     (field.js marks it, so the fade follows the pager's room at once); the
-     pager right after the row counts what waits either way. */
+  /* The legend scrolls sideways and shows whole chips only (field.js lets
+     a chip the row's end would cut wait, transparent), so it needs no edge
+     fade: the pager right after the row counts what waits either way. Where
+     the chips run past the row, field.js narrows it to the chips that fit
+     whole (--pj-legend-fit), and the pager follows them. */
   .pulse-enhanced.cinematic:not(.read-mode) .panel.hero .provider-orbit {
-    margin-right: var(--pj-legend-pager, 0px);
+    max-width: var(--pj-legend-fit, none);
     -webkit-mask-image: none;
     mask-image: none;
-  }
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.hero .provider-orbit[data-pj-fade="end"] {
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 72px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 72px), transparent);
-  }
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.hero .provider-orbit[data-pj-fade="start"] {
-    -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 72px), transparent);
-    mask-image: linear-gradient(270deg, #000 calc(100% - 72px), transparent);
-  }
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.hero .provider-orbit[data-pj-fade="both"] {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
   }
   .pulse-enhanced.cinematic:not(.read-mode) .hero > .pj-legend-pager {
     position: absolute;
     grid-column: flow / gap;
     grid-row: legend;
     top: 0;
-    right: 0;
+    left: calc(var(--pj-legend-fit, 100% - 94px) + 6px);
     bottom: 0;
     display: flex;
     align-items: center;
@@ -1311,11 +1529,14 @@ body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
   }
 }
 /* Below 1101px the frame is narrower: the rail's status sits under the name
-   (pinned), and the lens caption wraps beside the switch. */
+   (pinned), and the lens caption reads under the switch. */
 @media (min-width: 761px) and (max-width: 1100px) {
   /* A narrow lane gives the name the row's full width; its date, status
      and configurations flow on the line under it (the name leads visually;
      none of them is focusable, so the reading order is unchanged). */
+  .pulse-enhanced .hero .frontier-rail {
+    --pj-rail-pad-y: 5px;
+  }
   .pulse-enhanced .hero .frontier-rail > button {
     display: flex;
     flex-wrap: wrap;
@@ -1351,12 +1572,59 @@ body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
     min-height: 26px;
     padding: 0 8px;
   }
+  /* The caption reads under the switch here (§6.0), on the column's
+     full width. */
   .pulse-enhanced .hero .hero-coordinate > .pj-lens-caption {
-    flex-basis: 220px;
+    flex-basis: 100%;
   }
   /* The ledger keeps the figures' row: the figures sit closer. */
   .pulse-enhanced .hero .hero-stats {
     column-gap: 18px;
+  }
+}
+/* The head names the registry on one line at every width. Its own width
+   decides the arrangement (a size container): where the name and the
+   action do not fit side by side (a tablet's lane, under 238px), the name
+   takes the first line whole and the action sits beside the date lines
+   under it, never breaking "Frontier / registry"; where the date line
+   shares its row with the action and runs short of room, it breaks at its
+   separator (the date, then the undated count), never inside a phrase. */
+@media (min-width: 761px) {
+  .pulse-enhanced .hero .frontier-rail-head {
+    container: pj-rail-head / inline-size;
+  }
+  @container pj-rail-head (max-width: 237px) {
+    .pulse-enhanced .hero .frontier-rail-head > span b {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      white-space: nowrap;
+    }
+    .pulse-enhanced .hero .frontier-rail-head .pj-rail-meta {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .pulse-enhanced .hero #frontier-rail .frontier-rail-head button {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
+  @container pj-rail-head (max-width: 237px) {
+    .pulse-enhanced .hero .frontier-rail-head .pj-rail-meta .pj-sep {
+      display: none;
+    }
+    .pulse-enhanced .hero .frontier-rail-head .pj-rail-undated {
+      display: block;
+    }
+  }
+}
+@media (min-width: 1101px) {
+  @container pj-rail-head (max-width: 304px) {
+    .pulse-enhanced .hero .frontier-rail-head .pj-rail-meta .pj-sep {
+      display: none;
+    }
+    .pulse-enhanced .hero .frontier-rail-head .pj-rail-undated {
+      display: block;
+    }
   }
 }
 @media (min-width: 761px) and (max-height: 680px) {
@@ -1389,8 +1657,10 @@ body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
 .pulse-enhanced .hero :is(.hero-title, .frontier-rail, .pj-rail-more, .pj-radar) {
   opacity: 1;
 }
+/* (Receded, not gone: at 70% the rail's words still read while the field
+   moves, and the step is still plainly a response to the press.) */
 body[data-pj-morph] .hero :is(.hero-title, .frontier-rail, .pj-rail-more, .pj-radar) {
-  opacity: 0.4;
+  opacity: 0.7;
 }
 .pulse-enhanced[data-pj-motion="on"] .hero :is(.hero-title, .frontier-rail, .pj-rail-more, .pj-radar) {
   transition: opacity var(--motion-settle) var(--ease-standard);
@@ -1414,6 +1684,23 @@ body[data-pj-morph][data-pj-motion="on"] .hero :is(.hero-title, .frontier-rail, 
     --pj-field-figure: clamp(1.75rem, 8.6vw, 2.25rem);
     --pj-field-deck: 16px;
   }
+}
+/* A phone held sideways (a short frame): the claim is sized by the frame's
+   height, so both of its lines read at rest, not "Not a score." alone with
+   "A system." waiting below. */
+@media (max-width: 760px) and (max-height: 480px) {
+  .pulse-enhanced .panel.hero {
+    --pj-field-poster: clamp(1.75rem, 9.6svh, 3.5rem);
+  }
+}
+/* On the shortest of them the folio gives its line to the claim (the
+   masthead over it already names the story). */
+@media (max-width: 760px) and (max-height: 340px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .hero > .eyebrow {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
   /* A short phone scrolls the field inside the chapter. The chapter ends
      at the transport's top (field.js measures it), so no line of it ever
      slides under the transport, and it scrolls on both axes' terms (it
@@ -1421,7 +1708,11 @@ body[data-pj-morph][data-pj-motion="on"] .hero :is(.hero-title, .frontier-rail, 
   .pulse-enhanced.cinematic:not(.read-mode) .panel.hero {
     bottom: var(--pj-field-floor, 0px);
     overflow: auto;
-    padding-bottom: 20px;
+    /* The room after the last block is the rail's own margin (below), not
+       the chapter's padding: "More below ↓" sticks to the scrollport's foot,
+       and padding there would hold it that much above the blocks it
+       counts. */
+    padding-bottom: 0;
     /* max-content rows (as 7e5ea8f set for home; the studio's own phone
        grid used auto, which shrank the rail to its border on a short
        phone once the column overflowed). */
@@ -1514,8 +1805,17 @@ body[data-pj-morph][data-pj-motion="on"] .hero :is(.hero-title, .frontier-rail, 
     gap: 12px 28px;
     align-items: end;
   }
-  .pulse-enhanced .hero .hero-stats > div:nth-of-type(3) {
+  /* The cells figure and the ledger span both columns, and the second column
+     is flexible, so neither the note under "Original cells" (read in place
+     on a touch screen) nor the ledger's words ever size the first column:
+     it is as wide as "Source reports", and "75 Model configurations" keeps
+     the rest of the row. */
+  .pulse-enhanced .hero .hero-stats > div:nth-of-type(3),
+  .pulse-enhanced .hero .hero-stats .round-action {
     grid-column: 1 / -1;
+  }
+  .pulse-enhanced .hero .hero-stats > div[data-pj-note]::after {
+    max-width: 100%;
   }
   .pulse-enhanced .hero .hero-stats .round-action {
     justify-self: start;
@@ -1532,15 +1832,38 @@ body[data-pj-morph][data-pj-motion="on"] .hero :is(.hero-title, .frontier-rail, 
   .pulse-in-workspace.cinematic:not(.read-mode) .hero .hero-stats {
     border-top: 0;
   }
-  /* The rail scrolls sideways under its head, one release per stop. */
+  /* The rail: its head reads as one line over the strip, with the registry
+     action beside it (the masthead's own registry button is hidden on
+     phones), and the releases scroll sideways under it with the strip's
+     whole width, so the next release always shows past the one in view.
+     The head spans the strip's columns but is only as wide as the rail's
+     view (a size container), and sticks at its left edge, so it never
+     scrolls away with the releases. A swipe comes to rest on a release's
+     start. */
   .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail {
-    display: flex;
-    gap: 0;
-    padding: 4px 4px 4px 0;
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-template-columns: repeat(8, max-content);
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    justify-content: start;
+    /* 4px of room at each side for a release's focus ring, drawn out into
+       the column's gutter so the releases keep the column's text edge; the
+       same 4px between releases, so the one before a release that comes to
+       rest at that edge ends exactly where the strip is cut. */
+    gap: 0 4px;
+    margin-inline-start: -4px;
+    margin-block-end: 20px;
+    padding: 0 4px 4px;
     border: 0;
     border-top: 1px solid var(--line-strong);
+    container-type: inline-size;
     overflow-x: auto;
     overflow-y: hidden;
+    scroll-padding-inline-start: 4px;
+    /* A swipe always comes to rest on a release's start, as a carousel's
+       does, so no release is left cut at the strip's start. */
+    scroll-snap-type: x mandatory;
     scrollbar-width: none;
     max-height: none;
   }
@@ -1548,36 +1871,109 @@ body[data-pj-morph][data-pj-motion="on"] .hero :is(.hero-title, .frontier-rail, 
     position: sticky;
     left: 0;
     z-index: 2;
-    display: grid;
-    align-content: center;
-    min-width: 120px;
-    max-width: 120px;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: 100cqi;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: none;
     margin: 0;
-    padding: 6px 10px 6px 0;
+    padding: 8px 0;
     border: 0;
-    background: var(--bg);
+    background: none;
   }
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail-head button {
-    display: none;
+  /* A touch target: the action keeps the head's two lines' height. */
+  .pulse-enhanced.cinematic:not(.read-mode) .hero #frontier-rail .frontier-rail-head button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
   }
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail-head .pj-rail-meta .pj-sep {
-    display: none;
+  /* Where the strip is too narrow for the head's date line beside its
+     action, the undated count takes its own line (never a broken phrase). */
+  @container (max-width: 330px) {
+    .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail-head .pj-rail-meta .pj-sep {
+      display: none;
+    }
+    .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail-head .pj-rail-undated {
+      display: block;
+    }
   }
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail-head .pj-rail-undated {
-    display: block;
+  /* The strip's sideways fade (the scrollers' own, 03-instrument) softens
+     its end, never the head over it: the head's band (--pj-rail-band,
+     field.js) is a mask layer of its own. A release peeking in there shows
+     its date alone (below), so the fade is only the last 8px of ground, and
+     the date reads whole. */
+  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail[data-pj-more] {
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 100% var(--pj-rail-band, 0px), 100% 100%;
+    mask-size: 100% var(--pj-rail-band, 0px), 100% 100%;
   }
+  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail[data-pj-more="end"] {
+    -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(90deg, #000 calc(100% - 8px), transparent);
+    mask-image: linear-gradient(#000, #000), linear-gradient(90deg, #000 calc(100% - 8px), transparent);
+  }
+  /* A swipe comes to rest on a release's start, so the strip's start
+     edge cuts nothing and keeps no fade (it would thin the date there). A
+     release passing that edge mid-swipe waits, transparent over its whole
+     remnant (field.js), so no fragment of a name is left at the edge. */
+  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail[data-pj-more="start"] {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail[data-pj-more="both"] {
+    -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(90deg, #000 calc(100% - 8px), transparent);
+    mask-image: linear-gradient(#000, #000), linear-gradient(90deg, #000 calc(100% - 8px), transparent);
+  }
+  /* Every release is one width, which field.js sets from the strip's
+     (--pj-strip-w): as many whole as fit, at least 176px each and sharing
+     the strip (the longest names take two lines), and the next always
+     peeking in with its date. Before it is measured, each is as wide as its
+     name, within 176-236px. Its lines stack from the top, and it is as tall
+     as its own lines: the selection's outline frames the release's words,
+     not the strip's tallest neighbour. The name starts 62px in, so a
+     release peeking in at rest (PEEK, 58px) shows its date alone. */
   .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button {
-    flex: 0 0 auto;
+    grid-row: 2;
+    align-self: start;
+    scroll-snap-align: start;
     grid-template-columns: 44px minmax(0, 1fr);
-    min-width: 176px;
-    max-width: 220px;
-    padding: 8px 10px 8px 6px;
+    align-content: start;
+    column-gap: 12px;
+    min-width: var(--pj-strip-w, 176px);
+    max-width: var(--pj-strip-w, 236px);
+    padding: 8px 6px;
     border-bottom: 0;
     border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   }
+  /* A release peeking in at the strip's end is the cue that more follow:
+     a tap on it reaches the strip, which brings it in whole (field.js); a
+     release in view whole is picked by a tap. Only its date reads while it
+     peeks, so the strip's end never cuts a word, mid-swipe either; its
+     words come in as it does. */
+  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button[data-pj-peek]:not(:focus-visible) {
+    pointer-events: none;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button[data-pj-peek]:not(:focus-visible) > :not(:first-child) {
+    opacity: 0;
+  }
+  .pulse-enhanced.cinematic[data-pj-motion="on"]:not(.read-mode) .hero .frontier-rail > button > :not(:first-child) {
+    transition: opacity var(--motion-ack) var(--ease-standard);
+  }
+  /* The strip's end is padded so that its last rest is a release's start
+     too (field.js measures --pj-strip-end): the ground after the last
+     release is the list's own end, and nothing is left cut at the start. */
+  .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button:last-of-type {
+    margin-inline-end: var(--pj-strip-end, 0px);
+  }
+  /* The name keeps to its own row, with the status on the row under it. A
+     long name wraps inside its release (never running on under the next
+     one as the strip scrolls). */
   .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button > b {
-    white-space: nowrap;
-    overflow-wrap: normal;
+    grid-row: 1;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button > small {
     grid-column: 2;
@@ -1603,6 +1999,11 @@ body[data-pj-morph][data-pj-motion="on"] .hero :is(.hero-title, .frontier-rail, 
 }
 .pulse-enhanced.read-mode .hero .frontier-rail {
   overflow-y: auto;
+}
+/* The deck lies on the page's own ground in the article too: the legacy
+   fade behind it would cut a flat, hard-edged box across the glow. */
+.pulse-enhanced.read-mode .hero .hero-note {
+  background: none;
 }
 .pulse-enhanced.read-mode .hero .provider-orbit {
   flex-wrap: wrap;
@@ -1840,4 +2241,89 @@ body[data-pj-chosen~="release"] #tool-content .frontier-card.selected {
 }
 .pulse-enhanced #tool-content #frontier-export.primary:hover {
   border-color: var(--accent-hairline);
+}
+/* Dates on the cards are metadata, written as the list writes them. */
+.pulse-enhanced #tool-content .frontier-card-top time {
+  font: 500 12px/1.4 var(--code-font);
+  font-variant-numeric: tabular-nums;
+}
+/* The specs: labels in sentence case at the metadata size, values at the
+   row size (the reference set both at 11px), two by two so a value such as
+   "Not recorded" reads on one line. */
+.pulse-enhanced #tool-content .frontier-specs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pulse-enhanced #tool-content .frontier-specs > span {
+  color: var(--muted);
+  font: 500 12px/1.35 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pulse-enhanced #tool-content .frontier-specs > span > b {
+  margin-top: 2px;
+  color: var(--text-strong);
+  font: 540 13px/1.35 var(--sans);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.pulse-enhanced #tool-content .frontier-card > small.pulse-price-date {
+  color: var(--muted);
+  font: 500 12px/1.5 var(--sans);
+  letter-spacing: 0;
+}
+/* Text links read as text with a hairline underline that warms on hover,
+   as in the dashboard; amber stays the reader's cursor (§3.3). */
+.pulse-enhanced #tool-content .frontier-card .dialog-actions > a {
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  box-shadow: none;
+}
+.pulse-enhanced #tool-content .frontier-card .dialog-actions > a:hover {
+  background: none;
+  color: var(--text-strong);
+  text-decoration-color: var(--accent-hairline);
+}
+.pulse-enhanced[data-pj-motion="on"] #tool-content .frontier-card .dialog-actions > a {
+  transition: color var(--motion-ack) var(--ease-standard), text-decoration-color var(--motion-ack) var(--ease-standard);
+}
+/* The comparison: its two pickers are labelled at the control size, its
+   header in sentence case, and each field's state in words behind a neutral
+   glyph (= the same, ≠ different, ? not established by the records). */
+.pulse-enhanced #tool-content .frontier-compare .pair-choices > label {
+  color: var(--muted);
+  font: 540 14px/1.3 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced #tool-content .frontier-compare td[data-pj-state] {
+  white-space: nowrap;
+}
+.pulse-enhanced #tool-content .frontier-compare td[data-pj-state]::before {
+  display: inline-block;
+  width: 1.4em;
+  color: var(--muted);
+  font: 500 12px/1 var(--code-font);
+}
+.pulse-enhanced #tool-content .frontier-compare td[data-pj-state="same"]::before {
+  content: "=";
+}
+.pulse-enhanced #tool-content .frontier-compare td[data-pj-state="different"]::before {
+  content: "≠";
+}
+.pulse-enhanced #tool-content .frontier-compare td[data-pj-state="unknown"]::before {
+  content: "?";
+}
+.pulse-enhanced #tool-content .frontier-compare td[data-pj-state="unknown"] {
+  color: var(--muted);
+}
+.pulse-enhanced #tool-content .frontier-compare time {
+  font: inherit;
+}
+/* The registry's closing actions at the action size. */
+.pulse-enhanced #tool-content > .frontier-compare ~ .lab-actions > button {
+  font-size: 14px;
 }
