@@ -536,10 +536,25 @@
       // The 2px line is centred on the square's edge, so the square sits
       // 1px inside the plane: the line covers the plane's frame and one
       // pixel within, as a 2px border would.
-      ring.style.setProperty("--x", `${b.l + 1}px`);
-      ring.style.setProperty("--y", `${b.t + 1}px`);
-      ring.style.setProperty("--sx", `${Math.max(0, b.r - b.l - 2)}`);
-      ring.style.setProperty("--sy", `${Math.max(0, b.b - b.t - 2)}`);
+      const x = b.l + 1;
+      const y = b.t + 1;
+      const sx = Math.max(0, b.r - b.l - 2);
+      const sy = Math.max(0, b.b - b.t - 2);
+      // The place read once the planes have landed differs from the one read
+      // on their way by under a pixel: on the same plane, that is placed, not
+      // glided. It is no move a reader can follow, and a glide would end past
+      // the arrival's 800 ms. A glide under way runs on.
+      const near = (name, v) => Math.abs((parseFloat(ring.style.getPropertyValue(name)) || 0) - v) < 1;
+      const gliding = ring.getAnimations().some((run) => run.playState === "running");
+      const nudge =
+        !gliding && ringAt === plane.dataset.trace && near("--x", x) && near("--y", y) && near("--sx", sx) && near("--sy", sy);
+      ring.style.setProperty("--x", `${x}px`);
+      ring.style.setProperty("--y", `${y}px`);
+      ring.style.setProperty("--sx", `${sx}`);
+      ring.style.setProperty("--sy", `${sy}`);
+      if (nudge)
+        for (const run of ring.getAnimations())
+          if (run.transitionProperty === "translate" || run.transitionProperty === "scale") run.finish();
       ring.dataset.at = plane.dataset.trace;
       // The first placement never travels.
       if (!ringAt) requestAnimationFrame(() => ring.setAttribute("data-pj-placed", ""));

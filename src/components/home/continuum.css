@@ -84,7 +84,7 @@
   width: 44px;
   height: 44px;
   gap: 5px;
-  animation: continuum-rise var(--motion-settle) var(--ease-enter) both;
+  animation: continuum-rise var(--motion-settle) var(--ease-enter) backwards;
 }
 .continuum-intro-mark.brand-glyph i {
   width: 9px;
@@ -102,7 +102,8 @@
     700 22px "Inter Variable",
     sans-serif;
   letter-spacing: -0.02em;
-  animation: continuum-rise var(--motion-settle) var(--ease-enter) 60ms both;
+  animation: continuum-rise var(--motion-settle) var(--ease-enter) 60ms
+    backwards;
 }
 .continuum-intro-edition {
   font:
@@ -110,7 +111,8 @@
     sans-serif;
   letter-spacing: -0.005em;
   color: var(--subtle);
-  animation: continuum-rise var(--motion-settle) var(--ease-enter) 120ms both;
+  animation: continuum-rise var(--motion-settle) var(--ease-enter) 120ms
+    backwards;
 }
 .continuum-intro-bar {
   width: 160px;
@@ -130,6 +132,9 @@
   background: var(--accent);
   animation: continuum-scan 1.1s ease-in-out infinite;
 }
+/* The rise ends on the element's own style, so it fills only backwards
+   (through its delay): once it has played it lets go, and nothing stays
+   attached to the intro after it has gone. */
 @keyframes continuum-rise {
   from {
     opacity: 0;
@@ -151,9 +156,13 @@
     transition: none !important;
   }
 }
-/* The dashboard's Motion switch asks for the same stillness. */
-:root[data-motion="reduced"] .continuum-intro,
-:root[data-motion="reduced"] .continuum-intro * {
+/* The dashboard's Motion switch asks for the same stillness. The rule is
+   keyed on the root's class (src/lib/motion.ts), not on [data-motion]: a
+   catch-all rule keyed on that attribute makes the browser restyle the whole
+   subtree of any element whose data-motion changes, and the strata replay
+   publishes its own on every play and pause. */
+:root.motion-reduced .continuum-intro,
+:root.motion-reduced .continuum-intro * {
   animation: none !important;
   transition: none !important;
 }

@@ -123,6 +123,14 @@ html[data-theme] body[data-tone="paper"] {
   animation-duration: var(--motion-continuity);
   animation-timing-function: var(--ease-standard);
 }
+/* The theme swap: only the view transition's cross-fade moves. Under it the
+   page takes its new colours at once (integration.js holds this for the
+   swap and lets go once the cross-fade has ended). */
+:root[data-pj-theming] *,
+:root[data-pj-theming] *::before,
+:root[data-pj-theming] *::after {
+  transition: none !important;
+}
 
 /* ---- Chapter arrivals (§4.4). A chapter arrives within 800 ms: kicker at
    0 (the chrome), scale head or folio cluster at +120, marks from their
@@ -291,6 +299,16 @@ body[data-pj-morph] .pj-radar .reactor-node::after {
    document flow. --------------------------------------------------------- */
 .pulse-enhanced:not(.read-mode) .panel:not(.active):not([data-pj-live]) {
   content-visibility: hidden;
+}
+/* Skipping its rendering, a panel also kept the style it last had: what
+   changed since (a module's class at load, a theme switched while the reader
+   was away) is taken up at once when it is shown again, not transitioned in
+   front of the reader. integration.js marks the panel awake once it has
+   been styled as shown; its own motions run from then on. */
+.pulse-enhanced:not(.read-mode) .panel:not([data-pj-awake]) *,
+.pulse-enhanced:not(.read-mode) .panel:not([data-pj-awake]) *::before,
+.pulse-enhanced:not(.read-mode) .panel:not([data-pj-awake]) *::after {
+  transition: none !important;
 }
 
 /* ---- Reduced motion (§4.9): the same final picture from every source (the

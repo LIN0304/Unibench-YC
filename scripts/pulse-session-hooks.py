@@ -149,19 +149,72 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
         "button,a,select,input,textarea,label,output,summary,details,h1,h2,p,dialog,table,.policy-panel,.scenario-output,.scan-selects,.pj-surface",
     )
     # S2: a module may ink each cell (markFor) and draw missing cells hollow.
+    # It may also ink the missing cells (missingFor) and map a cell's alpha
+    # (alphaFor, given the story's own alpha): every present cell's, and a
+    # missing cell's once the module inks those too, so a missing cell is
+    # never given one module's alpha in the story's own slate. Without these
+    # the canvas draws exactly as before.
     replace(
         "ctx.fillStyle=`rgba(${p.missing?missing:rgb},${p.a*.82})`;if(ascii){ctx.fillText(p.missing?'?':'+',p.x,p.y);}else{ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);",
-        "const cellInk=p.missing?missing:(pulseInk?.markFor?.(p.id)||rgb);ctx.fillStyle=`rgba(${cellInk},${p.a*.82})`;if(ascii){ctx.fillText(p.missing?'?':'+',p.x,p.y);}else if(p.missing&&pulseInk?.hollow){ctx.strokeStyle=`rgba(${cellInk},${Math.min(1,p.a*.95)})`;ctx.lineWidth=1;ctx.strokeRect(p.x-p.r+.5,p.y-p.r+.5,Math.max(1,p.r*2-1),Math.max(1,p.r*2-1));}else{ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);",
+        "const cellInk=p.missing?(pulseInk?.missingFor?.(p.id)||missing):(pulseInk?.markFor?.(p.id)||rgb),cellA=pulseInk?.alphaFor&&(!p.missing||pulseInk.missingFor)?pulseInk.alphaFor(p.a):p.a;ctx.fillStyle=`rgba(${cellInk},${cellA*.82})`;if(ascii){ctx.fillText(p.missing?'?':'+',p.x,p.y);}else if(p.missing&&pulseInk?.hollow){ctx.strokeStyle=`rgba(${cellInk},${Math.min(1,cellA*.95)})`;ctx.lineWidth=1;ctx.strokeRect(p.x-p.r+.5,p.y-p.r+.5,Math.max(1,p.r*2-1),Math.max(1,p.r*2-1));}else{ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);",
     )
     # S3: the selection's crosshair takes the cursor ink once a module sets it.
+    # Until the reader has chosen a cell (no cursor ink yet), the story's
+    # default cell gets no crosshair inside a quiet zone: in a column of
+    # release rows it read as one more mark in the list, between a name and
+    # its count. The cell's own mark still draws; once the reader chooses a
+    # cell, the cursor is drawn wherever it is, as is the pointer's hover.
+    # The whole crosshair is tested (its arms reach 13 px), not its centre
+    # alone: centred just outside a zone, its arm crossed the line of text
+    # the zone holds.
     replace(
         "for(const p of points)if((p.selected||p.hover)&&p.a>.04){ctx.strokeStyle=`rgba(${fg},.9)`",
-        "for(const p of points)if((p.selected||p.hover)&&p.a>.04){ctx.strokeStyle=`rgba(${p.selected&&pulseInk?.cursor||fg},.9)`",
+        "for(const p of points)if((p.selected||p.hover)&&p.a>.04){"
+        "if(p.selected&&!p.hover&&!pulseInk?.cursor&&pulseInk?.quiet&&[-13,0,13].some(dx=>[-13,0,13].some(dy=>pulseInk.quiet(p.x+dx,p.y+dy))))continue;"
+        "ctx.strokeStyle=`rgba(${p.selected&&pulseInk?.cursor||fg},.9)`",
     )
-    # S4: canvas labels are not drawn under a module's quiet zones.
+    # S4: canvas labels are not drawn under a module's quiet zones, nor
+    # across the field's marks where they stand as the chapter's chart
+    # (__PULSE_ON_MARKS__, hook H22). A label is tested over its whole drawn
+    # box, not at its anchor alone: one anchored just outside a zone would
+    # otherwise print across the zone's words, its controls or its marks
+    # (law 2), as the act-1 lattice title did over Origins' columns. The
+    # width is measured in the label's own font and alignment and sampled
+    # every 16 px or less, along its middle line and the top and foot of its
+    # letters, so a zone narrower than the label, or one the label only
+    # touches, is still found.
+    # With those seams in place, a label is also not drawn across one the
+    # same frame has already drawn (on a phone the field's provider names,
+    # their counts and the benchmark labels fell on one another), nor
+    # where the canvas would crop it: past an edge it read as a cut word.
+    # The first drawn keeps its place. A label that goes with another one
+    # (a provider's cell count under its name, a benchmark label's number
+    # and rule) is drawn only with it (textShown), so no count or number
+    # stands without what it counts or numbers. Without the seams the
+    # canvas draws exactly as before.
+    replace("hit=[],bounds=[];", "hit=[],bounds=[],taken=[],textShown=true;")
+    replace("draws++;hit=[];ctx.clearRect(0,0,w,h);", "draws++;hit=[];taken=[];ctx.clearRect(0,0,w,h);")
     replace(
         "function text(s,x,y,rgb,alpha=.4,size=10,align='left'){",
-        "function text(s,x,y,rgb,alpha=.4,size=10,align='left'){if(globalThis.__PULSE_INK__?.()?.quiet?.(x,y))return;",
+        "function text(s,x,y,rgb,alpha=.4,size=10,align='left'){const quietAt=globalThis.__PULSE_INK__?.()?.quiet,onMarks=globalThis.__PULSE_ON_MARKS__;textShown=false;"
+        "if(quietAt||onMarks){ctx.font=`${size}px ${globalThis.__PULSE_INK__?.()?.font||\"'SFMono-Regular',Consolas,monospace\"}`;"
+        "const tw=ctx.measureText(String(s)).width,x0=align==='right'||align==='end'?x-tw:align==='center'?x-tw/2:x,n=Math.max(2,Math.ceil(tw/16)+1),hy=size*.45;"
+        "for(let k=0;k<n;k++){const px=x0+tw*k/(n-1);for(let v=-1;v<2;v++)if(quietAt?.(px,y+v*hy)||onMarks?.(px,y+v*hy))return;}"
+        "if(x0<2||x0+tw>w-2||y-hy<0||y+hy>h)return;"
+        "const box=[x0-3,y-hy-1,x0+tw+3,y+hy+1];if(taken.some(b=>box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1]))return;taken.push(box);}"
+        "textShown=true;",
+    )
+    replace(
+        "text('['+String(i+1).padStart(2,'0')+']',x,y-17,rgb,a*.5,8,col===6?'right':'left');\n"
+        "    text(item.label.length>24?item.label.slice(0,23)+'…':item.label,x,y,rgb,a,w<760?8:10,col===6?'right':'left');\n"
+        "    line([x,y+10],[x+(col===6?-1:1)*48,y+10],rgb,.15);",
+        "text(item.label.length>24?item.label.slice(0,23)+'…':item.label,x,y,rgb,a,w<760?8:10,col===6?'right':'left');\n"
+        "    if(textShown){text('['+String(i+1).padStart(2,'0')+']',x,y-17,rgb,a*.5,8,col===6?'right':'left');\n"
+        "    line([x,y+10],[x+(col===6?-1:1)*48,y+10],rgb,.15);}",
+    )
+    replace(
+        "text(name.toUpperCase(),xx,yy+17,white,sel?.8:.45,w<760?7:9,'center');",
+        "text(name.toUpperCase(),xx,yy+17,white,sel?.8:.45,w<760?7:9,'center');if(textShown)",
     )
     # S5: with the morph on, Origins' view switch morphs like a lens change, and
     # a scroll keeps the running morph: only its live target moves.
@@ -196,15 +249,32 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
     # H1 (core motion, spec §4.3) extends it: when motion is allowed, pj-boot
     # also holds the story and the field (pulse/90-motion.css) for the landing,
     # which pulse/motion.js lifts. The chrome is never held by it. Without the
-    # loader (integration.js failed) it goes with the gate at load; the 4 s
-    # fail-safe removes it whatever happens. A reader who acts while the page
-    # is still held (a wheel, a key, a press) is noted in data-pj-moved, even
-    # before the motion module runs, so the story is then shown without the
-    # landing.
+    # loader (integration.js failed) it goes with the gate at load. A reader
+    # who acts while the page is still held (a wheel, a key, a press) is noted
+    # in data-pj-moved, even before the motion module runs, so the story is
+    # then shown without the landing.
+    # The 4 s fail-safe waits while the modules are still loading (the
+    # loader's data-pj-modules="loading"): lifting then would show the
+    # reference's own page (its masthead, its dates, its amber field) and
+    # re-lay it out when the modules ran. It looks again every 250 ms and
+    # gives up waiting 12 s after navigation, so a module that never loads
+    # still cannot keep the page hidden. A document that itself arrives late
+    # (a slow server, a busy device) would have used up most of those 12 s
+    # before its modules were even asked for, so the wait lasts at least 8 s
+    # from when this script runs; when it runs in the first 4 s, as it does
+    # on any ordinary load, the 12 s still decide. Once every module has run
+    # (the loader notes the time, __PULSE_MODULES_RAN__) it waits a second more
+    # for load, the time a busy page can take between its last module and
+    # its load event, and no longer: load held up by something else (an
+    # asset that never finishes) still lifts at 4 s, onto the enhanced page.
+    # Once the modules are ready it leaves pj-boot to the lift
+    # (pulse/motion.js, with integration.js's own fail-safe 1.5 s after
+    # "modules"): removing it between "modules" and the host's intro-lift
+    # would lose the landing.
     replace(
         "<body>",
         """<body><script>(()=>{const b=document.body,d=document.documentElement;
-window.__PULSE_ENTRY__=location.hash;
+const t0=performance.now();window.__PULSE_ENTRY__=location.hash;
 b.classList.add('pulse-enhanced','cinematic','scene-architecture','pj-pending');
 try{const h=parent!==window?parent.document.documentElement:null;
  if(h?h.dataset.motion==='reduced':localStorage.getItem('unibench-motion')==='reduced')d.dataset.motion='reduced';
@@ -215,7 +285,10 @@ addEventListener('load',()=>setTimeout(()=>{lift();
  if(b.dataset.pjModules!=='ready')b.classList.remove('pj-boot');
  if(b.dataset.pjInit==='true'&&!b.dataset.ready){b.dataset.ready='true';
   if(parent!==window)parent.postMessage({type:'unibench:pulse-ready'},location.origin);}}),{once:true});
-setTimeout(()=>{lift();b.classList.remove('pj-boot');},4000);})();</script>""",
+const safe=()=>{const m=b.dataset.pjModules,t=performance.now(),ran=window.__PULSE_MODULES_RAN__;
+ if(m==='loading'&&(t<12e3||t-t0<8e3)&&!(ran>0&&t-ran>1e3))return setTimeout(safe,250);
+ lift();if(m!=='ready')b.classList.remove('pj-boot');};
+setTimeout(safe,4000);})();</script>""",
     )
 
     # Core motion hooks (spec §4.3, §4.7 and §7; owner: core-motion).
@@ -233,10 +306,15 @@ setTimeout(()=>{lift();b.classList.remove('pj-boot');},4000);})();</script>""",
     # H13: the field's one morph verb (lens, Origins view, landing gather)
     # takes 600 ms instead of 850, inside the dashboard's settle budget, on
     # the clock it was started with (performance.now), so a frame that runs
-    # late never shows the morph behind where it should be.
+    # late never shows the morph behind where it should be. Each frame reads
+    # that clock once, when its draw begins: the work the draw does before it
+    # reaches the field (styles, the panels, the type) varies from frame to
+    # frame, and read after it, a busy frame would take a bigger step than
+    # its own share of the time, so the marks would move in uneven leaps.
+    replace("function draw(now){raf=0;", "function draw(now){const drawAt=performance.now();raf=0;")
     replace(
         "if(lensTransition){const t=reduced()?1:X.ease(X.clamp((now-lensTransition.time)/850));",
-        "if(lensTransition){const lensNow=performance.now();if(lensTransition.time===null){lensTransition.time=lensNow;"
+        "if(lensTransition){const lensNow=drawAt;if(lensTransition.time===null){lensTransition.time=lensNow;"
         "lensTransition.span=Math.max(1,Math.min(600,lensTransition.by-lensNow));}"
         "const t=reduced()?1:X.ease(X.clamp((lensNow-lensTransition.time)/(lensTransition.span||600)));",
     )
@@ -270,6 +348,89 @@ setTimeout(()=>{lift();b.classList.remove('pj-boot');},4000);})();</script>""",
     replace(
         "if(!head.hasAttribute('aria-label'))head.setAttribute('aria-label',head.innerText.replace(/\\n/g,' '));",
         "if(!head.hasAttribute('aria-label'))head.setAttribute('aria-label',[...head.querySelectorAll('[data-kinetic]')].map(line=>line.dataset.kinetic).join(' '));",
+    )
+    # H17: the story sizes each kinetic letter once at start-up and again
+    # only 80 ms after a resize. A module that changes a kinetic heading's
+    # type while the page is still held would leave the letters at their old
+    # widths, spread or overlapping. The kit measures them again in the load
+    # task, after every module has run and before anything is painted.
+    replace("project:id=>world?.project(id),", "project:id=>world?.project(id),measureType:sizeLetters,")
+    # H19 (stillness, spec §4.5): the story types each chapter's headline in
+    # letter by letter over 900 ms after every chapter change, and asks for
+    # a frame of the whole field every frame until it is done. With Pulse's
+    # stillness on (pulse/motion.js opts in), no letter moves, so the reveal
+    # is complete at once and a chapter at rest stops asking for frames: the
+    # page is free again right after an arrival.
+    replace(
+        "reveal=enabled?X.clamp((now-h.start)/900):1",
+        "reveal=enabled&&!globalThis.__PULSE_STILL_TYPE__?X.clamp((now-h.start)/900):1",
+    )
+    # H20 (the lift, spec §4.3): the chapter the story opens at is noted the
+    # moment the story starts, before the integration layer or any module has
+    # run. A chapter change made after that and before the lift (the reader,
+    # a guide, a host, go(k)) is then a move first however early it comes, so
+    # the story is shown at once with no landing (pulse/motion.js).
+    replace(
+        "const initial=state.act;go(initial,0,false);",
+        "const initial=state.act;globalThis.__PULSE_ENTRY_ACT__=initial;go(initial,0,false);",
+    )
+    # H18 (Origins on phones): below 760 px the report columns stood on a
+    # baseline at 70.2% of the height, at 60% of their natural height, so on
+    # a short phone the tallest (03, 04) rose under the chapter's deck
+    # paragraph: text over marks (law 2). They keep that baseline and the
+    # 60% where there is room; where there is not, every column scales alike
+    # so the tallest column's top (36.8% of the height at full size) stays
+    # below the deck. The deck's foot is measured by the integration layer
+    # (__PULSE_ORIGINS_TOP__, px, with its gap) whenever the chapter lays
+    # out; 396 px is the foot on a 320-412 px phone today. Heights stay in
+    # proportion to each report's cells, down to 5% on the shortest phones,
+    # where the columns become a low band rather than run under the text.
+    # The landscape view is unchanged.
+    replace(
+        "if(act===1&&state.originView!=='landscape')y=lerpNumber(h*.66,y,.6);",
+        "if(act===1&&state.originView!=='landscape'){const top=globalThis.__PULSE_ORIGINS_TOP__||396,fit=Math.min(.6,Math.max(.05,(h*.702-top)/(h*.368)));y=h*.702+(y-h*.73)*fit;}",
+    )
+    # H21 (the chapter rail's lane, law 2): while the rail shows (from 761
+    # px), Origins' report columns and Absence's two fields are laid out in
+    # the lane right of it, by one linear map per layout that keeps its right
+    # end (the integration layer measures the rail; __PULSE_LANES__). It is
+    # applied to the layouts before a frame is assembled, so a chapter
+    # handoff morphs into and out of the lane, and getFrame() is the lane's.
+    replace(
+        "if(state.originView==='landscape'){sceneLayouts=[...layouts];sceneLayouts[1]=landscapeLayout;}let frame=X.assembleFrame(",
+        "if(state.originView==='landscape'){sceneLayouts=[...layouts];sceneLayouts[1]=landscapeLayout;}"
+        "sceneLayouts=globalThis.__PULSE_LANES__?.(sceneLayouts,state.originView==='landscape')||sceneLayouts;let frame=X.assembleFrame(",
+    )
+    # H22 (law 2, the field's marks as a chart): where the marks stand as
+    # the chapter's chart (Origins' report columns or its landscape,
+    # Absence's two fields), the frame they fill is evidence like the
+    # chapter's text. Each frame the field draws is handed to the
+    # integration layer (__PULSE_MARKS_DRAWN__), which keeps those frames.
+    # The story's canvas labels (S4) are not drawn inside them, and the
+    # act-1 coverage lattice, a second chart (report × provider) that the
+    # story laid across the columns with its title and row numbers, is not
+    # drawn where it would cross one. It is drawn whole or not at all: a
+    # lattice glyph left out would read as a gap, and a gap there means
+    # "uncaptured".
+    replace(
+        "return {x,y,a:a*depth,r,index:i,id:o.id,selected,hover,missing:o.value===null,z:p.z};\n  });",
+        "return {x,y,a:a*depth,r,index:i,id:o.id,selected,hover,missing:o.value===null,z:p.z};\n  });"
+        "globalThis.__PULSE_MARKS_DRAWN__?.(points,state);",
+    )
+    replace(
+        "if(s.layers.lattice&&s.act===1){",
+        "if(s.layers.lattice&&s.act===1&&!globalThis.__PULSE_ON_MARKS__?.(w*.06,h*.42-36,w*.92,h*.74+30)){",
+    )
+    # Layers says so in the lattice's own row, as a fact about this story,
+    # so its switch is not taken for a broken one. Origins' columns and
+    # landscape fill the band the lattice needs at every size (a free band
+    # above or below them is under 80 px even at 1920 x 1080, too little for
+    # 18 rows), and the twelve layers are pinned (pulse-buttons), so the row
+    # stays: its switch still keeps the reader's choice for the session.
+    replace(
+        "meaning:'One intersection per report × recorded provider. Size encodes captured-cell count; gaps mean uncaptured.'",
+        "meaning:'One intersection per report × recorded provider. Size encodes captured-cell count; gaps mean uncaptured. "
+        "Not drawn in this story: Origins’ report columns and coverage landscape fill the band it needs.'",
     )
     # H11: Absence draws its two unit fields at the same pitch and depth, so
     # each field's area is its count (1,664 against 358). The missing field

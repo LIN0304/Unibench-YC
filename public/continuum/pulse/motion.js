@@ -24,6 +24,10 @@
   // The chapter handoff raises a panel 16 px, the dashboard's page raise
   // (hook S6; the reference travelled 70 px).
   globalThis.__PULSE_TRAVEL__ = 16;
+  // Headline letters stand still (90-motion.css, §4.5), so the story's
+  // letter-by-letter reveal after each chapter change is complete at once
+  // (hook H19) instead of drawing the whole field every frame for 900 ms.
+  globalThis.__PULSE_STILL_TYPE__ = true;
 
   /* ---- The lift (§4.3) ---------------------------------------------------
      The readiness gate (setup, §2.7) shows the page complete at load. When
@@ -32,14 +36,21 @@
      - standalone: at "modules", at the end of the load task (once every
        module has answered it), so the gate and pj-boot lift in one frame;
      - hosted (/ and the studio): on the host's "unibench:intro-lift", never
-       before "modules" and at the latest 1,000 ms after it;
+       before "modules", and on its own half a second after the page became
+       complete if the host has not spoken (inside the second after it);
      - at once, with no landing, when motion is off (any source) or when the
        reader moves first: a chapter change (go(k) included) or any trusted
        input before the lift. The latest target wins. */
   const LANDING_MS = 1100; // every landing motion, counts included, ends by then
-  // Without the host's word the frame lifts on its own, inside the second
-  // after "modules": the timer is a little shorter, so a late one still is.
-  const HOST_LIMIT_MS = 900;
+  // Without the host's word the frame lifts on its own, half a second after
+  // the page became complete. The half second counts from the end of the
+  // load task, where anything outside it (the host, a frame, a test) can
+  // first see data-pj-modules="ready": the host hears "pulse-ready" only once
+  // that task is over and answers on its next frame, so a load task made
+  // long by a busy device must not use up the host's time. The host's word
+  // comes within about 120 ms on an ordinary load, and a timer up to 500 ms
+  // late still lifts inside the second after "ready".
+  const HOST_LIMIT_MS = 500;
   // Landing step 6: the sweep's wedge is shown from +800 ms, once the nodes
   // stand, over --motion-ack, so it is whole by +910 ms: a frame that began
   // before +1,000 ms but is sampled after it (a heavy one) reads the timeline
@@ -47,7 +58,11 @@
   const SWEEP_AT = 800;
   const WIDE = matchMedia("(min-width: 761px)");
   const hero = $(".panel.hero");
-  const initial = kit.current().act;
+  // The chapter the story opened at, as the story noted it before any
+  // module loaded: a chapter change made while they load (go(k) from a
+  // guide or a host included) is a move first, even though it is already
+  // behind us when this module runs.
+  const initial = kit.entryAct ?? kit.current().act;
   let ready = false, lifted = false, hostSaid = false, moved = null, limit = 0, landingTimer = 0;
   // The early script (hook H1) notes a reader who acted before this module
   // ran; the attribute has done its work once read.
@@ -91,10 +106,15 @@
     body.dataset.pjLifted = String(Math.round(performance.now()));
     if (play) body.dataset.pjLanding = "";
     emit("lift", { act, landing: play });
-    // The first chapter's arrival starts here, announced once. A reader who
-    // changed chapter has that chapter's arrival already; one who acted
-    // without leaving gets the chapter at once, as a pass-through.
-    if (moved !== "chapter") kit.arriveFirst?.({ landing: play, quick: moved === "input" || (!held && !motionOff()) });
+    // The first chapter's arrival starts here, announced once. A chapter
+    // change made before the lift (go(k) from a guide or a host while the
+    // modules loaded, spec §4.3) arrives now, at full pace: the reader sees
+    // the chapter they asked for arrive, as they would at any other time.
+    // One the story has taken in this same task (go(k) from the sync that
+    // lifts) is announced by that sync instead, also at full pace. A reader
+    // who acted without leaving gets the chapter at once, as a pass-through,
+    // and so does a story the early fail-safe had already shown.
+    kit.arriveFirst?.({ landing: play, quick: moved === "input" || (!held && !motionOff()) });
     // The landing's clock starts once the lift's own work is done, so the
     // first frame the reader sees is its first frame: the marks still on
     // the numeral, the figures at 10, the poster not yet wiped. The lift's
@@ -135,9 +155,14 @@
 
   on("modules", () => {
     ready = true;
-    // Every module answers "modules" first, in this same task.
+    // Every module answers "modules" first, in this same task; this runs
+    // once the load listener has returned, at the end of the task.
     queueMicrotask(() => {
       movedEarly();
+      // A chapter change made while the modules loaded is a move first too
+      // (integration.js also notes it in data-pj-moved): the page is shown
+      // at once, without waiting for the host.
+      if (kit.current().act !== initial) moved ??= "chapter";
       if (moved || motionOff() || !body.classList.contains("pj-boot")) return lift(false);
       if (!kit.hosted || hostSaid) return lift(true);
       limit = setTimeout(() => lift(true), HOST_LIMIT_MS);
@@ -176,16 +201,22 @@
      plays the arrival again, and hover and selection transitions run. Every
      arrival ends on its element's resting style, so this changes no pixel.
      A finished animation that still fills (a legacy rule) is let go too. */
-  function releaseFinished() {
-    for (const run of document.getAnimations())
-      if (run.playState === "finished" && run instanceof CSSAnimation) run.cancel();
+  // The first release looks over the whole page once, for anything that
+  // ended before this module could hear it end; after that only the
+  // released panel is looked at (a page-wide look costs a style pass over
+  // every panel on each arrival), and the listener below lets go of the rest.
+  let swept = false;
+  function releaseFinished(panel) {
+    const runs = swept ? panel.getAnimations({ subtree: true }) : document.getAnimations();
+    swept = true;
+    for (const run of runs)
+      if (run.playState === "finished" && (run instanceof CSSAnimation || run instanceof CSSTransition)) run.cancel();
   }
   function release(panel) {
-    if (panel) {
-      panel.classList.remove("pulse-enter");
-      delete panel.dataset.pjPace;
-    }
-    releaseFinished();
+    if (!panel) return;
+    panel.classList.remove("pulse-enter");
+    delete panel.dataset.pjPace;
+    releaseFinished(panel);
   }
   // An animation that ends outside an arrival (a node a module re-inserts,
   // a row the story re-renders) is let go the moment it ends.
@@ -195,14 +226,72 @@
       if (run instanceof CSSAnimation && run.animationName === event.animationName && (run.effect?.pseudoElement || null) === pseudo && run.playState === "finished")
         run.cancel();
   }, true);
-  let arrival = 0, releaseFrame = 0, releaseTimer = 0;
-  on("arrive", ({ panel, pace, first }) => {
+  // A transition that ends in a panel skipping its rendering (an inactive
+  // chapter, pulse/90-motion.css) is not let go by the browser until that
+  // panel is styled again, which can be seconds later; it is let go here.
+  // Every other transition goes on its own at the next style pass.
+  document.addEventListener("transitionend", (event) => {
+    if (event.pseudoElement || !event.target.closest?.(".panel:not(.active):not([data-pj-live])")) return;
+    for (const run of event.target.getAnimations())
+      if (run instanceof CSSTransition && run.transitionProperty === event.propertyName && run.playState === "finished") run.cancel();
+  }, true);
+  // The chapter the reader has just left may still be running a motion of
+  // its own (a ring placed late, a row's glide). If that ends after the
+  // panel has started skipping its rendering, the browser may not say so
+  // (no transitionend) and keeps the finished motion until the panel is
+  // styled again. So the panel is looked at once its last motion has ended
+  // (it may still be fading out), and what has finished is let go, unless
+  // the reader is back on it. Each of them ended on its element's resting
+  // style (as every arrival does), so letting it go changes no pixel.
+  function letGoLeft(panel) {
+    if (panel.classList.contains("active")) return;
+    const runs = panel.getAnimations({ subtree: true });
+    const live = runs.filter((run) => run.playState === "running" && Number.isFinite(run.effect?.getComputedTiming().endTime));
+    for (const run of runs)
+      if (run.playState === "finished" && (run instanceof CSSAnimation || run instanceof CSSTransition)) run.cancel();
+    if (live.length) Promise.allSettled(live.map((run) => run.finished)).then(() => letGoLeft(panel));
+  }
+  let arrival = 0, releaseFrame = 0, releaseTimer = 0, shownPanel = null;
+  // Once the last of a chapter's arrival motions has ended, the chapter
+  // stands where it rests, and its anchors (the horizon, the quiet zones)
+  // are read again: a reading taken on the way would keep a mark's arrival
+  // offset. Every arrival ends on its designed time (by 800 ms), but a
+  // module may restart a motion on the way (a re-render), so each wait is
+  // on the motions still running, never on an empty list, and is capped,
+  // so a motion that never ends cannot hold the anchors back. The latest
+  // arrival wins.
+  const ANCHOR_LIMIT_MS = 4000;
+  function landed(panel, act, id, until) {
+    if (id !== arrival) return;
+    const runs = panel.getAnimations({ subtree: true }).filter((run) =>
+      (run.playState === "running" || run.playState === "paused") && Number.isFinite(run.effect?.getComputedTiming().endTime));
+    const left = until - performance.now();
+    if (!runs.length || left <= 0) return emit("anchors", { act });
+    let timer = 0;
+    Promise.race([
+      Promise.allSettled(runs.map((run) => run.finished)),
+      new Promise((done) => { timer = setTimeout(done, left); }),
+    ]).then(() => {
+      clearTimeout(timer);
+      landed(panel, act, id, until);
+    });
+  }
+  // An arrival made before this module ran (a chapter change while the
+  // modules loaded) is taken up too (replay), so its panel is let go in the
+  // same way.
+  on("arrive", ({ panel, pace, first, act }) => {
+    // The first chapter arrives at the lift, after it; any arrival before
+    // it is a chapter change, even one taken back again before the lift.
+    if (!lifted) moved = "chapter";
     const id = ++arrival;
     cancelAnimationFrame(releaseFrame);
     clearTimeout(releaseTimer);
     // A later arrival takes over from the landing (a return to chapter 00
     // is an ordinary arrival, inside the 800 ms budget).
     if (!first) endLanding({ letGo: false });
+    const left = shownPanel;
+    shownPanel = panel || null;
+    if (left && left !== panel) requestAnimationFrame(() => letGoLeft(left));
     if (!panel) return;
     const letGo = () => { if (id === arrival) release(panel); };
     // A chapter passed through settles as one piece, then lets go.
@@ -221,8 +310,9 @@
         left = Math.max(left, timing.endTime - (Number(timing.localTime) || 0));
       }
       releaseTimer = setTimeout(letGo, Math.min(1200, left + 40));
+      if (left > 0) landed(panel, act, id, performance.now() + ANCHOR_LIMIT_MS);
     });
-  });
+  }, { replay: true });
 
   /* ---- The lens morph (§4.7) ------------------------------------------------
      The pressed lens acknowledges (its own styles), the field morphs for

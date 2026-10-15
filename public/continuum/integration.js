@@ -13,7 +13,8 @@
   const theme = () => (root.dataset.theme === "light" ? "light" : "dark");
   const inks = {};
   // Modules add ink through the kit: per-cell ink (markFor), hollow missing
-  // cells, the selection's cursor and quiet zones for canvas labels.
+  // cells and their ink (missingFor), a mark's alpha (alphaFor), the
+  // selection's cursor and quiet zones for canvas labels (seams S2-S4).
   const extra = { dark: {}, light: {} };
   const quiet = (x, y) => Boolean(globalThis.__PULSE_KIT__?.quietAt(x, y));
   globalThis.__PULSE_INK__ = () => (inks[theme()] ??= Object.freeze({ ...INK[theme()], font: FONT, quiet, ...extra[theme()] }));
@@ -105,9 +106,22 @@
       window.dispatchEvent(new Event("resize"));
       window.dispatchEvent(new CustomEvent("unibench:theme", { detail: next }));
     };
-    // A cross-fade between themes, where the browser supports it.
-    if (document.startViewTransition && !globalThis.__PULSE_MOTION__.reduced()) document.startViewTransition(swap);
-    else swap();
+    // A cross-fade between themes, where the browser supports it. Only the
+    // cross-fade moves: under it the page takes its new colours at once
+    // (data-pj-theming, pulse/90-motion.css). Otherwise every themed
+    // control, link and mark (some 270-400 of them) ran its own colour
+    // transition inside the new view, a second, slower fade under the
+    // first, styled on the main thread frame by frame. The hold is let go
+    // once the cross-fade has ended, when no colour is changing, so nothing
+    // starts then.
+    if (document.startViewTransition && !globalThis.__PULSE_MOTION__.reduced()) {
+      const release = () => root.removeAttribute("data-pj-theming");
+      const fade = document.startViewTransition(() => {
+        root.setAttribute("data-pj-theming", "");
+        swap();
+      });
+      fade.finished.then(release, release);
+    } else swap();
   }
   globalThis.__PULSE_THEME__ = {
     get: theme,
@@ -234,14 +248,177 @@
   };
   // Quiet zones: canvas labels are not drawn under [data-pj-quiet] blocks of
   // the active chapter (the Semantic seam asks __PULSE_INK__().quiet).
-  let quiet = [];
+  // They are measured where they rest. A chapter announces its arrival
+  // while it is still rising into place, so a block measured then stood up
+  // to 16 px low, and a label just above it (Absence's "[?] Original label
+  // only" over its filter) printed across its top edge. The handoff's
+  // travel (the panel's own translation, none at rest) is taken off, and
+  // the zones are measured again once the arrival has ended (in case a
+  // module laid its blocks out again meanwhile). A block's own transform
+  // at rest is part of its layout and is kept.
+  // A chapter at rest draws no more frames, so labels printed before a
+  // zone moved would stay: a change asks the story for one frame.
+  // A block still rising into place in its own arrival (or inside an
+  // element that is) is read where that rise ends too. Every arrival ends
+  // on no translation (spec §4.4), so the translation of an element with a
+  // move under way is taken off; one at rest is not an arrival's and is
+  // kept. The zones read at the arrival are then those read once it has
+  // ended, and no canvas label appears or vanishes when it ends, after the
+  // chapter has arrived.
+  let quiet = [], quietKey = "";
+  const rising = (el) => el.getAnimations().some((run) => run.playState === "running" &&
+    (run instanceof CSSTransition
+      ? /^(transform|translate|all)$/.test(run.transitionProperty)
+      : Boolean(run.effect?.getKeyframes?.().some((k) => "transform" in k || "translate" in k))));
   const measureQuiet = () => {
-    quiet = $$(".panel.active [data-pj-quiet]").map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
+    const panel = $(".panel.active");
+    const dy = panel ? risen(getComputedStyle(panel)) : 0;
+    quiet = !panel ? [] : $$("[data-pj-quiet]", panel)
+      .map((el) => {
+        let rise = dy;
+        for (let node = el; node && node !== panel; node = node.parentElement)
+          if (rising(node)) rise += risen(getComputedStyle(node));
+        const r = el.getBoundingClientRect();
+        return rise ? new DOMRect(r.left, r.top - rise, r.width, r.height) : r;
+      })
+      .filter((r) => r.width && r.height);
+    const key = quiet.map((r) => `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`).join(" ");
+    if (key === quietKey) return;
+    quietKey = key;
+    window.dispatchEvent(new Event("scroll")); // the story redraws on its next frame
   };
+  let quietTimer = 0;
   const quietAt = (x, y) => quiet.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
-  on("arrive", measureQuiet);
+  // The field's marks are evidence too (law 2: a label never prints across
+  // a mark). Where they stand as the chapter's chart, Origins' report
+  // columns (or its landscape) and Absence's two fields, the story hands
+  // over each frame it draws (hook H22) and the box each chart fills is
+  // kept here, 4 px wide of its outermost marks: the story's canvas labels
+  // (S4) are not drawn inside it, and the act-1 coverage lattice, a second
+  // chart, is not drawn across it. This is not a quiet zone the reader can
+  // lift (Layers' "Quiet labels" brings back labels behind text, not over
+  // marks), and it is not the cursor's: a selected cell keeps its
+  // crosshair on its own mark. A mark too faint to read (alpha .04 or
+  // less: filtered out, or isolated away) does not widen it.
+  // __PULSE_ON_MARKS__(x, y) asks about a point, (x0, y0, x1, y1) a box.
+  let markBoxes = [];
+  globalThis.__PULSE_MARKS_DRAWN__ = (points, s) => {
+    const charts = s.act === 1 ? 1 : s.act === 2 ? 2 : 0;
+    if (!charts) {
+      if (markBoxes.length) markBoxes = [];
+      return;
+    }
+    const boxes = Array.from({ length: charts }, () => ({ left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }));
+    for (const p of points) {
+      if (!(p.a > 0.04)) continue;
+      const b = boxes[charts === 2 && p.missing ? 1 : 0];
+      if (p.x - p.r < b.left) b.left = p.x - p.r;
+      if (p.x + p.r > b.right) b.right = p.x + p.r;
+      if (p.y - p.r < b.top) b.top = p.y - p.r;
+      if (p.y + p.r > b.bottom) b.bottom = p.y + p.r;
+    }
+    markBoxes = boxes
+      .filter((b) => b.right >= b.left)
+      .map((b) => ({ left: b.left - 4, right: b.right + 4, top: b.top - 4, bottom: b.bottom + 4 }));
+  };
+  globalThis.__PULSE_ON_MARKS__ = (x0, y0, x1 = x0, y1 = y0) =>
+    markBoxes.length > 0 && !document.body.classList.contains("read-mode") &&
+    markBoxes.some((r) => x0 <= r.right && x1 >= r.left && y0 <= r.bottom && y1 >= r.top);
+  on("arrive", () => {
+    measureQuiet();
+    clearTimeout(quietTimer);
+    quietTimer = setTimeout(measureQuiet, 900); // the arrival's designed end (800 ms), and a frame
+  });
   on("anchors", measureQuiet);
   window.addEventListener("resize", measureQuiet, { passive: true });
+  // Origins on phones (hook H18): the report columns stand below the
+  // chapter's deck paragraph, however many lines it takes at this size.
+  // Its foot is measured where it rests: every translation between it and
+  // the panel is taken off (the handoff's travel, the deck's own rise), so
+  // a reading taken mid-arrival equals one taken at rest, and the columns
+  // stand where reduced motion puts them. It is read before the chapter is
+  // ever drawn (once the modules have set their type, and again on a
+  // resize or when the fonts arrive; the panel is laid out for that one
+  // reading if it is skipping rendering) and again whenever the chapter
+  // arrives or lays out. The story reads it (px, with an 8 px gap) on every
+  // frame it draws; a change is drawn at once.
+  const risen = (style) => {
+    let dy = style.transform === "none" ? 0 : new DOMMatrixReadOnly(style.transform).m42;
+    const [, ty] = style.translate === "none" ? [] : style.translate.split(" ");
+    if (ty?.endsWith("px")) dy += parseFloat(ty);
+    return dy;
+  };
+  const measureOrigins = () => {
+    const panel = $(".panel.origins");
+    const deck = panel && $(".section-heading > p", panel);
+    if (!deck || innerWidth > 760 || document.body.classList.contains("read-mode")) return;
+    const skipped = !panel.classList.contains("active") && !panel.hasAttribute("data-pj-live");
+    const was = panel.style.contentVisibility;
+    if (skipped) panel.style.contentVisibility = "visible";
+    const box = deck.getBoundingClientRect();
+    let bottom = box.bottom;
+    for (let node = deck; node; node = node === panel ? null : node.parentElement) bottom -= risen(getComputedStyle(node));
+    if (skipped) panel.style.contentVisibility = was;
+    if (!box.height) return;
+    const top = Math.round(bottom) + 8;
+    if (top === globalThis.__PULSE_ORIGINS_TOP__) return;
+    globalThis.__PULSE_ORIGINS_TOP__ = top;
+    window.dispatchEvent(new Event("scroll")); // the story redraws on its next frame
+  };
+  on("modules", () => queueMicrotask(measureOrigins)); // once every module has answered
+  on("arrive", ({ act }) => { if (act === 1) measureOrigins(); });
+  on("anchors", ({ act }) => { if (act === 1) measureOrigins(); });
+  window.addEventListener("resize", measureOrigins, { passive: true });
+  document.fonts?.ready.then(measureOrigins);
+  // The chapter rail's lane (hook H21). From 761 px the rail is a column of
+  // controls fixed at the left edge, and the story laid Origins' report
+  // columns from 4.5% of the width and Absence's fields from 5.5%: column
+  // [01] stood under the rail up to 1440 px, the numeric field up to about
+  // 1280. A control is never drawn over (law 2), so while the rail shows,
+  // each of those two layouts is drawn in a narrower lane: one linear map
+  // that keeps its right end and moves its first mark 13 px clear of the
+  // rail (8 px of air, plus a selected mark's 5 px radius; a plain mark's
+  // 2 px parallax fits inside that). Every pitch keeps its proportion, so
+  // the two Absence fields keep one pitch and their areas their counts
+  // (H11), and the frame the modules read (getFrame) is the lane's, so
+  // their labels follow it. Where the layout already clears the rail
+  // (wide screens), and in Origins' landscape, which starts well clear of
+  // it and is matched by its own buttons, nothing changes.
+  let lane = 0;
+  const measureLane = () => {
+    const rail = $(".side-index");
+    const box = rail?.getBoundingClientRect();
+    // A column at the left edge; in the studio the rail is a row of tabs
+    // above the story, clear of every field.
+    const shows = innerWidth > 760 && box?.width > 0 && box.height > box.width && box.right < innerWidth / 3;
+    const next = shows ? Math.ceil(box.right) + 13 : 0;
+    if (next === lane) return;
+    lane = next;
+    window.dispatchEvent(new Event("scroll")); // the story redraws on its next frame
+  };
+  const laned = new WeakMap();
+  const inLane = (layout, a) => {
+    const kept = laned.get(layout);
+    if (kept?.a === a) return kept.out;
+    let x0 = Infinity, x1 = -Infinity;
+    for (const p of layout) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; }
+    const k = x0 < a && x1 > a ? (x1 - a) / (x1 - x0) : 1;
+    const out = k === 1 ? layout : layout.map((p) => ({ ...p, x: x1 - (x1 - p.x) * k }));
+    laned.set(layout, { a, out });
+    return out;
+  };
+  globalThis.__PULSE_LANES__ = (layouts, landscape) => {
+    if (!lane || !innerWidth || !layouts?.[2]) return layouts;
+    const a = lane / innerWidth;
+    const out = [...layouts];
+    if (!landscape) out[1] = inLane(layouts[1], a);
+    out[2] = inLane(layouts[2], a);
+    return out;
+  };
+  on("modules", () => queueMicrotask(measureLane));
+  on("motion", measureLane); // reading mode can take the rail away
+  window.addEventListener("resize", measureLane, { passive: true });
+  document.fonts?.ready.then(measureLane);
   // Choices. Amber marks a selection only once the reader has made it
   // (.cache/design/SPEC.md §0: no default cursor on load). A kind is chosen
   // when the reader activates one of its controls, when a trusted input is
@@ -322,6 +499,9 @@
       window.dispatchEvent(new PopStateEvent("popstate"));
     }
     app.restoreSession(saved);
+    // A restored session opens the story where the reader left it: that is
+    // its entry chapter (hook H20), not a move before the lift.
+    globalThis.__PULSE_ENTRY_ACT__ = Number(app.getState().act) || 0;
   }
   let lastHash = "";
   function save() {
@@ -401,6 +581,17 @@
     queued = true;
     requestAnimationFrame(() => { queued = false; update(); });
   }
+  // The chapter the story draws is published on body[data-act]. A key on the
+  // scrub (Home, End) asks for this frame before the story has drawn the
+  // chapter it leads to, and the scroll it causes arrives while that frame
+  // is still queued, so a drawn chapter this layer has not seen asks for one
+  // more frame. The URL kept for the host then names the chapter on screen.
+  let drawnAct = document.body.dataset.act;
+  new MutationObserver(() => {
+    if (document.body.dataset.act === drawnAct) return;
+    drawnAct = document.body.dataset.act;
+    schedule();
+  }).observe(document.body, { attributes: true, attributeFilter: ["data-act"] });
   document.addEventListener("click", schedule);
   document.addEventListener("input", schedule);
   document.addEventListener("change", schedule);
@@ -737,6 +928,14 @@
   };
   for (const type of ["scroll", "resize", "popstate", "hashchange"]) window.addEventListener(type, schedule, { passive: true });
   for (const type of ["click", "keydown", "input"]) document.addEventListener(type, schedule);
+  // A chapter the story has drawn but this layer has not shown (a Home or
+  // End key on the scrub: the key's frame runs before the story draws the
+  // chapter, and the scroll it causes is dropped while that frame is still
+  // queued) asks for one more frame, so the scrub's name and the
+  // announcement never stay on the chapter the reader left.
+  new MutationObserver(() => {
+    if (document.body.dataset.act !== String(shownAct)) schedule();
+  }).observe(document.body, { attributes: true, attributeFilter: ["data-act"] });
   sync();
   // The host hears "unibench:pulse-ready", and the studio layout is applied,
   // once the page is complete: see the loader at the end of this file.
@@ -1054,10 +1253,13 @@
   // assumptions keep changing.
   const NUMBER = /\d[\d,]*(?:\.\d+)?/g;
   const FIGURES = ".policy-stat b, .scenario-gate strong, .policy-flow b, .scenario-estimates b";
-  // Only counts (cells, slots, items, attempts) roll. The gate is a score and
-  // the envelopes estimate time and cost: a figure in between would be one no
-  // policy produced, so those change exactly.
-  const ROLLS = ".policy-stat b, .policy-flow b";
+  // Only counts (slots, items, attempts) roll. The gate is a score and the
+  // envelopes estimate time and cost: a figure in between would be one no
+  // policy produced, so those change exactly. So does the eligible count
+  // (the first figure, "2 / 4"): it swaps with a 110 ms underline (spec
+  // §6.7, the scenario unit's), and a roll across a new cohort would pass
+  // through cohort sizes no report has.
+  const ROLLS = ".policy-stat:not(:first-child) b, .policy-flow b";
   // One roll per figure: a redraw that lands on the same value carries the
   // roll on in the new element; a new value rolls from what is on screen.
   function roll(flights, i, element, from, to, start) {
@@ -1070,10 +1272,25 @@
     const shape = b.map((text) => ({ places: (text.split(".")[1] || "").length, grouped: text.includes(",") }));
     let written = element.textContent;
     const span = CONTINUITY();
-    const step = (now) => {
+    const deadline = start + span;
+    // The first value on the way is written at once, one frame along, in
+    // the task that drew the new value: the first frame painted after the
+    // change already shows the roll under way, however late it comes. The
+    // roll then lands on the frame nearest its deadline (start + 340 ms):
+    // on a busy device drawing a frame every few hundred ms, the first
+    // frame after the deadline could come long after it. A roll carried on
+    // in a redrawn element keeps its start, so it never steps back.
+    const FIRST = Math.min(1, 1000 / 60 / span);
+    let last = performance.now();
+    const step = () => {
       if (flights[i] !== flight || !element.isConnected || element.textContent !== written) return;
+      // Read now, not the frame's start: in a long frame the callbacks
+      // before this one can take most of the roll's span.
+      const now = performance.now();
+      const due = now + (now - last) / 2 >= deadline;
+      last = now;
       // Motion turned off mid-roll: the count lands on its value at once.
-      const t = motionOff() ? 1 : Math.max(0, Math.min(1, (now - start) / span));
+      const t = motionOff() || due ? 1 : Math.max(FIRST, Math.min(1, (now - start) / span));
       const eased = 1 - (1 - t) ** 3;
       let k = 0;
       written = t < 1
@@ -1087,7 +1304,7 @@
       if (t < 1) requestAnimationFrame(step);
       else flights[i] = null;
     };
-    requestAnimationFrame(step);
+    step();
   }
   // The studio redraws its output on every input, and all of itself on a
   // committed change, so the figures are followed through the studio.
@@ -1315,6 +1532,18 @@
     settleChart();
     chart.classList.remove("pj-steady");
   }
+  // A module that changes the rows' size after they were drawn (Compare
+  // gives them their tall-screen height when the chapter arrives or the
+  // screen changes) has their places read again, so the next new order
+  // glides from where the rows stand now. Nothing is drawn, nothing starts
+  // gliding, and a glide under way runs on.
+  kit?.provide({
+    remeasure: (target) => {
+      if (!chart || (target !== chart && target !== "#comparison-chart")) return false;
+      drawn = { ...drawn, width: chart.clientWidth, places: new Map($$("[data-ob]", chart).map((mark) => [mark.dataset.ob, mark.offsetTop])) };
+      return true;
+    },
+  });
   // The same holds for the report deck, the matrix and the workflow stages:
   // once a chapter has arrived, a redraw of the same marks (a selection, a
   // simulation step) is steady and does not play the arrival again; marks
@@ -1377,15 +1606,23 @@
     // and starts from its first painted frame, which therefore shows 10
     // however long that frame took to come (the lift's first frame is a
     // heavy one). Motion turned off mid-count: it lands on its value at once.
+    // On a busy device, where frames come far apart, it lands on the last
+    // frame before its end rather than on the first one after it: the next
+    // frame is expected no sooner than this one came (and at least 50 ms
+    // on), so the exact figure is on screen by the end even when the frame
+    // after it is late. Landing a frame early only cuts the ease's last,
+    // slowest stretch; its first frame always shows 10.
     const end = performance.now() + COUNT_MS;
-    let begin = null;
+    let begin = null, last = null;
     let written = element.textContent;
     const step = () => {
       // Another writer owns the element now; leave its value alone.
       if (element.textContent !== written) return done();
       const now = performance.now();
       begin ??= now;
-      const t = motionOff() ? 1 : Math.max(0, Math.min(1, (now - begin) / Math.max(1, end - begin)));
+      const due = last !== null && now + Math.max(now - last, 50) >= end;
+      last = now;
+      const t = motionOff() || due ? 1 : Math.max(0, Math.min(1, (now - begin) / Math.max(1, end - begin)));
       written = t < 1 ? format.format(Math.round(from + (value - from) * (1 - (1 - t) ** 3))) : target;
       element.textContent = written;
       if (t < 1) requestAnimationFrame(step);
@@ -1473,19 +1710,25 @@
   // lift (pulse/motion.js, spec §4.3), so its counts, its radar rise and
   // pulse-enter start in the task that shows it, and "arrive" is emitted
   // once. A reader who changes chapter before the lift gets that chapter's
-  // arrival instead.
+  // arrival instead, at the lift too.
   kit?.provide({
     arriveFirst: ({ landing = false, quick = false } = {}) => {
       const panel = pendingFirst;
+      // A chapter change the story has taken but not drawn yet (go(k) just
+      // before the lift) arrives on its next frame instead, announced once.
+      if (!panel || panel !== panels[Number(app.getState().act) || 0]) return null;
       pendingFirst = null;
-      if (panel) enter(panel, { first: true, landing, quick });
+      enter(panel, { first: true, landing, quick });
       return panel;
     },
   });
   // Fail-safe: if the motion module never lifts the page (it failed to
   // load or threw), the story is shown, still, and its first chapter
-  // announced, well inside the early script's own 4 s limit.
-  kit?.on("modules", () => setTimeout(() => {
+  // announced. Once the modules are ready this is the only fail-safe for
+  // pj-boot: the early script's own leaves it to the lift from then on. Its
+  // time counts, like the motion module's own wait for the host, from the
+  // end of the load task, so a long one never lets it lift first.
+  kit?.on("modules", () => queueMicrotask(() => setTimeout(() => {
     const body = document.body;
     if (body.hasAttribute("data-pj-lifted")) return;
     body.classList.remove("pj-boot");
@@ -1494,7 +1737,7 @@
     const panel = pendingFirst;
     pendingFirst = null;
     if (panel) enter(panel, { first: true, quick: true });
-  }, 1500));
+  }, 1500)));
   // Where the scroll position is now, read live (the story's own timeline
   // updates on its next frame).
   function position() {
@@ -1505,10 +1748,42 @@
     const span = (offsets[at + 1] ?? offsets[at] + innerHeight) - offsets[at];
     return { at, local: (y - offsets[at]) / Math.max(1, span) };
   }
+  // Cost (§4.10): an inactive panel skips rendering (pulse/90-motion.css)
+  // unless the handoff shows it: the incoming panel is live from the moment
+  // the crossfade can give it any opacity.
+  // A panel that skipped rendering kept the style it had when it was last
+  // drawn, so anything changed since (a module's class set while the page
+  // loaded, a theme switched while the reader was elsewhere) would run its
+  // transition the moment the panel is shown again: the chapter's links and
+  // cards re-tinting during the handoff, a motion no one asked for. So a
+  // panel being shown is styled once as it now is, with its transitions
+  // held (90-motion.css), and only then marked awake; its own motions (its
+  // arrival, a hover, a selection) run from then on. This comes first in
+  // each sync, before any module hears of the frame, and a panel that goes
+  // back to skipping its rendering goes back to sleep.
+  function wakePanels(read, at, local) {
+    let woken = null;
+    panels.forEach((panel, i) => {
+      const active = panel.classList.contains("active");
+      const live = !read && !active &&
+        (Number(panel.style.opacity || 0) > 0 || (i === at + 1 && local > 0.78));
+      if (live !== panel.hasAttribute("data-pj-live")) panel.toggleAttribute("data-pj-live", live);
+      const shown = read || active || live;
+      if (shown === panel.hasAttribute("data-pj-awake")) return;
+      if (shown) (woken ||= []).push(panel);
+      else panel.removeAttribute("data-pj-awake");
+    });
+    if (!woken) return;
+    void getComputedStyle(woken[0]).opacity; // the one style pass, transitions held
+    for (const panel of woken) panel.setAttribute("data-pj-awake", "");
+  }
   function sync() {
     const state = app.getState();
     const act = Number(state.act) || 0;
     const body = document.body;
+    const read = body.classList.contains("read-mode");
+    const { at, local } = position();
+    wakePanels(read, at, local);
     body.dataset.pjMotion = motionOff() ? "off" : "on";
     // The kinetic-type toggle now means "headlines wipe in on arrival".
     body.dataset.pjType = state.textMotion === false ? "off" : "on";
@@ -1520,15 +1795,32 @@
     // The selected evaluation is marked wherever it is charted.
     for (const row of $$("#comparison-chart .pj-selected")) if (row.dataset.ob !== state.cell) row.classList.remove("pj-selected");
     if (state.cell) $(`#comparison-chart [data-ob="${CSS.escape(state.cell)}"]`)?.classList.add("pj-selected");
-    const read = body.classList.contains("read-mode");
-    const { at, local } = position();
     if (act !== shown) {
       const first = shown === -1;
       shown = act;
       chapterName.innerHTML = `<b>${String(act).padStart(2, "0")}</b><span>${names[act] || ""}</span>`;
       const panel = panels[act];
-      if (first) pendingFirst = panel || null;
-      else if (panel) {
+      if (first) {
+        pendingFirst = panel || null;
+        // The chapter the story opened at (its URL or a restored session),
+        // as the story noted it when it started (hook H20): a chapter change
+        // made since, before the lift (the reader, a guide, a host, go(k)),
+        // is told from this one (pulse/motion.js), even one made before
+        // this layer ran.
+        kit?.provide({ entryAct: Number(globalThis.__PULSE_ENTRY_ACT__ ?? act) || 0 });
+      } else if (panel && !body.hasAttribute("data-pj-lifted")) {
+        // A chapter change made before the lift while no module is there to
+        // lift at once (a guide, a host or go(k) while the modules still
+        // load; with the motion module loaded, the change lifts the page
+        // when the kit hears this sync, before this point) would play its
+        // arrival behind the readiness gate, and the lift would show only
+        // its tail. It arrives at the lift instead, announced once, as the
+        // chapter the reader is on, and the reader counts as having moved
+        // first (data-pj-moved, read by pulse/motion.js): no landing plays,
+        // even if they come back to the chapter they opened at.
+        pendingFirst = panel;
+        body.dataset.pjMoved = "";
+      } else if (panel) {
         pendingFirst = null;
         // Reached by scrolling, the chapter becomes current mid-handoff and
         // is shown by the crossfade that follows: its figures stay exact.
@@ -1546,14 +1838,6 @@
       pendingFirst = null;
       enter(panel, { first: true, quick: true });
     }
-    // Cost (§4.10): an inactive panel skips rendering (pulse/90-motion.css)
-    // unless the handoff shows it: the incoming panel is live from the moment
-    // the crossfade can give it any opacity.
-    panels.forEach((panel, i) => {
-      const live = !read && !panel.classList.contains("active") &&
-        (Number(panel.style.opacity || 0) > 0 || (i === at + 1 && local > 0.78));
-      if (live !== panel.hasAttribute("data-pj-live")) panel.toggleAttribute("data-pj-live", live);
-    });
     // What this frame shows has been seen: its figures never count again.
     if (!body.classList.contains("pj-pending") && !body.classList.contains("pj-boot"))
       for (const panel of panels)
@@ -1567,6 +1851,18 @@
   };
   for (const type of ["scroll", "popstate", "hashchange", "resize"]) window.addEventListener(type, schedule, { passive: true });
   for (const type of ["click", "keydown", "input", "change"]) document.addEventListener(type, schedule);
+  // Every chapter the story draws is synced, whatever moved it. A Home or
+  // End key on the scrub asks for this layer's frame first; the story draws
+  // the new chapter after it, and the scroll that move causes arrives while
+  // the frame is still queued, so nothing else would ask again: the chapter
+  // would be on screen unannounced (no arrival, its panel never awake, the
+  // crumb, the rail's place and the horizon on the chapter left). The story
+  // publishes the chapter it drew on body[data-act]; one it has drawn that
+  // this layer has not shown asks for one more frame. It compares, so the
+  // story's own redraws of the same chapter never ask for frames at rest.
+  new MutationObserver(() => {
+    if (document.body.dataset.act !== String(shown)) schedule();
+  }).observe(document.body, { attributes: true, attributeFilter: ["data-act"] });
   sync();
 
   // Motion reduced mid-story, from the system or the dashboard's switch: the
@@ -1750,6 +2046,14 @@
   };
   for (const type of ["scroll", "resize", "popstate", "hashchange"]) window.addEventListener(type, schedule, { passive: true });
   for (const type of ["click", "keydown"]) document.addEventListener(type, schedule);
+  // A chapter drawn after this frame ran (a Home or End key on the scrub)
+  // paints the steps once more.
+  let drawnAct = document.body.dataset.act;
+  new MutationObserver(() => {
+    if (document.body.dataset.act === drawnAct) return;
+    drawnAct = document.body.dataset.act;
+    schedule();
+  }).observe(document.body, { attributes: true, attributeFilter: ["data-act"] });
   paintSteps();
 
   // Search here finds evidence in the story (/). ⌘K is the dashboard's search
@@ -1911,11 +2215,25 @@
     body.dataset.ready = "true";
     if (kit.hosted) window.parent.postMessage({ type: "unibench:pulse-ready" }, location.origin);
     kit.emit("modules");
+    // Still in this task, so before any frame: the story measures its
+    // kinetic letters again in the type every module has now applied (hook
+    // H17); its own re-measure waits 80 ms after a resize.
+    window.__CONTINUUM__?.measureType?.();
   }, { once: true });
-  for (const name of ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing"]) {
+  const names = ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing"];
+  // When the last of them has run (or failed to load), the time is noted for
+  // the early script's fail-safe: from then on only load itself is awaited,
+  // and a load held up by something else does not keep the page hidden.
+  let waiting = names.length;
+  const ran = () => {
+    if (--waiting === 0) globalThis.__PULSE_MODULES_RAN__ = performance.now();
+  };
+  for (const name of names) {
     const script = document.createElement("script");
     script.src = `/continuum/pulse/${name}.js`;
     script.async = false;
+    script.addEventListener("load", ran, { once: true });
+    script.addEventListener("error", ran, { once: true });
     document.body.append(script);
   }
 })();

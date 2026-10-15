@@ -473,7 +473,7 @@
     button.append(make("span", "pj-switch-label", "Quiet labels"), make("i", "pj-switch-track"));
     button.lastChild.setAttribute("aria-hidden", "true");
     button.addEventListener("click", () => setQuiet(!quietOn));
-    const note = make("small", "", "Keeps the field’s small labels out from behind each chapter’s text and evidence. Off draws them everywhere.");
+    const note = make("small", "", "Keeps the field’s small labels out from behind each chapter’s text and evidence. Off draws them there too, never across a chart’s marks, another label or the screen’s edge.");
     note.id = `${id}-note`;
     row.append(button, note);
     return row;
