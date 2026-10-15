@@ -1,15 +1,22 @@
+/* ==========================================================================
+   Publication timeline: the replay dateline under Model scores.
+   One stem per report date on a true-date ruler, a count head that always
+   contains the tallest stack, an Undated bin after a "≈" break, and the
+   window's handles in a lane of their own under the baseline. Amber marks
+   only the window's edges, its handles, a pressed report date and focus;
+   every stem is neutral ink.
+   ========================================================================== */
 .timeline-v2 {
   --timeline-ink: var(--bg, #0b1016);
   --timeline-panel: var(--surface, #111a23);
   --timeline-line: var(--line, #253441);
   --timeline-muted: var(--muted, #9aaab9);
   --timeline-text: var(--text, #e7eef4);
-  --timeline-accent: var(--accent, #ffa24c);
   min-width: 0;
   /* Its own frame, a full gutter below the comparison: two panels never
      share one doubled border. */
   margin-top: 24px;
-  padding: 17px 20px 12px;
+  padding: 17px 20px 14px;
   border: 1px solid var(--timeline-line);
   border-radius: 8px;
   background: var(--timeline-panel);
@@ -22,7 +29,6 @@
 .timeline-v2-dates,
 .timeline-v2-dates label,
 .timeline-v2-presets,
-.timeline-v2-footer,
 .timeline-v2-transport {
   display: flex;
   align-items: center;
@@ -31,17 +37,20 @@
 .timeline-v2-header {
   gap: 18px;
   flex-wrap: wrap;
+  align-items: flex-start;
 }
 
 .timeline-v2-heading {
   gap: 9px;
   flex: 1 1 auto;
+  min-height: 34px;
   white-space: nowrap;
 }
 
+/* A heading's icon is a glyph, not a state: neutral. */
 .timeline-v2-heading > svg {
   flex-shrink: 0;
-  color: var(--timeline-accent);
+  color: var(--timeline-muted);
 }
 
 .timeline-v2 .timeline-v2-heading h2 {
@@ -83,8 +92,8 @@
   font: 14px var(--mono);
   font-variant-numeric: tabular-nums;
   transition:
-    border-color 140ms,
-    background 140ms;
+    border-color var(--motion-ack) var(--ease-standard),
+    background-color var(--motion-ack) var(--ease-standard);
 }
 
 .timeline-v2 .timeline-v2-dates input:hover {
@@ -92,9 +101,35 @@
   background: var(--timeline-ink);
 }
 
+/* Every part of a date is text in the field's own ink. When the window's
+   bounds fall in one year, the browser makes the year part read-only and
+   greys it (3.95:1 on the light panel); it is still part of the date. */
+.timeline-v2 .timeline-v2-dates input::-webkit-datetime-edit-fields-wrapper,
+.timeline-v2 .timeline-v2-dates input::-webkit-datetime-edit-text,
+.timeline-v2 .timeline-v2-dates input::-webkit-datetime-edit-day-field,
+.timeline-v2 .timeline-v2-dates input::-webkit-datetime-edit-month-field,
+.timeline-v2 .timeline-v2-dates input::-webkit-datetime-edit-year-field {
+  color: var(--timeline-text);
+}
+
+/* A date field has three stops (day, month, year) and a picker button. On
+   the picker, focus sits inside the field's own shadow tree: the field no
+   longer matches :focus or :focus-visible, only :focus-within, so the ring
+   follows that and never disappears mid-field. */
+.design-v2 .timeline-v2 .timeline-v2-dates input:focus-within {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .timeline-v2-date-arrow {
   color: var(--timeline-muted);
   font-size: 16px;
+}
+
+.timeline-v2-preset-block {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
 }
 
 .timeline-v2-presets {
@@ -103,6 +138,14 @@
   border: 1px solid var(--timeline-line);
   border-radius: 5px;
   background: var(--timeline-ink);
+}
+
+.timeline-v2-range-words {
+  margin: 0;
+  color: var(--timeline-muted);
+  font: 12px/1.35 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
 }
 
 .timeline-v2 button {
@@ -120,9 +163,9 @@
   line-height: 1.4;
   white-space: nowrap;
   transition:
-    color 140ms,
-    background 140ms,
-    border-color 140ms;
+    color var(--motion-ack) var(--ease-standard),
+    background-color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-ack) var(--ease-standard);
 }
 
 .timeline-v2 button:hover {
@@ -143,79 +186,377 @@
   border-radius: 0;
 }
 
-.timeline-v2-rail {
-  position: relative;
-  height: 44px;
-  margin: 11px 10px 0;
-  border-bottom: 1px solid var(--line-strong);
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--timeline-line) 60%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 12.5% 100%;
+/* ---- The dateline --------------------------------------------------------
+   Columns: count head | true-date track | "≈" break | Undated bin.
+   Rows: words | the front's flag | stems | handle lane | month ruler. One
+   mapping for every x on the track: stems, the flag's pole and month ticks
+   stand on their day's centre, (day − first + ½) ÷ days; the window band
+   and its handles on the outer edges of its first and last day. */
+.timeline-v2-chart {
+  --tl-head: 34px;
+  --tl-break: 24px;
+  --tl-bin: 44px;
+  --tl-lane: 104px;
+  --tl-handle: 28px;
+  --tl-flag: 20px;
+  --thumb-w: 12px;
+  --bin-w: 6px;
+  display: grid;
+  grid-template-columns:
+    var(--tl-head) minmax(0, 1fr) var(--tl-break)
+    var(--tl-bin);
+  grid-template-rows: auto var(--tl-flag) var(--tl-lane) var(--tl-handle) auto;
+  grid-template-areas:
+    "words words words words"
+    ". flag . ."
+    "head stems break bin"
+    ". rail . ."
+    ". axis . .";
+  margin-top: 16px;
 }
 
-.timeline-v2-density {
-  position: absolute;
-  inset: 3px 0 0;
+.timeline-v2-words {
+  grid-area: words;
   display: flex;
-  align-items: flex-end;
-  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin-bottom: 10px;
+  color: var(--timeline-text);
+  font: 500 12px/1.3 var(--mono);
 }
 
-.timeline-v2-density > span {
-  flex: 1;
-  min-width: 0;
-  background: var(--line-strong);
-  border-radius: 1px 1px 0 0;
-  transition: background 150ms;
+.timeline-v2-bin-label {
+  margin-left: auto;
+  color: var(--timeline-muted);
+  text-align: end;
 }
 
-.timeline-v2-density > span.in-range {
-  background: color-mix(
-    in srgb,
-    var(--timeline-accent) 76%,
-    var(--timeline-panel)
+.timeline-v2-bin-label[data-included] {
+  color: var(--timeline-text);
+}
+
+/* The count head: whole-number ticks in their own lane, each label centred
+   on its gridline. The lane is tall enough that ticks stay 16px apart, and
+   the end labels overhang only the empty gap above and the empty head
+   column below. */
+.timeline-v2-head {
+  grid-area: head;
+  position: relative;
+}
+
+.timeline-v2-head-label {
+  position: absolute;
+  right: 6px;
+  translate: 0 50%;
+  color: var(--timeline-muted);
+  font: 12px/13px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timeline-v2-stems,
+.timeline-v2-bin {
+  position: relative;
+}
+
+.timeline-v2-stems {
+  grid-area: stems;
+  container-type: inline-size;
+  /* Six tenths of a day wide, 2px to 10px (a wide ruler draws its stems
+     as stacks a cap's kind can be read in, not needles), and always at
+     least 0.6px narrower than a day, so the stems of two consecutive
+     report dates never touch. */
+  --stem-w: min(
+    clamp(2px, calc(100cqi / var(--days) * 0.6), 10px),
+    calc(100cqi / var(--days) - 0.6px)
   );
+}
+
+/* The zero line, drawn just under the lane so every stem stands on it. */
+.timeline-v2-stems::after,
+.timeline-v2-bin::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--line-mark);
+}
+
+/* Gridlines and the window's tint are ground, painted under the stems. */
+.timeline-v2-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  margin-bottom: -0.5px;
+  background: var(--timeline-line);
+  pointer-events: none;
+}
+
+.timeline-v2-window {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--timeline-text) 4%, transparent);
+  pointer-events: none;
+}
+
+/* The window's front. Its flag names the newest report date inside the
+   window and that date's count; a pole runs from the flag down to 3px
+   above that stem's stack, through ground only (the lane's tint and
+   gridlines). The flag is anchored at the same fraction of its own width
+   as its pole is of the track, so it slides under the pole and never
+   leaves the track at either end. It jumps with the window, like the
+   handles: a date is never interpolated. */
+.timeline-v2-flag-lane {
+  grid-area: flag;
+  position: relative;
+  min-width: 0;
+}
+
+.timeline-v2-flag {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 100%);
+  translate: calc(var(--at) * -100%) 0;
+  /* A tag, not a caption: its hairline frame is where the pole ends. */
+  padding: 0 5px;
+  border: 1px solid var(--line-mark);
+  border-radius: 2px;
+  background: var(--timeline-panel);
+  color: var(--timeline-text);
+  font: 500 12px/14px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timeline-v2-pole {
+  position: absolute;
+  top: calc(16px - var(--tl-flag));
+  bottom: calc(var(--tl-lane) * var(--n) / var(--max) + 3px);
+  width: 1px;
+  /* A margin, not a transform, so the line lands on a whole pixel. */
+  margin-left: -0.5px;
+  background: var(--line-mark);
+  pointer-events: none;
+}
+
+.timeline-v2-stem,
+.timeline-v2-bin-stem {
+  --stem-ink: var(--timeline-muted);
+  --cap-w: var(--stem-w);
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  width: var(--stem-w);
+  height: calc(var(--tl-lane) * var(--n) / var(--max));
+  /* Centred on its day by a margin, not a transform: layout snaps the box
+     to whole device pixels, so a stem and its cap's outline stay crisp on
+     a 1x screen instead of smearing across two pixel columns. */
+  margin-left: calc(var(--cap-w) / -2);
+  transform-origin: 50% 100%;
+  /* The ink is the stem's colour, so a contrast check reads what is drawn;
+     entering or leaving the window is an acknowledgement, colour only. */
+  color: var(--stem-ink);
+  transition: color var(--motion-ack) var(--ease-standard);
+}
+
+.timeline-v2-bin-stem {
+  --cap-w: var(--bin-w);
+  left: 50%;
+  width: var(--bin-w);
+}
+
+/* Inside the window a stem is text ink; outside it, muted ink (≥3:1). */
+:is(.timeline-v2-stem, .timeline-v2-bin-stem)[data-in-window] {
+  --stem-ink: var(--timeline-text);
+}
+
+.timeline-v2-seg {
+  flex: 1 1 0;
+  min-height: 0;
+  background: currentColor;
+}
+
+/* Reports sharing a date stack with a 1px split in the panel's ground. */
+.timeline-v2-seg + .timeline-v2-seg {
+  box-shadow: inset 0 -1px var(--timeline-panel);
+}
+
+/* The cap: cells without a number, above the stem, each kind outlined as
+   its evidence mark is (hollow, dashed, slashed). It rides inside the stem
+   box, so a stem growing from its baseline carries it. A kind of one cell
+   still draws a 1px line (within the head's 1px tolerance), and the forms
+   survive a 2px phone stem: the hollow kind's sides thin to keep ground
+   inside it, and the dashed kind's dashes run along its height. */
+.timeline-v2-caps {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  color: var(--timeline-muted);
+}
+
+.timeline-v2-cap {
+  /* The outline is 1.5px, as the evidence marks draw it; on a 1x screen it
+     is one whole pixel, which a half pixel would only blur. */
+  --cap-line: 1.5px;
+  --cap-side: clamp(0.5px, calc((var(--cap-w) - 1px) / 2), var(--cap-line));
+  /* The right side, the dashed kind's top and bottom, and the width of the
+     dashes run across a narrow dashed cap (none by default). */
+  --cap-side-end: var(--cap-side);
+  --cap-rim: var(--cap-line);
+  --cap-dash-w: 0px;
+  flex: none;
+  height: calc(var(--tl-lane) * var(--n) / var(--max));
+  min-height: 1px;
+  box-shadow:
+    inset var(--cap-side) 0 currentColor,
+    inset calc(-1 * var(--cap-side-end)) 0 currentColor,
+    inset 0 var(--cap-line) currentColor,
+    inset 0 calc(-1 * var(--cap-line)) currentColor;
+}
+
+/* Dashed: the sides break into 3px dashes along the cap's height; across a
+   stem a few pixels wide, the top and bottom dash at 2px. */
+.timeline-v2-cap[data-state="unlabeled-chart-point"] {
+  box-shadow: none;
+  background:
+    repeating-linear-gradient(to top, currentColor 0 3px, transparent 3px 5px)
+      center / var(--cap-dash-w) 100% no-repeat,
+    repeating-linear-gradient(to top, currentColor 0 3px, transparent 3px 5px)
+      left / var(--cap-side) 100% no-repeat,
+    repeating-linear-gradient(to top, currentColor 0 3px, transparent 3px 5px)
+      right / var(--cap-side-end) 100% no-repeat,
+    repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 3px)
+      top / 100% var(--cap-rim) no-repeat,
+    repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px 3px)
+      bottom / 100% var(--cap-rim) no-repeat;
+}
+
+@media (max-resolution: 1.49dppx) {
+  /* On a 1x screen a side thinner than a pixel only smears into a grey
+     bar, so every side is one whole pixel. From 3px wide both sides keep
+     ground between them. Narrower, there is room for one side only: the
+     hollow kind draws as a bracket (its left side, top and bottom round a
+     column of ground), and the dashed kind breaks into dashes across its
+     whole width with no rim, so neither ever reads as a solid stem nor
+     leaves a line floating above it. */
+  .timeline-v2-cap {
+    --cap-line: 1px;
+    --cap-side: 1px;
+    --cap-side-end: clamp(0px, calc((var(--cap-w) - 3px) * 1000), 1px);
+    --cap-rim: var(--cap-side-end);
+    --cap-dash-w: clamp(0px, calc((3px - var(--cap-w)) * 1000), 100px);
+  }
+}
+
+.timeline-v2-cap[data-state="not-applicable"] {
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.75px),
+    currentColor calc(50% - 0.75px) calc(50% + 0.75px),
+    transparent calc(50% + 0.75px)
+  );
+}
+
+.timeline-v2-break {
+  grid-area: break;
+  align-self: end;
+  justify-self: center;
+  margin-bottom: 1px;
+  color: var(--timeline-muted);
+  font: 14px/1 var(--mono);
+}
+
+.timeline-v2-bin {
+  grid-area: bin;
+}
+
+/* Excluded, the Undated bin is a ghost of itself: the same height, drawn as
+   rungs of its ink instead of a solid stem, beside the word "excluded". The
+   rungs are painted on the stem, so they keep one pitch across reports. */
+.timeline-v2-bin:not([data-included]) .timeline-v2-bin-stem {
+  background: repeating-linear-gradient(
+    to top,
+    currentColor 0 1px,
+    transparent 1px 3px
+  );
+}
+
+.timeline-v2-bin:not([data-included]) .timeline-v2-seg {
+  background: none;
+  box-shadow: none;
+}
+
+/* Stems grow together from the baseline, once, as the block arrives
+   (useScrollReveal marks it data-grown 1,200ms later). A remounted view
+   arrives again, as every remounted view does; every path with the
+   animation removed draws at rest. */
+.timeline-v2.reveal-in:not([data-grown])
+  :is(.timeline-v2-stem, .timeline-v2-bin-stem) {
+  animation: mo-grow-y var(--motion-continuity) var(--ease-standard) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+}
+
+/* The front's flag and pole fade in once the stems have grown, so the pole
+   never hangs over a stem still on its way up. */
+.timeline-v2.reveal-in:not([data-grown])
+  :is(.timeline-v2-flag, .timeline-v2-pole) {
+  animation: mo-fade var(--motion-disclose) var(--ease-standard) backwards;
+  animation-delay: calc(
+    var(--reveal-delay, 0ms) + 200ms + var(--motion-continuity)
+  );
+}
+
+/* ---- The handle lane ------------------------------------------------------
+   Under the baseline, apart from every stem. The window is a ground band
+   whose 2px amber edges sit on the outer edges of its first and last day,
+   where the handles are; both follow the pointer with no easing. */
+.timeline-v2-rail {
+  grid-area: rail;
+  position: relative;
 }
 
 .timeline-v2-selection {
   position: absolute;
-  top: 0;
-  bottom: -1px;
-  border-bottom: 2px solid var(--timeline-accent);
-  background: color-mix(in srgb, var(--timeline-accent) 4%, transparent);
-  pointer-events: none;
-}
-
-.timeline-v2-cursor {
-  position: absolute;
-  top: -2px;
+  top: 1px;
   bottom: 0;
-  width: 1px;
-  background: var(--timeline-accent);
+  box-sizing: border-box;
+  border-inline: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--timeline-text) 4%, transparent);
   pointer-events: none;
 }
 
-.timeline-v2-cursor::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -2px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--timeline-accent);
+/* The boxes a window change moves or resizes (the window band, the
+   selection, the front's flag and pole) never anchor the page. A browser
+   does not anchor across a change to its anchor's own box, so with one of
+   them at the viewport's top edge, a reader at the timeline would see it
+   move by Compare's change in height. Every other box in the timeline
+   keeps its place across a window change, so the browser anchors there. */
+.timeline-v2-selection,
+.timeline-v2-window,
+.timeline-v2-flag,
+.timeline-v2-pole {
+  overflow-anchor: none;
 }
 
+/* The start input's thumb centre is the start day's left edge and the end
+   input's the end day's right edge: the two inputs are one day apart and a
+   day shorter than the track, plus a thumb. */
 .timeline-v2 .timeline-v2-slider {
   position: absolute;
-  left: -10px;
-  bottom: -12px;
+  top: 0;
+  left: calc(var(--thumb-w) / -2);
   z-index: 3;
-  width: calc(100% + 20px);
-  height: 26px;
+  width: calc(100% - 100% / var(--days) + var(--thumb-w));
+  height: 100%;
   margin: 0;
   padding: 0;
   border: 0;
@@ -229,88 +570,259 @@
   z-index: 4;
 }
 
+.timeline-v2 .timeline-v2-slider.end {
+  left: calc(100% / var(--days) - var(--thumb-w) / 2);
+}
+
+.timeline-v2-slider::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
 .timeline-v2-slider::-webkit-slider-thumb {
-  width: 20px;
-  height: 26px;
-  border: 2px solid var(--timeline-accent);
+  width: var(--thumb-w);
+  height: 20px;
+  /* Hung 7px under the baseline: the count head's "0" never meets it. */
+  margin-top: 7px;
+  border: 2px solid var(--accent);
   border-radius: 3px;
   appearance: none;
   -webkit-appearance: none;
   background: var(--timeline-panel);
-  box-shadow: 0 2px 6px #0004;
+  box-shadow: 0 1px 3px #0006;
   cursor: ew-resize;
   pointer-events: auto;
 }
 
 .timeline-v2-slider.end::-webkit-slider-thumb {
-  background: var(--timeline-accent);
+  background: var(--accent);
+}
+
+.timeline-v2-slider::-moz-range-track {
+  background: transparent;
 }
 
 .timeline-v2-slider::-moz-range-thumb {
-  width: 16px;
-  height: 22px;
-  border: 2px solid var(--timeline-accent);
+  box-sizing: border-box;
+  width: var(--thumb-w);
+  height: 20px;
+  border: 2px solid var(--accent);
   border-radius: 3px;
   background: var(--timeline-panel);
-  box-shadow: 0 2px 6px #0004;
+  box-shadow: 0 1px 3px #0006;
   cursor: ew-resize;
   pointer-events: auto;
 }
 
 .timeline-v2-slider.end::-moz-range-thumb {
-  background: var(--timeline-accent);
+  background: var(--accent);
 }
 
+/* The lane-wide ring says a handle has focus; this one says which. */
 .timeline-v2-slider:focus-visible::-webkit-slider-thumb {
   outline: 2px solid var(--timeline-text);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .timeline-v2-slider:focus-visible::-moz-range-thumb {
   outline: 2px solid var(--timeline-text);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
+/* ---- The date ruler (a dimension line under the lane) --------------------
+   Two rows under the rule: each report date's day under its stem, then the
+   months at their first days. Where the ruler is too short to name every
+   report date (data-days absent), only the months remain, and the chips
+   name the dates. */
 .timeline-v2-axis {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 18px;
+  grid-area: axis;
+  position: relative;
+  height: 27px;
+  border-top: 1px solid var(--line-mark);
+}
+
+.timeline-v2-axis[data-days] {
+  height: 44px;
+}
+
+/* The rule runs on past the track, through the panel's edges, to the page
+   edges, where the workspace's clip ends it: the date line the panel hangs
+   on, in the ruler's own ink, as the Model Card's dateline runs to its
+   bleed edge. Past the dates it is ground (a rule, no date and no tick), so
+   it may be cut anywhere (Law 1). */
+.timeline-v2-axis::before,
+.timeline-v2-axis::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  height: 1px;
+  background: var(--line-mark);
+  pointer-events: none;
+}
+
+.timeline-v2-axis::before {
+  left: -100vw;
+  right: 100%;
+}
+
+.timeline-v2-axis::after {
+  left: 100%;
+  right: -100vw;
+}
+
+/* A report date's tick is shorter than a month's, so the two read apart. */
+.timeline-v2-day-tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 4px;
+  margin-left: -0.5px;
+  background: var(--line-mark);
+  pointer-events: none;
+}
+
+.timeline-v2-day-label,
+.timeline-v2-day-probe {
+  position: absolute;
+  top: 7px;
   color: var(--timeline-muted);
-  font: 12px var(--mono);
+  font: 12px/16px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.timeline-v2-axis > span:nth-child(2) {
-  font-family: var(--sans, inherit);
-  text-align: center;
+.timeline-v2-day-label {
+  /* Entering or leaving the window, as the stems do: colour only. */
+  transition: color var(--motion-ack) var(--ease-standard);
 }
 
+.timeline-v2-day-label[data-in-window] {
+  color: var(--timeline-text);
+}
+
+.timeline-v2-day-probe {
+  left: 0;
+  visibility: hidden;
+}
+
+.timeline-v2-month {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 100%;
+}
+
+.timeline-v2-month-tick {
+  position: absolute;
+  top: 0;
+  left: -0.5px;
+  width: 1px;
+  height: 6px;
+  background: var(--line-mark);
+}
+
+/* Its extension line crosses the handle lane up to the baseline, like a
+   dimension line's: ground under the handles, so a month reads against the
+   stems above it. */
+.timeline-v2-month::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: -0.5px;
+  width: 1px;
+  height: calc(var(--tl-handle) - 1px);
+  background: var(--timeline-line);
+}
+
+.timeline-v2-month-label {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  translate: -50% 0;
+  color: var(--timeline-muted);
+  font: 12px/16px var(--mono);
+  white-space: nowrap;
+}
+
+.timeline-v2-axis[data-days] .timeline-v2-month-label {
+  top: 26px;
+}
+
+.timeline-v2-month-label[data-clamp="start"] {
+  translate: 0 0;
+}
+
+.timeline-v2-month-label[data-clamp="end"] {
+  translate: -100% 0;
+}
+
+.timeline-v2-month-label[data-thin] {
+  visibility: hidden;
+}
+
+.timeline-v2-axis[data-short] .timeline-v2-month-year {
+  display: none;
+}
+
+/* ---- Legend ---------------------------------------------------------------- */
+.timeline-v2-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  color: var(--timeline-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.timeline-v2-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timeline-v2-key {
+  display: inline-block;
+  width: 3px;
+  height: 11px;
+  background: var(--timeline-text);
+}
+
+.timeline-v2-legend-note {
+  flex-basis: 100%;
+}
+
+.timeline-v2-legend-note + .timeline-v2-legend-note {
+  margin-top: -4px;
+}
+
+/* ---- Transport, readout and report dates --------------------------------- */
 .timeline-v2-footer {
-  gap: 12px;
-  margin-top: 9px;
-  padding-top: 8px;
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid var(--timeline-line);
 }
 
 .timeline-v2-transport {
-  flex-shrink: 0;
+  flex-wrap: wrap;
   gap: 3px;
+  min-width: 0;
 }
 
+/* Replay is a secondary action: neutral, outlined. */
 .timeline-v2 .timeline-v2-play {
   gap: 7px;
-  min-width: 91px;
-  color: var(--timeline-accent);
-  background: color-mix(in srgb, var(--timeline-accent) 5%, transparent);
-}
-
-.timeline-v2 .timeline-v2-play:hover {
-  color: var(--accent-dark);
-  background: color-mix(in srgb, var(--timeline-accent) 12%, transparent);
+  min-width: 96px;
+  margin-right: 3px;
+  border-color: var(--line-mark);
+  color: var(--timeline-text);
 }
 
 .timeline-v2 .timeline-v2-step {
-  width: 30px;
+  width: 32px;
   padding: 5px;
 }
 
@@ -321,48 +833,198 @@
   background: transparent;
 }
 
+.timeline-v2 .timeline-v2-play:disabled {
+  border-color: var(--timeline-line);
+}
+
+.timeline-v2-readout {
+  margin: 0 0 0 12px;
+  color: var(--timeline-text);
+  font: 12px/1.4 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-v2-note {
+  margin: 0;
+  color: var(--timeline-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Why Compare is empty after a replay: the reader's report came back and
+   lies outside the window. Empty, the region takes no room (it cancels the
+   footer's gap) but stays in the tree, so it is announced when it fills. */
+.timeline-v2-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin: 0;
+  color: var(--timeline-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.timeline-v2-back:empty {
+  margin-top: -8px;
+}
+
+.timeline-v2 .timeline-v2-back-action {
+  min-height: 24px;
+  padding: 2px 8px;
+  border-color: var(--line-mark);
+  color: var(--timeline-text);
+  font-size: 12px;
+}
+
+.timeline-v2-events-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
 .timeline-v2-event-label {
   flex-shrink: 0;
-  margin-left: auto;
   color: var(--timeline-muted);
   font-size: 12px;
 }
 
+/* The report dates wrap instead of scrolling, so every date is on screen
+   at every width and a focused date's ring is never cut by a scroller.
+   Nothing overflows, so the shared edge fade (edge-fade-x, kept for the
+   day a row does) stays off. */
 .timeline-v2-events {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   min-width: 0;
-  gap: 3px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
+  gap: 6px 3px;
 }
 
 .timeline-v2-events button {
-  gap: 7px;
   padding-inline: 9px;
-  font: 14px var(--mono);
+  font: 13px var(--mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.timeline-v2-event-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--timeline-muted);
+/* While the dates fit on one line the month groups dissolve and every
+   chip reads "9 Jul" (the month keeps its leading space inside the chip's
+   flex box). When they would wrap (data-compact, set by the component),
+   each month is printed once and its dates as days: "Aug 12 13 20 21",
+   and a month's dates never wrap apart from their month. */
+.timeline-v2-chip-month {
+  display: contents;
 }
 
-.timeline-v2-events button.active {
-  color: var(--timeline-accent);
-  background: color-mix(in srgb, var(--timeline-accent) 6%, transparent);
+.timeline-v2-chip-mon {
+  white-space: pre;
 }
 
-.timeline-v2-events button.active .timeline-v2-event-dot {
-  background: var(--timeline-accent);
+.timeline-v2-chip-month-label {
+  display: none;
 }
 
-.timeline-v2 :is(button, input):focus-visible {
-  outline: 2px solid var(--timeline-accent);
-  outline-offset: 3px;
+.timeline-v2-events[data-compact] {
+  gap: 6px 14px;
+}
+
+.timeline-v2-events[data-compact] .timeline-v2-chip-month {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.timeline-v2-events[data-compact] .timeline-v2-chip-month-label {
+  display: inline;
+  margin-right: 4px;
+  color: var(--timeline-muted);
+  font: 12px var(--mono);
+}
+
+.timeline-v2-events[data-compact] .timeline-v2-chip-mon {
+  display: none;
+}
+
+.timeline-v2 .timeline-v2-events[data-compact] button {
+  min-width: 32px;
+  padding-inline: 6px;
+}
+
+/* The pressed date is the window's end: the current selection. */
+.timeline-v2-events button[aria-pressed="true"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* ---- The dateline as a list ------------------------------------------------ */
+.timeline-v2-list {
+  margin-top: 8px;
+  color: var(--timeline-muted);
+  font-size: 12px;
+}
+
+.timeline-v2-list > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  cursor: pointer;
+  color: var(--timeline-text);
+  font-size: 13px;
+}
+
+.timeline-v2-list > summary::-webkit-details-marker {
+  display: none;
+}
+
+.timeline-v2-list > summary > svg {
+  color: var(--timeline-muted);
+  transition: rotate var(--motion-disclose) var(--ease-standard);
+}
+
+.timeline-v2-list[open] > summary > svg {
+  rotate: 90deg;
+}
+
+.timeline-v2-list ul {
+  margin: 8px 0 2px;
+  padding: 0;
+  list-style: none;
+  columns: 2 320px;
+  column-gap: 32px;
+  line-height: 1.5;
+}
+
+/* The date hangs in its own column, so names line up. */
+.timeline-v2-list li {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  break-inside: avoid;
+  margin-bottom: 3px;
+}
+
+.timeline-v2-list li[data-in-window] {
+  color: var(--timeline-text);
+}
+
+.timeline-v2-list-date {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A wide screen gives the dateline height as well as width, so the stems
+   keep their presence on a long track. */
+@media (min-width: 1400px) {
+  .timeline-v2-chart {
+    --tl-lane: 128px;
+  }
+}
+
+@media (min-width: 1800px) {
+  .timeline-v2-chart {
+    --tl-lane: 148px;
+  }
 }
 
 @media (max-width: 1250px) {
@@ -371,11 +1033,10 @@
   }
 
   .timeline-v2-heading {
-    flex-basis: calc(100% - 240px);
     order: 0;
   }
 
-  .timeline-v2-presets {
+  .timeline-v2-preset-block {
     order: 1;
     margin-left: auto;
   }
@@ -385,29 +1046,18 @@
     width: 100%;
   }
 
-  .timeline-v2-rail {
-    height: 36px;
-    margin-top: 8px;
+  .timeline-v2-chart {
+    --tl-lane: 96px;
   }
 }
 
 @media (max-width: 768px) {
   .timeline-v2 {
-    padding: 14px 15px 11px;
+    padding: 14px 15px 12px;
   }
 
-  .timeline-v2-axis > span:nth-child(2) {
-    max-width: 245px;
-    font-size: 12px;
-  }
-
-  .timeline-v2-footer {
-    flex-wrap: wrap;
-    gap: 6px 12px;
-  }
-
-  .timeline-v2-events {
-    flex-basis: 100%;
+  .timeline-v2-chart {
+    --tl-lane: 88px;
   }
 
   .timeline-v2 button {
@@ -418,12 +1068,25 @@
     width: 40px;
   }
 
+  .timeline-v2-events-row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .timeline-v2-events {
+    flex-basis: 100%;
+  }
+
   .timeline-v2-events button {
     min-height: 34px;
   }
 }
 
 @media (max-width: 580px) {
+  .timeline-v2 {
+    padding-inline: 12px;
+  }
+
   .timeline-v2-heading {
     flex-basis: 100%;
   }
@@ -432,9 +1095,14 @@
     margin-left: auto;
   }
 
-  .timeline-v2-presets {
+  .timeline-v2-preset-block {
     order: 2;
     margin-left: 0;
+    justify-items: start;
+  }
+
+  .timeline-v2-range-words {
+    text-align: start;
   }
 
   .timeline-v2-dates {
@@ -462,18 +1130,6 @@
     padding: 16px 5px 0;
   }
 
-  .timeline-v2-axis > span:nth-child(2) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
   .timeline-v2 .timeline-v2-reset {
     width: 40px;
     min-width: 40px;
@@ -482,12 +1138,19 @@
   .timeline-v2-presets > button {
     padding-inline: 9px;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .timeline-v2 *,
-  .timeline-v2 *::before,
-  .timeline-v2 *::after {
-    transition: none !important;
+  /* A phone keeps every report day apart: the head and bin columns give
+     the track their width. */
+  .timeline-v2-chart {
+    --tl-head: 30px;
+    --tl-break: 14px;
+    --tl-bin: 14px;
+    --tl-lane: 80px;
+    --bin-w: 3px;
+  }
+
+  .timeline-v2-readout {
+    flex-basis: 100%;
+    margin: 4px 0 0;
   }
 }

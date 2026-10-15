@@ -686,6 +686,7 @@ export function ModelWorkspace() {
         <>
           <div
             className={`observatory-layout ${mode === "profiles" ? "with-profiles" : ""} ${tabSwitched ? "tab-arrived" : ""}`}
+            data-timeline-reserve=""
           >
             <section className="score-theater panel">
               <div className="score-theater-heading">
@@ -1195,7 +1196,19 @@ export function ModelWorkspace() {
           </div>
         </>
       )}
-      <Timeline start={start} end={end} onChange={changeWindow} />
+      <Timeline
+        start={start}
+        end={end}
+        onChange={changeWindow}
+        includeUndated={includeUndated}
+        sourceId={source?.id || ""}
+        onReplayReport={(id) => {
+          setSourceId(id);
+          setScoreDetail(null);
+        }}
+        comparing={compared}
+        metricId={metricId}
+      />
       {compared.length > 0 && (
         <div className="model-compare-tray">
           <Columns3 size={18} />
