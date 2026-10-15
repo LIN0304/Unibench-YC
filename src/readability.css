@@ -1028,12 +1028,6 @@ input[type="checkbox"] {
 .release-bar-track strong {
   font-size: 12px;
 }
-.release-matrix {
-  min-width: 740px;
-}
-.release-matrix th:first-child {
-  width: 210px;
-}
 .release-matrix thead th {
   padding: 16px 18px;
   font-size: 14px;

@@ -2108,18 +2108,9 @@ function ProductApp() {
             )}
             {view === "releases" && (
               <>
-                <div className="context-strip">
-                  <span>
-                    {filtered.length} records in the current cohort ·{" "}
-                    {activeFilterCount} active{" "}
-                    {activeFilterCount === 1 ? "filter" : "filters"}
-                  </span>
-                  {activeFilterCount > 0 && (
-                    <button className="text-button" onClick={reset}>
-                      Clear cohort filters
-                    </button>
-                  )}
-                </div>
+                {/* Report coverage states its scope once, in its own
+                    kicker with "Show all records"; a strip here repeated
+                    it with a second reset. */}
                 <ReleaseMatrix
                   items={filtered}
                   selectedReleases={selectedReleases}
