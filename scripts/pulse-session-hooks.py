@@ -382,9 +382,13 @@ setTimeout(safe,4000);})();</script>""",
     # so the tallest column's top (36.8% of the height at full size) stays
     # below the deck. The deck's foot is measured by the integration layer
     # (__PULSE_ORIGINS_TOP__, px, with its gap) whenever the chapter lays
-    # out; 396 px is the foot on a 320-412 px phone today. Heights stay in
-    # proportion to each report's cells, down to 5% on the shortest phones,
-    # where the columns become a low band rather than run under the text.
+    # out; 396 px is the foot on a 320-412 px phone today. Where Origins has
+    # let the deck give way (a phone held sideways) the title's foot is
+    # measured instead, and where the title has given way too (568 x 320)
+    # the folio row's, so the columns fill the room that is really there.
+    # Heights stay in proportion to each report's cells, down to 5% on the
+    # shortest phones, where the columns become a low band rather than run
+    # under the text.
     # The landscape view is unchanged.
     replace(
         "if(act===1&&state.originView!=='landscape')y=lerpNumber(h*.66,y,.6);",
@@ -396,6 +400,12 @@ setTimeout(safe,4000);})();</script>""",
     # end (the integration layer measures the rail; __PULSE_LANES__). It is
     # applied to the layouts before a frame is assembled, so a chapter
     # handoff morphs into and out of the lane, and getFrame() is the lane's.
+    # The same seam fits the two charts into the height they have where the
+    # story's own place fails (short screens at a desktop width): one linear
+    # map in y per layout, measured by the integration layer (law 2, §1.7).
+    # On a phone held sideways act 2's two fields stand beside the title,
+    # one map in x and one in y for both. Where the story's places clear
+    # the chapter's text, every layout passes through unchanged.
     replace(
         "if(state.originView==='landscape'){sceneLayouts=[...layouts];sceneLayouts[1]=landscapeLayout;}let frame=X.assembleFrame(",
         "if(state.originView==='landscape'){sceneLayouts=[...layouts];sceneLayouts[1]=landscapeLayout;}"
@@ -411,7 +421,10 @@ setTimeout(safe,4000);})();</script>""",
     # story laid across the columns with its title and row numbers, is not
     # drawn where it would cross one. It is drawn whole or not at all: a
     # lattice glyph left out would read as a gap, and a gap there means
-    # "uncaptured".
+    # "uncaptured". While Absence's scrolling region is scrolled over act
+    # 2's fitted fields (short screens at a desktop width), the same seam
+    # lowers those marks' drawn alpha to nothing (the fields give way to the
+    # region's text, law 2); the frame the modules read is unchanged.
     replace(
         "return {x,y,a:a*depth,r,index:i,id:o.id,selected,hover,missing:o.value===null,z:p.z};\n  });",
         "return {x,y,a:a*depth,r,index:i,id:o.id,selected,hover,missing:o.value===null,z:p.z};\n  });"
@@ -420,6 +433,44 @@ setTimeout(safe,4000);})();</script>""",
     replace(
         "if(s.layers.lattice&&s.act===1){",
         "if(s.layers.lattice&&s.act===1&&!globalThis.__PULSE_ON_MARKS__?.(w*.06,h*.42-36,w*.92,h*.74+30)){",
+    )
+    # H23 (law 2, Absence's frame and share line): the story frames its two
+    # act-2 fields with corner brackets at 52-81% of the height and draws a
+    # share line under them at 81.5%, in the desktop layout's places. Where
+    # the integration layer has fitted the fields into a band of their own
+    # (__PULSE_FIELD_BAND__: a story y to its drawn px, or null), the
+    # brackets follow the fields they frame, and the bracket of the field of
+    # cells without a number closes on that field's own foot (.missing, a
+    # story y; the same 2% margin as its top), where the claim stands under
+    # it (900 x 500), not on the numeric field's. On a phone held sideways,
+    # where the fields stand beside the title, and on a short screen at a
+    # desktop width, where they stand beside the claim Absence rests in its
+    # low region, the band maps x too (.x, a story x to its drawn px), and
+    # the brackets follow it there (the x map fits the brackets, not only
+    # the marks, to the room, so they end at the text edge). While
+    # Absence's scrolled region gives way over the fields, the brackets fade
+    # with them (.keep, 1 at rest). The share line is drawn only
+    # where the fields stand in the story's own place at a desktop width:
+    # in a fitted band it fell on the fields' own marks or on the claim
+    # beside them, and on phones (the story maps the fields lower there, so
+    # the line ran under the claim at 390 x 844 and across a count's words
+    # at 320 x 640). Both are where the DOM split, the same 82% and 18% in
+    # words and an exact bar, is drawn on desktops; on phones the split
+    # gives way and the two counts carry the shares.
+    replace(
+        "bracket(w*.045,h*.52,w*.57,h*.29,rgb,.25);bracket(w*.675,h*.52,w*.275,h*.29,amber,.4);\n"
+        "   const y=h*.815;line([w*.05,y],[w*.95,y],rgb,.13);\n"
+        "   const share=index.numeric.length/index.data.observations.length;\n"
+        "   line([w*.05,y],[w*.05+w*.9*share*progress,y],rgb,.55,3);\n"
+        "   line([w*.05+w*.9*share,y],[w*.95,y],amber,.55,3);\n"
+        "   text('[+] VALUE RECORDED',w*.05,y+18,rgb,.7,8);text('[?] ORIGINAL LABEL ONLY',w*.95,y+18,amber,.7,8,'right');",
+        "const fieldY=globalThis.__PULSE_FIELD_BAND__?.(),fy=v=>fieldY?fieldY(v):h*v,fx=v=>fieldY?.x?fieldY.x(v):w*v,keep=fieldY?.keep??1,my=fieldY?.missing>.52?Math.min(.81,fieldY.missing+.02):.81;\n"
+        "   if(keep>.01){bracket(fx(.045),fy(.52),fieldY?.x?fx(.615)-fx(.045):w*.57,fy(.81)-fy(.52),rgb,.25*keep);bracket(fx(.675),fy(.52),fieldY?.x?fx(.95)-fx(.675):w*.275,fy(my)-fy(.52),amber,.4*keep);}\n"
+        "   if(!fieldY&&w>760){const y=h*.815;line([w*.05,y],[w*.95,y],rgb,.13);\n"
+        "   const share=index.numeric.length/index.data.observations.length;\n"
+        "   line([w*.05,y],[w*.05+w*.9*share*progress,y],rgb,.55,3);\n"
+        "   line([w*.05+w*.9*share,y],[w*.95,y],amber,.55,3);\n"
+        "   text('[+] VALUE RECORDED',w*.05,y+18,rgb,.7,8);text('[?] ORIGINAL LABEL ONLY',w*.95,y+18,amber,.7,8,'right');}",
     )
     # Layers says so in the lattice's own row, as a fact about this story,
     # so its switch is not taken for a broken one. Origins' columns and

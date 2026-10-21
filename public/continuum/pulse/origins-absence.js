@@ -3323,7 +3323,7 @@
     // the note takes the strip under the numeric field (or follows the
     // filter). Every place is measured; none lies over a mark.
     if (filter && placeColumn(f, marks, floor, edge, end)) return;
-    if (filter && note && placeLow()) return;
+    if (filter && note && placeLow(marks)) return;
     // Nowhere clear: the reference's arrangement.
     absence.dataset.pjAFilter = "right";
     absence.removeAttribute("data-pj-claim");
@@ -3333,10 +3333,11 @@
   // place above clears them (the field band is the story's own, asked of
   // core-motion). Even so no text lies on other text here: under the kinds
   // line one region holds the claim at the left and the filter over its
-  // note at the right. A part that cannot rest whole in sight waits whole
-  // just below the transport, and the region scrolls (as on phones); the
-  // numerals, the split and all three kinds never move.
-  function placeLow() {
+  // note at the right. A part that cannot rest whole in sight, or that would
+  // rest on the fields' marks, waits whole just below the transport, and the
+  // region scrolls (as on phones); the numerals, the split and all three
+  // kinds never move.
+  function placeLow(marks = []) {
     const filter = filterRow, note = footGroup?.querySelector(":scope > small");
     if (!filter || !note || !claim || filter.parentNode !== footGroup) return false;
     absence.dataset.pjAFilter = "low";
@@ -3365,7 +3366,10 @@
     // filter level, the note under the filter. A part cut by the transport
     // moves whole to just under it.
     const wait = floor - top + 2;
-    const cut = (t, h) => top + t + h > floor + 0.5;
+    // A part that would rest on the fields' marks (law 2) waits whole below
+    // the transport too, as one the transport would cut.
+    const onMarks = (t, h) => marks.some((m) => top + t < m.bottom && top + t + h > m.top);
+    const cut = (t, h) => top + t + h > floor + 0.5 || onMarks(t, h);
     const claimT = cut(0, ch) ? wait : 0;
     const filT = cut(4, fh) ? wait : 4;
     let noteT = filT + fh + 6;

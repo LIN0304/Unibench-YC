@@ -4634,12 +4634,13 @@ function makeSemanticWorld(canvas,index,frontier){
    text('GLYPH AREA ∝ CAPTURED CELLS / UNCOVERED ≠ ZERO',gx,gy+hh+23,rgb,.45,w<760?6:9);
   }
   if(s.layers.absence&&s.act===2){
-   bracket(w*.045,h*.52,w*.57,h*.29,rgb,.25);bracket(w*.675,h*.52,w*.275,h*.29,amber,.4);
-   const y=h*.815;line([w*.05,y],[w*.95,y],rgb,.13);
+   const fieldY=globalThis.__PULSE_FIELD_BAND__?.(),fy=v=>fieldY?fieldY(v):h*v,fx=v=>fieldY?.x?fieldY.x(v):w*v,keep=fieldY?.keep??1,my=fieldY?.missing>.52?Math.min(.81,fieldY.missing+.02):.81;
+   if(keep>.01){bracket(fx(.045),fy(.52),fieldY?.x?fx(.615)-fx(.045):w*.57,fy(.81)-fy(.52),rgb,.25*keep);bracket(fx(.675),fy(.52),fieldY?.x?fx(.95)-fx(.675):w*.275,fy(my)-fy(.52),amber,.4*keep);}
+   if(!fieldY&&w>760){const y=h*.815;line([w*.05,y],[w*.95,y],rgb,.13);
    const share=index.numeric.length/index.data.observations.length;
    line([w*.05,y],[w*.05+w*.9*share*progress,y],rgb,.55,3);
    line([w*.05+w*.9*share,y],[w*.95,y],amber,.55,3);
-   text('[+] VALUE RECORDED',w*.05,y+18,rgb,.7,8);text('[?] ORIGINAL LABEL ONLY',w*.95,y+18,amber,.7,8,'right');
+   text('[+] VALUE RECORDED',w*.05,y+18,rgb,.7,8);text('[?] ORIGINAL LABEL ONLY',w*.95,y+18,amber,.7,8,'right');}
   }
   if(s.layers.protocol&&s.act===3){
    const y=h*.48+move*h*.24,scanner=s.scan;

@@ -1977,6 +1977,106 @@ body.pulse-enhanced .panel.pj-frame h2.pj-kicker > em,
     font-size: min(var(--pj-type-kicker), 9.2vw);
   }
 }
+/* Phones held sideways at about 340px tall or less (568 x 320): between the
+   folio row and the transport there are about 95px, and a two-line kicker
+   at its 36px floor took 71 of them from 34px under the rule, so Absence's
+   second line ("the numbers.") rested under the transport (law 1), and the
+   other chapters' second lines met it too. There the kicker takes one step
+   down the scale (the figure size, 32px), in every chapter alike, and
+   Absence's title, which the story sets furthest from the rule, starts
+   12px under it (Scenario's, under its label, is placed below). Every
+   other size keeps its frame. */
+@media (max-width: 760px) and (max-height: 340px) and (orientation: landscape) {
+  body.cinematic .panel:not(.hero) :is(.section-heading, .compact-heading, .lab-title) > h2,
+  body.cinematic .panel:not(.hero) > :is(.absence-title, .lineage-title),
+  body.cinematic:not(.read-mode) .panel:not(.hero) :is(.section-heading, .compact-heading, .lab-title) > h2,
+  body.cinematic:not(.read-mode) .panel:not(.hero) > :is(.absence-title, .lineage-title),
+  body.pulse-enhanced .panel.pj-frame h2.pj-kicker {
+    font-size: min(var(--pj-type-figure), 9.2vw);
+  }
+  body.cinematic:not(.read-mode) .panel.pj-frame > .absence-title {
+    margin-top: 12px;
+  }
+}
+/* Scenario there (568 x 320) also sets its label chip ("Local what-if · not
+   a prediction") between the folio rule and the kicker, so even one step
+   smaller its second line ("See the consequences.") rested under the
+   transport (law 1). The chip takes the folio row's empty left side
+   instead, level with the chapter's link at the right (it is a label, not
+   a control, and the row's words keep their place), and the kicker starts
+   14px under the rule. From 540px wide only: on a narrower screen the chip
+   and the row's link would meet, and the chip keeps its place. */
+@media (min-width: 540px) and (max-width: 760px) and (max-height: 340px) and (orientation: landscape) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.horizon.pj-frame .lab-title {
+    margin-top: -41px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.horizon.pj-frame .lab-title > h2.pj-kicker {
+    margin-top: 29px;
+  }
+}
+/* There too (568 x 320), Context, Compare, Lineage and Workflow set their
+   two kicker parts on one line, as Origins does on taller phones held
+   sideways: each pair fits the width (412, 398, 396 and 336px of 518-536 at
+   568 x 320), and their second lines had rested at the transport's top
+   (220-262 against 259), faded or cut. A pair too wide for the screen
+   still wraps. Lineage's second part drops its stagger (an indent that
+   would read as a gap on one line). Absence keeps two lines (its fields
+   stand beside them), Scenario too (its pair is 700px wide). And the
+   chapters that scroll in full height (Lineage, Workflow, Scenario) fade
+   at their foot into the transport's top, 61px up at these sizes, over
+   12px (a focused control's ring, which Scenario keeps above 247px, stays
+   whole), where the tall-screen fade (128px to 64px from the foot, or 36px
+   for Scenario) left a kicker half faded and a sliced line of Scenario's
+   deck showing through the transport (253-272 against 259). */
+@media (max-width: 760px) and (max-height: 340px) and (orientation: landscape) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.context, .compare, .lineage, .workflow).pj-frame h2.pj-kicker > span[data-kinetic] {
+    display: inline-block;
+    vertical-align: top;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.context, .compare, .lineage, .workflow).pj-frame h2.pj-kicker > span[data-kinetic]:first-of-type {
+    margin-right: 0.26em;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.lineage.pj-frame h2.pj-kicker > span[data-kinetic] + span[data-kinetic] {
+    margin-left: 0;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.lineage, .workflow, .horizon)[data-pj-more="end"] {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 73px), transparent calc(100% - 61px));
+    mask-image: linear-gradient(180deg, #000 calc(100% - 73px), transparent calc(100% - 61px));
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.lineage, .workflow)[data-pj-more="both"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px), #000 calc(100% - 73px), transparent calc(100% - 61px));
+    mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px), #000 calc(100% - 73px), transparent calc(100% - 61px));
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.horizon[data-pj-more="both"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 36px, #000 calc(100% - 73px), transparent calc(100% - 61px));
+    mask-image: linear-gradient(180deg, transparent, #000 36px, #000 calc(100% - 73px), transparent calc(100% - 61px));
+  }
+  /* A control Tab reaches in Scenario scrolls clear of that fade and the
+     transport (Lineage and Workflow keep 112px already), not to the
+     chapter's foot under the transport. */
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.horizon {
+    scroll-padding-block-end: 81px;
+  }
+}
+/* Origins on a phone held sideways and taller than that (640-760 x 360-414):
+   the story stands the report columns on 70% of the height, and the title's
+   second line ("starts somewhere.") came down to that line, so the columns
+   could only shrink to a band printed across its letters (law 2). Its two
+   parts share one line wherever both fit the width (they are 528px of
+   690px at 740 x 360, 590px at 640 x 360), which gives the chart the room
+   the second line took; on a narrower screen the second part still wraps
+   under the first. Below about 340px tall (568 x 320) the title gives way
+   to the columns instead, as Origins decides. Other chapters keep their two
+   lines: their charts do not stand under the title. */
+@media (max-width: 760px) and (min-height: 341px) and (orientation: landscape) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.origins.pj-frame h2.pj-kicker > span[data-kinetic] {
+    display: inline-block;
+    vertical-align: top;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.origins.pj-frame h2.pj-kicker > span[data-kinetic]:first-of-type {
+    margin-right: 0.26em;
+  }
+}
 /* The hung number: "01" and a rule as tall as the kicker's capitals, in the
    hang lane beside the first line. */
 .pj-folio-n {

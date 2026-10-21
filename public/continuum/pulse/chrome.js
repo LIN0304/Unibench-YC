@@ -794,9 +794,16 @@
   // the first line needs more room than that and the folio's tagline is what
   // stands in the way, the tagline steps aside (as it does below 1280px), so
   // the line crosses whole instead of breaking.
+  // Set from a resize until the refit after it (below): the story's kinetic
+  // letters keep the old size's widths until it sizes them again, so a line
+  // measured then reads as long as it was at the old size. A kicker coming
+  // down from 1440 x 900 to 844 x 390 was put under the rule on that stale
+  // reading and back over it a few frames later (the title dropped 43 px
+  // and rose again). In between, the kicker keeps the place it has.
+  let resizing = false;
   function fitKicker(act) {
     const h2 = kickers.get(act), panel = panels[act];
-    if (!h2 || !panel) return;
+    if (!h2 || !panel || resizing) return;
     const size = `${innerWidth}x${innerHeight}|${document.fonts?.status || ""}`;
     if (roomed.get(act) === size) return;
     const eyebrow = $(".eyebrow", panel);
@@ -1014,14 +1021,35 @@
     settleTimer = setTimeout(settle, 400);
   }, { replay: true });
   on("motion", () => resolveHorizon());
-  window.addEventListener("resize", () => requestAnimationFrame(() => {
+  // The kicker is fitted once more after the story has sized its kinetic
+  // letters for the new size: it does that 80 ms after the last resize (its
+  // timer is set first, so it runs first), and until then each letter keeps
+  // its old width. Measured on the first frame alone, a line coming down
+  // from a wider screen (1440 x 900 to 844 x 390) still had its wide letters,
+  // did not fit, and the kicker stayed under the rule (data-pj-cross="off")
+  // until the next load, so Absence's split gave way under a title that had
+  // moved down. Origins and Absence lay out again 400 ms after a resize, so
+  // they read the kicker as it rests. Until then no fit is made at all
+  // (resizing, above), so the kicker changes its place once, to the right one.
+  let refitTimer = 0;
+  const refit = () => {
+    resizing = false;
     roomed.clear();
-    framePads();
-    placeIndicator();
     fitKicker(actOf());
-    fitInspect();
-    nameLegend();
-  }), { passive: true });
+    if (panels[actOf() + 1]?.style.opacity > 0) fitKicker(actOf() + 1);
+  };
+  window.addEventListener("resize", () => {
+    resizing = true;
+    requestAnimationFrame(() => {
+      roomed.clear();
+      framePads();
+      placeIndicator();
+      fitInspect();
+      nameLegend();
+    });
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(refit, 120);
+  }, { passive: true });
   document.fonts?.ready.then(() => {
     roomed.clear();
     placeIndicator();

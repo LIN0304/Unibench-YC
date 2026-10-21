@@ -1851,8 +1851,9 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   /* ...or, on a phone held sideways at a desktop width (844 × 390), where
      the fields fill the band down to the transport, one region under the
      kinds line holds the claim at the left and the filter over its note at
-     the right; what cannot rest whole waits whole below, and the region
-     scrolls (origins-absence.js places each part). */
+     the right; what cannot rest whole, or would rest on the fields' marks,
+     waits whole below the transport, and the region scrolls
+     (origins-absence.js places each part). */
   .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="low"] .pj-a-stack {
     display: block;
     position: absolute;

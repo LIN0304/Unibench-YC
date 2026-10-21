@@ -302,24 +302,100 @@
   // less: filtered out, or isolated away) does not widen it.
   // __PULSE_ON_MARKS__(x, y) asks about a point, (x0, y0, x1, y1) a box.
   let markBoxes = [];
+  // Absence's scrolling region over its fields. On a short screen at a
+  // desktop width (844 x 390, 926 x 428, 844 x 340, the studio) the field
+  // band (measureBands, below) fills the room from the kinds line down to
+  // the transport, or the part of it beside the claim, and what Absence
+  // cannot rest in sight (the filter and its note; the claim too, until
+  // Absence publishes where it rests it) waits whole below the transport,
+  // in Absence's own scrolling region over that band.
+  // Scrolled, by the reader or by Tab to the filter (focus scrolls it into
+  // view), the region brought that text up onto the fields' marks (law 2).
+  // While it is scrolled the fields give way: the act-2 marks, and the
+  // frame around them (H23), fade out with the disclosure token (at once
+  // where motion is off) and come back once the region is at its top
+  // again, as a page scrolled back up shows its chart again. Only what is
+  // drawn changes: the frame the modules read (getFrame) stays, so nothing
+  // placed from it moves, and a mark that is not drawn is never picked. A
+  // region that lies clear of the fields (a phone held sideways, where
+  // they stand beside the title) changes nothing.
+  let give = 0, giveTo = 0, giveRaf = 0, region = null, fieldKeep = 1;
+  let noGround = () => false; // set once the bands below are defined
+  const disclose = () => parseFloat(getComputedStyle(document.body).getPropertyValue("--motion-disclose")) || 200;
+  const giveWay = () => {
+    const stack = $(".panel.absence .pj-a-stack");
+    const reading = document.body.classList.contains("read-mode");
+    const scrolled = Boolean(stack?.hasAttribute("data-pj-scrolled")) && !reading;
+    // Where act 2 has no ground for its fields (bandMap's none, a story
+    // about 295 px tall), they give way over the whole chapter while it is
+    // the current one, and come back as the reader leaves it (the morph
+    // out starts from the fields).
+    const none = !reading && Number(app.getState().act) === 2 && noGround();
+    const box = none ? new DOMRect(0, 0, innerWidth, innerHeight) : scrolled ? stack.getBoundingClientRect() : null;
+    const was = region;
+    // (The last region is kept while the fields come back, so they fade in
+    // over the place they left.)
+    const to = box?.height > 0 ? 1 : 0;
+    if (to) region = box;
+    if (to === giveTo) {
+      if (to && (region.top !== was?.top || region.bottom !== was?.bottom)) window.dispatchEvent(new Event("scroll"));
+      return;
+    }
+    giveTo = to;
+    cancelAnimationFrame(giveRaf);
+    giveRaf = 0;
+    if (motionOff()) {
+      give = to;
+      window.dispatchEvent(new Event("scroll")); // the story redraws on its next frame
+      return;
+    }
+    const from = give, start = performance.now(), span = disclose();
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, now - start) / span);
+      give = from + (to - from) * (1 - (1 - t) ** 3);
+      window.dispatchEvent(new Event("scroll"));
+      giveRaf = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    giveRaf = requestAnimationFrame(step);
+  };
+  {
+    const absence = $(".panel.absence");
+    if (absence) new MutationObserver(giveWay).observe(absence, { attributes: true, subtree: true, attributeFilter: ["data-pj-scrolled"] });
+  }
+  window.addEventListener("resize", giveWay, { passive: true });
+  on("sync", giveWay);
   globalThis.__PULSE_MARKS_DRAWN__ = (points, s) => {
     const charts = s.act === 1 ? 1 : s.act === 2 ? 2 : 0;
+    fieldKeep = 1;
     if (!charts) {
       if (markBoxes.length) markBoxes = [];
       return;
     }
-    const boxes = Array.from({ length: charts }, () => ({ left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }));
-    for (const p of points) {
-      if (!(p.a > 0.04)) continue;
-      const b = boxes[charts === 2 && p.missing ? 1 : 0];
-      if (p.x - p.r < b.left) b.left = p.x - p.r;
-      if (p.x + p.r > b.right) b.right = p.x + p.r;
-      if (p.y - p.r < b.top) b.top = p.y - p.r;
-      if (p.y + p.r > b.bottom) b.bottom = p.y + p.r;
+    const measure = () => {
+      const boxes = Array.from({ length: charts }, () => ({ left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity }));
+      for (const p of points) {
+        if (!(p.a > 0.04)) continue;
+        const b = boxes[charts === 2 && p.missing ? 1 : 0];
+        if (p.x - p.r < b.left) b.left = p.x - p.r;
+        if (p.x + p.r > b.right) b.right = p.x + p.r;
+        if (p.y - p.r < b.top) b.top = p.y - p.r;
+        if (p.y + p.r > b.bottom) b.bottom = p.y + p.r;
+      }
+      return boxes
+        .filter((b) => b.right >= b.left)
+        .map((b) => ({ left: b.left - 4, right: b.right + 4, top: b.top - 4, bottom: b.bottom + 4 }));
+    };
+    // (A chapter with no ground for its fields starts giving way on its
+    // first frame, not at the next sync: under reduced motion they had stood
+    // across the words for about 0.4 s.)
+    if (charts === 2 && !giveTo && noGround()) giveWay();
+    markBoxes = measure();
+    const r = charts === 2 && give > 0 ? region : null;
+    if (r && markBoxes.some((b) => b.left <= r.right && b.right >= r.left && b.top <= r.bottom && b.bottom >= r.top)) {
+      fieldKeep = 1 - give;
+      for (const p of points) p.a *= fieldKeep;
+      markBoxes = measure();
     }
-    markBoxes = boxes
-      .filter((b) => b.right >= b.left)
-      .map((b) => ({ left: b.left - 4, right: b.right + 4, top: b.top - 4, bottom: b.bottom + 4 }));
   };
   globalThis.__PULSE_ON_MARKS__ = (x0, y0, x1 = x0, y1 = y0) =>
     markBoxes.length > 0 && !document.body.classList.contains("read-mode") &&
@@ -332,34 +408,54 @@
   on("anchors", measureQuiet);
   window.addEventListener("resize", measureQuiet, { passive: true });
   // Origins on phones (hook H18): the report columns stand below the
-  // chapter's deck paragraph, however many lines it takes at this size.
+  // chapter's heading, however many lines it takes at this size: below the
+  // deck paragraph, or, where Origins has let the deck give way (a phone
+  // held sideways: data-pj-o-deck-off), below the title, or, where the title
+  // has given way too (568 x 320: data-pj-o-kicker-off), below the folio
+  // row. A part that has given way is not shown, and the columns fitted
+  // under it stood about 8 px tall in an empty chapter. Those attributes
+  // follow where Origins' stack starts, never the columns' heights, so this
+  // reading cannot feed back into them.
   // Its foot is measured where it rests: every translation between it and
   // the panel is taken off (the handoff's travel, the deck's own rise), so
   // a reading taken mid-arrival equals one taken at rest, and the columns
   // stand where reduced motion puts them. It is read before the chapter is
   // ever drawn (once the modules have set their type, and again on a
   // resize or when the fonts arrive; the panel is laid out for that one
-  // reading if it is skipping rendering) and again whenever the chapter
-  // arrives or lays out. The story reads it (px, with an 8 px gap) on every
-  // frame it draws; a change is drawn at once.
+  // reading if it is skipping rendering), again whenever the chapter
+  // arrives or lays out, and when Origins changes what gives way. The story
+  // reads it (px, with an 8 px gap) on every frame it draws; a change is
+  // drawn at once.
   const risen = (style) => {
     let dy = style.transform === "none" ? 0 : new DOMMatrixReadOnly(style.transform).m42;
     const [, ty] = style.translate === "none" ? [] : style.translate.split(" ");
     if (ty?.endsWith("px")) dy += parseFloat(ty);
     return dy;
   };
-  const measureOrigins = () => {
-    const panel = $(".panel.origins");
-    const deck = panel && $(".section-heading > p", panel);
-    if (!deck || innerWidth > 760 || document.body.classList.contains("read-mode")) return;
+  // Runs read(panel) with the panel laid out, even while it skips rendering.
+  const laidOut = (panel, read) => {
     const skipped = !panel.classList.contains("active") && !panel.hasAttribute("data-pj-live");
     const was = panel.style.contentVisibility;
     if (skipped) panel.style.contentVisibility = "visible";
-    const box = deck.getBoundingClientRect();
-    let bottom = box.bottom;
-    for (let node = deck; node; node = node === panel ? null : node.parentElement) bottom -= risen(getComputedStyle(node));
-    if (skipped) panel.style.contentVisibility = was;
-    if (!box.height) return;
+    try { return read(); } finally { if (skipped) panel.style.contentVisibility = was; }
+  };
+  // The part of Origins' heading shown last above its columns on phones.
+  const originsHead = (panel) => panel.hasAttribute("data-pj-o-kicker-off") ? $(":scope > .eyebrow", panel)
+    : panel.hasAttribute("data-pj-o-deck-off") ? $(".section-heading h2", panel)
+    : $(".section-heading > p", panel);
+  const measureOrigins = () => {
+    const panel = $(".panel.origins");
+    if (!panel || innerWidth > 760 || document.body.classList.contains("read-mode")) return;
+    const part = originsHead(panel);
+    if (!part) return;
+    const bottom = laidOut(panel, () => {
+      const box = part.getBoundingClientRect();
+      if (!box.height) return null;
+      let y = box.bottom;
+      for (let node = part; node; node = node === panel ? null : node.parentElement) y -= risen(getComputedStyle(node));
+      return y;
+    });
+    if (bottom === null) return;
     const top = Math.round(bottom) + 8;
     if (top === globalThis.__PULSE_ORIGINS_TOP__) return;
     globalThis.__PULSE_ORIGINS_TOP__ = top;
@@ -396,29 +492,411 @@
     lane = next;
     window.dispatchEvent(new Event("scroll")); // the story redraws on its next frame
   };
+  // The same seam fits the two charts into the height they have (law 2:
+  // no mark under a letter; §1.7: a whole focus ring), where the story's
+  // own layout does not. The story stands act 1's columns on a baseline at
+  // 73% of the height and starts act 2's fields at 54%, whatever the
+  // height. On a short screen at a desktop width (844 x 340, the studio's
+  // 844 x 328, 780-926 x 360-428) that put the columns' tallest reports
+  // across the chapter's title and left 14-25 px under their baseline, so a
+  // focused report row in Origins' index showed only its middle; and up to
+  // about 500 px tall (900 x 500) it ran both of Absence's fields under the
+  // numerals, the split and the kinds line. There, and only where the
+  // story's own place fails, the band moves:
+  // - act 1 (the columns view): the baseline rises until the horizon (the
+  //   baseline + 3 px) stands 48 px above the transport, room for one whole
+  //   40 px row and its ring, and every column scales alike (as H18 does
+  //   on phones) so the tallest stays 4 px under the title's box;
+  // - act 2: both fields start 8 px under the foot of the numerals' block
+  //   (.coverage-labels, which ends with the kinds line) and scale alike to
+  //   end 8 px above the transport, so they keep one pitch and their areas
+  //   their counts (H11); where Absence rests its thesis in that room (its
+  //   published box, absenceRest below), they start under it or, where
+  //   that leaves them under 24 px (every height up to about 430), stand
+  //   beside it; and where even the kinds line leaves them under 12 px (a
+  //   story about 295 px tall), they keep the story's own place, lifted
+  //   clear of the transport.
+  // On a phone held sideways (below 760 px, wider than tall) the story maps
+  // act 2 lower and flatter (y' = 0.6y + 0.19h) and its fields stood across
+  // the chapter's title: there they stand beside the title instead
+  // (asideBand, below), in the story's own map (so the drawn fields land
+  // there).
+  // Each map is linear, applied to the layout before a frame is assembled,
+  // so the handoff morphs into it and getFrame() is the band's: the
+  // modules' labels, horizon and placements follow the drawn marks. Heights
+  // stay in proportion to each report's cells, down to 5% where a screen is
+  // shortest. The 1440 x 900, 1024 x 768 and every taller picture is the
+  // story's own, unchanged (its places already clear the text there).
+  // Measured where everything rests (the handoff's travel and any arrival
+  // under way taken off), never per frame.
+  let bands = { 1: null, 2: null };
+  const restFoot = (el, panel) => {
+    const box = el?.getBoundingClientRect();
+    if (!box?.height) return null;
+    let dy = risen(getComputedStyle(panel));
+    for (let node = el; node && node !== panel; node = node.parentElement)
+      if (rising(node)) dy += risen(getComputedStyle(node));
+    return box.bottom - dy;
+  };
+  // Act 2 on a phone held sideways (568-760 x 320-430). Nothing under the
+  // chapter's title can hold the fields there: Absence keeps its filter
+  // right under the title, or, where that would run into the transport,
+  // leads its scrolling region with it there, and the region's slot shows
+  // the numerals and the claim once it is scrolled. A band squeezed between
+  // the title and the transport stood 4-18 px tall, under that text once
+  // scrolled, and at 375-390 px tall it fell under the transport itself
+  // (667 x 375: fields at 320-323, transport at 314). Beside the title
+  // there is ground: from 24 px right of its longest line to the text edge,
+  // and from 12 px under the folio rule down to the title's last baseline
+  // (667 x 375: 325-640 x 176-265). The two fields stand there as the
+  // chapter's figure, both at one pitch (one map in x and one in y), so
+  // their areas keep their counts (H11). Absence places nothing of its own
+  // above the title's foot on a phone, and nothing from this band, so the
+  // reading cannot feed back into it. Where a screen leaves too little room
+  // beside the title, the fields stand under it (and under a filter that
+  // rests there whole), never past the transport; with no room there
+  // either, they keep the story's place.
+  const asideBand = (absence, floor, W, H) => {
+    const title = $(".absence-title", absence), folio = $(":scope > .eyebrow", absence);
+    const foot = restFoot(title, absence), rule = restFoot(folio, absence);
+    if (foot === null) return null;
+    // The title's longest line: its words, not its block box.
+    let right = -Infinity;
+    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const q of range.getClientRects()) if (q.width > 1 && q.right > right) right = q.right;
+    }
+    const panel = absence.getBoundingClientRect();
+    const end = panel.right - (parseFloat(getComputedStyle(absence).paddingRight) || 0);
+    if (rule !== null && Number.isFinite(right)) {
+      // (2 px inside the edge: a mark is drawn 2 px wide about its centre.)
+      const aside = { H, W, aside: true, left: right + 24, right: end - 2, top: rule + 12, bottom: foot - 4, drawn: W < 760 };
+      if (aside.right - aside.left >= 160 && aside.bottom - aside.top >= 36) return aside;
+    }
+    const filter = restFoot($(".filter-row", absence), absence);
+    const whole = filter !== null && filter <= floor;
+    const minTop = Math.max(foot, whole ? filter : -Infinity) + 8, maxBottom = floor - 8;
+    return maxBottom - minTop >= 12 ? { H, minTop, maxBottom, drawn: W < 760 } : null;
+  };
+  // Absence's thesis at rest (orchestrator's ruling, 21 Oct): on a short
+  // screen at a desktop width "Unknown is not zero. Not recorded is not a
+  // failure." rests in sight in Absence's low region, under the kinds line,
+  // and the fields take the room left. Absence alone knows what it rests
+  // there, so it publishes that box (__PULSE_ABSENCE_REST__(): viewport px
+  // at rest, { top, bottom, left, right }, or null where it does not use its
+  // low region). It is read from its own type and the numerals' block, never
+  // from where the fields are drawn, so this reading cannot feed back into
+  // it. Until Absence publishes it the band keeps the room under the kinds
+  // line, and the claim waits in Absence's scrolling region as before.
+  const absenceRest = () => {
+    let r = null;
+    try { r = globalThis.__PULSE_ABSENCE_REST__?.() ?? null; } catch { r = null; }
+    if (!r || ![r.top, r.bottom, r.left, r.right].every(Number.isFinite) || !(r.bottom > r.top)) return {};
+    return { restTop: r.top, restBottom: r.bottom, restLeft: r.left, restRight: r.right };
+  };
+  const measureBands = () => {
+    const next = { 1: null, 2: null };
+    const W = innerWidth, H = innerHeight;
+    const origins = $(".panel.origins"), absence = $(".panel.absence");
+    const floor = $(".transport")?.getBoundingClientRect().top;
+    if (!document.body.classList.contains("read-mode") && floor > 0 && origins && absence) {
+      if (W > 760) {
+        const title = laidOut(origins, () => restFoot($(".section-heading h2", origins), origins));
+        if (title !== null) next[1] = { H, maxBase: floor - 48 - 3, minTop: title + 4 };
+        const labels = laidOut(absence, () => restFoot($(".coverage-labels", absence), absence));
+        // The claim's two lines (its own line height, never its laid-out
+        // box, which follows the arrangement this band leads to).
+        const claim = $(".gap-footer > p", absence);
+        const lh = claim ? parseFloat(getComputedStyle(claim).lineHeight) || 0 : 0;
+        if (labels !== null) {
+          const panel = absence.getBoundingClientRect(), pad = getComputedStyle(absence);
+          next[2] = {
+            H, W, minTop: labels + 8, maxBottom: floor - 8, floor, claim: 2 * lh,
+            start: Math.max(panel.left + (parseFloat(pad.paddingLeft) || 0), lane), end: panel.right - (parseFloat(pad.paddingRight) || 0),
+            ...absenceRest(),
+          };
+        }
+      } else {
+        // Exactly 760 px wide the page takes its phone layout (max-width:
+        // 760px) while the story keeps its desktop places (it maps below
+        // 760 only): act 1's columns stood across the title (760 x 400) or
+        // the deck (760 x 1000), and act 2's fields across the title, its
+        // number and the filter. There the columns fit under the heading
+        // part shown last, as H18 fits them below 760, on a baseline that
+        // leaves the room under it a short desktop leaves, in the story's
+        // own (desktop) units.
+        if (W === 760) {
+          const head = laidOut(origins, () => restFoot(originsHead(origins), origins));
+          if (head !== null) next[1] = { H, maxBase: floor - 48 - 3, minTop: head + 8 };
+        }
+        if (W > H) next[2] = laidOut(absence, () => asideBand(absence, floor, W, H));
+      }
+    }
+    const key = (b) => (b ? Object.values(b).map((v) => (typeof v === "number" ? Math.round(v) : v)).join(",") : "");
+    if (key(next[1]) === key(bands[1]) && key(next[2]) === key(bands[2])) return;
+    bands = next;
+    giveWay();
+    window.dispatchEvent(new Event("scroll")); // the story redraws on its next frame
+  };
+  // One pass over a layout: its extent in y (px at the measured height)
+  // and in x (a fraction of the width), and the foot of its cells without
+  // a number (act 2's shorter field).
+  const extents = new WeakMap();
+  const extentOf = (layout, H) => {
+    let e = extents.get(layout);
+    if (!e) {
+      const obs = index.data.observations;
+      let y0 = Infinity, y1 = -Infinity, m1 = -Infinity, x0 = Infinity, x1 = -Infinity;
+      layout.forEach((p, i) => {
+        if (p.y < y0) y0 = p.y;
+        if (p.y > y1) y1 = p.y;
+        if (p.x < x0) x0 = p.x;
+        if (p.x > x1) x1 = p.x;
+        if (obs[i]?.value === null && p.y > m1) m1 = p.y;
+      });
+      extents.set(layout, (e = { y0, y1, m1, x0, x1 }));
+    }
+    return { y0: e.y0 * H, y1: e.y1 * H, m1: e.m1 * H, x0: e.x0, x1: e.x1 };
+  };
+  // The story's frame around act 2's two fields (H23) runs from 4.5% to 95%
+  // of the width, a little wider than their marks.
+  const FRAME_X0 = 0.045, FRAME_X1 = 0.95;
+  // The band's map for a layout, as y' = a + b·y in the layout's own
+  // (fractional) units (and, beside the title, x' = ax + bx·x too), or null
+  // where the story's own place clears.
+  const bandMap = (act, layout) => {
+    const band = bands[act];
+    if (!band || !layout?.length) return null;
+    const { H } = band;
+    const { y0, y1, m1, x0, x1 } = extentOf(layout, H);
+    if (!(y1 > y0)) return null;
+    // On a phone the story draws y as 0.6y + 0.19h: the band is placed in
+    // drawn px and turned back into the story's units.
+    const toDrawn = band.drawn ? (y) => 0.6 * y + 0.19 * H : (y) => y;
+    const fromDrawn = band.drawn ? (d) => (d - 0.19 * H) / 0.6 : (d) => d;
+    const d0 = toDrawn(y0), d1 = toDrawn(y1);
+    let t0, t1;
+    if (band.aside) {
+      // Beside the title: the fields' right end at the text edge and their
+      // top 12 px under the folio rule, each axis scaled alike for both
+      // fields (in y up to twice the story's own height, never more).
+      // The x map fits the story's frame around them (H23), not only their
+      // marks, so that frame ends at the text edge too (at 740 x 360 its
+      // corner had run 37 px past the last cell, past the edge).
+      const X0 = Math.min(x0, FRAME_X0), X1 = Math.max(x1, FRAME_X1);
+      if (!(X1 > X0)) return null;
+      const bx = Math.min(1, (band.right - band.left) / ((X1 - X0) * band.W));
+      const ky = Math.min(2, (band.bottom - band.top) / (d1 - d0));
+      (t0 = band.top), (t1 = band.top + (d1 - d0) * ky);
+      const u0 = fromDrawn(t0) / H, u1 = fromDrawn(t1) / H;
+      const b = (u1 - u0) / ((y1 - y0) / H);
+      return { a: u0 - (y0 / H) * b, b, ax: band.right / band.W - bx * X1, bx };
+    }
+    if (act === 1) {
+      // Never across the title: where the room under it holds less than
+      // the columns' least height (8 px) and the index's 48 px together (a
+      // story under about 300 px tall: the studio in an 844 x 340 window
+      // gives it 844 x 278), the index's room gives first, as its region
+      // scrolls, and the columns stand 8 px tall under the title's foot.
+      const base = Math.max(Math.min(d1, band.maxBase), Math.min(d1, band.minTop + 8));
+      const k = Math.min(1, Math.max(0.05, (base - band.minTop) / (d1 - d0)));
+      if (base === d1 && k === 1) return null;
+      (t1 = base), (t0 = base - (d1 - d0) * k);
+    } else {
+      // The story's own place, wherever it clears the text above and the
+      // transport below (800 x 600, 1024 x 768 and every taller size).
+      if (d0 >= band.minTop && d1 <= band.maxBottom) return null;
+      const top = Math.max(d0, band.minTop);
+      // Never past the transport, and never across the chapter's words.
+      // Where the room under the kinds line holds less than 12 px (a story
+      // about 295 px tall or less: the studio in an 844-1280 x 340 window
+      // gives it 844 x 278), a band started there was drawn wholly under the
+      // transport, and the story's own place lay across the title's second
+      // line, both numerals and their names and the kinds line (96 glyphs on
+      // marks at 844 x 278). There is no ground for the fields at all, so
+      // they keep the story's place in the frame the modules read (Absence
+      // lays its words out as it always has there) but give way where they
+      // are drawn (none: giveWay, above), as they do while Absence's region
+      // is scrolled over them, with their frame and no share line. The
+      // chapter keeps both counts in words (1,664 and 358, each named) and
+      // the kinds line, so nothing it says is lost; the fields come back on
+      // any taller screen.
+      if (band.maxBottom - top < 12) return { a: 0, b: 1, none: true };
+      let bottom = band.maxBottom;
+      // Where the room allows, the fields leave the chapter's claim its
+      // place beside them (§6.2): under the field of cells without a
+      // number (its foot is the band's share m), 20 px under it and 8 px
+      // above the transport, with the chapter's note under the numeric
+      // field (Absence keeps it 9 px clear of the marks and 10 px above the
+      // transport: the numeric field ends 54 px above it, a few px spare).
+      // That is how 900 x 500 reads, as every taller size does. Where it
+      // would leave the fields under 40 px (heights up to about 430), they
+      // take the whole room instead and the claim waits below, in
+      // Absence's own scrolling region.
+      const m = d1 > d0 && m1 > y0 ? (toDrawn(m1) - d0) / (d1 - d0) : 1;
+      let roomed = false;
+      if (band.claim && !band.drawn) {
+        const beside = Math.min((band.floor - 8 - 20 - 4 - band.claim - top) / m, band.floor - 54 - top);
+        if (beside >= 40) (bottom = Math.min(bottom, top + beside)), (roomed = true);
+      }
+      // Shorter (heights up to about 430), the parts Absence keeps in sight
+      // under the kinds line (its published box, above) come first: the
+      // fields start 8 px under them where that leaves them 24 px or more,
+      // and otherwise stand beside them, in the same low region, on the
+      // side with more room (200 px at least), both fields under one map in
+      // x and one in y, so their areas keep their counts (H11). Beside, they
+      // keep the whole height under the kinds line, the height they would
+      // have filling it (844 x 340: 19 px), so the thesis costs them width,
+      // never height, down to the 12 px least height used below. With
+      // neither, they fill the room under the kinds line and the claim
+      // waits below.
+      if (!roomed && Number.isFinite(band.restBottom)) {
+        const under = band.restBottom + 8;
+        if (band.maxBottom - under >= 24) {
+          const k = Math.min(1, (band.maxBottom - under) / (d1 - d0));
+          (t0 = under), (t1 = under + (d1 - d0) * k);
+          const u0 = fromDrawn(t0) / H, u1 = fromDrawn(t1) / H;
+          const b = (u1 - u0) / ((y1 - y0) / H);
+          return { a: u0 - (y0 / H) * b, b };
+        }
+        const X0 = Math.min(x0, FRAME_X0), X1 = Math.max(x1, FRAME_X1);
+        const right = { left: band.restRight + 24, right: band.end - 2 };
+        const left = { left: band.start + 2, right: band.restLeft - 24 };
+        const side = right.right - right.left >= left.right - left.left ? right : left;
+        if (side.right - side.left >= 200 && band.maxBottom - top >= 12 && X1 > X0) {
+          const bx = Math.min(1, (side.right - side.left) / ((X1 - X0) * band.W));
+          const k = Math.min(1, (band.maxBottom - top) / (d1 - d0));
+          (t0 = top), (t1 = top + (d1 - d0) * k);
+          const u0 = fromDrawn(t0) / H, u1 = fromDrawn(t1) / H;
+          const b = (u1 - u0) / ((y1 - y0) / H);
+          const ax = side === right ? side.right / band.W - bx * X1 : side.left / band.W - bx * X0;
+          return { a: u0 - (y0 / H) * b, b, ax, bx };
+        }
+      }
+      const k = Math.min(1, Math.max(0.05, (bottom - top) / (d1 - d0)));
+      if (top === d0 && k === 1) return null;
+      (t0 = top), (t1 = top + (d1 - d0) * k);
+    }
+    const u0 = fromDrawn(t0) / H, u1 = fromDrawn(t1) / H;
+    const b = (u1 - u0) / ((y1 - y0) / H);
+    return { a: u0 - (y0 / H) * b, b };
+  };
   const laned = new WeakMap();
-  const inLane = (layout, a) => {
+  const fit = (layout, a, map) => {
+    const key = `${a}|${map ? `${map.a},${map.b},${map.ax ?? ""},${map.bx ?? ""}` : ""}`;
     const kept = laned.get(layout);
-    if (kept?.a === a) return kept.out;
+    if (kept?.key === key) return kept.out;
     let x0 = Infinity, x1 = -Infinity;
     for (const p of layout) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; }
-    const k = x0 < a && x1 > a ? (x1 - a) / (x1 - x0) : 1;
-    const out = k === 1 ? layout : layout.map((p) => ({ ...p, x: x1 - (x1 - p.x) * k }));
-    laned.set(layout, { a, out });
+    const k = a && x0 < a && x1 > a ? (x1 - a) / (x1 - x0) : 1;
+    // A map in x (beside the title, on a phone: no rail there) replaces the
+    // lane's.
+    const fx = map?.bx !== undefined ? (x) => map.ax + map.bx * x : k === 1 ? (x) => x : (x) => x1 - (x1 - x) * k;
+    const out = k === 1 && !map ? layout : layout.map((p) => ({ ...p, x: fx(p.x), y: map ? map.a + map.b * p.y : p.y }));
+    laned.set(layout, { key, out });
     return out;
   };
+  let fieldLayout = null;
+  noGround = () => Boolean(fieldLayout && bandMap(2, fieldLayout)?.none);
   globalThis.__PULSE_LANES__ = (layouts, landscape) => {
-    if (!lane || !innerWidth || !layouts?.[2]) return layouts;
+    fieldLayout = layouts?.[2] || fieldLayout;
+    if ((!lane && !bands[1] && !bands[2]) || !innerWidth || !layouts?.[2]) return layouts;
     const a = lane / innerWidth;
     const out = [...layouts];
-    if (!landscape) out[1] = inLane(layouts[1], a);
-    out[2] = inLane(layouts[2], a);
+    if (!landscape) out[1] = fit(layouts[1], a, bandMap(1, layouts[1]));
+    const field = bandMap(2, layouts[2]);
+    out[2] = fit(layouts[2], a, field?.none ? null : field);
     return out;
   };
-  on("modules", () => queueMicrotask(measureLane));
-  on("motion", measureLane); // reading mode can take the rail away
-  window.addEventListener("resize", measureLane, { passive: true });
-  document.fonts?.ready.then(measureLane);
+  // Act 2's band for the story's frame around its two fields (hook H23):
+  // a story y (a fraction of the height) to where it is drawn, in px, so
+  // the frame follows the fields it frames; null where the fields stand in
+  // the story's own place (the frame is then the story's own).
+  // Its .missing is the foot of the field of cells without a number (a
+  // story y): the story's frame around that field ran down to the numeric
+  // field's foot, the height both fields once shared, and in a fitted band
+  // that is where Absence sets its claim, under the shorter field (900 x
+  // 500: the frame's corner crossed "Unknown"). There the frame closes on
+  // the field's own last row instead.
+  // Beside the title on a phone held sideways, .x maps a story x (a
+  // fraction of the width) to where it is drawn, in px, as the fields' x
+  // map does (null elsewhere: x is the story's own). .keep is how much of
+  // the fields is drawn while Absence's scrolled region gives way over
+  // them (1 at rest; 0 where they give way for want of ground, bandMap's
+  // none), so the frame goes with its fields.
+  globalThis.__PULSE_FIELD_BAND__ = () => {
+    const map = fieldLayout && bandMap(2, fieldLayout);
+    if (!map) return null;
+    const H = innerHeight, W = innerWidth;
+    const fy = bands[2]?.drawn ? (v) => 0.6 * (map.a + map.b * v) * H + 0.19 * H : (v) => (map.a + map.b * v) * H;
+    const m1 = extents.get(fieldLayout)?.m1;
+    fy.missing = Number.isFinite(m1) ? m1 : null;
+    fy.x = map.bx !== undefined ? (v) => (map.ax + map.bx * v) * W : null;
+    fy.keep = fieldKeep;
+    return fy;
+  };
+  on("modules", () => queueMicrotask(() => { measureLane(); measureBands(); }));
+  on("motion", () => { measureLane(); measureBands(); }); // reading mode can take the rail away
+  on("arrive", ({ act }) => { if (act === 1 || act === 2) measureBands(); });
+  // Reading mode on or off. Where motion is already off (the system
+  // setting, the dashboard switch, the story's menu), leaving reading mode
+  // changes no motion state and starts no arrival, so neither of those
+  // measured again: the bands stayed null and the fields went back across
+  // the numerals, the split and the kinds line until the next resize. The
+  // change is caught on the sync that applies it (before Absence lays the
+  // chapter out again from the drawn frame), and the parts are measured
+  // once more on the next frame and after the chrome's refit, as after a
+  // resize.
+  let readWas = document.body.classList.contains("read-mode"), bandTimer = 0;
+  on("sync", () => {
+    const read = document.body.classList.contains("read-mode");
+    if (read === readWas) return;
+    readWas = read;
+    const all = () => { measureLane(); measureOrigins(); measureBands(); giveWay(); };
+    all();
+    requestAnimationFrame(all);
+    clearTimeout(bandTimer);
+    bandTimer = setTimeout(all, 160);
+  });
+  // Once now, and again when the story has measured its kinetic letters
+  // (80 ms after the last resize) and the chrome has fitted its kickers
+  // (120 ms): a title that stops crossing the folio rule moves down.
+  window.addEventListener("resize", () => {
+    measureLane();
+    measureBands();
+    clearTimeout(bandTimer);
+    bandTimer = setTimeout(measureBands, 160);
+  }, { passive: true });
+  document.fonts?.ready.then(() => { measureLane(); measureBands(); });
+  // The story sizes each kinetic letter of a title to its glyph (a width in
+  // px) 80 ms after the last resize (later on a loaded machine), and until
+  // then every letter keeps the old size's width: Absence's title measured
+  // in between, on the way from 1440 x 900 down to 740 x 360, reached 471 px
+  // instead of 301, so the fields beside it began 170 px too far right, or
+  // found no room there and fell back to the story's place, and nothing
+  // measured them again. Whenever a letter of Absence's or Origins' title
+  // takes another width, both are measured again on the next frame.
+  if (typeof ResizeObserver === "function") {
+    let letterRaf = 0;
+    const lettered = new ResizeObserver(() => {
+      cancelAnimationFrame(letterRaf);
+      letterRaf = requestAnimationFrame(() => { measureOrigins(); measureBands(); });
+    });
+    on("modules", () => queueMicrotask(() => {
+      for (const letter of $$(".panel.absence .absence-title .kinetic-letter, .panel.origins .section-heading h2 .kinetic-letter")) lettered.observe(letter);
+    }));
+  }
+  // What Origins lets give way, and whether a kicker crosses the folio rule
+  // (chrome), move the parts these two measure.
+  {
+    const watched = [".panel.origins", ".panel.absence"].map((s) => $(s)).filter(Boolean);
+    const moved = new MutationObserver(() => { measureOrigins(); measureBands(); });
+    for (const panel of watched)
+      moved.observe(panel, { attributes: true, attributeFilter: ["data-pj-cross", "data-pj-o-deck-off", "data-pj-o-kicker-off", "data-pj-a-phone"] });
+  }
   // Choices. Amber marks a selection only once the reader has made it
   // (.cache/design/SPEC.md §0: no default cursor on load). A kind is chosen
   // when the reader activates one of its controls, when a trusted input is
