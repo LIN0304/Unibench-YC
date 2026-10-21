@@ -13,6 +13,9 @@
   /* Ink of the two shares: numeric is drawn, missing is outlined. */
   --pj-a-numeric: color-mix(in srgb, var(--text) 72%, transparent);
   --pj-a-missing: color-mix(in srgb, var(--text) 55%, transparent);
+  /* Ticks and rules that carry a position (a date, 0 / 1,664 / 2,022):
+     the neutral mark ink, 3:1 in both themes. */
+  --pj-tick-ink: color-mix(in srgb, var(--text) 55%, transparent);
 }
 
 /* ==========================================================================
@@ -49,6 +52,15 @@
   border-radius: var(--pj-radius-control, 10px);
   background: var(--surface-muted);
 }
+/* The thumb (the row's ::before) is placed from the pressed button's offsets,
+   so the row is always its own containing block: where it flows (reading
+   mode, the footer) a static row would hand both to an ancestor, and a row
+   moved without being resized would leave the thumb where it last measured
+   (the same trap 05-polish.css closes for the lens switch). The story's
+   placed rules (absolute, more specific) still win. */
+.pulse-enhanced .absence .filter-row.pj-seg {
+  position: relative;
+}
 .pulse-enhanced .origins .origin-modes.pj-seg::before,
 .pulse-enhanced .absence .filter-row.pj-seg::before {
   border-radius: 8px;
@@ -68,6 +80,22 @@
   color: var(--muted);
   font: 540 14px/1.2 var(--sans);
   letter-spacing: -0.005em;
+}
+/* Compact (short screens such as 800 x 600): the same 14 px words with
+   tighter sides, so the toggle fits the sky beside the tallest columns. */
+.pulse-enhanced #origins .origins[data-pj-o-compact] .origin-modes.pj-seg > button {
+  padding-inline: 7px;
+}
+/* Two rows (800 x 600, where no band of the chart's sky is wide enough for
+   both choices side by side): the same words one above the other, from the
+   start edge; the thumb slides between them. */
+.pulse-enhanced .origins .origin-modes.pj-seg[data-pj-o-form="rows"] {
+  display: grid;
+  grid-template-columns: max-content;
+}
+.pulse-enhanced #origins .origin-modes.pj-seg[data-pj-o-form="rows"] > button {
+  justify-content: flex-start;
+  text-align: start;
 }
 .pulse-enhanced .origins .origin-modes.pj-seg > button[aria-pressed="true"],
 .pulse-enhanced .origins .origin-modes.pj-seg > button[aria-pressed="true"]:hover,
@@ -130,6 +158,72 @@
   font: 540 13px/1.12 var(--code-font);
   font-variant-numeric: tabular-nums;
 }
+/* Compact labels (844 × 390: less room under the horizon than a label with
+   its count): [nn] alone on a 24 px target 3 px under the horizon, its
+   focus ring inset so the region's edge never cuts it. The count stays in
+   the label's accessible name (aria-label), the index and the plane. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides] .source-guides {
+  top: calc(var(--pj-o-base, 73.5%) + var(--pj-o-gtop, 3px));
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides] .source-guides > button {
+  min-height: 24px;
+  justify-content: center;
+  padding: 0;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides] .source-guides > button > b {
+  display: none;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides] .source-guides > button:focus-visible {
+  outline-offset: -2px;
+}
+/* Thin labels (844 × 340, the studio's 844 × 328): the room under the
+   horizon holds only the [nn] line. The words rest in it, at the target's
+   foot; the 24 px target reaches up over its own column's foot, where it is
+   drawn as nothing at all. The current report's rule stands on the horizon
+   and the focus ring frames the words alone, so neither is ever drawn on a
+   mark. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides="thin"] .source-guides > button {
+  justify-content: flex-end;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides="thin"] .source-guides > button > .pj-guide-n {
+  line-height: var(--pj-o-groom, 14px);
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides="thin"] .source-guides > button::before {
+  top: calc(100% - var(--pj-o-groom, 14px) - 1px);
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides="thin"] .source-guides > button:focus-visible {
+  outline: none;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides="thin"] .source-guides > button:focus-visible::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  height: var(--pj-o-groom, 14px);
+  border-radius: 2px;
+  /* (An outline, not a shadow: forced colours keep it.) */
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+/* Where the room is shorter than the words with a ring inside it (under
+   16 px: 812 × 330, the studio's 844 × 328) the ring would cut the
+   brackets. The focused label is filled in amber there instead (the ring's
+   own edge, the same colour, closes it), its words in the ink the
+   dashboard sets on amber. The label is its own stack, so the fill stays
+   under its words. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides="thin"][data-pj-o-gfill] .source-guides > button:focus-visible {
+  z-index: 4;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides="thin"][data-pj-o-gfill] .source-guides > button:focus-visible::after {
+  z-index: -1;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides="thin"][data-pj-o-gfill] .source-guides > button:focus-visible > .pj-guide-n {
+  color: var(--mp-on-accent);
+}
 /* A report with no cells shows no lone "0": "none imported" under its
    hollow slot. */
 .pulse-enhanced .origins .source-guides > button[data-pj-empty] > b {
@@ -188,6 +282,17 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   }
 }
 
+/* The columns' ground, kept free of the story's canvas labels (a quiet
+   zone: it draws nothing and takes no pointer). The landscape has its own. */
+.pulse-enhanced .origins .pj-o-quiet {
+  display: none;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins:not([data-pj-o-view="landscape"]) .pj-o-quiet {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+}
+
 /* A report with no captured cells: a hollow footprint standing on the
    horizon where its column would be. */
 .pulse-enhanced .origins .pj-empty-slots {
@@ -227,11 +332,13 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
 .pulse-enhanced.cinematic:not(.read-mode) .origins .pj-dateline[data-two-rows] {
   height: 37px;
 }
+/* The dateline's rule and ticks carry each report's place, so they are
+   drawn in the marks' neutral ink (3:1 in both themes), not the spine's. */
 .pulse-enhanced .origins .pj-dl-rule {
   position: absolute;
   top: 2px;
   height: 1px;
-  background: var(--ev-spine-strong);
+  background: var(--pj-tick-ink);
 }
 .pulse-enhanced .origins .pj-dl-tick {
   position: absolute;
@@ -239,14 +346,14 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   width: 1px;
   height: 5px;
   margin-left: -0.5px;
-  background: var(--ev-spine-strong);
+  background: var(--pj-tick-ink);
 }
 /* Slots that share one label are bracketed under the rule. */
 .pulse-enhanced .origins .pj-dl-span {
   position: absolute;
   top: 4px;
   height: 1px;
-  background: var(--ev-spine-strong);
+  background: var(--pj-tick-ink);
 }
 .pulse-enhanced .origins .pj-dl-date {
   position: absolute;
@@ -276,7 +383,7 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   position: absolute;
   top: 2px;
   height: 1px;
-  border-top: 1px dotted var(--ev-spine-strong);
+  border-top: 1px dotted var(--pj-tick-ink);
 }
 .pulse-enhanced .origins .pj-dl-undated::before {
   content: "≈ ";
@@ -300,24 +407,33 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   font: 400 13px/1.45 var(--sans);
   text-wrap: pretty;
 }
-.pulse-enhanced .origins .pj-origins-caption .pj-cap-short,
-.pulse-enhanced.cinematic:not(.read-mode) .origins:is([data-pj-o-cap="short"], [data-pj-o-cap="stack"]) .pj-origins-caption .pj-cap-long {
+.pulse-enhanced .origins .pj-origins-caption :is(.pj-cap-short, .pj-cap-full, .pj-cap-line),
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-origins-caption:is([data-pj-o-cap="short"], [data-pj-o-cap="stack"], [data-pj-o-cap="full"], [data-pj-o-cap="line"]) .pj-cap-long {
   display: none;
 }
-.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-cap="short"] .pj-origins-caption .pj-cap-short {
+/* One line: with "original" where it fits, without it on the shortest
+   phones. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-origins-caption[data-pj-o-cap="full"] .pj-cap-full,
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-origins-caption[data-pj-o-cap="line"] .pj-cap-line {
+  display: inline;
+}
+.pulse-enhanced .origins :is(.pj-cap-full, .pj-cap-line) > i {
+  font-style: normal;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-origins-caption[data-pj-o-cap="short"] .pj-cap-short {
   display: inline;
 }
 /* Stacked: the short caption's three parts, one per line, like a key. */
-.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-cap="stack"] .pj-origins-caption .pj-cap-short {
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-origins-caption[data-pj-o-cap="stack"] .pj-cap-short {
   display: block;
 }
-.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-cap="stack"] .pj-cap-short > span {
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-origins-caption[data-pj-o-cap="stack"] .pj-cap-short > span {
   display: block;
 }
-.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-cap="stack"] .pj-cap-short > span::first-letter {
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-origins-caption[data-pj-o-cap="stack"] .pj-cap-short > span::first-letter {
   text-transform: uppercase;
 }
-.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-cap="stack"] .pj-cap-short > i {
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-origins-caption[data-pj-o-cap="stack"] .pj-cap-short > i {
   display: none;
 }
 .pulse-enhanced .origins .pj-cap-short > i {
@@ -331,7 +447,7 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   z-index: 3;
 }
 /* At the top it is the chart's own head, beside (or under) the toggle. */
-.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-cap-at="top"] .pj-origins-caption {
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-origins-caption[data-pj-o-cap-at="top"] {
   left: var(--pj-o-cap-x, var(--pj-edge));
   right: auto;
   width: max-content;
@@ -394,7 +510,7 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   align-items: flex-start;
   gap: 4px;
 }
-.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-links="inline"] .section-baseline > div {
+.pulse-enhanced.cinematic:not(.read-mode) .origins .section-baseline[data-pj-o-links="inline"] > div {
   flex-direction: row;
   align-items: center;
   gap: 4px 20px;
@@ -407,12 +523,27 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   flex-direction: row;
   gap: 4px 20px;
 }
-/* A stacked toolbar (very short screens): the links follow the toggle. */
-.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-modes="stack"][data-pj-o-view="landscape"] .section-baseline {
-  top: var(--pj-o-land-links, 90%);
+/* Short desktops: the links share the plot's caption line, at the text edge. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-view="landscape"][data-pj-o-land-beside] .section-baseline {
+  top: var(--pj-o-land-ly, 90%);
+  left: var(--pj-o-land-lx, var(--pj-edge));
 }
-.pulse-enhanced .origins .pj-o-spacer {
+/* Where the plot leaves the links no ground and its foot meets the
+   transport (860 × 370), they give way in this view, never focused out of
+   sight; the columns view keeps them. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-view="landscape"][data-pj-o-land-links-off] .section-baseline {
   display: none;
+}
+/* Placed over the plot's sky, a link may stand on a rule (the folio row's,
+   844 × 340, or a grid line): the rule parts under its words, so it never
+   runs through their descenders (ground, cropped; the links stand clear of
+   every mark). By id, as the links' own rule is. */
+.pulse-enhanced.cinematic:not(.read-mode) #origins .origins[data-pj-o-view="landscape"][data-pj-o-land-beside] .section-baseline button {
+  background: var(--bg);
+}
+/* A stacked toolbar (very short screens): the links follow the toggle. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-modes="stack"][data-pj-o-view="landscape"]:not([data-pj-o-land-top]) .section-baseline {
+  top: var(--pj-o-land-links, 90%);
 }
 .pulse-enhanced .origins .pj-o-edge {
   position: absolute;
@@ -440,6 +571,8 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
    could move the row the reader asked for back out of sight. */
 .pulse-enhanced .origins .source-deck {
   scroll-snap-type: none;
+  /* A row reached with the keyboard rests clear of the edge fades (72 px). */
+  scroll-padding-inline: 76px;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
@@ -474,6 +607,12 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
 }
 .pulse-enhanced[data-pj-motion="on"] .origins .source-deck > .source-card {
   transition: border-color var(--motion-ack) var(--ease-standard);
+}
+/* Where the stack scrolls in a short region (800 x 600 leaves it 47 px), a
+   row's focus ring is drawn just inside its frame, so a row reached with
+   the keyboard shows its whole ring there too. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-scroll] .source-deck > .source-card:focus-visible {
+  outline-offset: -3px;
 }
 .pulse-enhanced .origins .source-deck > .source-card > span:not([data-pj-own]) {
   display: none;
@@ -534,9 +673,17 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   pointer-events: none;
   z-index: 2;
 }
+/* On phones the column labels are hidden, so the index's rule is the one
+   cursor of the reader's choice: amber once a report has been chosen, as the
+   label rule is from 761 px (one amber mark per choice either way). */
+@media (max-width: 760px) {
+  body[data-pj-chosen~="report"] .origins .pj-index-mark {
+    background: var(--accent);
+  }
+}
 
 /* ---- The report plane. ------------------------------------------------- */
-.pulse-enhanced .origins .pj-report-plane {
+.pulse-enhanced .origins :is(.pj-report-plane, .pj-plane-copy) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
@@ -548,33 +695,48 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   background: color-mix(in srgb, var(--bg) 80%, transparent);
   color: var(--text);
 }
+/* One height whichever report it shows (the tallest report's, measured),
+   with its head at the top, so a report change never moves its lines. */
 .pulse-enhanced.cinematic:not(.read-mode) .origins .pj-report-plane {
   position: absolute;
   top: var(--pj-o-plane, 86%);
   left: var(--pj-o-plane-x, var(--pj-edge));
   width: var(--pj-o-plane-w, 40vw);
-  min-height: 44px;
+  min-height: var(--pj-o-plane-h, 44px);
+  align-content: start;
   z-index: 4;
+}
+/* In the chart's sky the plane hugs its report: its place is measured for
+   the tallest report, so any report fits there, and nothing sits under it
+   that a changing height could uncover or cover. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-plane="sky"] .pj-report-plane {
+  min-height: 0;
 }
 .pulse-enhanced.cinematic:not(.read-mode) .origins:is([data-pj-o-plane="none"], [data-pj-o-view="landscape"]) .pj-report-plane,
 .pulse-enhanced.cinematic:not(.read-mode) .origins:not([data-pj-o-planelink]) .pj-plane-open,
 .pulse-enhanced.cinematic:not(.read-mode) .origins:not([data-pj-o-planemeta]) .pj-plane-meta {
   display: none;
 }
-/* The head line carries the ledger link at its end where the plane is
-   wide enough; otherwise the link takes a line of its own (or gives way). */
+/* Three lines: the head (number, name, total); the date and kind with the
+   ledger link at the line's end; the four kinds. The link or the date and
+   kind give way where the stack runs short (the second line goes when
+   both have). */
 .pulse-enhanced .origins .pj-plane-head {
+  grid-column: 1;
+  margin: 0;
+  font: 400 13px/1.35 var(--sans);
+}
+.pulse-enhanced .origins .pj-plane-sub {
   grid-column: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: space-between;
   gap: 2px 14px;
   margin: 0;
-  font: 400 13px/1.35 var(--sans);
 }
-.pulse-enhanced .origins .pj-plane-text {
-  flex: 1 1 auto;
-  min-width: 0;
+.pulse-enhanced.cinematic:not(.read-mode) .origins:not([data-pj-o-planelink]):not([data-pj-o-planemeta]) .pj-plane-sub {
+  display: none;
 }
 .pulse-enhanced .origins .pj-plane-head b {
   color: var(--text-strong);
@@ -634,7 +796,12 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
 }
 .pulse-enhanced .origins .pj-land-head-y {
   left: 0;
-  bottom: calc(100% + 10px);
+  /* (Set lower by a few px where the title's last line would otherwise
+     touch it, 812 × 375; origins-absence.js keeps it clear of the rings.) */
+  bottom: calc(100% + 10px - var(--pj-land-hy-dy, 0px));
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins .coverage-landscape[data-pj-land-hy-tight] .pj-land-head-y {
+  line-height: 12px;
 }
 .pulse-enhanced .origins .pj-land-head-x {
   right: 0;
@@ -671,16 +838,17 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   bottom: calc(100% + 8px);
   width: 1px;
   height: 6px;
-  background: var(--ev-spine-strong);
+  background: var(--pj-tick-ink);
 }
 /* The origin prints one "0" at its corner, clear of a ring standing on it
-   (a report with nothing captured sits at 0, 0). */
+   (a report with nothing captured sits at 0, 0): it stands left of that
+   ring's whole width, so the dashed ring never crosses its glyph. */
 .pulse-enhanced .origins .pj-land-tick[data-zero] {
   display: none;
 }
 .pulse-enhanced .origins .pj-land-origin {
   position: absolute;
-  left: -12px;
+  left: min(-12px, calc(var(--pj-o-ring-w, 24px) / -2 - 4px));
   top: calc(100% + 6px);
   translate: -100% 0;
   white-space: nowrap;
@@ -696,9 +864,9 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
 .pulse-enhanced .origins .pj-land-tick-y::before {
   width: calc(var(--pj-land-plot, 80vw));
 }
-/* Points. Each report's point is a ring drawn exactly where its cells
-   gather; the ring has no fill, so no mark is hidden, and it is ink, not a
-   target. The button is the report's number: a 26 px chip that
+/* Points. Each report's point is a ring drawn exactly around its cells
+   (an ellipse: the field spreads them wider than tall); the ring has no
+   fill, so no mark is hidden, and it is ink, not a target. The button is the report's number: a 26 px chip that
    origins-absence.js sets beside its ring, clear of every other chip, ring,
    tick and head, with a leader where the two part (two reports can share a
    point). The current report's ring is its plate: --text-strong, amber once
@@ -729,9 +897,9 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   left: calc(50% - var(--pj-lx, 0px));
   top: calc(50% - var(--pj-ly, -30px));
   box-sizing: border-box;
-  width: var(--pj-o-ring-d, 30px);
-  height: var(--pj-o-ring-d, 30px);
-  margin: calc(var(--pj-o-ring-d, 30px) / -2) 0 0 calc(var(--pj-o-ring-d, 30px) / -2);
+  width: var(--pj-o-ring-w, 30px);
+  height: var(--pj-o-ring-h, 30px);
+  margin: calc(var(--pj-o-ring-h, 30px) / -2) 0 0 calc(var(--pj-o-ring-w, 30px) / -2);
   border: 1px solid var(--pj-o-ring);
   border-radius: 50%;
   pointer-events: none;
@@ -784,6 +952,26 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   font: 500 13px/1.3 var(--sans);
   z-index: 8;
 }
+/* A plot too short for every number to find a clear place (844 × 390):
+   as on phones, the current report's number, and the one a point reached
+   with the keyboard prints in its own clear place; the other points are
+   their rings and take no touch (origins-absence.js). Names never print
+   across the cluster here. */
+/* (A report with no cells has no marks for the story's own picking to
+   find: its point keeps its touch, a 26 px target on its dashed ring at the
+   origin, so it can still be chosen there.) */
+/* (Reports sharing one ring, [01] and [05], show their numbers and take
+   their presses too, as does a point reached with the keyboard, whose
+   number stands in its own clear place.) */
+.pulse-enhanced .origins[data-pj-o-sparse] .landscape-point:not(.selected, [data-pj-empty], [data-pj-share], :focus-visible) {
+  pointer-events: none;
+}
+.pulse-enhanced .origins[data-pj-o-sparse] .landscape-point:not(.selected, :focus-visible, [data-pj-share]) > b {
+  visibility: hidden;
+}
+.pulse-enhanced .origins[data-pj-o-sparse] .landscape-point > span {
+  display: none !important;
+}
 .pulse-enhanced .origins .landscape-point.selected {
   z-index: 7;
   border: 0;
@@ -804,6 +992,86 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   border-top: 0;
   color: var(--muted);
   font: 400 13px/1.4 var(--sans);
+}
+/* The selected report's line hangs from a fixed place under the x head, so
+   a long name that wraps grows downward, never up into the head. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins .landscape-selected {
+  top: calc(100% + 43px);
+  bottom: auto;
+  /* Text only: its full-width box never takes a press meant for the links
+     that share its line on short screens. */
+  pointer-events: none;
+}
+/* A plot drawn close to the transport (844 × 390): the x head stands inside
+   the plot over the end of its own axis, and the selected report's line in
+   the band over the plot beside the y head (origins-absence.js checks both
+   clear every ring), so neither rests under the transport. */
+/* Its words part the gridline they stand on (the 10 line at 812 × 375 and
+   568 × 320) with a knockout in the page's own colour: ground over ground,
+   since it stands there only where it clears every ring, and above the
+   axis ticks. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins .coverage-landscape[data-pj-land-xin] .pj-land-head-x {
+  top: auto;
+  bottom: 6px;
+  right: 2px;
+  padding: 0 4px;
+  background: var(--bg);
+}
+/* The shortest screens at a desktop width (844 × 340, the studio's
+   844 × 328): the x axis's numbers hang tight under it, set solid, their
+   tick marks folded away, so they rest whole above the transport. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins .coverage-landscape[data-pj-land-xtight] :is(.pj-land-tick-x, .pj-land-origin) {
+  top: calc(100% + 1px);
+  line-height: 12px;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins .coverage-landscape[data-pj-land-xtight] .pj-land-tick-x::before {
+  display: none;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins .coverage-landscape[data-pj-land-selup] .landscape-selected {
+  top: auto;
+  bottom: calc(100% + var(--pj-land-sel-gap, 9px));
+  left: var(--pj-land-sel-x, 50%);
+  right: auto;
+  width: max-content;
+  padding-top: 0;
+  border-top: 0;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-sideways] .coverage-landscape[data-pj-land-selup] .landscape-selected {
+  line-height: 15px;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins .coverage-landscape[data-pj-land-seloff] .landscape-selected {
+  opacity: 0 !important;
+}
+/* Where the plot reaches the deck (short screens), the deck gives way to the
+   plot in this view (origins-absence.js measures both); it returns with the
+   columns. On a phone held sideways the deck gives way in the columns view
+   too, where it would run into the stack's region or under the transport,
+   and the title where not even the dateline's row fits under it (568 × 320).
+   Out of sight, not out of the accessibility tree: a screen reader still
+   reads the chapter's lead (an arrival's own fade cannot bring it back over
+   the plot). */
+/* (Its box takes no pointer either: the frame lets pointers through to
+   the folio except on a heading's own words, and a deck given way still
+   spans the column labels under it, 780 × 360.) */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-deck-off] .section-heading > p,
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-kicker-off] .section-heading h2 {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* The deck's plate (the legacy knockout behind every chapter's lead) hides
+   whatever is drawn under it. Where it reaches a report column or a ring
+   while the deck's words keep clear of them, the plate goes, so no column
+   ever looks shorter than its count (from 761 px the deck gives way
+   wherever its words would meet a column, 844 × 390 or 900 × 500). */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-deck-bare] .section-heading > p {
+  background: none;
+}
+/* They cross-fade only with the view switch, as the plot morphs in or out;
+   an arrival, a resize or a turn of the phone sets them at once, so no
+   heading is ever seen leaving (568 × 320). */
+.pulse-enhanced[data-pj-motion="on"].cinematic:not(.read-mode) .origins[data-pj-o-switch] .section-heading > p,
+.pulse-enhanced[data-pj-motion="on"].cinematic:not(.read-mode) .origins[data-pj-o-switch] .section-heading h2 {
+  transition: opacity var(--motion-disclose) var(--ease-standard);
 }
 
 /* ---- Arrival (§4.4): the scale and the chart's toolbar print (+120), the
@@ -836,26 +1104,131 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   animation: none;
 }
 
-/* ---- Room: where the stack under the horizon runs past the transport,
-   the chapter scrolls inside itself (short phones and short desktops); the
-   spacer lets the last row clear the bar, and the rows fade out just above
-   it instead of showing through it. The chart stays in register at rest. */
+/* ---- The stack under the dateline. -----------------------------------
+   The caption (when it is not at the top), the links, the plane, the index
+   and, on phones, the toggle hang in one stack. Its sheet has the panel's
+   own coordinates (its top is the region's top, negated), so the --pj-o-*
+   places are the same inside it. Where the stack runs past the transport,
+   only this region scrolls: it is clipped from the dateline (or, on very
+   short screens, from the column labels) down to the transport, so the
+   columns, their labels and the dateline never move and nothing in the
+   stack ever reaches a mark. In reading mode both wrappers step aside. */
+.pulse-enhanced .origins :is(.pj-o-stack, .pj-o-sheet) {
+  display: contents;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-o-stack {
+  display: block;
+  position: absolute;
+  top: var(--pj-o-st, 80%);
+  left: 0;
+  right: 0;
+  height: max(0px, calc(var(--pj-o-sb, 100%) - var(--pj-o-st, 80%)));
+  overflow: visible;
+  pointer-events: none;
+  z-index: 4;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-o-sheet {
+  display: block;
+  position: absolute;
+  top: calc(-1 * var(--pj-o-st, 0px));
+  left: 0;
+  width: 100%;
+  height: var(--pj-o-sh, 100%);
+  pointer-events: none;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-o-sheet > :not(.pj-dateline, .pj-plane-copies) {
+  pointer-events: auto;
+}
+/* The chapter is a scroller too while its stack scrolls, but one with
+   nothing to scroll (the stack holds its own overflow, and origins-absence.js
+   keeps it at its top): what the stack has below the fold is reachable, not
+   cut, and the chart never moves. */
 .pulse-enhanced.cinematic:not(.read-mode) .panel.origins[data-pj-o-scroll] {
   overflow: auto;
   overscroll-behavior: auto;
-  /* A row scrolled into view (keyboard focus, a link to it) comes to rest
-     above the transport, not under it. */
-  scroll-padding-bottom: var(--pj-o-clear, 88px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--pj-o-fade, 100vh) - 30px), transparent calc(var(--pj-o-fade, 100vh) - 2px));
-  mask-image: linear-gradient(to bottom, #000 calc(var(--pj-o-fade, 100vh) - 30px), transparent calc(var(--pj-o-fade, 100vh) - 2px));
 }
-.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-scroll] .pj-o-spacer {
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-scroll] .pj-o-stack {
+  overflow: auto;
+  overscroll-behavior: auto;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  /* A control scrolled into view (keyboard focus) rests with its ring in
+     sight, clear of the fades. (A share of a short region's own height:
+     a fixed 18 px left a 17 px region no room, and a control scrolled into
+     it came to rest under the transport.) */
+  scroll-padding-block: min(18px, 24%) min(8px, 10%);
+}
+/* A region with no control in it and nothing below its edge (the landscape
+   where its links give way, 844 × 390) rests as a stack that fits: it does
+   not scroll, so it is never an empty Tab stop of its own, and takes no
+   press (origins-absence.js decides, setStack: nothing in it runs past its
+   edge, so nothing is left to clip). */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-scroll] .pj-o-stack[data-pj-bare] {
+  overflow: visible;
+  pointer-events: none;
+}
+/* The region fades at the edge that still has more to show. At rest
+   (unscrolled) no part is sliced by it: a part that would run past the
+   transport waits whole below (data-pj-push), and the fade covers only the
+   ground under the last part resting whole (origins-absence.js measures
+   both). */
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-o-sheet > [data-pj-push] {
+  margin-top: var(--pj-push, 0px);
+}
+/* (A short region, 16-28 px on the shortest screens at a desktop width,
+   fades over a share of its own height, so what scrolls into it is never
+   wholly inside a fade.) */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-scroll] .pj-o-stack[data-pj-more-y="end"] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - min(var(--pj-o-fade, 12px), 18%)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - min(var(--pj-o-fade, 12px), 18%)), transparent);
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-scroll] .pj-o-stack[data-pj-more-y="start"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 min(16px, 22%));
+  mask-image: linear-gradient(to bottom, transparent, #000 min(16px, 22%));
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-scroll] .pj-o-stack[data-pj-more-y="both"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 min(16px, 22%), #000 calc(100% - min(12px, 18%)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 min(16px, 22%), #000 calc(100% - min(12px, 18%)), transparent);
+}
+/* Thin labels lead the stack (844 × 340, 780 × 360): its region starts at
+   their 24 px targets, which reach a few px up over their columns' feet.
+   At rest only those transparent targets stand there. Once the region
+   scrolls, that strip (--pj-o-mtop) neither paints nor takes a press, so
+   nothing that scrolls ever crosses the horizon onto a mark; the region is
+   too short to fade as well, so its edges simply clip on ground. */
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides="thin"][data-pj-o-scroll] .pj-o-stack[data-pj-more-y] {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-guides="thin"][data-pj-o-scroll] .pj-o-stack[data-pj-scrolled] {
+  clip-path: inset(var(--pj-o-mtop, 0px) 0 0 0);
+}
+/* Hidden copies of the plane, one per report, measured for its height. */
+.pulse-enhanced .origins .pj-plane-copies {
+  display: none;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .origins .pj-plane-copies {
   display: block;
   position: absolute;
+  top: 0;
   left: 0;
-  top: calc(var(--pj-o-end, 100%) + var(--pj-o-clear, 88px));
-  width: 1px;
-  height: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.pulse-enhanced .origins .pj-plane-copy {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* Measured for the plane's natural width: each line on one line. */
+.pulse-enhanced .origins .pj-plane-copies[data-pj-measure] .pj-plane-text {
+  display: inline-block;
+  white-space: nowrap;
+}
+.pulse-enhanced .origins .pj-plane-copies[data-pj-measure] .pj-plane-kinds {
+  width: max-content;
+  flex-wrap: nowrap;
 }
 
 /* ---- Phones (≤760): a static rule, [nn] on every other column, and the
@@ -869,6 +1242,14 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
     left: var(--pj-edge);
     right: auto;
     margin: 0;
+  }
+  /* Where the chart's sky has room (under the deck, beside the tallest
+     columns), the toggle rests there in the columns view, found without
+     scrolling; origins-absence.js measures the columns as they are drawn. */
+  .pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-modes="sky"]:not([data-pj-o-view="landscape"]) .origin-modes {
+    top: var(--pj-o-modes-y, 50%);
+    left: var(--pj-o-modes-x, var(--pj-edge));
+    z-index: 5;
   }
   .pulse-enhanced.cinematic:not(.read-mode) .origins .pj-dateline {
     top: var(--pj-o-dl, 72%);
@@ -884,6 +1265,12 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   .pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-view="landscape"] .origin-modes {
     top: var(--pj-o-land-foot, 88%);
   }
+  /* Where the plot's foot runs under the transport, the toggle takes the
+     kicker's band (the deck has given way there). */
+  .pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-view="landscape"][data-pj-o-land-top] .origin-modes {
+    top: var(--pj-o-modes-y, 30%);
+    left: var(--pj-o-modes-x, var(--pj-edge));
+  }
   .pulse-enhanced.cinematic:not(.read-mode) .origins[data-pj-o-view="landscape"] .section-baseline {
     top: var(--pj-o-land-links, calc(var(--pj-o-land-foot, 88%) + 50px));
   }
@@ -893,7 +1280,9 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
     display: flex !important;
     top: calc(var(--pj-o-land-deck, 100%) - 4px);
   }
-  .pulse-enhanced .origins .landscape-point {
+  /* The points take no touch here (the index chooses); one reached with
+     the keyboard takes the pointer at its number's own clear place. */
+  .pulse-enhanced .origins .landscape-point:not(:focus-visible) {
     pointer-events: none;
   }
   /* The y head runs up its axis; only the current point prints its number,
@@ -907,14 +1296,55 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   .pulse-enhanced .origins .pj-land-head-x {
     top: calc(100% + 24px);
   }
-  .pulse-enhanced .origins .landscape-point:not(.selected) > b {
+  /* A phone held sideways has the width for the head over the axis, and
+     not the height to run it up the axis (it would reach the masthead). */
+  .pulse-enhanced .origins[data-pj-o-sideways] .pj-land-head-y {
+    left: 0;
+    bottom: calc(100% + 10px - var(--pj-land-hy-dy, 0px));
+    writing-mode: horizontal-tb;
+    rotate: none;
+  }
+  .pulse-enhanced .origins .landscape-point:not(.selected, [data-pj-share]) > b {
     display: none;
   }
-  .pulse-enhanced .origins .landscape-selected {
-    bottom: -76px;
+  /* A point reached with the keyboard (points take no touch here) prints
+     its number in its own clear place (origins-absence.js), not its name
+     across the neighbouring rings: the name is heard in its accessible name
+     and read in the index under the plot. */
+  .pulse-enhanced .origins .landscape-point:focus > b {
+    display: block;
+  }
+  .pulse-enhanced .origins .landscape-point:is(:hover, :focus) > span {
+    display: none;
   }
   .pulse-enhanced.cinematic:not(.read-mode) .origins .source-deck {
     right: 0;
+  }
+  /* The index's edge fades are 24 px here (72 px would veil a fifth of
+     the list at each edge), and a row is never wider than the room between
+     them, so a row reached with the keyboard rests wholly in view, ring and
+     all; a long report name wraps rather than being cut. */
+  .pulse-enhanced .origins .source-deck {
+    scroll-padding-inline: 26px;
+  }
+  .pulse-enhanced .origins .source-deck[data-pj-more="end"] {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+  }
+  .pulse-enhanced .origins .source-deck[data-pj-more="start"] {
+    -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(270deg, #000 calc(100% - 24px), transparent);
+  }
+  .pulse-enhanced .origins .source-deck[data-pj-more="both"] {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .origins .source-deck > .source-card {
+    max-width: calc(100vw - 2 * var(--pj-edge) - 44px);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .origins .source-deck > .source-card > b {
+    white-space: normal;
+    text-wrap: balance;
   }
   .pulse-enhanced #origins .section-baseline button,
   .pulse-enhanced #origins .origin-modes.pj-seg > button,
@@ -1029,6 +1459,15 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
 .pulse-enhanced .absence .coverage-big.missing strong {
   color: var(--muted);
 }
+/* The numerals stand on the horizon, which is ground: a 2 px knockout in
+   the page's own colour (drawn under the glyphs) parts the rule where the
+   comma of 1,664 descends through it, so it never reads as a strike. */
+@media (min-width: 761px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .absence .coverage-big strong {
+    -webkit-text-stroke: 4px var(--bg);
+    paint-order: stroke fill;
+  }
+}
 .pulse-enhanced .absence .coverage-big:hover strong {
   color: var(--text-strong);
 }
@@ -1102,10 +1541,23 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   border: 0;
   background: var(--pj-a-missing);
 }
+/* The slashed kind at its minimum carries its own slash through the bar,
+   as its key mark does, so it never reads as the bar's end tick. */
+.pulse-enhanced .absence .pj-split-kind[data-min][data-state="not-applicable"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.5px;
+  height: 14px;
+  background: var(--pj-a-missing);
+  translate: -50% -50%;
+  rotate: 35deg;
+}
 /* The leader names a share too small to read in the bar. */
 .pulse-enhanced .absence .pj-split-leader {
   position: absolute;
-  bottom: calc(100% + 12px);
+  bottom: calc(100% + var(--pj-lead-gap, 12px));
   left: var(--at, 100%);
   translate: -100% 0;
   padding-right: 6px;
@@ -1119,11 +1571,13 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   position: absolute;
   right: -0.5px;
   top: 50%;
-  bottom: -12px;
+  bottom: calc(-1 * var(--pj-lead-gap, 12px));
   width: 1px;
-  background: var(--ev-spine-strong);
+  background: var(--pj-tick-ink);
 }
-.pulse-enhanced .absence .pj-split-leader[hidden] {
+/* (Where the title leaves it no room, it gives way: the kinds line names
+   the same kind.) */
+.pulse-enhanced .absence .pj-split-leader:is([hidden], [data-pj-off]) {
   display: none;
 }
 /* Ticks hang from the horizon: 0 · 1,664 · 2,022. */
@@ -1150,7 +1604,7 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   left: -0.5px;
   width: 1px;
   height: 4px;
-  background: var(--ev-spine-strong);
+  background: var(--pj-tick-ink);
 }
 .pulse-enhanced .absence .pj-split-tick[data-edge="split"],
 .pulse-enhanced .absence .pj-split-tick[data-edge="end"] {
@@ -1174,6 +1628,25 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
 .pulse-enhanced .absence .pj-split-key span:last-child {
   color: var(--muted);
 }
+/* The key's middle words (the whole, "of 2,022 original cells") show
+   wherever the split is wide enough to keep the key on one line, not only
+   from 1,101 px: the split itself is the container measured. */
+.pulse-enhanced .absence .coverage-labels .pj-split {
+  container: pj-split / inline-size;
+}
+@container pj-split (min-width: 330px) {
+  .pulse-enhanced .absence .pj-split-key em {
+    display: block;
+    white-space: nowrap;
+  }
+}
+/* The shortest screens at a desktop width (844 × 340, the studio's
+   844 × 328): where the split's bar would print on the title's second line
+   (the fields under it leave no room to step down), the split gives way, as
+   on phones. The numerals and the kinds line carry the same counts. */
+.pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-split-off] .coverage-labels .pj-split {
+  display: none;
+}
 /* The kinds line: the missing share by kind, in words and marks. */
 .pulse-enhanced .absence .pj-split-kinds {
   grid-column: 2;
@@ -1192,11 +1665,22 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
 .pulse-enhanced .absence .pj-kind-sep {
   color: var(--muted);
 }
-/* Where the line may wrap, the marks alone separate the kinds, so no dot
-   dangles at a line end (the words keep their separators for reading). */
-@media (max-width: 1100px) {
-  .pulse-enhanced .absence .pj-kind-sep {
-    font-size: 0;
+/* From 761 px the line stays one line, centred under the split even where
+   the split's column is narrower than it (tablets and short desktops): a
+   wrapped third line would reach the fields below. It spans at most the
+   text column (about 520 px against at least 640). */
+@media (min-width: 761px) {
+  .pulse-enhanced .absence .coverage-labels .pj-split-kinds {
+    justify-self: unsafe center;
+    width: max-content;
+    max-width: none;
+    margin-inline: 0;
+    flex-wrap: nowrap;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .pulse-enhanced .absence .coverage-labels .pj-split-kinds {
+    margin-top: 4px;
   }
 }
 .pulse-enhanced .absence .pj-numeral-probe {
@@ -1225,6 +1709,21 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   opacity: 0.4;
 }
 
+/* The fields' ground, kept free of the story's canvas legends (a quiet
+   zone: it draws nothing and takes no pointer). */
+.pulse-enhanced .absence .pj-a-quiet {
+  display: none;
+}
+.pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields] .pj-a-quiet {
+  display: block;
+  position: absolute;
+  left: var(--pj-qx, 0px);
+  top: var(--pj-qy, 0px);
+  width: var(--pj-qw, 0px);
+  height: var(--pj-qh, 0px);
+  pointer-events: none;
+}
+
 /* ---- Field labels at each canvas field's top-left. -------------------- */
 .pulse-enhanced .absence .pj-field-label {
   display: none;
@@ -1234,7 +1733,9 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   position: absolute;
   left: var(--pj-fx, 0px);
   top: var(--pj-fy, 0px);
-  translate: 0 calc(-100% - 8px);
+  /* 8 px above the field's first mark; closer (to 4 px) where the text
+     above leaves less room (origins-absence.js). */
+  translate: 0 calc(-100% - var(--pj-fgap, 8px));
   margin: 0;
   color: var(--text);
   font: 500 13px/1.3 var(--sans);
@@ -1243,6 +1744,9 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
 }
 .pulse-enhanced .absence .pj-field-label[data-pj-kind="missing"] {
   color: var(--muted);
+}
+.pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields] .pj-field-label[data-pj-off] {
+  display: none;
 }
 
 /* ---- The claim beside its evidence; the filter at the foot. ----------- */
@@ -1295,6 +1799,142 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
     top: var(--pj-a-group-y, 0px);
     margin: 0;
   }
+  /* Once placed, the lifted filter follows the title in the document, so
+     the keyboard reaches it before the numerals under it (its place on
+     screen); origins-absence.js carries its measured place over. */
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="top"] > .filter-row {
+    position: absolute;
+    left: var(--pj-a-lift-x, 0px);
+    top: var(--pj-a-lift-y, 0px);
+    margin: 0;
+    z-index: 4;
+  }
+  .pulse-enhanced[data-pj-motion="on"] .panel.absence[data-pj-arrive][data-pj-a-filter="top"] > .filter-row {
+    animation: mp-fade var(--motion-disclose) var(--ease-out) 160ms backwards;
+  }
+  /* ...or, where the numeric field runs almost to the transport (800 × 600),
+     the claim and a compact filter stand in one column right of that field,
+     and the note takes the strip under it. */
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="column"] .gap-footer > div {
+    position: static;
+    margin: 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="column"] .gap-footer .filter-row {
+    position: absolute;
+    left: var(--pj-a-group-x, 0px);
+    top: var(--pj-a-group-y, 0px);
+    width: max-content;
+    max-width: none;
+    margin: 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="column"] .gap-footer small {
+    position: absolute;
+    left: var(--pj-a-note-x, 0px);
+    top: var(--pj-a-note-y, 0px);
+    width: max-content;
+    max-width: var(--pj-a-note-w, 320px);
+    margin: 0;
+    text-align: left;
+  }
+  /* Compact: the same 14 px words with tighter sides, so the pill fits the
+     column beside the numeric field. */
+  .pulse-enhanced.cinematic:not(.read-mode) #absence .absence[data-pj-a-filter="column"] .filter-row.pj-seg {
+    gap: 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) #absence .absence[data-pj-a-filter="column"] .filter-row.pj-seg > button {
+    padding-inline: 5px;
+    white-space: nowrap;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) #absence .absence[data-pj-a-filter="column"][data-pj-a-tight] .filter-row.pj-seg > button {
+    padding-inline: 3px;
+  }
+  /* ...or, on a phone held sideways at a desktop width (844 × 390), where
+     the fields fill the band down to the transport, one region under the
+     kinds line holds the claim at the left and the filter over its note at
+     the right; what cannot rest whole waits whole below, and the region
+     scrolls (origins-absence.js places each part). */
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="low"] .pj-a-stack {
+    display: block;
+    position: absolute;
+    top: var(--pj-a-st, 80%);
+    left: 0;
+    right: 0;
+    height: max(0px, calc(var(--pj-a-sb, 100%) - var(--pj-a-st, 80%)));
+    overflow: visible;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="low"] .pj-a-sheet {
+    display: block;
+    position: absolute;
+    top: calc(-1 * var(--pj-a-st, 0px));
+    left: 0;
+    width: 100%;
+    height: var(--pj-a-sh, 100%);
+    pointer-events: none;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="low"] .pj-a-sheet > * {
+    pointer-events: auto;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="low"][data-pj-a-scroll] .pj-a-stack {
+    overflow: auto;
+    overscroll-behavior: auto;
+    pointer-events: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    scroll-padding-block: 8px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-filter="low"][data-pj-a-scroll] .pj-a-stack[data-pj-more-y="end"] {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--pj-a-fade, 12px)), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--pj-a-fade, 12px)), transparent);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-filter="low"][data-pj-a-scroll] .pj-a-stack[data-pj-more-y="start"] {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12px);
+    mask-image: linear-gradient(to bottom, transparent, #000 12px);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-filter="low"][data-pj-a-scroll] .pj-a-stack[data-pj-more-y="both"] {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="low"] .gap-footer {
+    display: block;
+    top: var(--pj-a-low-top, 70%);
+    bottom: auto;
+    left: var(--pj-edge);
+    right: var(--pj-edge-end);
+    height: 0;
+  }
+  /* (The deck's 1.5 leading would leave the claim's second line under the
+     transport at 844 × 390; at 1.3 both lines rest in sight beside the
+     filter.) */
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="low"] .gap-footer > p {
+    position: absolute;
+    left: 0;
+    top: var(--pj-a-low-c, 0px);
+    width: var(--pj-a-low-cw, 260px);
+    margin: 0;
+    line-height: 1.3;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="low"] .gap-footer > div {
+    position: static;
+    margin: 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="low"] .gap-footer .filter-row {
+    position: absolute;
+    right: 0;
+    top: var(--pj-a-low-f, 0px);
+    width: max-content;
+    margin: 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-filter="low"] .gap-footer small {
+    position: absolute;
+    right: 0;
+    top: var(--pj-a-low-n, 44px);
+    width: max-content;
+    max-width: var(--pj-a-low-nw, none);
+    margin: 0;
+    text-align: right;
+  }
 }
 .pulse-enhanced .absence .gap-footer > p {
   color: var(--text-strong);
@@ -1328,9 +1968,10 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   transform-origin: right;
 }
 
-/* ---- Phones: the numerals label their fields from above; under the
-   fields, the kinds line takes three lines, one per kind, then the claim
-   and the filter. What does not fit is reached by scrolling the chapter. */
+/* ---- Phones: the filter under the title; the numerals label their fields
+   from above (under them on short phones); under the fields, the kinds
+   line takes three lines, one per kind, then the claim and its note, in a
+   region that alone scrolls where it runs past the transport. */
 @media (max-width: 760px) {
   .pulse-enhanced .absence .coverage-labels {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1345,7 +1986,10 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   .pulse-enhanced .absence .coverage-big strong {
     font-size: min(15vw, var(--pj-type-numeral));
   }
+  /* Each caption spans its numeral's column, so the "358" caption ends
+     where its numeral ends (the legacy 110 px cap left it short). */
   .pulse-enhanced .absence .coverage-big > span {
+    max-width: none;
     margin-top: 6px;
     font-size: 13px;
   }
@@ -1358,46 +2002,137 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   .pulse-enhanced .absence .pj-kind-sep {
     display: none;
   }
+  /* The shortest phones (the scrolling arrangement): the numerals' captions
+     and the three kinds sit a little tighter, so the numerals and all three
+     kinds rest in sight above the transport. */
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-mode="scroll"] .coverage-big > span {
+    margin-top: 4px;
+    line-height: 1.2;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-mode="scroll"] .pj-split-kinds {
+    row-gap: 1px;
+    line-height: 1.25;
+  }
   .pulse-enhanced.cinematic:not(.read-mode) .absence .coverage-labels {
     top: var(--pj-a-top, 38%);
   }
-  /* Auto placement, so the containing block is the whole grid, not row 2. */
-  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields] .pj-split-kinds {
-    grid-column: auto;
-    grid-row: auto;
+  /* The filter rests under the title, above the fields, always in sight. */
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields] > .filter-row {
     position: absolute;
-    top: var(--pj-a-kinds, 100%);
+    top: var(--pj-a-filter, 34%);
+    left: var(--pj-edge);
+    margin: 0;
+    z-index: 4;
+  }
+  /* The region under the fields (see origins-absence.js): the kinds line,
+     the claim and its note, in the panel's own coordinates. */
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields] .pj-a-stack {
+    display: block;
+    position: absolute;
+    top: var(--pj-a-st, 80%);
     left: 0;
     right: 0;
+    height: max(0px, calc(var(--pj-a-sb, 100%) - var(--pj-a-st, 80%)));
+    overflow: visible;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields] .pj-a-sheet {
+    display: block;
+    position: absolute;
+    top: calc(-1 * var(--pj-a-st, 0px));
+    left: 0;
+    width: 100%;
+    height: var(--pj-a-sh, 100%);
+    pointer-events: none;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields] .pj-a-sheet > * {
+    pointer-events: auto;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.absence[data-pj-a-scroll] {
+    overflow: auto;
+    overscroll-behavior: auto;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-scroll] .pj-a-stack {
+    overflow: auto;
+    overscroll-behavior: auto;
+    pointer-events: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    scroll-padding-block: 16px 14px;
+  }
+  /* At rest no part is sliced by the region's edge (a part that would be
+     waits whole below), and the fade covers only the ground under the last
+     part resting whole (origins-absence.js measures it). */
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-scroll] .pj-a-stack[data-pj-more-y="end"] {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--pj-a-fade, 12px)), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--pj-a-fade, 12px)), transparent);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-mode="scroll"] .gap-footer > div {
+    position: relative;
+    top: var(--pj-a-note-push, 0px);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-scroll] .pj-a-stack[data-pj-more-y="start"] {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16px);
+    mask-image: linear-gradient(to bottom, transparent, #000 16px);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-scroll] .pj-a-stack[data-pj-more-y="both"] {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 12px), transparent);
+  }
+  /* Split (360 x 740): the claim rests above the fields, under the filter,
+     and its note under the kinds line below them. */
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-mode="split"] .gap-footer > div {
+    position: absolute;
+    top: var(--pj-a-note-dy, 100%);
+    left: 0;
+    right: 0;
+    margin: 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-mode="split"] .gap-footer small {
+    margin: 0;
+  }
+  /* A phone held sideways: the filter leads the region, under the title. */
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields] .pj-a-sheet > .filter-row {
+    position: absolute;
+    top: var(--pj-a-filter, 0px);
+    left: var(--pj-edge);
+    margin: 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields] .pj-a-sheet > .pj-split-kinds {
+    position: absolute;
+    top: var(--pj-a-kinds, 80%);
+    left: var(--pj-edge);
+    right: var(--pj-edge-end);
     margin: 0;
   }
   .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields] .gap-footer {
     top: var(--pj-a-foot, 70%);
     bottom: auto;
+    left: var(--pj-edge);
+    right: var(--pj-edge-end);
     border-top: 0;
     padding-top: 0;
+  }
+  /* Where the kinds leave a column beside them (375 x 667), the claim
+     stands there, level with the kinds; the note follows under both. */
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-claim="beside"] .gap-footer > p {
+    position: absolute;
+    left: var(--pj-a-claim-x, 0px);
+    top: var(--pj-a-claim-y, 0px);
+    width: var(--pj-a-claim-w, 160px);
+    margin: 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields][data-pj-a-claim="beside"] .gap-footer > div {
+    margin-top: 0;
   }
   .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-fields] .pj-field-label {
     display: none;
   }
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.absence[data-pj-a-scroll] {
-    overflow: auto;
-    overscroll-behavior: auto;
-    scroll-padding-bottom: var(--pj-a-clear, 88px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--pj-a-fade, 100vh) - 30px), transparent calc(var(--pj-a-fade, 100vh) - 2px));
-    mask-image: linear-gradient(to bottom, #000 calc(var(--pj-a-fade, 100vh) - 30px), transparent calc(var(--pj-a-fade, 100vh) - 2px));
-  }
-  .pulse-enhanced.cinematic:not(.read-mode) .absence[data-pj-a-scroll] .pj-a-spacer {
-    display: block;
-    position: absolute;
-    left: 0;
-    top: var(--pj-a-end, 100%);
-    width: 1px;
-    height: 1px;
-  }
 }
-.pulse-enhanced .absence .pj-a-spacer {
-  display: none;
+/* Everywhere but a phone's story the region's wrappers step aside. */
+.pulse-enhanced .absence :is(.pj-a-stack, .pj-a-sheet) {
+  display: contents;
 }
 
 /* ---- Reading mode. ----------------------------------------------------- */
