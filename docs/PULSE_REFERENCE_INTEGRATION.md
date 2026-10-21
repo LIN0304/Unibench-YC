@@ -33,8 +33,25 @@ scripts/
 public/continuum/
   reference.html                   Byte-identical baseline; never hand edit
   pulse.html                       Generated integrated journal; never hand edit
-  integration.js                   Dashboard links and session continuity
-  integration.css                  Scoped host/responsive corrections
+  integration.js                   Theme and motion mirrors, the module kit, the site layer
+                                   (dashboard links, session continuity) and the module loader
+  integration.css                  Manifest only: the @imports below, in cascade order
+  pulse/
+    00-08-*.css                    The previous integration.css cut at its banners; frozen
+    10-system.css                  Shared tokens (src/polish.css §1 and Pulse's type scale)
+    11-boot.css                    The readiness gate
+    evidence.css                   Byte copy of src/components/evidence/evidence.css
+    cohort.js                      src/lib/cohort.ts bundled as globalThis.__UB_COHORT__ (generated)
+    20-chrome.css   chrome.js      Masthead, rail, transport, dialogs, chapter frame, the horizon
+    21-field.css    field.js       Chapter 00
+    22-origins-absence.css  origins-absence.js     Chapters 01-02
+    23-context-compare.css  context-compare.js     Chapters 03-04
+    24-lineage-workflow.css lineage-workflow.js    Chapters 05-06
+    25-scenario-closing.css scenario-closing.js    Chapter 07 and the close
+    90-motion.css   motion.js      The motion system; loads last (CSS) and first (JS)
+  fonts/                           Inter and IBM Plex Mono (latin 400/500), with their licences
+scripts/
+  build-pulse-cohort.mjs           Writes pulse/cohort.js; --check compares it
 src/components/home/
   ContinuumFrame.tsx                Same-origin homepage/workspace wrapper
   PulseGuide.tsx                    Pulse studio's chapter guide, beside the story
@@ -42,6 +59,9 @@ src/lib/
   pulseGuide.ts                     The guide's notes, figures, actions, reading and workspaces
 tests/
   test_pulse_reference.py           Preservation and generation contracts
+  pulse-upgrade.test.ts             Tokens, copies, manifest, loader, readiness hooks, privacy
+  e2e/pulse-upgrade.spec.ts         The upgrade's browser contract (T0-T21)
+  e2e/pulse-audits.ts               The shared layout and amber audits
 ```
 
 Regenerate with:
@@ -50,6 +70,8 @@ Regenerate with:
 python3 scripts/build-pulse-reference.py
 python3 scripts/build-pulse-reference.py --check
 python3 -m unittest discover -s tests -p 'test_pulse_reference.py' -v
+node scripts/build-pulse-cohort.mjs --check    # pulse/cohort.js still matches src/lib/cohort.ts
+npx vitest run tests/pulse-upgrade.test.ts     # tokens, copies, manifest, loader, readiness hooks
 ```
 
 `--check` is read-only and compares exact expected bytes. It fails on missing or changed artifacts without creating or rewriting them. The generator verifies the recovered HTML's SHA-256 before processing. It imports `scripts/pulse-session-hooks.py` when present and calls its `transform(html)` function; integration anchors fail closed when the original code changes. External integration files are never overwritten by generation. NPM's Pulse generation hooks keep regular development and production builds in sync.
@@ -126,6 +148,81 @@ python3 -m unittest discover -s tests -p 'test_pulse_reference.py' -v
    - *Scenario.* When the assumptions change, each figure rolls from its old value to its new one, carrying on through the studio's own redraws, and the allocation diagram's paths run for three short cycles.
 
    Absence's split bar is also a new figure: 82% numeric, 18% nonnumeric, of 2,022 original cells. It is computed from the two counts on the page and dims the share the filter or the pointer sets aside. `tests/e2e/pulse-motion.spec.ts` checks the arrival, steady redraws and lock-on in Context, the glide in Compare, the workflow track, a failed gate that shakes once and not again, the scenario roll, the split bar, and that nothing moves without motion. All seven cases fail on the previous layer. Six fail because the motion is missing. The no-motion case fails there only because the workflow run state it waits for is new; it also fails on its own terms when the chapter sweep loses its motion gate.
+
+17. **The upgrade layer (October 2026).** Every element and motion of the story was rebuilt on the dashboard's language. `docs/DESIGN.md` ("Frontier Pulse") describes the result; this item describes how the files are put together. The reference is still untouched: everything enters through the checked hooks below and through files under `public/continuum/pulse/`. This retires item 16's amber reading edge (`pj-read`): the horizon's glide and the kicker's wipe replace it.
+
+   **The manifest and its partials.** `integration.css` holds nothing but comments and `@import`s. Their order is the cascade, and `@layer` is never used, because the reference's unlayered rules would beat every layered one.
+   - **Partials 00–08** are the previous `integration.css`, cut verbatim at its nine banners by a script that checked brace depth at every cut. They are frozen: a module overrides them from its own file, which loads later.
+   - **10–11 and the copies.** `10-system.css` holds the shared tokens and `11-boot.css` the readiness gate. `evidence.css` is a byte copy of the dashboard's evidence primitives. `cohort.js` is the dashboard's cohort code, bundled.
+   - **20–25** are one file per area, each with one owner.
+   - **90** is the motion system. It holds the reduced-motion gate as four separate selectors: `body[data-pj-motion="off"] *`, `*::before`, `*::after` and `*::backdrop`. Chromium drops a pseudo-element inside `:is()` silently, so none is ever written there.
+
+   **The kit.** `integration.js` builds `globalThis.__PULSE_KIT__` after its first part and freezes it before any module runs. It is the one seam between the core and the modules: they read the story through it and subscribe to it, and never add body-wide observers, window scroll listeners or rAF loops of their own.
+   - **Events** (`kit.on(type, fn, { replay })`): `sync` (every scheduled frame), `arrive` (`{ act, panel, first, pace }`, when a chapter's arrival starts), `lift` (the story is shown), `modules` (the page is complete), `theme`, `motion` (`data-pj-motion` changed, from any of the four sources, announced once), `chosen` (the reader chose a kind) and `anchors` (a chapter's anchor changed, or its arrival has ended).
+   - **Reading the story:** `kit.watch(selector, fn)` (one mutation observer for every module; nodes a module marks with `kit.own(el)` never retrigger it), `current()`, `reduced()`, `motionOff()`, `chosen(kind)`, `ordinal(sourceId)` (the `[nn]` used everywhere), `fmtDate(iso)` ("1 Jun 2026" or "Undated"), `registry`, `inWorkspace`, `hosted`, `token(name)` (read on `body`) and `cohort()`.
+   - **Placing things:** `anchor(act, resolve)` (the evidence horizon), `surface(el)` (a text surface over the field never picks a canvas mark), `quietAt` and `measureQuiet` (canvas labels skip `[data-pj-quiet]` blocks), and `ink(next)` (canvas ink through `__PULSE_INK_SET__`).
+   - **Added by the core:** `route`, `icon` with its `ICON` table, the `PROVIDER` table, `providerColor`, `providerMark`, `modelOf`, `arriveFirst`, `entryAct` and `remeasure`, through `provide()`. `remeasure('#comparison-chart')` reads Compare's row places again after a module has given the rows another height (the tall-screen rows), so the next new order glides from where they stand; nothing is drawn and a glide under way runs on.
+
+   **Module rules.**
+   - A module initialises from the current state, then subscribes (`arrive` with `replay`). Its handlers are idempotent.
+   - It gates all motion: CSS under `body[data-pj-motion="on"]`, and JavaScript after `kit.motionOff()`, finishing on `kit.on("motion")`. No infinite WAAPI animation.
+   - It writes selection amber only under `body[data-pj-chosen~="<kind>"]`, for the kinds `cell`, `report`, `release` and `bin`.
+
+   **The loader and the readiness moment.** The last part of `integration.js` sets `data-pj-modules="loading"`. It then appends the eight modules in order (`cohort`, `motion`, `chrome`, `field`, `origins-absence`, `context-compare`, `lineage-workflow`, `scenario-closing`) with `async = false`, so they run in that order and hold the load event. When the last one has run, it records `__PULSE_MODULES_RAN__`. Its load handler then makes the page complete, all in one task:
+   1. `data-pj-modules="ready"`;
+   2. `.pulse-in-workspace` (studio);
+   3. the gate lifted (`pj-pending` removed);
+   4. `data-ready="true"`;
+   5. `unibench:pulse-ready` sent to the host;
+   6. `modules` emitted;
+   7. the kinetic letters measured again (H17).
+
+   Every existing spec waits for one of these signals, so each now measures the finished page. `tests/pulse-upgrade.test.ts` checks that the ready signals are raised nowhere else.
+
+   The lift follows. Standalone, it comes at the end of the load task, once every module has answered `modules`. On `/` and in the studio it waits for the host's `unibench:intro-lift`, or lifts on its own 500ms after the load task has ended (`pulse/motion.js`); `integration.js` lifts the page itself 1.5s after that same moment if the motion module never does. Both waits count from the end of the load task, the microtask after the load listener, where `data-pj-modules="ready"` first becomes observable, so a long load task never uses up the host's time.
+
+   **Waking a panel.** A panel nobody can see skips its rendering (`content-visibility: hidden` in `90-motion.css`) and keeps the style it last had. First in each sync, `integration.js` (`wakePanels`) styles a panel being shown once as it now is, with its descendants' transitions held by `.pulse-enhanced:not(.read-mode) .panel:not([data-pj-awake]) *` (and its `::before` and `::after`), and then marks it `data-pj-awake`. A change made while it slept (a theme, a module's class) is therefore taken up at once, never transitioned in front of the reader; the panel's own motions run once it is awake.
+
+   **The checked hooks** (`scripts/pulse-session-hooks.py`; each anchor must match exactly once, or generation fails). S1–S7 change nothing until a module opts in. S8–S9 are the readiness hooks.
+
+   | Hook | What it does |
+   | --- | --- |
+   | S1 | Both pick-exclusion lists gain `.pj-surface`, so a module's text over the field never selects a mark |
+   | S2 | Per-cell ink (`markFor`), hollow missing cells (`hollow`), their ink (`missingFor`) and a mark's alpha (`alphaFor`, applied to missing cells only when `missingFor` is given) |
+   | S3 | The selection's crosshair takes `__PULSE_INK__().cursor`, set only after the reader chooses a cell. Until then the story's default cell has no crosshair where any part of it (its arms reach 13px) would meet a quiet zone, where it would read as one more mark in a list; its own mark still draws |
+   | S4 | A canvas label is not drawn under the active chapter's quiet zones, nor across the field's marks where they stand as the chapter's chart (`__PULSE_ON_MARKS__`, H22). It is tested over its whole drawn box in its own font and alignment, sampled every 16px or less along its middle and the top and foot of its letters, so a label anchored just outside a zone never prints across it. A label is also not drawn across one the same frame has already drawn (the first drawn keeps its place), nor where the canvas edge would crop it. A label that goes with another (a provider's cell count under its name, a benchmark label's number and leader rule) is drawn only with it. |
+   | S5 | With `__PULSE_MORPH__` on, the Origins view switch morphs, and a scroll keeps a running morph: its start frame and clock stay, and only its live target moves |
+   | S6 | The handoff's travel reads `__PULSE_TRAVEL__` (16px, the dashboard's page raise; the reference used 70) |
+   | S7 | `__CONTINUUM__.morphFrom(frame, by)` starts the field's morph from a module's frame |
+   | S8 | A successful start is recorded as `data-pj-init="true"`. `data-ready` now waits for load; the degraded path (`data-ready="degraded"`) is unchanged |
+   | S9 | The early script, right after `<body>`. It adds the final body classes and `pj-pending`, keeps `__PULSE_ENTRY__`, and mirrors the dashboard's Reduce motion switch. It lifts the gate one task after load if the loader did not. Its 4s fail-safe waits while the modules load: until 12s after navigation, or 8s after this script ran if that is later (a document that itself arrives late keeps its whole wait), and at most one second after the last module ran |
+   | H1 | Extends S9 when motion is allowed: `pj-boot` holds the story and the field (not the chrome) for the landing, and `data-pj-moved` notes a reader who acts while the page is held |
+   | H1b | A seeded morph is the frame the story reports at once. With `by`, it starts on the first frame drawn and still ends on time, so the landing's first painted field is the marks leaving the numeral |
+   | H11 | Absence's two fields share one pitch, so each field's area is its count |
+   | H12 | The no-script index is written from the snapshot: 18 reports and 2,022 cells |
+   | H13 | The one morph verb takes 600ms (it was 850) on the clock it started with. Each frame reads that clock once, when its draw begins (`drawAt`), so a busy frame never takes a bigger step than its own share of the time |
+   | H14 | With motion off, the pointer's easing stops too, so a page at rest asks for no frames |
+   | H15 | A kinetic heading is named from its lines, not from text the gate still hides |
+   | H16 | The pointer's easing runs on time, not frames |
+   | H17 | The kinetic letters are measured again in the load task, after every module has set its type |
+   | H18 | Origins on phones: the report columns keep their baseline at 70.2% of the height and scale so that the tallest stays below the heading part shown last: the deck; the title, where Origins lets the deck give way (a phone held sideways, `.panel.origins[data-pj-o-deck-off]`); or the folio row, where the title gives way too (568×320, `[data-pj-o-kicker-off]`). That part's foot, measured with every translation removed and with an 8px gap, is read from `__PULSE_ORIGINS_TOP__` (px; 396 when unmeasured); a change is drawn at once. Those attributes follow where Origins' stack starts, never the columns' heights, so the reading cannot feed back into them |
+   | H19 | With `__PULSE_STILL_TYPE__`, a chapter's headline is complete at once instead of typed over 900ms |
+   | H20 | `__PULSE_ENTRY_ACT__` records the chapter the story opens at (`kit.entryAct`), so a chapter change before the lift, however early, counts as the reader moving first: no landing plays, and the chapter changed to arrives at the lift, once and at full pace (`integration.js` holds it as the first arrival), never behind the gate |
+   | H21 | From 761px, Origins' columns and Absence's fields are laid out right of the chapter rail (`__PULSE_LANES__`); `getFrame()` returns the lane's layout. The same seam fits both charts into the height they have where the story's own place would set them across the chapter's words, one linear map per layout, measured where everything rests (never per frame). Act 1 (the columns view, not the landscape): the baseline rises until the horizon stands 48px above the transport and every column scales alike, so the tallest stays 4px under the title; where even that leaves no room (a story under about 300px tall) the columns stand 8px tall under the title and the index's region scrolls. Act 2: both fields start 8px under the kinds line (`.coverage-labels`) and end 8px above the transport at one pitch (H11); where there is room (900×500) they end higher and leave the claim its place under the shorter field; where Absence publishes the box it rests its claim in (`__PULSE_ABSENCE_REST__`, below) they start under it or stand beside it. Exactly 760px wide (the page's phone layout, the story's desktop places) act 1 fits under the heading part shown last, as H18 does. On any screen up to 760px wide that is wider than tall (a phone held sideways, or 760px wide), act 2 stands beside the title, from 24px right of its longest line to the text edge and from 12px under the folio rule to its last line (one map in x and one in y for both fields), or under the title where that room is narrower than 160px or shorter than 36px, never past the transport. Where the kinds line leaves act 2 under 12px (a story about 295px tall) the map is `none`: the fields keep the story's place in the frame the modules read and give way where they are drawn (H22). 1440×900, 1024×768, 800×600 and every taller picture pass through unchanged |
+   | H22 | The field's marks as a chart (law 2). Each frame the field draws is handed to `integration.js` (`__PULSE_MARKS_DRAWN__`), which keeps the box each chart fills, 4px wide of its outermost readable marks: Origins' report columns or its landscape on 01, Absence's two fields on 02. `__PULSE_ON_MARKS__(x, y)` or `(x0, y0, x1, y1)` asks whether a point or a box meets one (never in reading mode). S4's labels are not drawn inside them, and the act-1 coverage lattice, a second chart, is drawn whole or not at all, never across a column: a lattice glyph left out would read as a gap, and a gap there means "uncaptured". Layers says so in the lattice's own row: "Not drawn in this story: Origins’ report columns and coverage landscape fill the band it needs." Unlike a quiet zone, Quiet labels does not lift it. While Absence's scrolling region (`.pj-a-stack[data-pj-scrolled]`) lies over act 2's fitted fields, or where act 2 has no ground at all (H21's `none`, while the chapter is current), the same seam lowers the fields' drawn alpha to nothing over `--motion-disclose` (at once with motion off) and brings it back when the region is at its top again or the reader leaves the chapter; only what is drawn changes, so `getFrame()` stays and a mark not drawn is never picked |
+   | H23 | Absence's frame and share line follow the fields (law 2). Where H21 has fitted the fields, `__PULSE_FIELD_BAND__()` returns a map from a story y to its drawn px (null where the fields stand in the story's own place), and the story's corner brackets follow it; the bracket of the field of cells without a number closes on that field's own foot (`.missing`, a story y, or null), so at 900×500 it stays clear of "Unknown" in the claim under it. Where the fields stand beside the title or beside the claim, `.x` maps a story x to px (null elsewhere) and fits the brackets, not only the marks, to the room. `.keep` is how much of the fields is drawn (1 at rest, lower while H22 makes them give way, 0 where there is no ground), and the brackets fade with it. The share line under the fields is drawn only where they keep the story's own place at a desktop width (wider than 760px); in a fitted band it fell on the marks or the claim, and on phones under the claim (390×844) or across a count (320×640). The DOM split carries the same shares in words on desktops, and the two counts carry them on phones |
+
+   **What the tests read.**
+   - **Body attributes:** `data-pj-init`, `data-pj-modules`, `data-ready`, `pj-pending`, `pj-boot`, `data-pj-lifted` (the lift's time in ms since the time origin, restated at the end of the lift task), `data-pj-landing`, `data-pj-moved`, `data-pj-motion`, `data-pj-type`, `data-pj-chosen` and `data-pj-morph`.
+   - **Panel attributes:** `data-pj-pace`, `data-pj-live` and `data-pj-awake`.
+   - **In-page APIs:** `__CONTINUUM__.getFrame()`, read right after the story's own draw, and `morphFrom`.
+   - **Seams for the short and sideways screens** (edge-viewport). `integration.js` publishes `__PULSE_ORIGINS_TOP__` (H18), `__PULSE_LANES__` (H21) and `__PULSE_FIELD_BAND__` (H23). It reads `__PULSE_ABSENCE_REST__()` if Absence publishes it: the box, in viewport px at rest (`{ top, bottom, left, right }`, or null), where Absence rests its claim "Unknown is not zero. Not recorded is not a failure." in its low region on a short screen at a desktop width. Absence does not publish it yet, so the band keeps the room under the kinds line and the claim waits in Absence's scrolling region (844×390 to 1200×450). The parts these readings follow are marked by the modules that own them: `.panel[data-pj-cross="off"]` (chrome: the kicker stays under the folio rule because it does not fit across it), `.panel.origins[data-pj-o-deck-off]` and `[data-pj-o-kicker-off]` (Origins lets its deck, then its title, give way), `.panel.absence[data-pj-a-phone]` (Absence's phone arrangement) and `.pj-a-stack[data-pj-scrolled]` (Absence's region is scrolled). A change to `data-pj-scrolled` makes the fields give way or return (H22); a change to any of the other four measures the bands again, as do a resize (again 160ms after the last one, once the story has sized its letters and the chrome has fitted its kickers 120ms after it), the fonts arriving, a letter of Origins' or Absence's title changing width, and reading mode turning on or off, even with motion already off.
+   - **Where they are tested.** `tests/e2e/pulse-upgrade.spec.ts` covers readiness and its three failure paths (T0), boot and the landing (T1–T2), stillness, overshoot, the field's verbs, pace and budget (T3–T7), overlays (T8), reduced motion from all four sources and the studio stepper's indicator (T9), the Appendix A audits at six widths in both themes (T10, with a self-test of the audits themselves), amber before and after choices (T11), Compare's truth, precision and missing kinds (T12–T14), identities (T15), the horizon (T16), the chrome (T17), Lineage and Workflow (T18), Scenario and the close (T19), the no-script index (T20) and the field's layout and keyboard path (T21). Two last checks hold that on phones Absence answers within 5s after Origins and names its three missing kinds (it guards the fix that stopped Absence freezing there), and that every story label the Journal and the chapter guide quote is on screen exactly as written, in the case it is drawn in. A label counts as shown only where its words are drawn: the deepest element holding the whole label must have a box in the viewport, be visible, keep an effective opacity of at least 0.05 and have ink with an alpha of at least 0.05.
+   - **How the timed blocks read §8.2.** The spec's orchestrator amendments record T0's ruling and the T2, T5, T6 and T7 count readings. The tests also read four clocks this way:
+     - **T0, a module that never loads:** the gate is still up past max(5s, early script + 4.5s) and lifts between max(12s, early script + 8s) and 750ms after that, with `data-pj-modules` still "loading". Any other stall lifts by 4.1s.
+     - **T2, counts:** a count is late when a frame that *began* at or after +820ms after the lift shows anything but its final value. The time is the frame's own animation-frame time, not when a busy runner painted it. The radar core's count of releases is judged with the two figures, and T1 holds that it only rises, through whole numbers.
+     - **T4, overshoot:** each motion is read until at least 1.5s and 12 painted frames have passed after its trigger, then until it has held still for 400ms and 3 frames, for 12s at most.
+     - **T7, the arrival budget:** every finite animation of the arriving panel and of `.pj-horizon`, pseudo-elements included, is timed from the arrival's first animation, and each must end by +800ms. If a motion starts in a frame drawn after a stall of over 50ms, only that one stall is taken back. If no motion was seen in an arrival (a starved runner), the chapter is entered again from the one before, twice at most.
 
 `snapshot-data.manifest.originalSnapshot` preserves the complete original manifest. The active manifest retains the original archive hash and original capture-integrity record, adds current numeric/missing counts, and records score, release, pricing and fixed-source input hashes under `manifest.integration`. `data-snapshot-hash` identifies the effective serialized evidence snapshot. An original archive hash is not a hash of the new integrated artifact.
 
