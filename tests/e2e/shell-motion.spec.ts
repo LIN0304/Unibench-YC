@@ -23,7 +23,7 @@ test("one highlight follows the palette's selection and stays on its row", async
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/dashboard?view=dashboard");
-  const trigger = page.getByRole("button", { name: "Search everything", exact: true });
+  const trigger = page.locator(".topbar").getByRole("button", { name: "Search everything", exact: true });
   await trigger.click();
   const palette = page.getByRole("dialog", { name: "Command palette" });
   const input = palette.getByRole("combobox");
@@ -60,7 +60,7 @@ test("a new query keeps rows by identity and arrives top-down within a capped st
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/dashboard?view=dashboard");
-  await page.getByRole("button", { name: "Search everything", exact: true }).click();
+  await page.locator(".topbar").getByRole("button", { name: "Search everything", exact: true }).click();
   const palette = page.getByRole("dialog", { name: "Command palette" });
   const input = palette.getByRole("combobox");
   await expect(input).toBeFocused();
@@ -146,7 +146,7 @@ test("a closing dialog never blocks the page behind it", async ({ page }) => {
       .locator("dialog.native-dialog")
       .evaluate((node) => getComputedStyle(node, "::backdrop").visibility),
   ).toBe("visible");
-  await page.getByRole("button", { name: "Search everything", exact: true }).click();
+  await page.locator(".topbar").getByRole("button", { name: "Search everything", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
 });
 
@@ -160,7 +160,7 @@ for (const source of ["system", "switch"] as const) {
         localStorage.setItem("unibench-motion", "reduced"),
       );
     await page.goto("/dashboard?view=dashboard");
-    await page.getByRole("button", { name: "Search everything", exact: true }).click();
+    await page.locator(".topbar").getByRole("button", { name: "Search everything", exact: true }).click();
     const palette = page.getByRole("dialog", { name: "Command palette" });
     await expect(palette).toHaveCSS("opacity", "1");
     await page.keyboard.press("ArrowDown");

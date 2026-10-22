@@ -367,7 +367,10 @@ test("Search everything: the gauge counts the options shown of every searchable 
   page,
 }) => {
   await page.goto("/dashboard?view=dashboard");
+  // The top bar's own button: the Overview also offers one in its hero
+  // and its finale.
   await page
+    .locator(".topbar")
     .getByRole("button", { name: "Search everything", exact: true })
     .click();
   const palette = page.getByRole("dialog", { name: "Command palette" });

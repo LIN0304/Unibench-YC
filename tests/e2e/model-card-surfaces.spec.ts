@@ -83,8 +83,11 @@ async function followCardLink(
 }
 
 async function openPalette(page: Page) {
+  // The top bar's own button: the Overview also offers "Search everything"
+  // in its hero and finale, and any of them opens the same palette.
   await page
-    .getByRole("button", { name: "Search everything", exact: true })
+    .locator("button.command-button")
+    .and(page.getByRole("button", { name: "Search everything", exact: true }))
     .click();
   const palette = page.getByRole("dialog", { name: "Command palette" });
   await expect(palette).toBeVisible();
