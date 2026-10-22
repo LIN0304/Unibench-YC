@@ -1,6 +1,25 @@
 /*
  * Cosmic restyle: Journal. Owner: U15 (docs/COSMIC.md, SPEC §8).
- * Created empty by U0. Loads after every global layer, so a rule here wins
- * at equal specificity; no !important (the reduced-motion net and the
- * plain-case rule are the only exceptions, and they live elsewhere).
+ * Loads after every global layer, so a rule here wins at equal specificity;
+ * no !important (the reduced-motion net and the plain-case rule are the
+ * only exceptions, and they live elsewhere). The Journal's own surfaces are
+ * restyled in place in src/components/journal/journal.css (the cosmic CSS
+ * line budget is shared by every page); this file holds what the view
+ * changes in the shell around them.
  */
+
+/* Mono is the view's voice (D-3 staging: U19 moves this to :root). Running
+   prose opts back into Inter through .cs-prose. */
+.design-v2 .main-content[data-workspace="journal"] {
+  --sans: var(--font-mono);
+  --mono: var(--font-mono);
+  --code-font: var(--font-mono);
+  font-family: var(--font-mono);
+}
+
+/* The masthead's rain is matter, not copy: it never takes a pointer and
+   sits under every block of the band. */
+.jr-masthead > .jr-backdrop {
+  z-index: 0;
+  pointer-events: none;
+}

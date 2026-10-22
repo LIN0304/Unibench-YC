@@ -275,6 +275,8 @@ const views: FigureView[] = [
   "reviews",
   "monitor",
   "continuum",
+  "launches",
+  "lineage",
 ];
 const categories = Object.keys(categoryLabels) as JournalCategory[];
 
@@ -1234,6 +1236,16 @@ export const categoryCounts = categories.map((category) => ({
   category,
   count: journalPosts.filter((p) => p.category === category).length,
 }));
+
+/**
+ * The words the front page's cipher rain spells (SPEC §2.5): the names of
+ * the categories that hold at least one post, exactly as their pills print
+ * them. The rain draws them in capitals; it never spells anything else, so
+ * the masthead's matter only ever says words that exist on the page.
+ */
+export const journalRainTokens: readonly string[] = categoryCounts
+  .filter(({ count }) => count > 0)
+  .map(({ category }) => categoryLabels[category]);
 
 export const seriesParts = (id: SeriesId) =>
   articlePosts

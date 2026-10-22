@@ -24,6 +24,14 @@ import {
 import type { ScoreObservation } from "./modelScores";
 import { formatDay } from "./modelCardLayout";
 import { collectionTotals } from "./overview";
+import {
+  AVAILABILITY_BUILT_AT,
+  AVAILABILITY_CHECKS,
+  FIRST_PARTY,
+  availabilityRows,
+  formatAvailabilityDate,
+  isUnavailable,
+} from "./availability";
 
 /**
  * A date that traces evidence (a report, a registry check, a price check),
@@ -47,7 +55,9 @@ export type FigureView =
   | "live"
   | "reviews"
   | "monitor"
-  | "continuum";
+  | "continuum"
+  | "launches"
+  | "lineage";
 
 export interface FigureDestination {
   view: FigureView;
@@ -107,6 +117,11 @@ const workspace = {
     params: { liveTab: "sources" },
   },
   reviews: { view: "reviews", label: "Benchmark intelligence" },
+  availability: {
+    view: "live",
+    label: "Fetch & pricing",
+    params: { liveTab: "availability" },
+  },
 } satisfies Record<string, FigureDestination>;
 
 const pricing = pricingSnapshot as PricingSnapshot;
@@ -133,6 +148,16 @@ const priceStatus = (status: string) =>
 const verdicts = (verdict: string) =>
   benchmarkReviews.filter((r) => r.verdict === verdict).length;
 const snapshot = `Computed from the checked-in snapshot`;
+/*
+ * API availability (data/availability/status.json, already in the eager
+ * bundle for Model scores, Frontier lab and the Model Card). Counts are of
+ * the model makers' own APIs: a row on a partner platform (Tinker, Vertex
+ * AI) says nothing about the maker's API (D-28), so it is counted apart.
+ */
+const ownApi = availabilityRows().filter((row) => row.platform === FIRST_PARTY);
+const ownApiWith = (test: (row: (typeof ownApi)[number]) => boolean) =>
+  ownApi.filter(test).length;
+const availabilityRecord = `API availability record built ${formatAvailabilityDate(AVAILABILITY_BUILT_AT)} from providers’ own documentation.`;
 /**
  * Evaluation × configuration pairs inside each report's own grid that hold no
  * cell: the dashes in Pulse's Context matrix. Nothing was printed for them, so
@@ -407,6 +432,106 @@ const numeric: [string, number, string, string, FigureDestination][] = [
     "reviews without enough information for a verdict",
     `${snapshot}: dated Epoch AI reviews.`,
     workspace.reviews,
+  ],
+  [
+    "availability-models",
+    ownApi.length,
+    "entries tracked on their makers’ own APIs (API model ids and score configurations)",
+    availabilityRecord,
+    workspace.availability,
+  ],
+  [
+    "availability-available",
+    ownApiWith((row) => row.status === "available"),
+    "entries marked Available",
+    availabilityRecord,
+    workspace.availability,
+  ],
+  [
+    "availability-deprecated",
+    ownApiWith((row) => row.status === "deprecated"),
+    "entries marked Deprecated",
+    availabilityRecord,
+    workspace.availability,
+  ],
+  [
+    "availability-unavailable",
+    ownApiWith(isUnavailable),
+    "entries marked Unavailable: retired or no longer listed",
+    availabilityRecord,
+    workspace.availability,
+  ],
+  [
+    "availability-retired-dated",
+    ownApiWith(
+      (row) => isUnavailable(row) && row.retirementDateKind === "exact",
+    ),
+    "Unavailable entries whose provider printed an exact retirement date",
+    availabilityRecord,
+    workspace.availability,
+  ],
+  [
+    "availability-retired-undated",
+    ownApiWith(
+      (row) => isUnavailable(row) && row.retirementDateKind !== "exact",
+    ),
+    "Unavailable entries with no published retirement date",
+    availabilityRecord,
+    workspace.availability,
+  ],
+  [
+    "availability-last-supported",
+    ownApiWith((row) => Boolean(row.lastSupportedDate)),
+    "entries whose provider printed a last-supported date",
+    `${availabilityRecord} A last-supported date is never inferred from a retirement date.`,
+    workspace.availability,
+  ],
+  [
+    "availability-ledger-only",
+    ownApiWith(
+      (row) =>
+        isUnavailable(row) && Boolean(row.modelId?.startsWith("ledger:")),
+    ),
+    "Unavailable entries that were never in the score catalog",
+    `${availabilityRecord} Added from sourced release history; they have no scores.`,
+    workspace.availability,
+  ],
+  [
+    "availability-not-checked",
+    ownApiWith((row) => row.status === "unknown"),
+    "entries not yet checked against their provider’s documentation",
+    availabilityRecord,
+    workspace.availability,
+  ],
+  [
+    "availability-unverified",
+    ownApiWith((row) => row.origin === "history-unverified"),
+    "entries whose only lifecycle record is unverified history",
+    `${availabilityRecord} Shown as Not checked until a second check or the monitor confirms it.`,
+    workspace.availability,
+  ],
+  [
+    "availability-not-applicable",
+    ownApiWith((row) => row.status === "not-applicable"),
+    "score configurations that are not API products",
+    `${availabilityRecord} Harness, base-checkpoint and internal evaluation configurations.`,
+    workspace.availability,
+  ],
+  [
+    "availability-platform",
+    availabilityRows().length - ownApi.length,
+    "rows on partner platforms, kept apart from the makers’ own APIs",
+    availabilityRecord,
+    workspace.availability,
+  ],
+  [
+    "availability-sources",
+    Object.values(AVAILABILITY_CHECKS.sources ?? {}).filter(
+      (source) => source.enabled,
+    ).length,
+    "provider documentation pages the monitor reads",
+    availabilityRecord,
+    workspace.availability,
   ],
   [
     "research-records",

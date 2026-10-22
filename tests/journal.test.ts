@@ -13,9 +13,11 @@ import {
   articlePosts,
   citation,
   destinationForHref,
+  categoryLabels,
   digestSlug,
   journalFront,
   journalPosts,
+  journalRainTokens,
   postBySlug,
   postForFile,
   RELEASE_DATELINE,
@@ -903,5 +905,82 @@ describe("release dateline months on phones", () => {
     expect(
       releaseDatelineLayout(releases, { width: 1238, band: 88 }).months,
     ).toEqual([]);
+  });
+});
+
+// The cosmic redesign's Journal contract (SPEC §8 U15, B16, D-2).
+describe("the cosmic Journal", () => {
+  const raw = (file: string) =>
+    readFileSync(resolve("content/journal", file), "utf8");
+
+  it("calls an unmatched price No listed rate, and keeps its figure (D-2)", () => {
+    const essay = raw("what-an-api-price-tells-you.md");
+    expect(essay).toContain(
+      "- **No listed rate** — {{fig:prices-unavailable}} entries.",
+    );
+    // "Unavailable" is the API-availability word now; the price essay no
+    // longer uses it, in its body or its dek.
+    expect(essay).not.toMatch(/unavailable”|\*\*Unavailable\*\*/i);
+    expect(resolveFigure("fig", "prices-unavailable")?.text).toMatch(/^\d+$/);
+    expect(postBySlug.get("what-an-api-price-tells-you")?.dek).toContain(
+      "“no listed rate”",
+    );
+  });
+
+  it("publishes the essay on leaving the API, every figure in it live", () => {
+    expect(essayFiles).toContain("when-a-model-leaves-the-api.md");
+    const post = postBySlug.get("when-a-model-leaves-the-api");
+    expect(post?.kind).toBe("article");
+    if (post?.kind !== "article") return;
+    const refs = references(post);
+    expect(refs.length).toBeGreaterThan(10);
+    for (const ref of refs) {
+      expect(ref.key, ref.key).toMatch(/^(availability-|prices-)/);
+      expect(resolveFigure(ref.kind, ref.key), ref.key).toBeDefined();
+    }
+    // The states add up: every model on its maker's own API is in one.
+    const n = (key: string) =>
+      Number(liveFigures.get(key)!.text.replace(/,/g, ""));
+    expect(
+      n("availability-available") +
+        n("availability-deprecated") +
+        n("availability-unavailable") +
+        n("availability-not-checked") +
+        n("availability-not-applicable"),
+    ).toBe(n("availability-models"));
+    expect(
+      n("availability-retired-dated") + n("availability-retired-undated"),
+    ).toBe(n("availability-unavailable"));
+    // Unverified history never reads as a status: it is counted under
+    // Not checked.
+    expect(n("availability-unverified")).toBeLessThanOrEqual(
+      n("availability-not-checked"),
+    );
+    // Its figures open the API availability tab.
+    expect(liveFigures.get("availability-unavailable")?.to).toEqual({
+      view: "live",
+      label: "Fetch & pricing",
+      params: { liveTab: "availability" },
+    });
+  });
+
+  it("logs the redesign as a new dated entry and leaves past entries alone", () => {
+    const log = raw("whats-new.md");
+    const entries = [...log.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+    expect(entries[0]).toMatch(/^October 22, 2026 — /);
+    expect(entries[1]).toMatch(/^September 26, 2026 — /);
+    // History is not rewritten.
+    expect(log).toContain("a single amber signal");
+    expect(postBySlug.get("whats-new")?.updated).toBe("2026-10-22");
+  });
+
+  it("rains only the names of categories that hold posts", () => {
+    const names = new Set(Object.values(categoryLabels));
+    expect(journalRainTokens.length).toBeGreaterThan(0);
+    for (const token of journalRainTokens) expect(names.has(token)).toBe(true);
+    for (const token of journalRainTokens)
+      expect(
+        journalPosts.some((p) => categoryLabels[p.category] === token),
+      ).toBe(true);
   });
 });

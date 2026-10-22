@@ -12,6 +12,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  CalendarRange,
   Check,
   Clock3,
   Link2,
@@ -20,6 +21,15 @@ import {
   X,
 } from "lucide-react";
 import {
+  FrameLine,
+  LcdMeter,
+  SectionRail,
+  TitleCursor,
+  useDecode,
+  useLongWordGuard,
+} from "../../cosmic";
+import { CosmicBackdrop } from "../../cosmic/CosmicBackdrop";
+import {
   articlePosts,
   categoryColors,
   categoryCounts,
@@ -27,6 +37,7 @@ import {
   citation,
   journalFront,
   journalPosts,
+  journalRainTokens,
   journalSeries,
   postBySlug,
   journalDate,
@@ -56,6 +67,51 @@ import { ReportMatrix } from "./ReportMatrix";
 import { useFlip } from "../../lib/flip";
 import type { FlipOptions } from "../../lib/flip";
 import "./journal.css";
+
+const FRONT_TITLE = "Notes from the evidence desk";
+
+/**
+ * A Journal page's h1 (D-24). The heading itself stays App's focus and
+ * view-transition target (titleRef); its words sit in one display-ink span,
+ * and that span is what decodes and what the long-word guard sizes. App
+ * decodes and guards the shell's own title ("Journal") on the h1, which
+ * carries no display ink here, so only the span's frames are ever painted.
+ * The text node never changes and the name is the title throughout. The
+ * front page is a story hero and decodes on every arrival; an article is a
+ * data page and decodes on its first visit in a session.
+ */
+function JournalTitle({
+  title,
+  titleRef,
+  arrival,
+  story = false,
+  id,
+}: {
+  title: string;
+  titleRef: RefObject<HTMLHeadingElement | null>;
+  /** Names the arrival: a new key replays the decode and the cursor. */
+  arrival: string;
+  story?: boolean;
+  id?: string;
+}) {
+  const ink = useRef<HTMLSpanElement>(null);
+  useDecode(ink, title, arrival, { once: story ? "always" : "session" });
+  useLongWordGuard(ink, title);
+  return (
+    <h1
+      id={id}
+      ref={titleRef}
+      tabIndex={-1}
+      className={`page-title jr-title${story ? " is-story" : ""}`}
+      aria-label={title}
+    >
+      <span ref={ink} className="jr-title-ink cs-display">
+        {title}
+        <TitleCursor key={arrival} />
+      </span>
+    </h1>
+  );
+}
 
 interface Props {
   slug: string;
@@ -223,7 +279,7 @@ function PostCard({
   return (
     <PostLink
       post={post}
-      className="jr-card"
+      className="jr-card cs-bracketed"
       onOpenPost={onOpenPost}
       labelledBy={`${id}-t`}
       describedBy={`${id}-d${read ? ` ${id}-r` : ""}`}
@@ -244,7 +300,7 @@ function PostCard({
   );
 }
 
-function JournalIndex({ titleRef, onOpenPost }: Props) {
+function JournalIndex({ titleRef, onOpenPost, onNavigate }: Props) {
   const [category, setCategory] = useState<JournalCategory | "all">("all");
   const [query, setQuery] = useState("");
   const [read] = useState(readPosts);
@@ -297,17 +353,46 @@ function JournalIndex({ titleRef, onOpenPost }: Props) {
 
   return (
     <div className="jr jr-index">
-      <header className="jr-masthead">
-        <span className="jr-kicker">UniBench Journal</span>
-        <h1 ref={titleRef} tabIndex={-1} className="page-title">
-          Notes from the evidence desk
-        </h1>
-        <p>
+      {/* The masthead is the Journal's story band: the cipher rain spells
+          only the category names below (journalRainTokens), the frame line
+          counts the posts the issue strip counts in words, and every block
+          of copy is a rect the rain gives way to. */}
+      <header className="jr-masthead" data-cs-scene="">
+        {/* The 2D field's cipher rain (U2): its chunk loads only here and
+            on the other story bands, and it settles 8 s after the last
+            input; under reduced motion it draws one still frame. */}
+        <CosmicBackdrop
+          variant="field"
+          rainTokens={journalRainTokens}
+          release
+          className="jr-backdrop"
+        />
+        <FrameLine
+          className="jr-masthead-frame"
+          label={`UNIBENCH JOURNAL :: ${journalPosts.length} POSTS`}
+          typeOn
+        />
+        <span className="jr-kicker" data-fx-exclude="">
+          UniBench Journal
+        </span>
+        <div className="jr-masthead-title" data-fx-exclude="">
+          <JournalTitle
+            title={FRONT_TITLE}
+            titleRef={titleRef}
+            arrival="journal"
+            story
+          />
+        </div>
+        <p data-fx-exclude="">
           Essays on reading benchmark evidence, a roundup of frontier releases
           and a digest for every imported report — written from the same
           snapshot you explore in the dashboard.
         </p>
-        <dl className="jr-issue">
+        <dl className="jr-issue" data-fx-exclude="">
+          <div>
+            <dt>Posts</dt>
+            <dd>{journalPosts.length}</dd>
+          </div>
           <div>
             <dt>Essays & guides</dt>
             <dd>{articlePosts.length}</dd>
@@ -373,7 +458,11 @@ function JournalIndex({ titleRef, onOpenPost }: Props) {
       </div>
 
       {front ? (
-        <JournalFront read={read} onOpenPost={onOpenPost} />
+        <JournalFront
+          read={read}
+          onOpenPost={onOpenPost}
+          onNavigate={onNavigate}
+        />
       ) : filtered.length ? (
         <ul
           className="jr-grid"
@@ -411,19 +500,41 @@ function JournalIndex({ titleRef, onOpenPost }: Props) {
 function JournalFront({
   read,
   onOpenPost,
+  onNavigate,
 }: {
   read: Set<string>;
   onOpenPost: OpenPost;
+  onNavigate: Props["onNavigate"];
 }) {
   const { lead, briefs, path, pulse, essays, desk } = useMemo(journalFront, []);
   return (
     <>
       <section className="jr-front" aria-label="Lead stories">
-        <LeadStory
-          post={lead}
-          read={read.has(lead.slug)}
-          onOpenPost={onOpenPost}
-        />
+        <div className="jr-lead">
+          <LeadStory
+            post={lead}
+            read={read.has(lead.slug)}
+            onOpenPost={onOpenPost}
+          />
+          {/* The roundup is drawn from the release registry; every sourced
+              release, dated or not, lives on Model releases. A sibling of
+              the story's link, never inside it. */}
+          {lead.kind === "roundup" && (
+            <a
+              className="jr-lead-releases button"
+              href="/dashboard?view=launches"
+              onClick={(e) => {
+                if (!inApp(e)) return;
+                e.preventDefault();
+                onNavigate("launches");
+              }}
+            >
+              <CalendarRange size={16} aria-hidden="true" />
+              Model releases
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          )}
+        </div>
         <div className="jr-briefs">
           {briefs.map((post) => (
             <Brief
@@ -438,15 +549,29 @@ function JournalFront({
 
       <SeriesPath
         id="start-here"
+        chapter="01"
         posts={path}
         read={read}
         onOpenPost={onOpenPost}
       />
 
-      <section className="jr-essays" aria-labelledby="jr-essays-title">
+      <section
+        className="jr-essays cs-dither"
+        aria-labelledby="jr-essays-title"
+      >
         <div className="jr-section-head">
           <div>
-            <h2 id="jr-essays-title">Essays and field notes</h2>
+            <FrameLine
+              className="jr-section-frame"
+              label="02 :: ESSAYS AND FIELD NOTES"
+            />
+            <h2
+              id="jr-essays-title"
+              className="cs-display cs-h2"
+              data-cs-heading=""
+            >
+              Essays and field notes
+            </h2>
             <p>
               Methodology, data provenance and design — the reasoning behind
               every screen.
@@ -468,21 +593,36 @@ function JournalFront({
 
       <SeriesPath
         id="inside-pulse"
+        chapter="03"
         posts={pulse}
         read={read}
         onOpenPost={onOpenPost}
       />
 
-      <section className="jr-desk" aria-labelledby="jr-desk-title">
+      <section className="jr-desk cs-dither" aria-labelledby="jr-desk-title">
         <div className="jr-section-head">
           <div>
-            <h2 id="jr-desk-title">Report desk</h2>
+            <FrameLine className="jr-section-frame" label="04 :: REPORT DESK" />
+            <h2
+              id="jr-desk-title"
+              className="cs-display cs-h2"
+              data-cs-heading=""
+            >
+              Report desk
+            </h2>
             <p>
               A generated digest for every other imported report, newest first.
               Each cover is its report: one square per score cell, drawn by what
               the report printed.
             </p>
           </div>
+        </div>
+        {/* The desk reads as a table: a head band names the columns, and
+            each row is one digest's link. The band repeats words the rows
+            already carry, so it is hidden from assistive technology. */}
+        <div className="jr-desk-head" aria-hidden="true">
+          <span>Report</span>
+          <span>Published</span>
         </div>
         <ol className="jr-desk-list">
           {desk.map((post) => (
@@ -518,7 +658,7 @@ function LeadStory({
   return (
     <PostLink
       post={post}
-      className="jr-featured"
+      className="jr-featured cs-bracketed"
       onOpenPost={onOpenPost}
       labelledBy={`${id}-t`}
       describedBy={`${id}-d${read ? ` ${id}-r` : ""}`}
@@ -535,7 +675,7 @@ function LeadStory({
         )}
       </div>
       <div className="jr-featured-body">
-        <h2 id={`${id}-t`} data-post-title="">
+        <h2 id={`${id}-t`} data-post-title="" className="cs-display cs-h2">
           <KeepRanges text={post.title} />
         </h2>
         <p id={`${id}-d`}>{post.dek}</p>
@@ -589,7 +729,7 @@ function Brief({
   return (
     <PostLink
       post={post}
-      className="jr-brief"
+      className="jr-brief cs-bracketed"
       onOpenPost={onOpenPost}
       labelledBy={`${id}-t`}
       describedBy={`${id}-d${read ? ` ${id}-r` : ""}`}
@@ -694,6 +834,10 @@ function JournalArticle({
               ]
             : [],
     [post],
+  );
+  const railSections = useMemo(
+    () => headings.map((h) => ({ id: h.id, label: h.text })),
+    [headings],
   );
   const index = journalPosts.indexOf(post);
   const newer = journalPosts[index - 1];
@@ -816,6 +960,11 @@ function JournalArticle({
         aria-labelledby="jr-title"
       >
         <header className="jr-article-head">
+          <FrameLine
+            className="jr-article-frame"
+            label={`UNIBENCH JOURNAL :: ${categoryLabels[post.category]} :: ${post.date ? postDay(post.date) : "UNDATED"}`}
+            typeOn
+          />
           <div className="jr-head-tags">
             <CategoryPill post={post} />
             {series && (
@@ -824,9 +973,12 @@ function JournalArticle({
               </span>
             )}
           </div>
-          <h1 id="jr-title" ref={titleRef} tabIndex={-1} className="page-title">
-            {post.title}
-          </h1>
+          <JournalTitle
+            id="jr-title"
+            title={post.title}
+            titleRef={titleRef}
+            arrival={`journal:${post.slug}`}
+          />
           <p className="jr-dek">{post.dek}</p>
           <div className="jr-byline">
             <PostMeta post={post} />
@@ -849,7 +1001,7 @@ function JournalArticle({
             </span>
             <span className="jr-actions">
               <button
-                className="jr-copy"
+                className="jr-copy cs-bracketed"
                 onClick={() => copy("link")}
                 aria-live="polite"
               >
@@ -857,7 +1009,7 @@ function JournalArticle({
                 {copied === "link" ? "Link copied" : "Copy link"}
               </button>
               <button
-                className="jr-copy"
+                className="jr-copy cs-bracketed"
                 onClick={() => copy("citation")}
                 aria-live="polite"
               >
@@ -868,6 +1020,16 @@ function JournalArticle({
           </div>
           {headings.length > 1 && (
             <CompactContents headings={headings} onJump={jump} />
+          )}
+          {/* One fuel cell per section, filled as the reader passes it: a
+              row of cells under the byline while the contents are folded
+              away; beside the contents (below) once they stand open. One
+              of the two is shown at any width. */}
+          {headings.length > 1 && (
+            <SectionRail
+              className="jr-section-rail jr-head-rail"
+              sections={railSections}
+            />
           )}
         </header>
 
@@ -882,7 +1044,12 @@ function JournalArticle({
         )}
 
         <div className="jr-layout">
-          <div className="jr-prose">
+          {/* An article's body is running prose, set in Inter (.cs-prose,
+              D-3); a digest or the roundup is generated data and stays in
+              the instrument's mono. */}
+          <div
+            className={`jr-prose${post.kind === "article" ? " cs-prose" : ""}`}
+          >
             {post.kind === "article" && post.points.length > 0 && (
               <aside className="jr-points" aria-labelledby="jr-points-title">
                 <span id="jr-points-title">Key points</span>
@@ -948,34 +1115,48 @@ function JournalArticle({
           </div>
 
           {headings.length > 1 && (
-            <aside className="jr-toc" aria-label="On this page">
-              <span>On this page</span>
-              <ol className="has-sliding-indicator" ref={tocRef}>
-                {headings.map((h) => (
-                  <li key={h.id}>
-                    <a
-                      href={`#${h.id}`}
-                      aria-current={
-                        activeHeading === h.id ? "location" : undefined
-                      }
-                      onClick={(e) => {
-                        e.preventDefault();
-                        jump(h.id);
-                      }}
-                    >
-                      {h.text}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </aside>
+            <div className="jr-toc-col">
+              <aside className="jr-toc" aria-label="On this page">
+                <span>On this page</span>
+                <ol className="has-sliding-indicator" ref={tocRef}>
+                  {headings.map((h) => (
+                    <li key={h.id}>
+                      <a
+                        href={`#${h.id}`}
+                        aria-current={
+                          activeHeading === h.id ? "location" : undefined
+                        }
+                        onClick={(e) => {
+                          e.preventDefault();
+                          jump(h.id);
+                        }}
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </aside>
+              {/* The section rail stands beside the contents, outside their
+                region, so the contents keep exactly their own links. */}
+              <SectionRail
+                className="jr-section-rail jr-toc-rail"
+                sections={railSections}
+              />
+            </div>
           )}
         </div>
       </article>
 
       {related.length > 0 && (
         <section className="jr-more" aria-labelledby="jr-more-title">
-          <h2 id="jr-more-title">Keep reading</h2>
+          <h2
+            id="jr-more-title"
+            className="cs-display cs-h2"
+            data-cs-heading=""
+          >
+            Keep reading
+          </h2>
           <ul className="jr-grid">
             {related.map((p) => (
               <li key={p.slug}>
@@ -1063,11 +1244,14 @@ function CompactContents({
 /** A numbered series with read progress; the next unread part is marked. */
 function SeriesPath({
   id,
+  chapter,
   posts,
   read,
   onOpenPost,
 }: {
   id: SeriesId;
+  /** The section's number on the front page, for its frame line. */
+  chapter: string;
   posts: ArticlePost[];
   read: Set<string>;
   onOpenPost: OpenPost;
@@ -1083,26 +1267,40 @@ function SeriesPath({
   const article = /^(eight|eleven|8|11|18)\b/.test(String(parts)) ? "An" : "A";
   return (
     <section
-      className={`jr-path jr-path-${id}`}
+      className={`jr-path jr-path-${id} cs-dither`}
       aria-labelledby={`jr-path-${id}`}
     >
       <div className="jr-section-head">
         <div>
+          <FrameLine
+            className="jr-section-frame"
+            label={`${chapter} :: ${series.title}`}
+          />
           <span className="jr-kicker">
             {article} {parts}-part series
           </span>
-          <h2 id={`jr-path-${id}`}>{series.title}</h2>
+          <h2
+            id={`jr-path-${id}`}
+            className="cs-display cs-h2"
+            data-cs-heading=""
+          >
+            {series.title}
+          </h2>
           <p>{series.dek}</p>
         </div>
+        {/* Read parts as a fuel cell: a count of this browser's reading,
+            always with its words, never a share. */}
         <span className="jr-path-progress" aria-live="polite">
-          <span
+          <LcdMeter
             className="jr-path-meter"
-            aria-hidden="true"
-            style={{ "--done": done / posts.length } as CSSProperties}
+            value={done}
+            max={posts.length}
+            words={
+              done === posts.length
+                ? "Series complete"
+                : `${done} of ${posts.length} read`
+            }
           />
-          {done === posts.length
-            ? "Series complete"
-            : `${done} of ${posts.length} read`}
         </span>
       </div>
       <ol className="jr-steps">
@@ -1139,7 +1337,7 @@ function SeriesStep({
     <li>
       <PostLink
         post={post}
-        className={`jr-step ${read ? "is-read" : ""} ${next ? "is-next" : ""}`}
+        className={`jr-step cs-bracketed ${read ? "is-read" : ""} ${next ? "is-next" : ""}`}
         onOpenPost={onOpenPost}
         labelledBy={`${id}-t`}
         describedBy={`${id}-n ${id}-d`}
@@ -1182,7 +1380,9 @@ function SeriesBox({
     <nav className="jr-series" aria-labelledby="jr-series-title">
       <div className="jr-series-head">
         <span className="jr-kicker">Series</span>
-        <h2 id="jr-series-title">{series.title}</h2>
+        <h2 id="jr-series-title" className="cs-display cs-h2">
+          {series.title}
+        </h2>
         <p>{series.dek}</p>
       </div>
       <ol>

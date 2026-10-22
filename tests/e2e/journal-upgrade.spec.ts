@@ -1383,8 +1383,14 @@ test("reduced motion leaves every figure drawn and no value moving", async ({
     { every: 16, for: 600 },
   );
   expect(new Set(values.map((v) => v.value)).size).toBe(1);
-  // Filtered grids: at most eight new cards fade, opacity only.
+  // Filtered grids: at most eight new cards fade, opacity only. The
+  // masthead is a story band, so the filters are brought to the middle of the
+  // viewport first and the filtered grid is on screen when it changes
+  // (cards off screen just appear).
   await page.goto(INDEX);
+  await page
+    .locator(".jr-toolbar")
+    .evaluate((bar) => bar.scrollIntoView({ block: "center" }));
   await page
     .getByRole("group", { name: "Filter posts by category" })
     .getByRole("button", { name: /^Report digests/ })

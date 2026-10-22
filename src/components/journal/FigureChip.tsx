@@ -48,7 +48,7 @@ export function FigureChip({
     x: 24,
   });
   if (!figure)
-    return <span className="jr-fig-missing">[figure unavailable]</span>;
+    return <span className="jr-fig-missing">[figure not found]</span>;
   // Keep the card inside the viewport, whichever edge the chip is near, and
   // let it grow out of the chip itself.
   const place = (target: HTMLElement) => {

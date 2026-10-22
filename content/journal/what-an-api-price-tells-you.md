@@ -1,7 +1,8 @@
 ---
 title: What an API price tells you — and what it doesn’t
-dek: One model can have {{fig:price.gpt-6-astra.tiers}} published rate tiers. How to read UniBench’s pricing ledger: tiers, currencies, conditions, and the difference between “unavailable” and “not published”.
+dek: One model can have {{fig:price.gpt-6-astra.tiers}} published rate tiers. How to read UniBench’s pricing ledger: tiers, currencies, conditions, and the difference between “no listed rate” and “not published”.
 date: 2026-09-26
+updated: 2026-10-22
 category: data
 rank: 5
 points:
@@ -34,7 +35,7 @@ Qwen’s rates are published in Chinese yuan, and the ledger keeps them that way
 An empty price field can mean different things, and the ledger keeps them apart.
 
 - **Verified** — {{fig:prices-verified}} entries. An exact rate matched to the provider’s official page, with the date it was checked.
-- **Unavailable** — {{fig:prices-unavailable}} entries. No public rate could be matched to this exact identity. Many of these are benchmark configurations rather than products: DeepSeek V4.1 Flash running in the Codex harness is not a separate API product, so its entry points to the underlying model’s price instead. Base checkpoints and internal evaluation configurations are in the same position.
+- **No listed rate** — {{fig:prices-unavailable}} entries. No public rate could be matched to this exact identity. Many of these are benchmark configurations rather than products: DeepSeek V4.1 Flash running in the Codex harness is not a separate API product, so its entry points to the underlying model’s price instead. Base checkpoints and internal evaluation configurations are in the same position.
 - **Not published** — {{fig:prices-unpublished}} entries. The provider’s official availability page lists no per-token API rate, as for Muse Spark 1.3. Third-party hosting prices are not substituted.
 
 None of these means the model is free.
