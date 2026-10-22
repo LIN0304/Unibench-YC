@@ -248,11 +248,18 @@
 }
 
 /* ---- 3. Scroll-linked motion ------------------------------------------ */
+/* The page fuse (docs/COSMIC.md §2.6.2): a 4px LCD fuse under the top bar,
+   ember cells to a hot head, clipped in whole 4px cells to the page's real
+   scroll progress (the engine's --scroll, else useScrollProgress's
+   --scroll-progress). A readout of where the reader is, so it follows the
+   scroll under reduced motion too; it only fades in once the page scrolls. */
 .scroll-progress {
   position: fixed;
   z-index: 45;
-  inset: 0 0 auto 0;
-  height: 2px;
+  top: calc(var(--nav-height) - 1px);
+  left: var(--rail-width, 0px);
+  right: 0;
+  height: 4px;
   pointer-events: none;
   opacity: 0;
   transition: opacity 240ms ease;
@@ -261,16 +268,15 @@
   opacity: 1;
 }
 .scroll-progress i {
+  --fuse: var(--scroll, var(--scroll-progress, 0));
   display: block;
   height: 100%;
-  transform-origin: left center;
-  transform: scaleX(var(--scroll-progress, 0));
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--accent) 30%, transparent),
-    var(--accent)
-  );
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+  clip-path: inset(0 round(up, calc((1 - var(--fuse)) * 100%), 4px) 0 0);
+  background:
+    var(--lcd),
+    linear-gradient(270deg, var(--hot) 0 4px, transparent 4px) 0 0 /
+      round(down, calc(var(--fuse) * 100%), 4px) 100% no-repeat,
+    var(--bar-fill);
 }
 /* The page title recedes as the reader moves into the content. It is a
    scroll-linked position, not an animation, so the Reduce motion switch
@@ -346,7 +352,7 @@
     [data-indicator="ready"]
   )
   .rail-button[aria-current="page"] {
-  background: transparent;
+  background-color: transparent;
 }
 .design-v2
   .rail-navigation.has-sliding-indicator:is(
@@ -358,7 +364,5 @@
   animation: none;
 }
 
-/* The Motion switch in the top bar reads amber while motion is reduced. */
-.motion-toggle[aria-pressed="true"] svg {
-  color: var(--accent);
-}
+/* The Motion switch's pressed look (a cream fill with ink) lives with the
+   top bar in midnight.css. */

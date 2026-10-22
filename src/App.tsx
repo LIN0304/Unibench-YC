@@ -1,4 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { CSSProperties } from "react";
 import {
   Activity,
@@ -16,7 +24,6 @@ import {
   ChevronRight,
   CircleHelp,
   Database,
-  Equal,
   Fingerprint,
   GitCompareArrows,
   Globe2,
@@ -56,7 +63,12 @@ import {
   sourceNames,
 } from "./lib/catalog";
 import type { Filters, Benchmark } from "./lib/catalog";
-import { capabilityCount, domains, ontologyFacets } from "./data/ontology";
+import {
+  capabilityCount,
+  domains,
+  ontologyFacets,
+  ontologyVersion,
+} from "./data/ontology";
 import {
   CapabilityMap,
   domainColor,
@@ -80,6 +92,7 @@ import { EvidenceStrata } from "./components/observatory/EvidenceStrata";
 import { CommandPalette } from "./components/CommandPalette";
 import type { PaletteAction } from "./components/CommandPalette";
 import {
+  motionMs,
   setMotionSetting,
   useMotionSetting,
   useScrollEdgeFades,
@@ -108,6 +121,24 @@ import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
 import { ModelCard } from "./components/modelcard/ModelCard";
 import type { OpenModelCardDetail } from "./components/modelcard/ModelCardLink";
 import { identityName } from "./lib/modelCardData";
+import {
+  CoverageStrip,
+  EmptyPanel,
+  FrameLine,
+  LcdMeter,
+  LoadingPanel,
+  PixelNumeral,
+  SectionRail,
+  TargetLock,
+  Ticker,
+  TitleCursor,
+  TraceRow,
+  kickScroll,
+  useDecode,
+  useLongWordGuard,
+  useScramble,
+  useScrollEngine,
+} from "./cosmic";
 
 // The two new views load on first visit only; their data never reaches the
 // entry bundle (docs/COSMIC.md, budgets).
@@ -231,6 +262,9 @@ const readStored = (key: string): string[] => {
   }
 };
 const initialParams = new URLSearchParams(window.location.search);
+// Dev-only fixture for the cosmic kit's e2e spec (cosmic-kit.spec.ts);
+// U19 removes it. Production builds never read the flag.
+const csKit = import.meta.env.DEV && initialParams.get("csKit") === "1";
 const initialFilters: Filters = {
   ...emptyFilters,
   ...Object.fromEntries(
@@ -314,6 +348,63 @@ const viewTitles: Record<View, [string, string]> = {
     "Every sourced model release since 2023, by provider, with its source, whether the date has been independently checked, and whether the model is still on the API.",
   ],
 };
+
+/**
+ * The data file each view reads first, for the page header's trace row
+ * ("VIEW[09]::EXPLORE  SOURCE::DATA/RAW/ATLAS.JSON"). Only files the view
+ * really imports; a view with no single source shows its place alone (T-1).
+ */
+// The file each view reads, for the trace row (T-1: real files only).
+// Hand-over (wave 2): launches and lineage still render U0's stubs, which
+// read the frontier registry and the atlas. When U17's Model releases reads
+// data/releases/ledger.json and U16's Benchmark graph reads
+// data/benchmarks/families.json, their entries here must follow (U10 owns
+// this file from wave 2).
+const viewSources: Partial<Record<View, string>> = {
+  dashboard: "data/scores",
+  frontier: "data/frontier/registry.json",
+  launches: "data/frontier/registry.json",
+  observatory: "data/raw/atlas.json",
+  models: "data/scores",
+  reviews: "data/reviews/epoch-reviews.json",
+  explore: "data/raw/atlas.json",
+  lineage: "data/raw/atlas.json",
+  ontology: "data/raw/atlas.json",
+  releases: "data/raw/atlas.json",
+  sources: "data/raw/atlas.json",
+  evidence: "data/raw/atlas.json",
+  compare: "data/raw/atlas.json",
+  live: "data/live/source-registry.json",
+};
+
+/**
+ * The header's trace row may run on past its column, over the empty top of
+ * the actions column, but never past the header's own right edge: this
+ * keeps --trace-room (the room from the trace's start to that edge) up to
+ * date, and CSS ends the trace in an ellipsis there. Read on resize only;
+ * nothing is written while the page scrolls.
+ */
+function useTraceRoom(header: HTMLDivElement | null, placeKey: string) {
+  useLayoutEffect(() => {
+    if (!header) return;
+    const trace = header.querySelector<HTMLElement>(".page-trace");
+    if (!trace) return;
+    const fit = () => {
+      trace.style.removeProperty("--trace-room");
+      const room =
+        header.getBoundingClientRect().right -
+        trace.getBoundingClientRect().left;
+      trace.style.setProperty(
+        "--trace-room",
+        `${Math.max(0, Math.floor(room))}px`,
+      );
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [header, placeKey]);
+}
 
 /**
  * The site is dark only (docs/COSMIC.md): the light theme and its switch
@@ -451,10 +542,16 @@ function ProductApp() {
   );
   useSiteTheme();
   const motion = useMotionSetting();
+  // One scroll clock for the cosmic layers (headings, fuse, strain band,
+  // ticker, section rails); it idles when the page does.
+  useScrollEngine();
   const [modal, setModal] = useState<"help" | "export" | null>(null);
   const [advanced, setAdvanced] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [toast, setToast] = useState("");
+  // A toast leaves on a timer (its exit plays meanwhile; under reduced
+  // motion the timer is 0), so nothing waits on an animation event.
+  const [toastLeaving, setToastLeaving] = useState(false);
   const [page, setPage] = useState(0);
   const [sort, setSort] = useState<Sort>("mentions");
   const [descending, setDescending] = useState(true);
@@ -468,6 +565,9 @@ function ProductApp() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
   const railNavigationRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLElement>(null);
+  // Rail group heads scramble on hover (an overlay; their text never changes).
+  useScramble(railRef);
   // The place most recently asked for, which also sets the direction of
   // travel (back/forward included). The page on screen changes only when
   // a navigation's update runs, a frame or more after the request inside a
@@ -727,7 +827,10 @@ function ProductApp() {
     updateFilter({ domain: id.split(".")[0], leaf: id });
     go("explore");
   };
-  const notify = (message: string) => setToast(message);
+  const notify = (message: string) => {
+    setToastLeaving(false);
+    setToast(message);
+  };
   const toggleCompare = (id: string) =>
     setCompared((current) => {
       if (current.includes(id)) return current.filter((x) => x !== id);
@@ -813,6 +916,16 @@ function ProductApp() {
   useScrollReveal(mainElement, placeKey);
   useScrollEdgeFades(mainElement, placeKey);
   useScrollProgress(progressLine, pageHeader, placeKey);
+  useTraceRoom(pageHeader, placeKey);
+  // A new place brings new headings and a new page height: the engine
+  // re-reads its targets on the next frame.
+  useEffect(() => kickScroll(), [placeKey]);
+  const pageTitle = viewTitles[view][0];
+  // The page title decodes on the first visit to each view in a session
+  // (D-24: an overlay; the heading's text and name never change), and its
+  // longest word sets the guard that keeps it inside its column.
+  useDecode(pageTitleRef, pageTitle, view);
+  useLongWordGuard(pageTitleRef, pageTitle);
   // Main still flips data-enter and carries view-enter on each new place,
   // but no stylesheet rule matches either any more: the section cascade and
   // title entrance they drove were deleted, and the view transition is now
@@ -914,9 +1027,19 @@ function ProductApp() {
   }, [filters, view, selected, post, cardModel, placeRevision]);
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(""), 4000);
+    if (toastLeaving) {
+      const gone = setTimeout(
+        () => {
+          setToast("");
+          setToastLeaving(false);
+        },
+        motionMs("--motion-disclose", 200),
+      );
+      return () => clearTimeout(gone);
+    }
+    const timer = setTimeout(() => setToastLeaving(true), 4000);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [toast, toastLeaving]);
   useEffect(() => {
     if (modal) {
       returnFocus.current = document.activeElement as HTMLElement;
@@ -962,6 +1085,52 @@ function ProductApp() {
     return () => window.removeEventListener("keydown", key);
   }, [modal, view, post]);
 
+  // What the top bar's status pill says, in its two parts; the ticker
+  // repeats exactly these words.
+  const statusLabel =
+    view === "reviews"
+      ? "Version-scoped reviews"
+      : view === "continuum"
+        ? "Connected story"
+        : view === "monitor"
+          ? "Local simulation"
+          : view === "live"
+            ? "Official source paths"
+            : view === "frontier" || view === "launches"
+              ? "Registry updated"
+              : view === "lineage"
+                ? "Catalog snapshot"
+                : "Snapshot";
+  const statusValue =
+    view === "reviews"
+      ? "Source-linked"
+      : view === "continuum"
+        ? "Local workspace"
+        : view === "monitor"
+          ? "No executor"
+          : view === "live"
+            ? "Local fetch"
+            : view === "frontier" || view === "launches"
+              ? formatDay(releaseRegistry.verifiedAt.slice(0, 10))
+              : view === "lineage"
+                ? formatDay(String(atlas.stats.snapshot_date))
+                : instrumentViews.includes(view)
+                  ? `Through ${formatDay(
+                      [...scoreSources]
+                        .map((source) => source.retrievedAt.slice(0, 10))
+                        .sort()
+                        .at(-1),
+                    )}`
+                  : formatDay(String(atlas.stats.snapshot_date));
+  const placeLabel =
+    view === "model"
+      ? identityName(cardModel) || "Model not found"
+      : views.find((item) => item.id === view)?.label || "";
+  // The page's kicker frame: group, place and the status pill's words.
+  const kickerLabel = `${groupOf(view)} :: ${placeLabel} :: ${statusLabel} · ${statusValue}`;
+  // "VIEW[09]::EXPLORE": the view's real place in the rail, 1-based.
+  const railIndex = String(navigationOrder.indexOf(view) + 1).padStart(2, "0");
+
   return (
     <div
       className={`app-shell design-v2 ${instrumentViews.includes(view) ? "model-shell" : "catalog-shell"}`}
@@ -970,17 +1139,25 @@ function ProductApp() {
       <a className="skip-link" href="#main-content">
         Skip to benchmark workspace
       </a>
+      {/* The CRT strain band: visible only while the page is scrolling
+          (opacity is the engine's --speed), still and empty at rest. */}
+      <div className="cs-strain" data-cs-speed="" aria-hidden="true" />
       {/* A Journal article draws its own reading progress. */}
       {!(view === "journal" && post) && (
         <div
           className="scroll-progress"
           ref={setProgressLine}
+          data-cs-fuse=""
           aria-hidden="true"
         >
           <i />
         </div>
       )}
-      <nav className="icon-rail" aria-label="Workspace navigation">
+      <nav
+        className="icon-rail"
+        aria-label="Workspace navigation"
+        ref={railRef}
+      >
         <a className="rail-brand" aria-label="UniBench home" href="/">
           <span className="brand-glyph" aria-hidden="true">
             <i />
@@ -995,7 +1172,9 @@ function ProductApp() {
         >
           {navigationGroups.map((group) => (
             <div className="rail-group" key={group.label}>
-              <span className="rail-section-label">{group.label}</span>
+              <span className="rail-section-label" data-scramble="">
+                {group.label}
+              </span>
               {group.ids.map((id) => {
                 const item = views.find((entry) => entry.id === id)!;
                 return (
@@ -1055,6 +1234,14 @@ function ProductApp() {
       </nav>
       <div className="workspace">
         <header className="topbar">
+          {/* navScan: a flare sheen crosses the bar's rule twice per
+              arrival, then the bar is still (D-4). */}
+          <i
+            className="cs-nav-scan"
+            data-ambient=""
+            key={placeKey}
+            aria-hidden="true"
+          />
           <div className="brand">
             <button
               className="icon-button mobile-menu-button"
@@ -1075,7 +1262,7 @@ function ProductApp() {
                 <i />
                 <i />
               </span>
-              UniBench
+              <span className="brand-word">UniBench</span>
             </a>
             <span className="brand-slash">/</span>
             <span className="brand-subtitle">
@@ -1114,43 +1301,20 @@ function ProductApp() {
               <span>Frontier Pulse</span>
             </a>
             <span className="status-pill">
+              {/* The parts are spans only so a phone can show the date
+                  alone (the label and "Through" stay for screen readers);
+                  the pill's text is unchanged. */}
               <span className="status-dot" />{" "}
-              {view === "reviews"
-                ? "Version-scoped reviews"
-                : view === "continuum"
-                  ? "Connected story"
-                  : view === "monitor"
-                    ? "Local simulation"
-                    : view === "live"
-                      ? "Official source paths"
-                      : view === "frontier" || view === "launches"
-                        ? "Registry updated"
-                        : view === "lineage"
-                          ? "Catalog snapshot"
-                          : "Snapshot"}{" "}
+              <span className="status-label">{statusLabel}</span>{" "}
               <strong>
-                {view === "reviews"
-                  ? "Source-linked"
-                  : view === "continuum"
-                    ? "Local workspace"
-                    : view === "monitor"
-                      ? "No executor"
-                      : view === "live"
-                        ? "Local fetch"
-                        : view === "frontier" || view === "launches"
-                          ? formatDay(releaseRegistry.verifiedAt.slice(0, 10))
-                          : view === "lineage"
-                            ? formatDay(String(atlas.stats.snapshot_date))
-                            : instrumentViews.includes(view)
-                              ? `Through ${formatDay(
-                                  [...scoreSources]
-                                    .map((source) =>
-                                      source.retrievedAt.slice(0, 10),
-                                    )
-                                    .sort()
-                                    .at(-1),
-                                )}`
-                              : formatDay(String(atlas.stats.snapshot_date))}
+                {statusValue.startsWith("Through ") ? (
+                  <>
+                    <span className="status-through">Through </span>
+                    {statusValue.slice("Through ".length)}
+                  </>
+                ) : (
+                  statusValue
+                )}
               </strong>
             </span>
             <span className="topbar-divider" />
@@ -1172,7 +1336,7 @@ function ProductApp() {
                 )
               }
             >
-              {motion.reduced ? <Equal size={16} /> : <Waves size={16} />}
+              {motion.reduced ? <Check size={16} /> : <Waves size={16} />}
             </button>
             <button
               className="command-button"
@@ -1419,10 +1583,40 @@ function ProductApp() {
             {view !== "journal" && view !== "model" && (
               <div className="page-header" ref={setPageHeader}>
                 <div>
-                  <h1 className="page-title" ref={pageTitleRef} tabIndex={-1}>
-                    {viewTitles[view][0]}
+                  {/* Kicker frame line and trace row are pseudo-content
+                      (no text, no name): the breadcrumb, the title and
+                      the status pill say the same things in words. */}
+                  <FrameLine
+                    className="page-kicker"
+                    label={kickerLabel}
+                    style={
+                      {
+                        "--kicker-chars": kickerLabel.length,
+                      } as CSSProperties
+                    }
+                  />
+                  <h1
+                    className="page-title cs-display"
+                    ref={pageTitleRef}
+                    tabIndex={-1}
+                    aria-label={pageTitle}
+                  >
+                    {pageTitle}
+                    <TitleCursor key={placeKey} />
                   </h1>
                   <p className="page-description">{viewTitles[view][1]}</p>
+                  <TraceRow
+                    className="page-trace"
+                    parts={[
+                      [`VIEW[${railIndex}]`, view],
+                      ...(viewSources[view]
+                        ? ([["SOURCE", viewSources[view]!]] as [
+                            string,
+                            string,
+                          ][])
+                        : []),
+                    ]}
+                  />
                 </div>
                 <div className="header-actions">
                   {view === "reviews" ? (
@@ -1545,6 +1739,7 @@ function ProductApp() {
                 </div>
               </div>
             )}
+            {csKit && <CosmicKitFixture />}
             {view === "explore" && (
               // Every figure is read from the snapshot itself, so the line
               // cannot drift from the catalog it summarises.
@@ -2244,18 +2439,33 @@ function ProductApp() {
               />
             )}
             <footer className="workspace-footer">
+              <FrameLine
+                className="footer-frame"
+                label={`UniBench :: ${benchmarks.length} records :: ontology ${ontologyVersion} :: snapshot ${formatDay(String(atlas.stats.snapshot_date))}`}
+              />
               <span>
                 UniBench <span>·</span> Evidence workspace for frontier AI
                 benchmarks
               </span>
               <span>
-                Acquired snapshots <span>·</span> Ontology 1.0.0 <span>·</span>{" "}
-                Local
+                Acquired snapshots <span>·</span> Ontology {ontologyVersion}{" "}
+                <span>·</span> Local
               </span>
             </footer>
           </main>
         </div>
       </div>
+      {/* The mission ticker repeats the status pill and the place, with the
+          real scroll progress; CSS hides it under 1,100px and while a
+          dialog is open, and it steps aside while the tray holds items. */}
+      {view !== "continuum" && (
+        <Ticker
+          key={placeKey}
+          status={`${statusLabel} · ${statusValue}`}
+          place={placeLabel}
+          hidden={compared.length > 0}
+        />
+      )}
       <CompareTray
         compared={compared}
         view={view}
@@ -2291,6 +2501,10 @@ function ProductApp() {
         }}
       >
         <div className="modal-header">
+          <FrameLine
+            className="modal-frame"
+            label={`UniBench :: ${modal === "export" ? "Export" : "Help & shortcuts"}`}
+          />
           <h2 id="modal-title">
             {modal === "export" ? "Export your research" : "Help & shortcuts"}
           </h2>
@@ -2341,21 +2555,29 @@ function ProductApp() {
               every number. Start on the Overview, search everything, or read
               the five-minute guide.
             </p>
-            <div className="help-shortcuts">
-              <span>
-                <kbd>⌘ K</kbd> Search everything: workspaces, Pulse chapters,
-                reports, models, Journal posts and benchmarks
-              </span>
-              <span>
-                <kbd>/</kbd> Search the benchmark catalog
-              </span>
-              <span>
-                <kbd>?</kbd> Open this guide
-              </span>
-              <span>
-                <kbd>Esc</kbd> Close a dialog or menu
-              </span>
-            </div>
+            <table className="help-shortcuts cs-table">
+              <caption className="sr-only">Keyboard shortcuts</caption>
+              <tbody>
+                {(
+                  [
+                    [
+                      "⌘ K",
+                      "Search everything: workspaces, Pulse chapters, reports, models, Journal posts and benchmarks",
+                    ],
+                    ["/", "Search the benchmark catalog"],
+                    ["?", "Open this guide"],
+                    ["Esc", "Close a dialog or menu"],
+                  ] as const
+                ).map(([key, action]) => (
+                  <tr key={key}>
+                    <th scope="row">
+                      <kbd>{key}</kbd>
+                    </th>
+                    <td>{action}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
             <h3>Where things live</h3>
             {navigationGroups.map((group) => (
               <p key={group.label}>
@@ -2394,12 +2616,17 @@ function ProductApp() {
         )}
       </dialog>
       {toast && (
-        <div className="toast" role="status">
+        <div
+          className="toast"
+          role="status"
+          data-leaving={toastLeaving ? "" : undefined}
+        >
+          <FrameLine className="toast-frame" label="Notice" />
           <Check size={15} />
           {toast}
           <button
             aria-label="Dismiss notification"
-            onClick={() => setToast("")}
+            onClick={() => setToastLeaving(true)}
           >
             <X size={13} />
           </button>
@@ -2407,6 +2634,125 @@ function ProductApp() {
       )}
     </div>
   );
+}
+
+/**
+ * The cosmic kit on one page, for cosmic-kit.spec.ts (dev only, behind
+ * ?csKit=1). Every figure is a fixed fixture value said in words beside
+ * it; nothing here ships.
+ */
+function CosmicKitFixture() {
+  const [locked, setLocked] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const [cleared, setCleared] = useState(0);
+  return (
+    <section
+      className="cs-kit-fixture"
+      data-testid="cs-kit"
+      aria-label="Cosmic kit"
+      style={{
+        display: "grid",
+        // One column no wider than the page: a frame line clips inside it.
+        gridTemplateColumns: "minmax(0, 1fr)",
+        gap: 24,
+        marginBottom: 48,
+      }}
+    >
+      <div data-testid="kit-frame">
+        <FrameLine label="Kit :: frame line :: 527 records" />
+        <FrameLine
+          className="kit-long"
+          label="Kit :: a frame line whose label is long enough to clip at three hundred and twenty pixels wide"
+        />
+        <p>Frame lines: 527 records.</p>
+      </div>
+      <div
+        data-testid="kit-lcd"
+        style={{ display: "flex", flexWrap: "wrap", gap: 24 }}
+      >
+        <LcdMeter value={12} max={36} words="12 of 36 dated" />
+        <LcdMeter value={0} max={36} words="0 of 36 dated" />
+        <LcdMeter value={null} max={36} words="Not counted: no dates checked" />
+      </div>
+      <div data-testid="kit-numeral">
+        <PixelNumeral value={7} />
+        <PixelNumeral value={42} />
+        <PixelNumeral value={123456} />
+      </div>
+      <div
+        data-testid="kit-lock"
+        className="cs-kit-lock"
+        style={{ position: "relative", padding: 16, justifySelf: "start" }}
+        onPointerLeave={() => setLocked(null)}
+      >
+        <button
+          type="button"
+          className="cs-button"
+          onFocus={(e) => setLocked(boxIn(e.currentTarget))}
+          onBlur={() => setLocked(null)}
+          onPointerEnter={(e) => setLocked(boxIn(e.currentTarget))}
+        >
+          Lock target
+        </button>
+        <TargetLock box={locked} />
+      </div>
+      <div data-testid="kit-coverage">
+        <CoverageStrip
+          label="Dated"
+          count={36}
+          total={81}
+          words="identities have a confirmed release date"
+          window="Surveyed Jan 2023 → Oct 2026"
+          notSurveyed={["Mistral AI", "MiniMax"]}
+          unverified={12}
+        />
+      </div>
+      <div data-testid="kit-empty">
+        <EmptyPanel
+          frame="No match"
+          reason={`No benchmark matches 'xyz'. Cleared ${cleared} times.`}
+          action={{
+            label: "Clear filters",
+            onClick: () => setCleared((n) => n + 1),
+          }}
+        />
+        <LoadingPanel words="Loading Benchmark graph" />
+      </div>
+      <div data-testid="kit-sections">
+        <SectionRail
+          label="Kit sections"
+          sections={[
+            { id: "kit-one", label: "Kit one" },
+            { id: "kit-two", label: "Kit two" },
+          ]}
+        />
+        <section id="kit-one" data-cs-scene="">
+          <h2 className="cs-display cs-h2" data-cs-heading="">
+            Kit one
+          </h2>
+        </section>
+        <section id="kit-two" data-cs-scene="">
+          <h2 className="cs-display cs-h2" data-cs-heading="">
+            Kit two
+          </h2>
+        </section>
+      </div>
+    </section>
+  );
+}
+
+/** A control's box in its positioned parent's coordinates. */
+function boxIn(el: HTMLElement) {
+  return {
+    x: el.offsetLeft,
+    y: el.offsetTop,
+    width: el.offsetWidth,
+    height: el.offsetHeight,
+  };
 }
 
 function Stat({

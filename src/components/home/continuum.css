@@ -89,7 +89,13 @@
 .continuum-intro-mark.brand-glyph i {
   width: 9px;
   height: 32px;
-  border-radius: 3px;
+  border-radius: 0;
+  transform: none;
+  opacity: 1;
+  background:
+    linear-gradient(var(--hot), var(--hot)) top / 100% 4px no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 3px, rgba(14, 8, 4, 0.9) 3px 4px),
+    linear-gradient(180deg, var(--flare), var(--ember));
 }
 .continuum-intro-mark.brand-glyph i:nth-child(2) {
   height: 20px;
@@ -98,16 +104,18 @@
   height: 42px;
 }
 .continuum-intro-word {
-  font:
-    700 22px "Inter Variable",
-    sans-serif;
-  letter-spacing: -0.02em;
+  font: 700 22px var(--font-mono);
+  letter-spacing: 0.08em;
+  background-image: var(--ink-display);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   animation: continuum-rise var(--motion-settle) var(--ease-enter) 60ms
     backwards;
 }
 .continuum-intro-edition {
   font:
-    500 14px "Inter Variable",
+    400 14px "Inter Variable",
     sans-serif;
   letter-spacing: -0.005em;
   color: var(--subtle);
@@ -119,7 +127,7 @@
   height: 2px;
   margin-top: 14px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--line-strong);
 }
 /* The scan is the one loop while the story loads; it stops (and the bar
@@ -128,8 +136,8 @@
   display: block;
   width: 40%;
   height: 100%;
-  border-radius: 999px;
-  background: var(--accent);
+  border-radius: 0;
+  background: var(--lcd), var(--bar-fill);
   animation: continuum-scan 1.1s ease-in-out infinite;
 }
 /* The rise ends on the element's own style, so it fills only backwards
@@ -271,7 +279,7 @@
   align-items: center;
   gap: 9px;
   color: var(--subtle);
-  font: 600 12px/1 var(--sans);
+  font: 700 12px/1 var(--sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -280,7 +288,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--flare);
 }
 /* One ping each time the guide follows the story to a chapter (PulseGuide
    keys the dot by chapter), not a loop competing with the story's motion. */
@@ -289,7 +297,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--flare);
   opacity: 0;
   animation: pg-ping 1.2s var(--ease-out);
 }
@@ -300,7 +308,7 @@
   height: 32px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 0;
   background: transparent;
   color: var(--subtle);
   cursor: pointer;
@@ -328,7 +336,7 @@
   height: 22px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 0;
   background: none;
   cursor: pointer;
 }
@@ -337,7 +345,7 @@
   display: block;
   height: 4px;
   overflow: hidden;
-  border-radius: 99px;
+  border-radius: 0;
   background: var(--line-strong);
   transition: scale 220ms var(--ease-out);
 }
@@ -346,7 +354,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--bar-fill);
   transform-origin: left;
   scale: 0 1;
   transition:
@@ -359,6 +367,11 @@
 }
 .pg-rail [aria-current="step"] i::after {
   scale: 1 1;
+}
+/* The guide's current chapter is the cursor: a hard 2px cream underline
+   on the step itself (a shape, not only a fuller bar). */
+.pg-rail [aria-current="step"] {
+  box-shadow: inset 0 -2px 0 var(--lock);
 }
 .pg-rail button:hover i {
   scale: 1 1.6;
@@ -400,17 +413,17 @@
   gap: 8px;
   margin: 0;
   color: var(--subtle);
-  font: 600 12.5px/1.2 var(--sans);
+  font: 700 12.5px/1.2 var(--sans);
 }
 .pg-kicker span {
-  color: var(--accent);
-  font: 600 12px/1 var(--mono);
+  color: var(--ember-text);
+  font: 700 12px/1 var(--mono);
   font-variant-numeric: tabular-nums;
 }
 .pulse-guide h2 {
   margin: 8px 0 10px;
   color: var(--text-strong);
-  font: 680 21px/1.22 var(--sans);
+  font: 700 21px/1.22 var(--sans);
   letter-spacing: -0.022em;
   text-wrap: balance;
 }
@@ -428,7 +441,7 @@
 .pulse-guide h3 {
   margin: 0 0 10px;
   color: var(--subtle);
-  font: 620 11px/1.2 var(--sans);
+  font: 700 11px/1.2 var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -451,8 +464,8 @@
 .pg-notes li::before {
   content: counter(pg-note, decimal-leading-zero);
   padding-top: 2px;
-  color: var(--accent);
-  font: 600 11px/1.5 var(--mono);
+  color: var(--ember-text);
+  font: 700 11px/1.5 var(--mono);
 }
 
 /* Live figures: a figure new to the chapter counts up, and a rule draws
@@ -474,7 +487,7 @@
   padding: 12px 11px 14px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--surface-muted);
 }
 .pg-figures li::after {
@@ -484,8 +497,8 @@
   right: 12px;
   bottom: 0;
   height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: linear-gradient(90deg, var(--accent), transparent);
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--ember), transparent);
   transform-origin: left;
   animation: pg-meter 900ms var(--ease-out) 260ms both;
 }
@@ -500,7 +513,7 @@
 }
 .pg-figure-value {
   color: var(--text-strong);
-  font: 680 20px/1.1 var(--sans);
+  font: 700 20px/1.1 var(--sans);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -524,7 +537,7 @@
   padding: 10px 12px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--text-strong);
   font: inherit;
@@ -542,16 +555,16 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-radius: 0;
+  background: rgba(255, 122, 26, 0.12);
+  color: var(--flare);
   transition:
     scale 240ms var(--ease-spring),
     background-color 200ms ease,
     color 200ms ease;
 }
 .pg-try-label {
-  font: 600 13.5px/1.3 var(--sans);
+  font: 700 13.5px/1.3 var(--sans);
 }
 .pg-try-hint {
   color: var(--subtle);
@@ -559,7 +572,7 @@
   line-height: 1.35;
 }
 .pg-try button:hover {
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+  border-color: color-mix(in srgb, var(--ember) 50%, var(--line));
   background: var(--surface-hover);
   translate: 0 -1px;
 }
@@ -609,9 +622,9 @@
   gap: 5px;
   padding: 12px 38px 12px 15px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--surface);
-  box-shadow: inset 3px 0 0 var(--pill, var(--accent));
+  box-shadow: inset 3px 0 0 var(--pill, var(--ember));
   color: var(--text);
   text-decoration: none;
   transition:
@@ -620,12 +633,12 @@
     translate 240ms var(--ease-out);
 }
 .pg-read-kicker {
-  color: color-mix(in srgb, var(--pill, var(--accent)) 72%, var(--text-strong));
-  font: 600 11.5px/1.3 var(--sans);
+  color: color-mix(in srgb, var(--pill, var(--ember-text)) 72%, var(--text-strong));
+  font: 700 11.5px/1.3 var(--sans);
 }
 .pg-read b {
   color: var(--text-strong);
-  font: 620 14px/1.35 var(--sans);
+  font: 700 14px/1.35 var(--sans);
   letter-spacing: -0.01em;
   text-wrap: pretty;
 }
@@ -646,12 +659,12 @@
     translate 240ms var(--ease-out);
 }
 .pg-read:hover {
-  border-color: color-mix(in srgb, var(--pill, var(--accent)) 45%, var(--line));
+  border-color: color-mix(in srgb, var(--pill, var(--ember)) 45%, var(--line));
   background: var(--surface-hover);
   translate: 0 -1px;
 }
 .pg-read:hover .pg-read-go {
-  color: var(--accent);
+  color: var(--flare);
   translate: 2px -2px;
 }
 
@@ -662,11 +675,11 @@
   gap: 12px;
   margin-top: 20px;
   padding: 13px 16px;
-  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line));
-  border-radius: 12px;
-  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--ember) 38%, var(--line));
+  border-radius: 0;
+  background: rgba(255, 122, 26, 0.1);
   color: var(--text-strong);
-  font: 620 14px/1.3 var(--sans);
+  font: 700 14px/1.3 var(--sans);
   text-decoration: none;
   transition:
     border-color 160ms ease,
@@ -676,15 +689,15 @@
   display: block;
   margin-bottom: 3px;
   color: var(--subtle);
-  font: 500 11.5px/1.2 var(--sans);
+  font: 400 11.5px/1.2 var(--sans);
 }
 .pg-workspace svg {
   flex: none;
-  color: var(--accent);
+  color: var(--flare);
   transition: translate 240ms var(--ease-out);
 }
 .pg-workspace:hover {
-  border-color: var(--accent);
+  border-color: var(--bracket-hot);
   translate: 0 -1px;
 }
 .pg-workspace:hover svg {
@@ -706,10 +719,10 @@
   min-width: 0;
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 0;
   background: transparent;
   color: var(--text-strong);
-  font: 600 13px/1.25 var(--sans);
+  font: 700 13px/1.25 var(--sans);
   text-align: left;
   cursor: pointer;
   transition: background-color 160ms ease;
@@ -721,7 +734,7 @@
 .pg-foot small {
   display: block;
   color: var(--subtle);
-  font: 500 11px/1.2 var(--sans);
+  font: 400 11px/1.2 var(--sans);
 }
 .pg-foot svg {
   flex: none;
@@ -806,7 +819,7 @@
     overflow: hidden;
     border-top: 1px solid var(--line);
     border-left: 0;
-    border-radius: 18px 18px 0 0;
+    border-radius: 0;
   }
   .pg-head {
     height: 48px;

@@ -63,6 +63,9 @@ export function ScaleTrack({
   return (
     <span
       className="ev-track ev-ink"
+      // A categorical series mark (docs/COSMIC.md, R-8): the audits hold
+      // its ink apart from the ember chrome.
+      data-series=""
       data-kind={scale.kind}
       data-direction={scale.direction}
       data-selected={selected || undefined}

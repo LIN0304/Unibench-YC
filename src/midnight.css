@@ -50,83 +50,15 @@ samp {
   font-family: var(--code-font);
 }
 
-/* Rail (Astra's labelled rail; layout stays in design-v2.css) ------------ */
-.design-v2 .icon-rail {
-  background: var(--surface-muted);
-  border-right: 1px solid var(--line);
-}
-.design-v2 .rail-brand {
-  color: var(--text-strong);
-}
-.design-v2 .rail-brand-word {
-  font: 680 16px var(--sans);
-  letter-spacing: -0.02em;
-}
-.design-v2 .rail-section-label {
-  font: 600 12px var(--sans);
-  letter-spacing: 0.01em;
-  text-transform: none;
-  color: var(--subtle);
-}
-.design-v2 .rail-button {
-  min-height: 36px;
-  margin: 1px 0;
-  padding-block: 7px;
-  border-radius: 10px;
-  color: var(--muted);
-}
-/* Four groups plus the Pulse link fit a 900px-tall window without scrolling. */
-.design-v2 .rail-group + .rail-group {
-  margin-top: 12px;
-}
+/* Rail (Astra's labelled rail; layout stays in design-v2.css). Its cosmic
+   look is in "Cosmic shell" at the end of this sheet. */
 .design-v2 .rail-brand {
   height: 64px;
+  color: var(--text-strong);
 }
 .design-v2 .rail-button:hover {
   background: var(--surface-hover);
   color: var(--text-strong);
-}
-.design-v2 .rail-button[aria-current="page"] {
-  background: var(--accent-soft);
-  color: var(--text-strong);
-}
-.design-v2 .rail-button[aria-current="page"] svg {
-  color: var(--accent);
-  opacity: 1;
-}
-/* The amber edge sits inside the button's left edge, exactly where the
-   sliding indicator draws it, so the look does not jump when the indicator
-   takes over. (At -12px it fell outside the scrolling rail, which clips
-   it, at every width.) */
-.design-v2 .rail-button[aria-current="page"]::before {
-  left: 0;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  animation: rail-indicator var(--dur-base) var(--ease-spring);
-}
-/* The travelling indicator (motion.css) draws the same straight edge. An
-   inset shadow followed the 10px corners and bent into a bracket. */
-.design-v2 .icon-rail .rail-navigation.has-sliding-indicator::after {
-  box-shadow: none;
-  background:
-    linear-gradient(var(--accent), var(--accent)) 0 50% / 3px
-      calc(100% - 20px) no-repeat,
-    var(--accent-soft);
-}
-@keyframes rail-indicator {
-  from {
-    transform: scaleY(0);
-    opacity: 0;
-  }
-}
-.design-v2 .rail-badge {
-  border-radius: 999px;
-  background: var(--accent-button);
-  color: var(--on-accent);
-  font-weight: 650;
-}
-.design-v2 .rail-local-note {
-  font-size: 12px;
 }
 .design-v2 .rail-local-note .status-dot {
   width: 6px;
@@ -159,7 +91,7 @@ samp {
    colour in design-v2.css used to outrank it on instrument pages only. */
 .design-v2 .brand-subtitle > .brand-crumb-current,
 .catalog-shell .brand-subtitle .brand-crumb-current {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-strong);
 }
 /* "You are here" changes with the page. During the page's view transition
@@ -248,22 +180,6 @@ samp {
   gap: 7px;
   min-height: 30px;
   padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font: 12.5px var(--sans);
-  color: var(--subtle);
-}
-.design-v2 .status-pill strong {
-  font-weight: 560;
-  color: var(--text);
-}
-.design-v2 .status-dot {
-  width: 7px;
-  height: 7px;
-  background: var(--positive);
-}
-.status-pill .status-dot::after {
-  border-color: var(--positive);
 }
 .design-v2 .topbar-divider {
   display: none;
@@ -271,9 +187,6 @@ samp {
 .design-v2 .topbar .icon-button {
   width: 38px;
   height: 38px;
-  border-radius: var(--control-radius);
-  border: 1px solid var(--line);
-  background: var(--surface);
   color: var(--muted);
 }
 .design-v2 .topbar .icon-button:hover {
@@ -285,27 +198,6 @@ samp {
   min-width: 240px;
   gap: 10px;
   padding: 0 8px 0 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface);
-  color: var(--subtle);
-}
-.design-v2 .command-button:hover {
-  border-color: var(--line-strong);
-  background: var(--surface-strong);
-}
-.design-v2 .command-label {
-  font-size: 14px;
-  color: var(--subtle);
-}
-.design-v2 .command-button kbd {
-  margin-left: auto;
-  padding: 2px 7px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--surface-muted);
-  font: 500 12px var(--sans);
-  color: var(--muted);
 }
 @media (max-width: 1250px) {
   .design-v2 .command-button {
@@ -338,7 +230,7 @@ samp {
 .design-v2 .models-page .page-title,
 .design-v2 .instrument-page.models-page .page-title {
   font-size: clamp(38px, 3vw, 46px);
-  font-weight: 680;
+  font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.04em;
   color: var(--text-strong);
@@ -367,36 +259,77 @@ samp {
 }
 
 /* Buttons and fields ------------------------------------------------------- */
+/* The cosmic button (docs/COSMIC.md §2.6.7): an ember hairline box on a
+   dark well with 12px corner brackets, uppercase control type. Hover heats
+   the brackets and sweeps one skewed flare sheen across it; the one
+   primary action per view is the cursor: a cream fill with ink and cream
+   arms 4px outside the box. Families follow the view (--sans until its
+   page unit moves it to mono); shell buttons are mono already. */
 .design-v2 .button {
+  --bracket-c: var(--bracket);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 14px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--control-radius);
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 560;
+  border: 1px solid rgba(255, 122, 26, 0.46);
+  border-radius: 0;
+  background-color: rgba(10, 5, 2, 0.68);
+  /* Two corner brackets and, parked off the box, the hover sheen. */
+  background-image:
+    linear-gradient(var(--bracket-c), var(--bracket-c)),
+    linear-gradient(var(--bracket-c), var(--bracket-c)),
+    linear-gradient(var(--bracket-c), var(--bracket-c)),
+    linear-gradient(var(--bracket-c), var(--bracket-c)),
+    linear-gradient(105deg, transparent 42%, rgba(255, 138, 34, 0.24) 50%, transparent 58%);
+  background-position: left top, left top, right bottom, right bottom, 200% 0;
+  background-size: 12px 1px, 1px 12px, 12px 1px, 1px 12px, 250% 100%;
+  background-repeat: no-repeat;
+  color: var(--text-strong);
+  font-size: var(--type-control);
+  font-weight: 400;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
   text-decoration: none;
 }
 .design-v2 .button:hover:not(:disabled) {
-  background: var(--surface-hover);
-  border-color: var(--subtle);
+  --bracket-c: var(--bracket-hot);
+  border-color: var(--bracket-hot);
+  background-color: rgba(10, 5, 2, 0.68);
   color: var(--text-strong);
+  /* linkSweep: one 740ms pass of the skewed flare sheen per hover. */
+  animation: cs-link-sweep 740ms steps(8, end) 1;
 }
-.design-v2 .button.primary {
-  border-color: var(--accent-button);
-  background: var(--accent-button);
-  color: var(--on-accent);
-  font-weight: 620;
+@keyframes cs-link-sweep {
+  from {
+    background-position: left top, left top, right bottom, right bottom, 200% 0;
+  }
+  to {
+    background-position: left top, left top, right bottom, right bottom, -100% 0;
+  }
 }
+.design-v2 .button:disabled {
+  color: var(--subtle);
+  border-style: dashed;
+}
+.design-v2 .button.primary,
 .design-v2 .button.primary:hover:not(:disabled) {
-  border-color: var(--accent-button);
-  background: var(--accent-button);
-  color: var(--on-accent);
-  filter: brightness(1.08);
+  --bracket-c: var(--lock);
+  border-color: var(--lock);
+  background-color: var(--lock);
+  background-image: none;
+  color: var(--lock-ink);
+  font-weight: 700;
+  /* Cream arms 4px outside the box: hard 2px corner ticks. */
+  box-shadow:
+    -4px -4px 0 -2px var(--bg),
+    -4px -4px 0 0 var(--lock),
+    4px 4px 0 -2px var(--bg),
+    4px 4px 0 0 var(--lock);
+}
+.design-v2 .button.primary:active:not(:disabled) {
+  animation: cs-lock-flash var(--cs-lock-flash) steps(4, end) 1;
 }
 .design-v2 .button-count {
   border-radius: 999px;
@@ -428,7 +361,7 @@ samp {
   background: var(--surface);
 }
 .design-v2 .stat-label {
-  font: 520 12.5px var(--sans);
+  font: 400 12.5px var(--sans);
   letter-spacing: 0;
   text-transform: none;
   color: var(--muted);
@@ -437,7 +370,7 @@ samp {
   height: auto;
   margin: 8px 0 4px;
   font-size: clamp(28px, 2.4vw, 36px);
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.035em;
   color: var(--text-strong);
 }
@@ -493,6 +426,11 @@ samp {
      weight. */
   .design-v2 .page-header > div:first-child {
     flex-basis: auto;
+    /* The block is an inline-size container (the title's long-word
+       guard), so it takes the column's whole width outright: shrunk to a
+       content size it no longer has, its height was measured at 0px wide
+       and kept, a 360px band under a phone's title. */
+    width: 100%;
   }
 }
 @media (max-width: 700px) {
@@ -579,21 +517,20 @@ samp {
   ) {
   text-transform: none;
   letter-spacing: 0.01em;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* Dialogs and toasts ---------------------------------------------------- */
 /* One grammar for every modal (help, export, score evidence, monitor
-   sheets; the command palette has its own, dropping from its trigger):
-   the surface rises 8px into place as it fades in, and the backdrop dims
-   with it (Taste grammar "reveal hierarchy", --motion-disclose). Closing
+   sheets; the command palette has its own): the sheet powers on like a
+   CRT in 200ms (docs/COSMIC.md, --cs-power) and the backdrop dims with it. Closing
    removes the surface at once, because several dialogs swap or drop their
    content as they close and a fading surface would show the wrong content;
    only the backdrop lifts, quickly. Focus returns without waiting. */
 /* The monitor's phone step sheet keeps its own rise from the bottom edge
    (monitor.css); the shared backdrop grammar still applies to it. */
 .design-v2 dialog:not(.palette, .mission-detail-sheet)[open] {
-  animation: surface-in var(--motion-disclose) var(--ease-enter);
+  animation: cs-power-on var(--cs-power) var(--cs-ease-cp);
 }
 .design-v2 dialog:not(.palette)[open]::backdrop {
   animation: backdrop-in var(--motion-disclose) linear;
@@ -691,5 +628,632 @@ samp {
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
+  }
+}
+
+/* ==========================================================================
+   Cosmic shell (docs/COSMIC.md §2.6.2-2.6.13, SPEC §8 U1). Mono covers the
+   chrome: rail, top bar, header kicker and title, tabs, footer, dialogs and
+   the toast. The views' own type stays on the legacy --sans until each
+   page unit points it at mono (D-3 staging).
+   ========================================================================== */
+
+/* ---- Rail -------------------------------------------------------------- */
+.design-v2 .icon-rail {
+  background: var(--surface-sunken);
+  border-right: 1px solid var(--rule-hi);
+  font-family: var(--font-mono);
+}
+.design-v2 .rail-brand-word {
+  font: 700 15px var(--font-mono);
+  letter-spacing: 0.08em;
+  background-image: var(--ink-display);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+/* Three ember LCD bars with hot heads. */
+.design-v2 .brand-glyph {
+  gap: 2px;
+}
+.design-v2 .brand-glyph i {
+  width: 5px;
+  border-radius: 0;
+  transform: none;
+  opacity: 1;
+  background:
+    linear-gradient(var(--hot), var(--hot)) top / 100% 3px no-repeat,
+    repeating-linear-gradient(180deg, transparent 0 3px, rgba(14, 8, 4, 0.9) 3px 4px),
+    linear-gradient(180deg, var(--flare), var(--ember));
+}
+.design-v2 .rail-section-label {
+  position: relative;
+  font: 400 12px/1.4 var(--font-mono);
+  letter-spacing: var(--track-group);
+  text-transform: uppercase;
+  color: var(--ember-text);
+}
+.design-v2 .rail-section-label::before {
+  content: ":: " / "";
+}
+.design-v2 .rail-button {
+  border-radius: 0;
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+.design-v2 .rail-label {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+/* Mono uppercase is wider than Inter: a narrower inset and gap keep each
+   label on one line where it can, and the five groups in a 900px window. */
+.design-v2 .icon-rail {
+  padding-inline: 6px;
+}
+.design-v2 .icon-rail .rail-button {
+  gap: 8px;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 8px;
+}
+.design-v2 .icon-rail .rail-group + .rail-group {
+  margin-top: 10px;
+}
+.design-v2 .icon-rail .rail-section-label {
+  margin-bottom: 2px;
+  padding-inline: 8px;
+}
+.design-v2 .rail-button[aria-current="page"] .rail-label,
+.design-v2 .rail-button[aria-current="true"] .rail-label {
+  font-weight: 700;
+}
+/* The current place is the cursor: cream bracket arms and a dashed 2px
+   cream underline (5px dash, 6px gap, static) on strong text. The sliding
+   fuel cell beside it is ember, so nothing else in the rail is cream. */
+.design-v2 .rail-navigation .rail-button:is([aria-current="page"], [aria-current="true"]) {
+  --bracket-c: var(--lock);
+  color: var(--text-strong);
+  background-color: transparent;
+  background-image:
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    repeating-linear-gradient(90deg, var(--lock) 0 5px, transparent 5px 11px);
+  background-position:
+    left top, left top, right top, right top,
+    left bottom, left bottom, right bottom, right bottom,
+    38px calc(100% - 6px);
+  background-size:
+    10px 2px, 2px 10px, 10px 2px, 2px 10px,
+    10px 2px, 2px 10px, 10px 2px, 2px 10px,
+    calc(100% - 50px) 2px;
+  background-repeat: no-repeat;
+}
+.design-v2 .rail-navigation .rail-button:is([aria-current="page"], [aria-current="true"]) svg {
+  color: var(--text-strong);
+}
+.design-v2 .rail-navigation .rail-button:is([aria-current="page"], [aria-current="true"])::before {
+  display: none;
+}
+/* The sliding indicator becomes a 7 x 34px fuel cell at the rail's left
+   edge: an ember LCD fill with a hot head, gliding in whole 4px steps. */
+.design-v2 .icon-rail .rail-navigation {
+  padding-left: 10px;
+}
+.design-v2 .icon-rail .rail-navigation.has-sliding-indicator::after {
+  left: 0;
+  width: 7px;
+  height: 34px;
+  margin-top: calc((var(--indicator-h, 34px) - 34px) / 2);
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 26, 0.5);
+  background:
+    var(--lcd),
+    linear-gradient(180deg, var(--hot) 0 4px, var(--flare) 4px 14px, var(--ember) 14px);
+  transform: translate(0, round(nearest, var(--indicator-y, 0px), 4px));
+}
+.design-v2 .rail-badge {
+  border-radius: 0;
+  background: none;
+  color: var(--text-strong);
+  font: 400 12px var(--font-mono);
+}
+.design-v2 .rail-badge::before {
+  content: "[" / "";
+  color: var(--ember-text);
+}
+.design-v2 .rail-badge::after {
+  content: "]" / "";
+  color: var(--ember-text);
+}
+.design-v2 .rail-local-note {
+  font: 12px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--track-label);
+}
+/* ---- Top bar ----------------------------------------------------------- */
+.design-v2 .topbar {
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  border-bottom: 1px solid var(--rule-hi);
+  box-shadow: 0 14px 38px rgba(255, 138, 34, 0.08);
+  font-family: var(--font-mono);
+}
+/* navScan's host: a strip along the bar's bottom rule, replayed per view. */
+.design-v2 .topbar > .cs-nav-scan {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  overflow: clip;
+  pointer-events: none;
+}
+.design-v2 .topbar > .cs-nav-scan::after {
+  bottom: 0;
+}
+.design-v2 .brand-subtitle {
+  font: 400 12px var(--font-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+.design-v2 .brand-subtitle .brand-crumb-sep {
+  color: var(--flare);
+}
+.design-v2 .brand-subtitle > .brand-crumb-current {
+  font-weight: 700;
+}
+/* The status pill is an instrument chip: an ember border and a square hot
+   lamp that never blinks and never says LIVE. */
+.design-v2 .status-pill {
+  border: 1px solid rgba(255, 122, 26, 0.6);
+  border-radius: 0;
+  background: rgba(10, 5, 2, 0.68);
+  font: 400 12px var(--font-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* charts.css drops the value under 1,100px, but there the pill is the only
+   place the snapshot date shows (D-26: the ticker is hidden), so it stays. */
+.design-v2 .status-pill strong {
+  display: inline;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+.design-v2 .status-pill .status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+  background: var(--hot);
+  box-shadow: 0 0 8px rgba(255, 138, 34, 0.45);
+}
+.design-v2 .status-pill .status-dot::after {
+  display: none;
+}
+.design-v2 .workspace-home-link {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--track-label);
+}
+/* "[ ⌘K ] SEARCH EVERYTHING": the keycap leads, its brackets are glyphs. */
+.design-v2 .command-button {
+  border: 1px solid rgba(255, 122, 26, 0.46);
+  border-radius: 0;
+  background: rgba(10, 5, 2, 0.68);
+  font-family: var(--font-mono);
+}
+.design-v2 .command-button:hover {
+  border-color: var(--bracket-hot);
+  background: rgba(10, 5, 2, 0.68);
+}
+.design-v2 .command-label {
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--text);
+}
+.design-v2 .command-button kbd {
+  order: -1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 400 12px var(--font-mono);
+  color: var(--ember-text);
+}
+.design-v2 .command-button kbd::before {
+  content: "[ " / "";
+}
+.design-v2 .command-button kbd::after {
+  content: " ]" / "";
+}
+@media (min-width: 761px) {
+  .design-v2 .command-button > svg {
+    display: none;
+  }
+}
+.design-v2 .topbar .icon-button {
+  border: 1px solid rgba(255, 122, 26, 0.46);
+  border-radius: 0;
+  background: rgba(10, 5, 2, 0.68);
+}
+/* Reduce motion pressed: the cursor's fill with ink and a check glyph. */
+.design-v2 .topbar .motion-toggle[aria-pressed="true"] {
+  border-color: var(--lock);
+  background: var(--lock);
+  color: var(--lock-ink);
+}
+.design-v2 .topbar .motion-toggle[aria-pressed="true"] svg {
+  color: var(--lock-ink);
+}
+.design-v2 .topbar .motion-toggle[aria-pressed="true"]:disabled {
+  opacity: 1;
+}
+
+/* ---- Page header ------------------------------------------------------- */
+.design-v2 .page-header > div:first-child {
+  container-type: inline-size;
+}
+/* The header may grow only a little over its pre-cosmic height, or
+   first-screen layouts below it (the mission map and its inspector at
+   1440 x 1000) fall under the fold. So in a wide title column the trace
+   row ends the kicker's own line, where the frame's dashes run out. */
+/* The kicker keeps its whole label and at least four dashes before its
+   closing "+" (13ch is "+--[ ", " ]", the gap, four dashes and "+"; the
+   shell passes the label's length) rather than squeezing to "]-+". The
+   trace then runs on past its column, over the empty top of the actions
+   column (the actions sit at the header's foot), and only clips with an
+   ellipsis at the header's edge. */
+.design-v2 .page-header > div:first-child {
+  display: grid;
+  grid-template-columns: minmax(auto, 1fr) minmax(0, max-content);
+  column-gap: 12px;
+  align-content: start;
+}
+.design-v2 .page-header > div:first-child > * {
+  grid-column: 1 / -1;
+}
+.design-v2 .page-header > div:first-child > .page-kicker {
+  --bg-under: var(--bg);
+  grid-column: 1;
+  min-width: calc((var(--kicker-chars, 0) + 13) * 1ch);
+  margin-bottom: 6px;
+}
+.design-v2 .page-header > div:first-child > .page-trace {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  width: max-content;
+  max-width: var(--trace-room, none);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.design-v2 .page-header .page-description {
+  margin-top: 6px;
+}
+/* A narrow title column (actions beside it, or a tablet) keeps the whole
+   kicker and stacks the trace under the deck instead. */
+@container (max-width: 760px) {
+  .design-v2 .page-header > div:first-child > .page-kicker {
+    min-width: 0;
+  }
+  /* Its column is its room: a long source path ends in an ellipsis at the
+     column's edge, not cut by the screen's. Its unbroken (pre) line must
+     not size the grid's tracks, so its inline size is contained. */
+  .design-v2 .page-header > div:first-child > .page-trace {
+    contain: inline-size;
+    width: auto;
+    max-width: 100%;
+    grid-column: 1 / -1;
+    grid-row: auto;
+    margin-top: 6px;
+  }
+}
+/* The title: molten display ink, decoded on first arrival, guarded so its
+   longest word always fits its column (mono advance about 0.6em). */
+/* Data views cap the title at 56px rather than the display scale's 72px:
+   at 72 the header pushed first-screen instruments (the mission map and
+   its inspector at 1440 x 1000) under the fold. The frame line above it
+   takes the place of the old top padding. */
+.design-v2 .main-content:not([data-workspace="continuum"]) {
+  padding-top: 16px;
+}
+/* (0,4,1): above the shell's 26px header foot at (0,4,0). */
+.design-v2 .main-content.main-content > div.page-header {
+  margin-bottom: 18px;
+}
+.design-v2 .main-content .page-header .page-title.cs-display {
+  --title-size: clamp(34px, 3.9vw, 56px);
+  position: relative;
+  font-size: min(var(--title-size), 100cqi / (var(--title-glyphs, 8) * 0.62));
+  font-weight: 700;
+  line-height: var(--lh-display);
+  letter-spacing: var(--track-display);
+  color: var(--text-strong);
+}
+.design-v2 .page-title.cs-display:focus-visible {
+  outline: 2px solid var(--lock);
+  outline-offset: 4px;
+}
+/* The decode overlay (D-24): the real glyphs go transparent and the frame
+   plays in pseudo-content over them, in the same ink and metrics. */
+.cs-display[data-decode-frame] {
+  background-image: none;
+  text-shadow: none;
+}
+.cs-display[data-decode-frame]::after {
+  content: attr(data-decode-frame) / "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--ink-display);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  pointer-events: none;
+}
+.design-v2 .page-description {
+  font-size: var(--type-deck);
+  line-height: var(--lh-deck);
+  color: var(--text);
+}
+@media (max-width: 700px) {
+  .design-v2 .main-content .page-header .page-title.cs-display {
+    --title-size: 30px;
+  }
+}
+
+/* ---- Buttons in the shell --------------------------------------------- */
+.design-v2 :is(.page-header, .modal, .help-actions, .compare-tray) .button {
+  font-family: var(--font-mono);
+}
+
+/* ---- View tabs ("Atlas views") ---------------------------------------- */
+.design-v2 .view-tabs > button {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+.design-v2 .view-tabs > button[aria-current="page"] {
+  color: var(--text-strong);
+  background-image: repeating-linear-gradient(90deg, var(--lock) 0 5px, transparent 5px 11px);
+  background-position: 0 100%;
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+}
+.design-v2 .view-tabs > button[aria-current="page"]::after {
+  display: none;
+}
+.design-v2 .view-tabs .tabs-end {
+  font: 400 12px var(--font-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---- Footer ------------------------------------------------------------ */
+.design-v2 .workspace-footer {
+  flex-wrap: wrap;
+  border-top: 0;
+  font: 400 12px/1.6 var(--font-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+.design-v2 .workspace-footer .footer-frame {
+  --bg-under: var(--bg);
+  flex: 1 0 100%;
+}
+
+/* ---- Dialogs (help, export) -------------------------------------------- */
+.design-v2 .modal-header {
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+}
+.design-v2 .modal-header .modal-frame {
+  --bg-under: rgba(18, 10, 5, 0.97);
+  flex: 1 0 100%;
+}
+.design-v2 .modal-header h2 {
+  font: 700 var(--type-sub) / var(--lh-sub) var(--font-mono);
+  letter-spacing: var(--track-display);
+  color: var(--text-strong);
+}
+.design-v2 .help-content {
+  font-family: var(--font-prose);
+}
+.design-v2 .help-shortcuts kbd {
+  border-radius: 0;
+  font: 400 12px var(--font-mono);
+}
+.design-v2 .help-shortcuts kbd::before {
+  content: "[" / "";
+}
+.design-v2 .help-shortcuts kbd::after {
+  content: "]" / "";
+}
+.design-v2 .export-options button {
+  border-radius: 0;
+}
+
+/* ---- Toast ------------------------------------------------------------- */
+/* The frame line heads its own row; under it the check, the words and the
+   dismiss X share one row, the words taking the slack. Its width is its
+   words', up to 560px (centred with left: 50%, a shrink-to-fit box would
+   otherwise get only half the screen). */
+.design-v2 .toast {
+  left: 50%;
+  right: auto;
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+  border: 1px solid rgba(255, 122, 26, 0.5);
+  border-left: 2px solid var(--flare);
+  border-radius: 0;
+  background: var(--glass);
+  backdrop-filter: blur(10px) saturate(1.3);
+  color: var(--text-strong);
+  font: 400 14px/1.45 var(--font-mono);
+  animation: cs-dither-in 200ms steps(1, end) both;
+  mask-size: 16px 16px;
+}
+.design-v2 .toast .toast-frame {
+  --bg-under: rgb(16, 9, 4);
+  grid-column: 1 / -1;
+}
+.design-v2 .toast > button {
+  margin: 0;
+}
+/* A phone gives the notice the full width between its 16px gutters. */
+@media (max-width: 700px) {
+  .design-v2 .toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    translate: none;
+    width: auto;
+    max-width: none;
+  }
+}
+.design-v2 .toast > svg {
+  color: var(--hot);
+}
+.design-v2 .toast[data-leaving] {
+  opacity: 0;
+  transition: opacity var(--motion-disclose) linear;
+}
+
+/* ---- Dialog sheet ------------------------------------------------------- */
+/* The CRT sheet: flare scanlines under the type, an ember wash at the top,
+   a hairline ember frame; the backdrop is smoked glass with a raster. */
+.design-v2 .native-dialog {
+  border: 1px solid rgba(255, 122, 26, 0.55);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 138, 34, 0.03) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(255, 122, 26, 0.09), transparent 110px),
+    rgb(18, 10, 5);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.72),
+    0 28px 90px rgba(0, 0, 0, 0.66),
+    0 0 64px rgba(255, 122, 26, 0.16);
+}
+.design-v2 .native-dialog::backdrop {
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 70% 50% at 50% 22%, rgba(255, 122, 26, 0.1), transparent 72%),
+    rgba(8, 4, 2, 0.74);
+}
+/* The shortcuts are a table now: charts.css still lays the old list out as
+   a two-column grid, which squeezed the table into half the sheet. */
+.design-v2 .help-shortcuts {
+  display: table;
+  width: 100%;
+  margin: 18px 0;
+  padding: 0;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+}
+.design-v2 .help-shortcuts th {
+  width: 9ch;
+  background: none;
+  color: var(--text-strong);
+  vertical-align: top;
+}
+.design-v2 .help-shortcuts td {
+  font-family: var(--font-prose);
+  font-size: 15px;
+}
+
+/* ---- Mobile workspace menu: the drawer in the rail's grammar ---------- */
+.design-v2 .mobile-menu-heading {
+  font: 700 14px var(--font-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+.design-v2 .mobile-global-nav .nav-item {
+  border-radius: 0;
+  font: 400 12px/1.3 var(--font-mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.design-v2 .mobile-global-nav .nav-item:is([aria-current="page"], [aria-current="true"]) {
+  background-color: transparent;
+  background-image:
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    repeating-linear-gradient(90deg, var(--lock) 0 5px, transparent 5px 11px);
+  background-position: left top, left top, right bottom, right bottom, 42px calc(100% - 6px);
+  background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px, calc(100% - 54px) 2px;
+  background-repeat: no-repeat;
+  box-shadow: inset 2px 0 0 var(--lock);
+  color: var(--text-strong);
+  font-weight: 700;
+}
+@media (max-width: 1100px) {
+  .design-v2 .mobile-nav-open .sidebar {
+    background: var(--surface-sunken);
+    border-right: 1px solid var(--rule-hi);
+  }
+  .design-v2 .mobile-nav-open .sidebar {
+    /* The drawer powers on from its edge. */
+    animation: cs-power-on var(--cs-power) var(--cs-ease-cp);
+    transform-origin: 0 50%;
+  }
+}
+
+/* ---- Top bar under 1,100px ------------------------------------------- */
+@media (max-width: 1100px) {
+  /* design-v2 sets the phone brand at 650; the mono face has 400 and 700
+     only (SPEC §2.2). The link is a whole 36px row to tap, not its 22px
+     line of type. */
+  .design-v2 .brand-name {
+    min-height: 36px;
+    font-weight: 700;
+  }
+}
+/* A phone keeps the pill as a date chip: the lamp and the date. The label
+   and "Through" stay in the accessible text, only out of sight. */
+@media (max-width: 700px) {
+  .design-v2 .topbar-actions .status-pill {
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    max-width: none;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  .design-v2 .status-pill :is(.status-label, .status-through) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* The narrowest phones trade the wordmark for the date: the glyph stays as
+   the home link (its name is "UniBench home" either way). */
+@media (max-width: 384px) {
+  .design-v2 .brand-name {
+    min-width: 36px;
+    justify-content: center;
+  }
+  .design-v2 .brand-name .brand-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

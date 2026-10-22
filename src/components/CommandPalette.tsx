@@ -13,7 +13,6 @@ import {
   FileText,
   History,
   IdCard,
-  LayoutDashboard,
   Newspaper,
   Search,
   Target,
@@ -26,6 +25,7 @@ import { shortDate, sourceSummaries } from "../lib/overview";
 import { categoryLabels, journalPosts } from "../lib/journal";
 import { pulseChapters } from "../lib/pulse";
 import { useReducedMotion, useSlidingIndicator } from "../lib/motion";
+import { FrameLine, asciiMeter, useScramble } from "../cosmic";
 import "./command-palette.css";
 
 export type PaletteAction =
@@ -245,6 +245,9 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
   const listScroll = useRef(0);
   const typed = useRef(false);
   const items = useMemo(() => buildItems(views), [views]);
+  const box = useRef<HTMLDivElement>(null);
+  // Group heads scramble on hover; their text never changes (an overlay).
+  useScramble(box);
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
 
   const results = useMemo(() => {
@@ -470,7 +473,14 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="palette-box" onKeyDown={onKeyDown}>
+      <div className="palette-box" onKeyDown={onKeyDown} ref={box}>
+        {/* The CRT sheet's header: a frame line and its keycaps, all
+            decoration (the dialog's name is "Command palette"). */}
+        <div className="palette-frame" aria-hidden="true">
+          <FrameLine label="UniBench :: Search everything" />
+          <span className="palette-chip">⌘K</span>
+          <span className="palette-chip">Esc</span>
+        </div>
         <label className="palette-search">
           <Search size={18} aria-hidden="true" />
           <input
@@ -491,7 +501,30 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
               setActive(0);
             }}
           />
-          <kbd>Esc</kbd>
+          {/* The gauge: options on screen of every searchable item, a real
+              count ratio, in words beside its ASCII meter. */}
+          <span
+            className="palette-gauge"
+            data-shown={results.length}
+            data-total={items.length}
+          >
+            <span
+              className="cs-meter"
+              aria-hidden="true"
+              data-meter={asciiMeter(results.length, items.length, 10) ?? ""}
+            />{" "}
+            {/* "25/694 SHOWN": the options on screen (an empty query lists
+                the first of each group), never called matches. */}
+            <span className="palette-gauge-words">
+              <span aria-hidden="true">
+                {results.length}/{items.length}{" "}
+                <span className="palette-gauge-unit">shown</span>
+              </span>
+              <span className="sr-only">
+                {results.length} results shown of {items.length} items
+              </span>
+            </span>
+          </span>
         </label>
         <ul
           id="palette-results"
@@ -509,7 +542,11 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
                 role="presentation"
                 data-row={`${item.group}:${item.id}`}
               >
-                {heading && <span className="palette-group">{heading}</span>}
+                {heading && (
+                  <span className="palette-group" data-scramble="">
+                    {heading}
+                  </span>
+                )}
                 {/* The option box stays at its layout position; only its body
                     (and the group heading) glide, so the highlight and
                     scrolling always measure where the row will rest. */}
@@ -517,6 +554,7 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
                   id={`palette-${index}`}
                   role="option"
                   data-index={index}
+                  data-num={String(index).padStart(2, "0")}
                   aria-selected={index === active}
                   className="palette-item"
                   onMouseMove={() => setActive(index)}
@@ -567,14 +605,13 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
         </ul>
         <footer className="palette-foot">
           <span>
-            <kbd>↑</kbd>
-            <kbd>↓</kbd> move
+            <kbd>↑/↓</kbd> move
           </span>
           <span>
-            <kbd>↵</kbd> open
+            <kbd>Enter</kbd> open
           </span>
           <span>
-            <LayoutDashboard size={13} aria-hidden="true" /> UniBench
+            <kbd>Esc</kbd> close
           </span>
         </footer>
       </div>

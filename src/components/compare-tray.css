@@ -51,7 +51,7 @@
 }
 .design-v2.app-shell .compare-tray-label > strong {
   color: var(--text-strong);
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .design-v2.app-shell .compare-tray-label > span {
@@ -86,7 +86,7 @@
   max-width: none;
   padding: 2px 2px 2px 10px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-muted);
   font-size: 13px;
   line-height: 1.35;
@@ -134,7 +134,7 @@
   min-width: 24px;
   min-height: 24px;
   padding: 0;
-  border-radius: 3px;
+  border-radius: 0;
   color: var(--muted);
   opacity: 1;
   transition:
@@ -206,7 +206,7 @@
     height: 32px;
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: 0;
     color: var(--text);
   }
   .design-v2.app-shell .compare-tray[data-fold] .compare-tray-toggle svg {
@@ -299,7 +299,7 @@
     height: 32px;
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: 0;
     color: var(--text);
   }
   .design-v2.app-shell .compare-tray .compare-tray-toggle svg {
@@ -393,4 +393,25 @@
   to {
     translate: 0 calc(100% + 32px);
   }
+}
+
+/* The cosmic tray (docs/COSMIC.md, B11): a glass instrument plate with an
+   ember top rule and square chips; the record chips keep their domain ink
+   dots and the view's type, so the tray's fold measurements are unchanged.
+   Only "Compare selected", the primary, is the cursor. */
+.design-v2.app-shell .compare-tray {
+  border: 1px solid rgba(255, 122, 26, 0.46);
+  border-top-color: var(--rule-hi);
+  border-radius: 0;
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  box-shadow: 0 -14px 38px rgba(0, 0, 0, 0.45);
+}
+.design-v2.app-shell .compare-tray .compare-item {
+  border-color: var(--rule-lo);
+  background: var(--surface-sunken);
+}
+.design-v2.app-shell .compare-tray-label > strong {
+  font-weight: 700;
 }

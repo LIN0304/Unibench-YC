@@ -68,7 +68,9 @@ test("a block holding a slider waits in place, so its handles never move", async
     )
     .toBe(0);
   const before = await top();
-  await page.evaluate(() => window.scrollTo(0, 400));
+  // Bring its top well into the reveal band (the cosmic header's frame
+  // line and trace row put it further down than a fixed 400px reaches).
+  await page.evaluate((y) => window.scrollTo(0, y - innerHeight * 0.6), before);
   await expect(timeline).toHaveClass(/reveal-in/);
   expect(Math.abs((await top()) - before)).toBeLessThan(1);
 });

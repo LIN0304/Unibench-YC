@@ -288,11 +288,15 @@ html {
 }
 
 /* 4. Interaction states ------------------------------------------------- */
+/* Focus is the cursor (docs/COSMIC.md): the shared ring (a ground gap,
+   then cream) on square corners. No soft halo here: a 22px glow from a
+   focused field spilled cream onto the canvases beside it (the galaxy's
+   amber-pixel count). */
 .design-v2
   :is(button, a, [role="button"], select, input, summary):focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
-  border-radius: 4px;
+  border-radius: 0;
 }
 .design-v2 .obs-canvas:focus-visible,
 .design-v2 .strata-scroll:focus-visible {
@@ -360,28 +364,10 @@ html {
     color var(--dur-base) var(--ease-out);
 }
 
-/* Dialog + toast entrances. */
-.design-v2 dialog[open] {
-  animation: dialog-in var(--dur-base) var(--ease-out);
-}
+/* Dialog and toast entrances live in midnight.css and the cosmic shell
+   sheet (a CRT power-on and a dither-in); the backdrop keeps its blur. */
 .design-v2 dialog[open]::backdrop {
-  animation: fade-in var(--dur-base) ease;
-  backdrop-filter: blur(3px);
-}
-.toast {
-  animation: toast-in var(--dur-slow) var(--ease-spring);
-}
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-}
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.96);
-  }
+  backdrop-filter: blur(3px) saturate(0.85);
 }
 @keyframes fade-in {
   from {
@@ -565,21 +551,6 @@ html {
     transform: translateX(-24px);
     opacity: 0;
   }
-}
-
-/* Light theme: the observatory stage stays dark, but its search/filter row
-   and data ledger sit on the page and must use page colours. */
-[data-theme="light"] .kinetic-observatory .obs-ledger-tools,
-[data-theme="light"] .kinetic-observatory .obs-ledger {
-  --obs-panel: var(--surface);
-  --obs-line: var(--line);
-  --obs-text: var(--text);
-  --obs-muted: var(--muted);
-  --obs-acid: var(--accent);
-  color: var(--text);
-}
-[data-theme="light"] .obs-ledger-actions button:hover {
-  background: var(--surface-hover);
 }
 
 /* Model Card breadcrumb: Discover / Model scores / <name>. */
