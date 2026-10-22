@@ -266,4 +266,38 @@ The Overview hero ships the three.js ASCII forge only if it meets the U2 budgets
 - no long task over 50 ms;
 - a verified settle.
 
-Otherwise the hero ships the 2D field. *Outcome: pending (U2 records it here).*
+Otherwise the hero ships the 2D field.
+
+**Outcome (U2, 22 Oct 2026; re-measured after review): the forge ships, with the 2D field as its runtime stand-in.** It meets the size and settle budgets outright. For long tasks it meets the budget on its own account: none of the forge's GL work runs on the main thread any more. The one caveat is a shared machine at two to six times its cores, where any animated canvas crosses 50 ms now and then (see *Known limit*). Measured in this repo's container (4 CPUs, Chromium with software WebGL, SwiftShader), on a clean copy:
+
+| Budget | Measured |
+|---|---|
+| `cosmic-forge` gz beyond `three` | 6.1 kB: the main-thread chunk `cosmic-forge` is 3.1 kB and the worker's own code is 3.0 kB (budget 120). `three` reaches the forge only inside its worker, whose emitted file (`assets/worker-*.js`, with its own tree-shaken `three`) is 130.5 kB gz; the page's main thread never loads `three` for the forge. `cosmic-field` is 10.9 kB (budget 14). `scripts/check-budgets.mjs` measures the chunks in the manifest, so the worker file is measured by hand (U19: add it). |
+| Long tasks after the backdrop is asked for (5 s) | The forge's GL work runs in a dedicated worker (`forge/worker.ts`) on an `OffscreenCanvas`: the context, `three`'s renderer, the shader compile and link, and every render and readback. That work once made 52–206 ms main-thread tasks. On the main thread the build runs as separate tasks (chunk, atlas, tables, sizing, first frame). The glyph pass is cut into slices of ≤ 2 ms a frame. Idle frames come at 15 fps (30 with a live trail, 60 while scrolling): fewer tasks for a busy machine to stretch. The field's canvas is `desynchronized`, so it does not ride the page's compositor commit: that cut the main thread's commit time from 400–600 ms to 25–33 ms per 5 s. Results are below the table. |
+| Frame cost | The world renders 12 times per second of flow (3 a second at rest), in the worker. Its ~3,500 glyphs repaint into a cache in ≤ 2 ms slices, and a still world costs one `drawImage` a frame. The 2D field draws about 950 `fillRect`s, 116 alpha changes and 60 line segments a frame, and no `drawImage` outside the forge and the nebula: the low ramp glyphs and `*` `#` are rect shapes, and the horizon and the constellation group their glyphs by colour and alpha (`createGlyphBatch`). Alone, at 1440×900 under a 4× CPU throttle over 8 s: median 1.9–2.1 ms, p90 3.1–3.9 ms at machine load 8–10, and p90 3.7–4.6 ms at load 14–15 (unthrottled: median 0.4 ms, p90 0.6–0.7 ms). A fixed control frame of the same primitives, interleaved with the field at the same throttle and load, has a p90 of 2.0–3.5 ms over a median of 0.3–0.9 ms: the spread above the median is the shared machine, not the field's work. The forge's 2D stand-in: median 1.9–3.0 ms, p90 3.6–6.8 ms, the higher figures at the higher loads. The forge itself: median 3.1–3.4 ms, p90 5–7 ms. |
+| Settle | Still 8 s after the last scroll or pointer input: two frames 1 s apart are byte-identical, and no frame or world render is scheduled (spec §4). |
+
+Long-task results, all on the clean copy:
+- **Dev server, two Playwright workers:** `tests/e2e/cosmic-backdrop.spec.ts`, all 17 tests, passed in every full run at machine load up to about 10 (four runs, both trees). With §7 repeated three times, 9/9 passed at loads 5–12. At loads 14–21, 2–5 of the §7 cases failed per run. A descheduled task does not repeat while a real long task in the backdrop fails every attempt, so the §7 cases (only those) retry twice; at load 20 and over they can still fail all three attempts.
+- **`vite preview` build, two browsers in parallel, load about 4:** forge (8 cores) 10/10, stand-in 10/10, field 10/10. The control (a bare canvas redrawn at 15 fps) was 10/10. An earlier run at load 2–5 with the controls also clean: 12/12, 12/12, 11/12.
+- **Machine load 17–25 (other runs sharing the 4 CPUs):** a bare canvas redrawn at 15 fps (the control) also shows 50–90 ms tasks in half its runs.
+
+How it works. The main thread asks the worker for a world at each flow step. The worker renders one texel per 8×14 px character cell (about 3,500 texels for a 690×600 slot) and reads them back. It posts them over as a transferable buffer, and the main thread hands the buffer back for reuse. The main thread then draws the glyphs on the band's one visible canvas:
+- brightness picks the glyph off the ramp;
+- the cell's own hue picks the ink;
+- ink strength follows brightness, over a flare base glow (gold never paints a box);
+- a hot cell below full strength cools to gold, since part-strength white reads grey;
+- the matter fades toward every edge of its slot and round the atom, over a soft elliptical flare bloom.
+
+The reference composited a full-screen ASCII post shader instead. Here the post pass is CPU glyph blits from a cell-sized readback, because copying a full-size GL frame to the page cost about 200 ms a frame under SwiftShader. On phones the atom moves into the open strip under the copy (a camera view offset), and its nebula is dimmed and finer, so the atom reads first.
+
+How the forge yields to the 2D field at run time (`CosmicBackdrop.tsx`, `forgeVeto`):
+- `navigator.connection.saveData`, or `hardwareConcurrency` ≤ 4: the forge is never loaded;
+- no worker, no `OffscreenCanvas` or no WebGL 2 there, or no world within 12 s: the field takes over (`data-forge-veto="webgl"`);
+- the budget fails (`"budget"`), in either of two ways:
+  - the median main-thread cost of the first 12 frames that showed the forge is over 16 ms;
+  - the median length of its first 3 glyph passes is over 30 frames. Slicing caps each frame's cost by design, so a slow machine shows as a world that lags.
+
+The stand-in is the same atom drawn in 2D (`field/nebula.ts`): one orbit per score dataset file and one electron per source report. Both halves read the counts from `field/atom.ts`, with the same matter rect and the same glyph ramp. The atom draws at most 24 rings and 256 electrons. `drawnAtom()` says when a count was capped, and the page must then say so in its words. The stand-in also fills the slot while the forge's worker builds, until the first glyph pass is whole.
+
+Known limit: on a machine running far over its core count, the operating system deschedules the page's main thread mid-frame, so even short frames, and the bare-canvas control, are sometimes stretched past 50 ms. Hardware GL was not measured here. Machines with 4 cores or fewer never start the worker.
