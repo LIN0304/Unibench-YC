@@ -319,6 +319,277 @@ class ImportHistoryRuleTests(unittest.TestCase):
         self.assertTrue(trimmed.endswith("word…"))
 
 
+class DatesPassShapeTests(unittest.TestCase):
+    """The dates pass, as six agents wrote it (tests/fixtures/history/bench-dates.verified.json).
+
+    Each fixture record is copied verbatim from one bench batch after the
+    dates pass; ``_fixture`` names the shape. The verdict sits in
+    verification.dateStatus (coding-agents, safety), in dateStatus on the
+    version (safety) or in verification.status with pass "dates"
+    (knowledge, math, multimodal, unresolved); the other dates sit in
+    dayCandidates / dayCandidate / disputedDates / alternates /
+    alternateDate / alternateDates / candidateDates.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.importer = load_importer()
+        cls.directory = tempfile.TemporaryDirectory()
+        documents = cls.importer.build(FIXTURES, Path(cls.directory.name))
+        cls.versions = {
+            version["extra"]["_fixture"]: version
+            for family in documents["benchmark-families.json"]["families"]
+            if family["batch"] == "bench-dates"
+            for version in family["versions"]
+        }
+        cls.manifest = documents["manifest.json"]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.directory.cleanup()
+
+    def shape(self, label):
+        self.assertIn(label, self.versions)
+        return self.versions[label]
+
+    def dates(self, rows):
+        return [row["date"] for row in rows]
+
+    # (fixture, dateStatus, check, read from, date, precision)
+    TABLE = (
+        ("coding: dateStatus confirmed month, dayCandidates", "confirmed", "confirmed", "verification.dateStatus", "2026-07", "month"),
+        ("coding: dateStatus single-source, existence confirmed", "single-source", "unverified", "verification.dateStatus", "2026-05-06", "day"),
+        ("coding: dateStatus disputed, dayCandidates + candidateDates", "disputed", "rejected", "verification.dateStatus", "2025-02", "month"),
+        ("coding: existence confirmed, dateStatus disputed", "disputed", "rejected", "verification.dateStatus", "2025-12-18", "day"),
+        ("coding: undated, old disputed bound", "undated", "undated", None, None, None),
+        # The three below were confirmed by the dates pass, but an earlier pass
+        # had written "corrected" (the source record had no date): a
+        # verifier-only find, so single-source (owner rule).
+        ("safety: corrected existence, dateStatus confirmed, dayCandidates", "single-source", "unverified", "verification.dateStatus", "2025-06", "month"),
+        ("safety: dateStatus single-source on both", "single-source", "unverified", "verification.dateStatus", "2024-03-20", "day"),
+        ("safety: undated, port-merge date", "undated", "undated", None, None, None),
+        ("knowledge: disputed, disputedDates", "disputed", "rejected", "verification.status", "2026-02-04", "day"),
+        ("knowledge: single-source", "single-source", "unverified", "verification.status", "2025-02-25", "day"),
+        ("knowledge: confirmed month, verified true", "single-source", "unverified", "verification.status", "2025-01", "month"),
+        ("math: confirmed month, dayCandidates objects", "confirmed", "confirmed", "verification.status", "2024-11", "month"),
+        ("math: disputed, alternates", "disputed", "rejected", "verification.status", "2026-01-27", "day"),
+        ("math: undated, exists unknown", "undated", "undated", None, None, None),
+        ("math: undated, earlier-pass year", "undated", "undated", None, None, None),
+        ("multimodal: confirmed month, dayCandidate", "single-source", "unverified", "verification.status", "2025-11", "month"),
+        ("multimodal: disputed, alternateDate", "disputed", "rejected", "verification.status", "2024-05-31", "day"),
+        ("unresolved: disputed, alternateDates", "disputed", "rejected", "verification.status", "2024-12-19", "day"),
+        ("unresolved: single-source, previous corrected", "single-source", "unverified", "verification.status", "2023-05-15", "day"),
+    )
+
+    def test_every_shape_reads_the_dates_pass_verdict(self):
+        self.assertEqual(len(self.versions), len(self.TABLE))
+        for label, status, check, field, date, precision in self.TABLE:
+            with self.subTest(label):
+                row = self.shape(label)
+                self.assertEqual(
+                    (row["dateStatus"], row["check"], row["dateStatusFrom"], row["date"], row["precision"]),
+                    (status, check, field, date, precision),
+                )
+
+    def test_an_existence_word_never_reads_as_the_date_word(self):
+        # coding-agents and safety kept the existence check in verification.status.
+        row = self.shape("coding: dateStatus single-source, existence confirmed")
+        self.assertEqual(row["verification"]["status"], "single-source")
+        self.assertEqual(row["verification"]["existenceStatus"], "confirmed")
+        self.assertEqual(row["existence"], "catalog")
+        fortress = self.shape("safety: corrected existence, dateStatus confirmed, dayCandidates")
+        self.assertEqual(fortress["verification"]["existenceStatus"], "corrected")
+        self.assertEqual(fortress["verification"]["existenceUrl"], "https://arxiv.org/abs/2506.14922")
+
+    def test_verified_set_by_the_dates_pass_is_not_an_existence_check(self):
+        # knowledge set verified: true for a confirmed date; existence stays the catalog's.
+        self.assertEqual(self.shape("knowledge: confirmed month, verified true")["existence"], "catalog")
+        self.assertEqual(self.shape("math: undated, exists unknown")["existence"], "unknown")
+
+    def test_month_agreement_keeps_its_day_candidates(self):
+        self.assertEqual(self.dates(self.shape("coding: dateStatus confirmed month, dayCandidates")["dayCandidates"]), ["2026-07-22"])
+        self.assertEqual(
+            self.dates(self.shape("safety: corrected existence, dateStatus confirmed, dayCandidates")["dayCandidates"]),
+            ["2025-06-17", "2025-06-18"],
+        )
+        math = self.shape("math: confirmed month, dayCandidates objects")["dayCandidates"]
+        self.assertEqual(self.dates(math), ["2024-11-07", "2024-11-08"])
+        self.assertEqual(math[1]["sourceUrl"], "https://epoch.ai/frontiermath/the-benchmark")
+        self.assertEqual(self.dates(self.shape("multimodal: confirmed month, dayCandidate")["dayCandidates"]), ["2025-11-13"])
+
+    def test_a_dispute_keeps_every_candidate_date(self):
+        expected = {
+            "coding: dateStatus disputed, dayCandidates + candidateDates": ["2025-02", "2024-12-03", "2025-02-14"],
+            "coding: existence confirmed, dateStatus disputed": ["2025-12-18", "2026-01-31"],
+            "knowledge: disputed, disputedDates": ["2026-02-04", "2026-01-06"],
+            "math: disputed, alternates": ["2026-01-27", "2026-07"],
+            "multimodal: disputed, alternateDate": ["2024-05-31", "2024-06-03"],
+            "unresolved: disputed, alternateDates": ["2024-12-19", "2024-12-20"],
+        }
+        for label, dates in expected.items():
+            with self.subTest(label):
+                row = self.shape(label)
+                self.assertEqual(self.dates(row["candidates"]), dates)
+                self.assertEqual(row["candidates"][0]["date"], row["date"])
+                self.assertEqual(row["dayCandidates"], [])
+        alternates = self.shape("math: disputed, alternates")["candidates"]
+        self.assertEqual(alternates[1], {
+            "date": "2026-07", "precision": "month", "sourceUrl": "https://epoch.ai/frontiermath/open-problems/about/faq",
+            "note": "project launch per Epoch FAQ", "from": ["verification.alternates"],
+        })
+        # A description in "source" is a note, never a URL.
+        annie = self.shape("knowledge: disputed, disputedDates")["candidates"][1]
+        self.assertIsNone(annie["sourceUrl"])
+        self.assertIn("annielytics", annie["note"])
+
+    def test_source_urls_list_every_url_the_date_rests_on(self):
+        atlas = self.shape("coding: existence confirmed, dateStatus disputed")
+        self.assertEqual(atlas["sourceUrls"], ["https://labs.scale.com/papers/mcpatlas", "https://arxiv.org/abs/2602.00933"])
+        confirmed = self.shape("coding: dateStatus confirmed month, dayCandidates")
+        self.assertEqual(len(confirmed["sourceUrls"]), 2)
+        self.assertEqual(self.shape("safety: undated, port-merge date")["sourceUrls"], [])
+
+    def test_undated_stays_undated(self):
+        # An earlier pass's port-merge date or article-id year is not a release
+        # date the dates pass accepted.
+        for label in ("safety: undated, port-merge date", "math: undated, earlier-pass year", "coding: undated, old disputed bound"):
+            with self.subTest(label):
+                row = self.shape(label)
+                self.assertEqual((row["date"], row["dateBasis"], row["candidates"], row["dayCandidates"]), (None, None, [], []))
+
+    def test_only_confirmed_reads_confirmed(self):
+        for label, row in self.versions.items():
+            with self.subTest(label):
+                self.assertEqual(row["check"] == "confirmed", row["dateStatus"] == "confirmed")
+                self.assertEqual(row["check"], self.importer.DATE_STATUS_CHECK[row["dateStatus"]])
+                if row["dateStatus"] == "confirmed":
+                    self.assertTrue(row["sourceUrl"])
+                if row["dateStatus"] == "disputed":
+                    self.assertGreaterEqual(len(row["candidates"]), 2)
+
+    def test_manifest_counts_the_four_words(self):
+        dates = self.manifest["counts"]["benchmarkVersionDates"]
+        self.assertEqual(set(dates), {"confirmed", "single-source", "disputed", "undated"})
+
+
+class DatesPassRuleTests(unittest.TestCase):
+    def setUp(self):
+        self.importer = load_importer()
+
+    def bench(self, version, dated_by_pass=True, verified_file=True):
+        report = self.importer.Report()
+        record = {"version": "1.0", "catalogIds": [], "relation": "version-of", "sourceUrl": "https://example.org/a", **version}
+        return self.importer.import_bench_version("b:0:versions[0]", record, verified_file, report, dated_by_pass), report
+
+    def test_a_dates_pass_summary_is_found_where_each_agent_put_it(self):
+        find = self.importer.dates_pass_of
+        self.assertIsNotNone(find({"datesPass": {"pass": "dates"}}))  # multimodal, safety
+        self.assertIsNotNone(find({"verificationPassDates": {}}))  # knowledge, unresolved
+        self.assertIsNotNone(find({"verification": {"datesPass": {}}}))  # coding-agents, math
+        self.assertIsNone(find({"verification": {"pass3": {}}}))
+
+    def test_a_version_level_date_status_is_read(self):
+        # The raw coding-agents and safety twins carry dateStatus on the version.
+        row, _ = self.bench({"releaseDate": "2025-04", "precision": "month", "dateStatus": "confirmed",
+                             "verification": {"status": "confirmed", "url": "https://example.org/b"}})
+        self.assertEqual((row["dateStatus"], row["dateStatusFrom"], row["date"]), ("confirmed", "dateStatus", "2025-04"))
+        self.assertEqual(row["verification"]["existenceStatus"], "confirmed")
+
+    def test_two_places_that_disagree_are_reported_and_the_cautious_word_wins(self):
+        row, report = self.bench({"releaseDate": "2025-04-01", "precision": "day", "dateStatus": "confirmed",
+                                  "verification": {"status": "confirmed", "dateStatus": "single-source"}})
+        self.assertEqual(row["dateStatus"], "single-source")
+        self.assertEqual([entry["field"] for entry in report.unknown], ["dateStatus"])
+
+    def test_corrected_without_a_source_date_is_single_source(self):
+        # Owner rule: a verifier-only find is never confirmed.
+        for verification in (
+            {"status": "corrected", "date": "2024-04-17", "url": "https://example.org/v"},
+            {"status": "confirmed", "dateStatus": "corrected", "foundDate": "2024-04-17", "url": "https://example.org/v"},
+        ):
+            with self.subTest(verification):
+                row, _ = self.bench({"releaseDate": None, "precision": None, "verification": verification})
+                self.assertEqual((row["dateStatus"], row["check"], row["dateBasis"]), ("single-source", "unverified", "verifier-found"))
+                self.assertEqual(row["verification"]["status"], "single-source")
+
+    def test_a_dates_pass_never_confirms_an_earlier_corrected_find(self):
+        # Owner rule: "corrected" where the source record had no date is a
+        # verifier-only find, single-source and never confirmed, even when a
+        # later dates pass found two sources. Each agent kept the earlier
+        # word somewhere else.
+        dated = {"releaseDate": "2025-04", "precision": "month"}
+        earlier = {"status": "corrected", "date": "2025-04", "url": "https://example.org/e"}
+        shapes = {
+            "verification.status beside dateStatus (coding, safety)": {
+                "verification": {"status": "corrected", "dateStatus": "confirmed", "url": "https://example.org/b"}},
+            "datePassPreviousStatus (safety)": {
+                "verification": {"status": "confirmed", "dateStatus": "confirmed", "datePassPreviousStatus": "corrected"}},
+            "verificationPrevious (knowledge, multimodal)": {
+                "verification": {"status": "confirmed", "pass": "dates"}, "verificationPrevious": earlier},
+            "verification.priorPass (math)": {
+                "verification": {"status": "confirmed", "pass": "dates", "priorPass": earlier}},
+            "verification.previous (unresolved)": {
+                "verification": {"status": "confirmed", "pass": "dates", "previous": earlier}},
+            "verification.previousStatus (unresolved)": {
+                "verification": {"status": "confirmed", "pass": "dates", "previousStatus": "corrected"}},
+        }
+        for label, shape in shapes.items():
+            with self.subTest(label):
+                row, report = self.bench({**dated, **shape})
+                self.assertEqual(
+                    (row["dateStatus"], row["check"], row["dateBasis"], row["date"], row["precision"]),
+                    ("single-source", "unverified", "verifier-found", "2025-04", "month"),
+                )
+                self.assertEqual((row["verification"]["status"], row["verification"]["rawStatus"]), ("single-source", "confirmed"))
+                self.assertEqual(report.unknown, [])
+
+    def test_an_earlier_corrected_find_keeps_a_dispute_and_stays_undated(self):
+        earlier = {"status": "corrected", "date": "2024-05-31", "url": "https://example.org/e"}
+        disputed, _ = self.bench({"releaseDate": "2024-05-31", "precision": "day", "alternateDate": "2024-06-03",
+                                  "verification": {"status": "disputed", "pass": "dates"}, "verificationPrevious": earlier})
+        self.assertEqual((disputed["dateStatus"], disputed["check"]), ("disputed", "rejected"))
+        self.assertEqual([c["date"] for c in disputed["candidates"]], ["2024-05-31", "2024-06-03"])
+        undated, _ = self.bench({"releaseDate": None, "precision": None,
+                                 "verification": {"status": "undated", "pass": "dates"}, "verificationPrevious": earlier})
+        self.assertEqual((undated["dateStatus"], undated["date"], undated["dateBasis"]), ("undated", None, None))
+        single, _ = self.bench({"releaseDate": "2024-05-31", "precision": "day",
+                                "verification": {"status": "single-source", "pass": "dates"}, "verificationPrevious": earlier})
+        self.assertEqual((single["dateStatus"], single["dateBasis"]), ("single-source", "verifier-found"))
+
+    def test_an_earlier_confirmed_word_lets_the_dates_pass_confirm(self):
+        for shape in (
+            {"verification": {"status": "confirmed", "dateStatus": "confirmed"}},
+            {"verification": {"status": "confirmed", "pass": "dates"},
+             "verificationPrevious": {"status": "confirmed", "url": "https://example.org/e"}},
+        ):
+            with self.subTest(shape):
+                row, _ = self.bench({"releaseDate": "2025-04", "precision": "month", **shape})
+                self.assertEqual((row["dateStatus"], row["check"], row["dateBasis"]), ("confirmed", "confirmed", "source"))
+
+    def test_a_raw_only_batch_never_reads_confirmed(self):
+        row, _ = self.bench({"releaseDate": "2025-04-01", "precision": "day", "dateStatus": "confirmed"}, verified_file=False)
+        self.assertEqual((row["dateStatus"], row["check"]), ("single-source", "unverified"))
+
+    def test_confirmed_without_a_source_url_is_single_source(self):
+        row, _ = self.bench({"releaseDate": "2025-04-01", "precision": "day", "sourceUrl": None,
+                             "verification": {"status": "confirmed", "pass": "dates"}})
+        self.assertEqual(row["dateStatus"], "single-source")
+        self.assertEqual(row["verification"]["rawStatus"], "confirmed")
+
+    def test_a_candidate_that_is_not_a_date_fails_with_a_field_level_report(self):
+        with self.assertRaises(self.importer.ShapeError) as raised:
+            self.bench({"releaseDate": "2025-04-01", "precision": "day", "alternateDate": "early 2025",
+                        "verification": {"status": "disputed", "pass": "dates"}})
+        self.assertIn("b:0:versions[0]:version.alternateDate[0].date: expected a calendar date", str(raised.exception))
+
+    def test_a_legacy_batch_keeps_the_verifier_found_date(self):
+        # Before a dates pass, a date the verifier found alone was shown as single-source.
+        row, _ = self.bench({"releaseDate": None, "precision": None,
+                             "verification": {"status": "single-source", "date": "2026-02", "url": "https://example.org/p"}},
+                            dated_by_pass=False)
+        self.assertEqual((row["dateStatus"], row["date"], row["dateBasis"]), ("single-source", "2026-02", "verifier-found"))
+
+
 class CommittedHistoryTests(unittest.TestCase):
     """The committed import, as the views read it."""
 
@@ -361,6 +632,52 @@ class CommittedHistoryTests(unittest.TestCase):
                 self.assertGreaterEqual(row["date"], "2023-01-01", row["ref"])
                 self.assertIn(row["verification"]["status"], ("confirmed", "corrected"), row["ref"])
                 self.assertEqual(row["dateBasis"], "source", row["ref"])
+
+    def test_benchmark_versions_carry_the_dates_pass_word(self):
+        families = json.loads((HISTORY / "benchmark-families.json").read_text())["families"]
+        check_of = {"confirmed": "confirmed", "single-source": "unverified", "disputed": "rejected", "undated": "undated"}
+        for family in families:
+            for row in family["versions"]:
+                where = f"{family['ref']} {row['label']}"
+                self.assertIn(row["dateStatus"], check_of, where)
+                self.assertEqual(row["check"], check_of[row["dateStatus"]], where)
+                if row["dateStatus"] == "undated":
+                    self.assertEqual((row["date"], row["sourceUrls"], row["candidates"]), (None, [], []), where)
+                else:
+                    self.assertTrue(row["date"] and row["precision"], where)
+                if row["dateStatus"] == "confirmed":
+                    self.assertTrue(row["sourceUrl"], where)
+                if row["dateStatus"] == "disputed":
+                    self.assertGreaterEqual(len(row["candidates"]), 2, where)
+
+    def test_each_batch_matches_its_own_dates_pass_counts(self):
+        """The versions read from a dates-pass verdict add up to that pass's summary."""
+        families = json.loads((HISTORY / "benchmark-families.json").read_text())["families"]
+        read = {}
+        for family in families:
+            for row in family["versions"]:
+                if row["dateStatusFrom"]:
+                    counts = read.setdefault(family["batch"], {"confirmed": 0, "single-source": 0, "disputed": 0})
+                    # The pass's own word: a rule may have demoted it (a
+                    # verifier-only find), and the view keeps it in rawStatus.
+                    counts[row["verification"].get("rawStatus", row["dateStatus"])] += 1
+        aliases = {"singleSource": "single-source"}
+        checked = 0
+        for batch, summary in self.manifest["summaries"].items():
+            dates_pass = summary.get("datesPass") or summary.get("verificationPassDates") or (summary.get("verification") or {}).get("datesPass")
+            if not dates_pass or not batch.startswith("bench-"):
+                continue
+            # counts (coding, knowledge, math), datedVersions (multimodal) or
+            # flat keys (safety, unresolved).
+            stated = next(
+                (dates_pass[key] for key in ("counts", "datedVersions") if isinstance(dates_pass.get(key), dict)),
+                dates_pass,
+            )
+            stated = {aliases.get(key, key): value for key, value in stated.items()}
+            for word in ("confirmed", "single-source", "disputed"):
+                self.assertEqual(read.get(batch, {}).get(word, 0), stated.get(word, 0), f"{batch} {word}")
+            checked += 1
+        self.assertEqual(checked, 6)
 
     def test_check_is_clean_or_skipped(self):
         importer = load_importer()

@@ -83,8 +83,8 @@ describe("layoutUniverse", () => {
     for (let i = 1; i < beads.length; i += 1)
       expect(Math.hypot(beads[i].x - beads[i - 1].x, beads[i].y - beads[i - 1].y)).toBeCloseTo(11, 0);
     expect(layout.links.filter((l) => l.from.startsWith("version:terminal-bench@"))).toHaveLength(3);
-    // No confirmed Terminal-Bench version date today: hollow beads.
-    expect(beads.every((b) => b.fill === "hollow")).toBe(true);
+    // 2.0, 3.0 and 4.0 have confirmed dates (filled); 2.1 rests on one source (hollow).
+    expect(beads.map((b) => b.fill)).toEqual(["filled", "hollow", "filled", "filled"]);
   });
 
   it("never moves a position under a filter", () => {

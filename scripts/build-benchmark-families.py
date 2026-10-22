@@ -512,28 +512,59 @@ def version_key(label) -> str:
 CHECK_RANK = {"confirmed": 0, "unverified": 1, "rejected": 3, "undated": 4}
 
 
+# History dateStatus (the dates pass's four words) for records imported
+# before the importer wrote one: read back from the D-21 check.
+STATUS_OF_CHECK = {"confirmed": "confirmed", "unverified": "single-source", "rejected": "disputed", "undated": "undated"}
+
+
 def released_of(version: dict) -> dict | None:
-    """The date fields families.json keeps; the full record stays in history."""
+    """The date fields families.json keeps; the full record stays in history.
+
+    ``dateStatus`` is the dates pass's word (confirmed / single-source /
+    disputed); ``check`` is its D-21 reading the graph draws by. A
+    month-only agreement keeps its day candidates as dates; a dispute keeps
+    every candidate date with its source.
+    """
     if version["check"] == "undated" or not version.get("date"):
         return None
+    status = version.get("dateStatus") or STATUS_OF_CHECK[version["check"]]
     verification = version.get("verification") or {}
-    checked = {"status": verification.get("status")}
-    if verification.get("url") and verification.get("url") != version.get("sourceUrl"):
-        checked["url"] = verification["url"]
+    # Every other URL the date rests on (the checker's second source first);
+    # the verifier's word is dateStatus, so no verification object repeats it.
+    sources = [
+        url
+        for url in [verification.get("url"), *(version.get("sourceUrls") or [])]
+        if isinstance(url, str) and url.startswith("http") and url != version.get("sourceUrl")
+    ]
     return {
         "date": version["date"],
         "precision": version["precision"],
         "dateKind": version["dateKind"],
         "check": version["check"],
-        "dateBasis": version.get("dateBasis"),
+        "dateStatus": status,
+        # "source" is the default the reader assumes; only a verifier-found
+        # date says so.
+        "dateBasis": version.get("dateBasis") if version.get("dateBasis") != "source" else None,
         "sourceUrl": version.get("sourceUrl"),
-        "evidence": short(version.get("evidence")),
-        "verification": checked if verification else None,
+        "sources": list(dict.fromkeys(sources)),
+        "evidence": short(version.get("evidence"), EVIDENCE_SHORT),
+        "dayCandidates": [row["date"] for row in version.get("dayCandidates") or []],
+        "candidates": [
+            {"date": row["date"], "precision": row["precision"], "sourceUrl": row.get("sourceUrl")}
+            for row in version.get("candidates") or []
+        ],
     }
 
 
+# Evidence in families.json is the dossier's one-line quote on family,
+# version and track dates (a port's date carries none); the full,
+# 300-character evidence stays in data/history/benchmark-families.json.
+# Both keep families.json inside its 180 kB budget.
+EVIDENCE_SHORT = 100
+
+
 def short(text, limit: int = 180):
-    """Evidence for the graph's dossier, verbatim and at most 180 characters."""
+    """Evidence for the graph's dossier, verbatim and at most ``limit`` characters."""
     if not isinstance(text, str) or len(text) <= limit:
         return text
     cut = text[: limit - 1]
@@ -551,8 +582,15 @@ def pick_released(candidates: list[dict]):
     best = dated[0]
     rivals = [c for c in dated if CHECK_RANK[c["check"]] == CHECK_RANK[best["check"]] and c["date"] != best["date"]]
     if rivals and best["check"] == "confirmed":
-        # Two confirmed records disagree: neither is drawn.
-        return {**best, "check": "rejected", "alternatives": [{"date": c["date"], "sourceUrl": c["sourceUrl"]} for c in rivals]}, []
+        # Two confirmed records disagree: neither is drawn, and the node reads
+        # disputed with every candidate date.
+        return {
+            **best,
+            "check": "rejected",
+            "dateStatus": "disputed",
+            "alternatives": [{"date": c["date"], "sourceUrl": c["sourceUrl"]} for c in rivals],
+            "candidates": [{"date": c["date"], "precision": c["precision"], "sourceUrl": c["sourceUrl"]} for c in [best, *rivals]],
+        }, []
     return best, [{"date": c["date"], "sourceUrl": c["sourceUrl"], "check": c["check"]} for c in rivals]
 
 
@@ -724,6 +762,15 @@ def build(curator: dict, history: dict, atlas: dict, reviews: dict) -> tuple[dic
                         note = f"Unverified version: {batch_version['label']}"
                         if note not in family["unresolved"]:
                             family["unresolved"].append(note)
+                        # Not drawn (its existence is not confirmed), but the
+                        # family keeps the version and its date as sourced.
+                        family.setdefault("unplacedVersions", []).append(
+                            {
+                                "label": batch_version["label"],
+                                "existence": batch_version["existence"],
+                                "released": {k: v for k, v in released.items() if k != "evidence"} if released else None,
+                            }
+                        )
                         continue
                 else:
                     continue
@@ -742,6 +789,7 @@ def build(curator: dict, history: dict, atlas: dict, reviews: dict) -> tuple[dic
             holder = family
         else:
             holder = next(i for i in family["implementations"] if node_id in i["records"])
+            best = {k: v for k, v in best.items() if k != "evidence"}
         if holder.get("released") is not None:
             # A curated date is never overwritten; history that disagrees
             # turns it into "sources disagree", with both listed.
@@ -749,6 +797,7 @@ def build(curator: dict, history: dict, atlas: dict, reviews: dict) -> tuple[dic
                 holder["released"] = {
                     **holder["released"],
                     "check": "rejected",
+                    "dateStatus": "disputed",
                     "alternatives": [{"date": best["date"], "sourceUrl": best["sourceUrl"]}],
                 }
             continue
@@ -809,6 +858,7 @@ OPTIONAL_EMPTY = {
     "implementations", "seedIds", "related", "unresolved", "released", "aliases",
     "formerly", "sourcedOnly", "version", "track", "reviewIds", "orderBasis",
     "alternatives", "dateBasis", "evidence", "verification", "note", "existence",
+    "sources", "dayCandidates", "candidates", "unplacedVersions",
 }
 
 
@@ -827,7 +877,7 @@ def compact(value):
 FAMILY_KEYS = (
     "id", "label", "domain", "kind", "homepage", "maintainer", "hubRecord", "members",
     "versionOrder", "versions", "tracks", "implementations", "seedIds", "related",
-    "unresolved", "released", "provenance",
+    "unresolved", "unplacedVersions", "released", "provenance",
 )
 
 

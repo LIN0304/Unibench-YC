@@ -4,42 +4,42 @@
   "from": [
     {
       "file": "bench-coding-agents.verified.json",
-      "sha256": "0d1c0e428b130ccbe4106bd497fdbc1b8e9e17ab57a8e2bce99bbb269a48a051",
+      "sha256": "334a4af79bf9820484ffc33894dba4eb7f4136a3ee373a89c174dcc4a66b14a2",
       "verifiedFile": true,
       "generated": "2026-10-21",
       "records": 104
     },
     {
       "file": "bench-knowledge-language-retrieval.verified.json",
-      "sha256": "9be6bea6331e23216e248b368562cbd1adb29891521c6e819333f41ad7fdf593",
+      "sha256": "66343703def54d4d086c6b968e94752e1c682be911f3a0abc933e5a7aad8771e",
       "verifiedFile": true,
       "generated": "2026-10-21",
       "records": 62
     },
     {
       "file": "bench-math-science-reasoning.verified.json",
-      "sha256": "da2961858df141561289154230caff97711eb21ae48211bf8a570cea802cca70",
+      "sha256": "e7feb0fa29b623bde9a47a6614a8c1616db73e99e5ebd5b3769ca9268eed21d9",
       "verifiedFile": true,
       "generated": "2026-10-21",
       "records": 47
     },
     {
       "file": "bench-multimodal-creative-professional.verified.json",
-      "sha256": "08d84b8c93f1c20ecc8019afc228990a98b73a2764638750958492cb984b6d34",
+      "sha256": "47d749d4f0344f9bf4bfdea99fcc9a4093630910b361ff7985fab29b578d3b2f",
       "verifiedFile": true,
       "generated": "2026-10-21",
       "records": 83
     },
     {
       "file": "bench-safety.verified.json",
-      "sha256": "ba19777831aa503e60967fdfb9de5d9c7e1c63cfe616bb1f06ef1a27af630317",
+      "sha256": "e54011947941fc5697de362014624b6311fb97951a7b627e4d9d3abb08843547",
       "verifiedFile": true,
       "generated": "2026-10-21",
       "records": 91
     },
     {
       "file": "bench-unresolved-and-scores-only.verified.json",
-      "sha256": "a9217aedb66585fb3150037fcc3f86c2e133cee422aef72df81bbc7463c93347",
+      "sha256": "dc1285cec8ffb8987f879df66dae0cf48b87a2ed344c377a70e0c19470b3d9c6",
       "verifiedFile": true,
       "generated": "2026-10-21",
       "records": 22
@@ -115,10 +115,16 @@
       "undated": 0
     },
     "benchmarkVersions": {
-      "confirmed": 1,
-      "unverified": 247,
-      "rejected": 2,
-      "undated": 313
+      "confirmed": 101,
+      "unverified": 221,
+      "rejected": 16,
+      "undated": 225
+    },
+    "benchmarkVersionDates": {
+      "confirmed": 101,
+      "single-source": 221,
+      "disputed": 16,
+      "undated": 225
     }
   },
   "dropped": [
@@ -236,6 +242,17 @@
             "CursorBench made public 2026-03-11; versions 3.0/3.1/3.2.",
             "Vals RSI task 'Parameter Golf' not found in any source; the other four tasks match Crypto Briefing's description."
           ]
+        },
+        "datesPass": {
+          "verifiedOn": "2026-10-22",
+          "scope": "releaseDate for versions that had none; status rule: confirmed = two independent channels agree on the day (or on the month, then precision=month and the day candidates are kept in dayCandidates); single-source = one channel; disputed = channels give different first-release dates (both recorded). Existing confirmed/disputed existence statuses are kept in verification.status; the date result is verification.dateStatus.",
+          "sources": "Hugging Face Papers connector (arXiv published_at), git reads of public repos via the session git proxy, WebSearch (28 calls this pass), and dated evidence recorded by earlier passes (cited as earlier-pass WebSearch). Direct fetches of openai.com/tbench.ai and the HF/arXiv HTTP APIs were blocked.",
+          "counts": {
+            "confirmed": 41,
+            "single-source": 42,
+            "disputed": 3
+          },
+          "stillUndated": 64
         }
       }
     },
@@ -298,6 +315,49 @@
           "related:confirmed": 8,
           "version:confirmed": 1
         }
+      },
+      "verificationPassDates": {
+        "verifiedOn": "2026-10-22",
+        "scope": "Release dates for versions whose releaseDate was null.",
+        "searchesUsed": 20,
+        "otherTools": "Hugging Face hub (hf_fs papers search, paper.md, hub_repo_details); git clones (blob-less) of official GitHub repos for commit/README/tag dates. arxiv.org and huggingface.co direct fetches are blocked by the proxy.",
+        "rule": "confirmed = two independent sources agree on the day (precision day) or month (precision month); single-source = one source only (arXiv ID + HF Papers count as one; a repo plus its own dataset card count as one); disputed = conflicting dates, both recorded in disputedDates.",
+        "counts": {
+          "confirmed": 30,
+          "single-source": 42,
+          "disputed": 2,
+          "stillUndated": 20,
+          "datedThisPass": 74
+        },
+        "notes": [
+          "Inspect ports are dated by the first main-branch commit adding the eval to UKGovernmentBEIS/inspect_evals, or to UKGovernmentBEIS/inspect_ai for evals that predate the Oct 2024 split (inspect_ai initial commit 2024-05-01 already had arc/gpqa/mmlu). These are port dates, not benchmark releases.",
+          "Adversarial Humanities Benchmark — Inspect port left undated: its docs path (evals/ahb) belongs to the Animal Harm Benchmark (AHB) in inspect_evals (#625, 2025-11-04), so the catalog name does not match.",
+          "SuperGPQA: repo first commit author date matches the paper (2025-02-20) but was pushed 2025-03-03, so single-source.",
+          "AA Intelligence Index v4.0: February 4, 2026 (secondary) vs annielytics \"01/06/26\"; disputed.",
+          "Still undated: AA implementations, HLE text-only track, HLE-Rolling, internal benchmarks, MRCR v2, MTEB registry, Web Search Index, Audio MC output tracks and alias, IFBench AA, EQ-Bench 4, Judgemark v4, BuzzBench, DiploBench (identity of sam-paech/diplobench not established), Adversarial Humanities port."
+        ],
+        "stillUndated": [
+          "hle | HLE (original) — Text Only",
+          "hle | HLE-Rolling",
+          "hle | HLE — AA implementation",
+          "gpqa | GPQA Diamond — AA",
+          "mmlu-pro | MMLU-Pro — AA",
+          "adversarial-humanities-benchmark | Adversarial Humanities Benchmark — Inspect port",
+          "internal-hallucination | Internal hallucination",
+          "internal-factuality-and-hallucination | Internal factuality and hallucination",
+          "mrcr | OpenAI MRCR v2 (8-needle; 256K-512K and 512K-1M buckets)",
+          "mteb | MTEB task and benchmark registry",
+          "web-search-index | Web Search Index",
+          "audiomultichallenge | Audio Output",
+          "audiomultichallenge | Text Output",
+          "audiomultichallenge | 'Audio MC' score row (unresolved alias)",
+          "ifbench | IFBench — AA",
+          "eq-bench | EQ-Bench 4",
+          "judgemark | Judgemark v4",
+          "buzzbench | BuzzBench",
+          "diplobench | DiploBench",
+          "agentic-if-index | Agentic IF Index (Internal)"
+        ]
       },
       "frontierMathCheck": {
         "family": "FrontierMath (cross-batch check only; owned by bench-math-science-reasoning)",
@@ -389,6 +449,34 @@
           "searchesPerformed": 8,
           "otherSources": "Hugging Face connector (hf://papers metadata, which mirrors arXiv; one dataset card). export.arxiv.org and ukgovernmentbeis.github.io refused by the proxy (CONNECT 403); GitHub API access to inspect_evals not enabled.",
           "scope": "Worked only on the 51 items left unverified by passes 1-2; all earlier confirmed/corrected verifications kept as they were."
+        },
+        "datesPass": {
+          "checkedOn": "2026-10-22",
+          "webSearchesUsed": 24,
+          "counts": {
+            "confirmed": 20,
+            "single-source": 24,
+            "disputed": 2,
+            "stillUndated": 15
+          },
+          "policy": "confirmed = two independent sources agree on the day, or on the month when precision is month (day claims kept in dayCandidates); single-source = one source only (arXiv v1 day read from HF Papers counts as one source); disputed = sources conflict (both kept in alternates). The previous verification object of each dated version is kept under verification.priorPass.",
+          "stillUndated": [
+            "frontiermath|v3",
+            "frontiermath|v4",
+            "aime|AIME 2024",
+            "aime|AIME 2025",
+            "aime|AIME 2026",
+            "aime|AIME — Vals (year unstated)",
+            "hmmt|February 2026",
+            "proofbench|v1.1",
+            "medchembench|internal",
+            "internal-data-science-tasks|internal",
+            "openai-astra-internal-research-debugging|internal",
+            "arxivrollbench|ArxivRollBench",
+            "vqa-rad|VQA-RAD",
+            "anima|ANIMA",
+            "worldsense|WorldSense"
+          ]
         }
       }
     },
@@ -457,6 +545,18 @@
         "unverified": 75,
         "confirmed": 16,
         "disputed": 1
+      },
+      "datesPass": {
+        "passOn": "2026-10-22",
+        "webSearches": 14,
+        "otherChecks": "HF Papers via hf_fs; official GitHub READMEs via raw.githubusercontent.com; inspect_evals CHANGELOG; X snowflake ID decoding.",
+        "rule": "confirmed = two independent sources agree on the day, or on the month (then precision month, dayCandidate keeps the earliest day); single-source = one source; disputed = conflicting dates (alternateDate holds the other).",
+        "datedVersions": {
+          "confirmed": 19,
+          "single-source": 43,
+          "disputed": 4
+        },
+        "undatedVersions": 51
       }
     },
     "bench-safety": {
@@ -503,6 +603,16 @@
           "statusSemantics": "single-source: the source record had no date and the found date rests on one source; corrected: the source had no date and two independent results agree on the found date (date field set). For Inspect ports the date is when the port or register entry was merged into Inspect Evals, not the benchmark paper date.",
           "stillUnverified": "4 versions: hackerbench v0.2 (no source names it); cyberbench Vals port (no launch date, bound only); gdm-dangerous-capabilities CTF and xstest Inspect ports (only date is the inspect_evals initial import 2024-10-02, recorded as candidateUpperBound)."
         }
+      },
+      "datesPass": {
+        "pass": "dates",
+        "on": "2026-10-22",
+        "datedVersions": 51,
+        "confirmed": 10,
+        "singleSource": 41,
+        "disputed": 0,
+        "rule": "confirmed = two independent sources agree on the day (or the month at month precision); HF Papers, the arXiv record and arXiv mirrors/catalogs count as ONE source. For Inspect-port-only families the date is the underlying benchmark paper (see releaseDateScope). OpenAI/Google/xAI system-card evaluations, Inspect-native suites without a paper and ports in families that also have an original node were left undated.",
+        "sources": "Hugging Face Papers (hf_fs), Inspect Evals READMEs on github.com (WebFetch), 24 WebSearch calls; arxiv.org itself was not reachable from this environment."
       }
     },
     "bench-unresolved-and-scores-only": {
@@ -552,6 +662,16 @@
           "firstSeenInRepoDatesMatchingRepo": 19,
           "note": "No releaseDate in the input is non-null, so there was no claimed release date to confirm, correct or dispute. No item flagged invented: every named version traces to a repo score row or atlas row, except four parent entries (LVBench original, LongBench original, GraphWalks dataset, VIBE v1) that are curator-implied parents of existing rows (VIBE v1 maps to atlas B0418). All need a re-run with search budget."
         }
+      },
+      "verificationPassDates": {
+        "date": "2026-10-22",
+        "webSearchesUsed": 15,
+        "method": "Hugging Face Papers records (arXiv v1 published_at), official GitHub READMEs via raw.githubusercontent.com, official repo git history via the session git proxy, HF dataset cards, and 15 WebSearch calls. WebFetch failed (DNS) for every host tried; arxiv.org, huggingface.co and most sites refused for curl. confirmed = two independent sources agree on the day (or month at month precision); single-source = one source; disputed = sources disagree, releaseDate holds the arXiv/announcement date and alternateDates the other.",
+        "confirmed": 3,
+        "singleSource": 6,
+        "disputed": 5,
+        "stillUndated": 15,
+        "undatedReason": "Internal/report-only evals (SpaceXAI MTS, Capture-the-Flag, Management Consulting, vulnerability-discovery recall), the Codeforces platform rating, tracks without separate releases (LVBench static/agentic, GraphWalks BFS 256k/1M; the GraphWalks card ships a 256k_to_1mil file but gives no separate date), unresolved identities (Biosecurity VCT, ProtocolQA Open-Ended, ApexBench, Audio MC), RefCOCO (split average spans 2015-2016 papers), and VIBE V2 (only BenchLM, no MiniMax primary page)."
       }
     },
     "releases-alibaba-zai": {

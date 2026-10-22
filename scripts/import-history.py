@@ -17,6 +17,12 @@ Every date keeps the word a reader needs to judge it (SPEC D-21):
     rejected    sources disagree, or the date was flagged; never drawn
     undated     no date, or no precision
 
+Benchmark versions also keep the dates pass's own word in ``dateStatus``
+(confirmed / single-source / disputed / undated), read from whichever of the
+three places its agent wrote it (see "the dates pass" below), with every
+source URL, the day candidates behind a month-only agreement and, for a
+dispute, every candidate date.
+
 The batches change shape between research passes, so the importer is tolerant
 of new enum values: they are mapped to ``other``/``none``, kept verbatim in
 ``extra.raw`` and listed in ``manifest.unknownValues`` for a human to map. A
@@ -110,6 +116,8 @@ BENCH_VERSION_KEYS = {
     "existenceBasis", "releaseDate", "precision", "kind", "sourceUrl",
     "sourceTitle", "evidence", "sourceType", "verified", "unverifiedReason",
     "status", "exists", "verification", "notes", "implementation",
+    "dateStatus", "dayCandidates", "dayCandidate", "disputedDates",
+    "alternateDate", "alternateDates",
 }
 SUMMARY_KEYS = (
     "verification",
@@ -120,6 +128,8 @@ SUMMARY_KEYS = (
     "verificationPass4",
     "verificationSummary",
     "verificationCounts",
+    "verificationPassDates",
+    "datesPass",
     "frontierMathCheck",
 )
 
@@ -610,6 +620,181 @@ def bench_date_kind(*hints) -> str:
     return "other"
 
 
+# ---- the dates pass: one reading of six agents' shapes ----------------------
+#
+# Six agents added benchmark-version release dates and wrote the verdict in
+# three places. The release date itself is always `releaseDate` + `precision`
+# (month-only agreement is "YYYY-MM" at precision "month"); the verdict is:
+#
+#   verification.dateStatus   coding-agents, safety; their old existence word
+#                             stays in verification.status (url/evidence moved
+#                             to existenceUrl/existenceEvidence/existenceMethod)
+#   dateStatus (on the version) safety, and the raw coding-agents/safety twins
+#   verification.status       knowledge, math, multimodal, unresolved, with
+#                             verification.pass == "dates"; the old object is
+#                             kept in verificationPrevious, priorPass or previous
+#
+# and the other dates are spread over dayCandidates / dayCandidate (the days
+# behind a month-only agreement) and disputedDates / alternates /
+# alternateDate / alternateDates / candidateDates (the dates a dispute is
+# between). Every shape is read here, so the batches are imported as written.
+
+# The dates pass's four words, and how each maps to the D-21 check.
+DATE_STATUS_CHECK = {
+    "confirmed": "confirmed",
+    "single-source": "unverified",
+    "disputed": "rejected",
+    "undated": "undated",
+}
+DATE_STATUS_FIELDS = ("verification.dateStatus", "dateStatus")
+# Where each agent kept the verification object its dates pass replaced.
+PRIOR_VERIFICATION = (
+    ("version", "verificationPrevious"),
+    ("verification", "priorPass"),
+    ("verification", "previous"),
+)
+# Dates a dispute is between (any of them may name the release date).
+CANDIDATE_FIELDS = (
+    ("version", "disputedDates"),
+    ("version", "alternateDate"),
+    ("version", "alternateDates"),
+    ("verification", "alternates"),
+    ("verification", "candidateDates"),
+    ("version", "dayCandidates"),
+    ("version", "dayCandidate"),
+    ("verification", "dayCandidates"),
+)
+# The days behind a month-only agreement.
+DAY_CANDIDATE_FIELDS = (
+    ("version", "dayCandidates"),
+    ("version", "dayCandidate"),
+    ("verification", "dayCandidates"),
+)
+CAUTION = ("disputed", "single-source", "confirmed")
+
+
+def dates_pass_of(document: dict) -> dict | None:
+    """The batch's dates-pass summary, wherever its agent put it."""
+    for key in ("datesPass", "verificationPassDates"):
+        if isinstance(document.get(key), dict):
+            return document[key]
+    verification = document.get("verification")
+    if isinstance(verification, dict) and isinstance(verification.get("datesPass"), dict):
+        return verification["datesPass"]
+    return None
+
+
+def date_verdict(where: str, version: dict, verification, report: Report):
+    """The dates pass's word for one version and the field it was read from.
+
+    Returns ``(word, field)``; ``(None, None)`` when no dates pass wrote one.
+    """
+    written = {
+        "verification.dateStatus": verification.get("dateStatus") if isinstance(verification, dict) else None,
+        "dateStatus": version.get("dateStatus"),
+    }
+    for field, value in written.items():
+        if value is not None and not isinstance(value, str):
+            raise ShapeError(f"{where}:{field}: expected str or null, got {type(value).__name__}")
+    found = [(written[field], field) for field in DATE_STATUS_FIELDS if written[field]]
+    if len({word for word, _ in found}) > 1:
+        # Two places disagree: reported, and the more cautious word is read.
+        report.unknown_value(where, "dateStatus", {field: word for word, field in found})
+        found.sort(key=lambda item: CAUTION.index(item[0]) if item[0] in CAUTION else -1)
+    if found:
+        return found[0]
+    if isinstance(verification, dict) and verification.get("pass") == "dates":
+        return verification.get("status"), "verification.status"
+    return None, None
+
+
+def prior_status(version: dict, verification) -> str | None:
+    """The verification word a dates pass replaced (the existence check)."""
+    holders = {"version": version, "verification": verification if isinstance(verification, dict) else {}}
+    for holder, key in PRIOR_VERIFICATION:
+        prior = holders[holder].get(key)
+        if isinstance(prior, dict) and isinstance(prior.get("status"), str):
+            return prior["status"]
+    previous = holders["verification"].get("previousStatus")
+    return previous if isinstance(previous, str) else None
+
+
+def corrected_find(existence_status, verification) -> bool:
+    """Whether the word a dates pass replaced was "corrected".
+
+    In the bench batches an earlier pass wrote "corrected" only where the
+    source record had no date and the verifier supplied one (none of these
+    records keeps a source date of its own), so the date is a verifier-only
+    find. The word sits in verification.status (beside a dateStatus), in
+    datePassPreviousStatus, or in the object the pass replaced.
+    """
+    previous = verification.get("datePassPreviousStatus") if isinstance(verification, dict) else None
+    return "corrected" in (existence_status, previous)
+
+
+def http(value) -> str | None:
+    return value if isinstance(value, str) and value.startswith(("http://", "https://")) else None
+
+
+def candidate_dates(where: str, version: dict, verification, fields) -> list[dict]:
+    """Every dated candidate in the named fields, as ``{date, precision, sourceUrl, note}``.
+
+    Agents wrote bare strings ("2025-02-14") or objects with ``date`` plus
+    ``source``/``url`` (a URL or a description), ``precision``, ``kind``,
+    ``what``, ``basis`` or ``evidence``. A string that is not a calendar date
+    is reported, never guessed.
+    """
+    holders = {"version": version, "verification": verification if isinstance(verification, dict) else {}}
+    out = []
+    for holder, key in fields:
+        value = holders[holder].get(key)
+        if value is None:
+            continue
+        items = value if isinstance(value, list) else [value]
+        for position, item in enumerate(items):
+            at = f"{where}:{holder}.{key}[{position}]"
+            if isinstance(item, str):
+                raw, stated, url, note = item, None, None, None
+            elif isinstance(item, dict):
+                raw, stated = item.get("date"), item.get("precision")
+                source = item.get("url") or item.get("source")
+                url = http(source)
+                words = [w for w in (item.get("kind"), item.get("what"), item.get("basis"), None if url else source) if isinstance(w, str) and w]
+                note = trim("; ".join(words), 200) if words else None
+            else:
+                raise ShapeError(f"{at}: expected str or object, got {type(item).__name__}")
+            parsed, grain = calendar(raw)
+            if not parsed:
+                raise ShapeError(f"{at}.date: expected a calendar date, got {raw!r}")
+            parsed, grain = at_precision(parsed, stated) if stated else (parsed, grain)
+            out.append({"date": parsed, "precision": grain, "sourceUrl": url, "note": note, "field": f"{holder}.{key}"})
+    return out
+
+
+def merge_candidates(primary: dict | None, found: list[dict]) -> list[dict]:
+    """One row per distinct date, the record's own date first, then by date."""
+    rows: dict[str, dict] = {}
+    for item in ([primary] if primary else []) + found:
+        row = rows.setdefault(item["date"], {"date": item["date"], "precision": item["precision"], "sourceUrl": None, "notes": [], "fields": []})
+        row["sourceUrl"] = row["sourceUrl"] or item.get("sourceUrl")
+        if item.get("note") and item["note"] not in row["notes"]:
+            row["notes"].append(item["note"])
+        if item["field"] not in row["fields"]:
+            row["fields"].append(item["field"])
+    first = [rows.pop(primary["date"])] if primary else []
+    ordered = first + [rows[key] for key in sorted(rows)]
+    return [
+        {
+            "date": row["date"],
+            "precision": row["precision"],
+            "sourceUrl": row["sourceUrl"],
+            "note": "; ".join(row["notes"]) or None,
+            "from": row["fields"],
+        }
+        for row in ordered
+    ]
+
+
 def found_date(verification: dict):
     """The date a verifier found when the source record claimed none."""
     for key in ("date", "foundDate"):
@@ -629,7 +814,7 @@ def found_date(verification: dict):
     return None
 
 
-def import_bench_version(where: str, version: dict, verified_file: bool, report: Report):
+def import_bench_version(where: str, version: dict, verified_file: bool, report: Report, dated_by_pass: bool = False):
     label = expect(where, version, "label", (str, type(None)))
     name = expect(where, version, "version", (str, type(None)))
     if label is None and name is None:
@@ -641,39 +826,81 @@ def import_bench_version(where: str, version: dict, verified_file: bool, report:
     expect(where, version, "kind", (str, type(None)))
     expect(where, version, "verified", (bool, type(None)))
     expect(where, version, "orderIndex", (int, float, type(None)))
+    for holder, key in CANDIDATE_FIELDS:
+        record = version if holder == "version" else (verification or {})
+        expect(f"{where}:{holder}" if holder != "version" else where, record, key, (list, str, type(None)))
     extra = extra_of(version, BENCH_VERSION_KEYS)
 
-    status = status_of(where, verification, report) if verified_file else None
+    verdict, verdict_field = date_verdict(where, version, verification, report) if verified_file else (None, None)
+    if verdict_field in DATE_STATUS_FIELDS:
+        # verification.status still holds the existence check.
+        word = verdict
+        existence_status = status_of(where, verification, report) if verification else None
+    elif verdict_field == "verification.status":
+        word = verdict
+        existence_status = prior_status(version, verification) or verdict
+    else:
+        word = status_of(where, verification, report) if verified_file else None
+        existence_status = word
+    if word is not None and word not in VERIFICATION_STATUSES:
+        report.unknown_value(where, verdict_field or "verification.status", word)
+        word = "unverified"
+
     date, precision = calendar(raw_date)
+    if raw_date and not date:
+        report.unknown_value(where, "releaseDate", raw_date)
     if date:
         date, precision = at_precision(date, version.get("precision"))
+    if date and not version.get("precision"):
+        # A null precision leaves the version undated (D-21), even with a date.
+        date, precision = None, None
     kind = bench_date_kind(version.get("kind"))
     source_url = version.get("sourceUrl")
     evidence = version.get("evidence")
     date_basis = "source" if date else None
-    check, reason = None, None
+    status, reason = None, None
 
     if not verified_file:
-        check, reason = ("unverified", "no independent check file") if date else ("undated", "no date claimed")
-    elif verification is None:
-        check, reason = ("unverified", "no verification record") if date else ("undated", "no date claimed")
-    elif status in REJECTING_STATUSES or flagged_invented(verification):
-        check, reason = "rejected", f"verification status {status}"
-    elif date:
-        if status == "corrected":
-            corrected, _ = calendar(verification.get("date"))
-            if corrected:
-                extra["original"] = {"date": date, "precision": precision}
-                date, precision = at_precision(corrected, verification.get("precision"))
-            check = "confirmed"
-        elif status == "confirmed":
-            check = "confirmed"
+        if word in REJECTING_STATUSES:
+            status, reason = "disputed", f"verification status {word}"
         else:
-            check, reason = "unverified", (
-                "single source; no independent check" if status == "single-source" else "not independently checked"
-            )
+            status, reason = ("single-source", "no independent check file") if date else ("undated", "no date claimed")
+    elif verification is None:
+        status, reason = ("single-source", "no verification record") if date else ("undated", "no date claimed")
+    elif word == "corrected":
+        corrected = found_date(verification)
+        if date:
+            if corrected and corrected[0] != date:
+                extra["original"] = {"date": date, "precision": precision}
+                date, precision = corrected[0], corrected[1]
+            status = "confirmed"
+        elif corrected:
+            # The source record had no date: the verifier found this one
+            # alone, so it is a single-source date, never confirmed.
+            date, precision, kind_hint, url, found_evidence = corrected
+            kind = bench_date_kind(kind_hint, version.get("kind"))
+            source_url = url or source_url
+            evidence = found_evidence or date_sentence(verification.get("evidence"), date)
+            date_basis = "verifier-found"
+            status, reason = "single-source", "date found by the verifier alone; no independent check"
+        else:
+            status, reason = "undated", "corrected without a corrected date"
+    elif dated_by_pass and not date and not (verdict_field and word in REJECTING_STATUSES):
+        # The dates pass looked and left releaseDate empty: undated stays
+        # undated, whatever an earlier pass found or disputed (port-merge
+        # dates, upper bounds, a year from an article id).
+        status, reason = "undated", "no release date found by the dates pass"
+    elif word in REJECTING_STATUSES or flagged_invented(verification):
+        status, reason = "disputed", "sources disagree on the date" if word == "disputed" else f"verification status {word}"
+    elif date:
+        if word == "confirmed":
+            status = "confirmed"
+        elif word == "single-source":
+            status, reason = "single-source", "single source; no independent check"
+        else:
+            status, reason = "single-source", "not independently checked"
     else:
-        found = found_date(verification) if status != "no-date-claimed" else None
+        found = found_date(verification) if word != "no-date-claimed" else None
         if found:
             # The source claimed no date; whatever the verifier found it
             # found alone (one search or one paper page), so it is shown as
@@ -685,22 +912,57 @@ def import_bench_version(where: str, version: dict, verified_file: bool, report:
             # evidence can be about a different claim (an upper bound).
             evidence = found_evidence or date_sentence(verification.get("evidence"), date)
             date_basis = "verifier-found"
-            check, reason = "unverified", "date found by the verifier alone; no independent check"
+            status, reason = "single-source", "date found by the verifier alone; no independent check"
         else:
-            check, reason = "undated", "no date found"
+            status, reason = "undated", "no date found"
 
-    if check == "confirmed" and not source_url:
-        check, reason = "unverified", "confirmed without a source URL"
-    if check in ("confirmed", "unverified") and not (date and precision):
-        check, reason, date, precision = "undated", "no date or no precision", None, None
+    if verdict_field and date and corrected_find(existence_status, verification):
+        # The word a dates pass replaced was "corrected": the source record
+        # had no date and an earlier pass supplied this one. A verifier-only
+        # find imports as single-source, never confirmed, whatever a later
+        # pass agreed (its own word stays in the view's rawStatus); a dispute
+        # stays a dispute with every candidate.
+        if status == "confirmed":
+            status, reason = "single-source", "date found by a verifier; the source record had none"
+        if status == "single-source":
+            date_basis = "verifier-found"
+
+    if status == "confirmed" and not source_url:
+        status, reason = "single-source", "confirmed without a source URL"
+    if status in ("confirmed", "single-source") and not (date and precision):
+        status, reason, date, precision = "undated", "no date or no precision", None, None
+    if status == "undated":
+        date, precision, date_basis = None, None, None
+    check = DATE_STATUS_CHECK[status]
+
+    primary = {"date": date, "precision": precision, "sourceUrl": http(source_url), "note": None, "field": "releaseDate"} if date else None
+    candidates, day_candidates = [], []
+    if status == "disputed":
+        candidates = merge_candidates(primary, candidate_dates(where, version, verification, CANDIDATE_FIELDS))
+    elif status != "undated":
+        day_candidates = [
+            row
+            for row in merge_candidates(None, candidate_dates(where, version, verification, DAY_CANDIDATE_FIELDS))
+            if row["precision"] == "day" and date and row["date"] != date
+        ]
+    source_urls = []
+    for url in [source_url, verification.get("url") if isinstance(verification, dict) else None, *(c["sourceUrl"] for c in candidates)]:
+        if http(url) and url not in source_urls:
+            source_urls.append(url)
+    if status == "undated":
+        source_urls = []
 
     exists = version.get("exists")
-    if version.get("verified") is True and status in ("confirmed", "corrected"):
+    # Where the dates pass wrote its word into verification.status it also
+    # set `verified` to mean "date confirmed"; existence is a separate check,
+    # read from the verification the pass replaced.
+    verified_flag = version.get("verified") is True and verdict_field != "verification.status"
+    if verified_flag and existence_status in ("confirmed", "corrected"):
         existence = "confirmed"
-    elif exists is True and status in ("confirmed", "corrected"):
+    elif exists is True and existence_status in ("confirmed", "corrected"):
         existence = "confirmed"
     elif (
-        status == "confirmed"
+        existence_status == "confirmed"
         and isinstance(verification, dict)
         and "existence" in str(verification.get("scope") or "").lower()
     ):
@@ -712,6 +974,19 @@ def import_bench_version(where: str, version: dict, verified_file: bool, report:
     else:
         existence = "unverified"
 
+    view = verification_view(verification, date_basis)
+    if view is not None and verdict_field:
+        # The view speaks for the date: the dates pass's word as imported,
+        # its own word kept when a rule changed it, and the existence check
+        # beside it when the agent kept that in verification.status.
+        view = {**view, "status": status}
+        if verdict != status:
+            view["rawStatus"] = verdict
+        if verdict_field in DATE_STATUS_FIELDS:
+            view["existenceStatus"] = verification.get("status")
+            if verification.get("existenceUrl"):
+                view["existenceUrl"] = verification["existenceUrl"]
+
     return {
         "label": name if name is not None else label,
         "fullLabel": label,
@@ -721,21 +996,26 @@ def import_bench_version(where: str, version: dict, verified_file: bool, report:
         "orderIndex": version.get("orderIndex"),
         "orderBasis": version.get("orderBasis"),
         "existence": existence,
-        "date": date if check != "undated" else None,
-        "precision": precision if check != "undated" else None,
+        "date": date,
+        "precision": precision,
         "dateKind": kind,
-        "dateBasis": date_basis if check != "undated" else None,
+        "dateBasis": date_basis,
+        "dateStatus": status,
+        "dateStatusFrom": verdict_field,
         "check": check,
         "checkReason": reason,
         "sourceUrl": source_url,
+        "sourceUrls": source_urls,
+        "dayCandidates": day_candidates,
+        "candidates": candidates,
         "evidence": trim(evidence),
-        "verification": verification_view(verification, date_basis if check != "undated" else None),
+        "verification": view,
         "notes": trim(version.get("notes"), 400),
-        "extra": {key: extra[key] for key in sorted(extra) if key in ("original", "kindInCatalog")},
+        "extra": {key: extra[key] for key in sorted(extra) if key in ("original", "kindInCatalog", "_fixture")},
     }
 
 
-def import_bench_family(batch: str, index: int, family: dict, verified_file: bool, report: Report):
+def import_bench_family(batch: str, index: int, family: dict, verified_file: bool, report: Report, dated_by_pass: bool = False):
     where = f"{batch}:{index}"
     raw_family = expect(where, family, "family", str, required=True)
     family_id = expect(where, family, "familyId", (str, type(None)))
@@ -749,7 +1029,9 @@ def import_bench_family(batch: str, index: int, family: dict, verified_file: boo
     for position, version in enumerate(versions):
         if not isinstance(version, dict):
             raise ShapeError(f"{where}:versions[{position}]: expected object, got {type(version).__name__}")
-        imported.append(import_bench_version(f"{where}:versions[{position}]", version, verified_file, report))
+        imported.append(
+            import_bench_version(f"{where}:versions[{position}]", version, verified_file, report, dated_by_pass)
+        )
     flags = {key: family[key] for key in ("seedOnly", "scoreOnly", "internalOnly", "reportOnly") if family.get(key)}
     return {
         "batch": batch,
@@ -911,10 +1193,13 @@ def build(source: Path, out: Path) -> dict[str, dict]:
                 row["batch"] = stem if row["batch"] is None else "+".join(sorted({*row["batch"].split("+"), stem}))
                 row["gaps"] = row["gaps"] + gaps
         elif "families" in document:
+            # A batch whose dates pass ran (and checked) is read by its
+            # releaseDate; a raw twin's own pass is not an independent check.
+            dated_by_pass = verified and dates_pass_of(document) is not None
             for index, family in enumerate(document["families"]):
                 if not isinstance(family, dict):
                     raise ShapeError(f"{stem}:{index}: expected object, got {type(family).__name__}")
-                families.append(import_bench_family(stem, index, family, verified, report))
+                families.append(import_bench_family(stem, index, family, verified, report, dated_by_pass))
                 records += 1
         else:
             report.unknown_value(stem, "batch", "no releases, lifecycle or families")
@@ -949,6 +1234,10 @@ def build(source: Path, out: Path) -> dict[str, dict]:
             "releases": counts(releases),
             "lifecycle": counts(lifecycle),
             "benchmarkVersions": counts(versions),
+            # The dates pass's own four words for the same versions.
+            "benchmarkVersionDates": {
+                status: sum(1 for version in versions if version["dateStatus"] == status) for status in DATE_STATUS_CHECK
+            },
         },
         "dropped": report.dropped,
         "unknownValues": report.unknown,
