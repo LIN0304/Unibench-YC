@@ -277,6 +277,9 @@ test("the Agent monitor is played on a first visit from the rail too", async ({
   // monitor (the test above watches that rise itself). The rise is then the
   // stylesheets' to draw, which the monitor's own rules may change.
   await page.goto("/dashboard?view=dashboard");
+  // The collection modules sit under the Overview's hero band, below the
+  // fold: they arrive when the reader reaches them.
+  await page.locator(".ov-kpi").first().scrollIntoViewIfNeeded();
   await expect(page.locator(".ov-kpi.reveal-in").first()).toBeVisible();
   await rail(page, "Agent monitor").click();
   await expectMonitorPlayed(page);
@@ -398,6 +401,8 @@ test("a view App remounts brings new blocks, and they still arrive", async ({
 }) => {
   await page.goto("/dashboard?view=dashboard");
   const kpi = page.locator(".ov-kpi").first();
+  // Under the hero band, below the fold: it arrives when it is reached.
+  await kpi.scrollIntoViewIfNeeded();
   await expect(kpi).toHaveClass(/reveal-in/);
   await expect(kpi).toHaveAttribute("data-grown", "", { timeout: 5_000 });
   const first = await kpi.elementHandle();
@@ -414,11 +419,16 @@ test("a view App remounts brings new blocks, and they still arrive", async ({
   // Overview unmounts when left: its blocks now are new elements.
   await expect(kpi).toBeVisible();
   expect(await first!.evaluate((el) => el.isConnected)).toBe(false);
+  await kpi.scrollIntoViewIfNeeded();
   await expect(kpi).toHaveClass(/reveal-in/);
-  await expect(kpi).toHaveAttribute("data-reveal", "lift");
+  // The cosmic arrival: a collection module comes in through the 16
+  // ordered-dither levels (cs-dither, SPEC §2.4.3).
+  await expect(kpi).toHaveAttribute("data-reveal", "dither");
   await expect
     .poll(() => arrivals(page))
-    .toEqual(expect.arrayContaining([expect.stringMatching(/^ov-kpi:mo-/)]));
+    .toEqual(
+      expect.arrayContaining([expect.stringMatching(/^ov-kpi:cs-dither-in$/)]),
+    );
   // They arrive once, and their figures grow once.
   await expect(kpi).toHaveAttribute("data-grown", "", { timeout: 5_000 });
   await expect(kpi).toHaveCSS("opacity", "1");
@@ -509,6 +519,7 @@ test("a view first seen under reduced motion returns at rest once motion is back
   // The reader has seen the monitor: coming back shows it as it was.
   await rail(page, "Overview").click();
   await expect(page.locator(".agent-monitor")).toBeHidden();
+  await page.locator(".ov-kpi").first().scrollIntoViewIfNeeded();
   await expect(page.locator(".ov-kpi.reveal-in").first()).toBeVisible();
   expectAtRest(
     await sampleAfter(page, railButton("Agent monitor"), monitorBlocks),

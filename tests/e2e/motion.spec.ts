@@ -189,10 +189,14 @@ test("a counting figure is decoration; assistive technology reads the exact valu
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/dashboard?view=dashboard");
-  const figure = page.locator(".ov-kpis strong").first();
-  await expect(figure.locator(".sr-only")).toHaveText("527");
-  await expect(figure.locator('[aria-hidden="true"]')).toHaveText("527");
-  await expect(figure).toHaveAttribute("data-count", "settled");
+  // The collection figure is a pixel numeral (SPEC B1): the grid is hidden
+  // from assistive technology, which reads its exact twin.
+  const figure = page.locator(".ov-kpis .cs-pixel-numeral-wrap").first();
+  await expect(figure.locator(".cs-sr")).toHaveText("527");
+  await expect(figure.locator(".cs-pixel-numeral")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
 });
 
 test("with the Motion switch on, the page title stays put as the page scrolls", async ({

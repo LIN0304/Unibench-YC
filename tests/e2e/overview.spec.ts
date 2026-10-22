@@ -1,7 +1,18 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import {
+  amberPixels,
+  amberScan,
+  chromeOnDataScan,
+  contrastOf,
+  cursorShape,
+  textFloor,
+  weightAudit,
+} from "./helpers/audit";
+import {
   fixtureMissing,
+  fixtureModels,
   fixtureNumeric,
   fixtureObservations,
   fixtureSources,
@@ -27,6 +38,9 @@ async function auditReadability(page: Page, scope: string) {
         rect.width > 1 &&
         rect.height > 1 &&
         !element.closest(".sr-only") &&
+        // Glyph art (the hero's banner) is aria-hidden ramp glyphs, exempt
+        // from the text floor (SPEC §2.2).
+        !element.closest('[data-glyph-art][aria-hidden="true"]') &&
         getComputedStyle(element).visibility !== "hidden"
       );
     };
@@ -199,7 +213,9 @@ test("the command palette searches every workspace, report and model", async ({
   page,
 }) => {
   await page.goto("/dashboard?view=dashboard");
+  // The top bar's trigger; the hero's prompt and the finale are tested below.
   await page
+    .locator(".topbar")
     .getByRole("button", { name: "Search everything", exact: true })
     .click();
   const palette = page.getByRole("dialog", { name: "Command palette" });
@@ -362,3 +378,211 @@ for (const width of [320, 375, 1440]) {
     );
   });
 }
+
+// ---- The cosmic Overview (SPEC B1, U5 acceptance) ----------------------
+
+const ledgerIndex = JSON.parse(
+  readFileSync(
+    new URL("../../data/releases/ledger-index.json", import.meta.url),
+    "utf8",
+  ),
+) as { counts: { confirmed: number; unverified: number } };
+const atlasRecords = (
+  JSON.parse(
+    readFileSync(new URL("../../data/raw/atlas.json", import.meta.url), "utf8"),
+  ) as { benchmarks: unknown[] }
+).benchmarks.length;
+const en = (n: number) => n.toLocaleString("en");
+const newestRetrieval = fixtureSources
+  .map((s) => s.retrievedAt.slice(0, 10))
+  .sort()
+  .at(-1)!;
+const MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" ");
+const frameDay = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${String(d).padStart(2, "0")} ${MONTHS[m - 1]} ${y}`;
+};
+
+test("the hero types the snapshot's real counts under its banner, and never loads the full ledger", async ({
+  page,
+}) => {
+  const requested: string[] = [];
+  page.on("request", (r) => requested.push(new URL(r.url()).pathname));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/dashboard?view=dashboard");
+  const hero = page.getByTestId("ov-hero");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAttribute(
+    "aria-label",
+    "Overview",
+  );
+  // The banner is glyph art: hidden from assistive technology, ramp glyphs only.
+  const banner = hero.locator('[data-glyph-art][aria-hidden="true"]');
+  await expect(banner).toBeVisible();
+  expect(await banner.textContent()).toMatch(/^[ ._|/\\':~=+*#%@\n-]+$/);
+  const lines = hero.locator(".ov-terminal-line");
+  await expect(lines).toHaveText([
+    `mount data/raw/atlas.json :: ${en(atlasRecords)} records`,
+    `load data/scores :: ${en(fixtureObservations.length)} observations / ${en(fixtureSources.length)} reports`,
+    `ledger :: ${en(ledgerIndex.counts.confirmed)} confirmed releases · ${en(ledgerIndex.counts.unverified)} unverified`,
+    `snapshot :: ${frameDay(newestRetrieval)}`,
+  ]);
+  // The ticker's snapshot date is the same day (the status pill's source).
+  const [y, m, d] = newestRetrieval.split("-").map(Number);
+  const month = MONTHS[m - 1][0] + MONTHS[m - 1].slice(1).toLowerCase();
+  await expect(page.locator(".topbar")).toContainText(`${d} ${month} ${y}`);
+  expect(requested.some((p) => p.endsWith("/data/releases/ledger-index.json"))).toBe(true);
+  expect(requested.some((p) => p.endsWith("/data/releases/ledger.json"))).toBe(false);
+});
+
+test("the hero prompt is a real Search everything button that opens the palette", async ({
+  page,
+}) => {
+  await page.goto("/dashboard?view=dashboard");
+  const prompt = page
+    .getByTestId("ov-hero")
+    .getByRole("button", { name: "Search everything", exact: true });
+  await expect(prompt).toBeVisible();
+  await prompt.click();
+  await expect(
+    page.getByRole("dialog", { name: "Command palette" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  // The finale offers the same way on, beside Back to top.
+  const finale = page.locator(".ov-finale");
+  await finale.scrollIntoViewIfNeeded();
+  await finale.getByRole("button", { name: "Search everything", exact: true }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Command palette" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await finale.getByRole("button", { name: "Back to top", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+});
+
+test("the backdrop stays in the hero; below it the panels pass the colour and contrast audits", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/dashboard?view=dashboard");
+  const hero = page.getByTestId("ov-hero");
+  await expect(hero.locator(".cs-backdrop")).toHaveCount(1);
+  await expect(hero.locator(".cs-backdrop")).toHaveAttribute(
+    "data-cs-backdrop",
+    /^(forge|field)$/,
+  );
+  // One canvas on the page, inside the hero band.
+  const canvases = await page.evaluate(() => {
+    const band = document.querySelector("[data-testid='ov-hero']")!
+      .getBoundingClientRect();
+    return [...document.querySelectorAll(".main-content canvas")].map((c) => {
+      const r = c.getBoundingClientRect();
+      return {
+        inHero: !!c.closest("[data-testid='ov-hero']"),
+        below: r.bottom <= band.bottom + 0.5,
+      };
+    });
+  });
+  expect(canvases.length).toBeLessThanOrEqual(1);
+  for (const c of canvases) expect(c).toEqual({ inHero: true, below: true });
+  for (const section of ["#ov-totals", "#ov-charts", "#ov-reading", "#ov-explore"]) {
+    await page.locator(section).scrollIntoViewIfNeeded();
+    expect(await amberScan(page, section), section).toEqual([]);
+    expect(await textFloor(page, section), section).toEqual([]);
+    expect(await weightAudit(page, section), section).toEqual([]);
+  }
+  // The figures below the hero, photographed: no cursor-cream pixel in the
+  // collection modules, the coverage bars or the evidence columns (the
+  // display-ink headings above them are text, checked by the scan above).
+  for (const figure of [".ov-kpis", ".ov-hbars", ".ov-columns", ".ov-depth-list"]) {
+    await page.locator(figure).scrollIntoViewIfNeeded();
+    expect(await amberPixels(page, figure), figure).toBe(0);
+  }
+  for (const text of [
+    ".ov-kpi-label",
+    ".ov-kpi-detail",
+    ".ov-kpis .cs-lcd-words",
+    ".ov-terminal-line",
+    ".ov-terminal-hint",
+    ".ov-probe-readout",
+  ]) {
+    const { min } = await contrastOf(page, text);
+    expect(min, text).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+test("collection modules print pixel numerals whose screen-reader twins are the exact counts", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/dashboard?view=dashboard");
+  const totals = page.getByLabel("Collection totals", { exact: true });
+  const modules = totals.locator(".ov-kpi");
+  await expect(modules).toHaveCount(4);
+  await expect(totals.locator(".cs-pixel-numeral[aria-hidden='true']")).toHaveCount(4);
+  await expect(totals.locator(".cs-pixel-numeral-wrap .cs-sr")).toHaveText([
+    en(atlasRecords),
+    en(fixtureModels.length),
+    en(fixtureNumeric),
+    en(fixtureSources.length),
+  ]);
+  // Each module meters one count of a count, with its words beside it.
+  const meters = totals.locator("[data-count][data-single-series] .cs-lcd-words");
+  await expect(meters).toHaveCount(4);
+  await expect(meters.nth(2)).toHaveText(
+    `${en(fixtureNumeric)} of ${en(fixtureObservations.length)} cells numeric`,
+  );
+  await expect(meters.nth(3)).toHaveText(
+    `${fixtureSources.filter((s) => s.publishedAt).length} of ${fixtureSources.length} reports dated`,
+  );
+});
+
+test("counts are ember single-series LCD, categories keep their inks, and only the cursor is cream", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/dashboard?view=dashboard");
+  await expect(
+    page.locator(".ov-columns[data-single-series][data-count]"),
+  ).toHaveCount(1);
+  const bars = latestResults(page).locator(".ov-track i[data-series], .ov-track .ov-dot[data-series]");
+  expect(await bars.count()).toBeGreaterThan(1);
+  await expect(page.locator(".ov-hbar-track i[data-series]").first()).toBeAttached();
+  await expect(page.locator(".ov-depth-track i[data-series]").first()).toBeAttached();
+  expect(await chromeOnDataScan(page, ".ov")).toEqual([]);
+  // The evaluation chips' gliding pill is the pressed chip's own fill (the
+  // chip goes transparent once the pill is placed): the selection itself.
+  expect(await amberScan(page, ".ov", { allow: ".ov-chips" })).toEqual([]);
+  expect(await cursorShape(page, ".ov")).toEqual([]);
+});
+
+for (const [name, view] of [
+  ["Benchmark graph", "lineage"],
+  ["Model releases", "launches"],
+] as const)
+  test(`Explore further opens ${name}`, async ({ page }) => {
+    await page.goto("/dashboard?view=dashboard");
+    await page
+      .getByRole("navigation", { name: "Explore further" })
+      .getByRole("button", { name: new RegExp(`^${name}`) })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`view=${view}`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  });
+
+test("the section rail moves between the Overview's six sections", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/dashboard?view=dashboard");
+  const rail = page.getByRole("navigation", { name: "Sections", exact: true });
+  await expect(rail.getByRole("link")).toHaveCount(6);
+  await rail.getByRole("link", { name: "Latest results", exact: true }).click();
+  await expect(page.locator("#ov-results-title")).toBeFocused();
+  await expect(
+    rail.getByRole("link", { name: "Latest results", exact: true }),
+  ).toHaveAttribute("aria-current", "location");
+});

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { ArrowUpRight, BookOpenText, ChevronDown } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
+import { FrameLine } from "../../cosmic";
 import { DimensionHead } from "../evidence/DimensionHead";
 import { EvidenceMark } from "../evidence/EvidenceMark";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
@@ -194,10 +195,23 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
   };
 
   return (
-    <section className="ov-card ov-results" aria-labelledby="ov-results-title">
+    <section
+      className="ov-card ov-results cs-bracketed cs-dither"
+      aria-labelledby="ov-results-title"
+    >
       <header className="ov-card-head ov-results-head">
         <div className="ov-results-title">
-          <h2 id="ov-results-title">Latest results</h2>
+          <FrameLine
+            className="ov-card-frame"
+            label={`03 :: LATEST RESULTS :: ${reports.length} REPORTS WITH NUMBERS`}
+          />
+          <h2
+            id="ov-results-title"
+            className="cs-display cs-h2"
+            data-cs-heading=""
+          >
+            Latest results
+          </h2>
           <p className="ov-results-source">
             <span className="ov-marks" aria-hidden="true">
               {summary.providers.slice(0, 4).map((p) => (
@@ -329,6 +343,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
                   <b
                     key={measure}
                     className="ov-dot"
+                    data-series={provider}
                     style={{ left: `${end}%` }}
                   />
                 ) : scale.kind === "none" ? null : row.value === 0 ? (
@@ -340,6 +355,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
                 ) : (
                   <i
                     key={measure}
+                    data-series={provider}
                     className={row.value < 0 ? "is-negative" : undefined}
                     style={
                       {
@@ -417,7 +433,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
             <BookOpenText size={15} /> Read digest
           </button>
           <button
-            className="button primary ov-open"
+            className="button ov-open"
             onClick={() => onOpenSource(sourceId, metric)}
           >
             Open in Model scores <ArrowUpRight size={15} />

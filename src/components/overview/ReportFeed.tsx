@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import type { CSSProperties } from "react";
 import { BookOpenText, ChevronDown } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
+import { FrameLine } from "../../cosmic";
 import { providerColor } from "../../lib/modelScores";
 import { shortDate, sourceSummaries } from "../../lib/overview";
 import type { SourceSummary } from "../../lib/overview";
@@ -66,8 +67,15 @@ export function ReportFeed({ onOpenSource, onOpenDigest }: Props) {
                 "Retrieved · no score table"
               )}
             </small>
-            <span className="ov-feed-meter" aria-hidden="true">
-              <i style={{ width: `${share}%` }} />
+            {/* One report's numeric cells of its cells: a single-series
+                count meter in ember LCD; the words above say the count. */}
+            <span
+              className="ov-feed-meter"
+              aria-hidden="true"
+              data-count=""
+              data-single-series=""
+            >
+              <i style={{ "--share": share / 100 } as CSSProperties} />
             </span>
           </span>
           <time
@@ -89,10 +97,19 @@ export function ReportFeed({ onOpenSource, onOpenDigest }: Props) {
     );
   };
   return (
-    <section className="ov-card ov-feed" aria-labelledby="ov-feed-title">
+    <section
+      className="ov-card ov-feed cs-bracketed cs-dither"
+      aria-labelledby="ov-feed-title"
+    >
       <header className="ov-card-head">
         <div>
-          <h2 id="ov-feed-title">Report feed</h2>
+          <FrameLine
+            className="ov-card-frame"
+            label={`FEED :: ${sourceSummaries.length} REPORTS :: ${dated} DATED`}
+          />
+          <h2 id="ov-feed-title" className="cs-display cs-h2">
+            Report feed
+          </h2>
           <p>
             {sourceSummaries.length} reports · {dated} dated, newest first
           </p>

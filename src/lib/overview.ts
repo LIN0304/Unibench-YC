@@ -305,6 +305,45 @@ export const collectionTotals = {
   ].sort(),
 };
 
+/**
+ * Score dataset files that hold at least one observation: the evidence
+ * atom's rings in the Overview hero (one ring per file). The same eager
+ * modules modelScores already loads, so this adds nothing to the bundle.
+ */
+export const scoreDatasetFiles = Object.values(
+  import.meta.glob("../../data/scores/*.json", {
+    eager: true,
+    import: "default",
+  }) as Record<string, { observations?: unknown[] }>,
+).filter((d) => Array.isArray(d.observations) && d.observations.length > 0)
+  .length;
+
+/**
+ * The day the newest score report was retrieved: the status pill's
+ * "Through" date on the Overview (App reads the same field), so the hero's
+ * snapshot line and the ticker always agree.
+ */
+export const snapshotThrough =
+  [...scoreSources]
+    .map((s) => s.retrievedAt.slice(0, 10))
+    .sort()
+    .at(-1) || "";
+
+/**
+ * The shares the four collection modules meter. Each is a count of a
+ * count (T-3), with the words printed beside it.
+ */
+export const collectionShares = {
+  /** Catalog records whose source page was retrieved. */
+  recordsRetrieved: benchmarks.filter(
+    (b) => b.verification_status === "page-retrieved",
+  ).length,
+  /** Model configurations with at least one numeric result. */
+  modelsWithNumeric: new Set(
+    scoreObservations.filter((o) => o.value !== null).map((o) => o.modelId),
+  ).size,
+};
+
 const MONTHS = [
   "Jan",
   "Feb",
@@ -326,4 +365,20 @@ export function shortDate(date: string | null | undefined, withYear = false) {
   const [year, month, day] = date.slice(0, 10).split("-").map(Number);
   if (!year || !month || !day) return date;
   return `${MONTHS[month - 1]} ${day}${withYear ? `, ${year}` : ""}`;
+}
+
+/** "2026-09-12" → "12 Sep 2026", the visible date style (SPEC §2.2). */
+export function dayDate(date: string | null | undefined) {
+  if (!date) return "Undated";
+  const [year, month, day] = date.slice(0, 10).split("-").map(Number);
+  if (!year || !month || !day) return date;
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
+/** "2026-09-02" → "02 SEP 2026": the chrome style of frame lines and the terminal. */
+export function frameDay(date: string | null | undefined) {
+  const text = dayDate(date);
+  return text === "Undated"
+    ? "UNDATED"
+    : text.replace(/^(\d) /, "0$1 ").toUpperCase();
 }
