@@ -1,0 +1,53 @@
+{
+ "provider_batch": "fixture",
+ "generatedAt": "2026-10-21",
+ "releases": [
+  {
+   "provider": "Anthropic",
+   "model": "Claude 3 Haiku",
+   "family": "Claude 3",
+   "apiIds": [
+    "claude-3-haiku-20240307"
+   ],
+   "kind": "announcement",
+   "date": "2024-03-04",
+   "precision": "day",
+   "sourceUrl": "https://www.anthropic.com/news/claude-3-family",
+   "sourceTitle": "Introducing the next generation of Claude \\ Anthropic",
+   "evidence": "Today, we're announcing the Claude 3 model family ... Claude 3 Haiku, Claude 3 Sonnet, and Claude 3 Opus. ... Haiku will be available soon.",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": true,
+   "notes": "Announced, not yet available; see the 2024-03-13 api-availability event.",
+   "verification": {
+    "status": "confirmed",
+    "url": "https://www.anthropic.com/news/claude-3-family",
+    "evidence": "datePublished \"2024-03-04T00:00:00.000Z\"; all 3 quote fragments present",
+    "date": null,
+    "method": "refetch-primary-same-source",
+    "checkedOn": "2026-10-21"
+   },
+   "_fixture": "confirmed day"
+  }
+ ],
+ "lifecycle": [],
+ "sources": [
+  {
+   "id": "anthropic-models-overview",
+   "role": "model-list",
+   "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+   "markdownUrl": "https://platform.claude.com/docs/en/models/overview.md",
+   "needsApiKey": false,
+   "format": "markdown table",
+   "fetchedLive": "2026-10-21",
+   "sha256prefix": "e45c1c8a21ca036c",
+   "notes": "Redirects to /docs/en/models/overview. Current lineup table with Claude API ids, aliases, Bedrock/Google Cloud/Foundry/Claude Platform on AWS ids, retirement not-before dates, plus a 'Legacy models (still available)' line."
+  }
+ ],
+ "gaps": [
+  "Fixture gap: copied from real batches."
+ ],
+ "verification": {
+  "note": "fixture summary kept verbatim"
+ }
+}

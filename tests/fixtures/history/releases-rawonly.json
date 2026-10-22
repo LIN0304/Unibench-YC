@@ -1,0 +1,28 @@
+{
+ "provider_batch": "rawonly",
+ "generatedAt": "2026-10-20",
+ "releases": [
+  {
+   "provider": "Meta",
+   "model": "Raw Only Model",
+   "family": "Claude 3",
+   "apiIds": [
+    "raw-only"
+   ],
+   "kind": "announcement",
+   "date": "2024-03-04",
+   "precision": "day",
+   "sourceUrl": "https://www.anthropic.com/news/claude-3-family",
+   "sourceTitle": "Introducing the next generation of Claude \\ Anthropic",
+   "evidence": "Today, we're announcing the Claude 3 model family ... Claude 3 Haiku, Claude 3 Sonnet, and Claude 3 Opus. ... Haiku will be available soon.",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": true,
+   "notes": "Announced, not yet available; see the 2024-03-13 api-availability event.",
+   "_fixture": "confirmed day"
+  }
+ ],
+ "lifecycle": [],
+ "sources": [],
+ "gaps": []
+}

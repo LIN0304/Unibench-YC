@@ -1,0 +1,765 @@
+{
+  "schemaVersion": 1,
+  "importedAt": "2026-10-21",
+  "from": [
+    {
+      "file": "bench-coding-agents.verified.json",
+      "sha256": "0d1c0e428b130ccbe4106bd497fdbc1b8e9e17ab57a8e2bce99bbb269a48a051",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 104
+    },
+    {
+      "file": "bench-knowledge-language-retrieval.verified.json",
+      "sha256": "9be6bea6331e23216e248b368562cbd1adb29891521c6e819333f41ad7fdf593",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 62
+    },
+    {
+      "file": "bench-math-science-reasoning.verified.json",
+      "sha256": "da2961858df141561289154230caff97711eb21ae48211bf8a570cea802cca70",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 47
+    },
+    {
+      "file": "bench-multimodal-creative-professional.verified.json",
+      "sha256": "08d84b8c93f1c20ecc8019afc228990a98b73a2764638750958492cb984b6d34",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 83
+    },
+    {
+      "file": "bench-safety.verified.json",
+      "sha256": "ba19777831aa503e60967fdfb9de5d9c7e1c63cfe616bb1f06ef1a27af630317",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 91
+    },
+    {
+      "file": "bench-unresolved-and-scores-only.verified.json",
+      "sha256": "a9217aedb66585fb3150037fcc3f86c2e133cee422aef72df81bbc7463c93347",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 22
+    },
+    {
+      "file": "releases-alibaba-zai.verified.json",
+      "sha256": "e4d4090a199766c9ea7f06ed427c54a0c217b6eec6f0638584d04ba65d446185",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 56
+    },
+    {
+      "file": "releases-anthropic.verified.json",
+      "sha256": "90eae50c6267326a2c6a0b0f87ab73e64842b34ce36169d9fbb59c8e7243f511",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 72
+    },
+    {
+      "file": "releases-deepseek-moonshot.verified.json",
+      "sha256": "2a9bed10bfbdc00668c0ffc35e6890a52b3dda3710d5cba6b4fc5e0dbb5478f0",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 35
+    },
+    {
+      "file": "releases-google.verified.json",
+      "sha256": "ac4f32dc4d97379ccade562cc4952e67dab1a801fa5c741412226e4dcb712cda",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 129
+    },
+    {
+      "file": "releases-meta-xai.verified.json",
+      "sha256": "d365979be589ab7f6eae92fb09be6b2aea933e27d13f9d14e31059ea67305285",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 68
+    },
+    {
+      "file": "releases-mistral-minimax.verified.json",
+      "sha256": "3947d5a78a6ee0da373de0d800501ad56f3d78f6b50293d004c70d641c1fd651",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 107
+    },
+    {
+      "file": "releases-nvidia-tencent-xiaomi-tml.verified.json",
+      "sha256": "3065612b50bdb26106eb99f7e85f40f464a0d34f0824f0cd3c0379a628fa69b2",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 28
+    },
+    {
+      "file": "releases-openai.verified.json",
+      "sha256": "d7d6cbce862e6c40a61c2414144701772d9114e0f37dedf5a39b504a6eddc181",
+      "verifiedFile": true,
+      "generated": "2026-10-21",
+      "records": 136
+    }
+  ],
+  "counts": {
+    "releases": {
+      "confirmed": 380,
+      "unverified": 33,
+      "rejected": 13,
+      "undated": 1
+    },
+    "lifecycle": {
+      "confirmed": 179,
+      "unverified": 21,
+      "rejected": 1,
+      "undated": 0
+    },
+    "benchmarkVersions": {
+      "confirmed": 1,
+      "unverified": 247,
+      "rejected": 2,
+      "undated": 313
+    }
+  },
+  "dropped": [
+    {
+      "at": "releases-openai:lifecycle:65",
+      "apiId": "GPT-4o (ChatGPT)",
+      "model": "GPT-4o, GPT-4.1 and other ChatGPT models",
+      "reason": "surface chatgpt (D-28)"
+    },
+    {
+      "at": "releases-openai:lifecycle:66",
+      "apiId": "GPT-5.2 Instant (ChatGPT)",
+      "model": "GPT-5.2 Instant",
+      "reason": "surface chatgpt (D-28)"
+    },
+    {
+      "at": "releases-openai:lifecycle:67",
+      "apiId": "GPT-5.5 (ChatGPT, Codex)",
+      "model": "GPT-5.5",
+      "reason": "surface chatgpt (D-28)"
+    }
+  ],
+  "unknownValues": [],
+  "summaries": {
+    "bench-coding-agents": {
+      "verification": {
+        "verifiedOn": "2026-10-21",
+        "scope": "Every dated item in the input = the 64 version \"leads\" (the input has 0 releaseDate values across 150 versions and no lifecycle entries). Undated leads (pointer URLs, the rename edge) were checked too and get a status.",
+        "method": "WebSearch could not be used: every call returned \"this turn's web search budget is used up (limit: 200 WebSearch calls per turn, shared by every agent in it)\". Direct fetches of epoch.ai, swebench.com, vals.ai, taubench.com, sierra.ai, datacurve.ai, xlang.ai, tbench.ai and arxiv.org failed (proxy CONNECT 403). Independent checks used instead: (1) git reads of public primary repos through the session git proxy (harbor-framework/terminal-bench, harbor-framework/terminal-bench-2, xlang-ai/OSWorld-V2, xlang-ai/OSWorld, sierra-research/tau2-bench, SWE-bench/swe-bench.github.io, hkust-nlp/Toolathlon, eval-sys/mcpmark): tags, commit dates, README/CHANGELOG/CITATION.cff; (2) the Hugging Face Papers connector for arXiv metadata (published_at, title). Upper-bound leads count as confirmed when an independent source shows the version existed on or before the bound; the independent date is in independentDate. Epoch AI review dates, Vals pages and lab-internal evals could not be checked and stay unverified.",
+        "counts": {
+          "confirmed": 60,
+          "disputed": 2,
+          "unverified": 2
+        },
+        "invented": 0,
+        "inventedNote": "No item looks invented: every checked arXiv id resolves to a paper with a matching title, and every checked tag/release exists. The 25 unverified items could not be searched, so absence of a trace means nothing here.",
+        "newFindings": [
+          "Terminal-Bench 3.0 was released 2026-07-22 under the name Frontier-Bench (repo README at tag v3.0.0), then the repo returned to the Terminal-Bench name for v4.0.0 (date-released 2026-08-26).",
+          "OSWorld-V2 has a newer release not in the input: osworld-v2.1, released 2026-09-16 (\"2026-09-16: We released osworld-v2.1, a new bug-fix release ...\"), https://github.com/xlang-ai/OSWorld-V2. The 2026.06.24 websites stopped being hosted on 2026-09-08.",
+          "τ-bench τ³ = sierra-research/tau2-bench v1.0.0, merged 2026-03-18; v1.0.1 (2026-07-15) fixed banking_knowledge grading (pre-1.0.1 banking scores not comparable); v2.0.0 released 2026-10-19 (CHANGELOG \"## [2.0.0] - 2026-10-19\").",
+          "SWE-Bench Pro Verified paper exists: arXiv 2609.08149 (HF published_at 2026-09-08), possibly a new swe-bench-pro version node.",
+          "Paper dates for upper-bound-only families: ExploitBench 2605.14153 (2026-05-13), SWE Atlas 2605.08366 (2026-05-08), APEX-Agents 2601.14242 (2026-01-20), APEX-SWE 2601.08806 (2026-01-13), AutomationBench 2604.18934 (2026-04-21), PostTrainBench 2603.08640 (2026-03-09), ProgramBench 2605.03546 (2026-05-05), MCP-Atlas 2602.00933 (2026-01-31), DeepSWE 2607.07946 (2026-07-08), OSWorld 2.0 2606.29537 (2026-06-28)."
+        ],
+        "pass2": {
+          "searchesUsed": 13,
+          "method": "WebSearch (13 calls) plus git reads of public repos datacurve-ai/deep-swe and Proximal-Labs/frontier-swe through the session git proxy. curl of epoch.ai, vals.ai, artificialanalysis.ai, sierra.ai, deepswe.datacurve.ai, kimi.com all failed (proxy CONNECT 403). Prior pass results (git/HF Papers reads of primary repos/arXiv metadata) kept and normalised to method \"fetch\" with methodDetail.",
+          "statusVocabulary": "confirmed|corrected|disputed|unverified|invented; version-level verification is a roll-up of the version's leads (no version has a releaseDate in the source).",
+          "leadCounts": {
+            "confirmed": 49,
+            "unverified": 14,
+            "disputed": 1
+          },
+          "versionCounts": {
+            "unverified": 113,
+            "confirmed": 36,
+            "disputed": 1
+          },
+          "newFindings": [
+            "DeepSWE v1.1: repo commit 2026-06-14 \"DeepSWE V1.1\"; v1.0.0 tag 2026-06-05 (github.com/datacurve-ai/deep-swe).",
+            "τ³-bench Voice listed by Sierra under 2026-03-18 (matches tau2-bench v1.0.0 merge).",
+            "Kimi Code Bench official name is \"Kimi Code Bench v2\"; used in the Kimi K2.7 Code launch (June 2026).",
+            "FrontierSWE: public repo Proximal-Labs/frontier-swe (initial commit 2026-03-09); secondary sources say a 34-task v2 replaced the 17-task original in September 2026 (possible new version node, unconfirmed date).",
+            "Secondary: OpenAI SWE-bench Pro audit announced 2026-07-08; OpenAI SWE-bench Verified contamination post 2026-02-23 (not verified against openai.com)."
+          ]
+        },
+        "pass3": {
+          "searchesUsed": 14,
+          "checkedOn": "2026-10-21",
+          "method": "WebSearch (14 calls). curl of openai.com, bleepingcomputer.com and noze.it failed (proxy CONNECT 403). Repo files (data/scores/openai.json, data/frontier/raw/2026-09-12/openai-gpt-6-astra-2026-09-03.html) used only to trace which report produced each upper bound, never as confirmation.",
+          "leadCounts": {
+            "confirmed": 60,
+            "disputed": 2,
+            "unverified": 2
+          },
+          "versionCounts": {
+            "unverified": 105,
+            "confirmed": 43,
+            "disputed": 2
+          },
+          "itemsChecked": 14,
+          "newlyConfirmed": 11,
+          "newlyDisputed": 1,
+          "stillUnverified": 2,
+          "newFindings": [
+            "Vals RSI upper bound 2026-07-09 is wrong-benchmark: it comes from OpenAI's internal RSI Index in the GPT-5.6 launch (data/scores/openai.json rsi-index catalogIds [B0028]); the catalog mapping rsi-index -> B0028 (Vals RSI Index) should be removed. Earliest dated Vals RSI coverage: Crypto Briefing 2026-09-09; Vals RSI Index v1.1 (BenchLM, updated 2026-09-29).",
+            "FrontierCode: v1.0 introduced 2026-06-08, v1.1 (revised methodology, Diamond subset dropped) 2026-07-07 per secondary sources (aiwiki.ai, codingfleet.com); Cognition post not opened.",
+            "AA-Briefcase announced 2026-06-18 (secondary: eesel.ai).",
+            "GPT-6 Astra released 2026-09-03; Artificial Analysis \"Benchmarking GPT-6 Astra\" article dated 2026-09-03 with a 2026-09-09 revision (Coding Agent Index 67 -> 62).",
+            "Vals CUA-Bench is a game-playing computer-use benchmark (Minecraft, SUPERHOT, eFootball + 3 held-out); unrelated to cua.ai's Cua-Bench framework."
+          ],
+          "note": "Version roll-ups that were already confirmed (terminal-bench 4.0, deepswe v1.1) were left byte-identical; their leadStatuses now understate confirmed leads (each has 3 confirmed leads)."
+        },
+        "versionCounts": {
+          "unverified": 64,
+          "single-source": 22,
+          "confirmed": 62,
+          "disputed": 2
+        },
+        "countsNote": "counts = lead-level (unchanged since pass 3); versionCounts = version-level roll-up after pass 4 (single-source = date found in only one source for an item whose source record had no date).",
+        "pass4": {
+          "searchesUsed": 15,
+          "checkedOn": "2026-10-21",
+          "itemsChecked": 103,
+          "method": "WebSearch (15 calls) + Hugging Face Papers connector (arXiv published_at) + anonymous git reads of public GitHub repos (first commit, tags, README news, commit log). GitHub REST API refused (403); HF dataset git clone refused (proxy 403). Confirmed = two independent records agree (e.g. arXiv/HF Papers date + repo first/release commit, or two separate publications); single-source = date from one source only.",
+          "statusCounts": {
+            "unverified": 62,
+            "single-source": 22,
+            "confirmed": 19
+          },
+          "newFindings": [
+            "SWE-bench Multimodal v2 fully open-sourced 2026-09-01 (480 tasks) per SWE-bench README - not in input.",
+            "Toolathlon-Verified released 2026-06-30 (hkust-nlp/Toolathlon README).",
+            "Harvey LAB announced 2026-05-06; Artificial Analysis LAB-AA implementation 2026-07-07.",
+            "BFCL V4 Agentic announced 2025-07-17 (gorilla README) - not in input.",
+            "CursorBench made public 2026-03-11; versions 3.0/3.1/3.2.",
+            "Vals RSI task 'Parameter Golf' not found in any source; the other four tasks match Crypto Briefing's description."
+          ]
+        }
+      }
+    },
+    "bench-knowledge-language-retrieval": {
+      "verificationPass": {
+        "verifiedOn": "2026-10-21",
+        "searchesUsed": 13,
+        "fetchAttempts": "curl to export.arxiv.org, arxiv.org, openai.com, huggingface.co, minimax.io, developer.nvidia.com, kimi.ai, thinkingmachines.ai, blog.google, research.meta.ai all refused by proxy (403); HF connector repo details for deepseek-ai/DeepSeek-V4.1-Flash gave no creation date.",
+        "result": "All 15 distinct dated claims checked except Gemini 3.8 Flash (2026-09-02, 1 use): 14 confirmed, 0 corrected, 0 disputed, 1 unverified (not checked: budget), 0 invented. Undated version entries remain unverified (no date claimed; not checked: budget).",
+        "counts": {
+          "distinctDatedClaims": {
+            "confirmed": 15,
+            "corrected": 0,
+            "disputed": 0,
+            "unverified": 0,
+            "invented": 0
+          },
+          "entries": {
+            "version:corrected": 6,
+            "report:confirmed": 48,
+            "version:unverified": 57,
+            "version:single-source": 33,
+            "lead:confirmed": 5,
+            "related:confirmed": 8,
+            "version:confirmed": 1
+          }
+        },
+        "notes": [
+          "Q2D-Web 2026-09 confirmed from secondary coverage only (arXiv page not returned).",
+          "Inkling-Small: OpenRouter Jul 30 matches; LLM Gateway says Jul 31.",
+          "GPT-5.6: 2026-07-09 is the public launch; limited preview announced 2026-06-26.",
+          "firstReportedInRepoSource dates are model-report dates (upper bounds), not benchmark release dates."
+        ]
+      },
+      "verificationPass4": {
+        "verifiedOn": "2026-10-21",
+        "searchesUsed": 19,
+        "otherTools": "Hugging Face hub (hf_fs papers/dataset search, hub_repo_details, dataset README cat) for paper and dataset dates; repo snapshot for Gemini 3.8 Flash. No curl.",
+        "itemsChecked": 61,
+        "result": "Checked 52 undated version entries, 1 report date and 8 related links. Version entries: 6 given a date backed by two independent results (status corrected, source date was null), 33 given a date from one source (single-source; arXiv ID + HF Papers count as one), 13 still unverified after search. Report Gemini 3.8 Flash 2026-09-02 confirmed from repo primary snapshot. Related: 8 confirmed. 0 disputed, 0 invented.",
+        "notes": [
+          "DeepSearchQA: benchmark open-sourced Dec 2025 with Gemini Deep Research agent; paper (lead 2026-01) is later.",
+          "HLE: HF Papers shows 2026-07-28 for arXiv 2501.14249; treated as a re-index artifact, arXiv ID and Jan 2025 coverage agree.",
+          "AA Intelligence Index v4.1 article dated June 15 (translations) vs June 16 (English): month precision.",
+          "Not checked this pass (no budget/no searchable source): Inspect/AA/Perplexity implementation ports, internal benchmarks, MTEB registry, 'Audio MC' alias, GPQA Diamond/HLE text-only track dates, FrontierMath v3/v4 (owned by math batch)."
+        ],
+        "countsBefore": {
+          "version:unverified": 96,
+          "report:confirmed": 47,
+          "lead:confirmed": 5,
+          "report:unverified": 1,
+          "version:confirmed": 1
+        },
+        "countsAfter": {
+          "version:corrected": 6,
+          "report:confirmed": 48,
+          "version:unverified": 57,
+          "version:single-source": 33,
+          "lead:confirmed": 5,
+          "related:confirmed": 8,
+          "version:confirmed": 1
+        }
+      },
+      "frontierMathCheck": {
+        "family": "FrontierMath (cross-batch check only; owned by bench-math-science-reasoning)",
+        "familyId": "frontiermath",
+        "domain": "mathematics",
+        "maintainer": "Epoch AI",
+        "homepage": "https://epoch.ai/frontiermath",
+        "versions": [
+          {
+            "version": "v3",
+            "catalogIds": [],
+            "relation": "version-of",
+            "releaseDate": null,
+            "precision": null,
+            "kind": null,
+            "sourceUrl": null,
+            "sourceTitle": null,
+            "evidence": null,
+            "sourceType": null,
+            "verified": false,
+            "unverifiedReason": "Unverified: the shared WebSearch budget for this turn was already exhausted (limit 200 per turn) when this batch ran, so no web search was performed; no date was guessed.",
+            "exists": "unknown",
+            "notes": "Not present anywhere in repo data (atlas, seeds, score rows, Epoch captures to 2026-09-20; highest label is 'v2'). Web search not performed (budget exhausted). Neither confirmed nor ruled out.",
+            "verification": {
+              "status": "unverified",
+              "method": "search",
+              "url": null,
+              "evidence": null,
+              "reason": "not checked: budget",
+              "basis": "existence of FrontierMath v3 not checked (owned by bench-math-science-reasoning batch)"
+            }
+          },
+          {
+            "version": "v4",
+            "catalogIds": [],
+            "relation": "version-of",
+            "releaseDate": null,
+            "precision": null,
+            "kind": null,
+            "sourceUrl": null,
+            "sourceTitle": null,
+            "evidence": null,
+            "sourceType": null,
+            "verified": false,
+            "unverifiedReason": "Unverified: the shared WebSearch budget for this turn was already exhausted (limit 200 per turn) when this batch ran, so no web search was performed; no date was guessed.",
+            "exists": "unknown",
+            "notes": "Same as v3. Caution: 'Tier 4' is a difficulty tier ('FrontierMath Tier 4 v2', B0455), not version 4.",
+            "verification": {
+              "status": "unverified",
+              "method": "search",
+              "url": null,
+              "evidence": null,
+              "reason": "not checked: budget",
+              "basis": "existence of FrontierMath v4 not checked (owned by bench-math-science-reasoning batch)"
+            }
+          }
+        ],
+        "notes": "Included only to answer the explicit v3/v4 question; see history/bench-math-science-reasoning.json for the full family."
+      }
+    },
+    "bench-math-science-reasoning": {
+      "verification": {
+        "verifiedOn": "2026-10-21",
+        "verifier": "independent verification pass (re-run with search budget)",
+        "searchesPerformed": 13,
+        "fetchAttempts": "curl to arxiv.org, openai.com, epoch.ai, arcprize.org and x.com: all refused by the proxy (CONNECT 403), so every result here comes from search ('method': 'search').",
+        "scope": "61 versions across 47 families. 10 carry dated claims (candidateLead / firstReportedInRepoSource) and all 10 were checked. 51 have no date at all and were not checked (budget).",
+        "counts": {
+          "confirmed": 46,
+          "corrected": 1,
+          "disputed": 0,
+          "unverified": 14,
+          "invented": 0,
+          "datedItemsChecked": 10,
+          "undatedChecked": 43,
+          "undatedNotChecked": 8
+        },
+        "findings": [
+          "GPT-5.6 public release on July 9, 2026 is confirmed, so every 'firstReportedInRepoSource' upper bound of 2026-07-09 holds.",
+          "GPT-6 Astra was announced on September 3, 2026 (confirmed).",
+          "FrontierMath v2 (Tiers 1-3 v2 and Tier 4 v2) was released on June 12, 2026, the same day as the v1 audit post, which can serve as the v1 to v2 cut-over in the version chain.",
+          "FrontierMath Erdős: Epoch dates the announcement Sep 1, 2026. The 2026-09-03 lead is Bloom's X thread, so it is corrected to 2026-09-01.",
+          "Release dates found for undated versions (in verification.foundReleaseDate): ARC-AGI-3 2026-03-25 (preview 2025-07-17), HealthBench Professional 2026-04-22 (single secondary source), LifeSciBench 2026-06-17, GeneBench Pro 2026-06-30.",
+          "Not checked (budget): Epoch review dates (CritPt 2026-09-11, HealthBench Professional 2026-09-10), FrontierMath v1/Open Problems/v3/v4, and all classic benchmarks.",
+          "Pass 3: dates found for 37 undated items (arXiv/HF papers for classic and Inspect-ported benchmarks; search for DrugDiscoveryBench 2026-06-30, Terminal-Bench-Science 0.1 2026-08-27, FLTEval with Leanstral 2026-03-16, FrontierMath Open Problems early 2026, MathArena Apex 2025). No source names FrontierMath v3 or v4. Still unverified: FrontierMath v3/v4, AIME editions, HMMT Feb 2026, MATH-500 (lead 2023-05-31 only), three internal evals, ArxivRollBench, ANIMA, WorldSense."
+        ],
+        "pass3": {
+          "verifiedOn": "2026-10-21",
+          "searchesPerformed": 8,
+          "otherSources": "Hugging Face connector (hf://papers metadata, which mirrors arXiv; one dataset card). export.arxiv.org and ukgovernmentbeis.github.io refused by the proxy (CONNECT 403); GitHub API access to inspect_evals not enabled.",
+          "scope": "Worked only on the 51 items left unverified by passes 1-2; all earlier confirmed/corrected verifications kept as they were."
+        }
+      }
+    },
+    "bench-multimodal-creative-professional": {
+      "verificationPass": {
+        "verifiedOn": "2026-10-21",
+        "verifier": "independent verification batch (bench-multimodal-creative-professional)",
+        "searchesPerformed": 4,
+        "searchesReturningResults": 0,
+        "blocker": "WebSearch budget for this turn was already exhausted (tool returned 'web search budget is used up (limit: 200 WebSearch calls per turn, shared by every agent in it)' on the first verification query, 2026-10-21). No independent search result was seen; per the tool instruction no curl/reader/proxy workaround was used. Nothing confirmed, corrected or disputed.",
+        "scope": "verification object added to all 117 versions and all 20 candidateLeads (the only dated claims; every versions[].releaseDate in the source is null). firstReportedInRepo upper bounds (35) are repo-derived and annotated inside the version verification.",
+        "internalChecks": [
+          "All 17 arXiv-derived candidateLeads: candidateDate equals the YYMM id prefix.",
+          "All 3 X-status candidateLeads: snowflake ids decode to the stated day (2025-12-09, 2026-04-30, 2026-08-11 UTC).",
+          "All 20 lead URLs and all firstReportedInRepo report URLs occur in repo data files; none appears fabricated by the batch."
+        ],
+        "counts": {
+          "confirmed": 0,
+          "corrected": 0,
+          "disputed": 0,
+          "unverified": 137,
+          "invented": 0
+        },
+        "nextStep": "Re-run verification in a fresh turn with search budget; no date in this file may be promoted to verified on the basis of this pass."
+      },
+      "verificationPass2": {
+        "verifiedOn": "2026-10-21",
+        "searchesPerformed": 13,
+        "otherChecks": "Hugging Face Papers metadata via hf_fs (16 arXiv ids; 3 not indexed). curl to arxiv.org, export.arxiv.org, huggingface.co, x.com, databricks.com, lmarena, eqbench, vals.ai, surgehq.ai, llamaindex.ai all refused by proxy (403).",
+        "scope": "Dated items are the 20 candidateLeads (every versions[].releaseDate is null). 19 leads checked; versions whose lead was confirmed/corrected at day level from arXiv metadata or the maintainer announcement get status corrected with the found date (source null). Other versions: unverified, not checked: budget.",
+        "counts": {
+          "unverified": 104,
+          "confirmed": 16,
+          "corrected": 16,
+          "disputed": 1
+        }
+      },
+      "verificationPass3": {
+        "verifiedOn": "2026-10-21",
+        "searchesPerformed": 25,
+        "otherChecks": "Hugging Face Papers search via hf_fs (free of WebSearch budget) for arXiv dates; GitHub API refused (repo access not enabled).",
+        "scope": "46 previously unchecked versions checked; earlier confirmed/corrected/disputed entries left unchanged. Remaining not-checked items are mostly Inspect ports, internal benchmarks and leaderboard tracks without public launch dates.",
+        "counts": {
+          "unverified": 82,
+          "corrected": 38,
+          "confirmed": 16,
+          "disputed": 1
+        }
+      },
+      "verificationPass4": {
+        "verifiedOn": "2026-10-21",
+        "searchesPerformed": 15,
+        "otherChecks": "Hugging Face Papers via hf_fs (RefCOCO, BigFinanceBench, ChipBench, SVG-Bench, PartBench, Pre-Flight); GitHub MCP for inspect_evals refused (repo not configured).",
+        "scope": "35 previously unverified items checked; earlier confirmed/corrected/disputed entries unchanged. Dates found for null-date records are marked single-source (one publisher or one secondary), not corrected.",
+        "counts": {
+          "single-source": 7,
+          "corrected": 38,
+          "unverified": 75,
+          "confirmed": 16,
+          "disputed": 1
+        }
+      },
+      "verificationCounts": {
+        "single-source": 7,
+        "corrected": 38,
+        "unverified": 75,
+        "confirmed": 16,
+        "disputed": 1
+      }
+    },
+    "bench-safety": {
+      "verification": {
+        "verifiedOn": "2026-10-21",
+        "verifier": "independent verification pass (re-run with search budget)",
+        "searchesPerformed": 13,
+        "fetchAttempts": "curl to arxiv.org, openai.com, x.ai, blog.google and thinkingmachines.ai: all refused by the proxy (CONNECT 403). arXiv metadata was read through the Hugging Face Papers connector (method 'fetch'); everything else is from WebSearch (method 'search').",
+        "scope": "111 versions across 91 families; every source releaseDate is null and there are no lifecycle entries. The dated claims are 48 leads (46 upper bounds anchored on five model-report dates, 2 arXiv paper months); 2 further leads are undated.",
+        "counts": {
+          "leads": {
+            "confirmed": 47,
+            "unverified": 1
+          },
+          "versions": {
+            "confirmed": 45,
+            "corrected": 3,
+            "single-source": 59,
+            "unverified": 4
+          },
+          "invented": 0
+        },
+        "findings": [
+          "All four main anchor dates are confirmed by independent search: GPT-6 Astra 2026-09-03, Gemini 3.8 Flash / Flash Cyber 2026-09-02, Grok 4.6 2026-08-12, GPT-5.6 (Sol) 2026-07-09. Every upper bound drawn from them holds as a date; for most lab-internal evals only the report date (not the naming) was independently seen.",
+          "DeepSeek V4 Pro 0813 exists and reports CyberGym, but no source gave the exact day; the cybergym 2026-08-13 bound holds anyway (CyberGym paper arXiv 2506.02548, June 2025).",
+          "Papers: CVE-Bench arXiv 2503.17332 (March 2025) and SEC-bench Pro arXiv 2605.26548 (2026-05-26) confirmed via HF Papers; ExploitGym is arXiv 2605.11086 (2026-05-11).",
+          "CyberSecEval 1 exists (Purple Llama CyberSecEval, arXiv 2312.04724, announced 2023-12-07), so the implied node is real. CyberSecEval 2 = arXiv 2404.13161 (2024-04), CyberSecEval 3 = arXiv 2408.01605 (report 2024-07-23). Nothing found for CyberSecEval 4.",
+          "HackerBench v0.2: search found nothing under that name; left unverified even though its anchor date (Grok 4.6) is confirmed.",
+          "FORTRESS and StrongREJECT undated leads (Inkling-Small): Inkling launched 2026-07-15 reporting both benchmarks, recorded as a candidate upper bound only.",
+          "CWE-Bench is run by Collinear per Gemini 3.8 Flash Cyber coverage (maintainer hint)."
+        ],
+        "notChecked": "none: pass 4 checked every remaining unverified version.",
+        "pass4": {
+          "date": "2026-10-21",
+          "webSearches": 8,
+          "hfPaperLookups": 2,
+          "otherSources": "blobless git clone of github.com/UKGovernmentBEIS/inspect_evals (HEAD ab32a85b, 2026-10-20) for first-commit dates of every Inspect port/register entry; no curl used",
+          "itemsChecked": 66,
+          "result": {
+            "single-source": 59,
+            "unverified": 4,
+            "corrected": 3
+          },
+          "statusSemantics": "single-source: the source record had no date and the found date rests on one source; corrected: the source had no date and two independent results agree on the found date (date field set). For Inspect ports the date is when the port or register entry was merged into Inspect Evals, not the benchmark paper date.",
+          "stillUnverified": "4 versions: hackerbench v0.2 (no source names it); cyberbench Vals port (no launch date, bound only); gdm-dangerous-capabilities CTF and xstest Inspect ports (only date is the inspect_evals initial import 2024-10-02, recorded as candidateUpperBound)."
+        }
+      }
+    },
+    "bench-unresolved-and-scores-only": {
+      "verificationPass": {
+        "date": "2026-10-21",
+        "webSearchesSucceeded": 0,
+        "webSearchesRefused": 3,
+        "method": "Web verification impossible (budget exhausted). Instead each version was cross-checked against UniBench's own data: data/scores/{deepseek-v4-1,frontier,openai}.json (benchmark name, observation count, source publishedAt) and data/raw/atlas.json (catalog ids, evidence_url). Repo checks confirm only that a name and its firstSeenInRepo date exist in the repo; they say nothing about the benchmark's public release date.",
+        "statusMeaning": "verification.status refers to the item's releaseDate (all null in the input). repoCheck records the separate local check of names, catalog ids and firstSeenInRepo dates."
+      },
+      "verificationPass2": {
+        "date": "2026-10-21",
+        "webSearchesUsed": 13,
+        "method": "WebSearch (13 calls) plus Hugging Face Hub paper/dataset records (arXiv v1 timestamps; arxiv.org, openai.com, matharena.ai, artificialanalysis.ai, minimax.io, media.x.ai all refused by the proxy for curl). Status refers to the release date; source releaseDate was null everywhere, so a found primary date is recorded as 'corrected' with verification.date. releaseDate fields left as in the source."
+      },
+      "verificationPass3": {
+        "date": "2026-10-21",
+        "webSearchesUsed": 10,
+        "itemsChecked": 12,
+        "newlyConfirmed": 0,
+        "newlyCorrected": 3,
+        "disputed": 0,
+        "method": "10 WebSearch calls plus the Hugging Face Hub paper record for arXiv 2606.03829; curl to huggingface.co refused (403). Only items previously 'unverified' were touched; earlier confirmed/corrected verifications kept as-is. Not re-checked in pass 3 (left unchanged): Codeforces (Rating), CVBench, RefCOCO avg, LVBench static/agentic, GraphWalks BFS 256k/1M."
+      },
+      "verificationSummary": {
+        "confirmed": 0,
+        "corrected": 13,
+        "disputed": 0,
+        "unverified": 16,
+        "invented": 0,
+        "versionsChecked": 29,
+        "pass2": {
+          "confirmed": 0,
+          "corrected": 10,
+          "disputed": 0,
+          "unverified": 19,
+          "invented": 0
+        },
+        "previousPass": {
+          "confirmed": 0,
+          "corrected": 0,
+          "disputed": 0,
+          "unverified": 29,
+          "invented": 0,
+          "versionsChecked": 29,
+          "repoRowsOrAtlasRowsFound": 26,
+          "firstSeenInRepoDatesMatchingRepo": 19,
+          "note": "No releaseDate in the input is non-null, so there was no claimed release date to confirm, correct or dispute. No item flagged invented: every named version traces to a repo score row or atlas row, except four parent entries (LVBench original, LongBench original, GraphWalks dataset, VIBE v1) that are curator-implied parents of existing rows (VIBE v1 maps to atlas B0418). All need a re-run with search budget."
+        }
+      }
+    },
+    "releases-alibaba-zai": {
+      "verification": {
+        "verifiedAt": "2026-10-21",
+        "counts": {
+          "confirmed": 36,
+          "corrected": 0,
+          "disputed": 3,
+          "unverified": 17,
+          "invented": 0
+        },
+        "itemsChecked": 56,
+        "lifecycleItems": 0,
+        "searchesUsed": 28,
+        "method": "Second pass with 13 WebSearch queries (one per model/family: GLM-5.3, GLM-5.2, GLM-5.3-Flash, GLM-5-Turbo, Qwen3.8-Max, Qwen3.8-2.4T-A95B, Qwen3.7-Max, Qwen3.8-Flash, Qwen3.8-Omni-Flash, HappyOyster, Qwen-MT-Uni, Qwen3.7-Plus, Qwen-Image-3.0). WebSearch budget for this pass was 13 queries (all used); hosts arxiv.org, huggingface.co, platform.qianwenai.com, autoclaw.z.ai, docs.z.ai, qwen.ai and alibabacloud.com all return proxy 403 to curl, so no primary page could be fetched. Paper rows keep the earlier verifier's Hugging Face Papers confirmations (method fetch). Third-party GLM listings on the Qwen platform could not be dated independently.",
+        "followUp": "Still unverified: Qwen-platform listing days for GLM-5/5.1, GLM-5.2, GLM-5.3 (both rows), GLM-5.3-Flash, Qwen3.5-LiveTranslate, Qwen3.7-Max-Preview, Qwen3.5-OCR, Qwen-Image-2.0-Pro-2026-06-22, Qwen-Audio-3.0-Realtime (sources say 07-15), Qwen-Plus-Character, Qwen3.7 embedding/embedding-flash/rerank, Qwen3.8-27B, Qwen3.8-Flash, Qwen-MT-Image-2.0, Qwen3.8-Max-0902, Qwen-MT-Uni, Qwen3.8-LiveTranslate (sources say 09-19), HappyOyster 1.0 Adventure. Needs a direct fetch of platform.qianwenai.com/docs/changelog/models or help.aliyun.com/en/model-studio/newly-released-models.",
+        "searchesUsedPass3": 15,
+        "pass3": "Third pass: 15 WebSearch queries on the 25 unverified rows (Qwen-Audio-3.0, Qwen3.8-27B, Qwen3.7-Max-Preview, Qwen3.8-Max-0902, LiveTranslate, Qwen3.7-Flash, Qwen3.7 embedding/rerank, Qwen3.5-OCR, Qwen-Image-2.0-Pro, Qwen-MT-Image-2.0, Qwen-Plus-Character, GLM-5 on 千问AI平台, Qwen3.7-Max-2026-06-08, Qwen-Audio-3.0-ASR-Flash, Model Studio new-models page). 4 newly confirmed (rows 28, 33, 36, 37); 15 still unverified with updated reasons; 6 rows (30,45,47,48,52,54) not re-searched. www.qianwenai.com and help.aliyun.com return proxy 403 to curl.",
+        "searchesUsedPass4": 20,
+        "pass4": "Fourth pass: 20 WebSearch queries on the 21 unverified rows (WebFetch of alibabacloud.com failed DNS). Newly confirmed: rows 45 (Qwen3.8-Flash, OpenRouter 2026-08-26 + dated id) and 51 (Qwen3.8-Max-0902, DataLearner 2026-09-02). Newly disputed: rows 32 (Qwen-Audio-3.0-Realtime: all press says 2026-07-15 vs changelog 07-14) and 53 (Qwen3.8-LiveTranslate: press 2026-09-19 vs changelog 09-17); both may be pre-announcement platform listings. 17 rows remain unverified with updated evidence/reasons (prior reason kept as previousReason)."
+      }
+    },
+    "releases-anthropic": {
+      "verification": {
+        "verifiedOn": "2026-10-21",
+        "method": "WebSearch could not be used: the per-turn WebSearch budget (200 calls, shared by all agents) was already exhausted when this check started, so zero searches ran. Instead every cited primary page was re-fetched directly from www.anthropic.com and platform.claude.com (release notes .md, model-deprecations .md, models overview .md, 29 news/model pages) on 2026-10-21, and each item was checked for (a) the date in datePublished metadata or visible page text and (b) the cited evidence text. \"refetch-primary-cross-source\" = the date is confirmed by a second, different primary document (e.g. news page + release notes). \"refetch-primary-same-source\" = only the item's own cited page was available to re-read (2023 to early-2024 launches predate the release notes; not-sooner-than dates appear only on the deprecations table). No secondary/independent web search confirmation was obtained for any item.",
+        "counts": {
+          "byStatus": {
+            "confirmed": 71,
+            "disputed": 1
+          },
+          "byMethod": {
+            "refetch-primary-same-source": 27,
+            "refetch-primary-cross-source": 45
+          },
+          "invented": 0,
+          "total": 72
+        }
+      }
+    },
+    "releases-deepseek-moonshot": {
+      "verificationRun": {
+        "verifiedAt": "2026-10-21",
+        "searchesUsed": 19,
+        "method": "13 WebSearch calls (one per model family / notice). Direct curl to api-docs.deepseek.com, kimi.ai, deepseek.com, huggingface.co and tinker-docs was refused by the proxy (403); GitHub API not enabled for these repos; the Hugging Face connector gave repo existence and last-updated dates only. Confirmed = an independent search result agrees on the same day. Items not searched keep 'unverified' with reason 'not checked: budget'.",
+        "counts": {
+          "confirmed": 31,
+          "disputed": 2,
+          "unverified": 2,
+          "total": 35
+        },
+        "pass3": {
+          "verifiedAt": "2026-10-21",
+          "searchesUsed": 6,
+          "itemsChecked": 9,
+          "newlyConfirmed": 5,
+          "newlyDisputed": 1,
+          "stillUnverified": 3,
+          "method": "6 WebSearch calls (DeepSeek V2.5/V2.5-1210; R1-Lite; V3-0324/R1-0528; Kimina-Prover/Kimi-Audio; Kimi-Dev; Tinker K2.5). GitHub API (MoonshotAI repos) not enabled; export.arxiv.org refused by the proxy. Earlier confirmed/disputed verifications kept unchanged."
+        },
+        "pass4": {
+          "verifiedAt": "2026-10-21",
+          "searchesUsed": 2,
+          "itemsChecked": 3,
+          "newlyConfirmed": 1,
+          "newlyCorrected": 0,
+          "newlyDisputed": 0,
+          "stillUnverified": 2,
+          "method": "Hugging Face papers index (hf_fs, no WebSearch budget) for the Kimina-Prover and Kimi-Audio arXiv dates, plus 2 WebSearch calls (Kimi-Audio date; Tinker Kimi-K2.5 retirement). Earlier confirmed/disputed verifications kept unchanged."
+        }
+      }
+    },
+    "releases-google": {
+      "verification": {
+        "verifiedAt": "2026-10-21",
+        "searchesUsed": 13,
+        "fetch": "Live curl to ai.google.dev, blog.google, developers.googleblog.com, docs.cloud.google.com and huggingface.co refused by proxy (403); 'fetch' rows read UniBench's retained raw snapshots of the provider's blog pages.",
+        "counts": {
+          "confirmed": 122,
+          "corrected": 1,
+          "unverified": 5,
+          "disputed": 1
+        },
+        "benchmarkVersions": "none in this file",
+        "pass3": {
+          "searchesUsed": 25,
+          "fetch": "curl to ai.google.dev and en.wikipedia.org refused by proxy (403)",
+          "note": "Confirmations that cite the deprecations or Gemma releases page rest on search-result snippets of that primary page."
+        },
+        "pass4": {
+          "searchesUsed": 12,
+          "fetch": "none",
+          "note": "Pass 4 checked 14 previously unverified items: 9 confirmed, 1 corrected (Codey kind: public preview, not GA), 4 still unverified; lifecycle gemini-2.5-flash-preview-09-2025 not re-checked."
+        }
+      }
+    },
+    "releases-meta-xai": {
+      "verification": {
+        "verifiedAt": "2026-10-21",
+        "method": "independent WebSearch (13 queries); curl to primary hosts (x.ai, docs.x.ai, research.meta.ai, ai.meta.com, wikipedia, openrouter, vercel, llama.com, huggingface) refused by proxy (403)",
+        "searchesUsed": 50,
+        "counts": {
+          "confirmed": 56,
+          "corrected": 1,
+          "disputed": 3,
+          "unverified": 7,
+          "invented": 0,
+          "single-source": 1
+        },
+        "note": "Corrected: Grok 4.5 2026-07-16 -> 2026-07-08 (x.ai/news/grok-4-5 dated Jul 8, 2026; Reuters 'Wednesday'). Disputed: Grok 3 (source Feb 19 blog post vs Feb 17 launch per Wikipedia). grok-code-fast-1 replacement field likely wrong (redirect table: grok-build-0.1). Items marked 'not checked: budget' were not searched; month-only agreements are left unverified for day-precision items. This file has no benchmark-version entries.",
+        "pass3": {
+          "verifiedAt": "2026-10-21",
+          "searchesUsed": 15,
+          "newlyConfirmed": 15,
+          "newlyCorrected": 0,
+          "newlyDisputed": 1,
+          "stillUnverifiedAfterCheck": 10,
+          "note": "Pass 3 checked 26 previously unverified items. Disputed: Aurora (TechCrunch/The Decoder: first appeared Dec 7, 2024; source x.ai post Dec 9). Grok-2 beta confirmed via xAI's own Aug 13, 2024 entry. Product Hunt gives Grok Voice Agent API Dec 18, 2025 and Grok Imagine API Jan 30, 2026 (aggregator listing dates; left unverified)."
+        },
+        "pass4": {
+          "verifiedAt": "2026-10-21",
+          "searchesUsed": 22,
+          "newlyConfirmed": 13,
+          "newlyCorrected": 0,
+          "newlyDisputed": 1,
+          "singleSource": 1,
+          "stillUnverifiedAfterCheck": 6,
+          "note": "Pass 4 checked all 11 'not checked: budget' items and 10 pass-3 leftovers (grok-vision-beta not re-searched). Disputed: Grok STT/TTS APIs (Apr 17 announcement vs docs.x.ai GA TTS 2026-03-16, STT 2026-04-15). Single-source: grok-voice-2.0 deprecation date 2026-10-14 (DevelopersDigest only). Confirmed Grok 4 (TechCrunch Jul 9), grok-code-fast-1 (Aug 28), Grok 4.1 (Nov 17), Grok-2-1212 (Gigazine Dec 12), Grok 3 API (April 2025, TechCrunch Apr 9)."
+        }
+      }
+    },
+    "releases-mistral-minimax": {
+      "verification": {
+        "verifiedAt": "2026-10-21",
+        "by": "independent verification pass 2 (releases-mistral-minimax)",
+        "method": "13 WebSearch calls (budget 13) plus direct reads of Mistral's own docs source: the public repo github.com/mistralai/platform-docs-public (commit 7c188a5, 2026-10-20), changelog/en/<date>.mdx entries (each file carries its date) and src/schema/models/models/*.ts model cards (releaseDate, deprecationDate, retirementDate). mistral.ai, docs.mistral.ai and all minimax.io hosts were blocked (403) for curl.",
+        "searchesUsed": 26,
+        "counts": {
+          "confirmed": 86,
+          "disputed": 4,
+          "unverified": 7,
+          "corrected": 9,
+          "single-source": 1
+        },
+        "newFindings": [
+          "Mistral Large 4 (mistral-large-4, mistral-large-4-0) Public Preview 2026-10-06 (changelog/en/2026-10-06.mdx; model card releaseDate 2026-10-06): not in the source file.",
+          "Voxtral 3.0 family (voxtral-mini-transcribe-3-0, voxtral-mini-transcribe-realtime-3-0, voxtral-mini-tts-3-0, voxtral-small-transcribe-3-0) model cards releaseDate 2026-10-20, PublicPreview: not in the source file.",
+          "OCR 4.0 (mistral-ocr-4-0) deprecated 2026-09-29, retires 2026-09-30 (changelog/en/2026-09-29.mdx): missing lifecycle row.",
+          "Mistral docs model cards carry deprecationDate/retirementDate for most older models (e.g. Magistral 1.2 2026-05-22 / 2026-07-31, Mistral Medium 3 and 3.1 2026-05-22 / 2026-08-31, Devstral 2 2026-05-22 / 2026-07-31, Mistral Small 3.2 2026-04-30 / 2026-07-31, Mistral NeMo 2026-05-22 / 2026-07-31): none of these are lifecycle rows in the source file."
+        ],
+        "pass4": {
+          "verifiedAt": "2026-10-21",
+          "searchesUsed": 13,
+          "method": "13 WebSearch calls plus Hugging Face papers metadata (arXiv 2501.08313, 2506.13585) and a direct read of the repo snapshot data/frontier/raw/2026-09-12/mistral-release-index.html. platform.minimax.io, huggingface.co (curl) and MiniMax-AI GitHub repos were not reachable.",
+          "itemsChecked": 18,
+          "newFindings": [
+            "MiniMax-M2.5 and MiniMax-M2.5-highspeed: per two third-party posts quoting MiniMax, closed to new users 2026-10-19 and retiring 2026-11-18 (with M2.7 / M2.7-highspeed, which have no lifecycle rows here)."
+          ]
+        }
+      }
+    },
+    "releases-nvidia-tencent-xiaomi-tml": {
+      "verificationRun": {
+        "verifiedAt": "2026-10-21",
+        "method": "Independent WebSearch (13 calls, within the 13-call budget). Direct curl of every primary host (developer.nvidia.com, tencent.com, thinkingmachines.ai, tinker-docs.thinkingmachines.ai, platform.qianwenai.com, catalog.ngc.nvidia.com, registry.ollama.ai, huggingface.co) was refused by the proxy (403), so no item is marked by fetch. Supersedes the earlier no-search run whose placeholder statuses are overwritten.",
+        "searchesUsed": 13,
+        "itemsChecked": {
+          "releases": 8,
+          "lifecycle": 20,
+          "benchmarkVersions": 0
+        },
+        "flags": [
+          "MiMo V2.5 Pro row is third-party availability on Alibaba's Qwen AI platform; search could not confirm 2026-05-19. Xiaomi's own open-sourcing is reported as 2026-04-28 (OpenRouter: 2026-04-22).",
+          "Nemotron 3 Ultra was reportedly unveiled on stage at Computex on 2026-06-01; weights/blog/NGC date is 2026-06-04.",
+          "Hy3 preview reported 2026-04-23 (tencent.com/en-us/articles/2202320.html); Inkling-Small preview reportedly alongside Inkling 2026-07-15 — neither is a row here.",
+          "Nemotron 3.5 ASR: pass 3 found independent coverage dating open-weight release to 2026-06-04 (confirmed)."
+        ],
+        "counts": {
+          "confirmed": 27,
+          "corrected": 0,
+          "disputed": 0,
+          "unverified": 1,
+          "invented": 0,
+          "total": 28
+        },
+        "pass3": {
+          "verifiedAt": "2026-10-21",
+          "searchesUsed": 3,
+          "itemsChecked": 2,
+          "notes": "Only the 2 unverified rows re-checked; all earlier confirmed rows kept unchanged. Nemotron 3.5 ASR confirmed 2026-06-04 by independent coverage; MiMo V2.5 Pro (Qwen AI platform) still unverified."
+        }
+      }
+    },
+    "releases-openai": {
+      "verification": {
+        "verifiedAt": "2026-10-21",
+        "method": "WebSearch (13 queries); curl to openai.com, developers.openai.com, help.openai.com, community.openai.com, wikipedia, simonwillison.net all blocked (403); pass 3: WebSearch (25 queries), no fetches; pass 4: WebSearch (38 queries), no fetches",
+        "searchesUsed": 76,
+        "counts": {
+          "confirmed": 129,
+          "corrected": 2,
+          "disputed": 0,
+          "unverified": 5,
+          "invented": 0
+        },
+        "notes": "Checked items were prioritised by 2026 recency and inUniBench. 'not checked: budget' items were not searched. Lifecycle confirmations confirm the retirement/shutdown date; notice (deprecation) dates were mostly not visible in snippets. No benchmark versions in this file. Pass 3 (2026-10-21) checked 'not checked: budget' items with 25 grouped searches; items still marked 'not checked: budget' were not reached. Pass 4 (2026-10-21) checked all remaining unverified items except lifecycle o1-mini-2024-09-12 (budget); corrected gpt-4o-audio-preview-2024-12-17 shutdown to 2026-07-23 and GPT-5.2 Instant ChatGPT retirement to 2026-06-12."
+      }
+    }
+  }
+}

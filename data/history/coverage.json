@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "importedAt": "2026-10-21",
+  "surveyFrom": "2023-01-01",
+  "providers": {
+    "Alibaba": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-alibaba-zai",
+      "gaps": [
+        "WebSearch budget for this turn was already exhausted (shared 200-call limit) before this batch made any search, and WebFetch/curl to qwenlm.github.io, platform.qianwenai.com and docs.z.ai fail here (DNS / proxy 403). Rows come only from the repo's retained snapshots (Qwen AI changelog, AutoClaw models page, Z.ai pricing page) and Hugging Face Hub connector data (paper dates). Re-run this batch with search budget.",
+        "Not dated (need search): Qwen-7B (Aug 2023), Qwen-14B, Qwen-72B/1.8B, Qwen1.5 (Feb 2024), Qwen1.5-MoE, CodeQwen1.5, Qwen1.5-110B, Qwen2 weights (June 2024), Qwen2-Math, Qwen2.5 weights (Sept 2024), Qwen2.5-Coder-32B, QwQ-32B-Preview, QVQ-72B-Preview, Qwen2.5-Max, QwQ-32B, QVQ-Max, Qwen3 weights, Qwen3-2507 updates, Qwen3-Coder, Qwen3-Max-Preview, Qwen3-Max, Qwen3-Next, Qwen3-VL weights, Qwen3.5 (incl. Qwen3.5 397B-A17B and Qwen3.5 Omni-Plus, both in UniBench), Qwen3.6, Qwen-Image-2.0/2.1. API ids for qwen-max/qwen-plus/qwen-turbo/qwen-flash generations not captured.",
+        "Not dated (need search): ChatGLM-6B, ChatGLM2-6B, ChatGLM3-6B, GLM-4 (Jan 2024), GLM-4-9B, GLM-4-Plus, GLM-4-0414/GLM-Z1, GLM-4.5 (day), GLM-4.5V, GLM-4.6, GLM-4.6V, GLM-4.7, GLM-4.7-Flash, GLM-5 (day), GLM-5.1 (in UniBench), GLM-OCR, GLM-ASR-2512, GLM-Image.",
+        "Lifecycle is empty: no Alibaba or Z.ai deprecation page content is in the repo and none could be fetched. Alibaba: platform.qianwenai.com/docs/changelog/model-deprecation exists (linked from the changelog banner) but is unseen; the international Alibaba Cloud Model Studio deprecation page URL was not established. Z.ai: no deprecations page URL found; docs.z.ai/llms.txt should be checked for one.",
+        "Qwen AI platform dates are availability on a platform that launched 2026-05-15; earlier Qwen 3.x API launches (Qwen3.5/3.6 era) happened on Alibaba Cloud Model Studio / DashScope and are not covered.",
+        "Paper rows use arXiv v1 dates via Hugging Face papers metadata; some titles (GLM-4.1V/4.5V, Qwen2-VL) show the latest revision, not v1.",
+        "UniBench pricing name 'Qwen3.8' is not reconciled to an API id (possibly qwen3.8-2.4t-a95b or the series); left inUniBench=false on the open-weights row.",
+        "Wan 3.0 video (2026-08-06 invite, 2026-08-24 public), Wan 2.7 snapshots, HappyHorse 1.0/1.1, fun-asr-flash-2026-06-15 and third-party models hosted on the Qwen platform (DeepSeek, Kimi, MiniMax, Vidu, PixVerse, Kling, StepFun, MiMo) appear in the same changelog but are out of this batch's Qwen/GLM scope."
+      ]
+    },
+    "Anthropic": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-anthropic",
+      "gaps": [
+        "Claude 1.x point releases (claude-1.1, 1.2, 1.3) and Claude Instant 1.1 have no dated primary source. A web search only turned up secondary aggregators (one gives Instant 1.1 as 2023-03-31); that is not recorded as a release. The Claude 2 post confirms Claude 1.3 existed before 2023-07-11 ('same price as Claude 1.3').",
+        "2023-05-11 '100K context windows' (anthropic.com/news/100k-context-windows) is a capability upgrade to Claude/Claude Instant, not a new model; not recorded as a release.",
+        "Claude 3.5 Sonnet: the release notes say 2024-06-20 but the news page's datePublished is 2024-06-21. Both are recorded; 2024-06-20 is used for API availability.",
+        "The Platform release notes begin 2024-05-10, so for 2023 to early-2024 models the API-availability date comes from the announcement post alone.",
+        "Mythos Preview, Mythos 5 and Mythos 5.1 have restricted access (Project Glasswing; since 2026-10-06 the Cyber Verification Program tiers). They should be marked 'restricted', not public GA.",
+        "UniBench's 'Claude Mythos (Fable 5, fewer safeguards)' and '(Fable 5.1, fewer safeguards)' are evaluation configurations, not API models. They have no release or lifecycle events of their own; link them to the Fable 5 and Fable 5.1 dates.",
+        "Replacement ids on the deprecations page have been rewritten over time to point at current models (e.g. claude-2.0 -> claude-opus-4-8). Where the original notice or retirement note named a different replacement, it is in replacementAtNotice or replacementAtRetirement.",
+        "Retirement dates cover Anthropic-operated platforms only. Claude 3.5 Haiku stayed on Bedrock and Google Cloud after 2026-02-19, and Opus 4.1 is 'retired, except on Bedrock and Google Cloud'. Partner schedules were not researched.",
+        "Claude Haiku 4.5's not-sooner-than date (2026-10-15) has passed, but the model is still Active on 2026-10-21. The deprecations page gives no deprecation notice for it.",
+        "The deprecations page has no deprecation date for Claude Opus 4.5 (claude-opus-4-5-20251101, not sooner than 2026-11-24). It should be watched for a notice.",
+        "The Opus 5.5, Sonnet 5.5 and Haiku 5.5 pages and the Fable/Mythos 5.1 page have no datePublished metadata. The dates come from visible page text or the release notes.",
+        "Method: www.anthropic.com and platform.claude.com were reachable with curl from this container on 2026-10-21, so the primary pages were read directly. docs.anthropic.com returned a proxy 403. WebSearch was used only for the Claude 1.x gaps."
+      ]
+    },
+    "DeepSeek": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-deepseek-moonshot",
+      "gaps": [
+        "SEARCH BUDGET: WebSearch was unavailable for this whole batch ('this turn's web search budget is used up', shared limit of 200). No new web sources were consulted. Every row comes from primary pages retained in the repo (data/frontier/raw/2026-09-12/*, data/pricing/raw/2026-09-12/*, 2026-09-20/*). The URLs are the snapshots' recorded URLs or hrefs inside them, not search results. This batch should be re-run with search to fill the gaps below.",
+        "Coverage cut-off: the newest source read is the DeepSeek pricing page snapshot of 2026-09-20 (Kimi: 2026-09-12). Any DeepSeek or Moonshot release or retirement from 2026-09-13 to 2026-10-21 is missing. Candidates to check: DeepSeek V4.1-Pro (promised in the 2026-09-10 post) and the fate of deepseek-v4-pro, plus Kimi K3 effort modes and later Kimi models.",
+        "DeepSeek before 2024-07-25 is missing because the docs news sidebar starts there. Dates still needed for DeepSeek LLM, DeepSeek Coder, DeepSeekMoE, DeepSeekMath, DeepSeek-VL, DeepSeek-V2, DeepSeek-Coder-V2 and DeepSeek-V2-0628, plus other open releases not in the API news (Janus/Janus-Pro, DeepSeek-Prover-V1.5/V2, DeepSeek-OCR, DeepSeekMath-V2, R1 distills). These names come from general knowledge and were NOT verified, so none were added as releases.",
+        "DeepSeek legacy API ids deepseek-chat, deepseek-reasoner and deepseek-coder: their retirement (and any V4 preview-era deprecation notice) was not found in any retained page. The 2026-09 pricing page no longer lists them, which suggests retirement, but no date or notice was seen, so no lifecycle row was written. Check https://api-docs.deepseek.com/updates and /news/news260424.",
+        "DeepSeek V4 Flash 0731 (UniBench id deepseek-v4-flash-0731): no announcement exists in the news sidebar. The checkpoint is known only as a score column ('Source column: DeepSeek-V4-Flash-0731') in the V4-Flash-Vision-Exp / V4-Pro-0813 charts. Its release date is unverified; it may have been a silent alias update of deepseek-v4-flash.",
+        "DeepSeek V4 base checkpoints (V4 Pro Base, V4 Flash Base, V4.1 Flash Base): the open-weights dates are not separately sourced. V4 bases presumably shipped with the 2026-04-24 'open-sourced' preview, but that is unconfirmed.",
+        "DeepSeek V3.1 'Update' 2025-09-22: the checkpoint name is not in the sources read. V3.2-Speciale's API terms are also unread.",
+        "Moonshot API lifecycle: no first-party deprecation or retirement source was available. The following are unknown: moonshot-v1-* (8k/32k/128k and vision previews), kimi-latest, kimi-thinking-preview, the K2 preview/0711/0905/turbo ids, kimi-k2-thinking(-turbo), kimi-k2.5 and kimi-k2.6 API ids and their deprecations. These ids come from general knowledge and were not verified, so no rows were written.",
+        "Moonshot releases missing dates: the Kimi chat product and the moonshot-v1 API launch (2023), Kimi K2.7 Code (listed in the kimi.ai Models nav at /resources/kimi-k2-7-code with no date), K2 API ids, kimi-k2-turbo variants, Kimi-Linear, and Kimi K3 actual open-weights date (only 'by July 27, 2026' was promised).",
+        "Kimi blog dates are index post dates. For K2 (2025-07-11), K2 Thinking (2025-11-06), K2.5 (2026-01-27) and K2.6 (2026-04-20), the posts were not read, so it is unconfirmed that API availability fell on the same day. kind is 'announcement'.",
+        "Benchmark-timeline hints from the same Kimi index (for the benchmark batch; primary, dated): WorldVQA 2026-02-03 (/blog/worldvqa, repo https://github.com/MoonshotAI/WorldVQA), PerceptionBench 2026-07-16 (/blog/perception-bench), Kimi Vendor Verifier 2026-01-22 (/blog/kimi-vendor-verifier). Non-model items skipped as releases: Mooncake 2024-06-26, MoBA 2025-02-18, Kimi-Researcher 2025-06-20 (agent), Agent Swarm 2026-02-09. Also skipped: DeepSeek APP 2025-01-15, Context Caching 2024-08-02, New API Features 2024-07-25.",
+        "Evidence strings for DeepSeek sidebar rows are the sidebar link text (title + date), not text from the item's own page. Re-check against the live pages before publication."
+      ]
+    },
+    "Google": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-google",
+      "gaps": [
+        "Web-search budget ran out (200 calls shared across agents) before these were checked: PaLM API / PaLM 2 retirement dates (text-bison-001, chat-bison-001, embedding-gecko); Gemini 1.0 Pro (gemini-1.0-pro) retirement date (a forum reply says April 9, 2025, a third party says February 15, 2025; neither primary, so not recorded); Gemini 3.1 Pro GA date (UniBench lists 'Gemini 3.1 Pro' separately from the preview); Gemini 2.5 Flash Image GA date.",
+        "Not dated: gemini-exp-1206 (only a German secondary article); gemini-1.5-pro-exp-0801; gemini-2.0-flash-thinking-exp-01-21; Gemini 2.0 Flash native image generation (experimental, March 2025); gemini-2.0-flash-exp id and its shutdown; gemini-2.0-pro-exp shutdown; gemini-2.5-pro-preview-05-06 and gemini-2.5-flash-preview-04-17 shutdown dates; gemini-2.5-flash-lite-preview-06-17 (not on the deprecations page); Gemini 2.5 Deep Think consumer rollout (Aug 2025); Gemini 3 Deep Think availability; Gemini 2.5 Flash native audio / TTS previews; Gemini 3.1 Flash Live preview, 3.1 Flash TTS, 3.1 Flash-Lite Image, 3.5 Live Translate, 3.5 Transcribe(-Live), Gemini Embedding 2 (all on the 2026-09-12 pricing page without dates); Gemini 3 Pro Image GA (gemini-3-pro-image).",
+        "Gemini 1.5 Pro / 1.5 Flash GA (-001) date: only a secondary wiki (May 24, 2024) and an undated Thurrott article; recorded with verified=false.",
+        "Gemini 1.5 Pro announcement day: the post URL says february-2024 but the day did not surface; recorded at month precision.",
+        "Gemma 3: the Gemma releases page says March 10, 2025; Wikipedia and launch coverage say March 12, 2025. Both rows are kept.",
+        "Gemma 4: the releases page says March 31, 2026; Wikipedia says April 2, 2026. The releases page is used.",
+        "Gemini 3.8 Live: the blog post is dated 2026-09-15; a search summary of Google Cloud docs says September 24, 2026 (likely Vertex availability). Not reconciled.",
+        "Gemini 4 Argon: announcement date (2026-09-30) only from Wikipedia, which is internally inconsistent; GA 2026-10-13 from the search summary of the changelog and Cloud docs.",
+        "Gemini 3.5 Pro was announced 2026-05-19 for June but, per Google's 2026-07-21 post and trackers through mid-August, never broadly released. No later status found; it may have been superseded by Gemini 4 Argon (unconfirmed).",
+        "Gemini 2.5 Flash / Flash-Lite shutdown: cached deprecations pages conflict (2026-10-16 vs none). gemini-2.5-flash-image's 2026-10-02 shutdown has passed, but live status is unconfirmed. Re-check the live page; both 2.5 Flash rows have verified=false.",
+        "Deprecations-page replacement ids change over time (e.g. gemini-3.5-flash -> gemini-3.6-flash). Rows record the replacement as cached in 2026; treat the replacement as 'current advice', not the advice at notice time.",
+        "Vertex AI lifecycle (a separate platform scope) was only sampled; many Gemini API vs Vertex dates differ (e.g. gemini-2.5-pro). The monitor should keep platform separate.",
+        "Codey/PaLM 2 @001 versions and the PaLM API (generativelanguage text-bison-001) shutdown were not found.",
+        "Gemini Robotics(-ER) models: only Robotics-ER 2 (2026-07-30, unverified aggregator) is recorded; Gemini Robotics / Robotics-ER 1.x and 1.5 were not searched.",
+        "Imagen, Veo, Lyria, Gemini Embedding, TTS and Live/audio-native models are out of scope for this LLM batch, except Gemini-named image models that appear on the deprecations page."
+      ]
+    },
+    "Meta": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-meta-xai",
+      "gaps": [
+        "Web search budget ran out (shared 200-call limit) before these were checked: Grok 2.5 open weights (Aug 2025), Grok 3 open weights, official Grok 4.20 and Grok 4.3 posts, Grok 4.5/4.7 API ids, grok-voice-3.0 release, Grok 4 Heavy API, Muse Wonder primary post, Llama 4 Scout Llama-API id. Re-run in a follow-up.",
+        "Evidence strings for non-snapshot rows are text returned by WebSearch summaries, not text read from the pages; re-check before publication. Rows from the repo's retained x.ai/news and research.meta.ai snapshots (verified=true) are DOM-anchored and checkable offline.",
+        "Llama 4.5: two low-reliability sites (the-agent-report.com, presenc.ai) claim a June 2026 open-weight refresh with conflicting specs; a second search found nothing on llama.com. Not added as a release. Do not show until Meta confirms.",
+        "Grok 5: no release found; latest coverage (March 2026) says still in training. Not added.",
+        "Llama 4 Behemoth: announced as a preview 2025-04-05, reported delayed (WSJ, May 2025); no release or official cancellation found.",
+        "xAI deprecation notice dates for the May 15, 2026 retirement are not captured (deprecationDate null). The DevelopersDigest tracker counts 11 deprecated/retired xAI models (9 retired); this file has 8 May-15 rows plus grok-2-1212/grok-2-vision-1212 from a gateway tracker, so the 9th official retired id is unknown.",
+        "grok-beta and grok-vision-beta: no lifecycle record found on any xAI page; status unknown (superseded by grok-2-1212 per third parties).",
+        "grok-3-mini, grok-3-fast, grok-3-mini-fast, grok-2-image-1212 and the grok-4.20 beta slugs are not on xAI's May 15 list; their xAI status is unknown. Azure Foundry lists grok-3 and grok-3-mini retiring 2026-05-01 on Azure (a partner surface, not xAI) - excluded.",
+        "Meta Model API: no deprecations page found; status of muse-spark-1.1 and muse-spark-1.2 after 1.3 and Muse Wonder is unknown (repo pricing marks muse-spark-1-2 price 'unavailable', which is not lifecycle evidence).",
+        "Llama API shutdown (2026-07-06) rests on secondary sources quoting Meta's notice; Meta's own notice was not seen.",
+        "Llama 3.2 day (2024-09-25) is inferred from Connect day 1; the Meta-owned recap only gives Sept 25-26.",
+        "Grok 3 API GA conflicts (Apr 3 vs Apr 10, 2025); kept at month precision. Grok 4.20 Beta API date conflicts (Mar 9-12, 2026); month precision.",
+        "Third-party hosts' Llama retirements (GitHub Models 2025, Groq Llama 4 Maverick 2026-03-09 / Scout 2026-07-17, Azure, Databricks, Scaleway) are not Meta lifecycle events and are not listed.",
+        "Not listed as releases: Llama Guard / Purple Llama safety models, Grok Build CLI and other product/agent launches (Grok Bot, add-ins), Muse Realtime Avatar (Connect 2026, 'coming months').",
+        "Provider naming: events before the xAI-SpaceX merger (2026-02-02 'xAI joins SpaceX') use provider 'xAI', later ones 'SpaceXAI' (UniBench spelling). The timeline should alias them to one key."
+      ]
+    },
+    "MiniMax": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-mistral-minimax",
+      "gaps": [
+        "SEARCH BUDGET: WebSearch was unavailable for this batch ('this turn's web search budget is used up', shared limit of 200). The two attempted searches returned nothing. Every row comes from primary pages retained in the repo (data/frontier/raw/2026-09-12/mistral-*.html, minimax-*.html; data/pricing/raw/2026-09-12/mistral-api-pricing.html, minimax-api-pricing.html). URLs are the snapshots' recorded URLs or hrefs inside them, not search results. Re-run with search to fill the gaps below.",
+        "Coverage cut-off: newest source is the 2026-09-12 snapshot. Any Mistral or MiniMax release, deprecation or retirement from 2026-09-13 to 2026-10-21 is missing (incl. confirmation that labs-leanstral-1-5 was actually retired on 2026-09-30).",
+        "Mistral retirements: the snapshots contain no per-model retirement table. Retirement dates for older ids (mistral-tiny/-small/-medium endpoints, mistral-medium-2312, mistral-small-2402/2409, mistral-large-2402/2407/2411, open-mixtral-8x7b/8x22b, open-mistral-7b, open-codestral-mamba, codestral-2405/2501, pixtral-12b-2409, pixtral-large-2411, ministral-*-2410, mistral-saba-2502, magistral 2506/2507, etc.) must come from https://docs.mistral.ai/inference/model-lifecycle or per-model docs pages, which were not read.",
+        "Mistral undated items: Mistral 7B v0.2 and v0.3 (docs pages mistral-7b-0-2 / -0-3), Mistral Embed (only a 23-12 slug), first Mistral Medium (2312; launch day not read), Codestral Mamba/Mathstral open-weights dates beyond the changelog, physics-AI models announced 2026-05-27 (no model named), and whatever the 2026-08-11 post 'In-region inference, open models, and new European infrastructure' announced (content not read).",
+        "Mistral date conflicts kept, not resolved: Ministral 3B/8B (changelog October 9, 2024 vs post October 16, 2024); Mistral Moderation (changelog Nov 6 vs post Nov 7, 2024); Mistral OCR 3 (post Dec 17 vs changelog Dec 18, 2025); Mistral Medium 3.5 (changelog + docs April 28 vs product post May 22, 2026; registry also notes April 29 from a legal lifecycle page not in the snapshots); Leanstral 1.5 (June 30 vs July 2, 2026).",
+        "MiniMax pre-2026 history is undated: abab5.5 (2023), abab6, abab6.5/6.5s/6.5g, abab7-preview, MiniMax-01 (Text-01, VL-01), MiniMax-M1, MiniMax-M2, MiniMax-M2.1 appear only as names. The IR list snapshot starts 2026-01-27 and has hasMore=true; https://platform.minimax.io/docs/release-notes/models (href seen, not read) and the IR 'Load More' pages should give the dates.",
+        "MiniMax lifecycle for text models: MiniMax-M1, MiniMax-Text-01 and abab* are absent from the 2026-09-12 pricing page, which suggests they are no longer offered, but no deprecation notice or date was seen. Do not mark them retired without a source.",
+        "MiniMax M3 open-weights date (promised 'Over the next 10 days' after 2026-06-01) and the launch dates of the -highspeed variants (M2.1, M2.5, M2.7) and H3-Max are not established.",
+        "Mistral Medium 3.5 is the only Mistral model in UniBench; MiniMax M3 and M2.7 are the only MiniMax ones. inUniBench is false for everything else."
+      ]
+    },
+    "Mistral AI": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-mistral-minimax",
+      "gaps": [
+        "SEARCH BUDGET: WebSearch was unavailable for this batch ('this turn's web search budget is used up', shared limit of 200). The two attempted searches returned nothing. Every row comes from primary pages retained in the repo (data/frontier/raw/2026-09-12/mistral-*.html, minimax-*.html; data/pricing/raw/2026-09-12/mistral-api-pricing.html, minimax-api-pricing.html). URLs are the snapshots' recorded URLs or hrefs inside them, not search results. Re-run with search to fill the gaps below.",
+        "Coverage cut-off: newest source is the 2026-09-12 snapshot. Any Mistral or MiniMax release, deprecation or retirement from 2026-09-13 to 2026-10-21 is missing (incl. confirmation that labs-leanstral-1-5 was actually retired on 2026-09-30).",
+        "Mistral retirements: the snapshots contain no per-model retirement table. Retirement dates for older ids (mistral-tiny/-small/-medium endpoints, mistral-medium-2312, mistral-small-2402/2409, mistral-large-2402/2407/2411, open-mixtral-8x7b/8x22b, open-mistral-7b, open-codestral-mamba, codestral-2405/2501, pixtral-12b-2409, pixtral-large-2411, ministral-*-2410, mistral-saba-2502, magistral 2506/2507, etc.) must come from https://docs.mistral.ai/inference/model-lifecycle or per-model docs pages, which were not read.",
+        "Mistral undated items: Mistral 7B v0.2 and v0.3 (docs pages mistral-7b-0-2 / -0-3), Mistral Embed (only a 23-12 slug), first Mistral Medium (2312; launch day not read), Codestral Mamba/Mathstral open-weights dates beyond the changelog, physics-AI models announced 2026-05-27 (no model named), and whatever the 2026-08-11 post 'In-region inference, open models, and new European infrastructure' announced (content not read).",
+        "Mistral date conflicts kept, not resolved: Ministral 3B/8B (changelog October 9, 2024 vs post October 16, 2024); Mistral Moderation (changelog Nov 6 vs post Nov 7, 2024); Mistral OCR 3 (post Dec 17 vs changelog Dec 18, 2025); Mistral Medium 3.5 (changelog + docs April 28 vs product post May 22, 2026; registry also notes April 29 from a legal lifecycle page not in the snapshots); Leanstral 1.5 (June 30 vs July 2, 2026).",
+        "MiniMax pre-2026 history is undated: abab5.5 (2023), abab6, abab6.5/6.5s/6.5g, abab7-preview, MiniMax-01 (Text-01, VL-01), MiniMax-M1, MiniMax-M2, MiniMax-M2.1 appear only as names. The IR list snapshot starts 2026-01-27 and has hasMore=true; https://platform.minimax.io/docs/release-notes/models (href seen, not read) and the IR 'Load More' pages should give the dates.",
+        "MiniMax lifecycle for text models: MiniMax-M1, MiniMax-Text-01 and abab* are absent from the 2026-09-12 pricing page, which suggests they are no longer offered, but no deprecation notice or date was seen. Do not mark them retired without a source.",
+        "MiniMax M3 open-weights date (promised 'Over the next 10 days' after 2026-06-01) and the launch dates of the -highspeed variants (M2.1, M2.5, M2.7) and H3-Max are not established.",
+        "Mistral Medium 3.5 is the only Mistral model in UniBench; MiniMax M3 and M2.7 are the only MiniMax ones. inUniBench is false for everything else."
+      ]
+    },
+    "Moonshot AI": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-deepseek-moonshot",
+      "gaps": [
+        "SEARCH BUDGET: WebSearch was unavailable for this whole batch ('this turn's web search budget is used up', shared limit of 200). No new web sources were consulted. Every row comes from primary pages retained in the repo (data/frontier/raw/2026-09-12/*, data/pricing/raw/2026-09-12/*, 2026-09-20/*). The URLs are the snapshots' recorded URLs or hrefs inside them, not search results. This batch should be re-run with search to fill the gaps below.",
+        "Coverage cut-off: the newest source read is the DeepSeek pricing page snapshot of 2026-09-20 (Kimi: 2026-09-12). Any DeepSeek or Moonshot release or retirement from 2026-09-13 to 2026-10-21 is missing. Candidates to check: DeepSeek V4.1-Pro (promised in the 2026-09-10 post) and the fate of deepseek-v4-pro, plus Kimi K3 effort modes and later Kimi models.",
+        "DeepSeek before 2024-07-25 is missing because the docs news sidebar starts there. Dates still needed for DeepSeek LLM, DeepSeek Coder, DeepSeekMoE, DeepSeekMath, DeepSeek-VL, DeepSeek-V2, DeepSeek-Coder-V2 and DeepSeek-V2-0628, plus other open releases not in the API news (Janus/Janus-Pro, DeepSeek-Prover-V1.5/V2, DeepSeek-OCR, DeepSeekMath-V2, R1 distills). These names come from general knowledge and were NOT verified, so none were added as releases.",
+        "DeepSeek legacy API ids deepseek-chat, deepseek-reasoner and deepseek-coder: their retirement (and any V4 preview-era deprecation notice) was not found in any retained page. The 2026-09 pricing page no longer lists them, which suggests retirement, but no date or notice was seen, so no lifecycle row was written. Check https://api-docs.deepseek.com/updates and /news/news260424.",
+        "DeepSeek V4 Flash 0731 (UniBench id deepseek-v4-flash-0731): no announcement exists in the news sidebar. The checkpoint is known only as a score column ('Source column: DeepSeek-V4-Flash-0731') in the V4-Flash-Vision-Exp / V4-Pro-0813 charts. Its release date is unverified; it may have been a silent alias update of deepseek-v4-flash.",
+        "DeepSeek V4 base checkpoints (V4 Pro Base, V4 Flash Base, V4.1 Flash Base): the open-weights dates are not separately sourced. V4 bases presumably shipped with the 2026-04-24 'open-sourced' preview, but that is unconfirmed.",
+        "DeepSeek V3.1 'Update' 2025-09-22: the checkpoint name is not in the sources read. V3.2-Speciale's API terms are also unread.",
+        "Moonshot API lifecycle: no first-party deprecation or retirement source was available. The following are unknown: moonshot-v1-* (8k/32k/128k and vision previews), kimi-latest, kimi-thinking-preview, the K2 preview/0711/0905/turbo ids, kimi-k2-thinking(-turbo), kimi-k2.5 and kimi-k2.6 API ids and their deprecations. These ids come from general knowledge and were not verified, so no rows were written.",
+        "Moonshot releases missing dates: the Kimi chat product and the moonshot-v1 API launch (2023), Kimi K2.7 Code (listed in the kimi.ai Models nav at /resources/kimi-k2-7-code with no date), K2 API ids, kimi-k2-turbo variants, Kimi-Linear, and Kimi K3 actual open-weights date (only 'by July 27, 2026' was promised).",
+        "Kimi blog dates are index post dates. For K2 (2025-07-11), K2 Thinking (2025-11-06), K2.5 (2026-01-27) and K2.6 (2026-04-20), the posts were not read, so it is unconfirmed that API availability fell on the same day. kind is 'announcement'.",
+        "Benchmark-timeline hints from the same Kimi index (for the benchmark batch; primary, dated): WorldVQA 2026-02-03 (/blog/worldvqa, repo https://github.com/MoonshotAI/WorldVQA), PerceptionBench 2026-07-16 (/blog/perception-bench), Kimi Vendor Verifier 2026-01-22 (/blog/kimi-vendor-verifier). Non-model items skipped as releases: Mooncake 2024-06-26, MoBA 2025-02-18, Kimi-Researcher 2025-06-20 (agent), Agent Swarm 2026-02-09. Also skipped: DeepSeek APP 2025-01-15, Context Caching 2024-08-02, New API Features 2024-07-25.",
+        "Evidence strings for DeepSeek sidebar rows are the sidebar link text (title + date), not text from the item's own page. Re-check against the live pages before publication."
+      ]
+    },
+    "NVIDIA": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-nvidia-tencent-xiaomi-tml",
+      "gaps": [
+        "SEARCH BUDGET: the shared WebSearch budget for this turn (200 calls) was already exhausted when this batch started; every WebSearch call returned 'not performed'. Per instructions no workaround (curl, readers, other search services) was used. All rows come ONLY from first-party pages already retained in the repo (data/*/raw/, retrieved 2026-09-12/20); 'seenVia' gives the file. A follow-up run with search budget is needed to cover 2023-01-01..2026-05.",
+        "NVIDIA, not covered (no dated source available): all pre-2026 Nemotron releases (e.g. Nemotron-3 8B, Nemotron-4 15B/340B, Llama-3.1-Nemotron 51B/70B, Minitron, Llama Nemotron Nano/Super/Ultra, Nemotron-H, Nemotron Nano 2 and Nano 2 VL), plus Nemotron 3 Nano, Nemotron 3 Super, Nemotron 3 Nano Omni and Nemotron 3 ASR dates. These names are research leads only, not verified rows.",
+        "Tencent, not covered: Hunyuan LLM (2023), Hunyuan-Large, Hunyuan TurboS / T1, Hunyuan-A13B, small dense Hunyuan models, Hunyuan 2.0, the Hy3 preview, and Hunyuan image/video/3D models. Leads only. Hy3 GA date (2026-07-06) comes from Tencent's related-news list; the Hy3 article itself was not read.",
+        "Xiaomi, not covered: MiMo-7B, MiMo-VL, MiMo-Audio, MiMo-V2-Flash, MiMo-V2 (Pro/Omni), MiMo V2.5 and V2.5 Pro maker release days, MiMo-X previews. No Xiaomi-dated release was found in retained pages. The only dated MiMo row is third-party availability on Alibaba's Qwen AI platform (2026-05-19), which must not be used as the release date.",
+        "Thinking Machines Lab: Inkling launch date unknown (announcement URL /news/introducing-inkling/ known but not retained). Tinker itself is a training/inference API product, not a model, so it is not a release row.",
+        "Lifecycle: no NVIDIA, Tencent or Xiaomi deprecation/retirement page was found or read, so the lifecycle has no rows for them. That is unknown, not 'nothing retired'. Xiaomi's /docs/en-US/updates/model and Tencent Cloud TokenHub docs are the next places to check.",
+        "Lifecycle: the Tinker rows are TML's own API (Tinker) retiring third-party open-weights models. They do NOT mean the maker's API stopped serving them. Replacements and notice dates are on /tinker/model-deprecations/, which was not read. Retired-list names are display names; exact tinker_id prefixes (e.g. 'Qwen/', 'meta-llama/') were not shown in that section.",
+        "Evidence quotes come from local retained HTML (tags removed), not from search snippets. Re-check against the live pages before publishing."
+      ]
+    },
+    "OpenAI": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-openai",
+      "gaps": [
+        "Evidence strings are the text returned by the WebSearch tool for the cited page (quoted fragments and close summaries); the pages themselves could not be opened here, so evidence should be re-checked against the live page before publication.",
+        "Live fetch of developers.openai.com and platform.openai.com failed (proxy 403); every lifecycle row was taken from search-result snippets of the official deprecations page or from secondary sources. Row-level re-verification against the live page is needed before the monitor relies on it.",
+        "The 2026-04-22 'Legacy GPT model snapshots' notice: the July 23, 2026 group (~15 rows) was captured only as a summary (computer-use-preview, gpt-4o(-mini) search-preview snapshots, gpt-5-chat-latest, gpt-5.x Codex snapshots, gpt-audio-mini, gpt-realtime-mini, o3/o4-mini deep-research). Exact snapshot ids and replacements are missing.",
+        "A March 26, 2026 shutdown batch exists (Make.com help page 'OpenAI model deprecations on March 26, 2026'; deprecations page phrase 'Access to these models was shut down on March 26, 2026'), but its models were not identified.",
+        "Notice dates not captured: gpt-3.5-turbo-instruct/babbage-002/davinci-002 (shutdown 2026-09-28; notice probably 2025-09-26, unconfirmed); gpt-4o-audio-preview-2024-10-01; o1-preview/o1-mini (April 2025, day unknown); gpt-4o-realtime-preview-2024-10-01 shutdown date not found.",
+        "2023-07-06 notice retired many GPT-3 completions models (text-ada-001, text-babbage-001, text-curie-001, text-davinci-001/002, ada/babbage/curie/davinci) and first-gen embeddings on 2024-01-04; only text-davinci-003 is recorded individually.",
+        "GPT-5.6 Sol Ultra (in UniBench pricing data) has no dated source; it may be a reasoning tier of GPT-5.6 Sol rather than a separate release.",
+        "API ids unconfirmed: GPT-5.4/GPT-5.4 Pro, GPT-6 Sol (only gpt-6-luna and gpt-6.1-sol seen), GPT-5.3-Codex-Spark, GPT-Rosalind, GPT-5.4-Cyber and GPT-5.5-Cyber (trusted access only).",
+        "API availability dates not found: GPT-5.1-Codex-Max, GPT-5.3-Codex, GPT-6 Astra (limited preview 2026-09-03; API 'over the coming days'), gpt-4o-audio-preview (Chat Completions audio, late 2024), gpt-4o-mini-realtime/-audio (Dec 2024), gpt-5-codex-mini (named as codex-mini-latest replacement).",
+        "Not recorded as releases (feature upgrades or single-source reports): GPT-6 Pro / 'GPT-6 Astra Pro' parallel-agents upgrade (2026-10-16, OpenAI X post), GPT-Live-1.1 (2026-10-15, release-note aggregator), 'GPT-6 Luna Decisions' (2026-10-06, single model listing), GPT-4o image generation in ChatGPT (March 2025), GPT-4V in ChatGPT (Sept 2023), Sora (Dec 2024), DALL·E 3 in ChatGPT (Oct 2023), Assistants API deprecation (2025-08, shutdown 2026-08-26) — none searched to a dated source.",
+        "Shelved: GPT-6.1 Astra was halted on 2026-09-28 per WSJ (via SiliconANGLE and others) and never released; GPT-6 Astra remains available.",
+        "Replacement mappings on the official page have been rewritten over time (third-party trackers still show gpt-5.5 / gpt-5.4-mini targets). The replacement column here reflects the official page as indexed in October 2026.",
+        "GPT-4o/GPT-4.1 API retirement (notice 2026-10-14, shutdown 2027-01-14): the official page confirms notice and date; the five affected ids and the gpt-6-luna replacement come from secondary sources.",
+        "Several historical dates rest on secondary sources only (GPT-4 launch day, GPT-4 Turbo GA, GPT-4.5, GPT-5.2, GPT-5.4, GPT-5.4 mini/nano, GPT-6.1 Sol). The primary openai.com posts exist but did not surface with readable dated text."
+      ]
+    },
+    "SpaceXAI": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-meta-xai",
+      "gaps": [
+        "Web search budget ran out (shared 200-call limit) before these were checked: Grok 2.5 open weights (Aug 2025), Grok 3 open weights, official Grok 4.20 and Grok 4.3 posts, Grok 4.5/4.7 API ids, grok-voice-3.0 release, Grok 4 Heavy API, Muse Wonder primary post, Llama 4 Scout Llama-API id. Re-run in a follow-up.",
+        "Evidence strings for non-snapshot rows are text returned by WebSearch summaries, not text read from the pages; re-check before publication. Rows from the repo's retained x.ai/news and research.meta.ai snapshots (verified=true) are DOM-anchored and checkable offline.",
+        "Llama 4.5: two low-reliability sites (the-agent-report.com, presenc.ai) claim a June 2026 open-weight refresh with conflicting specs; a second search found nothing on llama.com. Not added as a release. Do not show until Meta confirms.",
+        "Grok 5: no release found; latest coverage (March 2026) says still in training. Not added.",
+        "Llama 4 Behemoth: announced as a preview 2025-04-05, reported delayed (WSJ, May 2025); no release or official cancellation found.",
+        "xAI deprecation notice dates for the May 15, 2026 retirement are not captured (deprecationDate null). The DevelopersDigest tracker counts 11 deprecated/retired xAI models (9 retired); this file has 8 May-15 rows plus grok-2-1212/grok-2-vision-1212 from a gateway tracker, so the 9th official retired id is unknown.",
+        "grok-beta and grok-vision-beta: no lifecycle record found on any xAI page; status unknown (superseded by grok-2-1212 per third parties).",
+        "grok-3-mini, grok-3-fast, grok-3-mini-fast, grok-2-image-1212 and the grok-4.20 beta slugs are not on xAI's May 15 list; their xAI status is unknown. Azure Foundry lists grok-3 and grok-3-mini retiring 2026-05-01 on Azure (a partner surface, not xAI) - excluded.",
+        "Meta Model API: no deprecations page found; status of muse-spark-1.1 and muse-spark-1.2 after 1.3 and Muse Wonder is unknown (repo pricing marks muse-spark-1-2 price 'unavailable', which is not lifecycle evidence).",
+        "Llama API shutdown (2026-07-06) rests on secondary sources quoting Meta's notice; Meta's own notice was not seen.",
+        "Llama 3.2 day (2024-09-25) is inferred from Connect day 1; the Meta-owned recap only gives Sept 25-26.",
+        "Grok 3 API GA conflicts (Apr 3 vs Apr 10, 2025); kept at month precision. Grok 4.20 Beta API date conflicts (Mar 9-12, 2026); month precision.",
+        "Third-party hosts' Llama retirements (GitHub Models 2025, Groq Llama 4 Maverick 2026-03-09 / Scout 2026-07-17, Azure, Databricks, Scaleway) are not Meta lifecycle events and are not listed.",
+        "Not listed as releases: Llama Guard / Purple Llama safety models, Grok Build CLI and other product/agent launches (Grok Bot, add-ins), Muse Realtime Avatar (Connect 2026, 'coming months').",
+        "Provider naming: events before the xAI-SpaceX merger (2026-02-02 'xAI joins SpaceX') use provider 'xAI', later ones 'SpaceXAI' (UniBench spelling). The timeline should alias them to one key."
+      ]
+    },
+    "Tencent": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-nvidia-tencent-xiaomi-tml",
+      "gaps": [
+        "SEARCH BUDGET: the shared WebSearch budget for this turn (200 calls) was already exhausted when this batch started; every WebSearch call returned 'not performed'. Per instructions no workaround (curl, readers, other search services) was used. All rows come ONLY from first-party pages already retained in the repo (data/*/raw/, retrieved 2026-09-12/20); 'seenVia' gives the file. A follow-up run with search budget is needed to cover 2023-01-01..2026-05.",
+        "NVIDIA, not covered (no dated source available): all pre-2026 Nemotron releases (e.g. Nemotron-3 8B, Nemotron-4 15B/340B, Llama-3.1-Nemotron 51B/70B, Minitron, Llama Nemotron Nano/Super/Ultra, Nemotron-H, Nemotron Nano 2 and Nano 2 VL), plus Nemotron 3 Nano, Nemotron 3 Super, Nemotron 3 Nano Omni and Nemotron 3 ASR dates. These names are research leads only, not verified rows.",
+        "Tencent, not covered: Hunyuan LLM (2023), Hunyuan-Large, Hunyuan TurboS / T1, Hunyuan-A13B, small dense Hunyuan models, Hunyuan 2.0, the Hy3 preview, and Hunyuan image/video/3D models. Leads only. Hy3 GA date (2026-07-06) comes from Tencent's related-news list; the Hy3 article itself was not read.",
+        "Xiaomi, not covered: MiMo-7B, MiMo-VL, MiMo-Audio, MiMo-V2-Flash, MiMo-V2 (Pro/Omni), MiMo V2.5 and V2.5 Pro maker release days, MiMo-X previews. No Xiaomi-dated release was found in retained pages. The only dated MiMo row is third-party availability on Alibaba's Qwen AI platform (2026-05-19), which must not be used as the release date.",
+        "Thinking Machines Lab: Inkling launch date unknown (announcement URL /news/introducing-inkling/ known but not retained). Tinker itself is a training/inference API product, not a model, so it is not a release row.",
+        "Lifecycle: no NVIDIA, Tencent or Xiaomi deprecation/retirement page was found or read, so the lifecycle has no rows for them. That is unknown, not 'nothing retired'. Xiaomi's /docs/en-US/updates/model and Tencent Cloud TokenHub docs are the next places to check.",
+        "Lifecycle: the Tinker rows are TML's own API (Tinker) retiring third-party open-weights models. They do NOT mean the maker's API stopped serving them. Replacements and notice dates are on /tinker/model-deprecations/, which was not read. Retired-list names are display names; exact tinker_id prefixes (e.g. 'Qwen/', 'meta-llama/') were not shown in that section.",
+        "Evidence quotes come from local retained HTML (tags removed), not from search snippets. Re-check against the live pages before publishing."
+      ]
+    },
+    "Thinking Machines Lab": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-nvidia-tencent-xiaomi-tml",
+      "gaps": [
+        "SEARCH BUDGET: the shared WebSearch budget for this turn (200 calls) was already exhausted when this batch started; every WebSearch call returned 'not performed'. Per instructions no workaround (curl, readers, other search services) was used. All rows come ONLY from first-party pages already retained in the repo (data/*/raw/, retrieved 2026-09-12/20); 'seenVia' gives the file. A follow-up run with search budget is needed to cover 2023-01-01..2026-05.",
+        "NVIDIA, not covered (no dated source available): all pre-2026 Nemotron releases (e.g. Nemotron-3 8B, Nemotron-4 15B/340B, Llama-3.1-Nemotron 51B/70B, Minitron, Llama Nemotron Nano/Super/Ultra, Nemotron-H, Nemotron Nano 2 and Nano 2 VL), plus Nemotron 3 Nano, Nemotron 3 Super, Nemotron 3 Nano Omni and Nemotron 3 ASR dates. These names are research leads only, not verified rows.",
+        "Tencent, not covered: Hunyuan LLM (2023), Hunyuan-Large, Hunyuan TurboS / T1, Hunyuan-A13B, small dense Hunyuan models, Hunyuan 2.0, the Hy3 preview, and Hunyuan image/video/3D models. Leads only. Hy3 GA date (2026-07-06) comes from Tencent's related-news list; the Hy3 article itself was not read.",
+        "Xiaomi, not covered: MiMo-7B, MiMo-VL, MiMo-Audio, MiMo-V2-Flash, MiMo-V2 (Pro/Omni), MiMo V2.5 and V2.5 Pro maker release days, MiMo-X previews. No Xiaomi-dated release was found in retained pages. The only dated MiMo row is third-party availability on Alibaba's Qwen AI platform (2026-05-19), which must not be used as the release date.",
+        "Thinking Machines Lab: Inkling launch date unknown (announcement URL /news/introducing-inkling/ known but not retained). Tinker itself is a training/inference API product, not a model, so it is not a release row.",
+        "Lifecycle: no NVIDIA, Tencent or Xiaomi deprecation/retirement page was found or read, so the lifecycle has no rows for them. That is unknown, not 'nothing retired'. Xiaomi's /docs/en-US/updates/model and Tencent Cloud TokenHub docs are the next places to check.",
+        "Lifecycle: the Tinker rows are TML's own API (Tinker) retiring third-party open-weights models. They do NOT mean the maker's API stopped serving them. Replacements and notice dates are on /tinker/model-deprecations/, which was not read. Retired-list names are display names; exact tinker_id prefixes (e.g. 'Qwen/', 'meta-llama/') were not shown in that section.",
+        "Evidence quotes come from local retained HTML (tags removed), not from search snippets. Re-check against the live pages before publishing."
+      ]
+    },
+    "Xiaomi": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-nvidia-tencent-xiaomi-tml",
+      "gaps": [
+        "SEARCH BUDGET: the shared WebSearch budget for this turn (200 calls) was already exhausted when this batch started; every WebSearch call returned 'not performed'. Per instructions no workaround (curl, readers, other search services) was used. All rows come ONLY from first-party pages already retained in the repo (data/*/raw/, retrieved 2026-09-12/20); 'seenVia' gives the file. A follow-up run with search budget is needed to cover 2023-01-01..2026-05.",
+        "NVIDIA, not covered (no dated source available): all pre-2026 Nemotron releases (e.g. Nemotron-3 8B, Nemotron-4 15B/340B, Llama-3.1-Nemotron 51B/70B, Minitron, Llama Nemotron Nano/Super/Ultra, Nemotron-H, Nemotron Nano 2 and Nano 2 VL), plus Nemotron 3 Nano, Nemotron 3 Super, Nemotron 3 Nano Omni and Nemotron 3 ASR dates. These names are research leads only, not verified rows.",
+        "Tencent, not covered: Hunyuan LLM (2023), Hunyuan-Large, Hunyuan TurboS / T1, Hunyuan-A13B, small dense Hunyuan models, Hunyuan 2.0, the Hy3 preview, and Hunyuan image/video/3D models. Leads only. Hy3 GA date (2026-07-06) comes from Tencent's related-news list; the Hy3 article itself was not read.",
+        "Xiaomi, not covered: MiMo-7B, MiMo-VL, MiMo-Audio, MiMo-V2-Flash, MiMo-V2 (Pro/Omni), MiMo V2.5 and V2.5 Pro maker release days, MiMo-X previews. No Xiaomi-dated release was found in retained pages. The only dated MiMo row is third-party availability on Alibaba's Qwen AI platform (2026-05-19), which must not be used as the release date.",
+        "Thinking Machines Lab: Inkling launch date unknown (announcement URL /news/introducing-inkling/ known but not retained). Tinker itself is a training/inference API product, not a model, so it is not a release row.",
+        "Lifecycle: no NVIDIA, Tencent or Xiaomi deprecation/retirement page was found or read, so the lifecycle has no rows for them. That is unknown, not 'nothing retired'. Xiaomi's /docs/en-US/updates/model and Tencent Cloud TokenHub docs are the next places to check.",
+        "Lifecycle: the Tinker rows are TML's own API (Tinker) retiring third-party open-weights models. They do NOT mean the maker's API stopped serving them. Replacements and notice dates are on /tinker/model-deprecations/, which was not read. Retired-list names are display names; exact tinker_id prefixes (e.g. 'Qwen/', 'meta-llama/') were not shown in that section.",
+        "Evidence quotes come from local retained HTML (tags removed), not from search snippets. Re-check against the live pages before publishing."
+      ]
+    },
+    "Z.ai": {
+      "surveyedFrom": "2023-01-01",
+      "surveyedThrough": "2026-10-21",
+      "batch": "releases-alibaba-zai",
+      "gaps": [
+        "WebSearch budget for this turn was already exhausted (shared 200-call limit) before this batch made any search, and WebFetch/curl to qwenlm.github.io, platform.qianwenai.com and docs.z.ai fail here (DNS / proxy 403). Rows come only from the repo's retained snapshots (Qwen AI changelog, AutoClaw models page, Z.ai pricing page) and Hugging Face Hub connector data (paper dates). Re-run this batch with search budget.",
+        "Not dated (need search): Qwen-7B (Aug 2023), Qwen-14B, Qwen-72B/1.8B, Qwen1.5 (Feb 2024), Qwen1.5-MoE, CodeQwen1.5, Qwen1.5-110B, Qwen2 weights (June 2024), Qwen2-Math, Qwen2.5 weights (Sept 2024), Qwen2.5-Coder-32B, QwQ-32B-Preview, QVQ-72B-Preview, Qwen2.5-Max, QwQ-32B, QVQ-Max, Qwen3 weights, Qwen3-2507 updates, Qwen3-Coder, Qwen3-Max-Preview, Qwen3-Max, Qwen3-Next, Qwen3-VL weights, Qwen3.5 (incl. Qwen3.5 397B-A17B and Qwen3.5 Omni-Plus, both in UniBench), Qwen3.6, Qwen-Image-2.0/2.1. API ids for qwen-max/qwen-plus/qwen-turbo/qwen-flash generations not captured.",
+        "Not dated (need search): ChatGLM-6B, ChatGLM2-6B, ChatGLM3-6B, GLM-4 (Jan 2024), GLM-4-9B, GLM-4-Plus, GLM-4-0414/GLM-Z1, GLM-4.5 (day), GLM-4.5V, GLM-4.6, GLM-4.6V, GLM-4.7, GLM-4.7-Flash, GLM-5 (day), GLM-5.1 (in UniBench), GLM-OCR, GLM-ASR-2512, GLM-Image.",
+        "Lifecycle is empty: no Alibaba or Z.ai deprecation page content is in the repo and none could be fetched. Alibaba: platform.qianwenai.com/docs/changelog/model-deprecation exists (linked from the changelog banner) but is unseen; the international Alibaba Cloud Model Studio deprecation page URL was not established. Z.ai: no deprecations page URL found; docs.z.ai/llms.txt should be checked for one.",
+        "Qwen AI platform dates are availability on a platform that launched 2026-05-15; earlier Qwen 3.x API launches (Qwen3.5/3.6 era) happened on Alibaba Cloud Model Studio / DashScope and are not covered.",
+        "Paper rows use arXiv v1 dates via Hugging Face papers metadata; some titles (GLM-4.1V/4.5V, Qwen2-VL) show the latest revision, not v1.",
+        "UniBench pricing name 'Qwen3.8' is not reconciled to an API id (possibly qwen3.8-2.4t-a95b or the series); left inUniBench=false on the open-weights row.",
+        "Wan 3.0 video (2026-08-06 invite, 2026-08-24 public), Wan 2.7 snapshots, HappyHorse 1.0/1.1, fun-asr-flash-2026-06-15 and third-party models hosted on the Qwen platform (DeepSeek, Kimi, MiniMax, Vidu, PixVerse, Kling, StepFun, MiMo) appear in the same changelog but are out of this batch's Qwen/GLM scope."
+      ]
+    }
+  }
+}
