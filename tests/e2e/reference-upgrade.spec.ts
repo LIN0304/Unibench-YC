@@ -520,7 +520,14 @@ test("one evidence chain prints every subset with its remainder and arrives with
       }
       for (let el: Element | null = chain; el; el = el.parentElement) check(el);
       chain?.querySelectorAll("*").forEach((el) => check(el));
-      return { chain: Boolean(chain), running: running.length, blurred };
+      // The shell's finite [data-ambient] arrival (D-4) is not the view's own settling.
+      const own = running.filter(
+        (a) =>
+          !(
+            (a.effect as KeyframeEffect | null)?.target as Element | null
+          )?.closest?.("[data-ambient]"),
+      );
+      return { chain: Boolean(chain), running: own.length, blurred };
     },
     {
       every: 16,

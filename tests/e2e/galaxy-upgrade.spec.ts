@@ -1320,6 +1320,9 @@ for (const theme of ["dark"] as const) {
     expect(await amberScan(page, ".benchmark-galaxy")).toEqual([]);
     // B0125 is not a Math record: no selection in view, so no ring and no amber.
     await expect(scene).not.toHaveAttribute("data-selected-ring", /.+/);
+    // Focusing the search field scrolled the page; bring the field back
+    // below the sticky top bar before photographing the canvas.
+    await showField(page);
     expect(await amberPixels(page, scene.locator("canvas"))).toBe(0);
 
     // Text and form boundaries hold their contrast on the dark field.

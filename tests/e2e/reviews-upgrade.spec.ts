@@ -946,13 +946,21 @@ test("the dossier name crosses its plate without covering a control", async ({
 
 test("selecting a record crossfades without moving text", async ({ page }) => {
   const errors = await open(page, "review=weirdml-v2", { motion: true });
-  // Let the page's own arrival finish first.
+  // Let the page's own arrival finish first (the shell's [data-ambient]
+  // arrival, D-4, runs longer and is not the page's).
   await expect
     .poll(() =>
       page.evaluate(
         () =>
-          document.getAnimations().filter((a) => a.playState === "running")
-            .length,
+          document
+            .getAnimations()
+            .filter(
+              (a) =>
+                a.playState === "running" &&
+                !(
+                  (a.effect as KeyframeEffect | null)?.target as Element | null
+                )?.closest?.("[data-ambient]"),
+            ).length,
       ),
     )
     .toBe(0);

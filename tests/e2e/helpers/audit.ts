@@ -271,9 +271,12 @@ function auditLib() {
     );
 
   /** Painted with background-clip:text (display ink, cosmic/base.css). */
+  // A layered background reports one clip per layer ("text, text").
+  const clipsText = (value: string) =>
+    value !== "" && value.split(",").every((v) => v.trim() === "text");
   const textClipped = (cs: CSSStyleDeclaration) =>
-    cs.backgroundClip === "text" ||
-    cs.getPropertyValue("-webkit-background-clip") === "text";
+    clipsText(cs.backgroundClip) ||
+    clipsText(cs.getPropertyValue("-webkit-background-clip"));
 
   function amberScan(rootSelector: string, allow = "") {
     const root = document.querySelector(rootSelector);
