@@ -137,3 +137,32 @@ def load_model_coverage(root: Path):
             "priceStatus": prices.get(model_id, {}).get("priceStatus", "not-verified"),
         })
     return result
+
+
+def load_availability_sources(root: Path):
+    """API-docs sources for the availability monitor (data/availability/sources.json).
+
+    They are kept out of `load_sources()` on purpose: that list is the fixed source registry, whose
+    digest is committed in data/live/source-registry.json and pinned by the Pulse reference build.
+    These carry their own reviewed host allowlist, and the local service only reads them; the
+    committed availability data is written by the scheduled job alone.
+    """
+    path = root / "data/availability/sources.json"
+    if not path.is_file():
+        return []
+    entries = []
+    for source in json.loads(path.read_text()).get("sources", []):
+        url = normalized_url(source["url"])
+        if not url.startswith("https://"):
+            raise ValueError("Availability sources require HTTPS")
+        hosts = {urlsplit(url).hostname}
+        for host in source.get("allowHosts", []):
+            hosts.add(urlsplit(normalized_url(f"https://{host}/")).hostname)  # validates the name
+        hosts = sorted(hosts)
+        entries.append({
+            "id": f"availability-{source['id']}", "kind": "availability", "name": f"{source['provider']} API docs · {source['id']}",
+            "title": f"{source['provider']} API docs · {source['id']}", "url": url, "host": urlsplit(url).hostname,
+            "relatedIds": [source["id"]], "referenceRole": source["role"], "notes": source.get("notes", ""),
+            "enabled": bool(source.get("enabled")), "allowHosts": hosts, "availabilitySource": source,
+        })
+    return entries

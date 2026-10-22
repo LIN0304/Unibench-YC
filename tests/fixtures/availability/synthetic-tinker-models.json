@@ -1,0 +1,5 @@
+[
+  {"name": "Inkling", "tinker_id": "thinkingmachines/Inkling", "context": "64K", "train": true},
+  {"name": "Inkling Small", "tinker_id": "thinkingmachines/Inkling-Small", "context": "64K", "train": true},
+  {"name": "Qwen3.8 Flash", "tinker_id": "Qwen/Qwen3.8-Flash", "context": "128K", "train": true}
+]

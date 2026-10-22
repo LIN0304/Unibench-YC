@@ -14,6 +14,8 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
+from datetime import datetime, timezone
+
 from backend import fetcher
 from backend.service import LocalHTTPServer, SourceService, make_handler, now
 from backend.sources import DEFAULT_RESPONSE_BYTES, MAX_REVIEWED_RESPONSE_BYTES, load_model_coverage, load_sources, normalized_url, response_limit
@@ -615,6 +617,82 @@ class SourceHTTPTests(unittest.TestCase):
         stale = next(model for model in self.service.prices()["models"] if model["modelId"] == model_id)
         self.assertIsNone(stale["input"])
         self.assertEqual(stale["freshness"]["status"], "stale")
+
+
+class AvailabilityServiceTests(unittest.TestCase):
+    """GET /api/availability and the availability source kind (SPEC §6.4, D-11). No network."""
+
+    # The same live service harness, without re-running the registry tests.
+    setUp, close, request, refresh = SourceHTTPTests.setUp, SourceHTTPTests.close, SourceHTTPTests.request, SourceHTTPTests.refresh
+
+    DOC = (ROOT / "tests/fixtures/availability/anthropic-model-deprecations-2026-10-22.md").read_bytes()
+
+    def test_availability_sources_stay_out_of_the_fixed_registry(self):
+        stored = json.loads((ROOT / "data/live/source-registry.json").read_text())
+        self.assertEqual(stored["registryVersion"], self.service.registry_version)
+        self.assertFalse(any(source["kind"] == "availability" for source in self.service.sources))
+        status, listed = self.request("GET", "/api/sources?kind=availability&limit=100")
+        self.assertEqual(status, 200)
+        self.assertGreater(listed["total"], 0)
+        self.assertTrue(all(source["kind"] == "availability" for source in listed["sources"]))
+        _, everything = self.request("GET", "/api/sources?limit=5000")
+        self.assertEqual(everything["total"], len(self.service.sources))
+
+    def test_baseline_is_served_with_every_committed_row(self):
+        status, payload = self.request("GET", "/api/availability")
+        self.assertEqual(status, 200)
+        committed = json.loads((ROOT / "data/availability/status.json").read_text())
+        self.assertEqual(len(payload["rows"]), len(committed["rows"]))
+        haiku = next(row for row in payload["rows"] if row["key"] == "anthropic:claude-3-haiku-20240307")
+        self.assertEqual((haiku["status"], haiku["retirementDate"]), ("retired", "2026-04-20"))
+        self.assertIsNone(haiku["localObservation"])
+
+    def test_a_local_check_overlays_without_changing_status_or_data(self):
+        data_before = {path.name: path.read_bytes() for path in (ROOT / "data/availability").iterdir() if path.is_file()}
+        self.body = self.DOC
+        self.source_id = "availability-anthropic-deprecations-md"
+        state = self.refresh()
+        self.assertEqual(state["status"], "unchanged", state)
+        _, payload = self.request("GET", "/api/availability")
+        haiku = next(row for row in payload["rows"] if row["key"] == "anthropic:claude-3-haiku-20240307")
+        self.assertEqual(haiku["status"], "retired")
+        self.assertEqual(haiku["localObservation"]["status"], "retired")
+        self.assertTrue(payload["checks"]["sources"]["anthropic-deprecations-md"]["checkedLocally"])
+        self.assertEqual({path.name: path.read_bytes() for path in (ROOT / "data/availability").iterdir() if path.is_file()}, data_before)
+
+    def test_a_changed_layout_is_a_local_source_error(self):
+        self.body = b"# Model deprecations\n\nNo table here."
+        self.source_id = "availability-anthropic-deprecations-md"
+        state = self.refresh()
+        self.assertEqual(state["status"], "error")
+        self.assertIn("layout", state["error"])
+
+    def test_a_local_fetch_failure_shows_in_the_checks(self):
+        self.body = self.DOC
+        self.source_id = "availability-anthropic-deprecations-md"
+        self.refresh()
+        self.failure = "Connection refused"
+        state = self.refresh()
+        self.assertEqual(state["status"], "error")
+        _, payload = self.request("GET", "/api/availability")
+        entry = payload["checks"]["sources"]["anthropic-deprecations-md"]
+        self.assertEqual((entry["status"], entry["checkedLocally"]), ("error", True))
+        self.assertIn("Connection refused", entry["error"])
+        # The last success this machine saw is kept, and no earlier observation is passed off as new.
+        self.assertTrue(entry["lastSuccessAt"])
+        self.assertTrue(entry["failingSince"])
+        haiku = next(row for row in payload["rows"] if row["key"] == "anthropic:claude-3-haiku-20240307")
+        self.assertIsNone(haiku["localObservation"])
+
+    def test_rows_go_stale_after_48_hours_of_source_failure(self):
+        from backend import availability as av
+        moment = datetime(2026, 11, 5, tzinfo=timezone.utc)
+        checks = {"sources": {"s": {"provider": "Anthropic", "platform": "first-party-api", "enabled": True, "status": "error",
+                                    "lastSuccessAt": "2026-11-02T00:00:00Z", "failingSince": "2026-11-03T00:00:00Z"}}}
+        self.assertEqual(av.stale_sources(checks, "Anthropic", "first-party-api", moment), ["s"])
+        checks["sources"]["s"]["lastSuccessAt"] = "2026-11-04T00:00:00Z"
+        self.assertEqual(av.stale_sources(checks, "Anthropic", "first-party-api", moment), [])
+        self.assertEqual(av.stale_sources(checks, "Anthropic", "vertex", moment), [])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+{
+  "url": "https://platform.claude.com/docs/en/about-claude/models/overview.md",
+  "finalUrl": "https://platform.claude.com/docs/en/models/overview.md",
+  "retrievedAt": "2026-10-22T02:32:28Z",
+  "httpStatus": 200,
+  "contentType": "text/markdown; charset=utf-8",
+  "bytes": 20456,
+  "sha256": "968e6bc022276fe6d4cefa24f19ebfffcd8f25e5adf358d32612da16f694bd8e",
+  "note": "Fetched live from this container for the parser tests (SPEC \u00a77.6)."
+}
