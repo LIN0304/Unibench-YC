@@ -393,15 +393,11 @@ test("dark theme persists and reduced motion stops nonessential animation", asyn
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openAtlas(page, "?view=explore&map=network");
-  await page
-    .getByRole("button", { name: "Switch to dark theme", exact: true })
-    .click();
+  // Dark only: a stored "light" is ignored and there is no switch.
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(
-    page.getByRole("button", { name: "Switch to light theme", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /theme/i })).toHaveCount(0);
   const durations = await page
     .locator(".map-node")
     .first()

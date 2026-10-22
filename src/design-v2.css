@@ -1,70 +1,19 @@
-/* Midnight Pro tokens. Graphite surfaces, cool-white type and one warm
-   amber signal. Provider and capability colours stay data colours. */
+/* Layout tokens. Colour lives in cosmic/tokens.css, which loads after this
+   sheet and is the only theme: the light theme and its switch are gone
+   (docs/COSMIC.md). */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0d12;
-  --surface: #12151c;
-  --surface-strong: #171b23;
-  --surface-muted: #0e1016;
-  --surface-hover: #1b1f28;
-  --text: #e6e8ee;
-  --text-strong: #f7f8fa;
-  --muted: #a0a6b3;
-  --subtle: #858c9a;
-  --line: #222632;
-  --line-strong: #323846;
-  --accent: #ffa24c;
-  --accent-dark: #ffb46b;
-  --accent-button: #ffa24c;
-  --on-accent: #1d1206;
-  --accent-soft: #2a1f15;
-  --positive: #5fd4a0;
-  --positive-soft: #13261e;
-  --warning: #f2c35b;
-  --warning-soft: #2c2415;
-  --negative: #f58f8f;
-  --shadow: 0 1px 0 #ffffff08 inset, 0 18px 48px -18px #000000b3;
-  --map-label-bg: #12151c;
   --font-body: 15px;
   --font-control: 14px;
   --font-metadata: 12px;
   --rail-width: 64px;
   --sidebar-width: 228px;
   --inspector-width: 316px;
-  --panel-radius: 16px;
-  --control-radius: 10px;
+  --panel-radius: 0px;
+  --control-radius: 0px;
   background: var(--bg);
   color: var(--text);
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f4f5f8;
-  --surface: #ffffff;
-  --surface-strong: #ffffff;
-  --surface-muted: #eef0f4;
-  --surface-hover: #eceff4;
-  --text: #1c2029;
-  --text-strong: #0d1017;
-  --muted: #555c6b;
-  --subtle: #646b7a;
-  --line: #e1e4ea;
-  --line-strong: #c9ced8;
-  --accent: #ad5000;
-  --accent-dark: #9a4800;
-  --accent-button: #ad5000;
-  --on-accent: #ffffff;
-  --accent-soft: #fff1e2;
-  --positive: #16794a;
-  --positive-soft: #e5f5ec;
-  --warning: #8a5a00;
-  --warning-soft: #fbf1dc;
-  /* Crimson, not brick: #b42318 sat within ΔE 8 and 22° of this theme's
-     accents, so error ink read as amber. 6.1:1 on the page, 5.8:1 on bands. */
-  --negative: #b4194a;
-  --map-label-bg: #f4f5f8;
-  --shadow: 0 1px 2px #0d101712, 0 16px 40px -20px #0d101729;
 }
 
 body {

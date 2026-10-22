@@ -711,7 +711,7 @@ test("the legend draws exactly the assigned and not-assigned marks, both readabl
   expect(shapes.legendDash).toMatch(/^12px 1(\.5)?px 1(\.5)?px 0px/);
 
   await arriveAll(page);
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
     await page.mouse.move(0, 0);
     // Marks and informative lines at 3:1 against the ground behind them:
@@ -1669,7 +1669,7 @@ test("the tray reserves its own height so the page end stays reachable", async (
     expect(await textFloor(page, ".compare-tray")).toEqual([]);
     // The tray's Compare selected is the catalog view's one amber primary;
     // its words read at 4.5:1 in both themes.
-    for (const theme of ["dark", "light"] as const) {
+    for (const theme of ["dark"] as const) {
       await setTheme(page, theme);
       await page.mouse.move(0, 0);
       expect(

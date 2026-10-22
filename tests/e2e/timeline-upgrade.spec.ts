@@ -3209,7 +3209,7 @@ test("reduced motion disables replay while the report steppers still work", asyn
 
 /* ---- 6 ----------------------------------------------------------------- */
 
-for (const theme of ["dark", "light"] as const) {
+for (const theme of ["dark"] as const) {
   test(`amber marks only the window edges and thumbs (${theme})`, async ({
     page,
   }) => {

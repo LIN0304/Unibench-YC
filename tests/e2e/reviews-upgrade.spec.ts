@@ -74,9 +74,9 @@ const setTheme = (page: Page, theme: "dark" | "light") =>
 
 const inspector = (page: Page) => page.getByTestId("research-inspector");
 
-test("the light theme uses the shared surface tokens", async ({ page }) => {
+test("the review workspace uses the shared surface tokens", async ({ page }) => {
   const errors = await open(page);
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
     const tokens = await page.evaluate((root) => {
       const ws = getComputedStyle(document.querySelector(root)!);
@@ -1210,7 +1210,7 @@ test("amber marks only place, selection, focus and the primary command", async (
       await amberScan(page, WORKSPACE, { allow: AMBER_ALLOW }),
       label,
     ).toEqual([]);
-  for (const theme of ["dark", "light"] as const)
+  for (const theme of ["dark"] as const)
     for (const id of [
       "weirdml-v2",
       "weirdml-v3",
@@ -1283,7 +1283,7 @@ test("form borders, ladder ticks and proof rules stay readable in both themes", 
     ).toEqual([]);
   };
   for (const width of [1440, 390])
-    for (const theme of ["dark", "light"] as const) {
+    for (const theme of ["dark"] as const) {
       errors.push(...(await open(page, "review=weirdml-v2", { width })));
       await setTheme(page, theme);
       // Form-control boundaries.

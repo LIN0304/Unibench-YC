@@ -711,7 +711,7 @@ test("the report matrix labels every row and column and has a table equivalent",
   await expect(table.locator("td.jr-mx-none").first()).toHaveText(
     "No cell in this report",
   );
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
     const blanks = await contrastOf(page, "td.jr-mx-none");
     expect(blanks.items.length, theme).toBeGreaterThan(0);
@@ -887,7 +887,7 @@ test("amber marks only place, selection, progress and the primary action", async
   // Each page loads once and is scanned in both themes.
   for (const url of [INDEX, ROUNDUP, ASTRA, GEMINI, ESSAY, DOC]) {
     await open(page, url);
-    for (const theme of ["dark", "light"] as const) {
+    for (const theme of ["dark"] as const) {
       await setTheme(page, theme);
       for (const y of [0, 1600, 4000]) {
         await page.evaluate((y) => window.scrollTo(0, y), y);
@@ -903,44 +903,6 @@ test("amber marks only place, selection, progress and the primary action", async
       }
     }
   }
-
-  // Reading progress ends in the accent itself, at least 3:1 on the light
-  // top bar, at every point of the bar.
-  await open(page, ESSAY);
-  await setTheme(page, "light");
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  const bar = await page
-    .locator(".jr-progress i")
-    .evaluate(
-      (el) =>
-        getComputedStyle(el).backgroundImage +
-        "|" +
-        getComputedStyle(el).backgroundColor,
-    );
-  expect(bar.split("|")[0]).toBe("none");
-  const ink = (await toSrgb(page, bar.split("|")[1]))!;
-  const topbar = await page.evaluate(() => {
-    const bar = document.querySelector(
-      ".topbar, .top-bar, header",
-    ) as HTMLElement;
-    let el: HTMLElement | null = bar;
-    while (el) {
-      const bg = getComputedStyle(el).backgroundColor;
-      if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) return bg;
-      el = el.parentElement;
-    }
-    return getComputedStyle(document.body).backgroundColor;
-  });
-  const ground = (await toSrgb(page, topbar))!;
-  const lum = ({ r, g, b }: { r: number; g: number; b: number }) => {
-    const f = (c: number) => {
-      const v = c / 255;
-      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-    };
-    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-  };
-  const [a, b] = [lum(ink), lum(ground)].sort((x, y) => y - x);
-  expect((a + 0.05) / (b + 0.05)).toBeGreaterThanOrEqual(3);
 });
 
 test("pointing at a link or focusing a control draws no amber beyond the focus ring", async ({
@@ -972,7 +934,7 @@ test("pointing at a link or focusing a control draws no amber beyond the focus r
     // A grouped release's configurations, opened, so their links show.
     if (url === ROUNDUP)
       await page.locator(".jr-release-configs > summary").first().click();
-    for (const theme of ["dark", "light"] as const) {
+    for (const theme of ["dark"] as const) {
       await setTheme(page, theme);
       for (const selector of links) {
         const link = page.locator(selector).first();
@@ -1285,7 +1247,7 @@ test("marks, words and controls keep their floors at 390 and 1440 in both themes
     for (const width of [390, 1440]) {
       await resizeTo(page, width);
       // Figures below the fold are measured where they are drawn.
-      for (const theme of ["dark", "light"] as const) {
+      for (const theme of ["dark"] as const) {
         await setTheme(page, theme);
         const pairs = await overlaps(page, ".jr", {
           marks:

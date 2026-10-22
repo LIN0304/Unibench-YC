@@ -302,7 +302,7 @@ test("the evidence field draws one cell per record in four labelled groups that 
     expect(errors).toEqual([]);
   }
 
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await open(page, "evidence", { theme });
     const filled = await contrastOf(
       page,
@@ -382,7 +382,7 @@ test("report-only records are hatched and small counts are written in words", as
   ).toContainText("Two reports have no crosswalk rows");
 
   // Floors on all three views, both themes.
-  for (const theme of ["dark", "light"] as const)
+  for (const theme of ["dark"] as const)
     for (const view of ["ontology", "sources", "evidence"] as const)
       for (const width of [390, 1440]) {
         await open(page, view, { width, theme });
@@ -728,7 +728,7 @@ test("every capability shares one count scale and empty leaves say so", async ({
       page.locator(".facet-card").filter({ hasText: "Interaction mode" }),
     ).toContainText("Unspecified · 478");
 
-    for (const theme of ["dark", "light"] as const) {
+    for (const theme of ["dark"] as const) {
       await page.evaluate(
         (theme) => (document.documentElement.dataset.theme = theme),
         theme,
@@ -1037,7 +1037,7 @@ test("the discovery partition accounts for all 527 records on a scale that conta
     "none",
   );
 
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await open(page, "sources", { theme });
     const inks = await contrastOf(page, ".discovery-segment");
     expect(inks.items).toHaveLength(12);
@@ -1293,7 +1293,7 @@ test("reference views use amber only for place, selection and focus", async ({
 }) => {
   // Several widths and both themes on a busy machine.
   test.setTimeout(180_000);
-  for (const theme of ["dark", "light"] as const)
+  for (const theme of ["dark"] as const)
     for (const view of ["ontology", "sources", "evidence"] as const) {
       await open(page, view, { theme });
       // The whole page body, including the header's actions: the compare

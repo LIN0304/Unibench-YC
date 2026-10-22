@@ -1,13 +1,17 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { domains } from "../src/data/ontology";
+import { providerColor } from "../src/lib/modelScores";
+import { categoryColors } from "../src/lib/journal";
 
-// Domain colours identify ontology domains. Amber means the current place,
-// the current selection and the primary action, so no domain may sit in
-// amber's family: a near-amber ink is one within ΔE 12 (OKLab × 100) of an
-// accent and within 30° of its OKLCH hue (with chroma ≥ 0.05). Every mark
-// draws its domain through .ev-ink, which in the light theme mixes the
-// colour 58% toward the text ink in OKLab, so the light check uses the mix.
+// Data inks on the ember ground (docs/COSMIC.md, data palettes). Chrome is
+// the ember ramp and the cursor is cream (LOCK), so a data ink must never
+// read as either: every domain, provider and Journal ink is far from each
+// chrome stop in colour (ΔE ≥ 15, OKLab × 100) or in hue (≥ 30°), or is
+// nearly grey (chroma < 0.05) — rule 1. Each clears 4.5:1 on all five
+// surfaces, since inks also colour labels — rule 2. A new or retuned
+// provider ink keeps ΔE ≥ 5 from its nearest provider neighbour — rule 3;
+// older close pairs are accepted because every chart prints the name.
 
 type RGB = [number, number, number];
 const hex = (value: string): RGB => {
@@ -16,8 +20,6 @@ const hex = (value: string): RGB => {
 };
 const lin = (c: number) =>
   c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-const unlin = (c: number) =>
-  c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
 const luminance = ([r, g, b]: RGB) =>
   0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 const contrast = (a: RGB, b: RGB) => {
@@ -35,23 +37,6 @@ const oklab = (c: RGB): RGB => {
     0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
   ];
 };
-const fromOklab = ([L, a, b]: RGB): RGB => {
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const clamp = (v: number) => unlin(Math.min(1, Math.max(0, v)));
-  return [
-    clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-    clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-    clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
-  ];
-};
-/** color-mix(in oklab, c p, ink) */
-const mix = (c: RGB, p: number, ink: RGB): RGB => {
-  const a = oklab(c);
-  const b = oklab(ink);
-  return fromOklab(a.map((v, i) => v * p + b[i] * (1 - p)) as RGB);
-};
 const deltaE = (a: RGB, b: RGB) => {
   const [x, y] = [oklab(a), oklab(b)];
   return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
@@ -68,95 +53,140 @@ const hueDistance = (a: RGB, b: RGB) => {
   return Math.min(d, 360 - d);
 };
 
-// Theme tokens, read from the sheet that defines them so the test follows
-// any retune of the accents or surfaces.
-const themeSheet = readFileSync("src/design-v2.css", "utf8");
-const block = (selector: string) => {
-  const start = themeSheet.indexOf(`${selector} {`);
-  return themeSheet.slice(start, themeSheet.indexOf("}", start));
+// The chrome stops and surfaces, read from the sheet that defines them so
+// the test follows any retune.
+const tokens = readFileSync("src/cosmic/tokens.css", "utf8");
+const token = (name: string) => {
+  const match = tokens.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})\\b`));
+  if (!match) throw new Error(`missing ${name} in src/cosmic/tokens.css`);
+  return match[1].toLowerCase();
 };
-const token = (css: string, name: string) => {
-  const match = css.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`));
-  if (!match) throw new Error(`missing ${name}`);
-  return hex(match[1]);
-};
-const themes = {
-  dark: block('[data-theme="dark"]'),
-  light: block('[data-theme="light"]'),
-};
-const accents = {
-  dark: [token(themes.dark, "--accent"), token(themes.dark, "--accent-dark")],
-  light: [
-    token(themes.light, "--accent"),
-    token(themes.light, "--accent-dark"),
-  ],
-};
-const surfaces = {
-  dark: [
-    token(themes.dark, "--surface"),
-    token(themes.dark, "--surface-muted"),
-  ],
-  light: [
-    token(themes.light, "--surface"),
-    token(themes.light, "--surface-muted"),
-  ],
-};
-// The light-theme ink mix. If .ev-ink changes, this test must change with it.
-const INK = "#1c2029";
-const SHARE = 0.58;
-const drawnLight = (c: RGB) => mix(c, SHARE, hex(INK));
+const CHROME = ["--ember", "--flare", "--gold", "--ember-text", "--lock"];
+const chrome = CHROME.map((name) => [name, hex(token(name))] as const);
+const SURFACES = [
+  "--bg",
+  "--surface",
+  "--surface-raised",
+  "--surface-sunken",
+  "--plate",
+];
+const surfaces = SURFACES.map((name) => [name, hex(token(name))] as const);
 
-const colours: [string, string][] = [
+/** Rule 1 for one ink: the stops it breaks, with the numbers. */
+function chromeClashes(ink: string) {
+  const c = hex(ink);
+  return chrome
+    .map(([name, stop]) => ({
+      name,
+      dE: deltaE(c, stop),
+      hue: hueDistance(c, stop),
+      chroma: lch(c).chroma,
+    }))
+    .filter(({ dE, hue, chroma }) => !(dE >= 15 || hue >= 30 || chroma < 0.05))
+    .map(
+      ({ name, dE, hue }) => `${name}: ΔE ${dE.toFixed(1)}, ${hue.toFixed(0)}°`,
+    );
+}
+
+const domainInks: [string, string][] = [
   ...domains.map((d): [string, string] => [d.id, d.color]),
   ["unresolved", "#bcc9d8"],
 ];
+const PROVIDERS = [
+  "OpenAI",
+  "Anthropic",
+  "Google",
+  "DeepSeek",
+  "Moonshot AI",
+  "Meta",
+  "Alibaba",
+  "Z.ai",
+  "NVIDIA",
+  "Mistral AI",
+  "SpaceXAI",
+  "MiniMax",
+  "Thinking Machines Lab",
+  "Xiaomi",
+  "Tencent",
+];
+// Names outside the map land in the 4-way hash fallback; one per bucket
+// (their character codes sum to 0, 1, 2 and 3 mod 4).
+const fallbackNames = [0, 1, 2, 3].map((bucket) => {
+  for (let n = 0; ; n += 1) {
+    const name = `Unknown lab ${n}`;
+    const sum = [...name].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    if (sum % 4 === bucket) return name;
+  }
+});
+const providerInks: [string, string][] = [
+  ...PROVIDERS.map((p): [string, string] => [p, providerColor(p)]),
+  ...fallbackNames.map((p, i): [string, string] => [
+    `fallback ${i}`,
+    providerColor(p),
+  ]),
+];
+const journalInks = Object.entries(categoryColors);
 
-describe("domain colours", () => {
+describe("chrome and surfaces", () => {
   it("reads the tokens and the ink mix the views actually use", () => {
-    expect(surfaces.dark.map((c) => c.join())).toEqual(
-      ["#12151c", "#0e1016"].map((c) => hex(c).join()),
+    expect(surfaces.map(([, c]) => c.join())).toEqual(
+      ["#0e0804", "#140b06", "#1c1008", "#0a0502", "#21130a"].map((c) =>
+        hex(c).join(),
+      ),
     );
-    expect(surfaces.light.map((c) => c.join())).toEqual(
-      ["#ffffff", "#eef0f4"].map((c) => hex(c).join()),
-    );
-    const evidence = readFileSync(
-      "src/components/evidence/evidence.css",
-      "utf8",
-    );
-    expect(evidence).toContain(
-      `color-mix(in oklab, var(--ev-ink) ${Math.round(SHARE * 100)}%, ${INK})`,
-    );
+    expect(token("--lock")).toBe("#ffd08a");
+    expect(token("--ember-text")).toBe("#ff8f3a");
   });
 
   it("retunes multimodal to green and creation to orchid", () => {
-    const byId = Object.fromEntries(colours);
+    const byId = Object.fromEntries(domainInks);
     expect(byId.multimodal).toBe("#53bd7a");
     expect(byId.creative).toBe("#e8a8ee");
   });
 
-  for (const [id, value] of colours)
-    it(`${id} (${value}) is never near-amber and meets its contrast floors`, () => {
-      const raw = hex(value);
-      const cases: [string, RGB, RGB[]][] = [
-        ["dark", raw, accents.dark],
-        ["light", drawnLight(raw), accents.light],
-      ];
-      for (const [theme, drawn, themeAccents] of cases)
-        for (const accent of themeAccents) {
-          const dE = deltaE(drawn, accent);
-          const hue = hueDistance(drawn, accent);
-          const where = `${theme}: ΔE ${dE.toFixed(1)}, hue ${hue.toFixed(0)}°`;
-          // Far in colour, or far in hue.
-          expect(dE >= 15 || hue >= 30, where).toBe(true);
-          // Never the near-amber band of the amber rule.
-          const nearAmber = dE <= 12 && hue < 30 && lch(drawn).chroma >= 0.05;
-          expect(nearAmber, where).toBe(false);
-        }
-      // Marks and labels drawn in the colour: text contrast on dark
-      // surfaces, mark contrast (3:1) for the light mix.
-      for (const surface of surfaces.dark)
-        expect(contrast(raw, surface)).toBeGreaterThanOrEqual(4.5);
-      for (const surface of surfaces.light)
-        expect(contrast(drawnLight(raw), surface)).toBeGreaterThanOrEqual(3);
+  it("an ink in the cursor's family fails rule 1 (old Mistral #f0d368)", () => {
+    expect(chromeClashes("#f0d368").join("; ")).toMatch(/--lock/);
+    // Old Xiaomi sat 9.9 from gold.
+    expect(chromeClashes("#c6a93b").join("; ")).toMatch(/--gold/);
+  });
+});
+
+describe("provider inks", () => {
+  it("retunes Mistral and Xiaomi and gives Tencent its own key", () => {
+    expect(providerColor("Mistral AI")).toBe("#f5a3c7");
+    expect(providerColor("Mistral")).toBe("#f5a3c7");
+    expect(providerColor("Xiaomi")).toBe("#6fd4d4");
+    expect(providerColor("Tencent")).toBe("#6aa5e0");
+    // Aliases still map.
+    expect(providerColor("xAI")).toBe(providerColor("SpaceXAI"));
+    expect(providerColor("Zhipu")).toBe(providerColor("Z.ai"));
+    expect(providerColor("Moonshot")).toBe(providerColor("Moonshot AI"));
+  });
+
+  for (const retuned of ["Mistral AI", "Xiaomi", "Tencent"])
+    it(`${retuned} keeps ΔE ≥ 5 from its nearest provider neighbour (rule 3)`, () => {
+      const own = providerColor(retuned);
+      const others = PROVIDERS.filter((p) => p !== retuned).map(providerColor);
+      const nearest = Math.min(
+        ...others.map((ink) => deltaE(hex(own), hex(ink))),
+      );
+      expect(nearest).toBeGreaterThanOrEqual(5);
     });
 });
+
+for (const [group, inks] of [
+  ["domain", domainInks],
+  ["provider", providerInks],
+  ["Journal", journalInks],
+] as const)
+  describe(`${group} inks`, () => {
+    for (const [id, value] of inks)
+      it(`${id} (${value}) is never near-amber and meets its contrast floors`, () => {
+        expect(chromeClashes(value), `${id} ${value}`).toEqual([]);
+        for (const [name, surface] of surfaces)
+          expect(
+            contrast(hex(value), surface),
+            `${id} on ${name}`,
+          ).toBeGreaterThanOrEqual(4.5);
+      });
+  });

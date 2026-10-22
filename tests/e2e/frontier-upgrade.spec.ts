@@ -542,7 +542,7 @@ test("no loops, parallax or scaled text remain in the lab", async ({
   for (const styles of seen) expect(styles).toEqual(seen[0]);
 
   // No scaled or small text, at a phone and a desktop width, both themes.
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.evaluate(
@@ -1140,7 +1140,7 @@ test("amber marks only the selected release, the B choice and the primary action
   page,
 }) => {
   test.setTimeout(180_000);
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     for (const width of [390, 1440]) {
       await open(page, { theme, width });
       await chooseRelease(page, "deepseek-v4-1-flash");

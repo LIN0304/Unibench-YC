@@ -285,7 +285,7 @@ test.describe("the model card rate card uses the same words as the pricing ledge
 /* ---- 3. A lost service ----------------------------------------------------- */
 
 test.describe("a lost service marks its figures as of their last answer and never shows zero", () => {
-  for (const theme of ["dark", "light"] as const)
+  for (const theme of ["dark"] as const)
     test(`in the ${theme} theme`, async ({ page }) => {
       const service = await mockService(page, {
         counts: { total: 529, checked: 529, changed: 37, errors: 492 },
@@ -501,7 +501,7 @@ const AGE_ONLY =
   "Last successful pricing verification is older than 24 hours. Fetch official pricing to verify current rates.";
 
 test.describe("stale state is one page line in text ink with a warning glyph, not a red or amber-like label on every row", () => {
-  for (const theme of ["dark", "light"] as const)
+  for (const theme of ["dark"] as const)
     test(`in the ${theme} theme`, async ({ page }) => {
       // Rates only old (the snapshot's own, verified 12 Sep 2026): one page line.
       await page.clock.setFixedTime(new Date("2026-09-30T12:00:00Z"));
@@ -894,7 +894,7 @@ test.describe("the rate ladder compares listed rates within one currency on a la
     page,
   }) => {
     await page.route("**/api/**", (route) => route.abort());
-    for (const theme of ["dark", "light"] as const) {
+    for (const theme of ["dark"] as const) {
       await open(page, "", { theme });
       expect(
         (await contrastOf(page, ".rate-ladder-mark")).min,
@@ -1233,7 +1233,7 @@ test.describe("source health is a true partition of current source states, inclu
       byStatus: mid,
       sources: total,
     });
-    for (const theme of ["dark", "light"] as const) {
+    for (const theme of ["dark"] as const) {
       await open(page, "", { theme });
       expect(
         (await contrastOf(page, ".source-health-segment")).min,

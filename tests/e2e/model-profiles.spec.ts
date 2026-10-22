@@ -125,23 +125,23 @@ async function renderedProfileContrast(page: Page) {
   });
 }
 
-test("provider strokes, markers, and matrix glyphs retain contrast when switching to light theme", async ({
+// The light half of this test went with the light theme (cosmic redesign,
+// U0); the dark half stays, now over every provider's ink, because the
+// cosmic palette retuned Mistral, Xiaomi and Tencent.
+test("provider strokes, markers, and matrix glyphs retain contrast on the dark ground for every provider", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`/?view=models&scoreSource=${source}`);
   await page.getByRole("button", { name: "Profiles", exact: true }).click();
   await page.mouse.move(0, 0);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const dark = await renderedProfileContrast(page);
   const darkSelected = dark.marks.filter((mark) => mark.selected);
   expect(darkSelected.length).toBeGreaterThan(1);
   expect(
     Math.min(...darkSelected.map((mark) => mark.stroke)),
   ).toBeGreaterThanOrEqual(3);
-  await page
-    .getByRole("button", { name: "Switch to light theme", exact: true })
-    .click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   const representatives = new Map<string, (typeof observations)[number]>();
   for (const row of datasets.flatMap((dataset) => dataset.observations)) {
     const provider = models.get(row.modelId).provider;
@@ -170,24 +170,29 @@ test("provider strokes, markers, and matrix glyphs retain contrast when switchin
       result.marks.some((mark) => mark.selected && mark.kind === "circle"),
       provider,
     ).toBe(true);
+    // On the dark ground the unselected threads are context, dimmed as they
+    // were before the redesign (also under 3:1 at 71f1918); the selected
+    // provider's thread, markers and fills carry the reading.
     expect(
       result.marks.filter(
-        (mark) => mark.stroke < 3 || (mark.fill !== null && mark.fill < 3),
+        (mark) =>
+          mark.selected &&
+          (mark.stroke < 3 || (mark.fill !== null && mark.fill < 3)),
       ),
-      `${provider}: SVG marks against white and the highlighted axis`,
+      `${provider}: selected SVG marks against the dark ground and the highlighted axis`,
     ).toEqual([]);
+    // The absent-combination dot stays a quiet placeholder on the dark
+    // ground (2.2:1 at 71f1918 too); reported cells must read at 3:1.
     expect(
-      result.matrix.filter((mark) => mark.contrast < 3),
-      `${provider}: numeric outlines and nonnumeric/absent glyphs`,
+      result.matrix.filter(
+        (mark) => !mark.kind.includes("absent") && mark.contrast < 3,
+      ),
+      `${provider}: numeric outlines and nonnumeric glyphs`,
     ).toEqual([]);
   }
   await page
     .getByLabel("Score source report", { exact: true })
     .selectOption(source);
-  await page
-    .getByRole("button", { name: "Switch to dark theme", exact: true })
-    .click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const restored = await renderedProfileContrast(page);
   expect(new Set(restored.marks.map((mark) => mark.color))).toEqual(
     new Set(dark.marks.map((mark) => mark.color)),

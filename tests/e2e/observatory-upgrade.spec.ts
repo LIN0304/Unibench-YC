@@ -1495,7 +1495,7 @@ test("amber marks only the selected record and the pressed layout, and the ring 
 }) => {
   // Three page loads (dark, light, reduced matrix).
   test.setTimeout(240_000);
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     const canvas = await openObservatory(page, 1440, theme);
     await pause(page);
     // In the DOM only the pressed layout (its label and its sliding fill)

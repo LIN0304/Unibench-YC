@@ -152,7 +152,7 @@ async function pickReport(page: Page, id: string) {
 
 test("report columns carry no provider colour", async ({ page }) => {
   await openStrata(page);
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
     // Every fill and stroke the chart draws, as the browser resolves it.
     const drawn = await page.evaluate(() => {
@@ -838,7 +838,7 @@ test("keyboard focus uses the report list and outlines the matching column", asy
 
 test("labels and marks meet contrast in both themes", async ({ page }) => {
   await openStrata(page);
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
     await resizeTo(page, 1440);
     // Colour does not depend on width: contrast at 1440, floors at both.

@@ -145,27 +145,6 @@ test("the story opens and ends in the dashboard", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
 });
 
-test("the journal and the dashboard share one theme", async ({ page }) => {
-  await open(page);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole("button", { name: "Switch to light theme" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  expect(
-    await page.evaluate(() => localStorage.getItem("unibench-theme-v2")),
-  ).toBe("light");
-  await expect(page.locator("body")).toHaveCSS(
-    "background-color",
-    "rgb(244, 245, 248)",
-  );
-  await page.goto("/dashboard?view=dashboard");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.goto(pulse);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(
-    page.getByRole("button", { name: "Switch to dark theme" }),
-  ).toBeVisible();
-});
-
 test("the home page shows a branded intro until the journal is ready", async ({
   page,
 }) => {

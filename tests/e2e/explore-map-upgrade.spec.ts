@@ -146,7 +146,7 @@ test("the constellation fits its frame from 768px to 1920px and scrolls with a h
   page,
 }) => {
   test.setTimeout(120_000);
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     const errors = await openMap(page, { theme, width: 768 });
     for (const width of [768, 1024, 1280, 1366, 1440, 1536, 1920]) {
       await resize(page, width);
@@ -704,7 +704,7 @@ test("dots, counts and domain dots meet contrast floors in both themes without h
       (item) => item.ratio,
     );
 
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await openMap(page, { theme });
     const dots = await contrastOf(
       page,
@@ -829,7 +829,7 @@ test("dots, counts and domain dots meet contrast floors in both themes without h
     .click();
   await expect(page.locator(".mini-domain-bars .mini-row")).toHaveCount(13);
   const bars = await dotContrast(".mini-domain-bars .mini-bar-track > span");
-  expect(Math.min(...bars), "light: distribution bars").toBeGreaterThanOrEqual(
+  expect(Math.min(...bars), "distribution bars").toBeGreaterThanOrEqual(
     3,
   );
 });
@@ -1992,7 +1992,7 @@ test("amber appears only on the selected record, the pressed map mode and focus"
 }) => {
   test.setTimeout(120_000);
   const allow = [".focus-ring", ".map-selected-ring"];
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     // Report-only records fill the table page, and the selected record's row
     // is on it, so the badges and the selected row are both scanned.
     await openMap(page, { theme, query: "&evidence=report-only" });

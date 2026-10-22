@@ -145,7 +145,7 @@ test("a report with no table and a report outside the crosswalk each say so in t
         ".release-bar-state, .release-domain-label, .release-bar-track strong",
     }),
   ).toEqual([]);
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
     const words = await contrastOf(page, ".release-bar-state");
     expect(words.items.length).toBe(2);
@@ -547,7 +547,7 @@ test("a filtered cohort is named by a figure above the chart and in every bar's 
     }),
   ).toEqual([]);
   // The numeral and its words are neutral ink: amber is not a count.
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
     expect(await amberScan(page, VIEW), theme).toEqual([]);
   }
@@ -976,7 +976,7 @@ test("series colours and bar targets meet their floors in both themes", async ({
       },
       [selector, on] as const,
     );
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
     for (const selector of [".release-bar-fill", ".rc-dl-bar"]) {
       const seen = await page.locator(selector).count();
@@ -1212,7 +1212,7 @@ test("toggling a report grows only its own bars in a reserved slot and no row mo
       .locator(".release-legend-free")
       .evaluate((el) => getComputedStyle(el).borderTopStyle),
   ).not.toBe("dashed");
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
     expect(
       (await contrastOf(page, ".release-legend-free")).min,
@@ -1436,7 +1436,7 @@ test("the selector is a dated ruler of reports whose options keep their exact na
 
 test("the pressed encoding keeps a visible focus ring", async ({ page }) => {
   const errors = await open(page);
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
     const bars = page.getByRole("button", {
       name: "Grouped bars",
@@ -1495,7 +1495,7 @@ test("the pressed encoding keeps a visible focus ring", async ({ page }) => {
         ),
       )
       .toBe(stop);
-    for (const theme of ["dark", "light"] as const) {
+    for (const theme of ["dark"] as const) {
       await setTheme(page, theme);
       await page.getByRole("button", { name: "Matrix", exact: true }).focus();
       const [step] = await focusAudit(page, { tabs: 1 });
@@ -1526,7 +1526,7 @@ test("the pressed encoding keeps a visible focus ring", async ({ page }) => {
   await scroller.scrollIntoViewIfNeeded();
   await expect(cue).toBeVisible();
   await expect(cue).toHaveText("Scroll for 1 more report");
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await setTheme(page, theme);
     const words = await contrastOf(page, ".release-th-cue");
     expect(words.min, `cue ${theme}`).toBeGreaterThanOrEqual(4.5);

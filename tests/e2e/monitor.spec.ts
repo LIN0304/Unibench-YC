@@ -378,23 +378,3 @@ test("mobile node details and setup sheets preserve keyboard focus and inspector
     page.getByRole("button", { name: "Edit mission", exact: true }),
   ).toBeFocused();
 });
-
-test("monitor uses the shared light theme with equivalent exact evidence", async ({
-  page,
-}) => {
-  await page.addInitScript(() =>
-    localStorage.setItem("unibench-theme-v2", "light"),
-  );
-  await openMonitor(page);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  const colors = await page.locator(".mission-command").evaluate((el) => ({
-    bg: getComputedStyle(el).backgroundColor,
-    text: getComputedStyle(el).color,
-  }));
-  expect(colors.bg).toBe("rgb(255, 255, 255)");
-  expect(colors.text).toBe("rgb(28, 32, 41)");
-  await node(page, "Define the question").click();
-  await expect(
-    page.getByRole("tabpanel", { name: "Step", exact: true }),
-  ).toContainText("Scope and acceptance contract");
-});

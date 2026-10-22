@@ -1,5 +1,15 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+
+// The day this build was made, for whole-day countdowns that must say how
+// old they are ("as of <build date>") on a static site. A CI build may pin
+// it; otherwise it is today's date in UTC.
+process.env.VITE_BUILD_DATE ??= new Date().toISOString().slice(0, 10);
+
+// A clean copy runs its own backend on a free port (SPEC §8, step 3), so its
+// dev server must not proxy to the shared one on 4318.
+const backendPort = process.env.ATLAS_BACKEND_PORT || "4318";
+
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -8,11 +18,14 @@ export default defineConfig({
       ignored: ["**/artifacts/**", "**/test-results*/**", "**/playwright-report/**", "**/research/**", "**/data/**/raw/**", "**/.cache/**"],
     },
     proxy: {
-      "/api": { target: "http://127.0.0.1:4318", changeOrigin: false },
+      "/api": { target: `http://127.0.0.1:${backendPort}`, changeOrigin: false },
     },
   },
   build: {
     chunkSizeWarningLimit: 800,
+    // scripts/check-budgets.mjs reads the manifest to tell the entry, its
+    // static imports and each lazy chunk apart.
+    manifest: true,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -20,6 +33,22 @@ export default defineConfig({
           if (id.includes("/data/scores/openai.json")) return "scores-openai";
           if (id.includes("/data/scores/frontier.json"))
             return "scores-frontier";
+          // Cosmic data and views load only where they are used, each in a
+          // chunk of its own name so the budgets can find it.
+          if (id.includes("/data/releases/ledger.json")) return "release-ledger";
+          if (id.includes("/data/releases/ledger-index.json"))
+            return "release-index";
+          if (id.includes("/data/benchmarks/families.json")) return "families";
+          if (id.includes("/data/availability/models.json"))
+            return "availability-detail";
+          if (id.includes("/src/cosmic/forge/")) return "cosmic-forge";
+          if (id.includes("/src/cosmic/field/")) return "cosmic-field";
+          if (
+            id.includes("/src/components/lineage/") ||
+            id.includes("/src/lib/lineageLayout.ts")
+          )
+            return "lineage";
+          if (id.includes("/src/components/launches/")) return "launches";
           if (id.includes("/node_modules/three/")) return "three";
           if (id.includes("/node_modules/")) return "vendor";
         },

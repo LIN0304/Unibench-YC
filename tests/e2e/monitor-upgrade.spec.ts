@@ -589,7 +589,7 @@ test("dependency edges are legible with real gutters in both themes", async ({
         texts: ".dag-node",
       }),
     ).toEqual([]);
-    for (const theme of ["dark", "light"] as const) {
+    for (const theme of ["dark"] as const) {
       await page.evaluate(
         (t) => (document.documentElement.dataset.theme = t),
         theme,
@@ -1132,10 +1132,7 @@ test("amber marks only the selected step, the current tick and the primary comma
     .click();
   await page.clock.runFor(100);
   await page.clock.runFor(3200);
-  for (const [theme, index] of [
-    ["dark", 1],
-    ["light", 2],
-  ] as const) {
+  for (const [theme, index] of [["dark", 1]] as const) {
     await page.evaluate(
       (t) => (document.documentElement.dataset.theme = t),
       theme,
@@ -1180,7 +1177,7 @@ test("amber marks only the selected step, the current tick and the primary comma
   // Paused, the simulation has no tick to take: let time (and the focus
   // audit's frames) flow again.
   await page.clock.resume();
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await page.evaluate(
       (t) => (document.documentElement.dataset.theme = t),
       theme,
@@ -1206,7 +1203,7 @@ test("lineage rings and edges meet the mark contrast floor in both themes", asyn
     await page.locator('.dag-node[data-step="integrate"]').click();
     if (width === 390) await page.keyboard.press("Escape");
     await expect(page.locator(".dag-ring")).toHaveCount(3);
-    for (const theme of ["dark", "light"] as const) {
+    for (const theme of ["dark"] as const) {
       await page.evaluate(
         (t) => (document.documentElement.dataset.theme = t),
         theme,
@@ -1248,7 +1245,7 @@ test("lineage rings and edges meet the mark contrast floor in both themes", asyn
   await page.clock.runFor(3100);
   await page.locator('.dag-node[data-step="evidence"]').click();
   await page.getByRole("button", { name: "Inject failure" }).click();
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark"] as const) {
     await page.evaluate(
       (t) => (document.documentElement.dataset.theme = t),
       theme,

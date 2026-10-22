@@ -1,9 +1,34 @@
 import { expect, test } from "@playwright/test";
 
-// Frontier Pulse is the site's journal and shares the dashboard's Midnight Pro
-// system: the same typeface, page surface, text colour and amber accent, in
-// both themes. The reference file itself stays byte-identical (Python tests).
-for (const theme of ["dark", "light"] as const) {
+// Frontier Pulse and the dashboard during the cosmic redesign (SPEC D-14).
+// The dashboard now stands on the cosmic tokens (docs/COSMIC.md); Pulse keeps
+// the Midnight Pro system until its own restyle (U18), which restores true
+// parity. Until then each side is held to its own system, so neither can
+// drift unnoticed: the dashboard to the cosmic tokens, Pulse to a frozen
+// snapshot of Midnight Pro as it shipped. The reference file itself stays
+// byte-identical (Python tests).
+
+/** The dashboard's cosmic system: ground, text and the cursor's fill. */
+const COSMIC = {
+  theme: "dark",
+  background: "rgb(14, 8, 4)",
+  text: "rgb(243, 233, 220)",
+  // The primary action is the cursor: a solid LOCK fill.
+  accent: "rgb(255, 208, 138)",
+  // The legacy --sans stays Inter until each view moves to mono (D-3).
+  font: '"Inter Variable"',
+};
+
+/** Pulse's Midnight Pro system, frozen at 71f1918 (dark). */
+const MIDNIGHT_SNAPSHOT = {
+  theme: "dark",
+  background: "rgb(11, 13, 18)",
+  text: "rgb(230, 232, 238)",
+  accent: "rgb(255, 162, 76)",
+  font: '"Inter Variable"',
+};
+
+for (const theme of ["dark"] as const) {
   for (const width of [1440, 1920]) {
     test(`Pulse matches the dashboard's ${theme} design system at ${width}px`, async ({
       page,
@@ -28,6 +53,7 @@ for (const theme of ["dark", "light"] as const) {
           accent: getComputedStyle(primary).backgroundColor,
         };
       });
+      expect(dashboard).toEqual(COSMIC);
 
       await page.goto("/continuum/pulse.html");
       await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
@@ -51,13 +77,14 @@ for (const theme of ["dark", "light"] as const) {
             .backgroundColor,
         };
       });
-      expect(pulse.theme).toBe(theme);
-      expect(dashboard.theme).toBe(theme);
-      expect(pulse.background).toBe(dashboard.background);
-      expect(pulse.text).toBe(dashboard.text);
-      expect(pulse.accent).toBe(dashboard.accent);
-      expect(pulse.font).toBe(dashboard.font);
-      expect(new Set(pulse.faces)).toEqual(new Set([dashboard.font]));
+      expect({
+        theme: pulse.theme,
+        background: pulse.background,
+        text: pulse.text,
+        accent: pulse.accent,
+        font: pulse.font,
+      }).toEqual(MIDNIGHT_SNAPSHOT);
+      expect(new Set(pulse.faces)).toEqual(new Set([MIDNIGHT_SNAPSHOT.font]));
       expect(pulse.interLoaded).toBe(true);
 
       const layout = await page.evaluate(() => {

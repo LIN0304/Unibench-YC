@@ -45,7 +45,10 @@ test("real service exposes a fixed evidence path for every model and benchmark",
     await expect(page.locator('script[src*="@vite/client"]')).toHaveCount(0);
 });
 
-test("real prices and mobile navigation remain readable in light theme", async ({
+// The site is dark only (docs/COSMIC.md): the theme switch is gone, so the
+// light half of this test went with it and real prices and mobile
+// navigation are checked on the dark shell.
+test("real prices and mobile navigation remain readable on the dark shell", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 900 });
@@ -55,10 +58,7 @@ test("real prices and mobile navigation remain readable in light theme", async (
     "data-connected",
     "true",
   );
-  await page
-    .getByRole("button", { name: "Switch to light theme", exact: true })
-    .click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page
     .getByLabel("Search API pricing", { exact: true })
     .fill("Fable 5.1");

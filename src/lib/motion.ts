@@ -332,7 +332,8 @@ export type Reveal =
   | "right"
   | "zoom"
   | "cascade"
-  | "fade";
+  | "fade"
+  | "dither";
 
 /**
  * Scroll choreography, first match wins: figures lift, headings wipe up,
@@ -343,6 +344,10 @@ export type Reveal =
  * block, never on its own (see useScrollReveal).
  */
 export const CHOREOGRAPHY: [selector: string, reveal: Reveal][] = [
+  // The cosmic arrival (docs/COSMIC.md): a block that opts in with
+  // .cs-dither comes in through the 16 ordered-dither levels
+  // (cosmic/motion.css). First, so an opted-in panel never also rises.
+  [".cs-dither", "dither"],
   [
     ".ov-kpis > *, .stats-strip > *, .fl-evidence-totals > *, .live-metrics > *, .evidence-metrics > *, .rv-inventory > *, .comparison-summary > *, .jr-points, .jr-note, .jr-callout, .mc-figures > *",
     "lift",

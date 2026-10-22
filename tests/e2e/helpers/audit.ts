@@ -4,22 +4,33 @@
  * actually drew, so a spec proves the rule instead of restating the CSS:
  *
  *   toSrgb / parseColour  any CSS Color 4 string → sRGB through a 1×1 canvas
- *   amberScan             the amber rule (I-10), pseudo-elements included
- *   amberPixels           near-amber pixels in an element screenshot
+ *   amberScan             the cursor scan (LOCK, docs/COSMIC.md; formerly the
+ *                         amber rule I-10), pseudo-elements included
+ *   amberPixels           near-cursor pixels in an element screenshot
+ *   chromeOnDataScan      ember chrome painting a data mark or a state
+ *   cursorShape           a state shown by colour alone, with no shape
+ *   weightAudit           Plex Mono at a weight other than 400 or 700
  *   contrastOf            contrast against the background actually behind;
  *                         part "background" measures a mark drawn with its
  *                         own background (a legend dot, a bar) against what
  *                         its ancestors paint, settled
  *   overlaps              rectangle intersections of marks and text (I-8)
- *   textFloor             rendered text below 12px (I-11)
+ *   textFloor             rendered text below 12px (I-11); aria-hidden glyph
+ *                         art ([data-glyph-art]) is exempt
  *   targets               interactive elements under 24×24 (I-11)
  *   focusAudit            where Tab lands and whether its ring shows
  *   reducedMotionPass     an interaction under both reduced paths (I-12)
- *   sampleFrames          a value sampled every frame (I-6)
+ *   sampleFrames          a value sampled every frame (I-6); finite
+ *                         [data-ambient] decoration still inside its 14 s
+ *                         arrival window is hidden while it samples
  *
- * Near-amber: within ΔE 12 (OKLab × 100) of --accent or --accent-dark of the
- * current theme and within 30° of its OKLCH hue, with chroma ≥ 0.05, at any
- * alpha above zero. Inherited ink (text colour, an icon's currentColor) is
+ * Near-amber (near the cursor): within ΔE 12 (OKLab × 100) of --accent or
+ * --accent-dark and within 30° of its OKLCH hue, with chroma ≥ 0.05, at any
+ * alpha above zero. Both names point at --lock, the cream cursor, since the
+ * cosmic redesign; the window is unchanged, and the palette keeps every
+ * other colour out of it (gold never paints a box, kickers use
+ * --ember-text). Display ink painted with background-clip:text is type, not
+ * a box, so its gradient stops are not judged. Inherited ink (text colour, an icon's currentColor) is
  * judged at the element it comes from; a colour an element sets itself is
  * judged at that element, so a child of a selected row is never excused by
  * its row. `tests/e2e/audit-helpers.spec.ts` plants each regression.
@@ -222,6 +233,8 @@ function auditLib() {
     ".fl-primary",
     ".live-primary",
     "input:checked",
+    // The hover or focus reticle on an interactive mark (TargetLock).
+    "[data-cursor]",
   ].join(", ");
 
   /** The element an inherited value comes from. */
@@ -256,6 +269,11 @@ function auditLib() {
     [...el.childNodes].some(
       (n) => n.nodeType === 3 && (n.textContent ?? "").trim(),
     );
+
+  /** Painted with background-clip:text (display ink, cosmic/base.css). */
+  const textClipped = (cs: CSSStyleDeclaration) =>
+    cs.backgroundClip === "text" ||
+    cs.getPropertyValue("-webkit-background-clip") === "text";
 
   function amberScan(rootSelector: string, allow = "") {
     const root = document.querySelector(rootSelector);
@@ -300,7 +318,12 @@ function auditLib() {
       pseudo?: string,
     ) => {
       judge(el, el, "background-color", cs.backgroundColor, pseudo);
-      if (cs.backgroundImage && cs.backgroundImage !== "none")
+      // Display ink: a gradient clipped to the glyphs is type, not a box.
+      if (
+        cs.backgroundImage &&
+        cs.backgroundImage !== "none" &&
+        !textClipped(cs)
+      )
         for (const t of tokens(cs.backgroundImage))
           judge(el, el, "background-image", t, pseudo);
       for (const side of ["top", "right", "bottom", "left"]) {
@@ -374,6 +397,244 @@ function auditLib() {
       seen.add(key);
       return true;
     });
+  }
+
+  /* ---- Ember chrome on data (docs/COSMIC.md, the LOCK rule) -------------
+     Ember, flare, gold and ember text decorate chrome; they never paint a
+     categorical series, a state or an availability word. Ember-family is
+     the cursor scan's window around any of those stops. The cream cursor
+     sits inside gold's window (ΔE 7.9), and D-5 lets it mark a selected
+     series, a ring or a primary fill, so a colour nearer to the cursor
+     than to every chrome stop is left to the cursor scan, which judges it
+     against the state rules (a cream "unavailable" word still fails there,
+     because [data-state] is not a STATE). Gold itself is nearer to gold,
+     so a gold box on data still fails here. */
+  const CHROME_FALLBACK: Record<string, string> = {
+    "--ember": "#ff7a1a",
+    "--flare": "#ff8a22",
+    "--gold": "#ffb057",
+    "--ember-text": "#ff8f3a",
+  };
+  function chromeStops(): Colour[] {
+    const root = getComputedStyle(document.documentElement);
+    return Object.entries(CHROME_FALLBACK)
+      .map(([name, fallback]) =>
+        parseColour(root.getPropertyValue(name).trim() || fallback),
+      )
+      .filter((c): c is Colour => Boolean(c && c.a > 0));
+  }
+  const DATA_MARKS =
+    "[data-series], [data-ink], .ev-mark, [data-state], .cs-availability, .cs-unavailable";
+  const NEVER_EXEMPT = "[data-state], .cs-availability, .cs-unavailable";
+
+  function chromeOnDataScan(rootSelector: string) {
+    const root = document.querySelector(rootSelector);
+    if (!root)
+      throw new Error(`chromeOnDataScan: no element matches ${rootSelector}`);
+    const stops = chromeStops();
+    const cursor = accents().map(oklab);
+    const nearestCursor = (c: Colour) => {
+      const lab = oklab(c);
+      return Math.min(
+        Infinity,
+        ...cursor.map(
+          (a) => 100 * Math.hypot(lab[0] - a[0], lab[1] - a[1], lab[2] - a[2]),
+        ),
+      );
+    };
+    const offenders: {
+      path: string;
+      prop: string;
+      value: string;
+      deltaE: number;
+      hue: number;
+    }[] = [];
+    const marks = new Set<Element>();
+    for (const mark of [root, ...root.querySelectorAll(DATA_MARKS)])
+      if (mark.matches(DATA_MARKS))
+        for (const el of [mark, ...mark.querySelectorAll("*")]) marks.add(el);
+    for (const el of marks) {
+      if (!visible(el)) continue;
+      // A single-series count meter may be ember; a state never is.
+      const mark = el.closest(DATA_MARKS)!;
+      if (el.closest("[data-single-series]") && !mark.closest(NEVER_EXEMPT))
+        continue;
+      const cs = getComputedStyle(el);
+      const judge = (prop: string, value: string) => {
+        const colour = parseColour(value);
+        const near = nearAmber(colour, stops);
+        // The cursor, not chrome: the cursor scan judges it.
+        if (near && colour && nearestCursor(colour) < near.deltaE) return;
+        if (near)
+          offenders.push({
+            path: pathOf(el),
+            prop,
+            value,
+            deltaE: Math.round(near.deltaE * 10) / 10,
+            hue: Math.round(near.hue),
+          });
+      };
+      if (hasOwnText(el) && !(el instanceof SVGElement))
+        judge("color", cs.color);
+      judge("background-color", cs.backgroundColor);
+      if (cs.backgroundImage !== "none" && !textClipped(cs))
+        for (const t of tokens(cs.backgroundImage))
+          judge("background-image", t);
+      for (const side of ["top", "right", "bottom", "left"])
+        if (
+          parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0 &&
+          !["none", "hidden"].includes(
+            cs.getPropertyValue(`border-${side}-style`),
+          )
+        )
+          judge(
+            `border-${side}-color`,
+            cs.getPropertyValue(`border-${side}-color`),
+          );
+      if (el instanceof SVGElement && SHAPES.has(el.tagName)) {
+        if (cs.fill !== "none" && parseFloat(cs.fillOpacity) > 0)
+          judge("fill", cs.fill);
+        if (
+          cs.stroke !== "none" &&
+          parseFloat(cs.strokeWidth) > 0 &&
+          parseFloat(cs.strokeOpacity) > 0
+        )
+          judge("stroke", cs.stroke);
+      }
+    }
+    const seen = new Set<string>();
+    return offenders.filter((o) => {
+      const key = `${o.path}|${o.prop}|${o.value}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  /* ---- A cursor is never colour alone (WCAG 1.4.1, forced colours) -------
+     Each visible state element must also carry a shape: an outline or ring
+     of 2px or more, an edge or bar of 2px or more (a border side, an inset
+     shadow edge, a pseudo-element), the bracket arms, an underline of 2px
+     or more, an inverted fill (dark ink on a light block), or a
+     [data-cursor] reticle inside it. A shadow counts only when it is hard
+     (no blur): a soft drop shadow or a glow is depth, not a shape, and the
+     site's --shadow on a colour-only state would otherwise pass. */
+  const px = (value: string) => parseFloat(value) || 0;
+  function shadowCue(shadow: string) {
+    if (!shadow || shadow === "none") return false;
+    // Split layers on commas outside parentheses.
+    const layers = shadow.split(/,(?![^(]*\))/);
+    return layers.some((layer) => {
+      const colour = parseColour((layer.match(TOKEN) ?? [""])[0]);
+      if (!colour || colour.a <= 0) return false;
+      const lengths = (layer.replace(TOKEN, "").match(/-?[\d.]+px/g) ?? []).map(
+        (v) => Math.abs(parseFloat(v)),
+      );
+      const [x = 0, y = 0, blur = 0, spread = 0] = lengths;
+      return blur === 0 && Math.max(x, y, spread) >= 2;
+    });
+  }
+  function boxCue(cs: CSSStyleDeclaration) {
+    if (cs.outlineStyle !== "none" && px(cs.outlineWidth) >= 2)
+      return "outline";
+    for (const side of ["top", "right", "bottom", "left"])
+      if (
+        px(cs.getPropertyValue(`border-${side}-width`)) >= 2 &&
+        !["none", "hidden"].includes(
+          cs.getPropertyValue(`border-${side}-style`),
+        )
+      )
+        return `border-${side}`;
+    if (shadowCue(cs.boxShadow)) return "ring or edge";
+    const gradients = (cs.backgroundImage.match(/linear-gradient\(/g) ?? [])
+      .length;
+    if (gradients >= 8 && !textClipped(cs)) return "bracket arms";
+    if (
+      cs.textDecorationLine.includes("underline") &&
+      px(cs.textDecorationThickness) >= 2
+    )
+      return "underline";
+    return "";
+  }
+  function inverted(cs: CSSStyleDeclaration) {
+    const bg = parseColour(cs.backgroundColor);
+    const fg = parseColour(cs.color);
+    if (!bg || !fg || bg.a < 0.95) return false;
+    return luminance(bg) > luminance(fg) && ratio(bg, fg) >= 4.5;
+  }
+  function pseudoCue(el: Element) {
+    for (const pseudo of ["::before", "::after"]) {
+      const ps = getComputedStyle(el, pseudo);
+      if (!ps.content || ps.content === "none" || ps.content === "normal")
+        continue;
+      if (
+        ps.display === "none" ||
+        ps.visibility === "hidden" ||
+        ps.opacity === "0"
+      )
+        continue;
+      const painted =
+        (parseColour(ps.backgroundColor)?.a ?? 0) > 0 ||
+        ps.backgroundImage !== "none" ||
+        boxCue(ps) !== "";
+      const w = px(ps.width);
+      const h = px(ps.height);
+      if (painted && (w >= 2 || h >= 2)) return `${pseudo} bar`;
+    }
+    return "";
+  }
+  function cursorShape(rootSelector: string) {
+    const root = document.querySelector(rootSelector);
+    if (!root)
+      throw new Error(`cursorShape: no element matches ${rootSelector}`);
+    const bare: { path: string; state: string }[] = [];
+    for (const el of [root, ...root.querySelectorAll("*")]) {
+      if (!el.matches(STATE) || !visible(el)) continue;
+      // The reticle itself is the shape.
+      if (el.matches("[data-cursor]")) continue;
+      const cs = getComputedStyle(el);
+      const cue =
+        boxCue(cs) ||
+        pseudoCue(el) ||
+        (inverted(cs) ? "inverted fill" : "") ||
+        (el.querySelector("[data-cursor]") ? "reticle" : "");
+      if (!cue)
+        bare.push({
+          path: pathOf(el),
+          state:
+            STATE.split(", ").find((selector) => el.matches(selector)) ?? "",
+        });
+    }
+    return bare;
+  }
+
+  /* ---- Mono weights -------------------------------------------------------
+     Plex Mono ships 400 and 700 only; any other weight is synthesised or
+     falls back, and smears the instrument's strokes. */
+  function weightAudit(rootSelector: string) {
+    const root = document.querySelector(rootSelector);
+    if (!root)
+      throw new Error(`weightAudit: no element matches ${rootSelector}`);
+    const found: { path: string; text: string; weight: string }[] = [];
+    const seen = new Set<Element>();
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (!parent || seen.has(parent) || !(node.textContent ?? "").trim())
+        continue;
+      seen.add(parent);
+      if (!visible(parent)) continue;
+      const cs = getComputedStyle(parent);
+      const first = cs.fontFamily.split(",")[0].trim().replace(/["']/g, "");
+      if (first !== "IBM Plex Mono") continue;
+      if (cs.fontWeight !== "400" && cs.fontWeight !== "700")
+        found.push({
+          path: pathOf(parent),
+          text: (node.textContent ?? "").trim().slice(0, 60),
+          weight: cs.fontWeight,
+        });
+    }
+    return found;
   }
 
   async function pngAmberPixels(png: string) {
@@ -755,6 +1016,9 @@ function auditLib() {
         parent.closest("style, script, title, desc")
       )
         continue;
+      // Glyph art: 8px ramp characters, decoration only, hidden from
+      // assistive technology (docs/COSMIC.md, type).
+      if (parent.closest('[data-glyph-art][aria-hidden="true"]')) continue;
       const fontSize = parseFloat(getComputedStyle(parent).fontSize);
       let size = fontSize;
       if (parent instanceof SVGGraphicsElement) {
@@ -947,17 +1211,52 @@ function auditLib() {
     const trigger = triggerSrc
       ? (new Function(`return (${triggerSrc})`)() as (arg: unknown) => unknown)
       : null;
-    if (trigger) await trigger(arg);
-    const start = performance.now();
-    const samples: { t: number; value: unknown }[] = [];
-    for (;;) {
-      const t = performance.now() - start;
-      samples.push({ t: Math.round(t), value: await fn(arg) });
-      if (t >= duration) break;
-      if (every <= 17) await frame();
-      else await new Promise((resolve) => setTimeout(resolve, every));
+    // Finite ambient decoration (a title cursor's three blinks, the top
+    // bar's two scan passes) is not what a stillness sample is about: while
+    // it plays inside its arrival window (D-4: at rest, 14 s after an
+    // arrival, every page is still) it is hidden for the sample and
+    // restored after. Only a [data-ambient] element with a running, finite
+    // animation that started less than 14 s ago is hidden: an endless one,
+    // one still playing after the window, or a script that moves it frame
+    // by frame is never masked, so the sample sees it and fails. A page
+    // with nothing to mask is never restyled.
+    const ARRIVAL_WINDOW = 14000;
+    const now = Number(document.timeline.currentTime ?? performance.now());
+    const hosts = new Set<Element>();
+    for (const a of document.getAnimations()) {
+      const effect = a.effect as KeyframeEffect | null;
+      const host = effect?.target?.closest("[data-ambient]");
+      if (!effect || !host || a.playState !== "running") continue;
+      const end = Number(effect.getComputedTiming().endTime);
+      const started = a.startTime == null ? now : Number(a.startTime);
+      if (Number.isFinite(end) && now - started < ARRIVAL_WINDOW)
+        hosts.add(host);
     }
-    return samples;
+    let mask: HTMLStyleElement | null = null;
+    if (hosts.size) {
+      for (const host of hosts) host.setAttribute("data-audit-ambient", "");
+      mask = document.createElement("style");
+      mask.dataset.auditAmbientMask = "";
+      mask.textContent =
+        "[data-audit-ambient], [data-audit-ambient]::before, [data-audit-ambient]::after { visibility: hidden !important; }";
+      document.head.append(mask);
+    }
+    try {
+      if (trigger) await trigger(arg);
+      const start = performance.now();
+      const samples: { t: number; value: unknown }[] = [];
+      for (;;) {
+        const t = performance.now() - start;
+        samples.push({ t: Math.round(t), value: await fn(arg) });
+        if (t >= duration) break;
+        if (every <= 17) await frame();
+        else await new Promise((resolve) => setTimeout(resolve, every));
+      }
+      return samples;
+    } finally {
+      mask?.remove();
+      for (const host of hosts) host.removeAttribute("data-audit-ambient");
+    }
   }
 
   return {
@@ -965,6 +1264,9 @@ function auditLib() {
     nearAmber: (c: Colour) => nearAmber(c, accents()),
     accents,
     amberScan,
+    chromeOnDataScan,
+    cursorShape,
+    weightAudit,
     pngAmberPixels,
     settle,
     contrastOf,
@@ -1026,6 +1328,58 @@ export async function amberScan(
       (window as AuditWindow).__unibenchAudit!.amberScan(root, allow),
     [rootSelector, allow] as const,
   ) as Promise<AmberOffender[]>;
+}
+
+/**
+ * Ember chrome on data (docs/COSMIC.md): every data mark ([data-series],
+ * [data-ink], .ev-mark), state ([data-state]) and availability word
+ * (.cs-availability, .cs-unavailable) under `rootSelector`, descendants
+ * included, whose fill, stroke, background, border or text colour sits in
+ * the ember family (the cursor scan's window around --ember, --flare,
+ * --gold or --ember-text). Marks inside [data-single-series] (an ember LCD
+ * count) are exempt; states and availability never are.
+ */
+export async function chromeOnDataScan(
+  page: Page,
+  rootSelector: string,
+): Promise<
+  { path: string; prop: string; value: string; deltaE: number; hue: number }[]
+> {
+  await lib(page);
+  return page.evaluate(
+    (root) => (window as AuditWindow).__unibenchAudit!.chromeOnDataScan(root),
+    rootSelector,
+  );
+}
+
+/**
+ * State elements (the cursor scan's STATE list) under `rootSelector` that
+ * show their state by colour alone. Each must carry a shape as well: an
+ * outline or ring ≥ 2px, an edge or bar ≥ 2px (border side, inset shadow,
+ * pseudo-element), bracket arms, an underline ≥ 2px, an inverted fill, or a
+ * [data-cursor] reticle child.
+ */
+export async function cursorShape(
+  page: Page,
+  rootSelector: string,
+): Promise<{ path: string; state: string }[]> {
+  await lib(page);
+  return page.evaluate(
+    (root) => (window as AuditWindow).__unibenchAudit!.cursorShape(root),
+    rootSelector,
+  );
+}
+
+/** Text set in IBM Plex Mono at a computed weight other than 400 or 700. */
+export async function weightAudit(
+  page: Page,
+  rootSelector: string,
+): Promise<{ path: string; text: string; weight: string }[]> {
+  await lib(page);
+  return page.evaluate(
+    (root) => (window as AuditWindow).__unibenchAudit!.weightAudit(root),
+    rootSelector,
+  );
 }
 
 /** Near-amber pixels in an element screenshot (canvas, WebGL or any element). */
@@ -1200,6 +1554,8 @@ export async function reducedMotionPass(
         [probes, o.closed ?? ""] as const,
       );
       // Screenshot probes are compared here: three captures, a frame apart.
+      // Nothing is masked: under reduced motion ambient decoration must be
+      // still too, so an effect that ignores the preference shows up here.
       for (const probe of probes.filter((p) => p.kind === "screenshot")) {
         const shots: string[] = [];
         for (let i = 0; i < 3; i++) {

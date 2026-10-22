@@ -1,0 +1,44 @@
+/*
+ * Canvas and WebGL colours (docs/COSMIC.md, data palettes). A canvas cannot
+ * read a CSS custom property per pixel, so the few colours a scene paints
+ * itself live here, once, with the same values as src/cosmic/tokens.css
+ * (tests/cosmic-tokens.test.ts keeps the two equal). Each page unit
+ * replaces its own constants with these: the Observatory's amber and
+ * ground, the galaxy's selected ring, the score stage's selection.
+ */
+
+/** The page ground: html, body and every canvas clear. */
+export const GROUND = "#0e0804";
+/** Opaque label plates on charts and canvases. */
+export const PLATE = "#21130a";
+/** LOCK, the cursor: the selected mark only, always with a shape too. */
+export const LOCK = "#ffd08a";
+/** Informative lines a reader must see (axes, edges, baselines): ≥ 3:1. */
+export const LINE_MARK = "#a35a22";
+/** Missing values, "Undated", "Not surveyed". */
+export const MISSING = "#928474";
+
+/** The chrome ramp, hottest first: hot, flare, ember. Never a data series. */
+export const EMBER_RAMP = ["#fff6e8", "#ff8a22", "#ff7a1a"] as const;
+
+/**
+ * Backdrop glyph colours, hottest first: hot, gold, flare, ember. Gold is
+ * allowed here and in background-clip:text ink only; it never paints a
+ * box, because it sits 7.9 ΔE from the cursor.
+ */
+export const BACKDROP_GLYPH = [
+  "#fff6e8",
+  "#ffb057",
+  "#ff8a22",
+  "#ff7a1a",
+] as const;
+
+/** "#rrggbb" → [r, g, b] in 0..1, for WebGL uniforms. */
+export function inkRgb01(hex: string): [number, number, number] {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return [
+    ((value >> 16) & 255) / 255,
+    ((value >> 8) & 255) / 255,
+    (value & 255) / 255,
+  ];
+}

@@ -3,7 +3,9 @@ import type { Page } from "@playwright/test";
 import {
   amberPixels,
   amberScan,
+  chromeOnDataScan,
   contrastOf,
+  cursorShape,
   focusAudit,
   overlaps,
   reducedMotionPass,
@@ -11,13 +13,16 @@ import {
   targets,
   textFloor,
   toSrgb,
+  weightAudit,
 } from "./helpers/audit";
 
 // The audit helper's own proof: each check is run against a planted fixture
 // and must catch the regression it exists for, and pass the clean case.
 test.describe.configure({ mode: "parallel" });
 
-// The dark theme's accents, as design-v2.css defines them.
+// An amber accent pair (the pre-cosmic dark theme). The scan reads whatever
+// --accent and --accent-dark hold, so these fixtures prove the algorithm
+// itself; the cosmic fixtures at the end of the file use the LOCK tokens.
 const THEME = `<style>
   :root { --accent: #ffa24c; --accent-dark: #ffb46b; }
   body { margin: 0; background: #ffffff; font: 14px/1.4 sans-serif; }
@@ -207,7 +212,12 @@ test("the text floor measures rendered size, scaled SVG and transformed text inc
     </div>`,
   );
   const small = await textFloor(page, "#root");
-  expect(small.map((s) => s.text).sort()).toEqual(["halved", "nested", "scaled", "tiny"]);
+  expect(small.map((s) => s.text).sort()).toEqual([
+    "halved",
+    "nested",
+    "scaled",
+    "tiny",
+  ]);
   expect(small.find((s) => s.text === "scaled")!.size).toBeCloseTo(4, 1);
   expect(small.find((s) => s.text === "halved")!.size).toBeCloseTo(8, 1);
   expect(small.find((s) => s.text === "nested")!.size).toBeCloseTo(8, 1);
@@ -729,4 +739,229 @@ test("reduced motion: an animation that ignores the preference and a script that
   ).rejects.toThrow(/probe #frame \(attr\) changed/);
   await fixture(page, SHEET("timer", replay(true)));
   await reducedMotionPass(page, openAndClose(page), { probes });
+});
+
+/* ---- The cosmic rules (docs/COSMIC.md: LOCK, chrome on data, shapes) ---- */
+
+// The cosmic tokens as src/cosmic/tokens.css defines them: the legacy
+// accents point at the cream cursor, and the chrome ramp is ember.
+const COSMIC = `<style>
+  :root {
+    --lock: #ffd08a; --accent: var(--lock); --accent-dark: var(--lock);
+    --ember: #ff7a1a; --flare: #ff8a22; --gold: #ffb057; --ember-text: #ff8f3a;
+    --ink-display: linear-gradient(168deg, #fffdf9 30%, #ffdca6 62%, #ff9a45 98%);
+  }
+  body { margin: 0; background: #0e0804; color: #f3e9dc; font: 14px/1.4 sans-serif; }
+</style>`;
+const cosmic = async (page: Page, body: string) => {
+  await page.goto("about:blank");
+  await page.setContent(
+    `<!doctype html><html><head>${COSMIC}</head><body>${body}</body></html>`,
+  );
+};
+
+test("cosmic 1: a gold 1px border on a plain div fails the cursor scan (gold never paints a box)", async ({
+  page,
+}) => {
+  await cosmic(
+    page,
+    `<main id="root">
+      <div id="gold" style="border: 1px solid var(--gold); padding: 4px">gold box</div>
+      <div id="ember" style="border: 1px solid var(--ember); padding: 4px">ember rule</div>
+      <div id="kicker" style="color: var(--ember-text)">kicker ink</div>
+    </main>`,
+  );
+  const offenders = await amberScan(page, "#root");
+  expect(
+    offenders
+      .filter((o) => o.path.endsWith("#gold"))
+      .map((o) => o.prop)
+      .sort(),
+  ).toEqual([
+    "border-bottom-color",
+    "border-left-color",
+    "border-right-color",
+    "border-top-color",
+  ]);
+  // Ember chrome and ember-text kickers sit outside the cursor's window.
+  expect(offenders.filter((o) => !o.path.endsWith("#gold"))).toEqual([]);
+});
+
+test("cosmic 2 and 3: cream on a plain element fails; cream on the current place passes", async ({
+  page,
+}) => {
+  await cosmic(
+    page,
+    `<main id="root">
+      <span id="plain" style="color: var(--lock)">not a state</span>
+      <a id="current" href="#x" aria-current="page" style="color: var(--lock); box-shadow: inset 0 -2px 0 var(--lock)">current place</a>
+      <span id="reticle" data-cursor style="outline: 2px solid var(--lock)"></span>
+    </main>`,
+  );
+  const offenders = await amberScan(page, "#root");
+  expect(
+    offenders.filter((o) => o.path.endsWith("#plain")).map((o) => o.prop),
+  ).toEqual(["color"]);
+  expect(offenders.filter((o) => !o.path.endsWith("#plain"))).toEqual([]);
+});
+
+test("cosmic 4 and 5: an ember LCD inside [data-single-series] passes; ember on an evidence mark or a state fails", async ({
+  page,
+}) => {
+  await cosmic(
+    page,
+    `<main id="root">
+      <div data-count data-single-series>
+        <span class="cs-lcd"><i id="lcd" data-series="count" style="display: block; height: 12px; width: 40px; background: var(--ember)"></i></span>
+        <span data-state="retired" id="state" style="color: var(--flare)">Unavailable</span>
+      </div>
+      <svg width="40" height="20"><rect class="ev-mark" id="mark" width="10" height="10" style="fill: var(--ember)"/></svg>
+      <svg width="40" height="20"><g data-series="openai"><path id="series" d="M0 0L20 10" style="stroke: #ff8f3a; stroke-width: 2; fill: none"/></g></svg>
+      <span class="cs-unavailable" id="word" style="border-bottom: 1px dashed #ffb057">retired</span>
+      <rect id="calm" class="ev-mark" style="display: block; width: 10px; height: 10px; background: #53bd7a"></rect>
+      <svg width="40" height="20"><g data-series="anthropic" class="is-selected"><rect id="picked" width="10" height="10" style="fill: #6aa5e0; stroke: var(--lock); stroke-width: 2"/></g></svg>
+      <button data-ink="openai" class="button primary" id="primary" style="background: var(--lock); color: #140b06; border: 2px solid var(--lock)">Plan</button>
+      <div data-series="gold"><i id="goldbox" style="display: block; width: 10px; height: 10px; background: var(--gold)"></i></div>
+    </main>`,
+  );
+  const offenders = await chromeOnDataScan(page, "#root");
+  // The cream cursor marks a selected series and a primary fill (D-5): it
+  // sits inside gold's window, but nearer to the cursor, so it is left to
+  // the cursor scan. Gold itself still fails on data.
+  const ids = (o: { path: string }) => o.path.split("#").at(-1);
+  expect(new Set(offenders.map(ids))).toEqual(
+    new Set(["state", "mark", "series", "word", "goldbox"]),
+  );
+  expect(offenders.find((o) => ids(o) === "mark")!.prop).toBe("fill");
+  expect(offenders.find((o) => ids(o) === "series")!.prop).toBe("stroke");
+  expect(offenders.find((o) => ids(o) === "state")!.prop).toBe("color");
+  expect(offenders.find((o) => ids(o) === "word")!.prop).toBe(
+    "border-bottom-color",
+  );
+});
+
+test("cosmic 6: display ink painted with background-clip:text passes the cursor scan; the same gradient on a box does not", async ({
+  page,
+}) => {
+  await cosmic(
+    page,
+    `<main id="root">
+      <h1 id="ink" style="font-size: 48px; background-image: var(--ink-display); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent">Benchmark graph</h1>
+      <div id="box" style="height: 20px; background-image: var(--ink-display)"></div>
+    </main>`,
+  );
+  const offenders = await amberScan(page, "#root");
+  expect(offenders.filter((o) => o.path.endsWith("#ink"))).toEqual([]);
+  // #ffdca6, the middle stop, is ΔE 3.6 from the cursor: on a box it is one.
+  expect(
+    offenders.filter((o) => o.path.endsWith("#box")).map((o) => o.prop),
+  ).toContain("background-image");
+});
+
+test("cosmic 7: a state shown by colour alone fails cursorShape; each shape passes", async ({
+  page,
+}) => {
+  await cosmic(
+    page,
+    `<style>
+      .bar::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--lock); }
+      .tab::after { content: ""; display: block; height: 2px; background: repeating-linear-gradient(90deg, var(--lock) 0 5px, transparent 5px 11px); }
+    </style>
+    <main id="root">
+      <a id="colour-only" href="#a" aria-current="page" style="color: var(--lock)">colour only</a>
+      <a id="thin" href="#b" aria-current="true" style="color: var(--lock); outline: 1px solid var(--lock)">1px outline</a>
+      <button id="outline" aria-pressed="true" style="outline: 2px solid var(--lock)">outline</button>
+      <div id="edge" class="selected-row" style="box-shadow: inset 2px 0 0 var(--lock)">row edge</div>
+      <div id="pseudo" class="is-selected bar" style="position: relative; padding-left: 8px">pseudo bar</div>
+      <button id="underline" role="tab" class="tab" aria-selected="true">tab</button>
+      <button id="primary" class="button primary" style="background: var(--lock); color: #140b06; border: 0">Plan a task</button>
+      <span id="host" aria-current="location"><span data-cursor style="outline: 2px solid var(--lock)"></span>reticle</span>
+      <a id="soft" href="#c" aria-current="page" style="color: var(--lock); box-shadow: 0 18px 48px -18px rgba(0, 0, 0, 0.8)">drop shadow</a>
+      <a id="glow" href="#d" aria-current="page" style="color: var(--lock); box-shadow: 0 0 12px 3px rgba(255, 208, 138, 0.5)">glow</a>
+      <a id="ring" href="#e" aria-current="page" style="color: var(--lock); box-shadow: 0 0 0 2px #0e0804, 0 0 0 4px var(--lock)">focus ring</a>
+    </main>`,
+  );
+  const bare = await cursorShape(page, "#root");
+  // A soft drop shadow and a glow are depth, not shape; a hard ring is one.
+  expect(bare.map((b) => b.path.split("#").at(-1)).sort()).toEqual([
+    "colour-only",
+    "glow",
+    "soft",
+    "thin",
+  ]);
+  expect(bare.find((b) => b.path.endsWith("#colour-only"))!.state).toBe(
+    '[aria-current]:not([aria-current="false"])',
+  );
+});
+
+test("cosmic 8: a 500-weight Plex Mono label fails weightAudit; 400 and 700 pass", async ({
+  page,
+}) => {
+  await cosmic(
+    page,
+    `<main id="root" style="font-family: 'IBM Plex Mono', monospace">
+      <span id="w400" style="font-weight: 400">regular</span>
+      <span id="w500" style="font-weight: 500">medium</span>
+      <strong id="w700">bold</strong>
+      <span id="inter" style="font-family: 'Inter Variable', sans-serif; font-weight: 600">prose</span>
+    </main>`,
+  );
+  const found = await weightAudit(page, "#root");
+  expect(found.map((f) => f.path.split("#").at(-1))).toEqual(["w500"]);
+  expect(found[0].weight).toBe("500");
+});
+
+test("cosmic: glyph art is exempt from the text floor only when aria-hidden", async ({
+  page,
+}) => {
+  await cosmic(
+    page,
+    `<main id="root">
+      <span id="art" data-glyph-art aria-hidden="true" style="font-size: 8px">.:-=+*#%@</span>
+      <span id="loud" data-glyph-art style="font-size: 8px">.:-=+*#%@</span>
+    </main>`,
+  );
+  const small = await textFloor(page, "#root");
+  expect(small.map((s) => s.path.split("#").at(-1))).toEqual(["loud"]);
+});
+
+test("cosmic: sampleFrames hides finite [data-ambient] decoration only while it plays in its arrival window", async ({
+  page,
+}) => {
+  await cosmic(
+    page,
+    `<style>
+      @keyframes blink { 50% { opacity: 0; } }
+      .bit { display: inline-block; width: 8px; height: 12px; background: var(--ember); }
+    </style>
+    <span id="cursor" class="bit" data-ambient style="animation: blink 400ms steps(1) 3"></span>
+    <span id="loop" class="bit" data-ambient style="animation: blink 400ms steps(1) infinite"></span>
+    <span id="still" class="bit" data-ambient></span>
+    <span id="scripted" class="bit" data-ambient></span>`,
+  );
+  const seen = (id: string) =>
+    sampleFrames(
+      page,
+      (id) => getComputedStyle(document.getElementById(id)!).visibility,
+      { every: 16, for: 100, arg: id },
+    ).then((samples) => new Set(samples.map((s) => s.value)));
+  // Three blinks after arrival: hidden while sampling, restored after.
+  expect(await seen("cursor")).toEqual(new Set(["hidden"]));
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.getElementById("cursor")!).visibility,
+    ),
+  ).toBe("visible");
+  // An endless loop, a still mark and a frame-by-frame script are never
+  // masked, so a stillness sample sees them.
+  for (const id of ["loop", "still", "scripted"])
+    expect(await seen(id)).toEqual(new Set(["visible"]));
+  // The window closes 14 s after the animation started: a finite effect
+  // still playing then is sampled, not hidden.
+  await page.evaluate(() => {
+    const a = document.getElementById("cursor")!.getAnimations()[0];
+    a.effect!.updateTiming({ iterations: 100 });
+    a.startTime = Number(document.timeline.currentTime) - 15000;
+  });
+  expect(await seen("cursor")).toEqual(new Set(["visible"]));
 });

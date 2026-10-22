@@ -1182,7 +1182,7 @@ async function pressStates(page: Page, root: string) {
   ).toBeVisible();
 }
 
-for (const theme of ["dark", "light"] as const) {
+for (const theme of ["dark"] as const) {
   test(`amber marks only selection, focus and the primary action in the inspector (${theme}, rail and inline aside)`, async ({
     page,
   }) => {

@@ -1292,7 +1292,7 @@ test.describe("touch", () => {
   });
 });
 
-for (const theme of ["dark", "light"] as const) {
+for (const theme of ["dark"] as const) {
   test(`amber marks only the selected planet and focus (${theme})`, async ({
     page,
   }) => {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import {
   Activity,
@@ -9,6 +9,7 @@ import {
   Bookmark,
   BookOpenText,
   Braces,
+  CalendarRange,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -23,7 +24,6 @@ import {
   Layers3,
   LayoutDashboard,
   Menu,
-  Moon,
   Newspaper,
   Orbit,
   Network,
@@ -31,9 +31,9 @@ import {
   Workflow,
   Scan,
   Search,
+  Share2,
   ShieldCheck,
   SlidersHorizontal,
-  Sun,
   Waves,
   X,
 } from "lucide-react";
@@ -109,6 +109,15 @@ import { ModelCard } from "./components/modelcard/ModelCard";
 import type { OpenModelCardDetail } from "./components/modelcard/ModelCardLink";
 import { identityName } from "./lib/modelCardData";
 
+// The two new views load on first visit only; their data never reaches the
+// entry bundle (docs/COSMIC.md, budgets).
+const BenchmarkGraphView = lazy(
+  () => import("./components/lineage/BenchmarkGraphView"),
+);
+const ModelReleasesView = lazy(
+  () => import("./components/launches/ModelReleasesView"),
+);
+
 type View =
   | "reviews"
   | "continuum"
@@ -125,6 +134,8 @@ type View =
   | "sources"
   | "evidence"
   | "compare"
+  | "lineage"
+  | "launches"
   | "model";
 type Sort = "name" | "mentions" | "source" | "evidence";
 const views: { id: View; label: string; icon: LucideIcon }[] = [
@@ -132,11 +143,13 @@ const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "continuum", label: "Pulse studio", icon: House },
   { id: "reviews", label: "Benchmark intelligence", icon: ShieldCheck },
   { id: "frontier", label: "Frontier lab", icon: Atom },
+  { id: "launches", label: "Model releases", icon: CalendarRange },
   { id: "live", label: "Fetch & pricing", icon: Radio },
   { id: "observatory", label: "Observatory", icon: Scan },
   { id: "models", label: "Model scores", icon: Orbit },
   { id: "monitor", label: "Agent monitor", icon: Workflow },
   { id: "explore", label: "Benchmark catalog", icon: Network },
+  { id: "lineage", label: "Benchmark graph", icon: Share2 },
   { id: "ontology", label: "Ontology", icon: Layers3 },
   { id: "releases", label: "Report coverage", icon: Activity },
   { id: "sources", label: "Sources", icon: Database },
@@ -147,11 +160,18 @@ const views: { id: View; label: string; icon: LucideIcon }[] = [
 const navigationGroups: { label: string; ids: View[] }[] = [
   {
     label: "Discover",
-    ids: ["dashboard", "continuum", "frontier", "observatory", "models"],
+    ids: [
+      "dashboard",
+      "continuum",
+      "frontier",
+      "launches",
+      "observatory",
+      "models",
+    ],
   },
   {
     label: "Research",
-    ids: ["reviews", "explore", "compare", "ontology", "releases"],
+    ids: ["reviews", "explore", "lineage", "compare", "ontology", "releases"],
   },
   { label: "Operations", ids: ["live", "monitor", "sources", "evidence"] },
   { label: "Learn", ids: ["journal"] },
@@ -191,6 +211,8 @@ const instrumentViews: View[] = [
   "models",
   "monitor",
   "model",
+  "lineage",
+  "launches",
 ];
 const groupOf = (v: View) =>
   v === "model"
@@ -283,25 +305,33 @@ const viewTitles: Record<View, [string, string]> = {
     "A closer look, side by side.",
     "Compare selected benchmark records across capability, evidence, identity, and report coverage.",
   ],
+  lineage: [
+    "Benchmark graph",
+    "Every benchmark in the catalog, grouped by capability and family, with each family's versions linked in order.",
+  ],
+  launches: [
+    "Model releases",
+    "Every sourced model release since 2023, by provider, with its source, whether the date has been independently checked, and whether the model is still on the API.",
+  ],
 };
 
+/**
+ * The site is dark only (docs/COSMIC.md): the light theme and its switch
+ * are gone. The stored "unibench-theme-v2" key is neither read nor written
+ * here, because Frontier Pulse still honours it until its own restyle
+ * (SPEC D-15); the dashboard simply never follows it.
+ */
 function useSiteTheme() {
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    try {
-      return localStorage.getItem("unibench-theme-v2") === "light"
-        ? "light"
-        : "dark";
-    } catch {
-      return "dark";
-    }
-  });
+  useEffect(() => {
+    document.documentElement.dataset.theme = "dark";
+  }, []);
   // The mono face is first used deep in the app (a Model Card's figures,
   // rulers and tables). Loading it only then relays out the whole card
   // about two seconds after it opens, so warm both weights once the
   // browser is idle after the first paint.
   useEffect(() => {
     const warm = () => {
-      for (const weight of ["400", "500"])
+      for (const weight of ["400", "700"])
         void document.fonts
           ?.load(`${weight} 1em "IBM Plex Mono"`)
           .catch(() => undefined);
@@ -313,16 +343,6 @@ function useSiteTheme() {
     const id = window.setTimeout(warm, 1200);
     return () => window.clearTimeout(id);
   }, []);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("unibench-theme", theme);
-      localStorage.setItem("unibench-theme-v2", theme);
-    } catch {
-      /* Preferences remain available in memory. */
-    }
-  }, [theme]);
-  return [theme, setTheme] as const;
 }
 
 function modelEvidenceParams(modelId: string, params = new URLSearchParams()) {
@@ -377,18 +397,10 @@ function sourceEvidenceParams(
 }
 
 function SiteHome() {
-  const [, setTheme] = useSiteTheme();
+  useSiteTheme();
   useEffect(() => {
     document.title = "Frontier Pulse — UniBench";
-    // The journal's own theme switch writes the shared preference.
-    const follow = (event: StorageEvent) => {
-      if (event.key !== "unibench-theme-v2") return;
-      if (event.newValue === "light" || event.newValue === "dark")
-        setTheme(event.newValue);
-    };
-    window.addEventListener("storage", follow);
-    return () => window.removeEventListener("storage", follow);
-  }, [setTheme]);
+  }, []);
   return <ContinuumFrame />;
 }
 
@@ -437,7 +449,7 @@ function ProductApp() {
   const [compared, setCompared] = useState(() =>
     readStored("unibench-comparison").slice(0, 6),
   );
-  const [theme, setTheme] = useSiteTheme();
+  useSiteTheme();
   const motion = useMotionSetting();
   const [modal, setModal] = useState<"help" | "export" | null>(null);
   const [advanced, setAdvanced] = useState(false);
@@ -1111,9 +1123,11 @@ function ProductApp() {
                     ? "Local simulation"
                     : view === "live"
                       ? "Official source paths"
-                      : view === "frontier"
+                      : view === "frontier" || view === "launches"
                         ? "Registry updated"
-                        : "Snapshot"}{" "}
+                        : view === "lineage"
+                          ? "Catalog snapshot"
+                          : "Snapshot"}{" "}
               <strong>
                 {view === "reviews"
                   ? "Source-linked"
@@ -1123,32 +1137,23 @@ function ProductApp() {
                       ? "No executor"
                       : view === "live"
                         ? "Local fetch"
-                        : view === "frontier"
+                        : view === "frontier" || view === "launches"
                           ? formatDay(releaseRegistry.verifiedAt.slice(0, 10))
-                          : instrumentViews.includes(view)
-                            ? `Through ${formatDay(
-                                [...scoreSources]
-                                  .map((source) =>
-                                    source.retrievedAt.slice(0, 10),
-                                  )
-                                  .sort()
-                                  .at(-1),
-                              )}`
-                            : formatDay(String(atlas.stats.snapshot_date))}
+                          : view === "lineage"
+                            ? formatDay(String(atlas.stats.snapshot_date))
+                            : instrumentViews.includes(view)
+                              ? `Through ${formatDay(
+                                  [...scoreSources]
+                                    .map((source) =>
+                                      source.retrievedAt.slice(0, 10),
+                                    )
+                                    .sort()
+                                    .at(-1),
+                                )}`
+                              : formatDay(String(atlas.stats.snapshot_date))}
               </strong>
             </span>
             <span className="topbar-divider" />
-            <button
-              className="icon-button"
-              aria-label={
-                theme === "light"
-                  ? "Switch to dark theme"
-                  : "Switch to light theme"
-              }
-              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            >
-              {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
-            </button>
             <button
               className="icon-button motion-toggle"
               aria-label="Reduce motion"
@@ -1458,6 +1463,51 @@ function ProductApp() {
                       <Network size={16} /> Benchmark atlas{" "}
                       <ArrowUpRight size={15} />
                     </button>
+                  ) : view === "lineage" ? (
+                    <>
+                      <button className="button" onClick={() => go("explore")}>
+                        <Network size={16} /> Benchmark catalog
+                      </button>
+                      <button
+                        className="button"
+                        onClick={() =>
+                          window.dispatchEvent(
+                            new CustomEvent("unibench:export", {
+                              detail: "lineage",
+                            }),
+                          )
+                        }
+                      >
+                        <ArrowDownToLine size={14} /> Export families (CSV)
+                      </button>
+                    </>
+                  ) : view === "launches" ? (
+                    <>
+                      <button
+                        className="button"
+                        onClick={() =>
+                          window.dispatchEvent(
+                            new CustomEvent("unibench:export", {
+                              detail: "launches",
+                            }),
+                          )
+                        }
+                      >
+                        <ArrowDownToLine size={14} /> Export ledger (CSV)
+                      </button>
+                      <button
+                        className="button"
+                        onClick={() =>
+                          openDestination({
+                            view: "live",
+                            label: "Fetch & pricing",
+                            params: { liveTab: "availability" },
+                          })
+                        }
+                      >
+                        <Radio size={16} /> API availability
+                      </button>
+                    </>
                   ) : view === "compare" ? (
                     <button
                       className="button primary"
@@ -2162,6 +2212,25 @@ function ProductApp() {
               />
             )}
             {view === "evidence" && <EvidenceView />}
+            {(view === "lineage" || view === "launches") && (
+              // A lazy view says it is loading in words; the spinner glyph
+              // beside them is decoration and holds still under reduced
+              // motion.
+              <Suspense
+                fallback={
+                  <p className="cs-loading" role="status">
+                    <span className="cs-spinner" aria-hidden="true" /> Loading{" "}
+                    {views.find((item) => item.id === view)?.label}
+                  </p>
+                }
+              >
+                {view === "lineage" ? (
+                  <BenchmarkGraphView onNavigate={(target) => go(target)} />
+                ) : (
+                  <ModelReleasesView onNavigate={(target) => go(target)} />
+                )}
+              </Suspense>
+            )}
             {view === "compare" && (
               <ComparisonView
                 items={compared
