@@ -53,9 +53,13 @@ export const FOLD = {
   maxGutter: 96,
   maxNode: 188,
   minNode: 160,
-  top: 12,
-  laneGap: 24,
-  rowGap: 48,
+  top: 8,
+  /* The two lanes of the fork sit 16px apart and the rows 40px apart: in
+     Plex Mono a plate holds two state lines (a running step's words wrap),
+     so the plan keeps its whole first screen at 1440 x 1000 by spending
+     less on the gaps. The edge between the rows still turns through 40px. */
+  laneGap: 16,
+  rowGap: 40,
   nodeHeight: 94,
 } as const;
 /** The map folds once four readable columns and 48px gutters fit. */

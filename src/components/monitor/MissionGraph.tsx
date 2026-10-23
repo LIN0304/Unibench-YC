@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import { Check, Circle, CircleAlert, Pause, X } from "lucide-react";
 import { motionMs } from "../../lib/motion";
@@ -48,6 +55,54 @@ export function routeWords(route: StepRoute | undefined) {
   if (!route.routed || !route.deciding) return "No eligible route";
   const rank = route.routed.rank!;
   return `${route.routed.model.name} (${rank.tied ? "tied " : ""}${rank.label.replace(/^=/, "")}, ${route.deciding.benchmark.name}${route.tieBrokenByName ? ", tie broken by name" : ""})`;
+}
+
+/*
+ * The plate width under which a running step's state words ("Running · tick
+ * 2 of 3", 21 glyphs of 12px Plex Mono after a 12px glyph) take two lines.
+ * Below it every plate keeps room for two state lines, so a step that
+ * starts running never grows its plate and moves the rows below.
+ */
+const STATE_ROOM = 194;
+
+/*
+ * The state lamp on a node: one cell per simulated tick of the step (three),
+ * lit as the ticks run, all three once it completes. It is a shape beside
+ * the state's words and glyph, never a colour on its own, and never ember
+ * (D-10): lit cells are white-hot. While the simulation advances, the cell
+ * of the tick just taken is re-keyed, so it plays one finite ignition per
+ * 900ms tick; paused, failed, hidden or reset it holds still, so at rest
+ * nothing in the map animates (D-4: the lamp moves only while a simulation
+ * the reader started is playing).
+ */
+function StepLamp({
+  state,
+  advancing,
+}: {
+  state: StepRun;
+  advancing: boolean;
+}) {
+  const lit =
+    state.status === "succeeded"
+      ? STEP_TICKS
+      : state.status === "running"
+        ? state.ticks
+        : 0;
+  const stepping = advancing && state.status === "running" && lit > 0;
+  return (
+    <span className="dag-node-lamp" aria-hidden="true" data-lit={lit}>
+      {Array.from({ length: STEP_TICKS }, (_, i) => (
+        <i
+          key={stepping && i === lit - 1 ? `tick-${state.ticks}` : i}
+          data-on={i < lit || undefined}
+          data-step={(stepping && i === lit - 1) || undefined}
+          data-head={
+            (state.status === "running" && i === lit - 1) || undefined
+          }
+        />
+      ))}
+    </span>
+  );
 }
 
 export function MissionGraph({
@@ -350,7 +405,7 @@ export function MissionGraph({
                 y={box.y - 3.5}
                 width={box.width + 7}
                 height={box.height + 7}
-                rx={8.5}
+                rx={0}
               />
             ))}
           {layout.edges.map((edge) => {
@@ -418,13 +473,14 @@ export function MissionGraph({
               data-advancing={
                 state.status === "running" ? String(advancing) : undefined
               }
-              className={`dag-node ${state.status} ${selected === step.id ? "selected" : lineage.nodes.has(step.id) ? `is-${lineage.nodes.get(step.id)}` : "is-dimmed"}${fresh.includes(step.id) ? " is-fresh" : ""}`}
+              className={`dag-node cs-bracketed ${state.status} ${selected === step.id ? "selected" : lineage.nodes.has(step.id) ? `is-${lineage.nodes.get(step.id)}` : "is-dimmed"}${fresh.includes(step.id) ? " is-fresh" : ""}`}
               style={{
                 left: box.x,
                 top: box.y,
                 width: box.width,
                 minHeight: box.height,
               }}
+              data-tight-state={box.width < STATE_ROOM || undefined}
               aria-label={nodeName(index)}
               aria-pressed={selected === step.id}
               onClick={() => onSelect(step.id)}
@@ -436,9 +492,12 @@ export function MissionGraph({
                 </strong>
               </span>
               <span className="dag-node-state">
-                <Icon size={12} aria-hidden="true" />
-                {stepStateWords(state, advancing)}
+                <span className="dag-node-state-line">
+                  <Icon size={12} aria-hidden="true" />
+                  {stepStateWords(state, advancing)}
+                </span>
               </span>
+              <StepLamp state={state} advancing={advancing} />
               <span className="dag-node-route">
                 {routed ? (
                   <>
@@ -476,69 +535,107 @@ export function MissionGraph({
           );
         })}
       </div>
-      <div className="graph-foot">
-        <div className="graph-legend" aria-label="Map key">
-          <span>
-            <i className="legend-running" aria-hidden="true" />
-            Running
-          </span>
-          <span>
-            <i className="legend-done" aria-hidden="true" />
-            Complete
-          </span>
-          <span>
-            <i className="legend-failed" aria-hidden="true" />
-            Failed
-          </span>
-          <span>
-            <i className="legend-blocked" aria-hidden="true" />
-            Blocked
-          </span>
-          <span>
-            <i className="legend-lineage" aria-hidden="true" />
-            Linked to the selected step
-          </span>
-          <span className="legend-arrow">
-            <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true">
-              <path d="M1 5H20" />
-              <path d="M12.5 0.5L20 5L12.5 9.5" />
-            </svg>
-            Depends on the step it leaves
-          </span>
-        </div>
-        {/* Closed, the disclosure ends the key's line; open, it takes the
-          line below at full width. */}
-        <details className="plan-list">
-          <summary>Plan as a list</summary>
-          <ol>
-            {plan.steps.map((step, index) => {
-              const state = stateOf(step.id);
-              const after = dependents(step.id);
-              return (
-                <li key={step.id}>
-                  <strong>{step.title}</strong>
-                  <span>
-                    {stepStateWords(state, advancing)}. Route:{" "}
-                    {routeWords(routes[step.id])}.
-                  </span>
-                  <span>
-                    Depends on:{" "}
-                    {step.dependsOn.length
-                      ? step.dependsOn.map(titleOf).join(", ")
-                      : "nothing (entry point)"}
-                    . Unblocks:{" "}
-                    {after.length
-                      ? after.map((s) => s.title).join(", ")
-                      : "nothing (final step)"}
-                    .
-                  </span>
-                  <span className="sr-only">Step {index + 1} of 8.</span>
-                </li>
-              );
-            })}
-          </ol>
-        </details>
+    </div>
+  );
+}
+
+/**
+ * The map's key. AgentMonitor sets it in its own row of the instrument:
+ * under the map and the docked step details together, so the dock stays as
+ * tall as the map alone and is whole in a laptop's first screen; under the
+ * map itself when the details sit inline or in a sheet.
+ */
+export function MissionKey() {
+  return (
+    <div className="graph-foot">
+      <div className="graph-legend" aria-label="Map key">
+        <span>
+          <i className="legend-running" aria-hidden="true" />
+          Running
+        </span>
+        <span>
+          <i className="legend-done" aria-hidden="true" />
+          Complete
+        </span>
+        <span>
+          <i className="legend-failed" aria-hidden="true" />
+          Failed
+        </span>
+        <span>
+          <i className="legend-blocked" aria-hidden="true" />
+          Blocked
+        </span>
+        <span>
+          <i className="legend-lineage" aria-hidden="true" />
+          Linked to the selected step
+        </span>
+        <span className="legend-arrow">
+          <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true">
+            <path d="M1 5H20" />
+            <path d="M12.5 0.5L20 5L12.5 9.5" />
+          </svg>
+          Depends on the step it leaves
+        </span>
       </div>
     </div>
+  );
+}
+
+/**
+ * The plan as a list: the map's text equivalent, always on the page (never
+ * behind a disclosure), one item per step with its state, its route and
+ * both directions of its dependencies in words. AgentMonitor sets it after
+ * the run ledger, so the map, its dock and the ledger keep their places.
+ */
+export function PlanList({
+  plan,
+  run,
+  routes,
+  advancing,
+}: {
+  plan: TaskPlan;
+  run: StepRun[];
+  routes: Record<string, StepRoute>;
+  advancing: boolean;
+}) {
+  const headingId = useId();
+  const stateOf = (id: string) => run.find((r) => r.id === id)!;
+  const titleOf = (id: string) =>
+    plan.steps.find((s) => s.id === id)?.title ?? id;
+  const dependents = (id: string) =>
+    plan.steps.filter((s) => s.dependsOn.includes(id));
+  return (
+    <section className="plan-list" aria-labelledby={headingId}>
+      <h2 id={headingId} className="monitor-heading">
+        Plan as a list
+      </h2>
+      <ol>
+        {plan.steps.map((step, index) => {
+          const state = stateOf(step.id);
+          const after = dependents(step.id);
+          return (
+            <li key={step.id}>
+              <strong>{step.title}</strong>
+              <span>
+                {stepStateWords(state, advancing)}. Route:{" "}
+                {routeWords(routes[step.id])}.
+              </span>
+              <span>
+                Depends on:{" "}
+                {step.dependsOn.length
+                  ? step.dependsOn.map(titleOf).join(", ")
+                  : "nothing (entry point)"}
+                . Unblocks:{" "}
+                {after.length
+                  ? after.map((s) => s.title).join(", ")
+                  : "nothing (final step)"}
+                .
+              </span>
+              <span className="sr-only">Step {index + 1} of 8.</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

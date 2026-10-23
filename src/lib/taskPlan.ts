@@ -954,7 +954,9 @@ export function advanceRun(
   tick = started(current) ? runClock(current) + 1 : 0,
 ): StepRun[] {
   const next = current.map((s): StepRun => {
-    if (s.status !== "running") return { ...s };
+    // A step the tick does not touch keeps its object, so a view that
+    // memoises on it (the step details) does not re-render every tick.
+    if (s.status !== "running") return s;
     const ticks = s.ticks + 1;
     return ticks >= STEP_TICKS
       ? {

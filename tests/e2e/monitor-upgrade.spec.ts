@@ -3,13 +3,16 @@ import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import {
   amberScan,
+  chromeOnDataScan,
   contrastOf,
+  cursorShape,
   focusAudit,
   overlaps,
   reducedMotionPass,
   sampleFrames,
   targets,
   textFloor,
+  weightAudit,
 } from "./helpers/audit";
 
 // The Agent monitor, upgraded: every step routed by one declared evaluation
@@ -448,8 +451,9 @@ test("the plan draws once and never redraws when a step changes state", async ({
   expect(new Set(layouts).size, layouts.join(" → ")).toBe(1);
   expect(layouts[0]).toMatch(/^folded /);
   const first = await starts();
-  expect(first).toContain("mo-rise on mission-command reveal-in");
-  expect(first).toContain("mo-rise on mission-flight reveal-in");
+  // (Both blocks are bracketed cosmic panels: .cs-bracketed.)
+  expect(first).toContain("mo-rise on mission-command cs-bracketed reveal-in");
+  expect(first).toContain("mo-rise on mission-flight cs-bracketed reveal-in");
   // The plan arrives with them: its first shown frame is mid-arrival.
   expect(
     await page.evaluate(
@@ -747,8 +751,9 @@ test("the run ledger keeps failed attempts beside their retries", async ({
   // Released in the tick they began, the waits took no simulated time: they
   // leave the lanes and stay in the attempt log.
   await expect(page.locator(".run-ledger-bar.is-blocked")).toHaveCount(0);
-  // The same record as a table.
-  await page.locator(".run-ledger-log summary").click();
+  // The same record as a table, always on the page (no disclosure).
+  await expect(page.locator(".run-ledger-log details")).toHaveCount(0);
+  await expect(page.locator(".run-ledger-log table")).toBeVisible();
   await expect(
     page.locator('.run-ledger-log tbody tr[data-step="evidence"]'),
   ).toHaveCount(2);
@@ -1271,3 +1276,246 @@ test("lineage rings and edges meet the mark contrast floor in both themes", asyn
     expect(words.min, `waiting ${theme}`).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test("the current-step lamp steps only while a simulation the reader started plays", async ({
+  page,
+}) => {
+  await open(page);
+  await arrived(page);
+  // Every lamp animation that starts from now on, and every one running.
+  await page.evaluate(() => {
+    const w = window as unknown as { __lamp: string[] };
+    w.__lamp = [];
+    document.addEventListener(
+      "animationstart",
+      (event) => {
+        const target = event.target as Element;
+        if (target.closest?.(".mn-lamp, .dag-node-lamp"))
+          w.__lamp.push(event.animationName);
+      },
+      true,
+    );
+  });
+  const lampStarts = () =>
+    page.evaluate(() => (window as unknown as { __lamp: string[] }).__lamp);
+  const lampRunning = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll(".mn-lamp, .dag-node-lamp > i")]
+        .flatMap((el) => el.getAnimations())
+        .map((a) => ({
+          name: (a as CSSAnimation).animationName,
+          iterations: a.effect?.getTiming().iterations,
+        })),
+    );
+  // At rest the lamps are dark and still.
+  await expect(page.locator(".mn-lamp[data-lit]")).toHaveCount(0);
+  await expect(page.locator(".dag-node-lamp > i[data-on]")).toHaveCount(0);
+  expect(await lampRunning()).toEqual([]);
+  await page.waitForTimeout(1200);
+  expect(await lampStarts()).toEqual([]);
+  // Playing: every simulated tick ignites the phase lamp and the running
+  // step's newest cell once; each ignition is finite.
+  await page
+    .getByRole("button", { name: "Run simulation", exact: true })
+    .click();
+  await expect(page.locator(".mn-lamp[data-lit]")).toHaveCount(1);
+  // The phase lamp and the running step's newest cell carry the stepping
+  // mark only while the run advances.
+  await expect(page.locator(".mn-lamp[data-step]")).toHaveCount(1);
+  await expect(page.locator(".dag-node-lamp > i[data-step]")).not.toHaveCount(
+    0,
+    { timeout: 10_000 },
+  );
+  // (A busy machine paints few frames, so only a couple of the ticks'
+  // ignitions are asked for.)
+  await expect
+    .poll(async () => (await lampStarts()).length, { timeout: 15_000 })
+    .toBeGreaterThanOrEqual(2);
+  expect(new Set(await lampStarts())).toEqual(new Set(["mn-lamp-step"]));
+  for (const run of await lampRunning())
+    expect(run.iterations).not.toBe(Infinity);
+  await expect(page.locator(".dag-node-lamp > i[data-on]")).not.toHaveCount(0);
+  // Paused, the lamp holds still: its last ignition ends and none follows.
+  await page
+    .getByRole("button", { name: "Pause simulation", exact: true })
+    .click();
+  await expect(page.locator(".mn-lamp[data-lit]")).toHaveCount(0);
+  await expect(
+    page.locator(".mn-lamp[data-step], .dag-node-lamp > i[data-step]"),
+  ).toHaveCount(0);
+  await expect.poll(lampRunning).toEqual([]);
+  const paused = (await lampStarts()).length;
+  await page.waitForTimeout(2000);
+  expect((await lampStarts()).length).toBe(paused);
+  // The ticks already taken stay lit: a held state, not a motion.
+  await expect(page.locator(".dag-node-lamp > i[data-on]")).not.toHaveCount(0);
+  // Under reduced motion (the system setting and the switch) the lamp lights
+  // and steps its cells with the run, but never animates.
+  for (const how of ["media", "switch"] as const) {
+    await open(page, { still: how === "media" });
+    if (how === "switch")
+      await page.evaluate(() =>
+        document.documentElement.classList.add("motion-reduced"),
+      );
+    await page
+      .getByRole("button", { name: "Run simulation", exact: true })
+      .click();
+    await expect(page.locator(".dag-node-lamp > i[data-on]")).not.toHaveCount(
+      0,
+      { timeout: 10_000 },
+    );
+    expect(await lampRunning(), how).toEqual([]);
+    await page
+      .getByRole("button", { name: "Pause simulation", exact: true })
+      .click();
+  }
+});
+
+for (const width of [1440, 390])
+  test(`the cosmic skin keeps ember off states, shapes every cursor and sets mono in 400 and 700 at ${width}px`, async ({
+    page,
+  }) => {
+    await open(page, { width, still: true });
+    // A run with a failure: complete, failed and blocked states, a selected
+    // step and the primary command (Retry). Ticks move only when the test
+    // moves them.
+    await holdClock(page);
+    await page
+      .getByRole("button", { name: "Run simulation", exact: true })
+      .click();
+    await page.clock.runFor(100);
+    await page.clock.runFor(3100);
+    const evidence = page.locator('.dag-node[data-step="evidence"]');
+    await expect(evidence).toHaveClass(/running/);
+    // Selected on a laptop; on a phone a selection opens the step sheet,
+    // whose close waits on a timer the held clock would never run, so the
+    // failure goes to the first running step, which is this one.
+    if (width !== 390) await evidence.click();
+    await page.getByRole("button", { name: "Inject failure" }).click();
+    await expect(evidence).toHaveClass(/failed/);
+    await page.clock.resume();
+    const root = ".agent-monitor";
+    for (const name of ["Step", "Routing", "Evidence"]) {
+      if (width === 390)
+        await page.locator('.dag-node[data-step="evidence"]').click();
+      await tab(page, name).click();
+      const scope = width === 390 ? ".mission-detail-sheet" : root;
+      expect(await chromeOnDataScan(page, scope), `${width} ${name}`).toEqual(
+        [],
+      );
+      expect(await cursorShape(page, scope), `${width} ${name}`).toEqual([]);
+      expect(await weightAudit(page, scope), `${width} ${name}`).toEqual([]);
+      if (width === 390) await page.keyboard.press("Escape");
+    }
+    expect(await chromeOnDataScan(page, root)).toEqual([]);
+    expect(await cursorShape(page, root)).toEqual([]);
+    expect(await weightAudit(page, root)).toEqual([]);
+    // The selected step is the cursor by shape too: cream arms outside its
+    // corners, as well as its cream border.
+    const arms = await page
+      .locator(".dag-node.selected")
+      .evaluate(
+        (el) =>
+          (
+            getComputedStyle(el, "::after").backgroundImage.match(
+              /linear-gradient/g,
+            ) ?? []
+          ).length,
+      );
+    expect(arms).toBe(8);
+    // Frame heads are pseudo glyphs: the headings' names are their words.
+    await expect(
+      page.getByRole("heading", { name: "Dependency map", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Run ledger", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Attempt log", exact: true }),
+    ).toBeVisible();
+    // Count meters: ember LCDs only inside a single-series count, each with
+    // its words.
+    const meters = page.locator(
+      ".flight-footer [data-count][data-single-series]",
+    );
+    await expect(meters).toHaveCount(2);
+    await expect(meters.nth(0)).toContainText(/^\d of 8 complete$/);
+    await expect(meters.nth(1)).toContainText(/^\d of 8 steps priced$/);
+    // The setup and scenario sheets keep the same rules.
+    await page.getByRole("button", { name: "Reset" }).click();
+    for (const opener of ["Edit mission", "Scenario rates"]) {
+      await page.getByRole("button", { name: opener, exact: true }).click();
+      const dialog = page.locator("dialog[open]");
+      await expect(dialog).toHaveCount(1);
+      expect(await chromeOnDataScan(page, "dialog[open]"), opener).toEqual([]);
+      expect(await cursorShape(page, "dialog[open]"), opener).toEqual([]);
+      expect(await weightAudit(page, "dialog[open]"), opener).toEqual([]);
+      expect(await textFloor(page, "dialog[open]"), opener).toEqual([]);
+      await page.keyboard.press("Escape");
+      await expect(page.locator("dialog[open]")).toHaveCount(0);
+    }
+  });
+
+/** Ledger lanes whose step name is cut sideways, clamped, or taller than
+ *  its lane (where the next lane would cover its last line). */
+const cutLedgerNames = (page: Page) =>
+  page.locator(".run-ledger").evaluate((ledger) =>
+    [...ledger.querySelectorAll(".run-ledger-lane")].flatMap((lane) => {
+      const name = lane.querySelector<HTMLElement>(".run-ledger-name span")!;
+      const l = lane.getBoundingClientRect();
+      const n = name.getBoundingClientRect();
+      const cut =
+        name.scrollWidth > name.clientWidth + 1 ||
+        name.scrollHeight > name.clientHeight + 1 ||
+        n.top < l.top - 0.5 ||
+        n.bottom > l.bottom + 0.5;
+      return cut ? [name.textContent ?? ""] : [];
+    }),
+  );
+
+for (const width of [320, 390, 768, 1440])
+  test(`the run ledger keeps every step name whole beside its lane at ${width}px`, async ({
+    page,
+  }) => {
+    await open(page, { width, still: true });
+    // In Plex Mono every glyph is as wide as an "m": phones give the names
+    // two lines, wider screens one, and no name is cut or covered.
+    expect(await cutLedgerNames(page)).toEqual([]);
+    await holdClock(page);
+    await page
+      .getByRole("button", { name: "Run simulation", exact: true })
+      .click();
+    await page.clock.runFor(100);
+    await page.clock.runFor(6300);
+    await expect(page.locator(".run-ledger-bar.is-succeeded")).not.toHaveCount(
+      0,
+    );
+    expect(await cutLedgerNames(page)).toEqual([]);
+    expect(
+      await overlaps(page, ".run-ledger", {
+        marks:
+          ".run-ledger-cursor, .run-ledger-cap, .run-ledger-bracket, .run-ledger-bar",
+        texts:
+          ".run-ledger-attempt, .run-ledger-wait, .run-ledger-name, .run-ledger-head",
+      }),
+    ).toEqual([]);
+    await page
+      .getByRole("button", { name: "Pause simulation", exact: true })
+      .click();
+    await page.clock.resume();
+    // The research template has the longest short title ("Extract
+    // observations") and the longest word ("observations").
+    await page.getByRole("button", { name: "Reset" }).click();
+    await page
+      .getByRole("button", { name: "Edit mission", exact: true })
+      .click();
+    await page
+      .locator("#mission-goal")
+      .fill("Compare research evidence for reasoning.");
+    await page.getByLabel("Mission skill template").selectOption("research");
+    await page.getByRole("button", { name: "Generate plan" }).click();
+    await expect(page.locator(".run-ledger-name span")).toContainText([
+      "Extract observations",
+    ]);
+    expect(await cutLedgerNames(page)).toEqual([]);
+  });

@@ -1,4 +1,11 @@
-import { forwardRef, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  forwardRef,
+  memo,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowDown,
   ArrowDownRight,
@@ -179,7 +186,7 @@ function DecidingHead({
   );
 }
 
-export const MissionInspector = forwardRef<
+const MissionInspectorView = forwardRef<
   HTMLHeadingElement,
   {
     plan: TaskPlan;
@@ -853,3 +860,11 @@ export const MissionInspector = forwardRef<
     </div>
   );
 });
+
+/*
+ * Memoised: the simulation re-renders the monitor on every 900ms tick, and
+ * the step details (the largest tree on the page) change only when their
+ * own step, route, tab or lock does. AgentMonitor passes stable callbacks,
+ * and a tick keeps the object of every step it does not touch.
+ */
+export const MissionInspector = memo(MissionInspectorView);

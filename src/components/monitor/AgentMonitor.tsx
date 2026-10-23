@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import {
   ArrowDownToLine,
@@ -46,7 +53,8 @@ import type {
   StepRoute,
   Workload,
 } from "../../lib/taskPlan";
-import { MissionGraph } from "./MissionGraph";
+import { LcdMeter } from "../../cosmic";
+import { MissionGraph, MissionKey, PlanList } from "./MissionGraph";
 import { MissionInspector, formatScenarioCost } from "./MissionInspector";
 import type { InspectorTab } from "./MissionInspector";
 import { MissionSetup } from "./MissionSetup";
@@ -149,10 +157,14 @@ export default function AgentMonitor() {
   const unrouted = plan.steps.filter((s) => routes[s.id].state !== "routed");
   const toChoose = unrouted.filter((s) => routes[s.id].state === "choose");
   const completed = run.filter((s) => s.status === "succeeded").length;
+  const clock = runClock(run);
   const failed = run.find((s) => s.status === "failed");
   const active = run.filter((s) => s.status === "running");
   const started = run.some((s) => s.attempts > 0);
   const stepCost = (id: string) => routes[id].routed?.cost ?? null;
+  // Steps that carry a scenario cost: a count, so the footer can show it as
+  // an LCD meter beside the dollar words (a cost itself is never a meter).
+  const priced = plan.steps.filter((s) => stepCost(s.id) !== null).length;
   const totalCost = plan.steps.every((s) => stepCost(s.id) !== null)
     ? plan.steps.reduce((sum, s) => sum + stepCost(s.id)!, 0)
     : null;
@@ -166,16 +178,22 @@ export default function AgentMonitor() {
       : failed
         ? "Failure injected · paused"
         : advancing
-          ? `Simulating · tick ${runClock(run)}`
+          ? `Simulating · tick ${clock}`
           : playing
             ? "Paused out of view"
             : started
               ? "Paused"
               : "Ready to simulate";
-  const sourceModels = frontierModels.filter((m) =>
-    scoreObservations.some(
-      (o) => o.sourceId === sourceId && o.modelId === m.id,
-    ),
+  // Every model the report holds a cell for: worked out once per report,
+  // not on every simulated tick.
+  const sourceModels = useMemo(
+    () =>
+      frontierModels.filter((m) =>
+        scoreObservations.some(
+          (o) => o.sourceId === sourceId && o.modelId === m.id,
+        ),
+      ),
+    [sourceId],
   );
   const caveat =
     publisher && sourceModels.some((m) => m.provider === publisher)
@@ -256,13 +274,32 @@ export default function AgentMonitor() {
     }
   }, [follow, run, selected]);
 
-  const chooseStep = (id: string) => {
+  // Stable handlers, so the memoised step details skip the simulation's
+  // ticks that do not touch them.
+  const chooseStep = useCallback(
+    (id: string) => {
+      setFollow(false);
+      setSelected(id);
+      setCandidateId("");
+      setTab("step");
+      if (presentation === "sheet") setInspectorOpen(true);
+    },
+    [presentation],
+  );
+  const inspectCandidate = useCallback((id: string) => {
+    setCandidateId(id);
     setFollow(false);
-    setSelected(id);
-    setCandidateId("");
-    setTab("step");
-    if (presentation === "sheet") setInspectorOpen(true);
-  };
+    setTab("evidence");
+  }, []);
+  const stepId = step.id;
+  const chooseEvaluation = useCallback(
+    (benchmarkId: string) =>
+      setChoices((current) => ({
+        ...current,
+        [`${sourceId}|${stepId}`]: benchmarkId,
+      })),
+    [sourceId, stepId],
+  );
   const showDetails = () => {
     if (presentation === "sheet") {
       setInspectorOpen(true);
@@ -329,7 +366,7 @@ export default function AgentMonitor() {
           ),
           workload,
           scenarioRates: rates,
-          clock: runClock(run),
+          clock,
           run,
           assignments: plan.steps.map((s) => routeRecord(routes[s.id])),
         },
@@ -355,17 +392,8 @@ export default function AgentMonitor() {
       locked={started}
       onTab={setTab}
       onStep={chooseStep}
-      onCandidate={(id) => {
-        setCandidateId(id);
-        setFollow(false);
-        setTab("evidence");
-      }}
-      onChoose={(benchmarkId) =>
-        setChoices((current) => ({
-          ...current,
-          [`${sourceId}|${step.id}`]: benchmarkId,
-        }))
-      }
+      onCandidate={inspectCandidate}
+      onChoose={chooseEvaluation}
     />
   );
 
@@ -378,12 +406,12 @@ export default function AgentMonitor() {
       data-presentation={presentation}
     >
       <section
-        className="mission-command"
+        className="mission-command cs-bracketed"
         aria-label="Mission summary"
         data-goal={claim ? "claim" : "long"}
       >
         <div className="mission-command-top">
-          <span className="monitor-kicker">
+          <span className="monitor-kicker mn-frame">
             Mission · {SKILL_LABELS[plan.skill]}
           </span>
           <button
@@ -479,7 +507,7 @@ export default function AgentMonitor() {
       </section>
       <section
         ref={flightRef}
-        className="mission-flight"
+        className="mission-flight cs-bracketed"
         aria-label="Local mission simulation"
       >
         <div className="mission-run-controls">
@@ -533,6 +561,21 @@ export default function AgentMonitor() {
               <RotateCcw size={15} aria-hidden="true" /> Reset
             </button>
           </div>
+          {/* The run's phase sits with the transport it reports on. The
+              current-step lamp is lit while the run advances and re-keyed on
+              every simulated tick, so it steps (one finite ignition) only
+              while a simulation the reader started is playing; at rest it
+              holds still. */}
+          <span className={`mission-phase ${failed ? "is-failed" : ""}`}>
+            <i
+              aria-hidden="true"
+              className="mn-lamp"
+              key={advancing ? `tick-${clock}` : "rest"}
+              data-lit={advancing || undefined}
+              data-step={advancing || undefined}
+            />
+            {phase}
+          </span>
           <button type="button" className="mission-export" onClick={exportPlan}>
             <ArrowDownToLine size={15} aria-hidden="true" /> Export plan
           </button>
@@ -560,10 +603,6 @@ export default function AgentMonitor() {
               <h2 className="monitor-heading">Dependency map</h2>
               <span className="flight-count">8 steps</span>
               {caveat && <p className="mission-caveat">{caveat}</p>}
-              <span className={`mission-phase ${failed ? "is-failed" : ""}`}>
-                <i aria-hidden="true" />
-                {phase}
-              </span>
             </header>
             <MissionGraph
               plan={plan}
@@ -612,27 +651,41 @@ export default function AgentMonitor() {
               {inspector("inline")}
             </section>
           )}
+          <div className="mission-key">
+            <MissionKey />
+          </div>
           <RunLedger plan={plan} run={run} advancing={advancing} />
+          <PlanList
+            plan={plan}
+            run={run}
+            routes={routes}
+            advancing={advancing}
+          />
         </div>
         <footer className="flight-footer">
+          {/* Counts only (T-3): steps complete, and steps that carry a
+              scenario cost. The costs themselves stay words. */}
           <div className="mission-progress">
-            <strong>
-              {completed} of {plan.steps.length}
-            </strong>
-            <span>complete</span>
-            <div aria-hidden="true">
-              {run.map((state) => (
-                <i key={state.id} className={state.status} />
-              ))}
-            </div>
+            <LcdMeter
+              value={completed}
+              max={plan.steps.length}
+              words={`${completed} of ${plan.steps.length} complete`}
+            />
           </div>
-          <span>
-            Plan{" "}
-            <strong>
-              {workloadMissing(workload)
-                ? "Enter tokens"
-                : formatScenarioCost(totalCost)}
-            </strong>
+          <span className="mission-plan-cost">
+            <span>
+              Plan{" "}
+              <strong>
+                {workloadMissing(workload)
+                  ? "Enter tokens"
+                  : formatScenarioCost(totalCost)}
+              </strong>
+            </span>
+            <LcdMeter
+              value={priced}
+              max={plan.steps.length}
+              words={`${priced} of ${plan.steps.length} steps priced`}
+            />
           </span>
           <span>
             Simulated attempts{" "}

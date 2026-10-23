@@ -61,8 +61,9 @@ function tickWords(span: AttemptSpan) {
  * current place, broken wherever a mark or label sits on it so it never
  * covers one. Bars only move while the simulation advances, one tick unit
  * per 900ms tick, linearly; the axis is printed below as a dimension line
- * whose rule runs on to the panel's right edge. The attempt log is the
- * same record as a table.
+ * whose rule runs on to the panel's right edge. The lanes read as table
+ * rows (a step column and a tick column on row rules), and the attempt log
+ * under them is the same record as a real table, always rendered.
  */
 export function RunLedger({
   plan,
@@ -74,6 +75,7 @@ export function RunLedger({
   advancing: boolean;
 }) {
   const titleId = useId();
+  const logId = useId();
   const plot = useRef<HTMLDivElement>(null);
   const [plotWidth, setPlotWidth] = useState(0);
   useLayoutEffect(() => {
@@ -276,8 +278,12 @@ export function RunLedger({
           />
         </div>
       </div>
-      <details className="run-ledger-log">
-        <summary>Attempt log</summary>
+      {/* The timeline's table: always on the page, never behind a
+          disclosure, so every attempt and wait is readable as a row. */}
+      <div className="run-ledger-log" role="group" aria-labelledby={logId}>
+        <h3 id={logId} className="monitor-heading">
+          Attempt log
+        </h3>
         {log.length ? (
           <div className="run-ledger-table">
             <table>
@@ -307,7 +313,7 @@ export function RunLedger({
         ) : (
           <p className="monitor-fine">No attempts yet.</p>
         )}
-      </details>
+      </div>
     </section>
   );
 }

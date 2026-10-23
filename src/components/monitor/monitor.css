@@ -4,16 +4,27 @@
    claim and crosses the command plate's bottom seam (A9); the dependency
    map draws once per plan and then only changes colour; simulated time is
    one continuous structure, the run ledger, whose axis runs on to the
-   panel's edge (C4). Amber marks the selected step, the current tick and
-   the primary command, nothing else. Informative lines (edges, arrowheads,
-   lineage rings) are at least 3:1 against the map in both themes.
+   panel's edge (C4). The cream cursor (LOCK, docs/COSMIC.md) marks the
+   selected step, the current tick, the primary command and focus, always
+   with a shape as well; nothing else is cream. Informative lines (edges,
+   arrowheads, lineage rings) are the mark ink, at least 3:1 on the map.
+   Cosmic skin (SPEC §3 B8): mono throughout (cosmic/pages/monitor.css sets
+   the view's alias), square plates with corner brackets, ember only on
+   chrome (rules, brackets, kickers, frame heads, count meters), and states
+   as words plus a glyph in neutral inks, never ember (D-10).
    ========================================================================== */
 
-.agent-monitor {
-  /* Edge ink: 58% text over the ground in dark, muted in light (both ≥3:1
-     on the map ground). The lineage overlay is the strong text ink. */
-  --mn-edge: color-mix(in srgb, var(--text) 58%, var(--bg));
+.agent-monitor,
+.monitor-dialog {
+  /* Edge ink: the mark ink (3.7:1 or more on the map and every surface).
+     The lineage overlay is the strong text ink. */
+  --mn-edge: var(--line-mark);
   --mn-lineage: var(--text-strong);
+  /* A neutral hairline for separators inside data (route card, evidence
+     cells, cohort rows): ember never paints a data mark or a state. */
+  --mn-hair: rgba(243, 233, 220, 0.16);
+}
+.agent-monitor {
   --mn-dock: 316px;
   /* The goal sets its crossing from its own size (A9). */
   --mn-goal-size: var(--type-section);
@@ -25,9 +36,6 @@
   color: var(--text);
   font-size: 14px;
   padding-bottom: 10px;
-}
-[data-theme="light"] .agent-monitor {
-  --mn-edge: var(--muted);
 }
 .agent-monitor button,
 .agent-monitor input,
@@ -60,14 +68,34 @@
   display: none !important;
 }
 
-/* Kickers and section heads: sentence case, 12px, in the muted role. */
+/* Kickers and section heads: 12px labels, uppercase by CSS only (the
+   source text and accessible names stay sentence case). Section heads and
+   the mission kicker are chrome: ember type in a frame head,
+   "+--[ DEPENDENCY MAP ]", the brackets pseudo glyphs with empty
+   alternative text. A kicker inside data (the route card) stays muted:
+   ember never paints inside a state. */
 .monitor-kicker,
 .monitor-heading {
   display: block;
   margin: 0;
   color: var(--muted);
-  font: 600 12px/1.4 var(--sans);
-  letter-spacing: 0.01em;
+  font: 400 12px/1.4 var(--sans);
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
+}
+.monitor-heading,
+.monitor-kicker.mn-frame {
+  color: var(--ember-text);
+}
+.monitor-heading::before,
+.monitor-kicker.mn-frame::before {
+  content: "+--[ " / "";
+  white-space: pre;
+}
+.monitor-heading::after,
+.monitor-kicker.mn-frame::after {
+  content: " ]" / "";
+  white-space: pre;
 }
 .monitor-fine {
   font-size: 12px;
@@ -77,11 +105,16 @@
 }
 
 /* ---- Command plate: mission, report, lens; the goal as the claim ------ */
+/* Panels (§2.6.6): opaque surface between an upper and a lower rule, no
+   side borders, square, with corner brackets (.cs-bracketed in the markup;
+   only background-color is set here, so the bracket layers survive). */
 .mission-command {
   position: relative;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
+  border: 0;
+  border-top: 1px solid var(--rule-hi);
+  border-bottom: 1px solid var(--rule-lo);
+  border-radius: 0;
+  background-color: var(--surface);
   padding: 10px 16px 0;
 }
 .mission-command-top {
@@ -90,7 +123,11 @@
   align-items: center;
   gap: 6px 16px;
 }
+/* The kicker takes the line beside "Edit mission" and wraps inside it, so
+   the command never drops to a line of its own on a phone. */
 .mission-command-top .monitor-kicker {
+  flex: 1 1 0;
+  min-width: 0;
   margin-right: auto;
 }
 .mission-command-meta {
@@ -112,11 +149,19 @@
   color: var(--text);
   padding: 4px 0;
 }
+/* Commands are cosmic buttons: an ember hairline on a dark well, square,
+   uppercase 14px. */
+.mission-edit,
+.scenario-toggle {
+  text-transform: uppercase;
+  letter-spacing: var(--track-caps, 0.08em);
+}
 .mission-edit {
   flex-shrink: 0;
-  padding: 6px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 5px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 122, 26, 0.46);
+  border-radius: 0;
+  background: rgba(10, 5, 2, 0.68);
 }
 .mission-edit:hover,
 .scenario-toggle:hover,
@@ -124,7 +169,7 @@
   color: var(--text-strong);
 }
 .mission-edit:hover {
-  border-color: var(--line-mark);
+  border-color: var(--bracket-hot);
 }
 .mission-source {
   flex: 1 1 18rem;
@@ -136,13 +181,15 @@
   flex: none;
   color: var(--muted);
   font-size: 12px;
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
 }
 /* The report's name is evidence: it wraps (two lines at most on phones),
    never an ellipsis. */
 .mission-source strong {
   min-width: 0;
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 700;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -159,23 +206,26 @@
   display: flex;
   padding: 3px;
   gap: 3px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
+  border: 1px solid var(--rule-hi);
+  border-radius: 0;
   flex-shrink: 0;
 }
 .routing-modes button {
   border: 0;
-  border-radius: 4px;
+  border-radius: 0;
   min-height: 30px;
   padding: 4px 11px;
   color: var(--muted);
   background: transparent;
+  letter-spacing: var(--track-caps, 0.08em);
+  text-transform: uppercase;
 }
-/* A lens, not a place or a selection of evidence: the pressed mode is
-   neutral ink on a raised pill. */
-.routing-modes button[aria-pressed="true"] {
-  background: var(--surface-hover);
-  color: var(--text-strong);
+/* A segmented control (§2.6.8): the pressed segment is the cursor, a solid
+   cream fill with dark ink, so it reads by its fill in grayscale too. */
+.agent-monitor .routing-modes button[aria-pressed="true"] {
+  background: var(--lock);
+  color: var(--lock-ink);
+  font-weight: 700;
 }
 .rank-window {
   display: inline-flex;
@@ -188,14 +238,18 @@
 .rank-window span {
   margin-right: 4px;
 }
+.rank-window span {
+  text-transform: uppercase;
+  letter-spacing: var(--track-label, 0.06em);
+}
 .rank-window button {
   display: grid;
   place-items: center;
   width: 30px;
   height: 30px;
   padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 5px;
+  border: 1px solid var(--rule-hi);
+  border-radius: 0;
   background: transparent;
   color: var(--text);
 }
@@ -204,27 +258,28 @@
 }
 /* A9: a goal of 120 characters or fewer is the page's claim. Its last line
    crosses the plate's bottom seam: the baseline sits --cross-figure below
-   the rule (Inter at line-height 1.08 puts the baseline 0.175em above the
-   line box's foot), so the rule passes through the words. The flight panel
+   the rule (Plex Mono, ascent 1.025 and descent .275, at line-height 1.08
+   puts the baseline 0.165em above the line box's foot), so the rule passes
+   through the words. The flight panel
    below reserves the rest of the line plus 8px; nothing else is there. */
 .mission-goal {
   position: relative;
   margin: 12px 0 0;
   max-width: 62rem;
   color: var(--text-strong);
-  font: 620 var(--mn-goal-size) / 1.08 var(--sans);
-  letter-spacing: -0.025em;
+  font: 700 var(--mn-goal-size) / 1.08 var(--sans);
+  letter-spacing: var(--track-display, -0.02em);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .mission-command[data-goal="claim"] .mission-goal {
-  margin-bottom: calc(-1 * (var(--cross-figure) + 0.175em) - 0.5px);
+  margin-bottom: calc(-1 * (var(--cross-figure) + 0.165em) - 0.5px);
 }
 /* Where the claim crosses the seam the rule runs into the words and stops
    8px short of them, instead of striking them through: each line carries
    a 5px knockout in the plate's own colour, centred on the rule's height
-   (the baseline sits --cross-figure under the rule, and Inter's content
-   box ends 0.242em under the baseline). Only the rule is knocked out; the
+   (the baseline sits --cross-figure under the rule, and Plex Mono's content
+   box ends 0.275em under the baseline). Only the rule is knocked out; the
    words' lower part stands on the page itself, as the Model Card's name
    stands past its plate. On the line above, the knockout lies inside the
    plate, the plate's colour on the plate. */
@@ -232,7 +287,7 @@
   padding-inline: 8px;
   margin-inline: -8px;
   background: linear-gradient(var(--surface), var(--surface)) left 0 bottom
-    calc(var(--cross-figure) + 0.242em - 2.5px) / 100% 5px no-repeat;
+    calc(var(--cross-figure) + 0.275em - 2.5px) / 100% 5px no-repeat;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -246,16 +301,18 @@
 }
 .mission-command[data-goal="long"] .mission-goal {
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.55;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
 }
 
 /* ---- Flight panel: run controls, the instrument, the footer ----------- */
 .mission-flight {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
+  border: 0;
+  border-top: 1px solid var(--rule-hi);
+  border-bottom: 1px solid var(--rule-lo);
+  border-radius: 0;
+  background-color: var(--surface);
   min-width: 0;
   /* The ledger's axis rule runs to this edge; clip it here. */
   overflow: clip;
@@ -265,8 +322,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px 12px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--rule-lo);
 }
 .run-control-buttons {
   display: flex;
@@ -276,6 +333,7 @@
   min-width: 0;
 }
 .mission-run-controls button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -283,21 +341,26 @@
   background: transparent;
   color: var(--text);
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: 0;
   padding: 8px 10px;
   min-height: 38px;
   line-height: 1.2;
+  letter-spacing: var(--track-caps, 0.08em);
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .mission-run-controls button:hover:not(:disabled) {
   color: var(--text-strong);
-  background: var(--surface-hover);
+  border-color: var(--bracket-hot);
+  background: rgba(10, 5, 2, 0.68);
 }
-/* The primary command: the one amber control on the page, and only while
-   it is the action to take (Run, Resume or Pause; Retry while a failure
-   stands). A command that cannot run is neutral (.mission-run). */
+/* The primary command: the one cream (LOCK) control on the page, and only
+   while it is the action to take (Run, Resume or Pause; Retry while a
+   failure stands): a cream fill with dark ink, and the cursor's arms 4px
+   outside its corners. A command that cannot run is neutral (.mission-run). */
 .agent-monitor .mission-primary,
 .monitor-dialog .mission-primary {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -305,25 +368,39 @@
   border: 1px solid var(--accent-button);
   background: var(--accent-button);
   color: var(--on-accent);
-  font-weight: 600;
+  font-weight: 700;
   min-height: 40px;
-  border-radius: 5px;
+  border-radius: 0;
   padding: 9px 13px;
+  letter-spacing: var(--track-caps, 0.08em);
+  text-transform: uppercase;
 }
+/* The primary command's cursor arms share the selected plate's recipe
+   (the rule after .dag-node.selected). */
 .agent-monitor .mission-run-controls .mission-primary:hover:not(:disabled),
 .monitor-dialog .mission-primary:hover:not(:disabled) {
   background: var(--accent-dark);
   border-color: var(--accent-dark);
   color: var(--on-accent);
 }
+/* Follow execution, pressed: the cursor as a checked box, a cream edge
+   and a soft cream fill (a STATE, never colour alone: the 2px edge). */
 .mission-run-controls .follow-toggle[aria-pressed="true"] {
   color: var(--text-strong);
-  background: var(--surface-hover);
-  border-color: var(--line-mark);
+  background: var(--lock-soft);
+  border-color: var(--lock);
+  box-shadow: inset 2px 0 0 var(--lock);
 }
 .mission-run-controls .mission-run {
-  border-color: var(--line-strong);
-  font-weight: 600;
+  border-color: var(--rule-hi);
+  font-weight: 700;
+}
+.mission-run-controls .mission-run:disabled,
+.mission-run-controls button:disabled {
+  border-style: dashed;
+}
+.mission-run-controls button:disabled:not(.mission-run) {
+  border-color: transparent;
 }
 .mission-export {
   flex-shrink: 0;
@@ -338,7 +415,7 @@
   line-height: 1.55;
   color: var(--text);
   background: var(--surface-muted);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule-lo);
 }
 .mission-route-warning svg {
   flex-shrink: 0;
@@ -348,20 +425,32 @@
 
 /* The instrument: the map and the step details beside it (dock), below it
    (inline) or in a sheet; the run ledger under both, across the panel. */
+/* The map's key has its own row: under the map and the dock together when
+   docked, so the dock is exactly as tall as the map and fits a laptop's
+   first screen; right under the map otherwise. The plan as a list closes
+   the instrument under the ledger. */
 .mission-instrument {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "map" "ledger";
+  grid-template-areas: "map" "key" "ledger" "plan";
   min-width: 0;
 }
 .agent-monitor.is-dock .mission-instrument {
   grid-template-columns: minmax(0, 1fr) var(--mn-dock);
   grid-template-areas:
     "map dock"
-    "ledger ledger";
+    "key key"
+    "ledger ledger"
+    "plan plan";
 }
 .agent-monitor.is-inline .mission-instrument {
-  grid-template-areas: "map" "inspector" "ledger";
+  grid-template-areas: "map" "key" "inspector" "ledger" "plan";
+}
+.mission-key {
+  grid-area: key;
+  min-width: 0;
+  background: var(--bg);
+  border-top: 1px solid var(--rule-lo);
 }
 .mission-map-column {
   grid-area: map;
@@ -384,25 +473,63 @@
 }
 .mission-phase {
   display: inline-flex;
+  align-self: center;
   align-items: center;
   gap: 7px;
   margin-left: auto;
+  padding-right: 4px;
+  white-space: nowrap;
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
   color: var(--text);
   font-size: 12px;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
-.mission-phase > i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--muted);
+/* The current-step lamp: a square, unlit at rest (a hollow cell), lit
+   white-hot while the run advances. AgentMonitor re-keys it on every
+   simulated tick, so each tick plays one finite ignition (mn-lamp-step);
+   nothing here repeats on its own (D-4). */
+.mission-phase > .mn-lamp {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--muted);
+  background: transparent;
+}
+.mission-phase > .mn-lamp[data-lit] {
+  border-color: var(--hot);
+  background: var(--hot);
+  box-shadow: 0 0 6px rgba(255, 246, 232, 0.55);
 }
 .mission-phase.is-failed {
   color: var(--negative);
 }
-.mission-phase.is-failed > i {
-  background: var(--negative);
+.mission-phase.is-failed > .mn-lamp {
+  border-color: var(--negative);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--negative) 0 1px,
+    transparent 1px 3px
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-reduced) .mn-lamp[data-step],
+  :root:not(.motion-reduced) .dag-node-lamp > i[data-step] {
+    animation: mn-lamp-step var(--cs-lock-flash, 420ms) steps(4, end);
+  }
+}
+/* One ignition per tick: off, a white-hot flash, settling to lit. Opacity
+   and glow only, in the hot ink: a step's state is never ember. */
+@keyframes mn-lamp-step {
+  0% {
+    opacity: 0.2;
+    box-shadow: none;
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 10px 2px rgba(255, 246, 232, 0.75);
+  }
 }
 /* MO-2: one caveat for a publisher's own comparison, in the map's head
    line (it wraps under the title when the line is short). */
@@ -422,9 +549,10 @@
 .mission-dag {
   position: relative;
   width: 100%;
-  /* The dot grid is ground: faint, and never a mark's colour. */
+  /* The dot grid is ground: faint ember grille points, decoration well
+     under the mark ink, and never a mark's colour. */
   background-image: radial-gradient(
-    color-mix(in srgb, var(--muted) 24%, transparent) 0.7px,
+    rgba(255, 138, 34, 0.2) 0.7px,
     transparent 0.8px
   );
   background-size: 22px 22px;
@@ -496,27 +624,34 @@
   }
 }
 
-/* Nodes: colour roles. Queued a hairline; running the strong text ink;
-   complete a positive hairline and check; failed the negative ink; blocked
-   dashed negative. The selected step's 2px amber border and number are the
-   only amber in the map. A node's lines stack from its top, like the
-   Model Card's plates: a node shorter than its row's tallest keeps its
-   spare room at the foot, never as a gap between its state and route. */
+/* Nodes are bracketed plates (.cs-bracketed in the markup): square, on the
+   plate surface, the cosmic corner arms at rest that heat on hover. State
+   roles stay neutral and carry a shape: queued a faint hairline; running
+   the strong text ink; complete the white-hot hairline and check; failed
+   the negative ink with a hatched lamp; blocked dashed. The selected
+   step's 2px cream border, its cream arms outside the corners and its
+   number are the only cream in the map. A node's lines stack from its
+   top, like the Model Card's plates: a node shorter than its row's tallest
+   keeps its spare room at the foot, never as a gap between its state and
+   route. */
 .dag-node {
   position: absolute;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 4px;
-  padding: 9px 10px 10px;
+  gap: 3px;
+  padding: 8px 10px 9px;
   text-align: left;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--surface-strong);
+  border: 1px solid rgba(243, 233, 220, 0.22);
+  border-radius: 0;
+  background-color: var(--plate);
   color: var(--text);
   font-size: 14px;
-  overflow: hidden;
+  /* Content is clipped to the plate, but the selection's arms stand 5px
+     outside its corners. */
+  overflow: clip;
+  overflow-clip-margin: 6px;
   /* A state change crossfades its colours. The focus ring and the
      selection's inner ring (box-shadow) are never eased: they move at once,
      so no amber lingers on a step that is no longer focused or selected. */
@@ -524,8 +659,16 @@
     border-color var(--motion-disclose) var(--ease-standard),
     background-color var(--motion-disclose) var(--ease-standard);
 }
+/* .cs-bracketed (primitives.css, which loads after this sheet) sets its own
+   transition for the arms' heat; keep the state crossfade beside it. */
+.mission-dag .dag-node.cs-bracketed {
+  transition:
+    border-color var(--motion-disclose) var(--ease-standard),
+    background-color var(--motion-disclose) var(--ease-standard),
+    --bracket-c 150ms linear;
+}
 .dag-node.queued {
-  border-color: var(--line);
+  border-color: rgba(243, 233, 220, 0.16);
 }
 .dag-node:hover {
   border-color: var(--line-mark);
@@ -542,12 +685,33 @@
 .dag-node.blocked {
   border-style: dashed;
   border-color: var(--negative);
-  background: var(--surface-muted);
+  background-color: var(--surface-muted);
 }
 .dag-node.selected {
   border-style: solid;
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
+}
+/* The cursor's arms (LOCK): 2px cream brackets 5px outside the selected
+   plate's corners (and the primary command's), so the cursor reads by shape
+   as well as colour. */
+.dag-node.selected::after,
+.agent-monitor .mission-primary::before,
+.monitor-dialog .mission-primary::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--lock), var(--lock)) left top / 10px 2px,
+    linear-gradient(var(--lock), var(--lock)) left top / 2px 10px,
+    linear-gradient(var(--lock), var(--lock)) right top / 10px 2px,
+    linear-gradient(var(--lock), var(--lock)) right top / 2px 10px,
+    linear-gradient(var(--lock), var(--lock)) left bottom / 10px 2px,
+    linear-gradient(var(--lock), var(--lock)) left bottom / 2px 10px,
+    linear-gradient(var(--lock), var(--lock)) right bottom / 10px 2px,
+    linear-gradient(var(--lock), var(--lock)) right bottom / 2px 10px;
+  background-repeat: no-repeat;
 }
 /* Linked steps get a hairline ring in the mark ink (≥3:1 on the map),
    drawn in the map's SVG layer just outside the node. */
@@ -561,7 +725,7 @@
 .dag-node-head {
   display: flex;
   align-items: baseline;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
 }
 .dag-node-number {
@@ -569,8 +733,53 @@
   min-width: 0.9em;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+/* The state lamp (MissionGraph StepLamp): three cells, one per simulated
+   tick, set into the plate's top edge at its right like an LED on a panel
+   (a plate-coloured well knocks the border out behind it), so it takes no
+   line of its own. Unlit cells are hollow; lit cells are white-hot. A
+   failed step's lamp is hatched, a blocked one dashed: shapes, so the lamp
+   never relies on colour. */
+.dag-node-lamp {
+  position: absolute;
+  top: -5px;
+  right: 18px;
+  display: inline-flex;
+  gap: 2px;
+  padding: 0 3px;
+  background: var(--plate);
+}
+.dag-node.blocked .dag-node-lamp {
+  background: var(--surface-muted);
+}
+.dag-node-lamp > i {
+  width: 5px;
+  height: 8px;
+  border: 1px solid rgba(243, 233, 220, 0.42);
+}
+.dag-node-lamp > i[data-on] {
+  border-color: var(--hot);
+  background: var(--hot);
+}
+/* The running step's newest cell is its head: held lit with a steady glow
+   (no animation), so the hot step reads at a glance between ignitions and
+   while the run is paused. */
+.dag-node-lamp > i[data-head] {
+  box-shadow: 0 0 5px 1px rgba(255, 246, 232, 0.7);
+}
+.dag-node.failed .dag-node-lamp > i {
+  border-color: var(--negative);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--negative) 0 1px,
+    transparent 1px 3px
+  );
+}
+.dag-node.blocked .dag-node-lamp > i {
+  border-style: dashed;
+  border-color: var(--negative);
 }
 .dag-node.selected .dag-node-number {
   color: var(--accent);
@@ -583,11 +792,35 @@
   color: var(--muted);
   font-size: 12px;
   line-height: 1.25;
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 .dag-node-state svg {
   flex-shrink: 0;
   position: static !important;
+}
+.dag-node-state-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+/* On a plate too narrow for a running step's words on one line, the state
+   keeps two lines in every state (see STATE_ROOM in MissionGraph). A
+   one-line state sits on the lower line, against its route, so the spare
+   line is air under the title, never a gap between state and route. */
+.dag-node[data-tight-state] .dag-node-state {
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  min-height: calc(2 * 1.25em);
+}
+.dag-node[data-tight-state] .dag-node-state-line {
+  align-items: flex-start;
+}
+.dag-node[data-tight-state] .dag-node-state svg {
+  margin-top: 1.5px;
 }
 .dag-node.running .dag-node-state {
   color: var(--text);
@@ -598,13 +831,16 @@
 .dag-node:is(.failed, .blocked) .dag-node-state {
   color: var(--negative);
 }
+/* A step's title is a short name: 13px Plex Mono 700, drawn a touch tight
+   (the display tracking), so a two-word title stays on one line of a
+   half-width plate. */
 .dag-node-title {
   min-width: 0;
   color: var(--text-strong);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: -0.012em;
+  font-weight: 700;
+  letter-spacing: var(--track-display, -0.02em);
 }
 .dag-node-route {
   display: flex;
@@ -740,8 +976,6 @@
 }
 
 /* ---- Legend and the plan as a list ------------------------------------- */
-/* The key and "Plan as a list" share one line under the map; the list,
-   opened, takes the line below at full width. */
 .graph-foot {
   display: flex;
   flex-wrap: wrap;
@@ -769,7 +1003,7 @@
   width: 12px;
   height: 9px;
   border: 1.5px solid var(--line-mark);
-  border-radius: 2px;
+  border-radius: 0;
 }
 .graph-legend .legend-running {
   border-color: var(--text-strong);
@@ -789,7 +1023,7 @@
   height: 0;
   border: 0;
   border-top: 2.2px solid var(--mn-lineage);
-  border-radius: 1px;
+  border-radius: 0;
 }
 .graph-legend .legend-arrow svg path {
   fill: none;
@@ -798,18 +1032,21 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* The plan as a list: the map's text equivalent, always on the page, under
+   the ledger. Steps sit in as many columns as 18rem allows, each a row on a
+   low rule like the attempt log's. */
 .plan-list {
-  flex: none;
-  margin: 0;
+  grid-area: plan;
+  min-width: 0;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--rule-lo);
+  background: var(--surface);
   font-size: 12px;
   line-height: 1.5;
 }
-.plan-list[open] {
-  flex-basis: 100%;
-  border-top: 1px solid var(--line);
+.plan-list > .monitor-heading {
+  margin-bottom: 6px;
 }
-.plan-list summary,
-.run-ledger-log summary,
 .routing-method summary,
 .evidence-cell summary {
   display: flex;
@@ -821,18 +1058,37 @@
   font-size: 12px;
 }
 .plan-list ol {
-  margin: 4px 0 6px;
-  padding-left: 20px;
   display: grid;
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0 24px;
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: plan;
+}
+.plan-list li {
+  counter-increment: plan;
+  padding: 6px 0 6px 22px;
+  border-bottom: 1px solid var(--rule-lo);
+  text-indent: -22px;
+}
+.plan-list li::before {
+  content: counter(plan);
+  display: inline-block;
+  width: 22px;
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-indent: 0;
 }
 .plan-list li > span {
   display: block;
   color: var(--muted);
+  text-indent: 0;
 }
 .plan-list li strong {
   color: var(--text-strong);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* The selected step, and where its details are (inline or sheet). */
@@ -846,7 +1102,7 @@
   padding: 11px 16px;
   min-height: 44px;
   border: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule-lo);
   text-align: left;
 }
 .open-step-sheet > span {
@@ -859,11 +1115,13 @@
   gap: 5px;
   color: var(--text-strong);
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 700;
+  letter-spacing: var(--track-caps, 0.08em);
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .open-step-sheet strong {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-strong);
 }
 
@@ -872,7 +1130,7 @@
   grid-area: dock;
   min-width: 0;
   min-height: 0;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--rule-lo);
   background: var(--surface);
   /* The dock is exactly as tall as the map beside it; its views scroll. */
   contain: size;
@@ -880,7 +1138,7 @@
 .mission-inspector-inline {
   grid-area: inspector;
   min-width: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule-lo);
   background: var(--surface);
 }
 .mission-inspector {
@@ -903,14 +1161,16 @@
   gap: 10px;
   color: var(--muted);
   font-size: 12px;
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 .mission-inspector-heading h3 {
   color: var(--text-strong);
   font-size: 18px;
   line-height: 1.25;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  letter-spacing: 0;
+  font-weight: 700;
   margin: 0;
 }
 .step-status {
@@ -924,10 +1184,11 @@
   display: flex;
   padding: 0 10px;
   gap: 3px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule-lo);
   flex-shrink: 0;
 }
 .inspector-tabs button {
+  position: relative;
   flex: 1;
   display: flex;
   align-items: center;
@@ -939,10 +1200,28 @@
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--muted);
+  letter-spacing: var(--track-caps, 0.08em);
+  text-transform: uppercase;
 }
+/* The open view (§2.6.8): strong text over a dashed 2px cream underline,
+   the cursor's tab shape, drawn on the tab itself. */
 .inspector-tabs button[aria-selected="true"] {
   color: var(--text-strong);
-  border-bottom-color: var(--text-strong);
+  border-bottom-color: transparent;
+}
+.agent-monitor .inspector-tabs button[aria-selected="true"]::after,
+.monitor-dialog .inspector-tabs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: -1px;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lock) 0 5px,
+    transparent 5px 11px
+  );
 }
 .inspector-panel {
   flex: 1;
@@ -1002,7 +1281,9 @@
   margin: 0;
   padding: 4px 16px;
   border: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule-lo);
+  letter-spacing: var(--track-caps, 0.08em);
+  text-transform: uppercase;
   background: var(--surface);
   color: var(--text);
   font-size: 12px;
@@ -1034,19 +1315,28 @@
   color: var(--muted);
   margin: 0 0 14px;
 }
+/* The step's own task description is prose of more than one sentence:
+   Inter (D-3, .cs-prose). */
+.agent-monitor .step-task,
+.monitor-dialog .step-task {
+  font-family: var(--font-prose);
+  font-size: 14px;
+}
 .step-contract {
   margin: 0;
 }
 .step-contract > div {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule-lo);
   padding: 10px 0;
 }
 .step-contract dt,
 .evidence-cell dt {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.5;
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
 }
 .step-contract dd {
   margin: 4px 0 0;
@@ -1073,9 +1363,11 @@
 }
 
 /* The route card: one model, one rank, one evaluation, one report. */
+/* The route card is data ([data-state]): a neutral hairline and a sunken
+   well, never ember. */
 .step-route-card {
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid var(--mn-hair);
+  border-radius: 0;
   background: var(--surface-muted);
   padding: 12px;
   margin-top: 6px;
@@ -1089,7 +1381,7 @@
 .step-route-model strong {
   color: var(--text-strong);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
 }
 .step-route-rank {
@@ -1112,8 +1404,8 @@
 .step-route-figure {
   color: var(--text-strong);
   font-size: 20px;
-  font-weight: 620;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 .step-route-value [data-verbatim] {
@@ -1141,14 +1433,14 @@
   border: 0;
   background: transparent;
   color: var(--text-strong);
-  font-weight: 560;
+  font-weight: 700;
 }
 .routing-state {
   display: block;
   margin-bottom: 4px;
   color: var(--text);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: 0.04em;
 }
 .routing-choice p {
@@ -1171,9 +1463,11 @@
 .step-domain-tags span {
   font-size: 12px;
   color: var(--text);
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  border: 1px solid var(--rule-hi);
+  border-radius: 0;
   padding: 2px 6px;
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
 }
 
 /* Routing: the deciding evaluation named once, its cohort, the rows. */
@@ -1194,9 +1488,9 @@
   margin: 6px 0 0;
   color: var(--text-strong);
   font-size: 18px;
-  font-weight: 620;
+  font-weight: 700;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .routing-scope,
 .routing-rationale {
@@ -1215,7 +1509,7 @@
   line-height: 1.6;
 }
 .routing-method {
-  border-block: 1px solid var(--line);
+  border-block: 1px solid var(--rule-lo);
   margin: 0 0 12px;
   font-size: 12px;
   color: var(--muted);
@@ -1254,7 +1548,7 @@
   margin: 0 0 10px;
 }
 .inspector-section-meta strong {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text);
 }
 .inspector-section-meta a {
@@ -1281,10 +1575,10 @@
   width: 100%;
   text-align: left;
   padding: 9px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--mn-hair);
   background: var(--surface-muted);
   color: var(--text);
-  border-radius: 5px;
+  border-radius: 0;
   min-width: 0;
   transition: border-color var(--motion-ack) var(--ease-standard);
 }
@@ -1307,7 +1601,7 @@
   min-width: 1.75em;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -1317,14 +1611,14 @@
   color: var(--text-strong);
   font-size: 14px;
   line-height: 1.3;
-  font-weight: 560;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 .candidate-value {
   flex: none;
   color: var(--text-strong);
   font-size: 14px;
-  font-weight: 620;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .candidate-row-footer {
@@ -1339,7 +1633,7 @@
 }
 .candidate-row[data-standing="routed"] .candidate-standing {
   color: var(--text-strong);
-  font-weight: 600;
+  font-weight: 700;
 }
 .candidate-chips {
   display: flex;
@@ -1357,7 +1651,7 @@
   align-items: center;
   margin-bottom: 8px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .evidence-model .mc-link {
   color: var(--text-strong);
@@ -1365,14 +1659,14 @@
 .evidence-cell {
   --ev-hang-width: 64px;
   position: relative;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--mn-hair);
   padding: 12px 0 10px 64px;
 }
 .evidence-cell h4 {
   margin: 0 0 6px;
   color: var(--text-strong);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.4;
 }
 .evidence-deciding {
@@ -1380,9 +1674,11 @@
   margin: 0 0 6px;
   padding: 1px 7px;
   border: 1px solid var(--line-mark);
-  border-radius: 999px;
+  border-radius: 0;
   color: var(--text);
   font-size: 12px;
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
 }
 .evidence-cell-value {
   display: flex;
@@ -1394,8 +1690,8 @@
   color: var(--text-strong);
   font-size: 20px;
   line-height: 1.25;
-  font-weight: 620;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 .evidence-missing {
@@ -1439,7 +1735,11 @@
 
 /* ---- Run ledger (C4): simulated time under the map --------------------- */
 .run-ledger {
-  --ledger-name: 11rem;
+  /* The step column holds the longest short title ("Extract
+     observations", 20 glyphs of 12px Plex Mono, about 142px) on one line
+     with its number, gap and padding: in mono every glyph is 7.2px, so
+     the column is sized in px from the glyph count, not in rem. */
+  --ledger-name: 184px;
   --ledger-lane: 22px;
   /* How far the axis rule runs past the plot: the ledger's own right
      padding, under the step details' column, to the panel's edge (C4). */
@@ -1447,7 +1747,7 @@
   grid-area: ledger;
   min-width: 0;
   padding: 14px 16px 12px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule-hi);
   background: var(--surface);
 }
 .run-ledger-head {
@@ -1461,6 +1761,8 @@
   margin: 0;
   color: var(--text);
   font-size: 12px;
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
 .run-ledger-body {
@@ -1473,18 +1775,26 @@
   padding: 0;
   list-style: none;
 }
+/* The lanes read as a table's rows: a sunken step column and a tick
+   column, each lane on a low rule (the rule sits on the lane's foot, clear
+   of its 5-17px mark band). */
 .run-ledger-lane {
   display: grid;
   grid-template-columns: var(--ledger-name) minmax(0, 1fr);
   align-items: center;
   height: var(--ledger-lane);
+  background: linear-gradient(var(--rule-lo), var(--rule-lo)) 0 100% / 100% 1px
+    no-repeat;
 }
 .run-ledger-name {
   display: flex;
-  align-items: baseline;
+  align-self: stretch;
+  align-items: center;
   gap: 6px;
   min-width: 0;
-  padding-right: 10px;
+  margin-right: 8px;
+  padding: 0 4px 0 2px;
+  background: var(--surface-sunken);
   color: var(--text);
   font-size: 12px;
   line-height: 1.2;
@@ -1494,14 +1804,17 @@
   flex: none;
   min-width: 1.2em;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .run-ledger-name span {
   min-width: 0;
   overflow: hidden;
-  text-overflow: clip;
+  /* Every preset title fits its column (monitor-upgrade checks each width
+     and both templates); an ellipsis only guards a title that does not,
+     so a cut would show rather than read as a whole word. */
+  text-overflow: ellipsis;
 }
 .run-ledger-track {
   position: relative;
@@ -1514,16 +1827,22 @@
   left: calc(var(--from) * 1%);
   width: max(2px, calc((var(--to) - var(--from)) * 1%));
   height: 8px;
-  border-radius: 1px;
+  border-radius: 0;
   background: var(--muted);
 }
 .run-ledger-bar.is-running {
   background: var(--text);
 }
 /* A failed attempt is the failure's own colour, so even one that failed in
-   the tick it began (2px wide) reads beside its retry. */
+   the tick it began (2px wide) reads beside its retry; from 6px it is also
+   hatched, a shape that tells it from a running bar without colour. */
 .run-ledger-bar.is-failed {
-  background: var(--negative);
+  background-color: var(--negative);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 3px,
+    var(--surface) 3px 4px
+  );
 }
 /* A wait behind a failed step: dashed and hollow. An open wait runs only as
    far as simulated time has (the clock stands still while a failure
@@ -1539,6 +1858,7 @@
   height: 12px;
   border-inline: 0;
   border-radius: 0;
+  background: transparent;
 }
 .run-ledger-bracket {
   position: absolute;
@@ -1662,12 +1982,21 @@
 .run-ledger .ev-head-words {
   color: var(--muted);
   font-family: var(--sans);
-  font-weight: 500;
+  font-weight: 400;
   text-align: start;
 }
+.run-ledger .ev-head-tick {
+  font-family: var(--sans);
+  font-weight: 400;
+}
+/* The attempt log: always on the page, a table under its own head. */
 .run-ledger-log {
-  margin-top: 8px;
-  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule-lo);
+}
+.run-ledger-log > .monitor-heading {
+  margin-bottom: 8px;
 }
 /* The log is never a scroller: four columns whose words wrap, so its
    narrowest form (320px) still fits the panel whole. */
@@ -1681,7 +2010,7 @@
   padding: 6px 10px 6px 0;
   vertical-align: top;
   overflow-wrap: break-word;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule-lo);
   text-align: left;
   font-weight: 400;
   color: var(--text);
@@ -1692,9 +2021,18 @@
 .run-ledger-log :is(th, td):last-child {
   padding-right: 0;
 }
+/* The head band (§2.6.10): sunken, ember labels in caps on a high rule. */
 .run-ledger-log thead th {
-  color: var(--muted);
-  font-weight: 600;
+  padding-left: 6px;
+  background: var(--surface-sunken);
+  border-bottom-color: var(--rule-hi);
+  color: var(--ember-text);
+  font-weight: 400;
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
+}
+.run-ledger-log tbody th {
+  padding-left: 6px;
 }
 .run-ledger-log tbody th {
   color: var(--text-strong);
@@ -1707,7 +2045,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule-lo);
   padding: 11px 16px;
   font-size: 12px;
   line-height: 1.4;
@@ -1715,7 +2053,7 @@
   min-height: 44px;
 }
 .flight-footer strong {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-strong);
   margin-left: 4px;
   font-variant-numeric: tabular-nums;
@@ -1724,39 +2062,28 @@
   font-size: 12px;
   margin-left: 6px;
 }
-.mission-progress {
+/* Count meters (<LcdMeter>, counts only): an ember LCD bar of whole 4px
+   cells with its words beside it. Steps complete, and steps that carry a
+   scenario cost; the dollar figures stay words. */
+.mission-progress,
+.mission-plan-cost {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 6px 12px;
 }
-.mission-progress > div {
-  display: flex;
-  gap: 3px;
-  margin-left: 6px;
+.flight-footer .cs-lcd-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
-.mission-progress i {
-  display: block;
-  width: 7px;
-  height: 12px;
-  border: 1px solid var(--line-mark);
-  border-radius: 1px;
-  transition:
-    background-color var(--motion-ack) var(--ease-standard),
-    border-color var(--motion-ack) var(--ease-standard);
-}
-.mission-progress i.running {
-  background: var(--text);
-  border-color: var(--text);
-}
-.mission-progress i.succeeded {
-  background: var(--positive);
-  border-color: var(--positive);
-}
-.mission-progress i:is(.failed, .blocked) {
-  border-color: var(--negative);
-}
-.mission-progress i.failed {
-  background: var(--negative);
+.flight-footer .cs-lcd {
+  width: 96px;
+  flex: none;
 }
 .mission-status-line {
   display: flex;
@@ -1770,7 +2097,9 @@
 }
 .mission-simulation-label {
   color: var(--text);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
   white-space: nowrap;
 }
 .mission-status-line p {
@@ -1786,20 +2115,22 @@
 }
 
 /* ---- Dialogs: setup, rates, and the phone step sheet --------------------- */
+/* Dialogs: a square raised sheet between ember rules, on the warm scrim. */
 .monitor-dialog {
-  background: var(--surface);
+  background: var(--surface-raised);
   color: var(--text);
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border: 1px solid var(--rule-hi);
+  border-radius: 0;
   width: min(680px, calc(100vw - 32px));
   max-width: none;
   max-height: calc(100dvh - 40px);
   padding: 0;
-  box-shadow: 0 24px 100px #0006;
+  box-shadow: 0 24px 100px rgba(0, 0, 0, 0.6);
   overflow: hidden;
+  font-family: var(--font-mono);
 }
 .monitor-dialog::backdrop {
-  background: #030608b5;
+  background: var(--scrim);
 }
 .monitor-dialog[open] {
   display: flex;
@@ -1821,14 +2152,14 @@
   justify-content: space-between;
   gap: 20px;
   padding: 16px 20px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule-lo);
   flex-shrink: 0;
 }
 .monitor-dialog-header h2 {
   font-size: 22px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
-  letter-spacing: -0.025em;
+  letter-spacing: 0;
   margin: 0;
   color: var(--text-strong);
 }
@@ -1838,8 +2169,8 @@
   min-width: 36px;
   min-height: 36px;
   padding: 5px;
-  border: 1px solid var(--line-strong);
-  border-radius: 5px;
+  border: 1px solid var(--rule-hi);
+  border-radius: 0;
   background: transparent;
   color: var(--text);
 }
@@ -1859,6 +2190,7 @@
   gap: 6px;
   font-size: 12px;
   color: var(--text);
+  letter-spacing: var(--track-label, 0.06em);
 }
 .workload-field {
   display: grid;
@@ -1880,9 +2212,12 @@
   background: var(--surface-muted);
   /* A form control's boundary is informative: the mark ink (≥3:1). */
   border: 1px solid var(--line-mark);
-  border-radius: 5px;
+  border-radius: 0;
   color: var(--text);
+  caret-color: var(--lock);
   font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .agent-monitor textarea {
   resize: vertical;
@@ -1907,19 +2242,25 @@
   color: var(--text);
   padding: 0;
   margin-right: 10px;
+  letter-spacing: var(--track-label, 0.06em);
+  text-transform: uppercase;
 }
 .setup-routing-mode button {
   background: var(--surface-muted);
   color: var(--muted);
   border: 1px solid var(--line-mark);
-  border-radius: 5px;
+  border-radius: 0;
   min-height: 38px;
   padding: 8px 14px;
+  letter-spacing: var(--track-caps, 0.08em);
+  text-transform: uppercase;
 }
-.setup-routing-mode button[aria-pressed="true"] {
-  background: var(--surface-hover);
-  color: var(--text-strong);
-  border-color: var(--text-strong);
+/* The pressed lens is the cursor: a cream fill with dark ink. */
+.monitor-dialog .setup-routing-mode button[aria-pressed="true"] {
+  background: var(--lock);
+  color: var(--lock-ink);
+  border-color: var(--lock);
+  font-weight: 700;
 }
 .mission-composer > .mission-primary {
   justify-self: start;
@@ -1959,7 +2300,7 @@
   background: var(--surface-muted);
   border-left: 2px solid var(--line-mark);
   padding: 10px 12px;
-  border-radius: 4px;
+  border-radius: 0;
   font-size: 12px;
   line-height: 1.6;
   margin: 16px 0 0;
@@ -1979,42 +2320,18 @@
   padding: 16px 18px 22px;
 }
 
-/* Capability / Value and the setup's routing lens: one pill slides to the
-   chosen mode (useSlidingIndicator), in neutral ink. */
-.routing-modes.has-sliding-indicator::after {
-  border-radius: 4px;
-  background: var(--surface-hover);
-}
-.setup-routing-options.has-sliding-indicator::after {
-  border-radius: 5px;
-  background: var(--surface-hover);
-  box-shadow: inset 0 0 0 1px var(--text-strong);
-}
-.routing-modes.has-sliding-indicator:is(
-    [data-indicator="placed"],
-    [data-indicator="ready"]
-  )
-  button[aria-pressed="true"],
-.setup-routing-options.has-sliding-indicator:is(
-    [data-indicator="placed"],
-    [data-indicator="ready"]
-  )
-  button[aria-pressed="true"] {
-  background: transparent;
-  border-color: transparent;
-}
-/* Inspector views: one underline slides to the open view, in the strong
-   text ink (motion.css draws underlines amber by default). */
-.agent-monitor
-  .inspector-tabs.has-sliding-indicator[data-indicator-style="underline"]::after {
-  background: var(--text-strong);
-}
-.inspector-tabs.has-sliding-indicator:is(
-    [data-indicator="placed"],
-    [data-indicator="ready"]
-  )
-  button[aria-selected="true"] {
-  border-bottom-color: transparent;
+/* Capability / Value, the setup's routing lens and the inspector's views
+   draw the cursor on the pressed or open control itself (a cream fill, or
+   a dashed cream underline): a cursor painted on the shared container
+   would be cream outside any state. useSlidingIndicator still measures;
+   its gliding pill is not drawn here. */
+:is(.agent-monitor, .monitor-dialog)
+  :is(
+    .routing-modes,
+    .setup-routing-options,
+    .inspector-tabs
+  ).has-sliding-indicator::after {
+  display: none;
 }
 
 /* Disclosures open from their own summary. */
@@ -2039,6 +2356,19 @@
   .mission-run-controls button {
     padding: 8px;
   }
+  /* Where the commands wrap, the run's phase takes the line under them. */
+  .mission-run-controls {
+    flex-wrap: wrap;
+  }
+  .run-control-buttons {
+    flex: 1 1 0;
+  }
+  .mission-run-controls .mission-phase {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+    padding-left: 2px;
+  }
 }
 /* MO-7: the commands share an auto-fit grid, so no control leaves the
    panel at 320px; their labels wrap on phones. */
@@ -2053,8 +2383,12 @@
   .run-control-buttons {
     display: contents;
   }
-  .run-ledger {
-    --ledger-name: 9.5rem;
+  /* The run's phase closes the transport grid on a line of its own. */
+  .mission-run-controls .mission-phase {
+    grid-column: 1 / -1;
+    order: 1;
+    margin-left: 0;
+    padding: 4px 2px 0;
   }
 }
 @container (max-width: 650px) {
@@ -2105,7 +2439,7 @@
   .dag-node {
     padding: 7px 8px 8px;
     gap: 3px;
-    border-radius: 5px;
+    border-radius: 0;
   }
   .dag-node-title {
     line-height: 1.15;
@@ -2121,10 +2455,14 @@
     padding: 11px 12px;
   }
   /* Lanes keep their step names on phones, on two lines in taller lanes,
-     so no lane is a bare number to match against the map. */
+     so no lane is a bare number to match against the map. The column fits
+     the longest word of any title ("observations", 12 glyphs, about 86px)
+     beside the number, so a name breaks only between words; two 14.4px
+     lines sit inside a 32px lane. A third line is clamped, never drawn
+     over the next lane (no preset title needs one). */
   .run-ledger {
-    --ledger-name: 6.75rem;
-    --ledger-lane: 30px;
+    --ledger-name: 128px;
+    --ledger-lane: 32px;
     --ledger-bleed: 12px;
     padding: 12px 12px 10px;
   }
@@ -2134,7 +2472,21 @@
     white-space: normal;
   }
   .run-ledger-name span {
-    overflow: visible;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  /* The attempt log at 320px: four whole columns in the panel. The cells
+     give up their inner padding and the head its wider tracking. */
+  .run-ledger-log :is(th, td) {
+    padding-right: 6px;
+  }
+  .run-ledger-log :is(thead th, tbody th) {
+    padding-left: 2px;
+  }
+  .run-ledger-log thead th {
+    letter-spacing: 0.02em;
   }
   .flight-footer {
     padding: 11px 12px;
@@ -2163,7 +2515,7 @@
   .monitor-dialog {
     width: calc(100vw - 20px);
     max-height: calc(100dvh - 24px);
-    border-radius: 10px;
+    border-radius: 0;
   }
   .monitor-dialog-header {
     padding: 12px 16px;
@@ -2191,7 +2543,9 @@
     width: 100%;
     height: min(82dvh, 760px);
     max-height: none;
-    border-radius: 12px 12px 0 0;
+    border-radius: 0;
+    border-inline: 0;
+    border-bottom: 0;
     position: fixed;
     top: auto;
     bottom: 0;
@@ -2219,4 +2573,43 @@
   to {
     translate: 0 100%;
   }
+}
+
+/* ---- Evidence primitives in the monitor -------------------------------- */
+/* evidence.css is mirrored into Pulse and stays untouched until U18, so the
+   monitor squares and re-weights its marks here. Chips and cohort rows sit
+   inside data ([data-state] route cards and evidence cells): their rules are
+   a neutral ink, never ember, since a chip is a caveat (D-5 keeps ember off
+   warnings). Plex Mono comes in 400 and 700 only (weightAudit): in-between
+   weights take the nearer one. */
+:is(.agent-monitor, .monitor-dialog) .ev-chip {
+  border-color: var(--muted);
+  border-radius: 0;
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+:is(.agent-monitor, .monitor-dialog) .ev-cohort-row {
+  border-color: var(--mn-hair);
+}
+:is(.agent-monitor, .monitor-dialog)
+  :is(
+    .ev-head,
+    .ev-head *,
+    .ev-unit,
+    .ev-unit *,
+    .ev-rank,
+    .ev-rank-without,
+    .ev-cohort-pos,
+    .ev-cohort-pos *
+  ) {
+  font-weight: 400;
+}
+:is(.agent-monitor, .monitor-dialog)
+  :is(
+    .ev-rank-label,
+    .ev-cohort-value,
+    .ev-cohort-value *,
+    .ev-cohort-row[data-current] .ev-cohort-name
+  ) {
+  font-weight: 700;
 }
