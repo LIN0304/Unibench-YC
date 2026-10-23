@@ -30,6 +30,8 @@ const BASELINE = {
   entryGz: 415572,
   initialGz: 577807,
   cssBytes: 695425,
+  /* Of which every page loaded (the rest was the lazy galaxy's sheet). */
+  initialCssBytes: 677944,
 };
 
 const KB = 1000;
@@ -56,7 +58,15 @@ const BUDGET = {
     "data/availability/models.json": 300,
   },
   cosmicCssLines: 2400,
-  cssBytes: Math.round(BASELINE.cssBytes * 1.1),
+  /* CSS every page loads: the entry's sheets and those of the chunks it
+     imports statically, capped at the baseline's own figure + 10%. */
+  initialCssBytes: Math.round(BASELINE.initialCssBytes * 1.1),
+  /* A lazy view's own sheets load only on that view, so each has its own cap
+     instead of counting against every page (raw kB). */
+  lazyCss: {
+    lineage: 20,
+    launches: 20,
+  },
 };
 
 const gz = (path) => gzipSync(readFileSync(path), { level: 9 }).length;
@@ -102,6 +112,21 @@ function measure(dir) {
     if (chunk.name && chunk.file.endsWith(".js"))
       chunks[chunk.name] =
         (chunks[chunk.name] ?? 0) + gz(join(dir, chunk.file));
+  const size = (file) => statSync(join(dir, file)).size;
+  const initialCss = new Set(
+    [...seen].flatMap((key) => manifest[key].css ?? []),
+  );
+  const initialCssBytes = [...initialCss].reduce(
+    (sum, file) => sum + size(file),
+    0,
+  );
+  // A lazy chunk's sheets that no page already loads.
+  const lazyCss = {};
+  for (const [, chunk] of entries)
+    if (chunk.name && !initialCss.has(chunk.file))
+      for (const file of chunk.css ?? [])
+        if (!initialCss.has(file))
+          lazyCss[chunk.name] = (lazyCss[chunk.name] ?? 0) + size(file);
   // Only what Vite emits: public/ (Frontier Pulse's own sheets and fonts)
   // is copied through untouched and has its own owner.
   const files = walk(join(dir, "assets"));
@@ -116,6 +141,8 @@ function measure(dir) {
     initialGz,
     chunks,
     cssBytes,
+    initialCssBytes,
+    lazyCss,
     fonts,
   };
 }
@@ -180,7 +207,21 @@ for (const [file, limit] of Object.entries(BUDGET.data)) {
   if (existsSync(path)) check(file, statSync(path).size, limit * KB);
   else skip(file, "skipped: not yet built");
 }
-check("CSS emitted (raw)", m.cssBytes, BUDGET.cssBytes);
+check(
+  "CSS on every page: entry + static imports (raw)",
+  m.initialCssBytes,
+  BUDGET.initialCssBytes,
+);
+for (const [name, limit] of Object.entries(BUDGET.lazyCss))
+  if (name in m.lazyCss)
+    check(`Lazy CSS ${name} (raw)`, m.lazyCss[name], limit * KB);
+  else skip(`Lazy CSS ${name} (raw)`, "skipped: no sheet of its own");
+rows.push({
+  name: "CSS emitted, all sheets (raw, for information)",
+  value: kb(m.cssBytes),
+  limit: "",
+  ok: true,
+});
 check(
   "src/cosmic/** CSS lines",
   cosmicCssLines(),
@@ -208,7 +249,7 @@ for (const row of rows)
     `${row.ok ? "ok  " : "FAIL"}  ${row.name.padEnd(width)}  ${row.value}${row.limit ? ` (budget ${row.limit})` : ""}`,
   );
 console.log(
-  `Baseline ${BASELINE.commit}: entry ${kb(BASELINE.entryGz)}, initial ${kb(BASELINE.initialGz)}, CSS ${kb(BASELINE.cssBytes)}.`,
+  `Baseline ${BASELINE.commit}: entry ${kb(BASELINE.entryGz)}, initial ${kb(BASELINE.initialGz)}, CSS ${kb(BASELINE.cssBytes)} (${kb(BASELINE.initialCssBytes)} on every page).`,
 );
 const failed = rows.filter((row) => !row.ok);
 if (failed.length) {
