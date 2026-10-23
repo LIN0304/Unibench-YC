@@ -28,6 +28,11 @@ export default defineConfig({
     manifest: true,
     rollupOptions: {
       output: {
+        // Only the modules named below go into these chunks. Without this,
+        // Rollup also pulls each named module's static dependencies in, and a
+        // lazy view that loads data by import() then drags Vite's preload
+        // helper into its own chunk, which the entry imports on every view.
+        onlyExplicitManualChunks: true,
         manualChunks(id) {
           if (id.includes("/data/raw/atlas.json")) return "catalog";
           if (id.includes("/data/scores/openai.json")) return "scores-openai";
