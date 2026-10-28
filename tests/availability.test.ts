@@ -72,7 +72,7 @@ const CASES: [string, Partial<AvailabilityRow>, string, string[]][] = [
     "deprecated exact, passed",
     { status: "deprecated", retirementDate: "2026-10-02", retirementDateKind: "exact" },
     "Deprecated · retires 2 Oct 2026",
-    ["retirement date passed · awaiting docs confirmation"],
+    ["retirement date passed · not confirmed by a docs check"],
   ],
   [
     "deprecated not-before",
@@ -98,7 +98,10 @@ const CASES: [string, Partial<AvailabilityRow>, string, string[]][] = [
       routesTo: "DeepSeek-V4.1-Flash",
     },
     "Unavailable · retired 20 Apr 2026",
-    ["Last supported 19 Apr 2026", "requests now served by DeepSeek-V4.1-Flash"],
+    [
+      "Last supported 19 Apr 2026",
+      "the provider's notice said requests to this id would be routed to DeepSeek-V4.1-Flash",
+    ],
   ],
   [
     "unlisted",
@@ -201,16 +204,29 @@ describe("dates and freshness", () => {
     expect(state.words).toBe("Seeded from sourced history on 22 Oct 2026; the scheduled monitor has not run yet.");
   });
 
-  it("says checked while fresh and not checked since after 48 hours", () => {
+  it("names the last scheduled run while fresh and after 48 hours", () => {
     const file = checks({ lastScheduledRunAt: "2026-10-21T06:23:00Z", sources: { a: source({ lastSuccessAt: "2026-10-21T06:23:00Z" }) } });
     const fresh = freshness(file, new Date("2026-10-22T00:00:00Z"));
     expect(fresh.state).toBe("fresh");
-    expect(fresh.frame).toBe("API DOCS MONITOR :: CHECKED 21 OCT 2026");
+    expect(fresh.frame).toBe("API DOCS MONITOR :: LAST SCHEDULED RUN 21 OCT 2026");
     expect(fresh.words).toBe(
       "Checked every 6 hours by a scheduled job; a change is recorded after two consecutive checks agree.",
     );
     const stale = freshness(file, new Date("2026-10-23T07:00:00Z"));
-    expect(stale.words).toBe("Not checked since 21 Oct 2026.");
+    expect(stale.words).toBe("No scheduled run since 21 Oct 2026.");
+  });
+
+  it("dates freshness by the scheduled run, not a newer local read", () => {
+    // A local run writes lastSuccessAt too; it must not move the monitor's date.
+    const file = checks({
+      lastScheduledRunAt: "2026-10-21T06:23:00Z",
+      sources: { a: source({ lastSuccessAt: "2026-10-25T09:00:00Z" }) },
+    });
+    const state = freshness(file, new Date("2026-10-26T00:00:00Z"));
+    expect(state.state).toBe("stale");
+    expect(state.frame).toBe("API DOCS MONITOR :: LAST SCHEDULED RUN 21 OCT 2026");
+    expect(state.words).toBe("No scheduled run since 21 Oct 2026.");
+    expect(state.checkedAt).toBe("2026-10-21T06:23:00Z");
   });
 
   it("marks rows stale only after 48 hours of failure on their own platform", () => {

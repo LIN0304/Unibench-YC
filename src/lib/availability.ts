@@ -1,8 +1,8 @@
 /**
  * API availability: is a model still served by its provider's API (SPEC §6)?
  *
- * The scheduled monitor (`ci/api-availability.yml`, installed as a GitHub
- * workflow; see ci/README.md) reads each
+ * The scheduled monitor (built to run as a GitHub workflow once
+ * `ci/api-availability.yml` is installed; see ci/README.md) reads each
  * provider's own API docs and writes `data/availability/*`. A model that stops
  * being supported is marked Unavailable and never deleted. This module only
  * reads that data:
@@ -377,7 +377,7 @@ export function availabilityWords(
     if (row.retirementDateKind === "exact" && row.retirementDate) {
       detail = `retires ${date(row.retirementDate)}`;
       const days = daysUntil(row.retirementDate, today);
-      if (days < 0) qualifiers.push("retirement date passed · awaiting docs confirmation");
+      if (days < 0) qualifiers.push("retirement date passed · not confirmed by a docs check");
       else if (days < 30) {
         soon = true;
         const count = days === 0 ? "today" : `in ${days} ${days === 1 ? "day" : "days"}`;
@@ -407,7 +407,7 @@ export function availabilityWords(
   if (row && (status === "retired" || status === "unlisted") && row.lastSupportedDate)
     qualifiers.push(`Last supported ${date(row.lastSupportedDate)}`);
   if (row?.routesTo && status === "retired")
-    qualifiers.push(`requests now served by ${row.routesTo}`);
+    qualifiers.push(`the provider's notice said requests to this id would be routed to ${row.routesTo}`);
   if (row && options.stale) {
     const parts = [];
     if (options.stale.asOf) parts.push(`as of ${date(options.stale.asOf)}`);
@@ -438,17 +438,15 @@ export interface Freshness {
 }
 
 /**
- * How current the monitor is, from the newest successful source check of a
- * scheduled run. Before the first scheduled run it says so (SPEC §6.5).
+ * How current the monitor is, from the date of its last scheduled run. A local
+ * run also writes each source's lastSuccessAt, so the newest source read is not
+ * evidence that the schedule ran; only lastScheduledRunAt is. Before the first
+ * scheduled run it says so (SPEC §6.5).
  */
 export function freshness(checks: ChecksFile = AVAILABILITY_CHECKS, now: Date = new Date()): Freshness {
   const upper = (date: string) => formatAvailabilityDate(date).toUpperCase();
-  const successes = Object.values(checks.sources ?? {})
-    .map((entry) => entry.lastSuccessAt)
-    .filter((value): value is string => Boolean(value))
-    .sort();
-  const newest = successes.at(-1) ?? null;
-  if (!checks.lastScheduledRunAt || !newest) {
+  const lastRun = checks.lastScheduledRunAt ?? null;
+  if (!lastRun) {
     const seeded = checks.seededAt ?? STATUS.seededAt;
     return {
       state: "seeded",
@@ -456,22 +454,22 @@ export function freshness(checks: ChecksFile = AVAILABILITY_CHECKS, now: Date = 
       words: seeded
         ? `Seeded from sourced history on ${formatAvailabilityDate(seeded)}; the scheduled monitor has not run yet.`
         : "The scheduled monitor has not run yet.",
-      checkedAt: newest,
+      checkedAt: null,
     };
   }
-  if (now.getTime() - Date.parse(newest) > STALE_AFTER_MS)
+  if (now.getTime() - Date.parse(lastRun) > STALE_AFTER_MS)
     return {
       state: "stale",
-      frame: `API DOCS MONITOR :: LAST CHECKED ${upper(newest)}`,
-      words: `Not checked since ${formatAvailabilityDate(newest)}.`,
-      checkedAt: newest,
+      frame: `API DOCS MONITOR :: LAST SCHEDULED RUN ${upper(lastRun)}`,
+      words: `No scheduled run since ${formatAvailabilityDate(lastRun)}.`,
+      checkedAt: lastRun,
     };
   return {
     state: "fresh",
-    frame: `API DOCS MONITOR :: CHECKED ${upper(newest)}`,
+    frame: `API DOCS MONITOR :: LAST SCHEDULED RUN ${upper(lastRun)}`,
     words:
       "Checked every 6 hours by a scheduled job; a change is recorded after two consecutive checks agree.",
-    checkedAt: newest,
+    checkedAt: lastRun,
   };
 }
 
