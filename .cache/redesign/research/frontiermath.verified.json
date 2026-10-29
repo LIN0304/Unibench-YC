@@ -1,0 +1,585 @@
+{
+  "topic": "frontiermath",
+  "claims": [
+    {
+      "subject": "FrontierMath Tiers 1-3 (v1) / original benchmark",
+      "field": "exists",
+      "value": "yes",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v1",
+          "quote": "a base set of 300 problems, which we call Tiers 1-3",
+          "kind": "primary (Epoch benchmark page); equivalent passage seen in search excerpts for this URL; page not fetchable here"
+        },
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v1",
+          "quote": "FrontierMath Tiers 1-3 (v1, old)",
+          "kind": "primary page title as reported by the first researcher; the verifier saw this URL in the search index (listed as 'frontiermath tiers 1 3 v1') but not this exact title; the sibling page's title 'FrontierMath Tier 4 (v1, old)' was seen verbatim"
+        },
+        {
+          "url": "https://arxiv.org/abs/2411.04872",
+          "quote": "FrontierMath: A Benchmark for Evaluating Advanced Mathematical Reasoning in AI",
+          "kind": "paper title (arXiv, primary); read verbatim from the arXiv record mirrored at huggingface.co/papers/2411.04872 via the Hugging Face connector (arxiv.org itself blocked)"
+        }
+      ],
+      "note": "Epoch labels the original sets 'v1, old' (seen verbatim on the Tier 4 v1 page title; the Tiers 1-3 page sits at the -v1 URL). Repo: history file has it as 'v1 (original)' and families.json keeps it in unplacedVersions with existence 'unverified'; it can now be placed as v1.",
+      "verified": true,
+      "verifier_note": "Holds. The paper title was read verbatim (HF mirror of arXiv); Epoch's v1 page is in the search index and its '300 problems ... Tiers 1-3' passage was seen in excerpts. The exact '(v1, old)' title was seen only for the Tier 4 v1 page; for Tiers 1-3 the v1 label rests on the -v1 URL slug and on the separate 'FrontierMath Tiers 1-3 (v2)' page. epoch.ai and arxiv.org are blocked for this session (WebFetch: host does not resolve); per the session's network guidance no further hosts were tried, so x.com, systems-analysis.ru, aiwiki.ai and techjacksolutions.com were not fetched either. Checks used the search index (result titles and excerpts), the Hugging Face connector, and local decoding of X post IDs."
+    },
+    {
+      "subject": "FrontierMath Tiers 1-3 (v1) / original benchmark",
+      "field": "released",
+      "value": "2024-11-07",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://arxiv.org/abs/2411.04872",
+          "quote": "[v1] Thu, 7 Nov 2024 17:07:35 UTC (909 KB)",
+          "kind": "arXiv submission history (primary); not readable here (arxiv.org blocked); the timestamp matches the HF mirror below to the second"
+        },
+        {
+          "url": "https://huggingface.co/papers/2411.04872",
+          "quote": "\"publishedAt\": \"2024-11-07T17:07:35.000Z\"",
+          "kind": "HF Papers metadata mirroring arXiv v1; read verbatim via the Hugging Face connector on 2026-10-28"
+        },
+        {
+          "url": "https://epoch.ai/frontiermath/the-benchmark",
+          "quote": "This announcement was originally published on November 8, 2024",
+          "kind": "primary (Epoch announcement page); an exact-phrase search matched this URL; page not fetchable here"
+        }
+      ],
+      "precision": "day",
+      "note": "Paper v1 2024-11-07; Epoch's announcement page 2024-11-08 (same as the repo's two dayCandidates). The finalized 300-problem v1 set used for hub scores carries the dataset label frontiermath-2025-02-28 (FrontierMath_02-28-25): a version label, not a launch date.",
+      "verified": true,
+      "verifier_note": "Holds as the paper's v1 date: the HF connector returned publishedAt 2024-11-07T17:07:35Z, identical to the claimed arXiv v1 stamp. Two primary dates exist and differ by one day: paper v1 2024-11-07 (arXiv) and Epoch's announcement 2024-11-08 (its own page). Label the node with which event it shows; do not merge them. 'FrontierMath_02-28-25' is a dataset label, not a launch date."
+    },
+    {
+      "subject": "FrontierMath Tier 4 (v1)",
+      "field": "exists",
+      "value": "yes",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-tier-4-v1",
+          "quote": "FrontierMath Tier 4 (v1, old)",
+          "kind": "primary page title; seen verbatim as the search-result title for this URL (indexed with a trailing slash)"
+        },
+        {
+          "url": "https://x.com/EpochAIResearch/status/1943744462972215305",
+          "quote": "Introducing FrontierMath Tier 4: a benchmark of extremely challenging research-level math problems, designed to test the limits of AI’s reasoning capabilities.",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL"
+        },
+        {
+          "url": "https://x.com/EpochAIResearch/status/1908199409239961915",
+          "quote": "Another update since then is that FrontierMath Tier 4, introducing even harder problems, is now in production—requiring weeks to even months of expert effort to solve.",
+          "kind": "x-post (primary, Epoch AI), added by the verifier; text seen verbatim as the search-result title for this URL; ID decodes to 2025-04-04T16:46:06Z (in production, not the launch)"
+        }
+      ],
+      "note": "50-problem expansion set (2 public, 48 private). Repo gap: the history notes say 'Tier 4 (v1) is implied by the v2 label but has no record anywhere in the repo'; it should get its own node.",
+      "verified": true,
+      "verifier_note": "Holds: both quotes seen verbatim (page title and X post text). 50 problems (2 public, 48 private) is consistent with Epoch's 2026-03-05 post ('28 of the 48 problems in Tier 4')."
+    },
+    {
+      "subject": "FrontierMath Tier 4 (v1)",
+      "field": "released",
+      "value": "2025-07-11",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://x.com/EpochAIResearch/status/1943744462972215305",
+          "quote": "Introducing FrontierMath Tier 4: a benchmark of extremely challenging research-level math problems, designed to test the limits of AI’s reasoning capabilities.",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL; the ID decodes (re-checked locally) to 2025-07-11T18:49:27Z"
+        },
+        {
+          "url": "https://x.com/EpochAIResearch/status/2098103831502708864",
+          "quote": "when we launched Tier 4 on July 11th, 2025, the top score was 5%",
+          "kind": "UNVERIFIED: attributed by the first researcher to Epoch's 2026-09-10 thread (ID decodes to 2026-09-10T17:38:28Z); the verifier did not see this wording either"
+        }
+      ],
+      "precision": "day",
+      "note": "Other dates around it: 'now in production' X post 2025-04-04 (status 1908199409239961915); Epoch's timeline puts completion of the 50-problem set at 30 June 2025 and the dataset label is frontiermath-tier-4-2025-07-01 (labels, not the launch). The second quote is attributed to Epoch's 2026-09-10 thread (status ID decoded to 2026-09-10T17:38Z); the exact post in that thread was not seen.",
+      "verified": true,
+      "verifier_note": "Holds on the primary X post alone (text seen verbatim; date from the post ID, re-decoded). The second quote is not verified and should not be cited as a second source. Nearby dates that are NOT the launch: 'in production' post 2025-04-04; set completed June 2025 (dataset label FrontierMath_T4_06-30-25 per a search excerpt of Epoch's About page); label frontiermath-tier-4-2025-07-01. One aggregator gives 'July 1, 2025', which looks derived from the label and conflicts with Epoch's own announcement date."
+    },
+    {
+      "subject": "FrontierMath Tiers 1-3 (v2)",
+      "field": "exists",
+      "value": "yes",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-tiers-1-3",
+          "quote": "FrontierMath Tiers 1-3 (v2)",
+          "kind": "primary page title; seen verbatim as the search-result title for this URL (corrected by the verifier: the previously cited .../frontiermath-tiers-1-3-v2 URL never appeared in any search result)"
+        },
+        {
+          "url": "https://x.com/EpochAIResearch/status/2065488154086568445",
+          "quote": "FrontierMath: Tiers 1–4 (v2) is live. We concluded an audit that addressed errors in 42% of problems. Rankings are similar but scores are higher across the board.",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL"
+        }
+      ],
+      "note": "295 problems after v2 (123 corrected, 5 removed). Repo: present (families.json v2 alias 'Tiers 1-3 v2'; track tier-1-3 with no catalog record).",
+      "verified": true,
+      "verifier_note": "Holds; the URL was corrected to the one the title was actually seen at. 295 problems after v2 (123 corrected, 5 removed from Tiers 1-3) matches the totals in search excerpts (338 = 295 + 43)."
+    },
+    {
+      "subject": "FrontierMath Tiers 1-3 (v2)",
+      "field": "released",
+      "value": "2026-06-12",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://x.com/EpochAIResearch/status/2065488154086568445",
+          "quote": "FrontierMath: Tiers 1–4 (v2) is live. We concluded an audit that addressed errors in 42% of problems. Rankings are similar but scores are higher across the board.",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL; the ID decodes (re-checked locally) to 2026-06-12T17:35:25Z"
+        },
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-tier-4-v2",
+          "quote": "We released v2, which corrected 123 problems in Tiers 1-3 and 12 problems in Tier 4. We also removed 5 problems from Tiers 1-3 and 7 problems from Tier 4.",
+          "kind": "primary (Epoch changelog); equivalent wording seen in two search excerpts, one of which dates the release June 12, 2026; an exact-phrase search on the opening words found no hit, so treat as near-verbatim"
+        },
+        {
+          "url": "https://systems-analysis.ru/eng/FrontierMath",
+          "quote": "on 12 June 2026, Epoch AI released version 2 of the Tiers 1–4 benchmark",
+          "kind": "secondary; not fetched; an equivalent sentence ('on 12 June 2026 Epoch AI released a v2 dataset') appeared in a search excerpt"
+        }
+      ],
+      "precision": "day",
+      "note": "Matches the repo date 2026-06-12. The repo's evidence string is a search-summary sentence, not a quote; the X post above is the better primary citation.",
+      "verified": true,
+      "verifier_note": "Holds: the primary X post text was seen verbatim and its ID gives 2026-06-12; Epoch's changelog date matches in excerpts. Same-thread post 2065488238543036528 (2026-06-12T17:35:45Z) adds 'FrontierMath: Tiers 1–4 is now approaching saturation.'"
+    },
+    {
+      "subject": "FrontierMath Tier 4 (v2)",
+      "field": "exists",
+      "value": "yes",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-tier-4-v2",
+          "quote": "FrontierMath Tier 4 (v2)",
+          "kind": "primary page title; seen verbatim as the search-result title for this URL (also indexed at epoch.ai/benchmarks/frontiermath-tier-4/)"
+        },
+        {
+          "url": "https://x.com/EpochAIResearch/status/2065488154086568445",
+          "quote": "FrontierMath: Tiers 1–4 (v2) is live. We concluded an audit that addressed errors in 42% of problems. Rankings are similar but scores are higher across the board.",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL"
+        }
+      ],
+      "note": "43 problems after v2 (12 corrected, 7 removed). Repo: present (catalog B0455).",
+      "verified": true,
+      "verifier_note": "Holds; 43 problems after v2 (12 corrected, 7 removed) matches search excerpts of Epoch's page."
+    },
+    {
+      "subject": "FrontierMath Tier 4 (v2)",
+      "field": "released",
+      "value": "2026-06-12",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://x.com/EpochAIResearch/status/2065488154086568445",
+          "quote": "FrontierMath: Tiers 1–4 (v2) is live. We concluded an audit that addressed errors in 42% of problems. Rankings are similar but scores are higher across the board.",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL; the ID decodes (re-checked locally) to 2026-06-12T17:35:25Z"
+        },
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-tier-4-v2",
+          "quote": "We released v2, which corrected 123 problems in Tiers 1-3 and 12 problems in Tier 4.",
+          "kind": "primary (Epoch changelog); equivalent wording seen in search excerpts, which date it June 12, 2026"
+        }
+      ],
+      "precision": "day",
+      "note": "Same release as Tiers 1-3 (v2). Later status event, not a version: Epoch X post 2026-09-10 (status 2098103831502708864) 'Every FrontierMath Tier 4 problem has now been solved by AI'.",
+      "verified": true,
+      "verifier_note": "Holds (same release as Tiers 1-3 v2). The later 2026-09-10 post 'Every FrontierMath Tier 4 problem has now been solved by AI' (ID 2098103831502708864 decodes to 2026-09-10T17:38:28Z) was not seen by the verifier; saturation is reported only by secondary outlets in what was seen, so do not show it as an Epoch statement until read."
+    },
+    {
+      "subject": "FrontierMath v3",
+      "field": "exists",
+      "value": "none found",
+      "status": "not-found",
+      "sources": [
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-tier-4-v1",
+          "quote": "FrontierMath Tier 4 (v1, old)",
+          "kind": "primary page title, seen verbatim as a search-result title; evidence only of which version labels Epoch uses (v1 and v2), not of absence"
+        },
+        {
+          "url": "https://x.com/EpochAIResearch/status/2065488154086568445",
+          "quote": "FrontierMath: Tiers 1–4 (v2) is live.",
+          "kind": "x-post (primary, Epoch AI), text seen verbatim as the search-result title for this URL; the latest Tiers 1-4 version Epoch names"
+        }
+      ],
+      "note": "No source names a FrontierMath v3 (searches on 2026-10-28 for 'FrontierMath v3', 'FrontierMath v4', 'FrontierMath 4.0', 'Tiers 1-4 (v3)' found none). The sources above are only evidence of which version labels Epoch does use. Epoch's version labels found are only 'v1, old' and 'v2'. Absence is not proven, so 'no' means none found; keep the repo node undrawn as its notes already say.",
+      "verified": true,
+      "verifier_note": "Value changed from 'no' to 'none found': absence is not proven, so it is not stated as a fact. In about 25 FrontierMath searches on 2026-10-28 the verifier saw only the labels 'v1, old' and 'v2' on Epoch pages; no v3 or v4 surfaced. 'Tier 4' is a difficulty tier, not a v4. Keep the node undrawn."
+    },
+    {
+      "subject": "FrontierMath v3",
+      "field": "released",
+      "value": "none",
+      "status": "not-found",
+      "sources": [],
+      "note": "No version, so no date.",
+      "verified": true,
+      "verifier_note": "Holds: no version was found, so no date; nothing is drawn."
+    },
+    {
+      "subject": "FrontierMath v4",
+      "field": "exists",
+      "value": "none found",
+      "status": "not-found",
+      "sources": [
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-tier-4-v1",
+          "quote": "FrontierMath Tier 4 (v1, old)",
+          "kind": "primary page title, seen verbatim as a search-result title; evidence only of which version labels Epoch uses (v1 and v2), not of absence"
+        },
+        {
+          "url": "https://x.com/EpochAIResearch/status/2065488154086568445",
+          "quote": "FrontierMath: Tiers 1–4 (v2) is live.",
+          "kind": "x-post (primary, Epoch AI), text seen verbatim as the search-result title for this URL; the latest Tiers 1-4 version Epoch names"
+        }
+      ],
+      "note": "No source names a FrontierMath v4 (searches on 2026-10-28 for 'FrontierMath v3', 'FrontierMath v4', 'FrontierMath 4.0', 'Tiers 1-4 (v3)' found none). The sources above are only evidence of which version labels Epoch does use. Epoch's version labels found are only 'v1, old' and 'v2'. 'Tier 4' is a difficulty tier (now at v2), not a v4. Absence is not proven, so 'no' means none found; keep the repo node undrawn as its notes already say.",
+      "verified": true,
+      "verifier_note": "Value changed from 'no' to 'none found': absence is not proven, so it is not stated as a fact. In about 25 FrontierMath searches on 2026-10-28 the verifier saw only the labels 'v1, old' and 'v2' on Epoch pages; no v3 or v4 surfaced. 'Tier 4' is a difficulty tier, not a v4. Keep the node undrawn."
+    },
+    {
+      "subject": "FrontierMath v4",
+      "field": "released",
+      "value": "none",
+      "status": "not-found",
+      "sources": [],
+      "note": "No version, so no date.",
+      "verified": true,
+      "verifier_note": "Holds: no version was found, so no date; nothing is drawn."
+    },
+    {
+      "subject": "FrontierMath Tiers 1-3 public sample (frontiermath-2025-02-28-public)",
+      "field": "exists",
+      "value": "yes",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v1",
+          "quote": "We have made 10 problems from Tiers 1-3 public, calling this frontiermath-2025-02-28-public. The remaining 290 problems make up frontiermath-2025-02-28-private.",
+          "kind": "primary (Epoch benchmark page); equivalent passages seen in search excerpts for this URL ('10 problems from Tiers 1-3 public, calling this frontiermath-2025-02-28-public'; 'the remaining 290 problems make up frontiermath-2025-02-28-private'); page not fetchable here"
+        },
+        {
+          "url": "https://x.com/EpochAIResearch/status/2029626268069802127",
+          "quote": "FrontierMath was funded by OpenAI, who has exclusive access to: all 290 problems in Tiers 1–3; solutions to 237 of these problems; 28 of the 48 problems in Tier 4; solutions to these 28 problems. Epoch holds out the rest.",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL; ID decodes to 2026-03-05T18:33:05Z; added by the verifier: '290 problems in Tiers 1–3' is the private set, consistent with 300 minus the 10 public"
+        }
+      ],
+      "note": "v2 keeps 10 Tiers 1-3 problems public ('twelve problems public, comprising ten from Tiers 1-3 and two from Tier 4'). Not in the repo.",
+      "verified": true,
+      "verifier_note": "Holds: the label and the 10/290 split appear in excerpts of Epoch's page, and Epoch's 2026-03-05 post independently gives 290 private Tiers 1-3 problems."
+    },
+    {
+      "subject": "FrontierMath Tiers 1-3 public sample (frontiermath-2025-02-28-public)",
+      "field": "released",
+      "value": "unknown",
+      "status": "not-found",
+      "sources": [],
+      "note": "Only the dataset label 2025-02-28 is known; no publication date for the public sample was found. Do not show the label as a release date.",
+      "verified": true,
+      "verifier_note": "Holds: no publication date seen. Epoch's sample-problems page (epoch.ai/frontiermath/tiers-1-4/benchmark-problems) is in the index but no date was seen for it. Never show 2025-02-28 (a label) as a release date."
+    },
+    {
+      "subject": "FrontierMath Tier 4 public sample (frontiermath-tier-4-2025-07-01-public)",
+      "field": "exists",
+      "value": "yes",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-tier-4-v1",
+          "quote": "2 problems from Tier 4 public, calling this frontiermath-tier-4-2025-07-01-public, while the remaining 48 problems make up frontiermath-tier-4-2025-07-01-private",
+          "kind": "primary (Epoch benchmark page); the 2-public/48-private split was seen in search excerpts of Epoch's Tier 4 pages, but an exact search for the label 'frontiermath-tier-4-2025-07-01-public' found no page, so the label's wording is unverified"
+        },
+        {
+          "url": "https://x.com/EpochAIResearch/status/2029626268069802127",
+          "quote": "FrontierMath was funded by OpenAI, who has exclusive access to: all 290 problems in Tiers 1–3; solutions to 237 of these problems; 28 of the 48 problems in Tier 4; solutions to these 28 problems. Epoch holds out the rest.",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL; ID decodes to 2026-03-05T18:33:05Z; added by the verifier: '48 problems in Tier 4' is the private set, i.e. 50 minus the 2 public"
+        }
+      ],
+      "note": "Not in the repo.",
+      "verified": true,
+      "verifier_note": "Existence of a 2-problem public Tier 4 sample holds (Epoch page excerpts plus Epoch's post giving 48 private). The exact label string was not seen; show it only with that caveat."
+    },
+    {
+      "subject": "FrontierMath Tier 4 public sample (frontiermath-tier-4-2025-07-01-public)",
+      "field": "released",
+      "value": "unknown",
+      "status": "not-found",
+      "sources": [],
+      "note": "Only the dataset label 2025-07-01 is known.",
+      "verified": true,
+      "verifier_note": "Holds: no publication date seen. One aggregator's 'Released on July 1, 2025' matches the dataset label, not a sourced release; do not use it."
+    },
+    {
+      "subject": "FrontierMath Tiers 1-3 holdout (withheld solutions)",
+      "field": "exists",
+      "value": "yes",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://x.com/EpochAIResearch/status/2029626268069802127",
+          "quote": "FrontierMath was funded by OpenAI, who has exclusive access to: all 290 problems in Tiers 1–3; solutions to 237 of these problems; 28 of the 48 problems in Tier 4; solutions to these 28 problems. Epoch holds out the rest.",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL; ID decodes to 2026-03-05T18:33:05Z; added by the verifier: 290 problems minus 237 solutions = 53 solutions withheld"
+        },
+        {
+          "url": "https://epoch.ai/frontiermath/tiers-1-4/about",
+          "quote": "53 solutions were randomly withheld in version FrontierMath_02-28-25 for holdout evaluation",
+          "kind": "primary (Epoch About page); seen only as a search paraphrase ('OpenAI has access to problem statements and solutions up to FrontierMath_12-04-24, but not to 53 solutions randomly withheld in the 02-28-25 version for holdout evaluation'); wording not verbatim"
+        }
+      ],
+      "note": "A withheld-solutions holdout: OpenAI sees these problems but not 53 of their solutions. In January 2025 Epoch's lead mathematician said the planned 50-problem holdout 'does not yet exist'; the 53-solution holdout is tied to dataset version FrontierMath_02-28-25. Counts may have shifted with v2 (5 Tiers 1-3 problems removed). Not in the repo.",
+      "verified": true,
+      "verifier_note": "Upgraded from single-source to confirmed: Epoch's own 2026-03-05 X post (text seen verbatim) gives solutions to 237 of 290 problems, so 53 held out, matching the About page. Removed the earlier second source (epoch.ai/latest/openai-and-frontiermath, 'OpenAI do not have access to a separate holdout set ...'): an exact-phrase search found no such sentence, and that January 2025 statement concerned a 50-problem holdout that did not yet exist, not this one."
+    },
+    {
+      "subject": "FrontierMath Tiers 1-3 holdout (withheld solutions)",
+      "field": "released",
+      "value": "unknown",
+      "status": "not-found",
+      "sources": [],
+      "note": "A holdout is withheld, not released; no date.",
+      "verified": true,
+      "verifier_note": "Holds: a holdout is withheld, not released; no date applies."
+    },
+    {
+      "subject": "FrontierMath Tier 4 holdout",
+      "field": "exists",
+      "value": "yes",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://x.com/EpochAIResearch/status/2029626268069802127",
+          "quote": "FrontierMath was funded by OpenAI, who has exclusive access to: all 290 problems in Tiers 1–3; solutions to 237 of these problems; 28 of the 48 problems in Tier 4; solutions to these 28 problems. Epoch holds out the rest.",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL; ID decodes to 2026-03-05T18:33:05Z; added by the verifier: 48 private Tier 4 problems minus 28 = 20 held out"
+        },
+        {
+          "url": "https://epoch.ai/frontiermath/tiers-1-4/about",
+          "quote": "OpenAI has access to 30 of the 50 Tier 4 problems, with the remaining 20 reserved as a holdout set",
+          "kind": "primary (Epoch About page); search-tool paraphrase, not verbatim"
+        }
+      ],
+      "note": "At launch (July 2025) Epoch wrote that OpenAI had full access to 30 of the 50 problems and that solutions to 20 randomly selected problems were withheld (search excerpt of Epoch's announcement); by March 2026 Epoch's post says OpenAI has 28 of the 48 private problems and Epoch holds out the rest. v2 removed 7 Tier 4 problems, so the current holdout size is not known. Not in the repo.",
+      "verified": true,
+      "verifier_note": "Upgraded from single-source to confirmed on Epoch's own 2026-03-05 X post (text seen verbatim). The About-page quote remains a paraphrase. Do not show '20' as the current size after v2."
+    },
+    {
+      "subject": "FrontierMath Tier 4 holdout",
+      "field": "released",
+      "value": "unknown",
+      "status": "not-found",
+      "sources": [],
+      "note": "A holdout is withheld, not released; no date.",
+      "verified": true,
+      "verifier_note": "Holds: withheld, not released; no date applies."
+    },
+    {
+      "subject": "FrontierMath: Open Problems (pilot, 14 problems)",
+      "field": "exists",
+      "value": "yes",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://x.com/EpochAIResearch/status/2016188014540816879",
+          "quote": "Can AI solve math research problems that have eluded human mathematicians? Our new benchmark, FrontierMath: Open Problems, is designed to help find out. AI hasn’t solved any of these yet, but the game is young!",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL"
+        },
+        {
+          "url": "https://epochai.substack.com/p/introducing-frontiermath-open-problems",
+          "quote": "Introducing FrontierMath: Open Problems",
+          "kind": "Epoch AI's own newsletter post (primary), added by the verifier; title seen in the search index; its date was not seen and the page was not fetched"
+        }
+      ],
+      "note": "A separate track of the FrontierMath program, not a version of Tiers 1-4. Repo: track open-problems (B0215).",
+      "verified": true,
+      "verifier_note": "Holds. The pilot size of 14 problems appears in search excerpts of Epoch's launch thread; IEEE Spectrum gives 16, so cite 14 only with Epoch as the source."
+    },
+    {
+      "subject": "FrontierMath: Open Problems (pilot, 14 problems)",
+      "field": "released",
+      "value": "2026-01-27",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://x.com/EpochAIResearch/status/2016188014540816879",
+          "quote": "Our new benchmark, FrontierMath: Open Problems",
+          "kind": "x-post (primary, Epoch AI); full text seen verbatim as the search-result title; the ID decodes (re-checked locally) to 2026-01-27T16:34:16Z; the next post in the thread (2016188026649772283) decodes to 2026-01-27T16:34:19Z"
+        },
+        {
+          "url": "https://www.aiwiki.ai/wiki/frontiermath",
+          "quote": "the Open Problems pilot (2026-01-27)",
+          "kind": "secondary; not fetched and this wording was not seen by the verifier (search excerpts did describe the pilot launching January 27, 2026)"
+        }
+      ],
+      "precision": "day",
+      "note": "Resolves the repo's 'disputed' status: Epoch's FAQ 'As of the project launch (July, 2026)' refers to the 50-problem expansion (next claim), not the pilot.",
+      "verified": true,
+      "verifier_note": "Holds on the primary X post (text and decoded date). The aiwiki quote is unverified and adds no independent weight."
+    },
+    {
+      "subject": "FrontierMath: Open Problems (expansion to 50 problems)",
+      "field": "exists",
+      "value": "yes",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://x.com/EpochAIResearch/status/2083229557528945065",
+          "quote": "We’ve launched an expansion of FrontierMath: Open Problems! The benchmark now contains 50 significant, unsolved problems from research mathematics. AI has solved three so far, and solving all of them would be an incredible mathematical feat.",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL"
+        }
+      ],
+      "note": "Not in the repo as its own node; the repo lists a 2026-07 month candidate from the FAQ.",
+      "verified": true,
+      "verifier_note": "Holds: quote seen verbatim (curly apostrophe in the original: 'We’ve')."
+    },
+    {
+      "subject": "FrontierMath: Open Problems (expansion to 50 problems)",
+      "field": "released",
+      "value": "2026-07-31",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://x.com/EpochAIResearch/status/2083229557528945065",
+          "quote": "We’ve launched an expansion of FrontierMath: Open Problems!",
+          "kind": "x-post (primary, Epoch AI); text seen verbatim as the search-result title for this URL; the ID decodes (re-checked locally) to 2026-07-31T16:33:25Z"
+        },
+        {
+          "url": "https://epoch.ai/frontiermath/open-problems",
+          "quote": "to 50 problems on 2026-07-31",
+          "kind": "primary (Epoch Open Problems page changelog), added by the verifier; seen only as a search paraphrase ('Epoch's changelog records the same expansion, to 50 problems on 2026-07-31'), not verbatim"
+        },
+        {
+          "url": "https://epoch.ai/frontiermath/open-problems/about/faq",
+          "quote": "As of the project launch (July, 2026)",
+          "kind": "UNVERIFIED: cited by the first researcher (month only); not seen by the verifier"
+        }
+      ],
+      "precision": "day",
+      "note": "A secondary aggregator gives 'expanded to 50 problems on 31 July 2026' (search snippet).",
+      "verified": true,
+      "verifier_note": "Holds on the primary X post; Epoch's changelog date agrees in search excerpts."
+    },
+    {
+      "subject": "FrontierMath Erdős",
+      "field": "exists",
+      "value": "yes",
+      "status": "confirmed",
+      "sources": [
+        {
+          "url": "https://epoch.ai/latest/announcing-frontiermath-erdos",
+          "quote": "Announcing FrontierMath Erdős",
+          "kind": "primary page title; seen verbatim as the search-result title for this URL"
+        },
+        {
+          "url": "https://epoch.ai/benchmarks/frontiermath-erdos",
+          "quote": "68 significant Erdős problems, open as of August 2026, curated by Thomas Bloom and formalized in Lean",
+          "kind": "primary; the page title 'FrontierMath Erdős' was seen in the index; this sentence was seen in search excerpts, attributed to the announcement page rather than this one"
+        },
+        {
+          "url": "https://arxiv.org/abs/2609.25050",
+          "quote": "FrontierMath Erdős",
+          "kind": "companion paper by Tom Adamczewski (Epoch AI) and Thomas F. Bloom, added by the verifier; title seen in the search index (arxiv.org/pdf/2609.25050, also epoch.ai/files/frontiermath-erdos.pdf); not readable here and not in HF Papers"
+        }
+      ],
+      "note": "A separate track (Lean-verified open problems). Repo: in the history file only; families.json carries it only as seedId frontiermath-erdos, not as a track.",
+      "verified": true,
+      "verifier_note": "Holds. Search excerpts say the Lean statements are in GitHub repo epoch-research/LeanOpenProblems (not checked: that repo is outside this session's GitHub scope)."
+    },
+    {
+      "subject": "FrontierMath Erdős",
+      "field": "released",
+      "value": "2026-09-01",
+      "status": "disputed",
+      "sources": [
+        {
+          "url": "https://epoch.ai/latest/announcing-frontiermath-erdos",
+          "quote": "Sep. 1, 2026",
+          "kind": "primary (Epoch announcement listing date); seen in search excerpts; Epoch's topics page (epoch.ai/topics/math) is also reported to list Sep 1"
+        },
+        {
+          "url": "https://epoch.ai/benchmarks",
+          "quote": "Sep. 3, 2026 Announcing FrontierMath Erdős",
+          "kind": "primary (Epoch benchmarks listing), added by the verifier; seen only in a search excerpt"
+        },
+        {
+          "url": "https://x.com/thomasfbloom/status/2095630770853351693",
+          "quote": "A big day for AI and mathematics! Along with everything else, @EpochAIResearch have just announced a new benchmark for AI capabilities in maths: FrontierMath Erdős. I helped by selecting some problems.",
+          "kind": "x-post thread by the co-author, dated Sep 3 in search excerpts; this quote is from post 1/ of the thread, whose own URL was not seen; the URL here is post 3/ ('I have, in the past, criticised the use of Erdős problems as a benchmark.', text seen verbatim), ID decodes to 2026-09-03T21:51:25Z"
+        },
+        {
+          "url": "https://techjacksolutions.com/ai-brief/epoch-ai-frontiermath-erdos-gpt6-astra-results/",
+          "quote": "September 1, 2026",
+          "kind": "secondary (a 5 Sep article per search excerpts); not fetched"
+        }
+      ],
+      "precision": "day",
+      "note": "Two Epoch pages disagree: the announcement post is dated Sep 1, 2026 and the benchmarks listing shows Sep 3, 2026. Bloom wrote on Sep 3 that Epoch 'have just announced' it. The companion arXiv paper 2609.25050 was not readable here. Show as disputed (2026-09-01 vs 2026-09-03), not as a single date.",
+      "verified": true,
+      "verifier_note": "'disputed' is correct: both candidate dates come from Epoch's own pages, and the co-author's 'have just announced' on Sep 3 leans toward Sep 3. Added the benchmarks-listing source and Bloom's post 1/ wording."
+    },
+    {
+      "subject": "FrontierMath pre-release evaluation sets (FrontierMath_10-22-24, 119 problems; 2024-11-06 set, 147 problems)",
+      "field": "exists",
+      "value": "yes",
+      "status": "single-source",
+      "sources": [
+        {
+          "url": "https://systems-analysis.ru/eng/FrontierMath",
+          "quote": "6 November 2024 | 147 problems | Expanded prerelease evaluation set",
+          "kind": "secondary (only source); not fetched, and the verifier saw no search excerpt with this wording"
+        },
+        {
+          "url": "https://systems-analysis.ru/eng/FrontierMath",
+          "quote": "FrontierMath_10-22-24",
+          "kind": "secondary (only source); not fetched, and the verifier saw no search excerpt with this wording"
+        }
+      ],
+      "note": "Internal snapshots used for the paper's evaluations, not public releases. Do not draw them as versions without an Epoch source.",
+      "verified": false,
+      "verifier_note": "UNVERIFIED: the only source could not be read and no other source surfaced. Epoch's About page (search paraphrase) does name another snapshot label, FrontierMath_12-04-24, which shows such dated internal versions existed, but nothing seen names 10-22-24 or a 147-problem 2024-11-06 set. Do not draw these."
+    },
+    {
+      "subject": "FrontierMath pre-release evaluation sets (FrontierMath_10-22-24, 119 problems; 2024-11-06 set, 147 problems)",
+      "field": "released",
+      "value": "unknown",
+      "status": "not-found",
+      "sources": [],
+      "note": "Only dataset-label dates (2024-10-22, 2024-11-06) from one secondary source.",
+      "verified": true,
+      "verifier_note": "Holds: no release date claimed; the label dates are not release dates."
+    },
+    {
+      "subject": "FrontierMath paper revisions (arXiv 2411.04872 v1-v7)",
+      "field": "exists",
+      "value": "yes",
+      "status": "single-source",
+      "sources": [
+        {
+          "url": "https://arxiv.org/abs/2411.04872",
+          "quote": "[v2] Wed, 13 Nov 2024 01:06:35 UTC (911 KB) ... [v3] Thu, 14 Nov 2024 16:26:03 UTC (911 KB)",
+          "kind": "UNVERIFIED: arXiv submission history (primary) as reported by the first researcher; not readable here (arxiv.org blocked)"
+        },
+        {
+          "url": "https://arxiv.org/pdf/2411.04872v2",
+          "quote": "FrontierMath: A Benchmark for Evaluating Advanced Mathematical Reasoning in AI",
+          "kind": "added by the verifier: this v2 PDF URL appeared in the search index, which shows at least a v2 exists"
+        },
+        {
+          "url": "https://arxiv.org/abs/2411.04872v7",
+          "quote": "[2411.04872v7] FrontierMath: A Benchmark for Evaluating Advanced Mathematical Reasoning in AI",
+          "kind": "UNVERIFIED: arXiv page title in the first researcher's search results; not seen by the verifier"
+        }
+      ],
+      "note": "Paper revisions, not dataset versions; do not draw them as benchmark versions. Latest is v7, reported as 23 Dec 2025 (search snippet; a DataLearner article instead says the latest update was August 28, 2025). Dates for v4-v6 were not read.",
+      "verified": false,
+      "verifier_note": "Partly unverified, so downgraded from confirmed to single-source (arXiv is the only source and its page could not be read). That revisions exist (at least v2) is supported; the v2/v3 timestamps, the v7 count and any v4-v7 dates are UNVERIFIED. These are paper revisions, not benchmark versions; do not draw them."
+    }
+  ],
+  "summary": "Independent verification on 2026-10-28. Access limits: epoch.ai and arxiv.org are blocked for this session, so no cited Epoch or arXiv page could be fetched; per the session's network guidance no other hosts were tried (x.com, systems-analysis.ru, aiwiki.ai, techjacksolutions.com not fetched). Checks used search-index titles and excerpts, the Hugging Face connector (arXiv metadata) and local decoding of X post IDs; the shared web-search budget ran out partway, so a few quotes stay unchecked. Results: 27 of 29 claims hold (verified true), 2 do not (pre-release evaluation sets; paper revisions v1-v7). Confirmed dates that held: Tiers 1-3 v1 paper 2024-11-07 (HF mirror of arXiv read verbatim; Epoch's own announcement page says 2024-11-08, a separate event), Tier 4 v1 2025-07-11 (Epoch X post, text seen verbatim), Tiers 1-4 v2 2026-06-12 (Epoch X post plus changelog excerpts), Open Problems pilot 2026-01-27 and expansion 2026-07-31 (Epoch X posts, text seen verbatim). Erdos stays disputed: Epoch's announcement says Sep 1, 2026 while Epoch's benchmarks listing says Sep 3, 2026, and Bloom wrote on Sep 3 that Epoch 'have just announced' it. Corrections: both holdouts upgraded to confirmed on Epoch's 2026-03-05 X post (OpenAI has solutions to 237 of 290 Tiers 1-3 problems and 28 of 48 Tier 4 problems; 'Epoch holds out the rest'), and an unsupported second source for the Tiers 1-3 holdout was removed; the Tiers 1-3 v2 page URL corrected to epoch.ai/benchmarks/frontiermath-tiers-1-3; v3/v4 values changed from 'no' to 'none found' (absence not proven); paper revisions downgraded to single-source with the v7 count and timestamps unverified; pre-release sets marked unverified. Quotes the verifier did not see are labelled UNVERIFIED in their 'kind'."
+}

@@ -420,6 +420,187 @@ function inKeptView(el: Element, root: Element) {
   return false;
 }
 
+/*
+ * One place's choreography, live from useScrollReveal's layout effect until
+ * its cleanup. useScrollReveal queries the place once, when it commits; a
+ * block that mounts later (a lazy view whose chunk arrives after its loading
+ * line, a section drawn when its data lands) is handed to the same session by
+ * revealLate, so it arrives exactly as it would have on the commit, is
+ * stripped or kept by the same cleanup, and records its view for revisits.
+ */
+type RevealSession = {
+  root: HTMLElement;
+  key: string;
+  /** Every element a choreography pass on this place has taken. */
+  seen: Set<Element>;
+  /** Blocks given data-reveal; the cleanup strips them or keeps them arrived. */
+  targets: HTMLElement[];
+  /** What the reader has on this place, for recording kept views on leaving. */
+  onPlace: Element[];
+  /** Plays pending blocks as they scroll in; null under reduced motion. */
+  observer: IntersectionObserver | null;
+  /** The pending blocks the observer is watching. */
+  observing: Set<Element>;
+  play: ((el: HTMLElement, delay: number) => void) | null;
+  /** Reduced motion when the place committed: the session only records. */
+  reduced: boolean;
+};
+
+const sessions = new Set<RevealSession>();
+
+declare global {
+  interface Window {
+    /** Dev-only probe of the live choreography sessions (tests). */
+    __unibenchReveal?: {
+      /** Live sessions: 1 on any settled place. */
+      sessions: () => number;
+      /** Blocks given data-reveal across live sessions. */
+      registered: () => number;
+      /** Pending blocks observed across live sessions. */
+      observing: () => number;
+    };
+  }
+}
+
+if (import.meta.env.DEV && typeof window !== "undefined")
+  window.__unibenchReveal = {
+    sessions: () => sessions.size,
+    registered: () =>
+      [...sessions].reduce((sum, session) => sum + session.targets.length, 0),
+    observing: () =>
+      [...sessions].reduce((sum, session) => sum + session.observing.size, 0),
+  };
+
+/**
+ * True when an ancestor of `el` (below the root) is a block of this place
+ * whose arrival is over: it played and its figures grew (data-grown, set
+ * 1,200 ms after it plays) or focus released it. A block that mounts inside
+ * one later is new content of an arrived block and rests (docs/COSMIC.md:
+ * content that mounts after its block has revealed appears at rest, never
+ * with a second arrival). Inside a block still waiting or still playing, it
+ * arrives as it would have with the commit.
+ */
+function insideArrived(el: Element, session: RevealSession) {
+  for (let a = el.parentElement; a && a !== session.root; a = a.parentElement)
+    if (session.seen.has(a) && a.dataset.grown !== undefined) return true;
+  return false;
+}
+
+/** True when an ancestor of `el` (below the root) has been taken already. */
+function insideTaken(el: Element, session: RevealSession) {
+  for (let a = el.parentElement; a && a !== session.root; a = a.parentElement)
+    if (session.seen.has(a)) return true;
+  return false;
+}
+
+/**
+ * Choreographs blocks that mounted inside `within` after the place they are
+ * on committed, exactly as useScrollReveal would have on the commit: the
+ * same CHOREOGRAPHY rows, nested-fade and slider rules, fold, stagger
+ * (90 + min(n,10) × 55 ms from a fresh count) and observer. Blocks already
+ * taken, blocks of a view the reader has left, of a view mounting hidden
+ * (its own place takes them when it is shown) and of views that run their
+ * own reveals are left alone; a block inside one that has already arrived
+ * rests. Under reduced motion it only records them.
+ *
+ * Synchronous, for a layout effect (no frame paints a block before it is
+ * marked); idempotent (StrictMode's double effects take nothing twice); a
+ * no-op when no live session holds `within`, as in the commit that changes
+ * the place, where the old session is already gone and the new one, created
+ * after its children's layout effects, takes every block itself.
+ */
+export function revealLate(within: Element): void {
+  const session = [...sessions].find(
+    (live) => live.root.isConnected && live.root.contains(within),
+  );
+  if (!session) return;
+  const { root, seen, onPlace } = session;
+  // What is new here, first CHOREOGRAPHY row wins, `within` included.
+  const fresh: [HTMLElement, Reveal][] = [];
+  const taken = new Set<Element>();
+  for (const [selector, reveal] of CHOREOGRAPHY) {
+    const matches = [...within.querySelectorAll<HTMLElement>(selector)];
+    if (within instanceof HTMLElement && within.matches(selector))
+      matches.unshift(within);
+    for (const el of matches) {
+      if (seen.has(el) || taken.has(el)) continue;
+      // A view mounting hidden is its own place's to choreograph when
+      // shown; nothing here records it.
+      if (hiddenViewOf(el, root)) continue;
+      if (el.closest(SKIP) || inKeptView(el, root)) continue;
+      taken.add(el);
+      fresh.push([el, reveal]);
+    }
+  }
+  // Hosts of views with their own reveals are recorded, never marked, so
+  // a self-revealing view first shown late is still kept on leaving.
+  const hosts = [...within.querySelectorAll(SKIP)];
+  if (within.matches(SKIP)) hosts.unshift(within);
+  for (const host of hosts)
+    if (!hiddenViewOf(host, root) && !onPlace.includes(host))
+      onPlace.push(host);
+  if (!fresh.length) return;
+  // Containment is judged against what this place had before this call.
+  const arrived = fresh.map(([el]) => insideArrived(el, session));
+  for (const [el] of fresh) {
+    seen.add(el);
+    onPlace.push(el);
+  }
+  const { observer, play } = session;
+  // The Motion switch may have turned on since the place committed: then
+  // nothing is hidden or played, and nothing waits.
+  if (session.reduced || !observer || !play || prefersReducedMotion()) return;
+  // Reads first: kinds, containment and every box, before any write. A
+  // write between two reads forces the browser to lay the page out again.
+  const blocks = fresh
+    .filter(
+      ([el, reveal], index) =>
+        !arrived[index] && (reveal !== "fade" || !insideTaken(el, session)),
+    )
+    .map(([el, reveal]) => ({
+      el,
+      kind: (el.matches(STILL) || el.querySelector(STILL)
+        ? "fade"
+        : reveal) as Reveal,
+    }));
+  blocks.sort((a, b) =>
+    a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING
+      ? -1
+      : 1,
+  );
+  const fold = window.innerHeight * 0.92;
+  const boxes = blocks.map(({ el }) => el.getBoundingClientRect());
+  let arriving = 0;
+  blocks.forEach(({ el, kind }, index) => {
+    el.dataset.reveal = kind;
+    session.targets.push(el);
+    const box = boxes[index];
+    if (!box.width && !box.height) return;
+    if (box.top > fold) {
+      el.classList.add("reveal-pending");
+      observer.observe(el);
+      session.observing.add(el);
+    } else if (el.parentElement !== root) {
+      play(el, 90 + Math.min(arriving++, 10) * 55);
+    }
+  });
+}
+
+/**
+ * revealLate for a block a component draws late: once `ready` is true (its
+ * data has landed and the block is in the DOM), the block at `ref` and every
+ * block inside it arrive as if they had mounted with the place. A layout
+ * effect, so they are marked before the frame that would first paint them.
+ */
+export function useRevealLate(
+  ref: RefObject<Element | null>,
+  ready: boolean,
+): void {
+  useLayoutEffect(() => {
+    if (ready && ref.current) revealLate(ref.current);
+  }, [ref, ready]);
+}
+
 /**
  * Plays the choreography for a view. Blocks already on screen play their
  * motion once as the page arrives (top-level sections arrive with the view
@@ -427,7 +608,9 @@ function inKeptView(el: Element, root: Element) {
  * cascading when several arrive together. Elements are only hidden once JS
  * has marked them pending, so content never disappears if this fails, and
  * reduced motion skips all of it. An arrival plays once: a view kept
- * mounted while hidden returns at rest (see keptViews).
+ * mounted while hidden returns at rest (see keptViews). Blocks that mount
+ * after the place commits are handed to this place's session by
+ * revealLate (a lazy view's LazyView, a component's useRevealLate).
  */
 export function useScrollReveal(root: HTMLElement | null, key: string) {
   useLayoutEffect(() => {
@@ -473,8 +656,27 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
             keptViews.set(part, true);
       }
     };
-    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined")
-      return leave;
+    // The place's session, for blocks that mount after this commit
+    // (revealLate). Under reduced motion it only records what is on the
+    // place, so a kept view first shown late still rests on its revisit.
+    const session: RevealSession = {
+      root,
+      key,
+      seen,
+      targets: [],
+      onPlace,
+      observer: null,
+      observing: new Set(),
+      play: null,
+      reduced:
+        prefersReducedMotion() || typeof IntersectionObserver === "undefined",
+    };
+    sessions.add(session);
+    if (session.reduced)
+      return () => {
+        sessions.delete(session);
+        leave();
+      };
     // A figure (the "fade" row) inside a block that is registered itself
     // arrives once, with that block: registering both would fade it twice.
     // Its bars grow on the block's own arrival (motion.css keys them on the
@@ -493,6 +695,8 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
     targets.sort((a, b) =>
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
     );
+    // Late blocks join this list, so the cleanup below treats them alike.
+    session.targets = targets;
     const timers = new Set<number>();
     const play = (el: HTMLElement, delay: number) => {
       el.style.setProperty("--reveal-delay", `${delay}ms`);
@@ -531,12 +735,18 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           observer.unobserve(entry.target);
+          session.observing.delete(entry.target);
           play(entry.target as HTMLElement, Math.min(batch++, 8) * 70);
         }
       },
       { rootMargin: "0px 0px -8% 0px" },
     );
-    pending.forEach((el) => observer.observe(el));
+    pending.forEach((el) => {
+      observer.observe(el);
+      session.observing.add(el);
+    });
+    session.observer = observer;
+    session.play = play;
     // Focus never lands inside hidden or half-faded content. When it moves
     // into a block still waiting (Tab from above, a skip link, a script), the
     // block shows its final state this frame instead of fading in around
@@ -625,6 +835,7 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
         el = el.parentElement?.closest<HTMLElement>(".reveal-pending") ?? null
       ) {
         observer.unobserve(el);
+        session.observing.delete(el);
         el.classList.remove("reveal-pending");
         el.dataset.revealed = "focus";
         el.dataset.grown = "";
@@ -655,7 +866,9 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
     window.addEventListener("pointercancel", lift, true);
     window.addEventListener("keydown", lift, true);
     return () => {
+      sessions.delete(session);
       observer.disconnect();
+      session.observing.clear();
       root.removeEventListener("focusin", onFocus);
       root.removeEventListener("pointerdown", press, true);
       window.removeEventListener("pointerup", lift, true);

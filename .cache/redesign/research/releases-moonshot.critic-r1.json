@@ -1,0 +1,382 @@
+{
+ "topic": "releases-moonshot completeness critic, round 1",
+ "checkedOn": "2026-10-28",
+ "inputs": [
+  ".cache/redesign/research/releases-moonshot.verified.json (65 claims, 9 open notes)",
+  ".cache/redesign/research/releases-moonshot.json (researcher's open list)",
+  "data/history/releases.json (13 Moonshot rows), data/releases/ledger.json (12 Moonshot entries), data/history/lifecycle.json (3 Kimi rows)",
+  "data/history/coverage.json (Moonshot AI gap notes 1, 7-10), data/availability/{models,identities,sources}.json (Moonshot rows)"
+ ],
+ "method": "Independent routes. (1) Hugging Face connector: hf://models/moonshotai (19 repos), datasets and collections, hf://models/project-numina, paper search; every moonshotai repo maps to a claim or note (MoonViT-SO-400M is noted under Kimi-VL). (2) GitHub: repository search org:MoonshotAI (42 repos) and blobless clones of kimi-cli, kimi-code, Kimi-K2/K2.5/K3, Kimi-VL, Kimi-Audio, Kimi-Dev, Kimi-Linear, Moonlight, Kimina-Prover-Preview, Kimi-k1.5, Attention-Residuals, awesome-moonshot-api (READMEs, CHANGELOGs, commit dates). (3) Third-party verbatim copies of maker pages via git: Kimi platform changelog (uwuclxdy/ai-pricelog 830bc69 day-dated and 479a321), the Chinese changelog crawl (rockbenben/free-llm-intel), the K3.1-era Chinese models page (Prism-Shadow/model-message-stream-protocol a10219f), Kimi /models list history with first-seen times (spullara/models, 10 versions 2025-12-18..2026-10-23), AI-Barking captures (Kimi Code What's New, blog index, Kimi_Moonshot and KimiDevs X timelines as JSON), models.dev lab/provider files. (4) GitHub code search for each candidate name, then the dated archive files read through raw.githubusercontent.com (IT之家 daily archive, AIbase archive, Zhihu archives, ShowMeAI copy, agents-radar digests, a Moonshot researcher's Zhihu answers). (5) WebSearch, 6 calls, leads only.",
+ "items": [
+  {
+   "subject": "Kimi K2.6 Code Preview (Kimi Code; display name 'k2.6-code-preview' under the kimi-for-coding id)",
+   "priority": 1,
+   "scope": "preview model served in Kimi Code one week before the public K2.6 launch; the same kind of entry as the existing 'Kimi K2.8 Preview (Kimi Code)' claim #37; absent from all 65 verified claims, the 13 Moonshot history rows and the 12 Moonshot ledger entries",
+   "events": [
+    {
+     "kind": "preview",
+     "value": "2026-04-13",
+     "precision": "day",
+     "basis": "rollout of the preview to Kimi Code subscribers; the maker's own code proves the name and an upper bound of 2026-04-20",
+     "statusAsFound": "single-source for the day (2026-04-13 rests on two search summaries; a git-read morning digest files it under 2026-04-14); April 2026 and the model name are confirmed by maker code",
+     "sources": [
+      {
+       "url": "https://github.com/MoonshotAI/kimi-cli/blob/0bc7928/tests/auth/test_platforms.py",
+       "read": "git",
+       "quote": "\"id\": \"kimi-for-coding\", … \"display_name\": \"k2.6-code-preview\",",
+       "kind": "primary: maker's GitHub repo, commit 0bc7928 (2026-04-20T18:41:14+08:00), test fixture of the Kimi Code /models response"
+      },
+      {
+       "url": "https://github.com/MoonshotAI/kimi-cli/blob/f8f0ade/CHANGELOG.md",
+       "read": "git",
+       "quote": "## 1.37.0 (2026-04-20) … - Shell: Show the provider-supplied `display_name` (e.g. `k2.6-code-preview`) for managed models across the welcome panel, prompt status bar, `/model` picker, and `/model` switch confirmation messages",
+       "kind": "primary: maker's CLI changelog at the 1.37.0 release commit f8f0ade (2026-04-20T23:45:22+08:00); the entry itself entered under Unreleased in 0bc7928"
+      },
+      {
+       "url": "https://github.com/MoonshotAI/kimi-cli/blob/405a245/CHANGELOG.md",
+       "read": "git",
+       "quote": "## 1.33.0 (2026-04-13) … - Shell: Unify managed model display as \"Kimi for Code\" and drop hardcoded `kimi-k2.5` version references from the welcome screen and `/login` tip",
+       "kind": "primary: maker's CLI changelog at the 1.33.0 release commit 405a245 (2026-04-13T23:33:39+08:00; change 44440c8 at 23:20:49); consistent with the served model moving off K2.5 that day, does not itself name the preview"
+      },
+      {
+       "url": "https://github.com/duanyytop/agents-radar/blob/HEAD/digests/2026-04-15/ai-cli.md",
+       "read": "git",
+       "quote": "#1874 中用户突然被切换到 `k2.6-code-preview`，遭遇 51 轮子代理和 6 万 token 的\"思考风暴\"。",
+       "kind": "secondary: daily digest of the kimi-cli issue tracker (issue #1874 'k2.6-code-preview 思考长度过长问题' was filed just before PR #1875 of 2026-04-14 21:07 +0800)"
+      },
+      {
+       "url": "https://github.com/stantheman0128/ai-knowledge-tree/blob/HEAD/vault/Events/2026-04-14_Moonshot-AI_Kimi-k2.6-code-preview.md",
+       "read": "git",
+       "quote": "Moonshot AI has ended the early access phase for Kimi Code and launched the new k2.6-code-preview model.",
+       "kind": "secondary: event note dated 2026-04-14 citing 橘鸦AI早報 issue-59 (imjuya.github.io, not reachable here)"
+      },
+      {
+       "url": "https://kimi-k2.org/blog/23-kimi-k2-6-code-preview",
+       "read": "search-summary",
+       "quote": "On April 13, 2026, Moonshot AI officially confirmed that Kimi K2.6 Code Preview has entered beta testing.",
+       "kind": "third-party blog, search result excerpt only"
+      },
+      {
+       "url": "https://www.buildfastwithai.com/blogs/kimi-code-k26-preview-2026",
+       "read": "search-summary",
+       "quote": "officially made available to all Kimi Code subscribers on April 13, 2026",
+       "kind": "third-party blog, search result excerpt only"
+      },
+      {
+       "url": "https://github.com/joyce677/TrendRadar/blob/HEAD/output/2026年04月21日/txt/03时17分.txt",
+       "read": "git",
+       "quote": "Kimi 推出的 K2.6-code-preview 已经上线，使用体验如何？ [URL:https://www.zhihu.com/question/2027296175632528913]",
+       "kind": "secondary: Zhihu hot-list capture of 2026-04-21 (GitHub code search fragment)"
+      }
+     ],
+     "note": "Not a Kimi API id: the spullara/models tracker of Kimi's /v1/models list never shows it (kimi-k2.6 appears 2026-04-20T15:11Z). Model it as a preview under Kimi K2.6 (like K2.8 Preview). A primary dated announcement (Kimi Code email/what's-new for April, or the 橘鸦 issue) was not read; the Kimi Code What's New log captured 2026-10-26 starts in May 2026."
+    }
+   ],
+   "lead": "MoonshotAI/kimi-cli commit 0bc7928 (tests/auth/test_platforms.py) and CHANGELOG 1.33.0-1.37.0; kimi-cli issue #1874; search 'K2.6-code-preview Kimi Code 4月13日'; www.kimi.com/code/docs (April entries) once the host is allowed"
+  },
+  {
+   "subject": "Kimi k0-math (first k-series reasoning model, math; Kimi app/web only)",
+   "priority": 1,
+   "scope": "first-party chat (web/app) reasoning model with no API id and no weights; explicitly left out in the verified open list ('app-only; no dated maker source read'), so it is missing from claims and rows; this critic found dated sources",
+   "events": [
+    {
+     "kind": "announcement",
+     "value": "2024-11-16",
+     "precision": "day",
+     "statusAsFound": "confirmed-grade on secondary sources: two independent outlets read via git archives (IT之家 headline filed on 2024-11-16; Zhihu hot-question text '11 月 16 日 … 宣布推出'); the maker's WeChat post exists (title read via git) but its page was not read",
+     "sources": [
+      {
+       "url": "https://www.ithome.com/0/811/036.htm",
+       "read": "git",
+       "quote": "[月之暗面发布 k0-math 数学推理模型，能力对标 OpenAI o1](https://www.ithome.com/0/811/036.htm)",
+       "via": "nowscott/EverydayTechNews news_archive/2024-11/16.md (daily archive of IT之家 headlines for 2024-11-16)"
+      },
+      {
+       "url": "https://www.zhihu.com/question/4337072948",
+       "read": "git",
+       "quote": "11 月 16 日，月之暗面 Kimi Chat 宣布推出新一代数学推理模型 k0-math。",
+       "via": "erbanku/zhihu-archiver docs/2024-11/18.md (same text in yaogengzhu/zhihu-trending-hot-questions data/2024-11-18.json)"
+      },
+      {
+       "url": "https://github.com/erbanku/zhihu-archiver/blob/HEAD/docs/2024-11/18.md",
+       "read": "git",
+       "quote": "Kimi 创始人杨植麟介绍，k0-math 模型和更强大的 Kimi 探索版，未来几周将会分批陆续上线 Kimi 网页版和 Kimi 智能助手 App",
+       "kind": "secondary: same archived Zhihu question text; says availability followed in later weeks"
+      },
+      {
+       "url": "https://mp.weixin.qq.com/s/g4DltigncX-4sfaQ6Qn1zA",
+       "read": "git",
+       "quote": "[Moonshoot] [数学对标o1系列，搜索再次进化，Kimi 新推理模型与你一起拓展智能边界](https://mp.weixin.qq.com/s/g4DltigncX-4sfaQ6Qn1zA)",
+       "via": "hijkzzz/Awesome-LLM-Strawberry README, line added in commit d84466f (2024-11-21T15:28:12+08:00); link title only, the WeChat page itself is unreachable here"
+      }
+     ]
+    },
+    {
+     "kind": "ga",
+     "value": "2024-11-25",
+     "precision": "day",
+     "basis": "first availability as 'Kimi 数学版' on the Kimi web app (first-party product, not API)",
+     "statusAsFound": "disputed by one day: a Moonshot researcher's own post says 'today' on 2024-11-25 (UTC+8 22:40); two outlets report the launch on 2024-11-26",
+     "sources": [
+      {
+       "url": "https://www.zhihu.com/question/4337072948/answer/40632951349",
+       "read": "git",
+       "quote": "今天K0-Math 终于上线了，大家可以在[http://kimi.moonshot.cn](https://link.zhihu.com/?target=http%3A//kimi.moonshot.cn)上点击左侧的kimi数学版按钮进入体验。没有次数限制哦！",
+       "via": "floodsung/floodsung-skill data/answers.md, answer header 'created: 1732545618' = 2024-11-25T14:40:18Z (22:40 UTC+8); author Flood Sung worked at Moonshot on k1.5/K2 (his own year note in the same file)"
+      },
+      {
+       "url": "https://www.aibase.com/zh/news/13489",
+       "read": "git",
+       "quote": "Kimi 官方宣布Kimi 数学版上线，用户可以通过访问 Kimi 网页（kimi.ai），找到侧边栏的「眼镜」图标，开始与由 k0-math 模型驱动的 Kimi 数学版进行互动。",
+       "via": "imjszhang/ai-info-collector data/aibase_com/2024-11-26/13489.md ('**发布日期**: 2024年11月26号 15:44')"
+      },
+      {
+       "url": "https://www.ithome.com/0/813/426.htm",
+       "read": "git",
+       "quote": "[Kimi 数学版上线：基于月之暗面 k0-math 模型，号称能力对标 OpenAI o1](https://www.ithome.com/0/813/426.htm)",
+       "via": "nowscott/EverydayTechNews news_archive/2024-11/26.md"
+      }
+     ]
+    }
+   ],
+   "lead": "Moonshot WeChat posts (mp.weixin.qq.com/s/g4DltigncX-4sfaQ6Qn1zA); ithome 0/811/036 and 0/813/426; aibase news 13489; allow mp.weixin.qq.com to read the maker post first-hand"
+  },
+  {
+   "subject": "Kimi k1 visual thinking model (k1 视觉思考模型; Kimi app/web only)",
+   "priority": 1,
+   "scope": "first-party chat (web/app) multimodal reasoning model, launched in the app on announcement day; explicitly left out in the verified open list for want of a dated maker source; missing from claims and rows",
+   "events": [
+    {
+     "kind": "announcement",
+     "value": "2024-12-16",
+     "precision": "day",
+     "basis": "announced and live in the Kimi app and web the same day ('发布即上线')",
+     "statusAsFound": "confirmed-grade on secondary sources: AIbase, IT之家, 机器之心 and a news podcast all date it 2024-12-16 and say it is live; the maker WeChat post title is read via git (page unreachable)",
+     "sources": [
+      {
+       "url": "https://www.aibase.com/zh/news/13971",
+       "read": "git",
+       "quote": "月之暗面今日宣布发布全新视觉思考模型k1。 … k1新模型已经上线，用户可以通过最新版的Kimi智能助手手机APP或网页版体验这一新功能。",
+       "via": "imjszhang/ai-info-collector data/aibase_com/2024-12-16/13971.md ('**发布日期**: 2024年12月16号 2:05')"
+      },
+      {
+       "url": "https://www.ithome.com/0/817/854.htm",
+       "read": "git",
+       "quote": "[Kimi 发布视觉思考模型 k1：试题拍照给出答题思考全过程](https://www.ithome.com/0/817/854.htm)",
+       "via": "nowscott/EverydayTechNews news_archive/2024-12/16.md"
+      },
+      {
+       "url": "https://www.jiqizhixin.com/articles/2024-12-16-11",
+       "read": "git",
+       "quote": "[Kimi又上新！抢先实测视觉思考模型k1，甚至比o1更聪明](https://www.jiqizhixin.com/articles/2024-12-16-11)",
+       "via": "yorkjong/news-digest journals/2024_12_16.md"
+      },
+      {
+       "url": "https://github.com/hsiangyuHuang/Podcast2RSS/blob/HEAD/data/transcripts/60de7c003dd577b40d5a40f3/675ff60e84447b1bd04af938.json",
+       "read": "git",
+       "quote": "12月16日，人工智能初创公司月之暗面旗下的kimi发布和上线了它的首个视觉思考模型K1。",
+       "kind": "secondary: news-podcast transcript (episode '苹果计划推出可折叠 iPhone，Kimi 发布视觉思考模型')"
+      },
+      {
+       "url": "https://mp.weixin.qq.com/s/8cip3dehL8OIfZSnbZ1ftQ",
+       "read": "git",
+       "quote": "[Moonshoot] [Kimi 发布视觉思考模型 k1，多项理科测试行业领先](https://mp.weixin.qq.com/s/8cip3dehL8OIfZSnbZ1ftQ)",
+       "via": "hijkzzz/Awesome-LLM-Strawberry README, line added in commit e54e4c8 (2024-12-16T10:20:51+08:00); link title only"
+      }
+     ],
+     "note": "The same AIbase k1.5 report (2025-01-21) calls k1.5 'Kimi 在短短三个月内第三次对其 k 系列强化学习模型进行重磅升级。继去年11月发布的 k0-math 数学模型和12月发布的 k1视觉思考模型之后', which ties k0-math and k1 into the K1.5 family line."
+    }
+   ],
+   "lead": "mp.weixin.qq.com/s/8cip3dehL8OIfZSnbZ1ftQ (maker post); aibase news 13971; ithome 0/817/854"
+  },
+  {
+   "subject": "moonshot-v1 API public beta (claim #47, 2024-01-31 'confirmed'): date looks wrong or at least disputed",
+   "priority": 2,
+   "scope": "existing claim; a contemporaneous report and a timeline give 2024-02-05, while the claim's three sources all quote one later maker retrospective (2025) that was not read first-hand",
+   "events": [
+    {
+     "kind": "api-availability",
+     "value": "2024-02-05",
+     "precision": "day",
+     "statusAsFound": "disputed: 2024-02-05 (ShowMeAI daily, February 2024; yayxs timeline) vs 2024-01-31 (kebyn, imber-blog and Stack-Cairn, all citing platform.kimi.com/blog/posts/kimi-latest)",
+     "sources": [
+      {
+       "url": "https://github.com/bcdaka/bcdaka.github.io/blob/HEAD/posts/6b3971c6b4d7335150d4492bf5732f3b/index.html",
+       "read": "git",
+       "quote": "2月5日，月之暗面 Moonshot AI 开放平台正式启动公开测试。 … 目前，Moonshot AI 开放平台提供 moonshot-v1-8k / 32k / 128k三个基础。",
+       "kind": "secondary: copy of a ShowMeAI 日报 issue, article:published_time 2024-02-21T14:45:15+08:00 (contemporaneous)"
+      },
+      {
+       "url": "https://github.com/yayxs/Moonshot-Kimi/blob/47a338c/README.md",
+       "read": "git",
+       "quote": "2024-02-05 Moonshot AI 开放平台今天正式启动公开测试",
+       "kind": "secondary: compiled Moonshot timeline (also the source the verifier used for Kimi Chat 2023-10-09)"
+      },
+      {
+       "url": "https://github.com/imberZsk/imber-blog/blob/e97ce69/src/content/geekbang/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E9%80%9A%E8%AF%86/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8A%80%E6%9C%AF%E6%BC%94%E8%BF%9B/8.%202024%EF%BC%9A%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8F%98%E9%95%BF%EF%BC%8CAI%20%E5%BC%80%E5%A7%8B%E5%A4%84%E7%90%86%E6%88%90%E5%A5%97%E8%B5%84%E6%96%99.md",
+       "read": "git",
+       "quote": "其中，Kimi 的日期与 API 容量来自月之暗面在 2025 年 2 月发布的官方回顾，而非当日公告。它明确记录：开放平台于 2024 年 1 月 31 日开启公测",
+       "kind": "secondary (already in claim #47): says its 01-31 comes from a 2025 retrospective, not a same-day notice"
+      }
+     ],
+     "note": "Both days may be true (soft opening 01-31, announced public test 02-05), but no maker page from early 2024 was read; keep the claim disputed until platform.kimi.com/blog/posts/kimi-latest or a February 2024 Moonshot notice is read."
+    }
+   ],
+   "lead": "platform.kimi.com/blog/posts/kimi-latest (retrospective); search '2月5日 Moonshot AI 开放平台正式启动公开测试'"
+  },
+  {
+   "subject": "Kimina-Prover-RL-0.6B, Kimina-Prover-RL-1.7B and Kimina-Prover-Distill-0.6B (Numina & Kimi teams)",
+   "priority": 2,
+   "scope": "open-weight follow-ups to Kimina-Prover-72B (claim #9); not in the verified claims or notes (which name only the April distills/autoformalizer and the July 72B); same attribution question as the rest of the Kimina family",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-08",
+     "precision": "month",
+     "basis": "Hugging Face last-modified day 2025-08-14 for all three repos; repo creation day not read",
+     "statusAsFound": "single-source (connector metadata only; no dated release post read)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/project-numina/Kimina-Prover-RL-1.7B",
+       "read": "connector",
+       "quote": "**Kimina-Prover-RL-1.7B** is a theorem proving model developed by Project Numina and Kimi teams, focusing on competition style problem solving capabilities in Lean 4. It is trained via reinforcement learning.",
+       "kind": "model card via the Hugging Face connector; Updated: 14 Aug, 2025"
+      },
+      {
+       "url": "https://huggingface.co/project-numina/Kimina-Prover-Distill-0.6B",
+       "read": "connector",
+       "quote": "**AI-MO/Kimina-Prover-Distill-0.6B** is a theorem proving model developed by Project Numina and Kimi teams, focusing on competition style problem solving capabilities in Lean 4. It is a distillation of **Kimina-Prover-72B**",
+       "kind": "model card via the Hugging Face connector; Updated: 14 Aug, 2025"
+      },
+      {
+       "url": "https://huggingface.co/project-numina/Kimina-Prover-RL-0.6B",
+       "read": "connector",
+       "quote": "# project-numina/Kimina-Prover-RL-0.6B … - **Updated:** 14 Aug, 2025",
+       "kind": "connector listing of hf://models/project-numina"
+      }
+     ],
+     "note": "The cards point to the blog huggingface.co/blog/AI-MO/kimina-prover-rl (not reachable here) for the release write-up. Only relevant if the Kimina family is counted as Moonshot AI (verified open item 7)."
+    }
+   ],
+   "lead": "huggingface.co/blog/AI-MO/kimina-prover-rl; HF repo creation dates of project-numina/Kimina-Prover-RL-*"
+  },
+  {
+   "subject": "Kimi long-context upgrade to 2 million Chinese characters (internal test)",
+   "priority": 3,
+   "scope": "consumer-model capability upgrade in closed test, with no new model name; may not qualify as a release (decide under the survey-gaps rule)",
+   "events": [
+    {
+     "kind": "preview",
+     "value": "2024-03-18",
+     "precision": "day",
+     "statusAsFound": "single-source for the day (month March 2024 in two more records, one a search summary)",
+     "sources": [
+      {
+       "url": "https://github.com/yayxs/Moonshot-Kimi/blob/47a338c/README.md",
+       "read": "git",
+       "quote": "2024-03-18 宣布在大模型长上下文窗口技术上取得新的突破，Kimi 智能助手已支持 200 万字超长无损上下文"
+      },
+      {
+       "url": "https://github.com/0xenzyme/llm-history/blob/97bc267/%E4%B8%AD%E5%9B%BD/%E6%9C%88%E4%B9%8B%E6%9A%97%E9%9D%A2/Moonshot.md",
+       "read": "git",
+       "quote": "| Kimi 长上下文 | 2024-03 | 200 万字（2M 字符） | 否 | 内测 |"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Kimi_(chatbot)",
+       "read": "search-summary",
+       "quote": "In March 2024, Moonshot AI began closed beta testing of an updated version of Kimi with a 2 million character context window."
+      }
+     ]
+    }
+   ],
+   "lead": "Moonshot WeChat post of 2024-03-18 (search 'Kimi 200万字 无损上下文 内测 3月18日')"
+  },
+  {
+   "subject": "Kimi assistant base-model snapshots moonshot-v1-20231115, -20231225, -20240123, -20240416, -20240520",
+   "priority": 3,
+   "scope": "dated versions of the consumer Kimi model (snapshot units), named in one compiled timeline; no maker page read; one WebSearch found no second record",
+   "events": [
+    {
+     "kind": "ga",
+     "value": "2023-11-16 / 2023-12-26 / 2024-01-26 / 2024-04 / 2024-05-20",
+     "precision": "day (2024-04: month)",
+     "statusAsFound": "single-source",
+     "sources": [
+      {
+       "url": "https://github.com/yayxs/Moonshot-Kimi/blob/47a338c/README.md",
+       "read": "git",
+       "quote": "2023-11-16 V1.1 面向全社会开放版本 moonshot-v1-20231115 … 2023-12-26 模型版本更新至 moonshot-v1-20231225 … 2024-01-26 Kimi Chat 最新发布了“v1.3 迎春版” 基础模型更新至 moonshot-v1-20240123"
+      },
+      {
+       "url": "https://github.com/yayxs/Moonshot-Kimi/blob/47a338c/README.md",
+       "read": "git",
+       "quote": "官方宣布：月之暗面正式宣布 Kimi 智能助手基础模型更新至 moonshot-v1-20240416 版本 … 2024-05-20 月之暗面旗下大模型应用 Kimi 智能助手近日推出打赏功能 moonshot-v1-20240520"
+      }
+     ],
+     "note": "The 2023-11-16 public opening is already mentioned in the Kimi Chat claim (#46); the snapshot ids are not."
+    }
+   ],
+   "lead": "Kimi app update log / Moonshot WeChat posts (search 'moonshot-v1-20240416 Kimi 基础模型 更新')"
+  },
+  {
+   "subject": "OpenCUA-7B / OpenCUA-32B / OpenCUA-72B (XLANG Lab with Moonshot AI co-authors)",
+   "priority": 3,
+   "scope": "attribution only: weights under xlangai, paper co-authored by Moonshot staff (Flood Sung, Y. Charles, Zhilin Yang); probably not a Moonshot release, listed so the attribution rule used for Kimina-Prover is applied consistently",
+   "events": [
+    {
+     "kind": "paper",
+     "value": "2025-08-12",
+     "precision": "day",
+     "statusAsFound": "single-source (HF paper record); weights day not read",
+     "sources": [
+      {
+       "url": "https://huggingface.co/papers/2508.09123",
+       "read": "connector",
+       "quote": "\"publishedAt\": \"2025-08-12T17:52:32.000Z\"",
+       "kind": "HF paper metadata via the connector; title 'OpenCUA: Open Foundations for Computer-Use Agents'; the author list includes Flood Sung, Y. Charles and Zhilin Yang"
+      },
+      {
+       "url": "https://huggingface.co/xlangai/OpenCUA-32B",
+       "read": "connector",
+       "quote": "OpenCUA models (OpenCUA-7B, OpenCUA-32B, and OpenCUA-72B) are end-to-end computer-use foundation models that can produce executable actions in the computer environments with great planning and grounding capabilities."
+      }
+     ]
+    }
+   ],
+   "lead": "github.com/xlang-ai/OpenCUA (affiliations in the paper PDF)"
+  }
+ ],
+ "watchAndLeadsForExistingClaims": [
+  {
+   "claim": "Kimi K3.1 Pro announcement/API (#42-#44, disputed 10-23 vs 10-24)",
+   "lead": "An official social post with a timestamp settles the clock time: the Kimi_Moonshot X timeline captured as JSON in Develata/AI-Barking docs/2610/1024/sources/a-kimi-moonshot-timeline-opencli.json has status 2113680701770068067, created_at 'Fri Oct 23 17:15:24 +0000 2026' (= 2026-10-24 01:15 UTC+8): 'Introducing Kimi K3.1 Pro: our most capable 3T-class open-weight model. … Kimi K3.1 Pro and K3.1 Pro Highspeed (2–3× faster) are now live on https://t.co/85jA71X9gw, Kimi Work, Kimi Code, and the Kimi API. … Open weights by Nov 4, 2026.' (read via git). It does not choose the ledger's convention, but it is a primary source the claim does not cite yet."
+  },
+  {
+   "claim": "Kimi K3.1 Pro (#42-#44): pre-launch anonymous arena testing",
+   "lead": "Tencent News (爱范儿 account, '2026-10-24 10:04发布', captured in Develata/AI-Barking docs/2610/1027/sources/c-qq-kimi.txt, read via git): '前两天，大模型竞技场上一款叫 Kibitz 的神秘模型，就已经引起了大家的关注。' … '现在 Kibitz 的真实身份也揭晓了，它就是 Kimi K3.1 Pro。' An anonymous arena listing under a codename is not a release; at most an 'other' (third-party listing) event, with the day not read (the arena's own page was not opened)."
+  },
+  {
+   "claim": "Kimi k1.5 (#0 paper, #1 API test preview); k1.5 is unplaced in the ledger",
+   "lead": "First-party app preview rollout began with the announcement: AIbase 14886 (2025-01-21 11:20, read via imjszhang/ai-info-collector) 'k1.5多模态思考模型的预览版已经在 Kimi.com 网站以及最新版本的 Kimi 智能助手 App 中逐步上线'. A general-availability day was not found: yayxs/Moonshot-Kimi says '2025-01-31 宣布 Kimi 智能助手最新版 iOS 和 Android 应用、网页版上线 k1.5' (single-source; the IT之家 archive for 2025-01-31 has no Kimi item)."
+  },
+  {
+   "claim": "Kimi K2.7 Code HighSpeed (#36)",
+   "lead": "Kimi Code's own HighSpeed tier (model id kimi-for-coding-highspeed) went live on 2026-07-09 per the maker's Kimi Code What's New log ('HighSpeed & Extra Usage are live July 9, 2026 … set the model ID to kimi-for-coding-highspeed in third-party tools'; capture Develata/AI-Barking c060c86). A product tier of the existing HighSpeed variant, not a new model; useful only for availability rows."
+  }
+ ],
+ "notReleases": [
+  "Kimi K3 effort modes (coverage gap note 1): thinking-effort levels of the same model, not separate models; maker: 'K3 now supports low / high / max thinking effort levels' (Kimi Code What's New, Kimi K3 July 16, 2026; capture Develata/AI-Barking c060c86). Kimi Code's k3-256k is K3 with a fixed 256K context (models.dev kimi-code-plan files), a product variant.",
+  "Kimi 探索版 (Kimi Explorer, 2024-10-11 per the IT之家 archive '月之暗面发布 Kimi 探索版：搜索量相比普通版增强 10 倍'): a search-agent mode, not a model. One third-party file (zenHeart/evals kimi-k0-math.json) wrongly dates k0-math to 2024-10-11.",
+  "Kimi k1.6 / k1.6-IOI(-high): leaderboard-only entries on LiveCodeBench; a DataLearner listing (search summary) says it was not officially released as of 2025-03-09; no maker source.",
+  "A Japanese digest item 'Kimi k0-math論文を公開' (Kaedeeeeeeeeee/dailyNews output/2026-03-18) points to X status 2033796781327454686 (2026-03-17T06:45Z by snowflake id), the week of the Attention Residuals paper; no k0-math paper exists in the HF paper search or the MoonshotAI GitHub org; treat as a summarizer error.",
+  "MoonshotAI GitHub repos created in 2026 that are not models: Attention-Residuals (paper, 2026-03-16 root commit), FlashKDA (kernels, 2026-04-20), PerceptionBench/nano-kpu/minitriton (2026-07-23), MoonEP (2026-07-24), kimi-code CLI (2026-05-22); Kimi Hosted Agents Beta and the Web Search API (Kimi changelog, September 2026) are services.",
+  "Video, image-generation, speech-synthesis or embedding models: none found on the maker's changelog copies, models pages, /models list history, HF org or GitHub org (one WebSearch also found none)."
+ ],
+ "open": [
+  "Network: WebFetch of mp.weixin.qq.com failed (ENOTFOUND) and imjuya.github.io was refused by the proxy, so per the session rule no other non-GitHub host was tried. Moonshot's 2024 WeChat posts (k0-math, k1) and the 橘鸦AI早報 issue on K2.6 Code Preview were read only as titles or third-party copies; allowing mp.weixin.qq.com would let the k0-math and k1 days be read first-hand.",
+  "GitHub search/issues and gh api search are bound to this session's repositories, so kimi-cli issue #1874's exact creation time was not read; repo contents came from blobless clones and raw.githubusercontent.com.",
+  "Coverage end: Kimi /models list history (spullara/models, last commit 2026-10-27 12:12Z), HF moonshotai org (19 model repos, listed 2026-10-28), MoonshotAI GitHub org (42 repos), Kimi platform changelog copy (ai-pricelog 479a321, 2026-10-28) and the Kimi_Moonshot/KimiDevs X timelines (captured to 2026-10-25) show nothing newer than Kimi K3.1 Pro.",
+  "WebSearch: 6 calls (standard), all answered; used only for leads."
+ ]
+}

@@ -1,0 +1,3629 @@
+{
+ "topic": "releases-tencent: release history of Tencent Hunyuan / HY models since 2023-01-01 (Hunyuan LLM and API ids, Hunyuan Turbo, Hunyuan-Large, TurboS, T1, A13B, small dense, MT, OCR, vision, HY 2.0, Hy3, Hy4; Hunyuan-DiT/HunyuanImage, HunyuanVideo, Hunyuan3D, HunyuanWorld/HY-World, HY-Motion, HY-Embodied), checks the 2 Tencent rows of data/history/releases.json, plus Tencent Cloud lifecycle leads",
+ "claims": [
+  {
+   "subject": "Hunyuan (Tencent Hunyuan large language model, first generation)",
+   "family": "Hunyuan",
+   "kind": "announcement",
+   "value": "2023-09-07",
+   "precision": "day",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://www.tencent.com/en-us/articles/2201685.html",
+     "quote": "Tencent Unveils Hunyuan, its Proprietary Large Foundation Model on Tencent Cloud",
+     "read": "search-summary",
+     "title": "Tencent newsroom article (title seen in WebSearch only; www.tencent.com is blocked here)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    },
+    {
+     "url": "https://govt.chinadaily.com.cn/s/202309/07/WS6502c20a498ed2d7b7e9b148/tencent-unveils-llm-as-it-ups-the-ai-ante.html",
+     "quote": "One report says on September 7, Chinese tech giant Tencent officially launched its Hunyuan large language model at the company's Global Digital Ecosystem Summit.",
+     "read": "search-summary",
+     "title": "WebSearch summary sentence (originating result not identified; URL is the most likely result)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    },
+    {
+     "url": "https://technode.com/2023/09/08/tencent-launches-hunyuan-large-language-model",
+     "quote": "Another says the announcement came at the summit on September 6, so the exact date is not fully consistent across sources.",
+     "read": "search-summary",
+     "title": "WebSearch summary sentence (originating result not identified; URL is the most likely result)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Unveiled at the Tencent Global Digital Ecosystem Summit. Day rests on search summaries only (tencent.com, technode.com blocked); one summarised report says 6 Sept. Not confirmed.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan (ChatPro / ChatStd API on Tencent Cloud)",
+   "family": "Hunyuan",
+   "kind": "api-availability",
+   "value": "2023-09-07",
+   "precision": "day",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://www.tencent.com/en-us/articles/2201685.html",
+     "quote": "Tencent's own release says Hunyuan is now open to enterprises in China for testing and building apps via APIs on Tencent Cloud.",
+     "read": "search-summary",
+     "title": "WebSearch result",
+     "kind": "secondary: search summary/result title only; page not opened"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/eea81cc0/tencentcloud/hunyuan/v20230901/hunyuan_client.py",
+     "quote": "腾讯混元大模型高级版是由腾讯研发的大语言模型 ... 腾讯混元大模型标准版是由腾讯研发的大语言模型",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/hunyuan_client.py @eea81cc0 (release 3.0.1037)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/commit/eea81cc0",
+     "quote": "eea81cc0 2023-11-23T12:44:47+08:00 release 3.0.1037",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python commit eea81cc0",
+     "kind": "primary: Tencent Cloud SDK release commit (commit time)"
+    }
+   ],
+   "note": "API opening day rests on a search summary of Tencent's article. Tencent's SDK first ships the hunyuan product (API version 2023-09-01; actions ChatPro = 高级版/pro edition, ChatStd = 标准版/standard edition) in release 3.0.1037 on 2023-11-23 (PyPI upload 2023-11-23T05:05Z), so documentation is confirmed only from 2023-11-23. No model id existed then; the actions later became hunyuan-pro / hunyuan-standard model ids (assumption not stated by Tencent).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "hunyuan-lite",
+   "family": "Hunyuan",
+   "kind": "api-availability",
+   "value": "2024-04-26",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-lite"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/4c4d4f26/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-pro。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @4c4d4f26 (release 3.0.1137)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1137, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). PyPI upload 2024-04-25T20:52Z (UTC).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-standard",
+   "family": "Hunyuan",
+   "kind": "api-availability",
+   "value": "2024-04-26",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-standard"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/4c4d4f26/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-pro。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @4c4d4f26 (release 3.0.1137)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1137, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Likely the model behind the 2023 ChatStd action (not stated by Tencent). PyPI upload 2024-04-25T20:52Z.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-pro",
+   "family": "Hunyuan",
+   "kind": "api-availability",
+   "value": "2024-04-26",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/4c4d4f26/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-pro。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @4c4d4f26 (release 3.0.1137)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1137, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Likely the model behind the 2023 ChatPro action (not stated). Dropped from the documented Model list in release 3.0.1318 (2025-02-13); see the lifecycle claim.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-standard-256K",
+   "family": "Hunyuan",
+   "kind": "api-availability",
+   "value": "2024-05-13",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-standard-256K"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/09d527c5/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @09d527c5 (release 3.0.1144)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1144, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-code",
+   "family": "Hunyuan",
+   "kind": "api-availability",
+   "value": "2024-07-05",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-code"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/228a2a48/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @228a2a48 (release 3.0.1183)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1183, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). PyPI upload 2024-07-04T20:41Z (UTC).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-role",
+   "family": "Hunyuan",
+   "kind": "api-availability",
+   "value": "2024-07-05",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-role"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/228a2a48/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @228a2a48 (release 3.0.1183)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1183, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). PyPI upload 2024-07-04T20:41Z (UTC).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-functioncall",
+   "family": "Hunyuan",
+   "kind": "api-availability",
+   "value": "2024-07-05",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-functioncall"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/228a2a48/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @228a2a48 (release 3.0.1183)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1183, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). PyPI upload 2024-07-04T20:41Z (UTC).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-vision",
+   "family": "Hunyuan Vision",
+   "kind": "api-availability",
+   "value": "2024-07-05",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/228a2a48/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @228a2a48 (release 3.0.1183)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1183, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). PyPI upload 2024-07-04T20:41Z (UTC).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "Hunyuan Turbo",
+   "family": "Hunyuan Turbo",
+   "kind": "announcement",
+   "value": "2024-09-05",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-turbo"
+   ],
+   "sources": [
+    {
+     "url": "https://www.tencent.com/en-us/articles/2201930.html",
+     "quote": "Tencent Unveils New AI Upgrades, Proprietary Innovations, and Global Solutions",
+     "read": "search-summary",
+     "title": "Tencent newsroom article (title seen in WebSearch only)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    },
+    {
+     "url": "https://www.tencent.com/en-us/articles/2201930.html",
+     "quote": "腾讯全球数字生态大会展示了腾讯最新的云计算和人工智能创新成果,活动于2024年9月5日至6日在深圳举行。 ... 腾讯混元Turbo 是基于混合专家(MoE)架构的模型服务。",
+     "read": "search-summary",
+     "title": "WebSearch summary sentence (originating result not identified; URL is the most likely result)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Announced at the 2024 Tencent Global Digital Ecosystem Summit (5-6 Sept 2024, Shenzhen); the summaries give the summit days, not the minute of the announcement, so 5 Sept is the summit opening day. Search summaries only.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-turbo",
+   "family": "Hunyuan Turbo",
+   "kind": "api-availability",
+   "value": "2024-09-03",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-turbo"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/0261f323/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision、 hunyuan-turbo。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @0261f323 (release 3.0.1223)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1223, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Listed two days before the summit announcement (out-of-cycle release at 14:58 +08:00; PyPI upload 2024-09-03T07:32Z).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-turbo-latest",
+   "family": "Hunyuan Turbo",
+   "kind": "api-availability",
+   "value": "2024-10-22",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-turbo-latest"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/9c2ff6a4/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-vision、 hunyuan-turbo、 hunyuan-turbo-latest。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @9c2ff6a4 (release 3.0.1255)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1255, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Alias that tracks the newest Turbo snapshot.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-turbo-20241120",
+   "family": "Hunyuan Turbo",
+   "kind": "api-availability",
+   "value": "2025-02-13",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-turbo-20241120"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/7c035e5f/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-turbo、hunyuan-turbo-latest、hunyuan-turbo-20241223、hunyuan-turbo-20241120、hunyuan-large",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @7c035e5f (release 3.0.1318)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1318, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Dated snapshot (the id carries the snapshot date, but no launch statement for it was read); treat as a snapshot of Hunyuan Turbo.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-turbo-20241223",
+   "family": "Hunyuan Turbo",
+   "kind": "api-availability",
+   "value": "2025-02-13",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-turbo-20241223"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/7c035e5f/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-turbo、hunyuan-turbo-latest、hunyuan-turbo-20241223、hunyuan-turbo-20241120、hunyuan-large",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @7c035e5f (release 3.0.1318)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1318, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Dated snapshot (the id carries the snapshot date, but no launch statement for it was read); treat as a snapshot of Hunyuan Turbo.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "Hunyuan-Large (Hunyuan-A52B-Pretrain / -Instruct / -Instruct-FP8)",
+   "family": "Hunyuan-Large",
+   "kind": "open-weights",
+   "value": "2024-11-05",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Tencent-Hunyuan-Large/blob/cdc3735/README.md",
+     "quote": "2024.11.5 We have open-sourced **Hunyuan-A52B-Pretrain**, **Hunyuan-A52B-Instruct**, and **Hunyuan-A52B-Instruct-FP8** on Hugging Face.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Tencent-Hunyuan-Large README.md @cdc3735",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Tencent-Hunyuan-Large/commit/c8c1ddd",
+     "quote": "c8c1ddd 2024-11-05T22:08:54+08:00 Initial commit",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Tencent-Hunyuan-Large commit c8c1ddd",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Tencent-Hunyuan-Large",
+     "quote": "tencent/Tencent-Hunyuan-Large ... Created: 22 Oct, 2024",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Tencent-Hunyuan-Large",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker README news line (present since the initial commit on 2024-11-05). HF repo creation (22 Oct) precedes publication. An updated Hunyuan-A52B-Instruct(-FP8) followed on 2024-11-18 (same README).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan-Large",
+   "family": "Hunyuan-Large",
+   "kind": "paper",
+   "value": "2024-11-04",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2411.02265",
+     "quote": "\"published_at\":\"2024-11-04T16:56:26.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2411.02265 Hunyuan-Large: An Open-Source MoE Model with 52 Billion Activated Parameters by Tencent (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan-Large on Tencent Cloud TI platform",
+   "family": "Hunyuan-Large",
+   "kind": "api-availability",
+   "value": "2024-11-05",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Tencent-Hunyuan-Large/blob/cdc3735/README.md",
+     "quote": "2024.11.5 [TI Platform](https://cloud.tencent.com/product/ti) has integrated Hunyuan-Large model already, you can easily train and deploy it in just a few steps.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Tencent-Hunyuan-Large README.md @cdc3735",
+     "kind": "primary: maker's GitHub repository README (git)"
+    }
+   ],
+   "note": "Availability on Tencent Cloud's TI (TI-ONE) machine-learning platform, a Tencent Cloud product but not the Hunyuan chat API; see the hunyuan-large id claim for the API.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "hunyuan-large (API id)",
+   "family": "Hunyuan-Large",
+   "kind": "api-availability",
+   "value": "2024-11-07",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-large"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/bbfd1f23/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite ... hunyuan-turbo、 hunyuan-turbo-latest、 hunyuan-large。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @bbfd1f23 (release 3.0.1262)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1262, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Out-of-cycle SDK release 16:59 +08:00 (PyPI 2024-11-07T09:09Z).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-large-longcontext",
+   "family": "Hunyuan-Large",
+   "kind": "api-availability",
+   "value": "2024-11-29",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-large-longcontext"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/e8a08ec7/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-large、 hunyuan-large-longcontext、 hunyuan-turbo-vision。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @e8a08ec7 (release 3.0.1275)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1275, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-turbo-vision",
+   "family": "Hunyuan Vision",
+   "kind": "api-availability",
+   "value": "2024-11-29",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-turbo-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/e8a08ec7/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-large、 hunyuan-large-longcontext、 hunyuan-turbo-vision。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @e8a08ec7 (release 3.0.1275)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1275, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-translation",
+   "family": "Hunyuan-MT",
+   "kind": "api-availability",
+   "value": "2024-12-06",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-translation"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/e2ba8397/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-translation、hunyuan-translation-lite。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @e2ba8397 (release 3.0.1276)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1276, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Model parameter of the ChatTranslations action (out-of-cycle release 16:14 +08:00).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-translation-lite",
+   "family": "Hunyuan-MT",
+   "kind": "api-availability",
+   "value": "2024-12-06",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-translation-lite"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/e2ba8397/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-translation、hunyuan-translation-lite。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @e2ba8397 (release 3.0.1276)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1276, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Model parameter of the ChatTranslations action (out-of-cycle release 16:14 +08:00).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-standard-vision",
+   "family": "Hunyuan Vision",
+   "kind": "api-availability",
+   "value": "2025-01-06",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-standard-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/63d2d86c/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-large-longcontext、 hunyuan-turbo-vision、 hunyuan-standard-vision。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @63d2d86c (release 3.0.1296)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1296, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). PyPI upload 2025-01-05T20:40Z (UTC).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-lite-vision",
+   "family": "Hunyuan Vision",
+   "kind": "api-availability",
+   "value": "2025-02-13",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-lite-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/7c035e5f/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-turbo-vision、hunyuan-standard-vision、hunyuan-lite-vision。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @7c035e5f (release 3.0.1318)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1318, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). PyPI upload 2025-02-12T20:57Z (UTC).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "Hunyuan-7B-0124 (Hunyuan-7B-Pretrain-0124 / -Instruct-0124)",
+   "family": "Hunyuan-7B",
+   "kind": "open-weights",
+   "value": "2025-01-24",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Tencent-Hunyuan-7B/blob/e79ba85/README.md",
+     "quote": "2025.1.24 We have open-sourced  **Hunyuan-7B-Pretrain-0124** , **Hunyuan-7B-Instruct-0124** on Hugging Face.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Tencent-Hunyuan-7B README.md @e79ba85",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Tencent-Hunyuan-7B/commit/a51d381",
+     "quote": "a51d381 2025-01-24T14:43:17+08:00 init",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Tencent-Hunyuan-7B commit a51d381",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hunyuan-7B-Instruct-0124",
+     "quote": "tencent/Hunyuan-7B-Instruct-0124 ... Created: 24 Jan, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hunyuan-7B-Instruct-0124",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker README news line; GitHub repo and HF repo both created that day.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan TurboS",
+   "family": "Hunyuan TurboS",
+   "kind": "announcement",
+   "value": "2025-02-27",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-turbos-20250226",
+    "hunyuan-turbos-latest"
+   ],
+   "sources": [
+    {
+     "url": "https://www.aiwiki.ai/wiki/tencent_ai",
+     "quote": "One aiwiki entry says on February 27, 2025, Tencent released Hunyuan-TurboS.",
+     "read": "search-summary",
+     "title": "WebSearch result",
+     "kind": "secondary: search summary/result title only; page not opened"
+    },
+    {
+     "url": "https://www.cometapi.com/zh-CN/models/hunyuan/hunyuan-turbos-20250313/",
+     "quote": "A CometAPI page instead lists a March 13, 2025 release of TurboS, described as an updated version.",
+     "read": "search-summary",
+     "title": "WebSearch result",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Search summaries only; the 13 Mar 2025 item is a later TurboS snapshot (hunyuan-turbos-20250313), not the first release. Tencent SDK lists hunyuan-turbos-20250226 from 2025-02-27 (separate claim).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-turbos-20250226 / hunyuan-turbos-latest",
+   "family": "Hunyuan TurboS",
+   "kind": "api-availability",
+   "value": "2025-02-27",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-turbos-20250226",
+    "hunyuan-turbos-latest"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/ad8f8452/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-lite-vision、hunyuan-turbos-20250226、hunyuan-turbos-latest。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @ad8f8452 (release 3.0.1328)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1328, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). PyPI upload 2025-02-26T20:59Z (UTC), i.e. 26 Feb in UTC.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "Hunyuan-TurboS (technical report, arXiv v1)",
+   "family": "Hunyuan TurboS",
+   "kind": "paper",
+   "value": "2025-05-21",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2505.15431",
+     "quote": "\"published_at\":\"2025-05-21T12:11:53.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2505.15431 Hunyuan-TurboS: Advancing Large Language Models through Mamba-Transformer Synergy and Adaptive Chain-of-Thought (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan-TurboS/commit/1feca49",
+     "quote": "1feca49 2025-05-20T21:34:02+08:00 Initial commit",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan-TurboS commit 1feca49",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    }
+   ],
+   "note": "arXiv v1 (UTC); the report PDF was first committed to Tencent-Hunyuan/Hunyuan-TurboS the day before. TurboS weights were never published (none found).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "hunyuan-large-role-group",
+   "family": "Hunyuan-Large",
+   "kind": "api-availability",
+   "value": "2025-03-17",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-large-role-group"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/44f1a3be/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-large-role-group。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @44f1a3be (release 3.0.1341)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1341, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Model parameter of the GroupChatCompletions action.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "Hunyuan-T1",
+   "family": "Hunyuan-T1",
+   "kind": "announcement",
+   "value": "2025-03-21",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-t1-20250321",
+    "hunyuan-t1-latest"
+   ],
+   "sources": [
+    {
+     "url": "https://online91.thedailystar.net/tech-startup/news/tencent-launches-hunyuan-t1-reasoning-model-3855281",
+     "quote": "One Daily Star report says Tencent officially launched its Hunyuan T1 reasoning model on March 21.",
+     "read": "search-summary",
+     "title": "WebSearch result",
+     "kind": "secondary: search summary/result title only; page not opened"
+    },
+    {
+     "url": "https://gigazine.net/gsc_news/en/20250324-tencent-hunyuan-t1",
+     "quote": "Gigazine dates the announcement to March 22, though its own post quotes Tencent's March 21 tweet.",
+     "read": "search-summary",
+     "title": "WebSearch result",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Official (non-preview) T1. Search summaries only (pages not opened; x.com is blocked here); the snapshot id hunyuan-t1-20250321 in Tencent's SDK (2025-03-24) is consistent but is not a launch statement.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-t1-20250321 / hunyuan-t1-latest",
+   "family": "Hunyuan-T1",
+   "kind": "api-availability",
+   "value": "2025-03-24",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-t1-20250321",
+    "hunyuan-t1-latest"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/a2afede6/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-turbos-20250226、hunyuan-turbos-latest、hunyuan-t1-20250321、hunyuan-t1-latest。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @a2afede6 (release 3.0.1346)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1346, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). PyPI upload 2025-03-23T21:06Z (UTC).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "Hunyuan-T1 preview (in the Yuanbao app)",
+   "family": "Hunyuan-T1",
+   "kind": "preview",
+   "value": "2025-02",
+   "precision": "month",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://www.aiwiki.ai/wiki/tencent_ai",
+     "quote": "The preview ran first inside Yuanbao. One aiwiki entry says it launched in mid-February 2025 on the Yuanbao app, and Daily Star notes the preview version was available in Yuanbao chatbot.",
+     "read": "search-summary",
+     "title": "WebSearch result",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Consumer-app preview, no API id; month only (no day found).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "hunyuan-turbos-role-plus",
+   "family": "Hunyuan TurboS",
+   "kind": "api-availability",
+   "value": "2025-03-27",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-turbos-role-plus"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/9a5e944b/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-t1-20250321、hunyuan-t1-latest、hunyuan-turbos-role-plus。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @9a5e944b (release 3.0.1349)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1349, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "hunyuan-vision-image-question",
+   "family": "Hunyuan Vision",
+   "kind": "api-availability",
+   "value": "2025-05-12",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-vision-image-question"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/eeb43fb4/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-vision-image-question。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @eeb43fb4 (release 3.0.1376)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1376, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Model parameter of the ImageQuestion action.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "Hunyuan-T1-Vision",
+   "family": "Hunyuan Vision",
+   "kind": "announcement",
+   "value": "2025-05-21",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-t1-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://kr-asia.com/tencent-doubles-down-on-agentic-ai-with-latest-hunyuan-updates",
+     "quote": "T1-Vision (May 2025): Tencent launched it on May 21, 2025, alongside upgraded TurboS and T1 models.",
+     "read": "search-summary",
+     "title": "WebSearch summary sentence (originating result not identified; URL is the most likely result)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/v1.102.3/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-t1-vision',",
+     "read": "git",
+     "title": "lobehub/lobe-chat src/config/aiModels/hunyuan.ts @v1.102.3 (third-party client model list)",
+     "kind": "secondary: third-party client's model list; releasedAt values are curated by that project and changed between versions"
+    }
+   ],
+   "note": "Search summary only for the day; the API id hunyuan-t1-vision is seen only in a third-party client list (LobeChat v1.102.3, 2025-07-22), not in Tencent docs read here.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "Hunyuan-A13B (Pretrain / Instruct / Instruct-FP8 / Instruct-GPTQ-Int4)",
+   "family": "Hunyuan-A13B",
+   "kind": "open-weights",
+   "value": "2025-06-27",
+   "precision": "day",
+   "status": "disputed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan-A13B/blob/2798f3c/README.md",
+     "quote": "2025.6.27 We have open-sourced  **Hunyuan-A13B-Pretrain** , **Hunyuan-A13B-Instruct** , **Hunyuan-A13B-Instruct-FP8** , **Hunyuan-A13B-Instruct-GPTQ-Int4** on Hugging Face.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan-A13B README.md @2798f3c",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan-A13B/blob/2798f3c/README_CN.md",
+     "quote": "2025.6.26 我们在Hugging Face开源了 **Hunyuan-A13B-Instruct**，**Hunyuan-A13B-Pretrain**, **Hunyuan-A13B-Instruct-FP8**， **Hunyuan-A13B-Instruct-GPTQ-Int4**。",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan-A13B README_CN.md @2798f3c",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hunyuan-A13B-Instruct",
+     "quote": "2025.6.27 We have open-sourced  **Hunyuan-A13B-Pretrain** , **Hunyuan-A13B-Instruct** , **Hunyuan-A13B-Instruct-FP8** , **Hunyuan-A13B-Instruct-GPTQ-Int4** on Hugging Face.",
+     "read": "connector",
+     "title": "Hugging Face model card tencent/Hunyuan-A13B-Instruct README.md",
+     "kind": "primary: maker's model card read through the Hugging Face connector"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan-A13B/commit/df832eb",
+     "quote": "df832eb 2025-06-27T13:42:11+08:00 Tencent Hunyuan A13B opensource",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan-A13B commit df832eb",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    }
+   ],
+   "note": "Candidates: 2025-06-27 (English README, HF model card; GitHub repo first commit 2025-06-27 13:42 +08:00; SDK documents hunyuan-a13b that day) and 2025-06-26 (Chinese README, same initial commit). Both lines are in the maker's first commit; no rule applied to choose. HF repo Hunyuan-A13B-Instruct created 25 Jun 2025 (creation, not publication).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan-A13B Technical Report (arXiv record)",
+   "family": "Hunyuan-A13B",
+   "kind": "paper",
+   "value": "2026-09-23",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2609.27284",
+     "quote": "\"published_at\":\"2026-09-23T00:00:00.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2609.27284 Hunyuan-A13B Technical Report (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan-A13B/blob/2798f3c/README.md",
+     "quote": "In addition, we have released a <a href=\"report/Hunyuan_A13B_Technical_Report.pdf\">technical report </a>",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan-A13B README.md @2798f3c",
+     "kind": "primary: maker's GitHub repository README (git)"
+    }
+   ],
+   "note": "Value is the arXiv record date. An earlier PDF of the report shipped in the GitHub repo with the weights (initial commit 2025-06-27 13:42 +08:00; README news lines say 2025.6.27 EN / 2025.6.26 CN, see the open-weights claim). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "hunyuan-a13b",
+   "family": "Hunyuan-A13B",
+   "kind": "api-availability",
+   "value": "2025-06-27",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-a13b"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/59e76e34/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "开关当前仅对hunyuan-a13b模型生效",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @59e76e34 (release 3.0.1411)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "Upper bound only: first Tencent Cloud SDK release whose ChatCompletions/endpoint docstring lists the id (release 3.0.1411, Beijing date of the release commit). No launch-day statement was read (cloud.tencent.com, the product-update page, is blocked). Out-of-cycle SDK release 16:05 +08:00 on the open-weights day (PyPI 2025-06-27T08:07Z); the id appears in the EnableThinking parameter.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "Hunyuan-0.5B / 1.8B / 4B / 7B (Pretrain and Instruct)",
+   "family": "Hunyuan dense (0.5B-7B)",
+   "kind": "open-weights",
+   "value": "2025-07-30",
+   "precision": "day",
+   "status": "disputed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan-7B/blob/49c25a0/README.md",
+     "quote": "2025.7.30 We have open-sourced  **Hunyuan-0.5B-Pretrain** , **Hunyuan-1.8B-Pretrain** , **Hunyuan-4B-Pretrain** , **Hunyuan-7B-Pretrain** , **Hunyuan-0.5B-Instruct** , **Hunyuan-1.8B-Instruct** , **Hunyuan-4B-Instruct** , **Hunyuan-7B-Instruct** on Hugging Face.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan-7B README.md @49c25a0",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan-7B/commit/f744423",
+     "quote": "f744423 2025-08-04T10:14:51+08:00 Hunyuan dense opensource",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan-7B commit f744423",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hunyuan-7B-Instruct",
+     "quote": "tencent/Hunyuan-7B-Instruct ... Created: 30 Jul, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hunyuan-7B-Instruct",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    },
+    {
+     "url": "https://finance.sina.cn/stock/jdts/2025-08-04/detail-infivezv0240951.d.html?vt=4",
+     "quote": "Tencent did open-source the four compact Hunyuan models on August 4, 2025 ... Note that the Hugging Face model cards list a 2025.7.30 open-source date, while coverage dates the announcement to August 4 (Beijing time).",
+     "read": "search-summary",
+     "title": "WebSearch summary sentence (originating result not identified; URL is the most likely result)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Candidates: 2025-07-30 (maker README and HF cards; HF repos created 28-30 Jul) and 2025-08-04 (the GitHub repos carrying that README were first committed 2025-08-04 10:14-11:29 +08:00; coverage dates the announcement 4 Aug, search summary). Four sizes, eight checkpoints; one claim.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan-MT-7B and Hunyuan-MT-Chimera-7B",
+   "family": "Hunyuan-MT",
+   "kind": "open-weights",
+   "value": "2025-09-01",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan-MT/blob/2338007/README.md",
+     "quote": "2025.9.1 We have open-sourced  **Hunyuan-MT-7B** , **Hunyuan-MT-Chimera-7B** on Hugging Face.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan-MT README.md @2338007",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-MT/blob/13c207d/README.md",
+     "quote": "2025.9.1, we have open-sourced  **Hunyuan-MT-7B** , **Hunyuan-MT-Chimera-7B** on Hugging Face.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-MT README.md @13c207d",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan-MT/commit/cb13ed7",
+     "quote": "cb13ed7 2025-09-01T05:02:53+08:00 init",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan-MT commit cb13ed7",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hunyuan-MT-7B",
+     "quote": "tencent/Hunyuan-MT-7B ... Created: 28 Aug, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hunyuan-MT-7B",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line in two repos; GitHub repo first commit 2025-09-01 05:02 +08:00.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan-MT (technical report)",
+   "family": "Hunyuan-MT",
+   "kind": "paper",
+   "value": "2025-09-05",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2509.05209",
+     "quote": "\"published_at\":\"2025-09-05T16:11:05.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2509.05209 Hunyuan-MT Technical Report (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan-Vision-1.5 (Thinking) on Tencent Cloud",
+   "family": "Hunyuan Vision",
+   "kind": "api-availability",
+   "value": "2025-10-06",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-t1-vision-20250916"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVision/blob/61895ce/README.md",
+     "quote": "MODEL_NAME = 'hunyuan-t1-vision-20250916'",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVision README.md @61895ce",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVision/blob/61895ce/README.md",
+     "quote": "Hunyuan-Vision-1.5 is now available at [Tencent Cloud](https://cloud.tencent.com/document/product/1729/104753).",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVision README.md @61895ce",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVision/commit/702845b",
+     "quote": "702845b 2025-10-06T17:54:30+08:00 first commit",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVision commit 702845b",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    }
+   ],
+   "note": "Upper bound: the API example with this id is in the repo's first commit (2025-10-06 17:54 +08:00); the sentence \"now available at Tencent Cloud\" was added 2025-10-07. The id's 20250916 suffix suggests an earlier snapshot, not stated. The README promised weights and a report \"in late October\"; no weights were found on the tencent Hugging Face org (none found, as of 2026-10-28).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "HunyuanOCR",
+   "family": "HunyuanOCR",
+   "kind": "open-weights",
+   "value": "2025-11-25",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanOCR/blob/1ef4179/README.md",
+     "quote": "**[2025/11/25]** 📝 Inference code and model weights publicly available.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanOCR README.md @1ef4179",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanOCR",
+     "quote": "tencent/HunyuanOCR ... Created: 18 Nov, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanOCR",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line (first written 2025-11-24 15:03 +08:00, a day ahead). Note the HF card now also carries the HunyuanOCR-1.5 paper tag.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanOCR (technical report)",
+   "family": "HunyuanOCR",
+   "kind": "paper",
+   "value": "2025-11-24",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2511.19575",
+     "quote": "\"published_at\":\"2025-11-24T17:59:59.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2511.19575 HunyuanOCR Technical Report (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HY 2.0 Think and HY 2.0 Instruct (Tencent HY 2.0)",
+   "family": "Hunyuan HY 2.0",
+   "kind": "announcement",
+   "value": "2025-12-05",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-2.0-thinking-20251109",
+    "hunyuan-2.0-instruct-20251111"
+   ],
+   "sources": [
+    {
+     "url": "https://www.ithome.com/0/902/856.htm",
+     "quote": "IT之家 12 月 5 日消息,腾讯自研 AI 大模型混元 2.0(Tencent HY 2.0)今日正式发布,包括 Tencent HY 2.0 Think 和 Tencent HY 2.0 Instruct。",
+     "read": "search-summary",
+     "title": "IT之家 (result title)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/main/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-2.0-thinking-20251109', ... id: 'hunyuan-2.0-instruct-20251111',",
+     "read": "fetched",
+     "title": "lobehub/lobe-chat packages/model-bank/src/aiModels/hunyuan.ts @main (third-party client model list)",
+     "kind": "secondary: third-party client's model list; releasedAt values are curated by that project and changed between versions"
+    }
+   ],
+   "note": "Day from search summaries only (406B total / 32B active MoE per the summary; API on Tencent Cloud). The API ids come only from a third-party client list (LobeChat main, fetched); its releasedAt values (2025-11-09 / 2025-11-11) mirror the id suffixes and are not launch dates. The summary also reports the brand rename Tencent Hunyuan -> Tencent HY on 9 Dec 2025 (not a model).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "HY-MT1.5-1.8B and HY-MT1.5-7B",
+   "family": "Hunyuan-MT",
+   "kind": "open-weights",
+   "value": "2025-12-30",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-MT/blob/13c207d/README.md",
+     "quote": "2025.12.30, we have open-sourced **HY-MT1.5-1.8B** and **HY-MT1.5-7B** on Hugging Face.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-MT README.md @13c207d",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy-MT2/blob/ff1903e/README.md",
+     "quote": "2025.12.30 We open-sourced **HY-MT1.5-1.8B** and **HY-MT1.5-7B** on HuggingFace and ModelScope.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy-MT2 README.md @ff1903e",
+     "kind": "primary: maker's GitHub repository README (git)"
+    }
+   ],
+   "note": "Maker news line in two repos (the HY-MT repo was first committed 2025-12-27, ahead of release).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HY-MT1.5 (technical report)",
+   "family": "Hunyuan-MT",
+   "kind": "paper",
+   "value": "2025-12-30",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2512.24092",
+     "quote": "\"published_at\":\"2025-12-30T09:06:37.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2512.24092 HY-MT1.5 Technical Report (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy3 preview (Hy3 preview / Hy3 preview-Base)",
+   "family": "Hunyuan Hy3",
+   "kind": "open-weights",
+   "value": "2026-04-23",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy3-preview/blob/38ac237/README.md",
+     "quote": "**[2026-04-23]** 🔥 We open-source **Hy3 preview** model weights on [Hugging Face](https://huggingface.co/tencent/Hy3-preview)",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy3-preview README.md @38ac237",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy3-preview/commit/317f2cf",
+     "quote": "317f2cf 2026-04-23T17:16:15+08:00 init",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy3-preview commit 317f2cf",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hy3-preview",
+     "quote": "tencent/Hy3-preview ... Created: 13 Apr, 2026",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hy3-preview",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "295B-A21B MoE. Maker news line; the Hy3 README later says \"Following the Hy3 Preview launch in late April\". The previous batch noted a Tencent newsroom post \"Tencent Unveils Hy3 preview\" reported as 23 Apr 2026 (not read).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy3 preview (API)",
+   "family": "Hunyuan Hy3",
+   "kind": "api-availability",
+   "value": "2026-04-23",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hy3-preview"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/main/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'hy3-preview', ... releasedAt: '2026-04-23',",
+     "read": "fetched",
+     "title": "lobehub/lobe-chat packages/model-bank/src/aiModels/hunyuan.ts @main (third-party client model list)",
+     "kind": "secondary: third-party client's model list; releasedAt values are curated by that project and changed between versions"
+    },
+    {
+     "url": "https://openrouter.ai/tencent/hy3-preview-20260421",
+     "quote": "OpenRouter metadata gives a release date of April 22, 2026, and the dated model slug is 20260421.",
+     "read": "search-summary",
+     "title": "WebSearch result",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Third-party evidence only: the id hy3-preview and 2026-04-23 come from a third-party client list (LobeChat, fetched); OpenRouter (third-party platform, search summary) listed tencent/hy3-preview(-20260421) from 22 Apr (US time). No Tencent Cloud/TokenHub doc was read.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "Tencent Hunyuan Hy3",
+   "family": "Hunyuan Hy3",
+   "kind": "ga",
+   "value": "2026-07-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#4",
+   "apiIds": [
+    "hy3"
+   ],
+   "sources": [
+    {
+     "url": "https://www.tencent.com/tencent-releases-and-open-sources-tencent-hy4-preview/",
+     "quote": "Tencent Hunyuan Officially Releases Hy3, Advancing Agent Capabilities and Deeper Product Integration July 6, 2026",
+     "read": "git",
+     "title": "Tencent newsroom: Tencent Releases and Open-Sources Tencent Hy4 preview (repo capture data/frontier/raw/2026-09-12/tencent-hy4-preview.html)",
+     "kind": "primary: repo capture of Tencent's newsroom page retrieved 2026-09-12 (read from the retained HTML in this repo)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy3/blob/b202689/README.md",
+     "quote": "Following the Hy3 Preview launch in late April, we gathered feedback from 50+ products and scaled up post-training with higher quality data. Today, we introduce Hy3",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy3 README.md @b202689",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy3/commit/76a6687",
+     "quote": "76a6687 2026-07-06T13:25:38+08:00 Update public docs",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy3 commit 76a6687",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/main/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'hy3', ... releasedAt: '2026-07-06',",
+     "read": "fetched",
+     "title": "lobehub/lobe-chat packages/model-bank/src/aiModels/hunyuan.ts @main (third-party client model list)",
+     "kind": "secondary: third-party client's model list; releasedAt values are curated by that project and changed between versions"
+    }
+   ],
+   "note": "Confirmed: Tencent newsroom related-news entry dated July 6, 2026 (repo capture), and the maker repo published its public docs that day (the \"Today, we introduce Hy3\" text was committed 2026-07-06 22:10 +08:00). The Hy3 article itself was not read. API id hy3 only from a third-party list (LobeChat).",
+   "provider": "Tencent",
+   "field": "release"
+  },
+  {
+   "subject": "Hy3 and Hy3-FP8 (weights)",
+   "family": "Hunyuan Hy3",
+   "kind": "open-weights",
+   "value": "2026-07-06",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy3/blob/b202689/README.md",
+     "quote": "🔥 We open-source **Hy3** and **Hy3-FP8** model weights on [Hugging Face](https://huggingface.co/tencent/Hy3)",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy3 README.md @b202689",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy3/commit/76a6687",
+     "quote": "76a6687 2026-07-06T13:25:38+08:00 Update public docs",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy3 commit 76a6687",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hy3",
+     "quote": "tencent/Hy3 ... Created: 2 Jul, 2026",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hy3",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "The undated README news line was first committed on 2026-07-06 (13:25 +08:00), the newsroom GA day; HF repo created 2 Jul (creation, not publication). Same day as the existing GA row; add as a second event of that entry.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy-MT2-1.8B / Hy-MT2-7B / Hy-MT2-30B-A3B",
+   "family": "Hunyuan-MT",
+   "kind": "open-weights",
+   "value": "2026-05-21",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy-MT2/blob/ff1903e/README.md",
+     "quote": "2026.5.21  We open-sourced **Hy-MT2-1.8B**/**Hy-MT2-7B**/**Hy-MT2-30B-A3B**/**IFMTBench** on HuggingFace and ModelScope.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy-MT2 README.md @ff1903e",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy-MT2/commit/3509fd9",
+     "quote": "3509fd9 2026-05-21T03:58:14+08:00 init",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy-MT2 commit 3509fd9",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hy-MT2-1.8B",
+     "quote": "tencent/Hy-MT2-1.8B ... Created: 11 May, 2026",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hy-MT2-1.8B",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy-MT2 (paper)",
+   "family": "Hunyuan-MT",
+   "kind": "paper",
+   "value": "2026-05-21",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2605.22064",
+     "quote": "\"published_at\":\"2026-05-21T00:00:00.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2605.22064 Hy-MT2: A Family of Fast, Efficient and Powerful Multilingual Translation Models in the Wild (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (date only in the record).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanOCR-1.5",
+   "family": "HunyuanOCR",
+   "kind": "open-weights",
+   "value": "2026-07-07",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanOCR/blob/1ef4179/README.md",
+     "quote": "**[2026/07/07]** 🚀 We released **HunyuanOCR-1.5**",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanOCR README.md @1ef4179",
+     "kind": "primary: maker's GitHub repository README (git)"
+    }
+   ],
+   "note": "Maker news line (\"released\"; weights on the tencent/HunyuanOCR repo). Line restored in the README on 2026-07-08.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanOCR-1.5 (paper)",
+   "family": "HunyuanOCR",
+   "kind": "paper",
+   "value": "2026-07-06",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2607.04884",
+     "quote": "\"published_at\":\"2026-07-06T00:00:00.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2607.04884 HunyuanOCR-1.5: Making Lightweight OCR VLMs Faster and Better (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy4 Preview",
+   "family": "Hunyuan Hy4",
+   "kind": "preview",
+   "value": "2026-08-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#5",
+   "sources": [
+    {
+     "url": "https://www.tencent.com/tencent-releases-and-open-sources-tencent-hy4-preview/",
+     "quote": "Tencent Releases and Open-Sources Tencent Hy4 preview August 28, 2026",
+     "read": "git",
+     "title": "Tencent newsroom: Tencent Releases and Open-Sources Tencent Hy4 preview (repo capture data/frontier/raw/2026-09-12/tencent-hy4-preview.html)",
+     "kind": "primary: repo capture of Tencent's newsroom page retrieved 2026-09-12 (read from the retained HTML in this repo)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy4-preview/commit/72c695e",
+     "quote": "72c695e 2026-08-28T14:58:08+08:00 init",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy4-preview commit 72c695e",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hy4-preview",
+     "quote": "tencent/Hy4-preview ... Created: 27 Aug, 2026",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hy4-preview",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Row confirmed (newsroom post date in the repo capture; maker GitHub repo initialised 2026-08-28 14:58 +08:00). Open weights and API on the same day are separate claims.",
+   "provider": "Tencent",
+   "field": "release",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy4 preview and Hy4 preview-FP8 (weights)",
+   "family": "Hunyuan Hy4",
+   "kind": "open-weights",
+   "value": "2026-08-28",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://www.tencent.com/tencent-releases-and-open-sources-tencent-hy4-preview/",
+     "quote": "Tencent has released and open-sourced Tencent Hy4 preview, a next-generation large language model with 770B total parameters and 49B active parameters, and a context window exceeding 1M tokens.",
+     "read": "git",
+     "title": "Tencent newsroom: Tencent Releases and Open-Sources Tencent Hy4 preview (repo capture data/frontier/raw/2026-09-12/tencent-hy4-preview.html)",
+     "kind": "primary: repo capture of Tencent's newsroom page retrieved 2026-09-12 (read from the retained HTML in this repo)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy4-preview/blob/509799b/README.md",
+     "quote": "🔥 We open-source **Hy4 preview** and **Hy4 preview-FP8** model weights on [Hugging Face](https://huggingface.co/tencent/Hy4-preview)",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy4-preview README.md @509799b",
+     "kind": "primary: maker's GitHub repository README (git)"
+    }
+   ],
+   "note": "Newsroom post dated August 28, 2026 states release and open-sourcing; HF repo created 27 Aug (UTC creation, not publication).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy4 preview (API: Tencent Cloud TokenHub)",
+   "family": "Hunyuan Hy4",
+   "kind": "api-availability",
+   "value": "2026-08-28",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://www.tencent.com/tencent-releases-and-open-sources-tencent-hy4-preview/",
+     "quote": "Users can try the model directly through these applications, or connect to it via API through Tencent Cloud TokenHub and OpenRouter.",
+     "read": "git",
+     "title": "Tencent newsroom: Tencent Releases and Open-Sources Tencent Hy4 preview (repo capture data/frontier/raw/2026-09-12/tencent-hy4-preview.html)",
+     "kind": "primary: repo capture of Tencent's newsroom page retrieved 2026-09-12 (read from the retained HTML in this repo)"
+    },
+    {
+     "url": "https://www.llmreference.com/provider/openrouter/hy4-preview",
+     "quote": "One listing gives the API model ID as tencent/hy4-preview on OpenRouter.",
+     "read": "search-summary",
+     "title": "WebSearch summary sentence (originating result not identified; URL is the most likely result)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Tencent states API access through TokenHub (and the third-party OpenRouter) in the 28 Aug post. The TokenHub model id was not seen; tencent/hy4-preview is the OpenRouter id (search summary). Pricing in the post: USD 0.834 in / 2.501 out / 0.042 cache hit per 1M tokens.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy-Memory-30B-A3B",
+   "family": "Hy-Memory",
+   "kind": "open-weights",
+   "value": "2026-10",
+   "precision": "month",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy-Memory/blob/6ba49bf/README.md",
+     "quote": "**[2026-10]**: 🚀 **Open-sourced** **[Hy-Memory-30B-A3B](https://huggingface.co/tencent/Hy-Memory-30B-A3B)** on Hugging Face along with its [technical report](https://arxiv.org/abs/2610.22196)",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy-Memory README.md @6ba49bf",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy-Memory/commit/fba347a",
+     "quote": "fba347a 2026-10-16T16:26:27+08:00 Initial open source release",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy-Memory commit fba347a",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hy-Memory-30B-A3B",
+     "quote": "tencent/Hy-Memory-30B-A3B ... Created: 15 Oct, 2026",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hy-Memory-30B-A3B",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker gives the month only; the repo \"Initial open source release\" commit is 2026-10-16 and the HF repo was created 15 Oct, which bound but do not state the day.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy-Memory-30B-A3B (paper)",
+   "family": "Hy-Memory",
+   "kind": "paper",
+   "value": "2026-10-15",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2610.22196",
+     "quote": "\"published_at\":\"2026-10-15T00:00:00.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2610.22196 Hy-Memory-30B-A3B: Attributed Reinforcement Learning for Long-Term Memory Writing (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy-SimulMT-30B-A3B (and -Interleave)",
+   "family": "Hunyuan-MT",
+   "kind": "open-weights",
+   "value": "2026-10-26",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy-SimulMT/blob/7efcb18/README.md",
+     "quote": "**2026.10.26 | Release**: Hy-SimulMT is released with bidirectional real-time simultaneous translation between Chinese and English and real-time voice cloning.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy-SimulMT README.md @7efcb18",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy-SimulMT/commit/0429475",
+     "quote": "0429475 2026-10-22T15:24:23+08:00 Initial commit",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy-SimulMT commit 0429475",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hy-SimulMT-30B-A3B",
+     "quote": "tencent/Hy-SimulMT-30B-A3B ... Created: 22 Oct, 2026",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hy-SimulMT-30B-A3B",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker release line; repo and HF repos were created on 22 Oct, before the stated release.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan-DiT",
+   "family": "Hunyuan-DiT",
+   "kind": "open-weights",
+   "value": "2024-05-14",
+   "precision": "day",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://www.yicai.com/news/102109913.html",
+     "quote": "5月14日,第一财经记者从腾讯获悉,其旗下混元文生图模型Hunyuan-Dit升级并开源,参数量15亿,目前已在 Hugging Face 平台及 Github 上发布。",
+     "read": "search-summary",
+     "title": "Yicai report as quoted in a WebSearch summary (two yicai.com results; which one carried it was not shown)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    },
+    {
+     "url": "https://huggingface.co/Tencent-Hunyuan/HunyuanDiT",
+     "quote": "Tencent-Hunyuan/HunyuanDiT ... Created: 13 May, 2024",
+     "read": "connector",
+     "title": "Hugging Face model repo Tencent-Hunyuan/HunyuanDiT",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Day from a search summary of Yicai; the maker README (history restarts 2024-05-23) has no release line, the HF repo was created 13 May and the paper is dated 14 May (UTC). Not confirmed.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan-DiT (paper)",
+   "family": "Hunyuan-DiT",
+   "kind": "paper",
+   "value": "2024-05-14",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2405.08748",
+     "quote": "\"published_at\":\"2024-05-14T16:33:25.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2405.08748 Hunyuan-DiT: A Powerful Multi-Resolution Diffusion Transformer with Fine-Grained Chinese Understanding (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanDiT v1.1",
+   "family": "Hunyuan-DiT",
+   "kind": "open-weights",
+   "value": "2024-06-13",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanDiT/blob/bf37693/README.md",
+     "quote": "Jun 13, 2024: :zap: HYDiT-v1.1 version is released, which mitigates the issue of image oversaturation and alleviates the watermark issue.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanDiT README.md @bf37693",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/Tencent-Hunyuan/HunyuanDiT-v1.1",
+     "quote": "Tencent-Hunyuan/HunyuanDiT-v1.1 ... Created: 12 Jun, 2024",
+     "read": "connector",
+     "title": "Hugging Face model repo Tencent-Hunyuan/HunyuanDiT-v1.1",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Version update of Hunyuan-DiT (maker news line).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanDiT v1.2",
+   "family": "Hunyuan-DiT",
+   "kind": "open-weights",
+   "value": "2024-07-08",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanDiT/blob/bf37693/README.md",
+     "quote": "Jul 08, 2024: :tada: HYDiT-v1.2 version is released.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanDiT README.md @bf37693",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/Tencent-Hunyuan/HunyuanDiT-v1.2",
+     "quote": "Tencent-Hunyuan/HunyuanDiT-v1.2 ... Created: 28 Jun, 2024",
+     "read": "connector",
+     "title": "Hugging Face model repo Tencent-Hunyuan/HunyuanDiT-v1.2",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Version update of Hunyuan-DiT (maker news line).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanImage 2.0",
+   "family": "HunyuanImage",
+   "kind": "announcement",
+   "value": "2025-05-16",
+   "precision": "day",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://www.ithome.com/0/853/590.htm",
+     "quote": "IT之家 5 月 16 日消息,腾讯混元图像 2.0 模型(Hunyuan Image2.0)今日正式发布,在腾讯混元官方网站上线,并对外开放注册体验。",
+     "read": "search-summary",
+     "title": "IT之家 (result title)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Real-time image generation on the Hunyuan website; no weights. Search summary only.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanImage-2.1",
+   "family": "HunyuanImage",
+   "kind": "open-weights",
+   "value": "2025-09-08",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanImage-2.1/blob/307df88/README.md",
+     "quote": "September 8, 2025: 🚀 Released inference code and model weights for HunyuanImage-2.1.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanImage-2.1 README.md @307df88",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanImage-2.1",
+     "quote": "September 8, 2025: 🚀 Released inference code and model weights for HunyuanImage-2.1.",
+     "read": "connector",
+     "title": "Hugging Face model card tencent/HunyuanImage-2.1 README.md",
+     "kind": "primary: maker's model card read through the Hugging Face connector"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanImage-2.1/commit/690e811",
+     "quote": "690e811 2025-09-09T16:59:55+08:00 Initial commit.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanImage-2.1 commit 690e811",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanImage-2.1",
+     "quote": "tencent/HunyuanImage-2.1 ... Created: 5 Sep, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanImage-2.1",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line on GitHub and the HF card. The GitHub repo's initial commit carrying that line is dated 2025-09-09 16:59 +08:00 (HF repo created 5 Sep); commit and creation times are not release statements, noted for the verifier.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanImage-3.0",
+   "family": "HunyuanImage",
+   "kind": "open-weights",
+   "value": "2025-09-28",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanImage-3.0/blob/6e9113a/README.md",
+     "quote": "**September 28, 2025**: 🎉 **[HunyuanImage-3.0 Open Source](https://github.com/Tencent-Hunyuan/HunyuanImage-3.0)** - Inference code and model weights publicly available.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanImage-3.0 README.md @6e9113a",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanImage-3.0/commit/bc85538",
+     "quote": "bc85538 2025-09-28T01:16:25+08:00 upload codes",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanImage-3.0 commit bc85538",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanImage-3.0",
+     "quote": "tencent/HunyuanImage-3.0 ... Created: 25 Sep, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanImage-3.0",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanImage-3.0 (paper)",
+   "family": "HunyuanImage",
+   "kind": "paper",
+   "value": "2025-09-28",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2509.23951",
+     "quote": "\"published_at\":\"2025-09-28T16:14:10.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2509.23951 HunyuanImage 3.0 Technical Report (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanImage-3.0-Instruct and -Instruct-Distil",
+   "family": "HunyuanImage",
+   "kind": "open-weights",
+   "value": "2026-01-26",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanImage-3.0/blob/6e9113a/README.md",
+     "quote": "**January 26, 2026**: 🎉 **[HunyuanImage-3.0-Instruct](https://huggingface.co/tencent/HunyuanImage-3.0-Instruct)** - Release of **Instruct (with reasoning)**",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanImage-3.0 README.md @6e9113a",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanImage-3.0-Instruct-Distil",
+     "quote": "tencent/HunyuanImage-3.0-Instruct-Distil ... Created: 25 Jan, 2026",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanImage-3.0-Instruct-Distil",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line (two entries that day: Instruct and Instruct-Distil).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanVideo",
+   "family": "HunyuanVideo",
+   "kind": "open-weights",
+   "value": "2024-12-03",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo/blob/4eda9cb/README.md",
+     "quote": "Dec 3, 2024: 👋 We release the inference code and model weights of HunyuanVideo.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo README.md @4eda9cb",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo/commit/14064d8",
+     "quote": "14064d8 2024-12-03T10:16:28+08:00 Init commmit",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo commit 14064d8",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanVideo",
+     "quote": "tencent/HunyuanVideo ... Created: 1 Dec, 2024",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanVideo",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line; repo initialised 2024-12-03 10:16 +08:00.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanVideo (paper)",
+   "family": "HunyuanVideo",
+   "kind": "paper",
+   "value": "2024-12-03",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2412.03603",
+     "quote": "\"published_at\":\"2024-12-03T23:52:37.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2412.03603 HunyuanVideo: A Systematic Framework For Large Video Generative Models (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanVideo-I2V",
+   "family": "HunyuanVideo",
+   "kind": "open-weights",
+   "value": "2025-03-06",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-I2V/blob/c8bba70/README.md",
+     "quote": "Mar 06, 2025: 👋 We release the inference code and model weights of HunyuanVideo-I2V.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo-I2V README.md @c8bba70",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo/blob/4eda9cb/README.md",
+     "quote": "Mar 06, 2025: 🌅 We release the [HunyuanVideo-I2V](https://github.com/Tencent-Hunyuan/HunyuanVideo-I2V), an image-to-video model based on HunyuanVideo.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo README.md @4eda9cb",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanVideo-I2V",
+     "quote": "tencent/HunyuanVideo-I2V ... Created: 5 Mar, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanVideo-I2V",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news lines in two repos agree.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanCustom",
+   "family": "HunyuanVideo",
+   "kind": "open-weights",
+   "value": "2025-05-08",
+   "precision": "day",
+   "status": "disputed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanCustom/blob/a297bbc/README.md",
+     "quote": "May 8, 2025: 👋 We release the inference code and model weights of HunyuanCustom.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanCustom README.md @a297bbc",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo/blob/4eda9cb/README.md",
+     "quote": "May 09, 2025: 🙆 We release the [HunyuanCustom](https://github.com/Tencent-Hunyuan/HunyuanCustom)",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo README.md @4eda9cb",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanCustom",
+     "quote": "tencent/HunyuanCustom ... Created: 8 May, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanCustom",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Candidates: 2025-05-08 (HunyuanCustom README, in its first commit 2025-05-08 21:00 +08:00) and 2025-05-09 (HunyuanVideo README, line written 2025-06-03).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanCustom (paper)",
+   "family": "HunyuanVideo",
+   "kind": "paper",
+   "value": "2025-05-07",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2505.04512",
+     "quote": "\"published_at\":\"2025-05-07T15:33:18.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2505.04512 HunyuanCustom: A Multimodal-Driven Architecture for Customized Video Generation (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanVideo-Avatar",
+   "family": "HunyuanVideo",
+   "kind": "open-weights",
+   "value": "2025-05-28",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-Avatar/blob/8c31d0d/README.md",
+     "quote": "May  28, 2025: 👋 We release the inference code and model weights of HunyuanVideo-Avatar.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo-Avatar README.md @8c31d0d",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo/blob/4eda9cb/README.md",
+     "quote": "May 28, 2025: 💃 We release the [HunyuanVideo-Avatar](https://github.com/Tencent-Hunyuan/HunyuanVideo-Avatar)",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo README.md @4eda9cb",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanVideo-Avatar",
+     "quote": "tencent/HunyuanVideo-Avatar ... Created: 26 May, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanVideo-Avatar",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news lines in two repos agree.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanVideo-Avatar (paper)",
+   "family": "HunyuanVideo",
+   "kind": "paper",
+   "value": "2025-05-26",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2505.20156",
+     "quote": "\"published_at\":\"2025-05-26T15:57:27.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2505.20156 HunyuanVideo-Avatar: High-Fidelity Audio-Driven Human Animation for Multiple Characters (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanPortrait",
+   "family": "HunyuanPortrait",
+   "kind": "open-weights",
+   "value": "",
+   "precision": "none",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanPortrait/commit/976496a",
+     "quote": "976496a 2025-05-27T13:30:31+08:00 Create README.md",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanPortrait commit 976496a",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanPortrait",
+     "quote": "tencent/HunyuanPortrait ... Created: 27 May, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanPortrait",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "None found: the README has no dated release line; GitHub and HF repos were created 2025-05-27 (creation, not a stated release day).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanPortrait (paper)",
+   "family": "HunyuanPortrait",
+   "kind": "paper",
+   "value": "2025-03-24",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2503.18860",
+     "quote": "\"published_at\":\"2025-03-24T16:35:41.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2503.18860 HunyuanPortrait: Implicit Condition Control for Enhanced Portrait Animation (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan-GameCraft-1.0",
+   "family": "Hunyuan-GameCraft",
+   "kind": "open-weights",
+   "value": "2025-08-14",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan-GameCraft-1.0/blob/9a35ecf/README.md",
+     "quote": "Aug  14, 2025: 👋 We release the inference code and model weights of Hunyuan-GameCraft.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan-GameCraft-1.0 README.md @9a35ecf",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan-GameCraft-1.0/commit/41a9943",
+     "quote": "41a9943 2025-08-13T23:26:12+08:00 Init commit",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan-GameCraft-1.0 commit 41a9943",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hunyuan-GameCraft-1.0",
+     "quote": "tencent/Hunyuan-GameCraft-1.0 ... Created: 13 Aug, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hunyuan-GameCraft-1.0",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line (in the initial commit, 2025-08-13 23:26 +08:00).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan-GameCraft (paper)",
+   "family": "Hunyuan-GameCraft",
+   "kind": "paper",
+   "value": "2025-06-20",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2506.17201",
+     "quote": "\"published_at\":\"2025-06-20T17:50:37.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2506.17201 Hunyuan-GameCraft: High-dynamic Interactive Game Video Generation with Hybrid History Condition (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanVideo-Foley",
+   "family": "HunyuanVideo",
+   "kind": "open-weights",
+   "value": "2025-08-28",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-Foley/blob/df7b005/README.md",
+     "quote": "**[2025.8.28]** 🌟 **HunyuanVideo-Foley Open Source Release** - Inference code and model weights publicly available.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo-Foley README.md @df7b005",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-Foley/commit/64609c6",
+     "quote": "64609c6 2025-08-21T14:00:37+08:00 [init]",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo-Foley commit 64609c6",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanVideo-Foley",
+     "quote": "tencent/HunyuanVideo-Foley ... Created: 21 Aug, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanVideo-Foley",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line, written 2025-09-29 (with the XL model); the GitHub and HF repos existed from 2025-08-21. Single maker statement.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanVideo-Foley (paper)",
+   "family": "HunyuanVideo",
+   "kind": "paper",
+   "value": "2025-08-23",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2508.16930",
+     "quote": "\"published_at\":\"2025-08-23T07:30:18.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2508.16930 HunyuanVideo-Foley: Multimodal Diffusion with Representation Alignment for High-Fidelity Foley Audio Generation (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanVideo-1.5",
+   "family": "HunyuanVideo",
+   "kind": "open-weights",
+   "value": "2025-11-20",
+   "precision": "day",
+   "status": "disputed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5/blob/60783e7/README.md",
+     "quote": "👋 Nov 20, 2025: We release the inference code and model weights of HunyuanVideo-1.5.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo-1.5 README.md @60783e7",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5/blob/60783e7/README_CN.md",
+     "quote": "👋 Nov 20, 2025: 我们开源了 HunyuanVideo-1.5的代码和推理权重",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo-1.5 README_CN.md @60783e7",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo/blob/4eda9cb/README.md",
+     "quote": "Nov 21, 2025: 🎉 We release the [HunyuanVideo-1.5](https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5), a highly efficient and powerful new foundation model.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo README.md @4eda9cb",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5/commit/e8b2117",
+     "quote": "e8b2117 2025-11-21T09:45:31+08:00 Initial commit.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVideo-1.5 commit e8b2117",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanVideo-1.5",
+     "quote": "tencent/HunyuanVideo-1.5 ... Created: 18 Nov, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanVideo-1.5",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Candidates: 2025-11-20 (HunyuanVideo-1.5 README EN and CN) and 2025-11-21 (HunyuanVideo README, written 2025-11-21 14:30 +08:00). The 1.5 repo's first commit is 2025-11-21 09:45 +08:00 (= 20 Nov 17:45 PST).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanVideo 1.5 (paper)",
+   "family": "HunyuanVideo",
+   "kind": "paper",
+   "value": "2025-11-24",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2511.18870",
+     "quote": "\"published_at\":\"2025-11-24T08:22:07.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2511.18870 HunyuanVideo 1.5 Technical Report (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D-1.0",
+   "family": "Hunyuan3D",
+   "kind": "open-weights",
+   "value": "2024-11-05",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-1/blob/d5bc66e/README.md",
+     "quote": "Nov 5, 2024: 💬 We support demo running  image_to_3d generation now.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-1 README.md @d5bc66e",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-1/commit/d5bc66e",
+     "quote": "d5bc66e 2024-11-05T16:40:22+08:00 init",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-1 commit d5bc66e",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hunyuan3D-1",
+     "quote": "tencent/Hunyuan3D-1 ... Created: 1 Nov, 2024",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hunyuan3D-1",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Released with code and weights in the repo's first commit (2024-11-05 16:40 +08:00), whose news says the demos run \"now\" on Nov 5. No sentence states \"weights released\" with the date; confirmed on the dated news plus first commit.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D-1.0 (paper)",
+   "family": "Hunyuan3D",
+   "kind": "paper",
+   "value": "2024-11-04",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2411.02293",
+     "quote": "\"published_at\":\"2024-11-04T17:21:42.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2411.02293 Tencent Hunyuan3D-1.0: A Unified Framework for Text-to-3D and Image-to-3D Generation (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D 2.0 (Hunyuan3D-DiT-v2-0, Paint-v2-0)",
+   "family": "Hunyuan3D",
+   "kind": "open-weights",
+   "value": "2025-01-21",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/f8db630/README.md",
+     "quote": "Jan 21, 2025: 🤗 Release inference code and pretrained models",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 README.md @f8db630",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-1/blob/4542845/README.md",
+     "quote": "Jan 21, 2025: 🤗 Release Hunyuan3D 2.0.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-1 README.md @4542845",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hunyuan3D-2",
+     "quote": "tencent/Hunyuan3D-2 ... Created: 20 Jan, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hunyuan3D-2",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news lines (line first committed 2025-01-21 17:00 +08:00).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D 2.0 (paper)",
+   "family": "Hunyuan3D",
+   "kind": "paper",
+   "value": "2025-01-21",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2501.12202",
+     "quote": "\"published_at\":\"2025-01-21T15:16:54.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2501.12202 Hunyuan3D 2.0: Scaling Diffusion Models for High Resolution Textured 3D Assets Generation (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D-2mv and Hunyuan3D-2mini",
+   "family": "Hunyuan3D",
+   "kind": "open-weights",
+   "value": "2025-03-18",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/f8db630/README.md",
+     "quote": "Mar 18, 2025: 🤗 Release multiview shape model [Hunyuan3D-2mv](https://huggingface.co/tencent/Hunyuan3D-2mv) and 0.6B",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 README.md @f8db630",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/commit/62a0bad",
+     "quote": "62a0bad 2025-03-18T11:25:36+08:00 release Hunyuan3D-2mv and Hunyuan3D-2mini",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 commit 62a0bad",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hunyuan3D-2mv",
+     "quote": "tencent/Hunyuan3D-2mv ... Created: 12 Mar, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hunyuan3D-2mv",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line. Turbo distillations (Hunyuan3D-2-Turbo, 2mini-Turbo) followed on 2025-03-19 per the same README (variants, not separate claims).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D 2.5",
+   "family": "Hunyuan3D",
+   "kind": "announcement",
+   "value": "2025-04-23",
+   "precision": "day",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://cgworld.jp/flashnews/01-202505-Hunyuan3D-25.html",
+     "quote": "Tencent released the 3D asset generation AI \"Hunyuan3D 2.5\" on Wednesday, April 23, and it was offered free through its official workspace.",
+     "read": "search-summary",
+     "title": "WebSearch result",
+     "kind": "secondary: search summary/result title only; page not opened"
+    },
+    {
+     "url": "https://www.aibase.com/news/17448",
+     "quote": "An AIbase report also dates the release to April 23.",
+     "read": "search-summary",
+     "title": "WebSearch result",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Product release on Hunyuan3D Studio/API; no weights. Search summaries only.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D 2.5 (system technical report)",
+   "family": "Hunyuan3D",
+   "kind": "paper",
+   "value": "2025-06-19",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2506.16504",
+     "quote": "\"published_at\":\"2025-06-19T17:57:40.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2506.16504 Hunyuan3D 2.5: Towards High-Fidelity 3D Assets Generation with Ultimate Details (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/f8db630/README.md",
+     "quote": "June 23, 2025: 📄 Release the system technical report of [Hunyuan3D 2.5](https://arxiv.org/abs/2506.16504).",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 README.md @f8db630",
+     "kind": "primary: maker's GitHub repository README (git)"
+    }
+   ],
+   "note": "arXiv v1 is 2025-06-19 (UTC); the maker README announces the report on June 23. Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D 2.1",
+   "family": "Hunyuan3D",
+   "kind": "open-weights",
+   "value": "2025-06-13",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/blob/82920d6/README.md",
+     "quote": "Jun 13, 2025: 🤗 We release the first production-ready 3D asset generation model, Hunyuan3D-2.1!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2.1 README.md @82920d6",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/f8db630/README.md",
+     "quote": "June 13, 2025: 🤗 Release [Hunyuan3D-2.1](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1), fully open-sourced with new PBR model, VAE encoder, and all training code.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 README.md @f8db630",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/blob/82920d6/README.md",
+     "quote": "| Hunyuan3D-Shape-v2-1         | Image to Shape Model        | 2025-06-14 |",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2.1 README.md @82920d6",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hunyuan3D-2.1",
+     "quote": "tencent/Hunyuan3D-2.1 ... Created: 13 Jun, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hunyuan3D-2.1",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Three maker news lines (2.1, 2.0 and 1.0 READMEs) say 13 Jun 2025 (2.1 repo initialised 2025-06-13 23:53 +08:00). The model table's \"Date\" column, added 2025-06-19, shows 2025-06-14 for the checkpoints; read here as a checkpoint date, flagged for the verifier.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D 2.1 (paper)",
+   "family": "Hunyuan3D",
+   "kind": "paper",
+   "value": "2025-06-18",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2506.15442",
+     "quote": "\"published_at\":\"2025-06-18T13:14:46.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2506.15442 Hunyuan3D 2.1: From Images to High-Fidelity 3D Assets with Production-Ready PBR Material (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D 3.0",
+   "family": "Hunyuan3D",
+   "kind": "announcement",
+   "value": "2025-09-16",
+   "precision": "day",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://www.notebookcheck.net/Tencent-s-new-Hunyuan-3D-3-0-brings-realistic-AI-model-generation-to-developers-and-creators.1116964.0.html",
+     "quote": "One report says Tencent officially unveiled Hunyuan 3D 3.0 on September 16, 2025, at the Tencent Global Digital Ecosystem Summit.",
+     "read": "search-summary",
+     "title": "WebSearch summary sentence (originating result not identified; URL is the most likely result)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Studio/API model, no weights found. Search summary only. Tencent's ai3d SDK documents the model choice \"3.0, 3.1\" only from 2026-01-15, too late to date it.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D-Omni",
+   "family": "Hunyuan3D",
+   "kind": "open-weights",
+   "value": "2025-09-25",
+   "precision": "day",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-Omni/blob/4d47c0c/README.md",
+     "quote": "| Hunyuan3D-Omni        | Image to Shape Model with multi-modal control       | 2025-09-25 |",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-Omni README.md @4d47c0c",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-Omni/commit/b0d2d95",
+     "quote": "b0d2d95 2025-09-26T01:03:05+08:00 init",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-Omni commit b0d2d95",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hunyuan3D-Omni",
+     "quote": "tencent/Hunyuan3D-Omni ... Created: 23 Sep, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hunyuan3D-Omni",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Only the model table's Date column dates it (2025-09-25); GitHub repo first commit 2025-09-26 01:03 +08:00 (= 25 Sep UTC). One maker field, no news line.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D-Omni (paper)",
+   "family": "Hunyuan3D",
+   "kind": "paper",
+   "value": "2025-09-25",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2509.21245",
+     "quote": "\"published_at\":\"2025-09-25T14:39:17.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2509.21245 Hunyuan3D-Omni: A Unified Framework for Controllable Generation of 3D Assets (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hunyuan3D-Part (P3-SAM, X-Part light)",
+   "family": "Hunyuan3D",
+   "kind": "open-weights",
+   "value": "",
+   "precision": "none",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-Part/commit/582162d",
+     "quote": "582162d 2025-09-28T20:37:52+08:00 Initial commit: Hunyuan3D-Part project",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-Part commit 582162d",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hunyuan3D-Part",
+     "quote": "tencent/Hunyuan3D-Part ... Created: 23 Sep, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hunyuan3D-Part",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "None found: no dated release line; GitHub repo first commit 2025-09-28, HF repo created 23 Sep 2025. P3-SAM paper arXiv 2509.06784 is dated 2025-09-08.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HY-Motion 1.0 (and -Lite)",
+   "family": "HY-Motion",
+   "kind": "open-weights",
+   "value": "2025-12-30",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-Motion-1.0/blob/4e426f5/README.md",
+     "quote": "**Dec 30, 2025**: 🤗 We released the inference code and pretrained models of [HY-Motion 1.0](https://huggingface.co/tencent/HY-Motion-1.0).",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-Motion-1.0 README.md @4e426f5",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-Motion-1.0/commit/72cfcb1",
+     "quote": "72cfcb1 2025-12-30T11:17:02+08:00 Add initial project files including .gitattributes, .gitignore, License, and README documentation and assets.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-Motion-1.0 commit 72cfcb1",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    }
+   ],
+   "note": "Maker news line; repo initialised the same day. Also callable as model \"HY-Motion-1.0\" in Tencent Cloud's ai3d SubmitHunyuanTo3DMotionJob (SDK docs from 2026-05-07).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HY-Motion 1.0 (paper)",
+   "family": "HY-Motion",
+   "kind": "paper",
+   "value": "2025-12-29",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2512.23464",
+     "quote": "\"published_at\":\"2025-12-29T13:46:24.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2512.23464 HY-Motion 1.0: Scaling Flow Matching Models for Text-To-Motion Generation (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanWorld-1.0",
+   "family": "HunyuanWorld (HY-World)",
+   "kind": "open-weights",
+   "value": "2025-07-26",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0/blob/57fa9f3/README.md",
+     "quote": "July 26, 2025: 🤗 We release the first open-source, simulation-capable, immersive 3D world generation model, HunyuanWorld-1.0!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanWorld-1.0 README.md @57fa9f3",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/f8db630/README.md",
+     "quote": "July 26, 2025: 🤗 We release the first open-source, simulation-capable, immersive 3D world generation model, [HunyuanWorld-1.0](https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0)!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 README.md @f8db630",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanWorld-1",
+     "quote": "tencent/HunyuanWorld-1 ... Created: 21 Jul, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanWorld-1",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news lines (written in advance in the initial commit of 2025-07-25). A lite (quantised) version followed 2025-08-15.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanWorld 1.0 (paper)",
+   "family": "HunyuanWorld (HY-World)",
+   "kind": "paper",
+   "value": "2025-07-29",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2507.21809",
+     "quote": "\"published_at\":\"2025-07-29T13:43:35.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2507.21809 HunyuanWorld 1.0: Generating Immersive, Explorable, and Interactive 3D Worlds from Words or Pixels (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanWorld-Voyager",
+   "family": "HunyuanWorld (HY-World)",
+   "kind": "open-weights",
+   "value": "2025-09-02",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanWorld-Voyager/blob/6218ccd/README.md",
+     "quote": "Sep 2, 2025: 👋 We release the code and model weights of HunyuanWorld-Voyager.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanWorld-Voyager README.md @6218ccd",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0/blob/57fa9f3/README.md",
+     "quote": "September 2, 2025: 🤗 We release our RGB-D Video Diffusion model  [HunyuanWorld-Voyager]",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanWorld-1.0 README.md @57fa9f3",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanWorld-Voyager",
+     "quote": "tencent/HunyuanWorld-Voyager ... Created: 27 Aug, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanWorld-Voyager",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news lines agree.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanWorld-Voyager (paper)",
+   "family": "HunyuanWorld (HY-World)",
+   "kind": "paper",
+   "value": "2025-06-04",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2506.04225",
+     "quote": "\"published_at\":\"2025-06-04T17:59:04.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2506.04225 Voyager: Long-Range and World-Consistent Video Diffusion for Explorable 3D Scene Generation (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HunyuanWorld-Mirror (HunyuanWorld 1.1, WorldMirror)",
+   "family": "HunyuanWorld (HY-World)",
+   "kind": "open-weights",
+   "value": "2025-10-22",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanWorld-Mirror/blob/c61300e/README.md",
+     "quote": "**[Oct 22, 2025]**: We release the inference code and model weights.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanWorld-Mirror README.md @c61300e",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0/blob/57fa9f3/README.md",
+     "quote": "October 22, 2025: 🤗 We release [HunyuanWorld-1.1 (WorldMirror)]",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanWorld-1.0 README.md @57fa9f3",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HunyuanWorld-Mirror",
+     "quote": "tencent/HunyuanWorld-Mirror ... Created: 16 Oct, 2025",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HunyuanWorld-Mirror",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news lines agree (Mirror repo history was rewritten; its first surviving commit is 2025-11-06).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "WorldMirror (paper)",
+   "family": "HunyuanWorld (HY-World)",
+   "kind": "paper",
+   "value": "2025-10-12",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2510.10726",
+     "quote": "\"published_at\":\"2025-10-12T17:59:09.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2510.10726 WorldMirror: Universal 3D World Reconstruction with Any-Prior Prompting (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HY-World 1.5 (WorldPlay)",
+   "family": "HunyuanWorld (HY-World)",
+   "kind": "open-weights",
+   "value": "2025-12-17",
+   "precision": "day",
+   "status": "disputed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-WorldPlay/blob/1588e13/README.md",
+     "quote": "December 17, 2025: 🤗 We release the first open-source, real-time interactive, and long-term geometric consistent world model, HY-World 1.5 (WorldPlay)!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-WorldPlay README.md @1588e13",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanWorld-Mirror/blob/c61300e/README.md",
+     "quote": "**[Dec 17, 2025]**:  🤗 We release [HunyuanWorld-1.5](https://github.com/Tencent-Hunyuan/HY-WorldPlay)",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanWorld-Mirror README.md @c61300e",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0/blob/57fa9f3/README.md",
+     "quote": "December 18, 2025: 🤗 We release [HunyuanWorld-1.5 (WorldPlay)](https://github.com/Tencent-Hunyuan/HY-WorldPlay), enabling real-time world creation and play!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanWorld-1.0 README.md @57fa9f3",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanWorld-Voyager/blob/6218ccd/README.md",
+     "quote": "December 18, 2025: 👋 We release [HunyuanWorld-1.5 (WorldPlay)]",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanWorld-Voyager README.md @6218ccd",
+     "kind": "primary: maker's GitHub repository README (git)"
+    }
+   ],
+   "note": "Candidates: 2025-12-17 (WorldPlay README EN/CN, Mirror README) and 2025-12-18 (HunyuanWorld-1.0 and Voyager READMEs; the 1.0 line was committed 2025-12-18 00:12 +08:00).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "WorldPlay (HY-World 1.5) (paper)",
+   "family": "HunyuanWorld (HY-World)",
+   "kind": "paper",
+   "value": "2025-12-16",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2512.14614",
+     "quote": "\"published_at\":\"2025-12-16T17:22:46.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2512.14614 WorldPlay: Towards Long-Term Geometric Consistency for Real-Time Interactive World Modeling (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1 (UTC). Papers never place a model.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HY-World 2.0 (WorldMirror 2.0 first)",
+   "family": "HunyuanWorld (HY-World)",
+   "kind": "open-weights",
+   "value": "2026-04-16",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-World-2.0/blob/df9988e/README.md",
+     "quote": "**[April 16, 2026]**: 🤗 Open-source WorldMirror 2.0 inference code and model weights!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-World-2.0 README.md @df9988e",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0/blob/57fa9f3/README.md",
+     "quote": "April 16, 2026: 🤗 We release [HY-World-2.0](https://github.com/Tencent-Hunyuan/HY-World-2.0), state-of-the-art 3D world model!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanWorld-1.0 README.md @57fa9f3",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HY-World-2.0",
+     "quote": "tencent/HY-World-2.0 ... Created: 10 Apr, 2026",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HY-World-2.0",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news lines. Partial release: HY-Pano 2.0 weights followed 2026-05-11 and WorldStereo 2.0 2026-05-18 (same README).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HY-World 2.0 (paper)",
+   "family": "HunyuanWorld (HY-World)",
+   "kind": "paper",
+   "value": "2026-04-15",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2604.14268",
+     "quote": "\"published_at\":\"2026-04-15T00:00:00.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2604.14268 HY-World 2.0: A Multi-Modal World Model for Reconstructing, Generating, and Simulating 3D Worlds (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy-Nomas",
+   "family": "Hy-Nomas",
+   "kind": "open-weights",
+   "value": "2026-10-21",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy-Nomas/blob/8f6c67d/README.md",
+     "quote": "**Oct 21, 2026 — Initial code release:** Training and inference code include [LoRA fine-tuning](#lora-fine-tuning) and [single-GPU inference](#inference-with-low-mem-gpu). Get the [model weights](https://huggingface.co/tencent/Hy-Nomas) to start exploring.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy-Nomas README.md @8f6c67d",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy-Nomas/commit/18974d4",
+     "quote": "18974d4 2026-10-21T17:33:28+08:00 Initial commit",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy-Nomas commit 18974d4",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hy-Nomas",
+     "quote": "tencent/Hy-Nomas ... Created: 21 Oct, 2026",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hy-Nomas",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Interactive world (video) model. Maker news line; repo and HF repo created the same day.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy-Nomas (paper)",
+   "family": "Hy-Nomas",
+   "kind": "paper",
+   "value": "2026-10-27",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2610.36729",
+     "quote": "\"published_at\":\"2026-10-27T00:00:00.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2610.36729 Hy-Nomas: Towards Free-form Interactive World Generation (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HY-Embodied-0.5 (MoT-2B)",
+   "family": "HY-Embodied",
+   "kind": "open-weights",
+   "value": "2026-04-09",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-Embodied/blob/16289e9/README.md",
+     "quote": "**`[2026-04-09]`** 🚀 We have released **HY-Embodied-0.5**, featuring the open-sourced `HY-Embodied-0.5 MoT-2B` weights on [Hugging Face]",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-Embodied README.md @16289e9",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-Embodied/commit/0ff3f63",
+     "quote": "0ff3f63 2026-04-09T07:58:59+08:00 init HY-Embodied",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-Embodied commit 0ff3f63",
+     "kind": "primary: maker's GitHub commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HY-Embodied-0.5",
+     "quote": "tencent/HY-Embodied-0.5 ... Created: 2 Apr, 2026",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/HY-Embodied-0.5",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HY-Embodied-0.5 (paper)",
+   "family": "HY-Embodied",
+   "kind": "paper",
+   "value": "2026-04-08",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2604.07430",
+     "quote": "\"published_at\":\"2026-04-08T00:00:00.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2604.07430 HY-Embodied-0.5: Embodied Foundation Models for Real-World Agents (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "HY-VLA-0.5 (Hy-Embodied-0.5-VLA)",
+   "family": "HY-Embodied",
+   "kind": "open-weights",
+   "value": "2026-06-15",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-Embodied/blob/16289e9/README.md",
+     "quote": "**`[2026-06-15]`** 🤖 We have released **HY-VLA-0.5**!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-Embodied README.md @16289e9",
+     "kind": "primary: maker's GitHub repository README (git)"
+    }
+   ],
+   "note": "Maker news line (weights Hy-Embodied-0.5-VLA-UMI on HF, repo created 11 Jun 2026).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy-Embodied-VLM-1.0",
+   "family": "HY-Embodied",
+   "kind": "open-weights",
+   "value": "2026-07-15",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-Embodied/blob/16289e9/README.md",
+     "quote": "**`[2026-07-15]`** 🚀 We have released **Hy-Embodied-VLM-1.0**!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-Embodied README.md @16289e9",
+     "kind": "primary: maker's GitHub repository README (git)"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hy-Embodied-VLM-1.0",
+     "quote": "tencent/Hy-Embodied-VLM-1.0 ... Created: 14 Jul, 2026",
+     "read": "connector",
+     "title": "Hugging Face model repo tencent/Hy-Embodied-VLM-1.0",
+     "kind": "primary: HF repo metadata (connector); repository creation, which can precede publication"
+    }
+   ],
+   "note": "Maker news line (about 30B total / 3B active MoE).",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "Hy-Embodied-VLM-1.0 (paper)",
+   "family": "HY-Embodied",
+   "kind": "paper",
+   "value": "2026-07-14",
+   "precision": "day",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2607.12894",
+     "quote": "\"published_at\":\"2026-07-14T00:00:00.000Z\"",
+     "read": "connector",
+     "title": "arXiv 2607.12894 Hy-Embodied-VLM-1.0: Efficient Physical-World Agents (Hugging Face papers record)",
+     "kind": "paper: arXiv first-version time via the Hugging Face connector"
+    }
+   ],
+   "note": "arXiv v1.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add",
+   "apiIds": []
+  },
+  {
+   "subject": "tencent:hunyuan API v20230901 (legacy Hunyuan console and API: ChatCompletions, ChatTranslations, ImageQuestion, GroupChatCompletions, GetEmbedding ...)",
+   "family": "Hunyuan (Tencent Cloud legacy API)",
+   "kind": "deprecation",
+   "field": "deprecation",
+   "value": "2026-05",
+   "precision": "month",
+   "status": "confirmed",
+   "apiIds": [
+    "hunyuan-lite",
+    "hunyuan-standard",
+    "hunyuan-standard-256K",
+    "hunyuan-code",
+    "hunyuan-role",
+    "hunyuan-functioncall",
+    "hunyuan-vision",
+    "hunyuan-turbo",
+    "hunyuan-turbo-latest",
+    "hunyuan-large",
+    "hunyuan-large-longcontext",
+    "hunyuan-turbo-vision",
+    "hunyuan-standard-vision",
+    "hunyuan-lite-vision",
+    "hunyuan-turbos-latest",
+    "hunyuan-t1-latest",
+    "hunyuan-a13b",
+    "hunyuan-translation",
+    "hunyuan-translation-lite",
+    "hunyuan-large-role-group",
+    "hunyuan-vision-image-question"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/d98decef1/tencentcloud/hunyuan/v20230901/hunyuan_client.py",
+     "quote": "混元大模型老控制台将于9月30日下线，5月已发对外公告并通知客户，现将API接口文档变更为预下线状态",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/hunyuan_client.py @d98decef1 (release 3.1.180)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/commit/d98decef1",
+     "quote": "d98decef 2026-09-23T05:05:56+08:00 release 3.1.180",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python commit d98decef1",
+     "kind": "primary: Tencent Cloud SDK release commit (commit time)"
+    }
+   ],
+   "note": "Tencent's SDK (release 3.1.180, 2026-09-23) puts this sentence on every legacy Hunyuan API action: notice to customers in May (year 2026 from the release context), API docs now \"pre-offline\". The sentence names the old console; whether each model id stops on the same day is not stated per id. The apiIds are the ids Tencent's own SDK documented for these actions (2024-04 to 2025-06), listed so U-DATA can map rows; not every id is confirmed still served before the notice.",
+   "provider": "Tencent",
+   "action": "add"
+  },
+  {
+   "subject": "tencent:hunyuan API v20230901 (legacy Hunyuan console and API)",
+   "family": "Hunyuan (Tencent Cloud legacy API)",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-09-30",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-lite",
+    "hunyuan-standard",
+    "hunyuan-standard-256K",
+    "hunyuan-code",
+    "hunyuan-role",
+    "hunyuan-functioncall",
+    "hunyuan-vision",
+    "hunyuan-turbo",
+    "hunyuan-turbo-latest",
+    "hunyuan-large",
+    "hunyuan-large-longcontext",
+    "hunyuan-turbo-vision",
+    "hunyuan-standard-vision",
+    "hunyuan-lite-vision",
+    "hunyuan-turbos-latest",
+    "hunyuan-t1-latest",
+    "hunyuan-a13b",
+    "hunyuan-translation",
+    "hunyuan-translation-lite",
+    "hunyuan-large-role-group",
+    "hunyuan-vision-image-question"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/d98decef1/tencentcloud/hunyuan/v20230901/hunyuan_client.py",
+     "quote": "混元大模型老控制台将于9月30日下线，5月已发对外公告并通知客户，现将API接口文档变更为预下线状态",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/hunyuan_client.py @d98decef1 (release 3.1.180)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    },
+    {
+     "url": "https://www.tencentcloud.com/announce/detail/101147",
+     "quote": "腾讯云旧版平台(legacy platform)于2026年6月30日起停止售卖,并于2026年9月30日0点起正式下线,控制台和API接口将关闭。官方建议参考 TokenHub 迁移指南。",
+     "read": "search-summary",
+     "title": "Tencent Cloud announcement 101147 (search summary; tencentcloud.com blocked)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Primary source (SDK) dates only the old console going offline on 30 Sep; the closing of the API interfaces on 2026-09-30 00:00 (Beijing) and the stop of sales on 2026-06-30 rest on a search summary of Tencent Cloud announcement 101147, which points users to TokenHub. Whether the ids still answer after 30 Sep was not checked. Not a last-supported date for any single id.",
+   "provider": "Tencent",
+   "action": "add"
+  },
+  {
+   "subject": "tencent:Agent Development Platform legacy models (HY 2.0, hunyuan-turbos, hunyuan-t1 and others, 9 in total)",
+   "family": "Hunyuan (Tencent Cloud ADP)",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-06-26",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "hunyuan-turbos",
+    "hunyuan-t1"
+   ],
+   "sources": [
+    {
+     "url": "https://www.jiemian.com/article/14528838.html",
+     "quote": "6月3日,腾讯云宣布将逐步对旧版本模型进行切换升级调整。根据调整规划,腾讯云智能体开发平台HY 2.0、hunyuan-turbos、hunyuan-t1等9个旧版本模型,将于北京时间2026年6月26日00:00起不再支持调用",
+     "read": "search-summary",
+     "title": "Jiemian report (search summary; which of the listed result URLs carried the sentence was not shown)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Platform scope: Tencent Cloud Agent Development Platform (智能体开发平台), not the Hunyuan API itself. Notice 2026-06-03, no longer callable from 2026-06-26 00:00 Beijing; the other 6 models were not named in the summary. A second search did not find the notice. Search summary only.",
+   "provider": "Tencent",
+   "action": "add"
+  },
+  {
+   "subject": "tencent:hunyuan-pro",
+   "family": "Hunyuan",
+   "kind": "deprecation",
+   "field": "deprecation",
+   "value": "",
+   "precision": "none",
+   "status": "not-found",
+   "apiIds": [
+    "hunyuan-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/63d2d86c/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Tools: 可调用的工具列表，仅对 hunyuan-pro、hunyuan-turbo、hunyuan-functioncall 模型生效。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @63d2d86c (release 3.0.1296)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/7c035e5f/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Tools: 可调用的工具列表，仅对 hunyuan-turbo、hunyuan-functioncall 模型生效。",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/hunyuan/v20230901/models.py @7c035e5f (release 3.0.1318)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    }
+   ],
+   "note": "None found: no deprecation or retirement notice for hunyuan-pro was read. Tencent's SDK stopped listing it among the ChatCompletions Model values and tool-capable models between release 3.0.1296 (2025-01-06) and 3.0.1318 (2025-02-13); that is a documentation change, not a retirement date.",
+   "provider": "Tencent",
+   "action": "add"
+  },
+  {
+   "subject": "Hunyuan-Large-Vision",
+   "family": "Hunyuan Vision",
+   "kind": "announcement",
+   "value": "",
+   "precision": "none",
+   "status": "not-found",
+   "apiIds": [
+    "hunyuan-large-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://the-decoder.com/tencents-hunyuan-large-vision-sets-a-new-benchmark-as-chinas-leading-multimodal-model/",
+     "quote": "The Decoder reports that Hunyuan-Large-Vision is available exclusively via API on Tencent Cloud. ... That article gives no release date, so I could not confirm one.",
+     "read": "search-summary",
+     "title": "WebSearch result",
+     "kind": "secondary: search summary/result title only; page not opened"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/v1.102.3/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-large-vision',",
+     "read": "git",
+     "title": "lobehub/lobe-chat src/config/aiModels/hunyuan.ts @v1.102.3 (third-party client model list)",
+     "kind": "secondary: third-party client's model list; releasedAt values are curated by that project and changed between versions"
+    }
+   ],
+   "note": "None found: no launch day in the sources read. A third-party client list (LobeChat v1.102.3, 2025-07-22) carries the id with releasedAt 2025-05-26; that project's releasedAt values changed between versions for other Hunyuan ids, so it is kept as a lead, not a date.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  },
+  {
+   "subject": "Hunyuan3D 3.1 (Tencent Cloud Hunyuan-to-3D API model version)",
+   "family": "Hunyuan3D",
+   "kind": "api-availability",
+   "value": "2026-01-15",
+   "precision": "day",
+   "status": "single-source",
+   "apiIds": [
+    "3.1 (Model parameter of SubmitHunyuanTo3DProJob)"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/ba3c8c2d/tencentcloud/ai3d/v20250513/models.py",
+     "quote": ":param _Model: 混元生3D生成模型版本，默认为3.0，可选项：3.0，3.1",
+     "read": "git",
+     "title": "TencentCloud/tencentcloud-sdk-python tencentcloud/ai3d/v20250513/models.py @ba3c8c2d (release 3.1.32)",
+     "kind": "primary: Tencent Cloud's official Python SDK, generated API reference docstring (git); listing date is an upper bound for availability"
+    },
+    {
+     "url": "https://www.aibase.com/zh/news/24674",
+     "quote": "据AIBase报道,腾讯把混元3D Studio升级到1.2版本并向全量用户开放公测,同时底层基模升级为混元3D 3.1版本。",
+     "read": "search-summary",
+     "title": "AIBase report as quoted in a WebSearch summary (no date in the summary)",
+     "kind": "secondary: search summary/result title only; page not opened"
+    }
+   ],
+   "note": "Upper bound only: first SDK release documenting model version 3.1 for the Hunyuan-to-3D API (release 3.1.32, 2026-01-15 05:05 +08:00; PyPI 2026-01-14T21:06Z). Launched with Hunyuan3D Studio 1.2 per a search summary that gives no day. The same docstring is also the first SDK mention of version 3.0, which was announced 2025-09-16.",
+   "provider": "Tencent",
+   "field": "release",
+   "action": "add"
+  }
+ ],
+ "summary": "Read-only research on 2026-10-28. 124 claims for Tencent. Both existing rows are confirmed: Hy3 GA 2026-07-06 (releases-nvidia-tencent-xiaomi-tml#4; Tencent newsroom entry in the repo's 2026-09-12 capture plus the maker repo's public docs that day) and Hy4 Preview 2026-08-28 (#5). 122 additions: 120 release claims (44 open-weights, 31 api-availability, 10 announcement, 2 preview, 1 ga, 32 paper) and 4 lifecycle claims. Status of the 88 non-paper release claims: 39 confirmed, 41 single-source, 5 disputed, 3 not-found; all 32 paper dates are confirmed (arXiv v1 via the Hugging Face connector). Routes: 42 Tencent-Hunyuan GitHub repos cloned (README news lines checked against the commit that introduced them; every git quote in the file was re-checked by script), Tencent Cloud's official Python SDK (TencentCloud/tencentcloud-sdk-python): the ChatCompletions Model docstring lists hunyuan-* ids with dated releases from 2024-04-26 to 2025-06-27 (PyPI upload times agree), so each API id gets an upper-bound 'listed by' date marked single-source; the Hugging Face connector (repo creation dates, model cards, paper records); the repo capture of the Tencent Hy4 newsroom page; a third-party client model list (LobeChat) only for API ids; and 15 WebSearch calls for leads. Highlights: Hunyuan-DiT open weights 2024-05-14 (single-source), Hunyuan-Large and Hunyuan3D-1.0 2024-11-05, HunyuanVideo 2024-12-03, Hunyuan-7B-0124 2025-01-24, Hunyuan3D 2.0 2025-01-21, HunyuanVideo-I2V 2025-03-06, Hunyuan3D 2.1 2025-06-13, Hunyuan-A13B 2025-06-27 vs 06-26 (disputed), HunyuanWorld-1.0 2025-07-26, Hunyuan 0.5B-7B 2025-07-30 vs 08-04 (disputed), Hunyuan-MT 2025-09-01, HunyuanImage-2.1 2025-09-08, HunyuanImage-3.0 2025-09-28, HunyuanOCR 2025-11-25, HunyuanVideo-1.5 2025-11-20 vs 11-21 (disputed), HY-World 1.5 2025-12-17 vs 12-18 (disputed), HY-MT1.5 and HY-Motion 1.0 2025-12-30, HunyuanImage-3.0-Instruct 2026-01-26, HY-World 2.0 2026-04-16, Hy3 preview 2026-04-23, Hy-MT2 2026-05-21, Hy3 2026-07-06, Hy4 preview 2026-08-28 (weights and TokenHub API), Hy-Nomas 2026-10-21, Hy-SimulMT 2026-10-26. API-only launches rest on search summaries: Hunyuan 2023-09-07, Hunyuan Turbo 2024-09-05, TurboS 2025-02-27, T1 2025-03-21, T1-Vision 2025-05-21, HunyuanImage 2.0 2025-05-16, Hunyuan3D 2.5 2025-04-23 and 3.0 2025-09-16, HY 2.0 2025-12-05. Lifecycle: Tencent's SDK (2026-09-23) marks the legacy Hunyuan API pre-offline (old console offline 30 Sep, notice in May 2026); the API closing on 2026-09-30 and the Agent Development Platform retirement of HY 2.0, hunyuan-turbos and hunyuan-t1 on 2026-06-26 rest on search summaries; no per-id last-supported date was found. Hosts blocked here: www.tencent.com, cloud.tencent.com, intl.cloud.tencent.com, www.tencentcloud.com, hunyuan.tencent.com, technode.com, openrouter.ai, huggingface.co web, web.archive.org, gitee.com.",
+ "open": [
+  "Blocked hosts (allow them to upgrade single-source claims): www.tencent.com (newsroom posts for Hunyuan 2023, Turbo 2024, Hy3 preview, Hy3), cloud.tencent.com (Hunyuan product overview 1729/104753 with the live model list, product updates, model offline notices; TokenHub docs 1823), intl.cloud.tencent.com and www.tencentcloud.com (announcement 101147), hunyuan.tencent.com and 3d.hunyuan.tencent.com, technode.com, openrouter.ai, huggingface.co web (the connector works), web.archive.org, gitee.com. WebFetch failed with ENOTFOUND on www.tencent.com and technode.com; curl through the proxy got 403 on the others.",
+  "API launch days: every hunyuan-* id date is an upper bound from Tencent's SDK release that first lists it; no launch-day statement was read. From SDK release 3.0.1407 (2025-06-23) the docstring stops enumerating ids and points to the product overview page, so ids that appeared later have no Tencent-documented date here.",
+  "API ids seen only in a third-party client list (LobeChat model-bank, leads, not claims): hunyuan-turbos-20250313, -20250416, -20250604, -20250926, hunyuan-turbos-longtext-128k-20250325, hunyuan-t1-20250403, -20250529, -20250711 (a search summary also names Hunyuan-T1-20250822), hunyuan-t1-vision-20250619, hunyuan-turbos-vision, hunyuan-turbos-vision-20250619, hunyuan-large-vision, hunyuan-vision-1.5-instruct, hunyuan-role-latest, hunyuan-2.0-thinking-20251109, hunyuan-2.0-instruct-20251111, hy3-preview, hy3, hy-image-v3.0, hy-image-lite, hy-video-1.5. The Hy4 preview TokenHub id was not seen (OpenRouter id tencent/hy4-preview per a search summary).",
+  "Disputed one-day pairs (5), both candidates kept: Hunyuan-A13B 2025-06-27 (EN README, HF card) vs 2025-06-26 (CN README, same commit); Hunyuan 0.5B-7B 2025-07-30 (README/HF cards) vs 2025-08-04 (GitHub repos first committed, coverage); HunyuanCustom 2025-05-08 (own README) vs 2025-05-09 (HunyuanVideo README); HunyuanVideo-1.5 2025-11-20 (own README) vs 2025-11-21 (HunyuanVideo README); HY-World 1.5 2025-12-17 (WorldPlay and Mirror READMEs) vs 2025-12-18 (HunyuanWorld-1.0 and Voyager READMEs). An owner rule such as 'use the model's own repo README date' would settle four of them; A13B's EN/CN lines in the same repo would remain.",
+  "Flagged for the verifier: Hunyuan3D 2.1 news lines say 2025-06-13 while its model table's Date column says 2025-06-14 (read as a checkpoint date; claim kept confirmed); Hunyuan3D-Omni is dated only by its table (2025-09-25, single-source); HunyuanVideo-Foley's 2025.8.28 line was written on 2025-09-29; HunyuanImage-2.1's 'September 8' line sits in an initial commit dated 2025-09-09.",
+  "Lifecycle: no per-id deprecation or retirement date was read. Legacy Hunyuan API: notice May 2026 and pre-offline docs (SDK 2026-09-23, primary), old console offline 2026-09-30 (primary), API closing 2026-09-30 00:00 and sales stop 2026-06-30 (search summary of announcement 101147); whether hunyuan-* ids still answer after 30 Sep was not checked. Agent Development Platform: HY 2.0, hunyuan-turbos, hunyuan-t1 and 6 unnamed models not callable from 2026-06-26 (search summary; a second search did not find it). hunyuan-pro dropped from the SDK's documented Model list between 2025-01-06 and 2025-02-13 (no notice found). Old Hunyuan 3D models: SDK release 3.1.192 (2026-10-22) marks SubmitProfileTo3DJob/DescribeProfileTo3DJob for removal because the old model is about to go offline (no date). TokenHub exposes model status pre-offline/offline with an OfflineAt field (SDK v20260322), readable only with credentials. No lastSupported date can be set from this research.",
+  "Availability sources: Tencent has none in data/availability. Candidates for U-DATA: the Hunyuan product overview model list (cloud.tencent.com/document/product/1729/104753), the TokenHub model list (cloud.tencent.com/document/product/1823/130051, cited by a third-party client), and announcement 101147; all are blocked from this session.",
+  "Not dated / not surveyed: Hunyuan-Large-Vision (no launch day found), Hunyuan-TurboS-Vision, Hunyuan3D 3.1's launch day (SDK lists it from 2026-01-15), Hunyuan-Vision-1.5 weights (promised for late Oct 2025; none on the tencent HF org as of 2026-10-28), the Hy3 preview newsroom post (reported 2026-04-23, not read), and smaller Hunyuan research releases (HY-OmniWeaving HF 2026-03-31, HY-WU, HY-Video-PRFL, HY3D-Bench, HunyuanCaptioner, HunyuanVideo-PromptRewrite, Hunyuan3D-2 turbo variants 2025-03-19, HunyuanWorld-1.0-lite 2025-08-15, HY-Embodied-0.5-X, Hy-Embodied-RxBrain-1.0). Papers without found weights: Hunyuan3D-Buffalo 1.0 (arXiv 2026-08-03), Hunyuan-GameCraft-2 (2025-11-28), WorldPlay2 (2026-09-28), Hunyuan-Game (2025-05-20), HunyuanProver (2024-12-30).",
+  "Out of scope (not Hunyuan-branded, left out): other Tencent labs' models on the tencent HF org such as Youtu-Parsing, WeVisOne-VL, WeVisDoc, WeMM-Embedding, Penguin-VL, POINTS-Seeker, ContextPilot, UI-Mate, EVIE, AuK, R3, HiLS-Attention, Covo-Audio and ARC-Hunyuan-Video-7B.",
+  "Coverage note for U-DATA: open-weights releases on Tencent-Hunyuan GitHub/HF are surveyed 2023-01-01 to 2026-10-28; API-only launches (Turbo, TurboS, T1, HY 2.0, HunyuanImage 2.0, Hunyuan3D 2.5/3.0) rest on search summaries, and API-id dates are SDK upper bounds. Tencent's 2023 Hunyuan dates rest on search summaries (one summarised report says 6 Sept). Ledger identity: new Hy3 and Hy4 preview events attach to ledger:tencent:tencent-hunyuan-hy3 and hy4-preview (catalog spellings 'HY4 Preview'/'Hy4 Preview').",
+  "WebSearch: 15 of the 25 allowed calls used; all answered. GitHub API calls are session-bound here, so public repos were read with git clone --filter=blob:none."
+ ]
+}

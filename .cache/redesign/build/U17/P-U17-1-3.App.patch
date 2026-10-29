@@ -1,0 +1,81 @@
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -345,7 +345,7 @@
+   ],
+   launches: [
+     "Model releases",
+-    "Every sourced model release since 2023, by provider, with its source, whether the date has been independently checked, and whether the model is still on the API.",
++    "Model releases from sourced history, by provider and date, each with its source and whether the date was independently checked.",
+   ],
+ };
+ 
+@@ -355,15 +355,13 @@
+  * really imports; a view with no single source shows its place alone (T-1).
+  */
+ // The file each view reads, for the trace row (T-1: real files only).
+-// Hand-over (wave 2): launches and lineage still render U0's stubs, which
+-// read the frontier registry and the atlas. When U17's Model releases reads
+-// data/releases/ledger.json and U16's Benchmark graph reads
+-// data/benchmarks/families.json, their entries here must follow (U10 owns
+-// this file from wave 2).
++// Hand-over (wave 2): lineage still renders U0's stub, which reads the
++// atlas. When U16's Benchmark graph reads data/benchmarks/families.json, its
++// entry here must follow (U10 owns this file from wave 2).
+ const viewSources: Partial<Record<View, string>> = {
+   dashboard: "data/scores",
+   frontier: "data/frontier/registry.json",
+-  launches: "data/frontier/registry.json",
++  launches: "data/releases/ledger.json",
+   observatory: "data/raw/atlas.json",
+   models: "data/scores",
+   reviews: "data/reviews/epoch-reviews.json",
+@@ -1096,11 +1094,13 @@
+           ? "Local simulation"
+           : view === "live"
+             ? "Official source paths"
+-            : view === "frontier" || view === "launches"
++            : view === "frontier"
+               ? "Registry updated"
+-              : view === "lineage"
+-                ? "Catalog snapshot"
+-                : "Snapshot";
++              : view === "launches"
++                ? "Release ledger"
++                : view === "lineage"
++                  ? "Catalog snapshot"
++                  : "Snapshot";
+   const statusValue =
+     view === "reviews"
+       ? "Source-linked"
+@@ -1110,18 +1110,20 @@
+           ? "No executor"
+           : view === "live"
+             ? "Local fetch"
+-            : view === "frontier" || view === "launches"
++            : view === "frontier"
+               ? formatDay(releaseRegistry.verifiedAt.slice(0, 10))
+-              : view === "lineage"
+-                ? formatDay(String(atlas.stats.snapshot_date))
+-                : instrumentViews.includes(view)
+-                  ? `Through ${formatDay(
+-                      [...scoreSources]
+-                        .map((source) => source.retrievedAt.slice(0, 10))
+-                        .sort()
+-                        .at(-1),
+-                    )}`
+-                  : formatDay(String(atlas.stats.snapshot_date));
++              : view === "launches"
++                ? "Snapshot"
++                : view === "lineage"
++                  ? formatDay(String(atlas.stats.snapshot_date))
++                  : instrumentViews.includes(view)
++                    ? `Through ${formatDay(
++                        [...scoreSources]
++                          .map((source) => source.retrievedAt.slice(0, 10))
++                          .sort()
++                          .at(-1),
++                      )}`
++                    : formatDay(String(atlas.stats.snapshot_date));
+   const placeLabel =
+     view === "model"
+       ? identityName(cardModel) || "Model not found"

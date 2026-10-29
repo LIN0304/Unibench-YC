@@ -50,6 +50,7 @@ export default defineConfig({
           if (id.includes("/src/cosmic/field/")) return "cosmic-field";
           if (
             id.includes("/src/components/lineage/") ||
+            id.includes("/src/lib/benchmarkGraph.ts") ||
             id.includes("/src/lib/lineageLayout.ts")
           )
             return "lineage";

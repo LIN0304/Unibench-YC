@@ -1,0 +1,19 @@
+--- a/src/App.tsx	2026-10-28 07:47:46.537261759 +0000
++++ b/src/App.tsx	2026-10-28 07:47:46.945678937 +0000
+@@ -2473,7 +2473,15 @@
+                 label={views.find((item) => item.id === view)!.label}
+                 active
+                 loader={lazyViews.lineage}
+-                props={{ onNavigate: (target) => go(target) }}
++                props={{
++                  onNavigate: (target) => go(target),
++                  // A dossier's catalog record opens in the inspector, as
++                  // from the Observatory and the Comparison lab.
++                  onInspect: (id) => {
++                    setSelected(id);
++                    go("explore");
++                  },
++                }}
+                 onReady={markReady}
+               />
+             )}

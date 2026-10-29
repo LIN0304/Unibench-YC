@@ -1,0 +1,4317 @@
+{
+ "topic": "releases-alibaba: release history of Alibaba model lines (Qwen 1/1.5/2/2.5/3/3.5/3.6/3.7/3.8, QwQ, QVQ, Qwen-VL/Omni/Audio/Image/Coder/Math/TTS/ASR, Wan, embedding/rerank, API generations) since 2023-01-01, plus Model Studio lifecycle leads",
+ "claims": [
+  {
+   "subject": "Qwen-VL",
+   "provider": "Alibaba",
+   "family": "Qwen-VL",
+   "kind": "paper",
+   "field": "date",
+   "value": "2023-08-24",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#0",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2308.12966",
+     "quote": "\"published_at\":\"2023-08-24T17:59:17.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 via HF Papers; papers never place a model. README news ties the paper to the 2023-08-22 weights; v1 is 2023-08-24. Agrees with row."
+  },
+  {
+   "subject": "Qwen (Qwen Technical Report)",
+   "provider": "Alibaba",
+   "family": "Qwen",
+   "kind": "paper",
+   "field": "date",
+   "value": "2023-09-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#1",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2309.16609",
+     "quote": "\"published_at\":\"2023-09-28T17:07:49.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Re-checked; agrees with the row."
+  },
+  {
+   "subject": "Qwen-Audio",
+   "provider": "Alibaba",
+   "family": "Qwen-Audio",
+   "kind": "paper",
+   "field": "date",
+   "value": "2023-11-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#2",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2311.07919",
+     "quote": "\"published_at\":\"2023-11-14T05:34:50.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 via HF Papers. README news '2023.11.15 We released a paper' is the listing day; v1 2023-11-14 UTC. Agrees with row."
+  },
+  {
+   "subject": "Qwen2",
+   "provider": "Alibaba",
+   "family": "Qwen2",
+   "kind": "paper",
+   "field": "date",
+   "value": "2024-07-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#4",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2407.10671",
+     "quote": "\"published_at\":\"2024-07-15T12:35:42.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Re-checked; agrees with the row."
+  },
+  {
+   "subject": "Qwen2-Audio",
+   "provider": "Alibaba",
+   "family": "Qwen2-Audio",
+   "kind": "paper",
+   "field": "date",
+   "value": "2024-07-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#5",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2407.10759",
+     "quote": "\"published_at\":\"2024-07-15T14:38:09.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Re-checked; agrees with the row."
+  },
+  {
+   "subject": "Qwen2-VL",
+   "provider": "Alibaba",
+   "family": "Qwen2-VL",
+   "kind": "paper",
+   "field": "date",
+   "value": "2024-09-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#6",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2409.12191",
+     "quote": "\"published_at\":\"2024-09-18T17:59:32.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Re-checked; agrees with the row."
+  },
+  {
+   "subject": "Qwen2.5-Coder",
+   "provider": "Alibaba",
+   "family": "Qwen2.5-Coder",
+   "kind": "paper",
+   "field": "date",
+   "value": "2024-09-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#7",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2409.12186",
+     "quote": "\"published_at\":\"2024-09-18T17:57:57.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Re-checked; agrees with the row."
+  },
+  {
+   "subject": "Qwen2.5-Math",
+   "provider": "Alibaba",
+   "family": "Qwen2.5",
+   "kind": "paper",
+   "field": "date",
+   "value": "2024-09-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#8",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2409.12122",
+     "quote": "\"published_at\":\"2024-09-18T16:45:37.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Re-checked; agrees with the row."
+  },
+  {
+   "subject": "Qwen2.5",
+   "provider": "Alibaba",
+   "family": "Qwen2.5",
+   "kind": "paper",
+   "field": "date",
+   "value": "2024-12-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#9",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2412.15115",
+     "quote": "\"published_at\":\"2024-12-19T17:56:09.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Re-checked; agrees with the row."
+  },
+  {
+   "subject": "Qwen2.5-1M",
+   "provider": "Alibaba",
+   "family": "Qwen2.5",
+   "kind": "paper",
+   "field": "date",
+   "value": "2025-01-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#10",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2501.15383",
+     "quote": "\"published_at\":\"2025-01-26T03:47:25.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Re-checked; agrees with the row."
+  },
+  {
+   "subject": "Qwen2.5-VL",
+   "provider": "Alibaba",
+   "family": "Qwen2.5-VL",
+   "kind": "paper",
+   "field": "date",
+   "value": "2025-02-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#11",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2502.13923",
+     "quote": "\"published_at\":\"2025-02-19T18:00:14.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 via HF Papers. README news '2025.02.20' is the listing day; v1 2025-02-19 UTC. Agrees with row."
+  },
+  {
+   "subject": "Qwen2.5-Omni",
+   "provider": "Alibaba",
+   "family": "Qwen2.5-Omni",
+   "kind": "paper",
+   "field": "date",
+   "value": "2025-03-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#12",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2503.20215",
+     "quote": "\"published_at\":\"2025-03-26T04:17:55.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Re-checked; agrees with the row."
+  },
+  {
+   "subject": "Qwen3",
+   "provider": "Alibaba",
+   "family": "Qwen3",
+   "kind": "paper",
+   "field": "date",
+   "value": "2025-05-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#13",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2505.09388",
+     "quote": "\"published_at\":\"2025-05-14T13:41:34.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Re-checked; agrees with the row."
+  },
+  {
+   "subject": "Qwen-Image",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "paper",
+   "field": "date",
+   "value": "2025-08-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#15",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2508.02324",
+     "quote": "\"published_at\":\"2025-08-04T11:49:20.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 via HF Papers. README '2025.08.05 ... on Arxiv' is the listing day; v1 2025-08-04 UTC. Agrees with row."
+  },
+  {
+   "subject": "Qwen3-Omni",
+   "provider": "Alibaba",
+   "family": "Qwen3-Omni",
+   "kind": "paper",
+   "field": "date",
+   "value": "2025-09-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#17",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2509.17765",
+     "quote": "\"published_at\":\"2025-09-22T13:26:24.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Re-checked; agrees with the row."
+  },
+  {
+   "subject": "Qwen3-VL",
+   "provider": "Alibaba",
+   "family": "Qwen3-VL",
+   "kind": "paper",
+   "field": "date",
+   "value": "2025-11-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#18",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2511.21631",
+     "quote": "\"published_at\":\"2025-11-26T17:59:08.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 via HF Papers. README news '2025.11.27' is the listing day; v1 2025-11-26 UTC. Agrees with row."
+  },
+  {
+   "subject": "Qwen3.7-Max",
+   "provider": "Alibaba",
+   "family": "Qwen3.7",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-05-21",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#23",
+   "apiIds": [
+    "qwen3.7-max",
+    "qwen3.7-max-2026-05-20"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年5月21日 qwen3.7-max、qwen3.7-max-2026-05-20 Qwen Max 系列新一代旗舰模型。仅支持纯文本输入，默认开启思考模式，支持显式缓存，在编程、办公与生产…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. One third-party result (aiindigo.com) says 'May 26, 2026'; not used."
+  },
+  {
+   "subject": "Qwen3.5-LiveTranslate-Flash-Realtime",
+   "provider": "Alibaba",
+   "family": "Qwen3.5",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-05-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#24",
+   "apiIds": [
+    "qwen3.5-livetranslate-flash-realtime"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年5月22日 qwen3.5-livetranslate-flash-realtime Qwen3.5-LiveTranslate-Flash 的实时版本，一款高精度、高响应、高鲁棒性的多语…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check unverified -> confirmed."
+  },
+  {
+   "subject": "Qwen3.7-Max-Preview / qwen3.7-max-2026-05-17",
+   "provider": "Alibaba",
+   "family": "Qwen3.7",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-05-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#25",
+   "apiIds": [
+    "qwen3.7-max-preview",
+    "qwen3.7-max-2026-05-17"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年5月25日 qwen3.7-max-preview、qwen3.7-max-2026-05-17 Qwen Max 系列模型快照。仅支持纯文本输入，默认开启思考模式。",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check unverified -> confirmed; ledger already splits preview and snapshot."
+  },
+  {
+   "subject": "Qwen3.7-Plus",
+   "provider": "Alibaba",
+   "family": "Qwen3.7",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-06-01",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#27",
+   "apiIds": [
+    "qwen3.7-plus",
+    "qwen3.7-plus-2026-05-26"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年6月1日 qwen3.7-plus、qwen3.7-plus-2026-05-26 千问3.7Plus系列，在强大文本能力的基础上全面升级了视觉-语言能力，同时保持了在编码、工具使用和生产…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog, repo capture); the platform opened 2026-05-15, earlier Model Studio dates not covered."
+  },
+  {
+   "subject": "Qwen3.7-Max-2026-06-08",
+   "provider": "Alibaba",
+   "family": "Qwen3.7",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-06-10",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#28",
+   "apiIds": [
+    "qwen3.7-max-2026-06-08"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年6月10日 qwen3.7-max-2026-06-08 Qwen3.7系列中规模最大、综合能力最强的Max模型，相较于5月20日快照增加了视觉模态理解能力，能够感知真实世界场景，具备多模…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog, repo capture); the platform opened 2026-05-15, earlier Model Studio dates not covered."
+  },
+  {
+   "subject": "Qwen3.5-OCR",
+   "provider": "Alibaba",
+   "family": "Qwen3.5",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-06-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#29",
+   "apiIds": [
+    "qwen3.5-ocr"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年6月16日 qwen3.5-ocr 千问文字提取模型，基于 Qwen3.5 架构，速度更快，效果更强。上下文长度扩展至 128K，支持多轮对话。信息抽取能力大幅提升，覆盖多种国内外卡证。详…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check unverified -> confirmed."
+  },
+  {
+   "subject": "Qwen-Image-2.0-Pro-2026-06-22",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-06-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#31",
+   "apiIds": [
+    "qwen-image-2.0-pro-2026-06-22"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年6月25日 qwen-image-2.0-pro-2026-06-22 Qwen-Image-2.0 系列模型最新快照，融合图片生成与编辑能力。相较于 4 月 22 日快照，文字渲染能力进…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check unverified -> confirmed. Dated snapshot (entry cites an earlier 4月22日 snapshot)."
+  },
+  {
+   "subject": "Qwen-Audio-3.0-Realtime (Plus / Flash)",
+   "provider": "Alibaba",
+   "family": "Qwen-Audio 3.0",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-07-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#32",
+   "apiIds": [
+    "qwen-audio-3.0-realtime-plus",
+    "qwen-audio-3.0-realtime-flash"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年7月14日 qwen-audio-3.0-realtime-plus、qwen-audio-3.0-realtime-flash Qwen-Audio端到端实时语音大模型兼顾语音推理能力与…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check rejected -> confirmed: the old dispute was a 10jqka news page of 2026-07-15 (not read), not a conflicting availability date."
+  },
+  {
+   "subject": "Qwen-Audio-3.0-TTS (Plus / Flash)",
+   "provider": "Alibaba",
+   "family": "Qwen-Audio 3.0",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-07-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#33",
+   "apiIds": [
+    "qwen-audio-3.0-tts-plus",
+    "qwen-audio-3.0-tts-flash"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年7月14日 qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash Qwen-Audio-TTS语音合成模型上线，新增更多小语种和中文方言支持，增…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog, repo capture); the platform opened 2026-05-15, earlier Model Studio dates not covered."
+  },
+  {
+   "subject": "Qwen-Plus-Character",
+   "provider": "Alibaba",
+   "family": "Qwen",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-07-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#34",
+   "apiIds": [
+    "qwen-plus-character"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年7月14日 qwen-plus-character 千问系列角色扮演模型，适合拟人化的角色扮演，同时优化了限定人设指令遵循、话题推进、倾听共情等能力，支持个性化角色的深度还原。 角色扮演（…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check unverified -> confirmed."
+  },
+  {
+   "subject": "Qwen3.7-Text-Embedding",
+   "provider": "Alibaba",
+   "family": "Qwen3.7",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-07-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#35",
+   "apiIds": [
+    "qwen3.7-text-embedding"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年7月15日 qwen3.7-text-embedding Qwen3.7 多语言文本统一向量模型，相较 text-embedding-v4 在文本检索、聚类、分类性能大幅提升，MTEB 多…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check unverified -> confirmed."
+  },
+  {
+   "subject": "Qwen3.7-Flash",
+   "provider": "Alibaba",
+   "family": "Qwen3.7",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-07-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#36",
+   "apiIds": [
+    "qwen3.7-flash",
+    "qwen3.7-flash-2026-07-15"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年7月25日 qwen3.7-flash、qwen3.7-flash-2026-07-15 Qwen3.7 原生视觉语言系列 Flash 模型，相较 qwen3.6-flash 全面提升多模…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog, repo capture); the platform opened 2026-05-15, earlier Model Studio dates not covered."
+  },
+  {
+   "subject": "Qwen-Audio-3.0-ASR-Flash series",
+   "provider": "Alibaba",
+   "family": "Qwen-Audio 3.0",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-07-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#37",
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年7月30日 Qwen-Audio-3.0-ASR-Flash 系列语音识别模型 新增 Qwen-Audio-3.0-ASR-Flash-Streaming（实时）、Qwen-Audio-3…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Entry names models, not lowercase ids; apiIds empty."
+  },
+  {
+   "subject": "Qwen3.8-Max",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-08-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#40",
+   "apiIds": [
+    "qwen3.8-max"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年8月3日 qwen3.8-max Qwen3.8 原生视觉语言系列 Max 模型，是通义千问迄今能力最强的旗舰模型，拥有 2.4 万亿参数，采用 MoE 架构，展现出与当前顶尖前沿模型相媲…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog, repo capture); the platform opened 2026-05-15, earlier Model Studio dates not covered."
+  },
+  {
+   "subject": "Qwen-Image-3.0 / Qwen-Image-3.0-Pro",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-08-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#41",
+   "apiIds": [
+    "qwen-image-3.0-pro",
+    "qwen-image-3.0"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年8月4日 qwen-image-3.0-pro、qwen-image-3.0 Qwen-Image-3.0-Pro 系列模型，支持长文本输入与图中图密集排版，能够一次性精准生成报纸、分镜、…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. An earlier invite-only date (2026-07-21) in the old note was not checked."
+  },
+  {
+   "subject": "Qwen3.8-27B",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-08-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#43",
+   "apiIds": [
+    "qwen3.8-27b"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年8月19日 qwen3.8-27b Qwen3.8 系列 27B 原生视觉语言 Dense 模型，模型效果相较 qwen3.6-27b 重点提升了文本和视觉模态下的编程与办公场景能力，能更…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check unverified -> confirmed. Open weights 2026-08-14 (separate claim)."
+  },
+  {
+   "subject": "Qwen3.8-Flash",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-08-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#45",
+   "apiIds": [
+    "qwen3.8-flash"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年8月26日 qwen3.8-flash Qwen3.8-Flash 是通义千问最新推出的多模态大模型，兼具强大的理解与生成能力和出色的响应速度。模型原生支持百万级上下文窗口，能够一次性处理…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Same day as the open-weight Qwen3.8-Flash-Next, whose card calls Qwen3.8-Flash its official hosted version."
+  },
+  {
+   "subject": "Qwen-MT-Image-2.0",
+   "provider": "Alibaba",
+   "family": "Qwen-MT",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-08-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#46",
+   "apiIds": [
+    "qwen-mt-image-2.0"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年8月28日 qwen-mt-image-2.0 专注做图片翻译的模型服务，能将中、英、日等55个语言的图片翻译到指定的语言，精准还原图片排版和内容信息，支持术语定义、敏感词过滤、商品主体检…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check unverified -> confirmed; both captures (09-12, 09-20) list it under 2026年8月28日."
+  },
+  {
+   "subject": "Qwen3.7-Text-Embedding-Flash",
+   "provider": "Alibaba",
+   "family": "Qwen3.7",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-09-01",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#49",
+   "apiIds": [
+    "qwen3.7-text-embedding-flash"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年9月1日 qwen3.7-text-embedding-flash 基于Qwen3.7训练的轻量级多语言文本向量模型，面向成本和吞吐敏感场景。相较text-embedding-v4，在多语…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check unverified -> confirmed."
+  },
+  {
+   "subject": "Qwen3.7-Text-Rerank",
+   "provider": "Alibaba",
+   "family": "Qwen3.7",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-09-01",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#50",
+   "apiIds": [
+    "qwen3.7-text-rerank"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年9月1日 qwen3.7-text-rerank 基于Qwen3.7底座训练的多语言通用文本重排序模型。相较qwen3-rerank，在通用与Web检索、代码检索、指令遵循、Agentic…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check unverified -> confirmed."
+  },
+  {
+   "subject": "Qwen3.8-Max-0902",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-09-02",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#51",
+   "apiIds": [
+    "qwen3.8-max-0902",
+    "qwen3.8-max-2026-09-02"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年9月2日 qwen3.8-max-0902 Qwen3.8-Max-0902（别名qwen3.8-max-2026-09-02）是qwen3.8-max的快照版本。编码深度再突破，可驾驭更…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog, repo capture); the platform opened 2026-05-15, earlier Model Studio dates not covered."
+  },
+  {
+   "subject": "Qwen-MT-Uni",
+   "provider": "Alibaba",
+   "family": "Qwen-MT",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-09-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#52",
+   "apiIds": [
+    "qwen-mt-uni"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年9月16日 qwen-mt-uni Qwen-MT-Uni 一次调用即可完成文本、文档（PDF/Word/PPT/Excel/HTML/Markdown/TXT）、图片、音频的翻译；服务端…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check unverified -> confirmed."
+  },
+  {
+   "subject": "Qwen3.8-LiveTranslate-Flash-Realtime",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-09-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#53",
+   "apiIds": [
+    "qwen3.8-livetranslate-flash-realtime"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年9月17日 qwen3.8-livetranslate-flash-realtime Qwen3.8-LiveTranslate-Flash-Realtime 是多语言实时音视频同传模型，…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Check rejected -> confirmed: the old dispute was a 10jqka news page of 2026-09-20 (not read)."
+  },
+  {
+   "subject": "HappyOyster 1.0 Adventure",
+   "provider": "Alibaba",
+   "family": "HappyOyster",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-09-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#54",
+   "apiIds": [
+    "happyoyster-1.0-adventure"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年9月18日 happyoyster-1.0-adventure HappyOyster Adventure 是实时交互、可探索的开放式世界模型，基于多模态（文本/图像）输入生成世界场景，通…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered. Date confirmed; maker attribution NOT verified (the changelog also lists other makers' models without prefix, e.g. glm-5.3, kimi-k3)."
+  },
+  {
+   "subject": "Qwen3.8-Omni-Flash",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-09-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-alibaba-zai#55",
+   "apiIds": [
+    "qwen3.8-omni-flash"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年9月18日 qwen3.8-omni-flash Qwen 新一代原生全模态模型，支持 1M 长序列，可直接输入文本、图像、音频与视频，基于 Qwen3.8-Flash-Next 架构。模…",
+     "read": "git"
+    }
+   ],
+   "note": "Qwen AI platform listing (maker changelog, repo capture); the platform opened 2026-05-15, earlier Model Studio dates not covered."
+  },
+  {
+   "subject": "Qwen3.8-2.4T-A95B",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-08-13",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-alibaba-zai#42",
+   "apiIds": [
+    "qwen3.8-2.4t-a95b"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年8月13日 qwen3.8-2.4t-a95b Qwen3.8-2.4T-A95B 是通义千问最新旗舰系列的开源版本，采用稀疏 MoE 架构，总参数 2.4 万亿，每步激活约 950 亿，…",
+     "read": "git"
+    }
+   ],
+   "note": "Correction: the row mixed two events. 2026-08-13 is this platform API listing (re-kind the row api-availability, confirmed); open weights were 2026-08-12 (separate claim). Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered."
+  },
+  {
+   "subject": "Tongyi Qianwen (first public launch)",
+   "provider": "Alibaba",
+   "family": "Qwen",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2023-04",
+   "precision": "month",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://itbrief.com.au/story/alibaba-cloud-unveils-advanced-ai-model-and-industry-specific-versions-at-apsara-conference",
+     "quote": "Coverage calls 2.0 an upgrade over the original, which launched in April 2023",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Month only, from a search summary of secondary coverage; no day and no primary page read (alibabacloud.com and alizila.com are blocked here). No API id attached."
+  },
+  {
+   "subject": "Qwen-7B / Qwen-7B-Chat",
+   "provider": "Alibaba",
+   "family": "Qwen",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2023-08-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2023-08-03T12:57 (ba2d85a)",
+     "url": "https://github.com/QwenLM/Qwen/blob/2df8e8ac45/README.md",
+     "quote": "* 2023.8.3 We release both **Qwen-7B** and **Qwen-7B-Chat** on ModelScope and Hugging Face. We also provide a technical memo for more details about t…",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/QwenLM/Qwen/commit/ba2d85a13b",
+     "quote": "first commit ba2d85a13b 2023-08-03T12:57:53+08:00: \"first commit\"",
+     "read": "git"
+    }
+   ],
+   "note": "Weights on ModelScope and Hugging Face. The repository's first commit is the same day."
+  },
+  {
+   "subject": "Qwen-VL / Qwen-VL-Chat",
+   "provider": "Alibaba",
+   "family": "Qwen-VL",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2023-08-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2023-09-04T12:37 (168f528)",
+     "url": "https://github.com/QwenLM/Qwen-VL/blob/aa00ed0409/README.md",
+     "quote": "* ```2023.8.22``` 🎉🎉🎉 We release both **Qwen-VL** and **Qwen-VL-Chat** on ModelScope and Hugging Face. We also provide a [paper](https://arxiv.org/ab…",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/QwenLM/Qwen-VL/commit/48454c33e5",
+     "quote": "first commit 48454c33e5 2023-08-22T23:17:35+08:00: \"Initial commit\"",
+     "read": "git"
+    }
+   ],
+   "note": "The README news line was written on 2023-09-04 (retrospective); the repository's initial commit is 2023-08-22T23:17+08:00. Paper row #0 is 2023-08-24."
+  },
+  {
+   "subject": "Qwen-14B / Qwen-14B-Chat",
+   "provider": "Alibaba",
+   "family": "Qwen",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2023-09-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2023-09-25T10:41 (fc57dea)",
+     "url": "https://github.com/QwenLM/Qwen/blob/2df8e8ac45/README.md",
+     "quote": "* 2023.9.25 🔥 We release **Qwen-14B** and **Qwen-14B-Chat** on ModelScope and Hugging Face, along with [qwen.cpp](https://github.com/QwenLM/qwen.cpp)…",
+     "read": "git"
+    },
+    {
+     "kind": "commit",
+     "url": "https://github.com/QwenLM/Qwen/commit/fc57dea277",
+     "quote": "commit fc57dea277 2023-09-25T10:41:59+08:00: \"release latest models\"",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Tongyi Qianwen 2.0",
+   "provider": "Alibaba",
+   "family": "Qwen",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2023-10-31",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://www.alibabacloud.com/blog/alibaba-cloud-launches-tongyi-qianwen-2-0-and-industry-specific-models-to-support-customers-reap-benefits-of-generative-ai_600526",
+     "quote": "Alibaba Cloud announced Tongyi Qianwen 2.0 on October 31, 2023, alongside industry-specific models, at its Apsara Conference",
+     "read": "search-summary"
+    },
+    {
+     "kind": "maker-page-search",
+     "url": "https://www.alibabagroup.com/document-1656794610027986944",
+     "quote": "Alibaba Cloud Releases LLM Tongyi Qianwen 2.0 and Industry-specific Models",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Only search summaries were read (alibabacloud.com, alibabagroup.com and alizila.com fail here), so not confirmed. The summary did not tie 2.0 to the qwen-max API id; no id attached."
+  },
+  {
+   "subject": "qwen-turbo / qwen-plus (DashScope API, first availability)",
+   "provider": "Alibaba",
+   "family": "Qwen",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "none found",
+   "precision": "day",
+   "status": "not-found",
+   "action": "add",
+   "apiIds": [
+    "qwen-turbo",
+    "qwen-plus"
+   ],
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2023-10-16T16:55 (235aa8f)",
+     "url": "https://github.com/QwenLM/Qwen/blob/235aa8f71e/README.md",
+     "quote": "DashScope is the large language model API service provided by Alibaba Cloud, which now supports Qwen. Note that the models behind DashScope are in-ho…",
+     "read": "git"
+    }
+   ],
+   "note": "No first-availability day found. Evidence only that both ids were on DashScope by 2023-10-16 (the README commit that added this sentence). Do not place either id on that day."
+  },
+  {
+   "subject": "Qwen-72B / Qwen-72B-Chat",
+   "provider": "Alibaba",
+   "family": "Qwen",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2023-11-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2023-11-30T15:29 (e8e1596)",
+     "url": "https://github.com/QwenLM/Qwen/blob/2df8e8ac45/README.md",
+     "quote": "* 2023.11.30 🔥 We release **Qwen-72B** and **Qwen-72B-Chat**, which are trained on 3T tokens and support 32k context, along with **Qwen-1.8B**, and *…",
+     "read": "git"
+    },
+    {
+     "kind": "commit",
+     "url": "https://github.com/QwenLM/Qwen/commit/e8e15962d8",
+     "quote": "commit e8e15962d8 2023-11-30T15:29:13+08:00: \"add 72B and 1.8B Qwen models, add Ascend 910 and Hygon DCU support, add docker support\"",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen-1.8B / Qwen-1.8B-Chat",
+   "provider": "Alibaba",
+   "family": "Qwen",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2023-11-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2023-11-30T15:29 (e8e1596)",
+     "url": "https://github.com/QwenLM/Qwen/blob/2df8e8ac45/README.md",
+     "quote": "* 2023.11.30 🔥 We release **Qwen-72B** and **Qwen-72B-Chat**, which are trained on 3T tokens and support 32k context, along with **Qwen-1.8B**, and *…",
+     "read": "git"
+    },
+    {
+     "kind": "commit",
+     "url": "https://github.com/QwenLM/Qwen/commit/e8e15962d8",
+     "quote": "commit e8e15962d8 2023-11-30T15:29:13+08:00: \"add 72B and 1.8B Qwen models, add Ascend 910 and Hygon DCU support, add docker support\"",
+     "read": "git"
+    }
+   ],
+   "note": "Released together with Qwen-72B (same README news line)."
+  },
+  {
+   "subject": "Qwen-Audio / Qwen-Audio-Chat",
+   "provider": "Alibaba",
+   "family": "Qwen-Audio",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2023-11-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2023-11-30T17:43 (e81cc26)",
+     "url": "https://github.com/QwenLM/Qwen-Audio/blob/b50fb95843/README.md",
+     "quote": "* 2023.11.30 🔥 We have released the checkpoints of both **Qwen-Audio** and **Qwen-Audio-Chat** on ModelScope and Hugging Face.",
+     "read": "git"
+    },
+    {
+     "kind": "commit",
+     "url": "https://github.com/QwenLM/Qwen-Audio/commit/e81cc2655f",
+     "quote": "commit e81cc2655f 2023-11-30T17:43:41+08:00: \"open source ckpt\"",
+     "read": "git"
+    }
+   ],
+   "note": "Paper row #2 (2023-11-14) precedes the weights."
+  },
+  {
+   "subject": "Qwen-VL-Plus",
+   "provider": "Alibaba",
+   "family": "Qwen-VL",
+   "kind": "announcement",
+   "field": "date",
+   "value": "none found",
+   "precision": "day",
+   "status": "not-found",
+   "action": "add",
+   "apiIds": [
+    "qwen-vl-plus"
+   ],
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2023-12-05T14:29 (de69cf3)",
+     "url": "https://github.com/QwenLM/Qwen-VL/blob/aa00ed0409/README.md",
+     "quote": "* ```2023.11.28``` 🏆🏆🏆 Qwen-VL-Plus achieved the best performance in [DOCVQA](https://rrc.cvc.uab.es/?ch=17&com=evaluation&task=1) by using a single…",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-01-27T02:01+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen-vl/index.md",
+     "quote": "date: 2024-01-25T13:33:00+08:00 | Recently, the Qwen-VL series has undergone a significant upgrade with the launch of two enhanced versions, Qwen-VL-…",
+     "read": "git"
+    }
+   ],
+   "note": "No launch day found; README shows it existed by 2023-11-28 (a benchmark note); the blog dated 2024-01-25 calls it recent."
+  },
+  {
+   "subject": "Qwen-VL-Max",
+   "provider": "Alibaba",
+   "family": "Qwen-VL",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2024-01-18",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "qwen-vl-max"
+   ],
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2024-01-26T00:48 (4113558)",
+     "url": "https://github.com/QwenLM/Qwen-VL/blob/aa00ed0409/README.md",
+     "quote": "* ```2024.01.18``` 💥💥💥 We introduce Qwen-VL-Max, our most capable model that significantly surpasses all previous open-source LVLM models, and it per…",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-01-27T02:01+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen-vl/index.md",
+     "quote": "date: 2024-01-25T13:33:00+08:00 | Recently, the Qwen-VL series has undergone a significant upgrade with the launch of two enhanced versions, Qwen-VL-…",
+     "read": "git"
+    }
+   ],
+   "note": "Maker sources disagree: README news 2024-01-18 (line added 2024-01-26) vs blog 2024-01-25 (file first committed 2024-01-27)."
+  },
+  {
+   "subject": "Qwen1.5 (0.5B-72B base and chat)",
+   "provider": "Alibaba",
+   "family": "Qwen1.5",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-02-05",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2024-02-05T18:47 (41b10c3)",
+     "url": "https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7/README.md",
+     "quote": "- 2024.02.05: We released the Qwen1.5 series.",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-02-05T23:12+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen1.5/index.md",
+     "quote": "date: 2024-02-04T13:33:00+08:00 | With Qwen1.5, we are open-sourcing base and chat models across six sizes: 0.5B, 1.8B, 4B, 7B, 14B, 32B, 72B, and 11…",
+     "read": "git"
+    }
+   ],
+   "note": "README states 2024-02-05 (repo began that day as 'qwen2-beta'). Blog displays 2024-02-04 but its file was first committed 2024-02-05 and future posts are not built, so 02-04 was never a public date."
+  },
+  {
+   "subject": "Qwen1.5-MoE-A2.7B",
+   "provider": "Alibaba",
+   "family": "Qwen1.5",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-03-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2024-03-28T22:44 (5fa0cf9)",
+     "url": "https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7/README.md",
+     "quote": "- 2024.03.28: We released the first MoE model of Qwen: Qwen1.5-MoE-A2.7B! Temporarily, only HF transformers and vLLM support the model. We will soon…",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-03-28T22:58+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen-moe/index.md",
+     "quote": "date: 2024-03-28T11:31:44+08:00 | Today, we introduce Qwen1.5-MoE-A2.7B, a small MoE model with only 2.7 billion activated parameters yet matching th…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen1.5-32B / Qwen1.5-32B-Chat",
+   "provider": "Alibaba",
+   "family": "Qwen1.5",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-04-02",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-04-05T22:15+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen1.5-32b/index.md",
+     "quote": "date: 2024-04-02T13:33:00+08:00 | In response to this trend, we are proud to unveil the latest additions to our Qwen1.5 language model series: Qwen1.…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen1.5-32B",
+     "quote": "**Created:** 1 Apr, 2024",
+     "read": "connector"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen1.5-32B-Chat",
+     "quote": "**Created:** 3 Apr, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "Blog displays 2024-04-02, but its file was first committed 2024-04-05 and the Chat repo was created 2024-04-03. Candidates: 2024-04-02 to 2024-04-05."
+  },
+  {
+   "subject": "CodeQwen1.5-7B",
+   "provider": "Alibaba",
+   "family": "CodeQwen1.5",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-04-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-04-16T23:57+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/codeqwen1.5/index.md",
+     "quote": "date: 2024-04-16T13:33:00+08:00 | Today, we are delighted to introduce a new member of the Qwen1.5 open-source family, the CodeQwen1.5-7B, a speciali…",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/QwenLM/Qwen3-Coder/commit/607df84ace",
+     "quote": "first commit 607df84ace 2024-04-16T19:51:22+08:00: \"init project\"",
+     "read": "git"
+    }
+   ],
+   "note": "Blog source committed 2024-04-16T23:57+08:00; repo QwenLM/CodeQwen1.5 (now QwenLM/Qwen3-Coder) initialised the same day."
+  },
+  {
+   "subject": "Qwen1.5-110B / Qwen1.5-110B-Chat",
+   "provider": "Alibaba",
+   "family": "Qwen1.5",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-04-25",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-04-26T18:29+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen1.5-110b/index.md",
+     "quote": "date: 2024-04-25T13:33:00+08:00 | Today, we release the first 100B+ model of the Qwen1.5 series, Qwen1.5-110B, which achieves comparable performance…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen1.5-110B",
+     "quote": "**Created:** 25 Apr, 2024",
+     "read": "connector"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen1.5-110B-Chat",
+     "quote": "**Created:** 25 Apr, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "Blog displays 2024-04-25; file first committed 2024-04-26; HF repos created 04-25. Candidates: 2024-04-25, 2024-04-26."
+  },
+  {
+   "subject": "Qwen-Max-0428",
+   "provider": "Alibaba",
+   "family": "Qwen-Max",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2024-05-11",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-05-13T17:04+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen-max-0428/index.md",
+     "quote": "date: 2024-05-11T18:10:00+08:00 | Now, we release a larger model, Qwen-Max-0428.",
+     "read": "git"
+    }
+   ],
+   "note": "Blog displays 2024-05-11; file first committed 2024-05-13. Candidates: 2024-05-11, 2024-05-13. Post code uses alias 'qwen-max'; id qwen-max-0428 only in the lifecycle lead."
+  },
+  {
+   "subject": "Qwen2 (0.5B, 1.5B, 7B, 57B-A14B, 72B)",
+   "provider": "Alibaba",
+   "family": "Qwen2",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-06-06",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2024-06-06T22:32 (8009a37)",
+     "url": "https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7/README.md",
+     "quote": "- 2024.06.06: We released the Qwen2 series. Check our [blog](https://qwenlm.github.io/blog/qwen2/)!",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-06-06T22:53+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2/index.md",
+     "quote": "date: 2024-06-07T00:00:00+08:00 | We have opensourced the models in Hugging Face and ModelScope to you and we are looking forward to hearing from you!",
+     "read": "git"
+    }
+   ],
+   "note": "Beijing-midnight edge: README 2024.06.06 (line committed 06-06 22:32+08) vs blog 2024-06-07T00:00+08 (= 06-06 16:00 UTC). Candidates: 2024-06-06 (also UTC day), 2024-06-07."
+  },
+  {
+   "subject": "Qwen2-Math (1.5B, 7B, 72B)",
+   "provider": "Alibaba",
+   "family": "Qwen2-Math",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-08-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-08-08T22:21+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2-math/index.md",
+     "quote": "date: 2024-08-08T00:00:00+08:00",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/QwenLM/Qwen2.5-Math/commit/e753c27793",
+     "quote": "first commit e753c27793 2024-08-08T16:55:39+08:00: \"Initial commit\"",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2024-08-08; repository QwenLM/Qwen2-Math (now Qwen2.5-Math) initialised 2024-08-08T16:55+08:00."
+  },
+  {
+   "subject": "Qwen2-Audio-7B / Qwen2-Audio-7B-Instruct",
+   "provider": "Alibaba",
+   "family": "Qwen2-Audio",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-08-09",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2024-08-09T22:05 (10cb8d8)",
+     "url": "https://github.com/QwenLM/Qwen2-Audio/blob/595360e82b/README.md",
+     "quote": "* 2024.8.9 🎉 We released the checkpoints of both `Qwen2-Audio-7B` and `Qwen2-Audio-7B-Instruct` on ModelScope and Hugging Face.",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-08-10T00:10+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2-audio/index.md",
+     "quote": "date: 2024-08-09T16:18:19+08:00 | We open-weight Qwen2-Audio-7B and Qwen2-Audio-7B-Instruct in Hugging Face and ModelScope, and we have built a demo…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen2-VL (2B, 7B open weights; 72B via API)",
+   "provider": "Alibaba",
+   "family": "Qwen2-VL",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-08-29",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "qwen-vl-max-0809"
+   ],
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-08-29T23:58+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2-vl/index.md",
+     "quote": "date: 2024-08-29T0:24:00+08:00 | We opensource Qwen2-VL-2B and Qwen2-VL-7B with Apache 2.0 license, and we release the API of Qwen2-VL-72B!",
+     "read": "git"
+    },
+    {
+     "kind": "readme",
+     "title": "line added 2024-08-29T20:25 (2b803c3)",
+     "url": "https://github.com/QwenLM/Qwen3-VL/blob/96588727e4/README.md",
+     "quote": "* 2024.08.30: We have released the [Qwen2-VL series](https://huggingface.co/collections/Qwen/qwen2-vl-66cee7455501d7126940800d). The 2B and 7B models…",
+     "read": "git"
+    }
+   ],
+   "note": "Blog 2024-08-29 (file committed 08-29 23:58+08) vs README '2024.08.30' (line committed 08-29 20:25+08). README: 'qwen-vl-max-0809' is Qwen2-VL-72B's API id, released same day."
+  },
+  {
+   "subject": "Qwen2-VL-72B-Instruct (open weights)",
+   "provider": "Alibaba",
+   "family": "Qwen2-VL",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-09-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2024-09-19T00:43 (a4b6507)",
+     "url": "https://github.com/QwenLM/Qwen3-VL/blob/96588727e4/README.md",
+     "quote": "* 2024.09.19: The instruction-tuned [Qwen2-VL-72B model](https://huggingface.co/Qwen/Qwen2-VL-72B-Instruct) and its quantized version [[AWQ](https://…",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-09-19T00:44+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5/index.md",
+     "quote": "date: 2024-09-19T00:00:04+08:00 | Furthermore, we have also open-sourced the **Qwen2-VL-72B**, which features performance enhancements compared to la…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen2.5 (0.5B-72B)",
+   "provider": "Alibaba",
+   "family": "Qwen2.5",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-09-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2024-09-17T20:28 (b0f4642)",
+     "url": "https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7/README.md",
+     "quote": "- 2024.09.19: We released the Qwen2.5 series. This time there are 3 extra model sizes: 3B, 14B, and 32B for more possibilities. Check our [blog](http…",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-09-19T00:44+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5/index.md",
+     "quote": "date: 2024-09-19T00:00:04+08:00 | Today, we are excited to introduce the latest addition to the Qwen family: **Qwen2.5**.",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2024-09-19T00:00:04+08:00 (= 2024-09-18 16:00 UTC). Paper row #9 is 2024-12-19."
+  },
+  {
+   "subject": "Qwen-Plus and Qwen-Turbo (Qwen2.5-generation API versions)",
+   "provider": "Alibaba",
+   "family": "Qwen2.5",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2024-09-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-09-19T00:44+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5/index.md",
+     "quote": "date: 2024-09-19T00:00:04+08:00 | In addition to these models, we offer APIs for our flagship language models: **Qwen-Plus** and **Qwen-Turbo** throu…",
+     "read": "git"
+    }
+   ],
+   "note": "The Qwen2.5 post announces new API versions of Qwen-Plus/Qwen-Turbo; no dated ids printed (do not infer qwen-plus-2024-09-19)."
+  },
+  {
+   "subject": "Qwen2.5-Coder-1.5B / 7B",
+   "provider": "Alibaba",
+   "family": "Qwen2.5-Coder",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-09-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-09-19T00:44+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5-coder/index.md",
+     "quote": "date: 2024-09-19T00:00:02+08:00 | Today, we are excited to announce the release of the next generation of open-source coding models, **Qwen2.5-Coder*…",
+     "read": "git"
+    },
+    {
+     "kind": "commit",
+     "url": "https://github.com/QwenLM/Qwen3-Coder/commit/7a7faf8449",
+     "quote": "commit 7a7faf8449 2024-09-19T01:04:31+08:00: \"qwen2.5-coder\"",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen2.5-Math (1.5B, 7B, 72B, RM-72B)",
+   "provider": "Alibaba",
+   "family": "Qwen2.5-Math",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-09-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-09-19T00:44+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5-math/index.md",
+     "quote": "date: 2024-09-19T00:00:01+08:00",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2024-09-19T00:00:01+08:00; source committed 2024-09-19T00:44+08:00."
+  },
+  {
+   "subject": "Qwen2.5-Coder 0.5B/3B/14B/32B (Qwen2.5-Coder-32B-Instruct)",
+   "provider": "Alibaba",
+   "family": "Qwen2.5-Coder",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-11-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-11-12T02:21+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5-coder-family/index.md",
+     "quote": "date: 2024-11-12T00:00:02+08:00 | Today, we are excited to open source the \"Powerful\", \"Diverse\", and \"Practical\" Qwen2.5-Coder series, dedicated to…",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2024-11-12T00:00:02+08:00 (= 2024-11-11 16:00 UTC); source committed 2024-11-12T02:21+08:00."
+  },
+  {
+   "subject": "Qwen2.5-Turbo (1M context)",
+   "provider": "Alibaba",
+   "family": "Qwen2.5",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2024-11-15",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "qwen-turbo-latest"
+   ],
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-11-18T17:53+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5-turbo/index.md",
+     "quote": "date: 2024-11-15T00:00:03+08:00 | Now, you can use it through the API service of [Alibaba Cloud Model Studio \\[Chinese\\]](https://help.aliyun.com/zh/…",
+     "read": "git"
+    }
+   ],
+   "note": "Blog displays 2024-11-15; file first committed 2024-11-18. Candidates: 2024-11-15, 2024-11-18. Code uses 'qwen-turbo-latest'."
+  },
+  {
+   "subject": "QwQ-32B-Preview",
+   "provider": "Alibaba",
+   "family": "QwQ",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-11-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-11-28T02:51+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwq-32b-preview/index.md",
+     "quote": "date: 2024-11-28T00:00:03+08:00",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2024-11-28T00:00:03+08:00 (= 2024-11-27 16:00 UTC); source committed 2024-11-28T02:51+08:00. A preview model with open weights."
+  },
+  {
+   "subject": "QVQ-72B-Preview",
+   "provider": "Alibaba",
+   "family": "QVQ",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2024-12-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-01-28T02:50 (5f1161d)",
+     "url": "https://github.com/QwenLM/Qwen3-VL/blob/96588727e4/README.md",
+     "quote": "* 2024.12.25: We have released the [QvQ-72B-Preview](https://huggingface.co/Qwen/QVQ-72B-Preview). QvQ-72B-Preview is an experimental research model,…",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2024-12-25T01:03+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qvq-72b-preview/index.md",
+     "quote": "date: 2024-12-25T00:00:03+08:00",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2024-12-25T00:00:03+08:00 (= 2024-12-24 16:00 UTC)."
+  },
+  {
+   "subject": "Qwen2.5-1M (Qwen2.5-7B-Instruct-1M, Qwen2.5-14B-Instruct-1M)",
+   "provider": "Alibaba",
+   "family": "Qwen2.5",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-01-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-01-26T19:52+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5-1m/index.md",
+     "quote": "date: 2025-01-27T00:00:03+08:00 | 1) **Opensource Models:** We're releasing two new checkpoints, **Qwen2.5-7B-Instruct-1M** and **Qwen2.5-14B-Instruc…",
+     "read": "git"
+    }
+   ],
+   "note": "Blog 2025-01-27T00:00+08 (= 01-26 16:00 UTC), set by a 'change time' commit at 01-27 00:12+08. Paper row #10 is 2025-01-26."
+  },
+  {
+   "subject": "Qwen2.5-VL (3B, 7B, 72B)",
+   "provider": "Alibaba",
+   "family": "Qwen2.5-VL",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-01-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-01-28T02:50 (5f1161d)",
+     "url": "https://github.com/QwenLM/Qwen3-VL/blob/96588727e4/README.md",
+     "quote": "* 2025.01.28: We have released the [Qwen2.5-VL series](https://huggingface.co/Qwen). For more details, please check our [blog](https://qwenlm.github.…",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-01-28T03:03+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5-vl/index.md",
+     "quote": "date: 2025-01-26T19:08:30+08:00 | We release **Qwen2.5-VL**, the new flagship vision-language model of Qwen and also a significant leap from the prev…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+     "quote": "**Created:** 26 Jan, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "README states 2025-01-28. Blog displays 2025-01-26 but its file was first committed 2025-01-28 03:03+08, so 01-26 was never public. HF repo created 01-26 (before release)."
+  },
+  {
+   "subject": "Qwen2.5-Max",
+   "provider": "Alibaba",
+   "family": "Qwen-Max",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2025-01-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "qwen-max-2025-01-25"
+   ],
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-01-28T23:23+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5-max/index.md",
+     "quote": "date: 2025-01-28T23:00:04+08:00 | The API of Qwen2.5-Max (whose model name is `qwen-max-2025-01-25`) is available.",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2025-01-28T23:00:04+08:00 (= 15:00 UTC); source committed 2025-01-28T23:23+08:00. API-only model."
+  },
+  {
+   "subject": "Qwen2.5-Max (qwen-max-2025-01-25)",
+   "provider": "Alibaba",
+   "family": "Qwen-Max",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2025-01-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "qwen-max-2025-01-25"
+   ],
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-01-28T23:23+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5-max/index.md",
+     "quote": "date: 2025-01-28T23:00:04+08:00 | The API of Qwen2.5-Max (whose model name is `qwen-max-2025-01-25`) is available.",
+     "read": "git"
+    }
+   ],
+   "note": "The post states the API is available as of its date."
+  },
+  {
+   "subject": "QwQ-Max-Preview",
+   "provider": "Alibaba",
+   "family": "QwQ",
+   "kind": "preview",
+   "field": "date",
+   "value": "2025-02-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-02-25T01:56+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwq-max-preview/index.md",
+     "quote": "date: 2025-02-25T02:00:04+08:00",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2025-02-25T02:00:04+08:00 (= 2025-02-24 18:00 UTC); source committed 2025-02-25T01:56+08:00. Preview in Qwen Chat; no API id printed."
+  },
+  {
+   "subject": "Wan2.1",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-02-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-03-07T16:08 (b58b7c5)",
+     "url": "https://github.com/Wan-Video/Wan2.1/blob/9737cba9c1/README.md",
+     "quote": "* Feb 25, 2025: 👋 We've released the inference code and weights of **Wan2.1**.",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/Wan-Video/Wan2.1/commit/65386b2e03",
+     "quote": "first commit 65386b2e03 2025-02-25T22:07:47+08:00: \"init upload\"",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "QwQ-32B",
+   "provider": "Alibaba",
+   "family": "QwQ",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-03-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-03-06T02:55+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwq-32b/index.md",
+     "quote": "date: 2025-03-06T00:00:04+08:00 | QwQ-32B is open-weight in [Hugging Face](https://huggingface.co/Qwen/QwQ-32B) and [ModelScope](https://modelscope.c…",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2025-03-06T00:00:04+08:00 (= 2025-03-05 16:00 UTC); source committed 2025-03-06T02:55+08:00."
+  },
+  {
+   "subject": "QwQ-32B (DashScope API)",
+   "provider": "Alibaba",
+   "family": "QwQ",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2025-03-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "qwq-32b"
+   ],
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-03-06T02:55+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwq-32b/index.md",
+     "quote": "date: 2025-03-06T00:00:04+08:00 | Below are brief examples demonstrating how to use QwQ-32B via Hugging Face Transformers and Alibaba Cloud DashScope…",
+     "read": "git"
+    }
+   ],
+   "note": "The post's DashScope example calls model='qwq-32b' on its release day."
+  },
+  {
+   "subject": "Qwen2.5-VL-32B-Instruct",
+   "provider": "Alibaba",
+   "family": "Qwen2.5-VL",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-03-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-03-25T09:58 (7b733ee)",
+     "url": "https://github.com/QwenLM/Qwen3-VL/blob/96588727e4/README.md",
+     "quote": "* 2025.03.25: We have released the [Qwen2.5-VL-32B](https://huggingface.co/Qwen/Qwen2.5-VL-32B-Instruct). It is smarter and its responses align more…",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-03-25T01:39+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5-vl-32b/index.md",
+     "quote": "date: 2025-03-24T00:00:04+08:00 | Building on the Qwen2.5-VL series, we continued to optimize the model using reinforcement learning and open-sourced…",
+     "read": "git"
+    }
+   ],
+   "note": "README states 2025-03-25. The blog displays 2025-03-24 but its source was first committed 2025-03-25T01:39+08:00 (= 2025-03-24 17:39 UTC)."
+  },
+  {
+   "subject": "Wan (Wan2.1) technical report",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "paper",
+   "field": "date",
+   "value": "2025-03-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2503.20314",
+     "quote": "\"published_at\":\"2025-03-26T08:25:43.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. The Wan2.1 README says the PDF report came on 'Mar 21, 2025'."
+  },
+  {
+   "subject": "Qwen2.5-Omni-7B",
+   "provider": "Alibaba",
+   "family": "Qwen2.5-Omni",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-03-26",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-03-27T00:13 (d6784fa)",
+     "url": "https://github.com/QwenLM/Qwen2.5-Omni/blob/d8a31ca56c/README.md",
+     "quote": "* 2025.03.26: We have released the [Qwen2.5-Omni](https://huggingface.co/collections/Qwen/qwen25-omni-67de1e5f0f9464dc6314b36e). For more details, pl…",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-03-27T00:55+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen2.5-omni/index.md",
+     "quote": "date: 2025-03-27T00:00:45+08:00 | We release **Qwen2.5-Omni**, the new flagship end-to-end multimodal model in the Qwen series.",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/QwenLM/Qwen2.5-Omni/commit/d6784fa28c",
+     "quote": "first commit d6784fa28c 2025-03-27T00:13:18+08:00: \"Add files\"",
+     "read": "git"
+    }
+   ],
+   "note": "Beijing-midnight edge: README 2025.03.26 (committed 03-27 00:13+08 = 03-26 UTC) vs blog 2025-03-27T00:00+08. Candidates: 2025-03-26 (UTC day; paper same day), 2025-03-27."
+  },
+  {
+   "subject": "QVQ-Max",
+   "provider": "Alibaba",
+   "family": "QVQ",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2025-03-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-03-28T03:03+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qvq-max-preview/index.md",
+     "quote": "date: 2025-03-28T00:00:04+08:00 | Today, we are officially releasing the first version of QVQ-Max, our visual reasoning model.",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2025-03-28T00:00:04+08:00 (= 2025-03-27 16:00 UTC). API-served; no id printed in the post."
+  },
+  {
+   "subject": "Wan2.1-FLF2V-14B",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-04-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-04-17T21:56 (df44622)",
+     "url": "https://github.com/Wan-Video/Wan2.1/blob/9737cba9c1/README.md",
+     "quote": "* Apr 17, 2025: 👋 We introduce **Wan2.1** [FLF2V](#run-first-last-frame-to-video-generation) with its inference code and weights!",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3 (235B-A22B, 30B-A3B, 32B, 14B, 8B, 4B, 1.7B, 0.6B)",
+   "provider": "Alibaba",
+   "family": "Qwen3",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-04-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-04-28T23:05 (f4d356c)",
+     "url": "https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7/README.md",
+     "quote": "- 2025.04.29: We released the Qwen3 series. Check our [blog](https://qwenlm.github.io/blog/qwen3) for more details!",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-04-29T04:15+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen3/index.md",
+     "quote": "date: 2025-04-29T04:00:00+08:00 | We are open-weighting two MoE models: **Qwen3-235B-A22B**, a large model with 235 billion total parameters and 22 b…",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2025-04-29T04:00:00+08:00 (= 2025-04-28 20:00 UTC); README line committed 2025-04-28T23:05+08:00. Paper row #13 is 2025-05-14."
+  },
+  {
+   "subject": "Qwen2.5-Omni-3B",
+   "provider": "Alibaba",
+   "family": "Qwen2.5-Omni",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-04-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-04-30T21:45 (c80919d)",
+     "url": "https://github.com/QwenLM/Qwen2.5-Omni/blob/d8a31ca56c/README.md",
+     "quote": "* 2025.04.30: Exciting! We We have released Qwen2.5-Omni-3B to enable more platforms to run Qwen2.5-Omni. The model can be downloaded from [Hugging F…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Wan2.1-VACE",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-05-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-05-14T20:44 (18d53fe)",
+     "url": "https://github.com/Wan-Video/Wan2.1/blob/9737cba9c1/README.md",
+     "quote": "* May 14, 2025: 👋 We introduce **Wan2.1** [VACE](https://github.com/ali-vilab/VACE), an all-in-one model for video creation and editing, along with i…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3-Embedding / Qwen3-Reranker (0.6B, 4B, 8B)",
+   "provider": "Alibaba",
+   "family": "Qwen3-Embedding",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-06-05",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-06-05T22:14+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen3-embedding/index.md",
+     "quote": "date: 2025-06-05T21:00:00+08:00 | We release **Qwen3 Embedding series**, a new proprietary model of the Qwen model family.",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/QwenLM/Qwen3-Embedding/commit/490a766108",
+     "quote": "first commit 490a766108 2025-06-05T21:35:53+08:00: \"init repo\"",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2025-06-05T21:00+08:00; repository initialised 2025-06-05T21:35+08:00."
+  },
+  {
+   "subject": "Qwen3 Embedding technical report",
+   "provider": "Alibaba",
+   "family": "Qwen3-Embedding",
+   "kind": "paper",
+   "field": "date",
+   "value": "2025-06-05",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2506.05176",
+     "quote": "\"published_at\":\"2025-06-05T15:49:48.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model."
+  },
+  {
+   "subject": "Qwen VLo (preview)",
+   "provider": "Alibaba",
+   "family": "Qwen-VL",
+   "kind": "preview",
+   "field": "date",
+   "value": "2025-06-26",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-06-27T21:22+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen-vlo/index.md",
+     "quote": "date: 2025-06-26T22:00:04+08:00 | Note that this is a preview version and you can access it through Qwen Chat.",
+     "read": "git"
+    }
+   ],
+   "note": "Blog displays 2025-06-26; file first committed 2025-06-27. Candidates: 2025-06-26, 2025-06-27. Qwen Chat preview only."
+  },
+  {
+   "subject": "Qwen-TTS (update; qwen-tts-2025-05-22)",
+   "provider": "Alibaba",
+   "family": "Qwen-TTS",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2025-06-27",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "qwen-tts-latest",
+    "qwen-tts-2025-05-22"
+   ],
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-06-30T12:16+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen-tts/index.md",
+     "quote": "date: 2025-06-27T15:01:30+08:00 | Here we introduce the latest update of **Qwen-TTS** (`qwen-tts-latest` or `qwen-tts-2025-05-22`) through [Qwen API]…",
+     "read": "git"
+    }
+   ],
+   "note": "Update, not first availability. Blog displays 2025-06-27; file first committed 2025-06-30. Candidates: 2025-06-27, 2025-06-30."
+  },
+  {
+   "subject": "Qwen3-235B-A22B-Instruct-2507",
+   "provider": "Alibaba",
+   "family": "Qwen3",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-07-21",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-07-21T23:57 (b5c58ea)",
+     "url": "https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7/README.md",
+     "quote": "- 2025.07.21: We released the updated version of Qwen3-235B-A22B non-thinking mode, named Qwen3-235B-A22B-Instruct-2507, featuring significant enhanc…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3-Coder-480B-A35B-Instruct",
+   "provider": "Alibaba",
+   "family": "Qwen3-Coder",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-07-22",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-07-23T04:29+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen3-coder/index.md",
+     "quote": "date: 2025-07-22T21:00:00+08:00 | Today, we're announcing Qwen3-Coder, our most agentic code model to date.",
+     "read": "git"
+    },
+    {
+     "kind": "commit",
+     "url": "https://github.com/QwenLM/Qwen3-Coder/commit/8536199338",
+     "quote": "commit 8536199338 2025-07-23T05:08:01+08:00: \"update: qwen3 coder\"",
+     "read": "git"
+    }
+   ],
+   "note": "Blog displays 2025-07-22 (21:00+08); file first committed 2025-07-23 04:29+08 (= 07-22 UTC); Qwen-Agent news 'Jul 23, 2025'. Candidates: 2025-07-22, 2025-07-23."
+  },
+  {
+   "subject": "Qwen3-Coder (qwen3-coder-plus API)",
+   "provider": "Alibaba",
+   "family": "Qwen3-Coder",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2025-07-22",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "qwen3-coder-plus"
+   ],
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-07-23T04:29+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen3-coder/index.md",
+     "quote": "date: 2025-07-22T21:00:00+08:00 | export OPENAI_MODEL=\"qwen3-coder-plus\"",
+     "read": "git"
+    }
+   ],
+   "note": "Release post sets OPENAI_MODEL=qwen3-coder-plus on Model Studio; shares the 2025-07-22/07-23 dispute."
+  },
+  {
+   "subject": "Qwen-MT (qwen-mt-turbo update)",
+   "provider": "Alibaba",
+   "family": "Qwen-MT",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2025-07-24",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "qwen-mt-turbo"
+   ],
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-07-24T22:38+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen-mt/index.md",
+     "quote": "date: 2025-07-24T22:00:00+08:00 | Here we introduce the latest update of Qwen-MT (qwen-mt-turbo) via [Qwen API](https://modelstudio.console.alibabacl…",
+     "read": "git"
+    }
+   ],
+   "note": "An update of an existing API model; the first qwen-mt-turbo availability day was not found."
+  },
+  {
+   "subject": "Qwen3-235B-A22B-Thinking-2507",
+   "provider": "Alibaba",
+   "family": "Qwen3",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-07-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-07-25T18:16 (c2a3684)",
+     "url": "https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7/README.md",
+     "quote": "- 2025.07.25: We released the updated version of Qwen3-235B-A22B thinking mode, named Qwen3-235B-A22B-Thinking-2507. Check out the [modelcard](https:…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Wan2.2 (T2V-A14B, I2V-A14B, TI2V-5B)",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-07-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-07-28T19:51 (fa96d09)",
+     "url": "https://github.com/Wan-Video/Wan2.2/blob/fa96d0963f/README.md",
+     "quote": "* Jul 28, 2025: 👋 We've released the inference code and model weights of **Wan2.2**.",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/Wan-Video/Wan2.2/commit/fa96d0963f",
+     "quote": "first commit fa96d0963f 2025-07-28T19:51:57+08:00: \"init upload\"",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3-30B-A3B-Instruct-2507",
+   "provider": "Alibaba",
+   "family": "Qwen3",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-07-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-08-06T19:07 (7a86def)",
+     "url": "https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7/README.md",
+     "quote": "- 2025.07.30: Qwen3-30B-A3B-Instruct-2507 is released. Check out the [modelcard](https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507) for more de…",
+     "read": "git"
+    }
+   ],
+   "note": "News line added on 2025-08-06 (retrospective) by the maker."
+  },
+  {
+   "subject": "Qwen3-30B-A3B-Thinking-2507",
+   "provider": "Alibaba",
+   "family": "Qwen3",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-07-31",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-08-06T19:07 (7a86def)",
+     "url": "https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7/README.md",
+     "quote": "- 2025.07.31: Qwen3-30B-A3B-Thinking-2507 is released. Check out the [modelcard](https://huggingface.co/Qwen/Qwen3-30B-A3B-Thinking-2507) for more de…",
+     "read": "git"
+    }
+   ],
+   "note": "News line added on 2025-08-06 (retrospective) by the maker."
+  },
+  {
+   "subject": "Qwen3-Coder-30B-A3B-Instruct",
+   "provider": "Alibaba",
+   "family": "Qwen3-Coder",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-07-31",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-07-31T23:39 (1e8a9dc)",
+     "url": "https://github.com/QwenLM/Qwen3-Coder/blob/1e8a9dcf48/README.md",
+     "quote": "🔥🔥🔥 Qwen3-Coder-30B-A3B-Instruct has been released, for more information <a href=\"https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/tree/main\"…",
+     "read": "git"
+    }
+   ],
+   "note": "The line carries no date; the day is the maker's commit 1e8a9dc (2025-07-31T23:39+08:00) that added it."
+  },
+  {
+   "subject": "Qwen-Image (20B MMDiT)",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-08-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-08-03T22:09 (5f1dfc8)",
+     "url": "https://github.com/QwenLM/Qwen-Image/blob/6b5e1f5cec/README.md",
+     "quote": "- 2025.08.04: We released Qwen-Image weights! Check at [Huggingface](https://huggingface.co/Qwen/Qwen-Image) and [ModelScope](https://modelscope.cn/m…",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-08-04T23:44+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen-image/index.md",
+     "quote": "date: 2025-08-04T22:08:30+08:00 | We are thrilled to release **Qwen-Image**, a 20B MMDiT image foundation model that achieves significant advances in…",
+     "read": "git"
+    }
+   ],
+   "note": "Paper row #15 is 2025-08-04."
+  },
+  {
+   "subject": "Qwen3-4B-Instruct-2507 / Qwen3-4B-Thinking-2507",
+   "provider": "Alibaba",
+   "family": "Qwen3",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-08-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-08-06T19:26 (1e79cc8)",
+     "url": "https://github.com/QwenLM/Qwen3/blob/7a2f61ffc7/README.md",
+     "quote": "- 2025.08.06: The final open release of Qwen3-2507, [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) and [Qwen3-4B-Thinki…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen-Image-Edit",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-08-18",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-08-18T22:28 (6c0567a)",
+     "url": "https://github.com/QwenLM/Qwen-Image/blob/6b5e1f5cec/README.md",
+     "quote": "- 2025.08.18: We’re excited to announce the open-sourcing of Qwen-Image-Edit! 🎉 Try it out in your local environment with the quick start guide below…",
+     "read": "git"
+    },
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-08-19T01:38+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen-image-edit/index.md",
+     "quote": "date: 2025-08-19T01:30:00+08:00 | We are excited to introduce Qwen-Image-Edit, the image editing version of Qwen-Image.",
+     "read": "git"
+    }
+   ],
+   "note": "Beijing-midnight edge: README 2025.08.18 (committed 22:28+08) vs blog 2025-08-19T01:30+08 (= 08-18 UTC). Candidates: 2025-08-18, 2025-08-19."
+  },
+  {
+   "subject": "Wan2.2-S2V-14B",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-08-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-08-26T16:19 (d18200b)",
+     "url": "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f/README.md",
+     "quote": "* Aug 26, 2025: 🎵 We introduce **[Wan2.2-S2V-14B](https://humanaigc.github.io/wan-s2v-webpage)**, an audio-driven cinematic video generation model, i…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3-Max-Preview",
+   "provider": "Alibaba",
+   "family": "Qwen3-Max",
+   "kind": "preview",
+   "field": "date",
+   "value": "2025-09-05",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "qwen3-max-preview"
+   ],
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://docs.empiriolabs.ai/zh-CN/models/qwen3-max-preview",
+     "quote": "Empirio Labs lists the API model ID as qwen3-max-preview, with a release date of Sep 5, 2025",
+     "read": "search-summary"
+    },
+    {
+     "kind": "secondary-search",
+     "url": "https://technews.tw/?p=1437495",
+     "quote": "阿里巴巴集團旗下的通義千問(Qwen)於 2025 年 9 月 6 日宣布推出其最新 AI 大模型──Qwen3-Max-Preview(Instruct),該模型的參數數量超過 1 兆",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Search summaries only (qwen.ai blog and Alibaba Cloud docs are blocked here). Candidates: 2025-09-05 (catalogs) and 2025-09-06 (TechNews, Taiwan time)."
+  },
+  {
+   "subject": "Qwen3-Next-80B-A3B (Instruct / Thinking)",
+   "provider": "Alibaba",
+   "family": "Qwen3-Next",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-09-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-02-16T17:10 (6118ea6)",
+     "url": "https://github.com/QwenLM/Qwen3.8/blob/2ea10dc725/README.md",
+     "quote": "- 2025-09-11: We release Qwen3-Next-80B-A3B, an ultra-sparse mixture-of-experts model with hybrid attention architecture, designed for extreme effici…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct",
+     "quote": "**Created:** 9 Sep, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "News line written 2026-02-16 in the Qwen3.5 repository (now QwenLM/Qwen3.8); repos created 2025-09-09, before release."
+  },
+  {
+   "subject": "Wan2.2-Animate-14B",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-09-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-09-19T11:07 (29d4a35)",
+     "url": "https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f/README.md",
+     "quote": "* Sep 19, 2025: 💃 We introduct **[Wan2.2-Animate-14B](https://humanaigc.github.io/wan-animate)**, an unified model for character animation and replac…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3-Omni (open-weight 30B-A3B models)",
+   "provider": "Alibaba",
+   "family": "Qwen3-Omni",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-09-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-09-23T00:05 (ae5dbf9)",
+     "url": "https://github.com/QwenLM/Qwen3-Omni/blob/e423585312/README.md",
+     "quote": "* 2025.09.22: 🎉🎉🎉 We have released [Qwen3-Omni](https://huggingface.co/collections/Qwen/qwen3-omni-68d100a86cd0906843ceccbe). For more details, pleas…",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/QwenLM/Qwen3-Omni/commit/ae5dbf9e73",
+     "quote": "first commit ae5dbf9e73 2025-09-23T00:05:18+08:00: \"Initial commit\"",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct",
+     "quote": "**Created:** 20 Sep, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "Repo initialised 2025-09-22 16:05 UTC. UniBench id qwen3-omni (only the paper so far)."
+  },
+  {
+   "subject": "Qwen3-Omni-Flash (API, offline and real-time)",
+   "provider": "Alibaba",
+   "family": "Qwen3-Omni",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2025-09-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-09-23T00:05 (ae5dbf9)",
+     "url": "https://github.com/QwenLM/Qwen3-Omni/blob/e423585312/README.md",
+     "quote": "| Offline API for Qwen3-Omni-Flash, including Instruct and Thinking models | [https://help.aliyun.com/zh/model-studio/qwen-omni](https://help.aliyun.…",
+     "read": "git"
+    }
+   ],
+   "note": "The README at the release commit lists the offline and real-time APIs for Qwen3-Omni-Flash. It does not print lowercase API ids, so none are attached."
+  },
+  {
+   "subject": "Qwen-Image-Edit-2509",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-09-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-09-23T01:32 (7c85e47)",
+     "url": "https://github.com/QwenLM/Qwen-Image/blob/6b5e1f5cec/README.md",
+     "quote": "- 2025.09.22: This September, we are pleased to introduce Qwen-Image-Edit-2509, the monthly iteration of Qwen-Image-Edit. To experience the latest mo…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen-Image-Edit-2509",
+     "quote": "**Created:** 22 Sep, 2025",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3-VL-235B-A22B (Instruct / Thinking)",
+   "provider": "Alibaba",
+   "family": "Qwen3-VL",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-09-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-09-24T10:47 (1a46169)",
+     "url": "https://github.com/QwenLM/Qwen3-VL/blob/96588727e4/README.md",
+     "quote": "* 2025.09.23: We have released the [Qwen3-VL-235B-A22B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-235B-A22B-Instruct) and [Qwen3-VL-235B-A22B-Thi…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3Guard (Gen / Stream)",
+   "provider": "Alibaba",
+   "family": "Qwen3Guard",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-09-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "blog-source",
+     "title": "file first committed 2025-09-23T19:54+08:00",
+     "url": "https://github.com/QwenLM/QwenLM.github.io/blob/1f89f8c81a/content/blog/qwen3guard/index.md",
+     "quote": "date: 2025-09-23T04:00:00+08:00 | We are excited to introduce Qwen3Guard, the first safety guardrail model in the Qwen family.",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/QwenLM/Qwen3Guard/commit/7b3bfd19f9",
+     "quote": "first commit 7b3bfd19f9 2025-09-23T17:50:07+08:00: \"init README\"",
+     "read": "git"
+    }
+   ],
+   "note": "Blog dated 2025-09-23T04:00+08:00 (= 2025-09-22 20:00 UTC); repository initialised 2025-09-23T17:50+08:00. Safety classifier models."
+  },
+  {
+   "subject": "Qwen3-Max (qwen3-max / qwen3-max-2025-09-23)",
+   "provider": "Alibaba",
+   "family": "Qwen3-Max",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2025-09-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen3-max",
+    "qwen3-max-2025-09-23"
+   ],
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://openrouter.ai/models/qwen/qwen3-max",
+     "quote": "OpenRouter lists Qwen3-Max with a release date of Sep 23, 2025",
+     "read": "search-summary"
+    },
+    {
+     "kind": "secondary-search",
+     "url": "https://www.edenai.co/models/qwen3-max-2025-09-23",
+     "quote": "Eden AI describes the model as an upgraded release ... and says this version is a snapshot as of September 23, 2025.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Third-party listings via search only; Apsara (2025-09-24) link not found. Maker trace later: qwen-code commit 2025-10-14 'token limits for qwen3-max'."
+  },
+  {
+   "subject": "Wan2.5-Preview",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "preview",
+   "field": "date",
+   "value": "2025-09-24",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://howaiworks.ai/models/wan",
+     "quote": "One source says Wan 2.5-Preview was announced at Alibaba's Apsara Conference on September 24, 2025.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "API-only per the same summary's caveat; no maker page read."
+  },
+  {
+   "subject": "Qwen3-VL-30B-A3B (Instruct / Thinking)",
+   "provider": "Alibaba",
+   "family": "Qwen3-VL",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-10-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-10-04T11:46 (86338a1)",
+     "url": "https://github.com/QwenLM/Qwen3-VL/blob/96588727e4/README.md",
+     "quote": "* 2025.10.4: We have released the [Qwen3-VL-30B-A3B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-30B-A3B-Instruct) and [Qwen3-VL-30B-A3B-Thinking](…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3Guard technical report",
+   "provider": "Alibaba",
+   "family": "Qwen3Guard",
+   "kind": "paper",
+   "field": "date",
+   "value": "2025-10-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2510.14276",
+     "quote": "\"published_at\":\"2025-10-16T04:00:18.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model."
+  },
+  {
+   "subject": "Qwen3-VL-4B / Qwen3-VL-8B (Instruct / Thinking)",
+   "provider": "Alibaba",
+   "family": "Qwen3-VL",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-10-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-10-15T01:09 (a0d6248)",
+     "url": "https://github.com/QwenLM/Qwen3-VL/blob/96588727e4/README.md",
+     "quote": "* 2025.10.15: We have released the **Qwen3-VL-4B** ([Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct)/[Thinking](https://huggingface.co/Qw…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3-VL-2B / Qwen3-VL-32B (Instruct / Thinking)",
+   "provider": "Alibaba",
+   "family": "Qwen3-VL",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-10-21",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-10-21T20:13 (5da0db0)",
+     "url": "https://github.com/QwenLM/Qwen3-VL/blob/96588727e4/README.md",
+     "quote": "* 2025.10.21: We have released the **Qwen3-VL-2B** ([Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct)/[Thinking](https://huggingface.co/Qw…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Wan2.6",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2025-12-16",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://howaiworks.ai/models/wan",
+     "quote": "The same source says the Wan2.6 series followed on December 16, 2025.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "No maker page read."
+  },
+  {
+   "subject": "Qwen-Image-Layered",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "paper",
+   "field": "date",
+   "value": "2025-12-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2512.15603",
+     "quote": "\"published_at\":\"2025-12-17T17:12:42.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. The README says '2025.12.18: We released our Research Paper on Arxiv' (listing day)."
+  },
+  {
+   "subject": "Qwen-Image-Layered",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-12-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-12-19T17:04 (10de9c4)",
+     "url": "https://github.com/QwenLM/Qwen-Image-Layered/blob/54c4fe47e7/README.md",
+     "quote": "- 2025.12.19: We released Qwen-Image-Layered weights! Check at [Huggingface](https://huggingface.co/Qwen/Qwen-Image-Layered) and [ModelScope](https:/…",
+     "read": "git"
+    },
+    {
+     "kind": "readme",
+     "title": "line added 2025-12-19T22:52 (271f49e)",
+     "url": "https://github.com/QwenLM/Qwen-Image/blob/6b5e1f5cec/README.md",
+     "quote": "- 2025.12.19: We released Qwen-Image-Layered weights! Check at [Huggingface](https://huggingface.co/Qwen/Qwen-Image-Layered) and [ModelScope](https:/…",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen-Image-Edit-2511",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-12-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-12-24T00:49 (3453042)",
+     "url": "https://github.com/QwenLM/Qwen-Image/blob/6b5e1f5cec/README.md",
+     "quote": "- 2025.12.23: We released Qwen-Image-Edit-2511 weights! Check at [Huggingface](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) and [ModelScope](htt…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen-Image-Edit-2511",
+     "quote": "**Created:** 17 Dec, 2025",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen-Image-2512",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2025-12-31",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2025-12-31T16:02 (d755887)",
+     "url": "https://github.com/QwenLM/Qwen-Image/blob/6b5e1f5cec/README.md",
+     "quote": "- 2025.12.31: We released Qwen-Image-2512 weights! Check at [Huggingface](https://huggingface.co/Qwen/Qwen-Image-2512) and [ModelScope](https://model…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen-Image-2512",
+     "quote": "**Created:** 30 Dec, 2025",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3-VL-Embedding (2B, 8B) and Qwen3-VL-Reranker",
+   "provider": "Alibaba",
+   "family": "Qwen3-VL-Embedding",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-01-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/QwenLM/Qwen3-VL-Embedding/commit/f4d8d40802",
+     "quote": "first commit f4d8d40802 2026-01-08T18:23:14+08:00: \"Add files via upload\"",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3-VL-Embedding-8B",
+     "quote": "**Created:** 7 Jan, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "No dated news line; the day is the maker repository's first commit (README with the HF collections); HF repos created 2026-01-07. Paper 2026-01-08 (separate claim)."
+  },
+  {
+   "subject": "Qwen3-VL-Embedding technical report",
+   "provider": "Alibaba",
+   "family": "Qwen3-VL-Embedding",
+   "kind": "paper",
+   "field": "date",
+   "value": "2026-01-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2601.04720",
+     "quote": "\"published_at\":\"2026-01-08T08:36:06.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model."
+  },
+  {
+   "subject": "Qwen3-TTS (0.6B, 1.7B)",
+   "provider": "Alibaba",
+   "family": "Qwen3-TTS",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-01-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-01-22T17:57 (d8146d5)",
+     "url": "https://github.com/QwenLM/Qwen3-TTS/blob/022e286b98/README.md",
+     "quote": "* 2026.1.22: 🎉🎉🎉 We have released [Qwen3-TTS](https://huggingface.co/collections/Qwen/qwen3-tts) series (0.6B/1.7B) based on Qwen3-TTS-Tokenizer-12Hz…",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/QwenLM/Qwen3-TTS/commit/d8146d5305",
+     "quote": "first commit d8146d5305 2026-01-22T17:57:04+08:00: \"Initial commit\"",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3-TTS technical report",
+   "provider": "Alibaba",
+   "family": "Qwen3-TTS",
+   "kind": "paper",
+   "field": "date",
+   "value": "2026-01-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2601.15621",
+     "quote": "\"published_at\":\"2026-01-22T03:51:43.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model."
+  },
+  {
+   "subject": "Qwen3-Max-Thinking (qwen3-max-2026-01-23)",
+   "provider": "Alibaba",
+   "family": "Qwen3-Max",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2026-01-26",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen3-max-2026-01-23"
+   ],
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://technews.tw/2026/01/27/qwen3-max-thinking-claims-performance-on-par-with-gpt-5/",
+     "quote": "Qwen's own announcement post is dated January 26, 2026. ... The model is served under the API name qwen3-max-2026-01-23.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Search summary only (qwen.ai blocked); other listings give 2026-01-23 (snapshot in id) or 2026-01-25."
+  },
+  {
+   "subject": "Qwen3-ASR (0.6B, 1.7B) and Qwen3-ForcedAligner-0.6B",
+   "provider": "Alibaba",
+   "family": "Qwen3-ASR",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-01-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-01-29T20:23 (9567667)",
+     "url": "https://github.com/QwenLM/Qwen3-ASR/blob/7c6daf77a2/README.md",
+     "quote": "* 2026.1.29: 🎉🎉🎉 We have released the [Qwen3-ASR](https://huggingface.co/collections/Qwen/qwen3-asr) series (0.6B/1.7B) and the Qwen3-ForcedAligner-0…",
+     "read": "git"
+    },
+    {
+     "kind": "first-commit",
+     "url": "https://github.com/QwenLM/Qwen3-ASR/commit/9567667698",
+     "quote": "first commit 9567667698 2026-01-29T20:23:50+08:00: \"Initial commit\"",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3-ASR technical report",
+   "provider": "Alibaba",
+   "family": "Qwen3-ASR",
+   "kind": "paper",
+   "field": "date",
+   "value": "2026-01-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2601.21337",
+     "quote": "\"published_at\":\"2026-01-29T06:58:13.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model."
+  },
+  {
+   "subject": "Qwen3-Coder-Next (80B-A3B)",
+   "provider": "Alibaba",
+   "family": "Qwen3-Coder",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-02-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "commit",
+     "url": "https://github.com/QwenLM/Qwen3-Coder/commit/29c6d9fce1",
+     "quote": "commit 29c6d9fce1 2026-02-03T23:54:50+08:00: \"qwen3-coder-next released\"",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-Next",
+     "quote": "**Created:** 30 Jan, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Maker commit 'qwen3-coder-next released' 2026-02-03T23:54+08:00; HF repo created 2026-01-30 (before release)."
+  },
+  {
+   "subject": "Qwen3-Coder-Next technical report",
+   "provider": "Alibaba",
+   "family": "Qwen3-Coder",
+   "kind": "paper",
+   "field": "date",
+   "value": "2026-02-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2603.00729",
+     "quote": "\"published_at\":\"2026-02-28T16:25:04.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model."
+  },
+  {
+   "subject": "Qwen-Image-2.0",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2026-02-10",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-02-10T15:37 (6b5e1f5)",
+     "url": "https://github.com/QwenLM/Qwen-Image/blob/6b5e1f5cec/README.md",
+     "quote": "- 2026.02.10: We are launching Qwen-Image-2.0, a next-generation foundational image generation model. The key highlights of Qwen-Image-2.0 include:",
+     "read": "git"
+    }
+   ],
+   "note": "Launched in Qwen Chat and via blog; no open weights in this news line. Pro snapshot qwen-image-2.0-pro-2026-06-22 is row #31."
+  },
+  {
+   "subject": "Qwen-Image-2.0 technical report",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "paper",
+   "field": "date",
+   "value": "2026-05-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2605.10730",
+     "quote": "\"published_at\":\"2026-05-11T00:00:00.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. HF gives a date without a time for this record."
+  },
+  {
+   "subject": "Qwen3.5-397B-A17B",
+   "provider": "Alibaba",
+   "family": "Qwen3.5",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-02-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-02-16T17:10 (6118ea6)",
+     "url": "https://github.com/QwenLM/Qwen3.8/blob/2ea10dc725/README.md",
+     "quote": "- 2026-02-16: We release Qwen3.5. The first release includes a 397B-A17B MoE model. Read more on our [release blog](https://qwen.ai/blog?id=qwen3.5).…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B",
+     "quote": "**Created:** 16 Feb, 2026",
+     "read": "connector"
+    },
+    {
+     "kind": "readme",
+     "title": "line added 2026-02-16T14:17 (6f5acff)",
+     "url": "https://github.com/QwenLM/Qwen-Agent/blob/31a4d36d12/README.md",
+     "quote": "* 🔥🔥🔥Feb 16, 2026: Open-sourced Qwen3.5. For usage examples, refer to [Qwen3.5 Agent Demo](./examples/assistant_qwen3.5.py).",
+     "read": "git"
+    }
+   ],
+   "note": "UniBench id qwen3-5-397b-a17b (no events yet). Card: Qwen3.5-Plus is its hosted version."
+  },
+  {
+   "subject": "Qwen3.5-Plus",
+   "provider": "Alibaba",
+   "family": "Qwen3.5",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-02-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "qwen3.5-plus"
+   ],
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-02-16T17:00 (d235a71)",
+     "url": "https://github.com/QwenLM/qwen-code/blob/d235a711ee/README.md",
+     "quote": "> 🎉 **News (2026-02-16)**: Qwen3.5-Plus is now live! Sign in via Qwen OAuth to use it directly, or get an API key from [Alibaba Cloud ModelStudio](ht…",
+     "read": "git"
+    }
+   ],
+   "note": "Maker statement in QwenLM/qwen-code README news; the link points to Model Studio modelId group-qwen3.5-plus."
+  },
+  {
+   "subject": "Qwen3.5-Flash",
+   "provider": "Alibaba",
+   "family": "Qwen3.5",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-02-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen3.5-flash"
+   ],
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://www.typingmind.com/guide/alibaba/qwen3.5-flash",
+     "quote": "TypingMind lists the Release Date Feb 23, 2026 and model ID qwen3.5-flash.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Two aggregator sites (TypingMind; Qubrid 'February 2026') per the summary; no maker page read."
+  },
+  {
+   "subject": "Qwen3.5-122B-A10B / Qwen3.5-35B-A3B / Qwen3.5-27B",
+   "provider": "Alibaba",
+   "family": "Qwen3.5",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-02-24",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-02-25T00:26 (30045ef)",
+     "url": "https://github.com/QwenLM/Qwen3.8/blob/2ea10dc725/README.md",
+     "quote": "- 2026-02-24: Qwen3.5-122B-A10B, Qwen3.5-35B-A3B, and Qwen3.5-27B are released. Check out the model cards on [Hugging Face Hub](https://huggingface.c…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B",
+     "quote": "**Created:** 24 Feb, 2026",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3.5-9B / 4B / 2B / 0.8B",
+   "provider": "Alibaba",
+   "family": "Qwen3.5",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-03-02",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-03-02T20:48 (7e103ae)",
+     "url": "https://github.com/QwenLM/Qwen3.8/blob/2ea10dc725/README.md",
+     "quote": "- 2026-03-02: Qwen3.5-9B, Qwen3.5-4B, Qwen3.5-2B, and Qwen3.5-0.8B are now available on [Hugging Face Hub](https://huggingface.co/collections/Qwen/qw…",
+     "read": "git"
+    }
+   ],
+   "note": "HF repos were created 2026-02-26 to 02-28, before this release day."
+  },
+  {
+   "subject": "Qwen3.5-Omni (Plus / Flash / Light)",
+   "provider": "Alibaba",
+   "family": "Qwen3.5",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2026-03-30",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen3.5-omni-plus"
+   ],
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://gigazine.net/gsc_news/en/20260331-qwen3-5-omni",
+     "quote": "Qwen3.5-Omni was released on March 30, 2026, and the Plus model is available through the API as qwen3.5-omni-plus.",
+     "read": "search-summary"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-Omni-Offline-Demo (Space)",
+     "quote": "**Created:** 19 Mar, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "UniBench id qwen3-5-omni-plus. Search summary only. Maker trace: Qwen's HF Space Qwen3.5-Omni-Offline-Demo (created 2026-03-19) calls model_name='qwen3.5-omni-plus'."
+  },
+  {
+   "subject": "Qwen3.5-Omni technical report",
+   "provider": "Alibaba",
+   "family": "Qwen3.5",
+   "kind": "paper",
+   "field": "date",
+   "value": "2026-04-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2604.15804",
+     "quote": "\"published_at\":\"2026-04-17T00:00:00.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model."
+  },
+  {
+   "subject": "Qwen3.6-Plus",
+   "provider": "Alibaba",
+   "family": "Qwen3.6",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-04-02",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "qwen3.6-plus"
+   ],
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-04-02T12:09 (104b1cd)",
+     "url": "https://github.com/QwenLM/qwen-code/blob/104b1cda44/README.md",
+     "quote": "- **2026-04-02**: Qwen3.6-Plus is now live! Sign in via Qwen OAuth to use it directly, or get an API key from [Alibaba Cloud ModelStudio](https://mod…",
+     "read": "git"
+    }
+   ],
+   "note": "Maker statement in QwenLM/qwen-code README news (commit 104b1cda44, 2026-04-02T12:09+08:00)."
+  },
+  {
+   "subject": "Wan2.7 (video)",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2026-04-07",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://www.runpod.io/articles/guides/wan-2-7-runpod",
+     "quote": "Alibaba released the suite on 7 April 2026, days after the companion Wan2.7-Image model.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "API-only per the summary; no maker page read. Wan2.7 snapshots on the Qwen AI platform are a separate claim."
+  },
+  {
+   "subject": "Qwen3.6-35B-A3B",
+   "provider": "Alibaba",
+   "family": "Qwen3.6",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-04-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-08-17T13:17 (2ea10dc)",
+     "url": "https://github.com/QwenLM/Qwen3.8/blob/2ea10dc725/README.md",
+     "quote": "- 2026-04-16: Qwen3.6-35B-A3B is now available on [Hugging Face Hub](https://huggingface.co/collections/Qwen/qwen36) and [ModelScope](https://www.mod…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B",
+     "quote": "**Created:** 15 Apr, 2026",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3.6-Max-Preview",
+   "provider": "Alibaba",
+   "family": "Qwen3.6",
+   "kind": "preview",
+   "field": "date",
+   "value": "2026-04-20",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "qwen3.6-max-preview"
+   ],
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://datanorth.ai/news/alibaba-releases-qwen3-6-max-preview",
+     "quote": "Alibaba's release is dated April 20, 2026 in several sources, including a DataNorth article published April 21, 2026",
+     "read": "search-summary"
+    },
+    {
+     "kind": "secondary-search",
+     "url": "https://www.datalearner.com/en/ai-models/compare/qwen3-6-max-preview/vs/qwen3-max",
+     "quote": "One DataLearner comparison page gives 2026-04-18, which conflicts with the others.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Search summaries only. Candidates: 2026-04-20 and 2026-04-18."
+  },
+  {
+   "subject": "Qwen3.6-27B",
+   "provider": "Alibaba",
+   "family": "Qwen3.6",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-04-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-08-17T13:17 (2ea10dc)",
+     "url": "https://github.com/QwenLM/Qwen3.8/blob/2ea10dc725/README.md",
+     "quote": "- 2026-04-22: Qwen3.6-27B is now available on [Hugging Face Hub](https://huggingface.co/collections/Qwen/qwen36) and [ModelScope](https://www.modelsc…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3.6-27B",
+     "quote": "**Created:** 21 Apr, 2026",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen3.6-Flash",
+   "provider": "Alibaba",
+   "family": "Qwen3.6",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "none found",
+   "precision": "day",
+   "status": "not-found",
+   "action": "add",
+   "apiIds": [
+    "qwen3.6-flash"
+   ],
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://docs.apiyi.com/en/live/2026-04/qwen3-6-max-flash",
+     "quote": "APIYI, a third-party API reseller, listed both models together on 2026/4/27 23:59 (UTC+8).",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Only a reseller listing date found (not the maker's). The qwen3.7-flash entry says it improves on qwen3.6-flash, so the id predates 2026-07-25."
+  },
+  {
+   "subject": "Wan2.7 snapshots (wan2.7-t2v-2026-06-12, wan2.7-r2v-2026-06-12)",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-07-01",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "wan2.7-t2v-2026-06-12",
+    "wan2.7-r2v-2026-06-12"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年7月1日 wan2.7-t2v-2026-06-12 万相2.7文生视频模型快照版本，模型能力与 wan2.7-t2v 一致。详见 万相2.7-文生视频 。",
+     "read": "git"
+    }
+   ],
+   "note": "Snapshots. Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered."
+  },
+  {
+   "subject": "Qwen3.8-Max-Preview",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "preview",
+   "field": "date",
+   "value": "2026-07-19",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen3.8-max-preview"
+   ],
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://letsdatascience.com/news/moonshot-and-alibaba-unveil-trillion-parameter-ai-models-968e20be",
+     "quote": "Alibaba debuted Qwen3.8-Max-Preview on July 19 through its Model Studio Token Plan, with access also reported through Qoder and QoderWork.",
+     "read": "search-summary"
+    },
+    {
+     "kind": "commit",
+     "url": "https://github.com/QwenLM/qwen-code/commit/268ee24542",
+     "quote": "commit 268ee24542 2026-07-19T06:21:55+00:00: \"feat(providers): add qwen3.8-max-preview to Token Plan model list (#7199)\"",
+     "read": "git"
+    }
+   ],
+   "note": "Date from search summaries; the maker's qwen-code commit of 2026-07-19 adding the id to the Token Plan list corroborates use that day but states no launch day."
+  },
+  {
+   "subject": "Qwen-Audio-3.0-TTS technical report",
+   "provider": "Alibaba",
+   "family": "Qwen-Audio 3.0",
+   "kind": "paper",
+   "field": "date",
+   "value": "2026-07-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2607.23938",
+     "quote": "\"published_at\":\"2026-07-27T00:00:00.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Attach to the row #33 model."
+  },
+  {
+   "subject": "Qwen3.8-Max",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2026-08-03",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen3.8-max"
+   ],
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://datanorth.ai/news/alibaba-releases-qwen3-8-max",
+     "quote": "Alibaba's Qwen team released Qwen3.8-Max on August 3, 2026, making its new flagship model generally available through QwenCloud and Alibaba Cloud Model Studio.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Agrees with the confirmed api-availability (row #40, same day, primary). Only this announcement wording rests on search summaries."
+  },
+  {
+   "subject": "Wan3.0-video (invite-only listing)",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "preview",
+   "field": "date",
+   "value": "2026-08-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "wan3.0-video"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年8月6日 wan3.0-video 万相3.0全能参考视频生成模型（All-in-One），邀测上架（已转公开发布），统一支持文生视频、图生视频（首帧/首尾帧）和参考生视频等多种用法。 A…",
+     "read": "git"
+    }
+   ],
+   "note": "邀测上架 = invite-test listing. Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered."
+  },
+  {
+   "subject": "Wan3.0-video (public release) and wan3.0-video-prime",
+   "provider": "Alibaba",
+   "family": "Wan",
+   "kind": "ga",
+   "field": "date",
+   "value": "2026-08-24",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "wan3.0-video",
+    "wan3.0-video-prime"
+   ],
+   "sources": [
+    {
+     "kind": "changelog-capture",
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年8月24日 wan3.0-video 公开发布 万相3.0 是 All-in-One 视频生成模型，统一支持文生视频、图生视频（首帧/首尾帧）和参考生视频等多种用法，支持有声视频、声音开关…",
+     "read": "git"
+    }
+   ],
+   "note": "'8月6日邀测上架，现正式公开发布'. Qwen AI platform listing (maker changelog capture); platform opened 2026-05-15; earlier Model Studio dates not covered."
+  },
+  {
+   "subject": "Qwen3.8-2.4T-A95B",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-08-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-08-17T13:17 (2ea10dc)",
+     "url": "https://github.com/QwenLM/Qwen3.8/blob/2ea10dc725/README.md",
+     "quote": "- 2026-08-12: Qwen3.8-2.4T-A95B is now available on [Hugging Face Hub](https://huggingface.co/collections/Qwen/qwen38) and [ModelScope](https://www.m…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B",
+     "quote": "**Created:** 8 Aug, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Add to row #42's model. Card: 'Qwen3.8-Max is the official version based on Qwen3.8-2.4T-A95B'."
+  },
+  {
+   "subject": "Qwen3.8-27B",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-08-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-08-17T13:17 (2ea10dc)",
+     "url": "https://github.com/QwenLM/Qwen3.8/blob/2ea10dc725/README.md",
+     "quote": "- 2026-08-14: Qwen3.8-27B is now available on [Hugging Face Hub](https://huggingface.co/collections/Qwen/qwen38) and [ModelScope](https://www.modelsc…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+     "quote": "**Created:** 5 Aug, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Add to the model of row #43 (api-availability 2026-08-19)."
+  },
+  {
+   "subject": "Qwen3.8-Flash-Next",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-08-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-08-26T20:29 (4f58f4d)",
+     "url": "https://github.com/QwenLM/Qwen3.8-Flash-Next/blob/69885871a6/README.md",
+     "quote": "- 2026-08-26: We release Qwen3.8-Flash-Next. Read more on our [blog](https://qwen.ai/blog?id=qwen3.8-flash-next).",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next",
+     "quote": "**Created:** 24 Aug, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "New model (not in the ledger). Same day as the qwen3.8-flash API listing (row #45)."
+  },
+  {
+   "subject": "Qwen3.8-Flash-Next architecture paper",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "paper",
+   "field": "date",
+   "value": "2026-08-31",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2608.30320",
+     "quote": "\"published_at\":\"2026-08-31T00:00:00.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model."
+  },
+  {
+   "subject": "Qwen-Audio-3.0-ASR technical report",
+   "provider": "Alibaba",
+   "family": "Qwen-Audio 3.0",
+   "kind": "paper",
+   "field": "date",
+   "value": "2026-09-09",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2609.07549",
+     "quote": "\"published_at\":\"2026-09-09T00:00:00.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Attach to the row #37 model."
+  },
+  {
+   "subject": "Qwen-Image-2.1",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-09-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-09-20T09:42 (96d63f2)",
+     "url": "https://github.com/QwenLM/Qwen-Image-2.1/blob/ab96caa944/README.md",
+     "quote": "- 2026.09.20: We released Qwen-Image-2.1! Check our [Blog](https://qwen.ai/blog?id=qwen-image-2.1) for more details. Weights available at [HuggingFac…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen-Image-2.1",
+     "quote": "**Created:** 14 Sep, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Repository QwenLM/Qwen-Image-2.1 README and release commits on 2026-09-20; HF repo created 2026-09-14."
+  },
+  {
+   "subject": "Qwen3.8-Omni-Flash-Realtime",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "announcement",
+   "field": "date",
+   "value": "2026-09-21",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "qwen3.8-omni-flash-realtime"
+   ],
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-09-17T23:01 (915abde)",
+     "url": "https://github.com/QwenLM/Qwen-Live-Harness/blob/b2d17b8706/README.md",
+     "quote": "- **2026-09-21**: 🎉 We officially released **Qwen3.8 Omni Flash Realtime** and its companion [**Qwen-Live-Harness**](https://github.com/QwenLM/Qwen-L…",
+     "read": "git"
+    }
+   ],
+   "note": "Id from the same repository's docs/configuration.md ('qwen3.8-omni-flash-realtime')."
+  },
+  {
+   "subject": "Qwen3.8-Omni paper",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "paper",
+   "field": "date",
+   "value": "2026-09-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "paper",
+     "url": "https://huggingface.co/papers/2609.25611",
+     "quote": "\"published_at\":\"2026-09-22T00:00:00.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "arXiv v1 time per Hugging Face Papers; papers never place a model. Attach to the row #55 model (Qwen3.8-Omni-Flash)."
+  },
+  {
+   "subject": "Qwen-Image-2.1-Turbo",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "open-weights",
+   "field": "date",
+   "value": "2026-10-09",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-10-09T21:16 (ba3c9c8)",
+     "url": "https://github.com/QwenLM/Qwen-Image-2.1/blob/ab96caa944/README.md",
+     "quote": "- 2026.10.09: We released **[Qwen-Image-2.1-Turbo](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo)** for image generation and editing in just **8 d…",
+     "read": "git"
+    },
+    {
+     "kind": "hf-created",
+     "url": "https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo",
+     "quote": "**Created:** 9 Oct, 2026",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "subject": "Qwen-Image-2.1 Pro and Turbo APIs",
+   "provider": "Alibaba",
+   "family": "Qwen-Image",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2026-10-09",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "qwen-image-2.1-pro",
+    "qwen-image-2.1-turbo"
+   ],
+   "sources": [
+    {
+     "kind": "readme",
+     "title": "line added 2026-10-09T21:16 (ba3c9c8)",
+     "url": "https://github.com/QwenLM/Qwen-Image-2.1/blob/ab96caa944/README.md",
+     "quote": "- 2026.10.09: **Qwen-Image-2.1 Pro and Turbo APIs are now officially live!** Explore the [Pro API](https://modelstudio.console.alibabacloud.com/ap-so…",
+     "read": "git"
+    }
+   ],
+   "note": "Ids are the Model Studio market ids in the two links of the news line."
+  },
+  {
+   "subject": "Qwen-Flash (qwen-flash)",
+   "provider": "Alibaba",
+   "family": "Qwen-Flash",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "2025-07-28",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen-flash"
+   ],
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://www.typingmind.com/guide/alibaba/qwen-flash",
+     "quote": "Several aggregator pages give a release date of July 28, 2025. One describes it as Alibaba's latency-optimized general-purpose language model, designed as the successor to Qwen Tu…",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Aggregator dates only; no maker page read. Successor line to qwen-turbo per the summary."
+  },
+  {
+   "subject": "Qwen3.8-Plus (qwen3.8-plus)",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "api-availability",
+   "field": "date",
+   "value": "none found",
+   "precision": "day",
+   "status": "not-found",
+   "action": "add",
+   "apiIds": [
+    "qwen3.8-plus"
+   ],
+   "sources": [
+    {
+     "kind": "commit",
+     "url": "https://github.com/QwenLM/qwen-code/commit/ac513de34e",
+     "quote": "commit ac513de34e 2026-08-27T07:17:23+00:00: \"fix(core): add modality metadata for qwen3.8-flash and qwen3.8-plus (#10195)\"",
+     "read": "git"
+    }
+   ],
+   "note": "No day found; qwen-code commit 2026-08-27 shows the id existed. Not in the ledger or the 2026-09-20 changelog capture."
+  },
+  {
+   "subject": "Qwen3.8 (UniBench catalog id qwen3-8)",
+   "provider": "Alibaba",
+   "family": "Qwen3.8",
+   "kind": "identity",
+   "field": "identity",
+   "value": "none found",
+   "precision": "day",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "kind": "repo-data",
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/claude/exciting-hawking-5f3ppd/data/scores/frontier.json",
+     "quote": "Source column: Qwen 3.8. Combined attack set; transfer only; no computer use; independent Gray Swan evaluation.",
+     "read": "git"
+    },
+    {
+     "kind": "model-card",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B",
+     "quote": "In particular, **Qwen3.8-Max** is the official version based on Qwen3.8-2.4T-A95B with more features, such as vision input & non-thinking support, 1M context length by default, of…",
+     "read": "connector"
+    }
+   ],
+   "note": "Not settled. The catalog identity comes from a third-party column 'Qwen 3.8' (Gray Swan); no source says which id. Candidates: qwen3.8-max (card ties it to Qwen3.8-2.4T-A95B), qwen3.8-max-0902, open weights."
+  },
+  {
+   "subject": "qwen-max-0428",
+   "provider": "Alibaba",
+   "family": "Qwen-Max",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-05-13",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen-max-0428"
+   ],
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://help.aliyun.com/zh/model-studio/model-depreciation",
+     "quote": "a Chinese-language Model Studio deprecation table that lists qwen-max-0428 in a group with a May 13, 2026 retirement date. Its replacement is listed as the latest models in the Qw…",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Model Studio deprecation page seen only via a search summary (help.aliyun.com/alibabacloud.com blocked), so not confirmed. Date = the page's 下线/decommission time, from which the id is no longer served. Replacement: latest Qwen3.6-series models."
+  },
+  {
+   "subject": "qwen-max-0919",
+   "provider": "Alibaba",
+   "family": "Qwen-Max",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-05-13",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen-max-0919"
+   ],
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://help.aliyun.com/zh/model-studio/model-depreciation",
+     "quote": "a Chinese-language Model Studio deprecation table that lists qwen-max-0428 in a group with a May 13, 2026 retirement date. Its replacement is listed as the latest models in the Qw…",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Model Studio deprecation page seen only via a search summary (help.aliyun.com/alibabacloud.com blocked), so not confirmed. Date = the page's 下线/decommission time, from which the id is no longer served. Replacement: latest Qwen3.6-series models."
+  },
+  {
+   "subject": "qwen-max-2025-01-25",
+   "provider": "Alibaba",
+   "family": "Qwen-Max",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-05-13",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen-max-2025-01-25"
+   ],
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://help.aliyun.com/zh/model-studio/model-depreciation",
+     "quote": "a Chinese-language Model Studio deprecation table that lists qwen-max-0428 in a group with a May 13, 2026 retirement date. Its replacement is listed as the latest models in the Qw…",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Model Studio deprecation page seen only via a search summary (help.aliyun.com/alibabacloud.com blocked), so not confirmed. Date = the page's 下线/decommission time, from which the id is no longer served. Replacement: latest Qwen3.6-series models."
+  },
+  {
+   "subject": "qwen-max-latest",
+   "provider": "Alibaba",
+   "family": "Qwen-Max",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-05-13",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen-max-latest"
+   ],
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://help.aliyun.com/zh/model-studio/model-depreciation",
+     "quote": "a Chinese-language Model Studio deprecation table that lists qwen-max-0428 in a group with a May 13, 2026 retirement date. Its replacement is listed as the latest models in the Qw…",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Model Studio deprecation page seen only via a search summary (help.aliyun.com/alibabacloud.com blocked), so not confirmed. Date = the page's 下线/decommission time, from which the id is no longer served. Replacement: latest Qwen3.6-series models."
+  },
+  {
+   "subject": "qwen-turbo-latest",
+   "provider": "Alibaba",
+   "family": "Qwen-Turbo",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-05-13",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen-turbo-latest"
+   ],
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://help.aliyun.com/zh/model-studio/model-depreciation",
+     "quote": "The English table also lists snapshots such as qwen-max-2025-01-25, qwen-max-0919, qwen-max-0428 and qwen-turbo-latest with a retirement time that is hard to read in the scraped t…",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Model Studio deprecation page seen only via a search summary (help.aliyun.com/alibabacloud.com blocked), so not confirmed. Date = the page's 下线/decommission time, from which the id is no longer served. The summary groups qwen-turbo-latest loosely; treat as weak."
+  },
+  {
+   "subject": "qwen-turbo",
+   "provider": "Alibaba",
+   "family": "Qwen-Turbo",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-07-13",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen-turbo"
+   ],
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://www.alibabacloud.com/help/en/model-studio/model-depreciation.md",
+     "quote": "qwen-turbo, qwen-turbo-realtime, and qwen-vl-max are listed with a decommission time of July 13, 2026, 00:00:00, with replacements in the latest Qwen 3.7 and 3.6 series.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Model Studio deprecation page seen only via a search summary (help.aliyun.com/alibabacloud.com blocked), so not confirmed. Date = the page's 下线/decommission time, from which the id is no longer served."
+  },
+  {
+   "subject": "qwen-turbo-realtime",
+   "provider": "Alibaba",
+   "family": "Qwen-Turbo",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-07-13",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen-turbo-realtime"
+   ],
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://www.alibabacloud.com/help/en/model-studio/model-depreciation.md",
+     "quote": "qwen-turbo, qwen-turbo-realtime, and qwen-vl-max are listed with a decommission time of July 13, 2026, 00:00:00, with replacements in the latest Qwen 3.7 and 3.6 series.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Model Studio deprecation page seen only via a search summary (help.aliyun.com/alibabacloud.com blocked), so not confirmed. Date = the page's 下线/decommission time, from which the id is no longer served."
+  },
+  {
+   "subject": "qwen-vl-max",
+   "provider": "Alibaba",
+   "family": "Qwen-VL",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-07-13",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen-vl-max"
+   ],
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://www.alibabacloud.com/help/en/model-studio/model-depreciation.md",
+     "quote": "qwen-turbo, qwen-turbo-realtime, and qwen-vl-max are listed with a decommission time of July 13, 2026, 00:00:00, with replacements in the latest Qwen 3.7 and 3.6 series.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Model Studio deprecation page seen only via a search summary (help.aliyun.com/alibabacloud.com blocked), so not confirmed. Date = the page's 下线/decommission time, from which the id is no longer served."
+  },
+  {
+   "subject": "qwen3-max-2026-01-23",
+   "provider": "Alibaba",
+   "family": "Qwen3-Max",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-07-08",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "qwen3-max-2026-01-23"
+   ],
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://www.alibabacloud.com/help/en/model-studio/model-depreciation.md",
+     "quote": "The English page lists qwen3-max-2026-01-23 with a deprecation time of July 8, 2026, 00:00:00, replaced by qwen3.7-max.",
+     "read": "search-summary"
+    },
+    {
+     "kind": "maker-page-search",
+     "url": "https://help.aliyun.com/zh/model-studio/model-depreciation",
+     "quote": "The Chinese-language page gives October 10, 2026 00:00:00 for the same snapshot, with qwen3.7-max as the replacement.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Model Studio deprecation page seen only via a search summary (help.aliyun.com/alibabacloud.com blocked), so not confirmed. Date = the page's 下线/decommission time, from which the id is no longer served. Candidates: 2026-07-08 (English page) and 2026-10-10 (Chinese page)."
+  },
+  {
+   "subject": "qwen-plus-2024-11-27",
+   "provider": "Alibaba",
+   "family": "Qwen-Plus",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-01-30",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen-plus-2024-11-27"
+   ],
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://help.aliyun.com/zh/model-studio/model-depreciation",
+     "quote": "Only older snapshots appeared, such as qwen-plus-2024-11-27, which were retired on January 30, 2026 according to the Chinese page.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Model Studio deprecation page seen only via a search summary (help.aliyun.com/alibabacloud.com blocked), so not confirmed. Date = the page's 下线/decommission time, from which the id is no longer served."
+  },
+  {
+   "subject": "qwen3-max-preview",
+   "provider": "Alibaba",
+   "family": "Qwen3-Max",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "2026-09-08",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "qwen3-max-preview"
+   ],
+   "sources": [
+    {
+     "kind": "secondary-search",
+     "url": "https://docs.empiriolabs.ai/zh-CN/models/qwen3-max-preview",
+     "quote": "This model is deprecated and will be retired on 2026-09-08.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Third-party catalog only; another summary attributes the same 2026-09-08 note to Empirio's generic qwen3-max entry. Weak."
+  },
+  {
+   "subject": "qwen-vl-max-2024-08-09",
+   "provider": "Alibaba",
+   "family": "Qwen2-VL",
+   "kind": "shutdown",
+   "field": "shutdown",
+   "value": "none found",
+   "precision": "day",
+   "status": "not-found",
+   "action": "add",
+   "apiIds": [
+    "qwen-vl-max-2024-08-09"
+   ],
+   "sources": [
+    {
+     "kind": "maker-page-search",
+     "url": "https://www.alibabacloud.com/help/id/model-studio/model-depreciation",
+     "quote": "qwen-vl-max-2024-08-09, which appears in an Indonesian-language version of the deprecation page, but the snippet doesn't show its retirement date or replacement",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Listed on the deprecation page (alongside qwen-vl-max-2024-10-30; replacement qwen3-vl-plus-2025-12-19) but no date was visible. qwen-vl-max-0809 is the Qwen2-VL-72B API id per the Qwen2-VL README."
+  }
+ ],
+ "summary": "179 claims for Alibaba (Qwen, QwQ, QVQ, Wan, embedding lines) since 2023. Existing rows: all 42 of batch releases-alibaba-zai re-checked: 27 confirmed as they are; 15 corrected (12 unverified and 2 rejected platform rows raised to confirmed by the maker's own changelog capture, and #42 re-kinded to api-availability 2026-08-13 because the open weights were 2026-08-12, a separate event). Additions: 137 (93 confirmed, 22 single-source, 16 disputed, 6 not-found): 124 release events (70 open-weights, 17 announcement, 15 api-availability, 14 paper, 7 preview, 1 ga), 12 Model Studio shutdown leads, 1 identity question (catalog 'Qwen3.8'). Primary sources read: QwenLM and Wan-Video GitHub repos (README news lines and their commit history), the Qwen blog's Hugo source (QwenLM/QwenLM.github.io; displayed front-matter dates checked against first-commit times, buildFuture false), QwenLM/qwen-code README news (Qwen3.5-Plus 2026-02-16, Qwen3.6-Plus 2026-04-02), the repo's own capture of the Qwen AI platform changelog (2026-09-19), and Hugging Face via the connector (paper v1 dates, repo createdAt, model cards). Highlights: Qwen-7B 2023-08-03, Qwen-14B 2023-09-25, Qwen-72B/1.8B 2023-11-30, Qwen1.5 2024-02-05, Qwen2.5 2024-09-19, Qwen2.5-Max 2025-01-28, Qwen3 2025-04-29, Qwen3-Next 2025-09-11, Qwen3.5-397B-A17B 2026-02-16, Qwen3.6-35B-A3B 2026-04-16, Qwen3.8-2.4T-A95B 2026-08-12, Qwen3.8-Flash-Next 2026-08-26, Qwen-Image-2.1 2026-09-20. Dates are the day the maker states (Beijing time); where two maker pages differ by a day at Beijing midnight, or a blog's displayed date precedes its own publication, the claim is disputed with both candidates. API-only flagships (Qwen3-Max family, Qwen3.x-Max-Preview, Qwen3.5-Omni, Qwen3.5-Flash, Wan2.5-2.7, Tongyi Qianwen 2.0) and every Model Studio retirement date rest on search summaries only, because qwen.ai, alibabacloud.com, help.aliyun.com and platform.qianwenai.com are blocked here. 14 of 25 allowed WebSearch calls were used.",
+ "open": [
+  "Blocked hosts: qwen.ai (all Qwen blog posts since about Sept 2025), www.alibabacloud.com and help.aliyun.com (Model Studio model release notes and model-depreciation pages), platform.qianwenai.com (live changelog after the 2026-09-19 capture and its /docs/changelog/model-deprecation page), modelscope.cn, alizila.com/alibabagroup.com, gigazine.net (WebFetch ENOTFOUND). huggingface.co web is blocked but the connector works. Allow these to upgrade the single-source claims.",
+  "Lifecycle: every Model Studio retirement date (qwen-max-0428/0919/2025-01-25/latest 2026-05-13; qwen-turbo, qwen-turbo-realtime, qwen-vl-max 2026-07-13; qwen-plus-2024-11-27 2026-01-30; qwen3-max-2026-01-23 2026-07-08 vs 2026-10-10) is single-source or disputed. No deprecation-announcement dates were found. The 2026-10-10 'Notice of Retirement for Selected Legacy Snapshot Models' lists models not seen. No lastSupported date can be set from this research.",
+  "Not dated (none found): first DashScope availability of qwen-turbo/qwen-plus/qwen-max (2023; both turbo and plus were live by 2023-10-16), Qwen-VL-Plus, dated snapshots qwen-plus-2024-09-19/-2025-01-25/-2025-04-28/-2025-07-14/-2025-07-28/-2025-09-11, qwen-turbo-2024-11-01/-2025-04-28/-2025-07-15, qwen-max-0919/0403/0107 launch days, qwen-long, qwen-omni-turbo, qvq-max id, Qwen3-VL-Plus/Flash API, Qwen3-ASR-Flash/Qwen3-TTS-Flash/Qwen3-LiveTranslate-Flash APIs (Sept 2025), first qwen-mt-turbo and qwen-tts days, text-embedding-v1..v4, gte-rerank, qwen3-rerank, Qwen3.6-Flash, qwen3.8-plus, Wan2.x API ids.",
+  "Date convention: 12 of the 16 disputed additions come from Qwen blog/README timing: one-day differences between two maker pages at Beijing midnight (Qwen2, Qwen2-VL, Qwen2.5-Omni-7B, Qwen-Image-Edit, Qwen3-Coder and qwen3-coder-plus) or a blog whose displayed date precedes its own first commit (Qwen1.5-32B, Qwen1.5-110B, Qwen-Max-0428, Qwen2.5-Turbo, Qwen VLo, Qwen-TTS update). An owner rule (for example 'use the README news date' or 'use the UTC day') would settle them; none was applied here.",
+  "Maker attribution not verified for HappyOyster 1.0 Adventure (row #54); HappyHorse 1.0/1.1 and fun-asr-flash-2026-06-15 on the same changelog were left out for the same reason.",
+  "Catalog id qwen3-8 ('Qwen3.8', a third-party Gray Swan column) cannot be tied to an API id from the sources read.",
+  "Not surveyed: model releases after 2026-09-21 except Qwen-Image-2.1-Turbo and its APIs (2026-10-09); QwenLM repos without dated news (Qwen-Drive-1.0 repo 2026-08-25, Qwen-VLA 2026-05-28, Qwen-RobotNav/RobotManip 2026-06-30); Qwen2.5-Math-PRM (blog 2025-01-14); Qwen-Scope SAEs; Qwen3-4B-SafeRL (2025-09-30 README note).",
+  "Hugging Face createdAt is repository creation, not publication; it is used only as corroboration and never as a release date."
+ ]
+}

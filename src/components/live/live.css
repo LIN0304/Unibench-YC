@@ -1,179 +1,258 @@
+/*
+ * Fetch & pricing (view=live), cosmic skin (SPEC §3.4, docs/COSMIC.md).
+ * Chrome is ember (frames, kickers, rules, brackets, the count meters);
+ * data keeps its inks (providers on the rate ladder); the cream cursor
+ * marks only the primary action ("Fetch now"), the selected tab and focus.
+ * States are words and glyphs in the neutral text tier, never ember or a
+ * warning hue. This sheet loads with the view, after the global layers.
+ */
+
+/* ---- View ------------------------------------------------------------- */
 .live-workspace {
+  container-type: inline-size;
   min-width: 0;
   color: var(--text);
-  font-size: 14px;
-  line-height: 1.6;
+  font: 14px / 1.6 var(--font-mono);
 }
-.live-workspace [hidden] {
-  display: none !important;
+/* Hidden means hidden: an author rule that sets display (a stacked table
+   row, a source's detail grid) would otherwise beat the browser's own
+   [hidden] rule. Specificity, not !important (C-1): .main-content holds
+   the view, and nothing in these sheets sets display on a hidden element
+   with more than this. */
+.main-content .live-workspace [hidden] {
+  display: none;
 }
 .live-workspace * {
   box-sizing: border-box;
 }
-.live-workspace button,
-.live-workspace select,
-.live-workspace input {
+.live-workspace :is(button, select, input) {
+  font: inherit;
   font-size: 14px;
 }
-.live-workspace h2,
-.live-workspace h3 {
+.live-workspace :is(h2, h3) {
   text-wrap: balance;
 }
 .live-workspace code {
   overflow-wrap: anywhere;
-  font: 12px/1.75 var(--mono);
+  font: 12px/1.75 var(--font-mono);
 }
-/* Kickers are sentence-case labels in the Model Card's label style, not
-   uppercase monospace chrome. */
+.live-workspace :where(button, a, select, summary):focus-visible {
+  outline: 2px solid var(--lock);
+  outline-offset: 4px;
+}
+/* Nothing scrolls in under the sticky top bar: jump targets, and every
+   control the browser brings into view as focus moves (WCAG 2.4.11); the
+   scrollport's padding is what focus scrolling honours. The rate ladder's
+   stuck head moves focus out from under itself (RateLadder). */
+:root:has(.live-workspace) {
+  scroll-padding-top: calc(var(--topbar-h, 62px) + 8px);
+}
+
+/* Kickers: ember label caps, chrome only. */
 .live-kicker {
-  font: 560 13px/1.5 var(--sans);
-  letter-spacing: 0;
-  color: var(--muted);
+  font: 400 12px/1.5 var(--font-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ember-text);
 }
+
+/* Chapter heads (C-8): a counted frame line, a display h2 with its scroll
+   underline, a muted deck. */
+.live-intro-head,
+.live-section-heading > div {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.live-workspace .cs-frame {
+  --bg-under: var(--bg);
+}
+.live-workspace h2.cs-display {
+  margin: 0;
+  font-size: clamp(24px, 2.3vw, 32px);
+  line-height: var(--lh-display-2);
+}
+.live-intro-head p,
+.live-section-heading p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.live-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 22px;
+  margin: 28px 0 20px;
+}
+.live-section-heading > div {
+  flex: 1 1 auto;
+}
+.live-section-heading .live-button {
+  flex: 0 0 auto;
+}
+
+/* ---- Intro and the service card --------------------------------------- */
 .live-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(230px, 0.75fr);
-  gap: 48px;
-  align-items: center;
-  padding: 36px 0 42px;
-  border-top: 1px solid var(--line-strong);
-}
-.live-intro h2 {
-  margin: 20px 0;
-  font-size: clamp(38px, 4.2vw, 64px);
-  line-height: 1.05;
-  font-weight: 500;
-  letter-spacing: -0.065em;
-}
-/* The second clause is quieter, not amber: amber marks only the current
-   place, the current selection and the primary action. */
-.live-intro h2 em {
-  color: var(--muted);
-  font-style: normal;
-}
-.live-intro p {
-  color: var(--muted);
-  font-size: 16px;
-  max-width: 590px;
-  line-height: 1.75;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.75fr);
+  gap: 32px;
+  align-items: end;
+  padding: 8px 0 22px;
 }
 .live-connection {
   display: grid;
-  gap: 12px;
-  padding: 26px;
-  border: 1px solid var(--line);
-  background: var(--surface-muted);
+  grid-template-columns: 20px 1fr;
+  gap: 5px 10px;
+  padding: 16px 19px;
+  background-color: var(--surface);
+  border-top: 1px solid var(--rule-hi);
+  border-bottom: 1px solid var(--rule-lo);
 }
-.live-connection svg {
+.live-connection > svg {
+  width: 19px;
+  height: 19px;
+  grid-row: 1 / 3;
   color: var(--muted);
 }
 .live-connection strong {
-  font: 500 12px/1.7 var(--mono);
-  letter-spacing: 0.045em;
+  font: 700 12px/1.7 var(--font-mono);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
 }
-.live-connection span {
+.live-connection > :is(span, code) {
+  grid-column: 2;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
 }
-.live-connection span:last-child {
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
+.live-connection > span:last-child {
+  grid-column: 1 / -1;
+  padding-top: 9px;
+  margin-top: 7px;
+  border-top: 1px solid var(--rule-lo);
 }
+
+/* ---- Controls ------------------------------------------------------------ */
 .live-control-room {
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  padding: 24px;
+  padding: 18px 20px;
+  background-color: var(--surface);
+  border-top: 1px solid var(--rule-hi);
+  border-bottom: 1px solid var(--rule-lo);
 }
 .live-control-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 19px;
+  gap: 4px 16px;
+  margin-bottom: 12px;
 }
 .live-state {
-  font: 500 12px/1.6 var(--mono);
+  font: 400 12px/1.6 var(--font-mono);
   color: var(--muted);
   overflow-wrap: anywhere;
 }
-/* Statuses are words in neutral ink; a change or a fetch in flight reads
-   in text ink, a failure in the negative colour. --warning is never used:
-   it sits next to amber, and the words already say "changed". */
-.live-state[data-status="changed"],
-.live-state[data-status="checking"] {
+/* A change or a fetch in flight reads in text ink; words carry the state. */
+.live-state:is(
+  [data-status="changed"],
+  [data-status="checking"],
+  [data-status="error"]
+) {
   color: var(--text);
-}
-.live-state[data-status="error"] {
-  color: var(--negative);
 }
 .live-control-inputs {
   display: grid;
   grid-template-columns: minmax(180px, 1.2fr) auto minmax(180px, 1fr) auto;
-  gap: 14px;
+  gap: 12px;
   align-items: end;
 }
 .live-workspace label {
-  color: var(--muted);
-  font-size: 12px;
   display: flex;
   flex-direction: column;
   gap: 7px;
   min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: var(--track-label);
 }
 .live-workspace select {
-  color: var(--text);
-  background: var(--surface-muted);
   width: 100%;
   min-width: 0;
   min-height: 44px;
   padding: 9px 28px 9px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 2px;
+  border: 1px solid var(--rule-hi);
+  border-radius: 0;
+  background: var(--surface-sunken);
+  color: var(--text-strong);
   text-overflow: ellipsis;
 }
 .live-button {
+  position: relative;
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--text);
-  border-radius: 2px;
-  font-size: 14px;
-  line-height: 1.45;
+  border: 1px solid var(--rule-hi);
+  border-radius: 0;
+  background-color: var(--surface-sunken);
+  color: var(--text-strong);
+  line-height: 1.3;
+  letter-spacing: var(--track-data);
 }
 .live-button:hover:not(:disabled) {
-  border-color: var(--muted);
-  background: var(--surface-hover);
+  border-color: var(--bracket-hot);
 }
+.live-button:disabled {
+  border-style: dashed;
+  color: var(--subtle);
+}
+/* The one primary action is the cursor: a cream fill with dark ink. */
 .live-primary {
-  background: var(--accent-button);
-  border-color: var(--accent-button);
-  color: var(--on-accent);
+  border-color: var(--lock);
+  background-color: var(--lock);
+  color: var(--lock-ink);
+  font-weight: 700;
 }
-.live-primary:hover:not(:disabled) {
-  color: var(--on-accent);
-  background: var(--accent-button);
-  filter: brightness(1.05);
+/* Disabled (no local service, as on the deployed site), the primary action
+   keeps its cream fill and dark ink: the fill is the cursor's shape (C-6),
+   never colour alone. It fades less than other disabled buttons (the base
+   sheet's .45), so its label keeps 4.5:1 against what it fades over. */
+.live-primary:disabled {
+  border-style: solid;
+  color: var(--lock-ink);
+  opacity: 0.6;
 }
 .live-button[aria-pressed="true"] {
-  border-color: var(--line-mark);
-  background: var(--surface-hover);
-  color: var(--text-strong);
+  box-shadow: inset 0 -2px 0 var(--text);
+}
+.live-text-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 4px;
+}
+.live-text-button:hover {
+  text-decoration-color: currentColor;
 }
 .live-note {
-  margin-top: 18px;
+  margin: 13px 0 0;
+  max-width: 78ch;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.75;
+  font-size: 12px;
+  line-height: 1.6;
 }
 .live-error {
   margin-top: 13px;
-  color: var(--negative);
-  font-size: 14px;
+  color: var(--text-strong);
   overflow-wrap: anywhere;
 }
 .live-action-message,
@@ -181,27 +260,23 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: var(--text);
-  font: 12px/1.7 var(--mono);
   margin-top: 14px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.7;
 }
-/* The line a link to one exact row lands on: clear of the sticky top bar
-   (the view's scroll padding) by a little more than focus needs, and on a
-   narrow phone its button drops below the words, on one line. */
+/* The line a link to one exact row lands on: clear of the filters below
+   it, its button below the words on a narrow phone. Focus lands on the line
+   itself after an in-app link; its ring sits outside the words. */
 .live-exact-filter {
   flex-wrap: wrap;
   justify-content: space-between;
   row-gap: 8px;
   margin-bottom: 16px;
+  scroll-margin-top: 8px;
 }
-/* Focus lands on the line itself after an in-app link (it is what the
-   reader came for); its ring is drawn outside the box, clear of the words. */
 .live-exact-filter:focus-visible {
   outline-offset: 3px;
-}
-/* Where the ladder's skip link brings the ledger's own controls. */
-.live-price-filters {
-  scroll-margin-top: 8px;
 }
 .live-exact-filter > span {
   flex: 1 1 16rem;
@@ -212,158 +287,348 @@
   flex: none;
   white-space: nowrap;
 }
+.live-price-filters {
+  scroll-margin-top: 8px;
+}
+
+/* Commands (after the Taste motion playbook): idle, requesting, working,
+   done, error. The label and the hit target never change size; marching
+   dashes say "busy" without a fraction, and a finished fetch settles one
+   ring outward (cream only on the primary action). A command's state is
+   data-command, not data-state, which the audits read as a data state (an
+   ember-ruled button would be chrome on data); Fetch now keeps data-state
+   as well, which its specs read, and its cream fill is the cursor. */
+.live-button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 8px,
+    transparent 8px 16px
+  );
+  transition: opacity var(--motion-ack) ease;
+}
+.live-button:is([data-state="requesting"], [data-command="requesting"])::after {
+  opacity: 0.8;
+  animation: live-march 640ms linear infinite;
+}
+@keyframes live-march {
+  to {
+    background-position: 16px 0;
+  }
+}
+:is(.live-button, .live-text-button):is(
+    [data-state="requesting"],
+    [data-state="working"],
+    [data-command="requesting"],
+    [data-command="working"]
+  ):disabled {
+  opacity: 1;
+  cursor: progress;
+}
+.live-button {
+  --live-ring: var(--text);
+}
+.live-primary {
+  --live-ring: var(--lock);
+}
+.live-button:is([data-state="done"], [data-command="done"]) {
+  animation: live-settle var(--motion-settle) var(--ease-standard);
+}
+@keyframes live-settle {
+  from {
+    outline: 2px solid var(--live-ring);
+    outline-offset: 0;
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 6px;
+  }
+}
+.live-button:is([data-state="error"], [data-command="error"]) {
+  border-color: var(--text-strong);
+}
+/* Start/Stop monitoring share one cell, so the control keeps its width. */
+.live-label-stack {
+  display: inline-grid;
+}
+.live-label-stack > span {
+  grid-area: 1 / 1;
+}
+.live-label-stack > [data-current="false"] {
+  visibility: hidden;
+}
+.is-spinning {
+  animation: live-spin 1.5s linear infinite;
+}
+@keyframes live-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Fetch progress: the count and percentage are the truth; without a
+   reported total the track shows travelling stripes, never a made-up 0%. */
 .live-fetch-progress {
   display: flex;
   align-items: center;
   gap: 20px;
   margin-top: 20px;
-  font: 12px var(--mono);
+  font-size: 12px;
 }
 .live-fetch-progress progress {
   flex: 1;
   width: 100%;
   min-width: 0;
   height: 6px;
-  accent-color: var(--text);
+  appearance: none;
+  border: 0;
+  background: var(--rule-lo);
+}
+.live-fetch-progress progress::-webkit-progress-bar {
+  background: transparent;
+}
+.live-fetch-progress progress::-webkit-progress-value {
+  background: var(--text);
+  transition: width 180ms linear;
+}
+.live-fetch-progress progress::-moz-progress-bar {
+  background: var(--text);
+}
+.live-fetch-progress progress:indeterminate {
+  background:
+    repeating-linear-gradient(-45deg, var(--muted) 0 6px, transparent 6px 12px)
+      0 0 / 17px 100%,
+    var(--rule-lo);
+  animation: live-march-x 700ms linear infinite;
+}
+@keyframes live-march-x {
+  to {
+    background-position:
+      17px 0,
+      0 0;
+  }
+}
+/* The reduced-motion rules do not reach the progress value's own
+   pseudo-element, so its fill snaps here too. */
+@media (prefers-reduced-motion: reduce) {
+  .live-fetch-progress progress::-webkit-progress-value {
+    transition: none;
+  }
+}
+:root.motion-reduced .live-fetch-progress progress::-webkit-progress-value {
+  transition: none;
+}
+
+/* ---- Figures ----------------------------------------------------------- */
+.live-figures {
+  margin: 18px 0 30px;
 }
 .live-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 25px 0 36px;
-  border-block: 1px solid var(--line);
+  border-block: 1px solid var(--rule-lo);
 }
+/* A figure takes its size from its cell, and so do the digits inside it
+   (CountValue's spans): only the label and meter words are label-sized. */
 .live-metrics > div {
-  display: flex;
-  flex-direction: column;
-  padding: 20px 18px;
-  gap: 7px;
-  border-right: 1px solid var(--line);
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 14px 18px;
+  border-right: 1px solid var(--rule-lo);
+  font-size: 28px;
 }
 .live-metrics > div:first-child {
   padding-left: 0;
 }
 .live-metrics > div:last-child {
-  border: 0;
-}
-/* A figure takes its size from its cell, and so do the digits inside it
-   (CountValue's spans): only .live-metric-label is label-sized. */
-.live-metrics > div {
-  font-size: 35px;
+  border-right: 0;
 }
 .live-metric-figure {
   font-size: inherit;
-  line-height: 1.2;
-  font-weight: 450;
+  line-height: 1.15;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.05em;
   color: var(--text-strong);
 }
 .live-metric-label {
-  font: 12px/1.5 var(--sans);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+.live-metric-meter {
+  --lcd-w: 96px;
+  flex-wrap: wrap;
   color: var(--muted);
 }
+.live-figures-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--text);
+  font-size: 12px;
+}
+
+/* ---- Tabs ---------------------------------------------------------------- */
 .live-tabs {
   display: flex;
-  gap: 27px;
-  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  border-bottom: 1px solid var(--rule-lo);
 }
-.live-tabs button {
+.live-tabs .cs-tab {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--muted);
-  padding: 12px 0;
-  border-bottom: 2px solid transparent;
   min-height: 45px;
+  border-bottom: 2px solid transparent;
 }
-.live-tabs button[aria-selected="true"] {
-  color: var(--text);
-  border-bottom-color: var(--accent-dark);
-}
-.live-tabs button > span {
-  font: 12px var(--mono);
-  color: var(--muted);
-}
-.live-section-heading {
-  display: flex;
-  justify-content: space-between;
+.live-tabs .cs-tab > span {
+  display: inline-flex;
   align-items: center;
-  gap: 22px;
-  margin: 32px 0 23px;
-}
-.live-section-heading h2 {
-  font-size: clamp(24px, 2.3vw, 34px);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 1.2;
-  margin-top: 11px;
-}
-.live-section-heading p {
-  margin-top: 13px;
-  max-width: 700px;
+  gap: 4px;
+  font-size: 12px;
   color: var(--muted);
+  letter-spacing: 0;
 }
-.live-section-heading .live-button {
-  flex: 0 0 auto;
+.live-tabs .cs-tab > span::before {
+  content: "[" / "";
 }
+.live-tabs .cs-tab > span::after {
+  content: "]" / "";
+}
+.live-tabs .cs-tab[aria-selected="true"] > span {
+  color: var(--text);
+}
+/* One underline only: the travelling indicator draws the selection's
+   dashed cream rule once it is placed (useSlidingIndicator); until then
+   the tab draws its own. The attribute out-ranks motion.css's solid
+   underline whichever sheet loads last. */
+.live-tabs.has-sliding-indicator[data-indicator-style]::after {
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lock) 0 5px,
+    transparent 5px 11px
+  );
+}
+.live-workspace
+  .live-tabs:is([data-indicator="placed"], [data-indicator="ready"])
+  .cs-tab::after {
+  content: none;
+}
+
+/* ---- Search and filters --------------------------------------------------- */
 .live-workspace .live-search {
   flex-direction: row;
   align-items: center;
   gap: 10px;
-  padding: 11px 14px;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  max-width: 560px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--rule-hi);
+  background: var(--surface-sunken);
   min-width: 0;
 }
 .live-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 23px;
   border: 0;
   outline: none;
-  color: var(--text);
   background: transparent;
-  min-width: 0;
-  width: 100%;
-  min-height: 23px;
+  color: var(--text-strong);
+  caret-color: var(--lock);
 }
 .live-search:focus-within {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--lock);
   outline-offset: 3px;
 }
-.live-price-list {
-  border-top: 1px solid var(--line-strong);
-  margin-top: 23px;
+.live-price-filters {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.5fr) minmax(140px, 0.75fr) minmax(
+      160px,
+      0.8fr
+    );
+  align-items: end;
+  gap: 13px;
+}
+.live-ledger-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
+  align-items: end;
+  gap: 20px;
+}
+.live-price-result-count {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 45px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.live-price-result-count button {
+  font-size: 12px;
+}
+
+/* ---- Price rows ------------------------------------------------------------- */
+.live-price-list,
+.live-source-list {
+  position: relative;
+  border-top: 1px solid var(--rule-hi);
+}
+.live-price-row,
+.live-source-row {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  border-bottom: 1px solid var(--rule-lo);
+}
+.live-price-row:nth-child(odd),
+.live-source-row:nth-child(odd) {
+  background: var(--surface);
 }
 .live-price-row {
   display: grid;
-  grid-template-columns: minmax(170px, 0.85fr) minmax(265px, 1.4fr) minmax(
+  grid-template-columns: minmax(170px, 0.85fr) minmax(240px, 1.15fr) minmax(
       190px,
-      1fr
+      0.8fr
     );
+  grid-template-areas: "identity rates tier" "identity rates proof" "identity rates link";
   align-items: start;
-  padding: 27px 0;
-  gap: 30px;
-  border-bottom: 1px solid var(--line);
+  gap: 8px 24px;
+  padding: 21px 16px;
+}
+.live-price-row:has(.live-price-proof > details[open]) {
+  grid-template-areas: "identity rates tier" "proof proof proof" "link link link";
 }
 .live-price-identity {
+  grid-area: identity;
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 .live-price-identity > span:first-child {
   color: var(--muted);
-  font: 12px var(--mono);
+  font-size: 12px;
 }
 .live-price-identity h3 {
-  font-size: 21px;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 18px;
+  font-weight: 700;
   line-height: 1.3;
-  letter-spacing: -0.035em;
-  font-weight: 500;
 }
-/* The Model Card icon link follows the name's last word, so it stays
-   beside the name however the name wraps, with its 24px target intact.
-   The wrap chance between the name and the icon belongs to this box (their
-   nearest common ancestor), so nowrap here binds the icon to the last word:
-   a name that exactly fills its line takes that word down with the icon
-   instead of leaving the icon alone. The name itself still wraps. */
+/* The Model Card icon link follows the name's last word, so it stays beside
+   the name however the name wraps, with its 24px target intact. */
 .live-price-name {
   min-width: 0;
   white-space: nowrap;
@@ -377,175 +642,214 @@
   vertical-align: -3px;
 }
 .live-price-values {
+  grid-area: rates;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
   padding: 2px 0;
 }
 .live-price-values > div {
   display: grid;
-  gap: 8px;
+  gap: 5px;
   align-content: start;
 }
 .live-price-label {
   color: var(--muted);
-  font: 12px/1.6 var(--sans);
+  font-size: 12px;
+  letter-spacing: var(--track-label);
 }
 .live-price-values strong {
-  color: var(--text);
-  font: 400 clamp(15px, 1.6vw, 21px) / 1.5 var(--mono);
+  color: var(--text-strong);
+  font: 400 clamp(16px, 1.6vw, 20px) / 1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+/* Listed rates of a model marked unavailable: struck, never removed. */
+.live-price-values s {
+  text-decoration-thickness: 2px;
+  color: var(--muted);
 }
 .live-price-unit {
   grid-column: 1 / -1;
+  margin: 5px 0 0;
   color: var(--muted);
-  font: 12px/1.7 var(--mono);
-  margin-top: 5px;
+  font-size: 12px;
+}
+/* A configuration without a rate: one line of words (and, for a harness, a
+   link to the identity whose rates it uses), no unit line, no digits. */
+.live-price-gap {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 .live-price-proof {
+  display: contents;
+}
+.live-price-proof > label {
+  grid-area: tier;
+}
+.live-price-proof > details {
+  grid-area: proof;
   min-width: 0;
-  display: grid;
-  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule-lo);
 }
-.live-price-proof summary {
-  cursor: pointer;
-  font-size: 14px;
+.live-price-proof > a {
+  grid-area: link;
+}
+.live-price-proof summary,
+.live-events summary {
   min-height: 28px;
+  cursor: pointer;
 }
-.live-price-proof details p {
-  margin-top: 12px;
+.live-price-proof > details[open] {
+  margin-top: 8px;
+  padding: 17px 20px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--rule-lo);
+  border-left: 2px solid var(--line-mark);
+}
+.live-price-proof details :is(p, code) {
+  display: block;
+  max-width: 1000px;
+  margin: 12px 0 0;
   color: var(--muted);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-.live-price-proof details code {
-  display: block;
-  margin-top: 12px;
-  color: var(--muted);
+.live-condition-source {
+  max-width: 1000px;
+  margin-top: 15px;
+  padding-top: 5px;
+  border-top: 1px solid var(--rule-lo);
 }
-/* Links are text ink with an underline, 24px tall at least. */
+/* Links are text ink with an informative underline, 24px tall at least. */
 .live-price-proof a:not(.mc-link) {
-  overflow-wrap: anywhere;
-  min-width: 0;
-  min-height: 24px;
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  min-width: 0;
+  min-height: 24px;
+  overflow-wrap: anywhere;
   color: var(--text);
+  font-size: 13px;
   text-decoration: underline;
   text-decoration-color: var(--line-mark);
   text-underline-offset: 4px;
 }
-.live-price-proof a:not(.mc-link):hover {
-  text-decoration-color: currentColor;
-}
-.live-condition-source {
-  border-top: 1px solid var(--line);
-  margin-top: 15px;
-  padding-top: 5px;
-}
-.live-condition-source a svg {
+.live-price-proof a svg {
   flex: 0 0 auto;
 }
-.live-ledger-filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
-  align-items: end;
-  gap: 20px;
+:is(
+  .live-price-proof a:not(.mc-link),
+  .live-price-gap .mc-link,
+  .live-reflink
+):hover {
+  text-decoration-color: currentColor;
 }
-.live-source-list {
-  margin-top: 24px;
-  border-top: 1px solid var(--line-strong);
+.live-price-gap .mc-link,
+.live-price-proof .live-reflink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  vertical-align: middle;
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 3px;
 }
+/* A hovered card link stays neutral here (the link's own sheet warms it). */
+.live-workspace .mc-link-text:hover .mc-link-name {
+  text-decoration-color: currentColor;
+}
+
+/* ---- Source rows ------------------------------------------------------------- */
 .live-source-row {
-  padding: 22px 0;
-  border-bottom: 1px solid var(--line);
-  min-width: 0;
+  padding: 18px 16px;
 }
 .live-source-main {
   display: grid;
-  grid-template-columns: 87px minmax(0, 1fr) 110px;
+  grid-template-columns: 88px minmax(0, 1fr) 115px;
   align-items: start;
   gap: 17px;
 }
 .live-source-kind {
-  font: 12px/1.7 var(--mono);
-  color: var(--muted);
   padding-top: 2px;
-  text-transform: uppercase;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
 }
 .live-source-main h3 {
-  font-size: 17px;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 700;
   line-height: 1.5;
-  font-weight: 500;
 }
 .live-source-main a {
   display: flex;
   align-items: center;
-  min-height: 24px;
   gap: 8px;
+  min-height: 24px;
+  margin-top: 6px;
   overflow-wrap: anywhere;
   color: var(--muted);
-  font: 12px/1.6 var(--mono);
-  margin-top: 6px;
+  font-size: 12px;
   text-underline-offset: 4px;
 }
 .live-source-main a svg {
   flex: 0 0 auto;
 }
 .live-source-meta {
-  padding-left: 104px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 24px;
-  margin-top: 13px;
+  margin-top: 9px;
+  padding-left: 104px;
 }
 .live-source-meta > span {
   color: var(--muted);
-  font: 12px/1.6 var(--mono);
-}
-.live-text-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.6;
-  min-height: 30px;
-}
-.live-text-button:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  font-size: 12px;
 }
 .live-source-detail {
   display: grid;
   gap: 17px;
-  background: var(--surface-muted);
-  border: 1px solid var(--line);
   margin-top: 17px;
   padding: 20px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--rule-lo);
+  border-left: 3px solid var(--line-mark);
 }
-.live-source-detail p,
-.live-source-detail code {
-  margin-top: 7px;
+.live-source-detail :is(p, code) {
+  display: block;
+  margin: 7px 0 0;
+  color: var(--muted);
   font-size: 13px;
   overflow-wrap: anywhere;
-  color: var(--muted);
 }
+
+/* ---- Empty states, pages, activity ------------------------------------------- */
 .live-empty {
   display: grid;
   justify-items: center;
-  padding: 45px 20px;
   gap: 12px;
+  margin-top: 16px;
+  padding: 45px 20px;
+  border: 1px dashed var(--rule-lo);
   color: var(--muted);
   text-align: center;
 }
 .live-empty h3 {
-  color: var(--text);
-  font-size: 20px;
-  font-weight: 450;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 18px;
+}
+.live-empty h3::before {
+  content: "> " / "";
+  color: var(--flare);
 }
 .live-pagination {
   display: flex;
@@ -556,8 +860,11 @@
 }
 .live-pagination > span,
 .live-pagination > div > span {
-  font: 12px/1.6 var(--mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--muted);
+  font-size: 12px;
 }
 .live-pagination > div {
   display: flex;
@@ -568,801 +875,58 @@
   padding: 8px;
 }
 .live-events {
-  border-block: 1px solid var(--line);
   margin-top: 32px;
   padding: 16px 0;
-}
-.live-events summary {
-  cursor: pointer;
-  min-height: 28px;
+  border-block: 1px solid var(--rule-lo);
 }
 .live-events p {
-  color: var(--muted);
-  font: 12px/1.8 var(--mono);
   padding: 9px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
 }
 .live-events time {
-  color: var(--text);
   display: inline-block;
   min-width: 180px;
-}
-.is-spinning {
-  animation: live-spin 1.5s linear infinite;
-}
-@keyframes live-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (max-width: 1250px) {
-  .live-control-inputs {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .live-price-row {
-    grid-template-columns: minmax(150px, 0.75fr) minmax(235px, 1.4fr);
-  }
-  .live-price-proof {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
-  .live-price-proof > a {
-    align-self: center;
-  }
-}
-@media (max-width: 700px) {
-  .live-intro {
-    grid-template-columns: 1fr;
-    gap: 25px;
-    padding-block: 25px;
-  }
-  .live-intro h2 {
-    font-size: clamp(37px, 9vw, 55px);
-  }
-  .live-intro p {
-    font-size: 15px;
-  }
-  .live-connection {
-    padding: 20px;
-  }
-  .live-control-room {
-    padding: 17px;
-  }
-  .live-control-inputs {
-    gap: 15px 10px;
-  }
-  .live-control-inputs > label {
-    grid-column: 1 / -1;
-  }
-  .live-control-inputs > button {
-    grid-column: 1 / -1;
-  }
-  .live-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .live-metrics > div {
-    padding: 18px 14px !important;
-    border-bottom: 1px solid var(--line);
-  }
-  .live-metrics > div:nth-child(2n) {
-    border-right: 0;
-  }
-  .live-metrics > div {
-    font-size: 30px;
-  }
-  .live-section-heading {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 17px;
-  }
-  .live-section-heading .live-button {
-    width: 100%;
-  }
-  .live-ledger-filters {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .live-price-row {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  .live-price-values {
-    gap: 12px;
-  }
-  .live-price-values strong {
-    font-size: 16px;
-  }
-  .live-price-proof {
-    grid-template-columns: 1fr;
-  }
-  .live-source-main {
-    grid-template-columns: minmax(0, 1fr) 95px;
-    gap: 10px;
-  }
-  .live-source-kind {
-    grid-column: 1;
-  }
-  .live-source-main > div {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .live-source-main > .live-state {
-    grid-column: 2;
-    grid-row: 1;
-    text-align: right;
-  }
-  .live-source-meta {
-    padding-left: 0;
-    gap: 10px 20px;
-  }
-  .live-source-meta > span {
-    flex-basis: 100%;
-  }
-  .live-source-detail {
-    padding: 16px;
-  }
-  .live-pagination {
-    flex-direction: column;
-  }
-}
-
-/* Source operations stay above the ledger rather than becoming a second landing page. */
-.live-intro {
-  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.75fr);
-  gap: 32px;
-  padding: 22px 0 24px;
-}
-.live-intro h2 {
-  font-size: clamp(28px, 2.7vw, 40px);
-  line-height: 1.12;
-  letter-spacing: -0.045em;
-  margin: 10px 0 12px;
-}
-.live-intro h2 em {
-  display: block;
-}
-.live-intro p {
-  font-size: 14px;
-  line-height: 1.65;
-  max-width: 620px;
-}
-.live-connection {
-  grid-template-columns: 20px 1fr;
-  gap: 5px 10px;
-  padding: 16px 19px;
-  border-top: 2px solid var(--line-mark);
-}
-.live-connection > svg {
-  width: 19px;
-  height: 19px;
-  grid-row: 1 / 3;
-}
-.live-connection > span,
-.live-connection > code {
-  grid-column: 2;
-}
-.live-connection > span:last-child {
-  grid-column: 1 / -1;
-  padding-top: 9px;
-  margin-top: 7px;
-  font-size: 12px;
-}
-.live-control-room {
-  padding: 18px 20px;
-}
-.live-control-heading {
-  margin-bottom: 12px;
-}
-.live-control-inputs {
-  gap: 12px;
-}
-.live-control-room .live-note {
-  font-size: 12px;
-  margin-top: 13px;
-  line-height: 1.55;
-}
-.live-metrics {
-  margin: 18px 0 20px;
-}
-.live-metrics > div {
-  padding: 12px 18px;
-  gap: 4px;
-  flex-direction: row;
-  align-items: center;
-}
-.live-metrics > div {
-  font-size: 27px;
-}
-.live-metric-label {
-  max-width: 120px;
-  line-height: 1.45;
-}
-.live-tabs {
-  gap: 30px;
-}
-.live-tabs button {
-  font-size: 15px;
-  padding-block: 11px;
-}
-.live-tabs button > span {
-  display: inline-flex;
-  min-width: 26px;
-  justify-content: center;
-  padding: 2px 6px;
-  border-radius: 3px;
-  background: var(--surface-muted);
-}
-/* The selected tab's underline is the selection; its count stays neutral. */
-.live-tabs button > span {
-  gap: 4px;
-  align-items: center;
-}
-.live-tabs button[aria-selected="true"] > span {
-  background: var(--surface-hover);
   color: var(--text);
 }
-.live-tabs button > span svg {
-  color: var(--muted);
-}
-.live-section-heading {
-  margin: 24px 0 20px;
-}
-.live-section-heading h2 {
-  font-size: 26px;
-  margin-top: 7px;
-}
-.live-section-heading p {
-  margin-top: 8px;
-  font-size: 14px;
-}
-.live-price-filters {
-  display: grid;
-  grid-template-columns: minmax(200px, 1.5fr) minmax(140px, 0.75fr) minmax(
-      160px,
-      0.8fr
-    );
-  align-items: end;
-  gap: 13px;
-}
-.live-price-filters .live-search {
-  max-width: none;
-  min-height: 44px;
-}
-.live-price-result-count {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: center;
-  min-height: 45px;
-  font: 12px/1.5 var(--mono);
-  color: var(--muted);
-}
-.live-price-result-count button {
-  font-family: inherit;
-  font-size: 12px;
-}
-.live-price-list {
-  margin-top: 0;
-}
-.live-price-row {
-  gap: 24px;
-  padding: 21px 16px;
-  grid-template-columns: minmax(170px, 0.85fr) minmax(240px, 1.15fr) minmax(
-      190px,
-      0.8fr
-    );
-}
-.live-price-row:nth-child(odd) {
-  background: color-mix(in srgb, var(--surface) 65%, transparent);
-}
-.live-price-identity h3 {
-  font-size: 20px;
-  letter-spacing: -0.03em;
-}
-.live-price-identity {
-  gap: 6px;
-}
-.live-price-values {
-  gap: 14px;
-}
-.live-price-values strong {
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.025em;
-}
-.live-price-values > div {
-  gap: 5px;
-}
-.live-price-proof {
-  gap: 10px;
-}
-.live-price-proof details {
-  border-top: 1px solid var(--line);
-  padding-top: 8px;
-}
-.live-source-row {
-  padding: 18px 16px;
-}
-.live-source-row:nth-child(odd) {
-  background: color-mix(in srgb, var(--surface) 65%, transparent);
-}
-.live-source-kind {
-  color: var(--muted);
-  text-transform: none;
-}
-.live-source-main {
-  grid-template-columns: 88px minmax(0, 1fr) 115px;
-}
-.live-source-meta {
-  margin-top: 9px;
-}
-.live-source-detail {
-  border-left: 3px solid var(--line-mark);
-}
-.live-empty {
-  border: 1px dashed var(--line);
-  margin-top: 16px;
-}
-.live-workspace :where(button, a, select, summary):focus-visible {
-  outline: 2px solid var(--accent-dark);
-  outline-offset: 4px;
-}
-@media (max-width: 1250px) {
-  .live-price-row {
-    grid-template-columns: minmax(150px, 0.8fr) minmax(220px, 1.2fr);
-  }
-  .live-price-proof {
-    grid-column: 1 / -1;
-    grid-template-columns: 1fr 1fr;
-  }
-  .live-metrics > div {
-    flex-direction: column;
-    align-items: start;
-    gap: 5px;
-  }
-  .live-metric-label {
-    max-width: none;
-  }
-}
-@media (max-width: 800px) {
-  .live-intro {
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-  .live-intro h2 em {
-    display: inline;
-  }
-  .live-connection {
-    grid-template-columns: 20px 1fr;
-  }
-  .live-connection > span:last-child {
-    grid-column: 2;
-    border-top: 0;
-    padding-top: 0;
-    margin-top: 3px;
-  }
-  .live-price-filters {
-    grid-template-columns: 1fr 1fr;
-  }
-  .live-price-filters .live-search {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 700px) {
-  .live-intro {
-    padding: 18px 0;
-  }
-  .live-intro h2 {
-    font-size: 30px;
-  }
-  .live-intro h2 em {
-    display: block;
-  }
-  .live-control-room {
-    padding: 17px 15px;
-  }
-  .live-metrics > div {
-    padding: 13px 12px !important;
-  }
-  .live-metrics > div {
-    font-size: 28px;
-  }
-  .live-section-heading h2 {
-    font-size: 25px;
-  }
-  .live-tabs {
-    gap: 20px;
-  }
-  .live-tabs button {
-    font-size: 14px;
-  }
-  .live-price-row {
-    grid-template-columns: 1fr;
-    gap: 17px;
-    padding: 20px 14px;
-  }
-  .live-price-proof {
-    grid-template-columns: 1fr;
-  }
-  .live-price-values strong {
-    font-size: 18px;
-  }
-  .live-source-row {
-    padding: 17px 12px;
-  }
-  .live-source-main {
-    grid-template-columns: minmax(0, 1fr) 95px;
-  }
-  .live-price-result-count {
-    flex-wrap: wrap;
-    gap: 4px;
-    padding-block: 9px;
-  }
-}
-@media (max-width: 374px) {
-  .live-price-filters {
-    grid-template-columns: 1fr;
-  }
-  .live-price-values strong {
-    font-size: 16px;
-  }
-  .live-connection {
-    padding-inline: 14px;
-  }
-}
-@media (max-width: 700px) {
-  .live-workspace :is(input, select) {
-    font-size: 16px;
-  }
+/* The availability tab's loading line holds a screen of room, as LazyView's
+   does for a view: a link that lands on the tab list keeps what follows the
+   panel (the activity log, the footer) below the fold, so nothing in view
+   jumps when the tab arrives. */
+.live-tab-loading {
+  min-height: calc(100dvh - var(--topbar-h));
+  padding: 24px 0;
 }
 
-.live-metrics > div {
-  gap: 12px;
-}
-.live-price-row {
-  grid-template-areas: "identity rates tier" "identity rates proof" "identity rates link";
-  row-gap: 8px;
-}
-.live-price-identity {
-  grid-area: identity;
-}
-.live-price-values {
-  grid-area: rates;
-}
-.live-price-proof {
-  display: contents;
-}
-.live-price-proof > label {
-  grid-area: tier;
-}
-.live-price-proof > details {
-  grid-area: proof;
-}
-.live-price-proof > a {
-  grid-area: link;
-}
-.live-price-row:has(.live-price-proof > details[open]) {
-  grid-template-areas: "identity rates tier" "proof proof proof" "link link link";
-}
-.live-price-proof > details[open] {
-  margin-top: 8px;
-  padding: 17px 20px;
-  background: var(--surface-muted);
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--line-mark);
-}
-.live-price-proof > details[open] :is(p, code) {
-  max-width: 1000px;
-}
-.live-condition-source {
-  max-width: 1000px;
-}
-@media (min-width: 1000px) {
-  .live-intro {
-    padding-block: 16px 20px;
-  }
-  .live-intro h2 {
-    font-size: 32px;
-  }
-  .live-intro h2 em {
-    display: inline;
-  }
-}
-@media (max-width: 1250px) {
-  .live-price-row,
-  .live-price-row:has(.live-price-proof > details[open]) {
-    grid-template-areas: "identity rates" "tier tier" "proof proof" "link link";
-  }
-}
-@media (max-width: 700px) {
-  .live-price-row,
-  .live-price-row:has(.live-price-proof > details[open]) {
-    grid-template-areas: "identity" "rates" "tier" "proof" "link";
-    row-gap: 15px;
-  }
-  .live-price-proof > details[open] {
-    padding: 15px 13px;
-  }
-}
-
-.live-source-detail code {
-  display: block;
-}
-
-/* Motion -----------------------------------------------------------------
-   Motion only, driven by real request and service state. readability.css
-   removes every animation and transition under either reduced-motion
-   source; the words (button names, FETCH IN PROGRESS, the progress count,
-   each row's status) carry the same states without it. */
-
-/* Commands (after the Taste motion playbook): idle, requesting, working,
-   done, error. The label and the hit target never change size; only the icon
-   and a thin edge inside the button change. */
-.live-button,
-.live-text-button {
-  position: relative;
-}
-.live-button::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  opacity: 0;
-  pointer-events: none;
-  /* Marching dashes rather than a filling bar: no denominator exists yet,
-     so nothing may look like a fraction. Held still under reduced motion,
-     they still read as busy. */
-  background: repeating-linear-gradient(
-    90deg,
-    currentColor 0 8px,
-    transparent 8px 16px
-  );
-  transition: opacity var(--motion-ack) ease;
-}
-.live-button[data-state="requesting"]::after {
-  opacity: 0.8;
-  animation: live-march 640ms linear infinite;
-}
-@keyframes live-march {
-  to {
-    background-position: 16px 0;
-  }
-}
-/* A command that is busy reads as busy, not as unavailable. */
-:is(.live-button, .live-text-button):is(
-    [data-state="requesting"],
-    [data-state="working"]
-  ):disabled {
-  opacity: 1;
-  cursor: progress;
-}
-/* Finished (reported by the service): one ring settles outward. */
-.live-button[data-state="done"] {
-  animation: live-settle var(--motion-settle) var(--ease-standard);
-}
-/* The ring is amber only on the primary action; any other command settles
-   in text ink. */
-.live-button {
-  --live-ring: var(--text);
-}
-.live-primary {
-  --live-ring: var(--accent);
-}
-@keyframes live-settle {
-  from {
-    outline: 2px solid var(--live-ring);
-    outline-offset: 0;
-  }
-  to {
-    outline: 2px solid transparent;
-    outline-offset: 6px;
-  }
-}
-.live-button[data-state="error"] {
-  border-color: var(--negative);
-}
-.live-button[data-state="error"]:not(.live-primary),
-.live-text-button[data-state="error"] {
-  color: var(--negative);
-}
-/* Start/Stop monitoring share one cell, so the control keeps its width. */
-.live-label-stack {
-  display: inline-grid;
-}
-.live-label-stack > span {
-  grid-area: 1 / 1;
-}
-.live-label-stack > [data-current="false"] {
-  visibility: hidden;
-}
-
-/* Fetch progress: the count and percentage are the truth;
-   the fill follows them linearly. Without a reported total the track shows
-   travelling stripes instead of a made-up 0%. */
-.live-fetch-progress progress {
-  appearance: none;
-  -webkit-appearance: none;
-  border: 0;
-  border-radius: 3px;
-  overflow: hidden;
-  background: var(--line);
-}
-.live-fetch-progress progress::-webkit-progress-bar {
-  background: transparent;
-}
-/* Progress is work, not a place or a selection: text ink, not amber. */
-.live-fetch-progress progress::-webkit-progress-value {
-  background: var(--text);
-  transition: width 180ms linear;
-}
-.live-fetch-progress progress::-moz-progress-bar {
-  background: var(--text);
-}
-.live-fetch-progress progress:indeterminate {
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      color-mix(in srgb, var(--text) 70%, transparent) 0 6px,
-      transparent 6px 12px
-    ),
-    var(--line);
-  background-size:
-    17px 100%,
-    auto;
-  animation: live-march-x 700ms linear infinite;
-}
-.live-fetch-progress progress:indeterminate::-webkit-progress-bar {
-  background: transparent;
-}
-@keyframes live-march-x {
-  to {
-    background-position:
-      17px 0,
-      0 0;
-  }
-}
-/* The global reduced-motion rule does not reach the progress value's own
-   pseudo-element, so the fill snaps here too. */
-@media (prefers-reduced-motion: reduce) {
-  .live-fetch-progress progress::-webkit-progress-value {
-    transition: none;
-  }
-}
-:root[data-motion="reduced"]
-  .live-fetch-progress
-  progress::-webkit-progress-value {
-  transition: none;
-}
-
-/* A row whose fetch result or price changed is acknowledged once, by id:
-   a tint in the result's colour that settles away. The status text and
-   values change at once; the tint only says where. */
-.live-source-row,
-.live-price-row {
-  position: relative;
-  isolation: isolate;
-}
-/* Tones are neutral except a failure: an unchanged result draws in the
-   informative hairline, a change in text ink over a hairline tint, an error
-   in the negative colour. Never --warning or amber. */
-.live-row-ack {
-  --row-ack: var(--line-mark);
-  --row-ack-tint: var(--line-mark);
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-  background: color-mix(in srgb, var(--row-ack-tint) 13%, transparent);
-  box-shadow: inset 3px 0 0 var(--row-ack);
-}
-/* Only a fresh result plays; a settled mark never replays when its tab is
-   shown again (LiveSources RowAck). */
-.live-row-ack[data-fresh] {
-  animation: live-row-ack 1100ms var(--ease-standard);
-}
-.live-row-ack[data-tone="changed"] {
-  --row-ack: var(--text);
-}
-.live-row-ack[data-tone="error"] {
-  --row-ack: var(--negative);
-  --row-ack-tint: var(--negative);
-}
-/* Reduced motion (either path) keeps a still marker instead of the tint:
-   the 3px rule in its tone, for as long as the row's acknowledgement
-   exists, beside the words "Updated hh:mm:ss". */
-@media (prefers-reduced-motion: reduce) {
-  .live-workspace .live-row-ack {
-    opacity: 1;
-    background: none;
-  }
-}
-:root.motion-reduced .live-workspace .live-row-ack {
-  opacity: 1;
-  background: none;
-}
-@keyframes live-row-ack {
-  from,
-  25% {
-    opacity: 1;
-  }
-}
-
-/* Rows glide by id when filters or pages change (useFlip). */
-.live-price-list,
-.live-source-list {
-  position: relative;
-}
-
-/* View tabs: one underline slides to the selected view
-   (useSlidingIndicator). Each tab keeps its own underline until the
-   indicator is placed. */
-.live-tabs.has-sliding-indicator::after {
-  background: var(--accent-dark);
-}
-.live-tabs.has-sliding-indicator:is(
-    [data-indicator="placed"],
-    [data-indicator="ready"]
-  )
-  button[aria-selected="true"] {
-  border-bottom-color: transparent;
-}
-
-/* Disclosures open from their own seam: a source's mapping from the row
-   above it, conditions and activity from their summary. */
-.live-source-detail,
-.live-workspace details[open] > :not(summary) {
-  animation: live-disclose var(--motion-disclose) var(--ease-enter) backwards;
-}
-@keyframes live-disclose {
-  from {
-    opacity: 0;
-    translate: 0 -6px;
-  }
-}
-
-/* Nothing in the view scrolls in under the sticky top bar: jump targets,
-   and every control the browser brings into view as focus moves, which
-   Shift+Tab otherwise leaves at the viewport's top edge, behind the bar
-   (WCAG 2.4.11). scroll-margin on the controls does not change focus
-   scrolling; the scrollport's padding does (as on the Model Card), and it
-   stands for the jump targets' margin too, so they add only what they want
-   beyond it. The rate ladder's stuck head moves focus out from under
-   itself (RateLadder). The view is mounted only while it is shown. */
-:root:has(.live-workspace) {
-  scroll-padding-top: calc(var(--topbar-h, 62px) + 8px);
-}
-.live-workspace .live-exact-filter {
-  scroll-margin-top: 8px;
-}
-
-/* ---- Service state --------------------------------------------------------
+/* ---- Service state ------------------------------------------------------------
    "as of 14:03:22 · service unreachable": what the service last reported,
-   in text ink with a muted warning glyph. Stale and unreachable states are
-   words, never --warning (it sits next to amber) and never --negative. */
+   in text ink with a muted glyph in front, which stays before "as of" when
+   the words wrap. Never a warning hue. */
 .live-asof {
   display: inline-block;
   color: var(--text);
-  font: 12px/1.5 var(--mono);
+  font: 12px/1.5 var(--font-mono);
   text-align: start;
   overflow-wrap: anywhere;
 }
-/* The glyph is part of the line of words, not a flex item beside a block
-   of them: when the words wrap, it stays in front of "as of", never
-   stranded mid-row. */
 .live-asof svg {
   display: inline-block;
   margin-inline-end: 6px;
   vertical-align: -2px;
 }
-.live-asof svg,
-.live-stale-line svg,
-.live-state-stale svg,
-.live-proof-note svg,
-.live-pricing-stale svg,
-.live-figures-note svg,
-.live-pagination svg,
-.source-health-note svg {
+:is(
+    .live-asof,
+    .live-stale-line,
+    .live-check-line,
+    .live-state-stale,
+    .live-proof-note,
+    .live-pricing-stale,
+    .live-figures-note,
+    .live-pagination,
+    .source-health-note
+  )
+  svg {
   flex: none;
   color: var(--muted);
 }
@@ -1375,37 +939,20 @@
   color: var(--text);
 }
 .live-state-stale {
-  font: 500 12px/1.6 var(--mono);
+  font-size: 12px;
 }
 .live-updated {
   color: var(--text);
-  font: 12px/1.6 var(--mono);
-}
-/* Beside the kicker when both fit; on a phone the as-of drops below it and
-   starts at the same edge, one line of words with its glyph in front. */
-.live-control-heading {
-  flex-wrap: wrap;
-  row-gap: 4px;
-}
-.live-connection .live-asof {
   font-size: 12px;
 }
-.live-pagination > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* The state of the listed rates, said once above the ladder that plots
-   them and the ledger: rates whose later source check did not confirm them
-   (each such row keeps its own label too), rates that are only old (no row
-   label), and a lost service's "as of". */
+/* The state of the listed rates, said once above the ladder that plots them
+   and the ledger. */
 .live-rate-status {
   display: grid;
   gap: 6px;
   margin: 0 0 22px;
   padding: 10px 0;
-  border-block: 1px solid var(--line);
+  border-block: 1px solid var(--rule-lo);
 }
 .live-stale-line,
 .live-check-line {
@@ -1418,69 +965,19 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.live-stale-line > span,
-.live-check-line > span {
+:is(.live-stale-line, .live-check-line) > span {
   display: inline-flex;
   align-items: flex-start;
   gap: 7px;
 }
-.live-stale-line > span > svg,
-.live-check-line > span > svg {
+:is(.live-stale-line, .live-check-line) > span > svg {
   margin-top: 4px;
 }
-.live-check-line svg {
-  flex: none;
-  color: var(--muted);
-}
 
-/* A configuration without a rate: one line of words (and, for a harness,
-   a link to the identity whose rates it uses), no unit line, no digits. */
-.live-price-gap {
-  grid-column: 1 / -1;
-  color: var(--text);
-  font-size: 15px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.live-price-gap .mc-link,
-.live-price-proof .live-reflink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  vertical-align: middle;
-  text-decoration: underline;
-  text-decoration-color: var(--line-mark);
-  text-underline-offset: 3px;
-}
-.live-price-gap .mc-link:hover,
-.live-price-proof .live-reflink:hover {
-  text-decoration-color: currentColor;
-}
-/* A hovered card link stays neutral here (the link's own sheet warms it). */
-.live-workspace .mc-link-text:hover .mc-link-name {
-  text-decoration-color: currentColor;
-}
-
-/* ---- Figures ---------------------------------------------------------------- */
-.live-figures {
-  margin: 18px 0 30px;
-}
-.live-figures .live-metrics {
-  margin: 0;
-}
-.live-figures-note {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 10px 0 0;
-  color: var(--text);
-  font: 12px/1.5 var(--mono);
-}
-
-/* ---- Source health ---------------------------------------------------------
-   Every registered source in one current state, on a count head (B8) whose
-   last tick contains the total. The head is printed above the strip and its
-   extension lines end in the gap, so they cross only ground. */
+/* ---- Source health --------------------------------------------------------------
+   Every registered source in one state, on a count head whose last tick
+   contains the total; the head's extension lines end in the gap above the
+   strip, so they cross only ground. */
 .source-health {
   margin-top: 22px;
   --ev-ext-reach: 7px;
@@ -1494,15 +991,13 @@
 }
 .source-health-heading h2 {
   margin: 0;
-  color: var(--text-strong);
-  font: 600 15px/1.35 var(--sans);
-  letter-spacing: -0.01em;
+  color: var(--ember-text);
+  font: 400 12px/1.35 var(--font-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
 }
 .source-health-heading p {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
+  margin: 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
@@ -1516,12 +1011,11 @@
   margin-top: 10px;
 }
 /* Neutral inks alternate 70% / 50% text; "checking now" is hatched; a
-   failure keeps the 70% fill inside a negative outline. */
+   failure keeps the 70% fill inside a strong outline. */
 .source-health [data-status] {
   --health-ink: color-mix(in srgb, var(--text) 70%, transparent);
 }
-.source-health [data-status="pending"],
-.source-health [data-status="changed"] {
+.source-health :is([data-status="pending"], [data-status="changed"]) {
   --health-ink: color-mix(in srgb, var(--text) 50%, transparent);
 }
 .source-health-segment {
@@ -1529,6 +1023,7 @@
   flex: none;
   width: calc(var(--share) * 100%);
   color: var(--health-ink);
+  transition: width var(--motion-continuity) var(--ease-standard);
 }
 .source-health-segment::before,
 .source-health-swatch::before {
@@ -1537,17 +1032,18 @@
   inset: 0;
   background: currentColor;
 }
-/* One pixel of ground between neighbours, inside a segment's own length,
-   so every segment keeps its exact share of the lane. SourceHealth takes
-   it from the larger of two neighbours (data-gap), so a state of one or two
-   sources keeps all of its pixel or so; a failure's outline needs none. */
+/* One pixel of ground between neighbours, taken from the larger of the two
+   (data-gap), so a state of one or two sources keeps its whole length. */
 .source-health-segment[data-gap~="end"]::before {
   right: 1px;
 }
 .source-health-segment[data-gap~="start"]::before {
   left: 1px;
 }
-.source-health-segment[data-status="checking"],
+:is(
+  .source-health-segment,
+  .source-health-legend .source-health-swatch
+)[data-status="checking"],
 .source-health-legend [data-status="checking"] .source-health-swatch {
   box-shadow: inset 0 0 0 1px currentColor;
 }
@@ -1561,7 +1057,7 @@
 }
 .source-health-segment[data-status="error"],
 .source-health-legend [data-status="error"] .source-health-swatch {
-  border: 1.5px solid var(--negative);
+  border: 1.5px solid var(--text-strong);
 }
 .source-health-legend {
   display: flex;
@@ -1580,7 +1076,7 @@
   gap: 8px;
 }
 .source-health-legend strong {
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .source-health-swatch {
@@ -1595,26 +1091,34 @@
   align-items: center;
   gap: 6px;
   color: var(--text);
-  font: 12px/1.5 var(--mono);
+  font-size: 12px;
+}
+/* The strip grows from zero once, with its block's arrival (the shared grow
+   verb, keyed on the block's first reveal). */
+.reveal-in:not([data-grown]) .source-health-strip {
+  transform-origin: 0 50%;
+  animation: mo-grow-x var(--motion-continuity) var(--ease-standard) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
 }
 
-/* ---- Rate ladder -------------------------------------------------------------
-   One ladder per currency. The log head (B1 grammar) is printed above the
-   ladder's top rule and its extension lines cross that rule into the first
-   row's ground; each track repeats the head's verticals as its background,
-   so marks read against the same ticks all the way down. Rows share one
-   grid (subgrid), so every track has the head's exact width. */
+/* ---- Rate ladder ------------------------------------------------------------------
+   One ladder per currency on its own log scale. The head (B1 grammar) is
+   printed above the ladder's top rule; each track repeats the head's
+   verticals as its background, and rows share one grid (subgrid), so every
+   track has the head's exact width. */
 .rate-ladder {
   margin: 4px 0 30px;
 }
 .rate-ladder-heading h3 {
-  color: var(--text-strong);
-  font: 600 17px/1.3 var(--sans);
-  letter-spacing: -0.015em;
+  margin: 0;
+  color: var(--ember-text);
+  font: 400 12px/1.3 var(--font-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
 }
 .rate-ladder-heading p {
   max-width: 78ch;
-  margin-top: 6px;
+  margin: 6px 0 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.55;
@@ -1631,7 +1135,8 @@
   height: 9px;
   background: var(--text);
 }
-.rate-ladder-key[data-mark="input"] i {
+.rate-ladder-key[data-mark="input"] i,
+.rate-ladder-mark[data-mark="input"]::before {
   border-radius: 50%;
 }
 .rate-ladder-currency {
@@ -1657,21 +1162,15 @@
 }
 .rate-ladder-code {
   color: var(--text-strong);
-  font: 600 13px/1.2 var(--mono);
+  font-size: 13px;
+  font-weight: 700;
 }
-/* The date of the ladder's figures, in the rows' own words. */
 .rate-ladder-verified {
   color: var(--text);
 }
-/* The head stays under the top bar while its ladder's rows scroll past,
-   on the page's own ground, so a mark thirty rows down still reads against
-   labelled ticks. At rest its foot sits on the ladder's top rule and its
-   1px shadow lands exactly on that rule; stuck, the same shadow is the
-   plate's edge over the rows sliding under it, and the ground widens to
-   the ladder's full width (RateLadder measures how far), so rows pass
-   under it whole. Its extension lines end at that edge, where the tracks'
-   hairlines take over, so nothing of the head reaches past the plate onto
-   a row's marks. */
+/* The head stays under the top bar on the page's own ground while its rows
+   scroll past; stuck, its ground widens to the ladder (RateLadder measures
+   how far), so a row slides under it whole. */
 .rate-ladder-headrow {
   grid-column: lane;
   grid-row: 1;
@@ -1680,10 +1179,9 @@
   position: sticky;
   top: var(--topbar-h, 62px);
   z-index: 2;
-  padding-top: 8px;
-  padding-bottom: 6px;
+  padding: 8px 0 6px;
   background: var(--bg);
-  box-shadow: 0 1px 0 var(--line-strong);
+  box-shadow: 0 1px 0 var(--rule-hi);
 }
 .rate-ladder-headrow[data-stuck]::before {
   content: "";
@@ -1693,17 +1191,21 @@
   left: calc(-1 * var(--plate-start, 0px));
   right: calc(-1 * var(--plate-end, 0px));
   background: var(--bg);
-  box-shadow: 0 1px 0 var(--line-strong);
+  box-shadow: 0 1px 0 var(--rule-hi);
 }
 .rate-ladder-head {
   --ev-ext-reach: 6px;
 }
+/* The evidence kit sets its dimension heads at weight 500 in --mono, which
+   this view's mono alias makes IBM Plex Mono: it ships 400 and 700 only,
+   so 500 would be synthesised. The heads here (the rate ladder's and the
+   source-state strip's) take the face's regular weight. */
+.live-workspace .ev-head {
+  font-weight: 400;
+}
 .rate-ladder-head .ev-head-words {
   text-align: start;
 }
-/* The ladder's top rule is the frame the extension lines cross; the head
-   draws no second rule of its own. Its scale is inset like every track, so
-   a mark at either end of the scale is never cut by the lane's edge. */
 .rate-ladder-head .ev-head-scale {
   margin-inline: var(--rate-ladder-inset);
   border-bottom: 0;
@@ -1715,7 +1217,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--line-strong);
+  border-top: 1px solid var(--rule-hi);
 }
 .rate-ladder-row {
   grid-column: 1 / -1;
@@ -1723,7 +1225,7 @@
   grid-template-columns: subgrid;
   align-items: center;
   min-height: 30px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule-lo);
 }
 .rate-ladder-name {
   grid-column: name;
@@ -1780,13 +1282,11 @@
   inset: 0;
   background: currentColor;
 }
-.rate-ladder-mark[data-mark="input"]::before {
-  border-radius: 50%;
-}
 .rate-ladder-value {
   grid-column: value;
   color: var(--text);
-  font: 13px/1.4 var(--mono);
+  font-size: 13px;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1800,27 +1300,25 @@
   align-items: center;
   min-height: 24px;
   padding: 0 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border: 1px solid var(--rule-hi);
   color: var(--muted);
-  font: 12px/1 var(--mono);
+  font-size: 12px;
+  line-height: 1;
   text-decoration: none;
   white-space: nowrap;
 }
 .rate-ladder-tiers:hover {
-  border-color: var(--line-mark);
+  border-color: var(--bracket-hot);
   color: var(--text);
 }
-/* A rate of zero prints as recorded; a log scale has no place for it, and
-   the row says so instead of leaving its mark silently out. */
+/* A rate of zero prints as recorded; a log scale has no place for it. */
 .rate-ladder-zero {
   display: block;
   color: var(--muted);
-  font: 12px/1.4 var(--sans);
+  font-size: 12px;
+  line-height: 1.4;
   white-space: normal;
 }
-/* The ladder's first link: past its card links and tier chips to the
-   ledger's own search. */
 .rate-ladder-skip {
   display: inline-flex;
   align-items: center;
@@ -1835,11 +1333,79 @@
 .rate-ladder-skip:hover {
   text-decoration-color: currentColor;
 }
+
+/* ---- Motion -----------------------------------------------------------------------
+   Driven by real request and service state only; readability.css removes
+   every animation and transition under either reduced-motion source, and
+   the words carry the same states without them. */
+
+/* A row whose fetch result or price changed is acknowledged once, by id: a
+   tint in the result's tone that settles away; the words change at once. */
+.live-row-ack {
+  --row-ack: var(--line-mark);
+  --row-ack-tint: var(--line-mark);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--row-ack-tint) 13%, transparent);
+  box-shadow: inset 3px 0 0 var(--row-ack);
+}
+.live-row-ack[data-fresh] {
+  animation: live-row-ack 1100ms var(--ease-standard);
+}
+.live-row-ack[data-tone="changed"] {
+  --row-ack: var(--text);
+}
+.live-row-ack[data-tone="error"] {
+  --row-ack: var(--text-strong);
+  --row-ack-tint: var(--text-strong);
+}
+/* Reduced motion keeps a still 3px rule in its tone instead of the tint,
+   beside the words "Updated hh:mm:ss". */
+@media (prefers-reduced-motion: reduce) {
+  .live-workspace .live-row-ack {
+    opacity: 1;
+    background: none;
+  }
+}
+:root.motion-reduced .live-workspace .live-row-ack {
+  opacity: 1;
+  background: none;
+}
+@keyframes live-row-ack {
+  from,
+  25% {
+    opacity: 1;
+  }
+}
+/* Disclosures open from their own seam. */
+.live-source-detail,
+.live-workspace details[open] > :not(summary) {
+  animation: live-disclose var(--motion-disclose) var(--ease-enter) backwards;
+}
+@keyframes live-disclose {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+/* ---- Narrower ------------------------------------------------------------------------ */
+@media (max-width: 1250px) {
+  .live-control-inputs {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .live-price-row,
+  .live-price-row:has(.live-price-proof > details[open]) {
+    grid-template-columns: minmax(150px, 0.8fr) minmax(220px, 1.2fr);
+    grid-template-areas: "identity rates" "tier tier" "proof proof" "link link";
+  }
+}
 @media (max-width: 1000px) {
-  /* Phones and narrow tablets: name, values and tiers on one line, the
-     track full width below them; the head spans the full width above the
-     first track. Beside a name column the lane would be under 300px at
-     768px wide, too short for three decades of labelled ticks. */
+  /* Name, values and tiers on one line, the track full width below them:
+     beside a name column the lane would be too short for its ticks. */
   .rate-ladder-currency {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1875,17 +1441,98 @@
     grid-row: 2;
   }
 }
-
-/* The health strip is one count bar split into its states: it grows from
-   zero once, with its block's arrival (the shared grow verb, keyed on the
-   block's first reveal), and when the partition changes during a fetch each
-   segment glides to its new share on the standard ease. The resting style
-   is the final length; the reduced-motion kill rules remove both. */
-.reveal-in:not([data-grown]) .source-health-strip {
-  transform-origin: 0 50%;
-  animation: mo-grow-x var(--motion-continuity) var(--ease-standard) backwards;
-  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+@media (max-width: 800px) {
+  .live-intro {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .live-price-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .live-price-filters .live-search {
+    grid-column: 1 / -1;
+  }
+  .live-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .live-metrics > div {
+    padding: 13px 12px;
+    border-bottom: 1px solid var(--rule-lo);
+  }
+  .live-metrics > div:nth-child(2n) {
+    border-right: 0;
+  }
 }
-.source-health-segment {
-  transition: width var(--motion-continuity) var(--ease-standard);
+@media (max-width: 700px) {
+  .live-workspace :is(input, select) {
+    font-size: 16px;
+  }
+  .live-control-room {
+    padding: 17px 15px;
+  }
+  .live-control-inputs {
+    gap: 15px 10px;
+  }
+  .live-control-inputs > :is(label, button) {
+    grid-column: 1 / -1;
+  }
+  .live-section-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 17px;
+  }
+  .live-ledger-filters {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .live-price-row,
+  .live-price-row:has(.live-price-proof > details[open]) {
+    grid-template-columns: 1fr;
+    grid-template-areas: "identity" "rates" "tier" "proof" "link";
+    row-gap: 15px;
+    padding: 20px 14px;
+  }
+  .live-price-proof > details[open] {
+    padding: 15px 13px;
+  }
+  .live-source-row {
+    padding: 17px 12px;
+  }
+  .live-source-main {
+    grid-template-columns: minmax(0, 1fr) 95px;
+    gap: 10px;
+  }
+  .live-source-kind {
+    grid-column: 1;
+  }
+  .live-source-main > div {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .live-source-main > .live-state {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .live-source-meta {
+    padding-left: 0;
+    gap: 10px 20px;
+  }
+  .live-source-meta > span {
+    flex-basis: 100%;
+  }
+  .live-source-detail {
+    padding: 16px;
+  }
+  .live-pagination {
+    flex-direction: column;
+  }
+}
+@media (max-width: 374px) {
+  .live-price-filters {
+    grid-template-columns: 1fr;
+  }
+  .live-connection {
+    padding-inline: 14px;
+  }
 }

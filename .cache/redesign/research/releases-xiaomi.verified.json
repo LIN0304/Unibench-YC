@@ -1,0 +1,2694 @@
+{
+ "topic": "releases-xiaomi: Xiaomi model release history since 2023-01-01 (MiLM, MiMo-7B, MiMo-VL, MiMo-Audio, MiMo-Embodied, MiDashengLM, MiMo-V2-Flash/Pro/Omni/TTS, MiMo-V2.5 incl. TTS/ASR/UltraSpeed, MiMo-X previews, MiMo-V2.6) with dated events, API ids and papers, plus Xiaomi's published API deprecation/retirement dates; checks the 1 Xiaomi row of data/history/releases.json, the 2 Xiaomi ledger entries (mimo-v2-5, mimo-v2-5-pro) and the Xiaomi gap note in data/history/coverage.json",
+ "claims": [
+  {
+   "subject": "MiMo-V2.5-Pro (on Alibaba Qwen AI platform)",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "release",
+   "kind": "other",
+   "value": "2026-05-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "apiIds": [
+    "MiMo-V2.5-Pro"
+   ],
+   "sources": [
+    {
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年5月19日 MiMo-V2.5-Pro 小米直供的 MiMo-V2.5-Pro 推理模型，在通用智能体能力、复杂软件工程以及长程任务等方面提升显著。",
+     "read": "git",
+     "title": "Qwen AI platform model changelog (Alibaba), repo capture data/frontier/raw/2026-09-20/qwen-model-changelog.html",
+     "kind": "primary for the platform's own listing (Alibaba page captured in this repo); third-party for Xiaomi"
+    },
+    {
+     "url": "https://platform.qianwenai.com/docs/changelog/models",
+     "quote": "2026年5月15日 正式上线 千问AI平台正式上线。",
+     "read": "git",
+     "title": "Qwen AI platform model changelog (Alibaba), same capture",
+     "kind": "primary for the platform's own listing"
+    }
+   ],
+   "note": "Correction of kind and platform, not of the date. Alibaba's Qwen AI platform listed a Xiaomi-supplied MiMo-V2.5-Pro on 2026-05-19 (the platform itself opened 2026-05-15). It is third-party availability: the row's platform 'first-party-api', kind 'api-availability' and useAsRelease true should become a third-party listing that never places the model (the ledger already shows it as kind 'other'). Xiaomi's own dates for this model are separate claims: API public beta 2026-04-23 (disputed with 2026-04-22), open weights 2026-04-27, retirement 2026-10-21.",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#7",
+   "verified": true,
+   "verifier_note": "Re-read the repo capture data/frontier/raw/2026-09-20/qwen-model-changelog.html: sha256 dabf041b... equals its .meta.json (retrievedAt 2026-09-19T23:05Z, finalUrl platform.qianwenai.com/docs/changelog/models); both quoted lines are in the extracted text. The existing row releases-nvidia-tencent-xiaomi-tml#7 does carry kind api-availability, platform first-party-api and useAsRelease true, and the ledger event for mimo-v2-5-pro is kind 'other' (unverified), so the correction stands. 'read: git' is right (file in this repo)."
+  },
+  {
+   "subject": "MiLM-6B",
+   "provider": "Xiaomi",
+   "family": "MiLM",
+   "field": "release",
+   "kind": "announcement",
+   "value": "2023-08-11",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/haonan-li/CMMLU/commit/ba602414fd",
+     "quote": "ba602414fd 2023-08-11T10:27:18+08:00 | MiLM-6B result (#15)",
+     "read": "git",
+     "title": "CMMLU leaderboard repo: commit adding MiLM-6B",
+     "kind": "Xiaomi's own results PR merged into the CMMLU leaderboard repo (git): squash-merge via GitHub; PR author xiaohuaishu, body 'add xiaomi result', co-author with a xiaomi.com address"
+    },
+    {
+     "url": "https://github.com/haonan-li/CMMLU/blob/d6e7b716d8/README.md",
+     "quote": "[MiLM-6B](https://github.com/XiaoMi/MiLM-6B/) ... 57.17",
+     "read": "git",
+     "title": "CMMLU leaderboard README (five-shot table)",
+     "kind": "CMMLU leaderboard README (git); the MiLM rows came from Xiaomi's own PRs #15 and #17"
+    },
+    {
+     "url": "https://github.com/XiaoMi/MiLM-6B/blob/c8754e79fd/README.md",
+     "quote": "MiLM-6B 是由小米开发的一个大规模预训练语言模型，参数规模为64亿。在 C-Eval 和 CMMLU 上均取得同尺寸最好的效果。 ... 模型相关信息持续更新中...",
+     "read": "git",
+     "title": "XiaoMi/MiLM-6B README (commits 2023-08-02 to 2023-08-09)",
+     "kind": "primary: Xiaomi GitHub (XiaoMi org)"
+    },
+    {
+     "url": "https://www.tmtpost.com/6656953.html",
+     "quote": "Xiaomi's model appeared on the GitHub and the C-Eval and CMMLU leaderboards around August 11, 2023, ahead of Lei Jun's August 14 event (tmtpost, index 9-1).",
+     "read": "search-summary",
+     "title": "WebSearch summary citing TMTPost",
+     "kind": "lead only: WebSearch result summary (page not opened)"
+    }
+   ],
+   "note": "Results-only announcement: the README gives C-Eval and CMMLU scores for MiLM-6B (6.4B) and MiLM-1.3B and says model information will follow; no weights or API id were published (none found). The repo's commits run 2023-08-02 to 2023-08-09, but when it became public is not recorded; the first dated public trace read is the CMMLU leaderboard merge of 2023-08-11 10:27 +08:00 (MiLM-1.3B followed the same day, #17). Press (search only) agrees on about 11 Aug 2023, before Lei Jun's 14 Aug 2023 speech.",
+   "verified": true,
+   "verifier_note": "Own clones: CMMLU ba602414fd has author date 2023-08-11T10:27:18+08:00 and committer GitHub (the merge time); MiLM-1.3B followed in 73dac51 (#17) at 16:41 +08:00 the same day; XiaoMi/MiLM-6B c8754e79fd README text found. Correction to the source kinds: the CMMLU entry is not an independent observation; the PR was Xiaomi's own submission (author xiaohuaishu, the handle that wrote the MiLM-6B repo commits with a xiaomi.com address; the merge is co-authored by that address), merged by the CMMLU maintainers. The MiLM-6B repo's commits run 2023-08-02..2023-08-09 (PR #2 merged on GitHub 2023-08-09 21:10 +08:00); when it became public is not recorded. My WebSearch (lead only, pages not opened): one report has the model listed on C-Eval/CMMLU on 11 Aug 2023 (TMTPost), another says it ranked first 'as of 10 Aug 2023'; Lei Jun's speech followed on 14 Aug 2023. So 2023-08-11 is the first dated public trace read, possibly one day late; single-source stands."
+  },
+  {
+   "subject": "MiLM2",
+   "provider": "Xiaomi",
+   "family": "MiLM",
+   "field": "release",
+   "kind": "announcement",
+   "value": "2024-11-12",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://www.ithome.com/0/810/050.htm",
+     "quote": "A Chinese IT news report from 12 November 2024 announced it as the second generation of Xiaomi's large model.",
+     "read": "search-summary",
+     "title": "WebSearch summary citing IT之家 (ithome.com)",
+     "kind": "lead only: WebSearch result summary (page not opened)"
+    },
+    {
+     "url": "https://tech.ifeng.com/c/8eSHIFTHysE",
+     "quote": "小米于2024年11月12日宣布大模型从第一代升级到第二代MiLM2。",
+     "read": "search-summary",
+     "title": "WebSearch summary (verifier's own search) citing IT之家 and 凤凰网科技 (tech.ifeng.com)",
+     "kind": "lead only: WebSearch result summary (page not opened; tech.ifeng.com refused by WebFetch, ENOTFOUND)"
+    },
+    {
+     "url": "https://github.com/0xenzyme/llm-history/blob/97bc267f864515436a8067cff652a77371995a40/%E4%B8%AD%E5%9B%BD/%E5%B0%8F%E7%B1%B3/xiaomi.md",
+     "quote": "| MiLM2 | 2024-11 | 0.3B–30B，最长 200K 上下文 |",
+     "read": "git",
+     "title": "0xenzyme/llm-history 中国/小米/xiaomi.md (compiled 2026-10-01; cites Baidu Baike, Xiaomi MiMo platform logs and press)",
+     "kind": "secondary: aggregator (git), month only"
+    }
+   ],
+   "note": "Lead only. No Xiaomi page, repository, model card or paper for MiLM2 was readable (none found); the same summary gives sizes from 0.3B to 30B and says no official spec sheet was found. No weights or public API id found. Needs a primary check before it is shown.",
+   "verified": false,
+   "verifier_note": "Could not be re-read from a page: www.ithome.com and tech.ifeng.com are refused in this session. My own WebSearch returned the same IT之家 item plus an ifeng item and summarised the day as 2024-11-12; a git-read aggregator (0xenzyme/llm-history) gives only '2024-11'. No Xiaomi page, repo, model card or paper for MiLM2 was found (GitHub code search for 'MiLM2' Xiaomi: only third-party lists). The day rests on search summaries alone, so single-source is the ceiling and verified=false."
+  },
+  {
+   "subject": "MiMo-7B (Base, SFT, RL-Zero, RL)",
+   "provider": "Xiaomi",
+   "family": "MiMo-7B",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-04-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo/commit/13f6091d65",
+     "quote": "13f6091d65 2025-04-30T08:24:06+08:00 | init Xiaomi MiMo",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo first commit",
+     "kind": "primary: Xiaomi MiMo GitHub release commit"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo/blob/13f6091d65/README.md",
+     "quote": "We open-source MiMo-7B series, including checkpoints of the base model, SFT model, RL model trained from base model, and RL model trained from the SFT model.",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo README at the first commit",
+     "kind": "primary: Xiaomi MiMo GitHub README"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo/commit/070b8b48db",
+     "quote": "070b8b48db 2025-04-29T23:18:53-07:00 | Fix formatting errors in README",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo: first outside contributor's commit",
+     "kind": "primary: repo history (shows the repo was public by 2025-04-30 06:18 UTC)"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-7B-RL",
+     "quote": "XiaomiMiMo/MiMo-7B-RL ... Created: 29 Apr, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-7B-RL (Base, SFT and RL-Zero repos also created 29 Apr 2025)",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    }
+   ],
+   "note": "Four checkpoints: MiMo-7B-Base, MiMo-7B-SFT, MiMo-7B-RL-Zero and MiMo-7B-RL. The release commit is 2025-04-30 08:24 Beijing (00:24 UTC) and an outside contributor's README fix is dated 2025-04-30 06:18 UTC, so the weights and README were public on 30 April; the HF repos were created on 29 April (UTC). A technical-report PDF was in the first commit; the arXiv paper is the next claim. No API id (none found).",
+   "verified": true,
+   "verifier_note": "Own clone of XiaomiMiMo/MiMo: 13f6091d65 'init Xiaomi MiMo' 2025-04-30T08:24:06+08:00 (adds MiMo-7B-Technical-Report.pdf) and the README sentence are there; 070b8b48db by Ian Zhang (gmail.com address, committed through GitHub) at 2025-04-29T23:18:53-07:00 = 2025-04-30 06:18 UTC, an outside edit, so the repo was public that morning. HF connector (hub_repo_search author XiaomiMiMo, sorted by creation): MiMo-7B-Base, -SFT, -RL-Zero and -RL all 'Created: 29 Apr, 2025'. Confirmed."
+  },
+  {
+   "subject": "MiMo-7B technical report (arXiv 2505.07608)",
+   "provider": "Xiaomi",
+   "family": "MiMo-7B",
+   "field": "release",
+   "kind": "paper",
+   "value": "2025-05-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2505.07608",
+     "quote": "\"name\":\"2505.07608\" ... \"title\":\"MiMo: Unlocking the Reasoning Potential of Language Model -- From ... \"published_at\":\"2025-05-12T14:30:11.000Z\"",
+     "read": "connector",
+     "title": "Hugging Face paper record 2505.07608",
+     "kind": "primary: paper record (Hugging Face papers via connector; arXiv v1 time)"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo/commit/a5fa2f883b",
+     "quote": "a5fa2f883b 2025-05-13T12:17:01+08:00 | update README.md use arXiv link for report",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo commit switching the README to the arXiv link",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    }
+   ],
+   "note": "arXiv v1 per the paper record. The report first appeared as a PDF in the GitHub release commit of 2025-04-30.",
+   "verified": true,
+   "verifier_note": "HF connector, hf_fs stat hf://papers/2505.07608: published_at 2025-05-12T14:30:11.000Z (daily-papers date 2025-05-13); paper.md title 'MiMo: Unlocking the Reasoning Potential of Language Model – From Pretraining to Posttraining'. a5fa2f883b found in my clone (2025-05-13T12:17:01+08:00)."
+  },
+  {
+   "subject": "MiMo-7B-RL-0530",
+   "provider": "Xiaomi",
+   "family": "MiMo-7B",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-05-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo/commit/6416c1715d",
+     "quote": "6416c1715d 2025-05-30T09:43:12+08:00 | add MiMo-7B-RL-0530",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo commit",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo/blob/6416c1715d/README.md",
+     "quote": "[2025.05.30] During the RL training, by continuously expanding the training window size (from 32K to 48K), the performance of MiMo-7B-RL-0530 on AIME24 can be continuously improved",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo README 'Updates' line as first written",
+     "kind": "primary: Xiaomi MiMo GitHub README"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-7B-RL-0530",
+     "quote": "XiaomiMiMo/MiMo-7B-RL-0530 ... Created: 30 May, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-7B-RL-0530",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    }
+   ],
+   "note": "An updated RL checkpoint of MiMo-7B (U-DATA may treat it as a version of MiMo-7B-RL rather than a new model). No API id.",
+   "verified": true,
+   "verifier_note": "6416c1715d 'add MiMo-7B-RL-0530' 2025-05-30T09:43:12+08:00 and the README '[2025.05.30]' line found in my clone; HF connector: XiaomiMiMo/MiMo-7B-RL-0530 'Created: 30 May, 2025'."
+  },
+  {
+   "subject": "MiMo-VL-7B (SFT, RL)",
+   "provider": "Xiaomi",
+   "family": "MiMo-VL",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-05-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-VL/commit/7280a2d029",
+     "quote": "7280a2d029 2025-05-30T09:30:03+08:00 | init MiMo-VL-7B",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-VL first commit",
+     "kind": "primary: Xiaomi MiMo GitHub release commit"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-VL/blob/7280a2d029/README.md",
+     "quote": "We open-source MiMo-VL-7B series, including checkpoints of the SFT and RL model.",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-VL README at the first commit",
+     "kind": "primary: Xiaomi MiMo GitHub README"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-VL-7B-RL",
+     "quote": "XiaomiMiMo/MiMo-VL-7B-RL ... Created: 30 May, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-VL-7B-RL (MiMo-VL-7B-SFT also created 30 May 2025)",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    }
+   ],
+   "note": "Release commit 2025-05-30 09:30 Beijing (01:30 UTC); HF repos created the same day. The first commit also held the technical-report PDF. GGUF builds of both checkpoints were created on HF on 2025-06-08 (not separate models). No API id.",
+   "verified": true,
+   "verifier_note": "7280a2d029 'init MiMo-VL-7B' 2025-05-30T09:30:03+08:00 (adds MiMo-VL-Technical-Report.pdf; the PDF was replaced in 8ef0d2e on 2025-06-04) and the README sentence found; HF connector: MiMo-VL-7B-RL and -SFT 'Created: 30 May, 2025'; XiaomiMiMo's own GGUF repos 'Created: 8 Jun, 2025'."
+  },
+  {
+   "subject": "MiMo-VL technical report (arXiv 2506.03569)",
+   "provider": "Xiaomi",
+   "family": "MiMo-VL",
+   "field": "release",
+   "kind": "paper",
+   "value": "2025-06-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2506.03569",
+     "quote": "\"name\":\"2506.03569\" ... \"title\":\"MiMo-VL Technical Report\" ... \"published_at\":\"2025-06-04T04:32:54.000Z\"",
+     "read": "connector",
+     "title": "Hugging Face paper record 2506.03569",
+     "kind": "primary: paper record (Hugging Face papers via connector; arXiv v1 time)"
+    }
+   ],
+   "note": "arXiv v1 per the paper record; a PDF report was in the GitHub release commit of 2025-05-30 and was updated on 2025-06-04.",
+   "verified": true,
+   "verifier_note": "hf_fs stat hf://papers/2506.03569: published_at 2025-06-04T04:32:54.000Z; paper.md title 'MiMo-VL Technical Report'."
+  },
+  {
+   "subject": "MiMo-VL-7B-2508 (RL-2508, SFT-2508)",
+   "provider": "Xiaomi",
+   "family": "MiMo-VL",
+   "field": "release",
+   "kind": "announcement",
+   "value": "2025-08-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-VL/commit/c796336300",
+     "quote": "c796336300 2025-08-08T20:12:21+08:00 | Update MiMo-VL 2508 updates",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-VL commit",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-VL/blob/c796336300/README.md",
+     "quote": "Both versions of the MiMo-VL-7B-2508 model are now open-sourced on Hugging Face:",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-VL README '2508 Updates' section as first written",
+     "kind": "primary: Xiaomi MiMo GitHub README"
+    }
+   ],
+   "note": "Xiaomi's README announced the 2508 checkpoints at 2025-08-08 20:12 Beijing. The HF repos were created a day earlier (next claim). A new version of MiMo-VL-7B (U-DATA may treat it as a version rather than a new model). No API id.",
+   "verified": true,
+   "verifier_note": "c796336300 'Update MiMo-VL 2508 updates' 2025-08-08T20:12:21+08:00 by Lei Li (xiaomi.com commit address) (committed through GitHub) and the README sentence found in my clone. Confirmed (maker's README)."
+  },
+  {
+   "subject": "MiMo-VL-7B-2508 (RL-2508, SFT-2508)",
+   "provider": "Xiaomi",
+   "family": "MiMo-VL",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-08-07",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-VL-7B-RL-2508",
+     "quote": "XiaomiMiMo/MiMo-VL-7B-RL-2508 ... Created: 7 Aug, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-VL-7B-RL-2508 (SFT-2508 also created 7 Aug 2025)",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    },
+    {
+     "url": "https://www.datalearner.com/ai-models/pretrained-models/mimo-vl-7b",
+     "quote": "DataLearner lists it as open-sourced on 2025-05-30, and the 2508 update was published on 2025 年 8 月 7 日 (August 7, 2025).",
+     "read": "search-summary",
+     "title": "WebSearch summary citing DataLearner",
+     "kind": "lead only: WebSearch result summary (page not opened)"
+    }
+   ],
+   "note": "Rests on HF repo creation (UTC) plus a search summary; whether the repos were public on 7 August is not shown. Kept apart from the confirmed announcement of 2025-08-08 so the ledger can place the model on the confirmed day.",
+   "verified": true,
+   "verifier_note": "HF connector: MiMo-VL-7B-RL-2508 and -SFT-2508 'Created: 7 Aug, 2025' (repo creation, not publication); the DataLearner page cannot be opened here. Single-source is right; the confirmed event for this version is the 2025-08-08 README announcement."
+  },
+  {
+   "subject": "MiMo-VL-Miloco-7B",
+   "provider": "Xiaomi",
+   "family": "MiMo-VL",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-11-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/XiaoMi/xiaomi-mimo-vl-miloco/blob/9556c18755/README.md",
+     "quote": "* 2025.11.14: We have released the [**MiMo-VL-Miloco-7B**](https://huggingface.co/xiaomi-open-source/Xiaomi-MiMo-VL-Miloco-7B) and [**MiMo-VL-Miloco-7B-GGUF**]",
+     "read": "git",
+     "title": "XiaoMi/xiaomi-mimo-vl-miloco README news",
+     "kind": "primary: Xiaomi GitHub (XiaoMi org) README"
+    },
+    {
+     "url": "https://github.com/XiaoMi/xiaomi-mimo-vl-miloco/commit/696a31587d",
+     "quote": "696a31587d 2025-11-14T13:28:26+08:00 | Add new files",
+     "read": "git",
+     "title": "XiaoMi/xiaomi-mimo-vl-miloco commit",
+     "kind": "primary: Xiaomi GitHub"
+    },
+    {
+     "url": "https://huggingface.co/xiaomi-open-source/Xiaomi-MiMo-VL-Miloco-7B",
+     "quote": "xiaomi-open-source/Xiaomi-MiMo-VL-Miloco-7B ... Created: 13 Nov, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo xiaomi-open-source/Xiaomi-MiMo-VL-Miloco-7B",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    },
+    {
+     "url": "https://huggingface.co/mradermacher/Xiaomi-MiMo-VL-Miloco-7B-GGUF",
+     "quote": "mradermacher/Xiaomi-MiMo-VL-Miloco-7B-GGUF ... Created: 14 Nov, 2025",
+     "read": "connector",
+     "title": "Third-party GGUF build (Hugging Face, connector)",
+     "kind": "secondary: third-party quantization shows public weights that day"
+    },
+    {
+     "url": "https://github.com/XiaoMi/xiaomi-mimo-vl-miloco/commit/700d86f0c7",
+     "quote": "700d86f0c7 2025-11-11T22:08:32+08:00 | Add README and README_cn",
+     "read": "git",
+     "title": "XiaoMi/xiaomi-mimo-vl-miloco first commit, which already contains the '2025.11.14' news line",
+     "kind": "primary: repo history (shows the news line was written before its stated day)"
+    }
+   ],
+   "note": "Smart-home vision-language model for Xiaomi Miloco, built on MiMo-VL (XiaoMi GitHub org; HF org xiaomi-open-source). No API id.",
+   "verified": true,
+   "verifier_note": "README news line found at 9556c18755; git log -S shows it was first written in 700d86f on 2025-11-11 (three days before the day it states); 696a31587d 'Add new files' 2025-11-14T13:28:26+08:00 found. HF connector: xiaomi-open-source/Xiaomi-MiMo-VL-Miloco-7B and -7B-GGUF 'Created: 13 Nov, 2025'; third-party mradermacher GGUF and i1-GGUF 'Created: 14 Nov, 2025', so public weights by 14 Nov. Confirmed on the README's stated day."
+  },
+  {
+   "subject": "MiMo-VL-Miloco technical report (arXiv 2512.17436)",
+   "provider": "Xiaomi",
+   "family": "MiMo-VL",
+   "field": "release",
+   "kind": "paper",
+   "value": "2025-12-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2512.17436",
+     "quote": "\"name\":\"2512.17436\" ... \"title\":\"Xiaomi MiMo-VL-Miloco Technical Report\" ... \"published_at\":\"2025-12-19T10:43:37.000Z\"",
+     "read": "connector",
+     "title": "Hugging Face paper record 2512.17436",
+     "kind": "primary: paper record (Hugging Face papers via connector; arXiv v1 time)"
+    },
+    {
+     "url": "https://github.com/XiaoMi/xiaomi-mimo-vl-miloco/blob/9556c18755/README.md",
+     "quote": "* 2025.12.22: This is [**Technical Report**](https://arxiv.org/abs/2512.17436). Check it out!",
+     "read": "git",
+     "title": "XiaoMi/xiaomi-mimo-vl-miloco README news",
+     "kind": "primary: Xiaomi GitHub README"
+    }
+   ],
+   "note": "arXiv v1 is 2025-12-19; the README announced the report on 2025-12-22 (commit of that day). The paper event is the arXiv date.",
+   "verified": true,
+   "verifier_note": "hf_fs cat hf://papers/2512.17436/metadata.json: publishedAt 2025-12-19T10:43:37.000Z, title 'Xiaomi MiMo-VL-Miloco Technical Report'. The README's '2025.12.22' line was added in 452dc9c (2025-12-22T11:42:43Z)."
+  },
+  {
+   "subject": "MiDashengLM-7B (0804)",
+   "provider": "Xiaomi",
+   "family": "MiDashengLM",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-08-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/dasheng-lm/blob/2e3f2b067d/README.md",
+     "quote": "midashenglm-7b-0804-fp32](https://huggingface.co/mispeech/midashenglm-7b-0804-fp32) model, which represents our initial release from August 4, 2025.",
+     "read": "git",
+     "title": "xiaomi-research/dasheng-lm README",
+     "kind": "primary: Xiaomi research GitHub README (sentence written 2025-10-20)"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/dasheng-lm/commit/6a09afe7d9",
+     "quote": "6a09afe7d9 2025-08-04T14:33:30+08:00 | Merge pull request #1",
+     "read": "git",
+     "title": "xiaomi-research/dasheng-lm: merge of PR #1 (from the maintainer's own fork)",
+     "kind": "primary: repo history; PR #1 came from jimbozhang/jzhang, the maintainer's own fork (its commit 3013c5f is authored by Junbo Zhang (xiaomi.com commit address)), not an outside contribution"
+    },
+    {
+     "url": "https://huggingface.co/mispeech/midashenglm-7b-0804-fp32",
+     "quote": "mispeech/midashenglm-7b-0804-fp32 ... Created: 26 Jun, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo mispeech/midashenglm-7b-0804-fp32",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    }
+   ],
+   "note": "Xiaomi's audio-language model line (GitHub org xiaomi-research; HF org mispeech), separate from MiMo. The README states the initial release day; a pull request from the maintainer's own fork was merged that day (not proof of public visibility). The HF repo was created on 2025-06-26, long before release (creation is not publication). No API id.",
+   "verified": true,
+   "verifier_note": "README sentence found at 2e3f2b067d; it was written in 46fd84d on 2025-10-20 by Junbo Zhang. Correction to the second source: 6a09afe7d9 merges PR #1 from jimbozhang/jzhang, the maintainer's own fork, so it is not 'the first merged outside pull request' and does not show public visibility; the first PRs from other accounts (#3, #5, #6) were merged on 2025-08-05. Repo history starts with 'Initial commit' on 2025-07-29. HF connector: midashenglm-7b-0804-fp32 'Created: 26 Jun, 2025'. Confirmed on the README's own statement of the initial release day."
+  },
+  {
+   "subject": "MiDashengLM technical report (arXiv 2508.03983)",
+   "provider": "Xiaomi",
+   "family": "MiDashengLM",
+   "field": "release",
+   "kind": "paper",
+   "value": "2025-08-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2508.03983",
+     "quote": "\"name\":\"2508.03983\" ... \"title\":\"MiDashengLM: Efficient Audio Understanding with General Audio Captions\" ... \"published_at\":\"2025-08-06T00:30:19.000Z\"",
+     "read": "connector",
+     "title": "Hugging Face paper record 2508.03983",
+     "kind": "primary: paper record (Hugging Face papers via connector; arXiv v1 time)"
+    }
+   ],
+   "note": "arXiv v1 per the paper record.",
+   "verified": true,
+   "verifier_note": "hf_fs cat hf://papers/2508.03983/metadata.json: publishedAt 2025-08-06T00:30:19.000Z, title 'MiDashengLM: Efficient Audio Understanding with General Audio Captions'."
+  },
+  {
+   "subject": "MiDashengLM-7B-1021",
+   "provider": "Xiaomi",
+   "family": "MiDashengLM",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-10-21",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/dasheng-lm/blob/2e3f2b067d/README.md",
+     "quote": "**2025-10-21**: Model updated from 0804 (tech report version) to [1021](https://huggingface.co/collections/mispeech/midashenglm-7b-1021)",
+     "read": "git",
+     "title": "xiaomi-research/dasheng-lm README news",
+     "kind": "primary: Xiaomi research GitHub README"
+    },
+    {
+     "url": "https://huggingface.co/mispeech/midashenglm-7b-1021-fp32",
+     "quote": "mispeech/midashenglm-7b-1021-fp32 ... Created: 20 Oct, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo mispeech/midashenglm-7b-1021-fp32 (bf16 and fp8 repos created 17 Oct 2025)",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    }
+   ],
+   "note": "A new version of MiDashengLM-7B. The news line was committed on 2025-10-20 (876324b2ec), a day before the stated date.",
+   "verified": true,
+   "verifier_note": "News line found at 2e3f2b067d; git log -S: written in 876324b at 2025-10-20T16:50:58+08:00 (author and committer time), a day before the day it states. HF connector: midashenglm-7b-1021-fp32 and -w4a16-gptq 'Created: 20 Oct, 2025', -bf16 and -fp8 '17 Oct, 2025'. Confirmed on the README's statement; the early commit is a caveat."
+  },
+  {
+   "subject": "MiDashengLM-0.6B",
+   "provider": "Xiaomi",
+   "family": "MiDashengLM",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-04-21",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/dasheng-lm/blob/2e3f2b067d/README.md",
+     "quote": "**2025-04-21**: Released MiDashengLM-0.6B, a lightweight variant based on Qwen3-0.6B",
+     "read": "git",
+     "title": "xiaomi-research/dasheng-lm README news (says 2025)",
+     "kind": "primary: Xiaomi research GitHub README"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/dasheng-lm/commit/edea8e36be",
+     "quote": "edea8e36be 2026-04-21T22:47:58+08:00 | Update README for MiDashengLM-0.6B release: add 0.6B model info, badges, WASM demo, and reorganize model variants",
+     "read": "git",
+     "title": "xiaomi-research/dasheng-lm commit that wrote that news line",
+     "kind": "primary: repo history (says 2026)"
+    },
+    {
+     "url": "https://huggingface.co/mispeech/midashenglm-0.6b-fp32",
+     "quote": "mispeech/midashenglm-0.6b-fp32 ... Created: 20 Mar, 2026",
+     "read": "connector",
+     "title": "Hugging Face repo mispeech/midashenglm-0.6b-fp32 (the GGUF repo was created 9 Apr 2026)",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    },
+    {
+     "url": "https://huggingface.co/Qwen/Qwen3-0.6B",
+     "quote": "Qwen/Qwen3-0.6B ... Created: 27 Apr, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo Qwen/Qwen3-0.6B, the base model named in the 0.6B news line",
+     "kind": "context: base-model repo creation (connector) - a Qwen3-0.6B variant cannot predate it"
+    },
+    {
+     "url": "https://huggingface.co/mispeech/midashenglm-0.6b-fp32",
+     "quote": "We compare our compact model against the baseline `MiDashengLM-7B-1021`",
+     "read": "connector",
+     "title": "Hugging Face model card mispeech/midashenglm-0.6b-fp32 (hf_fs cat README.md)",
+     "kind": "primary: Xiaomi model card (connector)"
+    }
+   ],
+   "note": "Kept as 2026-04-21. The README's '2025-04-21' is a typo for 2026: the line was written in edea8e3 on 2026-04-21 22:47 +08:00; both HF repos were created in 2026 (fp32 2026-03-20, GGUF 2026-04-09); its base model Qwen3-0.6B was only created on HF on 2025-04-27; the model card benchmarks against MiDashengLM-7B-1021 (October 2025); and the X video linked in the same line has a status id that decodes to 2026-04-17 07:37 UTC. Caveat: that video and the earlier repo creations mean the weights may have been public a few days before the stated release day; 2026-04-21 is the day the maker gives (corrected year).",
+   "verified": true,
+   "verifier_note": "disputed -> confirmed. Re-read in my clone: the README line says '**2025-04-21**: Released MiDashengLM-0.6B, a lightweight variant based on Qwen3-0.6B', added by edea8e36be (2026-04-21T22:47:58+08:00, 'Update README for MiDashengLM-0.6B release'). The 2025 reading is impossible, not merely disputed: HF connector shows Qwen/Qwen3-0.6B created 27 Apr 2025 (after 21 Apr 2025), mispeech/midashenglm-0.6b-fp32 created 20 Mar 2026 and -gguf 9 Apr 2026, and the 0.6B model card compares against MiDashengLM-7B-1021 (released Oct 2025). So a 2025-04-21 candidate must not be drawn; the maker's day with the year fixed by its own commit is 2026-04-21."
+  },
+  {
+   "subject": "MiMo-Audio-7B (Base, Instruct) and MiMo-Audio-Tokenizer",
+   "provider": "Xiaomi",
+   "family": "MiMo-Audio",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-09-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-Audio/commit/9bc65b003c",
+     "quote": "9bc65b003c 2025-09-19T08:48:29+08:00 | first commit",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-Audio first commit",
+     "kind": "primary: Xiaomi MiMo GitHub release commit"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-Audio/blob/9bc65b003c/README.md",
+     "quote": "| MiMo-Audio-7B-Base | [XiaomiMiMo/MiMo-Audio-7B-Base](https://huggingface.co/XiaomiMiMo/MiMo-Audio-7B-Base) |",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-Audio README 'Model Download' at the first commit",
+     "kind": "primary: Xiaomi MiMo GitHub README"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-Audio-Tokenizer/commit/346e4601ad",
+     "quote": "346e4601ad 2025-09-19T00:42:48+08:00 | [all] initial commit",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-Audio-Tokenizer first commit",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-Audio-7B-Instruct",
+     "quote": "XiaomiMiMo/MiMo-Audio-7B-Instruct ... Created: 18 Sep, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-Audio-7B-Instruct (Base and Tokenizer repos also created 18 Sep 2025)",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    }
+   ],
+   "note": "Release commits on 2025-09-19 Beijing (00:42 and 08:48 +08:00); HF repos created 18 Sep 2025 UTC, i.e. the evening before in UTC. The technical-report PDF was committed 2025-09-19 09:01 +08:00 (44545a0f22). No API id.",
+   "verified": true,
+   "verifier_note": "Own clones: MiMo-Audio 9bc65b003c 'first commit' 2025-09-19T08:48:29+08:00 with the README download table; MiMo-Audio-Tokenizer 346e4601ad '[all] initial commit' 2025-09-19T00:42:48+08:00; 44545a0f22 (09:01 +08:00) adds MiMo-Audio-Technical-Report.pdf. HF connector: MiMo-Audio-7B-Base, -7B-Instruct and -Tokenizer 'Created: 18 Sep, 2025'. Confirmed for the Beijing day of the release commits."
+  },
+  {
+   "subject": "MiMo-Audio technical report (arXiv 2512.23808)",
+   "provider": "Xiaomi",
+   "family": "MiMo-Audio",
+   "field": "release",
+   "kind": "paper",
+   "value": "2025-12-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2512.23808",
+     "quote": "\"name\":\"2512.23808\" ... \"title\":\"MiMo-Audio: Audio Language Models are Few-Shot Learners\" ... \"published_at\":\"2025-12-29T19:06:05.000Z\"",
+     "read": "connector",
+     "title": "Hugging Face paper record 2512.23808",
+     "kind": "primary: paper record (Hugging Face papers via connector; arXiv v1 time)"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-Audio/commit/44545a0f22",
+     "quote": "44545a0f22 2025-09-19T09:01:13+08:00 | Add files via upload",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-Audio commit adding MiMo-Audio-Technical-Report.pdf",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    }
+   ],
+   "note": "arXiv v1 is 2025-12-29; the report itself was first published as a PDF in the repo on 2025-09-19 (commit above adds MiMo-Audio-Technical-Report.pdf). U-DATA decides which one is the paper event; this claim carries the arXiv record.",
+   "verified": true,
+   "verifier_note": "hf_fs stat hf://papers/2512.23808: published_at 2025-12-29T19:06:05.000Z; paper.md title 'MiMo-Audio: Audio Language Models are Few-Shot Learners'. The report PDF was already in the repo from 2025-09-19 (44545a0f22), as noted."
+  },
+  {
+   "subject": "MiMo-Embodied-7B",
+   "provider": "Xiaomi",
+   "family": "MiMo-Embodied",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-11",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-Embodied/commit/1acf473c5c",
+     "quote": "1acf473c5c 2025-11-19T17:16:35+08:00 | init commit",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-Embodied first commit",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-Embodied/blob/1acf473c5c/README.md",
+     "quote": "the first open-source VLM that integrates these two critical areas",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-Embodied README at the first commit",
+     "kind": "primary: Xiaomi MiMo GitHub README"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-Embodied-7B",
+     "quote": "XiaomiMiMo/MiMo-Embodied-7B ... Created: 19 Nov, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-Embodied-7B",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    },
+    {
+     "url": "https://huggingface.co/papers/2511.16518",
+     "quote": "\"id\": \"Mungert/MiMo-Embodied-7B-GGUF\", ... \"lastModified\": \"2025-11-25T10:15:22.000Z\"",
+     "read": "connector",
+     "title": "Hugging Face paper record 2511.16518, linked models",
+     "kind": "secondary: third-party GGUF build shows public weights by 2025-11-25"
+    },
+    {
+     "url": "https://huggingface.co/mradermacher/MiMo-Embodied-7B-GGUF",
+     "quote": "mradermacher/MiMo-Embodied-7B-GGUF ... Created: 23 Nov, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo mradermacher/MiMo-Embodied-7B-GGUF (the i1-GGUF repo was also created 23 Nov 2025)",
+     "kind": "secondary: third-party quantization shows public weights by 2025-11-23"
+    }
+   ],
+   "note": "Day not established: repo and HF model created 2025-11-19, report on arXiv 2025-11-20, README edits on 2025-11-20/21, and a third-party GGUF existed by 2025-11-25; press (search only) dates the release to November 2025. Month precision on purpose. No API id.",
+   "verified": true,
+   "verifier_note": "Own clone: 1acf473c5c 'init commit' 2025-11-19T17:16:35+08:00 with the README phrase; README/figure commits by ZrayXiaomi on 2025-11-20/21. HF connector: XiaomiMiMo/MiMo-Embodied-7B 'Created: 19 Nov, 2025'; hf_fs ls hf://papers/2511.16518/models/Mungert shows the quoted updated_at 2025-11-25T10:15:22Z. The earliest third-party derivatives are mradermacher's GGUF and i1-GGUF, created 23 Nov 2025 (earlier than Mungert's of 25 Nov), so the public-by bound tightens to 23 Nov; the arXiv paper of 20 Nov says 'We open-source MiMo-Embodied'. The day is still not established; month precision is right."
+  },
+  {
+   "subject": "MiMo-Embodied technical report (arXiv 2511.16518)",
+   "provider": "Xiaomi",
+   "family": "MiMo-Embodied",
+   "field": "release",
+   "kind": "paper",
+   "value": "2025-11-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2511.16518",
+     "quote": "\"publishedAt\": \"2025-11-20T16:34:55.000Z\", ... \"title\": \"MiMo-Embodied: X-Embodied Foundation Model Technical Report\"",
+     "read": "connector",
+     "title": "Hugging Face paper record 2511.16518",
+     "kind": "primary: paper record (Hugging Face papers via connector; arXiv v1 time)"
+    }
+   ],
+   "note": "arXiv v1 per the paper record.",
+   "verified": true,
+   "verifier_note": "hf_fs stat hf://papers/2511.16518: published_at 2025-11-20T16:34:55.000Z; hf_fs search gives the title 'MiMo-Embodied: X-Embodied Foundation Model Technical Report'."
+  },
+  {
+   "subject": "MiMo-V2-Flash (with MiMo-V2-Flash-Base)",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Flash",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-12-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/78d3c2497a26.md",
+     "quote": "## 2025-12-16 mimo-v2-flash 发布 ... MiMo-V2-Flash 发布 2025/12/16",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2025-12-16 entry), copy captured 2026-10-08 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/lm-sys/lm-sys.github.io/blob/155d54f8aa/blog/2025-12-16-mimo-v2-flash.md",
+     "quote": "title: \"SGLang Day-0 Support for MiMo-V2-Flash Model\" author: \"SGLang Team and Xiaomi LLM Core Team\" date: \"December 16, 2025\"",
+     "read": "git",
+     "title": "LMSYS blog source: SGLang day-0 post (committed 2025-12-16 21:08 +08:00)",
+     "kind": "secondary, co-authored by Xiaomi's LLM Core Team (git)"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2-Flash",
+     "quote": "XiaomiMiMo/MiMo-V2-Flash ... Created: 16 Dec, 2025",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-V2-Flash (MiMo-V2-Flash-Base also created 16 Dec 2025)",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-V2-Flash/commit/65f0e73804",
+     "quote": "65f0e73804 2025-12-17T00:07:30+08:00 | Release MiMo-V2-Flash",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-V2-Flash release commit",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    }
+   ],
+   "note": "309B-total / 15B-active MoE; weights for MiMo-V2-Flash and MiMo-V2-Flash-Base plus 3-layer MTP weights (README table). The GitHub release commit lands 7 minutes after midnight Beijing on 17 December (16 Dec 16:07 UTC); Xiaomi's update log, the co-authored SGLang post and the HF repos all give 2025-12-16. The README's 'Xiaomi MiMo API Platform' link shows the API launched with it (next claim).",
+   "verified": true,
+   "verifier_note": "Crawler copy rockbenben/free-llm-intel@b2a0374b90 docs/articles/xiaomi_mimo/78d3c2497a26.md (front matter url mimo.mi.com/docs/zh-CN/updates/model, date 2025-12-16, captured 2026-10-08; file first added in b66cb5a 2026-10-08) contains both fragments. LMSYS blog file was first committed in ce718f57 at 2025-12-16T21:08:52+08:00 (front matter 'December 16, 2025'). HF connector: MiMo-V2-Flash and -Base 'Created: 16 Dec, 2025'. 65f0e73804 'Release MiMo-V2-Flash' 2025-12-17T00:07:30+08:00 adds paper.pdf. A git-read aggregator (0xenzyme/llm-history) gives 2025-12-17, apparently the Beijing day of the GitHub commit; Xiaomi's log, the co-authored SGLang post and HF give 2025-12-16. Confirmed."
+  },
+  {
+   "subject": "MiMo-V2-Flash",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Flash",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-12-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/78d3c2497a26.md",
+     "quote": "## 2025-12-16 mimo-v2-flash 发布 ... 模型定价：输入 $0.1/M tokens，输出 $0.3/M tokens。",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2025-12-16 entry), copy captured 2026-10-08 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/893ffc2f6d78.md",
+     "quote": "## 2025-12-16 Xiaomi MiMo API 开放平台发布",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/feature/platform (2025-12-16 entry), copy captured 2026-10-08 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/b8d9ded7d3",
+     "quote": "b8d9ded7d3 2025-12-19T11:45:04+08:00 | feat: add xiaomi provider with mimo-v2-flash model",
+     "read": "git",
+     "title": "models.dev commit adding the Xiaomi provider",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Huang Qi, committing with a xiaomi.com address (git); not independent of Xiaomi"
+    }
+   ],
+   "note": "API id mimo-v2-flash, the first model on Xiaomi's own API platform, which opened the same day. The platform log has 'billing live' on 2026-01-26 (title only read), so launch use was presumably free; that is not stated in what was read. models.dev first catalogued release_date 2025-12-17 (later 2025-12-16).",
+   "verified": true,
+   "verifier_note": "Both crawler copies (78d3c2497a26 for the model log, 893ffc2f6d78 for the platform log, 'url' fields mimo.mi.com/docs/zh-CN/updates/model and .../feature/platform) contain the quoted text. Correction to the third source's kind: b8d9ded7d3 is authored by Huang Qi (xiaomi.com commit address); he also authored f30fecfdc (2025-12-18, zenmux provider). Both set release_date 2025-12-17; 45457c34d (2026-02-27) changed it to 2025-12-16. Confirmed on Xiaomi's own logs."
+  },
+  {
+   "subject": "MiMo-V2-Flash (served model update)",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Flash",
+   "field": "release",
+   "kind": "update",
+   "value": "2026-01-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/3886a1bef331.md",
+     "quote": "## 2026-01-12 mimo-v2-flash 更新 ... **Thinking 模式代码能力升级：** 针对编程场景，强化了 Thinking 模式下的代码生成质量。",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2026-01-12 entry), copy captured 2026-10-08 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    }
+   ],
+   "note": "In-place update of the model behind the same API id (the 2026-02-04 entry says the call method and model name are unchanged). Not a release; it must not place a model. Kept so the timeline can show served-model revisions if wanted.",
+   "verified": true,
+   "verifier_note": "Crawler copy 3886a1bef331 (log entry dated 2026-01-12) contains the quoted bullet. Not a release; must not place a model. Xiaomi's platform log also has a '2026-3-3 mimo-v2-flash 更新' entry (web-search tool support), a platform feature rather than a model revision."
+  },
+  {
+   "subject": "MiMo-V2-Flash (served model update)",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Flash",
+   "field": "release",
+   "kind": "update",
+   "value": "2026-02-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/4fefd75d95e6.md",
+     "quote": "## 2026-02-04 mimo-v2-flash 更新 ... > 注：模型调用方式和模型名称不变",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2026-02-04 entry), copy captured 2026-10-08 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    }
+   ],
+   "note": "In-place update of the model behind the same API id (the 2026-02-04 entry says the call method and model name are unchanged). Not a release; it must not place a model. Kept so the timeline can show served-model revisions if wanted.",
+   "verified": true,
+   "verifier_note": "Crawler copy 4fefd75d95e6 (log entry dated 2026-02-04) contains both quoted fragments; models.dev models/xiaomi/mimo-v2-flash.toml has last_updated = \"2026-02-04\", consistent. Not a release."
+  },
+  {
+   "subject": "MiMo-V2-Flash technical report (arXiv 2601.02780)",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Flash",
+   "field": "release",
+   "kind": "paper",
+   "value": "2026-01-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2601.02780",
+     "quote": "\"name\":\"2601.02780\" ... \"title\":\"MiMo-V2-Flash Technical Report\" ... \"published_at\":\"2026-01-06T07:31:47.000Z\"",
+     "read": "connector",
+     "title": "Hugging Face paper record 2601.02780",
+     "kind": "primary: paper record (Hugging Face papers via connector; arXiv v1 time)"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-V2-Flash/commit/b4eaae40d3",
+     "quote": "b4eaae40d3 2026-01-08T12:53:22+08:00 | update arXiv paper and BibTeX",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-V2-Flash commit adding the arXiv link",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    }
+   ],
+   "note": "arXiv v1 per the paper record. A paper.pdf was already in the release commit of 2025-12-17 00:07 +08:00.",
+   "verified": true,
+   "verifier_note": "hf_fs stat hf://papers/2601.02780: published_at 2026-01-06T07:31:47.000Z; title 'MiMo-V2-Flash Technical Report'. b4eaae40d3 found (2026-01-08T12:53:22+08:00)."
+  },
+  {
+   "subject": "MiMo-V2-Pro (as OpenRouter stealth model 'Hunter Alpha')",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Pro",
+   "field": "release",
+   "kind": "preview",
+   "value": "2026-03-11",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/f5e6a402e6",
+     "quote": "f5e6a402e6 2026-03-11T18:41:58-04:00 | Add OpenRouter stealth models: Hunter Alpha and Healer Alpha",
+     "read": "git",
+     "title": "models.dev commit adding the OpenRouter stealth models",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/f5e6a402e6/providers/openrouter/models/openrouter/hunter-alpha.toml",
+     "quote": "name = \"Hunter Alpha\" family = \"hunter-alpha\" release_date = \"2026-03-11\"",
+     "read": "git",
+     "title": "models.dev entry openrouter/hunter-alpha as added",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://www.techrepublic.com/article/news-xiaomi-hunter-alpha-ai-model-deepseek-speculation/",
+     "quote": "Hunter Alpha appeared on OpenRouter on 11 March without any developer attribution",
+     "read": "search-summary",
+     "title": "WebSearch summary (TechRepublic, Reuters-based reports)",
+     "kind": "lead only: WebSearch result summary (page not opened); the identity is now stated by Xiaomi's own page (copy) in this claim"
+    },
+    {
+     "url": "https://www.malaymail.com/news/tech-gadgets/2026/03/19/for-days-nobody-knew-who-made-stealth-ai-model-hunter-alpha-now-xiaomi-says-its-theirs/213173",
+     "quote": "Xiaomi said Hunter Alpha was an initial internal test build of MiMo-V2-Pro.",
+     "read": "search-summary",
+     "title": "WebSearch summary (Malay Mail / Reuters)",
+     "kind": "lead only: WebSearch result summary (page not opened); the identity is now stated by Xiaomi's own page (copy) in this claim"
+    },
+    {
+     "url": "https://github.com/Toudsour/ArxivLearning/blob/7c616dccc6f53f480ab8deda85564d75fe300df3/LLM/MiMo/2026-03-18.%20MiMo-V2-Pro/page.html",
+     "quote": "March 18th, 2026 ... One week ago, an anonymous model codenamed Hunter Alpha was listed on OpenRouter ... Hunter Alpha is an early internal test build of MiMo-V2-Pro.",
+     "read": "git",
+     "title": "Xiaomi blog page https://mimo.xiaomi.com/mimo-v2-pro ('Hunter Alpha Goes Live' section), copy fetched 2026-09-19 in Toudsour/ArxivLearning (7c616dc)",
+     "kind": "primary content (Xiaomi's own blog page) read from a third-party copy on GitHub"
+    }
+   ],
+   "note": "Third-party (OpenRouter) anonymous listing, free; it must not place the model. Identity is now stated by Xiaomi itself: its MiMo-V2-Pro blog page (March 18th, 2026; read from a third-party copy) says Hunter Alpha was listed on OpenRouter 'one week ago' and 'is an early internal test build of MiMo-V2-Pro'. The day rests on models.dev's same-day catalog entry (commit 2026-03-11 18:41 -04:00, release_date 2026-03-11, 1,048,576-token context) and is consistent with 'one week ago'. 'Healer Alpha' (same day) is linked to MiMo-V2-Omni only by community/press leads; not claimed. Both stealth entries were removed from models.dev on 2026-03-22 (0f092e3f6, 'remove expired/revealed/ended endpoints').",
+   "verified": true,
+   "verifier_note": "models.dev f5e6a402e6 and the hunter-alpha.toml quote re-read in my clone. New primary content: Toudsour/ArxivLearning@7c616dc keeps a copy (fetched 2026-09-19) of Xiaomi's blog page mimo.xiaomi.com/mimo-v2-pro dated 'March 18th, 2026', whose 'Hunter Alpha Goes Live' section states the identity and 'one week ago'. That replaces the search-summary basis for the identity. The exact day is still stated outright only by models.dev (Xiaomi's 'one week ago' is relative), so single-source is kept."
+  },
+  {
+   "subject": "MiMo-V2-Pro",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Pro",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-03-18",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/1e4a8faf2891.md",
+     "quote": "## 2026-03-18 mimo-v2-pro 发布 ... 1T 的总参数量（42B 激活参数）；",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2026-03-18 entry), copy captured 2026-10-09 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/f08f078c2071.md",
+     "quote": "自 26 年 3 月 19 日 Xiaomi MiMo-V2 系列新模型全球发布以来，mimo-v2-pro/omni 受到全球开发者的热情追捧和广泛关注",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/free-trial-extension, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/48150f09d3",
+     "quote": "48150f09d3 2026-03-19T12:27:00+08:00 | Xiaomi: Add MiMo-V2-Pro and MiMo-V2-Omni",
+     "read": "git",
+     "title": "models.dev commit adding mimo-v2-pro and mimo-v2-omni (release_date 2026-03-18)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://www.ithome.com/0/930/440.htm",
+     "quote": "Xiaomi launched all three models on March 18, 2026, and MiMo-V2-Pro and MiMo-V2-Omni have API access.",
+     "read": "search-summary",
+     "title": "WebSearch summary citing IT之家",
+     "kind": "lead only: WebSearch result summary (page not opened)"
+    },
+    {
+     "url": "https://github.com/Toudsour/ArxivLearning/blob/7c616dccc6f53f480ab8deda85564d75fe300df3/LLM/MiMo/2026-03-18.%20MiMo-V2-Pro/page.html",
+     "quote": "March 18th, 2026 Xiaomi MiMo-V2- Pro ... MiMo-V2-Pro API is now publicly available with 1M-token context support, with tiered pricing based on usage",
+     "read": "git",
+     "title": "Xiaomi blog page https://mimo.xiaomi.com/mimo-v2-pro, copy fetched 2026-09-19 and kept in Toudsour/ArxivLearning (7c616dc; sha256 44292572... matches its metadata.json)",
+     "kind": "primary content (Xiaomi's own blog page) read from a third-party copy on GitHub"
+    }
+   ],
+   "note": "Xiaomi's pages differ by a day: the model update log (2026-03-18) and the English MiMo-V2-Pro blog page ('March 18th, 2026 ... MiMo-V2-Pro API is now publicly available') vs a later Chinese notice ('自 26 年 3 月 19 日 Xiaomi MiMo-V2 系列新模型全球发布以来'). A search lead (not opened) says Chinese reports place the announcement in the early hours of 19 March Beijing time, i.e. a UTC/Beijing split. Values: 2026-03-18 (update log, English blog, models.dev) vs 2026-03-19 (Chinese notice). An owner rule settles it. API only (no weights; none found). The earlier stealth preview as 'Hunter Alpha' is a separate claim.",
+   "verified": true,
+   "verifier_note": "Crawler copies 1e4a8faf2891 and f08f078c2071 contain the quoted text; models.dev 48150f09d3 (2026-03-19T12:27:00+08:00) adds release_date 2026-03-18. Added Xiaomi's English blog page (copy in Toudsour/ArxivLearning, fetched 2026-09-19), dated March 18th, 2026 and stating that the API is publicly available. The 03-19 Chinese notice is also consistent with the 'first week free' offer extended to 2 April 24:00 Beijing. Disputed is kept."
+  },
+  {
+   "subject": "MiMo-V2-Omni",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Omni",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-03-18",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-omni"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/6e94a89d3e64.md",
+     "quote": "## 2026-03-18 mimo-v2-omni 发布 ... 支持文本、视觉、语音模态。",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2026-03-18 entry), copy captured 2026-10-09 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/f08f078c2071.md",
+     "quote": "自 26 年 3 月 19 日 Xiaomi MiMo-V2 系列新模型全球发布以来，mimo-v2-pro/omni 受到全球开发者的热情追捧和广泛关注",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/free-trial-extension, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/48150f09d3",
+     "quote": "48150f09d3 2026-03-19T12:27:00+08:00 | Xiaomi: Add MiMo-V2-Pro and MiMo-V2-Omni",
+     "read": "git",
+     "title": "models.dev commit adding mimo-v2-pro and mimo-v2-omni (release_date 2026-03-18)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://www.ithome.com/0/930/440.htm",
+     "quote": "Xiaomi launched all three models on March 18, 2026, and MiMo-V2-Pro and MiMo-V2-Omni have API access.",
+     "read": "search-summary",
+     "title": "WebSearch summary citing IT之家",
+     "kind": "lead only: WebSearch result summary (page not opened)"
+    }
+   ],
+   "note": "Same one-day split as MiMo-V2-Pro: update log 2026-03-18 vs Xiaomi notice 'global launch' 2026-03-19 (it names mimo-v2-pro/omni). API only (no weights; none found).",
+   "verified": true,
+   "verifier_note": "Crawler copies 6e94a89d3e64 and f08f078c2071 contain the quoted text; models.dev 48150f09d3 adds mimo-v2-omni with release_date 2026-03-18. Xiaomi's English MiMo-V2-Pro page (March 18th, 2026) lists MiMo-V2-Omni in its benchmark table but does not itself date Omni. Same split as MiMo-V2-Pro; disputed is kept."
+  },
+  {
+   "subject": "MiMo-V2-TTS",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-TTS",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-03-18",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-tts"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/f10fe0e2e1ce.md",
+     "quote": "## 2026-03-18 mimo-v2-tts 发布 ... 模型定价：限时免费。",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2026-03-18 entry), copy captured 2026-10-09 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/8496234247/models/xiaomi/mimo-v2-tts.toml",
+     "quote": "# - Release 2026-03-18: https://mimo.mi.com/static/docs/updates/model.md and",
+     "read": "git",
+     "title": "models.dev models/xiaomi/mimo-v2-tts.toml",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/f08f078c2071.md",
+     "quote": "自 26 年 3 月 19 日 Xiaomi MiMo-V2 系列新模型全球发布以来，mimo-v2-pro/omni 受到全球开发者的热情追捧和广泛关注",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/free-trial-extension, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    }
+   ],
+   "note": "Values: 2026-03-18 (Xiaomi update log; models.dev, citing the log and the v2-tts-release news) vs 2026-03-19 (Xiaomi's later notice dating the global launch of the 'MiMo-V2 系列新模型' (the V2 series' new models; TTS was launched in the same batch per the update log) to 19 March). Free for a limited time at launch. API only; models.dev notes no TTS weights on the XiaomiMiMo HF org (checked 2026-10-21). Same owner rule as MiMo-V2-Pro/Omni.",
+   "verified": true,
+   "verifier_note": "confirmed -> disputed. Crawler copy f10fe0e2e1ce and the models.dev mimo-v2-tts.toml comment re-read. The researcher kept TTS confirmed because the 19 March notice names only pro/omni, but the notice dates the global launch of the 'MiMo-V2 系列新模型' (the series' new models), and the update log lists Pro, Omni and TTS on the same day, so the same one-day split applies; treating TTS differently from Pro/Omni would draw one batch on two days."
+  },
+  {
+   "subject": "xiaomi:mimo-v2-flash",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Flash",
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2026-06-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/f0f2233599/providers/xiaomi/models/mimo-v2-flash.toml",
+     "quote": "# Retired 2026-06-30 (requests routed to mimo-v2.5 from June 2026): https://mimo.mi.com/static/docs/updates/deprecate.md",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2-flash.toml (as of f0f2233599, 2026-10-21; removed 2026-10-22)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/3ccc092e3b",
+     "quote": "The MiMo-V2 Pro, Flash, and Omni models are now forwarded to the MiMo-V2.5 series and billed at V2.5 rates. The V2 series will be fully retired on 2026-06-30 00:00 (Beijing time), after which the original model names stop resolving.",
+     "read": "git",
+     "title": "models.dev commit 3ccc092e3b (2026-06-26 16:41 +08:00), message citing mimo.mi.com/docs/*/updates/deprecate",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address (main MiMo-Code committer), citing mimo.mi.com/docs/*/updates/deprecate (git); not independent of Xiaomi"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2-flash ... 2026.6.30 00:00 (UTC+8) ... 2026.6.18 00:00 (UTC+8) ... mimo-v2.5",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.6.30' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "Starting from 00:00 on June 18, 2026 (UTC+8), requests for mimo-v2-flash will be automatically routed to mimo-v2.5.",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); note under the 2026.6.30 table",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/jpxthu/CloseClaw/blob/88fc7f405dfd209ba4a992c9b1e052a151c1cad6/tests/fixtures/llm/docs/mimo-api-summary.md",
+     "quote": "V2 系列将在 **2026-06-30 00:00 (GMT+8)** 正式下线： ... `mimo-v2-pro` / `mimo-v2-omni`：2026-06-01 起自动转发到 V2.5，按 V2.5 价格计费 ... `mimo-v2-flash` / `mimo-v2-tts`：2026-06-18 00:00 起自动转发到 V2.5",
+     "read": "git",
+     "title": "jpxthu/CloseClaw MiMo API summary compiled 2026-06-16 from mimo.mi.com/docs (committed 2026-06-20, 88fc7f40)",
+     "kind": "secondary: independent integrator's summary of Xiaomi's docs (git)"
+    }
+   ],
+   "note": "Xiaomi's 'System replacement time' for mimo-v2-flash: from 2026-06-18 00:00 (UTC+8) requests were auto-routed to mimo-v2.5 and billed at V2.5 rates (= 2026-06-17 16:00 UTC). The date the notice was first posted was not found; CloseClaw's summary shows the schedule was public by 2026-06-16.",
+   "verified": true,
+   "verifier_note": "2026-06 (month, single-source) -> 2026-06-18 (day, confirmed). Found a verbatim copy of Xiaomi's deprecation page (English static Markdown, Feishu-export markup intact) kept as a test fixture in LiamMagnier/juno (b6cdb03e, 2026-10-10): its 2026.6.30 table gives mimo-v2-flash a system replacement time of 2026.6.18 00:00 (UTC+8) and the note repeats it. An independent earlier reader, jpxthu/CloseClaw (compiled 2026-06-16), gives the same day. models.dev's 'from June 2026' and the 2026-06-26 'now forwarded' agree. Correction to a source kind: 3ccc092e3b is by a Xiaomi engineer."
+  },
+  {
+   "subject": "xiaomi:mimo-v2-flash",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Flash",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/3ccc092e3b",
+     "quote": "The MiMo-V2 Pro, Flash, and Omni models are now forwarded to the MiMo-V2.5 series and billed at V2.5 rates. The V2 series will be fully retired on 2026-06-30 00:00 (Beijing time), after which the original model names stop resolving.",
+     "read": "git",
+     "title": "models.dev commit 3ccc092e3b (2026-06-26 16:41 +08:00), message citing mimo.mi.com/docs/*/updates/deprecate",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address (main MiMo-Code committer), citing mimo.mi.com/docs/*/updates/deprecate (git); not independent of Xiaomi"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/f0f2233599/providers/xiaomi/models/mimo-v2-flash.toml",
+     "quote": "# Retired 2026-06-30 (requests routed to mimo-v2.5 from June 2026): https://mimo.mi.com/static/docs/updates/deprecate.md",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2-flash.toml (as of f0f2233599, 2026-10-21; removed 2026-10-22)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/Tencent/WeKnora/blob/dacb9c2643/internal/models/providers/mimo.go",
+     "quote": "mimo-v2-flash — together with mimo-v2-pro, mimo-v2-omni and mimo-v2-tts — ... was retired on 2026-06-30 and is kept only as a deprecated entry",
+     "read": "git",
+     "title": "Tencent/WeKnora internal/models/providers/mimo.go (cites mimo.mi.com/static/docs/updates/deprecate.md)",
+     "kind": "secondary: independent integrator (git)"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/f0f2233599/providers/xiaomi/models/mimo-v2-flash.toml",
+     "quote": "# Live 2026-10-21: api.xiaomimimo.com answers \"Unsupported model mimo-v2-flash\" (400) on Chat Completions.",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2-flash.toml: live check note",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2-flash ... 2026.6.30 00:00 (UTC+8) ... 2026.6.18 00:00 (UTC+8) ... mimo-v2.5",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.6.30' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/henjicc/Henji-AI/blob/26a23136a911bd4814d68f3befad04e2f023ce96/packages/ai-sdk/docs/llm-adaptation/%E4%BE%9B%E5%BA%94%E5%95%86/%E5%B0%8F%E7%B1%B3MiMo.md",
+     "quote": "`mimo-v2-pro`/`mimo-v2-omni`/`mimo-v2-flash`/`mimo-v2-tts` 已于 2026-06-30 正式下线",
+     "read": "git",
+     "title": "henjicc/Henji-AI Xiaomi MiMo adaptation notes, section checked 2026-08-26 (commit 26a23136, 2026-08-27)",
+     "kind": "secondary: independent integrator (git); cites mimo.mi.com/static/docs/updates/deprecate.md"
+    },
+    {
+     "url": "https://github.com/jpxthu/CloseClaw/blob/88fc7f405dfd209ba4a992c9b1e052a151c1cad6/tests/fixtures/llm/docs/mimo-api-summary.md",
+     "quote": "V2 系列将在 **2026-06-30 00:00 (GMT+8)** 正式下线： ... `mimo-v2-pro` / `mimo-v2-omni`：2026-06-01 起自动转发到 V2.5，按 V2.5 价格计费 ... `mimo-v2-flash` / `mimo-v2-tts`：2026-06-18 00:00 起自动转发到 V2.5",
+     "read": "git",
+     "title": "jpxthu/CloseClaw MiMo API summary compiled 2026-06-16 from mimo.mi.com/docs (committed 2026-06-20, 88fc7f40)",
+     "kind": "secondary: independent integrator's summary of Xiaomi's docs (git)"
+    }
+   ],
+   "note": "Retired at 2026-06-30 00:00 Beijing (UTC+8) per Xiaomi's deprecation table (verbatim copy of 2026-10-10 in LiamMagnier/juno) and independent readers WeKnora, Henji-AI and CloseClaw (models.dev's commit is by a Xiaomi engineer); the old name stopped resolving (models.dev live check 2026-10-21: 400 'Unsupported model'). Replacement / routing target: mimo-v2.5. Last-supported date for the availability view: the day before, if the owner's rule takes the retirement day from this page.",
+   "verified": true,
+   "verifier_note": "All cited quotes re-read in my clones (models.dev 3ccc092e3b and f0f2233599/8496234247 files, Tencent/WeKnora dacb9c2643 mimo.go lines 23-25). Added Xiaomi's own table via the verbatim copy in LiamMagnier/juno (b6cdb03e, 2026-10-10): mimo-v2-flash 'Deprecated Time' 2026.6.30 00:00 (UTC+8) = 2026-06-29 16:00 UTC. Further independent readers agree: henjicc/Henji-AI (checked 2026-08-26: 已于 2026-06-30 正式下线) and jpxthu/CloseClaw (2026-06-16: V2 系列将在 2026-06-30 00:00 (GMT+8) 正式下线). Correction to a source kind: 3ccc092e3b is by a Xiaomi engineer (xiaomi.com commit address), so the independent readers are WeKnora, Henji-AI and CloseClaw. Confirmed."
+  },
+  {
+   "subject": "xiaomi:mimo-v2-pro",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Pro",
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2026-06-01",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/f0f2233599/providers/xiaomi/models/mimo-v2-pro.toml",
+     "quote": "# Retired 2026-06-30 (requests routed to mimo-v2.5-pro from June 2026): https://mimo.mi.com/static/docs/updates/deprecate.md",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2-pro.toml (as of f0f2233599, 2026-10-21; removed 2026-10-22)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/3ccc092e3b",
+     "quote": "The MiMo-V2 Pro, Flash, and Omni models are now forwarded to the MiMo-V2.5 series and billed at V2.5 rates. The V2 series will be fully retired on 2026-06-30 00:00 (Beijing time), after which the original model names stop resolving.",
+     "read": "git",
+     "title": "models.dev commit 3ccc092e3b (2026-06-26 16:41 +08:00), message citing mimo.mi.com/docs/*/updates/deprecate",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address (main MiMo-Code committer), citing mimo.mi.com/docs/*/updates/deprecate (git); not independent of Xiaomi"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2-pro ... 2026.6.30 00:00 (UTC+8) ... 2026.6.1 00:00 (UTC+8) ... mimo-v2.5-pro",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.6.30' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/jpxthu/CloseClaw/blob/88fc7f405dfd209ba4a992c9b1e052a151c1cad6/tests/fixtures/llm/docs/mimo-api-summary.md",
+     "quote": "V2 系列将在 **2026-06-30 00:00 (GMT+8)** 正式下线： ... `mimo-v2-pro` / `mimo-v2-omni`：2026-06-01 起自动转发到 V2.5，按 V2.5 价格计费 ... `mimo-v2-flash` / `mimo-v2-tts`：2026-06-18 00:00 起自动转发到 V2.5",
+     "read": "git",
+     "title": "jpxthu/CloseClaw MiMo API summary compiled 2026-06-16 from mimo.mi.com/docs (committed 2026-06-20, 88fc7f40)",
+     "kind": "secondary: independent integrator's summary of Xiaomi's docs (git)"
+    }
+   ],
+   "note": "Xiaomi's 'System replacement time' for mimo-v2-pro: from 2026-06-01 00:00 (UTC+8) requests were auto-routed to mimo-v2.5-pro and billed at V2.5 rates (= 2026-05-31 16:00 UTC). The date the notice was first posted was not found (public by 2026-06-16 per CloseClaw).",
+   "verified": true,
+   "verifier_note": "2026-06 (month, single-source) -> 2026-06-01 (day, confirmed): the juno copy of Xiaomi's deprecation page (2026-10-10) and CloseClaw's summary (2026-06-16) both give 2026-06-01 00:00 (UTC+8). Correction to a source kind: models.dev 3ccc092e3b is authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address."
+  },
+  {
+   "subject": "xiaomi:mimo-v2-pro",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Pro",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/3ccc092e3b",
+     "quote": "The MiMo-V2 Pro, Flash, and Omni models are now forwarded to the MiMo-V2.5 series and billed at V2.5 rates. The V2 series will be fully retired on 2026-06-30 00:00 (Beijing time), after which the original model names stop resolving.",
+     "read": "git",
+     "title": "models.dev commit 3ccc092e3b (2026-06-26 16:41 +08:00), message citing mimo.mi.com/docs/*/updates/deprecate",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address (main MiMo-Code committer), citing mimo.mi.com/docs/*/updates/deprecate (git); not independent of Xiaomi"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/f0f2233599/providers/xiaomi/models/mimo-v2-pro.toml",
+     "quote": "# Retired 2026-06-30 (requests routed to mimo-v2.5-pro from June 2026): https://mimo.mi.com/static/docs/updates/deprecate.md",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2-pro.toml (as of f0f2233599, 2026-10-21; removed 2026-10-22)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/Tencent/WeKnora/blob/dacb9c2643/internal/models/providers/mimo.go",
+     "quote": "mimo-v2-flash — together with mimo-v2-pro, mimo-v2-omni and mimo-v2-tts — ... was retired on 2026-06-30 and is kept only as a deprecated entry",
+     "read": "git",
+     "title": "Tencent/WeKnora internal/models/providers/mimo.go (cites mimo.mi.com/static/docs/updates/deprecate.md)",
+     "kind": "secondary: independent integrator (git)"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/f0f2233599/providers/xiaomi/models/mimo-v2-pro.toml",
+     "quote": "# Live 2026-10-21: api.xiaomimimo.com answers \"Unsupported model mimo-v2-pro\" (400) on Chat Completions.",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2-pro.toml: live check note",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2-pro ... 2026.6.30 00:00 (UTC+8) ... 2026.6.1 00:00 (UTC+8) ... mimo-v2.5-pro",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.6.30' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/henjicc/Henji-AI/blob/26a23136a911bd4814d68f3befad04e2f023ce96/packages/ai-sdk/docs/llm-adaptation/%E4%BE%9B%E5%BA%94%E5%95%86/%E5%B0%8F%E7%B1%B3MiMo.md",
+     "quote": "`mimo-v2-pro`/`mimo-v2-omni`/`mimo-v2-flash`/`mimo-v2-tts` 已于 2026-06-30 正式下线",
+     "read": "git",
+     "title": "henjicc/Henji-AI Xiaomi MiMo adaptation notes, section checked 2026-08-26 (commit 26a23136, 2026-08-27)",
+     "kind": "secondary: independent integrator (git); cites mimo.mi.com/static/docs/updates/deprecate.md"
+    },
+    {
+     "url": "https://github.com/jpxthu/CloseClaw/blob/88fc7f405dfd209ba4a992c9b1e052a151c1cad6/tests/fixtures/llm/docs/mimo-api-summary.md",
+     "quote": "V2 系列将在 **2026-06-30 00:00 (GMT+8)** 正式下线： ... `mimo-v2-pro` / `mimo-v2-omni`：2026-06-01 起自动转发到 V2.5，按 V2.5 价格计费 ... `mimo-v2-flash` / `mimo-v2-tts`：2026-06-18 00:00 起自动转发到 V2.5",
+     "read": "git",
+     "title": "jpxthu/CloseClaw MiMo API summary compiled 2026-06-16 from mimo.mi.com/docs (committed 2026-06-20, 88fc7f40)",
+     "kind": "secondary: independent integrator's summary of Xiaomi's docs (git)"
+    }
+   ],
+   "note": "Retired at 2026-06-30 00:00 Beijing (UTC+8) per Xiaomi's deprecation table (verbatim copy of 2026-10-10 in LiamMagnier/juno) and independent readers WeKnora, Henji-AI and CloseClaw (models.dev's commit is by a Xiaomi engineer); the old name stopped resolving (models.dev live check 2026-10-21: 400 'Unsupported model'). Replacement / routing target: mimo-v2.5-pro. Last-supported date for the availability view: the day before, if the owner's rule takes the retirement day from this page.",
+   "verified": true,
+   "verifier_note": "All cited quotes re-read in my clones (models.dev 3ccc092e3b and f0f2233599/8496234247 files, Tencent/WeKnora dacb9c2643 mimo.go lines 23-25). Added Xiaomi's own table via the verbatim copy in LiamMagnier/juno (b6cdb03e, 2026-10-10): mimo-v2-pro 'Deprecated Time' 2026.6.30 00:00 (UTC+8) = 2026-06-29 16:00 UTC. Further independent readers agree: henjicc/Henji-AI (checked 2026-08-26: 已于 2026-06-30 正式下线) and jpxthu/CloseClaw (2026-06-16: V2 系列将在 2026-06-30 00:00 (GMT+8) 正式下线). Correction to a source kind: 3ccc092e3b is by a Xiaomi engineer (xiaomi.com commit address), so the independent readers are WeKnora, Henji-AI and CloseClaw. Confirmed."
+  },
+  {
+   "subject": "xiaomi:mimo-v2-omni",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Omni",
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2026-06-01",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-omni"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/f0f2233599/providers/xiaomi/models/mimo-v2-omni.toml",
+     "quote": "# Retired 2026-06-30 (requests routed to mimo-v2.5 from June 2026): https://mimo.mi.com/static/docs/updates/deprecate.md",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2-omni.toml (as of f0f2233599, 2026-10-21; removed 2026-10-22)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/3ccc092e3b",
+     "quote": "The MiMo-V2 Pro, Flash, and Omni models are now forwarded to the MiMo-V2.5 series and billed at V2.5 rates. The V2 series will be fully retired on 2026-06-30 00:00 (Beijing time), after which the original model names stop resolving.",
+     "read": "git",
+     "title": "models.dev commit 3ccc092e3b (2026-06-26 16:41 +08:00), message citing mimo.mi.com/docs/*/updates/deprecate",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address (main MiMo-Code committer), citing mimo.mi.com/docs/*/updates/deprecate (git); not independent of Xiaomi"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2-omni ... 2026.6.30 00:00 (UTC+8) ... 2026.6.1 00:00 (UTC+8) ... mimo-v2.5",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.6.30' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/jpxthu/CloseClaw/blob/88fc7f405dfd209ba4a992c9b1e052a151c1cad6/tests/fixtures/llm/docs/mimo-api-summary.md",
+     "quote": "V2 系列将在 **2026-06-30 00:00 (GMT+8)** 正式下线： ... `mimo-v2-pro` / `mimo-v2-omni`：2026-06-01 起自动转发到 V2.5，按 V2.5 价格计费 ... `mimo-v2-flash` / `mimo-v2-tts`：2026-06-18 00:00 起自动转发到 V2.5",
+     "read": "git",
+     "title": "jpxthu/CloseClaw MiMo API summary compiled 2026-06-16 from mimo.mi.com/docs (committed 2026-06-20, 88fc7f40)",
+     "kind": "secondary: independent integrator's summary of Xiaomi's docs (git)"
+    }
+   ],
+   "note": "Xiaomi's 'System replacement time' for mimo-v2-omni: from 2026-06-01 00:00 (UTC+8) requests were auto-routed to mimo-v2.5 and billed at V2.5 rates. The date the notice was first posted was not found (public by 2026-06-16 per CloseClaw).",
+   "verified": true,
+   "verifier_note": "2026-06 (month, single-source) -> 2026-06-01 (day, confirmed): the juno copy of Xiaomi's deprecation page and CloseClaw's 2026-06-16 summary both give 2026-06-01 00:00 (UTC+8). Correction to a source kind: models.dev 3ccc092e3b is by a Xiaomi engineer."
+  },
+  {
+   "subject": "xiaomi:mimo-v2-omni",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-Omni",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-omni"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/3ccc092e3b",
+     "quote": "The MiMo-V2 Pro, Flash, and Omni models are now forwarded to the MiMo-V2.5 series and billed at V2.5 rates. The V2 series will be fully retired on 2026-06-30 00:00 (Beijing time), after which the original model names stop resolving.",
+     "read": "git",
+     "title": "models.dev commit 3ccc092e3b (2026-06-26 16:41 +08:00), message citing mimo.mi.com/docs/*/updates/deprecate",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address (main MiMo-Code committer), citing mimo.mi.com/docs/*/updates/deprecate (git); not independent of Xiaomi"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/f0f2233599/providers/xiaomi/models/mimo-v2-omni.toml",
+     "quote": "# Retired 2026-06-30 (requests routed to mimo-v2.5 from June 2026): https://mimo.mi.com/static/docs/updates/deprecate.md",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2-omni.toml (as of f0f2233599, 2026-10-21; removed 2026-10-22)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/Tencent/WeKnora/blob/dacb9c2643/internal/models/providers/mimo.go",
+     "quote": "mimo-v2-flash — together with mimo-v2-pro, mimo-v2-omni and mimo-v2-tts — ... was retired on 2026-06-30 and is kept only as a deprecated entry",
+     "read": "git",
+     "title": "Tencent/WeKnora internal/models/providers/mimo.go (cites mimo.mi.com/static/docs/updates/deprecate.md)",
+     "kind": "secondary: independent integrator (git)"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/f0f2233599/providers/xiaomi/models/mimo-v2-omni.toml",
+     "quote": "# Live 2026-10-21: api.xiaomimimo.com answers \"Unsupported model mimo-v2-omni\" (400) on Chat Completions.",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2-omni.toml: live check note",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2-omni ... 2026.6.30 00:00 (UTC+8) ... 2026.6.1 00:00 (UTC+8) ... mimo-v2.5",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.6.30' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/henjicc/Henji-AI/blob/26a23136a911bd4814d68f3befad04e2f023ce96/packages/ai-sdk/docs/llm-adaptation/%E4%BE%9B%E5%BA%94%E5%95%86/%E5%B0%8F%E7%B1%B3MiMo.md",
+     "quote": "`mimo-v2-pro`/`mimo-v2-omni`/`mimo-v2-flash`/`mimo-v2-tts` 已于 2026-06-30 正式下线",
+     "read": "git",
+     "title": "henjicc/Henji-AI Xiaomi MiMo adaptation notes, section checked 2026-08-26 (commit 26a23136, 2026-08-27)",
+     "kind": "secondary: independent integrator (git); cites mimo.mi.com/static/docs/updates/deprecate.md"
+    },
+    {
+     "url": "https://github.com/jpxthu/CloseClaw/blob/88fc7f405dfd209ba4a992c9b1e052a151c1cad6/tests/fixtures/llm/docs/mimo-api-summary.md",
+     "quote": "V2 系列将在 **2026-06-30 00:00 (GMT+8)** 正式下线： ... `mimo-v2-pro` / `mimo-v2-omni`：2026-06-01 起自动转发到 V2.5，按 V2.5 价格计费 ... `mimo-v2-flash` / `mimo-v2-tts`：2026-06-18 00:00 起自动转发到 V2.5",
+     "read": "git",
+     "title": "jpxthu/CloseClaw MiMo API summary compiled 2026-06-16 from mimo.mi.com/docs (committed 2026-06-20, 88fc7f40)",
+     "kind": "secondary: independent integrator's summary of Xiaomi's docs (git)"
+    }
+   ],
+   "note": "Retired at 2026-06-30 00:00 Beijing (UTC+8) per Xiaomi's deprecation table (verbatim copy of 2026-10-10 in LiamMagnier/juno) and independent readers WeKnora, Henji-AI and CloseClaw (models.dev's commit is by a Xiaomi engineer); the old name stopped resolving (models.dev live check 2026-10-21: 400 'Unsupported model'). Replacement / routing target: mimo-v2.5. Last-supported date for the availability view: the day before, if the owner's rule takes the retirement day from this page.",
+   "verified": true,
+   "verifier_note": "All cited quotes re-read in my clones (models.dev 3ccc092e3b and f0f2233599/8496234247 files, Tencent/WeKnora dacb9c2643 mimo.go lines 23-25). Added Xiaomi's own table via the verbatim copy in LiamMagnier/juno (b6cdb03e, 2026-10-10): mimo-v2-omni 'Deprecated Time' 2026.6.30 00:00 (UTC+8) = 2026-06-29 16:00 UTC. Further independent readers agree: henjicc/Henji-AI (checked 2026-08-26: 已于 2026-06-30 正式下线) and jpxthu/CloseClaw (2026-06-16: V2 系列将在 2026-06-30 00:00 (GMT+8) 正式下线). Correction to a source kind: 3ccc092e3b is by a Xiaomi engineer (xiaomi.com commit address), so the independent readers are WeKnora, Henji-AI and CloseClaw. Confirmed."
+  },
+  {
+   "subject": "xiaomi:mimo-v2-tts",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-TTS",
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2026-06-27",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-tts"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/8496234247/models/xiaomi/mimo-v2-tts.toml",
+     "quote": "# - Retired from the MiMo API on 2026-06-30 (requests routed to mimo-v2.5-tts from 2026-06-27):",
+     "read": "git",
+     "title": "models.dev models/xiaomi/mimo-v2-tts.toml (cites mimo.mi.com/static/docs/updates/deprecate.md)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2-tts ... 2026.6.30 00:00 (UTC+8) ... 2026.6.27 00:00 (UTC+8) ... mimo-v2.5-tts",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.6.30' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/jpxthu/CloseClaw/blob/88fc7f405dfd209ba4a992c9b1e052a151c1cad6/tests/fixtures/llm/docs/mimo-api-summary.md",
+     "quote": "V2 系列将在 **2026-06-30 00:00 (GMT+8)** 正式下线： ... `mimo-v2-pro` / `mimo-v2-omni`：2026-06-01 起自动转发到 V2.5，按 V2.5 价格计费 ... `mimo-v2-flash` / `mimo-v2-tts`：2026-06-18 00:00 起自动转发到 V2.5",
+     "read": "git",
+     "title": "jpxthu/CloseClaw MiMo API summary compiled 2026-06-16 from mimo.mi.com/docs (committed 2026-06-20, 88fc7f40)",
+     "kind": "secondary: independent integrator's summary of Xiaomi's docs (git)"
+    }
+   ],
+   "note": "Values: 2026-06-27 00:00 (UTC+8) (Xiaomi's deprecation page as copied on 2026-10-10 in LiamMagnier/juno; models.dev, accessed 2026-10-21) vs 2026-06-18 00:00 (UTC+8) (jpxthu/CloseClaw's summary of Xiaomi's docs compiled 2026-06-16, which groups mimo-v2-tts with mimo-v2-flash). Likely a schedule change after mid-June, but no source states one. Replacement: mimo-v2.5-tts (voice mimo_default remapped).",
+   "verified": true,
+   "verifier_note": "single-source -> disputed. models.dev quote re-read. Xiaomi's page as copied on 2026-10-10 (juno fixture) agrees on 2026.6.27 00:00 (UTC+8), but CloseClaw's 2026-06-16 summary of the same docs says mimo-v2-flash / mimo-v2-tts were routed from 2026-06-18 00:00. Both candidates kept."
+  },
+  {
+   "subject": "xiaomi:mimo-v2-tts",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2-TTS",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2-tts"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/8496234247/models/xiaomi/mimo-v2-tts.toml",
+     "quote": "# - Retired from the MiMo API on 2026-06-30 (requests routed to mimo-v2.5-tts from 2026-06-27):",
+     "read": "git",
+     "title": "models.dev models/xiaomi/mimo-v2-tts.toml (cites mimo.mi.com/static/docs/updates/deprecate.md)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/Tencent/WeKnora/blob/dacb9c2643/internal/models/providers/mimo.go",
+     "quote": "mimo-v2-flash — together with mimo-v2-pro, mimo-v2-omni and mimo-v2-tts — ... was retired on 2026-06-30 and is kept only as a deprecated entry",
+     "read": "git",
+     "title": "Tencent/WeKnora internal/models/providers/mimo.go (cites mimo.mi.com/static/docs/updates/deprecate.md)",
+     "kind": "secondary: independent integrator (git)"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2-tts ... 2026.6.30 00:00 (UTC+8) ... 2026.6.27 00:00 (UTC+8) ... mimo-v2.5-tts",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.6.30' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/henjicc/Henji-AI/blob/26a23136a911bd4814d68f3befad04e2f023ce96/packages/ai-sdk/docs/llm-adaptation/%E4%BE%9B%E5%BA%94%E5%95%86/%E5%B0%8F%E7%B1%B3MiMo.md",
+     "quote": "`mimo-v2-pro`/`mimo-v2-omni`/`mimo-v2-flash`/`mimo-v2-tts` 已于 2026-06-30 正式下线",
+     "read": "git",
+     "title": "henjicc/Henji-AI Xiaomi MiMo adaptation notes, section checked 2026-08-26 (commit 26a23136, 2026-08-27)",
+     "kind": "secondary: independent integrator (git); cites mimo.mi.com/static/docs/updates/deprecate.md"
+    },
+    {
+     "url": "https://github.com/jpxthu/CloseClaw/blob/88fc7f405dfd209ba4a992c9b1e052a151c1cad6/tests/fixtures/llm/docs/mimo-api-summary.md",
+     "quote": "V2 系列将在 **2026-06-30 00:00 (GMT+8)** 正式下线： ... `mimo-v2-pro` / `mimo-v2-omni`：2026-06-01 起自动转发到 V2.5，按 V2.5 价格计费 ... `mimo-v2-flash` / `mimo-v2-tts`：2026-06-18 00:00 起自动转发到 V2.5",
+     "read": "git",
+     "title": "jpxthu/CloseClaw MiMo API summary compiled 2026-06-16 from mimo.mi.com/docs (committed 2026-06-20, 88fc7f40)",
+     "kind": "secondary: independent integrator's summary of Xiaomi's docs (git)"
+    }
+   ],
+   "note": "Retired 2026-06-30 per Xiaomi's deprecation table (verbatim copy of 2026-10-10 in LiamMagnier/juno) and independent readers WeKnora, Henji-AI and CloseClaw (models.dev's commit is by a Xiaomi engineer). Replacement: mimo-v2.5-tts.",
+   "verified": true,
+   "verifier_note": "All cited quotes re-read in my clones (models.dev 3ccc092e3b and f0f2233599/8496234247 files, Tencent/WeKnora dacb9c2643 mimo.go lines 23-25). Added Xiaomi's own table via the verbatim copy in LiamMagnier/juno (b6cdb03e, 2026-10-10): mimo-v2-tts 'Deprecated Time' 2026.6.30 00:00 (UTC+8) = 2026-06-29 16:00 UTC. Further independent readers agree: henjicc/Henji-AI (checked 2026-08-26: 已于 2026-06-30 正式下线) and jpxthu/CloseClaw (2026-06-16: V2 系列将在 2026-06-30 00:00 (GMT+8) 正式下线). Correction to a source kind: 3ccc092e3b is by a Xiaomi engineer (xiaomi.com commit address), so the independent readers are WeKnora, Henji-AI and CloseClaw. Confirmed."
+  },
+  {
+   "subject": "MiMo-V2.5-Pro",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-04-23",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.5-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/llm-news/xiaomi_mimo.md",
+     "quote": "[2026-04-23 mimo-v2.5-pro 发布]",
+     "read": "git",
+     "title": "Index of Xiaomi MiMo update-log entries (mimo.mi.com/docs/zh-CN/updates/model), crawled 2026-10-16 (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/c7317004c7ed.md",
+     "quote": "## 2026-04-23 mimo-v2.5-pro 发布 ... 1T 总参数 | 42B 激活 | 1M 超长上下文",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2026-04-23 entry), copy captured 2026-10-08 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/441b97dfe204.md",
+     "quote": "MiMo V2.5 系列模型已于 4 月 23 日开启公测，感谢所有用户在此期间的热情反馈与鼓励。",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2.5-open-sourced, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/af4100adb907.md",
+     "quote": "今天，Xiaomi MiMo-V2.5 系列模型正式开启公测。 ... Xiaomi MiMo-V2.5 系列包含 mimo-v2.5、v2.5-pro 、V2.5-TTS Series 、v2.5-asr。",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2.5-news, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/4838e3cb9b",
+     "quote": "4838e3cb9b 2026-04-24T14:32:05-05:00 | feat: add mimo v2.5/pro to xiaomi and openrouter providers",
+     "read": "git",
+     "title": "models.dev commit adding mimo-v2.5 and mimo-v2.5-pro (release_date 2026-04-22)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go",
+     "quote": "MiMo-V2.5 Series Input (Cache Hit) Input (Cache Miss) Output mimo-v2.5-pro ¥0.025 ¥3.00 ¥6.00 mimo-v2.5 ¥0.02 ¥1.00 ¥2.00",
+     "read": "git",
+     "title": "Xiaomi MiMo pay-as-you-go pricing page, repo capture data/pricing/raw/2026-09-12/xiaomi-api-pricing.html",
+     "kind": "primary: Xiaomi page captured in this repo (2026-09-12)"
+    },
+    {
+     "url": "https://github.com/Toudsour/ArxivLearning/blob/7c616dccc6f53f480ab8deda85564d75fe300df3/LLM/MiMo/2026-04-22.%20MiMo-V2.5/page.html",
+     "quote": "April 22nd, 2026 Xiaomi MiMo- V2.5 ... Introducing MiMo-V2.5 Today, we are releasing MiMo-V2.5 ... MiMo-V2.5-Pro — 2x (1 token = 2 credits)",
+     "read": "git",
+     "title": "Xiaomi blog page https://mimo.xiaomi.com/mimo-v2-5, copy fetched 2026-09-19 in Toudsour/ArxivLearning (7c616dc; sha256 b470a6bf... matches its metadata.json)",
+     "kind": "primary content (Xiaomi's own blog page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/Toudsour/ArxivLearning/blob/7c616dccc6f53f480ab8deda85564d75fe300df3/LLM/MiMo/2026-04-27.%20MiMo-V2.5-Pro/page.html",
+     "quote": "April 27th, 2026 ... Today, we are releasing and open-sourcing MiMo-V2.5-Pro. ... MiMo-V2.5-Pro is now fully rolled out across our API Platform, AI Studio, and other surfaces, with no change in pricing.",
+     "read": "git",
+     "title": "Xiaomi blog page https://mimo.xiaomi.com/mimo-v2-5-pro, copy fetched 2026-09-19 in Toudsour/ArxivLearning (7c616dc; sha256 169c17e6... matches its metadata.json)",
+     "kind": "primary content (Xiaomi's own blog page) read from a third-party copy on GitHub"
+    }
+   ],
+   "note": "Opened as a public beta (公测) on Xiaomi's API; recorded as api-availability. Values: 2026-04-23 (Xiaomi's Chinese update log entry 'mimo-v2.5-pro 发布' and the Chinese notice 'MiMo V2.5 系列模型已于 4 月 23 日开启公测') vs 2026-04-22 (Xiaomi's English MiMo-V2.5 launch page dated April 22nd, 2026, whose Token Plan section already prices MiMo-V2.5-Pro; models.dev release_date 2026-04-22). The Chinese notice resets Token Plan credits bought before 22:00 Beijing on 22 April. Separately, Xiaomi's English MiMo-V2.5-Pro page dated April 27th, 2026 says it 'is now fully rolled out across our API Platform' (later than first availability; models.dev listed the id on 2026-04-24). Ledger id mimo-v2-5-pro had no first-party event; this places it once the owner picks the day rule. API id listed on Xiaomi's pricing page captured 2026-09-12.",
+   "verified": true,
+   "verifier_note": "confirmed -> disputed. All six cited quotes re-read (crawler copies c7317004c7ed, 441b97dfe204, af4100adb907 and the index; models.dev 4838e3cb9b, author time 2026-04-24T14:32:05-05:00; pricing capture sha256 cc3329c4... matches its meta). New primary content: copies of Xiaomi's English blog pages (Toudsour/ArxivLearning, fetched 2026-09-19) date the V2.5 launch 'April 22nd, 2026' ('Today, we are releasing MiMo-V2.5'), one day before the Chinese pages - the same UTC/Beijing pattern as MiMo-V2-Pro (03-18 vs 03-19). Both candidates kept."
+  },
+  {
+   "subject": "MiMo-V2.5",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-04-23",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.5"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/llm-news/xiaomi_mimo.md",
+     "quote": "[2026-04-23 mimo-v2.5 发布]",
+     "read": "git",
+     "title": "Index of Xiaomi MiMo update-log entries (mimo.mi.com/docs/zh-CN/updates/model), crawled 2026-10-16 (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/441b97dfe204.md",
+     "quote": "MiMo V2.5 系列模型已于 4 月 23 日开启公测，感谢所有用户在此期间的热情反馈与鼓励。",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2.5-open-sourced, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/af4100adb907.md",
+     "quote": "今天，Xiaomi MiMo-V2.5 系列模型正式开启公测。 ... Xiaomi MiMo-V2.5 系列包含 mimo-v2.5、v2.5-pro 、V2.5-TTS Series 、v2.5-asr。",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2.5-news, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/4838e3cb9b",
+     "quote": "4838e3cb9b 2026-04-24T14:32:05-05:00 | feat: add mimo v2.5/pro to xiaomi and openrouter providers",
+     "read": "git",
+     "title": "models.dev commit adding mimo-v2.5 and mimo-v2.5-pro (release_date 2026-04-22)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go",
+     "quote": "MiMo-V2.5 Series Input (Cache Hit) Input (Cache Miss) Output mimo-v2.5-pro ¥0.025 ¥3.00 ¥6.00 mimo-v2.5 ¥0.02 ¥1.00 ¥2.00",
+     "read": "git",
+     "title": "Xiaomi MiMo pay-as-you-go pricing page, repo capture data/pricing/raw/2026-09-12/xiaomi-api-pricing.html",
+     "kind": "primary: Xiaomi page captured in this repo (2026-09-12)"
+    },
+    {
+     "url": "https://github.com/Toudsour/ArxivLearning/blob/7c616dccc6f53f480ab8deda85564d75fe300df3/LLM/MiMo/2026-04-22.%20MiMo-V2.5/page.html",
+     "quote": "April 22nd, 2026 Xiaomi MiMo- V2.5 ... Introducing MiMo-V2.5 Today, we are releasing MiMo-V2.5 ... MiMo-V2.5-Pro — 2x (1 token = 2 credits)",
+     "read": "git",
+     "title": "Xiaomi blog page https://mimo.xiaomi.com/mimo-v2-5, copy fetched 2026-09-19 in Toudsour/ArxivLearning (7c616dc; sha256 b470a6bf... matches its metadata.json)",
+     "kind": "primary content (Xiaomi's own blog page) read from a third-party copy on GitHub"
+    }
+   ],
+   "note": "Public beta (公测) on Xiaomi's API, same launch as MiMo-V2.5-Pro. Values: 2026-04-23 (Chinese update log heading 'mimo-v2.5 发布', read from the crawler's index because the archived entry body is mis-extracted; Chinese notice '已于 4 月 23 日开启公测') vs 2026-04-22 (Xiaomi's English MiMo-V2.5 page dated April 22nd, 2026: 'Today, we are releasing MiMo-V2.5'; models.dev). Ledger id mimo-v2-5 had no event; this places it once the owner picks the day rule.",
+   "verified": true,
+   "verifier_note": "confirmed -> disputed. Re-read the crawler index line, the two notices, models.dev 4838e3cb9b and the pricing capture. Added Xiaomi's English launch page (copy in Toudsour/ArxivLearning), dated April 22nd, 2026; it disagrees by one day with the Chinese update log and notice. Both candidates kept."
+  },
+  {
+   "subject": "MiMo-V2.5-Pro (with MiMo-V2.5-Pro-Base)",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-04-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.5-Pro",
+     "quote": "XiaomiMiMo/MiMo-V2.5-Pro ... Created: 27 Apr, 2026",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-V2.5-Pro (MiMo-V2.5-Pro-Base also created 27 Apr 2026)",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.5-Pro",
+     "quote": "\"createdAt\":\"2026-04-27T12:52:53.000Z\"",
+     "read": "git",
+     "title": "Hugging Face page XiaomiMiMo/MiMo-V2.5-Pro, repo capture data/frontier/raw/2026-09-12/xiaomi-mimo-v2-5-pro.html",
+     "kind": "primary: Hugging Face repo metadata in this repo's 2026-09-12 page capture; creation can precede publication"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/441b97dfe204.md",
+     "quote": "今天，我们正式开源 Xiaomi MiMo-V2.5 系列，采用 MIT 协议 ... 北京时间 2026 年 4 月 28 日 00:00 至 5 月 28 日 00:00",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2.5-open-sourced, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/vllm-project/recipes/commit/4823023062",
+     "quote": "4823023062 2026-04-27T21:37:53+08:00 | add mimo (#403)",
+     "read": "git",
+     "title": "vLLM recipes: MiMo-V2.5-Pro recipe added",
+     "kind": "secondary: inference-framework day-0 recipe (git)"
+    },
+    {
+     "url": "https://korben.info/en/xiaomi-open-source-mimo-v2-5-pro-mit-license.html",
+     "quote": "One says Xiaomi's post on X is dated April 27, 2026, while another gives April 22, 2026.",
+     "read": "search-summary",
+     "title": "WebSearch summary (Korben, InfoWorld and others)",
+     "kind": "lead only: WebSearch result summary (page not opened)"
+    },
+    {
+     "url": "https://github.com/Toudsour/ArxivLearning/blob/7c616dccc6f53f480ab8deda85564d75fe300df3/LLM/MiMo/2026-04-27.%20MiMo-V2.5-Pro/page.html",
+     "quote": "April 27th, 2026 ... Today, we are releasing and open-sourcing MiMo-V2.5-Pro. ... MiMo-V2.5-Pro is now fully rolled out across our API Platform, AI Studio, and other surfaces, with no change in pricing.",
+     "read": "git",
+     "title": "Xiaomi blog page https://mimo.xiaomi.com/mimo-v2-5-pro, copy fetched 2026-09-19 in Toudsour/ArxivLearning (7c616dc; sha256 169c17e6... matches its metadata.json)",
+     "kind": "primary content (Xiaomi's own blog page) read from a third-party copy on GitHub"
+    }
+   ],
+   "note": "Xiaomi's English MiMo-V2.5-Pro page is dated April 27th, 2026 and says 'Today, we are releasing and open-sourcing MiMo-V2.5-Pro'. HF repos were created 2026-04-27 (Pro at 12:52 UTC); vLLM's day-0 recipes landed 2026-04-27 21:37 +08:00 under a pre-release name (MiMo-V2.5-Omni) and were renamed to the published repo names at 2026-04-28 01:32 +08:00. Caveat: the Chinese open-source notice is undated, its Orbit programme starts 2026-04-28 00:00 Beijing, a Chinese aggregator dates the MIT release 04-28 and press (search lead) says it was announced on Tuesday 28 April, so in Beijing time the day may be 2026-04-28. 1.02T total / 42B active, MIT licence.",
+   "verified": true,
+   "verifier_note": "single-source -> confirmed. HF creation re-read (connector: MiMo-V2.5-Pro and -Pro-Base 'Created: 27 Apr, 2026'; capture createdAt 2026-04-27T12:52:53Z). vLLM 4823023062 adds MiMo-V2.5-Omni.yaml and MiMo-V2.5-Pro.yaml; f93bc1209f renames the first to MiMo-V2.5.yaml. New primary content: Xiaomi's dated English page (copy in Toudsour/ArxivLearning) states the open-sourcing on April 27th. The 04-28 readings come only from a secondary aggregator (0xenzyme/llm-history '04-28 MIT 开源') and a search summary, so they are noted, not counted as a dispute (same handling as MiMo-V2-Flash's 12-16 vs 12-17)."
+  },
+  {
+   "subject": "MiMo-V2.5 (with MiMo-V2.5-Base)",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-04-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.5",
+     "quote": "XiaomiMiMo/MiMo-V2.5 ... Created: 27 Apr, 2026",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-V2.5 (MiMo-V2.5-Base also created 27 Apr 2026)",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/441b97dfe204.md",
+     "quote": "今天，我们正式开源 Xiaomi MiMo-V2.5 系列，采用 MIT 协议 ... 北京时间 2026 年 4 月 28 日 00:00 至 5 月 28 日 00:00",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2.5-open-sourced, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/vllm-project/recipes/commit/f93bc1209f",
+     "quote": "f93bc1209f 2026-04-28T01:32:47+08:00 | Update mimo v25 (#407)",
+     "read": "git",
+     "title": "vLLM recipes: MiMo-V2.5 recipe update",
+     "kind": "secondary: inference-framework recipe (git)"
+    },
+    {
+     "url": "https://korben.info/en/xiaomi-open-source-mimo-v2-5-pro-mit-license.html",
+     "quote": "One says Xiaomi's post on X is dated April 27, 2026, while another gives April 22, 2026.",
+     "read": "search-summary",
+     "title": "WebSearch summary (Korben, InfoWorld and others)",
+     "kind": "lead only: WebSearch result summary (page not opened)"
+    },
+    {
+     "url": "https://github.com/Toudsour/ArxivLearning/blob/7c616dccc6f53f480ab8deda85564d75fe300df3/LLM/MiMo/2026-04-27.%20MiMo-V2.5-Pro/page.html",
+     "quote": "April 27th, 2026 ... Today, we are releasing and open-sourcing MiMo-V2.5-Pro. ... MiMo-V2.5-Pro is now fully rolled out across our API Platform, AI Studio, and other surfaces, with no change in pricing.",
+     "read": "git",
+     "title": "Xiaomi blog page https://mimo.xiaomi.com/mimo-v2-5-pro, copy fetched 2026-09-19 in Toudsour/ArxivLearning (7c616dc; sha256 169c17e6... matches its metadata.json)",
+     "kind": "primary content (Xiaomi's own blog page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/441b97dfe204.md",
+     "quote": "两款模型的权重（包含Base模型）已全量开放",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2.5-open-sourced, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    }
+   ],
+   "note": "Released together with MiMo-V2.5-Pro under MIT (310B total / 15B active, omnimodal): Xiaomi's Chinese notice open-sources both models and their Base checkpoints in one announcement, and Xiaomi's English MiMo-V2.5-Pro page dates that open-sourcing April 27th, 2026; HF repos for V2.5 and V2.5-Base were created 2026-04-27. The English MiMo-V2.5 page (dated April 22nd) later gained an undated 'Open Source' section. Same Beijing-time caveat as MiMo-V2.5-Pro (possibly 2026-04-28 in Beijing).",
+   "verified": true,
+   "verifier_note": "single-source -> confirmed, by combining two maker statements: the Chinese notice (both models open-sourced 'today', in one announcement) and the English Pro page (that announcement is dated April 27th, 2026). HF connector: MiMo-V2.5 and -Base 'Created: 27 Apr, 2026'. vLLM f93bc1209f (2026-04-28T01:32:47+08:00) renames the day-0 recipe to MiMo-V2.5.yaml."
+  },
+  {
+   "subject": "xiaomi:mimo-v2.5",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2026-10-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.5"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/b05718dc05",
+     "quote": "MiMo-V2.5 and MiMo-V2.5-Pro are auto-routed to MiMo-V2.6-Flash and MiMo-V2.6-Pro as of 2026-10-14 18:00 (UTC+8), and the old model names stop resolving on 2026-10-21 10:00 (UTC+8).",
+     "read": "git",
+     "title": "models.dev commit b05718dc05 (2026-10-16 04:51 +08:00), message citing mimo.mi.com/docs/*/updates/deprecate",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address (main MiMo-Code committer), citing mimo.mi.com/docs/*/updates/deprecate (git); not independent of Xiaomi"
+    },
+    {
+     "url": "https://github.com/juspay/neurolink/blob/ba17a3ebc7/docs/provider-integration/pilots/xiaomi-mimo-source-pilot.md",
+     "quote": "The deprecation page gives `mimo-v2.5` and `mimo-v2.5-pro` a 10:00 (UTC+8) switch on 2026-10-14 in its table and 18:00 (UTC+8) in a note on the same page.",
+     "read": "git",
+     "title": "juspay/neurolink Xiaomi MiMo source pilot (Xiaomi pages retrieved 2026-10-10)",
+     "kind": "secondary: independent integrator (git)"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/8496234247/providers/xiaomi/models/mimo-v2.5.toml",
+     "quote": "# Retired 2026-10-21 10:00 UTC+8 (requests routed to mimo-v2.6-flash from 2026-10-14): https://mimo.mi.com/static/docs/updates/deprecate.md",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2.5.toml",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2.5 ... 10:00, October 21,2026 (UTC+8) ... 10:00, October 14,2026 (UTC+8) ... mimo-v2.6-flash",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.10.21' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "Starting from 18:00 (UTC+8) on October 14,2026, requests for mimo-v2.5-pro and mimo-v2.5 will be automatically routed to mimo-v2.6-pro and mimo-v2.6-flash.",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); note under the 2026.10.21 table",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    }
+   ],
+   "note": "Requests to mimo-v2.5 auto-routed to mimo-v2.6-flash from 2026-10-14. Time differs on Xiaomi's own page per the neurolink read of 2026-10-10 (10:00 in the table, 18:00 in a note; models.dev says 18:00); the day agrees. The date the notice was first posted was not found (it was up by 2026-10-10); readers on 2026-09-24 and 2026-09-29 saw the 2026-10-21 shutdown with no routing step, so the routing was added between 2026-09-29 and 2026-10-10.",
+   "verified": true,
+   "verifier_note": "All cited quotes re-read (models.dev b05718dc05 message, juspay/neurolink ba17a3ebc7 pilot doc line 31-34, models.dev 8496234247 toml). Added the verbatim copy of Xiaomi's page (LiamMagnier/juno, 2026-10-10): the 2026.10.21 table gives mimo-v2.5 a system replacement time of 10:00, October 14,2026 (UTC+8) and the note says routing starts 18:00 (UTC+8) the same day, exactly as neurolink describes; the day agrees. Caveat for U-DATA: readers on 2026-09-24 (henjicc/Henji-AI: 'directly discontinued, no automatic replacement') and 2026-09-29 (tingly-box: 'no replacement model') saw no routing step, so the routing was added to Xiaomi's page between 2026-09-29 and 2026-10-10. Correction to a source kind: b05718dc05 is by a Xiaomi engineer."
+  },
+  {
+   "subject": "xiaomi:mimo-v2.5",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-10-21",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.5"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/8496234247/providers/xiaomi/models/mimo-v2.5.toml",
+     "quote": "# Retired 2026-10-21 10:00 UTC+8 (requests routed to mimo-v2.6-flash from 2026-10-14): https://mimo.mi.com/static/docs/updates/deprecate.md",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2.5.toml",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/FluentRead/FluentRead/blob/a29d115688/src/core/i18n/messages/mimoRetirement.ts",
+     "quote": "MiMo 旧编号将于北京时间 2026-10-21 10:00 失效。直连官方 API 时，自定义模型及请求体中的 mimo-v2.5 / mimo-v2.5-pro 会分别按 mimo-v2.6-flash / mimo-v2.6-pro 请求并按新模型计费",
+     "read": "git",
+     "title": "FluentRead src/core/i18n/messages/mimoRetirement.ts (commit 197e4df3ce, 2026-10-17)",
+     "kind": "secondary: independent integrator (git)"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/b05718dc05",
+     "quote": "MiMo-V2.5 and MiMo-V2.5-Pro are auto-routed to MiMo-V2.6-Flash and MiMo-V2.6-Pro as of 2026-10-14 18:00 (UTC+8), and the old model names stop resolving on 2026-10-21 10:00 (UTC+8).",
+     "read": "git",
+     "title": "models.dev commit b05718dc05 (2026-10-16 04:51 +08:00), message citing mimo.mi.com/docs/*/updates/deprecate",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address (main MiMo-Code committer), citing mimo.mi.com/docs/*/updates/deprecate (git); not independent of Xiaomi"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/8496234247/providers/xiaomi/models/mimo-v2.5.toml",
+     "quote": "# Live 2026-10-21: api.xiaomimimo.com answers \"Unsupported model mimo-v2.5\" (400) on Chat Completions.",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2.5.toml: live check note",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2.5 ... 10:00, October 21,2026 (UTC+8) ... 10:00, October 14,2026 (UTC+8) ... mimo-v2.6-flash",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.10.21' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/henjicc/Henji-AI/blob/d08ea8fae8b302521b63aa339fb7c78d9d49149b/packages/ai-sdk/docs/llm-adaptation/%E4%BE%9B%E5%BA%94%E5%95%86/%E5%B0%8F%E7%B1%B3MiMo.md",
+     "quote": "旧 `mimo-v2.5-pro`、`mimo-v2.5` 于北京时间 2026-10-21 10:00 直接停用，不自动替换",
+     "read": "git",
+     "title": "henjicc/Henji-AI Xiaomi MiMo adaptation notes, checked 2026-09-24 (commit d08ea8fa)",
+     "kind": "secondary: independent integrator (git); cites mimo.mi.com/static/docs/updates/deprecate.md"
+    },
+    {
+     "url": "https://github.com/tingly-dev/tingly-box/blob/2054df754c002fc19c456089819c7250278a15eb/internal/catalog/providers.json",
+     "quote": "\"id\": \"mimo-v2.5\", ... \"deprecated\": \"shutdown scheduled 2026-10-21\", \"note\": \"no replacement model; requests error after shutdown (10:00 Beijing time)\"",
+     "read": "git",
+     "title": "tingly-dev/tingly-box internal/catalog/providers.json, Xiaomi MiMo provider (last_updated 2026-09-29; cites mimo.mi.com/static/docs/updates/model.md and deprecate.md)",
+     "kind": "secondary: independent integrator catalog (git)"
+    }
+   ],
+   "note": "Old id stops resolving at 2026-10-21 10:00 Beijing (UTC+8); models.dev's live check that day got 400 'Unsupported model mimo-v2.5'. Replacement: mimo-v2.6-flash. Xiaomi's deprecation page was unreachable here; read through a verbatim copy (LiamMagnier/juno, 2026-10-10) and independent readers FluentRead, neurolink, Henji-AI (2026-09-24) and tingly-box (2026-09-29); models.dev's commit is by a Xiaomi engineer.",
+   "verified": true,
+   "verifier_note": "All cited quotes re-read (models.dev toml and commit, FluentRead a29d115688 mimoRetirement.ts, written in 197e4df3 on 2026-10-17). Added Xiaomi's own table via the juno copy (Deprecated Time 10:00, October 21,2026 (UTC+8) = 02:00 UTC) and two more independent readers that already had the day before the routing step was added: henjicc/Henji-AI (2026-09-24) and tingly-dev/tingly-box (last_updated 2026-09-29). Confirmed."
+  },
+  {
+   "subject": "xiaomi:mimo-v2.5-pro",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2026-10-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.5-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/b05718dc05",
+     "quote": "MiMo-V2.5 and MiMo-V2.5-Pro are auto-routed to MiMo-V2.6-Flash and MiMo-V2.6-Pro as of 2026-10-14 18:00 (UTC+8), and the old model names stop resolving on 2026-10-21 10:00 (UTC+8).",
+     "read": "git",
+     "title": "models.dev commit b05718dc05 (2026-10-16 04:51 +08:00), message citing mimo.mi.com/docs/*/updates/deprecate",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address (main MiMo-Code committer), citing mimo.mi.com/docs/*/updates/deprecate (git); not independent of Xiaomi"
+    },
+    {
+     "url": "https://github.com/juspay/neurolink/blob/ba17a3ebc7/docs/provider-integration/pilots/xiaomi-mimo-source-pilot.md",
+     "quote": "The deprecation page gives `mimo-v2.5` and `mimo-v2.5-pro` a 10:00 (UTC+8) switch on 2026-10-14 in its table and 18:00 (UTC+8) in a note on the same page.",
+     "read": "git",
+     "title": "juspay/neurolink Xiaomi MiMo source pilot (Xiaomi pages retrieved 2026-10-10)",
+     "kind": "secondary: independent integrator (git)"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/8496234247/providers/xiaomi/models/mimo-v2.5-pro.toml",
+     "quote": "# Retired 2026-10-21 10:00 UTC+8 (requests routed to mimo-v2.6-pro from 2026-10-14): https://mimo.mi.com/static/docs/updates/deprecate.md",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2.5-pro.toml",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2.5-pro ... 10:00, October 21,2026 (UTC+8) ... 10:00, October 14,2026 (UTC+8) ... mimo-v2.6-pro",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.10.21' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "Starting from 18:00 (UTC+8) on October 14,2026, requests for mimo-v2.5-pro and mimo-v2.5 will be automatically routed to mimo-v2.6-pro and mimo-v2.6-flash.",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); note under the 2026.10.21 table",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    }
+   ],
+   "note": "Requests to mimo-v2.5-pro auto-routed to mimo-v2.6-pro from 2026-10-14. Time differs on Xiaomi's own page per the neurolink read of 2026-10-10 (10:00 in the table, 18:00 in a note; models.dev says 18:00); the day agrees. The date the notice was first posted was not found (it was up by 2026-10-10); readers on 2026-09-24 and 2026-09-29 saw the 2026-10-21 shutdown with no routing step, so the routing was added between 2026-09-29 and 2026-10-10.",
+   "verified": true,
+   "verifier_note": "All cited quotes re-read (models.dev b05718dc05 message, juspay/neurolink ba17a3ebc7 pilot doc line 31-34, models.dev 8496234247 toml). Added the verbatim copy of Xiaomi's page (LiamMagnier/juno, 2026-10-10): the 2026.10.21 table gives mimo-v2.5-pro a system replacement time of 10:00, October 14,2026 (UTC+8) and the note says routing starts 18:00 (UTC+8) the same day, exactly as neurolink describes; the day agrees. Caveat for U-DATA: readers on 2026-09-24 (henjicc/Henji-AI: 'directly discontinued, no automatic replacement') and 2026-09-29 (tingly-box: 'no replacement model') saw no routing step, so the routing was added to Xiaomi's page between 2026-09-29 and 2026-10-10. Correction to a source kind: b05718dc05 is by a Xiaomi engineer."
+  },
+  {
+   "subject": "xiaomi:mimo-v2.5-pro",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-10-21",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.5-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/8496234247/providers/xiaomi/models/mimo-v2.5-pro.toml",
+     "quote": "# Retired 2026-10-21 10:00 UTC+8 (requests routed to mimo-v2.6-pro from 2026-10-14): https://mimo.mi.com/static/docs/updates/deprecate.md",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2.5-pro.toml",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/FluentRead/FluentRead/blob/a29d115688/src/core/i18n/messages/mimoRetirement.ts",
+     "quote": "MiMo 旧编号将于北京时间 2026-10-21 10:00 失效。直连官方 API 时，自定义模型及请求体中的 mimo-v2.5 / mimo-v2.5-pro 会分别按 mimo-v2.6-flash / mimo-v2.6-pro 请求并按新模型计费",
+     "read": "git",
+     "title": "FluentRead src/core/i18n/messages/mimoRetirement.ts (commit 197e4df3ce, 2026-10-17)",
+     "kind": "secondary: independent integrator (git)"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/b05718dc05",
+     "quote": "MiMo-V2.5 and MiMo-V2.5-Pro are auto-routed to MiMo-V2.6-Flash and MiMo-V2.6-Pro as of 2026-10-14 18:00 (UTC+8), and the old model names stop resolving on 2026-10-21 10:00 (UTC+8).",
+     "read": "git",
+     "title": "models.dev commit b05718dc05 (2026-10-16 04:51 +08:00), message citing mimo.mi.com/docs/*/updates/deprecate",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address (main MiMo-Code committer), citing mimo.mi.com/docs/*/updates/deprecate (git); not independent of Xiaomi"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/8496234247/providers/xiaomi/models/mimo-v2.5-pro.toml",
+     "quote": "# Live 2026-10-21: api.xiaomimimo.com answers \"Unsupported model mimo-v2.5-pro\" (400) on Chat Completions.",
+     "read": "git",
+     "title": "models.dev providers/xiaomi/models/mimo-v2.5-pro.toml: live check note",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/LiamMagnier/juno/blob/b6cdb03eba157475756230754c22a231a0e62493/tests/fixtures/model-sync/mimo.mi.com_static_docs_updates_deprecate.md",
+     "quote": "mimo-v2.5-pro ... 10:00, October 21,2026 (UTC+8) ... 10:00, October 14,2026 (UTC+8) ... mimo-v2.6-pro",
+     "read": "git",
+     "title": "Xiaomi MiMo deprecation page (mimo.mi.com/static/docs/updates/deprecate.md, English), verbatim copy kept as a test fixture in LiamMagnier/juno, committed 2026-10-10 (b6cdb03e); table 'Deprecated model on 2026.10.21' (columns: Deprecated Model, Deprecated Time, System replacement time, System Replacement Model)",
+     "kind": "primary content (Xiaomi's own deprecation page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/henjicc/Henji-AI/blob/d08ea8fae8b302521b63aa339fb7c78d9d49149b/packages/ai-sdk/docs/llm-adaptation/%E4%BE%9B%E5%BA%94%E5%95%86/%E5%B0%8F%E7%B1%B3MiMo.md",
+     "quote": "旧 `mimo-v2.5-pro`、`mimo-v2.5` 于北京时间 2026-10-21 10:00 直接停用，不自动替换",
+     "read": "git",
+     "title": "henjicc/Henji-AI Xiaomi MiMo adaptation notes, checked 2026-09-24 (commit d08ea8fa)",
+     "kind": "secondary: independent integrator (git); cites mimo.mi.com/static/docs/updates/deprecate.md"
+    },
+    {
+     "url": "https://github.com/tingly-dev/tingly-box/blob/2054df754c002fc19c456089819c7250278a15eb/internal/catalog/providers.json",
+     "quote": "\"id\": \"mimo-v2.5-pro\", ... \"deprecated\": \"shutdown scheduled 2026-10-21\", \"note\": \"no replacement model; requests error after shutdown (10:00 Beijing time)\"",
+     "read": "git",
+     "title": "tingly-dev/tingly-box internal/catalog/providers.json, Xiaomi MiMo provider (last_updated 2026-09-29; cites mimo.mi.com/static/docs/updates/model.md and deprecate.md)",
+     "kind": "secondary: independent integrator catalog (git)"
+    }
+   ],
+   "note": "Old id stops resolving at 2026-10-21 10:00 Beijing (UTC+8); models.dev's live check that day got 400 'Unsupported model mimo-v2.5-pro'. Replacement: mimo-v2.6-pro. Xiaomi's deprecation page was unreachable here; read through a verbatim copy (LiamMagnier/juno, 2026-10-10) and independent readers FluentRead, neurolink, Henji-AI (2026-09-24) and tingly-box (2026-09-29); models.dev's commit is by a Xiaomi engineer.",
+   "verified": true,
+   "verifier_note": "All cited quotes re-read (models.dev toml and commit, FluentRead a29d115688 mimoRetirement.ts, written in 197e4df3 on 2026-10-17). Added Xiaomi's own table via the juno copy (Deprecated Time 10:00, October 21,2026 (UTC+8) = 02:00 UTC) and two more independent readers that already had the day before the routing step was added: henjicc/Henji-AI (2026-09-24) and tingly-dev/tingly-box (last_updated 2026-09-29). Confirmed."
+  },
+  {
+   "subject": "MiMo-V2.5-TTS series (TTS, VoiceDesign, VoiceClone)",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5-TTS",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-04-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.5-tts",
+    "mimo-v2.5-tts-voicedesign",
+    "mimo-v2.5-tts-voiceclone"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/02686de88ec7.md",
+     "quote": "## 2026-04-23 MiMo-V2.5-TTS 系列发布 ... **音色设计：** 支持通过一句话快速定义并生成全新音色 ... **音色克隆：** 基于少量音频样本即可高保真复刻目标音色",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2026-04-23 entry), copy captured 2026-10-08 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-Skills/commit/87e0ec0c96",
+     "quote": "87e0ec0c96 2026-04-23T13:44:15+00:00 | init repo and add mimo-v2-5-tts skill",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-Skills first commit (TTS skill calling the three ids)",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-Skills/blob/87e0ec0c96/skills/mimo-v2-5-tts/scripts/mimo_tts_voiceclone.py",
+     "quote": "model=\"mimo-v2.5-tts-voiceclone\",",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-Skills mimo_tts_voiceclone.py",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/f1a2220912c0.md",
+     "quote": "**mimo-v2.5-tts、mimo-v2.5-tts-voicedesign、mimo-v2.5-tts-voiceclone** 均在 **Xiaomi MiMo API** 开放平台**限时免费：**",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2.5-tts-release, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    }
+   ],
+   "note": "Three API-only speech models (no weights; models.dev found no TTS repo on the XiaomiMiMo HF org). Free for a limited time. models.dev catalogues 2026-04-22 but notes that Xiaomi's update log lists 2026-04-23; the MiMo-Skills repo calling all three ids went up 2026-04-23 13:44 UTC. Still served on 2026-10-21 per models.dev (TTS was left out of the V2.5 retirement).",
+   "verified": true,
+   "verifier_note": "Crawler copies 02686de88ec7 and f1a2220912c0 contain the quoted text; XiaomiMiMo/MiMo-Skills 87e0ec0c96 (2026-04-23T13:44:15+00:00) and mimo_tts_voiceclone.py model id found in my clone. models.dev's TTS files say the catalog uses 2026-04-22 only because it copies MiMo-V2.5's date and that the update log lists 2026-04-23; Xiaomi's English MiMo-V2.5 page (April 22nd) does not mention TTS. 23 April holds in both UTC and Beijing here, so confirmed is kept."
+  },
+  {
+   "subject": "MiMo-V2.5-ASR",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5-ASR",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-04-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-V2.5-ASR/commit/f3f4c0926a",
+     "quote": "f3f4c0926a 2026-04-23T15:24:33+00:00 | Initial commit",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-V2.5-ASR first commit",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-V2.5-ASR/blob/f3f4c0926a/README.md",
+     "quote": "| MiMo-V2.5-ASR | [XiaomiMiMo/MiMo-V2.5-ASR](https://huggingface.co/XiaomiMiMo/MiMo-V2.5-ASR) |",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-V2.5-ASR README at the first commit",
+     "kind": "primary: Xiaomi MiMo GitHub README"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.5-ASR",
+     "quote": "XiaomiMiMo/MiMo-V2.5-ASR ... Created: 23 Apr, 2026",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-V2.5-ASR",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/f1a2220912c0.md",
+     "quote": "**mimo-v2.5-asr 正式开源。**",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2.5-tts-release, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    }
+   ],
+   "note": "Weights and code open-sourced with the V2.5 TTS launch (repo created 2026-04-23 12:59 UTC, first commit 15:24 UTC). The API id came later (next claim).",
+   "verified": true,
+   "verifier_note": "f3f4c0926a 'Initial commit' 2026-04-23T15:24:33+00:00 and the README download row found in my clone; HF connector: XiaomiMiMo/MiMo-V2.5-ASR 'Created: 23 Apr, 2026'; crawler copy f1a2220912c0 contains 'mimo-v2.5-asr 正式开源'. The note's repo-creation time (12:59 UTC) was not re-read; only the day was. Confirmed."
+  },
+  {
+   "subject": "MiMo-V2.5-ASR",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5-ASR",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-06-02",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.5-asr"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/465bbb09b975.md",
+     "quote": "## 2026-06-02 mimo-v2.5-asr 发布",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2026-06-02 entry), copy captured 2026-10-08 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/8496234247/models/xiaomi/mimo-v2.5-asr.toml",
+     "quote": "#   (the API update log lists it on 2026-06-02: https://mimo.mi.com/static/docs/updates/model.md)",
+     "read": "git",
+     "title": "models.dev models/xiaomi/mimo-v2.5-asr.toml",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go",
+     "quote": "ASR Series Input audio duration mimo-v2.5-asr ¥0.5 /h",
+     "read": "git",
+     "title": "Xiaomi MiMo pay-as-you-go pricing page, repo capture data/pricing/raw/2026-09-12/xiaomi-api-pricing.html",
+     "kind": "primary: Xiaomi page captured in this repo (2026-09-12)"
+    }
+   ],
+   "note": "API listing of the ASR model on Xiaomi's platform (billed per audio hour). The weights were already open since 2026-04-23.",
+   "verified": true,
+   "verifier_note": "Crawler copy 465bbb09b975 (log entry dated 2026-06-02) and the models.dev mimo-v2.5-asr.toml comment re-read; the pricing capture lists mimo-v2.5-asr at ¥0.5 /h. CloseClaw's API summary compiled 2026-06-16 already lists mimo-v2.5-asr among API models (consistent). Note: Xiaomi's (undated) V2.5 public-beta notice names v2.5-asr as part of the series, but the TTS+ASR launch notice says only that the ASR was open-sourced; the API listing is the 2026-06-02 log entry."
+  },
+  {
+   "subject": "MiMo-V2.5-Pro-UltraSpeed",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "release",
+   "kind": "preview",
+   "value": "2026-06-09",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.5-pro-ultraspeed"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/2f9e5aa44919.md",
+     "quote": "本次 MiMo-V2.5-Pro-UltraSpeed 采取申请制限时开放，申请通过的用户可限时接入 API 体验，时间限 2026 年 6 月 9 日 至 6 月 23 日 23:59。",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/1000tps, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/2f9e5aa44919.md",
+     "quote": "MiMo-V2.5-Pro-UltraSpeed API 同步上线，采用限时体验价，定价为 MiMo-V2.5-Pro 的 3 倍",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/1000tps, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/7a25c3fe9c",
+     "quote": "7a25c3fe9c 2026-06-09T23:52:25+08:00 | feat(xiaomi): add mimo-v2.5-pro-ultraspeed",
+     "read": "git",
+     "title": "models.dev commit adding mimo-v2.5-pro-ultraspeed (release_date 2026-06-08, status beta)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/bojieli/ai-infra-book/blob/382e7febec1baa2e481c5820b6816e2d30ced355/references/outline-checks/2026-09-07/systems-cases/mimo-tilert.md",
+     "quote": "MiMo-V2.5-Pro-UltraSpeed API is now available for synchronization ... with the time limited from June 9 to June 23, 2026, 23:59.",
+     "read": "git",
+     "title": "Xiaomi docs page https://mimo.mi.com/docs/en-US/news/latest/1000tps (English), copy retrieved 2026-09-07T13:01Z and kept in bojieli/ai-infra-book (382e7fe)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party copy on GitHub"
+    },
+    {
+     "url": "https://github.com/tile-ai/TileRT/blob/242f7b30e46226bae1d9709d10d03c445167aef6/README.md",
+     "quote": "**2026-06-08 · [Breaking 1000 TPS on a 1T Model](https://www.tilert.ai/blog/breaking-1000-tps.html)**. In collaboration with [Xiaomi MiMo](https://mimo.xiaomi.com/blog/mimo-tilert-1000tps), TileRT pushes [**MiMo-V2.5-Pro-UltraSpeed**]",
+     "read": "git",
+     "title": "tile-ai/TileRT README news line, added in 242f7b3 (2026-06-09T02:40:12+08:00)",
+     "kind": "co-release partner's own announcement (git); not Xiaomi"
+    }
+   ],
+   "note": "Request-access API and chat trial of a faster serving mode of MiMo-V2.5-Pro (FP4 + DFlash; ~1000 tokens/s), at 3x the Pro price; access window 2026-06-09 to 2026-06-23 23:59, later extended. The launch announcement itself was on 2026-06-08 (Xiaomi's notice refers to its X post 'last night'; co-release partner TileRT's README news line is dated 2026-06-08; models.dev release_date 2026-06-08). API id mimo-v2.5-pro-ultraspeed (models.dev).",
+   "verified": true,
+   "verifier_note": "Crawler copy 2f9e5aa44919 re-read; an independent English copy of the same Xiaomi page (bojieli/ai-infra-book, retrieved 2026-09-07T13:01Z) has the same window ('from June 9 to June 23, 2026, 23:59'). TileRT's README line (commit 242f7b3, 2026-06-09T02:40:12+08:00) dates the joint announcement 2026-06-08. models.dev 7a25c3fe9c (2026-06-09T23:52:25+08:00, contributor kites262) sets release_date 2026-06-08 and status beta. Value 2026-06-09 = start of preview access, confirmed; the 06-08 announcement is noted."
+  },
+  {
+   "subject": "MiMo-V2.5-Pro-FP4-DFlash",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-06-08",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.5-Pro-FP4-DFlash",
+     "quote": "XiaomiMiMo/MiMo-V2.5-Pro-FP4-DFlash ... Created: 8 Jun, 2026",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-V2.5-Pro-FP4-DFlash",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.5-Pro-FP4-DFlash",
+     "quote": "MiMo-V2.5-Pro-FP4-DFlash is the underlying model that powers MiMo-V2.5-Pro-UltraSpeed:",
+     "read": "connector",
+     "title": "Hugging Face model card (connector)",
+     "kind": "primary: Xiaomi model card"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/2f9e5aa44919.md",
+     "quote": "我们已开源 MiMo-V2.5-Pro-FP4-DFlash checkpoint 到 HuggingFace，包含 FP4 量化权重与 DFlash 模型参数",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/1000tps, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/7a25c3fe9c2d1a17cd3fc292f7128c614036b8f1/models/xiaomi/mimo-v2.5-pro-ultraspeed.toml",
+     "quote": "release_date = \"2026-06-08\" ... open_weights = true ... url = \"https://huggingface.co/XiaomiMiMo/MiMo-V2.5-Pro-FP4-DFlash\"",
+     "read": "git",
+     "title": "models.dev models/xiaomi/mimo-v2.5-pro-ultraspeed.toml as added in 7a25c3fe9c (2026-06-09T23:52:25+08:00)",
+     "kind": "secondary: models.dev open model catalog (git), independent contributor"
+    },
+    {
+     "url": "https://github.com/tile-ai/TileRT/blob/242f7b30e46226bae1d9709d10d03c445167aef6/README.md",
+     "quote": "**2026-06-08 · [Breaking 1000 TPS on a 1T Model](https://www.tilert.ai/blog/breaking-1000-tps.html)**. In collaboration with [Xiaomi MiMo](https://mimo.xiaomi.com/blog/mimo-tilert-1000tps), TileRT pushes [**MiMo-V2.5-Pro-UltraSpeed**]",
+     "read": "git",
+     "title": "tile-ai/TileRT README news line, added in 242f7b3 (2026-06-09T02:40:12+08:00)",
+     "kind": "co-release partner's own announcement (git); not Xiaomi"
+    }
+   ],
+   "note": "Variant of MiMo-V2.5-Pro (FP4-quantized experts plus a DFlash drafter). Day = HF repo creation (2026-06-08); models.dev ties these weights to an UltraSpeed release dated 2026-06-08 and co-release partner TileRT dates the joint announcement 2026-06-08; Xiaomi's notice says the checkpoint has been open-sourced but gives no date.",
+   "verified": true,
+   "verifier_note": "HF connector: XiaomiMiMo/MiMo-V2.5-Pro-FP4-DFlash 'Created: 8 Jun, 2026'; hf_fs cat of its README shows the quoted sentence. models.dev's entry (added 2026-06-09) ties these weights to a 2026-06-08 release, and TileRT dates the joint announcement 2026-06-08, but neither Xiaomi page dates the weights (the notice says only that the checkpoint has been open-sourced). Single-source kept; 2026-06-08 is well supported in UTC."
+  },
+  {
+   "subject": "xiaomi:mimo-v2.5-pro-ultraspeed",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-09-08",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.5-pro-ultraspeed"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/b05718dc05",
+     "quote": "MiMo-V2.5-Pro-UltraSpeed never shipped as a GA model — it was a limited beta whose API was discontinued earlier, at 00:00 (UTC+8) on 2026-09-08 (user notice 2026-09-06).",
+     "read": "git",
+     "title": "models.dev commit b05718dc05 message",
+     "kind": "maker-affiliated secondary: models.dev commit authored by Yihan Yan, a Xiaomi engineer committing with a xiaomi.com address (main MiMo-Code committer), citing mimo.mi.com/docs/*/updates/deprecate (git); not independent of Xiaomi"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/2f9e5aa44919.md",
+     "quote": "MiMo-V2.5-Pro-UltraSpeed 限时体验（内测）已圆满结束，感谢每一位参与者。正式商业版近期上线，敬请期待。",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/1000tps, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    }
+   ],
+   "note": "Beta API ended 2026-09-08 00:00 Beijing (notice to users 2026-09-06) per one source (a models.dev commit message written by a Xiaomi engineer); Xiaomi's archived notice confirms the trial ended but gives no date. Successor: mimo-v2.6-pro-ultraspeed (2026-09-22).",
+   "verified": true,
+   "verifier_note": "b05718dc05 message re-read: the 2026-09-08 00:00 (UTC+8) end and the 2026-09-06 notice rest on this commit alone, written by a Xiaomi engineer (xiaomi.com commit address), not an official Xiaomi page. The Chinese 1000tps and beta-extended pages carry an undated 'trial has ended' banner (page update time 2026-09-02); an English copy of the 1000tps page retrieved 2026-09-07T13:01Z (bojieli/ai-infra-book) has no such banner, which fits an end at 2026-09-07 16:00 UTC. Single-source kept."
+  },
+  {
+   "subject": "MiMo-V2.5-DFlash",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-07-03",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.5-DFlash",
+     "quote": "XiaomiMiMo/MiMo-V2.5-DFlash ... Created: 3 Jul, 2026",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-V2.5-DFlash",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    }
+   ],
+   "note": "Drafter checkpoint for MiMo-V2.5 speculative decoding (model card holds only the licence). Repo creation only; a variant, not a model.",
+   "verified": true,
+   "verifier_note": "HF connector: XiaomiMiMo/MiMo-V2.5-DFlash 'Created: 3 Jul, 2026'. Repo creation only; single-source is right."
+  },
+  {
+   "subject": "MiMo-X-Pro-Preview and MiMo-X-Flash-Preview",
+   "provider": "Xiaomi",
+   "family": "MiMo-X",
+   "field": "release",
+   "kind": "preview",
+   "value": "2026-09-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/a9650d1a2bc8.md",
+     "quote": "今天，Xiaomi MiMo Desktop 桌面客户端（以下简称：MiMo Desktop）携全新一代模型 Preview 版，正式开放邀测。 ... MiMo-X-Pro-Preview、MiMo-X-Flash-Preview ... 2026 年 09 月 08 日",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/mimo-desktop, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-Code/commit/d8970c1b46",
+     "quote": "d8970c1b46 2026-09-08T16:57:08+08:00 | docs(readme): announce MiMo Desktop open beta in en/zh readmes",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-Code README commit",
+     "kind": "primary: Xiaomi MiMo GitHub"
+    },
+    {
+     "url": "https://github.com/XiaomiMiMo/MiMo-Code/blob/d8970c1b46/README.md",
+     "quote": "After beta approval, users can access limited-time, limited-quantity trials of the new **MiMo-X-Pro-Preview** and **MiMo-X-Flash-Preview** models.",
+     "read": "git",
+     "title": "XiaomiMiMo/MiMo-Code README at that commit",
+     "kind": "primary: Xiaomi MiMo GitHub README"
+    },
+    {
+     "url": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go",
+     "quote": "Get limited-time, free access to new Xiaomi models MiMo-X-Pro-Preview and MiMo-X-Flash-Preview.",
+     "read": "git",
+     "title": "Xiaomi MiMo pricing page banner, repo capture 2026-09-12",
+     "kind": "primary: Xiaomi page captured in this repo"
+    }
+   ],
+   "note": "Invite-only trial inside MiMo Desktop; no API id published (none found). The V2.6 notice of 2026-09-22 says the original invite test ends a week later and invited users must switch model names, which suggests (not stated) that the MiMo-X previews became MiMo-V2.6.",
+   "verified": true,
+   "verifier_note": "Crawler copy a9650d1a2bc8 contains 'today ... 正式开放邀测' and both preview names (its '2026 年 09 月 08 日' is the page's 更新时间, i.e. update time). The maker's own dated record is XiaomiMiMo/MiMo-Code d8970c1b46 (2026-09-08T16:57:08+08:00, xiaomi.com commit address) with the README sentence; the pricing capture banner (2026-09-12) names both previews. Confirmed."
+  },
+  {
+   "subject": "MiMo-V2.6-Pro",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.6",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-09-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.6-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/c237175fd354.md",
+     "quote": "## 2026-09-22 MiMo-V2.6 系列发布 ... **mimo-v2.6-pro：** 最强大的旗舰推理模型 ... **mimo-v2.6-flash：** 全模态、高智能、低成本的高效推理模型",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2026-09-22 entry), copy captured 2026-10-08 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/33c803d48cfc.md",
+     "quote": "同时，MiMo-V2.6 系列已上线 Xiaomi MiMo 开放平台，API 价格维持不变。 ... 调用 API 时请使用全小写模型名 mimo-v2.6-pro、mimo-v2.6-flash、mimo-v2.6-pro-ultraspeed。 ... 2026 年 09 月 22 日",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2-6, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/3feb2f1df5",
+     "quote": "3feb2f1df5 2026-09-22T03:45:13+08:00 | feat: add MiMo V2.6 models",
+     "read": "git",
+     "title": "models.dev commit adding mimo-v2.6-pro and mimo-v2.6-flash (release_date 2026-09-22)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/tingly-dev/tingly-box/blob/2054df754c002fc19c456089819c7250278a15eb/internal/catalog/providers.json",
+     "quote": "\"id\": \"mimo-v2.6-pro\", ... \"created\": \"2026-09-22\"",
+     "read": "git",
+     "title": "tingly-dev/tingly-box internal/catalog/providers.json, Xiaomi MiMo provider (last_updated 2026-09-29; cites mimo.mi.com/static/docs/updates/model.md and deprecate.md)",
+     "kind": "secondary: independent integrator catalog (git)"
+    }
+   ],
+   "note": "Released on Xiaomi's API the same day as the open weights, at the V2.5 prices. The page date is Xiaomi's (Beijing); the release fell on the evening of 21 September UTC (models.dev commit 2026-09-22 03:45 +08:00). Current as of 2026-10-21 (models.dev live notes).",
+   "verified": true,
+   "verifier_note": "Crawler copies c237175fd354 (log entry 2026-09-22) and 33c803d48cfc (V2.6 notice, 更新时间 2026-09-22, 'MiMo-V2.6 系列已上线 Xiaomi MiMo 开放平台') re-read; models.dev commits re-read (3feb2f1df5 at 2026-09-22T03:45:13+08:00; f3fe9e21d0 at 12:09:36+08:00). Added an independent reader of Xiaomi's update log: tingly-dev/tingly-box lists mimo-v2.6-pro with created 2026-09-22. Confirmed."
+  },
+  {
+   "subject": "MiMo-V2.6-Flash",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.6",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-09-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.6-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/c237175fd354.md",
+     "quote": "## 2026-09-22 MiMo-V2.6 系列发布 ... **mimo-v2.6-pro：** 最强大的旗舰推理模型 ... **mimo-v2.6-flash：** 全模态、高智能、低成本的高效推理模型",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2026-09-22 entry), copy captured 2026-10-08 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/33c803d48cfc.md",
+     "quote": "同时，MiMo-V2.6 系列已上线 Xiaomi MiMo 开放平台，API 价格维持不变。 ... 调用 API 时请使用全小写模型名 mimo-v2.6-pro、mimo-v2.6-flash、mimo-v2.6-pro-ultraspeed。 ... 2026 年 09 月 22 日",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2-6, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/3feb2f1df5",
+     "quote": "3feb2f1df5 2026-09-22T03:45:13+08:00 | feat: add MiMo V2.6 models",
+     "read": "git",
+     "title": "models.dev commit adding mimo-v2.6-pro and mimo-v2.6-flash (release_date 2026-09-22)",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/tingly-dev/tingly-box/blob/2054df754c002fc19c456089819c7250278a15eb/internal/catalog/providers.json",
+     "quote": "\"id\": \"mimo-v2.6-flash\", ... \"created\": \"2026-09-22\"",
+     "read": "git",
+     "title": "tingly-dev/tingly-box internal/catalog/providers.json, Xiaomi MiMo provider (last_updated 2026-09-29; cites mimo.mi.com/static/docs/updates/model.md and deprecate.md)",
+     "kind": "secondary: independent integrator catalog (git)"
+    }
+   ],
+   "note": "Released on Xiaomi's API the same day as the open weights, at the V2.5 prices. The page date is Xiaomi's (Beijing); the release fell on the evening of 21 September UTC (models.dev commit 2026-09-22 03:45 +08:00). Current as of 2026-10-21 (models.dev live notes).",
+   "verified": true,
+   "verifier_note": "Crawler copies c237175fd354 (log entry 2026-09-22) and 33c803d48cfc (V2.6 notice, 更新时间 2026-09-22, 'MiMo-V2.6 系列已上线 Xiaomi MiMo 开放平台') re-read; models.dev commits re-read (3feb2f1df5 at 2026-09-22T03:45:13+08:00; f3fe9e21d0 at 12:09:36+08:00). Added an independent reader of Xiaomi's update log: tingly-dev/tingly-box lists mimo-v2.6-flash with created 2026-09-22. Confirmed."
+  },
+  {
+   "subject": "MiMo-V2.6-Pro-UltraSpeed",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.6",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-09-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "mimo-v2.6-pro-ultraspeed"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/c237175fd354.md",
+     "quote": "**mimo-v2.6-pro-ultraspeed：** 兼顾 V2.6-Pro 旗舰性能，提供最高 20 倍推理速度",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/updates/model (2026-09-22 entry), copy captured 2026-10-08 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/33c803d48cfc.md",
+     "quote": "同时，MiMo-V2.6 系列已上线 Xiaomi MiMo 开放平台，API 价格维持不变。 ... 调用 API 时请使用全小写模型名 mimo-v2.6-pro、mimo-v2.6-flash、mimo-v2.6-pro-ultraspeed。 ... 2026 年 09 月 22 日",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2-6, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/f3fe9e21d0",
+     "quote": "f3fe9e21d0 2026-09-22T12:09:36+08:00 | feat(xiaomi) : 增加 MiMo V2.6 原生与订阅模型 (#7700)",
+     "read": "git",
+     "title": "models.dev commit adding the V2.6 first-party models incl. ultraspeed",
+     "kind": "secondary: models.dev open model catalog (git); its comments cite Xiaomi's docs pages"
+    },
+    {
+     "url": "https://github.com/tingly-dev/tingly-box/blob/2054df754c002fc19c456089819c7250278a15eb/internal/catalog/providers.json",
+     "quote": "\"id\": \"mimo-v2.6-pro-ultraspeed\", ... \"created\": \"2026-09-22\"",
+     "read": "git",
+     "title": "tingly-dev/tingly-box internal/catalog/providers.json, Xiaomi MiMo provider (last_updated 2026-09-29; cites mimo.mi.com/static/docs/updates/model.md and deprecate.md)",
+     "kind": "secondary: independent integrator catalog (git)"
+    }
+   ],
+   "note": "Fast serving mode of MiMo-V2.6-Pro with its own API id (successor of the V2.5-Pro UltraSpeed beta); a variant rather than a new model. The Vercel AI Gateway sync in models.dev dates it 2026-09-21 (UTC).",
+   "verified": true,
+   "verifier_note": "Crawler copies c237175fd354 (log entry 2026-09-22) and 33c803d48cfc (V2.6 notice, 更新时间 2026-09-22, 'MiMo-V2.6 系列已上线 Xiaomi MiMo 开放平台') re-read; models.dev commits re-read (3feb2f1df5 at 2026-09-22T03:45:13+08:00; f3fe9e21d0 at 12:09:36+08:00). Added an independent reader of Xiaomi's update log: tingly-dev/tingly-box lists mimo-v2.6-pro-ultraspeed with created 2026-09-22. Confirmed."
+  },
+  {
+   "subject": "MiMo-V2.6-Pro-RL, MiMo-V2.6-Flash-RL and MiMo-V2.6-Distill-Qwen-9B",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.6",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-09-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/33c803d48cfc.md",
+     "quote": "今天，我们正式发布并开源 Xiaomi MiMo-V2.6 系列。 ... 我们全面开源 MiMo-V2.6-Pro、Flash 模型权重与技术报告，同步开放 MiMo-V2.6-Distill-Qwen-9B 及配套 RL 研究资源",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/v2-6, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL",
+     "quote": "XiaomiMiMo/MiMo-V2.6-Pro-RL ... Created: 21 Sep, 2026",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-V2.6-Pro-RL (Flash-RL and Distill-Qwen-9B also created 21 Sep 2026)",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    },
+    {
+     "url": "https://github.com/vllm-project/recipes/commit/1dede138b0",
+     "quote": "1dede138b0 2026-09-22T07:28:43+08:00 | Add XiaomiMiMo/MiMo-V2.6-Pro-RL and MiMo-V2.6-Flash-RL recipes (#1008)",
+     "read": "git",
+     "title": "vLLM recipes: V2.6 recipes added",
+     "kind": "secondary: inference-framework day-0 recipe (git)"
+    },
+    {
+     "url": "https://alternativeto.net/news/2026/9/xiaomi-open-sources-mimo-v2-6-pro-and-flash-ai-models/",
+     "quote": "Several sources, including OpenRouter and a Dutch news site, give September 21 for the open weights, while others, such as LetsDataScience and an Italian tech site, say September 22.",
+     "read": "search-summary",
+     "title": "WebSearch summary",
+     "kind": "lead only: WebSearch result summary (page not opened)"
+    }
+   ],
+   "note": "Xiaomi's page (dated 2026-09-22) says release and open-sourcing happened 'today'. The HF repos show 21 Sep (UTC); the release fell on the evening of 21 Sep UTC, i.e. early 22 Sep Beijing, so third parties split 21/22. Kept on Xiaomi's (Beijing) day. MiMo-V2.6-Pro-RL is 1.02T total / 42B active; Distill-Qwen-9B is an SFT of Qwen3.5-9B on MiMo data. MIT licence.",
+   "verified": true,
+   "verifier_note": "Notice copy 33c803d48cfc ('今天，我们正式发布并开源 Xiaomi MiMo-V2.6 系列' and the open-source list) re-read; HF connector: MiMo-V2.6-Pro-RL, -Flash-RL and -Distill-Qwen-9B 'Created: 21 Sep, 2026'; vLLM 1dede138b0 (2026-09-22T07:28:43+08:00) adds the two RL recipes. Confirmed on Xiaomi's (Beijing) day; the UTC side is 21 September."
+  },
+  {
+   "subject": "MiMo-V2.6-Pro-MOPD and MiMo-V2.6-Flash-MOPD",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.6",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-09-27",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD",
+     "quote": "XiaomiMiMo/MiMo-V2.6-Pro-MOPD ... Created: 27 Sep, 2026",
+     "read": "connector",
+     "title": "Hugging Face repo XiaomiMiMo/MiMo-V2.6-Pro-MOPD (Flash-MOPD also created 27 Sep 2026)",
+     "kind": "primary: Hugging Face repo metadata (connector); repo creation can precede publication"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-MOPD",
+     "quote": "**This is the MOPD upgrade of the [MiMo-V2.6-Pro-RL](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL) checkpoint.**",
+     "read": "connector",
+     "title": "Hugging Face model card (connector)",
+     "kind": "primary: Xiaomi model card"
+    }
+   ],
+   "note": "Upgraded checkpoints of the V2.6 RL models (variants). Repo creation day only; no dated Xiaomi statement read. Whether the API ids switched to these checkpoints was not found.",
+   "verified": true,
+   "verifier_note": "HF connector: MiMo-V2.6-Pro-MOPD and -Flash-MOPD 'Created: 27 Sep, 2026'; hf_fs cat of the Pro-MOPD README shows the quoted sentence. No dated Xiaomi statement found; single-source is right."
+  },
+  {
+   "subject": "MiMo-V2.6 technical report (arXiv 2610.11959)",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.6",
+   "field": "release",
+   "kind": "paper",
+   "value": "2026-10-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2610.11959",
+     "quote": "\"name\":\"2610.11959\" ... \"title\":\"MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement\" ... \"published_at\":\"2026-10-08T00:00:00.000Z\"",
+     "read": "connector",
+     "title": "Hugging Face paper record 2610.11959",
+     "kind": "primary: paper record (Hugging Face papers via connector; arXiv v1 time)"
+    }
+   ],
+   "note": "arXiv record (day precision). The technical-report PDF was published in the HF repo with the weights on 2026-09-22.",
+   "verified": true,
+   "verifier_note": "hf_fs stat hf://papers/2610.11959: published_at 2026-10-08T00:00:00.000Z (a date-only record; daily-papers date 2026-10-09); paper.md title 'MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement'. Day precision is the most the record supports."
+  },
+  {
+   "subject": "MiMo-V2.5 / MiMo-V2.5-Pro technical paper",
+   "provider": "Xiaomi",
+   "family": "MiMo-V2.5",
+   "field": "release",
+   "kind": "paper",
+   "value": "",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers",
+     "quote": "\"title\":\"CodeMidas: Scaling Agentic Coding RL Environments from Code Itself\" ... \"title\":\"Solar Open 2 Technical Report\" ... \"title\":\"JIT-Agent: Scaling Harness Intelligence via Just-in-Time Harness Evolution\"",
+     "read": "connector",
+     "title": "Hugging Face papers search for \"MiMo-V2.5\" (connector): returned titles, none a MiMo-V2.5 report",
+     "kind": "search of paper records"
+    }
+   ],
+   "note": "None found: no arXiv/HF paper record for the V2.5 series; Xiaomi's notices point to blog posts on mimo.xiaomi.com (unreachable here).",
+   "verified": true,
+   "verifier_note": "My own hf_fs paper search ('MiMo-V2.5 technical report Xiaomi') returned MiMo-7B, MiMo-VL, MiMo-V2-Flash and MiMo-Embodied records but no MiMo-V2.5 report; Xiaomi's English V2.5 pages (copies) point to Hugging Face model cards and blog posts, not a paper. None found."
+  },
+  {
+   "subject": "MiMo-X-Pro-Preview / MiMo-X-Flash-Preview API ids",
+   "provider": "Xiaomi",
+   "family": "MiMo-X",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/docs/articles/xiaomi_mimo/a9650d1a2bc8.md",
+     "quote": "通过申请后，你还可以在邀测期间限时、限量、免费体验两款 Xiaomi MiMo 新一代模型 Preview 版（ 代号： ... MiMo-X-Pro-Preview、MiMo-X-Flash-Preview ）。",
+     "read": "git",
+     "title": "Xiaomi MiMo docs page https://mimo.mi.com/docs/zh-CN/news/latest/mimo-desktop, copy captured 2026-10-05 by a third-party crawler archive (rockbenben/free-llm-intel)",
+     "kind": "primary content (Xiaomi's own docs page) read from a third-party crawler copy on GitHub"
+    },
+    {
+     "url": "https://github.com/Fly143/xiaomi-mimo-desktop-api/blob/b42443f004de0da84ea1e76ac82df84da1b2b4a3/README.md",
+     "quote": "支持 Desktop 独占模型（`mimo-x-pro-preview` / `mimo-x-flash-preview`）",
+     "read": "git",
+     "title": "Fly143/xiaomi-mimo-desktop-api README (unofficial proxy of the MiMo Desktop client session, first commit 2026-09-11)",
+     "kind": "context: third-party reverse-engineering of the Desktop client (git); not a Xiaomi API"
+    }
+   ],
+   "note": "None found for a public API id: the previews were offered inside MiMo Desktop only; no API id appears in Xiaomi's notice, the MiMo-Code README or models.dev. Unofficial proxies that reverse-engineer the Desktop client show internal model names mimo-x-pro-preview / mimo-x-flash-preview on the client's own endpoint; that is not Xiaomi's public API and must not be listed as one. The V2.6 notice says the invite test ends one week after 2026-09-22 and invited users must switch model names.",
+   "verified": true,
+   "verifier_note": "Crawler copy a9650d1a2bc8 re-read. GitHub code search for the preview names finds only third-party Desktop-client proxies and model-lab trackers, no Xiaomi API documentation; the 'not-found' status for a public API id stands."
+  }
+ ],
+ "summary": "Independent adversarial verification on 2026-10-28 of releases-xiaomi.json (61 claims). verified=true for 60, false for 1 (#2 MiLM2: its day rests only on search summaries; ithome.com and tech.ifeng.com are refused here). Status after verification: 45 confirmed, 8 single-source, 6 disputed, 2 not-found (researcher: 42/14/3/2). How: my own blobless clones of all 20 cited repositories plus 13 more; a script re-found every one of the 124 git-read quotes (commit header = SHA, author/committer time and subject; blob = every ' ... '-separated fragment at the cited revision): 124/124 matched. The three repo captures were re-hashed (sha256 equal to their .meta.json) and their quotes re-found. All 31 connector reads were redone with the Hugging Face connector (hub_repo_search by org for every creation date, hf_fs stat/cat for the 8 paper records and model cards): all match. 4 WebSearch calls (leads only). Status changes: #15 MiDashengLM-0.6B disputed -> confirmed 2026-04-21 (the README's '2025' is impossible: its base Qwen3-0.6B was created on HF 2025-04-27 and its card benchmarks MiDashengLM-7B-1021); #29/#31/#33 deprecation (auto-routing) of mimo-v2-flash/-pro/-omni 2026-06 month -> 2026-06-18, 2026-06-01, 2026-06-01 day, confirmed, from a verbatim copy of Xiaomi's deprecation page (LiamMagnier/juno fixture, 2026-10-10) and CloseClaw's 2026-06-16 summary; #35 mimo-v2-tts routing single-source -> disputed (2026-06-27 vs 2026-06-18); #28 MiMo-V2-TTS confirmed -> disputed (same 03-18/03-19 split as Pro/Omni); #37/#38 mimo-v2.5-pro/mimo-v2.5 API confirmed -> disputed (Xiaomi's English launch page is dated April 22nd, its Chinese pages say 23 April); #39/#40 V2.5 open weights single-source -> confirmed 2026-04-27 (Xiaomi's English MiMo-V2.5-Pro page: 'Today, we are releasing and open-sourcing MiMo-V2.5-Pro', dated April 27th). Better sources added: copies of Xiaomi's English blog pages for MiMo-V2-Pro, MiMo-V2.5 and MiMo-V2.5-Pro (Toudsour/ArxivLearning, fetched 2026-09-19), which also state that Hunter Alpha was an early internal build of MiMo-V2-Pro (#25 identity no longer rests on search summaries); Xiaomi's deprecation table (juno) for all lifecycle claims; independent readers Henji-AI, tingly-box and CloseClaw; TileRT's dated co-release line (2026-06-08) for UltraSpeed; an English copy of the 1000tps page retrieved 2026-09-07; mradermacher GGUFs (MiMo-Embodied public by 2025-11-23). Source-kind corrections: models.dev commits 3ccc092e3b and b05718dc05 are by Yihan Yan (xiaomi.com commit address) and b8d9ded7d3 by Huang Qi (xiaomi.com commit address) (Xiaomi staff, not independent); the CMMLU MiLM-6B entry was Xiaomi's own PR; dasheng-lm PR #1 came from the maintainer's own fork. No 'read' label needed changing. Values unchanged except #29/#31/#33.",
+ "open": [
+  "Network (verifier): mimo.mi.com refused through the proxy (curl CONNECT 403; not retried), tech.ifeng.com refused by WebFetch (ENOTFOUND), after which no other non-GitHub host was tried; the researcher's list (mimo.xiaomi.com, platform.xiaomimimo.com, ithome.com, datalearner.com, openrouter.ai and others) still applies. GitHub's code-search REST API is closed to this session (only the GitHub MCP search worked). Allowing mimo.mi.com and mimo.xiaomi.com would let the update log, the deprecation table and the English blog pages be read first-hand instead of through copies.",
+  "Provenance: Xiaomi's pages were read only from third-party copies on GitHub: rockbenben/free-llm-intel @b2a0374b90 (Chinese docs, captured 2026-10-05..16), Toudsour/ArxivLearning @7c616dc (English blog pages, fetched 2026-09-19), LiamMagnier/juno @b6cdb03e (English deprecation page, 2026-10-10) and bojieli/ai-infra-book @382e7fe (English 1000tps page, 2026-09-07). Every date they give that an independent reader also gives agrees (models.dev, tingly-box, neurolink, Henji-AI, CloseClaw, WeKnora, FluentRead). The juno copy's sha256 (9d5fed65...) differs from the body hash neurolink recorded for the same URL on 2026-10-10 (f5c85688...), probably a language variant; its content matches neurolink's description (10:00 in the table, 18:00 in the note).",
+  "Owner rule needed (UTC vs Beijing day): Xiaomi's English pages date launches one day before its Chinese pages: MiMo-V2-Pro/Omni/TTS 2026-03-18 (update log, English blog) vs 2026-03-19 (Chinese notice); MiMo-V2.5/V2.5-Pro API 2026-04-22 (English blog, models.dev) vs 2026-04-23 (Chinese update log and notices); V2.5 open weights 2026-04-27 (English blog, HF, vLLM) vs a possible 2026-04-28 in Beijing (Orbit programme start, an aggregator, press lead). A rule such as 'use the maker's update-log day' or 'use the UTC day' settles all of them; until then they stay disputed (#26, #27, #28, #37, #38) or carry the caveat (#39, #40).",
+  "Disputed, not a timezone question: #35 mimo-v2-tts routing to mimo-v2.5-tts: 2026-06-27 (Xiaomi's page as copied 2026-10-10; models.dev) vs 2026-06-18 (CloseClaw's summary of 2026-06-16). Probably a postponement, but no source says so.",
+  "Lifecycle nuance for U-DATA: the V2.5 auto-routing step (2026-10-14) was added to Xiaomi's deprecation page between 2026-09-29 and 2026-10-10; readers on 2026-09-24 (Henji-AI) and 2026-09-29 (tingly-box) recorded 'no automatic replacement'. The shutdown day 2026-10-21 10:00 (UTC+8) never changed across readers. Xiaomi's English MiMo-V2.5-Pro page (April 27th) also says the model 'is now fully rolled out across our API Platform' - a GA-like event after the 23 April public beta, recorded in #37's note rather than as a separate claim.",
+  "Maker-affiliated sources: models.dev's Xiaomi entries were largely written by Xiaomi staff (Huang Qi; Yihan Yan). The UltraSpeed beta end (#50, 2026-09-08 00:00 UTC+8, notice 2026-09-06) rests on Yihan Yan's commit message alone; an English copy of the 1000tps page retrieved 2026-09-07 13:01 UTC shows no 'ended' banner yet, consistent with it.",
+  "Not found (none found, not 'no'): any primary source for MiLM2 (search summaries and a month-only aggregator only); the public day of MiLM-6B's GitHub repo (a search lead says C-Eval listed it by 2023-08-10, one day before the CMMLU merge); the public day of the MiMo-Embodied weights (2025-11-19..23); the day the V2-series deprecation notice was first posted (public by 2026-06-16); a MiMo-V2.5 paper; a public API id for the MiMo-X previews (only internal MiMo Desktop names seen in unofficial proxies); whether the MOPD checkpoints replaced the served V2.6 models.",
+  "Carried over from the researcher (still open): modeling choices (versions vs new models: MiMo-7B-RL-0530, MiMo-VL-7B-2508, MiDashengLM-7B-1021; variants: UltraSpeed modes, FP4-DFlash, DFlash, MOPD; the 'update' claims #22/#23 must not place a model; the Qwen AI platform row #0 must not place MiMo-V2.5-Pro); other Xiaomi model lines not researched (Xiaomi-Robotics, Xiaomi-GUI/OCR/Lens, MiLMMT, SpatioLM, MiDashengLM-Gen/-Spatial, Dasheng/CED); coverage window (Xiaomi's update log as crawled up to 2026-10-16; HF listing read 2026-10-28, newest Xiaomi repos 2026-09-27)."
+ ]
+}

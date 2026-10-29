@@ -1,0 +1,105 @@
+{
+ "topic": "releases-tml completeness critic, round 1",
+ "checkedOn": "2026-10-28",
+ "inputs": [
+  ".cache/redesign/research/releases-tml.verified.json (56 claims, summary, open list)",
+  "data/history/releases.json (1 TML row: releases-nvidia-tencent-xiaomi-tml#6), data/releases/ledger.json (inkling, inkling-small), data/history/coverage.json (TML gap notes), data/history/lifecycle.json (20 tinker rows + 1 Moonshot-filed duplicate), data/availability/status.json (thinking-machines-lab:inkling, :inkling-small, 20 tinker:* rows)",
+  "UniBench repo captures data/frontier/raw/2026-09-12/tml-model-index.html (thinkingmachines.ai/inkling/) and inkling-small.html"
+ ],
+ "method": "Independent routes, chosen to differ from the researcher's cookbook-commit route where possible. Maker publication lists: TML /news/ feed mirror himalalps/rss-feeds feeds/feed_thinkingmachines_news.xml (227 versions, first-appearance per item, regenerated daily to 2026-10-28T04:59Z), Connectionism feed mirrors 0xSMW/rss-feeds and himalalps/rss-feeds, a site tracker (crash-zwt/anthropic-tracker data/seen_articles.json to 2026-08-31), GitHub code search for every thinkingmachines.ai/news/ and /blog/ URL. Model inventories: Hugging Face connector (org thinkingmachines: models, datasets, spaces, collections; repo details incl. last-updated; model search for Inkling/TML-Interaction derivatives; HF Papers search), GitHub org thinking-machines-lab (7 repos) and org-wide code search. Tinker lineup: blobless clones (mine) of tinker-cookbook (history of model_info.py, docs/model-lineup.mdx, llms-full.txt, skills lineup files, CHANGELOG.md, last three releases) and tinker SDK (tokenizer routes); third-party copies of TML's models.json read in git (HarleyCoops/Dakota1890 2026-05-27, dyllonj/agent-mind-virus 2026-08-28, redwoodresearch/reward-laundering-cot file named 2026-10-08), a user's recorded get_server_capabilities output (hujalex/tinker-agent, 2026-04-30), and the models.dev catalog (read-only use of an existing scratchpad clone) quoting models.json accessed 2026-10-21. News: blobless clone of smol-ai/ainews-web-2025 and git grep of every issue 2025-01..2026-10-27 for TML/Tinker/Inkling. One copy of the maker's interaction-models post re-read through raw.githubusercontent.com. 1 WebSearch (lead only).",
+ "items": [
+  {
+   "subject": "moonshotai/Kimi-K2.5:peft:131072 (Kimi-K2.5 (128K)) on Tinker: retirement 2026-07-12",
+   "priority": 2,
+   "scope": "API-id variant, not a model. Missing from both Kimi-K2.5 retirement claims (apiIds list only moonshotai/Kimi-K2.5), from data/history/lifecycle.json and from data/availability/status.json (tinker:kimi-k2.5 carries only 'Kimi-K2.5'). TML listed this 128K id with the same 'Retiring July 12' note as the base id, and both are gone from TML's models.json by 2026-08-28. The owner's request 3 (unsupported ids marked unavailable) needs this id.",
+   "events": [
+    {
+     "kind": "shutdown",
+     "ids": [
+      "moonshotai/Kimi-K2.5:peft:131072"
+     ],
+     "value": "2026-07-12",
+     "precision": "day",
+     "statusAsFound": "published schedule in two independent third-party copies of TML's models.json (git; 'Retiring July 12', year from the 2026 copies); absent from TML's models.json copy retrieved 2026-08-28T22:13Z. Same caveat as the base id: that it took effect on the day was not read."
+    },
+    {
+     "kind": "api-availability",
+     "ids": [
+      "moonshotai/Kimi-K2.5:peft:131072"
+     ],
+     "value": "by 2026-04-30 (no day found)",
+     "precision": "window",
+     "statusAsFound": "upper bound only: a user's recorded Tinker get_server_capabilities output (committed 2026-04-30T00:18:37-04:00; run after 2026-04-23) lists it. The @tinkerapi long-context announcement of 2026-04-01 (AINews, already cited by the verifier) is the likely lower bound."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/HarleyCoops/Dakota1890/blob/6df8d76/wandb_analysis/tinker_models_pricing_20260527.json",
+     "read": "git",
+     "quote": "\"name\": \"Kimi-K2.5 (128K)\", ... \"tinker_id\": \"moonshotai/Kimi-K2.5:peft:131072\", ... \"context\": \"128K\", ... \"note\": \"Retiring July 12\", \"note_link\": \"../model-deprecations/\" (file committed 2026-05-27T14:43:38-06:00)"
+    },
+    {
+     "url": "https://github.com/Leanmcp/gateway-skills/blob/7a708ce17d05bd390da88b2350f4b794d9427f18/skills/tinker-training-inference/assets/TINKER_PRICING.md",
+     "read": "connector",
+     "quote": "| Kimi-K2.5 (128K) *(RETIRING July 12)* | `moonshotai/Kimi-K2.5:peft:131072` | Reasoning + Vision | MoE | Large | 128K | $5.15 | $1.03 | $12.81 | $15.4 |"
+    },
+    {
+     "url": "https://github.com/hujalex/tinker-agent/blob/6d3789e/__marimo__/session/101_hello_tinker.py.json",
+     "read": "git",
+     "quote": "Available models: ... - moonshotai/Kimi-K2.5\\n  - moonshotai/Kimi-K2.5:peft:131072\\n  - moonshotai/Kimi-K2.6\\n  - moonshotai/Kimi-K2.6:peft:131072 ... (stdout of 'capabilities = await service_client.get_server_capabilities_async()' in 101_hello_tinker.py)"
+    },
+    {
+     "url": "https://github.com/dyllonj/agent-mind-virus/blob/2ecc79f/frozen/tinker-models-2026-08-28.json",
+     "read": "git",
+     "quote": "\"source_url\": \"https://tinker-docs.thinkingmachines.ai/tinker/models.json\", \"retrieved_at\": \"2026-08-28T22:13:41.468778+00:00\" (29 rows; no moonshotai/Kimi-K2.5 row of either context)"
+    }
+   ],
+   "lead": "tinker-docs.thinkingmachines.ai/tinker/model-deprecations/ (blocked here) for the 128K row; GitHub code search \"Kimi-K2.5:peft:131072\" (11 hits, several with 'Retiring July 12')."
+  },
+  {
+   "subject": "Tinker 256K ids first listed in October 2026: Qwen/Qwen3.5-4B:peft:262144, Qwen/Qwen3.6-35B-A3B:peft:262144, nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16:peft:262144",
+   "priority": 3,
+   "scope": "API-id variants (256K context options) of models already in the claims; not new models. No claim, history row or availability row names them; the verified open note covers long-context ids of older models only in general terms and the Super-VL claim (#28) lists only the base id. They are absent from the 2026-04-30 capabilities list and from TML models.json copies of 2026-08-28 and the copy named 2026-10-08, and present in TML's models.json as read on 2026-10-21. They are in none of TML's lineup files at any commit (model_info.py, docs/model-lineup.mdx, llms-full.txt, skills lineup files) and nowhere in TML's GitHub repos at HEAD (code search).",
+   "events": [
+    {
+     "kind": "api-availability",
+     "ids": [
+      "Qwen/Qwen3.5-4B:peft:262144",
+      "Qwen/Qwen3.6-35B-A3B:peft:262144",
+      "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16:peft:262144"
+     ],
+     "value": "after the models.json copy named 2026-10-08 and by 2026-10-21 (Super-VL's not before its base id, 2026-10-16); no day found",
+     "precision": "window",
+     "statusAsFound": "single-source upper bound (one third-party catalog quoting TML's models.json accessed 2026-10-21, git). The lower-bound copy is dated only by its filename (committed 2026-10-17); it lacks the 2026-10-09 GLM-5.3-Flash and DeepSeek-V4.1-Flash rows, so it predates 2026-10-09."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/0aed167a2",
+     "read": "git",
+     "quote": "# Tinker models.json https://tinker-docs.thinkingmachines.ai/tinker/models.json (accessed 2026-10-21): type Hybrid + Vision, context 256K. (providers/thinkingmachines/models/Qwen/Qwen3.5-4B:peft:262144.toml, added 2026-10-21T00:57:06-05:00; same line in the other two files)"
+    },
+    {
+     "url": "https://github.com/redwoodresearch/reward-laundering-cot/blob/ffd325d/src/utils/pricing/tinker_models_20261008.json",
+     "read": "git",
+     "quote": "\"tinker_id\": \"Qwen/Qwen3.5-4B\" ... \"tinker_id\": \"Qwen/Qwen3.6-35B-A3B\" (29 rows; no :peft:262144 row for either, no Nemotron-3.5-Super-VL row, no GLM-5.3-Flash or DeepSeek-V4.1-Flash row)"
+    }
+   ],
+   "lead": "tinker-docs.thinkingmachines.ai/tinker/models.json and /tinker/models/ (blocked here); @tinkerapi posts after the 2026-10-09 price cut ('long-context priced the same as short', AINews 2026-10-09)."
+  }
+ ],
+ "watchAndLeadsForExistingClaims": [
+  "#3/#5 Inkling-Small:peft:262144 and #25 Qwen/Qwen3.8-27B:peft:262144: both are rows of TML's models.json retrieved 2026-08-28T22:13:41Z (dyllonj/agent-mind-virus@2ecc79f frozen/tinker-models-2026-08-28.json, git), earlier than the bounds in the claims (cookbook 2026-09-01; docs capture 2026-09-12). Still no first day.",
+  "Open note on long-context ids of older models: the recorded get_server_capabilities output (hujalex/tinker-agent@6d3789e, committed 2026-04-30T00:18:37-04:00, run after 2026-04-23 because it lists Qwen/Qwen3.6-27B) lists openai/gpt-oss-120b:peft:131072, Qwen/Qwen3.5-397B-A17B:peft:262144, nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16:peft:262144, moonshotai/Kimi-K2.6:peft:131072 and moonshotai/Kimi-K2.5:peft:131072. With the @tinkerapi 256k post of 2026-04-01 this bounds them to 2026-04-01..2026-04-30 (Kimi-K2.6's from 2026-04-20).",
+  "#19/#20/#21 Kimi-K2.6, Qwen3.6-35B-A3B, Qwen3.6-27B: the same 2026-04-30 capabilities list names all three as supported models, a second, independent read of TML's API (listing, not first day; it does not settle the tinker-feedback #103 sampling refusal of 2026-04-21).",
+  "#9 serverless beta: do not date it from OpenRouter's Inkling listing. The MemberJunction weekly report of 2026-07-20 (raw.githubusercontent.com, fetched) says OpenRouter's sole Inkling endpoint was Together-backed at $1.00/$4.05 and 'Direct Tinker API is running a 50% launch-promo at $1.87 input / $0.374 cached-input / $4.68 output'; the later serverless card price ($1.00 / $0.17 cached / $4.05, superbasedapp/observer pricing.go, fetched 2026-09-27, connector) only coincides with Together's price.",
+  "#7 TML-Interaction-Small: the maker's post also says 'We plan to release larger models later this year.' (byte-pipe/tech-news copy at f954a59, connector). No larger interaction model, limited-preview opening or weights were found through 2026-10-28 (news feed mirror, blog feed mirrors, AINews to 2026-10-27, HF org, GitHub org)."
+ ],
+ "open": [
+  "Network: WebFetch to benchlm.ai and opper.ai failed with ENOTFOUND (one try each); per the session rule no other non-GitHub host was tried. thinkingmachines.ai and tinker-docs.thinkingmachines.ai were not retried (the verifier recorded CONNECT 403/ENOTFOUND). raw.githubusercontent.com, git clone and the GitHub and Hugging Face connectors worked.",
+  "WebSearch: 1 standard call, answered; lead only (no October 2026 TML release; aggregators list Inkling 2026-07-15, Inkling-Small 2026-07-30 and the TML-Interaction-Small preview of May 2026).",
+  "Checked and nothing to add for TML's own models: TML-made models since 2023 are only TML-Interaction-Small (research preview 2026-05-11), Inkling (2026-07-15), Inkling-Small (preview 2026-07-15; release 2026-07-30), all already claimed. The /news/ feed mirror (13 items, newest One Year of Tinker 2026-10-15) and the Connectionism mirrors (7 posts, newest 2026-07-31) carry no other model post; the HF org holds Inkling, Inkling-NVFP4, Inkling-Small, Inkling-Small-NVFP4 (last updated 23-31 Jul 2026) plus two Llama-3 tokenizer mirrors (not models), no datasets or Spaces; the GitHub org's 7 repos hold no model; HF Papers has no TML record; the 2026-09-12 Inkling page says 'Two sizes of Inkling' and its footer lists Models: Inkling, Inkling-Small, Interaction. Dimuon (2026-10-15) is an optimizer, the grants and case-study posts announce no TML model, and Reflection's Beam (2026-10-05) is not TML's.",
+  "Checked and nothing to add for third-party models on Tinker: every base model id in TML's lineup files at any commit (docs/model-lineup.mdx, llms-full.txt, skills/research and skills/tinker-core models.md), in the 2026-04-30 capabilities list and in the models.json copies of 2026-05-27, 2026-08-28, ~2026-10-08 and 2026-10-21 is already claimed; no retirement beyond the 2026-06-12, 2026-07-12 and 2026-10-23 batches; the cookbook releases of 2026-10-21, 2026-10-26 and 2026-10-27 add or remove no model. tinker_cookbook/model_info.py (37 versions) also carried metadata, from its first commit (2025-09-30) to 2026-05-19, for Qwen3-0.6B, Qwen3-1.7B, Qwen3-4B, Qwen3-14B, Qwen3-4B-Base, Qwen3-14B-Base, Llama-3.2-1B-Instruct and Llama-3.2-3B-Instruct (and Qwen3-0.6B-Base, Qwen3-1.7B-Base and four Qwen2.5-VL entries, removed three minutes after the file was created); none of these is in any lineup, capabilities list or models.json copy, so they are cookbook metadata, not Tinker availability, and need no claim. PR heads were not fetched (the verifier fetched all 793).",
+  "A test fixture in Butanium/tinkerscope lists 'zai-org/GLM-5.3:peft:262144:sampling-nvfp4' among monkeypatched supported_models; it is not evidence that the serverless beta covers GLM-5.3 and is not used."
+ ]
+}

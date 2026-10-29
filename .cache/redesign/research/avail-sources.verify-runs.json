@@ -1,0 +1,85 @@
+{
+ "about": "Verifier reproduction for avail-sources.verified.json (28 Oct 2026). Offline replays call scripts/check-api-availability.py run() at commit 970660e with a fetch function that serves the repo's retained captures (sha256 checked); the live run is one --run --dry-run in a scratch copy with meta-models and moonshot-platform enabled. Nothing was written to the repository.",
+ "captures": {
+  "data/pricing/raw/2026-09-12/meta-model-commercial-status.html": "bbeb0e1decfa7ece23446ca1a0468414106cf06978daf8c2b79559d0bacd5221",
+  "data/pricing/raw/2026-09-12/moonshot-api-pricing.html": "054becb7fcb96693247d0b91d5714bc68e1b486f6b0774577b4277bbe167d7ed",
+  "data/pricing/raw/2026-09-12/tinker-api-pricing.html": "940c79de83a245e94ed26149800c42b467f602111e69fc341878bd84693fff68"
+ },
+ "liveDryRun": {
+  "runId": "verify-live-20261028",
+  "runAt": "2026-10-28T10:43:10Z",
+  "dryRun": true,
+  "sources": {
+   "anthropic-models-md": {
+    "ok": true,
+    "error": null,
+    "observations": 8
+   },
+   "tinker-models-json": {
+    "ok": false,
+    "error": "https://tinker-docs.thinkingmachines.ai/tinker/models.json: DNS lookup failed for tinker-docs.thinkingmachines.ai",
+    "observations": 0
+   },
+   "meta-models": {
+    "ok": false,
+    "error": "https://ai.developer.meta.com/docs/models/: DNS lookup failed for ai.developer.meta.com",
+    "observations": 0
+   },
+   "moonshot-platform": {
+    "ok": false,
+    "error": "https://platform.kimi.ai/: DNS lookup failed for platform.kimi.ai",
+    "observations": 0
+   }
+  },
+  "confirmed": [],
+  "pendingCount": 0,
+  "tripped": [],
+  "held": []
+ },
+ "replays": {
+  "meta-moonshot": [
+   "[meta-moonshot] meta-models: ok=True error=None observations=0 mentioned=[]",
+   "   by kind/status/date: {}",
+   "   ids not known on platform None : 0 []",
+   "[meta-moonshot] moonshot-platform: ok=True error=None observations=1 mentioned=['kimi-k3']",
+   "   by kind/status/date: {('presence', 'available', None): 1}",
+   "   ids not known on platform first-party-api : 0 []",
+   "   e.g. kimi-k3 presence available 'd with the Kimi API: Visit the Kimi API Platform and select kimi-k3. Pricing is $0.30/MTok for cache-hit input, $3.00/MTok for'",
+   "[meta-moonshot] confirmed=0 pendingCount=1 held=[] tripped=[] served=['https://ai.developer.meta.com/docs/models/', 'https://platform.kimi.ai/']"
+  ],
+  "tinker-retired": [
+   "[tinker-retired] tinker-retired: ok=True error=None observations=20 mentioned=[]",
+   "   by kind/status/date: {('lifecycle', 'retired', '2026-07-12'): 1, ('lifecycle', 'retired', '2026-06-12'): 19}",
+   "   ids not known on platform tinker : 0 []",
+   "   e.g. Kimi-K2.5 lifecycle retired 'Retired Models · July 12, 2026 · Kimi: Kimi-K2.5'",
+   "   e.g. Qwen3-235B-A22B-Instruct-2507 lifecycle retired 'Retired Models · June 12, 2026 · Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, '",
+   "   e.g. Qwen3-VL-235B-A22B-Instruct lifecycle retired 'Retired Models · June 12, 2026 · Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, '",
+   "[tinker-retired] confirmed=0 pendingCount=0 held=[] tripped=[] served=['https://tinker-docs.thinkingmachines.ai/tinker/models/']"
+  ],
+  "tml-firstparty-presence": [
+   "[tml-firstparty-presence] v-tml-models-html: ok=True error=None observations=2 mentioned=['thinkingmachines/inkling', 'thinkingmachines/inkling-small']",
+   "   by kind/status/date: {('presence', 'available', None): 2}",
+   "   ids not known on platform first-party-api : 0 []",
+   "   e.g. thinkingmachines/Inkling presence available '80% discount Sample Train InklingLimited-time 50% discount thinkingmachines/Inkling 64K 975B 41B MoE Hybrid + Audio + Vision $3.74 $1.87$0.3'",
+   "   e.g. thinkingmachines/Inkling-Small presence available '$9.36 $22.46 $11.23 Inkling-SmallLimited-time 50% discount thinkingmachines/Inkling-Small 64K 276B 12B MoE Hybrid + Audio + Vision $1.16 $0.'",
+   "[tml-firstparty-presence] confirmed=0 pendingCount=2 held=[] tripped=[] served=['https://tinker-docs.thinkingmachines.ai/tinker/models/']"
+  ],
+  "tml-firstparty-retired": [
+   "[tml-firstparty-retired] v-tml-retired: ok=True error=None observations=20 mentioned=[]",
+   "   by kind/status/date: {('lifecycle', 'retired', '2026-07-12'): 1, ('lifecycle', 'retired', '2026-06-12'): 19}",
+   "   ids not known on platform first-party-api : 19 ['Kimi-K2.5', 'Qwen3-235B-A22B-Instruct-2507', 'Qwen3-VL-235B-A22B-Instruct', 'Qwen3.5-35B-A3B', 'Qwen3.5-27B', 'Qwen3-32B', 'Qwen3-30B-A3B', 'Qwen3-30B-A3B-Instruct-2507', 'Qwen3-VL-30B-A3B-Instruct', 'Qwen3-30B-A3B-Base', 'Qwen3-8B-Base', 'Qwen3-4B-Instruct-2507', 'Llama-3.1-70B', 'Llama-3.1-8B', 'Llama-3.1-8B-Instruct', 'Llama-3.2-3B', 'Llama-3.2-1B', 'DeepSeek-V3.1-Base', 'Kimi-K2-Thinking']",
+   "   e.g. Kimi-K2.5 lifecycle retired 'Retired Models · July 12, 2026 · Kimi: Kimi-K2.5'",
+   "   e.g. Qwen3-235B-A22B-Instruct-2507 lifecycle retired 'Retired Models · June 12, 2026 · Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, '",
+   "   e.g. Qwen3-VL-235B-A22B-Instruct lifecycle retired 'Retired Models · June 12, 2026 · Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, '",
+   "[tml-firstparty-retired] confirmed=0 pendingCount=0 held=[] tripped=[] served=['https://tinker-docs.thinkingmachines.ai/tinker/models/']"
+  ]
+ },
+ "tinkerJsonOnThirdPartySnapshot": {
+  "input": "https://github.com/redwoodresearch/reward-laundering-cot/blob/ffd325d1867071453248d77c6af135a71d2fb19c/src/utils/pricing/tinker_models_20261008.json (third-party copy of Tinker models.json, 2026-10-08)",
+  "result": [
+   "29 observations; ['available']",
+   "identities mapped to tinker-models-json: 20 ; their ids present in snapshot: 0",
+   "data/availability/discovered.json at 970660e is empty, and all 20 tinker-platform identities use bare ids (e.g. Kimi-K2.5), so every listed id would be new to discovered.json on a first non-dry run"
+  ]
+ }
+}

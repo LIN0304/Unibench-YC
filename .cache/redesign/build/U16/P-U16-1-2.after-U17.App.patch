@@ -1,0 +1,33 @@
+--- a/src/App.tsx	2026-10-28 07:47:46.576533038 +0000
++++ b/src/App.tsx	2026-10-28 07:47:46.685323908 +0000
+@@ -345,7 +345,7 @@
+   ],
+   lineage: [
+     "Benchmark graph",
+-    "Every benchmark in the catalog, grouped by capability and family, with each family's versions linked in order.",
++    "Catalog records under their benchmark families and capability domains, with each family's versions linked in version-number order.",
+   ],
+   launches: [
+     "Model releases",
+@@ -359,9 +359,9 @@
+  * really imports; a view with no single source shows its place alone (T-1).
+  */
+ // The file each view reads, for the trace row (T-1: real files only).
+-// Hand-over (wave 2): lineage still renders U0's stub, which reads the
+-// atlas. When U16's Benchmark graph reads data/benchmarks/families.json, its
+-// entry here must follow (U10 owns this file from wave 2).
++// Hand-over (wave 2): Model releases reads data/releases/ledger.json (U17)
++// and the Benchmark graph data/benchmarks/families.json (U16); U10 owns
++// this file from wave 2.
+ const viewSources: Partial<Record<View, string>> = {
+   dashboard: "data/scores",
+   frontier: "data/frontier/registry.json",
+@@ -370,7 +370,7 @@
+   models: "data/scores",
+   reviews: "data/reviews/epoch-reviews.json",
+   explore: "data/raw/atlas.json",
+-  lineage: "data/raw/atlas.json",
++  lineage: "data/benchmarks/families.json",
+   ontology: "data/raw/atlas.json",
+   releases: "data/raw/atlas.json",
+   sources: "data/raw/atlas.json",

@@ -1,0 +1,94 @@
+{
+  "unit": "U16",
+  "title": "Benchmark graph (view=lineage)",
+  "phase": "build, attempt 3 (resumed 28 Oct 2026 16:36 UTC after the second usage limit; HEAD 970660e + PIN-LAZY's final build, the main tree's PIN-LAZY files)",
+  "status": "built and checked on a clean copy; every acceptance criterion passes on that copy except two items for the orchestrator's ruling (A-U16-12's entry-JS tolerance by 34-40 B; R-17's generic thresholds against HEAD's stub, see open_risks); the absolute timing checks passed in a near-quiet window (load 2.1-5.7) and are listed as pending-quiet for the dedicated window",
+  "notes": ".cache/redesign/build/U16/NOTES.md (attempt 3 sections at the end)",
+  "pin_requests_file": ".cache/redesign/pin-requests/U16.md (re-checked 18:25 UTC on PIN-LAZY's final files; no pin changed)",
+  "files": [
+    "src/components/lineage/BenchmarkGraphView.tsx",
+    "src/components/lineage/ChapterRail.tsx",
+    "src/components/lineage/DomainBoard.tsx",
+    "src/components/lineage/FamilyDossier.tsx",
+    "src/components/lineage/FamilyTable.tsx",
+    "src/components/lineage/Key.tsx",
+    "src/components/lineage/OutlineList.tsx",
+    "src/components/lineage/ReleaseDates.tsx",
+    "src/components/lineage/ReportFirsts.tsx",
+    "src/components/lineage/Universe.tsx",
+    "src/components/lineage/VersionTimeline.tsx",
+    "src/components/lineage/lineage-view.css",
+    "src/components/lineage/lineageState.ts",
+    "src/components/lineage/tween.ts",
+    "src/components/lineage/words.ts",
+    "src/lib/benchmarkGraph.ts",
+    "src/lib/lineageLayout.ts",
+    "src/cosmic/pages/lineage.css",
+    "tests/benchmark-graph.test.ts",
+    "tests/lineage-layout.test.ts",
+    "tests/lineage-words.test.ts",
+    "tests/e2e/benchmark-graph.spec.ts"
+  ],
+  "changed_in_attempt_3": {
+    "src/lib/benchmarkGraph.ts": "deriveGraphSteps(): the derivation as a generator yielding between stages and every 32 score rows / families (deriveGraph drains it; same output); lineageGraphStep() steps the committed graph's derivation and lineageGraph() finishes it at once; three array spreads in loops became pushes (same order)",
+    "src/components/lineage/lineageState.ts": "a slice job may return false (more to do; keeps its place); runNow finishes such a job; slices 6 ms (were 12); afterFirstFrame(fn, delay)",
+    "src/components/lineage/BenchmarkGraphView.tsx": "the graph job steps the derivation; slices start 200 ms after the first frame (at once for a deep link)",
+    "tests/benchmark-graph.test.ts": "new: the stepped derivation equals deriveGraph's and yields more than 10 times",
+    "tests/lineage-layout.test.ts": "new: the slice queue's order, resumed job, start() and runNow (no wall-clock assertion); the two pair-checking tests collect failing pairs and assert the list is empty (same conditions; they made ~65,000 expect calls and timed out at 5 s under load)"
+  },
+  "copies": {
+    "unit": "scratchpad/wt-u16 (ports 5100/5101; servers stopped at the end): HEAD + PIN-LAZY's final files + P-LAZY-1/2 pinned specs + launches P-LAZY-4 stub + U16's files + P-U16-1-2 + P-U16-3; dist-ab = the final build",
+    "head": "scratchpad/u16-ab-head (no servers): HEAD + PIN-LAZY's final files + P-LAZY-1/2 + both P-LAZY-4 stubs; dist-ab",
+    "how": "scratchpad/u16/mkcopies.sh"
+  },
+  "measurements": {
+    "budgets_final_build": "every check-budgets row ok; lineage chunk 41.9 kB gz (cap 70); arrival JS lineage 74.5 kB gz (cap 110); lazy CSS lineage 19.5 kB raw (cap 20); every-page CSS 686.3 = 686.3 kB; families.json 178.8 kB unchanged; entry JS 392,146 vs 392,012 B gz (+134 B)",
+    "a_u16_11_6plus6_load_2.1_to_4.1": "longest task after mount median 0 / max 182 ms; h2 +16.0 ms over the stub; enabled export +56.0 ms; stage complete - view-ready 939.5 ms",
+    "a_u16_11_12plus12_load_3.0_to_4.6": "longest 0 / 81 ms; h2 +46.0 ms (paired +11.5); export +76.5 ms (paired +1.5); stage 934.5 ms",
+    "mount_task": "59 ms median (stub 6); the arrival plan's design target of one task <= 50 ms is not met",
+    "before_the_change_quiet3_14:00": "export +109 / +129.5 ms over the stub (fail), h2 +50.5 / +63.5"
+  },
+  "checks": {
+    "tsc": "npx tsc -b clean",
+    "vitest": "837 tests: 832 passed at load 32-35, the 5 failures 5 s timeouts (5.2-8.8 s); re-run 72/72 (four files, after the two layout tests' restructure): 837/837",
+    "test_python": "356 OK",
+    "check_data": "ok",
+    "build_and_budgets": "build ok; check-budgets all ok (see measurements)",
+    "unit_spec": "benchmark-graph.spec.ts 29/29 in one run (2 workers, load 4.9-9.4); earlier at load 24-26: 27/29 with the reduced-motion pair timing out (stage wait ~10 s on the dev server at that load), the pair 2/2 alone at load 4-6",
+    "smoke_set": "134 tests with P-LAZY-1/2 + P-U16-3: 133/134 (2 workers, load 26-37); readability.spec.ts:95 (not a lineage test, 36 s timeout) passed alone with its twin 2/2: 134/134",
+    "a_u16_14": "cosmic-foundation (in the smoke set) passed; overview Explore further 2/2; cosmic-shell:457 1/1 alone (12.8 s, load ~5.6)",
+    "truth_audit": "u16/perf/truth2.mjs, 1440 + 375, view, 5 dossiers, agents board, CSV: 93 deny-list hits identical to attempt 2's reviewed list; CSV byte-identical; no word changed in attempt 3",
+    "pins": "P-U16-1-2, P-U16-3, P-U16-4 apply to PIN-LAZY's final files; the PIN-LAZY -> U17 -> U16 stack applies (cosmic-foundation sha256 11719e00...)",
+    "prettier": "not run as a gate; the U16 files keep their own consistent width (HEAD itself is not uniformly prettier-formatted)"
+  },
+  "acceptance": [
+    "A-U16-1 pass: first heading h2 Universe, header actions, status line verbatim (spec 'first paint')",
+    "A-U16-2 pass: CSV header and 363 rows (95 / 119 / 149), no unescaped formula cell, status 'Exported 363 families as CSV' (spec export test, vitest)",
+    "A-U16-3 pass: 15 sectors, 363 points, 23 beads, 14 precedes links (no CyberSecEval 4 -> 1), bead and label geometry, digest recorded (lineage-layout.test.ts)",
+    "A-U16-4 pass: chapter 02 lanes, Terminal-Bench words, FrontierMath note and three shelf plates after the Terminal-Bench lane (spec, vitest)",
+    "A-U16-5 pass: chapter 03 counts 268 / 76 / 183 / 9 / 80 / 149, 214 and 61, per-year 3/5/3/4/4/16/51/57/68 + 3 disagree, by-kind table (spec, vitest)",
+    "A-U16-6 pass: chapter 04 173 + 11 + 343 = 527, September dashed 'through 10 Sep' (spec, vitest)",
+    "A-U16-7 pass: truth audit identical to the reviewed list; e2e words test compares literal sentences",
+    "A-U16-8 pass: keyboard e2e 3/3 alone (8.6-10.2 s) at load ~5.7 (stricter than the SPEC's < 4); 6x CPU-throttle proof 3/3; repeat in the quiet window (pending-quiet)",
+    "A-U16-9 pass: 320/375/768/1440 layouts in the spec; cosmic-shell:457 1/1 alone",
+    "A-U16-10 pass: audits after data-stage complete (amber, chrome-on-data, cursor, weight, floor, contrast unfiltered and filtered, overlaps at 1440 and 320, focus pixels, reduced motion both paths, still after 14 s, C-17 geometry)",
+    "A-U16-11 pass in a near-quiet window (6+6 at load 2.1-4.1: export +56 ms, h2 +16 ms, longest 0/182 ms, staging 940 ms; 12+12 at 3.0-4.6: export +76.5, h2 +46, longest 0/81, staging 935); repeat in the dedicated quiet window (pending-quiet)",
+    "A-U16-12 pass except the entry-JS tolerance: lineage chunk 41.9 kB gz, arrival 74.5 kB, lazy CSS 19.5 kB, every-page CSS unchanged, families.json unchanged; entry JS +134 B gz vs the ±0.1 kB bound (see open_risks)",
+    "A-U16-13 pass: deep link opens FrontierMath's dossier with its note; URL keeps family= until Back to Universe (spec)",
+    "A-U16-14 pass: cosmic-foundation with P-U16-3 (smoke set), overview 565 x2, cosmic-shell:457",
+    "A-U16-15 pass: graph and #lg-every list the same 363 family ids; Versions words keep the precedes order (spec)"
+  ],
+  "pending_quiet": {
+    "what": "A-U16-11 (6+6, then 12+12), the mount task, the 6x keyboard proof, the keyboard e2e 3x alone (A-U16-8), cosmic-shell:457 alone, the reduced-motion pair alone",
+    "command": "bash /tmp/claude-0/-home-user-Unibench-YC/206da187-6d34-5b69-bd09-cb2078c277f4/scratchpad/u16/perf/quiet4.sh /tmp/claude-0/-home-user-Unibench-YC/206da187-6d34-5b69-bd09-cb2078c277f4/scratchpad/u16/a3/quiet5",
+    "details": "waits for a 1-minute load < 4 (add --now as the second argument to skip); uses only ports 5100/5101 and the copies wt-u16 / u16-ab-head with their dist-ab builds; ~10 min; PASS/FAIL lines in <outdir>/summary.txt; last run: scratchpad/u16/a3/quiet4/summary.txt"
+  },
+  "open_risks": [
+    "For ruling, A-U16-12: entry JS +134 B gz (check-budgets prints 392.1 vs 392.0 kB; earlier hashes gave +140), over the ±0.1 kB bound by 34-40 B. None of it is U16 code: the two SPEC pin strings (~12 B), Vite's dependency names for the lineage import (families chunk, the CoverageStrip/TargetLock automatic chunk, the lineage stylesheet; ~56 B) and six more entry exports for the lineage chunk's data joins; U17 and U13 also use CoverageStrip/TargetLock, so at U16's real commit part of this is already in HEAD.",
+    "For ruling, R-17 on the lineage page: HEAD's lineage page is U0's stub, so the real view is over R-17's generic thresholds on TaskDuration (+400 ms), RecalcStyleCount (+24) and, in the 12-run batch, h2 (+46 ms > 30 ms); A-U16-11 is the SPEC's arrival criterion for this view against that stub and passes. No other page loads U16's code.",
+    "PIN-LAZY is in a repair round (deep:lineage R-17, preload deferral, export-ready re-render); U16's timings were measured on PIN-LAZY's build of 16:40 and must be re-verified on the real PIN-LAZY commit (SPEC §5.2), with quiet4.sh after rebuilding both dist-ab copies.",
+    "The absolute timing checks ran at load 2.1-5.7, not a whole window under 4; the orchestrator's dedicated window repeats them.",
+    "The mount task is 59 ms (stub 6); the arrival plan's design target of one task <= 50 ms is not met. About half is the layout the first paint needs (LazyView's revealLate reads the chapters' boxes); the family table's first 40 rows are in a content-visibility: auto region, so the first script that reads their styles (Playwright's role query included) lays them out instead.",
+    "Under heavy load (25-37) the reduced-motion e2e pair exceeds its 30 s budget on the dev server (the stage wait alone takes ~10 s); it passes at load 4-6 in 14-17 s."
+  ]
+}

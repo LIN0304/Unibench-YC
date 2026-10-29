@@ -1,6 +1,16 @@
 /*
- * Cosmic restyle: Fetch & pricing and the API availability tab. Owner: U13 (docs/COSMIC.md, SPEC §8).
- * Created empty by U0. Loads after every global layer, so a rule here wins
- * at equal specificity; no !important (the reduced-motion net and the
- * plain-case rule are the only exceptions, and they live elsewhere).
+ * Cosmic restyle: Fetch & pricing and the API availability tab. Owner: U13 (docs/COSMIC.md, SPEC §3.4).
+ * Imported by the view itself (LiveSources), so the view never renders
+ * without it, wherever else it is imported. No !important.
  */
+
+/* Mono is the view's voice (D-3 staging: U19 moves this to :root). The
+   view's own skin lives with its components (src/components/live/*.css),
+   so the shared src/cosmic line budget carries only the alias. */
+.design-v2 .main-content[data-workspace="live"] {
+  --sans: var(--font-mono);
+  --mono: var(--font-mono);
+  --code-font: var(--font-mono);
+  font-family: var(--font-mono);
+  font-synthesis: none;
+}

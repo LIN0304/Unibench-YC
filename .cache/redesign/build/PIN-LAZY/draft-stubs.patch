@@ -1,0 +1,42 @@
+--- a/src/components/lineage/BenchmarkGraphView.tsx	2026-10-28 02:22:26.071173029 +0000
++++ b/src/components/lineage/BenchmarkGraphView.tsx
+@@ -25,7 +25,17 @@
+       );
+     };
+     window.addEventListener("unibench:export", onExport);
+-    return () => window.removeEventListener("unibench:export", onExport);
++    // App enables the header's export action only once this listener is in
++    // place (SPEC §3.1 Work 5), and disables it again when it goes.
++    window.dispatchEvent(
++      new CustomEvent("unibench:export-ready", { detail: "lineage" }),
++    );
++    return () => {
++      window.removeEventListener("unibench:export", onExport);
++      window.dispatchEvent(
++        new CustomEvent("unibench:export-gone", { detail: "lineage" }),
++      );
++    };
+   }, []);
+   return (
+     <section
+--- a/src/components/launches/ModelReleasesView.tsx	2026-10-28 02:22:26.071173029 +0000
++++ b/src/components/launches/ModelReleasesView.tsx
+@@ -24,7 +24,17 @@
+       );
+     };
+     window.addEventListener("unibench:export", onExport);
+-    return () => window.removeEventListener("unibench:export", onExport);
++    // App enables the header's export action only once this listener is in
++    // place (SPEC §3.1 Work 5), and disables it again when it goes.
++    window.dispatchEvent(
++      new CustomEvent("unibench:export-ready", { detail: "launches" }),
++    );
++    return () => {
++      window.removeEventListener("unibench:export", onExport);
++      window.dispatchEvent(
++        new CustomEvent("unibench:export-gone", { detail: "launches" }),
++      );
++    };
+   }, []);
+   return (
+     <section

@@ -1,0 +1,1730 @@
+{
+ "topic": "releases-zai more-1: the 18 Z.ai items the round-1 completeness critic found missing (the 2025-03-31 announcement of GLM-4-Air-0414 / GLM-Z1-Air / GLM-Z1-Rumination; the CogVideoX API day; CogView-3-Flash and CogVideoX-Flash; the GLM-4-Voice API; GLM-4-FlashX and -250414; HighSpeed serving variants; the Pony Alpha, Ox Alpha and Pony Alpha 2 previews; the hosted ChatGLM beta and chatglm_130b; the 2023 chatglm_* API generation; CogSound; first maker-code dates for 12 open-list API ids; GLM-4-Plus-0111 and GLM-4-Air-0111; ChatGLM3-6B-128K; research checkpoints; GLM-Experimental-Preview)",
+ "claims": [
+  {
+   "subject": "GLM-4-Air-0414 (32B base model; open-sourced 2025-04-14 as GLM-4-32B-0414, API id glm-4-air-250414) and GLM-Z1-Air: announced with AutoGLM Rumination (AutoGLM 沉思) at the 2025 Zhongguancun Forum",
+   "family": "GLM-4-0414 / GLM-Z1",
+   "apiIds": [
+    "glm-z1-air",
+    "glm-4-air-250414"
+   ],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-03-31",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #51 (GLM-4-32B-0414 weights 2025-04-14), #52 (GLM-Z1-32B-0414 weights 2025-04-14), #54 (glm-4-air-250414 API 2025-04-14), #55 (glm-z1-air API 2025-04-14)",
+   "sources": [
+    {
+     "url": "https://github.com/xchuan/quotes/blob/57293ea718fdfba1183f50064ba09299e74ee28a/news/2025/w14/202503310330.json",
+     "quote": "智谱表示，AutoGLM沉思背后是智谱 GLM 全栈自研大模型，包括推理模型GLM-Z1-Air和基座模型GLM-4-Air0414，前者不仅性能比肩DeepSeek-R1，在速度提升最高8倍的同时，价格仅需DeepSeek-R1的1/30。智谱称上述模型将于4月14日开源，并于近期陆续上线bigmodel.cn。（全天候科技）",
+     "read": "fetched",
+     "title": "Wallstreetcn live news 2886926 (wallstreetcn.com/livenews/2886926), captured in xchuan/quotes; display_time 1743388316 = 2025-03-31T02:31:56Z (10:31 Beijing); content_text begins '3月31日，智谱在 2025 中关村论坛上发布最新 Agent 产品 AutoGLM 沉思'",
+     "kind": "secondary: dated news wire (GitHub capture)"
+    },
+    {
+     "url": "https://github.com/Jessica-Zhangyj/dlquant/blob/6b245fa09cb628f3bcb812f0662bfef520e65fb4/data/news/20250331.csv",
+     "quote": "2025-03-31 10:02:25,【智谱将开源推理模型GLM-Z1-Air和基座模型GLM-4-Air0414】记者获悉，智谱将于4月14日开源推理模型GLM-Z1-Air和基座模型GLM-4-Air0414，并于近期陆续上线bigmodel.cn。上述模型是智谱新推出的AI Agent“沉思”背后的模型。",
+     "read": "fetched",
+     "title": "Chinese financial news-wire feed for 2025-03-31 captured in Jessica-Zhangyj/dlquant (outlet not named in the file)",
+     "kind": "secondary: dated news wire (GitHub capture)"
+    },
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/glm-4-air-0414/index.html",
+     "quote": "GLM-4-Air-0414是智谱公司推出的拥有320亿参数的基座模型，是AutoGLM沉思背后的模型。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'glm-4-air-0414' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2025-03-31T18:53:06+08:00, article:modified_time 2025-03-31T18:53:06+08:00; quote is the page's meta description",
+     "kind": "secondary: dated article (mirror)"
+    },
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/glm-z1-air/index.html",
+     "quote": "GLM-Z1-Air 是智谱公司推出的基于 GLM-4-Air-0414 的深度思考模型。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'glm-z1-air' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2025-03-31T18:51:41+08:00, article:modified_time 2025-03-31T18:53:35+08:00; quote is the page's meta description",
+     "kind": "secondary: dated article (mirror)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/BigModel%20Zhipu/docs/guide/models/text/glm-z1.md",
+     "quote": "GLM-Z1-Air 在 GLM-4-Air-250414 的基础上，采用了冷启动与扩展强化学习策略，并针对数学、代码、逻辑等关键任务进行了深度优化训练。",
+     "read": "git",
+     "title": "BigModel docs GLM-Z1 page, third-party crawl of 2025-12-19 (xu-yuanhao/LLM-Docs @628d6fd); ties the 03-31 name GLM-4-Air-0414 to API id glm-4-air-250414",
+     "kind": "secondary: crawl of the maker's docs"
+    },
+    {
+     "url": "https://github.com/zai-org/GLM-4/commit/9c0e421",
+     "quote": "🔥 **News**: ```2025/04/14```: 我们发布 [GLM-4-32B-0414](https://huggingface.co/collections/THUDM/glm-4-0414-67f3cbcb34dd9d252707cb2e) 系列模型，规模提升至 32B，包含对话、推理、沉思多种能力的模型。",
+     "read": "git",
+     "title": "zai-org/GLM-4 README_zh.md at 9c0e421 (2025-04-14T23:56:54+08:00), the open-sourcing the 03-31 reports promised for 4月14日",
+     "kind": "primary: maker GitHub repo"
+    }
+   ],
+   "note": "Announcement only: on 2025-03-31 (Beijing) Zhipu presented AutoGLM 沉思 and named the models behind it, GLM-Z1-Air (reasoning) and GLM-4-Air-0414 (32B base), saying they would be open-sourced on 14 April and reach bigmodel.cn 'soon' (近期). Two independent wires (Wallstreetcn/全天候科技 10:31 Beijing; a second financial wire 10:02) and two same-evening ai-bot.cn articles state it; no Zhipu page was read. The 03-31 name GLM-4-Air-0414 maps to the 04-14 open model GLM-4-32B-0414 (same 32B size, open-sourced on the promised day) and to API id glm-4-air-250414 (BigModel docs make it the base of GLM-Z1-Air); the mapping is inferred from those statements, not stated in one maker sentence. Announcement is a placing kind: if U-DATA accepts this, #51/#52/#54/#55's models place on 2025-03-31 instead of 2025-04-14; the open weights and API events stay on 04-14.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-Z1-Rumination (the rumination model behind AutoGLM 沉思; open-sourced 2025-04-14 as GLM-Z1-Rumination-32B-0414)",
+   "family": "GLM-Z1",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-03-31",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #53 (GLM-Z1-Rumination-32B-0414 weights 2025-04-14)",
+   "sources": [
+    {
+     "url": "https://github.com/nieta-zjj/docs/blob/82e21074d2a7e671642bb21da7818c545c6ed1a7/01-%E5%8D%9A%E5%AE%A2/%E6%95%B0%E5%AD%97%E7%94%9F%E5%91%BD%E5%8D%A1%E5%85%B9%E5%85%8B/%E6%99%BA%E8%B0%B1%E5%8F%91%E5%B8%83AutoGLM%E6%B2%89%E6%80%9D%E7%89%88%EF%BC%8C%E5%9B%BD%E4%BA%A7DeepResearch%E6%9D%A5%E4%BA%86%EF%BC%8C%E4%BA%BA%E4%BA%BA%E7%9A%86%E5%85%8D%E8%B4%B9%E3%80%82.md",
+     "quote": "GLM-Z1-Air微调来的GLM-Z1-Rumination，能搞非常长的使用工具+推理任务。",
+     "read": "fetched",
+     "title": "WeChat post '智谱发布AutoGLM沉思版，国产DeepResearch来了，人人皆免费。' by 数字生命卡兹克 (author was at the forum: '人在中关村论坛现场'), archived with front matter '发布日期: 2025-03-31' in nieta-zjj/docs",
+     "kind": "secondary: dated blog post (GitHub archive)"
+    },
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/glm-z1-rumination/index.html",
+     "quote": "GLM-Z1-Rumination 是智谱推出的沉思模型，基于 GLM-Z1 进一步优化而成，具体参数为GLM-Z1-Rumination-32B-0414 。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'glm-z1-rumination' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2025-03-31T19:29:47+08:00, article:modified_time 2025-04-15T21:59:01+08:00; edited after the 04-14 release; quote is the meta description",
+     "kind": "secondary: dated article (mirror)"
+    }
+   ],
+   "note": "One independent 03-31 source names GLM-Z1-Rumination as the model behind AutoGLM 沉思. The ai-bot.cn page was first published 2025-03-31 19:29 Beijing but edited on 2025-04-15, and its current text cites the 04-14 checkpoint name, so it cannot show what was said on 03-31; it is kept as a weak corroboration only. The two wires that confirm the GLM-Z1-Air / GLM-4-Air-0414 announcement do not name the rumination model.",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "CogVideoX on the BigModel API (id cogvideox), launched with the Qingying (清影) video product",
+   "family": "CogVideoX",
+   "apiIds": [
+    "cogvideox"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-07-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #37 (CogVideoX-2B open weights 2024-08-06), #112 (cogvideox BigModel deprecation 2025-06-30)",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/glm-cookbook/commit/c25ee62",
+     "quote": "🔥 2024-07-26: 本CookBook更新了 [CogVideoX 视频生成模型调用教程](vision/cogvideox_pysdk.ipynb)，欢迎查看。",
+     "read": "git",
+     "title": "Zhipu's official cookbook (MetaGLM org) README.md, commit c25ee62 '视频生成' authored and committed 2024-07-26T12:09:56+08:00",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://github.com/MetaGLM/glm-cookbook/blob/c25ee62/vision/cogvideox_pysdk.ipynb",
+     "quote": "--2024-07-26 12:08:09--  https://sfile.chatglm.cn/testpath/video/6a7146a5-d9a0-54fe-9baa-23ededd8e50d_0.mp4",
+     "read": "git",
+     "title": "Same commit: saved notebook output of client.videos.generations(model=\"cogvideox\") returning task_status='SUCCESS', then a wget of the generated video stamped 2024-07-26 12:08:09",
+     "kind": "primary: maker GitHub repo (executed tutorial output)"
+    },
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/qingying/index.html",
+     "quote": "融合文本、时间、空间，提升视频连贯性和逻辑一致性。目前免费开放，支持API调用。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'qingying' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2024-07-26T10:07:38+08:00, article:modified_time 2025-03-17T16:25:16+08:00; body text; page edited later",
+     "kind": "secondary: dated article (mirror)"
+    },
+    {
+     "url": "https://github.com/MetaGLM/zhipuai-sdk-java-v4/commit/5a04d61",
+     "quote": ".model(\"cogvideox\")",
+     "read": "git",
+     "title": "Zhipu Java SDK commit 5a04d61 '更新模型名称' 2024-07-29T12:08:29+08:00 (first Java SDK use of the id)",
+     "kind": "primary: maker SDK (upper bound)"
+    },
+    {
+     "url": "https://www.ifanr.com/1593778",
+     "quote": "清影API 也同步上线大模型开放平台bigmodel.cn",
+     "read": "search-summary",
+     "title": "WebSearch summary (2026-10-28) of launch-day reports, incl. ifanr '30s生成视频，免费不限次数，中国版OpenAI今天发布的「智谱清影」被玩疯了'; pages not opened",
+     "kind": "secondary: search summary only"
+    }
+   ],
+   "note": "The maker's own cookbook announced a CogVideoX API tutorial on 2024-07-26 and its saved output shows a successful cogvideox call that day (Beijing time); a launch-day article says the model is open and callable by API. No BigModel release note for 2024 was found (the captured notes start 2025-04-14). The SDK's video module predates the launch (zhipuai 2.1.3 on PyPI, 2024-07-12, already ships api_resource/videos), so SDK dates are not launch dates. The id later redirected and was deprecated on 2025-06-30 (#112).",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "CogView-3-Flash (free image-generation model, API id cogview-3-flash)",
+   "family": "CogView",
+   "apiIds": [
+    "cogview-3-flash"
+   ],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-01-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "none (new entry)",
+   "sources": [
+    {
+     "url": "https://github.com/imjszhang/ai-info-collector/blob/2caf3bebe3b0e0fae3cf7b1a8c14fcd9e9e46787/data/aibase_com/2025-01-16/14775.md",
+     "quote": "近期Flash系列将全面升级，成员包括语言模型GLM-4-Flash、图像理解模型GLM-4V-Flash、图像生成模型CogView-3-Flash、视频生成模型CogVideoX-Flash。",
+     "read": "git",
+     "title": "aibase news 14775 '智谱发布GLM-4-Air、GLM-4V-Plus模型 设立Flash全模态免费模型', 发布日期 2025年1月16号 15:10, archived in imjszhang/ai-info-collector (blobless clone, sparse checkout)",
+     "kind": "secondary: dated news article (GitHub archive)"
+    },
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/cogview-3-flash/index.html",
+     "quote": "CogView-3-Flash 是智谱推出的首个免费AI图像生成模型，能根据文本描述生成高审美分数的图像，支持多种分辨率，满足专业领域需求。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'cogview-3-flash' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2025-01-16T17:32:07+08:00, article:modified_time 2025-01-16T18:09:12+08:00; meta description; project link: BigModel",
+     "kind": "secondary: dated article (mirror)"
+    }
+   ],
+   "note": "Named on 2025-01-16 as a member of Zhipu's free Flash series, in the same release that brought GLM-Realtime, GLM-4-Air-0111 and the upgraded GLM-4V-Plus. Two independent same-day articles. No Zhipu page read.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "CogView-3-Flash (free image-generation model, API id cogview-3-flash)",
+   "family": "CogView",
+   "apiIds": [
+    "cogview-3-flash"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-01-16",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "none (new entry)",
+   "sources": [
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/cogview-3-flash/index.html",
+     "quote": "CogView-3-Flash 是智谱推出的首个免费AI图像生成模型，能根据文本描述生成高审美分数的图像，支持多种分辨率，满足专业领域需求。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'cogview-3-flash' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2025-01-16T17:32:07+08:00, article:modified_time 2025-01-16T18:09:12+08:00; the article gives BigModel as the project site",
+     "kind": "secondary: dated article (mirror)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/BigModel%20Zhipu/English/howuse/model.md",
+     "quote": "| CogView-3-Flash | **Free Model**: A free image generation model |",
+     "read": "git",
+     "title": "BigModel docs model overview, crawl of 2025-12-19 (LLM-Docs @628d6fd): the id is a BigModel model",
+     "kind": "secondary: crawl of the maker's docs"
+    },
+    {
+     "url": "https://github.com/molanp/zhenxun_plugin_zhipu_toolkit/commit/9fa726a",
+     "quote": "model=\"cogview-3-flash\",",
+     "read": "git",
+     "title": "Third-party Zhipu plugin commit 9fa726a 'docs(README): 更新智谱AI插件说明' 2025-01-25T17:18:50+08:00 (repo started 2025-01-25): code calling model=\"cogview-3-flash\"",
+     "kind": "secondary: third-party code (existence bound)"
+    }
+   ],
+   "note": "Only ai-bot.cn presents the model as launched on 2025-01-16 (with a BigModel link); the aibase article of the same day says the Flash line-up 'will soon be fully upgraded' (近期...将全面升级), so same-day callability is not established by a second source. Third-party code used the id by 2025-01-25. Keep apart from the confirmed 01-16 announcement.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "CogVideoX-Flash (free video-generation model, API id cogvideox-flash)",
+   "family": "CogVideoX",
+   "apiIds": [
+    "cogvideox-flash"
+   ],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-01-16",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "none (new entry)",
+   "sources": [
+    {
+     "url": "https://github.com/imjszhang/ai-info-collector/blob/2caf3bebe3b0e0fae3cf7b1a8c14fcd9e9e46787/data/aibase_com/2025-01-16/14775.md",
+     "quote": "近期Flash系列将全面升级，成员包括语言模型GLM-4-Flash、图像理解模型GLM-4V-Flash、图像生成模型CogView-3-Flash、视频生成模型CogVideoX-Flash。",
+     "read": "git",
+     "title": "aibase news 14775 '智谱发布GLM-4-Air、GLM-4V-Plus模型 设立Flash全模态免费模型', 发布日期 2025年1月16号 15:10, archived in imjszhang/ai-info-collector (blobless clone, sparse checkout)",
+     "kind": "secondary: dated news article (GitHub archive)"
+    },
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/cogvideox-flash/index.html",
+     "quote": "CogVideoX-Flash 是智谱推出的首个免费AI视频生成模型，继承CogVideoX自研的端到端视频理解模型，具备强大的视频生成能力。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'cogvideox-flash' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2025-01-17T10:43:36+08:00, article:modified_time 2025-01-17T11:48:07+08:00; meta description; one day after the aibase report",
+     "kind": "secondary: dated article (mirror)"
+    }
+   ],
+   "note": "Named on 2025-01-16 in the Flash line-up (aibase, 15:10 Beijing); ai-bot.cn wrote it up the next morning (2025-01-17), which does not contradict the 01-16 naming but does not state it either.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "CogVideoX-Flash (free video-generation model, API id cogvideox-flash)",
+   "family": "CogVideoX",
+   "apiIds": [
+    "cogvideox-flash"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-01-17",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "none (new entry)",
+   "sources": [
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/cogvideox-flash/index.html",
+     "quote": "CogVideoX-Flash 是智谱推出的首个免费AI视频生成模型，继承CogVideoX自研的端到端视频理解模型，具备强大的视频生成能力。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'cogvideox-flash' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2025-01-17T10:43:36+08:00, article:modified_time 2025-01-17T11:48:07+08:00; the article gives BigModel as the project address",
+     "kind": "secondary: dated article (mirror)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/BigModel%20Zhipu/English/howuse/model.md",
+     "quote": "| CogVideoX-Flash | **Video Generation**: A free and user-friendly video generation model with powerful video generation capabilities |",
+     "read": "git",
+     "title": "BigModel docs model overview, crawl of 2025-12-19 (LLM-Docs @628d6fd)",
+     "kind": "secondary: crawl of the maker's docs"
+    },
+    {
+     "url": "https://github.com/molanp/zhenxun_plugin_zhipu_toolkit/commit/9fa726a",
+     "quote": "model=\"cogvideox-flash\",  # 替换为适当的模型编码",
+     "read": "git",
+     "title": "Third-party Zhipu plugin commit 9fa726a 2025-01-25T17:18:50+08:00: code calling model=\"cogvideox-flash\"",
+     "kind": "secondary: third-party code (existence bound)"
+    }
+   ],
+   "note": "Earliest dated statement presenting the model as available is the 2025-01-17 ai-bot.cn article (BigModel link); third-party code used the id by 2025-01-25. Single source for the day.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-4-Voice on the BigModel API (glm-4-voice), as distinct from the 2024-10-25 open weights",
+   "family": "GLM-4-Voice",
+   "apiIds": [
+    "glm-4-voice"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #43 (open weights 2024-10-25), #44 (paper 2024-12-03)",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/zhipuai-sdk-java-v4/commit/292bf12",
+     "quote": "public static final String ModelChatGLM4Voice = \"glm-4-voice\";",
+     "read": "git",
+     "title": "Zhipu Java SDK commit 292bf12 '【chat】chat接口支持音频聊天' 2024-12-20T15:32:47+08:00 (an ancestor of main; adds a glm-4-voice audio-chat test)",
+     "kind": "primary: maker SDK (upper bound)"
+    },
+    {
+     "url": "https://github.com/MetaGLM/zhipuai-sdk-python-v4/commit/89cf435",
+     "quote": "【voice】add audio return",
+     "read": "git",
+     "title": "Zhipu Python SDK commit 89cf435 2025-01-06T10:09:15+08:00 (AudioCompletionChunk); shipped in zhipuai 2.1.5.20250106, uploaded to PyPI 2025-01-06T04:08:10Z (fetched, sha256 45d391be...)",
+     "kind": "primary: maker SDK (upper bound)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/BigModel%20Zhipu/English/howuse/model.md",
+     "quote": "| GLM-4-Voice | **End-to-End Speech Model**: GLM-4-Voice can directly understand and generate Chinese and English speech, enabling real-time voice conversations |",
+     "read": "git",
+     "title": "BigModel docs model overview, crawl of 2025-12-19",
+     "kind": "secondary: crawl of the maker's docs"
+    },
+    {
+     "url": "https://docs.bigmodel.cn/cn/guide/models/sound-and-video/glm-4-voice",
+     "quote": "该页面列出的价格为 80 元/百万 Tokens,输入支持音频和文本,输出为音频",
+     "read": "search-summary",
+     "title": "WebSearch summary (2026-10-28) of the BigModel GLM-4-Voice doc page; it gives no launch date; page not opened (docs.bigmodel.cn refused earlier in this research)",
+     "kind": "secondary: search summary only"
+    }
+   ],
+   "note": "No launch day found. The id existed in the maker's Java SDK by 2024-12-20 and the Python SDK returned audio from 2025-01-06; the open weights (#43) came first. Launch-day news from 2024-10-25 (ai-bot.cn) mentions no API.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-4-FlashX (API id glm-4-flashx; 'Flash-enhanced' speed tier of GLM-4-Flash)",
+   "family": "GLM-4",
+   "apiIds": [
+    "glm-4-flashx"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #34 (GLM-4-AirX / GLM-4-Flash / GLM-4-0520 not-found)",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/commit/b0c3abcc1",
+     "quote": "description: 'GLM-4-FlashX 是Flash的增强版本，超快推理速度。'",
+     "read": "git",
+     "title": "LobeChat commit b0c3abcc1 '💄 style: add zhipu glm-4-flashx model (#4173)' 2024-09-27T21:12:51+08:00, id 'glm-4-flashx', price 0.1 CNY per M tokens (read in a shallow blobless clone since 2024-05)",
+     "kind": "secondary: third-party catalog (existence bound)"
+    },
+    {
+     "url": "https://www.ifanr.com/1621829",
+     "quote": "智谱 BigModel 开放平台在 2025 年 4 月宣布调价,其中 GLM-4-FlashX 的价格是每亿 tokens 10 元",
+     "read": "search-summary",
+     "title": "WebSearch summary (2026-10-28); a pricing item, not a launch; page not opened",
+     "kind": "secondary: search summary only"
+    }
+   ],
+   "note": "No launch day found. A third-party catalog added the id on 2024-09-27 at the price later quoted for April 2025 (0.1 CNY per million tokens = 10 CNY per 100 million), so the id existed by then. None of Zhipu's SDKs or cookbook name it.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-4-FlashX-250414 (API id glm-4-flashx-250414, dated snapshot of GLM-4-FlashX)",
+   "family": "GLM-4",
+   "apiIds": [
+    "glm-4-flashx-250414"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #54 (glm-4-air-250414 / glm-4-flash-250414 API 2025-04-14)",
+   "sources": [
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/BigModel%20Zhipu/English/howuse/model.md",
+     "quote": "| GLM-4-FlashX-250414 | **High-Speed, Low-Cost**: Flash-enhanced version, featuring ultra-fast inference speed and higher concurrency guarantees |",
+     "read": "git",
+     "title": "BigModel docs model overview, crawl of 2025-12-19 (LLM-Docs @628d6fd)",
+     "kind": "secondary: crawl of the maker's docs"
+    },
+    {
+     "url": "https://github.com/fxp/skillify/blob/b866eeb/skills/bigmodel-cn/references/files-batch.md",
+     "quote": "glm-4-air-250414、glm-4-flash、glm-4-flashx-250414、glm-3-turbo、glm-4v、glm-4v-plus",
+     "read": "fetched",
+     "title": "BigModel batch-API error text quoted verbatim by a third-party skill ('实测报错信息里给出的完整白名单', verified 2026-09)",
+     "kind": "secondary: captured maker API error text"
+    }
+   ],
+   "note": "Exists on BigModel (docs and the batch API's model whitelist) but no launch day found. BigModel's 2025-04-14 release note names only GLM-4-Air-250414 and GLM-4-Flash-250414, so the suffix should not be read as a release date.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-5.1-HighSpeed (API id glm-5.1-highspeed; same GLM-5.1 weights served at up to 400 tokens/s; serving variant)",
+   "family": "GLM-5",
+   "apiIds": [
+    "glm-5.1-highspeed"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-05-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #95/#96 (GLM-5.1 API and weights 2026-04-07)",
+   "sources": [
+    {
+     "url": "https://github.com/bhygg/TrendRadar2/blob/fc5da2a82506a1883a13f2a751989b4c836c0fff/output/2026%E5%B9%B405%E6%9C%8822%E6%97%A5/txt/10%E6%97%B651%E5%88%86.txt",
+     "quote": "14. 智谱发布GLM-5.1高速版 模型输出速度达400 tokens/s [URL:https://flash.jin10.com/detail/20260522100318483800]",
+     "read": "fetched",
+     "title": "jin10 flash news (id dated 2026-05-22 10:03:18 Beijing) in a news-feed snapshot saved under '2026年05月22日/10时51分' (bhygg/TrendRadar2)",
+     "kind": "secondary: dated news wire (GitHub capture)"
+    },
+    {
+     "url": "https://github.com/joyce677/TrendRadar/blob/84ac4c6cb9a63e1d125810a4661e35cbfc48b56d/output/2026%E5%B9%B405%E6%9C%8822%E6%97%A5/txt/12%E6%97%B615%E5%88%86.txt",
+     "quote": "28. 智谱发布GLM-5.1高速版 模型输出速度达400 tokens/s [URL:https://wallstreetcn.com/livenews/3107723]",
+     "read": "fetched",
+     "title": "Wallstreetcn live news 3107723 in a news-feed snapshot saved under '2026年05月22日/12时15分' (joyce677/TrendRadar)",
+     "kind": "secondary: dated news wire (GitHub capture)"
+    },
+    {
+     "url": "https://github.com/tile-ai/TileRT/commit/cda127e",
+     "quote": "[GLM-5.1-highspeed](https://docs.bigmodel.cn/cn/guide/models/text/glm-5.1-highspeed) is now live on Z.ai, powered by TileRT — from experimental prototype to real production.",
+     "read": "git",
+     "title": "TileRT (Zhipu's serving partner for this tier) README news entry '2026-05-22 · TileRT in Production', commit cda127e 2026-05-22T10:16:35+08:00",
+     "kind": "secondary: partner's GitHub repo"
+    },
+    {
+     "url": "https://www.ithome.com/0/933/487.htm",
+     "quote": "智谱于 2026 年 5 月 22 日宣布推出该模型的高速版 API,最初面向部分企业客户开放,通过智谱 MaaS 平台提供",
+     "read": "search-summary",
+     "title": "WebSearch summary (2026-10-28) of IT之家, 10jqka, news.qq.com and cntechpost 2026/05/22 reports; pages not opened",
+     "kind": "secondary: search summary only"
+    },
+    {
+     "url": "https://github.com/WncFht/zcode-teardown/blob/4a985dc/signatures/3.1.0.json",
+     "quote": "\"glm-5.1-highspeed\"",
+     "read": "git",
+     "title": "Third-party strings teardown of Z.ai's ZCode IDE; first version containing the id is 3.1.0, whose CDN releaseDate is 2026-06-15T16:17:52Z (manifest/versions.json)",
+     "kind": "secondary: teardown of a maker client"
+    }
+   ],
+   "note": "Launched 2026-05-22 (Beijing; jin10 10:03, TileRT commit 10:16), per two independent news wires and the serving partner. Search summaries say access was first limited to some enterprise customers through Zhipu's MaaS platform; U-DATA may treat that as limited availability. A serving variant (same weights, faster serving), like the FlashX/AirX ids; Zhipu's open-sourced ZCode client treats 'highspeed' as a Coding Plan acceleration mode (X-Highspeed-Card-ID). No Zhipu page read (docs.bigmodel.cn refused).",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-5.2-HighSpeed (id glm-5.2-highspeed, served on the GLM Coding Plan)",
+   "family": "GLM-5",
+   "apiIds": [
+    "glm-5.2-highspeed"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #100 (GLM-5.2 API 2026-06-16)",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/commit/f5b4c9399",
+     "quote": "feat: add glm-5.2-highspeed[1m] to zai-coding-plan and zhipuai-coding-plan (#3899)",
+     "read": "git",
+     "title": "models.dev commit f5b4c9399, author date 2026-08-01T02:58:59+09:00 (committed 2026-07-31T12:58:59-05:00)",
+     "kind": "secondary: third-party catalog (existence bound)"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/blob/8f1e55def/providers/zai-coding-plan/models/glm-5.2-highspeed.toml",
+     "quote": "# Deprecated: the plan now serves only GLM-5.3 and GLM-5.3-Flash; requests for this model are routed to GLM-5.3.",
+     "read": "git",
+     "title": "models.dev entry at HEAD 8f1e55def (2026-10-28), sources accessed 2026-10-19: docs.z.ai/devpack/overview and latest-model",
+     "kind": "secondary: third-party catalog"
+    },
+    {
+     "url": "https://github.com/zai-org/ZCode/commit/aac4755",
+     "quote": "`vendor/GLM-5.2-Highspeed[1m]`",
+     "read": "git",
+     "title": "Zhipu's open-sourced ZCode repo, commit aac4755 'feat: update to v3.15.1' 2026-10-10T18:57:01+08:00 (first commit naming glm-5.2-highspeed)",
+     "kind": "primary: maker GitHub repo (existence only)"
+    }
+   ],
+   "note": "No launch day found. A third-party catalog added the id on 2026-07-31/08-01 citing Z.ai's Coding Plan docs (blocked here); the same catalog now marks it deprecated and routed to GLM-5.3. Zhipu's own ZCode source names it (2026-10-10). Serving variant of GLM-5.2.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-5.3-HighSpeed (id glm-5.3-highspeed, GLM Coding Plan serving variant)",
+   "family": "GLM-5",
+   "apiIds": [
+    "glm-5.3-highspeed"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #104 (GLM-5.3 API 2026-08-18)",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/commit/439635683",
+     "quote": "feat: add GLM-5.3 Highspeed to Zhipu and Z.AI coding plans (#5493)",
+     "read": "git",
+     "title": "models.dev commit 439635683, 2026-08-26T22:07:30+08:00",
+     "kind": "secondary: third-party catalog (existence bound)"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/blob/8f1e55def/providers/zai-coding-plan/models/glm-5.3-highspeed.toml",
+     "quote": "# GLM-5.3 Highspeed is not listed in the current plan docs; earlier it was tier-gated on the coding",
+     "read": "git",
+     "title": "models.dev entry at HEAD 8f1e55def (sources accessed 2026-10-19)",
+     "kind": "secondary: third-party catalog"
+    }
+   ],
+   "note": "No general launch found. A third-party catalog added it on 2026-08-26 as tier-gated (403 'not available on plan' on lower tiers) and later found it missing from the plan docs. See the separate preview claim for the ZCode gray test.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-5.3-HighSpeed gray test in the ZCode client (offered to random subscribers, ~490 tokens/s)",
+   "family": "GLM-5",
+   "apiIds": [
+    "glm-5.3-highspeed"
+   ],
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-10-11",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #104",
+   "sources": [
+    {
+     "url": "https://github.com/guzus/ai-research-arm/blob/c53b8c2/research/models/tickets/zhipu-glm-5-3-highspeed-2026-10.md",
+     "quote": "@leo114119 (2026-10-11 05:05 UTC) reports a\n  **GLM-5.3-Highspeed** model in ZCode 3.15.1 at up to **490 TPS**, offered to\n  random subscribers.",
+     "read": "fetched",
+     "title": "Tracker ticket summarising two X posts (2026-10-11, 2026-10-12); 'no Zhipu post'",
+     "kind": "secondary: tracker of social posts"
+    },
+    {
+     "url": "https://github.com/zai-org/ZCode/commit/aac4755",
+     "quote": "`glm-5.3-highspeed`",
+     "read": "git",
+     "title": "Zhipu's open-sourced ZCode repo, commit 'feat: update to v3.15.1' 2026-10-10T18:57:01+08:00 contains the id (design docs and model handling)",
+     "kind": "primary: maker GitHub repo (existence only)"
+    }
+   ],
+   "note": "A preview-type event that must not place a model. The client version is the maker's (v3.15.1 pushed 2026-10-10); the gray-test day rests on one tracker summarising X posts (X unreachable here).",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "Pony Alpha: GLM-5 released anonymously on OpenRouter (openrouter/pony-alpha) before its launch",
+   "family": "GLM-5",
+   "apiIds": [
+    "openrouter/pony-alpha"
+   ],
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-02-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #91 (GLM-5 API 2026-02-12), #92 (GLM-5 weights 2026-02-11)",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2602.15763",
+     "quote": "The “Pony Alpha” experiment was indeed a pivotal moment for us. It was a bold decision to release GLM-5 anonymously on OpenRouter, but the results have been incredibly validating.",
+     "read": "connector",
+     "title": "GLM-5 technical report (arXiv 2602.15763 v1), §8 Easter Eggs, read with the Hugging Face connector (hf_fs cat paper.md)",
+     "kind": "primary: maker paper"
+    },
+    {
+     "url": "https://github.com/davedean/blog/blob/1d63ab3ad5ef3c76e9657b4f6cfcddbca36ee090/_posts/2026-02-08-identifying-pony-alpha.md",
+     "quote": "> Pony Alpha\n> openrouter/pony-alpha\n>\n> Created Feb 6, 2026",
+     "read": "fetched",
+     "title": "Blog post 'Identifying Pony Alpha' dated 2026-02-08, quoting OpenRouter's model page",
+     "kind": "secondary: dated blog quoting the platform page"
+    },
+    {
+     "url": "https://github.com/jasonm4130/when-model/blob/e549d4da4c32a02d08b7a1e5466973ff4a4461f8/src/domain/stealth.ts",
+     "quote": "slot: 'Pony Alpha',\n    slotIds: ['openrouter/pony-alpha'],\n    stealthCreatedAt: '2026-02-06T16:04:15Z',\n    revealedAs: 'GLM-5',",
+     "read": "fetched",
+     "title": "when-model's OpenRouter stealth-slot dataset (OpenRouter 'created' values; officialCreatedAt of z-ai/glm-5 is 2026-02-11T16:59:42Z)",
+     "kind": "secondary: dataset of the platform's API timestamps"
+    }
+   ],
+   "note": "Identity from the maker's own report; the start day from two independent records of OpenRouter's listing time (2026-02-06T16:04Z = 2026-02-07 00:04 Beijing). The dataset notes that OpenRouter 'created' values can move. A preview: it must not place GLM-5.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "Ox Alpha: GLM-5.3-Flash evaluated anonymously on OpenRouter (stealth/ox-alpha) before launch",
+   "family": "GLM-5",
+   "apiIds": [
+    "stealth/ox-alpha"
+   ],
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-08-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #106 (GLM-5.3-Flash weights 2026-08-26), #107 (API 2026-08-26)",
+   "sources": [
+    {
+     "url": "https://autoclaw.z.ai/blog/model/glm-5.3-flash/",
+     "quote": "Before its official release, we evaluated GLM-5.3-Flash anonymously as Ox Alpha under real-world traffic, with all traffic served on Chinese AI accelerators.",
+     "read": "git",
+     "title": "Z.ai AutoClaw blog, capture in the UniBench repo data/frontier/raw/2026-09-12/glm-5-3-flash.html (retrieved 2026-09-12T09:22Z, sha256 1a9f8e0f...), read in the repo",
+     "kind": "primary: maker page (repo capture)"
+    },
+    {
+     "url": "https://github.com/jasonm4130/when-model/blob/e549d4da4c32a02d08b7a1e5466973ff4a4461f8/src/domain/stealth.ts",
+     "quote": "slot: 'Ox Alpha',\n    slotIds: ['stealth/ox-alpha'],\n    stealthCreatedAt: '2026-08-20T20:04:55Z',\n    revealedAs: 'GLM-5.3-Flash',",
+     "read": "fetched",
+     "title": "when-model's OpenRouter stealth-slot dataset (officialCreatedAt of z-ai/glm-5.3-flash 2026-08-26T13:59:01Z)",
+     "kind": "secondary: dataset of the platform's API timestamps"
+    },
+    {
+     "url": "https://github.com/phuryn/experiments/blob/441931da390eb4b6119bd848247574410621e243/stealth-ox-alpha-fingerprint/README.md",
+     "quote": "On Aug 20, 2026 OpenRouter listed a free stealth slug, **`stealth/ox-alpha`**",
+     "read": "fetched",
+     "title": "'stealth/ox-alpha is GLM (August 24, 2026)' write-up; adds 'Z.ai confirmed on Aug 26, 2026 that stealth/ox-alpha was GLM-5.3-Flash'",
+     "kind": "secondary: dated write-up"
+    },
+    {
+     "url": "https://github.com/guzus/ai-research-arm/blob/c53b8c2/research/models/tickets/stealth-ox-alpha-model-2026-08.md",
+     "quote": "A stealth model shipped as **`stealth/ox-alpha`** on **OpenRouter**\n  around **2026-08-20**",
+     "read": "fetched",
+     "title": "Tracker ticket (closed; revealed 2026-08-26)",
+     "kind": "secondary: tracker"
+    }
+   ],
+   "note": "Identity from the maker's blog; the start day from two independent records (OpenRouter created 2026-08-20T20:04:55Z = 2026-08-21 04:04 Beijing; a write-up dated 08-24) plus a tracker. A preview: it must not place GLM-5.3-Flash.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "ChatGLM, the GLM-130B-based hosted dialogue model (chatglm.cn): invite-only beta",
+   "family": "ChatGLM",
+   "field": "date",
+   "kind": "preview",
+   "value": "2023-03-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #15 (ChatGLM-6B weights 2023-03-14; mentions the beta in its note)",
+   "sources": [
+    {
+     "url": "https://github.com/zai-org/ChatGLM-6B/blob/648df2e/README.md",
+     "quote": "同时，我们基于千亿基座的[ChatGLM模型](https://chatglm.cn)正在邀请制内测，后续将逐步扩大内测范围，欢迎申请加入内测。",
+     "read": "git",
+     "title": "zai-org/ChatGLM-6B README at 648df2e, committed 2023-03-14T10:02:52+08:00",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://github.com/zai-org/ChatGLM-6B/blob/fe48cde/README.md",
+     "quote": "ChatGLM-6B 使用了和 ChatGLM（内测中，地址 [https://chatglm.cn](https://chatglm.cn)）相同的技术面向中文问答和对话进行优化。",
+     "read": "git",
+     "title": "Same README one commit earlier, fe48cde 2023-03-13T20:20:01+08:00 (repository made public with the 03-14 release)",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://github.com/ArronAI007/Awesome-AGI/blob/d5386eaee20585353a8f23c19a92f38bcf976e96/archive/chatgpt-gpt4/chatgpt-blog/media-digest/%E6%99%BA%E6%BA%90%E7%A4%BE%E5%8C%BA.md",
+     "quote": "## 2023-03-14\n\n- [ChatGLM：千亿基座的对话模型开启内测 ⸺对应单卡版本开源](https://hub.baai.ac.cn/view/24832)",
+     "read": "fetched",
+     "title": "BAAI community digest by date, listing the maker's blog post 'ChatGLM：千亿基座的对话模型开启内测' (chatglm.cn/blog) under 2023-03-14",
+     "kind": "secondary: dated digest of the maker post"
+    }
+   ],
+   "note": "The maker's README on the open-sourcing day says the 100B-base ChatGLM is in invite-only beta, and the maker's blog post titled '…开启内测' (opening the beta) is listed under 2023-03-14. A preview: the hosted ChatGLM had no public API day found (see the chatglm_130b claim).",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "ChatGLM-130B on the BigModel v3 API (id chatglm_130b; also chatglm_6b)",
+   "family": "ChatGLM",
+   "apiIds": [
+    "chatglm_130b"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://pypi.org/project/zhipuai/1.0.4/",
+     "quote": "class ChatGLM130bParams(ModelParams):\n    model: str = \"chatglm_130b\"",
+     "read": "fetched",
+     "title": "Zhipu's PyPI SDK zhipuai 1.0.4, sdist uploaded 2023-06-09T06:06:53Z (sha256 ee129904...), zhipuai/model_api/chatglm_params.py; default endpoint https://open.bigmodel.cn/api/paas/v3/model-api; 1.0.4 is the earliest release PyPI lists",
+     "kind": "primary: maker SDK (upper bound)"
+    }
+   ],
+   "note": "No launch day found; the maker's SDK names chatglm_130b (and chatglm_6b) by 2023-06-09.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "2023 BigModel API models ChatGLM-Pro, ChatGLM-Std, ChatGLM-Lite (ids chatglm_pro, chatglm_std, chatglm_lite)",
+   "family": "ChatGLM",
+   "apiIds": [
+    "chatglm_pro",
+    "chatglm_std",
+    "chatglm_lite"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/songquanpeng/one-api/commit/26c6719",
+     "quote": "\"chatglm_pro\":             0.7143, // ￥0.01 / 1k tokens",
+     "read": "git",
+     "title": "one-api commit 26c6719 'feat: support zhipu's ChatGLM (close #289)' 2023-07-23T11:51:44+08:00, also chatglm_std ￥0.005 and chatglm_lite ￥0.002 per 1k tokens",
+     "kind": "secondary: third-party gateway (existence bound)"
+    },
+    {
+     "url": "https://github.com/1321928757/chatglm-sdk-java",
+     "quote": "一个第三方Java SDK的示例代码列出了早期模型名称,包括chatglm_lite、chatglm_lite_32k、chatglm_std和chatglm_pro",
+     "read": "search-summary",
+     "title": "WebSearch summary (2026-10-28) for the 2023 launch; it found no official launch notice",
+     "kind": "secondary: search summary only"
+    }
+   ],
+   "note": "No launch day found; a third-party gateway supported the three ids with prices by 2023-07-23. Zhipu's v1 PyPI SDK (last release 1.0.7, 2023-06-12) names only chatglm_6b and chatglm_130b.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "ChatGLM-Turbo on the BigModel API (id chatglm_turbo)",
+   "family": "ChatGLM",
+   "apiIds": [
+    "chatglm_turbo"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/songquanpeng/one-api/commit/c70c614",
+     "quote": "\"chatglm_turbo\":             0.3572, // ￥0.005 / 1k tokens",
+     "read": "git",
+     "title": "one-api commit c70c614 'feat: support chatglm_turbo (#648)' 2023-11-05T17:59:38+08:00",
+     "kind": "secondary: third-party gateway (existence bound)"
+    },
+    {
+     "url": "https://github.com/fuzhengwei/chatglm-sdk-java/commit/bad7644",
+     "quote": "feat：chatglm_turbo 新增模型",
+     "read": "git",
+     "title": "Third-party Java SDK commit bad7644 2023-11-16T21:39:19+08:00",
+     "kind": "secondary: third-party SDK (existence bound)"
+    }
+   ],
+   "note": "No launch day found; existed by 2023-11-05 (third-party). The ChatGLM3 README of 2023-10-27 (maker) mentions no API.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "ChatGLM-Lite-32K and CharacterGLM on the BigModel API (ids chatglm_lite_32k, characterglm)",
+   "family": "ChatGLM",
+   "apiIds": [
+    "chatglm_lite_32k",
+    "characterglm"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/fuzhengwei/chatglm-sdk-java/commit/1923bab",
+     "quote": "chatglm_lite_32k",
+     "read": "git",
+     "title": "Third-party Java SDK, initial commit 1923bab 'docs：文档' 2023-10-10T21:50:18+08:00 lists the id among supported models",
+     "kind": "secondary: third-party SDK (existence bound)"
+    }
+   ],
+   "note": "No launch day found. chatglm_lite_32k existed by 2023-10-10 (third-party). For characterglm no dated record was found in this run (only current third-party listings).",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "CogSound (sound-effect model behind the 'new Qingying' with CogVideoX v1.5)",
+   "family": "CogSound",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2024-11-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #45 (CogVideoX1.5-5B weights 2024-11-08)",
+   "sources": [
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/cogsound/index.html",
+     "quote": "CogSound是智谱AI最新推出的音效模型，能为无声视频增添动人的音效。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'cogsound' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2024-11-08T10:49:28+08:00, article:modified_time 2024-11-12T09:50:36+08:00; body also: 'CogSound的音效功能将很快上线公测（预计11月底）'",
+     "kind": "secondary: dated article (mirror)"
+    },
+    {
+     "url": "https://github.com/imjszhang/ai-info-collector/blob/2caf3bebe3b0e0fae3cf7b1a8c14fcd9e9e46787/data/aibase_com/2024-11-08/13101.md",
+     "quote": "更值得关注的是，CogVideoX v1.5将同步上线至清影平台，并与新推出的 CogSound 音效模型结合，成为“新清影”。",
+     "read": "fetched",
+     "title": "aibase news 13101 '智谱AI开源最新版视频模型CogVideoX v1.5，上线10秒4K\"新清影\"', 发布日期 2024年11月8号 15:00 (GitHub archive)",
+     "kind": "secondary: dated news article (GitHub archive)"
+    },
+    {
+     "url": "https://github.com/nieta-zjj/docs/blob/82e21074d2a7e671642bb21da7818c545c6ed1a7/01-%E5%8D%9A%E5%AE%A2/%E6%95%B0%E5%AD%97%E7%94%9F%E5%91%BD%E5%8D%A1%E5%85%B9%E5%85%8B/%E6%99%BA%E8%B0%B1AI%E4%B8%8A%E7%BA%BF4K60%E5%B8%A7%26quot%3B%E6%96%B0%E6%B8%85%E5%BD%B1%26quot%3B%EF%BC%8C%E8%BF%98%E8%A6%81%E7%9B%B4%E6%8E%A5%E5%BC%80%E6%BA%90%EF%BC%8C%E6%88%91%E8%A7%89%E5%BE%97%E4%BB%96%E4%BB%AC%E7%96%AF%E4%BA%86%E3%80%82.md",
+     "quote": "*   **AI音效模型（CogSound）**：预计本月上线，支持为AI生成的视频或用户上传的现有视频素材生成高度匹配的音效。",
+     "read": "fetched",
+     "title": "WeChat post by 数字生命卡兹克, archived with '发布日期: 2024-11-08' (nieta-zjj/docs)",
+     "kind": "secondary: dated blog post (GitHub archive)"
+    },
+    {
+     "url": "https://github.com/zai-org/CogVideo/commit/806a7f6",
+     "quote": "🔥 **News**: ```2024/11/08```: 我们发布 `CogVideoX1.5` 模型。CogVideoX1.5 是 CogVideoX 开源模型的升级版本。",
+     "read": "git",
+     "title": "zai-org/CogVideo README_zh.md news line (commit 806a7f6, 2024-11-07T23:43:46+08:00) for the companion release; the README does not mention CogSound",
+     "kind": "primary: maker GitHub repo (companion release)"
+    }
+   ],
+   "note": "Announced (预告) on 2024-11-08 with the new Qingying; three independent same-day sources. Public beta was expected at the end of November; no API id of its own was found.",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "CogSound sound effects in the CogVideoX API (with_audio flag of cogvideox)",
+   "family": "CogSound",
+   "apiIds": [
+    "cogvideox"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/zhipuai-sdk-java-v4/commit/34b6c7d",
+     "quote": "@JsonProperty(\"with_audio\")",
+     "read": "git",
+     "title": "Zhipu Java SDK commit 34b6c7d 'cogvideox支持质量、音色、size、时长、帧率' 2024-11-28T18:00:56+08:00",
+     "kind": "primary: maker SDK (upper bound)"
+    },
+    {
+     "url": "https://github.com/MetaGLM/zhipuai-sdk-python-v4/commit/0f19c43",
+     "quote": "\"with_audio\": with_audio,",
+     "read": "git",
+     "title": "Zhipu Python SDK commit 0f19c43 '【cogvideox】add quality、with_audio、size、duration、fps' 2024-11-29T14:31:00+08:00",
+     "kind": "primary: maker SDK (upper bound)"
+    }
+   ],
+   "note": "No launch day found for sound effects on the API; the maker's SDKs added the with_audio option on 2024-11-28/29, consistent with the 'end of November' public beta. A feature of the cogvideox id, not a separate model id.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-4V on the BigModel API (id glm-4v)",
+   "family": "GLM-4V",
+   "apiIds": [
+    "glm-4v"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #26/#27 (GLM-4 generation, 2024-01-16)",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/zhipuai-sdk-java-v4/commit/574e565",
+     "quote": "public static final String ModelChatGLM4V = \"glm-4v\";",
+     "read": "git",
+     "title": "Zhipu Java SDK commit 574e565 '工程结构优化(向量、微调文件上传、查询)' 2024-01-18T19:15:29+08:00",
+     "kind": "primary: maker SDK (upper bound)"
+    },
+    {
+     "url": "https://github.com/MetaGLM/glm-cookbook/commit/e4ab79b",
+     "quote": "glm-4v",
+     "read": "git",
+     "title": "Zhipu cookbook commit e4ab79b '更新一些玩法' 2024-01-23T16:00:37+08:00, first cookbook call of model \"glm-4v\"",
+     "kind": "primary: maker repo (upper bound)"
+    }
+   ],
+   "note": "No launch day found; the id existed in the maker's SDK by 2024-01-18, two days after the GLM-4 API day (#26). The maker README of 2024-01-17 lists GLM-4, GLM-3-Turbo, CharGLM-3 and CogView-3 but not GLM-4V.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "Embedding-2 on the BigModel v4 API (id embedding-2)",
+   "family": "Embedding",
+   "apiIds": [
+    "embedding-2"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/zhipuai-sdk-java-v4/commit/574e565",
+     "quote": "public static final String ModelEmbedding2 = \"embedding-2\";",
+     "read": "git",
+     "title": "Zhipu Java SDK commit 574e565, 2024-01-18T19:15:29+08:00",
+     "kind": "primary: maker SDK (upper bound)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/BigModel%20Zhipu/English/howuse/model.md",
+     "quote": "| Embedding-2 | **Old Model**: Has been replaced by Embedding-3 | 8K | 1024 |",
+     "read": "git",
+     "title": "BigModel docs model overview, crawl of 2025-12-19",
+     "kind": "secondary: crawl of the maker's docs"
+    }
+   ],
+   "note": "No launch day found; existed in the maker's SDK by 2024-01-18; cookbook use from 2024-01-28 (e4359c0).",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "Emohaa (psychological-counselling model on BigModel, id emohaa)",
+   "family": "Emohaa",
+   "apiIds": [
+    "emohaa"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/zhipuai-sdk-python-v4/commit/62d8a5b",
+     "quote": "model=\"emohaa\",  # 填写需要调用的模型名称",
+     "read": "git",
+     "title": "Zhipu Python SDK commit 62d8a5b '一些bug' 2024-07-01T16:42:58+08:00 adds tests/integration_tests/test_emohaa.py",
+     "kind": "primary: maker SDK (upper bound)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/BigModel%20Zhipu/English/howuse/model.md",
+     "quote": "| Emohaa | **Psychological Model:** Possesses professional counseling capabilities, helps users understand emotions and cope with emotional problems |",
+     "read": "git",
+     "title": "BigModel docs model overview, crawl of 2025-12-19",
+     "kind": "secondary: crawl of the maker's docs"
+    }
+   ],
+   "note": "No launch day found; existed by 2024-07-01 (maker SDK test); cookbook 2024-07-20 (d84bba2); LobeChat 2024-08-19 (e323b505d). Emohaa is offered on BigModel; its developer is not established here.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-4-AllTools on the BigModel API (id glm-4-alltools)",
+   "family": "GLM-4",
+   "apiIds": [
+    "glm-4-alltools"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/glm-cookbook/commit/98bac9c",
+     "quote": "\"    model_name=\\\"glm-4-alltools\\\",\\n\",",
+     "read": "git",
+     "title": "Zhipu cookbook commit 98bac9c 2024-07-02T12:44:48+08:00 (GPT-migration guide)",
+     "kind": "primary: maker repo (upper bound)"
+    },
+    {
+     "url": "https://github.com/Toudsour/ArxivLearning/blob/7c616dc/LLM/GLM/2024-06-18.%20ChatGLM%20and%20GLM-4/source/1_intro.tex",
+     "quote": "and GLM-4 All Tools is accessible via the website \\url{https://chatglm.cn} and mobile applications",
+     "read": "git",
+     "title": "Maker's ChatGLM technical report (LaTeX source copy): All Tools was a chat-product capability from 2024-01-16, not an API id",
+     "kind": "primary: maker paper"
+    }
+   ],
+   "note": "No API launch day found; the id existed in the maker's cookbook by 2024-07-02 (Java SDK 2024-07-15, LobeChat 2024-07-21).",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "CodeGeeX-4 on the BigModel API (id codegeex-4)",
+   "family": "CodeGeeX",
+   "apiIds": [
+    "codegeex-4"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #35 (CodeGeeX4-ALL-9B weights 2024-07-05)",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/zhipuai-sdk-python-v4/commit/0ae6633",
+     "quote": "model=\"codegeex-4\",",
+     "read": "git",
+     "title": "Zhipu Python SDK commit 0ae6633 'Code geex (#38)' 2024-07-04T19:23:50+08:00",
+     "kind": "primary: maker SDK (upper bound)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/BigModel%20Zhipu/English/howuse/model.md",
+     "quote": "| CodeGeeX-4 | **Code Model**: Suitable for code auto-completion tasks |",
+     "read": "git",
+     "title": "BigModel docs model overview, crawl of 2025-12-19",
+     "kind": "secondary: crawl of the maker's docs"
+    }
+   ],
+   "note": "No launch day found; the id existed in the maker's SDK by 2024-07-04, the day before the CodeGeeX4-ALL-9B open weights (#35, 2024-07-05). The CodeGeeX4 README of 2024-07-05 does not mention the API.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "Embedding-3 on the BigModel API (id embedding-3)",
+   "family": "Embedding",
+   "apiIds": [
+    "embedding-3"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/zhipuai-sdk-java-v4/commit/06e8c34",
+     "quote": "EmbeddingRequest world = EmbeddingRequest.builder().input(\"hello world\").dimensions(512).model(\"embedding-3\").build();",
+     "read": "git",
+     "title": "Zhipu Java SDK commit 06e8c34 '增加embedding-3支持' 2024-07-26T11:05:21+08:00",
+     "kind": "primary: maker SDK (upper bound)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/BigModel%20Zhipu/English/howuse/model.md",
+     "quote": "| Embedding-3 | **Latest Model**: Supports custom vector dimensions | 8K | 2048 |",
+     "read": "git",
+     "title": "BigModel docs model overview, crawl of 2025-12-19",
+     "kind": "secondary: crawl of the maker's docs"
+    }
+   ],
+   "note": "No launch day found; existed by 2024-07-26 (maker Java SDK); Python SDK 2024-08-08 (589d2e5); cookbook 2024-08-22 (e981082).",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-4-Long on the BigModel API (id glm-4-long, 1M context)",
+   "family": "GLM-4",
+   "apiIds": [
+    "glm-4-long"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/glm-cookbook/commit/13cc86f",
+     "quote": "\"            model=\\\"glm-4-long\\\",\\n\",",
+     "read": "git",
+     "title": "Zhipu cookbook commit 13cc86f 'Create long text processing' 2024-08-06T17:49:00+08:00",
+     "kind": "primary: maker repo (upper bound)"
+    },
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/glm-4-long/index.html",
+     "quote": "GLM-4-long 是智谱AI推出的200万字长文本模型，现已在 智谱AI开放平台 BigModel 上开放API调用。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'glm-4-long' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2024-08-10T13:20:52+08:00, article:modified_time 2024-08-10T13:22:02+08:00; meta description",
+     "kind": "secondary: dated article (mirror)"
+    }
+   ],
+   "note": "No launch day found. The maker's cookbook called glm-4-long on 2024-08-06, four days before the earliest dated article (2024-08-10) that says the API is open, so 08-10 is not the launch day; existed by 2024-08-06.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-4V-Plus on the BigModel API (id glm-4v-plus)",
+   "family": "GLM-4V",
+   "apiIds": [
+    "glm-4v-plus"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-08-29",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #40 (GLM-4-Plus API 2024-08-29)",
+   "sources": [
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/glm-4v-plus/index.html",
+     "quote": "GLM-4V-Plus是智谱AI最新推出的多模态AI模型，专注于图像和视频理解。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'glm-4v-plus' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2024-08-29T23:12:36+08:00, article:modified_time 2024-08-29T23:12:36+08:00; body: 'GLM-4V-Plus已开放API，可以通过 智谱AI开放平台 BigModel 中接入使用。'",
+     "kind": "secondary: dated article (mirror)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/commit/24dd3c887",
+     "quote": "glm-4v-plus",
+     "read": "git",
+     "title": "LobeChat commit 24dd3c887 ('💄 style：Update zhipu models (#3677)' 2024-08-30T16:16:36+08:00, adds glm-4-plus and glm-4v-plus), read in a shallow blobless clone since 2024-05",
+     "kind": "secondary: third-party catalog (existence bound)"
+    },
+    {
+     "url": "https://github.com/MetaGLM/glm-cookbook/commit/7f5e743",
+     "quote": "\"    model=\\\"glm-4v-plus\\\", \\n\",",
+     "read": "git",
+     "title": "Zhipu cookbook commit 7f5e743 'update the new demo' 2024-10-11T19:04:12+08:00 (first exact cookbook use)",
+     "kind": "primary: maker repo (upper bound)"
+    }
+   ],
+   "note": "Launched with GLM-4-Plus (#40, confirmed 2024-08-29) per a launch-night article; a catalog added the id the next day. Correction to the critic's lead: cookbook commit 3fc2995 (2024-08-31) uses cogview-3-plus and glm-4-plus, not glm-4v-plus; the maker's first exact use is 7f5e743 (2024-10-11).",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "CogView-3-Plus on the BigModel API (id cogview-3-plus)",
+   "family": "CogView",
+   "apiIds": [
+    "cogview-3-plus"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-08-29",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #42 (CogView3-Plus-3B weights 2024-09-29)",
+   "sources": [
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/cogview-3-plus/index.html",
+     "quote": "CogView-3-Plus已在开放平台提供API服务",
+     "read": "fetched",
+     "title": "ai-bot.cn 'cogview-3-plus' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2024-08-29T22:46:52+08:00, article:modified_time 2024-10-14T14:22:45+08:00; from the meta description; page edited later",
+     "kind": "secondary: dated article (mirror)"
+    },
+    {
+     "url": "https://github.com/MetaGLM/glm-cookbook/commit/3fc2995",
+     "quote": "\"    model=\\\"cogview-3-plus\\\",\\n\",",
+     "read": "git",
+     "title": "Zhipu cookbook commit 3fc2995 'Add glm-4 4v plus' 2024-08-31T16:19:20+08:00",
+     "kind": "primary: maker repo (upper bound)"
+    }
+   ],
+   "note": "Launch-night article (2024-08-29) says the API is live; the maker's cookbook used the id two days later. Open weights of CogView3-Plus-3B are #42 (2024-09-29).",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-4V-Plus-0111 (upgraded GLM-4V-Plus, id glm-4v-plus-0111)",
+   "family": "GLM-4V",
+   "apiIds": [
+    "glm-4v-plus-0111"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-01-16",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/imjszhang/ai-info-collector/blob/2caf3bebe3b0e0fae3cf7b1a8c14fcd9e9e46787/data/aibase_com/2025-01-16/14775.md",
+     "quote": "视觉理解模型GLM-4V-Plus也全面升级，新版本在多个公开榜单上效果显著提升，支持变分辨率功能，适应不同尺寸图像输入",
+     "read": "git",
+     "title": "aibase news 14775, 发布日期 2025年1月16号 15:10 (GitHub archive): the 2025-01-16 release that 'launched on bigmodel.cn'",
+     "kind": "secondary: dated news article (GitHub archive)"
+    },
+    {
+     "url": "https://github.com/MetaGLM/glm-cookbook/commit/86b3d53",
+     "quote": "\"    model=\\\"glm-4v-plus-0111\\\",\\n\",",
+     "read": "git",
+     "title": "Zhipu cookbook commit 86b3d53 'update' 2025-02-01T13:11:45+08:00",
+     "kind": "primary: maker repo (upper bound)"
+    }
+   ],
+   "note": "The 2025-01-16 article reports the GLM-4V-Plus upgrade without naming the id; the maker's cookbook first uses glm-4v-plus-0111 on 2025-02-01. Third-party copies of BigModel docs once labelled it 'glm-4v-plus-0111beta'.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "CharGLM-4 (role-play model, id charglm-4)",
+   "family": "CharGLM",
+   "apiIds": [
+    "charglm-4"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/glm-cookbook/commit/3fd732d",
+     "quote": "[CharacterGLM](https://bigmodel.cn/dev/api/super-humanoid/charglm-4)",
+     "read": "git",
+     "title": "Zhipu cookbook commit 3fd732d 'update to charglm-4' 2025-02-03T07:18:10+08:00",
+     "kind": "primary: maker repo (upper bound)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/BigModel%20Zhipu/English/howuse/model.md",
+     "quote": "| CharGLM-4 | **Humanlike Model**: Suitable for emotional companionship and virtual characters |",
+     "read": "git",
+     "title": "BigModel docs model overview, crawl of 2025-12-19",
+     "kind": "secondary: crawl of the maker's docs"
+    }
+   ],
+   "note": "No launch day found; existed by 2025-02-03 (maker cookbook); LobeChat 2025-04-16.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "CogVideoX-2 on the BigModel API (id cogvideox-2)",
+   "family": "CogVideoX",
+   "apiIds": [
+    "cogvideox-2"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/MetaGLM/glm-cookbook/commit/938a02a",
+     "quote": "\"        model=\\\"cogvideox-2\\\",\\n\",",
+     "read": "git",
+     "title": "Zhipu cookbook commit 938a02a 'cogvideox-2' 2025-02-10T22:24:29+08:00",
+     "kind": "primary: maker repo (upper bound)"
+    },
+    {
+     "url": "https://github.com/imjszhang/ai-info-collector/blob/2caf3bebe3b0e0fae3cf7b1a8c14fcd9e9e46787/data/aibase_com/2025-01-21/14880.md",
+     "quote": "北京智谱华章科技有限公司于2025年1月21日宣布其旗下AI生视频产品清影2.0完成重磅更新",
+     "read": "git",
+     "title": "aibase news 14880, 发布日期 2025年1月21号 10:39: the Qingying 2.0 product update in 智谱清言 (no API mentioned)",
+     "kind": "secondary: dated news article (GitHub archive)"
+    },
+    {
+     "url": "https://github.com/Itucai/one3/blob/f904ceb/ai-bot.cn/qingying-2-0/index.html",
+     "quote": "清影2.0是智谱AI推出的升级版AI视频生成工具，基于CogVideoX模型开发。",
+     "read": "fetched",
+     "title": "ai-bot.cn 'qingying-2-0' article, HTTrack mirror of 2025-06-17 in Itucai/one3 @f904ceb (raw file fetched): article:published_time 2025-01-21T11:09:41+08:00, article:modified_time 2025-03-17T16:25:52+08:00; meta description; no API mentioned",
+     "kind": "secondary: dated article (mirror)"
+    }
+   ],
+   "note": "No API launch day found; existed by 2025-02-10 (maker cookbook). The consumer product Qingying 2.0 launched 2025-01-21 (two sources); ai-bot.cn's CogVideoX-2 model article is dated 2025-01-24. None of them says the API id opened.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-4-Air-0111 (upgraded GLM-4-Air at half price, id glm-4-air-0111; labelled Preview in some copies of BigModel docs)",
+   "family": "GLM-4",
+   "apiIds": [
+    "glm-4-air-0111"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-01-16",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #33 (glm-4-air 2024-06-05)",
+   "sources": [
+    {
+     "url": "https://github.com/imjszhang/ai-info-collector/blob/2caf3bebe3b0e0fae3cf7b1a8c14fcd9e9e46787/data/aibase_com/2025-01-16/14775.md",
+     "quote": "GLM-4-Air自上线以来以高性价比受开发者欢迎，此次全面升级为GLM-4-Air-0111，通过优化训练数据和流程，在某些维度性能接近规模更大的GLM-4-Plus，同时模型价格降至原来的50%，降低大模型应用门槛。",
+     "read": "git",
+     "title": "aibase news 14775, 发布日期 2025年1月16号 15:10; opening sentence: '北京智谱华章科技有限公司于2025年1月16日宣布推出一系列新模型，并在bigmodel.cn上线。'",
+     "kind": "secondary: dated news article (GitHub archive)"
+    },
+    {
+     "url": "https://github.com/langgenius/dify/commit/da67916843249390ee75438207042b215e752183",
+     "quote": "feat: add glm-4-air-0111 (#12997)",
+     "read": "connector",
+     "title": "Dify commit da67916 2025-01-24T10:04:46+08:00 (GitHub commit search)",
+     "kind": "secondary: third-party code (existence bound)"
+    },
+    {
+     "url": "https://github.com/zfkun/ComfyUI_zfkun/blob/f9a27a4490cf7c8e4fa6f8dc0e302c3835d591eb/README.md",
+     "quote": "`glm-4-air-0111` (**Preview**)",
+     "read": "connector",
+     "title": "Third-party plugin README listing BigModel ids (GitHub code search)",
+     "kind": "secondary: third-party listing"
+    }
+   ],
+   "note": "One dated article reports the upgrade to GLM-4-Air-0111 on 2025-01-16; a third-party framework added the id on 2025-01-24. The 0111 suffix is the maker's version tag. A gateway directory's release_date 1736553600 (2025-01-11) for this id looks derived from the suffix and is not used.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "GLM-4-Plus-0111 (dated snapshot id glm-4-plus-0111)",
+   "family": "GLM-4",
+   "apiIds": [
+    "glm-4-plus-0111"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #40 (glm-4-plus 2024-08-29)",
+   "sources": [
+    {
+     "url": "https://github.com/fxp/skillify/blob/b866eeb/skills/bigmodel-cn/references/files-batch.md",
+     "quote": "glm-4-plus、glm-4-long、glm-4-plus-0111、glm-4-air、glm-4-air-0111、glm-4-air-250414",
+     "read": "fetched",
+     "title": "BigModel batch-API whitelist from an error message, quoted verbatim by a third-party skill (verified 2026-09)",
+     "kind": "secondary: captured maker API error text"
+    },
+    {
+     "url": "https://github.com/lmarena/lmarena.github.io/blob/HEAD/_pages/model_list.md",
+     "quote": "- `glm-4-plus-0111`",
+     "read": "fetched",
+     "title": "LMArena public model list (default branch, fetched 2026-10-28; listed between o3-mini and chatgpt-4o-latest-20250129)",
+     "kind": "secondary: third-party leaderboard"
+    }
+   ],
+   "note": "Exists (BigModel batch whitelist; LMArena tested it) but no launch day found; the 2025-01-16 release reports name GLM-4-Air-0111 and the GLM-4V-Plus upgrade, not GLM-4-Plus-0111. The suffix is a version tag, not a date.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "Pony Alpha 2: Z.ai beta codename reported to be GLM-5-Turbo before its 2026-03-15 API launch",
+   "family": "GLM-5",
+   "apiIds": [
+    "pony-alpha-2"
+   ],
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-03-13",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #93 (GLM-5-Turbo API 2026-03-15), #5 (GLM-5-Turbo announcement 2026-03, month)",
+   "sources": [
+    {
+     "url": "https://github.com/wyh0626/ai-news-agent/blob/674860b6463b8a9426eddde7b2a1f85af41f64cc/output/twitter_debug/20260314_000051_parsed_all.json",
+     "quote": "\"title\": \"DM @louszbd with your api.z.ai User ID if you are interested in Pony Alpha 2.\",",
+     "read": "fetched",
+     "title": "Captured X post x.com/ZixuanLi_/status/2032269544245346734, published_at 2026-03-13T01:36:00+00:00 (status id decodes to 01:36:31Z); Zixuan Li is listed among the GLM-5 report's authors",
+     "kind": "secondary: captured social post of a maker staff member"
+    },
+    {
+     "url": "https://github.com/AshikNesin/ai-engineer-guide/blob/8c7045f39778f059fa64706943948e46bf0206bd/content/til/2026-03/15-z-ai-glm-5-turbo-claude-code.md",
+     "quote": "Pony Alpha 2 is the latest stealth LLM that is specifically trained for faster response",
+     "read": "fetched",
+     "title": "TIL 'How to use z.ai - GLM-5-Turbo in Claude Code', dated 2026-03-15; its config sets the models to glm-5-turbo",
+     "kind": "secondary: dated third-party note"
+    },
+    {
+     "url": "https://ai-bot.cn/glm-5-turbo/",
+     "quote": "GLM-5-Turbo(代号:Pony-Alpha-2)是智谱AI推出的面向OpenClaw(龙虾)Agent场景深度优化的基座模型。",
+     "read": "search-summary",
+     "title": "WebSearch summary (2026-10-28); page not opened",
+     "kind": "secondary: search summary only"
+    },
+    {
+     "url": "https://github.com/AustinKelsay/sovereign-ai-club/blob/7c636242d3e3ebd6fed066b0b307a805263db1d9/public/topics/2026-04-01.md",
+     "quote": "Ships with Pony Alpha 2, 50+ preloaded skills",
+     "read": "fetched",
+     "title": "Digest of 2026-04-01 on 'Zai launches AutoClaw', citing x.com/Zai_org/status/2038632251551023250 (id decodes to 2026-03-30T14:59Z)",
+     "kind": "secondary: digest of an official post"
+    }
+   ],
+   "note": "Beta access was offered by a Z.ai staff post on 2026-03-13 (UTC and Beijing); the codename = GLM-5-Turbo link rests on one fetched third-party note plus a search summary; no maker page read confirms it. AutoClaw is reported to ship with Pony Alpha 2 (launch reported 2026-03-10 by cntechpost per the digest; not read). A preview: it must not place GLM-5-Turbo.",
+   "provider": "Z.ai"
+  },
+  {
+   "subject": "ChatGLM3-6B-128K (long-context ChatGLM3 variant, open weights)",
+   "family": "ChatGLM",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-01-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-zai.verified.json #22 (ChatGLM3-6B, -Base, -32K weights 2023-10-27)",
+   "sources": [
+    {
+     "url": "https://github.com/THUDM/LongAlign/commit/21d6e84",
+     "quote": "We have released four **chat models** trained using LongAlign: [LongAlign-6B-64k](https://huggingface.co/THUDM/LongAlign-6B-64k) (based on *ChatGLM3-6B*),",
+     "read": "git",
+     "title": "Maker repo THUDM/LongAlign README, 'initial commit' 21d6e84 2024-01-30T12:06:50+08:00; the sentence ends 'and [ChatGLM3-6B-128k](https://huggingface.co/THUDM/chatglm3-6b-128k)'",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://huggingface.co/zai-org/chatglm3-6b-128k",
+     "quote": "**Created:** 30 Jan, 2024",
+     "read": "connector",
+     "title": "Hugging Face connector (hub_repo_search, author zai-org)",
+     "kind": "primary: maker model repo metadata"
+    },
+    {
+     "url": "https://github.com/zai-org/ChatGLM3/commit/141907a",
+     "quote": "更新128K长文本模型下载路径",
+     "read": "git",
+     "title": "zai-org/ChatGLM3 commit 141907a 2024-03-08T11:59:18+08:00 adds the ChatGLM3-6B-128K row and download links to the ChatGLM3 README (later than the LongAlign release)",
+     "kind": "primary: maker GitHub repo"
+    }
+   ],
+   "note": "The maker's LongAlign release (2024-01-30, Beijing) states ChatGLM3-6B-128k was released, and the HF repo was created the same day; the ChatGLM3 README only added it on 2024-03-08. The LongAlign paper is 2024-01-31 (UTC).",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "SCAIL-2 (pose-driven character-animation video model)",
+   "family": "SCAIL",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-06-09",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "none (verified out-of-scope list names SCAIL)",
+   "sources": [
+    {
+     "url": "https://github.com/zai-org/SCAIL-2/blob/78fe19576/README.md",
+     "quote": "- **2026.06.09**: 🎉 [Model](https://huggingface.co/zai-org/SCAIL-2) & inference code open-sourced.",
+     "read": "git",
+     "title": "zai-org/SCAIL-2 README news at 78fe19576 (blobless clone)",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://huggingface.co/zai-org/SCAIL-2",
+     "quote": "**Created:** 9 Jun, 2026",
+     "read": "connector",
+     "title": "Hugging Face connector (hub_repo_search)",
+     "kind": "primary: maker model repo metadata"
+    },
+    {
+     "url": "https://huggingface.co/papers/2606.10804",
+     "quote": "\"published_at\":\"2026-06-09T00:00:00.000Z\"",
+     "read": "connector",
+     "title": "HF papers metadata (hf_fs stat)",
+     "kind": "paper record"
+    }
+   ],
+   "note": "Research checkpoint: U-DATA scope decision (the verified file's out-of-scope list names SCAIL, LongWriter, WebRL etc. but not this). A predecessor SCAIL-Preview repo was created 2025-12-08 (connector).",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "AgentLM-7B / AgentLM-13B / AgentLM-70B (AgentTuning)",
+   "family": "AgentLM",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2023-10-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/THUDM/AgentTuning/commit/b318e77",
+     "quote": "|AgentLM-70B| [🤗Huggingface Repo](https://huggingface.co/THUDM/agentlm-70b) |",
+     "read": "git",
+     "title": "THUDM/AgentTuning README in its 'First commit' b318e77, 2023-10-19T03:04:28+08:00, links all three checkpoints",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://huggingface.co/papers/2310.12823",
+     "quote": "\"published_at\":\"2023-10-19T15:19:53.000Z\"",
+     "read": "connector",
+     "title": "HF papers metadata for AgentTuning (hf_fs stat)",
+     "kind": "paper record"
+    },
+    {
+     "url": "https://huggingface.co/zai-org/agentlm-70b",
+     "quote": "**Created:** 8 Oct, 2023",
+     "read": "connector",
+     "title": "HF connector: agentlm-13b and -70b created 2023-10-08, agentlm-7b 2023-10-16 (creation is not publication)",
+     "kind": "maker model repo metadata"
+    }
+   ],
+   "note": "Research checkpoint: U-DATA scope decision (the verified file's out-of-scope list names SCAIL, LongWriter, WebRL etc. but not this). The repo's first commit is 2023-10-19 03:04 Beijing (2023-10-18 19:04 UTC); paper the same day (UTC).",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "WebGLM / WebGLM-2B (web-enhanced QA generator models)",
+   "family": "WebGLM",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/THUDM/WebGLM/blob/dd03d8fe0/README.md",
+     "quote": "-   **[2023-06-14]** We release our code and the [paper](https://arxiv.org/pdf/2306.07906.pdf) of WebGLM!",
+     "read": "git",
+     "title": "THUDM/WebGLM README news (first commit 494a21d 2023-06-14T09:17:53+08:00 ships only a retriever checkpoint download)",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://github.com/THUDM/WebGLM/commit/e3e65fb",
+     "quote": "huggingface.co/THUDM/WebGLM",
+     "read": "git",
+     "title": "README commit e3e65fb 'Update README.md' 2023-06-21T13:54:14+08:00, first README link to the HF weights",
+     "kind": "primary: maker GitHub repo (bound)"
+    },
+    {
+     "url": "https://huggingface.co/zai-org/WebGLM-2B",
+     "quote": "**Created:** 14 Jun, 2023",
+     "read": "connector",
+     "title": "HF connector: WebGLM created 2023-05-28, WebGLM-2B 2023-06-14; paper 2306.07906 published 2023-06-13T16:57:53Z",
+     "kind": "maker model repo metadata"
+    }
+   ],
+   "note": "Research checkpoint: U-DATA scope decision (the verified file's out-of-scope list names SCAIL, LongWriter, WebRL etc. but not this). Code and paper 2023-06-14; the generator weights were linked from the README by 2023-06-21; no explicit weights-release day.",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "MathGLM (arithmetic and math-word-problem GLM models)",
+   "family": "MathGLM",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2023-09-24",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "none (MathGLM-Vision is on the out-of-scope list)",
+   "sources": [
+    {
+     "url": "https://github.com/THUDM/MathGLM/commit/f67faae",
+     "quote": "If you wish to use our MathGLM for inference, you can download it from the following links.",
+     "read": "git",
+     "title": "THUDM/MathGLM README commit f67faae 'Update README.md' 2023-09-24T00:45:12+08:00 adds the download links",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://huggingface.co/zai-org/MathGLM",
+     "quote": "**Created:** 21 Sep, 2023",
+     "read": "connector",
+     "title": "HF connector; paper 2309.03241 published 2023-09-06T06:18:16Z",
+     "kind": "maker model repo metadata"
+    }
+   ],
+   "note": "Research checkpoint: U-DATA scope decision (the verified file's out-of-scope list names SCAIL, LongWriter, WebRL etc. but not this). Day the maker first linked the downloads; not a launch statement.",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "BPO (Black-box Prompt Optimization model)",
+   "family": "BPO",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2023-11-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/thu-coai/BPO/commit/5ad79c6",
+     "quote": "We have released our [model](https://huggingface.co/THUDM/BPO) and [data](https://huggingface.co/datasets/THUDM/BPO) on HuggingFace.",
+     "read": "git",
+     "title": "thu-coai/BPO readme.md, commit 5ad79c6 'update huggingface link' 2023-11-20T23:25:22+08:00",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://huggingface.co/zai-org/BPO",
+     "quote": "**Created:** 20 Nov, 2023",
+     "read": "connector",
+     "title": "HF connector; paper 2311.04155 published 2023-11-07T17:31:50Z",
+     "kind": "maker model repo metadata"
+    }
+   ],
+   "note": "Research checkpoint: U-DATA scope decision (the verified file's out-of-scope list names SCAIL, LongWriter, WebRL etc. but not this). Joint THU-CoAI / THUDM release; README link and HF repo on the same day.",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "LongAlign-6B-64k / LongAlign-7B-64k / LongAlign-13B-64k (and -base checkpoints)",
+   "family": "LongAlign",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-01-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/THUDM/LongAlign/commit/21d6e84",
+     "quote": "We have released four **chat models** trained using LongAlign: [LongAlign-6B-64k](https://huggingface.co/THUDM/LongAlign-6B-64k) (based on *ChatGLM3-6B*),",
+     "read": "git",
+     "title": "THUDM/LongAlign 'initial commit' 21d6e84 2024-01-30T12:06:50+08:00",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://huggingface.co/zai-org/LongAlign-7B-64k",
+     "quote": "**Created:** 29 Jan, 2024",
+     "read": "connector",
+     "title": "HF connector (all six LongAlign repos created 2024-01-29); paper 2401.18058 published 2024-01-31T18:29:39Z",
+     "kind": "maker model repo metadata"
+    }
+   ],
+   "note": "Research checkpoint: U-DATA scope decision (the verified file's out-of-scope list names SCAIL, LongWriter, WebRL etc. but not this).",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "MSAGPT (protein MSA-generation model; base, SFT and DPO checkpoints)",
+   "family": "MSAGPT",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-06-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/THUDM/MSAGPT/commit/b996aa2",
+     "quote": "huggingface.co/THUDM/MSAGPT",
+     "read": "git",
+     "title": "THUDM/MSAGPT README commit b996aa2 'update' 2024-06-11T20:49:00+08:00 adds the HF links",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://huggingface.co/zai-org/MSAGPT",
+     "quote": "**Created:** 11 Jun, 2024",
+     "read": "connector",
+     "title": "HF connector; paper 2406.05347 published 2024-06-08T04:23:57Z",
+     "kind": "maker model repo metadata"
+    }
+   ],
+   "note": "Research checkpoint: U-DATA scope decision (the verified file's out-of-scope list names SCAIL, LongWriter, WebRL etc. but not this).",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "ImageReward (text-to-image human-preference reward model)",
+   "family": "ImageReward",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2023-04-12",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/zai-org/ImageReward/commit/6d863e1",
+     "quote": "huggingface.co/THUDM/ImageReward",
+     "read": "git",
+     "title": "zai-org/ImageReward README commit 6d863e1 2023-04-12T22:31:21-04:00 (= 2023-04-13 02:31 UTC) first links the HF repo",
+     "kind": "primary: maker GitHub repo"
+    },
+    {
+     "url": "https://huggingface.co/papers/2304.05977",
+     "quote": "\"published_at\":\"2023-04-12T16:58:13.000Z\"",
+     "read": "connector",
+     "title": "HF papers metadata; HF repo zai-org/ImageReward created 2023-04-06",
+     "kind": "paper record"
+    }
+   ],
+   "note": "Research checkpoint: U-DATA scope decision (the verified file's out-of-scope list names SCAIL, LongWriter, WebRL etc. but not this). A reward model rather than a generative release; the README day is 04-12 in the author's zone (UTC-4) and 04-13 in UTC/Beijing.",
+   "provider": "Z.ai",
+   "apiIds": []
+  },
+  {
+   "subject": "GLM-Experimental-Preview (BigModel rolling public-beta id glm-experimental-preview)",
+   "family": "GLM",
+   "apiIds": [
+    "glm-experimental-preview"
+   ],
+   "field": "date",
+   "kind": "preview",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "existingRef": "none",
+   "sources": [
+    {
+     "url": "https://github.com/Lin117-shygo/SmartHub-/blob/d5b4a33/API.txt",
+     "quote": "抢先体验最新公测模型：glm-experimental-preview、价格：3元/M Tokens",
+     "read": "connector",
+     "title": "Third-party copy of BigModel GLM-4 docs (GitHub code search)",
+     "kind": "secondary: copy of the maker's docs"
+    },
+    {
+     "url": "https://github.com/uptonking/note4yaoo/blob/871f8c25d85a449a235c26420963dfa3666350c6/lib-ai-app-pm-models-awesome.md",
+     "quote": "free: glm-4-flash-250414(20), glm-4-flash(200), glm-4.1v-thinking-flash(5), glm-4v-flash(10), cogview-3-flash, cogvideox-flash, glm-experimental-preview(5)",
+     "read": "connector",
+     "title": "Third-party notes on BigModel/Z.ai concurrency limits (GitHub code search)",
+     "kind": "secondary: third-party notes"
+    }
+   ],
+   "note": "A rolling preview id ('latest public-beta model'); no date found. ZCode's internal 'glm-x-preview-f' (critic lead) was not researched further.",
+   "provider": "Z.ai"
+  }
+ ],
+ "open": [
+  "Network: WebFetch to news.cnyes.com and www.ithome.com failed with ENOTFOUND (one try each); following the session's hint, no other non-GitHub web host was tried, and docs.bigmodel.cn / docs.z.ai (refused in earlier runs) were not retried. raw.githubusercontent.com, GitHub code and commit search (MCP), blobless git clones, the Hugging Face connector and PyPI worked. Allowing docs.bigmodel.cn (release notes before 2025-04-14, model pages for GLM-4-Voice, GLM-4-FlashX, the -0111 snapshots, glm-5.1-highspeed), docs.z.ai (devpack pages for the HighSpeed tiers), mp.weixin.qq.com (Zhipu's launch posts) and chatglm.cn/blog would let a verifier read maker pages first-hand.",
+  "WebSearch: 7 calls (all answered), used for leads only; every claim's day rests on fetched or git-read sources, and search summaries are labelled.",
+  "Provenance: first-hand maker sources used are Zhipu's GitHub repos (MetaGLM cookbook and SDKs, zai-org READMEs, zai-org/ZCode), the GLM-5 report via the HF connector, Zhipu's PyPI SDK and the AutoClaw blog capture in this repo. News evidence is from GitHub captures read in full: Wallstreetcn and jin10 wires (xchuan/quotes, bhygg/TrendRadar2, joyce677/TrendRadar), aibase (imjszhang/ai-info-collector, which covers only 2024-11-06..2025-03-04), ai-bot.cn (Itucai/one3 mirror of 2025-06-17) and archived WeChat posts (nieta-zjj/docs). All 102 git/fetched quotes were re-found by script in the local copies.",
+  "Placement decision for U-DATA: the confirmed 2025-03-31 announcement names GLM-Z1-Air and GLM-4-Air-0414 (= GLM-4-32B-0414 / glm-4-air-250414 by size, promised open-sourcing day and BigModel docs); accepting it moves those models' placement from 2025-04-14 to 2025-03-31. GLM-Z1-Rumination's 03-31 naming is single-source. GLM-Z1-AirX, GLM-Z1-Flash, GLM-4-Flash-250414 and the 9B models are not named in the 03-31 sources.",
+  "Previews that must not place models: Pony Alpha (GLM-5, 2026-02-06 UTC), Ox Alpha (GLM-5.3-Flash, 2026-08-20 UTC), Pony Alpha 2 (2026-03-13; identity with GLM-5-Turbo not maker-confirmed), the GLM-5.3-HighSpeed ZCode gray test (2026-10-11), the hosted ChatGLM beta (2023-03-14) and glm-experimental-preview (undated).",
+  "Time zones: Pony Alpha 2026-02-06T16:04Z is 2026-02-07 in Beijing; Ox Alpha 2026-08-20T20:04Z is 2026-08-21 in Beijing; AgentTuning's first commit is 2023-10-19 Beijing / 2023-10-18 UTC; ImageReward's README link is 2023-04-12 in UTC-4 / 2023-04-13 UTC. The other days agree in both zones. Values keep the source's own day.",
+  "Correction to the critic's lead (#15 of critic-r1): cookbook commit 3fc2995 (2024-08-31) uses cogview-3-plus and glm-4-plus, not glm-4v-plus; the maker's first exact glm-4v-plus use is cookbook 7f5e743 (2024-10-11). Java SDK first uses of glm-4-long / glm-4v-plus / cogview-3-plus are 2024-11-20 (c03b096). All other critic first-use commits were re-found.",
+  "Scope calls for U-DATA: (a) HighSpeed tiers are serving variants of GLM-5.1/5.2/5.3 (Zhipu's ZCode source treats 'highspeed' as a Coding Plan acceleration mode); GLM-5.1-HighSpeed first went to some enterprise customers (search summaries), so U-DATA may class 2026-05-22 as limited availability; (b) the 2023 chatglm_* ids, chatglm_130b, GLM-4-Plus-0111, GLM-4-FlashX(-250414), GLM-4-Voice API, emohaa, charglm-4 and others have existence bounds only and would be undated rows; (c) research checkpoints (8 claims) need an in/out decision; ImageReward is a reward model; (d) CogSound has no API id of its own (it is the with_audio option of cogvideox).",
+  "Lead outside this list (not claimed): GLM-Realtime API on 2025-01-16 now has two independent dated sources: aibase 14775 ('GLM-Realtime API已上线智谱开放平台bigmodel.cn，现阶段免费调用', 2025-01-16 15:10, git) and ai-bot.cn glm-realtime (published 2025-01-16T17:09:45+08:00, 'GLM-Realtime API已经上线 智谱开放平台，现阶段可以免费调用', fetched). The same 2025-01-16 release also upgraded GLM-4V-Plus and GLM-4-Air (claims here). The 2024-11-08 卡兹克 post also names CogMusic (music model), not researched.",
+  "Still undated (none found): GLM-4V, Embedding-2, Emohaa, GLM-4-AllTools, CodeGeeX-4, Embedding-3, GLM-4-Long, CharGLM-4 and CogVideoX-2 API launch days; GLM-4-Voice API; GLM-4-FlashX and -250414; GLM-4-Plus-0111; GLM-5.2-HighSpeed and GLM-5.3-HighSpeed general availability; chatglm_130b, chatglm_pro/std/lite, chatglm_turbo, chatglm_lite_32k, characterglm; WebGLM weights day; glm-experimental-preview. GLM-4V-Plus and CogView-3-Plus (2024-08-29) and GLM-4-Air-0111 / GLM-4V-Plus-0111 (2025-01-16) are single-source."
+ ],
+ "summary": "Read-only research on 2026-10-28 of the 18 items in the Z.ai round-1 critic list. 48 claims: 14 confirmed, 12 single-source, 22 not-found, 0 disputed (28 api-availability, 9 open-weights, 6 preview, 5 announcement); all 'add'. Main results: (1) the 2025-03-31 Zhongguancun Forum announcement of GLM-Z1-Air and GLM-4-Air-0414 behind AutoGLM 沉思 is confirmed by two independent news wires captured on GitHub plus two same-evening articles (it would move #51/#52/#54/#55's placement from 04-14 to 03-31); GLM-Z1-Rumination's naming that day is single-source. (2) CogVideoX API (cogvideox) 2024-07-26 confirmed from Zhipu's own cookbook commit, whose saved notebook output shows a successful cogvideox call and video download that day. (3) CogView-3-Flash and CogVideoX-Flash were named in the free Flash line-up on 2025-01-16 (aibase + ai-bot.cn; CogView-3-Flash announcement confirmed); their API days are single-source (01-16, 01-17), with third-party code calling both ids by 2025-01-25. (4) GLM-5.1-HighSpeed launched 2026-05-22 (jin10 and Wallstreetcn wires plus the TileRT partner's README commit); GLM-5.2/5.3-HighSpeed have only existence bounds (models.dev 2026-07-31 / 2026-08-26; Zhipu's ZCode repo 2026-10-10) and a single-source ZCode gray test on 2026-10-11. (5) Previews: Pony Alpha = GLM-5 per the maker's report, on OpenRouter from 2026-02-06 (two independent records); Ox Alpha = GLM-5.3-Flash per the maker's AutoClaw blog, from 2026-08-20 (two independent records); Pony Alpha 2 beta offered by a Z.ai staff post 2026-03-13 (identity with GLM-5-Turbo from one fetched note and a search summary). (6) Hosted ChatGLM (130B) invite-only beta 2023-03-14 confirmed (maker README + dated digest of the maker's '开启内测' post); chatglm_130b in Zhipu's PyPI SDK by 2023-06-09. (7) CogSound announced 2024-11-08 (three same-day sources); the maker SDKs added cogvideox's with_audio option on 2024-11-28/29. (8) ChatGLM3-6B-128K open weights 2024-01-30 confirmed from the maker's LongAlign release ('We have released ... ChatGLM3-6B-128k') and the HF repo creation day. (9) Research checkpoints: SCAIL-2 2026-06-09, AgentLM 2023-10-19, BPO 2023-11-20, LongAlign 2024-01-30 and MSAGPT 2024-06-11 confirmed; MathGLM 2023-09-24 and ImageReward 2023-04-12 single-source; WebGLM weights day not found. (10) GLM-4-Air-0111 upgrade reported 2025-01-16 (single-source; Dify added the id 01-24); GLM-4V-Plus/CogView-3-Plus API 2024-08-29 single-source; the 12 open-list ids otherwise get maker-code existence bounds only (one critic bound corrected: glm-4v-plus first maker use is 2024-10-11). How: blobless clones (Zhipu cookbook/SDKs/READMEs, ZCode, TileRT, models.dev, LobeChat since 2024-05, one-api, research repos, the aibase archive), raw GitHub fetches of news captures and the ai-bot.cn mirror, GitHub code and commit search, the HF connector (repo creation days, paper dates, GLM-5 report text), PyPI sdists (sha256 checked), 7 WebSearch calls for leads; two non-GitHub hosts failed and were not retried. No repository data file was edited."
+}

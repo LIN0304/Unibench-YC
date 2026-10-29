@@ -123,6 +123,13 @@ async function mockService(page: Page, initial: ServiceOptions = {}) {
   };
 }
 
+/**
+ * Fetch & pricing loads on first visit: its content commits after its chunk,
+ * so a check reads the view, never its loading line (SPEC R-20).
+ */
+const viewReady = (page: Page) =>
+  page.locator('main[data-view-ready="live"]').waitFor({ state: "attached" });
+
 async function open(
   page: Page,
   suffix = "",
@@ -146,6 +153,7 @@ async function open(
     }
   }, theme);
   await page.goto(`/?view=live${suffix}`);
+  await viewReady(page);
   await expect(page.getByTestId("live-sources")).toBeVisible();
   if (theme === "light")
     await page.evaluate(
@@ -197,6 +205,7 @@ test.describe("each missing rate says why in words and borrows no digits", () =>
 
     // A base checkpoint says so once, with no unit line.
     await page.goto("/?view=live&priceModel=deepseek-v4-1-flash-base");
+    await viewReady(page);
     const base = page.locator('[data-price-model="deepseek-v4-1-flash-base"]');
     await expect(base).toBeVisible();
     expect(
@@ -547,6 +556,7 @@ test.describe("stale state is one page line in text ink with a warning glyph, no
       await page.unrouteAll({ behavior: "ignoreErrors" });
       await mockService(page, { prices });
       await page.reload();
+      await viewReady(page);
       await expect(page.getByTestId("live-sources")).toHaveAttribute(
         "data-connected",
         "true",
@@ -1050,6 +1060,7 @@ test.describe("the rate ladder compares listed rates within one currency on a la
       await link.scrollIntoViewIfNeeded();
       await link.focus();
       await page.keyboard.press("Enter");
+      await viewReady(page);
       const line = page.getByTestId("price-model-filter");
       await expect(line).toBeFocused();
       await expect(line).toBeInViewport();
@@ -1402,18 +1413,40 @@ test("every control is at least 24px and the tabs follow the arrow keys", async 
       expect(await targets(page, ".live-workspace")).toEqual([]);
     }
   }
+  // Three tabs in order (SPEC 3.4): the arrows walk them and wrap, Home
+  // and End go to the ends; only the selected tab is in the tab order. (The
+  // availability tab's own targets are audited in api-availability.spec.)
   const pricingTab = page.getByRole("tab", { name: /API pricing/ });
   const ledgerTab = page.getByRole("tab", { name: /Source ledger/ });
+  const availabilityTab = page.getByRole("tab", { name: /API availability/ });
+  await expect(page.locator(".live-tabs").getByRole("tab")).toHaveText([
+    /API pricing/,
+    /Source ledger/,
+    /API availability/,
+  ]);
   await pricingTab.click();
   await pricingTab.focus();
   await expect(ledgerTab).toHaveAttribute("tabindex", "-1");
+  await expect(availabilityTab).toHaveAttribute("tabindex", "-1");
   await page.keyboard.press("ArrowRight");
   await expect(ledgerTab).toBeFocused();
   await expect(ledgerTab).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight");
+  await expect(availabilityTab).toBeFocused();
+  await expect(availabilityTab).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#live-availability-panel")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
   await expect(pricingTab).toBeFocused();
   await expect(pricingTab).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("End");
+  await expect(availabilityTab).toBeFocused();
+  await expect(availabilityTab).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await expect(pricingTab).toBeFocused();
+  await expect(pricingTab).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect(availabilityTab).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowLeft");
   await expect(ledgerTab).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowLeft");
   await expect(pricingTab).toHaveAttribute("aria-selected", "true");

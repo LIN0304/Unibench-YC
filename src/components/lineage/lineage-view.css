@@ -1,0 +1,1231 @@
+/* Benchmark graph (view=lineage; rebuilt SPEC §3.2). Loaded with the lazy
+   view, after every global layer, so a rule here wins ties: specificity is
+   raised only where polish would otherwise win (the SVG focus ring, C-6a).
+   Chrome is ember; every data mark keeps its domain ink and sits beside its
+   name; the cream cursor marks only focus, the pressed chip or toggle and
+   the reticle. Missing is never drawn as zero: "Undated" and "Not named" in
+   missing ink. Arrivals are gated on reduced motion (both triggers). */
+
+/* The page sheet (the view root's mono alias, D-3) rides in this sheet, so
+   the view loads one stylesheet, not two. */
+@import "../../cosmic/pages/lineage.css";
+
+.lineage {
+  container: lineage / inline-size;
+  position: relative;
+  display: grid;
+  gap: var(--s-5);
+  min-width: 0;
+  color: var(--text);
+}
+@media (min-width: 1240px) {
+  .lineage {
+    padding-inline-end: 40px;
+  }
+}
+/* Measures the chapters' content width (their 24px padding off each side):
+   the graph needs 700px there, or chapter 01 becomes the outline. */
+.lg-sizer {
+  height: 0;
+  margin-inline: var(--s-5);
+}
+.lineage :is(ol, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lg-status,
+.lg-export-status {
+  margin: 0;
+  font: 400 var(--type-label) / 1.5 var(--font-mono);
+  letter-spacing: var(--track-data);
+  color: var(--muted);
+}
+.lg-export-status {
+  color: var(--text);
+}
+
+/* Chapters: a bracketed surface with a bright top rule and a dim bottom
+   rule, no sides; the head's frame line, display h2 and deck. */
+.lg-chapter {
+  position: relative;
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+  padding: var(--s-5) var(--s-5) var(--s-6);
+  background-color: var(--surface);
+  border-top: 1px solid var(--rule-hi);
+  border-bottom: 1px solid var(--rule-lo);
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+}
+.lg-chapter-head {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+  container-type: inline-size;
+}
+.lg-chapter-head .cs-frame {
+  --bg-under: var(--surface);
+}
+.lg-chapter-head .lg-frame-short {
+  display: none;
+}
+@container (max-width: 520px) {
+  .lg-chapter-head .lg-frame-long {
+    display: none;
+  }
+  .lg-chapter-head .lg-frame-short {
+    display: flex;
+  }
+}
+.lg-chapter-head h2 {
+  margin: 0;
+  font-size: clamp(24px, 2.3vw, 32px);
+  line-height: var(--lh-display-2);
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+}
+.lg-deck {
+  margin: 0;
+  max-width: 62ch;
+  font: 400 14px / 1.55 var(--font-mono);
+  color: var(--muted);
+}
+/* What the history still leaves open (SPEC §0.2): words in the text tier,
+   set off by the missing ink's dashed rule. */
+.lg-open-items {
+  margin: 0;
+  max-width: 62ch;
+  padding-left: var(--s-2);
+  border-left: 2px dashed var(--missing);
+  font: 400 14px / 1.55 var(--font-mono);
+  color: var(--text);
+}
+@container lineage (max-width: 600px) {
+  .lg-chapter {
+    padding: var(--s-4) var(--s-3) var(--s-5);
+  }
+}
+.lg-ink-square {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  vertical-align: baseline;
+}
+
+/* ---- 01 Universe ---------------------------------------------------------- */
+.lg-universe-body {
+  container: lgbody / inline-size;
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+  --lg-side: max(700px, min(100cqi, calc(100svh - var(--topbar-h) - 96px)));
+}
+@container lineage (min-width: 1200px) {
+  .lg-universe-body {
+    grid-template-columns: minmax(300px, 1fr) auto;
+    align-items: start;
+    --lg-side: max(700px, min(calc(100cqi - 340px), calc(100svh - var(--topbar-h) - 96px)));
+  }
+  .lg-universe-body > .lg-key {
+    grid-column: 1;
+  }
+}
+.lg-controls {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.lg-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 4px 14px;
+}
+.lg-chip {
+  display: grid;
+  gap: 4px;
+  min-height: 44px;
+  padding: 6px 4px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--rule-lo);
+  background: none;
+  color: var(--text);
+  font: 400 14px / 1.3 var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+}
+.lg-chip:hover {
+  background-color: var(--surface-raised);
+}
+.lg-chip-name {
+  display: flex;
+  align-items: center;
+}
+.lg-chip-ink {
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  background: var(--ink);
+}
+.lg-chip-bar {
+  display: block;
+  height: 8px;
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--ev-spine);
+}
+.lg-chip-bar > i {
+  display: block;
+  width: round(down, calc(var(--share) * 100%), 4px);
+  height: 100%;
+  background-color: var(--ink);
+  background-image: var(--lcd);
+}
+.lg-chip-words {
+  font-size: var(--type-label);
+  color: var(--muted);
+}
+/* Pressed: the cursor's dashed 2px underline, the kit's tab recipe (a
+   shape, not colour alone), drawn as the control's own bar. */
+.lg-chip,
+.lg-toggle {
+  position: relative;
+}
+.lg-chip[aria-pressed="true"],
+.lg-toggle[aria-pressed="true"] {
+  color: var(--text-strong);
+}
+.lg-chip[aria-pressed="true"]::after,
+.lg-toggle[aria-pressed="true"]::after {
+  content: "" / "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--lock) 0 5px, transparent 5px 11px);
+}
+.lg-toggles,
+.lg-dates-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.lg-toggle {
+  min-height: 36px;
+  padding: 6px 12px 8px;
+  border: 1px solid var(--rule-lo);
+  background-color: var(--surface-sunken);
+  color: var(--text);
+  font: 400 var(--type-control) / 1.2 var(--font-mono);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.lg-toggle::before {
+  content: "[ ] " / "";
+}
+.lg-toggle[aria-pressed="true"]::before {
+  content: "[x] " / "";
+}
+.lg-filter-words {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* The square frame: L0, L1 and L2 share it, so nothing below moves. */
+.lg-frame {
+  position: relative;
+  width: min(100%, var(--lg-side));
+  aspect-ratio: 1;
+  overflow: hidden;
+  background-color: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--rule-lo);
+}
+.lg-frame-narrow {
+  width: 100%;
+  aspect-ratio: auto;
+  overflow: visible;
+}
+.lg-level {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+}
+.lg-level[hidden] {
+  display: none;
+}
+.lg-board,
+.lg-dossier {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  background-color: var(--bg);
+}
+.lg-dossier {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.lg-frame-narrow .lg-dossier {
+  position: static;
+}
+.lg-level-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px 16px;
+}
+.lg-level-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px 4px;
+}
+.lg-back {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--rule-lo);
+  background-color: var(--surface-sunken);
+  color: var(--text);
+  font: 400 var(--type-control) / 1.2 var(--font-mono);
+  cursor: pointer;
+}
+.lg-back::before {
+  content: "< " / "";
+  color: var(--muted);
+}
+.lg-level-title {
+  margin: 0;
+  padding: 8px 0;
+  font: 700 18px / 1.3 var(--font-mono);
+  color: var(--text-strong);
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+}
+.lg-board .lg-level-title {
+  padding: 6px 12px;
+}
+/* The dossier's heading takes focus when the dossier opens: its ring is
+   drawn inside the heading's own padding, so inside the scrolling level it
+   is never clipped and never covers the facts below. */
+.lg-dossier .lg-level-title {
+  margin: 2px -6px 4px;
+  padding: 6px;
+}
+.lineage .lg-dossier .lg-level-title:focus-visible {
+  outline-offset: -2px;
+}
+.lg-universe-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lg-graph-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--type-label);
+  color: var(--muted);
+}
+.lg-graph-status.is-drawn {
+  inset: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lg-arc {
+  fill: none;
+  stroke-width: 3;
+}
+.lg-arc.is-empty {
+  stroke: var(--missing);
+  stroke-dasharray: 6 6;
+}
+.lg-chord {
+  fill: none;
+  stroke: var(--line-mark);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 8;
+}
+.lg-link-line,
+.lg-link-head {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.lg-bead.is-filled {
+  fill: currentColor;
+}
+.lg-bead.is-hollow,
+.lg-bead.is-undated {
+  fill: var(--bg);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.lg-bead.is-undated {
+  stroke: var(--missing);
+}
+.lg-bead-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.lg-labels text {
+  font-family: var(--font-mono);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.lg-label {
+  fill: var(--text);
+}
+.lg-hit {
+  fill: transparent;
+  stroke: none;
+}
+.lg-target {
+  cursor: pointer;
+}
+/* C-6a: SVG never paints the shared box-shadow ring, so focused SVG
+   targets carry an outline (raised over polish's ring rule). */
+.design-v2 .lineage svg :is([role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--lock);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.lg-tip {
+  position: absolute;
+  z-index: 4;
+  width: 300px;
+  max-width: calc(100% - 8px);
+  margin: 0;
+  pointer-events: none;
+}
+.lg-tip p {
+  margin: 0 0 4px;
+}
+.lg-tip-title {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+
+/* L1 board rows. */
+.lg-board-rows {
+  display: grid;
+}
+.lg-row {
+  display: grid;
+  grid-template-columns: minmax(0, 18ch) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 14px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--rule-lo);
+  background: none;
+  color: var(--text);
+  font: 400 14px / 1.35 var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+}
+.lg-row:hover {
+  background-color: var(--surface-raised);
+}
+.lg-row-name {
+  overflow-wrap: anywhere;
+}
+.lg-row-counts,
+.lg-row-ghosts {
+  font-size: var(--type-label);
+  color: var(--muted);
+}
+.lg-row-ghosts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.lg-ghost-ink {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+}
+.lg-row-link {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.lg-row-bead.is-confirmed-day {
+  fill: currentColor;
+}
+.lg-row-bead.is-hollow-day,
+.lg-row-bead.is-undated {
+  fill: var(--bg);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.lg-row-bead.is-undated {
+  stroke: var(--missing);
+}
+
+/* L2 dossier. */
+.lg-facts {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 var(--s-4);
+  font-size: 14px;
+}
+.lg-facts > div {
+  display: grid;
+  grid-template-columns: minmax(9ch, max-content) 1fr;
+  gap: 12px;
+}
+.lg-facts dt {
+  color: var(--muted);
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+.lg-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.lg-dossier h4,
+.lg-figure-title,
+.lg-figure-subtitle,
+.lg-shelf-head,
+.lg-key-title {
+  margin: var(--s-3) 0 var(--s-2);
+  font: 400 var(--type-label) / 1.4 var(--font-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ember-text);
+}
+.lg-dossier-list {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.lg-dossier-list > li {
+  overflow-wrap: anywhere;
+}
+.lg-why {
+  color: var(--muted);
+}
+.lg-inline-link {
+  color: var(--text-strong);
+  text-decoration: underline dotted var(--rule-hi);
+  text-underline-offset: 3px;
+}
+.lg-diagram {
+  overflow: auto;
+  margin-block: var(--s-3);
+}
+.lg-family-svg {
+  display: block;
+  font: 400 12px var(--font-mono);
+}
+.lg-node rect {
+  fill: var(--surface-raised);
+  stroke: currentColor;
+  stroke-width: 1;
+}
+.lg-node text {
+  fill: var(--text);
+  dominant-baseline: central;
+}
+.lg-node-family rect {
+  stroke-width: 2;
+}
+.lg-node-members rect,
+.lg-node-related rect,
+.lg-node-formerly rect {
+  stroke: var(--line-mark);
+  stroke-dasharray: 4 3;
+}
+.lg-edge-line,
+.lg-edge-head {
+  fill: none;
+  stroke: var(--line-mark);
+  stroke-width: 1.5;
+}
+.lg-edge-dashed-4-3 .lg-edge-line {
+  stroke-dasharray: 4 3;
+}
+.lg-edge-dashed-6-3 .lg-edge-line {
+  stroke-dasharray: 6 3;
+}
+.lg-edge-dotted-1-3 .lg-edge-line {
+  stroke-dasharray: 1 3;
+}
+.lg-edge-dashed-2-4 .lg-edge-line {
+  stroke-dasharray: 2 4;
+}
+.lg-edge-dash-dot .lg-edge-line {
+  stroke-dasharray: 6 3 1 3;
+}
+.lg-edge-double .lg-edge-line {
+  stroke-width: 3;
+}
+.lg-edge-word {
+  fill: var(--muted);
+}
+
+/* "Mentioned, not confirmed": plates in missing ink, dashed, never linked. */
+.lg-shelf {
+  display: grid;
+  gap: var(--s-2);
+}
+.lg-shelf-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.lg-plates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.lg-plate-word {
+  padding: 4px 8px;
+  border: 1px dashed var(--missing);
+  color: var(--missing);
+  font-size: var(--type-label);
+}
+
+/* Narrow: the outline list. */
+.lg-outline {
+  display: grid;
+  gap: var(--s-4);
+}
+.lg-outline-head {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font: 700 15px / 1.3 var(--font-mono);
+}
+.lg-outline-count {
+  margin: 2px 0 6px;
+  font-size: var(--type-label);
+  color: var(--muted);
+}
+.lg-outline-more > summary {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+/* A disclosure says it opens, in the terminal's own brackets. */
+:is(.lg-outline-more, .lg-details) > summary::before {
+  content: "[+]" / "";
+  margin-right: 8px;
+  color: var(--ember-text);
+}
+:is(.lg-outline-more, .lg-details)[open] > summary::before {
+  content: "[-]" / "";
+}
+.lg-outline-families {
+  display: grid;
+  gap: 8px;
+  margin-top: var(--s-2);
+}
+.lg-outline-family,
+.lg-family-link {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-strong);
+  font: 400 14px / 1.35 var(--font-mono);
+  text-align: left;
+  text-decoration: underline dotted var(--rule-hi);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.lg-outline-words {
+  margin: 0;
+  font-size: var(--type-label);
+  color: var(--muted);
+}
+
+/* ---- 02 Version families -------------------------------------------------- */
+.lg-lanes {
+  position: relative;
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.lg-lane {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding-block: 6px 10px;
+  border-bottom: 1px solid var(--rule-lo);
+}
+.lg-lane-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  font: 700 14px / 1.3 var(--font-mono);
+}
+.lg-lane-aside {
+  font-weight: 400;
+  font-size: var(--type-label);
+  color: var(--muted);
+  white-space: pre;
+}
+.lg-lane-track,
+.lg-lane-axis,
+.lg-dates-svg {
+  display: block;
+  overflow: visible;
+  font-family: var(--font-mono);
+}
+.lg-lane-spine,
+.lg-grid {
+  stroke: var(--ev-spine);
+  stroke-width: 1;
+}
+.lg-mark.is-confirmed-day,
+.lg-mark.is-confirmed-month {
+  fill: currentColor;
+}
+.lg-mark.is-hollow-day,
+.lg-mark.is-hollow-month,
+.lg-mark.is-undated {
+  fill: var(--bg);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.lg-mark.is-undated {
+  stroke: var(--missing);
+}
+.lg-mark-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 2;
+}
+.lg-lane-link path,
+.lg-axis-break {
+  fill: none;
+  stroke: var(--line-mark);
+  stroke-width: 1.5;
+}
+.lg-lane-label,
+.lg-axis-label,
+.lg-row-label {
+  fill: var(--muted);
+  font-size: 12px;
+  text-anchor: middle;
+}
+.lg-axis-label.is-missing {
+  fill: var(--missing);
+}
+/* Anchors as classes: a CSS text-anchor outranks the SVG attribute. */
+.lg-axis-label.is-start {
+  text-anchor: start;
+}
+.lg-axis-label.is-end {
+  text-anchor: end;
+}
+.lg-axis-base,
+.lg-axis-tick {
+  stroke: var(--line-mark);
+  stroke-width: 1;
+}
+.lg-axis-note {
+  margin: 0;
+  font-size: var(--type-label);
+  color: var(--muted);
+}
+.lg-ladder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  font-size: var(--type-label);
+  color: var(--muted);
+}
+.lg-lane-tip {
+  top: 76px;
+}
+.lg-fm-card {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  margin-block: var(--s-2);
+  box-shadow: inset 0 0 0 1px var(--rule-lo);
+}
+.lg-lane-shelf {
+  padding-block: 6px;
+}
+
+/* ---- 03 Release dates ----------------------------------------------------- */
+.lg-dates-scroll {
+  position: relative;
+  min-width: 0;
+  overflow-x: auto;
+}
+.lg-tick {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.lg-bracket {
+  fill: none;
+  stroke: var(--line-mark);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+.lg-kind-tick {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.lg-row-label {
+  text-anchor: start;
+}
+.lg-rule line {
+  stroke: var(--line-mark);
+  stroke-dasharray: 4 3;
+}
+.lg-dates-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  font-size: var(--type-label);
+  color: var(--muted);
+}
+.lg-years,
+.lg-months {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  min-width: 0;
+}
+.lg-years-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.lg-years-cols {
+  min-width: 0;
+  overflow-x: auto;
+}
+/* Columns align at their tops, so every stack's 200px plot row shares one
+   baseline whatever its label below wraps to (the partial year's and the
+   partial month's notes run to three lines). */
+.lg-cols {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: max-content;
+  padding: 8px 4px 0;
+}
+.lg-col {
+  display: grid;
+  grid-template-rows: 200px auto auto;
+  justify-items: center;
+  width: 48px;
+}
+.lg-month-cols .lg-col {
+  width: 76px;
+}
+.lg-col-stack {
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 28px;
+  height: calc(var(--h) * 200px);
+  min-height: 3px;
+}
+.lg-col-lit {
+  flex: 0 0 calc(var(--c) * 100%);
+  background-color: var(--ember);
+  background-image: var(--lcd);
+}
+.lg-col-open {
+  flex: 1 1 auto;
+  border: 1px dashed var(--flare);
+  border-bottom: 0;
+}
+.lg-col-zero {
+  height: 3px;
+  background: var(--line-mark);
+}
+.lg-col-missing {
+  flex: 1 1 auto;
+  border: 1px dashed var(--missing);
+}
+.lg-col.is-partial .lg-col-stack {
+  outline: 1px dashed var(--flare);
+  outline-offset: 2px;
+}
+.lg-col-divider {
+  align-self: stretch;
+  margin-inline: 6px;
+  border-left: 1px dashed var(--missing);
+}
+.lg-col-label,
+.lg-col-note {
+  font-size: var(--type-label);
+  color: var(--muted);
+  text-align: center;
+}
+.lg-col.is-undated .lg-col-label {
+  color: var(--missing);
+}
+.lg-years-disagree {
+  max-width: 44ch;
+  font-size: 14px;
+}
+.lg-years-disagree p {
+  margin: 0 0 4px;
+}
+.lg-years-dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 14px;
+}
+.lg-years-dl > div {
+  display: grid;
+  grid-template-columns: 14ch 1fr;
+  gap: 12px;
+}
+.lg-years-dl dt {
+  color: var(--muted);
+}
+.lg-years-dl dd {
+  margin: 0;
+}
+.lg-chart-note,
+.lg-tally {
+  margin: 0;
+  max-width: 76ch;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lg-tally {
+  color: var(--text);
+}
+.lg-month-list {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+}
+.lg-table-frame {
+  min-width: 0;
+  overflow-x: auto;
+}
+/* A long table scrolls inside its own region under a header that stays put
+   (the Observatory ledger's recipe), so the chapters after it stay a short
+   scroll away; the region is focusable and named by its caption. */
+.lg-table-tall {
+  max-height: min(78svh, 760px);
+  overflow: auto;
+  overscroll-behavior: auto;
+  /* Its rows are in the DOM from the first paint; the table is laid out
+     only once its region nears the viewport (C-12.5). */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}
+.lg-table-tall thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.lg-table-frame caption {
+  padding: 0 0 8px;
+  font-size: var(--type-label);
+  color: var(--muted);
+  text-align: left;
+}
+.lg-total-row th,
+.lg-total-row td {
+  font-weight: 700;
+}
+.lg-details summary {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.lg-undated-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 2px 18px;
+  font-size: var(--type-label);
+  color: var(--muted);
+}
+
+/* ---- 05 Every family ------------------------------------------------------ */
+/* Column widths sized to the words each column holds, so a row reads in
+   two or three lines instead of a narrow column of single words. */
+#lg-every,
+.lg-every-dated {
+  width: max-content;
+  min-width: 100%;
+}
+#lg-every th,
+.lg-every-dated th {
+  vertical-align: bottom;
+}
+#lg-every td,
+.lg-every-dated td {
+  vertical-align: top;
+  font-size: 14px;
+}
+#lg-every th:nth-child(1) { width: 130px; }
+#lg-every th:nth-child(2) { width: 170px; }
+#lg-every th:nth-child(3) { width: 170px; }
+#lg-every th:nth-child(4) { width: 250px; }
+#lg-every th:nth-child(5) { width: 240px; }
+#lg-every th:nth-child(6) { width: 210px; }
+#lg-every th:nth-child(7) { width: 150px; }
+#lg-every th:is(:nth-child(8), :nth-child(9), :nth-child(10)) { width: 80px; }
+#lg-every th:is(:nth-child(11), :nth-child(12)) { width: 150px; }
+.lg-every-dated th:nth-child(1) { width: 300px; }
+.lg-every-dated th:nth-child(2) { width: 140px; }
+.lg-every-dated th:nth-child(3) { width: 170px; }
+.lg-every-dated th:nth-child(4) { width: 230px; }
+.lg-every-dated th:is(:nth-child(5), :nth-child(6), :nth-child(7)) { width: 120px; }
+.lg-every-dated th:nth-child(8) { width: 170px; }
+.lg-sort {
+  display: inline-flex;
+  align-items: flex-end;
+  min-height: 24px;
+  padding: 0;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.lg-sort[aria-disabled="true"] {
+  cursor: progress;
+}
+.lg-none {
+  color: var(--subtle);
+}
+.lg-missing {
+  text-decoration: underline dashed var(--missing);
+  text-underline-offset: 4px;
+}
+
+/* Key. */
+.lg-key-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: var(--type-label);
+  color: var(--muted);
+}
+.lg-key-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lg-key-keys {
+  margin: var(--s-2) 0 0;
+  max-width: 96ch;
+  font-size: var(--type-label);
+  color: var(--muted);
+}
+.lg-key-swatch {
+  flex: none;
+}
+.lg-sw-fill {
+  fill: var(--text);
+}
+.lg-sw-hollow,
+.lg-sw-missing {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.lg-sw-missing {
+  stroke: var(--missing);
+}
+.lg-sw-dashed {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 2;
+}
+.lg-sw-line,
+.lg-sw-bracket {
+  fill: none;
+  stroke: var(--line-mark);
+  stroke-width: 1.5;
+}
+.lg-sw-bracket {
+  stroke-dasharray: 3 2;
+}
+.lg-sw-track-of {
+  stroke-dasharray: 4 3;
+}
+.lg-sw-variant-of {
+  stroke-dasharray: 6 3;
+}
+.lg-sw-implements {
+  stroke-dasharray: 1 3;
+}
+.lg-sw-related {
+  stroke-dasharray: 2 4;
+}
+.lg-sw-derived-from {
+  stroke-dasharray: 6 3 1 3;
+}
+.lg-sw-subset-of {
+  stroke-width: 3;
+}
+
+/* The chapter rail beside the chapters (the kit's cells, each a 24px
+   target: padding is hit area, the fill stays in the content box). */
+@media (max-width: 1239px) {
+  .lineage .lg-rail {
+    display: none;
+  }
+}
+@media (min-width: 1240px) {
+  .lineage .lg-rail.cs-section-rail a {
+    box-sizing: border-box;
+    width: 25px;
+    height: 34px;
+    padding: 0 9px;
+    background-clip: content-box;
+    background-origin: content-box;
+    box-shadow: none;
+  }
+  .lineage .lg-rail.cs-section-rail a::before {
+    content: "" / "";
+    position: absolute;
+    inset: 0 9px;
+    box-shadow: inset 0 0 0 1px rgba(255, 122, 26, 0.5);
+  }
+  .lineage .lg-rail.cs-section-rail a[aria-current="location"]::before {
+    box-shadow: 0 0 0 2px var(--lock);
+  }
+  /* The 9px of hit area each side would put the kit's index (14px from the
+     cell's right edge) over the cell: it moves out by the same 9px, and the
+     rail moves right by 9px so the cells keep the kit's place. */
+  .lineage .lg-rail.cs-section-rail {
+    right: 5px;
+  }
+  .lineage .lg-rail.cs-section-rail a::after {
+    right: 23px;
+  }
+  .lineage .lg-rail .cs-sr {
+    opacity: 0;
+  }
+}
+
+/* ---- Motion (off under both reduced-motion triggers) --------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-reduced) .lg-universe-svg[data-arrival="waiting"] :is(.lg-arcs, .lg-related, .lg-points, .lg-chains, .lg-labels) {
+    opacity: 0;
+  }
+  :root:not(.motion-reduced) .lg-universe-svg[data-arrival="playing"] .lg-arc:not(.is-empty) {
+    stroke-dasharray: var(--len);
+    animation: lg-arc-draw 120ms steps(8, end) var(--d) backwards;
+  }
+  :root:not(.motion-reduced) .lg-universe-svg[data-arrival="playing"] :is(.lg-point, .lg-link) {
+    animation: lg-in 1ms steps(1, end) var(--d) backwards;
+  }
+  :root:not(.motion-reduced) .lg-universe-svg[data-arrival="playing"] :is(.lg-bead-group, .lg-related) {
+    animation: lg-in 1ms steps(1, end) 600ms backwards;
+  }
+  :root:not(.motion-reduced) .lg-universe-svg[data-arrival="playing"] .lg-labels {
+    animation: lg-in 120ms steps(3, end) 780ms backwards;
+  }
+  :root:not(.motion-reduced) .lg-level[data-move="leave-forward"] {
+    transform-origin: var(--lg-origin);
+    animation: lg-zoom-away 200ms var(--ease-standard) both;
+  }
+  :root:not(.motion-reduced) .lg-level[data-move="enter-back"] {
+    transform-origin: var(--lg-origin);
+    animation: lg-zoom-return 200ms var(--ease-standard) both;
+  }
+  :root:not(.motion-reduced) .lg-level[data-move="enter-forward"] {
+    animation: lg-in 200ms var(--ease-standard) both;
+  }
+  :root:not(.motion-reduced) .lg-level[data-move="leave-back"] {
+    animation: lg-level-out 200ms var(--ease-standard) both;
+  }
+  :root:not(.motion-reduced) .lg-board[data-move="enter-forward"] .lg-row {
+    animation: lg-in 100ms steps(4, end) calc(var(--i) * 30ms) backwards;
+  }
+  :root:not(.motion-reduced) .lg-chapter.reveal-in:not([data-grown]) :is(.lg-lane-track, .lg-dates-svg) {
+    animation: lg-sweep 320ms steps(12, end) 120ms backwards;
+  }
+  :root:not(.motion-reduced) .lg-chapter.reveal-in:not([data-grown]) .lg-col-stack {
+    transform-origin: 50% 100%;
+    animation: lg-grow 320ms steps(12, end) 160ms backwards;
+  }
+  :root:not(.motion-reduced) .lg-dates-marks.is-tween .lg-entry {
+    animation: lg-tween 340ms steps(6, end) backwards;
+  }
+}
+@keyframes lg-arc-draw {
+  from {
+    stroke-dashoffset: var(--len);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lg-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lg-zoom-away {
+  to {
+    scale: 1.6;
+    opacity: 0;
+  }
+}
+@keyframes lg-zoom-return {
+  from {
+    scale: 1.6;
+    opacity: 0;
+  }
+}
+@keyframes lg-level-out {
+  to {
+    scale: 0.8;
+    opacity: 0;
+  }
+}
+@keyframes lg-sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes lg-grow {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes lg-tween {
+  from {
+    translate: var(--tx) var(--ty);
+  }
+}

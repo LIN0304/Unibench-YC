@@ -1,0 +1,117 @@
+{
+ "unit": "U17",
+ "title": "Model releases (view=launches)",
+ "phase": "build (resumed 28 Oct 2026 16:36 UTC after the second usage limit and the reboot; HEAD 970660e)",
+ "status": "built and verified on a clean copy of HEAD 970660e + PIN-LAZY's real build + P-LAZY-1/2/4 + P-U17-1..4; not committed. Every functional criterion passes; the absolute timing bounds of A-U17-13 / R-18 are borderline on this shared machine and pending the quiet-window run on PIN-LAZY's repaired App; entry JS +1,680 B gz needs P-U13-3 (or acceptance).",
+ "head": "970660e",
+ "clean_copy": "scratchpad/wt-u17 (Vite 5200, backend 5201) = HEAD 970660e + PIN-LAZY's 12 build files from the main tree (identical to the checker's chk-pinlazy copy) + PIN-LAZY/pins/tests/e2e/{cosmic-foundation,shell-navigation}.spec.ts (P-LAZY-1/2) + draft-stubs lineage stub (P-LAZY-4) + U17's 19 files + P-U17-1-3.App.patch + P-U17-4.cosmic-foundation.patch (sha256 7968e072...2f716a). HEAD side for A/B: scratchpad/u17-head (port-free) = HEAD + PIN-LAZY's build + both P-LAZY-4 stubs + P-LAZY-1/2.",
+ "files_owned_changed": [
+  "src/components/launches/ModelReleasesView.tsx (replaces the 51-line stub)",
+  "src/cosmic/pages/launches.css"
+ ],
+ "files_new": [
+  "src/components/launches/ApiStatus.tsx",
+  "src/components/launches/Cadence.tsx",
+  "src/components/launches/Controls.tsx",
+  "src/components/launches/Intro.tsx",
+  "src/components/launches/QuarterGrid.tsx",
+  "src/components/launches/Rail.tsx",
+  "src/components/launches/ReleaseTable.tsx",
+  "src/components/launches/SamePeriod.tsx",
+  "src/components/launches/Timeline.tsx",
+  "src/components/launches/hooks.ts",
+  "src/components/launches/launches.css",
+  "src/components/launches/layout.ts",
+  "src/components/launches/ledgerModel.ts",
+  "src/components/launches/tween.ts",
+  "data/releases/survey-gaps.json",
+  "tests/launches.test.ts",
+  "tests/e2e/model-releases.spec.ts"
+ ],
+ "code_changes_this_run": [
+  "ModelReleasesView.tsx: a sort of the complete table keeps every row and React moves them in one commit (was: restart from the first 50-row slice). Production builds at load 27-33: sort completion 1.5-2.2 s with long tasks 330-520 ms before, 0.44-0.62 s and no task over 50 ms after (reduced motion); with motion on, no task over 50 ms in all sorts.",
+  "ModelReleasesView.tsx: export default memo(ModelReleasesView, () => true): the view uses none of its props, so App's re-renders (the first is the export-ready one right after mount) skip it. A/B at load 21-25: first h2 -> export enabled median 990.5 -> 511.5 ms, nav -> export 3,677.5 -> 2,621.5 ms, TaskDuration 4.80 -> 4.34 s.",
+  "ledgerModel.ts dataStartOf(): the fallback for a ledger whose coverage names no surveyedFrom is now the first day of its earliest dated event (then the data's end), not the literal \"2023-01-01\" (never reached with this ledger); new vitest case in tests/launches.test.ts (U17's tests 40 -> 41)."
+ ],
+ "notes": ".cache/redesign/build/U17/NOTES.md",
+ "evidence": ".cache/redesign/build/U17/evidence/ (run3 logs, jsonl rounds, harness scripts; run2 rounds of the previous attempt); harness: .cache/redesign/build/U17/harness/ (measure.mjs, verdict.py, quiet.sh, tasks.mjs, forced.mjs, invalidations.mjs, cpuprofile.mjs, truth.mjs)",
+ "pin_requests": {
+  "file": ".cache/redesign/pin-requests/U17.md (updated 18:50 UTC)",
+  "P-U17-1": "src/App.tsx viewTitles.launches[1] -> 'Model releases from sourced history, by provider and date, each with its source and whether the date was independently checked.'",
+  "P-U17-2": "src/App.tsx viewSources.launches -> 'data/releases/ledger.json' (+ the launches half of the hand-over comment)",
+  "P-U17-3": "src/App.tsx status pill for launches: label 'Release ledger', value 'Snapshot'",
+  "P-U17-4": "tests/e2e/cosmic-foundation.spec.ts (on P-LAZY-1's split): firstHeading launches -> 'The release ledger'; the export test expects unibench-model-releases.csv and /Exported 415 models as CSV/",
+  "patches": [
+   ".cache/redesign/build/U17/P-U17-1-3.App.patch (applies to HEAD, the draft and PIN-LAZY's real App.tsx)",
+   ".cache/redesign/build/U17/P-U17-4.cosmic-foundation.patch (on P-LAZY-1)",
+   ".cache/redesign/build/U17/P-U17-4.HEAD-shape.cosmic-foundation.patch (only if P-LAZY-1 is not applied first)"
+  ],
+  "related": "P-U13-3 (U13's request, orchestrator-owned src/lib/availability.ts) removes the +1,680 B gz entry growth; U17's side is two import lines"
+ },
+ "checks": {
+  "tsc": "npx tsc -b: clean (16:46 and again after both changes, 17:49)",
+  "vitest": "npx vitest run: 838/838 in 45 files (PIN-LAZY's 798 + U17's 40) at 16:47 and after the sort and memo changes; 839/839 after the dataStartOf change (U17's 41)",
+  "test_python": "npm run test:python: 356 OK",
+  "check_data": "npm run check:data: ok",
+  "build_and_budgets": "build ok; check-budgets (PIN-LAZY's script) every row ok on the first build and on the final build (run3/dist-final: 30/30 rows)",
+  "prettier": "clean on every owned code, CSS and test file; data/releases/survey-gaps.json kept compact (data/** is outside npm run format; 63 data files at HEAD are not prettier-formatted)",
+  "e2e_model_releases": "with the sort and memo changes: 34/34 (1 worker, load 21->10, mr3.log); after the dataStartOf fallback change the four window-dependent tests again 4/4 (mr4.log). Before the changes: 33/34 (2 workers, load 3->15; the reduced-motion sort test timed out at 34.6 s as load reached 15, then passed alone 14.3 s and 20.9 s with tracing)",
+  "smoke_set": "134/134 with the final code (3 workers, load 5->20, smoke2.log); 134/134 before the changes (load 8->21, smoke1.log)",
+  "a_u17_15": "cosmic-foundation (P-U17-4's two tests) in the smoke set: pass; overview.spec.ts:565 2/2; the Journal roundup link test in model-releases.spec: pass; cosmic-shell.spec.ts:457 passed alone at load 14 (16.8 s); at load 27-31 it timed out 3/3 on HEAD and 3/3 on the unit (A/B, dev servers swapped on 5200, 1 worker, nice -15): load, not code",
+  "pin_lazy_specs_touching_launches": "reveal-late data-view-ready for all 18 views + both 'export action waits for its view' tests, reveal-lazy-isolation's two 'Tabbing through the rail' tests: 24/24 with the final code; the full isolation spec 10/10 (one load timeout of a monitor-only test passed alone)",
+  "truth_self_audit": "harness/truth.mjs at 1440 and 375, default and all units + unverified: no unjustified deny-list hit; 'Not checked' exactly 55 / 66 (unknown rows), 'No availability entry' 251 / 290, 'Live' only in model names and Google's quoted scope, 'average' only in 'No average is drawn.', '415 MODELS :: 502 ENTRIES' frame; P-AV-1 words on routed and passed-date rows; CSV 10 columns, 415 / 502 rows, status words exact; identical text on the final build; date literals: the dataStartOf fallback now comes from data; rowsAgree's fixed day is never printed"
+ },
+ "measurements": {
+  "entry_js_gz": "392,012 -> 393,692 B on the final build (+1,680; decision 17, P-U13-3)",
+  "initial_js_gz": "554,379 -> 556,059 B",
+  "every_page_css_raw": "686,306 -> 686,306 B (0)",
+  "launches_chunk_gz": "613 (stub) -> 24,413 B on the final build (cap 60 kB)",
+  "arrival_js_launches_gz": "613 -> 78,981 B on the final build (launches + release-ledger 49,902 + releases 4,666; cap 130 kB)",
+  "lazy_css_launches_raw": "0 -> 18,089 B (cap 20 kB)",
+  "cosmic_field_gz": "8,774 (HEAD build) -> 8,773 B (source untouched; the byte follows the hashed chunk names it imports)",
+  "survey_gaps_json": "8,335 B (vitest cap 10,000)"
+ },
+ "performance": {
+  "harness": "production builds served by Playwright through page.route (no port), §6.5 recipe, interleaved HEAD/unit, fresh browser per run, nice -15; verdicts by harness/verdict.py",
+  "ab1_load_4_7_deep": "HEAD stub vs U17 medians: data-view-ready 756 vs 739, h2 822 vs 777, export 876.5 vs 881 (A-U17-13 pass); R-18 median 129 (pass), max 270 and stage - content max 2,026 from the one run at load 6.7",
+  "q1_load_2_5_final": "deep: h2 828.5 vs 676.5 + 100 and export 895 vs 726.5 + 100 over by 52 / 68.5 (the unit's h1 itself +69 ms that round; from h1 the view adds 83 / 99.5 ms); R-18 median 99 / max 262; stage - content 1,151 / 1,543 (pass). rail: h2 and export within bounds, R-18 175.5 / 301, stage - content max 1,529",
+  "v_ab_load_3_5_final": "deep: R-18 82 / 141, stage - content 1,080 / 1,477 (pass); variants (table head first; field after arrival) no better, not adopted",
+  "q2_load_2_11_final": "deep (load 2.4-4.9): h2 882 vs 808 + 100 pass, export 1,030 vs 848.5 + 100 over by 81.5, R-18 151 / 307, stage - content 1,419.5 / 2,776 (that run's h1 1,296 ms); rail (load 4-11) over on every bound",
+  "ab2_load_24_40": "parity only: deep h1 pass, dashboard h1 and data-view-ready pass with the 1,680 B larger entry",
+  "toggles": "load 8: median longest task sort 140/130, provider 0/115, previews 89/93 (all < 200); after the sort change, sorts have no task over 50 ms",
+  "where_time_goes": "U17's own JS before data-view-ready is small; after it, layouts and style recalcs of each slice's content, forced early by App's useScrollEdgeFades (motion.ts:963, MutationObserver reads on inserted .table-scroll frames), the scroll engine's refresh after each body growth (scrollEngine.ts:104) and the intro field's async init"
+ },
+ "pending_quiet": [
+  "/home/user/Unibench-YC/.cache/redesign/build/U17/harness/quiet.sh 6 \"deep rail dash\"  (self-contained: two port-free worktrees from the current HEAD + main tree, production builds, 6 interleaved runs per mode, verdicts for A-U17-13 / R-17 / R-18 / toggles; any OVER -> quiet.sh 12). Run it on PIN-LAZY's repaired App.",
+  "E2E at low load on a clean copy with U17's files: tests/e2e/model-releases.spec.ts (2 workers) and tests/e2e/cosmic-shell.spec.ts:457 (1 worker)"
+ ],
+ "acceptance": {
+  "A-U17-1": "pass (first h2 'The release ledger'; status line exact; frame 415 MODELS / 502 ENTRIES)",
+  "A-U17-2": "pass (308/22/10/28/47; years 25/52/106/125; Q3 2025 32, Q3 2026 65, Q4 2026 5 partial; mutated-gap fixture changes the words)",
+  "A-U17-3": "pass (models / 244 announcements / entries; never 502 models)",
+  "A-U17-4": "pass (quotes verbatim, 15 decisions, none-stated names found by name; 'Total, 4 providers: 33 vs 16 models, +17 vs Q3 2025' with the 11 left out named)",
+  "A-U17-5": "pass",
+  "A-U17-6": "pass",
+  "A-U17-7": "pass (month bars, 56 secondary-only with halo and words, untyped first sources 'source type not recorded')",
+  "A-U17-8": "pass (109/55/251 default, 146/66/290 all units; no empty cell; no Last supported; freshness() words; no time words with all units on)",
+  "A-U17-9": "pass (59 / 68 links; captions '356 of 415 models' / '434 of 502 entries')",
+  "A-U17-10": "pass (unibench-model-releases.csv, 10 columns, 415 / 502 rows, formula cells guarded, status words exact)",
+  "A-U17-11": "pass (model, snapshot, preview ids; unknown id says so)",
+  "A-U17-12": "pass (320/375/768/1440 overflow, type, targets, td 14px, no overlapping marks; audits; contrast unfiltered and filtered; focus by pixels; C-17 geometry)",
+  "A-U17-13": "borderline, pending the quiet-window run: medians mostly within bounds at load 2-5; export bound over by 68.5 / 81.5 ms in q1 / q2 (passed in ab1, ab-e7, ab-e8); R-18 max 262-307 in single runs; stage <= +2 s held in every run at load < 4.9 except one slow run",
+  "A-U17-14": "partly: launches chunk, arrival JS, lazy CSS, every-page CSS (0 B) and cosmic-field within; entry JS +1,680 B gz needs P-U13-3 or the orchestrator's acceptance",
+  "A-U17-15": "pass (cosmic-shell:457 load-only failure A/B'd: HEAD fails identically at load 27-31; passes alone at load 14)",
+  "A-U17-16": "pass (intro n = 10 and deck sentences literal; R-15 id sets in both toggle states)"
+ },
+ "decisions": "NOTES.md 'Decisions' 1-19 (static ledger import; 50-row slices; sort reorder; announcements; plates; dim .58; rail reads-then-writes; labels; 'No average is drawn.'; frame 01; intro wording; deep link; compared-period bar; fully-surveyed sentence computed; tip's model card words; open-items sentence; entry JS cause; memo; no fixed date in the code)",
+ "open_risks": [
+  "A-U17-13 / R-18 absolute bounds borderline on this machine (see performance); quiet.sh decides on PIN-LAZY's repaired App. Levers left in U17's files if it fails: export-ready from a layout effect, chapters 03-05 out of the first commit, a reserved table height during the arrival",
+  "R-17 counts against the 0.6 kB stub are necessarily higher (TaskDuration, style/layout counts, data-view-ready); A-U17-13 sets the view's own bounds; the shell's h1 and the dashboard are at parity",
+  "Entry JS +1,680 B gz (A-U17-14): P-U13-3 or acceptance",
+  "E2E under load >= 15: the reduced-motion tests (16-28 s at load 10-15) can pass 30 s; cosmic-shell:457 fails identically on HEAD at load 27-31",
+  "Three code changes after the first full e2e pass (sort reorder, memo, data-derived window start); all re-verified; the checker should treat them as part of the unit",
+  "PIN-LAZY's repair round changes App code the view's timings depend on (preload, export-ready re-render)",
+  "P-U17-4 is written against P-LAZY-1's split; the HEAD-shape patch exists if P-LAZY-1 is not applied first",
+  "U-DATA will move the counts the tests pin; the view computes from data"
+ ]
+}

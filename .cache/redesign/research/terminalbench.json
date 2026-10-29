@@ -1,0 +1,284 @@
+{
+  "topic": "terminalbench",
+  "claims": [
+    {
+      "subject": "Terminal-Bench 1.0",
+      "field": "exists",
+      "value": "yes (original Terminal-Bench beta; task set terminal-bench-core 0.1.0 / 0.1.1; the label '1.0' is applied retroactively by tbench.ai as the legacy version)",
+      "status": "confirmed",
+      "sources": [
+        {
+          "kind": "primary (official site, seen via search index; tbench.ai not reachable from this session)",
+          "url": "https://tbench.ai/leaderboard",
+          "quote": "Legacy version of Terminal-Bench. Submissions must use terminal-bench-core==0.1.1."
+        },
+        {
+          "kind": "primary (GitHub repo README, read via git)",
+          "url": "https://github.com/harbor-framework/terminal-bench-1/blob/main/README.md",
+          "quote": "Terminal-Bench-Core v0.1.1 is the set of tasks for Terminal-Bench's beta release and corresponds to the current leaderboard."
+        },
+        {
+          "kind": "primary (GitHub registry.json, read via git)",
+          "url": "https://github.com/harbor-framework/terminal-bench-1/blob/main/registry.json",
+          "quote": "terminal-bench-core 0.1.0: \"The terminal-bench task set used in our launch.\""
+        }
+      ],
+      "note": "Repo laude-institute/terminal-bench now resolves to harbor-framework/terminal-bench-1 (same HEAD d28711d). At launch the benchmark was just 'Terminal-Bench' (beta); dataset versions: terminal-bench-core 0.1.0 (registry created 2025-05-29, commit 9dc742e) and 0.1.1 (commit 60697de 2025-06-13 'Release 0.1.1 for backwards compatibility.'). Repo data marks 1.0 existence 'unverified' and leaves it unplaced; evidence supports 'confirmed'."
+    },
+    {
+      "subject": "Terminal-Bench 1.0",
+      "field": "released",
+      "value": "2025-05-19",
+      "precision": "day",
+      "status": "confirmed",
+      "sources": [
+        {
+          "kind": "primary (official news page header, seen via search index)",
+          "url": "https://www.tbench.ai/news/terminus",
+          "quote": "Mon May 19 2025 Release"
+        },
+        {
+          "kind": "primary (official about page header, seen via search index)",
+          "url": "https://www.tbench.ai/about",
+          "quote": "Mon May 19 2025 Release"
+        },
+        {
+          "kind": "secondary (independent encyclopedia page; quote as recorded in the repo's history data)",
+          "url": "https://systems-analysis.ru/eng/Terminal-Bench",
+          "quote": "was publicly introduced on 19 May 2025, alongside Terminus"
+        },
+        {
+          "kind": "primary corroboration (git commit, harbor-framework/terminal-bench-1)",
+          "url": "https://github.com/harbor-framework/terminal-bench-1/commit/b099cd498965b729bb0e4a24673919c7057182c0",
+          "quote": "Rename t bench to terminal bench (#269)  [committed 2025-05-19T10:12:44-07:00]"
+        }
+      ],
+      "note": "Launch announcement of Terminal-Bench together with the Terminus agent. Repo data has month precision '2025-05' with dayCandidate 2025-05-19; day precision is supported by the official page plus an independent source. tbench.ai pages could not be fetched directly (host not allowed in this session); their date headers come from search-result titles."
+    },
+    {
+      "subject": "Terminal-Bench 2.0",
+      "field": "exists",
+      "value": "yes (89 tasks; Harbor harness; repo harbor-framework/terminal-bench-2, formerly laude-institute/terminal-bench-2; paper arXiv:2601.11868, ICLR 2026)",
+      "status": "confirmed",
+      "sources": [
+        {
+          "kind": "primary (paper abstract, via Hugging Face papers metadata for arXiv 2601.11868)",
+          "url": "https://huggingface.co/papers/2601.11868",
+          "quote": "we present Terminal-Bench 2.0: a carefully curated hard benchmark composed of 89 tasks in computer terminal environments"
+        },
+        {
+          "kind": "primary (official news index, seen via search index)",
+          "url": "https://tbench.ai/news",
+          "quote": "Introducing Terminal-Bench 2.0 and Harbor"
+        }
+      ],
+      "note": "terminal-bench-2 repo has no git tags. Paper first posted 2026-01-17 (HF publishedAt '2026-01-17T01:29:30.000Z'); that is the paper date, not the benchmark release date. arxiv.org itself not reachable from this session."
+    },
+    {
+      "subject": "Terminal-Bench 2.0",
+      "field": "released",
+      "value": "2025-11-07",
+      "precision": "day",
+      "status": "confirmed",
+      "sources": [
+        {
+          "kind": "primary (official news index, seen via search index; same quote recorded in repo data)",
+          "url": "https://tbench.ai/news",
+          "quote": "Fri Nov 07 2025 Release Introducing Terminal-Bench 2.0 and Harbor"
+        },
+        {
+          "kind": "secondary (Snorkel AI blog, contributor partner; date per search result)",
+          "url": "https://www.snorkel.ai/blog/terminal-bench-2-0/",
+          "quote": "November 7, 2025"
+        },
+        {
+          "kind": "secondary (press)",
+          "url": "https://venturebeat.com/ai/terminal-bench-2-0-launches-alongside-harbor-a-new-framework-for-testing",
+          "quote": "Terminal-Bench 2.0 launches alongside Harbor, a new framework for testing"
+        }
+      ],
+      "note": "Matches repo data (2025-11-07, confirmed)."
+    },
+    {
+      "subject": "Terminal-Bench 2.1",
+      "field": "exists",
+      "value": "yes (revision of 2.0 on the same 89 tasks; repo harbor-framework/terminal-bench-2-1)",
+      "status": "confirmed",
+      "sources": [
+        {
+          "kind": "primary (GitHub repo README, read via git)",
+          "url": "https://github.com/harbor-framework/terminal-bench-2-1/blob/main/README.md",
+          "quote": "Terminal-Bench 2.1 is a more verified iteration of Terminal-Bench 2.0. 26 tasks were modified to fix bugs, modify timeouts or resources, or improve robustness to reward hacking."
+        },
+        {
+          "kind": "primary (official news page, seen via search index)",
+          "url": "https://www.tbench.ai/news/terminal-bench-2-1",
+          "quote": "A revision of Terminal-Bench 2.0 that fixes 28 tasks and introduces continuous validation for agentic benchmarks."
+        }
+      ],
+      "note": "Task-count discrepancy between primary sources: repo README says 26 tasks modified, tbench.ai news says 28 of 89 fixed (repo data quotes 28)."
+    },
+    {
+      "subject": "Terminal-Bench 2.1",
+      "field": "released",
+      "value": "2026-05-06",
+      "precision": "day",
+      "status": "confirmed",
+      "sources": [
+        {
+          "kind": "primary (official news page header, seen via search index)",
+          "url": "https://www.tbench.ai/news/terminal-bench-2-1",
+          "quote": "Wed May 06 2026 Release"
+        },
+        {
+          "kind": "primary corroboration (git: first commit of the 2.1 repo)",
+          "url": "https://github.com/harbor-framework/terminal-bench-2-1/commit/320a8be8b625ee8eb46481f7a397648d7d085775",
+          "quote": "Initial Terminal-Bench 2.1 snapshot  [committed 2026-05-05T12:20:09-07:00]"
+        }
+      ],
+      "note": "Brief rule: a primary source quoting the date is enough for 'confirmed'; repo data currently marks it single-source/unverified. Day candidate 2026-05-05: the 2.1 repo snapshot and 'Link Terminal-Bench 2.1 leaderboard' commit are dated 2026-05-05 (US Pacific) and Snorkel's 2.1 leaderboard entries are reportedly dated May 5; the announcement date is May 6."
+    },
+    {
+      "subject": "Terminal-Bench 3.0",
+      "field": "exists",
+      "value": "yes (git tag v3.0.0 and GitHub release v3.0.0 in harbor-framework/terminal-bench; initial 74 tasks; launched under the name Frontier-Bench, renamed back to Terminal-Bench)",
+      "status": "confirmed",
+      "sources": [
+        {
+          "kind": "primary (GitHub release page)",
+          "url": "https://github.com/harbor-framework/terminal-bench/releases/tag/v3.0.0",
+          "quote": "harbor run -d terminal-bench/terminal-bench@3.0.0 ... Added initial 74 Tasks"
+        },
+        {
+          "kind": "primary (git tag, via git ls-remote)",
+          "url": "https://github.com/harbor-framework/terminal-bench",
+          "quote": "2b0442c3c583b710ca8da14c8e601b99f2f1f244 refs/tags/v3.0.0"
+        },
+        {
+          "kind": "primary (README at tag v3.0.0, read via git)",
+          "url": "https://github.com/harbor-framework/terminal-bench/blob/v3.0.0/README.md",
+          "quote": "# Frontier-Bench ... [Frontier-Bench](https://frontierbench.ai/), the successor project to [Terminal-Bench](https://www.tbench.ai/)"
+        },
+        {
+          "kind": "primary (README rename commit, read via git)",
+          "url": "https://github.com/harbor-framework/terminal-bench/commit/81658c0e1b8bee0544b20c861a4bbe0e538115e0",
+          "quote": "-# Frontier-Bench / +# Terminal-Bench  [commit 'Correct terminology in README.md', 2026-08-06T15:08:52-07:00]"
+        }
+      ],
+      "note": "Naming history from git: README titled 'Terminal-Bench 3.0' on 2026-06-25 (358a7c5), 'Terminal-Bench 3' on 2026-07-13, switched to 'Frontier-Bench' on 2026-07-21/22 (4683ad3, dbcf083), tag v3.0.0 cut while named Frontier-Bench, renamed back to Terminal-Bench on 2026-08-06 (81658c0). Repo slugs terminal-bench-3 and frontier-bench redirect to harbor-framework/terminal-bench. Snorkel calls the 74-task launch 'Frontier-Bench v0.1'. Matches repo data ('formerly FrontierBench')."
+    },
+    {
+      "subject": "Terminal-Bench 3.0",
+      "field": "released",
+      "value": "2026-07",
+      "precision": "month",
+      "status": "confirmed",
+      "sources": [
+        {
+          "kind": "primary (CITATION.cff as added in commit 3a1061c on 2026-08-21, read via git)",
+          "url": "https://github.com/harbor-framework/terminal-bench/commit/3a1061c0dfc8c6595a3b006efe390a7c5a967ff2",
+          "quote": "version: v3.0.0\ndate-released: 2026-07-22"
+        },
+        {
+          "kind": "primary (GitHub release page; displayed time is UTC, no year shown = current year 2026)",
+          "url": "https://github.com/harbor-framework/terminal-bench/releases/tag/v3.0.0",
+          "quote": "23 Jul 07:04"
+        },
+        {
+          "kind": "primary (git: commit the lightweight tag v3.0.0 points to)",
+          "url": "https://github.com/harbor-framework/terminal-bench/commit/2b0442c3c583b710ca8da14c8e601b99f2f1f244",
+          "quote": "Update contributor name in README  [committed 2026-07-22T23:49:14-07:00]"
+        },
+        {
+          "kind": "secondary (Snorkel AI leaderboard comparison, via search)",
+          "url": "https://snorkel.ai/leaderboard/terminal-bench-3-0/",
+          "quote": "Jul 2026"
+        }
+      ],
+      "note": "Day is ambiguous: 2026-07-22 (CITATION.cff date-released; tag commit 23:49 US Pacific) vs 2026-07-23 (GitHub release published 07:04 UTC = 00:04 Pacific on Jul 23). CITATION.cff did not exist at the v3.0.0 tag; it was added retroactively on 2026-08-21. Other dates seen, NOT verified: Harbor Hub listing 'published 7/13/2026' (search summary, possibly a pre-release dataset 'terminal-bench-3'); tbench.ai news post reportedly dated Thu Jul 30 2026 (search summary only); Snorkel press release Jul 24 2026; qcode.cc '2026-08-19' (outlier). Repo data (2026-07 month, dayCandidate 2026-07-22) is consistent; add 2026-07-23 as a second day candidate."
+    },
+    {
+      "subject": "Terminal-Bench 4.0",
+      "field": "exists",
+      "value": "yes (git tag v4.0.0, GitHub release v4.0.0 marked Latest; 8 tasks removed, 20 modification entries vs 3.0; 66 tasks per Snorkel; Terminal-Bench declared a continuous benchmark with semantic versioning)",
+      "status": "confirmed",
+      "sources": [
+        {
+          "kind": "primary (GitHub release page)",
+          "url": "https://github.com/harbor-framework/terminal-bench/releases/tag/v4.0.0",
+          "quote": "Release blog: https://www.tbench.ai/news/terminal-bench-4-0"
+        },
+        {
+          "kind": "primary (GitHub release page)",
+          "url": "https://github.com/harbor-framework/terminal-bench/releases/tag/v4.0.0",
+          "quote": "harbor run -d terminal-bench/terminal-bench@4.0.0"
+        },
+        {
+          "kind": "primary (git tag, via git ls-remote)",
+          "url": "https://github.com/harbor-framework/terminal-bench",
+          "quote": "452bf305c6daa62fc59061d22133a7cbc7c1572e refs/tags/v4.0.0"
+        }
+      ],
+      "note": "Matches repo data (record B0125)."
+    },
+    {
+      "subject": "Terminal-Bench 4.0",
+      "field": "released",
+      "value": "2026-08-26",
+      "precision": "day",
+      "status": "confirmed",
+      "sources": [
+        {
+          "kind": "primary (CITATION.cff, commit 17126fb 'Update citation metadata for v4.0.0 (#1879)', 2026-09-02)",
+          "url": "https://github.com/harbor-framework/terminal-bench/commit/17126fb88e34743c593f3a33d1f44b109dac87db",
+          "quote": "+version: v4.0.0\n+date-released: 2026-08-26"
+        },
+        {
+          "kind": "primary (GitHub release page; displayed time is UTC)",
+          "url": "https://github.com/harbor-framework/terminal-bench/releases/tag/v4.0.0",
+          "quote": "26 Aug 04:48"
+        },
+        {
+          "kind": "secondary (Snorkel AI leaderboard comparison, via search)",
+          "url": "https://snorkel.ai/leaderboard/terminal-bench-4-0/",
+          "quote": "Aug 2026"
+        }
+      ],
+      "note": "Two primary records agree on 2026-08-26 (UTC). In US Pacific the tag commit (452bf30, 2026-08-25T21:38:25-07:00) and the release (21:48 PDT) fall on the evening of 2026-08-25. Repo data stores month '2026-08' with dayCandidates 2026-08-25/26; day precision 2026-08-26 is supportable. The tbench.ai/news/terminal-bench-4-0 post date was not visible in search results."
+    },
+    {
+      "subject": "Terminal-Bench 4.1 (or any version after 4.0)",
+      "field": "exists",
+      "value": "no release found as of 2026-10-28",
+      "status": "not-found",
+      "sources": [
+        {
+          "kind": "primary (git ls-remote --tags on 2026-10-28)",
+          "url": "https://github.com/harbor-framework/terminal-bench",
+          "quote": "refs/tags/v3.0.0, refs/tags/v4.0.0 (no other tags)"
+        },
+        {
+          "kind": "secondary (news write-up, via search)",
+          "url": "https://magica.com/news/glm-5-3-terminal-bench-4-third-place",
+          "quote": "Terminal-Bench 4.1 is an open milestone focused on verifier improvements"
+        }
+      ],
+      "note": "Only v3.0.0 and v4.0.0 tags exist in harbor-framework/terminal-bench; v4.0.0 is the GitHub release marked Latest. A 4.1 milestone is mentioned but not released."
+    },
+    {
+      "subject": "Terminal-Bench-Science 0.1 (separate family)",
+      "field": "exists",
+      "value": "yes (git tag v0.1.0 in harbor-framework/terminal-bench-science; tagged commit dated 2026-08-26T03:23:00-07:00)",
+      "status": "confirmed",
+      "sources": [
+        {
+          "kind": "primary (git ls-remote / tag commit)",
+          "url": "https://github.com/harbor-framework/terminal-bench-science",
+          "quote": "f81afac4f11048e77a15dfc8fb1dbfb897fea0ce refs/tags/v0.1.0  [commit 'release: prepare v0.1.0 (#1611)']"
+        }
+      ],
+      "note": "Not part of the Terminal-Bench version chain; repo data keeps it as related family terminal-bench-science (announced 2026-08-27 per repo data, not re-checked here)."
+    }
+  ],
+  "summary": "Terminal-Bench versions that exist as of 2026-10-28: 1.0 (original beta, terminal-bench-core 0.1.x, launched 2025-05-19), 2.0 (2025-11-07), 2.1 (2026-05-06), 3.0 (git tag v3.0.0, July 2026, launched under the name Frontier-Bench and renamed back on 2026-08-06; day 22 or 23 Jul), and 4.0 (2026-08-26 UTC, current 'Latest' release). No 4.1 or later release exists (only tags v3.0.0 and v4.0.0). Differences from the repo data: (a) 1.0 existence should go from 'unverified' to 'confirmed' and its date can be day precision 2025-05-19; (b) 2.1 has a primary source (tbench.ai news 'Wed May 06 2026 Release'), so under the brief it qualifies as 'confirmed' (day candidate 2026-05-05 from the repo snapshot); (c) 3.0 add 2026-07-23 as a day candidate; the CITATION.cff evidence was written retroactively on 2026-08-21; (d) 4.0 can be day precision 2026-08-26. Limits: tbench.ai and arxiv.org were not reachable from this session (they need to be allowed in network settings), and the GitHub API was blocked, so tbench.ai quotes come from search-result titles and GitHub release times from the rendered release pages; git data was read directly by cloning the public repos."
+}

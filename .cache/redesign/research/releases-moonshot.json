@@ -1,0 +1,2154 @@
+{
+ "topic": "releases-moonshot: Moonshot AI release history since 2023-01-01 (Kimi chat, moonshot-v1, k1.5, Moonlight, Kimi-VL, Kimina-Prover, Kimi-Audio, Kimi-Dev, Kimi K2 and dated versions, K2 Thinking, Kimi Linear, K2.5, K2.6, K2.7 Code, K2.8 Preview, K3, K3.1 Pro) plus API-id lifecycle; checked 2026-10-28",
+ "claims": [
+  {
+   "subject": "Kimi k1.5",
+   "family": "Kimi K1.5",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-01-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#17",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-k1.5/blob/b6c2b52/README.md",
+     "title": "MoonshotAI/Kimi-k1.5 README.md @ b6c2b52",
+     "quote": "# Kimi k1.5: Scaling Reinforcement Learning with LLMs",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit b6c2b52 (2025-01-20T12:23:01Z); the initial commit adds Kimi_k1.5.pdf"
+    },
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimi K1.5: Scaling Reinforcement Learning with LLMs … 2025-01-20",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link https://github.com/MoonshotAI/Kimi-k1.5"
+    },
+    {
+     "url": "https://huggingface.co/papers/2501.12599",
+     "title": "arXiv 2501.12599 (HF paper record)",
+     "quote": "\"title\":\"Kimi k1.5: Scaling Reinforcement Learning with LLMs\" … \"published_at\":\"2025-01-22T02:48:14.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    }
+   ],
+   "note": "Row agrees. First version of the report is the PDF in the maker's GitHub repo on 2025-01-20 (UTC); arXiv v1 followed on 2025-01-22. The README said 'The service of Kimi k1.5 on https://kimi.ai will be available soon.' No open weights were published.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi k1.5 (API test access)",
+   "family": "Kimi K1.5",
+   "apiIds": [
+    "kimi-k1.5-preview"
+   ],
+   "field": "date",
+   "kind": "preview",
+   "value": "2025-01-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#17",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-k1.5/blob/58c8921/README.md",
+     "title": "MoonshotAI/Kimi-k1.5 README.md @ 58c8921",
+     "quote": "You can test Kimi k1.5 through the Kimi OpenPlatform. Fill out the test application form in [this link](https://forms.gle/TqZ9XQnPiJPddzhV8). We will contact you via email to provide a test account later.",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 58c8921 (2025-01-20T14:54:07Z)"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-k1.5/blob/58c8921/README.md",
+     "title": "MoonshotAI/Kimi-k1.5 README.md @ 58c8921",
+     "quote": "model=\"kimi-k1.5-preview\",",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 58c8921 (2025-01-20T14:54:07Z); example call in the same section"
+    }
+   ],
+   "note": "Application-gated API test, not general availability: a 'preview' event. The section was removed from the README on 2025-02-02 (commit 613e53d). No general API launch or shutdown of kimi-k1.5-preview was found; a 2025-02-18 report (search summary) said k1.5 was still not callable via API.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Moonlight (Muon is Scalable for LLM Training)",
+   "family": "Moonlight",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-02-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#18",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Moonlight/blob/067d169/README.md",
+     "title": "MoonshotAI/Moonlight README.md @ 067d169",
+     "quote": "Based on these improvements, we introduce **Moonlight**, a 3B/16B-parameter Mixture-of-Expert (MoE) model trained with 5.7T tokens using Muon.",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 067d169 (2025-02-22T18:37:13Z = 2025-02-23 02:37 UTC+8); the init commit adds Moonlight.pdf (Tech Report)"
+    },
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Muon is Scalable for LLM Training … 2025-02-23",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link https://github.com/MoonshotAI/Moonlight"
+    },
+    {
+     "url": "https://huggingface.co/papers/2502.16982",
+     "title": "arXiv 2502.16982 (HF paper record)",
+     "quote": "\"title\":\"Muon is Scalable for LLM Training\" … \"published_at\":\"2025-02-24T09:12:29.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    }
+   ],
+   "note": "Row agrees in the maker's local day (UTC+8); in UTC the report and repo went up on 2025-02-22. arXiv v1 is 2025-02-24.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Moonlight-16B-A3B / Moonlight-16B-A3B-Instruct",
+   "family": "Moonlight",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-02-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#18",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Moonlight/blob/067d169/README.md",
+     "title": "MoonshotAI/Moonlight README.md @ 067d169",
+     "quote": "We open-source our distribued Muon implementation that is memory optimal and communication efficient. We also release the pretrained, instruction-tuned, and intermediate checkpoints to support future research.",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 067d169 (2025-02-22T18:37:13Z = 2025-02-23 02:37 UTC+8)"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Moonlight-16B-A3B",
+     "title": "Hugging Face moonshotai/Moonlight-16B-A3B",
+     "quote": "moonshotai/Moonlight-16B-A3B … Created: 22 Feb, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Moonlight-16B-A3B-Instruct",
+     "title": "Hugging Face moonshotai/Moonlight-16B-A3B-Instruct",
+     "quote": "moonshotai/Moonlight-16B-A3B-Instruct … Created: 22 Feb, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    }
+   ],
+   "note": "Weights released with the report (UTC+8 2025-02-23; UTC 2025-02-22). The README said intermediate checkpoints were 'coming soon'. This gives the row a placeable event (the existing row is a paper).",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-VL (Kimi-VL-A3B-Instruct, Kimi-VL-A3B-Thinking)",
+   "family": "Kimi-VL",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-04-10",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#19",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-VL/blob/e4df4e7/README.md",
+     "title": "MoonshotAI/Kimi-VL README.md @ e4df4e7",
+     "quote": "| Kimi-VL-A3B-Instruct | 16B | 3B | 128K   | [🤗 Hugging Face](https://huggingface.co/moonshotai/Kimi-VL-A3B-Instruct)   |",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit e4df4e7 (2025-04-10T02:13:01+08:00)"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-VL-A3B-Instruct",
+     "title": "Hugging Face moonshotai/Kimi-VL-A3B-Instruct",
+     "quote": "moonshotai/Kimi-VL-A3B-Instruct … Created: 9 Apr, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-VL-A3B-Thinking",
+     "title": "Hugging Face moonshotai/Kimi-VL-A3B-Thinking",
+     "quote": "moonshotai/Kimi-VL-A3B-Thinking … Created: 9 Apr, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    },
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimi-VL … 2025-04-10",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link https://github.com/MoonshotAI/Kimi-VL"
+    }
+   ],
+   "note": "Row agrees (UTC+8 2025-04-10; the repos were created 2025-04-09 UTC). The vision encoder moonshotai/MoonViT-SO-400M was published alongside (HF created 10 Apr 2025).",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-VL Technical Report",
+   "family": "Kimi-VL",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-04-10",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#19",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-VL/blob/e4df4e7/README.md",
+     "title": "MoonshotAI/Kimi-VL README.md @ e4df4e7",
+     "quote": "We present **Kimi-VL**, an efficient open-source Mixture-of-Experts (MoE) vision-language model (VLM)",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit e4df4e7 (2025-04-10T02:13:01+08:00); the initial commit adds Kimi-VL.pdf"
+    },
+    {
+     "url": "https://huggingface.co/papers/2504.07491",
+     "title": "arXiv 2504.07491 (HF paper record)",
+     "quote": "\"title\":\"Kimi-VL Technical Report\" … \"published_at\":\"2025-04-10T06:48:26.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    }
+   ],
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-VL-A3B-Thinking-2506",
+   "family": "Kimi-VL",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-06-21",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-VL/blob/e2246e2/README.md",
+     "title": "MoonshotAI/Kimi-VL README.md @ e2246e2",
+     "quote": "- 2025.06.21: Release of Kimi-VL-A3B-Thinking-2506",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit e2246e2 (2025-06-23T03:38:12+08:00); README news line"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-VL-A3B-Thinking-2506",
+     "title": "Hugging Face moonshotai/Kimi-VL-A3B-Thinking-2506",
+     "quote": "moonshotai/Kimi-VL-A3B-Thinking-2506 … Created: 21 Jun, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    }
+   ],
+   "note": "Updated thinking variant of Kimi-VL (new HF repo); missing from the existing rows.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimina-Prover Preview",
+   "family": "Kimina-Prover",
+   "field": "date",
+   "kind": "preview",
+   "value": "2025-04-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#20",
+   "sources": [
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimina-Prover Preview … 2025-04-15",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link https://github.com/MoonshotAI/Kimina-Prover-Preview"
+    },
+    {
+     "url": "https://huggingface.co/papers/2504.11354",
+     "title": "arXiv 2504.11354 (HF paper record)",
+     "quote": "\"title\":\"Kimina-Prover Preview: Towards Large Formal Reasoning Models with\\n  Reinforcement Learning\" … \"published_at\":\"2025-04-15T16:23:44.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimina-Prover-Preview/blob/7668ae1/README.md",
+     "title": "MoonshotAI/Kimina-Prover-Preview README.md @ 7668ae1",
+     "quote": "**Open Source**: We release two distilled versions of our RL model and one autoformalization model on [Hugging Face]",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 7668ae1 (2025-04-14T12:54:15Z); the repo's first commit, which can precede public visibility"
+    }
+   ],
+   "note": "Row agrees. Authored by 'Numina & Kimi Team' (README); the distilled weights sit in the Numina org on Hugging Face (AI-MO, now project-numina), not moonshotai. Decide whether Moonshot AI should count it.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimina-Prover Preview (technical report)",
+   "family": "Kimina-Prover",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-04-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#20",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2504.11354",
+     "title": "arXiv 2504.11354 (HF paper record)",
+     "quote": "\"title\":\"Kimina-Prover Preview: Towards Large Formal Reasoning Models with\\n  Reinforcement Learning\" … \"published_at\":\"2025-04-15T16:23:44.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimina-Prover-Preview/commit/7668ae1",
+     "title": "MoonshotAI/Kimina-Prover-Preview commit 7668ae1",
+     "quote": "7668ae1 Initial commit (adds Kimina_Prover_Preview.pdf)",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo commit (2025-04-14T12:54:15Z)"
+    }
+   ],
+   "note": "arXiv v1 2025-04-15. The PDF was committed to GitHub on 2025-04-14 (UTC); when the repo became public is not known.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimina-Prover-72B",
+   "family": "Kimina-Prover",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-07-10",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimina-Prover-Preview/blob/7abd61a/README.md",
+     "title": "MoonshotAI/Kimina-Prover-Preview README.md @ 7abd61a",
+     "quote": "**🚀 UPDATE - Jul 10, 2025** … We are excited to announce the official release of **Kimina-Prover-72B**!",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 7abd61a (2025-07-10T13:04:35Z)"
+    },
+    {
+     "url": "https://huggingface.co/project-numina/Kimina-Prover-72B",
+     "title": "Hugging Face project-numina/Kimina-Prover-72B",
+     "quote": "project-numina/Kimina-Prover-72B … Created: 9 Jul, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release); Numina's org, not moonshotai"
+    }
+   ],
+   "note": "Joint Numina & Kimi model, published under project-numina on Hugging Face. Attribution to Moonshot AI is a dashboard decision.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-Audio (Kimi-Audio-7B-Instruct)",
+   "family": "Kimi-Audio",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-04-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-deepseek-moonshot#21",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-Audio/blob/ecd710b/README.md",
+     "title": "MoonshotAI/Kimi-Audio README.md @ ecd710b",
+     "quote": "* April 25, 2025: 👋 We release the inference code and model weights of [Kimi-Audio-7B-Instruct](https://huggingface.co/moonshotai/Kimi-Audio-7B-Instruct).",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit ecd710b (2025-04-25T14:32:14Z); README news"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-Audio-7B-Instruct",
+     "title": "Hugging Face moonshotai/Kimi-Audio-7B-Instruct",
+     "quote": "moonshotai/Kimi-Audio-7B-Instruct … Created: 25 Apr, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    },
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimi-Audio … 2025-04-26",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link https://github.com/MoonshotAI/Kimi-Audio"
+    }
+   ],
+   "note": "Correction 2025-04-26 → 2025-04-25: the maker's own README news line and the HF repo give 2025-04-25; the blog index card (2025-04-26) is the later listing date. The row's 'unverified' check can become confirmed.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-Audio-7B (base)",
+   "family": "Kimi-Audio",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-04-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#21",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-Audio/blob/43f17ee/README.md",
+     "title": "MoonshotAI/Kimi-Audio README.md @ 43f17ee",
+     "quote": "* April 27, 2025: 👋 We release pretrained model weights of [Kimi-Audio-7B](https://huggingface.co/moonshotai/Kimi-Audio-7B).",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 43f17ee (2025-04-27T09:08:51Z); README news"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-Audio-7B",
+     "title": "Hugging Face moonshotai/Kimi-Audio-7B",
+     "quote": "moonshotai/Kimi-Audio-7B … Created: 25 Apr, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    }
+   ],
+   "note": "Base checkpoint released two days after the instruct model (repo created earlier).",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-Audio Technical Report",
+   "family": "Kimi-Audio",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-04-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#21",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-Audio/blob/ecd710b/README.md",
+     "title": "MoonshotAI/Kimi-Audio README.md @ ecd710b",
+     "quote": "* April 25, 2025: 👋 We release the technical report of [Kimi-Audio](assets/kimia_report.pdf).",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit ecd710b (2025-04-25T14:32:14Z)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2504.18425",
+     "title": "arXiv 2504.18425 (HF paper record)",
+     "quote": "\"title\":\"Kimi-Audio Technical Report\" … \"published_at\":\"2025-04-25T15:31:46.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    }
+   ],
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-Dev (Kimi-Dev-72B)",
+   "family": "Kimi-Dev",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-06-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-deepseek-moonshot#22",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-Dev/blob/e91ec9f/README.md",
+     "title": "MoonshotAI/Kimi-Dev README.md @ e91ec9f",
+     "quote": "- Kimi-Dev-72B is available for download and deployment on Hugging Face and GitHub. We welcome developers and researchers to explore its capabilities and contribute to development.",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit e91ec9f (2025-06-17T00:28:50+08:00 = 2025-06-16 16:28 UTC)"
+    },
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimi-Dev … 2025-06-17",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link https://github.com/MoonshotAI/Kimi-Dev"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-Dev-72B",
+     "title": "Hugging Face moonshotai/Kimi-Dev-72B",
+     "quote": "moonshotai/Kimi-Dev-72B … Created: 16 Jun, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    }
+   ],
+   "note": "Value unchanged; the 'disputed/rejected' check can be lifted. The 06-16 vs 06-17 conflict is a time-zone artifact: both maker records fall on 2025-06-17 in UTC+8, which is 2025-06-16 in UTC (OpenRouter's day). The released model is named Kimi-Dev-72B.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-Dev: Agentless Training as Skill Prior for SWE-Agents",
+   "family": "Kimi-Dev",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-09-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#22",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2509.23045",
+     "title": "arXiv 2509.23045 (HF paper record)",
+     "quote": "\"title\":\"Kimi-Dev: Agentless Training as Skill Prior for SWE-Agents\" … \"published_at\":\"2025-09-27T01:49:13.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    }
+   ],
+   "note": "Paper came three months after the weights.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2",
+   "family": "Kimi K2",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-07-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#23",
+   "sources": [
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimi K2 … 2025-07-11",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link /blog/kimi-k2"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K2/blob/c48b36c/index.html",
+     "title": "MoonshotAI/Kimi-K2 index.html @ c48b36c",
+     "quote": "<title>Kimi K2</title>",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit c48b36c (2025-07-11T22:29:21+08:00); gh-pages branch = the tech blog moonshotai.github.io/Kimi-K2 (content loads from JS)"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K2/blob/d778e27/README.md",
+     "title": "MoonshotAI/Kimi-K2 README.md @ d778e27",
+     "quote": "> You can access Kimi K2's API on https://platform.moonshot.ai , we provide OpenAI/Anthropic-compatible API for you.",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit d778e27 (2025-07-11T22:28:08+08:00)"
+    }
+   ],
+   "note": "Row agrees.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2 (Kimi-K2-Base, Kimi-K2-Instruct)",
+   "family": "Kimi K2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-07-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#23",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K2/blob/d778e27/README.md",
+     "title": "MoonshotAI/Kimi-K2 README.md @ d778e27",
+     "quote": "Our model checkpoints are stored in the block-fp8 format, you can find it on [Huggingface](https://huggingface.co/moonshotai/Kimi-K2-Instruct).",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit d778e27 (2025-07-11T22:28:08+08:00)"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K2/blob/d778e27/README.md",
+     "title": "MoonshotAI/Kimi-K2 README.md @ d778e27",
+     "quote": "- **Kimi-K2-Base**: The foundation model, a strong start for researchers and builders who want full control for fine-tuning and custom solutions.",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit d778e27 (2025-07-11T22:28:08+08:00)"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-K2-Instruct",
+     "title": "Hugging Face moonshotai/Kimi-K2-Instruct",
+     "quote": "moonshotai/Kimi-K2-Instruct … Created: 11 Jul, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release); Kimi-K2-Base was created 3 Jul, 2025, before release"
+    }
+   ],
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2 (API)",
+   "family": "Kimi K2",
+   "apiIds": [
+    "kimi-k2-0711-preview"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-07-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#23",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K2/blob/d778e27/README.md",
+     "title": "MoonshotAI/Kimi-K2 README.md @ d778e27",
+     "quote": "> You can access Kimi K2's API on https://platform.moonshot.ai , we provide OpenAI/Anthropic-compatible API for you.",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit d778e27 (2025-07-11T22:28:08+08:00)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/9f20ec413/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ 9f20ec413",
+     "quote": "displayName: 'Kimi K2 0711' … id: 'kimi-k2-0711-preview' … releasedAt: '2025-07-11'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit 9f20ec413 (2025-11-23), read via git"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.toml @ HEAD",
+     "quote": "name = \"Kimi K2 0711\" … release_date = \"2025-07-11\"",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/c197b57/data/docs/Moonshot%20Kimi/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/introduction.md",
+     "title": "Moonshot docs 'introduction' (third-party crawl)",
+     "quote": "| `kimi-k2-0711-preview` | 上下文长度 128k，MoE 架构基础模型，总参数 1T，激活参数 32B。",
+     "read": "git",
+     "kind": "copy of the maker's page platform.moonshot.cn/docs/introduction, crawled by a third party (LLM-Docs, added 2025-12-19; page footer 'Last updated on 2025年11月11日')"
+    }
+   ],
+   "note": "The maker's README says the API was live on release day but does not name the id; the id comes from the maker's docs (third-party crawl) and two catalogs. models.dev's first provider file (2025-08-08) had release_date 2025-07-14; its later lab file says 2025-07-11.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2 technical report",
+   "family": "Kimi K2",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-07-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#23",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K2/blob/776a8c9/README.md",
+     "title": "MoonshotAI/Kimi-K2 README.md @ 776a8c9",
+     "quote": "<a href=\"tech_report.pdf\">Full Report</a>",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 776a8c9 (2025-07-22T03:18:25+08:00 'full tech report'); at release the README said 'Paper Link (comming soon)'"
+    },
+    {
+     "url": "https://huggingface.co/papers/2507.20534",
+     "title": "arXiv 2507.20534 (HF paper record)",
+     "quote": "\"title\":\"Kimi K2: Open Agentic Intelligence\" … \"published_at\":\"2025-07-28T05:35:43.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    }
+   ],
+   "note": "First version: the GitHub PDF, 2025-07-22 UTC+8 (2025-07-21 UTC). arXiv v1 2025-07-28.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-K2-Instruct-0905",
+   "family": "Kimi K2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-09-05",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#24",
+   "sources": [
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimi-K2-Instruct-0905 … 2025-09-05",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link https://huggingface.co/moonshotai/Kimi-K2-Instruct-0905"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-K2-Instruct-0905",
+     "title": "Hugging Face moonshotai/Kimi-K2-Instruct-0905",
+     "quote": "moonshotai/Kimi-K2-Instruct-0905 … Created: 3 Sep, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K2/commit/4065813",
+     "title": "MoonshotAI/Kimi-K2 commit 4065813",
+     "quote": "4065813 feat: update (gh-pages index.html, 'Kimi K2: Open Agentic Intelligence')",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo commit (2025-09-05T11:14:39+08:00)"
+    }
+   ],
+   "note": "Row agrees: the maker's index card dated 2025-09-05 links straight to the HF weights. (The row's sourceTitle names the blog while its sourceUrl is the HF page.)",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-K2-Instruct-0905 (API)",
+   "family": "Kimi K2",
+   "apiIds": [
+    "kimi-k2-0905-preview"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-09-05",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#24",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/9f20ec413/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ 9f20ec413",
+     "quote": "displayName: 'Kimi K2 0905' … id: 'kimi-k2-0905-preview' … releasedAt: '2025-09-05'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit 9f20ec413 (2025-11-23), read via git"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/commit/ba1d5a6ce",
+     "title": "models.dev commit ba1d5a6ce",
+     "quote": "add kimi k2 0905 model … release_date = \"2025-09-05\"",
+     "read": "git",
+     "kind": "secondary: models.dev commit (2025-09-05T01:23:07-04:00), third party, read via git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/c197b57/data/docs/Moonshot%20Kimi/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/introduction.md",
+     "title": "Moonshot docs 'introduction' (third-party crawl)",
+     "quote": "| `kimi-k2-0905-preview` | 上下文长度 256k，在 0711 版本基础上增强了 Agentic Coding 能力",
+     "read": "git",
+     "kind": "copy of the maker's page platform.moonshot.cn/docs/introduction, crawled by a third party (LLM-Docs, added 2025-12-19; page footer 'Last updated on 2025年11月11日')"
+    }
+   ],
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2 Turbo (API)",
+   "family": "Kimi K2",
+   "apiIds": [
+    "kimi-k2-turbo-preview"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-08-01",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://www.ithome.com/0/877/324.htm",
+     "quote": "Moonshot released kimi-k2-turbo-preview on August 1, with the same parameters as Kimi K2 but output speed raised from about 10 to 40 tokens per second",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)",
+     "title": "IT之家 (via search)"
+    },
+    {
+     "url": "https://feeds.simonwillison.net/tags/moonshot",
+     "quote": "From 10 tok/s to 40 tok/s. Limited-Time Launch Price (50% off until Sept 1)",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)",
+     "title": "Simon Willison (via search)"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/blob/429b76581/providers/moonshotai/models/kimi-k2-turbo-preview.toml",
+     "title": "models.dev providers/moonshotai/models/kimi-k2-turbo-preview.toml @ 429b76581",
+     "quote": "name = \"Kimi K2 Turbo\" … release_date = \"2025-07-14\"",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git (first record, commit 2025-08-08)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/9f20ec413/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ 9f20ec413",
+     "quote": "displayName: 'Kimi K2 0905 Turbo' … id: 'kimi-k2-turbo-preview' … releasedAt: '2025-09-05'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit 9f20ec413 (2025-11-23), read via git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/c197b57/data/docs/Moonshot%20Kimi/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/introduction.md",
+     "title": "Moonshot docs 'introduction' (third-party crawl)",
+     "quote": "| `kimi-k2-turbo-preview` | K2 的高速版本，对标最新版本(0905)。输出速度提升至每秒 60-100 tokens，上下文长度 256k |",
+     "read": "git",
+     "kind": "copy of the maker's page platform.moonshot.cn/docs/introduction, crawled by a third party (LLM-Docs, added 2025-12-19; page footer 'Last updated on 2025年11月11日')"
+    }
+   ],
+   "note": "Candidates: 2025-08-01 (launch, search summaries only), 2025-07-14 (models.dev placeholder), 2025-09-05 (catalogs; the day the id began tracking 0905, per the docs text quoted in models.dev commit 19d5399a6). The id existed by 2025-08-08 (models.dev added it), so 09-05 cannot be its first day. A 2025-08-22 speed upgrade to 60-100 tok/s is reported (search summary).",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2 Thinking",
+   "family": "Kimi K2",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-11-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#25",
+   "sources": [
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimi K2 Thinking … 2025-11-06",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link /blog/kimi-k2-thinking"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K2/commit/00e8bcc",
+     "title": "MoonshotAI/Kimi-K2 commit 00e8bcc",
+     "quote": "00e8bcc feat: update k2 thinking (adds gh-pages k2-thinking.html; later thinking.html <title>Kimi K2 Thinking</title>)",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo commit (2025-11-06T19:02:06+08:00)"
+    }
+   ],
+   "note": "Row agrees.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2 Thinking (API)",
+   "family": "Kimi K2",
+   "apiIds": [
+    "kimi-k2-thinking",
+    "kimi-k2-thinking-turbo"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-11-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#25",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/9f20ec413/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ 9f20ec413",
+     "quote": "displayName: 'Kimi K2 Thinking' … id: 'kimi-k2-thinking' … releasedAt: '2025-11-06' … displayName: 'Kimi K2 Thinking Turbo' … id: 'kimi-k2-thinking-turbo' … releasedAt: '2025-11-06'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit 9f20ec413 (2025-11-23), read via git"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/commit/0804a75fd",
+     "title": "models.dev commit 0804a75fd",
+     "quote": "Add Kimi K2 thinking models to Moonshot AI and OpenRouter … release_date = \"2025-11-06\"",
+     "read": "git",
+     "kind": "secondary: models.dev commit (2025-11-06T21:26:23+05:00), third party, read via git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/c197b57/data/docs/Moonshot%20Kimi/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/introduction.md",
+     "title": "Moonshot docs 'introduction' (third-party crawl)",
+     "quote": "| `kimi-k2-thinking` | K2 长思考模型，支持 256k 上下文，支持多步工具调用与思考，擅长解决更复杂的问题 |",
+     "read": "git",
+     "kind": "copy of the maker's page platform.moonshot.cn/docs/introduction, crawled by a third party (LLM-Docs, added 2025-12-19; page footer 'Last updated on 2025年11月11日')"
+    }
+   ],
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2 Thinking (open weights)",
+   "family": "Kimi K2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-11-06",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#25",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2-thinking.toml",
+     "title": "models.dev models/moonshotai/kimi-k2-thinking.toml @ HEAD",
+     "quote": "release_date = \"2025-11-06\" … url = \"https://huggingface.co/moonshotai/Kimi-K2-Thinking\"",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-K2-Thinking",
+     "title": "Hugging Face moonshotai/Kimi-K2-Thinking",
+     "quote": "moonshotai/Kimi-K2-Thinking … Created: 4 Nov, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    },
+    {
+     "url": "https://github.com/vllm-project/recipes/commit/c12d229",
+     "title": "vLLM recipes commit c12d229",
+     "quote": "Kimi-K2-Thinking (#114)",
+     "read": "git",
+     "kind": "secondary: vLLM recipes commit (2025-11-06T23:15:15+08:00); shows the open weights were deployable by then, not a release statement"
+    }
+   ],
+   "note": "Weights are on HF (repo created 2025-11-04, before release); no maker statement of the publication day was read (HF commit history is not readable here). Same-day vLLM recipe supports 2025-11-06.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi Linear (Kimi-Linear-48B-A3B-Base / -Instruct)",
+   "family": "Kimi Linear",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-10-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-Linear/blob/16a0ae6/README.md",
+     "title": "MoonshotAI/Kimi-Linear README.md @ 16a0ae6",
+     "quote": "and release the [pre-trained](https://huggingface.co/moonshotai/Kimi-Linear-48B-A3B-Base) and [instruction-tuned](https://huggingface.co/moonshotai/Kimi-Linear-48B-A3B-Instruct) model checkpoints.",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 16a0ae6 (2025-10-30T02:56:09+08:00)"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-Linear-48B-A3B-Instruct",
+     "title": "Hugging Face moonshotai/Kimi-Linear-48B-A3B-Instruct",
+     "quote": "moonshotai/Kimi-Linear-48B-A3B-Instruct … Created: 30 Oct, 2025",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release); -Base also 30 Oct, 2025"
+    }
+   ],
+   "note": "Missing from the rows (named in the coverage gap note). Not in the 2026-09-12 blog index capture.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi Linear: An Expressive, Efficient Attention Architecture",
+   "family": "Kimi Linear",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-10-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-Linear/commit/b814b5d",
+     "title": "MoonshotAI/Kimi-Linear commit b814b5d",
+     "quote": "b814b5d Add tech report file",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo commit (2025-10-30T20:01:24+08:00)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2510.26692",
+     "title": "arXiv 2510.26692 (HF paper record)",
+     "quote": "\"title\":\"Kimi Linear: An Expressive, Efficient Attention Architecture\" … \"published_at\":\"2025-10-30T16:59:43.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    }
+   ],
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2.5",
+   "family": "Kimi K2.5",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-01-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#26",
+   "sources": [
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimi K2.5 … 2026-01-27",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link /blog/kimi-k2-5"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.5.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.5.toml @ HEAD",
+     "quote": "# - Release (2026-01-27): https://www.kimi.ai/blog/kimi-k2-5, https://techcrunch.com/2026/01/27/chinas-moonshot-releases-a-new-open-source-model-kimi-k2-5-and-a-coding-agent/",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/K2-Vendor-Verifier/blob/65b9ce2/README.md",
+     "title": "MoonshotAI/K2-Vendor-Verifier README.md @ 65b9ce2",
+     "quote": "### Note for Kimi K2.5 Model Testing",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 65b9ce2 (2026-01-27T13:43:18+08:00)"
+    }
+   ],
+   "note": "Row agrees.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2.5 (API)",
+   "family": "Kimi K2.5",
+   "apiIds": [
+    "kimi-k2.5"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-01-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#26",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/a15d962ae/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ a15d962ae",
+     "quote": "displayName: 'Kimi K2.5' … id: 'kimi-k2.5' … releasedAt: '2026-01-27'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit a15d962ae (2026-04-21), read via git"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/commit/563c43f00",
+     "title": "models.dev commit 563c43f00",
+     "quote": "add `moonshotai/kimi-k2.5` model",
+     "read": "git",
+     "kind": "secondary: models.dev commit (2026-01-27T13:46:30-05:00), third party, read via git"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K2.5/blob/48b53bf/README.md",
+     "title": "MoonshotAI/Kimi-K2.5 README.md @ 48b53bf",
+     "quote": "> You can access Kimi-K2.5's API on https://platform.moonshot.ai and we provide OpenAI/Anthropic-compatible API for you.",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 48b53bf (2026-01-30T22:37:01+08:00)"
+    }
+   ],
+   "note": "The maker's README (3 days later) confirms API access without a day; the day rests on two catalogs. models.dev's first provider file gave only the month (\"2026-01\"); its lab file gives 2026-01-27.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2.5 (open weights)",
+   "family": "Kimi K2.5",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-01-27",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#26",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.5.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.5.toml @ HEAD",
+     "quote": "# - Release (2026-01-27): https://www.kimi.ai/blog/kimi-k2-5, https://techcrunch.com/2026/01/27/chinas-moonshot-releases-a-new-open-source-model-kimi-k2-5-and-a-coding-agent/",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    },
+    {
+     "url": "https://github.com/vllm-project/recipes/commit/d61e390",
+     "title": "vLLM recipes commit d61e390",
+     "quote": "Add recipe for Kimi-K2.5 (#204)",
+     "read": "git",
+     "kind": "secondary: vLLM recipes commit (2026-01-26T21:02:59-08:00 = 2026-01-27 13:02 UTC+8); shows the open weights were deployable by then, not a release statement"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/K2-Vendor-Verifier/blob/65b9ce2/README.md",
+     "title": "MoonshotAI/K2-Vendor-Verifier README.md @ 65b9ce2",
+     "quote": "For third-party APIs deployed with vLLM/SGLang/KTransformers, please note that:",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 65b9ce2 (2026-01-27T13:43:18+08:00)"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K2.5/blob/48b53bf/README.md",
+     "title": "MoonshotAI/Kimi-K2.5 README.md @ 48b53bf",
+     "quote": "Both the code repository and the model weights are released under the [Modified MIT License](LICENSE).",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 48b53bf (2026-01-30T22:37:01+08:00)"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-K2.5",
+     "title": "Hugging Face moonshotai/Kimi-K2.5",
+     "quote": "moonshotai/Kimi-K2.5 … Created: 1 Jan, 2026",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    }
+   ],
+   "note": "Weights were public by 2026-01-30 (maker README) and deployable by third parties on 2026-01-27 (maker's verifier note, vLLM recipe); no maker sentence dating the upload was read. HF repo creation (2026-01-01) is private creation.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2.5: Visual Agentic Intelligence",
+   "family": "Kimi K2.5",
+   "field": "date",
+   "kind": "paper",
+   "value": "2026-01-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#26",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K2.5/blob/48b53bf/README.md",
+     "title": "MoonshotAI/Kimi-K2.5 README.md @ 48b53bf",
+     "quote": "<a href=\"tech_report.pdf\">Full Report</a>",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 48b53bf (2026-01-30T22:37:01+08:00 'Initial bundle'); the commit adds tech_report.pdf"
+    },
+    {
+     "url": "https://huggingface.co/papers/2602.02276",
+     "title": "arXiv 2602.02276 (HF paper record)",
+     "quote": "\"title\":\"Kimi K2.5: Visual Agentic Intelligence\" … \"published_at\":\"2026-02-02T16:17:38.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    }
+   ],
+   "note": "GitHub PDF 2026-01-30; arXiv v1 2026-02-02.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2.6",
+   "family": "Kimi K2.6",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-04-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#27",
+   "sources": [
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimi K2.6 … 2026-04-20",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link /blog/kimi-k2-6"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.6.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.6.toml @ HEAD",
+     "quote": "# - Release (2026-04-20): https://www.kimi.ai/blog/kimi-k2-6, https://huggingface.co/moonshotai/Kimi-K2.6",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    }
+   ],
+   "note": "Row agrees.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2.6 (API)",
+   "family": "Kimi K2.6",
+   "apiIds": [
+    "kimi-k2.6"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-04-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#27",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/a15d962ae/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ a15d962ae",
+     "quote": "displayName: 'Kimi K2.6' … id: 'kimi-k2.6' … releasedAt: '2026-04-20'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit a15d962ae (2026-04-21), read via git"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.6.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.6.toml @ HEAD",
+     "quote": "# - Release (2026-04-20): https://www.kimi.ai/blog/kimi-k2-6, https://huggingface.co/moonshotai/Kimi-K2.6",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/blob/fe0d4cd9f/providers/moonshotai/models/kimi-k2.6.toml",
+     "title": "models.dev providers/moonshotai/models/kimi-k2.6.toml @ fe0d4cd9f",
+     "quote": "release_date = \"2026-04-21\"",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git (first provider record, commit 2026-04-21T19:33+08:00)"
+    }
+   ],
+   "note": "Two catalogs give 2026-04-20; models.dev's first provider record said 2026-04-21 (its later lab file says 04-20). Availability status for kimi-k2-6 is 'unknown' in status.json; this attaches the id.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2.6 (open weights)",
+   "family": "Kimi K2.6",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-04-20",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#27",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.6.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.6.toml @ HEAD",
+     "quote": "# - Release (2026-04-20): https://www.kimi.ai/blog/kimi-k2-6, https://huggingface.co/moonshotai/Kimi-K2.6",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    },
+    {
+     "url": "https://github.com/vllm-project/recipes/commit/81d9cbf",
+     "title": "vLLM recipes commit 81d9cbf",
+     "quote": "kimi26 (#343)",
+     "read": "git",
+     "kind": "secondary: vLLM recipes commit (2026-04-20T23:32:48+08:00); shows the open weights were deployable by then, not a release statement"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-K2.6",
+     "title": "Hugging Face moonshotai/Kimi-K2.6",
+     "quote": "moonshotai/Kimi-K2.6 … Created: 14 Apr, 2026",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    }
+   ],
+   "note": "No maker statement of the upload day was read; HF creation (2026-04-14) is private creation.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2.7 Code (open weights)",
+   "family": "Kimi K2.7",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.7-code.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.7-code.toml @ HEAD",
+     "quote": "# - Release: https://huggingface.co/moonshotai/Kimi-K2.7-Code, https://platform.kimi.ai/docs/guide/kimi-k2-7-code-quickstart … release_date = \"2026-06-12\"",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    },
+    {
+     "url": "https://github.com/vllm-project/recipes/commit/f6d78c4",
+     "title": "vLLM recipes commit f6d78c4",
+     "quote": "Add moonshotai/Kimi-K2.7-Code recipe (#533)",
+     "read": "git",
+     "kind": "secondary: vLLM recipes commit (2026-06-12T21:20:10+08:00); shows the open weights were deployable by then, not a release statement"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-K2.7-Code",
+     "title": "Hugging Face moonshotai/Kimi-K2.7-Code",
+     "quote": "moonshotai/Kimi-K2.7-Code … Created: 11 Jun, 2026",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release)"
+    },
+    {
+     "url": "https://aiweekly.co/alerts/moonshot-ai-releases-kimi-k27-code-an-open-1t-moe-coder",
+     "quote": "Moonshot AI released Kimi K2.7 Code on June 12, 2026, as an open-weight coding model.",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    }
+   ],
+   "note": "Coding model built on K2.6 (HF card). Kimi's site lists it only at /resources/kimi-k2-7-code (no blog card) in the 2026-09-12 capture. One aggregator gives June 15 (search summary).",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2.7 Code (API)",
+   "family": "Kimi K2.7",
+   "apiIds": [
+    "kimi-k2.7-code"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/d09f0ea6a/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ d09f0ea6a",
+     "quote": "displayName: 'Kimi K2.7 Code' … id: 'kimi-k2.7-code' … releasedAt: '2026-06-12'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit d09f0ea6a (2026-10-28), read via git"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.7-code.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.7-code.toml @ HEAD",
+     "quote": "release_date = \"2026-06-12\"",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git (provider file added in commit bd6fc4b14, 2026-06-12)"
+    },
+    {
+     "url": "https://github.com/openclaw/openclaw/commit/8c7e5c6918",
+     "title": "OpenClaw commit 8c7e5c6918",
+     "quote": "feat(moonshot): add Kimi K2.7 Code support (#92554) … * test(moonshot): verify K2.7 across API regions",
+     "read": "git",
+     "kind": "secondary: OpenClaw commit (2026-06-12T17:37:28-07:00), third party, read via git"
+    }
+   ],
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2.7 Code HighSpeed (API)",
+   "family": "Kimi K2.7",
+   "apiIds": [
+    "kimi-k2.7-code-highspeed"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.7-code-highspeed.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.7-code-highspeed.toml @ HEAD",
+     "quote": "release_date = \"2026-06-12\"",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git (provider file added 2026-06-16, commit 837d9f414)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/d09f0ea6a/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ d09f0ea6a",
+     "quote": "displayName: 'Kimi K2.7 Code HighSpeed' … id: 'kimi-k2.7-code-highspeed' … releasedAt: '2026-06-15'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit d09f0ea6a (2026-10-28), read via git"
+    }
+   ],
+   "note": "Candidates: 2026-06-12 (models.dev lab) and 2026-06-15 (LobeChat). No maker source read.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K2.8 Preview (Kimi Code)",
+   "family": "Kimi K2.8",
+   "apiIds": [
+    "kimi-for-coding"
+   ],
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-09-11",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.8-preview.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.8-preview.toml @ HEAD",
+     "quote": "# - https://www.kimi.com/code/docs/en/kimi-code/whats-new.html#k2-8-preview-september-11-2026 … release_date = \"2026-09-11\"",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git (file added 2026-09-15, commit b7ac42d63)"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.8-preview.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.8-preview.toml @ HEAD",
+     "quote": "api.moonshot.ai 2026-10-19, where it is listed but undocumented.",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    },
+    {
+     "url": "https://letsdatascience.com/news/moonshot-deploys-kimi-k28-preview-to-coding-tools-0d15f07f",
+     "quote": "Moonshot AI's Kimi K2.8 Preview rolled out in Kimi Code on September 11, 2026 ... It keeps the existing kimi-for-coding ID",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    }
+   ],
+   "note": "A preview served inside Kimi Code (subscription coding product) under the kimi-for-coding id; not a documented Kimi API model and no weights (open_weights = false). Count as a preview, not a model release.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K3",
+   "family": "Kimi K3",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-07-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#28",
+   "sources": [
+    {
+     "url": "https://www.kimi.ai/blog/kimi-k3",
+     "title": "Kimi K3 (Kimi blog)",
+     "quote": "Today, we are introducing Kimi K3 — our most capable model.",
+     "read": "git",
+     "kind": "primary: maker's post as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-k3.html, retrieved 2026-09-12T09:22Z)"
+    },
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimi K3 … 2026-07-16",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link /blog/kimi-k3"
+    }
+   ],
+   "note": "Same day as the API (row #28); the ledger already carries this day from the registry.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K3 (API)",
+   "family": "Kimi K3",
+   "apiIds": [
+    "kimi-k3"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-07-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#28",
+   "sources": [
+    {
+     "url": "https://www.kimi.ai/blog/kimi-k3",
+     "title": "Kimi K3 (Kimi blog)",
+     "quote": "Kimi K3 is available today on Kimi.ai , Kimi Work , Kimi Code , and the Kimi API . … Visit the Kimi API Platform and select kimi-k3 .",
+     "read": "git",
+     "kind": "primary: maker's post as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-k3.html, retrieved 2026-09-12T09:22Z)"
+    },
+    {
+     "url": "https://www.kimi.ai/blog/",
+     "title": "Kimi Research & Tech Blog index",
+     "quote": "Kimi K3 … 2026-07-16",
+     "read": "git",
+     "kind": "primary: maker's blog index as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-release-index.html, retrieved 2026-09-12T09:25Z); card link /blog/kimi-k3"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K3/blob/521359a/README.md",
+     "title": "MoonshotAI/Kimi-K3 README.md @ 521359a",
+     "quote": "> You can access Kimi K3's API on https://platform.kimi.ai by selecting `kimi-k3`",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 521359a (2026-07-27T23:04:15+08:00)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/d09f0ea6a/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ d09f0ea6a",
+     "quote": "displayName: 'Kimi K3' … id: 'kimi-k3' … releasedAt: '2026-07-16'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit d09f0ea6a (2026-10-28), read via git"
+    }
+   ],
+   "note": "Row agrees. Low/high reasoning-effort modes came later (README of 2026-07-27 lists low/high/max); not a separate release.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K3 (open weights)",
+   "family": "Kimi K3",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-07-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-deepseek-moonshot#29",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K3/blob/521359a/README.md",
+     "title": "MoonshotAI/Kimi-K3 README.md @ 521359a",
+     "quote": "- **Open Frontier Weights**: We release the full Kimi K3 model weights under the Kimi K3 License, making frontier intelligence openly available for research, deployment, and further innovation.",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 521359a (2026-07-27T23:04:15+08:00 'initial commit')"
+    },
+    {
+     "url": "https://www.kimi.ai/blog/kimi-k3",
+     "title": "Kimi K3 (Kimi blog)",
+     "quote": "The full model weights will be released by July 27, 2026.",
+     "read": "git",
+     "kind": "primary: maker's post as captured in the UniBench repo (data/frontier/raw/2026-09-12/kimi-k3.html, retrieved 2026-09-12T09:22Z)"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai/Kimi-K3",
+     "title": "Hugging Face moonshotai/Kimi-K3",
+     "quote": "moonshotai/Kimi-K3 … Created: 13 Jun, 2026",
+     "read": "connector",
+     "kind": "maker's Hugging Face model repo via the connector (creation date; a repo can be created privately before release); repo exists with 96 safetensors shards"
+    },
+    {
+     "url": "https://huggingface.co/papers/2607.24653",
+     "title": "arXiv 2607.24653 (HF paper record)",
+     "quote": "\"title\":\"Kimi K3: Open Frontier Intelligence\" … \"published_at\":\"2026-07-27T00:00:00.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    },
+    {
+     "url": "https://github.com/vllm-project/recipes/commit/ae7c7b1",
+     "title": "vLLM recipes commit ae7c7b1",
+     "quote": "K3 recipes (#684)",
+     "read": "git",
+     "kind": "secondary: vLLM recipes commit (2026-07-28T00:00:44+08:00); shows the open weights were deployable by then, not a release statement"
+    },
+    {
+     "url": "https://rits.shanghai.nyu.edu/ai/kimi-k3-open-weights-ship-2-8t-parameters-1-4-tb-to-run/",
+     "quote": "Moonshot AI released the full Kimi K3 weights on July 27, 2026 ... One says they landed a day early, at roughly 7:30 PM EDT on July 26",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    }
+   ],
+   "note": "Correction: from a promised 'by' date (unverified) to an observed release. The maker's GitHub repo (with the tech report) and the arXiv record are dated 2026-07-27; one report's 2026-07-26 19:30 EDT is 2026-07-27 07:30 UTC+8, so all records agree in the maker's time zone. HF repo creation (2026-06-13) is private creation.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K3: Open Frontier Intelligence (technical report)",
+   "family": "Kimi K3",
+   "field": "date",
+   "kind": "paper",
+   "value": "2026-07-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#29",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K3/blob/521359a/README.md",
+     "title": "MoonshotAI/Kimi-K3 README.md @ 521359a",
+     "quote": "<a href=\"k3_tech_report.pdf\">Full Report</a>",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo, commit 521359a (2026-07-27T23:04:15+08:00); the initial commit adds k3_tech_report.pdf"
+    },
+    {
+     "url": "https://huggingface.co/papers/2607.24653",
+     "title": "arXiv 2607.24653 (HF paper record)",
+     "quote": "\"title\":\"Kimi K3: Open Frontier Intelligence\" … \"published_at\":\"2026-07-27T00:00:00.000Z\"",
+     "read": "connector",
+     "kind": "paper record via the Hugging Face connector (arXiv v1 time)"
+    }
+   ],
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K3.1 Pro",
+   "family": "Kimi K3.1",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-10-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k3.1-pro.toml",
+     "title": "models.dev models/moonshotai/kimi-k3.1-pro.toml @ HEAD",
+     "quote": "# - Release and availability (2026-10-23): https://www.kimi.com/en/blog/kimi-k3-1-pro",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git (file added 2026-10-24, commit e27c25ec9)"
+    },
+    {
+     "url": "https://github.com/openclaw/openclaw/commit/e1859fdbdd",
+     "title": "OpenClaw commit e1859fdbdd",
+     "quote": "Fixes: Kimi K3.1 Pro (released 2026-10-23) falls back to generic thinking controls once the hosted catalog lists it, because K3 behavior is keyed on exact model IDs.",
+     "read": "git",
+     "kind": "secondary: OpenClaw commit (2026-10-23T17:13:59-04:00), third party, read via git"
+    },
+    {
+     "url": "https://letsdatascience.com/news/moonshot-releases-kimi-k31-pro-api-open-weights-due-nov-4-786e160c",
+     "quote": "Moonshot released Kimi K3.1 Pro through its API on October 23, 2026, and the full weights are still pending.",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    }
+   ],
+   "note": "New 2026 model, after the coverage cut-off of the existing batch (2026-09-12). Confirmed by two independent secondary records read via git; the maker's post (kimi.com/en/blog/kimi-k3-1-pro) could not be opened here.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K3.1 Pro (API)",
+   "family": "Kimi K3.1",
+   "apiIds": [
+    "kimi-k3.1-pro"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-10-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k3.1-pro.toml",
+     "title": "models.dev models/moonshotai/kimi-k3.1-pro.toml @ HEAD",
+     "quote": "# - Release and availability (2026-10-23): https://www.kimi.com/en/blog/kimi-k3-1-pro",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    },
+    {
+     "url": "https://github.com/openclaw/openclaw/commit/e1859fdbdd",
+     "title": "OpenClaw commit e1859fdbdd",
+     "quote": "Fixes: Kimi K3.1 Pro (released 2026-10-23) falls back to generic thinking controls once the hosted catalog lists it, because K3 behavior is keyed on exact model IDs.",
+     "read": "git",
+     "kind": "secondary: OpenClaw commit (2026-10-23T17:13:59-04:00), third party, read via git"
+    },
+    {
+     "url": "https://letsdatascience.com/news/moonshot-releases-kimi-k31-pro-api-open-weights-due-nov-4-786e160c",
+     "quote": "\"Kimi K3.1 Pro and K3.1 Pro Highspeed are available today on Kimi.com, Kimi Work, Kimi Code, and the Kimi API.\"",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    }
+   ],
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K3.1 Pro Highspeed (API)",
+   "family": "Kimi K3.1",
+   "apiIds": [
+    "kimi-k3.1-pro-highspeed"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-10-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/providers/moonshotai/models/kimi-k3.1-pro-highspeed.toml",
+     "title": "models.dev providers/moonshotai/models/kimi-k3.1-pro-highspeed.toml @ HEAD",
+     "quote": "name = \"Kimi K3.1 Pro Highspeed\" … # Highspeed serves the same model intelligence at 2-3x the output speed.",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git (added 2026-10-24 02:00 UTC+8 with the Pro id)"
+    },
+    {
+     "url": "https://letsdatascience.com/news/moonshot-releases-kimi-k31-pro-api-open-weights-due-nov-4-786e160c",
+     "quote": "\"Kimi K3.1 Pro and K3.1 Pro Highspeed are available today on Kimi.com, Kimi Work, Kimi Code, and the Kimi API.\"",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    }
+   ],
+   "note": "The day for the highspeed id rests on the launch sentence seen only in a search summary plus a same-night catalog entry.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi K3.1 Pro (open weights)",
+   "family": "Kimi K3.1",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k3.1-pro.toml",
+     "title": "models.dev models/moonshotai/kimi-k3.1-pro.toml @ HEAD",
+     "quote": "# - Announced as an open-weight model; full weights are scheduled for 2026-11-04. Keep open_weights=false until the weights and a real link are available.",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    },
+    {
+     "url": "https://huggingface.co/moonshotai",
+     "title": "Hugging Face org moonshotai (connector listing)",
+     "quote": "Found 19 repositories across models matching author \"moonshotai\" … moonshotai/Kimi-K3 … Created: 13 Jun, 2026",
+     "read": "connector",
+     "kind": "maker's HF org listing on 2026-10-28; newest repo is Kimi-K3, no K3.1 repo"
+    }
+   ],
+   "note": "Weights promised by 2026-11-04 (after today). Do not plot until a moonshotai K3.1 repo exists; a connector search for 'Kimi-K3.1' found only a third-party repo.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi (Kimi Chat assistant launch)",
+   "family": "Kimi assistant",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2023-10",
+   "precision": "month",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Moonshot_AI",
+     "quote": "Moonshot AI launched its smart chatbot, \"Kimi Chat\", in October 2023 ... able to process as many as 200,000 Chinese characters in a context window",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    },
+    {
+     "url": "https://news.aibase.com/news/1918",
+     "quote": "Moonshot AI Launches Kimi Chat, Supporting Input of 200,000 Chinese Characters",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    }
+   ],
+   "note": "Consumer chatbot launch (named in the coverage gap note), not an API model release; the often-cited day 2023-10-09 was not confirmed. Search summaries only.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "moonshot-v1 API (8k/32k/128k)",
+   "family": "Moonshot v1",
+   "apiIds": [
+    "moonshot-v1-8k",
+    "moonshot-v1-32k",
+    "moonshot-v1-128k"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/commit/a6de2028a",
+     "title": "LobeChat commit a6de2028a",
+     "quote": "✨ feat: support Moonshot AI Provider (#1232)",
+     "read": "git",
+     "kind": "secondary: LobeChat commit (2024-02-06T16:03:38+08:00), third party, read via git"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/MoonshotAI-Cookbook",
+     "title": "MoonshotAI/MoonshotAI-Cookbook",
+     "quote": "Example code and guides for accomplishing common tasks with the [MoonshotAI API](https://platform.moonshot.cn/docs/api-reference).",
+     "read": "git",
+     "kind": "primary: maker's cookbook; its single squashed commit keeps author date 2023-11-10T14:40:38+08:00 (committed 2025-07-31), so only the first commit's date survives"
+    }
+   ],
+   "note": "No launch day found (three searches). Lower bounds only: the maker's API cookbook was started 2023-11-10 (squashed history) and a third-party client shipped the three ids on 2024-02-06. Do not place.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "moonshot-v1 vision preview (API)",
+   "family": "Moonshot v1",
+   "apiIds": [
+    "moonshot-v1-8k-vision-preview",
+    "moonshot-v1-32k-vision-preview",
+    "moonshot-v1-128k-vision-preview"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-01-14",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/9f20ec413/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ 9f20ec413",
+     "quote": "displayName: 'Moonshot V1 8K Vision Preview' … id: 'moonshot-v1-8k-vision-preview' … releasedAt: '2025-01-14'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit 9f20ec413 (2025-11-23), read via git"
+    },
+    {
+     "url": "https://tech.ifeng.com/c/8gA44NYYfDo",
+     "quote": "月之暗面于2025年1月15日发布了多模态图片理解模型 moonshot-v1-vision-preview",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/c197b57/data/docs/Moonshot%20Kimi/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/introduction.md",
+     "title": "Moonshot docs 'introduction' (third-party crawl)",
+     "quote": "| `moonshot-v1-8k-vision-preview` | Vision 视觉模型，理解图片内容并输出文本，上下文长度 8k |",
+     "read": "git",
+     "kind": "copy of the maker's page platform.moonshot.cn/docs/introduction, crawled by a third party (LLM-Docs, added 2025-12-19; page footer 'Last updated on 2025年11月11日')"
+    }
+   ],
+   "note": "Candidates: 2025-01-14 (LobeChat, read) and 2025-01-15 (news, search summary). No maker source read.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi Latest (API)",
+   "family": "Kimi Latest",
+   "apiIds": [
+    "kimi-latest"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-02-17",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/9f20ec413/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ 9f20ec413",
+     "quote": "displayName: 'Kimi Latest' … id: 'kimi-latest' … releasedAt: '2025-02-17'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit 9f20ec413 (2025-11-23), read via git"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/commit/4fb98da08",
+     "title": "LobeChat commit 4fb98da08",
+     "quote": "💄 style: add `kimi-latest` for Moonshot (#6295)",
+     "read": "git",
+     "kind": "secondary: LobeChat commit (2025-02-18T23:06:51+08:00), third party, read via git"
+    },
+    {
+     "url": "https://www.pingwest.com/w/302415",
+     "quote": "品玩2月18日讯,据界面新闻报道,月之暗面宣布推出一款新模型Kimi Latest",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/c197b57/data/docs/Moonshot%20Kimi/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/introduction.md",
+     "title": "Moonshot docs 'introduction' (third-party crawl)",
+     "quote": "| `kimi-latest` | 支持 128k 上下文的视觉模型，具备图片理解能力。使用 Kimi 智能助手最新版本，可能包含尚未稳定的特性 |",
+     "read": "git",
+     "kind": "copy of the maker's page platform.moonshot.cn/docs/introduction, crawled by a third party (LLM-Docs, added 2025-12-19; page footer 'Last updated on 2025年11月11日')"
+    }
+   ],
+   "note": "Alias tracking the Kimi app model. One catalog says 2025-02-17; a news item dated 2025-02-18 reports the announcement (search summary).",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi Thinking Preview (API)",
+   "family": "Kimi Thinking",
+   "apiIds": [
+    "kimi-thinking-preview"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-05-06",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/9f20ec413/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ 9f20ec413",
+     "quote": "displayName: 'Kimi Thinking Preview' … id: 'kimi-thinking-preview' … releasedAt: '2025-05-06'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit 9f20ec413 (2025-11-23), read via git"
+    }
+   ],
+   "note": "One catalog only; the catalog added the id on 2025-06-16 (commit 93d677c92).",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "kimi-thinking-preview",
+   "family": "Kimi Thinking",
+   "apiIds": [
+    "kimi-thinking-preview"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2025-11-11",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/c197b57/data/docs/Moonshot%20Kimi/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87/introduction.md",
+     "title": "Moonshot docs 'introduction' (third-party crawl)",
+     "quote": "> `kimi-thinking-preview` 已于 **2025 年 11 月 11 日下线**，不再维护和支持。",
+     "read": "git",
+     "kind": "copy of the maker's page platform.moonshot.cn/docs/introduction, crawled by a third party (LLM-Docs, added 2025-12-19; page footer 'Last updated on 2025年11月11日')"
+    }
+   ],
+   "note": "The maker's page as copied by one third-party crawler ('went offline on 2025-11-11, no longer maintained or supported'; it recommends the K2 thinking model). platform.moonshot.cn is blocked here; promote to confirmed when the live page or a second copy is read. Not in status.json.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "kimi-k2 series (0711/0905/turbo previews, thinking, thinking-turbo)",
+   "family": "Kimi K2",
+   "apiIds": [
+    "kimi-k2-0711-preview",
+    "kimi-k2-0905-preview",
+    "kimi-k2-turbo-preview",
+    "kimi-k2-thinking",
+    "kimi-k2-thinking-turbo"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-05-25",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/commit/c7c07f478",
+     "title": "models.dev commit c7c07f478",
+     "quote": "the kimi-k2 series (0711/0905/turbo previews, thinking, thinking-turbo) was discontinued 2026-05-25, and kimi-k2.5 was discontinued 2026-08-31. … Source: https://platform.kimi.ai/docs/models",
+     "read": "git",
+     "kind": "secondary: models.dev commit (2026-09-07T00:42:50+08:00), third party, read via git"
+    },
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/47c4def54/site/docs/providers/moonshot.md",
+     "title": "promptfoo docs providers/moonshot.md @ 47c4def54",
+     "quote": "The older `kimi-k2-0711-preview`, `kimi-k2-0905-preview`, `kimi-k2-turbo-preview`, `kimi-k2-thinking`, `kimi-k2-thinking-turbo`, and `kimi-latest` ids were discontinued in 2026 — use `kimi-k2.6` instead.",
+     "read": "git",
+     "kind": "secondary: promptfoo provider docs (third party) at commit 47c4def54 (2026-06-17), read via git"
+    },
+    {
+     "url": "https://m.c114.com.cn/w5339-1311088.html",
+     "quote": "kimi-k2 系列模型将在 2026 年 5 月 25 日下线",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    },
+    {
+     "url": "https://www.rapidevelopers.com/md/ai-api-limits-performance-matrix/kimi-k2",
+     "quote": "the official Kimi team of Moonshot AI announced on May 25th that the API for the Kimi K2 series model will be discontinued and no longer supported",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    }
+   ],
+   "note": "One read source gives the day (models.dev, citing the maker's models page); promptfoo confirms only the year. Summaries differ on whether 05-25 is the offline day or the notice day. LobeChat dropped these ids on 2026-06-09. Not in status.json (no first-party rows for these ids).",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "kimi-k2.5",
+   "family": "Kimi K2.5",
+   "apiIds": [
+    "kimi-k2.5"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-08-31",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/sst/models.dev/commit/c7c07f478",
+     "title": "models.dev commit c7c07f478",
+     "quote": "the kimi-k2 series (0711/0905/turbo previews, thinking, thinking-turbo) was discontinued 2026-05-25, and kimi-k2.5 was discontinued 2026-08-31.",
+     "read": "git",
+     "kind": "secondary: models.dev commit (2026-09-07T00:42:50+08:00), third party, read via git"
+    },
+    {
+     "url": "https://github.com/sst/models.dev/blob/HEAD/models/moonshotai/kimi-k2.5.toml",
+     "title": "models.dev models/moonshotai/kimi-k2.5.toml @ HEAD",
+     "quote": "# - Retired on the Kimi API 2026-08-31: https://platform.kimi.ai/docs/models",
+     "read": "git",
+     "kind": "secondary: models.dev open model catalog (third party), read via git"
+    },
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/a1168b62e/site/docs/providers/moonshot.md",
+     "title": "promptfoo docs providers/moonshot.md @ a1168b62e",
+     "quote": "The `moonshot-v1` series and `kimi-k2.5` are closed to newly registered users and sunset platform-wide on August 31, 2026.",
+     "read": "git",
+     "kind": "secondary: promptfoo provider docs (third party) at commit a1168b62e (2026-07-17), read via git"
+    },
+    {
+     "url": "https://www.ithome.com/0/955/092.htm",
+     "quote": "kimi-k2.5模型的API下个月就要退出历史舞台了,将于2026年8月31日下线",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    },
+    {
+     "url": "https://docs.cloudbase.net/en/ai/announcement/kimi-k2.5-offline",
+     "quote": "the Kimi-K2.5 model (model parameter: kimi-k2.5) on CloudBase AI will be officially taken offline starting from August 31, 2026, 00:00 (Beijing Time).",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)",
+     "title": "Tencent CloudBase notice (third-party platform; via search)"
+    }
+   ],
+   "note": "Two independent third-party records read via git (models.dev, promptfoo), both citing the maker's models page; the maker page itself is blocked here. Also closed to newly registered users before the sunset (promptfoo; a search summary ties this to the K3 launch). Separate platforms: Tinker retired Kimi-K2.5 on 2026-07-12 (rows below); Tencent CloudBase took its copy offline 2026-08-31 00:00 UTC+8. This is the Kimi API retirement, a 'Last supported' candidate for a first-party availability row (none exists yet).",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "moonshot-v1 series (incl. vision previews)",
+   "family": "Moonshot v1",
+   "apiIds": [
+    "moonshot-v1-8k",
+    "moonshot-v1-32k",
+    "moonshot-v1-128k",
+    "moonshot-v1-8k-vision-preview",
+    "moonshot-v1-32k-vision-preview",
+    "moonshot-v1-128k-vision-preview"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-08-31",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/a1168b62e/site/docs/providers/moonshot.md",
+     "title": "promptfoo docs providers/moonshot.md @ a1168b62e",
+     "quote": "The `moonshot-v1` series and `kimi-k2.5` are closed to newly registered users and sunset platform-wide on August 31, 2026.",
+     "read": "git",
+     "kind": "secondary: promptfoo provider docs (third party) at commit a1168b62e (2026-07-17), read via git"
+    },
+    {
+     "url": "https://www.ithome.com/0/955/092.htm",
+     "quote": "kimi-k2.5 and the older moonshot-v1 models go offline on August 31, 2026",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    }
+   ],
+   "note": "One read source (written before the date, as a scheduled sunset) plus search summaries. LobeChat dropped the six ids on 2026-09-05 (consistent, not a date statement). moonshot-v1-auto is not covered (separate claim).",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "kimi-latest",
+   "family": "Kimi Latest",
+   "apiIds": [
+    "kimi-latest"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026",
+   "precision": "year",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/47c4def54/site/docs/providers/moonshot.md",
+     "title": "promptfoo docs providers/moonshot.md @ 47c4def54",
+     "quote": "The older `kimi-k2-0711-preview`, `kimi-k2-0905-preview`, `kimi-k2-turbo-preview`, `kimi-k2-thinking`, `kimi-k2-thinking-turbo`, and `kimi-latest` ids were discontinued in 2026 — use `kimi-k2.6` instead.",
+     "read": "git",
+     "kind": "secondary: promptfoo provider docs (third party) at commit 47c4def54 (2026-06-17), read via git"
+    },
+    {
+     "url": "https://futureagi.com/llm-cost-calculator/moonshot/kimi-latest-32k",
+     "quote": "Moonshot AI has scheduled Kimi latest 32k for deprecation on Jan 28, 2026",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    }
+   ],
+   "note": "Only the year is stated (before 2026-06-17). A third-party page names 2026-01-28 for 'kimi-latest-32k' (search summary). LobeChat dropped kimi-latest and moonshot-v1-auto on 2026-03-12. Exact day not found.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "moonshot-v1-auto",
+   "family": "Moonshot v1",
+   "apiIds": [
+    "moonshot-v1-auto"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/a1168b62e/site/docs/providers/moonshot.md",
+     "title": "promptfoo docs providers/moonshot.md @ a1168b62e",
+     "quote": "existing accounts may also see the auto-router `moonshot-v1-auto` in the list-models API.",
+     "read": "git",
+     "kind": "secondary: promptfoo provider docs (third party) at commit a1168b62e (2026-07-17), read via git"
+    }
+   ],
+   "note": "None found. No release day found either.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "kimi-k2.6",
+   "family": "Kimi K2.6",
+   "apiIds": [
+    "kimi-k2.6"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/d09f0ea6a/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ d09f0ea6a",
+     "quote": "displayName: 'Kimi K2.6' … id: 'kimi-k2.6' … releasedAt: '2026-04-20'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit d09f0ea6a (2026-10-28), read via git"
+    },
+    {
+     "url": "https://qcode.cc/en/kimi-k2-6-guide",
+     "quote": "there is no officially announced retirement timeline for K2.6 ... K2.6 and K3 are on sale in parallel",
+     "read": "search-summary",
+     "kind": "search result summary only (page not opened)"
+    }
+   ],
+   "note": "None found (status.json key moonshot-ai:kimi-k2-6 stays 'unknown'). An earlier search rendering (shutdowns-b) said K2-series models would close to new users from 2026-10-31 and retire by end of December 2026; two searches today did not reproduce it.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "kimi-k3",
+   "family": "Kimi K3",
+   "apiIds": [
+    "kimi-k3"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/d09f0ea6a/packages/model-bank/src/aiModels/moonshot.ts",
+     "title": "LobeChat model bank moonshot.ts @ d09f0ea6a",
+     "quote": "displayName: 'Kimi K3' … id: 'kimi-k3' … releasedAt: '2026-07-16'",
+     "read": "git",
+     "kind": "secondary: LobeChat model catalog (third party) at commit d09f0ea6a (2026-10-28), read via git"
+    }
+   ],
+   "note": "None found; still listed by catalogs on 2026-10-27/28 (status.json key moonshot-ai:kimi-k3). Same for kimi-k2.7-code(-highspeed) and kimi-k3.1-pro(-highspeed).",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "kimi-k1.5-preview",
+   "family": "Kimi K1.5",
+   "apiIds": [
+    "kimi-k1.5-preview"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-k1.5/commit/613e53d",
+     "title": "MoonshotAI/Kimi-k1.5 commit 613e53d",
+     "quote": "613e53d Update README.md (removes the 'Test Model by API' section)",
+     "read": "git",
+     "kind": "primary: maker's GitHub repo commit (2025-02-02T05:25:01Z)"
+    }
+   ],
+   "note": "The test-access section disappeared from the README on 2025-02-02; that is not a shutdown notice. None found.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-K2.5 on Tinker",
+   "family": "Kimi K2.5",
+   "apiIds": [
+    "Kimi-K2.5"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-07-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#lifecycle-4",
+   "sources": [
+    {
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "title": "Tinker docs Models (Retired Models)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. … July 12, 2026 Kimi: Kimi-K2.5",
+     "read": "git",
+     "kind": "primary for Tinker (Thinking Machines Lab's platform): UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html (retrieved 2026-09-12T09:44Z)"
+    }
+   ],
+   "note": "Thinking Machines Lab's Tinker platform, not Moonshot's API; the capture is TML's own page. Duplicates releases-nvidia-tencent-xiaomi-tml#lifecycle-0.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-K2.5 on Tinker",
+   "family": "Kimi K2.5",
+   "apiIds": [
+    "Kimi-K2.5"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-07-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-0",
+   "sources": [
+    {
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "title": "Tinker docs Models (Retired Models)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. … July 12, 2026 Kimi: Kimi-K2.5",
+     "read": "git",
+     "kind": "primary for Tinker (Thinking Machines Lab's platform): UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html (retrieved 2026-09-12T09:44Z)"
+    }
+   ],
+   "note": "Tinker platform (TML). Matches status.json tinker:kimi-k2.5.",
+   "provider": "Moonshot AI"
+  },
+  {
+   "subject": "Kimi-K2-Thinking on Tinker",
+   "family": "Kimi K2",
+   "apiIds": [
+    "Kimi-K2-Thinking"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-19",
+   "sources": [
+    {
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "title": "Tinker docs Models (Retired Models)",
+     "quote": "June 12, 2026 … DeepSeek: DeepSeek-V3.1-Base Kimi: Kimi-K2-Thinking",
+     "read": "git",
+     "kind": "primary for Tinker (Thinking Machines Lab's platform): UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html (retrieved 2026-09-12T09:44Z)"
+    }
+   ],
+   "note": "Tinker platform (TML), not Moonshot's API. Matches status.json tinker:kimi-k2-thinking.",
+   "provider": "Moonshot AI"
+  }
+ ],
+ "open": [
+  "Network: Moonshot's own hosts are blocked here: platform.kimi.ai (WebFetch ENOTFOUND, curl CONNECT 403), platform.moonshot.ai, platform.moonshot.cn, www.kimi.ai, www.kimi.com, moonshotai.github.io (curl 403); huggingface.co web/API and letsdatascience.com also fail. Per the tool guidance no further hosts were tried. Allowing platform.kimi.ai (docs/models, deprecation notices) and www.kimi.com/blog would let a verifier read the maker's lifecycle dates and the K2.7 Code, K2.8 Preview and K3.1 Pro posts directly.",
+  "moonshot-v1 API first availability (2023) not found; only lower bounds (maker cookbook first commit 2023-11-10 in a squashed history; a third-party client shipped the ids 2024-02-06). The Kimi chat launch day (often given as 2023-10-09) is unconfirmed; search summaries give October 2023.",
+  "Lifecycle days that rest on one read source: kimi-k2 series 2026-05-25 (summaries disagree on notice day vs offline day), moonshot-v1 series 2026-08-31, kimi-thinking-preview 2025-11-11 (one third-party copy of the maker page). kimi-latest: only 'discontinued in 2026'. moonshot-v1-auto: none found.",
+  "Unreproduced lead from the earlier shutdowns-b research: 'starting October 31, 2026, K2 series models will no longer be available to newly registered users ... retire all K2 series models by the end of December 2026' (platform.kimi.ai/docs/models, search rendering). If real it covers kimi-k2.6 and kimi-k2.7-code; two searches today did not find it.",
+  "Open-weights days for Kimi K2 Thinking, K2.5, K2.6 and K2.7 Code are single-source: the connector exposes only HF repo creation dates (created privately days or weeks earlier) and HF commit history is unreadable; same-day vLLM recipes and catalogs corroborate.",
+  "Kimi K3.1 Pro weights are promised by 2026-11-04; re-check the moonshotai HF org after that date. Kimi K2.8 Preview is a Kimi Code preview under the kimi-for-coding id; whether it is a Kimi API model is unclear (listed but undocumented on api.moonshot.ai per models.dev).",
+  "kimi-k2-turbo-preview first day: 2025-08-01 per search summaries only; catalogs say 2025-07-14 or 2025-09-05. kimi-latest launch 2025-02-17 (catalog) vs a 2025-02-18 news report. moonshot-v1 vision preview 2025-01-14 vs 2025-01-15.",
+  "Not added (names from general knowledge, no dated source found in one search): app-only reasoning models k0-math (2024-11) and the k1 visual thinking model (2024-12). Kimi-Researcher (2025-06-20), MoBA, Mooncake, Agent Swarm, Kimi Vendor Verifier, WorldVQA and PerceptionBench are not models (the last two belong to the benchmark batch).",
+  "Attribution: Kimina-Prover Preview and Kimina-Prover-72B are 'Numina & Kimi Team' releases with weights under project-numina on HF; decide whether they count as Moonshot AI releases.",
+  "Time zone: dates are the maker's local day (UTC+8). The UTC day is earlier for Moonlight (02-22), Kimi-VL (04-09 repo), Kimi-Dev (06-16), the K2 report (07-21) and K3 weights (one report: 07-26 19:30 EDT). The ledger should keep one convention.",
+  "Coverage end: the maker's blog index capture is from 2026-09-12; later Moonshot items (K2.8 Preview, K3.1 Pro) were seen only through third-party catalogs and search summaries. Nothing after 2026-10-28 is covered. WebSearch: 19 calls used, all answered."
+ ],
+ "summary": "Moonshot AI releases since 2023-01-01, re-surveyed 2026-10-28 from: (1) git clones of 17 MoonshotAI GitHub repos (READMEs and news lines, commit dates, the Kimi-K2 gh-pages blog); (2) the Hugging Face connector (all 19 moonshotai model repos with creation dates; 10 paper records with arXiv v1 times); (3) UniBench's own captures of the maker's blog index and K3 post and of Tinker's models page (2026-09-12); (4) dated third-party records read via git (models.dev, LobeChat model bank, promptfoo docs, OpenClaw commits, vLLM recipes, and one crawl of Moonshot's docs from late 2025); (5) 19 WebSearch calls, used only for leads. Moonshot's own sites are blocked here. All 13 release rows were checked: 10 confirmed as is; Kimi-Audio corrected to 2025-04-25 (the maker's README; the index card says 04-26); Kimi-Dev's 06-16 vs 06-17 dispute is a time-zone artifact and is confirmed as 2025-06-17 (UTC+8); Kimi K3 open weights corrected from a promised date to an observed release on 2026-07-27 (GitHub repo and tech report; arXiv 2607.24653). Added: API ids with days for K2 (kimi-k2-0711-preview), K2-0905, K2 Thinking (+turbo), K2.5, K2.6, K2.7 Code, K3 and K3.1 Pro; the application-gated kimi-k1.5-preview (2025-01-20); 8 papers (the 2 existing paper rows are confirmed); and models missing from the rows: Kimi-VL-A3B-Thinking-2506, Kimi-Audio-7B base, Kimina-Prover-72B (Numina & Kimi), Kimi Linear (2025-10-30), Kimi K2.7 Code (2026-06-12), Kimi K2.8 Preview (Kimi Code, 2026-09-11) and Kimi K3.1 Pro (2026-10-23; weights promised by 2026-11-04, none found yet). The older API ids (moonshot-v1 vision preview, kimi-latest, kimi-thinking-preview, kimi-k2-turbo-preview) rest on single catalogs or disagree. Lifecycle: kimi-k2.5 retired on the Kimi API 2026-08-31 (confirmed by two independent records); the kimi-k2 series 2026-05-25, the moonshot-v1 series 2026-08-31 and kimi-thinking-preview 2025-11-11 are single-source; kimi-latest only 'in 2026'. None found for moonshot-v1-auto, kimi-k2.6, kimi-k2.7-code, kimi-k3 or kimi-k3.1-pro. The three Tinker rows are confirmed from the capture (TML's platform). No day was found for the moonshot-v1 API launch or the Kimi chat launch (October 2023)."
+}

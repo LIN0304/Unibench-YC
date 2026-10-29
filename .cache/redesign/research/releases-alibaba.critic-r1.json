@@ -1,0 +1,355 @@
+{
+  "topic": "releases-alibaba completeness critic, round 1",
+  "checkedOn": "2026-10-28",
+  "inputs": [
+    ".cache/redesign/research/releases-alibaba.verified.json (180 claims)",
+    "data/history/releases.json (42 Alibaba rows)",
+    "data/releases/ledger.json (49 Alibaba entries)",
+    "data/history/coverage.json (Alibaba gap notes)",
+    "data/frontier/raw/2026-09-20/qwen-model-changelog.html and data/frontier/raw/2026-09-12/qwen-release-index.html (repo-retained captures of the maker changelog)"
+  ],
+  "method": "Independent routes only. Hugging Face connector: newest-first listings of the Qwen (300 repos), Wan-AI, Tongyi-MAI, Alibaba-NLP, FunAudioLLM, ATH-MaaS (formerly AIDC-AI), Tongyi-Zhiwen, DAMO-NLP-SG, mPLUG, ali-vilab and thenlper orgs, plus hf_fs stat of paper records. GitHub: repository search of the QwenLM, Wan-Video, Tongyi-MAI and ATH-MaaS orgs; blobless clones of the maker repos named below, read with git show / git log -S for the commit that first added each dated line. qwen-code commit messages and diffs for model ids. The two maker changelog captures retained in the repo, re-extracted to text and diffed against the claims. 16 WebSearch calls for leads only. One WebFetch attempt (www.theasianbanker.com) failed with ENOTFOUND, so no other site was fetched. Read labels: git = read in a cloned maker repo; connector = Hugging Face MCP; repo-capture = maker page retained in this repo; search-summary = search result text only (never enough to confirm). Hugging Face createdAt is repository creation, used only as corroboration.",
+  "items": [
+    {
+      "subject": "HappyHorse video models: HappyHorse 1.0 (t2v/i2v/r2v), HappyHorse 1.1 (happyhorse-1.1-t2v, -i2v, -r2v), happyhorse-1.0-video-edit, dated build happyhorse-1.0-20260624",
+      "priority": 1,
+      "events": [
+        {"kind": "api-availability", "ids": ["happyhorse-1.1-t2v", "happyhorse-1.1-i2v", "happyhorse-1.1-r2v", "happyhorse-1.0-video-edit"], "value": "2026-06-22", "precision": "day", "statusAsFound": "maker page read (listing day); maker attribution rests on search summaries"},
+        {"kind": "announcement or api-availability", "ids": ["HappyHorse 1.0"], "value": "2026-04-10 / 2026-04-27 / 2026-04-30", "precision": "day", "statusAsFound": "search-summary only; candidates disagree"}
+      ],
+      "sources": [
+        {"url": "data/frontier/raw/2026-09-20/qwen-model-changelog.html", "read": "repo-capture", "quote": "2026年6月22日 happyhorse-1.1-t2vHappyHorse 1.1 文生视频模型。支持生成带音频的 3-15 秒视频，分辨率 720P/1080P。 ... happyhorse-1.0-video-editHappyHorse 视频编辑模型，支持对视频进行风格化编辑和增强。"},
+        {"url": "https://gigazine.net/gsc_news/en/20260410-happyhorse-1-video-generation-ai-alibaba", "read": "search-summary", "quote": "A Gigazine piece gives April 30 as the API start (summary of a 2026-04-10 article attributing HappyHorse-1.0 to Alibaba)"},
+        {"url": "https://datanorth.ai/news/alibaba-launches-happyhorse-video-model", "read": "search-summary", "quote": "Alibaba's Taotian Future Life Lab launched the model on Model Studio (Bailian) with a 10% early-access discount"},
+        {"url": "https://openrouter.ai/alibaba/happyhorse-1.0", "read": "search-summary", "quote": "An OpenRouter listing gives June 24, 2026 as the release date for a dated HappyHorse 1.0 build (happyhorse-1.0-20260624)"}
+      ],
+      "why": "Absent from the claims and rows; the researcher left HappyHorse out because the maker was unconfirmed. Several independent outlets credit Alibaba (Taotian Future Life Lab); the 1.1 and video-edit listing day is on the maker's own changelog."
+    },
+    {
+      "subject": "HappyOyster 1.0 first announcement (earlier than the existing HappyOyster 1.0 Adventure row)",
+      "priority": 2,
+      "events": [{"kind": "announcement", "value": "2026-06-17", "precision": "day", "statusAsFound": "search-summary only (quoted in the verifier's own note); no claim"}],
+      "sources": [{"url": ".cache/redesign/research/releases-alibaba.verified.json (claim 39 verifier_note)", "read": "repo-file", "quote": "several outlets saying HappyOyster comes from Alibaba (its ATH unit, the HappyHorse team; early testing from 2026-04-16, HappyOyster 1.0 announced by Alibaba Cloud on 2026-06-17)"}],
+      "why": "The ledger places HappyOyster 1.0 Adventure on 2026-09-18 (platform listing). The verifier's note names an earlier 2026-06-17 announcement, but no claim records it."
+    },
+    {
+      "subject": "fun-asr-flash-2026-06-15 (Fun-ASR API snapshot)",
+      "priority": 1,
+      "events": [{"kind": "api-availability", "value": "2026-06-17", "precision": "day", "statusAsFound": "maker page read for the listing day; maker attribution now has a maker source (git)"}],
+      "sources": [
+        {"url": "data/frontier/raw/2026-09-20/qwen-model-changelog.html", "read": "repo-capture", "quote": "2026年6月17日 ... fun-asr-flash-2026-06-15百聆2026年6月更新的大模型ASR版本，全面支持汉语传统七大方言体系"},
+        {"url": "https://github.com/FunAudioLLM/Fun-ASR/blob/7ef672a/README.md", "read": "git", "quote": "Fun-ASR 是通义实验室推出的端到端语音识别大模型", "date": "2025-12-15"}
+      ],
+      "why": "Left out by the researcher over attribution. Tongyi Lab's own Fun-ASR README attributes Fun-ASR to Tongyi Lab (Alibaba)."
+    },
+    {
+      "subject": "Fun-ASR open weights (Fun-ASR-Nano-2512, Fun-ASR-MLT-Nano-2512) and the Fun-ASR technical report",
+      "priority": 2,
+      "events": [
+        {"kind": "open-weights", "value": "2025-12-15", "precision": "day", "statusAsFound": "maker repo commit (git); no dated release line"},
+        {"kind": "paper", "value": "2025-09-15", "precision": "day", "statusAsFound": "connector"}
+      ],
+      "sources": [
+        {"url": "https://github.com/FunAudioLLM/Fun-ASR/commit/06b3b28", "read": "git", "quote": "06b3b28 2025-12-15T10:51:35+08:00 upload model and demo (initial commit b9f117d 2025-12-15T09:46:49+08:00)"},
+        {"url": "https://huggingface.co/papers/2509.12508", "read": "connector", "quote": "published_at 2025-09-15T23:19:36.000Z"}
+      ],
+      "why": "No claim or row. The Fun-ASR API (Model Studio id fun-asr) first day was not found either."
+    },
+    {
+      "subject": "CosyVoice TTS family: CosyVoice 1.0 (CosyVoice-300M), CosyVoice 2.0 (CosyVoice2-0.5B), Fun-CosyVoice 3.0 (Fun-CosyVoice3-0.5B-2512); Model Studio cosyvoice-v1/v2/v3 ids",
+      "priority": 1,
+      "events": [
+        {"kind": "open-weights", "model": "CosyVoice-300M", "value": "2024-07-04", "precision": "day", "statusAsFound": "README first names the model in this commit (git); FunAudioLLM report the same day (connector)"},
+        {"kind": "open-weights", "model": "CosyVoice2-0.5B", "value": "2024-12-12", "precision": "day", "statusAsFound": "README first names CosyVoice2 (git); roadmap says 2024/12; paper 2024-12-13"},
+        {"kind": "open-weights", "model": "Fun-CosyVoice3-0.5B-2512", "value": "2025-12-15", "precision": "day", "statusAsFound": "roadmap line '2025/12 release ...' added this day (git); HF repo created 2025-12-11 (connector)"},
+        {"kind": "paper", "model": "CosyVoice 3", "value": "2025-05-23", "precision": "day", "statusAsFound": "connector"}
+      ],
+      "sources": [
+        {"url": "https://github.com/FunAudioLLM/CosyVoice/commit/076829a", "read": "git", "quote": "first README mention of CosyVoice-300M, 2024-07-04T21:15:12+08:00"},
+        {"url": "https://github.com/FunAudioLLM/CosyVoice/commit/c693039", "read": "git", "quote": "first README mention of CosyVoice2, 2024-12-12T16:46:28+08:00"},
+        {"url": "https://github.com/FunAudioLLM/CosyVoice/commit/095f7ba", "read": "git", "quote": "- [x] 2025/12 - [x] release Fun-CosyVoice3-0.5B-2512 base model, rl model and its training/inference script (added 2025-12-15T03:53:10Z)"},
+        {"url": "https://huggingface.co/papers/2407.05407", "read": "connector", "quote": "published_at 2024-07-07T15:16:19.000Z"},
+        {"url": "https://huggingface.co/papers/2412.10117", "read": "connector", "quote": "published_at 2024-12-13T12:59:39.000Z"},
+        {"url": "https://huggingface.co/papers/2505.17589", "read": "connector", "quote": "published_at 2025-05-23T07:55:21.000Z"}
+      ],
+      "why": "Alibaba (Tongyi Lab) speech models shipped as models; no claim or row. The HF repos FunAudioLLM/CosyVoice-300M and CosyVoice2-0.5B were re-created on 2025-07-29, so their HF dates are not release dates (originals on ModelScope iic/)."
+    },
+    {
+      "subject": "SenseVoice (SenseVoiceSmall) speech understanding model",
+      "priority": 2,
+      "events": [
+        {"kind": "open-weights", "value": "2024-07", "precision": "month (README added 2024-07-04)", "statusAsFound": "git"},
+        {"kind": "paper", "model": "FunAudioLLM report (SenseVoice + CosyVoice)", "value": "2024-07-04", "precision": "day", "statusAsFound": "connector"}
+      ],
+      "sources": [
+        {"url": "https://github.com/FunAudioLLM/SenseVoice/commit/4264e5d", "read": "git", "quote": "- 2024/7： The SenseVoice-Small voice understanding model is open-sourced, providing support for multilingual speech recognition, speech emotion recognition, and acoustic event detection (README added 2024-07-04T23:50:24+08:00)"},
+        {"url": "https://huggingface.co/papers/2407.04051", "read": "connector", "quote": "published_at 2024-07-04T16:49:02.000Z"}
+      ],
+      "why": "No claim or row."
+    },
+    {
+      "subject": "Fun-Audio-Chat-8B (speech-to-speech chat model)",
+      "priority": 2,
+      "events": [{"kind": "open-weights", "value": "2025-12-23", "precision": "day", "statusAsFound": "maker README line in the initial commit (git); paper same day (connector)"}],
+      "sources": [
+        {"url": "https://github.com/FunAudioLLM/Fun-Audio-Chat/commit/c4b8adf", "read": "git", "quote": "**[2025.12.23]** Fun-Audio-Chat-8B (model, training and inference code) released (initial commit 2025-12-23T17:30:02+08:00)"},
+        {"url": "https://huggingface.co/papers/2512.20156", "read": "connector", "quote": "published_at 2025-12-23T08:35:27.000Z"}
+      ],
+      "why": "No claim or row."
+    },
+    {
+      "subject": "Tongyi DeepResearch 30B-A3B (Alibaba-NLP / Tongyi Lab agent LLM)",
+      "priority": 1,
+      "events": [
+        {"kind": "open-weights", "value": "2025-09-17 (Beijing; 2025-09-16 UTC)", "precision": "day", "statusAsFound": "maker README line (git); Beijing-midnight edge"},
+        {"kind": "paper", "value": "2025-10-28", "precision": "day", "statusAsFound": "connector"}
+      ],
+      "sources": [
+        {"url": "https://github.com/Alibaba-NLP/DeepResearch/commit/ce278d3", "read": "git", "quote": "[2025/09/17]🔥 We have released **Tongyi-DeepResearch-30B-A3B**. (line first committed 2025-09-17T00:20:26+08:00)"},
+        {"url": "https://huggingface.co/papers/2510.24701", "read": "connector", "quote": "Tongyi DeepResearch Technical Report, published_at 2025-10-28T17:53:02.000Z"}
+      ],
+      "why": "No claim or row."
+    },
+    {
+      "subject": "Z-Image-Turbo and Z-Image (Tongyi-MAI image generation)",
+      "priority": 1,
+      "events": [
+        {"kind": "open-weights", "model": "Z-Image-Turbo", "value": "2025-11-26", "precision": "day", "statusAsFound": "maker README (git); repo first commit the same day; HF repo created 2025-11-25 (connector)"},
+        {"kind": "paper", "model": "Z-Image", "value": "2025-11-27", "precision": "day", "statusAsFound": "connector"},
+        {"kind": "open-weights", "model": "Z-Image", "value": "2026-01-27", "precision": "day", "statusAsFound": "maker README line committed 2026-01-27T15:48:56Z (git); HF repo created 2026-01-23 (connector)"}
+      ],
+      "sources": [
+        {"url": "https://github.com/Tongyi-MAI/Z-Image", "read": "git", "quote": "**[2025-11-26]** 🔥 **Z-Image-Turbo is released!** We have released the model checkpoint on Hugging Face and ModelScope. (this wording first committed 8006aae 2025-12-08; repo first commit c694496 2025-11-26T17:18:11+08:00)"},
+        {"url": "https://github.com/Tongyi-MAI/Z-Image/commit/0c46682", "read": "git", "quote": "**[2026-01-27]** 🔥 **Z-Image is released!** We have released the model checkpoint on Hugging Face and ModelScope."},
+        {"url": "https://huggingface.co/papers/2511.22699", "read": "connector", "quote": "published_at 2025-11-27T18:52:07.000Z"}
+      ],
+      "why": "No claim or row."
+    },
+    {
+      "subject": "GTE / gte-Qwen / mGTE / gte-modernbert embedding and rerank models, and GME multimodal embeddings (Alibaba DAMO / Tongyi Lab)",
+      "priority": 2,
+      "events": [
+        {"kind": "open-weights", "model": "gte-small/base/large (thenlper)", "value": "2023-07-27 (HF created)", "precision": "day", "statusAsFound": "connector creation date only"},
+        {"kind": "open-weights", "model": "gte-small/base/large-zh", "value": "2023-11-07/08 (HF created)", "statusAsFound": "connector creation date only"},
+        {"kind": "open-weights", "model": "gte-base-en-v1.5, gte-large-en-v1.5, gte-Qwen1.5-7B-instruct", "value": "2024-04-20 (HF created)", "statusAsFound": "connector creation date only"},
+        {"kind": "open-weights", "model": "gte-Qwen2-7B-instruct", "value": "2024-06-15 (HF created)", "statusAsFound": "connector creation date only"},
+        {"kind": "open-weights", "model": "gte-Qwen2-1.5B-instruct", "value": "2024-06-29 (HF created)", "statusAsFound": "connector creation date only"},
+        {"kind": "open-weights", "model": "gte-multilingual-base, gte-multilingual-reranker-base", "value": "2024-07-20 (HF created); mGTE paper 2024-07-29", "statusAsFound": "connector"},
+        {"kind": "paper", "model": "GME (gme-Qwen2-VL-2B/7B-Instruct)", "value": "2024-12-22", "statusAsFound": "connector"},
+        {"kind": "open-weights", "model": "gte-modernbert-base, gte-reranker-modernbert-base", "value": "2025-01-20 (HF created)", "statusAsFound": "connector creation date only"}
+      ],
+      "sources": [
+        {"url": "https://huggingface.co/thenlper/gte-large", "read": "connector", "quote": "The GTE models are trained by Alibaba DAMO Academy."},
+        {"url": "https://huggingface.co/papers/2407.19669", "read": "connector", "quote": "published_at 2024-07-29T03:12:28.000Z"},
+        {"url": "https://huggingface.co/papers/2412.16855", "read": "connector", "quote": "published_at 2024-12-22T04:40:24.000Z"}
+      ],
+      "why": "Embedding/rerank models are in scope; only the API ids text-embedding-v1..v4 and gte-rerank are named (as not dated) in the open notes. The open-weights GTE line has no claim. Release days still need a model-card or first-commit date (HF creation is not publication)."
+    },
+    {
+      "subject": "Tongyi Wanxiang (image generation model) launch",
+      "priority": 1,
+      "events": [{"kind": "announcement", "value": "2023-07-07", "precision": "day", "statusAsFound": "search-summary only (maker press release blocked; several syndications)"}],
+      "sources": [
+        {"url": "https://www.alibabacloud.com/press-room/alibaba-cloud-unveils-ai-image-generation-model", "read": "search-summary", "quote": "The company's press release from Shanghai on July 7, 2023 describes the model as its latest AI image generation tool ... first offered only as a beta to enterprise customers in China"},
+        {"url": "https://www.malaymail.com/news/money/mediaoutreach/2023/07/07/alibaba-cloud-unveils-ai-image-generation-model-tongyi-wanxiang-to-help-businesses-to-unleash-creativity-and-productivity/231653", "read": "search-summary", "quote": "syndicated press release dated 2023/07/07"}
+      ],
+      "why": "The Wan line starts here (Tongyi Wanxiang = Wanx); no claim or row covers the 2023 image model."
+    },
+    {
+      "subject": "Tongyi Wanxiang video generation (Apsara Conference 2024) and the Wanx 2.1 API launch (January 2025)",
+      "priority": 2,
+      "events": [
+        {"kind": "announcement", "model": "Tongyi Wanxiang video generation", "value": "2024-09 (Apsara 2024)", "precision": "month", "statusAsFound": "search-summary only"},
+        {"kind": "announcement / api-availability", "model": "Wanx 2.1 (later renamed Wan 2.1)", "value": "2025-01", "precision": "month", "statusAsFound": "search-summary only; exact day not found"}
+      ],
+      "sources": [
+        {"url": "https://www.alibabacloud.com/blog/tongyi-wanxiang---an-alibaba-cloud-saas-for-multimodal-content-generation_601690", "read": "search-summary", "quote": "its video generation feature got released in the recent Apsara conference 2024"},
+        {"url": "https://www.alibabacloud.com/blog/alibaba-cloud-unveiled-wanx-2-1-redefining-ai-driven-video-generation_601930", "read": "search-summary", "quote": "Alibaba's own announcement says Wanx 2.1 reached the top of the VBench leaderboard, with an overall score of 84.7%"},
+        {"url": "https://alizila.com/?p=64527", "read": "search-summary", "quote": "Alibaba Cloud Unveiled Wanx 2.1: Redefining AI-Driven Video Generation"}
+      ],
+      "why": "Claim 77 records only the Wan2.1 open weights (2025-02-25); the earlier proprietary Wanx video launches have no claim."
+    },
+    {
+      "subject": "ModelScope text-to-video and I2VGen-XL (Alibaba DAMO vision lab, 2023 precursors of Wan)",
+      "priority": 3,
+      "events": [{"kind": "open-weights", "value": "2023 (day not established)", "statusAsFound": "connector listing only (updated_at 2023-03-29 for modelscope-damo-text-to-video-synthesis; 2023-09-04 for MS-Image2Video / MS-Vid2Vid-XL)"}],
+      "sources": [{"url": "https://huggingface.co/ali-vilab", "read": "connector", "quote": "ali-vilab/modelscope-damo-text-to-video-synthesis, ali-vilab/text-to-video-ms-1.7b, ali-vilab/MS-Image2Video, ali-vilab/MS-Vid2Vid-XL, ali-vilab/i2vgen-xl"}],
+      "why": "Alibaba video models shipped as open weights inside the survey window; no claim. Scope decision: research-lab models."
+    },
+    {
+      "subject": "Qwen-AgentWorld-35B-A3B (language world model) and AgentWorldBench",
+      "priority": 2,
+      "events": [
+        {"kind": "open-weights", "value": "2026-06-24", "precision": "day", "statusAsFound": "maker README (git); the line was committed 2026-06-23, before the day it states"},
+        {"kind": "paper", "value": "2026-06-23", "precision": "day", "statusAsFound": "connector"}
+      ],
+      "sources": [
+        {"url": "https://github.com/QwenLM/Qwen-AgentWorld/commit/2bb38bb", "read": "git", "quote": "- **2026-06-24**: We release **Qwen-AgentWorld-35B-A3B** and **AgentWorldBench**. (initial commit, committed 2026-06-23T20:46:28+08:00)"},
+        {"url": "https://huggingface.co/Qwen/Qwen-AgentWorld-35B-A3B", "read": "connector", "quote": "Created: 22 Jun, 2026"},
+        {"url": "https://huggingface.co/papers/2606.24597", "read": "connector", "quote": "published_at 2026-06-23T00:00:00.000Z"}
+      ],
+      "why": "No claim or row (not in the open notes either)."
+    },
+    {
+      "subject": "WebWorld-8B / WebWorld-14B / WebWorld-32B (Qwen web world models)",
+      "priority": 3,
+      "events": [
+        {"kind": "open-weights", "value": "2026-02-16 (repo first commit; no dated release line)", "precision": "day", "statusAsFound": "git + connector (HF created 2026-02-13)"},
+        {"kind": "paper", "value": "2026-02-16", "precision": "day", "statusAsFound": "connector"}
+      ],
+      "sources": [
+        {"url": "https://github.com/QwenLM/WebWorld/commit/45f68eb", "read": "git", "quote": "45f68eb 2026-02-16T22:47:37+08:00 Revise README for WebWorld with new content (README links Qwen/WebWorld-8B, -14B, -32B)"},
+        {"url": "https://huggingface.co/papers/2602.14721", "read": "connector", "quote": "published_at 2026-02-16T13:06:49.000Z"}
+      ],
+      "why": "No claim or row."
+    },
+    {
+      "subject": "Wan-Animate-2 (Wan-AI/Wan2.2-Animate-2-14B base and distilled)",
+      "priority": 2,
+      "events": [
+        {"kind": "open-weights", "value": "2026-08-07", "precision": "day", "statusAsFound": "maker README (git); the line was committed 2026-08-06, a day before the date it states"},
+        {"kind": "paper", "value": "2026-08-08", "precision": "day", "statusAsFound": "connector"}
+      ],
+      "sources": [
+        {"url": "https://github.com/Wan-Video/Wan-Animate-2/commit/823e7b8", "read": "git", "quote": "August 07, 2026: 🎉 We release the **Wan-Animate-2 Base** model weights. August 07, 2026: 🎉 We release the **Wan-Animate-2 Distillation** model weights. (commit 'ready for open source', 2026-08-06T15:34:25+08:00)"},
+        {"url": "https://huggingface.co/papers/2608.06009", "read": "connector", "quote": "published_at 2026-08-08T00:00:00.000Z"}
+      ],
+      "why": "No claim or row (HF repo Wan2.2-Animate-2-14B created 2026-07-14; Diffusers repos 2026-08-06)."
+    },
+    {
+      "subject": "Wan-Dancer-14B (music-to-dance video model)",
+      "priority": 3,
+      "events": [{"kind": "open-weights", "value": "2026-07 (no dated release line; HF created 2026-07-10; repo init 2026-07-13)", "precision": "month", "statusAsFound": "connector + git"}],
+      "sources": [
+        {"url": "https://github.com/Wan-Video/Wan-Dancer/commit/b4ea121", "read": "git", "quote": "b4ea121 2026-07-13T17:02:03+08:00 init"},
+        {"url": "https://huggingface.co/papers/2607.09581", "read": "connector", "quote": "published_at 2026-07-10T00:00:00.000Z"}
+      ],
+      "why": "No claim or row."
+    },
+    {
+      "subject": "Qwen3-Max-Thinking early preview (qwen3-max-preview with enable_thinking)",
+      "priority": 2,
+      "events": [{"kind": "preview", "value": "2025-11-03", "precision": "day", "statusAsFound": "search-summary only (x.com blocked)"}],
+      "sources": [{"url": "https://threadreaderapp.com/thread/1985347830110970027.html", "read": "search-summary", "quote": "We've released an early preview of Qwen3-Max-Thinking—an intermediate checkpoint still in training. ... Model name: qwen3-max-preview. Parameter setting: enable_thinking=True."}],
+      "why": "Claims have the 2025-09-05 Instruct preview (105) and the January 2026 final (128) only."
+    },
+    {
+      "subject": "Qwen3-Omni-Flash-2025-12-01 (API update/snapshot)",
+      "priority": 3,
+      "events": [{"kind": "announcement", "value": "2025-12-09 (blog, per IT之家) / 2025-12-01 (snapshot date in the id)", "precision": "day", "statusAsFound": "search-summary only"}],
+      "sources": [{"url": "https://www.ithome.com/0/904/055.htm", "read": "search-summary", "quote": "IT之家 reports that the Qwen team published a blog post on December 9, 2025 announcing it (blog id qwen3-omni-20251201)"}],
+      "why": "No claim; claim 109 covers only the 2025-09-22 Qwen3-Omni-Flash API."
+    },
+    {
+      "subject": "Qwen3-TTS-VD-Flash (voice design) and Qwen3-TTS-VC-Flash (voice clone); snapshots qwen3-tts-vd-2026-01-26, qwen3-tts-vc-2026-01-22",
+      "priority": 3,
+      "events": [{"kind": "announcement", "value": "2025-12 (Reddit excerpt of the blog dated 2025-12-23)", "precision": "month", "statusAsFound": "search-summary only"}],
+      "sources": [
+        {"url": "https://the-decoder.com/alibabas-new-qwen-models-can-clone-voices-from-three-seconds-of-audio/", "read": "search-summary", "quote": "Alibaba's Qwen team released the Qwen3-TTS-VD-Flash model ... The clone model, Qwen3-TTS-VC-Flash, can copy a voice from three seconds of audio"},
+        {"url": "https://docs.platform.qianwenai.com/developer-guides/speech/tts", "read": "search-summary", "quote": "qwen3-tts-vd-2026-01-26 (latest snapshot) ... qwen3-tts-vc-2026-01-22 (latest snapshot)"}
+      ],
+      "why": "Not in the claims or the open notes (which name only Qwen3-TTS-Flash)."
+    },
+    {
+      "subject": "Qwen3.5-LiveTranslate(-Flash) announcement, before the 2026-05-22 platform listing of the real-time id",
+      "priority": 2,
+      "events": [{"kind": "announcement", "value": "2026-05-19 (Tongyi Lab post) / 2026-05-20 (MarkTechPost)", "precision": "day", "statusAsFound": "search-summary only"}],
+      "sources": [
+        {"url": "https://www.marktechpost.com/2026/05/20/alibaba-qwen-team-introduces-qwen3-5-livetranslate-flash-real-time-multimodal-interpretation-across-60-languages-at-2-8-second-latency/", "read": "search-summary", "quote": "Alibaba Qwen team introduces Qwen3.5-LiveTranslate-Flash: real-time multimodal interpretation across 60 languages at 2.8 second latency"},
+        {"url": "data/frontier/raw/2026-09-20/qwen-model-changelog.html", "read": "repo-capture", "quote": "2026年5月22日 qwen3.5-livetranslate-flash-realtimeQwen3.5-LiveTranslate-Flash 的实时版本"}
+      ],
+      "why": "Row releases-alibaba-zai#24 / claim 17 date the line by the 2026-05-22 platform listing; the maker's own entry calls it 'the real-time version of Qwen3.5-LiveTranslate-Flash', so a non-real-time id and an earlier announcement exist without a claim."
+    },
+    {
+      "subject": "qwen-image-2.0-pro (alias) and snapshot qwen-image-2.0-pro-2026-04-22",
+      "priority": 3,
+      "events": [{"kind": "api-availability", "value": "2026-04-22/23", "precision": "day", "statusAsFound": "search-summary only; the maker capture confirms that an April 22 snapshot existed"}],
+      "sources": [
+        {"url": "data/frontier/raw/2026-09-20/qwen-model-changelog.html", "read": "repo-capture", "quote": "qwen-image-2.0-pro-2026-06-22Qwen-Image-2.0 系列模型最新快照，融合图片生成与编辑能力。相较于 4 月 22 日快照"},
+        {"url": "https://help.aliyun.com/en/model-studio/qwen-image-2-0-pro", "read": "search-summary", "quote": "the release is based on a snapshot taken on April 22, 2026"},
+        {"url": "https://lilting.ch/en/articles/qwen-image-2-pro-api-release", "read": "search-summary", "quote": "the undated qwen-image-2.0-pro ID was added on April 23, 2026, alongside the April 22 snapshot"}
+      ],
+      "why": "Claim 22's note mentions the earlier snapshot, but no claim or row records it."
+    },
+    {
+      "subject": "Tongyi Qianwen 2.5 launch event (and the 'Tongyi Qianwen 2.1' it upgraded)",
+      "priority": 2,
+      "events": [{"kind": "announcement", "value": "2024-05-09", "precision": "day", "statusAsFound": "search-summary only"}],
+      "sources": [{"url": "https://yicaiglobal.com/news/alibaba-cloud-launches-new-version-of-llm-tongyi-qianwen-to-take-on-gpt-4-turbo", "read": "search-summary", "quote": "Alibaba Cloud released a new version of Tongyi Qianwen on May 9 ... compared with its 2.1 version, it improved comprehension, reasoning, instruction following, and coding"}],
+      "why": "Claim 58 (Qwen-Max-0428) rests on the blog dated 2024-05-11 (file committed 2024-05-13); the maker's 2024-05-09 launch of the same generation has no claim. Tongyi Qianwen 2.1 has no claim and no date was found."
+    },
+    {
+      "subject": "MAI-UI-2B / MAI-UI-8B (Tongyi-MAI GUI agents) and MAI-Gym-9B",
+      "priority": 3,
+      "events": [
+        {"kind": "open-weights", "model": "MAI-UI-2B/8B", "value": "2025-12-29", "precision": "day", "statusAsFound": "maker README (git), line committed 2026-01-07; HF created 2025-12-25; paper 2025-12-26 (connector)"},
+        {"kind": "open-weights", "model": "MAI-Gym-9B", "value": "2026-10 (HF created 2026-10-16; paper 2026-10-14)", "precision": "month", "statusAsFound": "connector"}
+      ],
+      "sources": [
+        {"url": "https://github.com/Tongyi-MAI/MAI-UI", "read": "git", "quote": "**[2025-12-29]** 🤗 **Model Release**: We are excited to release the weights for MAI-UI-8B and MAI-UI-2B on Hugging Face."},
+        {"url": "https://huggingface.co/papers/2610.20939", "read": "connector", "quote": "published_at 2026-10-14T00:00:00.000Z"}
+      ],
+      "why": "No claim or row; MAI-Gym-9B falls after the 2026-09-21 survey edge."
+    },
+    {
+      "subject": "WorldPM-72B and its fine-tunes (Qwen preference models)",
+      "priority": 3,
+      "events": [{"kind": "open-weights", "value": "2025-05-16 (repo first commit)", "precision": "day", "statusAsFound": "git; paper 2025-05-15 (connector)"}],
+      "sources": [
+        {"url": "https://github.com/QwenLM/WorldPM/commit/7cfeee7", "read": "git", "quote": "root commit 2025-05-16T14:59:44+08:00; README links Qwen/WorldPM-72B, -HelpSteer2, -UltraFeedback, -RLHFLow"},
+        {"url": "https://huggingface.co/papers/2505.10527", "read": "connector", "quote": "published_at 2025-05-15T17:38:37.000Z"}
+      ],
+      "why": "Same category as Qwen2.5-Math-PRM (named in the open notes), but WorldPM is named nowhere."
+    },
+    {
+      "subject": "Qwen-Image-Bench judge model (Q-Judger, fine-tuned from Qwen3.6-27B)",
+      "priority": 4,
+      "events": [{"kind": "open-weights", "value": "2026-05 (HF created 2026-05-21; repo init 2026-05-28; paper 2026-05-27)", "precision": "month", "statusAsFound": "connector + git"}],
+      "sources": [{"url": "https://github.com/QwenLM/Qwen-Image-Bench", "read": "git", "quote": "It uses a fine-tuned **Q-Judger** (Qwen3.6-27B) to score generated images across **5 hierarchical dimensions**"}],
+      "why": "An evaluation model; listed for completeness only."
+    },
+    {
+      "subject": "ATH-MaaS (formerly AIDC-AI, Alibaba International) open models: Marco-o1, Ovis, Marco families",
+      "priority": 3,
+      "events": [
+        {"kind": "open-weights", "model": "Marco-o1 v1", "value": "2024-11-13 (README)", "statusAsFound": "git"},
+        {"kind": "open-weights", "model": "Marco-o1 v2", "value": "2025-02-14 (README)", "statusAsFound": "git"},
+        {"kind": "open-weights", "model": "Ovis2.5-2B/9B", "value": "2025-08-15 (HF created)", "statusAsFound": "connector"},
+        {"kind": "open-weights", "model": "Ovis2.6-30B-A3B", "value": "2026-02-12 (HF created)", "statusAsFound": "connector"},
+        {"kind": "open-weights", "model": "Ovis2.6-80B-A3B", "value": "2026-05-11 (HF created)", "statusAsFound": "connector"},
+        {"kind": "open-weights", "model": "Ovis-U1-3B / Ovis-Image-7B / OvisOCR2 / OvisOCR3 / Ovis-VL-Embedding-2B,9B / Ovis-Omni-Embedding-3B / Marco-Nano, Marco-Mini / Marco-DeepResearch-8B / Marco-Voice / Qwen-MT-Lumen (WMT26 submission)", "value": "HF created 2025-06-28 / 2025-11-28 / 2026-07-13 / 2026-10-21 / 2026-09-21 / 2026-09-20 / 2026-04-03..08 / 2026-05-08 / 2025-11-20 / 2026-08-07", "statusAsFound": "connector creation dates only"}
+      ],
+      "sources": [
+        {"url": "https://github.com/ATH-MaaS/Marco-o1", "read": "git", "quote": "[2024/11/13] 🔥 We released **[Marco-o1 v1](./README_v1.md)**, towards open reasoning models for open-ended solutions."},
+        {"url": "https://huggingface.co/ATH-MaaS", "read": "connector", "quote": "org listing (Marco-o1, Ovis2*, Ovis2.5*, Ovis2.6*, OvisOCR*, Ovis-*-Embedding, Marco-*)"}
+      ],
+      "why": "Alibaba Group models not in the claims. The org name ATH-MaaS matches the 'ATH unit' the verifier's sources credit with HappyOyster. Needs an owner scope decision (Qwen-team lines only, or every Alibaba unit)."
+    },
+    {
+      "subject": "Other Alibaba research-lab model releases (scope decision): Tongyi-Zhiwen QwenLong-L1-32B, QwenLong-CPRS-7B, QwenLong-L1.5-30B-A3B; Alibaba-NLP WebSailor, WebDancer, WebWatcher, WebShaper, ZeroSearch, ERank, E2Rank, GVE, LaSER, UEmbed, core-emb/core-reranker; mPLUG GUI-Owl, GUI-Owl-1.5, mPLUG-Owl3, ToolCUA-8B; DAMO-NLP-SG VideoLLaMA2/3; ali-vilab In-Context-LoRA, ACE++",
+      "priority": 4,
+      "events": [],
+      "sources": [{"url": "hf://models/Tongyi-Zhiwen, hf://models/Alibaba-NLP, hf://models/mPLUG, hf://models/DAMO-NLP-SG, hf://models/ali-vilab", "read": "connector", "quote": "org listings only; no release days read"}],
+      "why": "Released as models by Alibaba labs but absent from the claims. No dates were established here."
+    },
+    {
+      "subject": "Model Studio role-play companions qwen-flash-character and qwen-plus-character-ja",
+      "priority": 4,
+      "events": [],
+      "sources": [{"url": "https://help.aliyun.com/en/model-studio/role-play", "read": "search-summary", "quote": "A companion model, qwen-flash-character, is a lower-cost option. (a separate qwen-plus-character-ja page exists)"}],
+      "why": "Ids absent from the claims; no first-availability date found."
+    }
+  ],
+  "watchAndLeadsForExistingClaims": [
+    "Qwen 4: Apsara 2026 (22 Sep 2026, Hangzhou) presented Qwen 4 as 'currently in training' (search summaries), so it is not a release. qwen-code added invite-only aliases 'qwen-latest-series-invite-202610-m4' (commit 79a9b753c6, 2026-10-28) and a forward 1M rule for a 'qwen4 generation' with hypothetical test ids (commit 9ef52e1536, 2026-10-28). No public Qwen 4 release found as of 2026-10-28.",
+    "Claim 165 (qwen3.8-plus, not-found): maker trace by git: QwenLM/qwen-code commit ac513de34e (2026-08-27T07:17:23Z) 'fix(core): add modality metadata for qwen3.8-flash and qwen3.8-plus (#10195)'. The id existed by then; this gives no launch day.",
+    "Open-notes item Qwen3-ASR-Flash API: QwenLM/Qwen3-ASR-Toolkit ('Official Python toolkit for the Qwen3-ASR API') was created 2025-09-16, first commit 2025-09-16T17:03:49+08:00 (git). The API existed by then; this gives no launch day.",
+    "Qwen-Image-2.1 companion prompt-enhancer models Qwen/Qwen-Image-2.1-PE-T2I and -PE-I2I (HF created 2026-09-20) ship with claim 159; no separate claim needed unless the ledger lists companions.",
+    "Checked and consistent: claim 159 (Qwen-Image-2.1 open weights 2026-09-20) matches the README line '2026.09.20: We released Qwen-Image-2.1!'. Claim 156 (Qwen3.8-Flash-Next 2026-08-26) matches '2026-08-26: We release Qwen3.8-Flash-Next.' (initial commit 2026-08-26T20:29:38+08:00). Claims 154/155 match the QwenLM/Qwen3.8 README lines."
+  ],
+  "open": [
+    "Network: WebFetch to www.theasianbanker.com failed with ENOTFOUND, so no other site was fetched (the verifier saw the same for alibabacloud.com). Every web lead above is a search summary and must be confirmed at GitHub, Hugging Face or an allowed maker page.",
+    "WebSearch: 16 calls used (of 25); search kept answering.",
+    "Scope needs an owner decision: does 'Alibaba' in the ledger cover only Qwen/Wan/Tongyi product lines, or also Tongyi Lab research models and Alibaba International (ATH-MaaS) models?"
+  ]
+}

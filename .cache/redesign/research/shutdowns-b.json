@@ -1,0 +1,1261 @@
+{
+ "topic": "shutdowns-b: provider-published last-supported (retirement/shutdown) dates for retired and deprecated status.json entries outside OpenAI, Anthropic and Google (xAI/SpaceXAI, DeepSeek, Meta, MiniMax, Mistral AI, Thinking Machines Lab/Tinker), plus extra checks of 'unknown' entries",
+ "claims": [
+  {
+   "subject": "tinker:qwen3-235b-a22b-instruct-2507",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/",
+     "quote": "(search rendering) The table lists a June 12, 2026 retirement, with Qwen3.5-397B-A17B (non-thinking mode) as the replacement."
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:qwen3-vl-235b-a22b-instruct",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:qwen3.5-35b-a3b",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:qwen3.5-27b",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:qwen3-32b",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:qwen3-30b-a3b",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:qwen3-30b-a3b-instruct-2507",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:qwen3-vl-30b-a3b-instruct",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:qwen3-30b-a3b-base",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:qwen3-8b-base",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:qwen3-4b-instruct-2507",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:llama-3.3-70b-instruct",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:llama-3.1-70b",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:llama-3.1-8b",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:llama-3.1-8b-instruct",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:llama-3.2-3b",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:llama-3.2-1b",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:deepseek-v3.1-base",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... DeepSeek: DeepSeek-V3.1-Base"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:kimi-k2-thinking",
+   "field": "lastSupported",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "grouped by retirement date. ... June 12, 2026 ... Kimi: Kimi-K2-Thinking"
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "tinker:kimi-k2.5",
+   "field": "lastSupported",
+   "value": "2026-07-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. See Model deprecations for the recommended replacement for each. July 12, 2026 Kimi: Kimi-K2.5"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/",
+     "quote": "(search rendering) The deprecations table lists a July 12, 2026 retirement, with Kimi-K2.6 as the recommended replacement."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+     "quote": "(search rendering) It lists Kimi-K2.5 (July 12, 2026) and a long batch of June 12, 2026 retirements, mostly Qwen3 and Qwen3.5 variants, several Llama 3.x models, DeepSeek-V3.1-Base, and Kimi-K2-Thinking."
+    }
+   ],
+   "note": "Verbatim from repo capture 2026-09-12 (data/pricing/raw/2026-09-12/tinker-api-pricing.html); current page agrees per search. Matches status.json."
+  },
+  {
+   "subject": "spacexai:grok-4-1-fast-reasoning",
+   "field": "lastSupported",
+   "value": "2026-05-15",
+   "status": "confirmed",
+   "precision": "day (12:00 PM PT cut-over)",
+   "sources": [
+    {
+     "kind": "primary-title",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "May 15, 2026 Model Retirement"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "(search rendering) eight slugs retiring on May 15, 2026 at 12:00 PM PT, including grok-4-1-fast-reasoning"
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "After May 15, 2026 at 12:00 PM PT, requests to the retired model slugs above will automatically redirect to `grok-4.3`."
+    }
+   ],
+   "note": "Retired 12:00 PM PT 2026-05-15; the slug still resolves and redirects to grok-4.3 (low reasoning effort). Matches status.json retirementDate."
+  },
+  {
+   "subject": "spacexai:grok-4-fast-reasoning",
+   "field": "lastSupported",
+   "value": "2026-05-15",
+   "status": "confirmed",
+   "precision": "day (12:00 PM PT cut-over)",
+   "sources": [
+    {
+     "kind": "primary-title",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "May 15, 2026 Model Retirement"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "(search rendering) eight slugs retiring on May 15, 2026 at 12:00 PM PT, including grok-4-fast-reasoning"
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "After May 15, 2026 at 12:00 PM PT, requests to the retired model slugs above will automatically redirect to `grok-4.3`."
+    }
+   ],
+   "note": "Retired 12:00 PM PT 2026-05-15; the slug still resolves and redirects to grok-4.3 (low reasoning effort). Matches status.json retirementDate."
+  },
+  {
+   "subject": "spacexai:grok-4-1-fast-non-reasoning",
+   "field": "lastSupported",
+   "value": "2026-05-15",
+   "status": "confirmed",
+   "precision": "day (12:00 PM PT cut-over)",
+   "sources": [
+    {
+     "kind": "primary-title",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "May 15, 2026 Model Retirement"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "(search rendering) eight slugs retiring on May 15, 2026 at 12:00 PM PT, including grok-4-1-fast-non-reasoning"
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "After May 15, 2026 at 12:00 PM PT, requests to the retired model slugs above will automatically redirect to `grok-4.3`."
+    }
+   ],
+   "note": "Retired 12:00 PM PT 2026-05-15; the slug still resolves and redirects to grok-4.3 (none reasoning effort). Matches status.json retirementDate."
+  },
+  {
+   "subject": "spacexai:grok-4-fast-non-reasoning",
+   "field": "lastSupported",
+   "value": "2026-05-15",
+   "status": "confirmed",
+   "precision": "day (12:00 PM PT cut-over)",
+   "sources": [
+    {
+     "kind": "primary-title",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "May 15, 2026 Model Retirement"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "(search rendering) eight slugs retiring on May 15, 2026 at 12:00 PM PT, including grok-4-fast-non-reasoning"
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "After May 15, 2026 at 12:00 PM PT, requests to the retired model slugs above will automatically redirect to `grok-4.3`."
+    }
+   ],
+   "note": "Retired 12:00 PM PT 2026-05-15; the slug still resolves and redirects to grok-4.3 (none reasoning effort). Matches status.json retirementDate."
+  },
+  {
+   "subject": "spacexai:grok-4-0709",
+   "field": "lastSupported",
+   "value": "2026-05-15",
+   "status": "confirmed",
+   "precision": "day (12:00 PM PT cut-over)",
+   "sources": [
+    {
+     "kind": "primary-title",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "May 15, 2026 Model Retirement"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "(search rendering) eight slugs retiring on May 15, 2026 at 12:00 PM PT, including grok-4-0709"
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "After May 15, 2026 at 12:00 PM PT, requests to the retired model slugs above will automatically redirect to `grok-4.3`."
+    }
+   ],
+   "note": "Retired 12:00 PM PT 2026-05-15; the slug still resolves and redirects to grok-4.3 (low reasoning effort). Matches status.json retirementDate."
+  },
+  {
+   "subject": "spacexai:grok-3",
+   "field": "lastSupported",
+   "value": "2026-05-15",
+   "status": "confirmed",
+   "precision": "day (12:00 PM PT cut-over)",
+   "sources": [
+    {
+     "kind": "primary-title",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "May 15, 2026 Model Retirement"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "(search rendering) eight slugs retiring on May 15, 2026 at 12:00 PM PT, including grok-3"
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "After May 15, 2026 at 12:00 PM PT, requests to the retired model slugs above will automatically redirect to `grok-4.3`."
+    }
+   ],
+   "note": "Retired 12:00 PM PT 2026-05-15; the slug still resolves and redirects to grok-4.3 (none reasoning effort). Matches status.json retirementDate."
+  },
+  {
+   "subject": "spacexai:grok-code-fast-1",
+   "field": "lastSupported",
+   "value": "2026-05-15",
+   "status": "confirmed",
+   "precision": "day (12:00 PM PT cut-over)",
+   "sources": [
+    {
+     "kind": "primary-title",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "May 15, 2026 Model Retirement"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "(search rendering) eight slugs retiring on May 15, 2026 at 12:00 PM PT, including grok-code-fast-1"
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "After May 15, 2026 at 12:00 PM PT, requests to the retired model slugs above will automatically redirect to `grok-4.3`."
+    }
+   ],
+   "note": "Retired 12:00 PM PT 2026-05-15; the slug still resolves and redirects to grok-build-0.1. Matches status.json retirementDate. DISCREPANCY: status.json lists replacement grok-4.3, but the provider page routes grok-code-fast-1 to grok-build-0.1."
+  },
+  {
+   "subject": "spacexai:grok-imagine-image-pro",
+   "field": "lastSupported",
+   "value": "2026-05-15",
+   "status": "confirmed",
+   "precision": "day (12:00 PM PT cut-over)",
+   "sources": [
+    {
+     "kind": "primary-title",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "May 15, 2026 Model Retirement"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "(search rendering) eight slugs retiring on May 15, 2026 at 12:00 PM PT, including grok-imagine-image-pro"
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "After May 15, 2026 at 12:00 PM PT, requests to the retired model slugs above will automatically redirect to `grok-4.3`."
+    }
+   ],
+   "note": "Retired 12:00 PM PT 2026-05-15; the slug still resolves and redirects to grok-imagine-image-quality (which itself retires 2026-11-02 and chains to grok-imagine-image-2.0 at low quality). Matches status.json retirementDate."
+  },
+  {
+   "subject": "spacexai:grok-imagine-image-quality",
+   "field": "lastSupported",
+   "value": "2026-11-02",
+   "status": "confirmed",
+   "precision": "day (scheduled, not yet reached on 2026-10-28)",
+   "sources": [
+    {
+     "kind": "primary-title",
+     "url": "https://docs.x.ai/developers/migration/imagine-image-quality-nov-2",
+     "quote": "grok-imagine-image-quality Retirement on November 2, 2026"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/migration/imagine-image-quality-nov-2",
+     "quote": "(search rendering) Effective November 2, 2026, the grok-imagine-image-quality model slug is retired from the xAI API. The notice period began on September 2, 2026. Calls to the old slug will be handled by grok-imagine-image-2.0 at low quality."
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.x.ai/developers/migration/imagine-image-quality-nov-2",
+     "quote": "After November 2, 2026, requests to grok-imagine-image-quality are served by grok-imagine-image-2.0 with quality set to low. The slug continues to resolve ... 60-day notice began on September 2, 2026."
+    }
+   ],
+   "note": "Future date: the model is deprecated now and its last supported day is scheduled, not observed. Matches status.json (deprecatedAt 2026-09-02, retirementDate 2026-11-02)."
+  },
+  {
+   "subject": "spacexai:grok-voice-transcribe-1.0",
+   "field": "lastSupported",
+   "value": "2026-10-02",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/release-notes",
+     "quote": "(search rendering, quoting the release notes) grok-voice-transcribe-1.0 is deprecated and reaches end of life on October 2, 2026 ... all requests to that slug are routed to grok-voice-transcribe-2.0 at the same price"
+    },
+    {
+     "kind": "secondary-release-mirror",
+     "url": "https://releases.sh/sources/src_azjAV1IHH6umgA3k0uTC0",
+     "quote": "grok-voice-transcribe-1.0 is deprecated and reaches end of life on October 2, 2026 ... all requests to that slug route to grok-voice-transcribe-2.0 at the same price"
+    }
+   ],
+   "note": "status.json's firstEvidenceUrl is the third-party releases.sh mirror; the primary source is xAI's release notes (docs.x.ai/developers/release-notes). Some xAI reference pages still list 1.0 as a valid value; the slug is routed, not refused."
+  },
+  {
+   "subject": "deepseek:deepseek-v4-flash",
+   "field": "lastSupported",
+   "value": "2026-09-10",
+   "status": "confirmed",
+   "precision": "day (date of the dated change-log entry announcing the retirement)",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://api-docs.deepseek.com/updates/",
+     "quote": "(search rendering of the dated Change Log entry) 2026-09-10: DeepSeek-V4.1-Flash was officially released ... V4 Flash and V4 Flash Vision Exp have been retired."
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/",
+     "quote": "V4-Flash & V4-Flash-Vision-Exp are retired. For compatibility, deepseek-v4-flash and deepseek-v4-flash-vision-exp temporarily route to V4.1-Flash."
+    },
+    {
+     "kind": "primary-title",
+     "url": "https://api-docs.deepseek.com/news/news260910/",
+     "quote": "DeepSeek-V4.1-Flash: Smarter, Faster, More Efficient (news post id news260910, i.e. 2026-09-10)"
+    },
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+     "quote": "(1) Use deepseek-flash as the model name. The legacy names deepseek-v4-flash and deepseek-v4-flash-vision-exp are still accepted, but the corresponding models have been retired, their requests are served by the DeepSeek-V4.1-Flash model and billed at the Flash price."
+    }
+   ],
+   "note": "The provider states the retirement in its 2026-09-10 change-log entry and news post; it gives no separate shutdown time. The API names still resolve and are served by V4.1-Flash (later V4.1-Flash-1017). Pricing quote is verbatim from the repo capture of 2026-09-12 (data/pricing/raw/2026-09-12/deepseek-api-pricing.html). Matches status.json retirementDate."
+  },
+  {
+   "subject": "deepseek:deepseek-v4-flash-vision-exp",
+   "field": "lastSupported",
+   "value": "2026-09-10",
+   "status": "confirmed",
+   "precision": "day (date of the dated change-log entry announcing the retirement)",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://api-docs.deepseek.com/updates/",
+     "quote": "(search rendering of the dated Change Log entry) 2026-09-10: DeepSeek-V4.1-Flash was officially released ... V4 Flash and V4 Flash Vision Exp have been retired."
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/",
+     "quote": "V4-Flash & V4-Flash-Vision-Exp are retired. For compatibility, deepseek-v4-flash and deepseek-v4-flash-vision-exp temporarily route to V4.1-Flash."
+    },
+    {
+     "kind": "primary-title",
+     "url": "https://api-docs.deepseek.com/news/news260910/",
+     "quote": "DeepSeek-V4.1-Flash: Smarter, Faster, More Efficient (news post id news260910, i.e. 2026-09-10)"
+    },
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+     "quote": "(1) Use deepseek-flash as the model name. The legacy names deepseek-v4-flash and deepseek-v4-flash-vision-exp are still accepted, but the corresponding models have been retired, their requests are served by the DeepSeek-V4.1-Flash model and billed at the Flash price."
+    }
+   ],
+   "note": "The provider states the retirement in its 2026-09-10 change-log entry and news post; it gives no separate shutdown time. The API names still resolve and are served by V4.1-Flash (later V4.1-Flash-1017). Pricing quote is verbatim from the repo capture of 2026-09-12 (data/pricing/raw/2026-09-12/deepseek-api-pricing.html). Matches status.json retirementDate."
+  },
+  {
+   "subject": "deepseek:deepseek-v4-flash-0731",
+   "field": "lastSupported",
+   "value": "2026-09-10",
+   "status": "single-source",
+   "precision": "day (inferred mapping)",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://api-docs.deepseek.com/updates/",
+     "quote": "(search rendering of the dated Change Log entry) 2026-09-10: DeepSeek-V4.1-Flash was officially released ... V4 Flash and V4 Flash Vision Exp have been retired."
+    },
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/",
+     "quote": "V4-Flash & V4-Flash-Vision-Exp are retired. For compatibility, deepseek-v4-flash and deepseek-v4-flash-vision-exp temporarily route to V4.1-Flash."
+    },
+    {
+     "kind": "primary-title",
+     "url": "https://api-docs.deepseek.com/news/news260910/",
+     "quote": "DeepSeek-V4.1-Flash: Smarter, Faster, More Efficient (news post id news260910, i.e. 2026-09-10)"
+    },
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+     "quote": "(1) Use deepseek-flash as the model name. The legacy names deepseek-v4-flash and deepseek-v4-flash-vision-exp are still accepted, but the corresponding models have been retired, their requests are served by the DeepSeek-V4.1-Flash model and billed at the Flash price."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://api-docs.deepseek.com/models",
+     "quote": "(search rendering) the deepseek-v4-flash model has been updated to DeepSeek-V4-Flash-0731"
+    }
+   ],
+   "note": "The retirement text names 'V4-Flash', not '0731'; that DeepSeek-V4-Flash-0731 was the version behind deepseek-v4-flash at retirement comes from the models page rendering, so the date applies by inference. status.json has no retirementDate for this entry and its statusSince (2026-09-12) is the capture date, not the retirement date."
+  },
+  {
+   "subject": "meta:llama-3.3-70b-instruct",
+   "field": "lastSupported",
+   "value": "2026-07-06",
+   "status": "confirmed",
+   "precision": "day (service-wide shutdown date)",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://llama.developer.meta.com/",
+     "quote": "(search rendering of Meta's notice, not verbatim) We're retiring the Llama API Public Preview on July 6, 2026. On that date the service shuts down and API requests will return a sunset response with redirect guidance."
+    },
+    {
+     "kind": "primary-title",
+     "url": "https://llama.developer.meta.com/docs",
+     "quote": "Upcoming changes to Llama API"
+    },
+    {
+     "kind": "secondary-blog",
+     "url": "https://www.spheron.network/blog/meta-shut-down-the-llama-api-self-hosting-llama-is-now-offic/",
+     "quote": "Meta's official deprecation notice states that the Llama API Public Preview wound down on 6 July 2026 ... the hosted endpoint at api.llama.com stopped answering requests that day"
+    }
+   ],
+   "note": "The date is for the whole Llama API Public Preview, not a per-model date; Meta publishes no per-model removal dates. status.json cites the third-party Spheron post as firstEvidenceUrl; the primary source is llama.developer.meta.com. Matches status.json retirementDate."
+  },
+  {
+   "subject": "meta:llama-3.3-8b-instruct",
+   "field": "lastSupported",
+   "value": "2026-07-06",
+   "status": "confirmed",
+   "precision": "day (service-wide shutdown date)",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://llama.developer.meta.com/",
+     "quote": "(search rendering of Meta's notice, not verbatim) We're retiring the Llama API Public Preview on July 6, 2026. On that date the service shuts down and API requests will return a sunset response with redirect guidance."
+    },
+    {
+     "kind": "primary-title",
+     "url": "https://llama.developer.meta.com/docs",
+     "quote": "Upcoming changes to Llama API"
+    },
+    {
+     "kind": "secondary-blog",
+     "url": "https://www.spheron.network/blog/meta-shut-down-the-llama-api-self-hosting-llama-is-now-offic/",
+     "quote": "Meta's official deprecation notice states that the Llama API Public Preview wound down on 6 July 2026 ... the hosted endpoint at api.llama.com stopped answering requests that day"
+    }
+   ],
+   "note": "The date is for the whole Llama API Public Preview, not a per-model date; Meta publishes no per-model removal dates. status.json cites the third-party Spheron post as firstEvidenceUrl; the primary source is llama.developer.meta.com. Matches status.json retirementDate."
+  },
+  {
+   "subject": "meta:llama-4-maverick-17b-128e-instruct-fp8",
+   "field": "lastSupported",
+   "value": "2026-07-06",
+   "status": "confirmed",
+   "precision": "day (service-wide shutdown date)",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://llama.developer.meta.com/",
+     "quote": "(search rendering of Meta's notice, not verbatim) We're retiring the Llama API Public Preview on July 6, 2026. On that date the service shuts down and API requests will return a sunset response with redirect guidance."
+    },
+    {
+     "kind": "primary-title",
+     "url": "https://llama.developer.meta.com/docs",
+     "quote": "Upcoming changes to Llama API"
+    },
+    {
+     "kind": "secondary-blog",
+     "url": "https://www.spheron.network/blog/meta-shut-down-the-llama-api-self-hosting-llama-is-now-offic/",
+     "quote": "Meta's official deprecation notice states that the Llama API Public Preview wound down on 6 July 2026 ... the hosted endpoint at api.llama.com stopped answering requests that day"
+    }
+   ],
+   "note": "The date is for the whole Llama API Public Preview, not a per-model date; Meta publishes no per-model removal dates. status.json cites the third-party Spheron post as firstEvidenceUrl; the primary source is llama.developer.meta.com. Matches status.json retirementDate."
+  },
+  {
+   "subject": "minimax:minimax-m2.5",
+   "field": "lastSupported",
+   "value": "2026-11-18",
+   "status": "confirmed",
+   "precision": "day (scheduled)",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering of the Model List retirement notice, not verbatim) October 19, 2026: These models will no longer be available to new users. November 18, 2026: These models will be retired."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) Existing users can continue accessing these models until their retirement on November 18, 2026. Once retired, API requests to these models will no longer work."
+    },
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "quote": "Legacy Models ... | MiniMax-M2.5 | $0.3 / M tokens | $1.2 / M tokens | $0.03 / M tokens | $0.375 / M tokens | MiniMax-M2.5-highspeed | $0.6 / M tokens | $2.4 / M tokens | $0.03 / M tokens | $0.375 / M tokens"
+    }
+   ],
+   "note": "Scheduled last day for pay-as-you-go users (future as of 2026-10-28). The notice covers the MiniMax M2.5 and M2.7 families. Under M Plan and Token Plan, requests have been routed to M3.1 Flash since 2026-10-19. Conflict: the same page's 'Retired Models' table already labels the model 'Retired'. The pricing quote is from the repo capture of 2026-09-12 (it then listed the model as Legacy, with no date). Matches status.json (deprecatedAt 2026-10-19, retirementDate 2026-11-18)."
+  },
+  {
+   "subject": "minimax:minimax-m2.5-highspeed",
+   "field": "lastSupported",
+   "value": "2026-11-18",
+   "status": "confirmed",
+   "precision": "day (scheduled)",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering of the Model List retirement notice, not verbatim) October 19, 2026: These models will no longer be available to new users. November 18, 2026: These models will be retired."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) Existing users can continue accessing these models until their retirement on November 18, 2026. Once retired, API requests to these models will no longer work."
+    },
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "quote": "Legacy Models ... | MiniMax-M2.5 | $0.3 / M tokens | $1.2 / M tokens | $0.03 / M tokens | $0.375 / M tokens | MiniMax-M2.5-highspeed | $0.6 / M tokens | $2.4 / M tokens | $0.03 / M tokens | $0.375 / M tokens"
+    }
+   ],
+   "note": "Scheduled last day for pay-as-you-go users (future as of 2026-10-28). The notice covers the MiniMax M2.5 and M2.7 families. Under M Plan and Token Plan, requests have been routed to M3.1 Flash since 2026-10-19. Conflict: the same page's 'Retired Models' table already labels the model 'Retired'. The pricing quote is from the repo capture of 2026-09-12 (it then listed the model as Legacy, with no date). Matches status.json (deprecatedAt 2026-10-19, retirementDate 2026-11-18)."
+  },
+  {
+   "subject": "minimax:music-2.0",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "quote": "Music-2.0 (Discontinued) ... Starting August 20, 2026, the paid APIs (Music Generation and Lyrics Generation) will no longer be available to new users; existing paying users can continue to use the current API services."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) The Model List page's Retired Models table lists ... music-3.0-free, music-2.6, music-cover, and the older Music-2.x models as retired. The Model List snippet has no retirement date for these models."
+    }
+   ],
+   "note": "MiniMax gives no last-supported or shutdown date. 2026-08-20 is only the date paid music APIs closed to new users; existing paying users kept access. The current Model List table labels the model retired, without a date (status.json still says deprecated)."
+  },
+  {
+   "subject": "minimax:music-2.5",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "quote": "Music-2.5 (Discontinued) ... Starting August 20, 2026, the paid APIs (Music Generation and Lyrics Generation) will no longer be available to new users; existing paying users can continue to use the current API services."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) The Model List page's Retired Models table lists ... music-3.0-free, music-2.6, music-cover, and the older Music-2.x models as retired. The Model List snippet has no retirement date for these models."
+    }
+   ],
+   "note": "MiniMax gives no last-supported or shutdown date. 2026-08-20 is only the date paid music APIs closed to new users; existing paying users kept access. The current Model List table labels the model retired, without a date (status.json still says deprecated)."
+  },
+  {
+   "subject": "minimax:music-2.5+",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "quote": "Music-2.5+ (Discontinued) ... Starting August 20, 2026, the paid APIs (Music Generation and Lyrics Generation) will no longer be available to new users; existing paying users can continue to use the current API services."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) The Model List page's Retired Models table lists ... music-3.0-free, music-2.6, music-cover, and the older Music-2.x models as retired. The Model List snippet has no retirement date for these models."
+    }
+   ],
+   "note": "MiniMax gives no last-supported or shutdown date. 2026-08-20 is only the date paid music APIs closed to new users; existing paying users kept access. The current Model List table labels the model retired, without a date (status.json still says deprecated)."
+  },
+  {
+   "subject": "minimax:music-2.6",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "quote": "Music-2.6 (Discontinued) ... Starting August 20, 2026, the paid APIs (Music Generation and Lyrics Generation) will no longer be available to new users; existing paying users can continue to use the current API services."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) The Model List page's Retired Models table lists ... music-3.0-free, music-2.6, music-cover, and the older Music-2.x models as retired. The Model List snippet has no retirement date for these models."
+    }
+   ],
+   "note": "MiniMax gives no last-supported or shutdown date. 2026-08-20 is only the date paid music APIs closed to new users; existing paying users kept access. The current Model List table labels the model retired, without a date (status.json still says deprecated)."
+  },
+  {
+   "subject": "minimax:music-3.0",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "quote": "Music-3.0 (Discontinued) ... Starting August 20, 2026, the paid APIs (Music Generation and Lyrics Generation) will no longer be available to new users; existing paying users can continue to use the current API services."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) The Model List page's Retired Models table lists ... music-3.0-free, music-2.6, music-cover, and the older Music-2.x models as retired. The Model List snippet has no retirement date for these models."
+    }
+   ],
+   "note": "MiniMax gives no last-supported or shutdown date. 2026-08-20 is only the date paid music APIs closed to new users; existing paying users kept access. The current Model List table labels the model retired, without a date (status.json still says deprecated)."
+  },
+  {
+   "subject": "minimax:music-3.0-free",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "quote": "Starting August 20, 2026, the paid APIs (Music Generation and Lyrics Generation) will no longer be available to new users; existing paying users can continue to use the current API services. The free music generation APIs (Music-3.0-free, Music-2.6-free, music-cover-free) will be discontinued."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) The Model List page's Retired Models table lists ... music-3.0-free, music-2.6, music-cover, and the older Music-2.x models as retired. The Model List snippet has no retirement date for these models."
+    }
+   ],
+   "note": "MiniMax announces the discontinuation without a date. The current Model List table labels the free music models retired, without a date (status.json still says deprecated)."
+  },
+  {
+   "subject": "minimax:music-2.6-free",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "quote": "Starting August 20, 2026, the paid APIs (Music Generation and Lyrics Generation) will no longer be available to new users; existing paying users can continue to use the current API services. The free music generation APIs (Music-3.0-free, Music-2.6-free, music-cover-free) will be discontinued."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) The Model List page's Retired Models table lists ... music-3.0-free, music-2.6, music-cover, and the older Music-2.x models as retired. The Model List snippet has no retirement date for these models."
+    }
+   ],
+   "note": "MiniMax announces the discontinuation without a date. The current Model List table labels the free music models retired, without a date (status.json still says deprecated)."
+  },
+  {
+   "subject": "minimax:music-cover-free",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-verbatim-capture",
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "quote": "Starting August 20, 2026, the paid APIs (Music Generation and Lyrics Generation) will no longer be available to new users; existing paying users can continue to use the current API services. The free music generation APIs (Music-3.0-free, Music-2.6-free, music-cover-free) will be discontinued."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) The Model List page's Retired Models table lists ... music-3.0-free, music-2.6, music-cover, and the older Music-2.x models as retired. The Model List snippet has no retirement date for these models."
+    }
+   ],
+   "note": "MiniMax announces the discontinuation without a date. The current Model List table labels the free music models retired, without a date (status.json still says deprecated)."
+  },
+  {
+   "subject": "mistral-ai:mistral-medium",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.mistral.ai/resources/changelogs",
+     "quote": "mistral-medium-latest (aka mistral-medium-2312): old model. The previous mistral-medium has been dated and tagged as mistral-medium-2312. The endpoint mistral-medium will be deprecated in three months."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/resources/changelogs",
+     "quote": "(search rendering) I didn't find the exact shutdown dates for those aliases ... the changelog states that the endpoint will be deprecated in three months."
+    }
+   ],
+   "note": "Mistral never published a removal date for the bare 2023-era endpoint name 'mistral-medium'; the changelog only says 'deprecated in three months'. The dated model it pointed to, mistral-medium-2312 (Mistral Medium 1.0), was retired 2025-06-16 (see the separate underlyingModelRetirement claim); treat that only as an upper bound for the alias, not as its last-supported date. Unverified side note: one search rendering dated the rename entry 'Feb 24' while status.json uses deprecatedAt 2024-02-26; the changelog could not be read directly to settle it."
+  },
+  {
+   "subject": "mistral-ai:mistral-medium",
+   "field": "underlyingModelRetirement",
+   "value": "2025-06-16",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/models/mistral-medium-1-0-23-12",
+     "quote": "(search rendering of the model card) This model is retired. Retirement date 6/16/2025"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/models/overview",
+     "quote": "(search rendering of the Models Overview deprecated/retired table) mistral-medium-2312 ... 11/30/2024 6/16/2025"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/inference/model-lifecycle",
+     "quote": "(search rendering) a deprecated model is still accessible until the retirement date. Once retired, requests to its identifiers fail with a 404 error."
+    }
+   ],
+   "note": "Retirement date of the dated model the 'mistral-medium' endpoint was renamed to (mistral-medium-2312 (Mistral Medium 1.0)), per its model card and the Models Overview table. Not a date for the alias itself."
+  },
+  {
+   "subject": "mistral-ai:mistral-small",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.mistral.ai/resources/changelogs",
+     "quote": "open-mixtral-8x7B (aka mistral-small-2312): renamed from mistral-small. The endpoint mistral-small will be deprecated in three months."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/resources/changelogs",
+     "quote": "(search rendering) I didn't find the exact shutdown dates for those aliases ... the changelog states that the endpoint will be deprecated in three months."
+    }
+   ],
+   "note": "Mistral never published a removal date for the bare 2023-era endpoint name 'mistral-small'; the changelog only says 'deprecated in three months'. The dated model it pointed to, open-mixtral-8x7b / mistral-small-2312 (Mixtral 8x7B), was retired 2025-03-30 (see the separate underlyingModelRetirement claim); treat that only as an upper bound for the alias, not as its last-supported date. Unverified side note: one search rendering dated the rename entry 'Feb 24' while status.json uses deprecatedAt 2024-02-26; the changelog could not be read directly to settle it."
+  },
+  {
+   "subject": "mistral-ai:mistral-small",
+   "field": "underlyingModelRetirement",
+   "value": "2025-03-30",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/models/mixtral-8x7b-0-1",
+     "quote": "(search rendering of the model card) This model is retired. Use Mistral Small 4 for new integrations. ... Retirement date 3/30/2025"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/models/overview",
+     "quote": "(search rendering of the Models Overview deprecated/retired table) 0.1. open-mixtral-8x7b. 11/30/2024 3/30/2025."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/inference/model-lifecycle",
+     "quote": "(search rendering) a deprecated model is still accessible until the retirement date. Once retired, requests to its identifiers fail with a 404 error."
+    }
+   ],
+   "note": "Retirement date of the dated model the 'mistral-small' endpoint was renamed to (open-mixtral-8x7b / mistral-small-2312 (Mixtral 8x7B)), per its model card and the Models Overview table. Not a date for the alias itself."
+  },
+  {
+   "subject": "mistral-ai:mistral-tiny",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-snippet-in-repo",
+     "url": "https://docs.mistral.ai/resources/changelogs",
+     "quote": "open-mistral-7b (aka mistral-tiny-2312): renamed from mistral-tiny. The endpoint mistral-tiny will be deprecated in three months."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/resources/changelogs",
+     "quote": "(search rendering) I didn't find the exact shutdown dates for those aliases ... the changelog states that the endpoint will be deprecated in three months."
+    }
+   ],
+   "note": "Mistral never published a removal date for the bare 2023-era endpoint name 'mistral-tiny'; the changelog only says 'deprecated in three months'. The dated model it pointed to, open-mistral-7b / mistral-tiny-2312 (Mistral 7B), was retired 2025-03-30 (see the separate underlyingModelRetirement claim); treat that only as an upper bound for the alias, not as its last-supported date. Unverified side note: one search rendering dated the rename entry 'Feb 24' while status.json uses deprecatedAt 2024-02-26; the changelog could not be read directly to settle it."
+  },
+  {
+   "subject": "mistral-ai:mistral-tiny",
+   "field": "underlyingModelRetirement",
+   "value": "2025-03-30",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/models/mistral-7b-0-1",
+     "quote": "(search rendering of the model card) This model is retired. Use Ministral 3 8B for new integrations. ... Retirement date 3/30/2025"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/models/overview",
+     "quote": "(search rendering of the Models Overview deprecated/retired table) open-mistral-7b ... 11/30/2024 ... 3/30/2025"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/inference/model-lifecycle",
+     "quote": "(search rendering) a deprecated model is still accessible until the retirement date. Once retired, requests to its identifiers fail with a 404 error."
+    }
+   ],
+   "note": "Retirement date of the dated model the 'mistral-tiny' endpoint was renamed to (open-mistral-7b / mistral-tiny-2312 (Mistral 7B)), per its model card and the Models Overview table. Not a date for the alias itself."
+  },
+  {
+   "subject": "mistral-ai:labs-leanstral-1-5",
+   "field": "lastSupported",
+   "value": "2026-09-30",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/resources/changelogs",
+     "quote": "(search rendering) The changelog says the model is deprecated and retires on September 30, 2026."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/models/overview",
+     "quote": "(search rendering of the Models Overview table) 1.5. labs-leanstral-1-5. 9/29/2026 9/30/2026."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/models/model-cards/leanstral-1-5",
+     "quote": "(search rendering) Deprecation date 9/29/2026"
+    }
+   ],
+   "note": "EXTRA: status.json has this entry as status 'unknown' (history-unverified); the provider lists it deprecated 2026-09-29 and retired 2026-09-30, so it should be retired. No replacement named."
+  },
+  {
+   "subject": "mistral-ai:mistral-moderation-2411",
+   "field": "lastSupported",
+   "value": "2026-06-30",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/models/overview",
+     "quote": "(search rendering of the Models Overview table) Mistral Moderation ↗ · 24.11 · mistral-moderation-2411 · 3/31/2026 6/30/2026 · Mistral Moderation 2"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/models/model-cards/mistral-moderation-24-11",
+     "quote": "(search rendering) deprecation date 3/31/2026"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.mistral.ai/inference/model-lifecycle",
+     "quote": "(search rendering) a deprecated model is still accessible until the retirement date. Once retired, requests to its identifiers fail with a 404 error."
+    }
+   ],
+   "note": "EXTRA: status.json has this entry as 'unknown'. Deprecation 2026-03-31 appears on two provider pages; the 2026-06-30 retirement date appears only in the Models Overview table rendering, so it is single-source until the table is read directly. Replacement named as Mistral Moderation 2 (model card) or mistral-moderation-2603 (legacy guardrailing page)."
+  },
+  {
+   "subject": "minimax:minimax-m2-7",
+   "field": "lastSupported",
+   "value": "2026-11-18",
+   "status": "confirmed",
+   "precision": "day (scheduled)",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) As newer models roll out, the M2.5 and M2.7 families are being retired, with October 19, 2026 as the date they stop being available to new users ... November 18, 2026: These models will be retired."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) The model list's \"Retired Models\" table already marks MiniMax-M2.7, M2.7-highspeed, M2.5, and M2.5-highspeed as \"Retired\"."
+    }
+   ],
+   "note": "EXTRA: status.json has minimax:minimax-m2-7 as 'unknown' (unchecked). Provider schedules retirement for pay-as-you-go on 2026-11-18 (deprecated for new users from 2026-10-19); plan users routed to M3.1 Flash from 2026-10-19."
+  },
+  {
+   "subject": "minimax:minimax-m2.1-highspeed",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.minimax.io/docs/faq/models",
+     "quote": "(search rendering) The model list shows its status as retired."
+    }
+   ],
+   "note": "EXTRA: status.json has this entry as 'unknown'. The Model List table labels it retired with no date; the dated 2026-10-19/2026-11-18 notice covers only the M2.5 and M2.7 families."
+  },
+  {
+   "subject": "spacexai:grok-voice-2.0",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/release-notes",
+     "quote": "(search rendering) The release notes state that grok-voice-2.0 is deprecated, and they recommend setting the model to grok-voice-3.0 or grok-voice-latest at the same price."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/pricing",
+     "quote": "(search rendering) Speech to Speech (grok-voice-2.0) ... deprecated ... $0.08 / min"
+    }
+   ],
+   "note": "EXTRA: status.json has this entry as 'unknown'; xAI marks it deprecated (replacement grok-voice-3.0) but publishes no shutdown date."
+  },
+  {
+   "subject": "spacexai:grok-2-1212",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/release-notes",
+     "quote": "(search rendering) xAI's December 2024 release notes introduced grok-2-1212 and grok-2-vision-1212."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "(search rendering) The eight are grok-4-1-fast-reasoning, grok-4-1-fast-non-reasoning, grok-4-fast-reasoning, grok-4-fast-non-reasoning, grok-4-0709, grok-code-fast-1, grok-3, and grok-imagine-image-pro."
+    }
+   ],
+   "note": "EXTRA: status.json has this entry as 'unknown'. It is not on xAI's May 15, 2026 retirement list and no xAI page found gives a retirement date for it."
+  },
+  {
+   "subject": "spacexai:grok-2-vision-1212",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/release-notes",
+     "quote": "(search rendering) xAI's December 2024 release notes introduced grok-2-1212 and grok-2-vision-1212."
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+     "quote": "(search rendering) The eight are grok-4-1-fast-reasoning, grok-4-1-fast-non-reasoning, grok-4-fast-reasoning, grok-4-fast-non-reasoning, grok-4-0709, grok-code-fast-1, grok-3, and grok-imagine-image-pro."
+    }
+   ],
+   "note": "EXTRA: status.json has this entry as 'unknown'. It is not on xAI's May 15, 2026 retirement list and no xAI page found gives a retirement date for it."
+  },
+  {
+   "subject": "moonshot-ai:kimi-k2-6",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "url": "https://platform.kimi.ai/docs/models",
+     "quote": "(search rendering) starting October 31, 2026, K2 series models will no longer be available to newly registered users; existing users are not affected ... the plan is to retire all K2 series models by the end of December 2026"
+    }
+   ],
+   "note": "EXTRA: status.json has this entry as 'unknown'. Moonshot announces a K2-series wind-down ('by the end of December 2026', no exact day) and the notice does not name kimi-k2.6 explicitly, so no last-supported date. Also from the same platform (not in status.json for Moonshot): kimi-k2.5 and moonshot-v1 retired 16:00 on 2026-08-31."
+  },
+  {
+   "subject": "alibaba:qwen3-omni",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-title",
+     "url": "https://www.alibabacloud.com/en/notice/model_studio_notice_of_retirement_for_selected_legacy_models_7d9",
+     "quote": "[Model Studio] Notice of Retirement for Selected Legacy Models"
+    },
+    {
+     "kind": "primary-via-search",
+     "url": "https://www.alibabacloud.com/en/notice/model_studio_notice_of_retirement_for_selected_legacy_models_7d9",
+     "quote": "(search rendering) The notice lists qwen3-omni-flash snapshots among the legacy models being retired. The affected time is 2026-10-10, subject to the actual change time ... the retired qwen3-omni-flash entries (including qwen3-omni-flash-2025-12-01 and qwen3-omni-flash-realtime) are paired with qwen3.5-omni-plus"
+    }
+   ],
+   "note": "EXTRA: status.json's alibaba:qwen3-omni has no API ids, so it cannot be matched to a specific retired ID. Alibaba Cloud Model Studio retired the qwen3-omni-flash variants on 2026-10-10 ('subject to the actual change time'); if the entry means qwen3-omni-flash, that is its last-supported date. Note: this is Alibaba Cloud Model Studio, not the platform.qianwenai.com page listed in sources.json, which could not be fetched."
+  }
+ ],
+ "summary": "Covers all 49 status.json entries outside OpenAI/Anthropic/Google that status.json marks retired (35) or deprecated (14): Tinker 20, xAI (SpaceXAI) 10, MiniMax 10, DeepSeek 3, Meta 3, Mistral 3. lastSupported results: 37 confirmed, 1 single-source, 11 not-found. Value = the provider's retirement/shutdown date (same convention as shutdowns-a); all found dates match status.json's retirementDate, and status.json's lastSupportedDate column is null for every one of these entries. Tinker: 2026-06-12 (19 entries) and 2026-07-12 (Kimi-K2.5), quoted verbatim from the repo's 2026-09-12 capture of the Tinker models page. xAI: 8 slugs retired 2026-05-15 at 12:00 PM PT (slugs still resolve and redirect); grok-voice-transcribe-1.0 end of life 2026-10-02; grok-imagine-image-quality scheduled 2026-11-02. DeepSeek: V4-Flash and V4-Flash-Vision-Exp retired in the 2026-09-10 change log (names still routed to V4.1-Flash); the -0731 entry is single-source because the mapping is inferred. Meta: the whole Llama API Public Preview shut down 2026-07-06 (no per-model dates). MiniMax: M2.5 and M2.5-highspeed scheduled 2026-11-18 for pay-as-you-go; the 8 music entries have no published date (not-found). Mistral: the bare mistral-tiny/small/medium endpoints have no published removal date (not-found); separate underlyingModelRetirement claims give the dated models' retirements (open-mistral-7b and open-mixtral-8x7b 2025-03-30, mistral-medium-2312 2025-06-16) as upper bounds only. Fixes for status.json: grok-code-fast-1 replacement is grok-build-0.1, not grok-4.3; deepseek-v4-flash-0731 lacks a retirementDate (statusSince 2026-09-12 is a capture date); Meta and grok-voice-transcribe-1.0 cite third-party pages where primary pages exist (llama.developer.meta.com, docs.x.ai release notes); MiniMax's Model List now labels the music models and M2.5 retired, while status.json says deprecated. EXTRA (9 'unknown' entries checked, 2 confirmed, 1 single-source, 6 not-found): labs-leanstral-1-5 retired 2026-09-30; mistral-moderation-2411 retired 2026-06-30 (single-source); minimax-m2-7 scheduled 2026-11-18; minimax-m2.1-highspeed, grok-voice-2.0, grok-2-1212, grok-2-vision-1212, kimi-k2-6 and qwen3-omni have no date that maps to the entry. Out of scope, noted only: Tinker lists Qwen3.6-27B retiring 2026-09-02, and Kimi platform kimi-k2.5 retired 2026-08-31; neither has an entry in status.json. Not covered: Z.ai (GLM-5.1/5.2 are still listed in the API reference; no deprecation dates found), Tencent, Xiaomi and NVIDIA (no retired or deprecated entries; their pages were not searched). Cohere and Amazon have no entries in status.json. Limits: the container's proxy refused direct fetches of docs.x.ai, docs.mistral.ai, tinker-docs.thinkingmachines.ai, platform.minimax.io, api-docs.deepseek.com, www.deepseek.com, ai.developer.meta.com, platform.qianwenai.com and docs.z.ai. Sources are therefore repo captures from 2026-09-12 (primary-verbatim-capture), evidence snippets already in data/availability/history.jsonl (primary-snippet-in-repo), verbatim page titles from search results (primary-title), and WebSearch renderings of provider pages (primary-via-search; these are paraphrases, not verbatim quotes). The shared WebSearch budget ran out at the end, so the Mistral changelog date question (Feb 24 vs Feb 26, 2024) stays unverified."
+}

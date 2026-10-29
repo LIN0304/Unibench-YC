@@ -1,0 +1,129 @@
+{
+  "entryGz": 392012,
+  "initialGz": 554379,
+  "chunks": {
+    "_commonjsHelpers": 126,
+    "availability-detail": 21,
+    "catalog": 39858,
+    "cosmic-field": 8774,
+    "pixelTrail": 2032,
+    "scores-frontier": 36692,
+    "scores-openai": 16364,
+    "three": 139426,
+    "vendor": 69327,
+    "release-index": 8420,
+    "release-ledger": 49902,
+    "index": 392012,
+    "FrontierLab": 15537,
+    "BenchmarkGalaxy": 19581,
+    "launches": 613,
+    "lineage": 628,
+    "LiveSources": 12377,
+    "ScoreStage": 3831,
+    "AgentMonitor": 22588,
+    "ReviewWorkspace": 13099,
+    "cosmic-forge": 3208,
+    "releases": 4666
+  },
+  "cssBytes": 762833,
+  "initialCssBytes": 686306,
+  "lazy": {
+    "cosmic-field": {
+      "file": "assets/cosmic-field-n68o4xHy.js",
+      "sheets": [],
+      "cssBytes": 0,
+      "arrivalGz": 10806
+    },
+    "data/releases/ledger-index.json": {
+      "file": "assets/release-index-RWOE2sbx.js",
+      "sheets": [],
+      "cssBytes": 0,
+      "arrivalGz": 8420
+    },
+    "data/releases/ledger.json": {
+      "file": "assets/release-ledger-SoGDnK3a.js",
+      "sheets": [],
+      "cssBytes": 0,
+      "arrivalGz": 49902
+    },
+    "src/components/frontier/FrontierLab.tsx": {
+      "file": "assets/FrontierLab-0aGeA9TK.js",
+      "sheets": [],
+      "cssBytes": 0,
+      "arrivalGz": 15537
+    },
+    "src/components/galaxy/BenchmarkGalaxy.tsx": {
+      "file": "assets/BenchmarkGalaxy-Dl9Cpblg.js",
+      "sheets": [
+        "assets/BenchmarkGalaxy-BPmpA3ms.css"
+      ],
+      "cssBytes": 17481,
+      "arrivalGz": 159007
+    },
+    "src/components/launches/ModelReleasesView.tsx": {
+      "file": "assets/launches-fLP0CYzx.js",
+      "sheets": [],
+      "cssBytes": 0,
+      "arrivalGz": 613
+    },
+    "src/components/lineage/BenchmarkGraphView.tsx": {
+      "file": "assets/lineage-FJMgwBbH.js",
+      "sheets": [],
+      "cssBytes": 0,
+      "arrivalGz": 628
+    },
+    "src/components/live/LiveSources.tsx": {
+      "file": "assets/LiveSources-DzlDTbsC.js",
+      "sheets": [
+        "assets/LiveSources-79j2Fy5I.css"
+      ],
+      "cssBytes": 29211,
+      "arrivalGz": 12377
+    },
+    "src/components/models/ScoreStage.tsx": {
+      "file": "assets/ScoreStage-C6mSSn2v.js",
+      "sheets": [],
+      "cssBytes": 0,
+      "arrivalGz": 143257
+    },
+    "src/components/monitor/AgentMonitor.tsx": {
+      "file": "assets/AgentMonitor-DTo3V54r.js",
+      "sheets": [],
+      "cssBytes": 0,
+      "arrivalGz": 22588
+    },
+    "src/components/reviews/ReviewWorkspace.tsx": {
+      "file": "assets/ReviewWorkspace-BiXLXcK6.js",
+      "sheets": [
+        "assets/ReviewWorkspace-BqObdg6G.css"
+      ],
+      "cssBytes": 29835,
+      "arrivalGz": 13099
+    },
+    "src/cosmic/forge/runtime.ts": {
+      "file": "assets/cosmic-forge-CTdW_IQ6.js",
+      "sheets": [],
+      "cssBytes": 0,
+      "arrivalGz": 14014
+    },
+    "src/lib/releases.ts": {
+      "file": "assets/releases-DwON6c_F.js",
+      "sheets": [],
+      "cssBytes": 0,
+      "arrivalGz": 4666
+    }
+  },
+  "fonts": [
+    "assets/ibm-plex-mono-cyrillic-400-normal-BSMlKf0J.woff2",
+    "assets/ibm-plex-mono-cyrillic-700-normal-Bp80XfeI.woff2",
+    "assets/ibm-plex-mono-cyrillic-ext-400-normal-xuaO2J-f.woff2",
+    "assets/ibm-plex-mono-cyrillic-ext-700-normal-BDQ-w_bc.woff2",
+    "assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2",
+    "assets/ibm-plex-mono-latin-700-normal-7sUh57Bg.woff2",
+    "assets/ibm-plex-mono-latin-ext-400-normal-BmRBH3aV.woff2",
+    "assets/ibm-plex-mono-latin-ext-700-normal-Dhimjc7-.woff2",
+    "assets/ibm-plex-mono-vietnamese-400-normal-BulugwFq.woff2",
+    "assets/ibm-plex-mono-vietnamese-700-normal-apsD3J7v.woff2"
+  ],
+  "cosmicCssLines": 1743
+}

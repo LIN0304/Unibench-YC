@@ -1,0 +1,2511 @@
+{
+ "topic": "releases-tml: Thinking Machines Lab release history since 2023-01-01 (TML-Interaction-Small research preview, Inkling, Inkling-Small preview and release) plus the Tinker platform: the day each base model became available on Tinker and Tinker's published retirements; re-surveyed 2026-10-28",
+ "claims": [
+  {
+   "subject": "Inkling",
+   "provider": "Thinking Machines Lab",
+   "family": "Inkling",
+   "apiIds": [
+    "thinkingmachines/Inkling",
+    "thinkingmachines/Inkling:peft:262144"
+   ],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-07-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/releases/ledger.json inkling (no events, placement null; coverage gap 'Inkling launch date unknown')",
+   "sources": [
+    {
+     "url": "https://github.com/byte-pipe/tech-news/blob/f954a59c7f3a76a9ee29ccdc98450d64838e6daa/data/2026-07-16/content/hackernews_api-inkling-our-open-weights-model-thinking-machines-l.md",
+     "title": "Thinking Machines Lab, \"Inkling: Our open-weights model\" (thinkingmachines.ai/news/introducing-inkling/), third-party archived copy fetched 2026-07-16T11:34Z in byte-pipe/tech-news",
+     "kind": "primary: maker page (third-party archived copy, read in git)",
+     "quote": "Jul 15, 2026 ... Today we are advancing our mission by releasing a model we trained from scratch with the full weights available, so that people can make it their own.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/DouwMarx/cardtrack/blob/820869aa5296814a04c4a0d99e44199893f500c4/site/docs/thinking-machines-inkling-model-card.html",
+     "title": "Inkling Model Card (thinkingmachines.ai/model-card/inkling/), archived copy in systemcards.org (DouwMarx/cardtrack)",
+     "kind": "primary: maker document (archived by systemcards.org, read in git)",
+     "quote": "Model name\nInkling\nLegal name of the model provider\nThinking Machines Lab, Inc.\nDate of release\nJuly 15, 2026\nLicense\nApache 2.0",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/493063d84c341541c2e865e21d4ea4087d8e8752",
+     "title": "tinker-cookbook 'Release 2026-07-15' (493063d, committed 2026-07-15T17:26:06Z), README section 'Using Inkling'",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Inkling is Thinking Machines Lab's model tailored for Tinker.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/harvard-edge/cs249r_book/blob/1f6c0ed095dfa062aa566ce9b4b222a9c061b602/books/vol4/05_data/data/epoch_models_scale_by_domain.csv",
+     "title": "Epoch AI, AI Models Database (all_ai_models.csv), as copied in harvard-edge/cs249r_book (epoch.ai not reachable here)",
+     "kind": "secondary: tracker dataset (copy, read in git)",
+     "quote": "Language,Inkling,2026-07-15,975000000000.0,45000000000000.0,1.1e+25,Likely",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/huggingface/blog/blob/b04bb99ffb0fccdccd5afa6686aafae5e6a45ac4/_blog.yml",
+     "title": "Hugging Face blog index entry for 'Welcome Inkling by Thinking Machines' (commit b04bb99, 2026-07-15T18:23Z)",
+     "kind": "secondary: Hugging Face blog repo (read in git)",
+     "quote": "- local: thinkingmachines-inkling\n  date: July 15, 2026",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/smol-ai/ainews-web-2025/blob/f48f2c930d7e7d22dca75cb80f442ef78db8ac79/src/content/issues/26-07-15-thinky-inkling.md",
+     "title": "AINews (news.smol.ai) issue of 2026-07-15, item on the Inkling launch (smol-ai/ainews-web-2025); it cites the maker's X post 2077454609551921208, whose id decodes to 2026-07-15T18:05:50Z (derived, post not read)",
+     "kind": "secondary: newsletter (read in git; added by verifier)",
+     "quote": "Thinking Machines announced Inkling as an open-weights model that “reasons efficiently across text, image, and audio modalities,” with full weights available and immediate support on its Tinker platform and Playground",
+     "read": "git"
+    }
+   ],
+   "note": "Missing date for the ledger row 'inkling' (family null today; family 'Inkling' proposed). The maker's page and model card both give 15 Jul 2026; TML's own GitHub release of that day introduces Inkling with its Tinker id. Model: 975B total / 41B active MoE, text+image+audio in, text out, up to 1M context. The maker's X post (status 2077454609551921208, cited by the AINews issue of 2026-07-15; the id appears nowhere in the repo's data) decodes to 2026-07-15T18:05:50Z (derived from the id, not read). One third-party feed (smichard/news-feed) dates the post 'Thu, 16 Jul 2026 00:00 +0000' and some Asian news is dated 16 Jul: a scrape date or time-zone shift, not a disagreement with the maker's 15 Jul.",
+   "verified": true,
+   "verifier_note": "Re-read in my own fetches at the pinned commits: byte-pipe/tech-news copy (added once, in 34450b5 at 2026-07-16T11:35:18Z, never changed) shows 'Jul 15, 2026' and the quoted sentence; DouwMarx/cardtrack 820869a model-card text 'Date of release July 15, 2026'; tinker-cookbook 493063d ('Release 2026-07-15', 17:26:06Z, reachable from main) README section 'Using Inkling'; harvard-edge/cs249r_book CSV row 2026-07-15 (Epoch all_ai_models.csv copy, header 'Verified: 2026-10-22'); huggingface/blog b04bb99 ('Add Inkling blog post (#3463)', 2026-07-15T18:23:04Z) _blog.yml 'date: July 15, 2026'. Added the AINews issue of 2026-07-15 (git), which cites the maker's X post; I re-derived 2026-07-15T18:05:50Z from the id. CORRECTED the note: the X post is cited by AINews, not by coverage.json (no repo data holds that id). smichard/news-feed rss.xml pubDate 'Thu, 16 Jul 2026 00:00:00 +0000' confirmed through GitHub code search."
+  },
+  {
+   "subject": "Inkling (open weights: BF16 and NVFP4 checkpoints)",
+   "provider": "Thinking Machines Lab",
+   "family": "Inkling",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-07-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/releases/ledger.json inkling (no events)",
+   "sources": [
+    {
+     "url": "https://github.com/byte-pipe/tech-news/blob/f954a59c7f3a76a9ee29ccdc98450d64838e6daa/data/2026-07-16/content/hackernews_api-inkling-our-open-weights-model-thinking-machines-l.md",
+     "title": "Thinking Machines Lab, \"Inkling: Our open-weights model\" (thinkingmachines.ai/news/introducing-inkling/), third-party archived copy fetched 2026-07-16T11:34Z in byte-pipe/tech-news",
+     "kind": "primary: maker page (third-party archived copy, read in git)",
+     "quote": "Inkling’s full weights are onHugging Face, both as the original checkpoint and as an NVFP4 checkpoint for efficient inference on NVIDIA Blackwell systems.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/DouwMarx/cardtrack/blob/820869aa5296814a04c4a0d99e44199893f500c4/site/docs/thinking-machines-inkling-model-card.html",
+     "title": "Inkling Model Card (thinkingmachines.ai/model-card/inkling/), archived copy in systemcards.org (DouwMarx/cardtrack)",
+     "kind": "primary: maker document (archived by systemcards.org, read in git)",
+     "quote": "Date of release\nJuly 15, 2026 ... It is released with open weights to support research, fine-tuning and integration into third-party products by downstream developers. ... The weights are available for download through Hugging Face.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/huggingface/blog/blob/b04bb99ffb0fccdccd5afa6686aafae5e6a45ac4/thinkingmachines-inkling.md",
+     "title": "Hugging Face blog 'Welcome Inkling by Thinking Machines', first version (commit b04bb99, 2026-07-15T18:23Z; index date July 15, 2026)",
+     "kind": "secondary: Hugging Face blog repo (read in git)",
+     "quote": "TLDR; Inkling by Thinking Machines is out on Hugging Face. ... It comes in full BF16 and a well-calibrated NVFP4 variant",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/vllm-project/vllm-project.github.io/blob/6d8a466d71532f9aebcac60472ba346bf787101e/_posts/2026-07-15-inkling.md",
+     "title": "vLLM blog 'TML Inkling on vLLM: Day-0 Support with Optimized Performance' (_posts/2026-07-15-inkling.md, first commit 2026-07-15T18:20Z)",
+     "kind": "secondary: vLLM project blog repo (read in git)",
+     "quote": "We are thrilled to announce that vLLM officially supports the TML Inkling model on Day 0.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/thinkingmachines/Inkling",
+     "title": "Hugging Face Hub search, author thinkingmachines (Hugging Face connector)",
+     "kind": "primary: model repo metadata",
+     "quote": "### thinkingmachines/Inkling ... **Created:** 14 Jul, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Weights: huggingface.co/thinkingmachines/Inkling (BF16) and thinkingmachines/Inkling-NVFP4, Apache-2.0. Both Hub repos were created 14 Jul 2026 (creation, which precedes publication); the maker's page and model card put the release, with full weights, on 15 Jul 2026, and Hugging Face and vLLM published day-0 posts that day. The open-weights event and the announcement fall on the same day.",
+   "verified": true,
+   "verifier_note": "Maker post copy line 1607 'Inkling’s full weights are onHugging Face, both as the original checkpoint and as an NVFP4 checkpoint...'; model-card copy (open weights via Hugging Face, Apache 2.0); HF blog first version b04bb99 TLDR (BF16 and NVFP4); vLLM blog 6d8a466 ('Add Inkling blog post (#266)', 2026-07-15T11:20:00-07:00 = 18:20Z) 'Day 0' sentence. Hugging Face connector (hub_repo_search, author thinkingmachines): Inkling and Inkling-NVFP4 created 14 Jul 2026, i.e. repo creation before publication, not a release date. AINews 2026-07-15 also reports 'Open weights/full weights released'."
+  },
+  {
+   "subject": "Inkling on Tinker (TML's own API)",
+   "provider": "Thinking Machines Lab",
+   "family": "Inkling",
+   "apiIds": [
+    "thinkingmachines/Inkling",
+    "thinkingmachines/Inkling:peft:262144"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-07-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/releases/ledger.json inkling (apiIds []); data/availability/status.json thinking-machines-lab:inkling (apiIds [])",
+   "sources": [
+    {
+     "url": "https://github.com/byte-pipe/tech-news/blob/f954a59c7f3a76a9ee29ccdc98450d64838e6daa/data/2026-07-16/content/hackernews_api-inkling-our-open-weights-model-thinking-machines-l.md",
+     "title": "Thinking Machines Lab, \"Inkling: Our open-weights model\" (thinkingmachines.ai/news/introducing-inkling/), third-party archived copy fetched 2026-07-16T11:34Z in byte-pipe/tech-news",
+     "kind": "primary: maker page (third-party archived copy, read in git)",
+     "quote": "We want to make customization accessible for more use cases, so Inkling is available for fine-tuning on Tinker today. ... Inkling is available onTinkertoday with context length options of 64K and 256K tokens.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/493063d84c341541c2e865e21d4ea4087d8e8752/README.md",
+     "title": "tinker-cookbook README at 'Release 2026-07-15' (493063d, 2026-07-15T17:26:06Z)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Pass `model_name=\"thinkingmachines/Inkling\"` anywhere the cookbook accepts a\nmodel name.",
+     "read": "git"
+    },
+    {
+     "url": "https://pypi.org/pypi/tinker/json",
+     "title": "PyPI JSON for the tinker SDK (pypi.org/pypi/tinker/json), fetched 2026-10-28",
+     "kind": "registry: maker SDK release record",
+     "quote": "\"filename\":\"tinker-0.23.0-py3-none-any.whl\" ... \"upload_time_iso_8601\":\"2026-07-15T17:16:39.183101Z\"",
+     "read": "fetched"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "InklingLimited-time 50% discount\nthinkingmachines/Inkling\n64K ... Inkling (256K)Limited-time 50% discount\nthinkingmachines/Inkling:peft:262144\n256K",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/DouwMarx/cardtrack/blob/820869aa5296814a04c4a0d99e44199893f500c4/site/docs/thinking-machines-inkling-model-card.html",
+     "title": "Inkling Model Card (thinkingmachines.ai/model-card/inkling/), archived copy in systemcards.org (DouwMarx/cardtrack)",
+     "kind": "primary: maker document (archived by systemcards.org, read in git)",
+     "quote": "The model is available via API access through Tinker, our service for fine-tuning.",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker is TML's own API for its own models. The maker's page states both context options (64K and 256K) on launch day; the exact id strings come from TML's docs (2026-09-12 capture) and code (the 2026-07-15 release's tests already list thinkingmachines/Inkling:peft:262144, and the cookbook 'Require Tinker 0.23 for Inkling' matches tinker 0.23.0 on PyPI 17:16Z that day). The ledger row and the availability identity thinking-machines-lab:inkling have no API id today; both ids belong there. The same page adds the Inkling Playground in the Tinker console. Serverless id thinkingmachines/Inkling:peft:262144:sampling-nvfp4 is a separate beta (see the serverless claim).",
+   "verified": true,
+   "verifier_note": "Maker post copy: 'Inkling is available onTinkertoday with context length options of 64K and 256K tokens.' Cookbook 493063d README sentence; the same release's tests already use thinkingmachines/Inkling:peft:262144 (and an Inkling:peft:131072 id that the 2026-09-12 docs do not list); its message has 'Require Tinker 0.23 for Inkling'. PyPI JSON re-fetched: tinker 0.23.0 wheel uploaded 2026-07-15T17:16:39Z. UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z): both ids listed. Model-card copy: 'available via API access through Tinker'. AINews 2026-07-15: 'immediate support on its Tinker platform and Playground'. No thinkingmachines/Inkling id on any tinker-cookbook ref before 493063d."
+  },
+  {
+   "subject": "Inkling-Small",
+   "provider": "Thinking Machines Lab",
+   "family": "Inkling",
+   "apiIds": [
+    "thinkingmachines/Inkling-Small",
+    "thinkingmachines/Inkling-Small:peft:262144"
+   ],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-07-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#6",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/frontier/raw/2026-09-12/inkling-small.html",
+     "title": "Thinking Machines Lab, \"Introducing Inkling-Small\" (thinkingmachines.ai/news/inkling-small/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker page (repo capture, read in git)",
+     "quote": "Introducing Inkling-Small\nJul 30, 2026 ... Today, we are releasing Inkling-Small, an efficient open-weights model that achieves comparable performance to Inkling at a quarter of its size.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/frontier/raw/2026-09-12/inkling-small.html",
+     "title": "Thinking Machines Lab, \"Introducing Inkling-Small\" (thinkingmachines.ai/news/inkling-small/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker page (repo capture, read in git)",
+     "quote": "We are releasing the full weights of Inkling-Small.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/DouwMarx/cardtrack/blob/820869aa5296814a04c4a0d99e44199893f500c4/site/docs/thinking-machines-inkling-small-model-card.html",
+     "title": "Inkling-Small Model Card (thinkingmachines.ai/model-card/inkling-small/), archived copy in systemcards.org (DouwMarx/cardtrack)",
+     "kind": "primary: maker document (archived by systemcards.org, read in git)",
+     "quote": "Model name\nInkling-Small\nLegal name of the model provider\nThinking Machines Lab, Inc.\nDate of release\nJuly 30, 2026",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/harvard-edge/cs249r_book/blob/1f6c0ed095dfa062aa566ce9b4b222a9c061b602/books/vol4/05_data/data/epoch_models_scale_by_domain.csv",
+     "title": "Epoch AI, AI Models Database (all_ai_models.csv), as copied in harvard-edge/cs249r_book (epoch.ai not reachable here)",
+     "kind": "secondary: tracker dataset (copy, read in git)",
+     "quote": "Language,Inkling-Small,2026-07-30,276000000000.0,,,Confident",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/vllm-project/recipes/blob/75d17e82cf8ec55903c551f78f60b820a5233158/models/thinkingmachines/Inkling-Small.yaml",
+     "title": "vLLM recipes 'TML Inkling-Small' (commit 75d17e8, 2026-07-30T11:03-07:00)",
+     "kind": "secondary: vLLM recipes repo (read in git)",
+     "quote": "title: \"TML Inkling-Small\" ... date_added: 2026-07-30",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/thinkingmachines/Inkling-Small",
+     "title": "Hugging Face Hub search, author thinkingmachines (Hugging Face connector)",
+     "kind": "primary: model repo metadata",
+     "quote": "### thinkingmachines/Inkling-Small ... **Created:** 27 Jul, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Row is right: open weights 2026-07-30, 276B total / 12B active (BF16 and thinkingmachines/Inkling-Small-NVFP4; Hub repos created 27 Jul, before publication). Hugging Face updated its Inkling post the same day ('Inkling-Small is out by Thinking Machines Lab', commit 3e05b91, 2026-07-30T18:00Z). The row's second id (:peft:262144, the 256K option) is real but has no separate first day: it first appears in TML's cookbook tables on 2026-09-01 (#930) and in the docs capture of 2026-09-12.",
+   "verified": true,
+   "verifier_note": "UniBench capture data/frontier/raw/2026-09-12/inkling-small.html re-read (sha256 3673adb4... equals its meta): 'Jul 30, 2026' and 'We are releasing the full weights of Inkling-Small' (split by a link). Model-card copy 'Date of release July 30, 2026'; CSV row 2026-07-30; vllm-project/recipes 75d17e8 ('Add TML Inkling Small recipe (#712)', 2026-07-30T11:03:33-07:00) date_added 2026-07-30; HF blog 3e05b91 (2026-07-30T21:00:11+03:00 = 18:00Z) TIP sentence. HF connector: Inkling-Small and Inkling-Small-NVFP4 created 27 Jul 2026. Inkling-Small:peft:262144 first appears in 600b802 (#930, 2026-09-01T15:41:03-07:00) on any tinker-cookbook ref."
+  },
+  {
+   "subject": "Inkling-Small",
+   "provider": "Thinking Machines Lab",
+   "family": "Inkling",
+   "apiIds": [
+    "thinkingmachines/Inkling-Small"
+   ],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-07-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "data/releases/ledger.json inkling-small event 0 (announcement 2026-07-30, registry reviewed)",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/frontier/raw/2026-09-12/inkling-small.html",
+     "title": "Thinking Machines Lab, \"Introducing Inkling-Small\" (thinkingmachines.ai/news/inkling-small/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker page (repo capture, read in git)",
+     "quote": "Introducing Inkling-Small\nJul 30, 2026",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/4973dc01d97a7be564df6734b96ea87912ef8e61",
+     "title": "tinker-cookbook 'Release 2026-07-30' (4973dc0, 2026-07-30T17:32:14Z)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "- Document Inkling-Small alongside Inkling",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/huggingface/blog/blob/3e05b9124dcd45bbb27cea3128e12a15dd549152/thinkingmachines-inkling.md",
+     "title": "Hugging Face blog Inkling post, update commit 3e05b91 (2026-07-30T18:00Z)",
+     "kind": "secondary: Hugging Face blog repo (read in git)",
+     "quote": "Inkling now comes in smaller size 🤗 Inkling-Small is out by Thinking Machines Lab.",
+     "read": "git"
+    }
+   ],
+   "note": "The registry day is right. Placement stays on this announcement (same day as the open weights and Tinker availability).",
+   "verified": true,
+   "verifier_note": "Capture date line re-read; cookbook 4973dc0 ('Release 2026-07-30', 17:32:14Z, on main) message '- Document Inkling-Small alongside Inkling'; HF blog 3e05b91 update. Ledger row inkling-small event 0 is an announcement 2026-07-30 (registry, reviewed), as the existingRef says."
+  },
+  {
+   "subject": "Inkling-Small on Tinker (TML's own API)",
+   "provider": "Thinking Machines Lab",
+   "family": "Inkling",
+   "apiIds": [
+    "thinkingmachines/Inkling-Small"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-07-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/releases/ledger.json inkling-small (no api-availability event); data/availability/status.json thinking-machines-lab:inkling-small",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/frontier/raw/2026-09-12/inkling-small.html",
+     "title": "Thinking Machines Lab, \"Introducing Inkling-Small\" (thinkingmachines.ai/news/inkling-small/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker page (repo capture, read in git)",
+     "quote": "We’re also making it available for fine-tuning on Tinker, and for text, image, and audio chat on Tinker Playground.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/4973dc01d97a7be564df6734b96ea87912ef8e61/skills/research/references/models.md",
+     "title": "tinker-cookbook model lineup at 'Release 2026-07-30' (4973dc0)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "| `thinkingmachines/Inkling-Small` | Hybrid + Audio + Vision | MoE | Medium |",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/DouwMarx/cardtrack/blob/820869aa5296814a04c4a0d99e44199893f500c4/site/docs/thinking-machines-inkling-small-model-card.html",
+     "title": "Inkling-Small Model Card (thinkingmachines.ai/model-card/inkling-small/), archived copy in systemcards.org (DouwMarx/cardtrack)",
+     "kind": "primary: maker document (archived by systemcards.org, read in git)",
+     "quote": "Developers can also access the model using the Tinker fine-tuning platform, which provides API access.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "Inkling-SmallLimited-time 50% discount\nthinkingmachines/Inkling-Small\n64K ... Inkling-Small (256K)Limited-time 50% discount\nthinkingmachines/Inkling-Small:peft:262144\n256K",
+     "read": "git"
+    }
+   ],
+   "note": "Only the 64K id is tied to 2026-07-30; thinkingmachines/Inkling-Small:peft:262144 is listed by 2026-09-12 (docs capture) and in TML's cookbook tables from 2026-09-01 (#930). The same post opened Tinker Playground to all other Tinker models and checkpoints.",
+   "verified": true,
+   "verifier_note": "Capture sentence re-read ('We’re also making it available for fine-tuning on Tinker, and for text, image, and audio chat on Tinker Playground', line breaks from tags); 4973dc0 lineup row; model-card copy sentence; the 2026-09-12 docs capture lists both ids. Inkling-Small appears on no tinker-cookbook ref before 4973dc0 (git log --all -S)."
+  },
+  {
+   "subject": "Inkling-Small (preview)",
+   "provider": "Thinking Machines Lab",
+   "family": "Inkling",
+   "apiIds": [],
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-07-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/byte-pipe/tech-news/blob/f954a59c7f3a76a9ee29ccdc98450d64838e6daa/data/2026-07-16/content/hackernews_api-inkling-our-open-weights-model-thinking-machines-l.md",
+     "title": "Thinking Machines Lab, \"Inkling: Our open-weights model\" (thinkingmachines.ai/news/introducing-inkling/), third-party archived copy fetched 2026-07-16T11:34Z in byte-pipe/tech-news",
+     "kind": "primary: maker page (third-party archived copy, read in git)",
+     "quote": "Jul 15, 2026 ... It is the first in a family of models of different sizes: alongside it we are sharing a preview of Inkling-Small, a lighter-weight model with 12B active parameters, trained with a similar recipe, that achieves strong performance with even lower cost and latency.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/byte-pipe/tech-news/blob/f954a59c7f3a76a9ee29ccdc98450d64838e6daa/data/2026-07-16/content/hackernews_api-inkling-our-open-weights-model-thinking-machines-l.md",
+     "title": "Thinking Machines Lab, \"Inkling: Our open-weights model\" (thinkingmachines.ai/news/introducing-inkling/), third-party archived copy fetched 2026-07-16T11:34Z in byte-pipe/tech-news",
+     "kind": "primary: maker page (third-party archived copy, read in git)",
+     "quote": "Alongside Inkling we are sharing a preview of Inkling-Small, a 276B-parameter Mixture-of-Experts model (12B active, vs. 41B for Inkling) with a different performance/latency trade-off.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/frontier/raw/2026-09-12/inkling-small.html",
+     "title": "Thinking Machines Lab, \"Introducing Inkling-Small\" (thinkingmachines.ai/news/inkling-small/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker page (repo capture, read in git)",
+     "quote": "we post-trained an earlier checkpoint, Inkling-Small (preview), in part using on-policy distillation with Inkling as the teacher.",
+     "read": "git"
+    }
+   ],
+   "note": "The maker's Inkling launch post (15 Jul 2026) shared a preview of Inkling-Small with benchmark results only; no weights, Tinker id or API access for the preview were found (TML's cookbook first names Inkling-Small on 2026-07-30). Keep it a preview event of the Inkling-Small entry (or a unit 'preview' entry); it must never place Inkling-Small, whose release is 2026-07-30.",
+   "verified": true,
+   "verifier_note": "Both quoted sentences are in the maker post copy (lines 29 and 1428); the Inkling-Small capture has 'Inkling-Small (preview)'. No Inkling-Small id on any tinker-cookbook ref before 2026-07-30, so the preview had no Tinker id."
+  },
+  {
+   "subject": "TML-Interaction-Small (interaction models, research preview)",
+   "provider": "Thinking Machines Lab",
+   "family": "Interaction models",
+   "apiIds": [],
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-05-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/byte-pipe/tech-news/blob/f954a59c7f3a76a9ee29ccdc98450d64838e6daa/data/2026-05-13/content/hackernews_api-interaction-models-a-scalable-approach-to-human-ai.md",
+     "title": "Thinking Machines Lab, \"Interaction Models: A Scalable Approach to Human-AI Collaboration\" (thinkingmachines.ai/blog/interaction-models/), third-party archived copy fetched 2026-05-13 in byte-pipe/tech-news",
+     "kind": "primary: maker page (third-party archived copy, read in git)",
+     "quote": "May 11, 2026 ... Today, we’re announcing a research preview of interaction models: models that handle interaction natively rather than through external scaffolding.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/byte-pipe/tech-news/blob/f954a59c7f3a76a9ee29ccdc98450d64838e6daa/data/2026-05-13/content/hackernews_api-interaction-models-a-scalable-approach-to-human-ai.md",
+     "title": "Thinking Machines Lab, \"Interaction Models: A Scalable Approach to Human-AI Collaboration\" (thinkingmachines.ai/blog/interaction-models/), third-party archived copy fetched 2026-05-13 in byte-pipe/tech-news",
+     "kind": "primary: maker page (third-party archived copy, read in git)",
+     "quote": "In the coming months, we will open a limited research preview to collect feedback, with a wider release later this year.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/0xSMW/rss-feeds/blob/6cbf61c33c83a723d45e6e9a2272cfbc32ea771e/feeds/feed_thinkingmachines.xml",
+     "title": "RSS feed built from the Thinking Machines blog index (0xSMW/rss-feeds, python-feedgen), commit of 2026-10-28",
+     "kind": "primary: maker blog dates (third-party feed mirror, read in git)",
+     "quote": "<title>Interaction Models: A Scalable Approach to Human-AI Collaboration</title> ... <pubDate>Mon, 11 May 2026 00:00:00 +0000</pubDate>",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/harvard-edge/cs249r_book/blob/1f6c0ed095dfa062aa566ce9b4b222a9c061b602/books/vol4/05_data/data/epoch_models_scale_by_domain.csv",
+     "title": "Epoch AI, AI Models Database (all_ai_models.csv), as copied in harvard-edge/cs249r_book (epoch.ai not reachable here)",
+     "kind": "secondary: tracker dataset (copy, read in git)",
+     "quote": "Language,TML-Interaction-Small,2026-05-11,276000000000.0,,,Confident",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/DouwMarx/cardtrack/blob/820869aa5296814a04c4a0d99e44199893f500c4/site/docs/thinking-machines-tml-interaction-small-model-card.html",
+     "title": "systemcards.org entry for the maker's post (DouwMarx/cardtrack), fetched 2026-08-17",
+     "kind": "secondary: tracker metadata (systemcards.org entry for the maker's post, first seen 2026-08-17; read in git) [verifier: was labelled primary; the quoted 'Published' field is systemcards.org's, not the maker's]",
+     "quote": "Models\nTML-Interaction-Small\nPublished\n2026-05-11",
+     "read": "git"
+    }
+   ],
+   "note": "TML's first named model: a 276B-parameter MoE with 12B active ('The current TML-Interaction-Small is a 276B parameter MoE with 12B active', same post as archived by systemcards.org), announced as a research preview on 11 May 2026. Not publicly available: the post promises a limited research preview 'in the coming months' and a wider release later in 2026; no opening date, weights, API id or Hub repo was found (the thinkingmachines Hub org holds only Inkling and Inkling-Small repos and two tokenizer repos). The post is also a citable Connectionism article ('Thinking Machines Lab: Connectionism, May 2026'). Filed as kind 'preview' so it never places a release by default; whether research previews belong on the release timeline is a U-DATA/U17 policy decision.",
+   "verified": true,
+   "verifier_note": "byte-pipe copy added once, in ba98615 (2026-05-13T06:03:52+10:00 = 2026-05-12T20:03Z; its fetched_at is local time), never changed: page date 'May 11, 2026', both quotes, and '276B parameter MoE with 12B active' (the copy's front-matter date 2026-05-12 is its listing date). RSS mirror 0xSMW/rss-feeds 6cbf61c: pubDate Mon, 11 May 2026 and the Connectionism citation. CSV row 2026-05-11. cardtrack 'Published 2026-05-11' (first seen 2026-08-17T06:24:20Z): RELABELLED that source secondary (systemcards.org metadata). HF connector: the thinkingmachines org holds 6 repos (Inkling, Inkling-NVFP4, Inkling-Small, Inkling-Small-NVFP4, two tokenizer repos), none for interaction models. One WebSearch (lead only) found no report that the limited preview has opened."
+  },
+  {
+   "subject": "Inkling / Inkling-Small / TML-Interaction-Small: paper or technical report",
+   "provider": "Thinking Machines Lab",
+   "family": "Inkling",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/0xSMW/rss-feeds/blob/6cbf61c33c83a723d45e6e9a2272cfbc32ea771e/feeds/feed_thinkingmachines.xml",
+     "title": "RSS feed built from the Thinking Machines blog index (0xSMW/rss-feeds), commit of 2026-10-28",
+     "kind": "primary: maker blog dates (third-party feed mirror, read in git)",
+     "quote": "<title>A Safe Path to Open Weights</title> ... <pubDate>Fri, 31 Jul 2026 00:00:00 +0000</pubDate>",
+     "read": "git"
+    }
+   ],
+   "note": "No arXiv/HF Papers record was found for Inkling, Inkling-Small or the interaction models (Hugging Face Papers searched through the connector; arxiv.org is blocked here). TML publishes research as Connectionism posts: the interaction-models post (2026-05-11) is the citable write-up of TML-Interaction-Small, and 'A Safe Path to Open Weights' (2026-07-31) is an essay on releasing open weights safely that refers to Inkling and Inkling-Small (the models' safety evaluations are in section 6 of their model cards). Neither is a paper record; none found is not 'no paper'.",
+   "verified": true,
+   "verifier_note": "Hugging Face Papers search through the connector ('Inkling', 'Inkling-Small', 'TML-Interaction-Small', 'Thinking Machines interaction models') found no record for these models; arxiv.org not tried (blocked per brief). RSS mirror: 'A Safe Path to Open Weights' pubDate Fri, 31 Jul 2026. CORRECTED the note: that post is an essay on releasing open weights safely that refers to Inkling and Inkling-Small; the safety evaluations are in section 6 of the model cards. none found stays not-found."
+  },
+  {
+   "subject": "Inkling and Inkling-Small serverless inference (beta) on Tinker",
+   "provider": "Thinking Machines Lab",
+   "family": "Inkling",
+   "apiIds": [
+    "thinkingmachines/Inkling:peft:262144:sampling-nvfp4",
+    "thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "Serverless inference is currently in beta and available for Inkling and Inkling-Small only.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/michelabboud/aitamer-news/blob/f0d1fbd8abe07de8ba5eef93be4998405ecdcd29/src/content/posts/thinking-machines-tinker-one-year-serving.md",
+     "title": "aitamer.news 'Tinker turns one, with checkpoint sampling and three models leaving' (pubDate 2026-10-16)",
+     "kind": "secondary: news post (read in git)",
+     "quote": "It is currently available for Inkling and Inkling-Small only, which is narrower than \"any checkpoint\" on the compatible sampling API.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/Kevin-Liu-01/cotcodec/blob/dc20a60341e96c6e60751a72cd52ae11a9104a79/legacy/research/scans/2026-09-01-cells/tinker-rl.md",
+     "title": "cotcodec research scan of the Tinker docs, 'sweep 2026-09-01' (Kevin-Liu-01/cotcodec)",
+     "kind": "secondary: third-party docs sweep (read in git; added by verifier)",
+     "quote": "Serverless inference (beta) exists only for Inkling/Inkling-Small at NVFP4.",
+     "read": "git"
+    }
+   ],
+   "note": "The serverless beta ids existed by 2026-09-01 (a third-party sweep of the Tinker docs dated that day), are in the 2026-09-12 capture and are still priced on 14 Oct 2026; no start day was found (TML's SDK and cookbook histories never mention them on any ref). Do not date these ids from the model release days.",
+   "verified": true,
+   "verifier_note": "Capture sentence and aitamer post (added 2026-10-16, git) re-read. ADDED a third-party sweep dated 2026-09-01 (cotcodec, git) that already reports the NVFP4 serverless beta for Inkling and Inkling-Small, so the ids existed by 2026-09-01 (note updated); the start day is still not found. ':sampling-nvfp4' never appears on any tinker-cookbook or tinker SDK ref."
+  },
+  {
+   "subject": "Inkling and Inkling-Small on Tinker: deprecation or retirement",
+   "provider": "Thinking Machines Lab",
+   "family": "Inkling",
+   "apiIds": [
+    "thinkingmachines/Inkling",
+    "thinkingmachines/Inkling:peft:262144",
+    "thinkingmachines/Inkling-Small",
+    "thinkingmachines/Inkling-Small:peft:262144"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "none",
+   "existingRef": "data/availability/status.json thinking-machines-lab:inkling, thinking-machines-lab:inkling-small (status unknown)",
+   "sources": [
+    {
+     "url": "https://github.com/michelabboud/aitamer-news/blob/f0d1fbd8abe07de8ba5eef93be4998405ecdcd29/src/content/posts/thinking-machines-tinker-one-year-serving.md",
+     "title": "aitamer.news 'Tinker turns one...' (pubDate 2026-10-16), reporting the Tinker Model Deprecations page as read on 16 Oct 2026",
+     "kind": "secondary: news post (read in git)",
+     "quote": "page lists three models retiring on 23 October 2026, each with a recommended replacement:",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/88fb643c913341279f7c7a666e1e8fbb5c6e8f63/skills/research/references/models.md",
+     "title": "tinker-cookbook model lineup at 'Release 2026-10-27' (88fb643)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "| `thinkingmachines/Inkling` | Hybrid + Audio + Vision | MoE | Large |\n| `thinkingmachines/Inkling-Small` | Hybrid + Audio + Vision | MoE | Medium |",
+     "read": "git"
+    }
+   ],
+   "note": "No deprecation or retirement date for TML's own ids was found: the 2026-09-12 Retired Models list holds only third-party models, the 16 Oct deprecations table (as reported) lists Qwen3.6-27B, DeepSeek-V3.1 and Nemotron-3-Nano only, and TML's lineup still lists both Inkling models on 2026-10-27. This is 'none found', not 'still served'; the availability rows stay status unknown until the monitor reads them.",
+   "verified": true,
+   "verifier_note": "aitamer table (git) names only Qwen3.6-27B, DeepSeek-V3.1 and Nemotron-3-Nano-30B-A3B; the 2026-09-12 Retired Models list holds only third-party models; cookbook 88fb643 (2026-10-27, on main) lineup has both Inkling rows. No deprecation of TML's own ids found; not-found holds."
+  },
+  {
+   "subject": "Tinker (training API) launch, private beta with waitlist",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker platform",
+   "apiIds": [],
+   "field": "date",
+   "kind": "preview",
+   "value": "2025-10-01",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker/commit/829c151ba7c6740a84db02e41f03825084c37fed",
+     "title": "TML tinker SDK, first public commit 'Publish Python SDK' (829c151, 2025-10-01T10:33:59-07:00)",
+     "kind": "primary: maker repo (TML tinker SDK)",
+     "quote": "Publish Python SDK",
+     "read": "git"
+    },
+    {
+     "url": "https://pypi.org/pypi/tinker/json",
+     "title": "PyPI JSON for the tinker SDK (pypi.org/pypi/tinker/json), fetched 2026-10-28",
+     "kind": "registry: maker SDK release record",
+     "quote": "\"filename\":\"tinker-0.1.0-py3-none-any.whl\" ... \"upload_time_iso_8601\":\"2025-10-01T04:07:08.705419Z\"",
+     "read": "fetched"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/443e944fea28a50daba56749896d3ed15f39cdbc/README.md",
+     "title": "tinker-cookbook README, 'Sync contents' (443e944, 2025-10-01T06:10:46Z)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Sign up for waitlist at [thinkingmachines.ai/tinker](https://thinkingmachines.ai/tinker).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/josancamon19/tinker-agent/blob/6c3023bfca72b89023ed4dec54c35025cad2acbb/eval/data-sample/tm-2025-10-announcing-tinker.md",
+     "title": "Summary of TML's 'Announcing Tinker' post (josancamon19/tinker-agent)",
+     "kind": "secondary: third-party summary of the maker post (read in git)",
+     "quote": "# Announcing Tinker\n\n**Date:** October 1, 2025 ... Initially launched in private beta with a waitlist.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/smol-ai/ainews-web-2025/blob/f48f2c930d7e7d22dca75cb80f442ef78db8ac79/src/content/frozen-issues/25-10-01-thinky.md",
+     "title": "AINews issue of 2025-10-01, 'Thinking Machines' Tinker: LoRA based LLM fine-tuning API' (smol-ai/ainews-web-2025)",
+     "kind": "secondary: newsletter (read in git; added by verifier)",
+     "quote": "today, Thinky ships its first product, [Tinker.](https://thinkingmachines.ai/blog/announcing-tinker/) ... There's a waitlist, and mind the [terms of service]",
+     "read": "git"
+    }
+   ],
+   "note": "Platform event, not a model (coverage.json already says Tinker is not a release row). The day anchors the launch-lineup availability claim below.",
+   "verified": true,
+   "verifier_note": "SDK 829c151 'Publish Python SDK' is on main with committer date 2025-10-01T10:33:59-07:00 (its author date is 2025-07-15: written earlier, published that day). PyPI JSON re-fetched: tinker 0.1.0 wheel 2025-10-01T04:07:08Z, first of 74 versions. Cookbook 443e944 (2025-10-01T06:10:46Z) README 'Sign up for waitlist'. josancamon19 summary re-read in git. ADDED the AINews issue of 2025-10-01 (git): 'today, Thinky ships its first product, Tinker' and 'There's a waitlist'."
+  },
+  {
+   "subject": "Tinker general availability (waitlist removed)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker platform",
+   "apiIds": [],
+   "field": "date",
+   "kind": "ga",
+   "value": "2025-12-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/josancamon19/tinker-agent/blob/6c3023bfca72b89023ed4dec54c35025cad2acbb/eval/data-sample/tm-2025-12-tinker-general-availability.md",
+     "title": "Summary of TML's 'Tinker: General Availability and Vision Input' post (josancamon19/tinker-agent)",
+     "kind": "secondary: third-party summary of the maker post (read in git)",
+     "quote": "**Date:** December 12, 2025 ... Tinker is now openly accessible to all users without a waitlist.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/kernel/cookbooks/blob/4061ad9ed305217bf26afec57c0b0d515947e6a6/integrations/tinker-rl/README.md",
+     "title": "Kernel cookbooks, Tinker RL integration README",
+     "kind": "secondary: third-party docs (read in git)",
+     "quote": "(announced [December 12th, 2025](https://thinkingmachines.ai/blog/tinker-general-availability/))",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/e418cb6da7afbd811417c24bd3238bd73bcbb4a7/README.md",
+     "title": "tinker-cookbook 'update sign-up link (#183)' (e418cb6, 2025-12-16)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "1. Sign up for Tinker [here](https://auth.thinkingmachines.ai/sign-up).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/smol-ai/ainews-web-2025/blob/f48f2c930d7e7d22dca75cb80f442ef78db8ac79/src/content/frozen-issues/25-12-12-not-much.md",
+     "title": "AINews issue of 2025-12-12, item 'Tinker opens up (finetune frontier VL)'; it cites the maker's GA post on X (1999543421631946888, id decodes to 2025-12-12T18:14:36Z; derived, post not read)",
+     "kind": "secondary: newsletter (read in git; added by verifier)",
+     "quote": "**Tinker opens up (finetune frontier VL)**: Tinker is now GA with vision input; supports finetuning **Qwen3‑VL‑235B** and adds Kimi K2 Thinking, OpenAI‑compatible inference, and easy sampling.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/Turi-Labs/Newsletter-Editor-Agents/blob/be0766bb74dafe1240460b6398e4cc0997dd15a0/knowledgebase/2025-12-12/hn_posts.md",
+     "title": "Turi-Labs Newsletter-Editor-Agents, Hacker News capture for 2025-12-12 (file added in commit 2bccf82 at 2025-12-13T03:57:45Z)",
+     "kind": "secondary: contemporaneous Hacker News listing capture (read in git; added by verifier)",
+     "quote": "Title: Tinker: General Availability and Vision Input\nStory URL: https://thinkingmachines.ai/blog/tinker-general-availability/\nHacker News Post URL: https://news.ycombinator.com/item?id=46247245",
+     "read": "git"
+    }
+   ],
+   "note": "The maker's GA post itself (thinkingmachines.ai/blog/tinker-general-availability/) is blocked here; two independent secondary records date it 12 Dec 2025, and TML's own README dropped the waitlist link by 16 Dec 2025. Platform event, not a model row.",
+   "verified": true,
+   "verifier_note": "josancamon19 summary and kernel/cookbooks README re-read in git at their pinned commits; cookbook e418cb6 (2025-12-16) replaced 'Sign up for Tinker through the [waitlist]' with the sign-up link. ADDED two independent records: the AINews issue of 2025-12-12 (git), which cites the maker's GA post (id decodes to 2025-12-12T18:14:36Z), and Turi-Labs' Hacker News capture for 2025-12-12, committed 2025-12-13T03:57:45Z, listing 'Tinker: General Availability and Vision Input'. The maker's GA page itself stayed unreadable."
+  },
+  {
+   "subject": "Tinker launch lineup: 14 Qwen3 and Llama 3 models (Alibaba, Meta)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "Qwen/Qwen3-235B-A22B-Instruct-2507",
+    "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "Qwen/Qwen3-30B-A3B",
+    "Qwen/Qwen3-30B-A3B-Base",
+    "Qwen/Qwen3-32B",
+    "Qwen/Qwen3-8B",
+    "Qwen/Qwen3-8B-Base",
+    "Qwen/Qwen3-4B-Instruct-2507",
+    "meta-llama/Llama-3.3-70B-Instruct",
+    "meta-llama/Llama-3.1-70B",
+    "meta-llama/Llama-3.1-8B",
+    "meta-llama/Llama-3.1-8B-Instruct",
+    "meta-llama/Llama-3.2-3B",
+    "meta-llama/Llama-3.2-1B"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-10-01",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/5fc7d8c8cc8854682fc9ef0be0d0da77e683c6d8/llms-full.txt",
+     "title": "tinker-cookbook llms-full.txt, TML's docs mirror (5fc7d8c, 2025-10-09T00:09:30Z)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "The table below shows the models that are currently available in Tinker. We plan to update this list frequently as new models are released.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/443e944fea28a50daba56749896d3ed15f39cdbc/README.md",
+     "title": "tinker-cookbook README on launch day (443e944, 2025-10-01T06:10:46Z)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "base_model=\"meta-llama/Llama-3.2-1B\"",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/josancamon19/tinker-agent/blob/6c3023bfca72b89023ed4dec54c35025cad2acbb/eval/data-sample/tm-2025-10-announcing-tinker.md",
+     "title": "Summary of TML's 'Announcing Tinker' post (josancamon19/tinker-agent)",
+     "kind": "secondary: third-party summary of the maker post (read in git)",
+     "quote": "- Includes large mixture-of-experts models like Qwen-235B-A22B",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). All 14 ids are rows of 'Available Models in Tinker' in TML's docs mirror of 2025-10-09, the earliest full lineup record; on launch day TML's README and SDK examples use meta-llama/Llama-3.2-1B and Qwen/Qwen3-8B and the launch post names Qwen-235B-A22B, so each first day lies between 2025-10-01 and 2025-10-09. The 2025-10-09 table spelled one id 'meta-llama/Llama-3.3-70B'; TML's code used 'meta-llama/Llama-3.3-70B-Instruct' from 2025-09-30 and the docs list that id from 2025-12-14. All but Qwen/Qwen3-8B were retired on 2026-06-12 (lifecycle claims).",
+   "verified": true,
+   "verifier_note": "llms-full.txt first appears at 5fc7d8c (2025-10-09T00:09:30Z) and lists exactly the 14 models, with 'meta-llama/Llama-3.3-70B' spelled without -Instruct; the cookbook's second commit c1b3b6f (2025-09-30T23:38Z) already uses meta-llama/Llama-3.3-70B-Instruct. Launch-day README uses Llama-3.2-1B; SDK 829c151 docstrings use Qwen/Qwen3-8B; AINews of 2025-10-01 quotes the landing page ('a short list of large and small open-weight models, including ... Qwen-235B-A22B'). No full list dated 2025-10-01 was found, so single-source stands."
+  },
+  {
+   "subject": "gpt-oss-120b, gpt-oss-20b, DeepSeek-V3.1 and DeepSeek-V3.1-Base on Tinker (OpenAI, DeepSeek)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "deepseek-ai/DeepSeek-V3.1",
+    "deepseek-ai/DeepSeek-V3.1-Base"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-10-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/d4dd862315acd60a0827dc739b0100d728aed17c",
+     "title": "tinker-cookbook PR #44 merged (d4dd862, 2025-10-27T16:05:44-07:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Add DeepSeek-V3.1 and gpt-oss model-info and renderers (#44)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/28ca48f02b96e4c99951aa08692fbc3e2dcbfc64/docs/model-lineup.mdx",
+     "title": "TML docs mirror, model lineup (28ca48f, 2025-12-14)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "| [openai/gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b) ... | [deepseek-ai/DeepSeek-V3.1-Base](https://huggingface.co/deepseek-ai/DeepSeek-V3.1-Base)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/smol-ai/ainews-web-2025/blob/f48f2c930d7e7d22dca75cb80f442ef78db8ac79/src/content/frozen-issues/25-10-28-openai-restructure.md",
+     "title": "AINews issue of 2025-10-28; the item cites the maker's X post 1983041573517701327, whose id decodes to 2025-10-28T05:22:08Z = 2025-10-27 22:22 US Pacific (derived, post not read)",
+     "kind": "secondary: newsletter (read in git; added by verifier)",
+     "quote": "“Train on your laptop” claims: Tinker added gpt‑oss and DeepSeek model families, marketing the ability to train a 671B MoE locally “in a few lines” without CUDA/cluster setup.",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). Day in US Pacific time, TML's local day. TML's support code (PR #44, d4dd862) landed 2025-10-27T16:05-07:00, and the maker announced that 'Tinker added gpt-oss and DeepSeek model families' in an X post whose id decodes to 2025-10-28T05:22Z = 2025-10-27 22:22 PT (reported by AINews; the post itself was not read). In UTC the announcement falls on 2025-10-28. The docs mirror first lists the four ids on 2025-12-14 (the mirror was synced only on 2025-10-09, 2025-12-14 and 2026-03-16). DeepSeek-V3.1-Base retired 2026-06-12; DeepSeek-V3.1 is scheduled to retire 2026-10-23 (lifecycle claims).",
+   "verified": true,
+   "verifier_note": "d4dd862 (#44) is on main, 2025-10-27T16:05:44-07:00, and adds model info for all four ids (a PR branch commit of the same day is the only earlier record on any ref); docs mirror 28ca48f (2025-12-14) lists them. ADDED the AINews issue of 2025-10-28 (git): 'Tinker added gpt-oss and DeepSeek model families', citing the maker's X post 1983041573517701327, whose id decodes to 2025-10-28T05:22:08Z = 2025-10-27 22:22 US Pacific. The maker's code record and an independent report of the maker's announcement agree on 2025-10-27 in TML's local time, so CORRECTED single-source -> confirmed (the post itself was not read; in UTC the announcement is 2025-10-28). Note rewritten."
+  },
+  {
+   "subject": "Kimi-K2-Thinking, Qwen3-VL-30B-A3B-Instruct and Qwen3-VL-235B-A22B-Instruct on Tinker (Moonshot AI, Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "moonshotai/Kimi-K2-Thinking",
+    "Qwen/Qwen3-VL-30B-A3B-Instruct",
+    "Qwen/Qwen3-VL-235B-A22B-Instruct"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-12-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/josancamon19/tinker-agent/blob/6c3023bfca72b89023ed4dec54c35025cad2acbb/eval/data-sample/tm-2025-12-tinker-general-availability.md",
+     "title": "Summary of TML's 'Tinker: General Availability and Vision Input' post (josancamon19/tinker-agent)",
+     "kind": "secondary: third-party summary of the maker post (read in git)",
+     "quote": "**Date:** December 12, 2025 ... The Kimi K2 Thinking model was added to Tinker's lineup: ... - **Qwen3-VL-30B-A3B-Instruct**\n- **Qwen3-VL-235B-A22B-Instruct**",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/sivadotblog/tldr/blob/3953a1d07470521791f3a57732ce35467ab4f065/tldr/ai/2025-12-15.md",
+     "title": "TLDR AI issue of 2025-12-15, item on the Tinker GA post (GitHub code search via the GitHub connector) [verifier: re-read in git at commit 3953a1d of 2026-10-27; researcher read it through GitHub code search]",
+     "kind": "secondary: newsletter",
+     "quote": "Tinker is open to everyone now, featuring a new reasoning model, Kimi K2 Thinking, and an OpenAI API-compatible interface for seamless integration. Vision input capabilities have been added with Qwen3-VL models",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/944af9af7fce0dcd16531fb02a1cab12dfab525b",
+     "title": "tinker-cookbook PR #161 (944af9a, authored 2025-12-11T20:57-08:00 = 2025-12-12T04:57Z)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Add vision input recipe (#161)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/smol-ai/ainews-web-2025/blob/f48f2c930d7e7d22dca75cb80f442ef78db8ac79/src/content/frozen-issues/25-12-12-not-much.md",
+     "title": "AINews issue of 2025-12-12, item 'Tinker opens up (finetune frontier VL)'; it cites the maker's GA post on X (1999543421631946888, id decodes to 2025-12-12T18:14:36Z; derived, post not read)",
+     "kind": "secondary: newsletter (read in git; added by verifier)",
+     "quote": "**Tinker opens up (finetune frontier VL)**: Tinker is now GA with vision input; supports finetuning **Qwen3‑VL‑235B** and adds Kimi K2 Thinking, OpenAI‑compatible inference, and easy sampling.",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). Announced in the GA post of 12 Dec 2025; TML's model info for the three ids landed hours earlier (PR #161). TML's SDK already had a tokenizer route for moonshotai/Kimi-K2-Thinking on 2025-11-18 (commit 2a37c3a), so limited earlier access is possible but not established. All three were retired on 2026-06-12.",
+   "verified": true,
+   "verifier_note": "josancamon19 summary and sivadotblog/tldr 2025-12-15 issue re-read in git; 944af9a (#161, 2025-12-11T20:57:42-08:00 = 2025-12-12T04:57Z, on main) adds model info for the three ids (PR branch commit fa71b1f at 2025-12-11T17:19Z is the only earlier record); SDK 2a37c3a (2025-11-18) has the Kimi-K2-Thinking tokenizer route. ADDED the AINews issue of 2025-12-12 (git), whose GA item names Qwen3-VL-235B and Kimi K2 Thinking and cites the maker's post (2025-12-12T18:14:36Z, derived)."
+  },
+  {
+   "subject": "Kimi-K2.5 on Tinker (Moonshot AI)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "moonshotai/Kimi-K2.5"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-02-05 / 2026-02-09",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/f46503488a5f83bcd19b2eeb22a1cf431761be4e",
+     "title": "tinker-cookbook PR #352 merged (f465034, 2026-02-05T15:36:31-08:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Kimi K2.5 (Text Only) (#352)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker/commit/5e8a7174683e53c800ab54f7ecf2ed468057d443",
+     "title": "TML tinker SDK 'Sync contents' (5e8a717, 2026-02-05T22:04:43Z)",
+     "kind": "primary: maker repo (TML tinker SDK)",
+     "quote": "if tokenizer_id in (\"moonshotai/Kimi-K2.5-Text-Only\", \"moonshotai/Kimi-K2.5\"):",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/d83e76000a932c5b4d0530dd2818713ef2ebe2ab",
+     "title": "tinker-cookbook PR #371 (d83e760, 2026-02-17)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Sync up the cookbook model lineup with the one from the docs (and add Kimi K2.5) (#371)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/smol-ai/ainews-web-2025/blob/f48f2c930d7e7d22dca75cb80f442ef78db8ac79/src/content/issues/26-02-09-not-much.md",
+     "title": "AINews issue of 2026-02-09, item 'Kimi K2.5 as a practical implementation model'; it cites the maker's X post 2020927620872011940, whose id decodes to 2026-02-09T18:27:46Z (derived, post not read)",
+     "kind": "secondary: newsletter (read in git; added by verifier)",
+     "quote": "Availability announcements across infra providers (e.g., Tinker API) reinforce that “deployment surface area” is part of the competition ([thinkymachines](https://twitter.com/thinkymachines/status/2020927620872011940)).",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). Two candidate days: 2026-02-05, when TML's SDK (tokenizer route) and cookbook (text-only renderer, #352) add Kimi K2.5 support; and 2026-02-09, when the maker posted what AINews calls a Tinker API availability announcement for Kimi K2.5 (X post id decodes to 2026-02-09T18:27:46Z; post text not read). Model-info entry followed 2026-02-07 (#357), vision rendering 2026-02-10 (#359), the docs lineup row by 2026-02-17 (#371). Neither day proves the first callable day; keep both candidates. Retired on Tinker 2026-07-12.",
+   "verified": true,
+   "verifier_note": "Re-read on main: cookbook f465034 (#352, 2026-02-05T15:36:31-08:00; its PR branch commit d0aaa8e was authored 2026-02-03), SDK 5e8a717 (2026-02-05T22:04:43Z) tokenizer route, a29993a (#357, 2026-02-07) model-info entry, 57cfa19 (#359, 2026-02-10) vision rendering, d83e760 (#371, 2026-02-17) lineup row. NEW: the AINews issue of 2026-02-09 (git) cites a maker post (id decodes to 2026-02-09T18:27:46Z; text not read) as a Tinker API availability announcement for Kimi K2.5. Code day and announcement day differ, so CORRECTED single-source -> disputed '2026-02-05 / 2026-02-09'; note rewritten."
+  },
+  {
+   "subject": "Qwen3.5-397B-A17B, Qwen3.5-35B-A3B, Qwen3.5-27B and Qwen3.5-4B on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "Qwen/Qwen3.5-397B-A17B",
+    "Qwen/Qwen3.5-35B-A3B",
+    "Qwen/Qwen3.5-27B",
+    "Qwen/Qwen3.5-4B"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-03-06",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/b0c30c63c8d76f8b06b27210de14bb0a5dfdf9ed",
+     "title": "tinker-cookbook PR #397 (b0c30c6, 2026-03-06T09:55:43-08:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Qwen3.5 support (#397)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/aae9dac6d34c59b0edfaf03009ff4cc9607376ac",
+     "title": "tinker-cookbook PR #398 (aae9dac, 2026-03-06T11:06:26-08:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Update model-lineup with Qwen3.5 (#398)",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). Support code and the lineup update landed the same day. Qwen3.5-35B-A3B and Qwen3.5-27B were retired on 2026-06-12.",
+   "verified": true,
+   "verifier_note": "b0c30c6 (#397) and aae9dac (#398) on main, same day; the lineup at aae9dac lists the four ids. The PR branch commit 2e63721 was authored 2026-03-05T17:48Z (support code before the merge, no availability statement). Single-source holds."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Super and Nemotron 3 Nano on Tinker (NVIDIA)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+    "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-03-18",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/6b228b21d8077d8d62c4cd1ad4a3c5b725bc2b0a",
+     "title": "tinker-cookbook PR #492 (6b228b2, 2026-03-18T11:05:08-07:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Nemotron3 model and renderer (#492)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/57440d3b2c248dc1348a6ad7b56435acafc197a8",
+     "title": "tinker-cookbook PR #493 (57440d3, 2026-03-18T11:45:39-07:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Add Nemotron-3 models to docs and Claude skills (#493)",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). These are the Hugging Face repo ids that Tinker uses; they are not NVIDIA's hosted-API ids. Nemotron-3-Nano is scheduled to retire from Tinker on 2026-10-23 (lifecycle claim).",
+   "verified": true,
+   "verifier_note": "6b228b2 (#492) and 57440d3 (#493) on main, 2026-03-18; PR branch commit 2b9f9ef authored 2026-03-16T16:45Z. No announcement found. Single-source holds."
+  },
+  {
+   "subject": "Kimi-K2.6 on Tinker (Moonshot AI)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "moonshotai/Kimi-K2.6",
+    "moonshotai/Kimi-K2.6:peft:131072"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-04-20",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/38ff1dba686bb0ec00df4b15624d0c3ca745c048",
+     "title": "tinker-cookbook PR #675 (38ff1db, 2026-04-20T15:54:13-07:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "feat: add Kimi-K2.6 model support (#675)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-feedback/issues/103",
+     "title": "tinker-feedback issue #103 'New models listed as supported in the docs, like Qwen 3.6 35B A3B or Kimi K2.6, don't seem to work' (opened 2026-04-21T20:46:59Z; GitHub connector search)",
+     "kind": "secondary: user report on the maker tracker",
+     "quote": "Both are listed in the docs, but they don't seem to work for initial sampling. ... 400 with \"Sampling is not supported for moonshotai/Kimi-K2.6.\"",
+     "read": "connector"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). TML added support and the docs listed the id by 2026-04-21, but a user found OpenAI-compatible sampling refused on 2026-04-21 (issue later closed); the first day the id was fully callable is not established. The 128K id is in the 2026-09-12 capture and already appears in TML's code in PR #675 the same day.",
+   "verified": true,
+   "verifier_note": "38ff1db (#675) on main, 2026-04-20T15:54:13-07:00, includes moonshotai/Kimi-K2.6:peft:131072; no earlier record on any ref. Issue #103 re-read through GitHub issue search: opened 2026-04-21T20:46:59Z, closed 2026-07-22, both quotes present (the user also reports Kimi-K2.5 and Qwen3.5-35B-A3B answering that day). Moonshot's own announcement is 2026-04-20 in the history data."
+  },
+  {
+   "subject": "Qwen3.6-35B-A3B on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "Qwen/Qwen3.6-35B-A3B"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-04-20",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/525c6bf2eca7e7da6cda0964105f0a704476da62",
+     "title": "tinker-cookbook PR #674 (525c6bf, 2026-04-20T13:46:24-07:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "feat: add support for Qwen3.6-35B-A3B (#674)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-feedback/issues/103",
+     "title": "tinker-feedback issue #103 (opened 2026-04-21T20:46:59Z; GitHub connector search)",
+     "kind": "secondary: user report on the maker tracker",
+     "quote": "400 with \"Sampling is not supported for Qwen/Qwen3.6-35B-A3B.\"",
+     "read": "connector"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). Same caveat as Kimi-K2.6: listed by 2026-04-21, sampling refused that day; first fully callable day not established.",
+   "verified": true,
+   "verifier_note": "525c6bf (#674) on main, 2026-04-20T13:46:24-07:00; no earlier record on any ref; issue #103 quote present."
+  },
+  {
+   "subject": "Qwen3.6-27B on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "Qwen/Qwen3.6-27B"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-04-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/aa602f58f623029f5cd70b14bec9c970f5f9bf85",
+     "title": "tinker-cookbook PR #681 (aa602f5, 2026-04-23T11:31:55-07:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "feat: add support for Qwen3.6-27B (#681)",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). Scheduled to retire from Tinker on 2026-10-23 after an earlier 2026-09-02 date was not kept (lifecycle claim).",
+   "verified": true,
+   "verifier_note": "aa602f5 (#681) on main, 2026-04-23T11:31:55-07:00; no earlier record on any ref."
+  },
+  {
+   "subject": "Qwen3.5-9B, Qwen3.5-9B-Base and Qwen3.5-35B-A3B-Base on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "Qwen/Qwen3.5-9B",
+    "Qwen/Qwen3.5-9B-Base",
+    "Qwen/Qwen3.5-35B-A3B-Base"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-05-15 / 2026-05-19",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/49455f70b18fd239c41fa45c97ff0dc9f6ae2219",
+     "title": "tinker-cookbook PR #720 (49455f7, 2026-05-19T11:48:33-07:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Add `Qwen3.5-9B` (+ `-Base`) and `35B-A3B-Base`, and refresh model registries (#720)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "Register the recommended replacements (Qwen3.5-9B, Qwen3.5-9B-Base, Qwen3.5-35B-A3B-Base) alongside the already-supported Qwen3.6-27B / Qwen3.6-35B-A3B / Kimi-K2.6 entries.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5c7e8d2c99d1d857f1ae39e1d1b240c43e0405f0",
+     "title": "tinker-cookbook PR #720 branch, first commit 5c7e8d2 'Add Qwen3.5-9B(-Base) and Qwen3.5-35B-A3B-Base; drop models not on Tinker' (authored 2026-05-15T22:59:22Z, committed 2026-05-18T19:10:46Z; refs/pull/720/head)",
+     "kind": "primary: maker repo (TML engineer's commit on a PR branch; read in git; added by verifier)",
+     "quote": "Register the three new Qwen3.5 variants across model_info, hyperparam_utils\n(hidden sizes + LoRA param counts measured against prod adapters), and the\ndownstream-compat reference table.",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). Two candidate days: 2026-05-19, when TML's main branch adds the three ids (#720); and 2026-05-15, when the first commit of the same PR (authored by a TML engineer) registers 'the three new Qwen3.5 variants' with 'LoRA param counts measured against prod adapters', i.e. the ids were already in TML's production service (public access not stated). By 2026-05-18 TML's PR #718 calls them the recommended replacements for the 2026-06-12 retirements; the skills lineup lists them from 2026-05-21 (#713). Keep both candidates.",
+   "verified": true,
+   "verifier_note": "49455f7 (#720) on main 2026-05-19T11:48:33-07:00; PR #718 text re-read in git (first branch commit 962812d, 2026-05-18T08:44:37Z). NEW: PR #720's first branch commit 5c7e8d2 (authored 2026-05-15T22:59:22Z by a TML engineer) says the LoRA param counts of 'the three new Qwen3.5 variants' were 'measured against prod adapters', so the ids were in TML's production service by 2026-05-15. CORRECTED single-source -> disputed '2026-05-15 / 2026-05-19'; note rewritten."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Ultra on Tinker (NVIDIA)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+    "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16:peft:262144"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-06-10",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/26ae14b56a2412960b5ccef89c69feffb401bc64",
+     "title": "tinker-cookbook PR #776 (26ae14b, 2026-06-10T13:20:25-07:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Add Nemotron Ultra renderer (#776)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/2bee5fcc70a5a31f9d34738880cafddf1c17812c/skills/research/references/models.md",
+     "title": "tinker-cookbook 'Sync the research skills model lineup with the live Tinker lineup (#841)' (2bee5fc, 2026-07-25)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "| `nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16` | Hybrid | MoE | Large |",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). Weakest day of the set: TML's renderer support is dated 2026-06-10, a recipe default used both ids on 2026-06-26 (#773), and the lineup file lists the model only from 2026-07-25. The first callable day lies between 2026-06-10 and 2026-07-25.",
+   "verified": true,
+   "verifier_note": "26ae14b (#776) on main (PR branch commit 07e7d03 the same morning); b939b4f (#773, 2026-06-26) adds both ids to recipe defaults; 2bee5fc (#841, 2026-07-25) is the first lineup row. NVIDIA's Nemotron 3 Ultra blog capture (2026-09-12) has no Tinker mention. Single-source holds with the stated window."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3.5 Lightning on Tinker (NVIDIA)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16:peft:262144"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-08-11",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/c8ed9c764b59161391156f980102d82f05014765",
+     "title": "tinker-cookbook PR #883 (c8ed9c7, 2026-08-11T11:15:18-07:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Add nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (#883)",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). NVIDIA's own launch page (repo capture data/frontier/raw/2026-09-12/nvidia-nemotron-3-5-lightning.html) lists 'Thinking Machines Lab' among post-training partners, without a Tinker date. The 256K id appears in PR #883 the same day and in the 2026-09-12 capture.",
+   "verified": true,
+   "verifier_note": "c8ed9c7 (#883) on main with the :peft:262144 id; NVIDIA Lightning capture (2026-09-12) lists 'Thinking Machines Lab' under Post-training partners, undated. Single-source holds."
+  },
+  {
+   "subject": "Qwen3.8-27B on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "Qwen/Qwen3.8-27B"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-08-19",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/9dfcc3a2cf44432d621a01005073dc6d76a1e87a",
+     "title": "tinker-cookbook PR #909 (9dfcc3a, 2026-08-19T18:36:23-07:00 = 2026-08-20T01:36Z)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Qwen3.8 support (#909)",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). Day given in the commit's own time zone (Pacific); in UTC the commit is 2026-08-20. Named replacement for Qwen3.6-27B. The 256K id Qwen/Qwen3.8-27B:peft:262144 is in the 2026-09-12 capture but never in TML's code, so it has no first day here.",
+   "verified": true,
+   "verifier_note": "9dfcc3a (#909) 2026-08-19T18:36:23-07:00 = 2026-08-20T01:36Z, on main. Its PR branch commit 63d8942 was authored 2026-08-18T20:43Z, before Alibaba's own API day in the history data (2026-08-19, unverified), which shows pre-release access: PR dates are not availability days. Qwen3.8-27B:peft never appears on any tinker-cookbook ref."
+  },
+  {
+   "subject": "GLM-5.3 on Tinker (Z.ai)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "zai-org/GLM-5.3:peft:262144"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-09-01",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/70ae352faa2d8c2c5618ca22e138115a6f3c1c27",
+     "title": "tinker-cookbook PR #917 (70ae352, 2026-09-01T13:04:16-07:00)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "GLM5.3 Support (#917)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/88fb643c913341279f7c7a666e1e8fbb5c6e8f63/skills/research/references/models.md",
+     "title": "tinker-cookbook model lineup (88fb643, 2026-10-27)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "GLM-5.3 and GLM-5.3-Flash are served only as the long-context variants\n`zai-org/GLM-5.3:peft:262144` and `zai-org/GLM-5.3-Flash:peft:262144`.",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). Only the 256K id is served (no plain zai-org/GLM-5.3 id).",
+   "verified": true,
+   "verifier_note": "70ae352 (#917) on main; PR branch commit 1e3e751 authored 2026-08-28T20:56Z; 88fb643 lineup note re-read. A third-party sweep dated 2026-09-01 (cotcodec) already prices zai-org/GLM-5.3:peft:262144 as 'the only GLM-5.3 entry'. Single-source holds."
+  },
+  {
+   "subject": "DeepSeek-V4.1-Flash and GLM-5.3-Flash on Tinker (DeepSeek, Z.ai)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "deepseek-ai/DeepSeek-V4.1-Flash:peft:262144",
+    "zai-org/GLM-5.3-Flash:peft:262144"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-10-09",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/70767c738ba5f523b66210a70e50b0dc14c9fc1a",
+     "title": "tinker-cookbook 'Release 2026-10-09' (70767c7, 2026-10-09T21:33:17Z)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "- Add DeepSeek-V4.1-Flash support\n- Add GLM-5.3-Flash support",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/smol-ai/ainews-web-2025/blob/f48f2c930d7e7d22dca75cb80f442ef78db8ac79/src/content/issues/26-10-09-not-much.md",
+     "title": "AINews issue of 2026-10-09; the item cites the @tinkerapi X post 2108670587241697771, whose id decodes to 2026-10-09T21:26:59Z (derived, post not read)",
+     "kind": "secondary: newsletter (read in git; added by verifier)",
+     "quote": "**Tinker**: Price cuts of up to 70%, long-context priced the same as short, and GLM-5.3-Flash and DeepSeek-v4.1-Flash added ([@tinkerapi](https://x.com/tinkerapi/status/2108670587241697771)).",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). TML's cookbook release of 2026-10-09 (21:33Z) adds support for both, and the @tinkerapi account announced 'GLM-5.3-Flash and DeepSeek-v4.1-Flash added' in a post whose id decodes to 2026-10-09T21:27Z (reported by AINews; the post itself was not read). Both are served only as 256K ids (lineup note of 2026-10-27). DeepSeek-V4.1-Flash is the named replacement for DeepSeek-V3.1.",
+   "verified": true,
+   "verifier_note": "70767c7 'Release 2026-10-09' (21:33:17Z, on main) message re-read. ADDED the AINews issue of 2026-10-09 (git): 'GLM-5.3-Flash and DeepSeek-v4.1-Flash added', citing @tinkerapi post 2108670587241697771 (id decodes to 2026-10-09T21:26:59Z, six minutes before the release commit). The maker's release record and an independent report of the maker's announcement agree, so CORRECTED single-source -> confirmed (the post itself was not read). Note rewritten."
+  },
+  {
+   "subject": "NVIDIA Nemotron-3.5-Super-VL on Tinker (NVIDIA)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-10-16",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/f6e01684117801cd49b23e9e3c24b75385371cc5",
+     "title": "tinker-cookbook 'Release 2026-10-16' (f6e0168; commit time set to 2026-10-16T00:00:00Z)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "- Add Nemotron-3.5-Super-VL support",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). The release commit carries a synthetic midnight timestamp; the day comes from the release name.",
+   "verified": true,
+   "verifier_note": "f6e0168 author and commit dates are both 2026-10-16T00:00:00Z; message '- Add Nemotron-3.5-Super-VL support' and the lineup row re-read. Single-source holds."
+  },
+  {
+   "subject": "DeepSeek-V4.1-Flash-1017 on Tinker (DeepSeek)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017:peft:262144"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-10-19",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/ad3b5c541cd383b05d1c301e8ccc2d9cc0c5f774",
+     "title": "tinker-cookbook 'Release 2026-10-19' (ad3b5c5, 2026-10-19T23:53:07Z)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "- Add deepseek-ai/DeepSeek-V4.1-Flash-1017:peft:262144 alongside DeepSeek-V4.1-Flash",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker availability of another maker's model: never that maker's release date, and silent about the maker's own API (D-28). Display name 'DeepSeek-V4.1-Flash-1017 (256K)' per TML's lineup note.",
+   "verified": true,
+   "verifier_note": "ad3b5c5 (2026-10-19T23:53:07Z, on main) message re-read. Single-source holds."
+  },
+  {
+   "subject": "Kimi-K3 on Tinker (Moonshot AI)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker lineup (third-party model)",
+   "apiIds": [
+    "moonshotai/Kimi-K3"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker/commit/a9522ebf7f539380c3edfd5c9fb2354eccdd8913",
+     "title": "TML tinker SDK 'Sync tinker SDK from monorepo' (a9522eb, 2026-10-08T20:49:35Z)",
+     "kind": "primary: maker repo (TML tinker SDK)",
+     "quote": "if tokenizer_id == \"moonshotai/Kimi-K3\":",
+     "read": "git"
+    }
+   ],
+   "note": "TML's SDK has a tokenizer route for moonshotai/Kimi-K3 since 2026-10-08, but no TML lineup or cookbook record through 2026-10-27 lists the model; availability on Tinker is not established.",
+   "verified": true,
+   "verifier_note": "SDK a9522eb (committed 2026-10-08T20:49:35Z, author date 2026-10-08T05:00Z) adds the route, still present at SDK HEAD 3ba0810 (2026-10-25). 'Kimi-K3' is on no tinker-cookbook ref (main, 793 PR heads, tags). Moonshot's own Kimi K3 API day in the history data is 2026-07-16. not-found holds."
+  },
+  {
+   "subject": "Qwen/Qwen3-235B-A22B-Instruct-2507 on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3-235B-A22B-Instruct-2507"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-1; data/availability/status.json tinker:qwen3-235b-a22b-instruct-2507",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "June 12, 2026\nQwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-feedback/issues/145",
+     "title": "tinker-feedback issue #145 'Status of Qwen3-235B-A22B-Instruct-2507 support' (opened 2026-09-01T16:09:59Z; GitHub connector search)",
+     "kind": "secondary: user report on the maker tracker",
+     "quote": "My understanding is that this model was retired earlier this year, but it is still available on the Tinker API.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/juspay/neurolink/blob/ba17a3ebc753a69fa986486dd39a7ed0facbec88/src/lib/providers/catalog/thinking-machines.json",
+     "title": "NeuroLink provider catalog for Tinker, entry 'Qwen/Qwen3.5-397B-A17B' (written from the Tinker docs retrieved 2026-09-29; juspay/neurolink)",
+     "kind": "secondary: third-party catalog citing the Tinker Model Deprecations page (read in git; added by verifier)",
+     "quote": "The Model Deprecations page (https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/) lists it under \"Recommended replacement\" for Qwen3-235B-A22B-Instruct-2507 and Qwen3-VL-235B-A22B-Instruct.",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Qwen3-235B-A22B-Instruct-2507' is the display name; the Tinker id is 'Qwen/Qwen3-235B-A22B-Instruct-2507' (TML docs mirror and model_info.py). Recommended replacement: Qwen/Qwen3.5-397B-A17B, from one third-party catalog that cites the Model Deprecations page (NeuroLink, docs read 2026-09-29; single-source). A user reported on 2026-09-01 that this id still answered on the Tinker API after its retirement date (GitHub issue search on 2026-10-28 shows the issue open with 0 comments, so there is no maker reply). The published retirement date stands; the actual cutoff may differ.",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Qwen3-235B-A22B-Instruct-2507 under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. ADDED the NeuroLink entry (git) naming Qwen3.5-397B-A17B as its recommended replacement. Issue #145 re-read through GitHub issue search: opened 2026-09-01T16:09:59Z, open, 0 comments; CORRECTED the note (no maker reply exists, rather than 'not readable')."
+  },
+  {
+   "subject": "Qwen/Qwen3-VL-235B-A22B-Instruct on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3-VL-235B-A22B-Instruct"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-2; data/availability/status.json tinker:qwen3-vl-235b-a22b-instruct",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "June 12, 2026\nQwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/732",
+     "title": "tinker-cookbook PR #732 'Update tutorials off models slated for retirement on 2026-06-12' (opened 2026-05-22; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "to the recommended replacement from the deprecation page: ... - Qwen3-VL-235B-A22B-Instruct -> Qwen3.5-397B-A17B (vision-capable)",
+     "read": "connector"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Qwen3-VL-235B-A22B-Instruct' is the display name; the Tinker id is 'Qwen/Qwen3-VL-235B-A22B-Instruct' (TML docs mirror and model_info.py). Recommended replacement: Qwen/Qwen3.5-397B-A17B.",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Qwen3-VL-235B-A22B-Instruct under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. Replacement re-read in git in PR #732's first branch commit 2ef7875 (2026-05-22): 'Qwen3-VL-235B-A22B-Instruct -> Qwen3.5-397B-A17B'; NeuroLink gives the same."
+  },
+  {
+   "subject": "Qwen/Qwen3.5-35B-A3B on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3.5-35B-A3B"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-3; data/availability/status.json tinker:qwen3.5-35b-a3b",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "June 12, 2026\nQwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/juspay/neurolink/blob/ba17a3ebc753a69fa986486dd39a7ed0facbec88/src/lib/providers/catalog/thinking-machines.json",
+     "title": "NeuroLink provider catalog for Tinker, entry 'Qwen/Qwen3.6-35B-A3B' (written from the Tinker docs retrieved 2026-09-29; juspay/neurolink)",
+     "kind": "secondary: third-party catalog citing the Tinker Model Deprecations page (read in git; added by verifier)",
+     "quote": "The Model Deprecations page (https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/) lists it under \"Recommended replacement\" for Qwen3.5-35B-A3B and Qwen3-30B-A3B.",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Qwen3.5-35B-A3B' is the display name; the Tinker id is 'Qwen/Qwen3.5-35B-A3B' (TML docs mirror and model_info.py). Recommended replacement: Qwen/Qwen3.6-35B-A3B, from one third-party catalog that cites the Model Deprecations page (NeuroLink, docs read 2026-09-29; single-source).",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Qwen3.5-35B-A3B under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. ADDED the NeuroLink entry (git) naming Qwen3.6-35B-A3B as its recommended replacement; note updated (single-source for the replacement)."
+  },
+  {
+   "subject": "Qwen/Qwen3.5-27B on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3.5-27B"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-4; data/availability/status.json tinker:qwen3.5-27b",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "June 12, 2026\nQwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Qwen3.5-27B' is the display name; the Tinker id is 'Qwen/Qwen3.5-27B' (TML docs mirror and model_info.py). No recommended replacement was found in the sources read (the Model Deprecations page was not readable).",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Qwen3.5-27B under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. No replacement found (NeuroLink names none for it)."
+  },
+  {
+   "subject": "Qwen/Qwen3-32B on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3-32B"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-5; data/availability/status.json tinker:qwen3-32b",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "June 12, 2026\nQwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/0xSMW/rss-feeds/blob/6cbf61c33c83a723d45e6e9a2272cfbc32ea771e/feeds/feed_thinkingmachines.xml",
+     "title": "TML 'On-Policy Distillation' post with its June 2026 update, in the RSS mirror of the TML blog (0xSMW/rss-feeds)",
+     "kind": "primary: maker post text (third-party feed mirror, read in git)",
+     "quote": "The teacher (Qwen3-32B) and student (Qwen3-8B-Base) used here have since been ... retired from the Tinker model lineup",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Qwen3-32B' is the display name; the Tinker id is 'Qwen/Qwen3-32B' (TML docs mirror and model_info.py). No recommended replacement was found in the sources read (the Model Deprecations page was not readable).",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Qwen3-32B under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. RSS mirror's On-Policy Distillation 'Update (June 2026)' sentence re-read. No replacement found."
+  },
+  {
+   "subject": "Qwen/Qwen3-30B-A3B on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3-30B-A3B"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-6; data/availability/status.json tinker:qwen3-30b-a3b",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "June 12, 2026\nQwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/732",
+     "title": "tinker-cookbook PR #732 'Update tutorials off models slated for retirement on 2026-06-12' (opened 2026-05-22; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "to the recommended replacement from the deprecation page: ... - Qwen3-30B-A3B -> Qwen3.6-35B-A3B (qwen3_5)",
+     "read": "connector"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Qwen3-30B-A3B' is the display name; the Tinker id is 'Qwen/Qwen3-30B-A3B' (TML docs mirror and model_info.py). Recommended replacement: Qwen/Qwen3.6-35B-A3B.",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Qwen3-30B-A3B under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. Replacement re-read in git (2ef7875: 'Qwen3-30B-A3B -> Qwen3.6-35B-A3B'); NeuroLink gives the same."
+  },
+  {
+   "subject": "Qwen/Qwen3-30B-A3B-Instruct-2507 on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3-30B-A3B-Instruct-2507"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-7; data/availability/status.json tinker:qwen3-30b-a3b-instruct-2507",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "June 12, 2026\nQwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Qwen3-30B-A3B-Instruct-2507' is the display name; the Tinker id is 'Qwen/Qwen3-30B-A3B-Instruct-2507' (TML docs mirror and model_info.py). No recommended replacement was found in the sources read (the Model Deprecations page was not readable).",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Qwen3-30B-A3B-Instruct-2507 under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. No replacement found."
+  },
+  {
+   "subject": "Qwen/Qwen3-VL-30B-A3B-Instruct on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3-VL-30B-A3B-Instruct"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-8; data/availability/status.json tinker:qwen3-vl-30b-a3b-instruct",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "June 12, 2026\nQwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Qwen3-VL-30B-A3B-Instruct' is the display name; the Tinker id is 'Qwen/Qwen3-VL-30B-A3B-Instruct' (TML docs mirror and model_info.py). No recommended replacement was found in the sources read (the Model Deprecations page was not readable).",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Qwen3-VL-30B-A3B-Instruct under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. No replacement found."
+  },
+  {
+   "subject": "Qwen/Qwen3-30B-A3B-Base on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3-30B-A3B-Base"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-9; data/availability/status.json tinker:qwen3-30b-a3b-base",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "June 12, 2026\nQwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Qwen3-30B-A3B-Base' is the display name; the Tinker id is 'Qwen/Qwen3-30B-A3B-Base' (TML docs mirror and model_info.py). No recommended replacement was found in the sources read (the Model Deprecations page was not readable).",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Qwen3-30B-A3B-Base under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. No replacement found."
+  },
+  {
+   "subject": "Qwen/Qwen3-8B-Base on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3-8B-Base"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-10; data/availability/status.json tinker:qwen3-8b-base",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "June 12, 2026\nQwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/0xSMW/rss-feeds/blob/6cbf61c33c83a723d45e6e9a2272cfbc32ea771e/feeds/feed_thinkingmachines.xml",
+     "title": "TML 'On-Policy Distillation' post with its June 2026 update, in the RSS mirror of the TML blog (0xSMW/rss-feeds)",
+     "kind": "primary: maker post text (third-party feed mirror, read in git)",
+     "quote": "The teacher (Qwen3-32B) and student (Qwen3-8B-Base) used here have since been ... retired from the Tinker model lineup",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Qwen3-8B-Base' is the display name; the Tinker id is 'Qwen/Qwen3-8B-Base' (TML docs mirror and model_info.py). No recommended replacement was found in the sources read (the Model Deprecations page was not readable).",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Qwen3-8B-Base under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. RSS mirror's On-Policy Distillation update re-read (it moved the recipe's student to Qwen3.5-9B-Base, which is not stated as the deprecation page's replacement). No replacement found."
+  },
+  {
+   "subject": "Qwen/Qwen3-4B-Instruct-2507 on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3-4B-Instruct-2507"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-11; data/availability/status.json tinker:qwen3-4b-instruct-2507",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "June 12, 2026\nQwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base, Qwen3-4B-Instruct-2507",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/732",
+     "title": "tinker-cookbook PR #732 'Update tutorials off models slated for retirement on 2026-06-12' (opened 2026-05-22; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "to the recommended replacement from the deprecation page: ... - Qwen3-4B-Instruct-2507 -> Qwen3.5-4B (qwen3_5_disable_thinking)",
+     "read": "connector"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Qwen3-4B-Instruct-2507' is the display name; the Tinker id is 'Qwen/Qwen3-4B-Instruct-2507' (TML docs mirror and model_info.py). Recommended replacement: Qwen/Qwen3.5-4B.",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Qwen3-4B-Instruct-2507 under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. Replacement re-read in git (2ef7875: 'Qwen3-4B-Instruct-2507 -> Qwen3.5-4B'); NeuroLink gives the same."
+  },
+  {
+   "subject": "meta-llama/Llama-3.3-70B-Instruct on Tinker (Meta)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "meta-llama/Llama-3.3-70B-Instruct"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-12; data/availability/status.json tinker:llama-3.3-70b-instruct",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: ... Kimi-K2-Thinking, Kimi-K2.5, DeepSeek-V3.1-Base, Llama-3.3-70B-Instruct, Llama-3.1-8B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.2-3B, Llama-3.2-1B.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/juspay/neurolink/blob/ba17a3ebc753a69fa986486dd39a7ed0facbec88/src/lib/providers/catalog/thinking-machines.json",
+     "title": "NeuroLink provider catalog for Tinker, entry 'nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16' (written from the Tinker docs retrieved 2026-09-29; juspay/neurolink)",
+     "kind": "secondary: third-party catalog citing the Tinker Model Deprecations page (read in git; added by verifier)",
+     "quote": "The Model Deprecations page (https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/) lists Nemotron-3-Super-120B-A12B among the \"Recommended replacement\" entries for Llama-3.3-70B-Instruct.",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Llama-3.3-70B-Instruct' is the display name; the Tinker id is 'meta-llama/Llama-3.3-70B-Instruct' (TML docs mirror and model_info.py). Recommended replacements include nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16, per one third-party catalog that cites the Model Deprecations page ('among the Recommended replacement entries'; the others are not named; single-source).",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Llama-3.3-70B-Instruct under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. ADDED the NeuroLink entry (git): Nemotron-3-Super-120B-A12B is 'among' its recommended replacements; note updated."
+  },
+  {
+   "subject": "meta-llama/Llama-3.1-70B on Tinker (Meta)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "meta-llama/Llama-3.1-70B"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-13; data/availability/status.json tinker:llama-3.1-70b",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: ... Kimi-K2-Thinking, Kimi-K2.5, DeepSeek-V3.1-Base, Llama-3.3-70B-Instruct, Llama-3.1-8B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.2-3B, Llama-3.2-1B.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/732",
+     "title": "tinker-cookbook PR #732 'Update tutorials off models slated for retirement on 2026-06-12' (opened 2026-05-22; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "to the recommended replacement from the deprecation page: ... - Llama-3.x base -> Qwen3.5-9B-Base (role_colon)",
+     "read": "connector"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Llama-3.1-70B' is the display name; the Tinker id is 'meta-llama/Llama-3.1-70B' (TML docs mirror and model_info.py). Replacement not directly attested: TML PR #732 says only 'Llama-3.x base -> Qwen3.5-9B-Base' and its diffs swap Llama-3.1-8B and Llama-3.2-3B, not Llama-3.1-70B; the deprecation page's own entry was not read.",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Llama-3.1-70B under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. CORRECTED the replacement: PR #732 (git, 2ef7875) says only 'Llama-3.x base -> Qwen3.5-9B-Base' and its diffs swap Llama-3.1-8B and Llama-3.2-3B, so Qwen3.5-9B-Base for Llama-3.1-70B is not attested."
+  },
+  {
+   "subject": "meta-llama/Llama-3.1-8B on Tinker (Meta)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "meta-llama/Llama-3.1-8B"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-14; data/availability/status.json tinker:llama-3.1-8b",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: ... Kimi-K2-Thinking, Kimi-K2.5, DeepSeek-V3.1-Base, Llama-3.3-70B-Instruct, Llama-3.1-8B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.2-3B, Llama-3.2-1B.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/732",
+     "title": "tinker-cookbook PR #732 'Update tutorials off models slated for retirement on 2026-06-12' (opened 2026-05-22; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "to the recommended replacement from the deprecation page: ... - Llama-3.x base -> Qwen3.5-9B-Base (role_colon)",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/2ef7875ed85e271dd79860e383eaf6a0c2b33d74",
+     "title": "tinker-cookbook PR #732 branch, first commit 2ef7875 'Update tutorials off models slated for retirement on 2026-06-12' (2026-05-22T18:32:05Z; refs/pull/732/head): message and diff",
+     "kind": "primary: maker repo (TML commit on a PR branch; read in git; added by verifier)",
+     "quote": "- Llama-3.x base -> Qwen3.5-9B-Base (role_colon) ... -    base_model = \"meta-llama/Llama-3.1-8B\" ... +    base_model = \"Qwen/Qwen3.5-9B-Base\"",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Llama-3.1-8B' is the display name; the Tinker id is 'meta-llama/Llama-3.1-8B' (TML docs mirror and model_info.py). Recommended replacement: Qwen/Qwen3.5-9B-Base (TML PR #732 swaps meta-llama/Llama-3.1-8B for it 'to the recommended replacement from the deprecation page').",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Llama-3.1-8B under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. ADDED 2ef7875 (git): the PR #732 diff swaps base_model meta-llama/Llama-3.1-8B for Qwen/Qwen3.5-9B-Base, so the replacement is attested for this id."
+  },
+  {
+   "subject": "meta-llama/Llama-3.1-8B-Instruct on Tinker (Meta)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "meta-llama/Llama-3.1-8B-Instruct"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-15; data/availability/status.json tinker:llama-3.1-8b-instruct",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: ... Kimi-K2-Thinking, Kimi-K2.5, DeepSeek-V3.1-Base, Llama-3.3-70B-Instruct, Llama-3.1-8B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.2-3B, Llama-3.2-1B.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/juspay/neurolink/blob/ba17a3ebc753a69fa986486dd39a7ed0facbec88/src/lib/providers/catalog/thinking-machines.json",
+     "title": "NeuroLink provider catalog for Tinker, entry 'Qwen/Qwen3.5-9B' (written from the Tinker docs retrieved 2026-09-29; juspay/neurolink)",
+     "kind": "secondary: third-party catalog citing the Tinker Model Deprecations page (read in git; added by verifier)",
+     "quote": "The Model Deprecations page (https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/) lists it under \"Recommended replacement\" for Llama-3.1-8B-Instruct.",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Llama-3.1-8B-Instruct' is the display name; the Tinker id is 'meta-llama/Llama-3.1-8B-Instruct' (TML docs mirror and model_info.py). Recommended replacement: Qwen/Qwen3.5-9B, from one third-party catalog that cites the Model Deprecations page (NeuroLink, docs read 2026-09-29; single-source).",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Llama-3.1-8B-Instruct under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. ADDED the NeuroLink entry (git) naming Qwen3.5-9B as its recommended replacement; note updated."
+  },
+  {
+   "subject": "meta-llama/Llama-3.2-3B on Tinker (Meta)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "meta-llama/Llama-3.2-3B"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-16; data/availability/status.json tinker:llama-3.2-3b",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: ... Kimi-K2-Thinking, Kimi-K2.5, DeepSeek-V3.1-Base, Llama-3.3-70B-Instruct, Llama-3.1-8B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.2-3B, Llama-3.2-1B.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/732",
+     "title": "tinker-cookbook PR #732 'Update tutorials off models slated for retirement on 2026-06-12' (opened 2026-05-22; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "to the recommended replacement from the deprecation page: ... - Llama-3.x base -> Qwen3.5-9B-Base (role_colon)",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/2ef7875ed85e271dd79860e383eaf6a0c2b33d74",
+     "title": "tinker-cookbook PR #732 branch, first commit 2ef7875 'Update tutorials off models slated for retirement on 2026-06-12' (2026-05-22T18:32:05Z; refs/pull/732/head): message and diff",
+     "kind": "primary: maker repo (TML commit on a PR branch; read in git; added by verifier)",
+     "quote": "- Llama-3.x base -> Qwen3.5-9B-Base (role_colon) ... -    BASE_MODEL = \"meta-llama/Llama-3.2-3B\" ... +    BASE_MODEL = \"Qwen/Qwen3.5-9B-Base\"",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Llama-3.2-3B' is the display name; the Tinker id is 'meta-llama/Llama-3.2-3B' (TML docs mirror and model_info.py). Recommended replacement: Qwen/Qwen3.5-9B-Base (TML PR #732 swaps meta-llama/Llama-3.2-3B for it 'to the recommended replacement from the deprecation page').",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Llama-3.2-3B under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. ADDED 2ef7875 (git): the PR #732 diff swaps BASE_MODEL meta-llama/Llama-3.2-3B for Qwen/Qwen3.5-9B-Base, so the replacement is attested for this id."
+  },
+  {
+   "subject": "meta-llama/Llama-3.2-1B on Tinker (Meta)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "meta-llama/Llama-3.2-1B"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-17; data/availability/status.json tinker:llama-3.2-1b",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. ... June 12, 2026 ... Llama: Llama-3.3-70B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Llama-3.2-1B",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: ... Kimi-K2-Thinking, Kimi-K2.5, DeepSeek-V3.1-Base, Llama-3.3-70B-Instruct, Llama-3.1-8B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.2-3B, Llama-3.2-1B.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/732",
+     "title": "tinker-cookbook PR #732 'Update tutorials off models slated for retirement on 2026-06-12' (opened 2026-05-22; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "to the recommended replacement from the deprecation page: ... - Llama-3.x base -> Qwen3.5-9B-Base (role_colon)",
+     "read": "connector"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Llama-3.2-1B' is the display name; the Tinker id is 'meta-llama/Llama-3.2-1B' (TML docs mirror and model_info.py). Replacement not directly attested: TML PR #732 says only 'Llama-3.x base -> Qwen3.5-9B-Base' and its diffs swap Llama-3.1-8B and Llama-3.2-3B, not Llama-3.2-1B; the deprecation page's own entry was not read.",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Llama-3.2-1B under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. CORRECTED the replacement: PR #732's generic 'Llama-3.x base -> Qwen3.5-9B-Base' does not name Llama-3.2-1B and no diff swaps it, so the replacement is not attested."
+  },
+  {
+   "subject": "deepseek-ai/DeepSeek-V3.1-Base on Tinker (DeepSeek)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "deepseek-ai/DeepSeek-V3.1-Base"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-18; data/availability/status.json tinker:deepseek-v3.1-base",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. ... June 12, 2026 ... DeepSeek: DeepSeek-V3.1-Base\nKimi: Kimi-K2-Thinking",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: ... Kimi-K2-Thinking, Kimi-K2.5, DeepSeek-V3.1-Base, Llama-3.3-70B-Instruct, Llama-3.1-8B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.2-3B, Llama-3.2-1B.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'DeepSeek-V3.1-Base' is the display name; the Tinker id is 'deepseek-ai/DeepSeek-V3.1-Base' (TML docs mirror and model_info.py). No recommended replacement was found in the sources read (the Model Deprecations page was not readable).",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts DeepSeek-V3.1-Base under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. No replacement found."
+  },
+  {
+   "subject": "moonshotai/Kimi-K2-Thinking on Tinker (Moonshot AI)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "moonshotai/Kimi-K2-Thinking"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-19; data/availability/status.json tinker:kimi-k2-thinking",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. ... June 12, 2026 ... DeepSeek: DeepSeek-V3.1-Base\nKimi: Kimi-K2-Thinking",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: ... Kimi-K2-Thinking, Kimi-K2.5, DeepSeek-V3.1-Base, Llama-3.3-70B-Instruct, Llama-3.1-8B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.2-3B, Llama-3.2-1B.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/5ee26027f1dcf14fc30cb1fb1377b56e090a2073",
+     "title": "tinker-cookbook PR #777 merged (5ee2602, 2026-06-26)",
+     "kind": "primary: maker repo (TML tinker-cookbook)",
+     "quote": "Migrate remaining recipes off the 2026-06-12 retired models (#777)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/juspay/neurolink/blob/ba17a3ebc753a69fa986486dd39a7ed0facbec88/src/lib/providers/catalog/thinking-machines.json",
+     "title": "NeuroLink provider catalog, Kimi-K2.6 entry citing the Tinker Model Deprecations page (GitHub code search via the connector) [verifier: re-read in git at commit ba17a3e of 2026-10-27; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party catalog",
+     "quote": "The Model Deprecations page (https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/) lists it under \\\"Recommended replacement\\\" for Kimi-K2.5 and Kimi-K2-Thinking.",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Date confirmed (maker docs list plus TML's own PR and commit). Correction: the row's apiId 'Kimi-K2-Thinking' is the display name; the Tinker id is 'moonshotai/Kimi-K2-Thinking' (TML docs mirror and model_info.py). Recommended replacement: moonshotai/Kimi-K2.6.",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Kimi-K2-Thinking under June 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. NeuroLink entry re-read in git (commit ba17a3e): Kimi-K2.6 is listed as the replacement for Kimi-K2.5 and Kimi-K2-Thinking; read label changed to git."
+  },
+  {
+   "subject": "moonshotai/Kimi-K2.5 on Tinker (Moonshot AI)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "moonshotai/Kimi-K2.5"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-07-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#lifecycle-0; data/availability/status.json tinker:kimi-k2.5",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. See Model deprecations for the recommended replacement for each.\nJuly 12, 2026\nKimi: Kimi-K2.5",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/Kevin-Liu-01/cotcodec/blob/dc20a60341e96c6e60751a72cd52ae11a9104a79/legacy/research/scans/2026-09-01-cells/tinker-rl.md",
+     "title": "cotcodec research scan of the Tinker docs, fetched 2026-09-01 (GitHub code search via the connector) [verifier: re-read in git at commit dc20a60 of 2026-10-17; the scan is dated 2026-09-01; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party research notes",
+     "quote": "Retirements: Kimi-K2.5 retired 2026-07-12; Kimi-K2-Thinking, all Llama, Qwen3-32B/30B/235B, DeepSeek-V3.1-Base retired 2026-06-12; Qwen3.6-27B retiring 2026-09-02",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/sundial-org/skills/blob/5a3bf9fdc4516a185397767ac50611adf6997af8/skills/tinker/references/models-and-lora.md",
+     "title": "sundial-org skills, Tinker models reference (GitHub code search via the connector) [verifier: re-read in git at commit 5a3bf9f of 2026-07-15; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party docs",
+     "quote": "**Kimi-K2.5 retired July 12, 2026** (use Kimi-K2.6).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: ... Kimi-K2-Thinking, Kimi-K2.5, DeepSeek-V3.1-Base, Llama-3.3-70B-Instruct, Llama-3.1-8B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.2-3B, Llama-3.2-1B.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/732",
+     "title": "tinker-cookbook PR #732 'Update tutorials off models slated for retirement on 2026-06-12' (opened 2026-05-22; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "to the recommended replacement from the deprecation page: ... - Kimi-K2.5 -> Kimi-K2.6 (kimi_k26_disable_thinking)",
+     "read": "connector"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Retired 2026-07-12, a month after the 2026-06-12 date TML first announced for it (PR #718 lists Kimi-K2.5 among the 20 retiring on 2026-06-12; the docs' Retired Models list puts it alone under July 12, 2026). Correction: apiId 'Kimi-K2.5' is the display name; the Tinker id is 'moonshotai/Kimi-K2.5'. Recommended replacement: moonshotai/Kimi-K2.6.",
+   "verified": true,
+   "verifier_note": "Re-read: UniBench capture data/pricing/raw/2026-09-12/tinker-api-pricing.html re-read with sha256 940c79de... equal to its meta (retrievedAt 2026-09-12T09:44:48Z); with HTML comments removed the Retired Models list puts Kimi-K2.5 alone under July 12, 2026. PR #718 text re-read in git as the message of the PR branch's first commit 962812d (2026-05-18T08:44:37Z; the PR merged as 4ce6b36 on 2026-06-09). 5ee2602 (#777, 2026-06-26T14:16:17-07:00) re-read on main. The prefixed id is in TML's docs lineup at aae9dac (2026-03-06), which settles the apiId correction; the existingRef row exists with the display-name apiId. PR #718's list includes Kimi-K2.5 for 2026-06-12, so the date moved by a month. cotcodec scan (dated 2026-09-01) and sundial-org skills (file at commit 5a3bf9f of 2026-07-15) re-read in git: both give 2026-07-12; read labels changed to git. Replacement Kimi-K2.6 from PR #732 (git) and NeuroLink."
+  },
+  {
+   "subject": "moonshotai/Kimi-K2.5 on Tinker (duplicate row filed under Moonshot AI)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "moonshotai/Kimi-K2.5"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-07-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-deepseek-moonshot#lifecycle-4",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. See Model deprecations for the recommended replacement for each.\nJuly 12, 2026\nKimi: Kimi-K2.5",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/Kevin-Liu-01/cotcodec/blob/dc20a60341e96c6e60751a72cd52ae11a9104a79/legacy/research/scans/2026-09-01-cells/tinker-rl.md",
+     "title": "cotcodec research scan of the Tinker docs, fetched 2026-09-01 (GitHub code search via the connector) [verifier: re-read in git at commit dc20a60 of 2026-10-17; the scan is dated 2026-09-01; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party research notes",
+     "quote": "Retirements: Kimi-K2.5 retired 2026-07-12; Kimi-K2-Thinking, all Llama, Qwen3-32B/30B/235B, DeepSeek-V3.1-Base retired 2026-06-12; Qwen3.6-27B retiring 2026-09-02",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/sundial-org/skills/blob/5a3bf9fdc4516a185397767ac50611adf6997af8/skills/tinker/references/models-and-lora.md",
+     "title": "sundial-org skills, Tinker models reference (GitHub code search via the connector) [verifier: re-read in git at commit 5a3bf9f of 2026-07-15; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party docs",
+     "quote": "**Kimi-K2.5 retired July 12, 2026** (use Kimi-K2.6).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: ... Kimi-K2-Thinking, Kimi-K2.5, DeepSeek-V3.1-Base, Llama-3.3-70B-Instruct, Llama-3.1-8B-Instruct, Llama-3.1-70B, Llama-3.1-8B, Llama-3.2-3B, Llama-3.2-1B.",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/732",
+     "title": "tinker-cookbook PR #732 'Update tutorials off models slated for retirement on 2026-06-12' (opened 2026-05-22; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "to the recommended replacement from the deprecation page: ... - Kimi-K2.5 -> Kimi-K2.6 (kimi_k26_disable_thinking)",
+     "read": "connector"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). Retired 2026-07-12, a month after the 2026-06-12 date TML first announced for it (PR #718 lists Kimi-K2.5 among the 20 retiring on 2026-06-12; the docs' Retired Models list puts it alone under July 12, 2026). Correction: apiId 'Kimi-K2.5' is the display name; the Tinker id is 'moonshotai/Kimi-K2.5'. Recommended replacement: moonshotai/Kimi-K2.6. This row duplicates releases-nvidia-tencent-xiaomi-tml#lifecycle-0: its check 'unverified' can become confirmed, and the two rows should collapse into one Tinker row. It must not mark Kimi K2.5 unavailable on Moonshot's own API.",
+   "verified": true,
+   "verifier_note": "Same evidence as the claim filed for releases-nvidia-tencent-xiaomi-tml#lifecycle-0 (re-read: docs capture, PR #718 in git, cotcodec and sundial in git, PR #732 in git). existingRef releases-deepseek-moonshot#lifecycle-4 exists in data/history/lifecycle.json (provider Moonshot AI, platform tinker, retirementDateKind third-party-platform, check unverified); merging it into the TML row is right."
+  },
+  {
+   "subject": "Tinker 2026-06-12 retirement batch (20 models): deprecation notice date",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retired model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3-235B-A22B-Instruct-2507",
+    "Qwen/Qwen3-VL-235B-A22B-Instruct",
+    "Qwen/Qwen3.5-35B-A3B",
+    "Qwen/Qwen3.5-27B",
+    "Qwen/Qwen3-32B",
+    "Qwen/Qwen3-30B-A3B",
+    "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "Qwen/Qwen3-VL-30B-A3B-Instruct",
+    "Qwen/Qwen3-30B-A3B-Base",
+    "Qwen/Qwen3-8B-Base",
+    "Qwen/Qwen3-4B-Instruct-2507",
+    "meta-llama/Llama-3.3-70B-Instruct",
+    "meta-llama/Llama-3.1-70B",
+    "meta-llama/Llama-3.1-8B",
+    "meta-llama/Llama-3.1-8B-Instruct",
+    "meta-llama/Llama-3.2-3B",
+    "meta-llama/Llama-3.2-1B",
+    "deepseek-ai/DeepSeek-V3.1-Base",
+    "moonshotai/Kimi-K2-Thinking",
+    "moonshotai/Kimi-K2.5"
+   ],
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/pull/718",
+     "title": "tinker-cookbook PR #718 'Migrate cookbook off the 2026-06-12 model lineup update' (opened 2026-05-18T08:48:24Z, merged 2026-06-09; GitHub connector)",
+     "kind": "primary: maker PR text",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12: Qwen3-30B-A3B and its Instruct/VL/Base variants, Qwen3-32B, Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct, Qwen3-4B-Instruct-2507, Qwen3.5-35B-A3B, Qwen3.5-27B, Qwen3-8B-Base",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/commit/962812db6f2e00d0245021131917f9e05ab7d371",
+     "title": "tinker-cookbook PR #718 branch, first commit 962812d 'Migrate cookbook off the 2026-06-12 deprecated-model lineup' (authored and committed 2026-05-18T08:44:37Z; refs/pull/718/head); the earliest record of the plan on any tinker-cookbook ref",
+     "kind": "primary: maker repo (TML engineer's commit on a PR branch; read in git; added by verifier)",
+     "quote": "The Tinker sampling service is retiring 20 models on 2026-06-12:",
+     "read": "git"
+    }
+   ],
+   "note": "The day TML announced the 2026-06-12 retirements was not found. The earliest TML record of the plan on any tinker-cookbook ref is the first commit of PR #718 (962812d, 2026-05-18T08:44:37Z), so the notice came that day or earlier; the Model Deprecations page and any e-mail notice were not readable. 'none found' here is not 'no notice'.",
+   "verified": true,
+   "verifier_note": "ADDED the PR #718 branch's first commit 962812d (git, 2026-05-18T08:44:37Z), which carries the PR text; it is the earliest record of the plan on any tinker-cookbook ref (git log --all -S'2026-06-12'), and the tinker SDK history has none. Notice day still not found; not-found holds."
+  },
+  {
+   "subject": "Qwen/Qwen3.6-27B on Tinker (Alibaba)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retiring model (third-party)",
+   "apiIds": [
+    "Qwen/Qwen3.6-27B"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-10-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/michelabboud/aitamer-news/blob/f0d1fbd8abe07de8ba5eef93be4998405ecdcd29/src/content/posts/thinking-machines-tinker-one-year-serving.md",
+     "title": "aitamer.news 'Tinker turns one, with checkpoint sampling and three models leaving' (pubDate 2026-10-16), reporting the Tinker Model Deprecations page and catalog as opened on 16 Oct 2026",
+     "kind": "secondary: news post (read in git)",
+     "quote": "page lists three models retiring on 23 October 2026, each with a recommended replacement: ... | Qwen3.6-27B | Qwen3.8-27B |",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/3595a8f1b6a9273dc483e9a36ebacdeb0a4a4163/providers/thinkingmachines/models/Qwen/Qwen3.6-27B.toml",
+     "title": "models.dev provider file for Tinker, citing TML models.json accessed 2026-10-21 (GitHub code search via the connector) [verifier: re-read in git at commit 3595a8f of 2026-10-28; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party model catalog",
+     "quote": "# Tinker models.json https://tinker-docs.thinkingmachines.ai/tinker/models.json (accessed 2026-10-21): type Hybrid + Vision, context 64K.\n# Prices: Retiring October 23 (no end date)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/SoumyaEXE/recalldesk/blob/1f22cb595652becfdfb54a891da979ed7e596346/ml/common.py",
+     "title": "recalldesk ml/common.py, models checked against TML models.json on 2026-10-17 (GitHub code search via the connector) [verifier: re-read in git at commit 1f22cb5 of 2026-10-18; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party project notes",
+     "quote": "# Models (verified against https://tinker-docs.thinkingmachines.ai/tinker/models.json on 2026-10-17): ... Models marked\n# \"Retiring October 23\" (Nemotron-3-Nano-30B, Qwen3.6-27B, DeepSeek-V3.1) are avoided.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660ee2ad8dbfc301463e024c773fdb2533b1e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "title": "Tinker docs \"Models & Pricing\" (tinker-docs.thinkingmachines.ai/tinker/models/), UniBench repo capture retrieved 2026-09-12 (tags removed)",
+     "kind": "primary: maker docs (repo capture, read in git)",
+     "quote": "Qwen3.6-27BRetiring September 2\nQwen/Qwen3.6-27B",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/Kevin-Liu-01/cotcodec/blob/dc20a60341e96c6e60751a72cd52ae11a9104a79/legacy/research/scans/2026-09-01-cells/tinker-rl.md",
+     "title": "cotcodec research scan of the Tinker docs, fetched 2026-09-01 (GitHub code search via the connector) [verifier: re-read in git at commit dc20a60 of 2026-10-17; the scan is dated 2026-09-01; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party research notes",
+     "quote": "Qwen3.6-27B retiring 2026-09-02 (https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/juspay/neurolink/blob/ba17a3ebc753a69fa986486dd39a7ed0facbec88/src/lib/providers/catalog/thinking-machines.json",
+     "title": "NeuroLink provider catalog for Tinker, entry 'Qwen/Qwen3.8-27B' (written from the Tinker docs retrieved 2026-09-29; juspay/neurolink)",
+     "kind": "secondary: third-party catalog citing the Tinker Model Deprecations page (read in git; added by verifier)",
+     "quote": "The Model Deprecations page (https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/) lists it under \"Recommended replacement\" for Qwen3.6-27B.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/Sharan-Babu/tinker-field-guide/blob/9371c9b7d5646e948e30236e8e7cc7668664fdd8/docs/technical-audit.md",
+     "title": "Tinker field guide technical audit, 'Reviewed October 3, 2026' (Sharan-Babu/tinker-field-guide, commit 9371c9b of 2026-10-03)",
+     "kind": "secondary: third-party guide (read in git; added by verifier)",
+     "quote": "Reviewed October 3, 2026 ... Excluded Qwen3.6-27B despite its continued presence in the pricing JSON: the [deprecation notice](https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/) gives a September 2 retirement and a Qwen3.8 replacement.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/nivaldoh/slay_the_spire_ai/blob/c93445d76f6344c57ede4b18b4b08539e63fcf2a/docs/spire/approaches.md",
+     "title": "slay_the_spire_ai design notes, Tinker addendum (line first added in commit 7b36d0c at 2026-10-12T12:26:09-03:00 = 15:26Z, then under docs/approaches.md)",
+     "kind": "secondary: third-party notes (read in git; added by verifier)",
+     "quote": "Qwen3.6-27B, DeepSeek-V3.1 and Nemotron-3-Nano retire on 2026-10-23.",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). The published date changed. TML first scheduled this id for 2026-09-02 (deprecations page read 2026-09-01; the 2026-09-12 capture still lists the model with the badge 'Retiring September 2'; a third-party review of 2026-10-03 still read 'a September 2 retirement' on the deprecation notice), did not retire it then, and by 2026-10-12 (third-party notes) and 2026-10-16 (aitamer table) listed it as retiring on 23 October 2026 with replacement Qwen/Qwen3.8-27B. The current published date is 2026-10-23 (aitamer table; models.json badge read on 2026-10-17 and 2026-10-21); the superseded 2026-09-02 must not be shown as a retirement. Whether the 23 Oct retirement took effect was not verified; TML's cookbook lineup still lists the id at the 2026-10-27 release, but that file was last edited 2026-10-19. This resolves the 'disputed' Qwen3.6-27B item in avail-sources.json.",
+   "verified": true,
+   "verifier_note": "aitamer post re-read in git (added 2026-10-16T18:21Z); models.dev and recalldesk files re-read in git (read labels changed); cotcodec scan (dated 2026-09-01) and the 2026-09-12 capture badge 'Retiring September 2' re-read. ADDED: Sharan-Babu/tinker-field-guide audit 'Reviewed October 3, 2026' (the deprecation notice then still gave 'a September 2 retirement and a Qwen3.8 replacement'), nivaldoh/slay_the_spire_ai notes (line added 2026-10-12T15:26Z: retire on 2026-10-23) and the NeuroLink entry for Qwen3.8-27B. So the re-scheduling happened between 2026-10-03 and 2026-10-12. Four independent secondary sources give 23 October; confirmed as the published date only. Note updated (the cookbook lineup file was last edited 2026-10-19)."
+  },
+  {
+   "subject": "deepseek-ai/DeepSeek-V3.1 on Tinker (DeepSeek)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retiring model (third-party)",
+   "apiIds": [
+    "deepseek-ai/DeepSeek-V3.1"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-10-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/michelabboud/aitamer-news/blob/f0d1fbd8abe07de8ba5eef93be4998405ecdcd29/src/content/posts/thinking-machines-tinker-one-year-serving.md",
+     "title": "aitamer.news 'Tinker turns one, with checkpoint sampling and three models leaving' (pubDate 2026-10-16), reporting the Tinker Model Deprecations page and catalog as opened on 16 Oct 2026",
+     "kind": "secondary: news post (read in git)",
+     "quote": "page lists three models retiring on 23 October 2026, each with a recommended replacement: ... | DeepSeek-V3.1 | DeepSeek-V4.1-Flash |",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/3595a8f1b6a9273dc483e9a36ebacdeb0a4a4163/providers/thinkingmachines/models/deepseek-ai/DeepSeek-V3.1.toml",
+     "title": "models.dev provider file for Tinker, citing TML models.json accessed 2026-10-21 (GitHub code search via the connector) [verifier: re-read in git at commit 3595a8f of 2026-10-28; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party model catalog",
+     "quote": "# Tinker models.json https://tinker-docs.thinkingmachines.ai/tinker/models.json (accessed 2026-10-21): type Hybrid, context 32K.\n# Prices: Retiring October 23 (no end date)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/SoumyaEXE/recalldesk/blob/1f22cb595652becfdfb54a891da979ed7e596346/ml/common.py",
+     "title": "recalldesk ml/common.py, models checked against TML models.json on 2026-10-17 (GitHub code search via the connector) [verifier: re-read in git at commit 1f22cb5 of 2026-10-18; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party project notes",
+     "quote": "# Models (verified against https://tinker-docs.thinkingmachines.ai/tinker/models.json on 2026-10-17): ... Models marked\n# \"Retiring October 23\" (Nemotron-3-Nano-30B, Qwen3.6-27B, DeepSeek-V3.1) are avoided.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/nivaldoh/slay_the_spire_ai/blob/c93445d76f6344c57ede4b18b4b08539e63fcf2a/docs/spire/approaches.md",
+     "title": "slay_the_spire_ai design notes, Tinker addendum (line first added in commit 7b36d0c at 2026-10-12T12:26:09-03:00 = 15:26Z, then under docs/approaches.md)",
+     "kind": "secondary: third-party notes (read in git; added by verifier)",
+     "quote": "Qwen3.6-27B, DeepSeek-V3.1 and Nemotron-3-Nano retire on 2026-10-23.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/Sharan-Babu/tinker-field-guide/blob/9371c9b7d5646e948e30236e8e7cc7668664fdd8/data/models.json",
+     "title": "Tinker field guide snapshot of TML models.json, checkedAt 2026-10-03 (commit 9371c9b)",
+     "kind": "secondary: third-party snapshot (read in git; added by verifier)",
+     "quote": "\"checkedAt\": \"2026-10-03\" ... \"id\": \"deepseek-ai/DeepSeek-V3.1\",\n      \"note\": \"\"",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). New lifecycle row: the Tinker Model Deprecations table (as read on 16 Oct 2026 and reported by aitamer.news) lists this id retiring on 23 October 2026, independent notes committed 2026-10-12 give the same date, and TML's models.json carried a 'Retiring October 23' note on 2026-10-17 and 2026-10-21. A third-party snapshot of models.json dated 2026-10-03 shows no retirement note on this id, so the notice came between 2026-10-03 and 2026-10-12. Replacement: deepseek-ai/DeepSeek-V4.1-Flash (served as deepseek-ai/DeepSeek-V4.1-Flash:peft:262144). Whether the retirement took effect was not verified: the deprecations page was not readable here, and TML's cookbook lineup still lists the id at the 2026-10-27 release, but that file was last edited 2026-10-19.",
+   "verified": true,
+   "verifier_note": "aitamer, models.dev and recalldesk re-read in git (labels changed). ADDED slay_the_spire notes (2026-10-12) and the field guide's models.json snapshot of 2026-10-03, which has no retirement note on deepseek-ai/DeepSeek-V3.1 (notice between 2026-10-03 and 2026-10-12). Confirmed as the published date only; effect not verified. Note updated."
+  },
+  {
+   "subject": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 on Tinker (NVIDIA)",
+   "provider": "Thinking Machines Lab",
+   "family": "Tinker retiring model (third-party)",
+   "apiIds": [
+    "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-10-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/michelabboud/aitamer-news/blob/f0d1fbd8abe07de8ba5eef93be4998405ecdcd29/src/content/posts/thinking-machines-tinker-one-year-serving.md",
+     "title": "aitamer.news 'Tinker turns one, with checkpoint sampling and three models leaving' (pubDate 2026-10-16), reporting the Tinker Model Deprecations page and catalog as opened on 16 Oct 2026",
+     "kind": "secondary: news post (read in git)",
+     "quote": "page lists three models retiring on 23 October 2026, each with a recommended replacement: ... | Nemotron-3-Nano-30B-A3B | Nemotron-3.5-Lightning-30B-A3B |",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/3595a8f1b6a9273dc483e9a36ebacdeb0a4a4163/providers/thinkingmachines/models/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16.toml",
+     "title": "models.dev provider file for Tinker, citing TML models.json accessed 2026-10-21 (GitHub code search via the connector) [verifier: re-read in git at commit 3595a8f of 2026-10-28; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party model catalog",
+     "quote": "# Tinker models.json https://tinker-docs.thinkingmachines.ai/tinker/models.json (accessed 2026-10-21): type Hybrid, context 64K.\n# Prices: Retiring October 23 (no end date)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/SoumyaEXE/recalldesk/blob/1f22cb595652becfdfb54a891da979ed7e596346/ml/common.py",
+     "title": "recalldesk ml/common.py, models checked against TML models.json on 2026-10-17 (GitHub code search via the connector) [verifier: re-read in git at commit 1f22cb5 of 2026-10-18; researcher read it through GitHub code search]",
+     "kind": "secondary: third-party project notes",
+     "quote": "# Models (verified against https://tinker-docs.thinkingmachines.ai/tinker/models.json on 2026-10-17): ... Models marked\n# \"Retiring October 23\" (Nemotron-3-Nano-30B, Qwen3.6-27B, DeepSeek-V3.1) are avoided.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/nivaldoh/slay_the_spire_ai/blob/c93445d76f6344c57ede4b18b4b08539e63fcf2a/docs/spire/approaches.md",
+     "title": "slay_the_spire_ai design notes, Tinker addendum (line first added in commit 7b36d0c at 2026-10-12T12:26:09-03:00 = 15:26Z, then under docs/approaches.md)",
+     "kind": "secondary: third-party notes (read in git; added by verifier)",
+     "quote": "Qwen3.6-27B, DeepSeek-V3.1 and Nemotron-3-Nano retire on 2026-10-23.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/Sharan-Babu/tinker-field-guide/blob/9371c9b7d5646e948e30236e8e7cc7668664fdd8/data/models.json",
+     "title": "Tinker field guide snapshot of TML models.json, checkedAt 2026-10-03 (commit 9371c9b)",
+     "kind": "secondary: third-party snapshot (read in git; added by verifier)",
+     "quote": "\"checkedAt\": \"2026-10-03\" ... \"id\": \"nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16\",\n      \"note\": \"Limited-time 50% discount\"",
+     "read": "git"
+    }
+   ],
+   "note": "Tinker (TML's platform) only: it says nothing about the maker's own API (D-28). New lifecycle row: the Tinker Model Deprecations table (as read on 16 Oct 2026 and reported by aitamer.news) lists this id retiring on 23 October 2026, independent notes committed 2026-10-12 give the same date, and TML's models.json carried a 'Retiring October 23' note on 2026-10-17 and 2026-10-21. A third-party snapshot of models.json dated 2026-10-03 shows no retirement note on this id, so the notice came between 2026-10-03 and 2026-10-12. Replacement: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16. Whether the retirement took effect was not verified: the deprecations page was not readable here, and TML's cookbook lineup still lists the id at the 2026-10-27 release, but that file was last edited 2026-10-19.",
+   "verified": true,
+   "verifier_note": "aitamer, models.dev and recalldesk re-read in git (labels changed). ADDED slay_the_spire notes (2026-10-12) and the field guide's models.json snapshot of 2026-10-03, whose only note on this id is 'Limited-time 50% discount' (notice between 2026-10-03 and 2026-10-12). Confirmed as the published date only; effect not verified. Note updated."
+  }
+ ],
+ "summary": "Independent adversarial verification on 2026-10-28 of releases-tml.json: all 56 claims and all 170 cited sources re-checked; no claim removed or added; 24 sources added; 13 connector-read sources re-read in git (labels changed). verified=true for all 56 (each holds as written or as corrected here). Statuses after verification: 37 confirmed, 12 single-source, 2 disputed, 5 not-found (researcher: 35/16/0/5). Status changes: #14 gpt-oss and DeepSeek-V3.1 on Tinker single-source -> confirmed 2025-10-27 (US Pacific) and #27 DeepSeek-V4.1-Flash and GLM-5.3-Flash on Tinker single-source -> confirmed 2026-10-09: in both, TML's own code record and an AINews report of the maker's X announcement (time derived from the post id, post not read) give the same day; #16 Kimi-K2.5 on Tinker single-source -> disputed 2026-02-05 / 2026-02-09 (support code vs a maker availability post); #22 Qwen3.5-9B, -9B-Base and 35B-A3B-Base on Tinker single-source -> disputed 2026-05-15 / 2026-05-19 (a TML commit authored 2026-05-15 had measured them 'against prod adapters'). Other corrections: the Inkling X post is cited by AINews, not coverage.json; 'A Safe Path to Open Weights' is an essay, not the models' safety report; the TML-Interaction-Small systemcards 'Published' field is tracker metadata (relabelled secondary); the serverless beta existed by 2026-09-01; tinker-feedback #145 has no maker reply (open, 0 comments); replacements newly attested by one third-party catalog for Qwen3-235B-A22B-Instruct-2507, Qwen3.5-35B-A3B, Llama-3.1-8B-Instruct and Llama-3.3-70B-Instruct, and by TML PR #732's diffs for Llama-3.1-8B and Llama-3.2-3B, while the Qwen3.5-9B-Base replacement for Llama-3.1-70B and Llama-3.2-1B is not attested; the 2026-10-23 batch was announced between 2026-10-03 and 2026-10-12. All other values, kinds, precisions and existingRefs hold. Routes, chosen to differ from the researcher's where possible: fresh full clones of thinking-machines-lab/tinker-cookbook (with all 793 PR heads) and tinker: every cited commit exists and is reachable from main, and the PR #718 and #732 texts were re-read as the messages of their first branch commits (962812d, 2ef7875); 20 third-party repositories fetched at the pinned commits (the byte-pipe/tech-news copies were each added once, 2026-07-16T11:35Z and 2026-05-12T20:03Z, and never changed); the UniBench captures re-read with sha256 equal to their meta; PyPI JSON re-fetched; the Hugging Face connector for the Hub org and Papers; GitHub issue search for tinker-feedback #103 and #145. A script re-checked all 170 quotes: 165 match the re-read text (two only after removing an HTML comment from the docs capture) and the 5 connector-only reads were re-read through the connector. TML's own hosts stayed blocked (CONNECT 403; WebFetch ENOTFOUND). WebSearch: 4 calls, leads only.",
+ "open": [
+  "Network (verifier, 2026-10-28): curl through the proxy got CONNECT 403 for thinkingmachines.ai, tinker-docs.thinkingmachines.ai and hacker-news.firebaseio.com (one try each); WebFetch reported ENOTFOUND for tinker-docs.thinkingmachines.ai and then texxr.com, after which no other non-GitHub host was tried; pypi.org answered. api.github.com and the GitHub MCP repository tools are limited to this session's repositories, but git clone/fetch of public repositories, GitHub code search and GitHub issue search work. Allowing thinkingmachines.ai and tinker-docs.thinkingmachines.ai would let a reader open /news/introducing-inkling/, /blog/interaction-models/, /tinker/model-deprecations/, /changelog/ and /tinker/models.json directly.",
+  "Third-party Tinker availability days (#13-#29) are TML main-branch support or lineup days, a proxy, not announced days. PR branches carry the same support code 0-4 days earlier (Kimi-K2.5 2026-02-03, Qwen3.5 2026-03-05, Nemotron 3 2026-03-16, Qwen3.5-9B 2026-05-15, Qwen3.8-27B 2026-08-18, GLM-5.3 2026-08-28); for Qwen3.8-27B that precedes Alibaba's own API day, so PR dates show pre-release access, not availability. Only three maker announcements were found, all through AINews items citing X posts whose ids give the time: gpt-oss/DeepSeek (2025-10-27 22:22 PT), Kimi K2.5 (2026-02-09, against a 2026-02-05 code day) and GLM-5.3-Flash/DeepSeek-V4.1-Flash (2026-10-09). The dated Tinker changelog would settle the rest but is blocked. Weak spots kept: the launch lineup is proven complete only by 2025-10-09; Nemotron 3 Ultra lies between 2026-06-10 and 2026-07-25; Kimi-K2.6 and Qwen3.6-35B-A3B were listed by 2026-04-21 but a user found sampling refused that day (tinker-feedback #103).",
+  "The 2026-10-23 retirements (Qwen/Qwen3.6-27B, deepseek-ai/DeepSeek-V3.1, nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16) are confirmed only as the published schedule (aitamer.news 16 Oct, independent notes 12 Oct, models.json badges read by third parties on 17 and 21 Oct). Whether they took effect was not verified: TML's cookbook lineup file still lists all three at the 2026-10-27 release, but that file was last edited 2026-10-19. A monitor read of models.json or the Retired Models list after 23 Oct is needed before any 'retired' wording.",
+  "Notice (deprecation) days not found. Bounds: the 2026-06-12 batch was planned by 2026-05-18T08:44Z (first commit of TML PR #718, the earliest record on any tinker-cookbook ref); Kimi-K2.5's move to 2026-07-12 has no notice date (a third-party skill file already says 'Kimi-K2.5 retired July 12, 2026' on 2026-07-15); Qwen3.6-27B's first notice (for 2026-09-02) existed by 2026-09-01; the 2026-10-23 batch was announced after 2026-10-03 (a third-party snapshot of that day shows no retirement note on DeepSeek-V3.1 or Nemotron-3-Nano and still gives Qwen3.6-27B September 2) and by 2026-10-12.",
+  "User report (tinker-feedback #145, opened 2026-09-01): Qwen/Qwen3-235B-A22B-Instruct-2507 still answered on the Tinker API after its 2026-06-12 retirement. GitHub issue search shows the issue open with 0 comments on 2026-10-28, so there is no maker reply. The published date is kept; any 'last supported' wording derived from it should name the docs page as its source.",
+  "TML-Interaction-Small: TML promised a limited research preview 'in the coming months' and a wider release later in 2026; no opening, public access, weights, Hub repo or API id was found through 2026-10-28 (Hub org listing via the connector; one WebSearch, leads only). Whether research previews (this one and Inkling-Small (preview)) appear on the release timeline is a U-DATA/U17 policy decision; both are kind 'preview' so they never place a model by default.",
+  "Kimi-K3 on Tinker: TML's SDK has had a tokenizer route since 2026-10-08 (still present at SDK HEAD, 2026-10-25), but no tinker-cookbook ref (main, 793 PR heads, tags) names it; not established.",
+  "Serverless beta ids (':peft:262144:sampling-nvfp4' for Inkling and Inkling-Small) have no start day: present by 2026-09-01 (third-party docs sweep), in the 2026-09-12 capture and priced on 14 Oct 2026. Long-context ':peft:' ids of older models are not dated here; the @tinkerapi account announced 'longer context windows up to 256k for select open models' on 2026-04-01 (AINews item; post id decodes to 2026-04-01T19:27:03Z; post not read); Qwen/Qwen3.8-27B:peft:262144 never appears in TML's code.",
+  "Coverage notes to update in U-DATA: 'Inkling launch date unknown' is now 2026-07-15; 'exact tinker_id prefixes were not shown' is resolved (every retired display name maps to a prefixed id in TML's docs lineup of 2026-03-06). Replacements: attested by TML PR #732 for Qwen3-4B-Instruct-2507, Qwen3-30B-A3B, Qwen3-VL-235B-A22B-Instruct, Kimi-K2.5, Llama-3.1-8B and Llama-3.2-3B; by one third-party catalog citing the deprecations page (NeuroLink, docs read 2026-09-29) for Qwen3-235B-A22B-Instruct-2507 (Qwen3.5-397B-A17B), Qwen3.5-35B-A3B (Qwen3.6-35B-A3B), Llama-3.1-8B-Instruct (Qwen3.5-9B), Llama-3.3-70B-Instruct (Nemotron-3-Super-120B-A12B among others) and Kimi-K2-Thinking (Kimi-K2.6). Not found for Qwen3.5-27B, Qwen3-32B, Qwen3-30B-A3B-Instruct-2507, Qwen3-VL-30B-A3B-Instruct, Qwen3-30B-A3B-Base, Qwen3-8B-Base and DeepSeek-V3.1-Base; Llama-3.1-70B and Llama-3.2-1B have only PR #732's generic 'Llama-3.x base -> Qwen3.5-9B-Base' line.",
+  "Cross-batch: the NVIDIA history rows releases-nvidia-tencent-xiaomi-tml#0 and #3 carry nvidia/NVIDIA-...-BF16 ids, which are the Hugging Face/Tinker ids, not NVIDIA's hosted-API ids (releases-nvidia.json and avail-sources.json already propose the NVIDIA-side fix). The Moonshot-filed row releases-deepseek-moonshot#lifecycle-4 duplicates the TML Kimi-K2.5 row and should be merged into it.",
+  "WebSearch (verifier): 4 standard calls, all answered, used only for leads (Kimi K2.5 on Tinker, Kimi K2.5 announcement day, interaction-model preview access, the October retirements); none gave a confirmable lead. GitHub code search (connector) found the AINews, Turi-Labs, field-guide, slay_the_spire and NeuroLink records, each then re-read in git at a pinned commit."
+ ]
+}

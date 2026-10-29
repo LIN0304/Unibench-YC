@@ -527,3 +527,71 @@ test("a view first seen under reduced motion returns at rest once motion is back
   );
   await expect(page.locator(".agent-monitor .reveal-in")).toHaveCount(0);
 });
+
+// The Agent monitor loads on first visit (SPEC §3.1, PIN-LAZY). Its chunk
+// is held here until the loading line is up, so its blocks mount after
+// their place has committed and are handed to the place late (revealLate).
+const monitorChunk =
+  /\/src\/components\/monitor\/AgentMonitor\.tsx(\?|$)|\/assets\/AgentMonitor-[^/]*\.js$/;
+/** Holds the monitor's chunk until the returned function is called. */
+async function holdMonitor(page: Page) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(monitorChunk, async (route) => {
+    await held;
+    await route.continue();
+  });
+  return () => release();
+}
+
+test("a kept view first loaded late rests on its revisit", async ({ page }) => {
+  const release = await holdMonitor(page);
+  await page.goto("/dashboard?view=monitor");
+  await expect(page.locator("main p.cs-loading")).toBeVisible();
+  release();
+  // Late, it arrives as a first visit does...
+  await expectMonitorArrives(page);
+  const arrived = await page.evaluate(() => {
+    const blocks = [...document.querySelectorAll(".agent-monitor .reveal-in")];
+    (window as unknown as { __arrived: Element[] }).__arrived = blocks;
+    return blocks.length;
+  });
+  expect(arrived).toBeGreaterThanOrEqual(2);
+  // ...and the revisit shows the same elements at rest from the first frame.
+  await rail(page, "Overview").click();
+  await expect(page.locator(".agent-monitor")).toBeHidden();
+  await expect(page.locator(".ov-kpi").first()).toBeVisible();
+  expectAtRest(
+    await sampleAfter(page, railButton("Agent monitor"), "$__arrived"),
+    "revisit after a late first visit",
+  );
+  await expect(page.locator(".agent-monitor .reveal-pending")).toHaveCount(0);
+});
+
+test("a kept view whose chunk resolved while hidden arrives on its first real visit", async ({
+  page,
+}) => {
+  const release = await holdMonitor(page);
+  await page.goto("/dashboard?view=dashboard");
+  await expect(page.locator(".ov-kpi").first()).toBeVisible();
+  // The reader opens the monitor and leaves before its chunk is in: the
+  // monitor stays mounted, hidden, holding its loading line.
+  await rail(page, "Agent monitor").click();
+  await expect(page.locator("main p.cs-loading")).toBeVisible();
+  await rail(page, "Overview").click();
+  await expect(
+    page.locator('main[data-view-ready="dashboard"]'),
+  ).toBeAttached();
+  release();
+  // The chunk lands while the monitor is hidden: it renders there, and
+  // nothing in it is choreographed yet.
+  await expect(page.locator(".agent-monitor")).toBeAttached();
+  await expect(page.locator(".agent-monitor")).toBeHidden();
+  await expect(page.locator(".agent-monitor [data-reveal]")).toHaveCount(0);
+  // The reader never saw it, so the first visit that shows it plays it.
+  await resetArrivals(page);
+  await rail(page, "Agent monitor").click();
+  await expectMonitorArrives(page);
+});

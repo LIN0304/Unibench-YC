@@ -1,0 +1,1699 @@
+{
+ "topic": "chains-pass2",
+ "claims": [
+  {
+   "subject": "Terminal-Bench > 1.0",
+   "family": "terminal-bench",
+   "field": "exists",
+   "value": "yes: the original Terminal-Bench (launched 2025-05-19 as 'Terminal-Bench'); its maker lists it as 'Terminal-Bench 1.0'",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#terminal-bench.unplacedVersions[label=1.0].existence ('unverified'); data/history/benchmark-families.json#bench-coding-agents#1 version '1.0' existence 'unverified'",
+   "sources": [
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-website/blob/42783523c549242bf2c745cb0770f86260e5ef3f/app/(home)/benchmarks/page.tsx",
+     "quote": "name: 'Terminal-Bench 1.0',\n    date: '2025-05-19',",
+     "read": "git",
+     "kind": "primary: maker's site source (tbench.ai benchmarks page, BENCHMARKS array), clone of harbor-framework/terminal-bench-website at HEAD 4278352 (2026-09-29)"
+    },
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-website/blob/42783523c549242bf2c745cb0770f86260e5ef3f/content/blog/announcement-2-0.mdx",
+     "quote": "Terminal-Bench 1.0 was a runaway success. Since its launch in May the benchmark has been used by virtually every frontier lab and has become the standard benchmark for agent evaluation.",
+     "read": "git",
+     "kind": "primary: maker's 2.0 announcement post (front matter date: 2025-11-07)"
+    }
+   ],
+   "note": "Place 1.0 as the first version (versionOrder 1.0 < 2.0 < 2.1 < 3.0 < 4.0). Repo laude-institute/terminal-bench is now harbor-framework/terminal-bench-1 (the benchmarks page links it)."
+  },
+  {
+   "subject": "Terminal-Bench > 1.0",
+   "family": "terminal-bench",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2025-05-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#terminal-bench.unplacedVersions[label=1.0].released (2025-05 month, sourceUrl systems-analysis.ru, dayCandidates [2025-05-19]) and #terminal-bench.released (family date 2025-05, same source)",
+   "sources": [
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-website/blob/42783523c549242bf2c745cb0770f86260e5ef3f/content/blog/announcement.mdx",
+     "quote": "date: 2025-05-19\n---\n\nToday we are releasing the first version of Terminal-Bench, a benchmark to quantify how well AI agents perform complex tasks in the terminal.",
+     "read": "git",
+     "kind": "primary: maker's launch post (tbench.ai/news/announcement) in the current site source"
+    },
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-docs/commit/fcf5c002a03ca2b19dda93dce3abfd16c56381c3",
+     "quote": "title: \"Introducing Terminal-Bench\" ... date: 2025-05-19",
+     "read": "git",
+     "kind": "primary: old tbench.ai site source, content/blog/about.mdx as added in commit fcf5c00 'Announcement (#3)', committed 2025-05-19T13:57:32-07:00"
+    },
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-website/blob/42783523c549242bf2c745cb0770f86260e5ef3f/app/(home)/benchmarks/page.tsx",
+     "quote": "name: 'Terminal-Bench 1.0',\n    date: '2025-05-19',",
+     "read": "git",
+     "kind": "primary: maker's benchmarks page source"
+    }
+   ],
+   "note": "Day precision now rests on the maker's own posts; replace the systems-analysis.ru sourceUrl (secondary, blocked here) with the maker's page. The same date is the family-level 'released' (the 1.0 introduction). tbench.ai itself does not resolve in this session; the site's dates were read from its GitHub source (news dates render through formatNewsDate with timeZone \"UTC\")."
+  },
+  {
+   "subject": "Terminal-Bench > 2.1",
+   "family": "terminal-bench",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-05-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#terminal-bench.versions[id=2.1].released (check 'unverified', dateStatus 'single-source', sourceUrl tbench.ai/news/terminal-bench-2-1)",
+   "sources": [
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-website/blob/42783523c549242bf2c745cb0770f86260e5ef3f/content/blog/terminal-bench-2-1.mdx",
+     "quote": "title: \"Terminal-Bench 2.1\"\ndescription: \"A revision of Terminal-Bench 2.0 that fixes 28 tasks\" ... date: 2026-05-06\ncategory: \"Release\"",
+     "read": "git",
+     "kind": "primary: the maker's 2.1 release post (rendered at https://www.tbench.ai/news/terminal-bench-2-1; site siteUrl 'https://www.tbench.ai' in app/layout.tsx)"
+    },
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-website/blob/42783523c549242bf2c745cb0770f86260e5ef3f/content/blog/terminal-bench-2-1.mdx",
+     "quote": "We're releasing Terminal-Bench 2.1 to fix issues in 28 of the 89 tasks in Terminal-Bench 2.0.",
+     "read": "git",
+     "kind": "primary: same post, body"
+    },
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-docs/commit/d757ac8722c5b4f8d07cec193158cd600135e118",
+     "quote": "-date: 2026-05-01\n+date: 2026-05-06",
+     "read": "git",
+     "kind": "primary: old site source commit 'Update Terminal-Bench 2.1 publish date', 2026-05-05T15:46:27-07:00 (the maker set the publish date deliberately)"
+    },
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-website/blob/42783523c549242bf2c745cb0770f86260e5ef3f/app/(home)/benchmarks/page.tsx",
+     "quote": "name: 'Terminal-Bench 2.1',\n    date: '2026-05-06',",
+     "read": "git",
+     "kind": "primary: maker's benchmarks page source"
+    },
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-2-1/commit/320a8be8b625ee8eb46481f7a397648d7d085775",
+     "quote": "Initial Terminal-Bench 2.1 snapshot",
+     "read": "git",
+     "kind": "primary corroboration: first commit of the 2.1 dataset repo, 2026-05-05T12:20:09-07:00"
+    }
+   ],
+   "note": "2.1's primary source is the maker's release post (front matter date 2026-05-06, category Release) and benchmarks page, read from the site's GitHub source; tbench.ai itself is unreachable here. Day candidate 2026-05-05 (dataset repo snapshot, US Pacific). Task-count discrepancy between maker sources: post says 28 of 89 fixed, the 2.1 repo README says '26 tasks were modified'."
+  },
+  {
+   "subject": "Terminal-Bench > any version after 4.0 (4.1, 5.0)",
+   "family": "terminal-bench",
+   "field": "exists",
+   "value": "none found as of 2026-10-28",
+   "status": "not-found",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench",
+     "quote": "2b0442c3c583b710ca8da14c8e601b99f2f1f244\trefs/tags/v3.0.0\n452bf305c6daa62fc59061d22133a7cbc7c1572e\trefs/tags/v4.0.0",
+     "read": "git",
+     "kind": "primary: git ls-remote --tags on 2026-10-28 (only these two tags); repo HEAD 6964e92, 2026-10-26"
+    },
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench/releases",
+     "quote": "released this 26 Aug 04:48",
+     "read": "fetched",
+     "kind": "primary: GitHub releases page on 2026-10-28; two releases only: v4.0.0 (marked Latest, quoted) and v3.0.0 ('released this 23 Jul 07:04')"
+    },
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench/milestones",
+     "quote": "Due by September 26, 2026",
+     "read": "fetched",
+     "kind": "primary: open milestone 'v4.1' ('Overdue by 1 month(s)', '65/93 issues closed'); milestone 'v5.0' open with 'No due date' and '3/121 issues closed'; plans, not releases"
+    },
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-website/blob/42783523c549242bf2c745cb0770f86260e5ef3f/app/(home)/benchmarks/page.tsx",
+     "quote": "name: 'Terminal-Bench 4.0',\n    date: '2026-08-28',\n    description:\n      'The current release. A benchmark to measure and evolve with the frontier of agent work.',",
+     "read": "git",
+     "kind": "primary: maker's benchmarks page; 4.0 is still 'The current release'"
+    }
+   ],
+   "note": "Milestones v4.1 and v5.0 are plans, not versions; draw nothing after 4.0."
+  },
+  {
+   "subject": "Terminal-Bench (family)",
+   "family": "terminal-bench",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/harbor-framework/terminal-bench-website/blob/42783523c549242bf2c745cb0770f86260e5ef3f/app/(home)/benchmarks/page.tsx",
+     "quote": "name: 'Terminal-Bench 2.0',\n    date: '2025-11-07', ... name: 'Terminal-Bench 3.0',\n    date: '2026-07-30', ... name: 'Terminal-Bench 4.0',\n    date: '2026-08-28',",
+     "read": "git",
+     "kind": "primary: maker's benchmarks page, re-read 2026-10-28"
+    }
+   ],
+   "note": "Re-read today by git: 1.0 (2025-05-19), 2.0 (2025-11-07), 2.1 (2026-05-06), 3.0 (maker lists 2026-07-30; pass 1 kept month 2026-07 with day candidates 07-30/07-23/07-22), 4.0 (maker lists 2026-08-28; GitHub release and CITATION 2026-08-26). All maker-sourced; checkedOn 2026-10-28 for the whole family."
+  },
+  {
+   "subject": "FrontierMath > Open Problems (pilot launch)",
+   "family": "frontiermath",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-01-27",
+   "precision": "day",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#frontiermath.tracks[id=open-problems].released (dateStatus 'disputed', candidates [2026-01-27, 2026-07])",
+   "sources": [
+    {
+     "url": "https://spectrum.ieee.org/ai-math-benchmarks",
+     "quote": "Since Open Problems' release on 27 January, none have been solved by an AI.",
+     "read": "search-summary",
+     "kind": "secondary (IEEE Spectrum), quoted in a WebSearch summary on 2026-10-28; page not fetchable here"
+    },
+    {
+     "url": "https://x.com/EpochAIResearch/status/2016188014540816879",
+     "quote": "Our new benchmark, FrontierMath: Open Problems",
+     "read": "search-summary",
+     "kind": "primary (Epoch AI X post) seen only as a search-result title (pass 1); the post ID decodes to 2026-01-27T16:34:16Z (recomputed 2026-10-28)"
+    },
+    {
+     "url": "https://epoch.ai/latest/benchmarking-ai-on-unsolved-math-problems",
+     "quote": "FrontierMath: Open Problems",
+     "read": "search-summary",
+     "kind": "primary (Epoch announcement page) seen only as a search-result title; no date in the result"
+    }
+   ],
+   "note": "Re-dating: the repo's dispute is two different events, not two dates for one. 2026-01-27 is the pilot launch (14 problems per Epoch's about page in search excerpts; IEEE gives 16); the July 2026 FAQ phrase 'As of the project launch (July, 2026)' (pass-1 researcher only) belongs to the 50-problem expansion (next claim). Draw the track at 2026-01-27 as unverified (hollow): every source was read only through search summaries (epoch.ai, x.com, epochai.substack.com and spectrum.ieee.org do not resolve here), so it cannot be 'confirmed' under the read-method rule."
+  },
+  {
+   "subject": "FrontierMath > Open Problems (expansion to 50 problems)",
+   "family": "frontiermath",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-07-31",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#frontiermath.tracks[id=open-problems].released.candidates[2026-07]",
+   "sources": [
+    {
+     "url": "https://x.com/EpochAIResearch/status/2083229557528945065",
+     "quote": "We’ve launched an expansion of FrontierMath: Open Problems! The benchmark now contains 50 significant, unsolved problems from research mathematics.",
+     "read": "search-summary",
+     "kind": "primary (Epoch AI X post) seen only as a search-result title (pass 1); ID decodes to 2026-07-31T16:33:25Z (recomputed 2026-10-28)"
+    }
+   ],
+   "note": "A dated event on the Open Problems track (not a new version). Replaces the month-only 2026-07 candidate. Unverified until epoch.ai/frontiermath/open-problems (changelog) or the X post can be opened."
+  },
+  {
+   "subject": "FrontierMath > Erdős",
+   "family": "frontiermath",
+   "field": "exists",
+   "value": "yes: a separate FrontierMath track of 68 open Erdős conjectures in Lean (Epoch AI with Thomas Bloom), not a version of Tiers 1-4",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/history/benchmark-families.json#bench-math-science-reasoning#0 version 'Erdős' existence 'unverified'; data/benchmarks/families.json#frontiermath.seedIds (frontiermath-erdos only)",
+   "sources": [
+    {
+     "url": "https://github.com/epoch-research/LeanOpenProblems-results/commit/f02efd9a8c5fc6a735d2a90c33e24f7278ce0ffc",
+     "quote": "Runs for the evaluations reported in *FrontierMath Erdős* (Adamczewski and\nBloom, 2026): 68 open Erdős conjectures selected by Thomas Bloom",
+     "read": "git",
+     "kind": "primary: Epoch AI's results repo README section '### FrontierMath Erdős' added in commit f02efd9 (2026-09-03T23:14:32+01:00)"
+    },
+    {
+     "url": "https://github.com/epoch-research/LeanOpenProblems/blob/509ee49a93098e7c3281213e013ad81cbd7504f9/README.md",
+     "quote": "## Benchmarks based on this repo\n* [FrontierMath Erdős](https://arxiv.org/abs/2609.25050)",
+     "read": "git",
+     "kind": "primary: Epoch AI's evaluation harness README (added 2026-09-24, commit 4b0793b)"
+    }
+   ],
+   "note": "Existence is now read directly from Epoch's own GitHub repos. Model it as a track of the FrontierMath family, like Open Problems."
+  },
+  {
+   "subject": "FrontierMath > Erdős",
+   "family": "frontiermath",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-09-01 vs 2026-09-03",
+   "precision": "day",
+   "status": "disputed",
+   "action": "correct",
+   "existingRef": "data/history/benchmark-families.json#bench-math-science-reasoning#0 version 'Erdős' (2026-09-01, single-source)",
+   "sources": [
+    {
+     "url": "https://epoch.ai/latest/announcing-frontiermath-erdos",
+     "quote": "Epoch's own post is dated Sep. 1, 2026.",
+     "read": "search-summary",
+     "kind": "primary page (Epoch announcement) as described by a WebSearch summary on 2026-10-28; not fetchable"
+    },
+    {
+     "url": "https://epoch.ai/benchmarks",
+     "quote": "Sep. 3, 2026 Announcing FrontierMath Erdős",
+     "read": "search-summary",
+     "kind": "primary page (Epoch benchmarks listing), search excerpt seen by the pass-1 verifier"
+    },
+    {
+     "url": "https://github.com/epoch-research/LeanOpenProblems-results/commit/f02efd9a8c5fc6a735d2a90c33e24f7278ce0ffc",
+     "quote": "Add FrontierMath Erdős results for GPT-6 Astra",
+     "read": "git",
+     "kind": "primary: first commit in Epoch's results repo that names FrontierMath Erdős, 2026-09-03T23:14:32+01:00 (22:14 UTC)"
+    },
+    {
+     "url": "https://x.com/thomasfbloom/status/2095630770853351693",
+     "quote": "@EpochAIResearch have just announced a new benchmark for AI capabilities in maths: FrontierMath Erdős.",
+     "read": "search-summary",
+     "kind": "co-author Thomas Bloom's thread, seen in pass-1 search excerpts dated Sep 3; the quote is from post 1/ whose own URL was not seen; the URL given is post 3/ of the thread, whose ID decodes to 2026-09-03T21:51:25Z (recomputed)"
+    }
+   ],
+   "note": "Keep both candidates; never one point. Epoch's announcement page is dated Sep 1 in excerpts, while the benchmarks listing, the co-author's 'have just announced' post (21:51 UTC) and Epoch's own results commit (22:14 UTC) all fall on 2026-09-03, which leans to Sep 3 but does not settle it. Companion paper arXiv 2609.25050 ('Submitted on 6 Sep 2026' per a search summary) is not on HF Papers. Prep commits in epoch-research/LeanOpenProblems (8d201a4 'Apply Bloom's statement-selection verdicts; add the bloom68 config (#35)', 2026-08-28) predate both."
+  },
+  {
+   "subject": "FrontierMath > v3",
+   "family": "frontiermath",
+   "field": "exists",
+   "value": "none found (checked 2026-10-28)",
+   "status": "not-found",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#frontiermath.unplacedVersions[label=v3].existence ('unknown')",
+   "sources": [
+    {
+     "url": "https://epochai.substack.com/p/the-epoch-brief-june-12-2026",
+     "quote": "Epoch launched Version 2 of FrontierMath: Tiers 1–4 today, following an audit that addressed small but critical errors in 42% of problems in the original benchmark.",
+     "read": "search-summary",
+     "kind": "primary (Epoch newsletter) as quoted in a WebSearch summary on 2026-10-28; the newest version any result named is v2; the search for 'v3' / 'Tiers 1-4 (v3)' returned none"
+    },
+    {
+     "url": "https://github.com/orgs/epoch-research/repositories",
+     "quote": "Finite field implementation in Python for the solution of one of the FrontierMath sample problems.",
+     "read": "fetched",
+     "kind": "primary: Epoch AI's GitHub org listing (40 repositories, pages 1-2) on 2026-10-28; the only FrontierMath-named repos are these sample-solution repos, no versioned FrontierMath release"
+    },
+    {
+     "url": "https://hf.co/datasets/allura-forge/mimo-v2.5-pro-distill-frontiermath",
+     "quote": "Found 1 repositories across datasets, spaces matching query \"frontiermath\".",
+     "read": "connector",
+     "kind": "Hugging Face connector search on 2026-10-28: the only hit is a third-party dataset; no Epoch FrontierMath dataset or version"
+    }
+   ],
+   "note": "Absence is not proven; keep the node undrawn. Suggested words: 'no v3 or v4 found (checked 28 Oct 2026: search summaries, Epoch's GitHub and Hugging Face; epoch.ai not reachable)'. 'Tier 4' is a difficulty tier, not v4."
+  },
+  {
+   "subject": "FrontierMath > v4",
+   "family": "frontiermath",
+   "field": "exists",
+   "value": "none found (checked 2026-10-28)",
+   "status": "not-found",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#frontiermath.unplacedVersions[label=v4].existence ('unknown')",
+   "sources": [
+    {
+     "url": "https://epochai.substack.com/p/the-epoch-brief-june-12-2026",
+     "quote": "Epoch launched Version 2 of FrontierMath: Tiers 1–4 today, following an audit that addressed small but critical errors in 42% of problems in the original benchmark.",
+     "read": "search-summary",
+     "kind": "primary (Epoch newsletter) as quoted in a WebSearch summary on 2026-10-28; the newest version any result named is v2; the search for 'v3' / 'Tiers 1-4 (v3)' returned none"
+    },
+    {
+     "url": "https://github.com/orgs/epoch-research/repositories",
+     "quote": "Finite field implementation in Python for the solution of one of the FrontierMath sample problems.",
+     "read": "fetched",
+     "kind": "primary: Epoch AI's GitHub org listing (40 repositories, pages 1-2) on 2026-10-28; the only FrontierMath-named repos are these sample-solution repos, no versioned FrontierMath release"
+    },
+    {
+     "url": "https://hf.co/datasets/allura-forge/mimo-v2.5-pro-distill-frontiermath",
+     "quote": "Found 1 repositories across datasets, spaces matching query \"frontiermath\".",
+     "read": "connector",
+     "kind": "Hugging Face connector search on 2026-10-28: the only hit is a third-party dataset; no Epoch FrontierMath dataset or version"
+    }
+   ],
+   "note": "Absence is not proven; keep the node undrawn. Suggested words: 'no v3 or v4 found (checked 28 Oct 2026: search summaries, Epoch's GitHub and Hugging Face; epoch.ai not reachable)'. 'Tier 4' is a difficulty tier, not v4."
+  },
+  {
+   "subject": "FrontierMath paper revisions (arXiv 2411.04872)",
+   "family": "frontiermath",
+   "field": "exists",
+   "value": "revisions exist; only v1 (2024-11-07T17:07:35Z) is readable here; later revision count and dates not read",
+   "status": "single-source",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2411.04872",
+     "quote": "\"publishedAt\": \"2024-11-07T17:07:35.000Z\"",
+     "read": "connector",
+     "kind": "HF Papers metadata (arXiv v1 stamp); no revision history in the record"
+    }
+   ],
+   "note": "Paper revisions are not benchmark versions; never draw them. arxiv.org does not resolve here."
+  },
+  {
+   "subject": "FrontierMath pre-release evaluation sets (FrontierMath_10-22-24; 2024-11-06 set)",
+   "family": "frontiermath",
+   "field": "exists",
+   "value": "unverified; only one secondary source (systems-analysis.ru, never read in either pass)",
+   "status": "single-source",
+   "action": "none",
+   "sources": [],
+   "note": "No GitHub, HF or search route reached any source for these labels in this pass; the FrontierMath paper text on HF Papers (paper.md) does not name them. Do not draw. Their label dates (2024-10-22, 2024-11-06) are not release dates."
+  },
+  {
+   "subject": "FrontierMath Tiers 1-3 public sample (frontiermath-2025-02-28-public)",
+   "family": "frontiermath",
+   "field": "released",
+   "value": "none found",
+   "status": "not-found",
+   "action": "none",
+   "sources": [],
+   "note": "No dated publication found by any reachable route (Epoch pages unreachable; no Epoch HF dataset). The label date 2025-02-28 is a dataset label, never a release date."
+  },
+  {
+   "subject": "FrontierMath Tier 4 public sample (frontiermath-tier-4-2025-07-01-public)",
+   "family": "frontiermath",
+   "field": "released",
+   "value": "none found",
+   "status": "not-found",
+   "action": "none",
+   "sources": [],
+   "note": "No dated publication found by any reachable route (Epoch pages unreachable; no Epoch HF dataset). The label date 2025-07-01 is a dataset label, never a release date."
+  },
+  {
+   "subject": "FrontierMath holdout sets (Tiers 1-3 and Tier 4)",
+   "family": "frontiermath",
+   "field": "released",
+   "value": "not applicable (withheld, never released)",
+   "status": "not-found",
+   "action": "none",
+   "sources": [],
+   "note": "Unchanged from pass 1: a holdout is withheld, so no release date exists."
+  },
+  {
+   "subject": "FrontierMath (family)",
+   "family": "frontiermath",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/epoch-research/LeanOpenProblems-results/commit/f02efd9a8c5fc6a735d2a90c33e24f7278ce0ffc",
+     "quote": "Add FrontierMath Erdős results for GPT-6 Astra",
+     "read": "git",
+     "kind": "primary: the one FrontierMath date trace readable directly in this pass"
+    }
+   ],
+   "note": "Checked 2026-10-28. Directly read: Tiers 1-3 v1 paper 2024-11-07 (HF connector, pass 1 and today), Erdős existence (git). Search-summary only (unverified under the read-method rule): Open Problems pilot 2026-01-27 and expansion 2026-07-31, Erdős day (disputed), v3/v4 absence. See 'open' for the pass-1 Tier 4 v1 and v2 dates."
+  },
+  {
+   "subject": "SWE-bench > Multimodal (original)",
+   "family": "swe-bench",
+   "field": "released",
+   "kind": "paper",
+   "value": "2024-10-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#swe-bench (no Multimodal original among versions or tracks); data/history/benchmark-families.json#bench-coding-agents#2 version 'Multimodal' (2024-10, existence 'unverified', orderIndex 4)",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2410.03859",
+     "quote": "SWE-bench Multimodal: Do AI Systems Generalize to Visual Software Domains? | published_at 2024-10-04T18:48:58.000Z",
+     "read": "connector",
+     "kind": "primary: paper record (arXiv v1 stamp) via the HF connector"
+    },
+    {
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/blob/master/templates/pages/multimodal.html",
+     "quote": "The original SWE-bench Multimodal release augmented the benchmark with 517 issues containing visual elements such as:",
+     "read": "git",
+     "kind": "primary: maker's site source (swebench.com/multimodal), HEAD 193160a"
+    },
+    {
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/47e2d1ff1af063f40a8b82f22a3e6683c279e63e",
+     "quote": "Add multimodal page",
+     "read": "git",
+     "kind": "primary: site commit 2024-10-06T15:35:25-07:00"
+    }
+   ],
+   "note": "Existence is confirmed by the maker's paper and site, so add version 'Multimodal' (original) to families.json; it is the predecessor of 'Multimodal v2'. The paper counts 617 task instances; the site's 517 counts the test split. README '[Jan. 13, 2025]' is harness integration, not the release."
+  },
+  {
+   "subject": "SWE-bench > Multimodal → Multimodal v2",
+   "family": "swe-bench",
+   "field": "chain_membership",
+   "value": "Multimodal (2024-10-04) → Multimodal v2 (2026-09-01): the only true version step in the SWE-bench family",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#swe-bench.versions (only 'Multimodal v2'; no versionOrder)",
+   "sources": [
+    {
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/blob/master/templates/pages/multimodal.html",
+     "quote": "<h2>Multimodal v2</h2>\n        <p class=\"text-muted\"><time datetime=\"2026-09-01\">September 1, 2026</time></p>\n        <p>V2 retains 480 tasks selected for reproducible evaluation, with known flaky or ungradeable tests removed.</p>",
+     "read": "git",
+     "kind": "primary: maker's site source"
+    },
+    {
+     "url": "https://github.com/SWE-bench/SWE-bench/blob/main/README.md",
+     "quote": "* **[Sep. 1, 2026]**: SWE-bench Multimodal v2 is now fully open source, with 480 tasks available for local evaluation!",
+     "read": "git",
+     "kind": "primary: maker's README news (HEAD 02e7a74)"
+    }
+   ],
+   "note": "Suggested versionOrder ['Multimodal', 'Multimodal v2'] (version numbers and dates agree)."
+  },
+  {
+   "subject": "SWE-bench (history orderIndex)",
+   "family": "swe-bench",
+   "field": "chain_order",
+   "value": "Full 2023-10-10 < Lite 2024-03 < Verified 2024-08-13 < Multimodal 2024-10-04 < Multilingual 2025-05 < Bash Only 2025-07-11 (US Pacific; 2025-07-12 UTC) < Multimodal v2 2026-09-01",
+   "precision": "mixed (day: Full, Verified, Multimodal, Bash Only, Multimodal v2; month: Lite, Multilingual)",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/history/benchmark-families.json#bench-coding-agents#2 orderIndex: Full 0, Lite 1, Verified 2, Bash Only 3, Multimodal 4, Multilingual 5, Multimodal v2 6",
+   "sources": [
+    {
+     "url": "data/history/benchmark-families.json",
+     "quote": "{\"label\": \"Bash Only\", \"orderIndex\": 3, \"orderBasis\": \"curated presentation order from repo naming; not a verified chronology\"}",
+     "read": "git",
+     "kind": "repo data (UniBench), fields extracted 2026-10-28; 'Multimodal' has orderIndex 4 and 'Multilingual' orderIndex 5 with the same orderBasis"
+    },
+    {
+     "url": "https://huggingface.co/papers/2310.06770",
+     "quote": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues? | published_at 2023-10-10T16:47:29.000Z",
+     "read": "connector",
+     "kind": "primary: Full (original) paper"
+    },
+    {
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/af4d2f584d8138f0b31f9c5e3dac5ea97ea0c76a",
+     "quote": "Add lite page",
+     "read": "git",
+     "kind": "primary: 2024-03-14T17:00:22-04:00; harness 220e970 'Merge branch 'lite'' 2024-03-19"
+    },
+    {
+     "url": "https://github.com/SWE-bench/SWE-bench/blob/main/README.md",
+     "quote": "* **[Aug. 13, 2024]**: Introducing *SWE-bench Verified*!",
+     "read": "git",
+     "kind": "primary: README news"
+    },
+    {
+     "url": "https://github.com/SWE-bench/SWE-bench/commit/9f55b523b0bdd386513064e9a319096a75dd51dc",
+     "quote": "Support multilingual evaluation (#392)",
+     "read": "git",
+     "kind": "primary: 2025-05-06T18:15:30+01:00; site 758268c 'Add multilingual link' 2025-05-07, 467c0fe 'Add multilingual blog post' 2025-05-20"
+    },
+    {
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/2212eb9e64a518ae4076435325a12269641acc30",
+     "quote": "Add bash only page",
+     "read": "git",
+     "kind": "primary: 2025-07-11T18:10:23-07:00"
+    }
+   ],
+   "note": "The imported order is not chronological (Bash Only before Multimodal and Multilingual). Use the order above for presentation only: Lite and Verified are subsets, Multilingual a variant, Bash Only an evaluation setting on Verified, Full the original track; only Multimodal → Multimodal v2 may carry a 'precedes' link."
+  },
+  {
+   "subject": "SWE-bench > Bash Only",
+   "family": "swe-bench",
+   "field": "released",
+   "kind": "leaderboard-launch",
+   "value": "2025-07-11",
+   "precision": "day",
+   "status": "single-source",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#swe-bench.tracks[id=bash-only].released (single-source)",
+   "sources": [
+    {
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/2212eb9e64a518ae4076435325a12269641acc30",
+     "quote": "Add bash only page",
+     "read": "git",
+     "kind": "primary: the only dated trace, 2025-07-11T18:10:23-07:00 (2025-07-12 01:10 UTC)"
+    },
+    {
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/193160a463a435d05cf44a1fa9dc5eac832113c3",
+     "quote": "Drop bash-only board; show mini icon alongside model logo",
+     "read": "git",
+     "kind": "primary: 2026-09-01T02:53:40+00:00 (board retired); 10aded9 'Combine verified and bash-only leaderboards' 2026-02-26"
+    }
+   ],
+   "note": "No dated announcement and no second trace found: the SWE-bench README has no bash-only news line, and mini-swe-agent's docs first mention the 'SWE-bench (bash only)' leaderboard in 0a57cf9 (2025-08-05), later. Keep unverified; the day depends on the time zone."
+  },
+  {
+   "subject": "SWE-bench (family)",
+   "family": "swe-bench",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/SWE-bench/SWE-bench/blob/main/README.md",
+     "quote": "* **[Sep. 1, 2026]**: SWE-bench Multimodal v2 is now fully open source",
+     "read": "git",
+     "kind": "primary: README at HEAD 02e7a74 (2026-09-02), re-read 2026-10-28"
+    }
+   ],
+   "note": "All member dates in the order above re-read today (git and HF connector); confirmed except Bash Only (single-source)."
+  },
+  {
+   "subject": "CyberSecEval (chain)",
+   "family": "cyberseceval",
+   "field": "versionOrder",
+   "value": "[\"1\", \"2\", \"3\", \"4\"]: 1 2023-12-07 < 2 2024-04 < 3 2024-07 < 4 2025-04-29",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#cyberseceval.versionOrder ['2','3','4'] with unresolved 'Order not established for: 1'",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2312.04724",
+     "quote": "Purple Llama CyberSecEval: A Secure Coding Benchmark for Language Models | published_at 2023-12-07T22:07:54.000Z",
+     "read": "connector",
+     "kind": "primary: CyberSecEval 1 paper"
+    },
+    {
+     "url": "https://huggingface.co/papers/2404.13161",
+     "quote": "CyberSecEval 2: A Wide-Ranging Cybersecurity Evaluation Suite for Large\n  Language Models | published_at 2024-04-19T20:11:12.000Z",
+     "read": "connector",
+     "kind": "primary: CyberSecEval 2 paper"
+    },
+    {
+     "url": "https://huggingface.co/papers/2408.01605",
+     "quote": "CYBERSECEVAL 3: Advancing the Evaluation of Cybersecurity Risks and\n  Capabilities in Large Language Models | published_at 2024-08-02T23:47:27.000Z",
+     "read": "connector",
+     "kind": "primary: CyberSecEval 3 paper"
+    },
+    {
+     "url": "https://github.com/meta-llama/PurpleLlama/commit/f81aea914d9f94ed740b101f3da4e0e65588ef20",
+     "quote": "CyberSecEval V2: first update",
+     "read": "git",
+     "kind": "primary: 2024-04-18T10:01:38-07:00 (initial commit 9c7f7c5 2023-12-06T14:31:52-08:00)"
+    },
+    {
+     "url": "https://github.com/meta-llama/PurpleLlama/commit/c67fb6c75021790f2252071ec3da00af3ec14ec6",
+     "quote": "The newly released CyberSec Eval 3 features three additional test suites: visual prompt injection tests, spear phishing capability tests, and autonomous offensive cyber operations tests.",
+     "read": "git",
+     "kind": "primary: README as of commit c67fb6c 'README polish', 2024-07-22T10:33:08-07:00 (still at HEAD d934ea2)"
+    },
+    {
+     "url": "https://github.com/meta-llama/PurpleLlama/commit/cd9fe65792343c285730c967f888a7373d7e6c17",
+     "quote": "New Release of Llama Guard 4, LlamaFirewall, Llama Prompt Guard 2, CyberSecEval 4, and Sensitive Doc Classification",
+     "read": "git",
+     "kind": "primary: 2025-04-29T10:31:47-07:00"
+    }
+   ],
+   "note": "Numbers and dates agree, so '1' goes first; this also removes the layout's spurious 4→1 link. Re-read today, the member dates upgrade from single-source: 2 = 2024-04 (day candidates 04-18 code, 04-19 paper), 3 = 2024-07 month (candidates 07-22 README, 07-23 Meta page not re-read, 08-02 paper), 4 = 2025-04-29 day (maker's release commit). No CyberSecEval 5 in the README at HEAD (2026-10-12)."
+  },
+  {
+   "subject": "CyberSecEval (family)",
+   "family": "cyberseceval",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/meta-llama/PurpleLlama/commit/9c7f7c51378ba39c99727be7033c8864167c5848",
+     "quote": "Initial commit",
+     "read": "git",
+     "kind": "primary: 2023-12-06T14:31:52-08:00, re-read 2026-10-28"
+    }
+   ],
+   "note": "All four versions re-read today (git + HF connector); all confirmed (2 and 3 at month precision)."
+  },
+  {
+   "subject": "OSWorld > '1 / Verified' (lumped node)",
+   "family": "osworld",
+   "field": "chain_membership",
+   "value": "split into OSWorld (v1, 2024-04-11) and OSWorld-Verified (2025-07-28)",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#osworld.versionOrder ['1 / Verified', '2.0']; versions[id='1 / Verified'] dated 2024-04-11",
+   "sources": [
+    {
+     "url": "https://github.com/xlang-ai/OSWorld/blob/main/README.md",
+     "quote": "- 2024-04-11: We released our [paper](https://arxiv.org/abs/2404.07972), [environment and benchmark](https://github.com/xlang-ai/OSWorld), and [project page](https://os-world.github.io/). Check it out!",
+     "read": "git",
+     "kind": "primary: maker's README news (HEAD 044bc33, 2026-10-24)"
+    },
+    {
+     "url": "https://github.com/xlang-ai/OSWorld/blob/main/README.md",
+     "quote": "- 2025-07-28: Introducing **OSWorld-Verified**! We have made major updates, fixed several issues reported by the community",
+     "read": "git",
+     "kind": "primary: maker's README news"
+    }
+   ],
+   "note": "One node hides a second release 15 months later. Suggested versionOrder: OSWorld (1.0) 2024-04-11 < OSWorld-Verified 2025-07-28 < 2.0 2026-06-26 < 2.1 2026-09-16. The OSWorld-V2 README calls the first line 'OSWorld 1.0'. Record B0147's history note: Original and Verified results must stay separate."
+  },
+  {
+   "subject": "OSWorld > 2.0",
+   "family": "osworld",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-06-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#osworld.versions[id=2.0].released (month 2026-06, dayCandidates 06-26/06-28); unplacedVersions '2.0 release 06.24' and '2.0 release 08.08 (v2026.08.08)'",
+   "sources": [
+    {
+     "url": "https://github.com/xlang-ai/OSWorld-V2/blob/main/README.md",
+     "quote": "- 2026-06-26: We released our [paper](https://arxiv.org/pdf/2606.29537), [environment and benchmark](https://github.com/xlang-ai/OSWorld-V2), [project page](https://osworld-v2.xlang.ai/), and the [`osworld-v2-2026.06.24`](benchmark_releases/osworld-v2-2026.06.24.json) benchmark release.",
+     "read": "git",
+     "kind": "primary: maker's README news (HEAD d995367, 2026-10-15)"
+    },
+    {
+     "url": "https://github.com/xlang-ai/OSWorld-V2/blob/main/README.md",
+     "quote": "- 2026-08-08: We published the [`osworld-v2-2026.08.08`](benchmark_releases/osworld-v2-2026.08.08.json) benchmark release with updated code, task files, task assets, and mocked websites.",
+     "read": "git",
+     "kind": "primary: maker's README news"
+    }
+   ],
+   "note": "'2.0 release 06.24' is the same event as 2.0 (fold it in). '2.0 release 08.08' is a dated benchmark release of 2.0 (2026-08-08; tag and GitHub release on 2026-08-09), a marker on the 2.0 node, not a version."
+  },
+  {
+   "subject": "OSWorld > 2.1 (osworld-v2.1)",
+   "family": "osworld",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-09-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#osworld (absent)",
+   "sources": [
+    {
+     "url": "https://github.com/xlang-ai/OSWorld-V2/blob/main/README.md",
+     "quote": "- 2026-09-16: We released [`osworld-v2.1`](benchmark_releases/osworld-v2.1.json), a new bug-fix release with updated agents, evaluation workflows, and pinned task, asset, website, and provider image references.",
+     "read": "git",
+     "kind": "primary: maker's README news"
+    },
+    {
+     "url": "https://github.com/xlang-ai/OSWorld-V2/blob/main/README.md",
+     "quote": "> **New benchmark release:** [`osworld-v2.1`](benchmark_releases/osworld-v2.1.json) is now available and recommended.",
+     "read": "git",
+     "kind": "primary: README banner"
+    },
+    {
+     "url": "https://github.com/xlang-ai/OSWorld-V2/tags",
+     "quote": "osworld-v2.1\nv2026.06.24\nv2026.08.08",
+     "read": "git",
+     "kind": "primary: git tag -l after a fetch on 2026-10-28 (all tags); nothing after osworld-v2.1"
+    }
+   ],
+   "note": "Missing from the repo chain. A labelled version (the makers call it OSWorld 2.1), unlike 06.24 and 08.08. No later release as of 2026-10-28."
+  },
+  {
+   "subject": "OSWorld (family)",
+   "family": "osworld",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/xlang-ai/OSWorld-V2/blob/main/README.md",
+     "quote": "- 2026-09-16: We released [`osworld-v2.1`]",
+     "read": "git",
+     "kind": "primary: newest README news line on 2026-10-28"
+    }
+   ],
+   "note": "v1, Verified, 2.0 (+ 08.08 release) and 2.1 re-read today by git; all confirmed."
+  },
+  {
+   "subject": "EQ-Bench > v1",
+   "family": "eq-bench",
+   "field": "released",
+   "kind": "paper",
+   "value": "2023-12-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#eq-bench.unplacedVersions[label='EQ-Bench 1-3'] (2023-12-11, existence 'unverified')",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2312.06281",
+     "quote": "EQ-Bench: An Emotional Intelligence Benchmark for Large Language Models | published_at 2023-12-11T10:35:32.000Z",
+     "read": "connector",
+     "kind": "primary: paper record"
+    },
+    {
+     "url": "https://github.com/EQ-bench/EQ-Bench/commit/1ab6c3acd07ea9fd90a49c69fb0ca7a707b6c67d",
+     "quote": "updates for first release",
+     "read": "git",
+     "kind": "primary: maker repo commit 2023-12-11T14:50:31+11:00"
+    },
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site/commit/e640f74036431392dda3a3438fe437f0e95ba7cf",
+     "quote": "update for live",
+     "read": "git",
+     "kind": "primary: eqbench.com site source (EQ-bench/EQ-bench-site) commit 2023-12-11T19:24:29+11:00"
+    }
+   ],
+   "note": "Split the lumped 'EQ-Bench 1-3' node: its date (2023-12-11) belongs to v1 only."
+  },
+  {
+   "subject": "EQ-Bench > v2",
+   "family": "eq-bench",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2024-01-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#eq-bench.unplacedVersions[label='EQ-Bench 1-3']",
+   "sources": [
+    {
+     "url": "https://github.com/EQ-bench/EQ-Bench/commit/2f6eab448812177bda543711390d81b97686b81c",
+     "quote": "### Version 2 Released\n\nV2 of EQ-Bench contains 171 questions (compared to 60 in v1) and a new system for scoring.",
+     "read": "git",
+     "kind": "primary: README as of commit 2f6eab4 'v2', 2024-01-16T13:34:39+11:00"
+    },
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site/commit/cd34b9b3437472ce8682a03e28b631404de0d161",
+     "quote": "v2 scores",
+     "read": "git",
+     "kind": "primary: site commit 2024-01-18T11:15:55+11:00 (leaderboard switched to v2 scores two days later)"
+    }
+   ],
+   "note": "Day candidates: 2024-01-16 (release in the maker's repo README) and 2024-01-18 (site leaderboard update)."
+  },
+  {
+   "subject": "EQ-Bench > 3",
+   "family": "eq-bench",
+   "field": "released",
+   "kind": "leaderboard-launch",
+   "value": "2025-05",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#eq-bench.unplacedVersions[label='EQ-Bench 1-3']",
+   "sources": [
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site/commit/03d92cc8422240a1a8df47007a9f23c9edfe416d",
+     "quote": "eqbench3 live ... +    <title>EQ-Bench 3 Leaderboard</title>",
+     "read": "git",
+     "kind": "primary: site commit 'eqbench3 live' 2025-05-06T01:49:17+10:00 (2025-05-05 15:49 UTC); the EQ-Bench 3 page became the site's index.html"
+    },
+    {
+     "url": "https://github.com/EQ-bench/eqbench3/commits/main",
+     "quote": "f6042d3 2025-05-06T00:00:01+10:00 update for release\n2436fd1 2025-05-04T07:22:43+10:00 update for release\n4cf1eb9 2025-05-04T06:45:06+10:00 update for release",
+     "read": "git",
+     "kind": "primary: git log of the maker's EQ-Bench 3 code repo"
+    }
+   ],
+   "note": "Two maker repos agree on early May 2025. Day candidates: 2025-05-06 (maker's local time, UTC+10) and 2025-05-05 (UTC)."
+  },
+  {
+   "subject": "EQ-Bench > 4",
+   "family": "eq-bench",
+   "field": "released",
+   "kind": "leaderboard-launch",
+   "value": "2026-07-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#eq-bench.versions[id=4] (undated); data/history/benchmark-families.json#bench-knowledge-language-retrieval#49 'EQ-Bench 4' (undated)",
+   "sources": [
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site/commit/71e1d9df070a1da39b672b6accda2c4cf7bc931e",
+     "quote": "eqbench4 go live ... -  <title>EQ-Bench 3 Leaderboard</title>\n+  <title>EQ-Bench 4 Leaderboard</title>",
+     "read": "git",
+     "kind": "primary: site commit 'eqbench4 go live' 2026-07-23T12:28:32-07:00 (19:28 UTC)"
+    },
+    {
+     "url": "https://github.com/EQ-bench/eqbench4/commit/f75af9d2de7997577136419362f66197bab36660",
+     "quote": "x",
+     "read": "git",
+     "kind": "primary corroboration: maker's EQ-Bench 4 repo commit 2026-07-23T11:27:06-07:00 (README '# EQ-Bench 4')"
+    },
+    {
+     "url": "https://x.com/sam_paech/status/2080376251231989901",
+     "quote": "Announcing EQ-Bench 4 It's a 16-turn chat with a diverse cast of simulated user personas.",
+     "read": "search-summary",
+     "kind": "maker's post, seen as a search title in pass 1; ID decodes to 2026-07-23T19:35:24Z (recomputed)"
+    }
+   ],
+   "note": "New date (the repo had none). The site switched its home page from EQ-Bench 3 to EQ-Bench 4 in the 'go live' commit; the maker's post followed seven minutes later."
+  },
+  {
+   "subject": "Judgemark > v1",
+   "family": "judgemark",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2024-03",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#judgemark.unplacedVersions[label='Judgemark v1-v3'] (2024-03, single-source)",
+   "sources": [
+    {
+     "url": "https://github.com/EQ-bench/EQ-Bench/commit/702eba92e8155bd2566e5be1c75b43a20ef58427",
+     "quote": "### Version 2.3\n\nThis version includes two new benchmarks: `creative-writing` and `judgemark`.",
+     "read": "git",
+     "kind": "primary: README as of commit 702eba9 'release', 2024-03-21T02:18:21+11:00 (2024-03-20 15:18 UTC)"
+    },
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site/commit/187184dc1cd946cccd0e3340c898eca94e5ee860",
+     "quote": "<a href='judgemark.html'>Judgemark</a>",
+     "read": "git",
+     "kind": "primary: site commit 'judgemark leaderborb' 2024-04-04T19:52:00+11:00 added the Judgemark leaderboard page and nav link"
+    }
+   ],
+   "note": "Released in the EQ-Bench pipeline v2.3. Day candidates 2024-03-21 (maker's local time) / 2024-03-20 (UTC); its eqbench.com leaderboard page followed on 2024-04-04."
+  },
+  {
+   "subject": "Judgemark > v2",
+   "family": "judgemark",
+   "field": "released",
+   "kind": "leaderboard-launch",
+   "value": "2025-01-31",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#judgemark.unplacedVersions[label='Judgemark v1-v3']",
+   "sources": [
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site/commit/3ab165ae752065c8340d0844bf85faaa7cae22a7",
+     "quote": "judgemark v2",
+     "read": "git",
+     "kind": "primary: site commit 2025-01-31T18:21:13+11:00 adding judgemark-v2.html"
+    },
+    {
+     "url": "https://github.com/EQ-bench/Judgemark-v2/commits/main",
+     "quote": "7b9ed07 2025-01-31T18:03:33+11:00 first commit\nae26de9 2025-01-31T18:14:14+11:00 add readme",
+     "read": "git",
+     "kind": "primary: git log of the maker's Judgemark v2 code repo"
+    }
+   ],
+   "note": "Same day in local time and UTC (07:21 UTC)."
+  },
+  {
+   "subject": "Judgemark > v2.1",
+   "family": "judgemark",
+   "field": "released",
+   "kind": "leaderboard-launch",
+   "value": "2025-08",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#judgemark.unplacedVersions[label='Judgemark v1-v3']",
+   "sources": [
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site/commit/be00351676936ceec1e9fabd0ada0a40fd1d5c65",
+     "quote": "+\t\t\t<h3>⚖️ Judgemark v2.1</h3>",
+     "read": "git",
+     "kind": "primary: site commit 'update judgemark' 2025-08-09T05:35:16+10:00, the first to name Judgemark v2.1"
+    },
+    {
+     "url": "https://github.com/EQ-bench/Judgemark-v2/commit/23c3e1cbdf90908711350e2391e3a6f3b8c504de",
+     "quote": "v2.1 updates",
+     "read": "git",
+     "kind": "primary: code repo commit 2025-08-31T08:47:34+10:00; README now '# Judgemark V2.1'"
+    }
+   ],
+   "note": "A minor version of v2 on the same page (judgemark-v2.html). Day candidates 2025-08-09 (site, maker's local time; 2025-08-08 UTC) and 2025-08-31 (code)."
+  },
+  {
+   "subject": "Judgemark > v3",
+   "family": "judgemark",
+   "field": "exists",
+   "value": "none found",
+   "status": "not-found",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#judgemark.unplacedVersions[label='Judgemark v1-v3']",
+   "sources": [
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site/commit/4b80564941fedcaa4a2c6b00cb6e262149f1d835",
+     "quote": "-\t\t\t<a href='judgemark-v2.html'>⚖️Judgemark v2.1</a>\n+\t\t\t<a href='judgemark-v4.html'>⚖️Judgemark v4</a>",
+     "read": "git",
+     "kind": "primary: the site nav went from v2.1 straight to v4 (commit 'judgemark v4', 2026-05-04)"
+    },
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site",
+     "quote": "judgemark-v1.html\njudgemark-v2.html\njudgemark-v2.js\njudgemark-v4.html\njudgemark-v4.js\njudgemark.html\njudgemark.js",
+     "read": "git",
+     "kind": "primary: every Judgemark page in the site source at HEAD 72fe058 (2026-10-23); a grep of all .html/.js files finds no 'Judgemark v3' or 'judgemark-v3'"
+    }
+   ],
+   "note": "Replace the lumped 'Judgemark v1-v3' with v1, v2 and v2.1; no v3 exists on the maker's site."
+  },
+  {
+   "subject": "Judgemark > v4",
+   "family": "judgemark",
+   "field": "released",
+   "kind": "leaderboard-launch",
+   "value": "2026-05-04",
+   "precision": "day",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#judgemark.versions[id=v4] (undated)",
+   "sources": [
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site/commit/4b80564941fedcaa4a2c6b00cb6e262149f1d835",
+     "quote": "judgemark v4",
+     "read": "git",
+     "kind": "primary: site commit 2026-05-04T16:08:35+10:00 (06:08 UTC) adding judgemark-v4.html and switching every page's nav to v4"
+    }
+   ],
+   "note": "The only dated trace (no announcement found: WebSearch on 2026-10-28 found none, eqbench.com unreachable, no Judgemark v4 code repo). Draw as unverified."
+  },
+  {
+   "subject": "AA Intelligence Index > v4.0",
+   "family": "aa-intelligence-index",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-01-06",
+   "precision": "day",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#aa-intelligence-index.unplacedVersions[label=v4.0] (2026-02-04, dateStatus 'disputed', candidates [2026-02-04 VentureBeat, 2026-01-06 no source])",
+   "sources": [
+    {
+     "url": "https://www.annielytics.com/tools/ai-timeline/company/artificial-analysis/",
+     "quote": "A timeline aggregator dates the VentureBeat story to 01/06/26, which matches the January announcement.",
+     "read": "search-summary",
+     "kind": "WebSearch summary, 2026-10-28"
+    },
+    {
+     "url": "https://x.com/ArtificialAnlys/status/2008570646897573931",
+     "quote": "New year, new Artificial Analysis Intelligence Index! Announcing Intelligence Index v4.0",
+     "read": "search-summary",
+     "kind": "maker's post, seen as a search title in pass 1; ID decodes to 2026-01-06T16:05:34Z (recomputed)"
+    },
+    {
+     "url": "https://venturebeat.com/technology/artificial-analysis-overhauls-its-ai-intelligence-index-replacing-popular",
+     "quote": "The new Intelligence Index v4.0 incorporates 10 evaluations spanning agents, coding, scientific reasoning, and general knowledge.",
+     "read": "search-summary",
+     "kind": "secondary, as quoted in the 2026-10-28 search summary; no publication date seen"
+    }
+   ],
+   "note": "Settles the repo's dispute: no source states 2026-02-04 (the VentureBeat story it was attributed to is itself dated 01/06/26 by the aggregator), so drop that candidate. 2026-01-06 stays unverified: every source was read only through search summaries (artificialanalysis.ai, x.com and venturebeat.com do not resolve here). Existence of v4.0 also rests on search summaries, so the build rule keeps it unplaced until a page is read."
+  },
+  {
+   "subject": "AA Intelligence Index > v4.1",
+   "family": "aa-intelligence-index",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-06",
+   "precision": "month",
+   "status": "single-source",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#aa-intelligence-index.versions[id=v4.1] (single-source)",
+   "sources": [
+    {
+     "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-1",
+     "quote": "June 16, 2026",
+     "read": "search-summary",
+     "kind": "maker's article date as shown in search results (pass 1); artificialanalysis.ai does not resolve here"
+    }
+   ],
+   "note": "Pass 1 labelled this 'confirmed', but no source was opened; under the read-method rule it stays single-source, which matches the repo. The English article shows June 16, de/ja copies June 15; keep month precision."
+  },
+  {
+   "subject": "AA Intelligence Index > v4.1.1",
+   "family": "aa-intelligence-index",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-08-06",
+   "precision": "day",
+   "status": "single-source",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#aa-intelligence-index.versions[id=v4.1.1] (single-source)",
+   "sources": [
+    {
+     "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-1-1",
+     "quote": "August 6, 2026",
+     "read": "search-summary",
+     "kind": "maker's article date as shown in search results (pass 1); artificialanalysis.ai does not resolve here"
+    }
+   ],
+   "note": "Pass 1 labelled this 'confirmed', but no source was opened; under the read-method rule it stays single-source, which matches the repo."
+  },
+  {
+   "subject": "AA Intelligence Index > v4.2",
+   "family": "aa-intelligence-index",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-09-04",
+   "precision": "day",
+   "status": "single-source",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#aa-intelligence-index.versions[id=v4.2] (single-source)",
+   "sources": [
+    {
+     "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-2",
+     "quote": "Artificial Analysis released v4.2 on September 4, 2026, as an interim update.",
+     "read": "search-summary",
+     "kind": "maker's article date as shown in search results (pass 1 and 2026-10-28); artificialanalysis.ai does not resolve here"
+    }
+   ],
+   "note": "Pass 1 labelled this 'confirmed', but no source was opened; under the read-method rule it stays single-source, which matches the repo."
+  },
+  {
+   "subject": "AA Intelligence Index > v4.3",
+   "family": "aa-intelligence-index",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-09-07",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#aa-intelligence-index (absent; versionOrder stops at v4.2)",
+   "sources": [
+    {
+     "url": "https://archive.codenewsletter.ai/2097025638695940590",
+     "quote": "post ID 2097025638695940590",
+     "read": "search-summary",
+     "kind": "third-party archive of the maker's post (pass 1); ID decodes to 2026-09-07T18:14:07Z (recomputed); post text not quoted by any source"
+    }
+   ],
+   "note": "Existence and date rest on search summaries only (AA's es article title 'Announcing the Artificial Analysis Intelligence Index v4.3' in pass 1). Current patch v4.3.2 per search summaries. Do not draw until read."
+  },
+  {
+   "subject": "AA Intelligence Index (chain)",
+   "family": "aa-intelligence-index",
+   "field": "chain_order",
+   "value": "v4.0 (2026-01-06) < v4.1 (2026-06) < v4.1.1 (2026-08-06) < v4.2 (2026-09-04) < v4.3 (2026-09-07); no v5 found as of 2026-10-28",
+   "precision": "mixed",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#aa-intelligence-index.versionOrder ['v4.1','v4.1.1','v4.2']",
+   "sources": [
+    {
+     "url": "https://alphasignal.ai/news/artificial-analysis-rebuilds-intelligence-index-v5-with-private-coding-tests",
+     "quote": "One report says Artificial Analysis plans to release Intelligence Index v5 in late October",
+     "read": "search-summary",
+     "kind": "WebSearch summary 2026-10-28: pre-launch reporting only; 'I found no official v5 launch announcement'"
+    }
+   ],
+   "note": "Version numbers and the recorded dates agree, but every date is search-summary only. v4.1.1 is a patch; including it while omitting 4.0.x/4.3.x patches is inconsistent (drop patches or include all). Needs artificialanalysis.ai and x.com allowed to confirm."
+  },
+  {
+   "subject": "AA Coding Agent Index > launch version (label not confirmed)",
+   "family": "aa-coding-agent-index",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-05-11",
+   "precision": "day",
+   "status": "single-source",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#aa-coding-agent-index (only v1.4 placed; v1.1 unplaced)",
+   "sources": [
+    {
+     "url": "https://x.com/ArtificialAnlys/status/2053865095076438427",
+     "quote": "Announcing the Artificial Analysis Coding Agent Index!",
+     "read": "search-summary",
+     "kind": "maker's post seen as a search title in pass 1; ID decodes to 2026-05-11T15:49:32Z (recomputed)"
+    }
+   ],
+   "note": "Unchanged: no reachable route (artificialanalysis.ai, x.com blocked). The launch version's label is not confirmed."
+  },
+  {
+   "subject": "AA Coding Agent Index > v1.1",
+   "family": "aa-coding-agent-index",
+   "field": "released",
+   "value": "none found",
+   "status": "not-found",
+   "action": "none",
+   "sources": [],
+   "note": "No dated first-party source; only third-party pages name it (pass 1). No new route reached a source on 2026-10-28."
+  },
+  {
+   "subject": "AA Coding Agent Index > v1.5",
+   "family": "aa-coding-agent-index",
+   "field": "released",
+   "value": "none found",
+   "status": "not-found",
+   "action": "none",
+   "sources": [],
+   "note": "Existence from a third-party page only (pass 1); no date. No new route reached a source on 2026-10-28."
+  },
+  {
+   "subject": "AA Coding Agent Index > v1.4",
+   "family": "aa-coding-agent-index",
+   "field": "released",
+   "value": "2026-08",
+   "precision": "month",
+   "status": "single-source",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#aa-coding-agent-index.versions[id=v1.4] (undated)",
+   "sources": [
+    {
+     "url": "https://www.tokenpost.kr/news/ai/397859",
+     "quote": "describes the change as an update in the August Coding Agent Index v1.4 methodology",
+     "read": "search-summary",
+     "kind": "secondary, paraphrased by search in pass 1"
+    }
+   ],
+   "note": "Search paraphrases only, and one report puts the deterrents in April 2026; do not draw a date."
+  },
+  {
+   "subject": "AA Coding Agent Index > v2.0",
+   "family": "aa-coding-agent-index",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-10",
+   "precision": "month",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#aa-coding-agent-index (absent)",
+   "sources": [
+    {
+     "url": "https://x.com/ArtificialAnlys/status/2113424551396934134",
+     "quote": "Announcing Artificial Analysis Coding Agent Index v2.0: FrontierCode v1.1 from Cognition replaces DeepSWE, SWE-Atlas-QnA grading is revised",
+     "read": "search-summary",
+     "kind": "maker's post seen as a search title in pass 1; ID decodes to 2026-10-23T00:17:33Z (2026-10-22 17:17 US Pacific), recomputed"
+    },
+    {
+     "url": "https://hf.co/datasets/ArtificialAnalysis/SWE-Atlas-QnA-AA",
+     "quote": "SWE-Atlas-QnA-AA is Scale AI's [SWE-Atlas-QnA](https://huggingface.co/datasets/ScaleAI/SWE-Atlas-QnA)\nas graded in the [Artificial Analysis Coding Agent Index](https://artificialanalysis.ai/agents/coding-agents).",
+     "read": "connector",
+     "kind": "maker's dataset (created 13 Oct 2026); context only: it names no index version"
+    }
+   ],
+   "note": "Pass 1 labelled the month 'confirmed'; it rests on a search-summary post title, so single-source. Day candidates 2026-10-22 (US Pacific) / 2026-10-23 (UTC)."
+  },
+  {
+   "subject": "AA-LCR > v1.0",
+   "family": "aa-lcr",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2025-08-05",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#aa-lcr.unplacedVersions[label='AA-LCR v1.0'] (2025-08-05, single-source, existence 'unverified')",
+   "sources": [
+    {
+     "url": "https://hf.co/datasets/ArtificialAnalysis/AA-LCR",
+     "quote": "Created: 5 Aug, 2025",
+     "read": "connector",
+     "kind": "primary: the maker's public dataset repo creation date (HF connector listing)"
+    },
+    {
+     "url": "https://hf.co/datasets/ArtificialAnalysis/AA-LCR",
+     "quote": "Version 1.0.0 remains available at revision [`bdae010`](https://huggingface.co/datasets/ArtificialAnalysis/AA-LCR/tree/bdae010bbce259820c0e34c1d7cce210d966fb75), so earlier results stay reproducible",
+     "read": "connector",
+     "kind": "primary: dataset card (existence of v1.0.0)"
+    },
+    {
+     "url": "https://artificialanalysis.ai/es/articles/announcing-aa-lcr",
+     "quote": "August 5, 2025",
+     "read": "search-summary",
+     "kind": "maker's launch article date as shown in search results (pass 1)"
+    }
+   ],
+   "note": "The maker's dataset creation date (read directly) and its launch article date (search only) agree on the day; existence of v1.0.0 is stated on the card. Place v1.0 before v1.1 (v1.1 = 'New in Version 1.1 (September 2026)'). Caveat: a repo can be created before it is announced; the article date was not opened."
+  },
+  {
+   "subject": "ARC-AGI > ARC-AGI-2",
+   "family": "arc-agi",
+   "field": "released",
+   "kind": "leaderboard-launch",
+   "value": "2025-03-24",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "data/benchmarks/families.json#arc-agi.versions[id=2].released (confirmed on WebSearch evidence)",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2505.11831",
+     "quote": "Timeline. ARC Prize 2025 launched on March 24, 2025. Final submissions are due by November 3, 2025. Papers are due by November 9, 2025.",
+     "read": "connector",
+     "kind": "primary: the maker's paper 'ARC-AGI-2: A New Challenge for Frontier AI Reasoning Systems' (Chollet, Knoop, Kamradt, Landers, Pinkard; HF paper.md, published 2025-05-17)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2603.24621",
+     "quote": "The ARC Prize 2025 competition ran on the ARC-AGI-2 benchmark, released in March 2025.",
+     "read": "connector",
+     "kind": "primary: the maker's ARC-AGI-3 paper"
+    },
+    {
+     "url": "https://github.com/arcprize/ARC-AGI-2/commit/d5d528b8a93b032396c4355c19c375acec6cb255",
+     "quote": "first",
+     "read": "git",
+     "kind": "context: the maker's data repo first commit 2025-03-20T11:53:05-07:00 (before the launch)"
+    }
+   ],
+   "note": "Now read directly: the quote dates the ARC Prize 2025 launch, the competition built on ARC-AGI-2 (the repo's dateKind 'leaderboard-launch' fits). arcprize.org ('Published 24 Mar 2025', pass 1 search only) remains unreachable."
+  },
+  {
+   "subject": "ARC-AGI > ARC-AGI-3",
+   "family": "arc-agi",
+   "field": "released",
+   "kind": "leaderboard-launch",
+   "value": "2026-03",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#arc-agi.versions[id=3].released (2026-03-25 day, 'confirmed' on WebSearch evidence only)",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2603.24621",
+     "quote": "ARC-AGI-3: A New Challenge for Frontier Agentic Intelligence | published_at 2026-03-24T21:58:16.000Z",
+     "read": "connector",
+     "kind": "primary: the maker's paper (ARC Prize Foundation)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2603.24621",
+     "quote": "Our testing shows humans can solve 100% of the environments, in contrast to frontier AI systems which, as of March 2026, score below 1%.",
+     "read": "connector",
+     "kind": "primary: paper abstract"
+    },
+    {
+     "url": "https://github.com/arcprize/docs/commit/29f174c2278e8c734b5964a023fdaa14575c1f8f",
+     "quote": "Update three.arcprize.org links to arcprize.org/platform",
+     "read": "git",
+     "kind": "primary trace: the maker's docs repo moved the preview links to the new platform on 2026-03-25T17:52:59+00:00 (also dc2e38e 'Fixed broken links to new website', 2026-03-25)"
+    },
+    {
+     "url": "https://arcprize.org/blog/arc-agi-3-launch",
+     "quote": "Published 25 Mar 2026",
+     "read": "search-summary",
+     "kind": "maker's launch post, date seen only in search results (pass 1)"
+    }
+   ],
+   "note": "Month 2026-03 is confirmed by directly read maker sources; the day 2026-03-25 rests on a search summary of the launch post plus consistent docs commits, so keep it as a day candidate (unverified), not a confirmed day. The paper describes earlier previews (Agent Preview Competition 2025-07-18 to 2025-08-19), which are not the launch."
+  },
+  {
+   "subject": "Humanity's Last Exam > HLE-Rolling",
+   "family": "hle",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2025-10",
+   "precision": "month",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "data/benchmarks/families.json#hle.unplacedVersions[label=HLE-Rolling] (undated, existence 'unverified')",
+   "sources": [
+    {
+     "url": "https://hf.co/datasets/cais/hle-rolling",
+     "quote": "Created: 7 Oct, 2025",
+     "read": "connector",
+     "kind": "primary trace: creation date of the maker's gated dataset repo (HF connector listing); not a launch statement"
+    },
+    {
+     "url": "https://hf.co/datasets/cais/hle-rolling",
+     "quote": "HLE-Rolling is a dynamic fork of the original HLE dataset that is continually updated with feedback from the research community.",
+     "read": "connector",
+     "kind": "primary: dataset card (existence)"
+    },
+    {
+     "url": "https://grokipedia.com/page/Humanity's_Last_Exam",
+     "quote": "On October 8, 2025, a dynamic variant called HLE-Rolling was introduced to provide an ongoing, updating challenge resistant to overfitting by models.",
+     "read": "search-summary",
+     "kind": "AI-generated encyclopedia, as quoted in a 2026-10-28 search summary"
+    }
+   ],
+   "note": "Existence is confirmed (maker's dataset card; CAIS repo hle-rolling-changes.txt per pass 1). The only dated launch statement is the AI-written wiki; the maker's repo creation (2025-10-07) agrees on the month. Day candidates 2025-10-07 (repo created) / 2025-10-08 (wiki). Draw month-only, unverified."
+  },
+  {
+   "subject": "Humanity's Last Exam > HLE-Diamond (1,000 questions)",
+   "family": "hle",
+   "field": "released",
+   "kind": "announcement",
+   "value": "2026-09",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/benchmarks/families.json#hle (absent)",
+   "sources": [
+    {
+     "url": "https://hf.co/datasets/cais/hle-diamond",
+     "quote": "We are releasing HLE-Diamond, a refined subset of Humanity's Last Exam (HLE) question collection, following a year-long process of cleaning and refinement with input from research communities.",
+     "read": "connector",
+     "kind": "primary: maker's dataset card; repo created 23 Sep 2026, updated 24 Sep 2026"
+    },
+    {
+     "url": "https://github.com/centerforaisafety/hle/commit/1001c327f5e487addc902292e86fc266690913ac",
+     "quote": "Document HLE-Diamond tool evaluation settings and blocklist",
+     "read": "git",
+     "kind": "primary: CAIS repo commit 2026-09-23T06:59:59+00:00 (2026-09-22 23:59:59 US Pacific)"
+    },
+    {
+     "url": "https://postcutoff.com/e/2026-09-22-hle-diamond/",
+     "quote": "CAIS releases HLE-Diamond, a refined 1,000-question Humanity's Last Exam",
+     "read": "search-summary",
+     "kind": "AI-written aggregator (pass 1), dated 2026-09-22 in its URL"
+    }
+   ],
+   "note": "Missing from the repo chain. Month confirmed by two maker sources. Day candidates 2026-09-22 (US Pacific, aggregator) / 2026-09-23 (UTC: dataset created, CAIS commit). Official line: HLE (Jan 2025) → HLE-Rolling (Oct 2025) → HLE-Diamond (Sep 2026); HLE-Verified is a third-party variant."
+  },
+  {
+   "subject": "Humanity's Last Exam > Text Only",
+   "family": "hle",
+   "field": "released",
+   "value": "none found",
+   "status": "not-found",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#hle.tracks[id=text-only] (undated)",
+   "sources": [
+    {
+     "url": "https://github.com/centerforaisafety/hle/blob/main/README.md",
+     "quote": "Humanity's Last Exam consists of 2,500 questions across dozens of subjects",
+     "read": "git",
+     "kind": "primary: README at HEAD 22ed307 (2026-09-23); no separate Text Only release"
+    }
+   ],
+   "note": "A split of the original set, not a version; no release of its own found."
+  },
+  {
+   "subject": "AIME > 2024 edition (AIME I exam date)",
+   "family": "aime",
+   "field": "released",
+   "kind": "other (exam date)",
+   "value": "2024-02-01",
+   "precision": "day",
+   "status": "single-source",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#aime.versions[id=2024] (kind 'edition', undated)",
+   "sources": [
+    {
+     "url": "https://maa.org/sites/default/files/Programs/2024%20AIME%20TM.pdf",
+     "quote": "The MAA lists Thursday, Feb. 1, 2024, as the main competition date",
+     "read": "search-summary",
+     "kind": "pass 1 search summary (MAA or AoPS); maa.org and artofproblemsolving.com do not resolve here"
+    },
+    {
+     "url": "https://github.com/eth-sri/matharena/blob/e921f1aa8bd09394a1506886a5d8b032ff591655/configs/competitions/aime/aime_2024_I.yaml",
+     "quote": "date: \"2024-02-07\"",
+     "read": "git",
+     "kind": "secondary: MathArena competition config; the field's meaning is not documented and it does not equal the AIME I date, so it neither confirms nor disputes it"
+    }
+   ],
+   "note": "Editions of a yearly exam, not versions; never link them with version-of. AIME II 2024 was reported as 2024-02-07 (pass 1, unconfirmed). Unverified until MAA's page can be opened."
+  },
+  {
+   "subject": "AIME > 2025 edition (AIME I exam date)",
+   "family": "aime",
+   "field": "released",
+   "kind": "other (exam date)",
+   "value": "2025-02-06",
+   "precision": "day",
+   "status": "single-source",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#aime.versions[id=2025] (kind 'edition', undated)",
+   "sources": [
+    {
+     "url": "https://wiki.artofproblemsolving.com/wiki/index.php/2025_AIME_I",
+     "quote": "The test was held on Thursday, February 6, 2025.",
+     "read": "search-summary",
+     "kind": "pass 1 search summary (MAA or AoPS); maa.org and artofproblemsolving.com do not resolve here"
+    },
+    {
+     "url": "https://github.com/eth-sri/matharena/blob/e921f1aa8bd09394a1506886a5d8b032ff591655/configs/competitions/aime/aime_2025.yaml",
+     "quote": "date: \"2025-02-12\"",
+     "read": "git",
+     "kind": "secondary: MathArena competition config; the field's meaning is not documented and it does not equal the AIME I date, so it neither confirms nor disputes it"
+    }
+   ],
+   "note": "Editions of a yearly exam, not versions; never link them with version-of. MathArena's 30-problem set (AIME I+II) carries the AIME II date reported as 2025-02-12. Unverified until MAA's page can be opened."
+  },
+  {
+   "subject": "AIME > 2026 edition (AIME I exam date)",
+   "family": "aime",
+   "field": "released",
+   "kind": "other (exam date)",
+   "value": "2026-02-05",
+   "precision": "day",
+   "status": "single-source",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#aime.versions[id=2026] (kind 'edition', undated)",
+   "sources": [
+    {
+     "url": "https://maa.org/amcreg",
+     "quote": "AIME I: February 5, 2026 (Invite Only) and AIME II: February 11, 2026 (Invite Only)",
+     "read": "search-summary",
+     "kind": "pass 1 search summary (MAA or AoPS); maa.org and artofproblemsolving.com do not resolve here"
+    },
+    {
+     "url": "https://github.com/eth-sri/matharena/blob/e921f1aa8bd09394a1506886a5d8b032ff591655/configs/competitions/aime/aime_2026.yaml",
+     "quote": "date: \"2026-02-06\"",
+     "read": "git",
+     "kind": "secondary: MathArena competition config; the field's meaning is not documented and it does not equal the AIME I date, so it neither confirms nor disputes it"
+    }
+   ],
+   "note": "Editions of a yearly exam, not versions; never link them with version-of. MathArena created its AIME I 2026 dataset on 6 Feb 2026 (HF connector), consistent with AIME I on 5 Feb. Unverified until MAA's page can be opened."
+  },
+  {
+   "subject": "Public Benefits Bench > v1",
+   "family": "public-benefits-bench",
+   "field": "released",
+   "value": "none found",
+   "status": "not-found",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#public-benefits-bench.versions[id=v1] (undated)",
+   "sources": [],
+   "note": "No dated maker source found: vals.ai does not resolve here; the WebSearch summary of 2026-10-28 found no Vals announcement; Vals AI's GitHub org (32 repos) and its public-benchmark-services-registry have no Public Benefits Bench entry. Never use a mirror snapshot date as a release date."
+  },
+  {
+   "subject": "Public Benefits Bench > v1.1",
+   "family": "public-benefits-bench",
+   "field": "released",
+   "value": "none found",
+   "status": "not-found",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#public-benefits-bench.versions[id=v1.1] (undated)",
+   "sources": [
+    {
+     "url": "https://benchlm.ai/benchmarks/publicBenefitsBench",
+     "quote": "Earlier snapshot (July 9, 2026): BenchLM reported 16 models",
+     "read": "search-summary",
+     "kind": "third-party mirror snapshot (2026-10-28 search summary): an upper bound for v1.1's existence, not a release date"
+    }
+   ],
+   "note": "No dated maker source found: vals.ai does not resolve here; the WebSearch summary of 2026-10-28 found no Vals announcement; Vals AI's GitHub org (32 repos) and its public-benchmark-services-registry have no Public Benefits Bench entry. Never use a mirror snapshot date as a release date."
+  },
+  {
+   "subject": "PostTrainBench > v1.0",
+   "family": "posttrainbench",
+   "field": "released",
+   "value": "none found (candidate: the paper setting, 2026-03-09)",
+   "status": "not-found",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#posttrainbench.unplacedVersions[label=v1.0]",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2603.08640",
+     "quote": "PostTrainBench: Can LLM Agents Automate LLM Post-Training? | published_at 2026-03-09T17:18:00.000Z",
+     "read": "connector",
+     "kind": "primary: paper record"
+    }
+   ],
+   "note": "No release labelled v1.0 (the repo has no tags; HEAD ea8d65b, 2026-10-02)."
+  },
+  {
+   "subject": "PostTrainBench > v1.1",
+   "family": "posttrainbench",
+   "field": "released",
+   "value": "none found (in use on main by 2026-08-13)",
+   "status": "not-found",
+   "action": "none",
+   "existingRef": "data/benchmarks/families.json#posttrainbench.unplacedVersions[label=v1.1]",
+   "sources": [
+    {
+     "url": "https://github.com/aisa-group/posttrainbench/commit/b14126411c28616d19361fbd0419533ea770a4c6",
+     "quote": "commit.sh: uncomment kitchen-sink template + add v1.1 agents + concurrency caps",
+     "read": "git",
+     "kind": "primary: earliest main-branch commit naming v1.1, 2026-08-13T08:33:37+02:00 (an upper bound only)"
+    }
+   ],
+   "note": "No tag, release or README version label."
+  },
+  {
+   "subject": "PostTrainBench > v1.2 (candidate)",
+   "family": "posttrainbench",
+   "field": "chain_membership",
+   "value": "possible next version: branch v1_2 merged 2026-10-01; no public release as of 2026-10-28",
+   "precision": "day",
+   "status": "single-source",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/aisa-group/posttrainbench/commit/b5d2362c7546c9aee9615d6c45100814bfb7610b",
+     "quote": "Merge pull request #79 from aisa-group/v1_2",
+     "read": "git",
+     "kind": "primary: 2026-10-01T15:24:11+02:00; no commits after 2026-10-02, no tags, README names no version"
+    }
+   ],
+   "note": "Do not add until the maker announces v1.2 (posttrainbench.com unreachable here)."
+  },
+  {
+   "subject": "eq-bench (family)",
+   "family": "eq-bench",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site/commit/71e1d9df070a1da39b672b6accda2c4cf7bc931e",
+     "quote": "eqbench4 go live",
+     "read": "git",
+     "kind": "primary: site source re-read 2026-10-28 (HEAD 72fe058, 2026-10-23)"
+    }
+   ],
+   "note": "v1, v2, 3 and 4 re-read today by git (site and code repos) and the HF connector; all confirmed (3 at month precision)."
+  },
+  {
+   "subject": "judgemark (family)",
+   "family": "judgemark",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/EQ-bench/EQ-bench-site/commit/4b80564941fedcaa4a2c6b00cb6e262149f1d835",
+     "quote": "judgemark v4",
+     "read": "git",
+     "kind": "primary: site source re-read 2026-10-28"
+    }
+   ],
+   "note": "v1, v2, v2.1 confirmed by git; v3 none found; v4 single-source (one site commit)."
+  },
+  {
+   "subject": "aa-intelligence-index (family)",
+   "family": "aa-intelligence-index",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://hf.co/datasets/ArtificialAnalysis/AA-LCR",
+     "quote": "Updated: 4 Sep, 2026",
+     "read": "connector",
+     "kind": "context only: the AA dataset touched on the v4.2 date"
+    }
+   ],
+   "note": "Checked; no date could be read directly (artificialanalysis.ai, x.com blocked). All dates single-source; 2026-02-04 candidate dropped; no v5 found."
+  },
+  {
+   "subject": "aa-coding-agent-index (family)",
+   "family": "aa-coding-agent-index",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://hf.co/datasets/ArtificialAnalysis/SWE-Atlas-QnA-AA",
+     "quote": "as graded in the [Artificial Analysis Coding Agent Index]",
+     "read": "connector",
+     "kind": "context only"
+    }
+   ],
+   "note": "Checked; nothing readable directly beyond an undated mention on an AA dataset card. Dates single-source or not found."
+  },
+  {
+   "subject": "aa-lcr (family)",
+   "family": "aa-lcr",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://hf.co/datasets/ArtificialAnalysis/AA-LCR",
+     "quote": "## New in Version 1.1 (September 2026)",
+     "read": "connector",
+     "kind": "primary: dataset card re-read 2026-10-28"
+    }
+   ],
+   "note": "v1.0 (2025-08-05) and v1.1 (September 2026) read via the HF connector; both confirmed."
+  },
+  {
+   "subject": "arc-agi (family)",
+   "family": "arc-agi",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2505.11831",
+     "quote": "ARC Prize 2025 launched on March 24, 2025.",
+     "read": "connector",
+     "kind": "primary"
+    }
+   ],
+   "note": "ARC-AGI-2 day confirmed (maker's paper); ARC-AGI-3 month confirmed, day unverified; ARC-AGI-1 confirmed in pass 1 (HF connector)."
+  },
+  {
+   "subject": "hle (family)",
+   "family": "hle",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://hf.co/datasets/cais/hle-diamond",
+     "quote": "We are releasing HLE-Diamond",
+     "read": "connector",
+     "kind": "primary"
+    }
+   ],
+   "note": "HLE-Diamond month confirmed; HLE-Rolling month single-source; Text Only none found; HLE original (2025-01 month) and HLE-Verified confirmed in pass 1 by git/connector."
+  },
+  {
+   "subject": "aime (family)",
+   "family": "aime",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/eth-sri/matharena/blob/e921f1aa8bd09394a1506886a5d8b032ff591655/configs/competitions/aime/aime_2026.yaml",
+     "quote": "date: \"2026-02-06\"",
+     "read": "git",
+     "kind": "context only"
+    }
+   ],
+   "note": "Checked; exam dates remain search-summary only (maa.org and AoPS unreachable)."
+  },
+  {
+   "subject": "public-benefits-bench (family)",
+   "family": "public-benefits-bench",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/vals-ai/public-benchmark-services-registry/blob/main/services.yaml",
+     "quote": "services:\n  swebench:",
+     "read": "git",
+     "kind": "context only: the registry lists swebench, terminal-bench and skillsbench, no Public Benefits Bench"
+    }
+   ],
+   "note": "Checked; no release dates found by any reachable route."
+  },
+  {
+   "subject": "posttrainbench (family)",
+   "family": "posttrainbench",
+   "field": "checkedOn",
+   "value": "2026-10-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/aisa-group/posttrainbench/commit/ea8d65bc375e61c8ac77a7aea86effcc995378fb",
+     "quote": "harbor README: simplified-English rewrite for first-time runners; internals moved to ARCHITECTURE.md",
+     "read": "git",
+     "kind": "primary: HEAD of main on 2026-10-28 (2026-10-02T11:57:20+02:00); git tag -l returns nothing"
+    }
+   ],
+   "note": "Checked; repo unchanged since 2026-10-02 (no tags); v1.0/v1.1 dates not found; v1.2 unreleased."
+  }
+ ],
+ "open": [
+  "FrontierMath Tier 4 v1 (2025-07-11) and Tiers 1-4 v2 (2026-06-12) were marked confirmed in pass 1, but both rest only on Epoch X-post titles seen in search results plus decoded post IDs (search-summary reads; epoch.ai, x.com and epochai.substack.com do not resolve here). Under the read-method rule they are not confirmed by an opened page; decide before U-DATA draws them filled. The Tiers 1-3 v1 paper date (2024-11-07) is connector-read and holds.",
+  "Hosts unreachable in this session (DNS failure in WebFetch or proxy 403 to curl): epoch.ai, epochai.substack.com, x.com, artificialanalysis.ai, arcprize.org, tbench.ai, eqbench.com, vals.ai, maa.org, artofproblemsolving.com, lastexam.ai, kaggle.com, venturebeat.com, spectrum.ieee.org, posttrainbench.com, web.archive.org. They must be allowed in the session's network settings to confirm: every AA Intelligence Index and Coding Agent Index date, FrontierMath Open Problems (2026-01-27, 2026-07-31) and Erdős, ARC-AGI-3's day, HLE-Rolling's day, AIME exam dates, Public Benefits Bench dates and Judgemark v4's day.",
+  "FrontierMath Erdős stays disputed (2026-09-01 on Epoch's announcement page vs 2026-09-03 on its benchmarks listing); git evidence (Epoch's results commit 2026-09-03 22:14 UTC) and the co-author's 'have just announced' post (2026-09-03 21:51 UTC) lean to Sep 3 but do not settle it.",
+  "AA Intelligence Index v4.0: existence and date rest on search summaries only, so the build rule (sourcedOnly needs a confirmed existence check) keeps it unplaced; the 2026-02-04 candidate has no source and should be dropped either way.",
+  "Time-zone rule needed for days derived from maker commits: EQ-Bench 3 (2025-05-06 local UTC+10 vs 2025-05-05 UTC), Judgemark v1 (2024-03-21 vs 2024-03-20), Judgemark v2.1 (2025-08-09 vs 2025-08-08), SWE-bench Bash Only (2025-07-11 US Pacific vs 2025-07-12 UTC), HLE-Diamond (2026-09-22 US Pacific vs 2026-09-23 UTC). These claims carry month precision or name both days.",
+  "AIME edition semantics: an edition has two exam dates (AIME I and II). This pass reports the AIME I dates (all search-summary only); MathArena's config 'date' fields (2024-02-07, 2025-02-12, 2026-02-06) have undocumented meaning and are not used as release dates.",
+  "Terminal-Bench 3.0 day choice is unchanged from pass 1 (maker lists 2026-07-30; first release as Frontier-Bench v0.1 on 2026-07-23 UTC); the repo keeps month 2026-07 until the orchestrator picks an event.",
+  "families.json has about 1,161 B of budget headroom; adding the versions proposed here (Terminal-Bench 1.0, SWE-bench Multimodal, the OSWorld split and 2.1, the EQ-Bench and Judgemark splits, HLE-Diamond) and checkedOn fields will need the builder's evidence trimming or a budget decision.",
+  "AA Intelligence Index includes the v4.1.1 patch but not the 4.0.x or 4.3.x patches; pick one rule (patches out, or all patches in).",
+  "WebSearch: 8 of the 25 allowed calls used; all answered. Search results were used only as leads or labelled search-summary."
+ ],
+ "summary": "Second pass on benchmark version chains, checked 2026-10-28 through git clones (maker repos and site sources), GitHub pages, the Hugging Face connector (paper records, paper text, dataset cards) and 8 WebSearch calls; most makers' web hosts do not resolve here. 57 subject claims (22 confirmed, 20 single-source, 1 disputed, 14 not-found) plus 15 per-family checkedOn claims (2026-10-28). Confirmed now: Terminal-Bench 1.0 exists and dates to 2025-05-19, 2.1's primary source is the maker's release post (2026-05-06, read from the tbench.ai site source on GitHub), nothing after 4.0; SWE-bench Multimodal (original, 2024-10-04) added as the predecessor of Multimodal v2, and a chronological history order proposed; CyberSecEval versionOrder ['1','2','3','4']; OSWorld split into v1 (2024-04-11) and Verified (2025-07-28), 2.0 day 2026-06-26, 2.1 (2026-09-16) added; EQ-Bench split into v1 (2023-12-11), v2 (2024-01-16), 3 (2025-05) and 4 dated 2026-07-23 ('eqbench4 go live' commit); Judgemark split into v1 (2024-03), v2 (2025-01-31), v2.1 (2025-08), no v3 found, v4 2026-05-04 single-source; ARC-AGI-2 2025-03-24 now from the maker's paper; ARC-AGI-3 confirmed at month 2026-03 (day 2026-03-25 unverified); HLE-Diamond 2026-09 added; AA-LCR v1.0 2025-08-05; FrontierMath Erdős existence. Corrected: AA Intelligence Index v4.0's 2026-02-04 candidate has no source (date 2026-01-06, unverified); pass-1 'confirmed' labels on AA v4.1/v4.1.1/v4.2, Coding Agent Index v2.0 and ARC-AGI-3's day are downgraded because they rest only on search summaries. Still unverified or not found: FrontierMath Open Problems (pilot 2026-01-27 and 50-problem expansion 2026-07-31 are two events, not a dispute, but both are search-only), FrontierMath v3/v4 (none found), AIME exam dates, Public Benefits Bench and PostTrainBench dates, HLE-Rolling's day. Nothing in data/** was edited."
+}

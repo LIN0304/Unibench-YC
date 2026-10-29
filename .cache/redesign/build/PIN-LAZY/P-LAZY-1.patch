@@ -1,0 +1,104 @@
+diff --git a/tests/e2e/cosmic-foundation.spec.ts b/tests/e2e/cosmic-foundation.spec.ts
+index 855f839..606f007 100644
+--- a/tests/e2e/cosmic-foundation.spec.ts
++++ b/tests/e2e/cosmic-foundation.spec.ts
+@@ -73,6 +73,11 @@ for (const view of VIEWS)
+     page,
+   }) => {
+     await open(page, view);
++    // A lazy view's content commits after its chunk: check the view, not
++    // its loading line (SPEC R-20).
++    await page
++      .locator(`main[data-view-ready="${view.split("&")[0]}"]`)
++      .waitFor({ state: "attached" });
+     await expect(page.locator("body")).toHaveCSS(
+       "background-color",
+       "rgb(14, 8, 4)",
+@@ -119,9 +124,14 @@ test("Benchmark graph and Model releases are registered: titles, crumbs and thei
+     );
+     await expect(page.locator(".brand-crumb-current")).toHaveText(title);
+     await expect(page).toHaveTitle(`${title} — UniBench`);
+-    // The stub says what is missing, in words, with one way onward.
++    // Each view's first heading, one line per view (each view's unit
++    // changes its own line).
++    const firstHeading = {
++      lineage: "Arriving in this build",
++      launches: "Arriving in this build",
++    }[view];
+     await expect(
+-      page.getByRole("heading", { level: 2, name: "Arriving in this build" }),
++      page.getByRole("heading", { level: 2, name: firstHeading }),
+     ).toBeVisible();
+   }
+   const rail = page.getByRole("navigation", {
+@@ -160,11 +170,9 @@ test("Benchmark graph and Model releases are registered: titles, crumbs and thei
+   );
+ });
+ 
+-test("the new views' header actions: export events and their destinations", async ({
+-  page,
+-}) => {
+-  await open(page, "lineage");
+-  const heard = page.evaluate(
++/** The detail of the next unibench:export event the page hears. */
++const nextExport = (page: Page) =>
++  page.evaluate(
+     () =>
+       new Promise<string>((resolve) =>
+         window.addEventListener(
+@@ -174,28 +182,42 @@ test("the new views' header actions: export events and their destinations", asyn
+         ),
+       ),
+   );
+-  await page.getByRole("button", { name: "Export families (CSV)" }).click();
++
++test("the Benchmark graph's export action", async ({ page }) => {
++  await open(page, "lineage");
++  const action = page.getByRole("button", { name: "Export families (CSV)" });
++  // The action works once the view listens for it (SPEC §3.1 Work 5).
++  await expect(action).not.toHaveAttribute("aria-disabled", "true");
++  const heard = nextExport(page);
++  await action.click();
+   expect(await heard).toBe("lineage");
+   // Nothing to export yet, and the page says so rather than staying silent.
+   await expect(
+     page.getByRole("status").filter({ hasText: /export/ }),
+   ).toHaveText(/Nothing to export yet/);
++});
++
++test("the Benchmark graph's destination action opens the Benchmark catalog", async ({
++  page,
++}) => {
++  await open(page, "lineage");
+   await page.getByRole("button", { name: "Benchmark catalog" }).first().click();
+   await expect(page).toHaveURL(/view=explore/);
++});
+ 
++test("the Model releases export action", async ({ page }) => {
++  await open(page, "launches");
++  const action = page.getByRole("button", { name: "Export ledger (CSV)" });
++  await expect(action).not.toHaveAttribute("aria-disabled", "true");
++  const heard = nextExport(page);
++  await action.click();
++  expect(await heard).toBe("launches");
++});
++
++test("the Model releases destination action opens Fetch & pricing", async ({
++  page,
++}) => {
+   await open(page, "launches");
+-  const ledger = page.evaluate(
+-    () =>
+-      new Promise<string>((resolve) =>
+-        window.addEventListener(
+-          "unibench:export",
+-          (e) => resolve(String((e as CustomEvent).detail)),
+-          { once: true },
+-        ),
+-      ),
+-  );
+-  await page.getByRole("button", { name: "Export ledger (CSV)" }).click();
+-  expect(await ledger).toBe("launches");
+   // Fetch & pricing opens. Its third tab, API availability, arrives with
+   // U13, which pins liveTab=availability; until then the view keeps its
+   // own default tab.

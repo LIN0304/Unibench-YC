@@ -1,0 +1,1121 @@
+{
+ "topic": "releases-deepseek more-1: the seven items of completeness critic round 1 (V3.2-Exp and V4.1-Flash paper events; first-public-PDF dates for seven paper claims; the web/app vision mode and its withdrawn 'Thinking with Visual Primitives' report; the unannounced Expert/Fast modes of April 2026; the February 2026 1M-context gray test; deepseek-chat before DeepSeek-V2); checked 2026-10-28",
+ "checkedOn": "2026-10-28",
+ "conventionNote": "Paper dates need one convention. The verified file uses arXiv v1 (e.g. V3 2024-12-27) and leaves DeepSeek-V4 (verified claims[41], 0-based) open between arXiv v1 (June 2026) and the release-day PDF (2026-04-24). The rules define the kind as 'paper (first version)'. Claims tagged 'first-public-version' apply under that reading (7 corrections, V4.1-Flash 2026-09-10); the claim tagged 'arXiv-v1' applies under the other (V4.1-Flash 2026-09-17). V3.2-Exp and 'Thinking with Visual Primitives' have no arXiv record, so their PDF date holds either way. Claim indexes in 'supersedes' are 0-based into releases-deepseek.verified.json; the critic numbered from 1.",
+ "claims": [
+  {
+   "subject": "DeepSeek-V3.2-Exp technical report ('DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention')",
+   "provider": "DeepSeek",
+   "family": "DeepSeek V3.2",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-09-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#9",
+   "convention": "both: no arXiv or Hugging Face Papers record exists, so the release-day PDF is the first and only version found",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/zh-cn/news/news250929.md",
+     "quote": "论文也已同步公开：<https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf>",
+     "read": "git",
+     "title": "Copy of the maker post /zh-cn/news/news250929 'DeepSeek-V3.2-Exp 发布，训练推理提效，API 同步降价' (thevibeworks/deepseek-docs mirror, fetched 2026-08-23)",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250929.md",
+     "quote": "🔗 Tech report: <https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf>",
+     "read": "git",
+     "title": "Copy of the maker post /news/news250929 'Introducing DeepSeek-V3.2-Exp' (mirror, fetched 2026-08-02)",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/news/news250929.md",
+     "quote": "🔗 Tech report: <https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf>",
+     "read": "git",
+     "title": "Independent copy of the same post (xu-yuanhao/LLM-Docs, commit 628d6fd of 2025-12-20)",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "quote": "DeepSeek-V3.2-Exp Release 2025/09/29",
+     "read": "git",
+     "title": "UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (maker API docs page, retrieved 2026-09-12T09:22Z): dated news sidebar",
+     "kind": "primary: maker page capture in the UniBench repo"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/commit/f4c7a4c",
+     "quote": "f4c7a4c 2025-09-29T16:38:30+08:00 Add files via upload | A DeepSeek_V3_2.pdf (526709 bytes), A cost.jpg",
+     "read": "git",
+     "title": "Maker repo commit that adds the report (blobless clone of deepseek-ai/DeepSeek-V3.2-Exp)",
+     "kind": "primary: maker GitHub commit"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/f4c7a4c/DeepSeek_V3_2.pdf",
+     "quote": "DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention / DeepSeek-AI (pdfinfo: CreationDate Mon Sep 29 08:19:53 2025 UTC, 7 pages)",
+     "read": "git",
+     "title": "The report PDF at f4c7a4c, title page read with pdftotext",
+     "kind": "primary: the report itself"
+    }
+   ],
+   "note": "Paper event for the existing V3.2-Exp row (ledger:deepseek:deepseek-v3.2-exp), which has only the announcement; verified claims[28-30] (0-based; the critic's #29-31) hold the announcement, API and open-weights events. The zh post says the paper was made public together with the release ('同步公开'). The PDF was uploaded at 2025-09-29 08:38 UTC and replaced 12 minutes later (840f3c9, 16:50:01 +08:00, 526189 bytes, 6 pages, same title; PDF CreationDate 08:49:11 UTC). The repo README never links the PDF; the posts do. hf_fs searches of hf://papers for the exact title and for 'DeepSeek-V3.2-Exp sparse attention' return no record for this report (only 2512.02556, the later DeepSeek-V3.2 paper), so the same date holds under either paper-date convention."
+  },
+  {
+   "subject": "DeepSeek-V4.1-Flash technical report (DeepSeek_V41_Tech_Report.pdf), first public version",
+   "provider": "DeepSeek",
+   "family": "DeepSeek V4.1",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2026-09-10",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#15",
+   "convention": "first-public-version (the maker's release-day PDF)",
+   "sources": [
+    {
+     "url": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/",
+     "quote": "<meta property=\"article:published_time\" content=\"2026-09-10\"/> … September 10, 2026 … href=\"https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf\" … Read Paper",
+     "read": "git",
+     "title": "UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-1-flash-release.html of the maker's news page (retrieved 2026-09-12T09:21:41Z)",
+     "kind": "primary: maker page capture in the UniBench repo"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news260910.md",
+     "quote": "🔹 Paper: <https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf>",
+     "read": "git",
+     "title": "Copy of the maker post /news/news260910 (thevibeworks mirror, fetched 2026-09-18), line 82",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/zh-cn/news/news260910.md",
+     "quote": "论文链接： … <https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf>",
+     "read": "git",
+     "title": "Copy of the maker post /zh-cn/news/news260910 'DeepSeek V4.1 Flash：更强、更快、更普惠' (mirror, fetched 2026-09-18), lines 62-64",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+     "quote": "<a href=\"https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf\"><b>Technical Report</b> … \"lastModified\":\"2026-09-10T08:18:10.000Z\"",
+     "read": "git",
+     "title": "UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-1-flash-card.html (the model page as served 2026-09-12T09:21:41Z)",
+     "kind": "primary: model repo card capture in the UniBench repo"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/tree/main",
+     "quote": "{\"type\": \"file\", \"path\": \"DeepSeek_V41_Tech_Report.pdf\", \"size\": 1809802, \"lfs\": true}",
+     "read": "connector",
+     "title": "hf_fs ls hf://models/deepseek-ai/DeepSeek-V4.1-Flash (2026-10-28)",
+     "kind": "primary: model repo listing"
+    }
+   ],
+   "note": "The model card served on 2026-09-12 already linked the report, and the repo had no commit after 2026-09-10T08:18:10Z at that time, so the card link was in place on the release day; the maker page dated 2026-09-10 has a 'Read Paper' button and a 'DeepSeek-V4.1-Flash Technical Report' link to the same file. The repo has since been updated (hub_repo_details: 'Updated: 16 Oct, 2026'), so the PDF's own commit day was not read (HF commit history is not readable here). The ledger entry is deepseek-v4-1-flash; the open-weights row is releases-deepseek-moonshot#16. Under the arXiv-v1 convention use the next claim instead."
+  },
+  {
+   "subject": "DeepSeek-V4.1-Flash technical report, arXiv record 2609.19969 ('DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression')",
+   "provider": "DeepSeek",
+   "family": "DeepSeek V4.1",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2026-09-17",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#15",
+   "convention": "arXiv-v1 (alternative to the previous claim; apply only one of the two, with the convention chosen for DeepSeek-V4, verified claims[41])",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2609.19969",
+     "quote": "\"publishedAt\": \"2026-09-17T00:00:00.000Z\", \"submittedOnDailyAt\": \"2026-09-18T00:00:00.000Z\", \"title\": \"DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression\"",
+     "read": "connector",
+     "title": "hf_fs cat hf://papers/2609.19969/metadata.json (organization deepseek-ai)",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    },
+    {
+     "url": "https://arxiv.org/abs/2609.19969",
+     "quote": "Computer Science > Computation and Language arXiv:2609.19969 (cs) [Submitted on 17 Sep 2026]",
+     "read": "search-summary",
+     "title": "WebSearch summary of the arXiv listing (the engine says it saw a third-party mirror); arxiv.org not opened (blocked)",
+     "kind": "search-summary only"
+    }
+   ],
+   "note": "HF gives a bare date (midnight), like the DeepSeek-V4 record whose bare 2026-04-26 conflicts with its June arXiv id; here the id (2609 = September 2026) agrees, and the search summary of the listing gives the same day, but the arXiv abs page itself was not read, so single-source. hf_fs paper.md for 2609.19969 is a metadata fallback with no arXiv HTML header."
+  },
+  {
+   "subject": "DeepSeek-V3 technical report ('DeepSeek-V3 Technical Report'), first public version",
+   "provider": "DeepSeek",
+   "family": "DeepSeek V3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-12-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-deepseek-moonshot#3",
+   "supersedes": "releases-deepseek.verified.json claims[10] (0-based; the critic's #11): paper 2024-12-27 = arXiv 2412.19437 v1",
+   "convention": "first-public-version: apply only if 'paper (first version)' means the first public version; under the arXiv-v1 convention the superseded claim stands",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news1226.md",
+     "quote": "- Paper 👉 <https://github.com/deepseek-ai/DeepSeek-V3/blob/main/DeepSeek_V3.pdf>",
+     "read": "git",
+     "title": "Copy of the maker post /news/news1226 '🚀 Introducing DeepSeek-V3' (thevibeworks mirror)",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/news/news1226.md",
+     "quote": "* Paper 👉 <https://github.com/deepseek-ai/DeepSeek-V3/blob/main/DeepSeek_V3.pdf>",
+     "read": "git",
+     "title": "Independent copy of the same post (LLM-Docs 628d6fd)",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/zh-cn/news/news1226.md",
+     "quote": "**论文链接：**<https://github.com/deepseek-ai/DeepSeek-V3/blob/main/DeepSeek_V3.pdf>",
+     "read": "git",
+     "title": "Copy of the zh-cn post /zh-cn/news/news1226 (mirror)",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "quote": "Introducing DeepSeek-V3 2024/12/26",
+     "read": "git",
+     "title": "UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (maker API docs page, retrieved 2026-09-12T09:22Z): dated news sidebar",
+     "kind": "primary: maker page capture in the UniBench repo"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V3/commit/4c2fdb8",
+     "quote": "4c2fdb8 2024-12-26T19:01:57+08:00 Release DeepSeek-V3 | A DeepSeek_V3.pdf; README: <a href=\"DeepSeek_V3.pdf\"><b>Paper Link</b>👁️</a>",
+     "read": "git",
+     "title": "Maker repo release commit (the repo's root commit 4b58dc6 is 2024-12-26T17:52:41+08:00)",
+     "kind": "primary: maker GitHub commit"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V3/blob/4c2fdb8/DeepSeek_V3.pdf",
+     "quote": "DeepSeek-V3 Technical Report / DeepSeek-AI (pdfinfo: CreationDate Thu Dec 26 09:17:33 2024 UTC, 53 pages)",
+     "read": "git",
+     "title": "The report PDF at 4c2fdb8, title page read with pdftotext",
+     "kind": "primary: the report itself"
+    },
+    {
+     "url": "https://huggingface.co/papers/2412.19437",
+     "quote": "\"published_at\":\"2024-12-27T04:03:16.000Z\"",
+     "read": "connector",
+     "title": "arXiv v1 time of the same report (hf_fs search result), for comparison",
+     "kind": "paper record (arXiv v1, the value being replaced)"
+    }
+   ],
+   "note": "The PDF and the README link to it arrived in one commit, 2024-12-26 11:01 UTC, the day of the maker's release post; arXiv v1 followed about 17 hours later (2024-12-27 04:03 UTC)."
+  },
+  {
+   "subject": "DeepSeek-R1 technical report ('DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning'), first public version",
+   "provider": "DeepSeek",
+   "family": "DeepSeek R1",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-01-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-deepseek-moonshot#4",
+   "supersedes": "releases-deepseek.verified.json claims[14] (0-based; the critic's #15): paper 2025-01-22 = arXiv 2501.12948 v1",
+   "convention": "first-public-version: apply only if 'paper (first version)' means the first public version; under the arXiv-v1 convention the superseded claim stands",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250120.md",
+     "quote": "- 📄 More details: <https://github.com/deepseek-ai/DeepSeek-R1/blob/main/DeepSeek_R1.pdf>",
+     "read": "git",
+     "title": "Copy of the maker post /news/news250120 'DeepSeek-R1 Release' (thevibeworks mirror, fetched 2026-08-02)",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/news/news250120.md",
+     "quote": "* 📄 More details: <https://github.com/deepseek-ai/DeepSeek-R1/blob/main/DeepSeek_R1.pdf>",
+     "read": "git",
+     "title": "Independent copy of the same post (LLM-Docs 628d6fd)",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/zh-cn/news/news250120.md",
+     "quote": "论文链接： … <https://github.com/deepseek-ai/DeepSeek-R1/blob/main/DeepSeek_R1.pdf>",
+     "read": "git",
+     "title": "Copy of the zh-cn post (mirror), lines 24-25",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "quote": "DeepSeek-R1 Release 2025/01/20",
+     "read": "git",
+     "title": "UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (maker API docs page, retrieved 2026-09-12T09:22Z): dated news sidebar",
+     "kind": "primary: maker page capture in the UniBench repo"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-R1/commit/23807ce",
+     "quote": "23807ce 2025-01-20T20:19:44+08:00 Release DeepSeek-R1 | A DeepSeek_R1.pdf; README: <a href=\"https://github.com/deepseek-ai/DeepSeek-R1/blob/main/DeepSeek_R1.pdf\"><b>Paper Link</b>👁️</a>",
+     "read": "git",
+     "title": "Maker repo release commit (an outside SGLang commit f6948c2 follows at 20:30:16 +08:00 the same evening)",
+     "kind": "primary: maker GitHub commit"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-R1/blob/23807ce/DeepSeek_R1.pdf",
+     "quote": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning / DeepSeek-AI (pdfinfo: CreationDate Mon Jan 20 11:47:30 2025 UTC, 22 pages)",
+     "read": "git",
+     "title": "The report PDF at 23807ce, title page read with pdftotext",
+     "kind": "primary: the report itself"
+    },
+    {
+     "url": "https://huggingface.co/papers/2501.12948",
+     "quote": "\"published_at\":\"2025-01-22T15:19:35.000Z\"",
+     "read": "connector",
+     "title": "hf_fs stat hf://papers/2501.12948, for comparison",
+     "kind": "paper record (arXiv v1, the value being replaced)"
+    }
+   ],
+   "note": "PDF and README link in the release commit of 2025-01-20 12:19 UTC, the day of the maker's post; arXiv v1 two days later."
+  },
+  {
+   "subject": "DeepSeek-V3.2 technical report ('DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models'), first public version",
+   "provider": "DeepSeek",
+   "family": "DeepSeek V3.2",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-12-01",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-deepseek-moonshot#10",
+   "supersedes": "releases-deepseek.verified.json claims[34] (0-based; the critic's #35): paper 2025-12-02 = arXiv 2512.02556 v1",
+   "convention": "first-public-version: apply only if 'paper (first version)' means the first public version; under the arXiv-v1 convention the superseded claim stands",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news251201.md",
+     "quote": "- 📄 Tech report: <https://huggingface.co/deepseek-ai/DeepSeek-V3.2/resolve/main/assets/paper.pdf>",
+     "read": "git",
+     "title": "Copy of the maker post /news/news251201 'DeepSeek-V3.2 Release' (thevibeworks mirror, fetched 2026-08-23)",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/news/news251201.md",
+     "quote": "* 📄 Tech report: <https://huggingface.co/deepseek-ai/DeepSeek-V3.2/resolve/main/assets/paper.pdf>",
+     "read": "git",
+     "title": "Independent copy of the same post (LLM-Docs 628d6fd)",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/zh-cn/news/news251201.md",
+     "quote": "新模型技术报告已同步发布：<https://modelscope.cn/models/deepseek-ai/DeepSeek-V3.2/resolve/master/assets/paper.pdf>",
+     "read": "git",
+     "title": "Copy of the zh-cn post (mirror)",
+     "kind": "copy of maker post (git)"
+    },
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "quote": "DeepSeek-V3.2 Release 2025/12/01",
+     "read": "git",
+     "title": "UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (maker API docs page, retrieved 2026-09-12T09:22Z): dated news sidebar",
+     "kind": "primary: maker page capture in the UniBench repo"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/tree/main/assets",
+     "quote": "{\"type\": \"file\", \"path\": \"assets/paper.pdf\", \"size\": 907086, \"lfs\": true}",
+     "read": "connector",
+     "title": "hf_fs ls hf://models/deepseek-ai/DeepSeek-V3.2/assets (2026-10-28)",
+     "kind": "primary: model repo listing"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2",
+     "quote": "**Updated:** 1 Dec, 2025",
+     "read": "connector",
+     "title": "hub_repo_details deepseek-ai/DeepSeek-V3.2 (repo created 1 Dec 2025 per verified claims[33]); no change after the release day, so assets/paper.pdf has been there since 2025-12-01",
+     "kind": "primary: model repo metadata"
+    },
+    {
+     "url": "https://huggingface.co/papers/2512.02556",
+     "quote": "\"published_at\":\"2025-12-02T09:25:14.000Z\"",
+     "read": "connector",
+     "title": "hf_fs search result for the paper, for comparison",
+     "kind": "paper record (arXiv v1, the value being replaced)"
+    }
+   ],
+   "note": "The zh post says the report was released together with the model ('同步发布'). The PDF title page was not read (Hugging Face and ModelScope downloads are not reachable here); the posts call it the tech report and arXiv 2512.02556 carries the title above."
+  },
+  {
+   "subject": "DeepSeek-V2 technical report ('DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model'), first public version",
+   "provider": "DeepSeek",
+   "family": "DeepSeek V2",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-05-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "supersedes": "releases-deepseek.verified.json claims[75] (0-based; the critic's #76): paper 2024-05-07 = arXiv 2405.04434 v1",
+   "convention": "first-public-version: apply only if 'paper (first version)' means the first public version; under the arXiv-v1 convention the superseded claim stands",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V2/blob/18bc52e/README.md",
+     "quote": "- 2024.05.06: We released the DeepSeek-V2.",
+     "read": "git",
+     "title": "Maker README news line (commit 18bc52e, 2024-05-17T11:19:04+08:00)",
+     "kind": "primary: maker GitHub README"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V2/commit/da42dcd",
+     "quote": "da42dcd committed 2024-05-06T21:24:35+08:00 'chore: rebase commits' | A deepseek-v2-tech-report.pdf; README: <a href=\"deepseek-v2-tech-report.pdf\"><b>Paper Link</b>👁️</a>",
+     "read": "git",
+     "title": "Maker repo root commit (authored 2024-04-22, committed on release day; four more maker commits follow that evening)",
+     "kind": "primary: maker GitHub commit"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V2/blob/da42dcd/deepseek-v2-tech-report.pdf",
+     "quote": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model / DeepSeek-AI (pdfinfo: CreationDate Mon May 6 13:07:51 2024 UTC, 50 pages)",
+     "read": "git",
+     "title": "The report PDF at da42dcd, title page read with pdftotext",
+     "kind": "primary: the report itself"
+    },
+    {
+     "url": "https://huggingface.co/papers/2405.04434",
+     "quote": "\"published_at\":\"2024-05-07T15:56:43.000Z\"",
+     "read": "connector",
+     "title": "hf_fs search result for the paper, for comparison",
+     "kind": "paper record (arXiv v1, the value being replaced)"
+    }
+   ],
+   "note": "No DeepSeek API-docs news post exists for V2 (the news list starts 2024-07-25); the dated maker statement is the README line, and the release commit carries both the PDF and the 'Paper Link'. There is no V2 row in data/history/releases.json (the paper claim is itself a verified addition)."
+  },
+  {
+   "subject": "Janus-Pro technical report ('Janus-Pro: Unified Multimodal Understanding and Generation with Data and Model Scaling'), first public version",
+   "provider": "DeepSeek",
+   "family": "Janus",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-01-27",
+   "precision": "day (UTC and the maker's stated release day; the PDF commit is 2025-01-28 00:43 in Beijing time)",
+   "status": "confirmed",
+   "action": "correct",
+   "supersedes": "releases-deepseek.verified.json claims[98] (0-based; the critic's #99): paper 2025-01-29 = arXiv 2501.17811 v1",
+   "convention": "first-public-version: apply only if 'paper (first version)' means the first public version; under the arXiv-v1 convention the superseded claim stands",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/Janus/blob/95bde08/README.md",
+     "quote": "**2025.01.27**: Janus-Pro is released, an advanced version of Janus, improving both multimodal understanding and visual generation significantly. See [paper](./janus_pro_tech_report.pdf)",
+     "read": "git",
+     "title": "Maker README news line (commit 95bde08 'add Janus-Pro', 2025-01-27T23:46:51+08:00)",
+     "kind": "primary: maker GitHub README"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/Janus/commit/a42ad6d",
+     "quote": "a42ad6d 2025-01-28T00:43:10+08:00 charlescxk 'add Janus-Pro technical report' | A janus_pro_tech_report.pdf",
+     "read": "git",
+     "title": "Maker repo commit that adds the PDF (2025-01-27T16:43:10Z)",
+     "kind": "primary: maker GitHub commit"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/Janus/blob/a42ad6d/janus_pro_tech_report.pdf",
+     "quote": "Janus-Pro: Unified Multimodal Understanding and Generation with Data and Model Scaling / Xiaokang Chen, Zhiyu Wu, Xingchao Liu, … (pdfinfo: CreationDate Mon Jan 27 16:40:30 2025 UTC, 13 pages)",
+     "read": "git",
+     "title": "The report PDF at a42ad6d, title page read with pdftotext",
+     "kind": "primary: the report itself"
+    },
+    {
+     "url": "https://huggingface.co/papers/2501.17811",
+     "quote": "\"published_at\":\"2025-01-29T18:00:19.000Z\"",
+     "read": "connector",
+     "title": "hf_fs stat hf://papers/2501.17811, for comparison",
+     "kind": "paper record (arXiv v1, the value being replaced)"
+    }
+   ],
+   "note": "The README linked the paper from 15:46 UTC and the PDF landed 57 minutes later. The Janus repo was already public (it dates from 2024), so the PDF was public from its push, which is at or after the commit time; the push time is not readable (GitHub API refused here). If the dataset dates DeepSeek events in Beijing time, use 2025-01-28; either way it precedes arXiv v1 (2025-01-29)."
+  },
+  {
+   "subject": "DeepSeek-OCR paper ('DeepSeek-OCR: Contexts Optical Compression'), first public version",
+   "provider": "DeepSeek",
+   "family": "DeepSeek-OCR",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-10-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "supersedes": "releases-deepseek.verified.json claims[103] (0-based; the critic's #104): paper 2025-10-21 = arXiv 2510.18234 v1",
+   "convention": "first-public-version: apply only if 'paper (first version)' means the first public version; under the arXiv-v1 convention the superseded claim stands",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-OCR/blob/8cf003d/README.md",
+     "quote": "- [2025/10/20]🚀🚀🚀 We release DeepSeek-OCR, a model to investigate the role of vision encoders from an LLM-centric viewpoint.",
+     "read": "git",
+     "title": "Maker README news line (commit 8cf003d, 2025-10-21T08:07:00+08:00)",
+     "kind": "primary: maker GitHub README"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-OCR/commit/093b215",
+     "quote": "093b215 2025-10-20T10:48:36+08:00 Initial commit | A DeepSeek_OCR_paper.pdf; README: <a href=\"https://github.com/deepseek-ai/DeepSeek-OCR/blob/main/DeepSeek_OCR_paper.pdf\"><b>📄 Paper Link</b></a>",
+     "read": "git",
+     "title": "Maker repo root commit",
+     "kind": "primary: maker GitHub commit"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-OCR/blob/093b215/DeepSeek_OCR_paper.pdf",
+     "quote": "DeepSeek-OCR: Contexts Optical Compression / Haoran Wei, Yaofeng Sun, Yukun Li / DeepSeek-AI (pdfinfo: CreationDate Fri Oct 17 08:28:51 2025 UTC, 22 pages)",
+     "read": "git",
+     "title": "The paper PDF at 093b215, title page read with pdftotext",
+     "kind": "primary: the paper itself"
+    },
+    {
+     "url": "https://huggingface.co/papers/2510.18234",
+     "quote": "\"published_at\":\"2025-10-21T02:41:44.000Z\"",
+     "read": "connector",
+     "title": "hf_fs search result for the paper, for comparison",
+     "kind": "paper record (arXiv v1, the value being replaced)"
+    }
+   ],
+   "note": "The repo's first commit (2025-10-20 02:48 UTC) carries the PDF and the 'Paper Link'; the maker dates the release 2025/10/20."
+  },
+  {
+   "subject": "DeepSeek-OCR 2 paper ('DeepSeek-OCR 2: Visual Causal Flow'), first public version",
+   "provider": "DeepSeek",
+   "family": "DeepSeek-OCR",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2026-01-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "supersedes": "releases-deepseek.verified.json claims[107] (0-based; the critic's #108): paper 2026-01-28 = arXiv 2601.20552 v1",
+   "convention": "first-public-version: apply only if 'paper (first version)' means the first public version; under the arXiv-v1 convention the superseded claim stands",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-OCR/blob/09eaf52/README.md",
+     "quote": "- [2026/01/27]🚀🚀🚀🚀🚀🚀 We present [DeepSeek-OCR2](https://github.com/deepseek-ai/DeepSeek-OCR-2)",
+     "read": "git",
+     "title": "Maker README news line in the DeepSeek-OCR repo (commit 09eaf52, 2026-01-27T11:45:14+08:00)",
+     "kind": "primary: maker GitHub README"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-OCR-2/commit/b5db44d",
+     "quote": "b5db44d 2026-01-27T10:54:50+08:00 Initial commit | A DeepSeek_OCR2_paper.pdf; README: <a href=\"https://github.com/deepseek-ai/DeepSeek-OCR-2/blob/main/DeepSeek_OCR2_paper.pdf\"><b>📄 Paper Link</b></a>",
+     "read": "git",
+     "title": "Maker repo root commit",
+     "kind": "primary: maker GitHub commit"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-OCR-2/blob/b5db44d/DeepSeek_OCR2_paper.pdf",
+     "quote": "DeepSeek-OCR 2: Visual Causal Flow / Haoran Wei, Yaofeng Sun, Yukun Li / DeepSeek-AI (pdfinfo: CreationDate Tue Jan 27 02:08:57 2026 UTC, 15 pages)",
+     "read": "git",
+     "title": "The paper PDF at b5db44d, title page read with pdftotext",
+     "kind": "primary: the paper itself"
+    },
+    {
+     "url": "https://huggingface.co/papers/2601.20552",
+     "quote": "\"published_at\":\"2026-01-28T12:46:07.000Z\"",
+     "read": "connector",
+     "title": "hf_fs search result for the paper, for comparison",
+     "kind": "paper record (arXiv v1, the value being replaced)"
+    }
+   ],
+   "note": "The repo's first commit (2026-01-27 02:54 UTC) carries the PDF and the 'Paper Link'; the maker's DeepSeek-OCR README announces it the same morning."
+  },
+  {
+   "subject": "'Thinking with Visual Primitives' technical report (DeepSeek-AI; model built on DeepSeek-V4-Flash; maker repo since withdrawn)",
+   "provider": "DeepSeek",
+   "family": "Thinking with Visual Primitives (DeepSeek-AI research)",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2026-04-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "convention": "both: no arXiv or Hugging Face Papers record found; the maker's repo PDF is the only version found",
+   "sources": [
+    {
+     "url": "https://github.com/ailuntx/Thinking-with-Visual-Primitives/commit/215adff9cc",
+     "quote": "215adff 2026-04-30T18:07:43+08:00 charlesCXK 'first commit' | A README.md, Thinking_with_Visual_Primitives.pdf (4739600 bytes), LICENSE-CODE, LICENSE-MODEL, images/teaser.png",
+     "read": "git",
+     "title": "Original maker commit preserved in a community copy (ailuntx/Thinking-with-Visual-Primitives, blobless clone); charlesCXK is the handle that committed Janus-Pro in deepseek-ai/Janus (95bde08, a42ad6d)",
+     "kind": "copy of the maker's repo (git; original commit object)"
+    },
+    {
+     "url": "https://github.com/ailuntx/Thinking-with-Visual-Primitives/blob/215adff9cc/README.md",
+     "quote": "**2026.04.30**: We have released the [technical report](./Thinking_with_Visual_Primitives.pdf) detailing our approach. … The model weights will be integrated into our foundation model and released in the future.",
+     "read": "git",
+     "title": "Maker README at the original commit",
+     "kind": "copy of the maker's repo (git)"
+    },
+    {
+     "url": "https://github.com/mitkox/Thinking-with-Visual-Primitives/commit/aaeec2fa87",
+     "quote": "aaeec2f 2026-04-30T19:17:33+02:00 Initial commit | README.md blob 73e429d0c8 and Thinking_with_Visual_Primitives.pdf blob 2d795986f1, both identical to 215adff",
+     "read": "git",
+     "title": "Second, independent copy made the same day (17:17 UTC)",
+     "kind": "independent copy (git)"
+    },
+    {
+     "url": "https://huggingface.co/datasets/NodeLinker/deepseek-ai-Thinking-with-Visual-Primitives-deleted-repo",
+     "quote": "**2026.04.30**: We have released the [technical report](./Thinking_with_Visual_Primitives.pdf) detailing our approach. … **Created:** 30 Apr, 2026",
+     "read": "connector",
+     "title": "Third copy (HF dataset; README via hf_fs cat; creation date via hub_repo_search; its PDF is also 4739600 bytes)",
+     "kind": "independent copy (connector)"
+    },
+    {
+     "url": "https://github.com/ailuntx/Thinking-with-Visual-Primitives/blob/215adff9cc/Thinking_with_Visual_Primitives.pdf",
+     "quote": "Thinking with Visual Primitives / Ruijie Lu1,2,∗ , Yiyang Ma1,∗ , Xiaokang Chen1,∗, ‡ , … 1 DeepSeek-AI … (pdfinfo: CreationDate Thu Apr 30 09:14:57 2026 UTC, 25 pages)",
+     "read": "git",
+     "title": "The report PDF at 215adff, title page read with pdftotext",
+     "kind": "the report itself (from a copy)"
+    }
+   ],
+   "note": "The maker withdrew it within about a day (next claim), so it is a withdrawn paper. Three copies agree byte for byte (the two GitHub copies share blob ids; the HF copy has the same PDF size), and the two copies made on 2026-04-30 itself corroborate the day. The report does not mention the web/app vision mode; media connect the two. hf_fs search of hf://papers for the title finds no record. A NeurIPS 2026 poster with the same title appears in search results (neurips.cc/virtual/2026/poster/154630; not opened; not checked to be the same paper)."
+  },
+  {
+   "subject": "'Thinking with Visual Primitives' repository withdrawn by the maker (deepseek-ai/ and charlesCXK/Thinking-with-Visual-Primitives)",
+   "provider": "DeepSeek",
+   "family": "Thinking with Visual Primitives (DeepSeek-AI research)",
+   "apiIds": [],
+   "field": "paperAvailability",
+   "kind": "other (withdrawal)",
+   "value": "2026-05-01",
+   "precision": "day (upper bound: unavailable by 2026-05-01 15:04 +08:00; repo first committed 2026-04-30 18:07 +08:00)",
+   "status": "single-source",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/ailuntx/Thinking-with-Visual-Primitives/commit/7333db7",
+     "quote": "This repository was originally obtained from a source repository previously associated with `charlesCXK`, which is currently unavailable.",
+     "read": "git",
+     "title": "Copier's notice, commit 7333db7 (2026-05-01T15:04:41+08:00)",
+     "kind": "secondary: third-party notice (git)"
+    },
+    {
+     "url": "https://github.com/ailuntx/Thinking-with-Visual-Primitives/commit/85aa685",
+     "quote": "**2026.05.22**: As of May 22, 2026, the original source repository and the previously referenced DeepSeek organization repository for `Thinking-with-Visual-Primitives` are unavailable.",
+     "read": "git",
+     "title": "Copier's notice, commit 85aa685 (2026-05-22T21:23:27+08:00)",
+     "kind": "secondary: third-party notice (git)"
+    },
+    {
+     "url": "https://github.com/ailuntx/Thinking-with-Visual-Primitives/commit/aa38285",
+     "quote": "**2026.06.17**: As of June 17, 2026, both `charlesCXK/Thinking-with-Visual-Primitives` and `deepseek-ai/Thinking-with-Visual-Primitives` still return 404.",
+     "read": "git",
+     "title": "Copier's notice, commit aa38285 (2026-06-17T16:22:42+08:00)",
+     "kind": "secondary: third-party notice (git)"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/Thinking-with-Visual-Primitives",
+     "quote": "git ls-remote on 2026-10-28: 'fatal: could not read Username for https://github.com' for deepseek-ai/… and charlesCXK/…, while the live control repo deepseek-ai/DeepSeek-OCR-2 lists its refs in 2 s",
+     "read": "git",
+     "title": "This run's own reachability check (GitHub answers an auth prompt for a missing or private repo)",
+     "kind": "own check (git)"
+    }
+   ],
+   "note": "No maker statement about the removal and no re-release were found. Informational: the paper exists only in third-party copies."
+  },
+  {
+   "subject": "DeepSeek web/app vision mode (识图模式), unnamed model: gray test",
+   "provider": "DeepSeek",
+   "family": "DeepSeek vision mode (web/app)",
+   "apiIds": [],
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-04-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/joyce677/TrendRadar/blob/ee64debf2e/output/2026%E5%B9%B404%E6%9C%8829%E6%97%A5/txt/19%E6%97%B644%E5%88%86.txt",
+     "quote": "baidu | 百度热搜 … 19. DeepSeek上线识图模式",
+     "read": "git",
+     "title": "joyce677/TrendRadar: hot-list archive written by a GitHub Actions bot; file name = capture time in Beijing time (CST, UTC+8), confirmed by the commit that adds it; capture 2026-04-29 19:44",
+     "kind": "secondary: dated capture of a hot list (git)"
+    },
+    {
+     "url": "https://github.com/joyce677/TrendRadar/blob/71841be6ed/output/2026%E5%B9%B404%E6%9C%8829%E6%97%A5/txt/22%E6%97%B618%E5%88%86.txt",
+     "quote": "wallstreetcn-quick | 华尔街见闻-快讯 … 10. DeepSeek正内测识图功能 [URL:https://wallstreetcn.com/livenews/3096728]",
+     "read": "git",
+     "title": "joyce677/TrendRadar: hot-list archive written by a GitHub Actions bot; file name = capture time in Beijing time (CST, UTC+8), confirmed by the commit that adds it; capture 2026-04-29 22:18",
+     "kind": "secondary: dated capture of a news flash (git)"
+    },
+    {
+     "url": "https://github.com/joyce677/TrendRadar/blob/506696fac1/output/2026%E5%B9%B404%E6%9C%8830%E6%97%A5/txt/00%E6%97%B647%E5%88%86.txt",
+     "quote": "zhihu | 知乎 … 13. 如何评价 DeepSeek 刚刚上线的多模态「识图模式」？",
+     "read": "git",
+     "title": "joyce677/TrendRadar: hot-list archive written by a GitHub Actions bot; file name = capture time in Beijing time (CST, UTC+8), confirmed by the commit that adds it; capture 2026-04-30 00:47",
+     "kind": "secondary: dated capture of a hot list (git)"
+    },
+    {
+     "url": "https://www.ithome.com/0/945/092.htm",
+     "quote": "IT之家 4 月 29 日消息,据IT之家小伙伴反馈,DeepSeek 正在灰度测试“识图模式”,该模式和“快速模式”“专家模式”并列,并非简单的 OCR 文字,而是终于具备了多模态识别能力。",
+     "read": "search-summary",
+     "title": "WebSearch result title (www.ithome.com is unreachable here)",
+     "kind": "search-summary only"
+    },
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "quote": "DeepSeek-V4-Pro GA Release 2026/08/13 DeepSeek-V4 Preview Release 2026/04/24 DeepSeek-V3.2 Release 2025/12/01",
+     "read": "git",
+     "title": "UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (maker API docs page, retrieved 2026-09-12T09:22Z): dated news sidebar (shows no maker post for the vision mode)",
+     "kind": "primary: maker page capture in the UniBench repo"
+    }
+   ],
+   "note": "Captures from 2026-04-28 00:47 to 2026-04-29 17:17 (Beijing) have no vision-mode item; it first appears at 19:44. The UI said '图片理解功能内测中' (search summary). A search summary also cites an encyclopedia page dating the start to 04-28/29 and a DeepSeek researcher's 'Now, we see you' post of 04-29 (x.com blocked, not read). No company post. Unnamed model with no API id and no weights: suggested as a timeline note, not a model row."
+  },
+  {
+   "subject": "DeepSeek web/app vision mode (识图模式), unnamed model: official launch on the web (app still labelled beta)",
+   "provider": "DeepSeek",
+   "family": "DeepSeek vision mode (web/app)",
+   "apiIds": [],
+   "field": "date",
+   "kind": "ga",
+   "value": "2026-06-18",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/Supwils/swil-news/blob/191be28195/NEWS/ai-tech/zh/2026-06-20_AI%E4%B8%8E%E7%A7%91%E6%8A%80%E6%96%B0%E9%97%BB%E6%97%A5%E6%8A%A5.md",
+     "quote": "据 观察者网/网易 2026 年 6 月 20 日报道，DeepSeek 于 6 月 18 日在网页版与 APP 端正式上线前期灰度测试的识图功能，首次补齐多模态能力。",
+     "read": "git",
+     "title": "Supwils/swil-news AI digest of 2026-06-20 (commit 191be28, 2026-06-20T09:21:09-07:00), citing 163.com/dy/article/KVS0AEUQ051481US.html",
+     "kind": "secondary: dated news digest (git)"
+    },
+    {
+     "url": "https://github.com/joyce677/TrendRadar/blob/4041396d1d/output/2026%E5%B9%B406%E6%9C%8819%E6%97%A5/txt/07%E6%97%B651%E5%88%86.txt",
+     "quote": "thepaper | 澎湃新闻 … 16. 融资消息曝光后DeepSeek上线识图模式，但认不出梁文锋 [URL:https://www.thepaper.cn/newsDetail_forward_33408923]",
+     "read": "git",
+     "title": "joyce677/TrendRadar: hot-list archive written by a GitHub Actions bot; file name = capture time in Beijing time (CST, UTC+8), confirmed by the commit that adds it; capture 2026-06-19 07:51 (not in the 2026-06-18 captures up to 22:15)",
+     "kind": "secondary: dated capture of a hot list (git)"
+    },
+    {
+     "url": "https://www.ithome.com/0/966/066.htm",
+     "quote": "DeepSeek 多模态研究员 Xiaokang Chen 当天表示,DeepSeek 的识图模式已在网页和 App 端正式上线 … IT之家测试发现,App 端识图模式依然提示“图片理解功能内测中”,网页端没有这项提示。",
+     "read": "search-summary",
+     "title": "WebSearch summary (page unreachable here)",
+     "kind": "search-summary only"
+    },
+    {
+     "url": "https://www.thepaper.cn/newsDetail_forward_33408923",
+     "quote": "DeepSeek正式上线网页版的识图模式,APP则在内测阶段",
+     "read": "search-summary",
+     "title": "WebSearch summary",
+     "kind": "search-summary only"
+    },
+    {
+     "url": "https://fund.eastmoney.com/a/202606183776261583.html",
+     "quote": "URL carries the date 20260618 (title and text not read)",
+     "read": "search-summary",
+     "title": "WebSearch result",
+     "kind": "search-summary only"
+    }
+   ],
+   "note": "Only one read source states the day (the digest, citing 观察者网/网易); search summaries of IT之家 and 第一财经 agree, and the 澎湃 headline captured on 06-19 morning fits. Sources differ on the app: GA on web and app (researcher, digest) vs web GA with the app in beta (澎湃, IT之家's test). The statement came from a DeepSeek researcher's post (x.com, not read), not a company post; the maker's API-docs news list has nothing between 2026-04-24 and 2026-08-13."
+  },
+  {
+   "subject": "Model behind the DeepSeek web/app vision mode (识图模式)",
+   "provider": "DeepSeek",
+   "family": "DeepSeek vision mode (web/app)",
+   "apiIds": [],
+   "field": "identity",
+   "kind": "identity",
+   "value": "none found (the maker never named it)",
+   "precision": "none",
+   "status": "not-found",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/ailuntx/Thinking-with-Visual-Primitives/blob/215adff9cc/Thinking_with_Visual_Primitives.pdf",
+     "quote": "Figure 2 | Model architecture and training pipeline. Developed upon the DeepSeek-V4-Flash [3],",
+     "read": "git",
+     "title": "Report text (pdftotext)",
+     "kind": "the report itself (from a copy)"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+     "quote": "We are excited to introduce **DeepSeek-V4-Flash-Vision-Exp**, our first experimental multimodal model in the DeepSeek-V4 family.",
+     "read": "connector",
+     "title": "Model card (hf_fs cat README.md); API model of 2026-08-21",
+     "kind": "primary: model repo card"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/zh-cn/news/news260910.md",
+     "quote": "这是我们全新模型结构系列中的最小尺寸的模型，具备原生多模态视觉理解能力。",
+     "read": "git",
+     "title": "Copy of the zh-cn V4.1 Flash post (2026-09-10)",
+     "kind": "copy of maker post (git)"
+    }
+   ],
+   "note": "The report's model is built on DeepSeek-V4-Flash and its weights 'will be integrated into our foundation model'; the maker later calls V4-Flash-Vision-Exp (API, 2026-08-21) its first experimental multimodal V4 model and V4.1 Flash (2026-09-10) natively multimodal, but never says which model served the app's vision mode from 2026-04-29. Distinct from V4-Flash-Vision-Exp as far as the maker's words go."
+  },
+  {
+   "subject": "DeepSeek web Expert mode and Fast mode (专家模式 / 快速模式), unannounced deployment of unnamed models before the V4 Preview",
+   "provider": "DeepSeek",
+   "family": "DeepSeek web/app (unnamed models)",
+   "apiIds": [],
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-04-07",
+   "precision": "day (disputed: night of 2026-04-07 vs 2026-04-08, Beijing time)",
+   "status": "disputed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://www.ithome.com/0/937/153.htm",
+     "quote": "没有预热也没有通知,有的只是“平地一声雷”,就在昨天(4 月 7 日)夜间,DeepSeek 突发祭出大动作 —— 上线专家模式。",
+     "read": "search-summary",
+     "title": "WebSearch result title (www.ithome.com unreachable here): value A, night of 2026-04-07",
+     "kind": "search-summary only"
+    },
+    {
+     "url": "https://www.36kr.com/p/3757399317283593",
+     "quote": "据爱范儿报道,DeepSeek网页端在4月8日悄然上线了两个入口,没有发布会、blog或官方推文,输入框上方分别为\"快速模式\"和\"专家模式\"。",
+     "read": "search-summary",
+     "title": "WebSearch summary of the 36kr result: value B, 2026-04-08",
+     "kind": "search-summary only"
+    },
+    {
+     "url": "https://www.thepaper.cn/newsDetail_forward_32923338",
+     "quote": "澎湃新闻则称记者4月8日发现新版本中出现这两个选项",
+     "read": "search-summary",
+     "title": "WebSearch summary: value B",
+     "kind": "search-summary only"
+    },
+    {
+     "url": "https://m.huxiu.com/article/4848706.html",
+     "quote": "2026-04-08 06:13",
+     "read": "search-summary",
+     "title": "WebSearch result title (dated listing): the modes were public by 06:13 on 04-08",
+     "kind": "search-summary only"
+    },
+    {
+     "url": "https://github.com/joyce677/TrendRadar/blob/d51908d4d3/output/2026%E5%B9%B404%E6%9C%8808%E6%97%A5/txt/11%E6%97%B617%E5%88%86.txt",
+     "quote": "bilibili-hot-search … 5. DeepSeek更新专家模式 … zhihu | 知乎 … 8. DeepSeek 更新「快速模式」和「专家模式」，二者有何区别？这是否意味着 V4 快来了？",
+     "read": "git",
+     "title": "joyce677/TrendRadar: hot-list archive written by a GitHub Actions bot; file name = capture time in Beijing time (CST, UTC+8), confirmed by the commit that adds it; capture 2026-04-08 11:17",
+     "kind": "secondary: dated capture of hot lists (git)"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news260424.md",
+     "quote": "Try it now at chat.deepseek.com via Expert Mode / Instant Mode. API is updated & available today!",
+     "read": "git",
+     "title": "Copy of the maker's V4 Preview post (2026-04-24): the first maker words that tie the modes to a model",
+     "kind": "copy of maker post (git)"
+    }
+   ],
+   "note": "Relates to the V4 Preview row releases-deepseek-moonshot#12 but is not attached to it (the model is unnamed). Two independent captured hot lists show the modes live by 2026-04-08 11:17 Beijing (captures of 04-07 00:59-23:17 and 04-08 01:09-07:46 have nothing), so the event is real; only its day is disputed. ifanr (search summary): no launch event, blog or official tweet. The maker's news list goes from 2025/12/01 (V3.2) to 2026/04/24 (V4 Preview). Suggested as a note on the V4 Preview row, not a new model row."
+  },
+  {
+   "subject": "Models behind DeepSeek web Expert mode / Fast mode from 2026-04-07 to 2026-04-23",
+   "provider": "DeepSeek",
+   "family": "DeepSeek web/app (unnamed models)",
+   "apiIds": [],
+   "field": "identity",
+   "kind": "identity",
+   "value": "none found (the maker never said; media speculated a V4 Lite)",
+   "precision": "none",
+   "status": "not-found",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://www.ifanr.com/1661286",
+     "quote": "快速模式大概率运行更轻量的V4 Lite模型 … 没有发布会,没有 blog,甚至连一条官方推文都没有",
+     "read": "search-summary",
+     "title": "WebSearch summary of ifanr (speculation, not a maker statement)",
+     "kind": "search-summary only"
+    },
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "quote": "DeepSeek-V4 Preview Release 2026/04/24 DeepSeek-V3.2 Release 2025/12/01",
+     "read": "git",
+     "title": "UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (maker API docs page, retrieved 2026-09-12T09:22Z): dated news sidebar (no maker post in between)",
+     "kind": "primary: maker page capture in the UniBench repo"
+    }
+   ],
+   "note": "From 2026-04-24 the maker says the modes run DeepSeek-V4 (Expert Mode / Instant Mode). What served them before is not stated."
+  },
+  {
+   "subject": "DeepSeek web/app 1M-context model (unnamed 'new long-text model structure'): gray test",
+   "provider": "DeepSeek",
+   "family": "DeepSeek web/app (unnamed models)",
+   "apiIds": [],
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-02-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/joyce677/TrendRadar/blob/076e00bd98/output/2026%E5%B9%B402%E6%9C%8811%E6%97%A5/txt/19%E6%97%B651%E5%88%86.txt",
+     "quote": "weibo | 微博 … 20. DeepSeek更新新模型 … zhihu | 知乎 … 15. 如何评价 2 月 11 日上线的 DeepSeek 新模型？",
+     "read": "git",
+     "title": "joyce677/TrendRadar: hot-list archive written by a GitHub Actions bot; file name = capture time in Beijing time (CST, UTC+8), confirmed by the commit that adds it; capture 2026-02-11 19:51",
+     "kind": "secondary: dated capture of hot lists (git)"
+    },
+    {
+     "url": "https://github.com/joyce677/TrendRadar/blob/bab66bf129/output/2026%E5%B9%B402%E6%9C%8811%E6%97%A5/txt/23%E6%97%B602%E5%88%86.txt",
+     "quote": "cls-hot | 财联社热门 … 4. DeepSeek模型更新！上下文提升至百万Token 可处理三体小说全集 [URL:https://www.cls.cn/detail/2287578]",
+     "read": "git",
+     "title": "joyce677/TrendRadar: hot-list archive written by a GitHub Actions bot; file name = capture time in Beijing time (CST, UTC+8), confirmed by the commit that adds it; capture 2026-02-11 23:02 (the same capture has bilibili 热搜 '7. DeepSeek低调升级新模型')",
+     "kind": "secondary: dated capture of a news hot list (git)"
+    },
+    {
+     "url": "https://tech.ifeng.com/c/8qf60iPXPJC",
+     "quote": "2月11日，多位用户反馈DeepSeek已在网页及App端开启灰度测试，核心上下文窗口由原有的128K直接提升至1M（百万Token）级别",
+     "read": "search-summary",
+     "title": "WebSearch summary (page not opened)",
+     "kind": "search-summary only"
+    }
+   ],
+   "note": "Captures of 2026-02-10 and of 2026-02-11 up to 18:04 have no item. The API stayed on V3.2 with 128K (next claim). The model was never named; the V4 Preview post (2026-04-24) makes 1M context standard but does not mention this test. Suggested as a timeline note, not a model row."
+  },
+  {
+   "subject": "DeepSeek statement on the web/app 1M-context test (relayed by media; posted in a developer community group)",
+   "provider": "DeepSeek",
+   "family": "DeepSeek web/app (unnamed models)",
+   "apiIds": [],
+   "field": "makerStatement",
+   "kind": "other (test disclosed by the maker)",
+   "value": "2026-02-13",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/joyce677/TrendRadar/blob/6141d2a3f2/output/2026%E5%B9%B402%E6%9C%8813%E6%97%A5/txt/21%E6%97%B617%E5%88%86.txt",
+     "quote": "wallstreetcn-quick | 华尔街见闻-快讯 … 15. DeepSeek：正测试新的长文本模型结构，支持1M上下文 [URL:https://wallstreetcn.com/livenews/3055185]",
+     "read": "git",
+     "title": "joyce677/TrendRadar: hot-list archive written by a GitHub Actions bot; file name = capture time in Beijing time (CST, UTC+8), confirmed by the commit that adds it; capture 2026-02-13 21:17",
+     "kind": "secondary: dated capture of a news flash (git)"
+    },
+    {
+     "url": "https://github.com/joyce677/TrendRadar/blob/050b71aa72/output/2026%E5%B9%B402%E6%9C%8814%E6%97%A5/txt/10%E6%97%B638%E5%88%86.txt",
+     "quote": "thepaper | 澎湃新闻 … 11. DeepSeek春节再扔王炸？官方披露正测试新模型结构 [URL:https://www.thepaper.cn/newsDetail_forward_32602762]",
+     "read": "git",
+     "title": "joyce677/TrendRadar: hot-list archive written by a GitHub Actions bot; file name = capture time in Beijing time (CST, UTC+8), confirmed by the commit that adds it; capture 2026-02-14 10:38",
+     "kind": "secondary: dated capture of a hot list (git)"
+    },
+    {
+     "url": "https://m.thepaper.cn/newsDetail_forward_32602762",
+     "quote": "DeepSeek 网页/ APP 正在测试新的长文本模型结构，支持 1M 上下文 … API 服务不变，仍为 V3.2，仅支持 128K 上下文。",
+     "read": "search-summary",
+     "title": "WebSearch summary of 澎湃's 2026-02-13 report",
+     "kind": "search-summary only"
+    },
+    {
+     "url": "https://www.aastocks.com/en/stocks/news/aafn-news/NOW.1503484",
+     "quote": "An official assistant of DeepSeek revealed in the developer community group that the DeepSeek website and app are testing a new long-text model structure.",
+     "read": "search-summary",
+     "title": "WebSearch summary",
+     "kind": "search-summary only"
+    }
+   ],
+   "note": "Two independent outlets (华尔街见闻 flash, 澎湃) report the maker's disclosure; the original group message is not public and was not read. It names no model."
+  },
+  {
+   "subject": "Model behind the 2026-02-11 web/app 1M-context gray test",
+   "provider": "DeepSeek",
+   "family": "DeepSeek web/app (unnamed models)",
+   "apiIds": [],
+   "field": "identity",
+   "kind": "identity",
+   "value": "none found (the maker said only 'a new long-text model structure')",
+   "precision": "none",
+   "status": "not-found",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/zh-cn/news/news260424.md",
+     "quote": "从现在开始，1M（一百万）上下文将是 DeepSeek 所有官方服务的标配。",
+     "read": "git",
+     "title": "Copy of the zh-cn V4 Preview post (2026-04-24): no reference back to the February test",
+     "kind": "copy of maker post (git)"
+    }
+   ],
+   "note": "Whether the February test was an early V4 checkpoint is not stated by the maker."
+  },
+  {
+   "subject": "DeepSeek API (first-party, platform.deepseek.com) before DeepSeek-V2",
+   "provider": "DeepSeek",
+   "family": "DeepSeek API legacy ids",
+   "apiIds": [],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-01-11",
+   "precision": "day (upper bound: the API existed by this day; launch day not found)",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/awesome-deepseek-integration/commit/f27a35c",
+     "quote": "f27a35c 2024-01-11T14:14:45+08:00 更新 Chatbox README.md | docs/chatbox/README.md: '## Integrate with Deepseek API'",
+     "read": "git",
+     "title": "Maker repo (created 2024-01-11; root 8dc3de4 'Initial commit' 2024-01-11T10:43:18+08:00)",
+     "kind": "primary: maker GitHub commit"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/awesome-deepseek-integration/commit/302417f",
+     "quote": "README.md: 'You can get a DeepSeek API here: https://platform.deepseek.com/' (302417f, 2024-01-18T17:44:35+08:00)",
+     "read": "git",
+     "title": "First naming of the platform URL in the maker repo",
+     "kind": "primary: maker GitHub commit"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/awesome-deepseek-integration/blob/074784a/README_cn.md",
+     "quote": "将 DeepSeek 大模型能力轻松接入各类软件。访问 [DeepSeek 开放平台](https://platform.deepseek.com/)来获取您的 API key。",
+     "read": "git",
+     "title": "Chinese README as of 2024-01-18 (074784a)",
+     "kind": "primary: maker GitHub README"
+    }
+   ],
+   "note": "An upper bound only. The repo may have been private on 2024-01-11 (its first outside contribution is dated 2024-02-02), so this shows the API existed for the maker's own integration guides by then, not the public launch day. The READMEs of the maker's model repos (DeepSeek-LLM, -Coder, -MoE, -Math, -VL) never mention platform.deepseek.com; the first model README that does is DeepSeek-V2's of 2024-05-06 (git log -S on README.md)."
+  },
+  {
+   "subject": "deepseek-chat (API id) before DeepSeek-V2",
+   "provider": "DeepSeek",
+   "family": "DeepSeek API legacy ids",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-02-02",
+   "precision": "day (upper bound: the id was in use by this day)",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/awesome-deepseek-integration/blob/a6e18c7/docs/huixiangdou/README.md",
+     "quote": "remote_type = \"deepseek\" … remote_llm_model = \"deepseek-chat\"",
+     "read": "git",
+     "title": "Contributor doc a6e18c7 (tpoisonooo, 2024-02-02T20:01:43+08:00) in the maker repo",
+     "kind": "maker repo content (third-party contributor, git)"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/awesome-deepseek-integration/commit/8c96698",
+     "quote": "8c96698 2024-02-05T17:46:19+08:00 Huang Panpan | Merge pull request #1 from tpoisonooo/add-huixiangdou",
+     "read": "git",
+     "title": "The maker merges it",
+     "kind": "primary: maker GitHub commit"
+    },
+    {
+     "url": "https://github.com/InternLM/HuixiangDou/commit/ec5b5f5",
+     "quote": "ec5b5f5 2024-02-02T16:42:59+08:00 tpoisonooo | feat(service): backend support deepseek",
+     "read": "git",
+     "title": "The integrating project's own commit the same day (treeless clone, commit message)",
+     "kind": "secondary: third-party repo (git)"
+    }
+   ],
+   "note": "Earliest naming of the id found; the maker's change log starts 2024-05-17 with 'deepseek-chat 模型升级为 DeepSeek-V2-0517' (an upgrade of an existing id). Refines the verified open item, whose earliest id evidence was the V2 README of 2024-05-10."
+  },
+  {
+   "subject": "deepseek-coder (API id) before DeepSeek-Coder-V2",
+   "provider": "DeepSeek",
+   "family": "DeepSeek API legacy ids",
+   "apiIds": [
+    "deepseek-coder"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-04-26",
+   "precision": "day (upper bound: the id was in use by this day)",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/songquanpeng/one-api/commit/c317872",
+     "quote": "c317872 2024-04-26T00:48:53+08:00 feat: support deepseek now | relay/adaptor/deepseek/constants.go: var ModelList = []string{ \"deepseek-chat\", \"deepseek-coder\", }",
+     "read": "git",
+     "title": "Third-party API gateway one-api (treeless clone; diff read)",
+     "kind": "secondary: third-party repo (git)"
+    },
+    {
+     "url": "https://github.com/songquanpeng/one-api/blob/c317872/relay/billing/ratio/model.go",
+     "quote": "// https://platform.deepseek.com/api-docs/pricing/ \"deepseek-chat\": 1.0 / 1000 * RMB, \"deepseek-coder\": 1.0 / 1000 * RMB,",
+     "read": "git",
+     "title": "Same commit: prices copied from the maker's pricing page",
+     "kind": "secondary: third-party repo (git)"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/zh-cn/updates.md",
+     "quote": "`deepseek-coder` 模型升级为 DeepSeek-Coder-V2-0614",
+     "read": "git",
+     "title": "Copy of the maker change log, entry 2024-06-14: an upgrade of an existing id",
+     "kind": "copy of maker page (git)"
+    }
+   ],
+   "note": "Third-party evidence only; the maker's integration repo first names deepseek-coder on 2024-06-25 (d7e76d1, docs/continue/README.md; git log -S and -G agree), not 2024-06-13 as the critic wrote. No maker source names the model behind deepseek-coder before 2024-06-14."
+  },
+  {
+   "subject": "Launch day of the DeepSeek API / deepseek-chat",
+   "provider": "DeepSeek",
+   "family": "DeepSeek API legacy ids",
+   "apiIds": [
+    "deepseek-chat",
+    "deepseek-coder"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/zh-cn/updates.md",
+     "quote": "## 时间：2024-05-17 … ### deepseek-chat … `deepseek-chat` 模型升级为 DeepSeek-V2-0517",
+     "read": "git",
+     "title": "Copy of the maker change log: its oldest entry",
+     "kind": "copy of maker page (git)"
+    }
+   ],
+   "note": "Bounds: API by 2024-01-11 and deepseek-chat by 2024-02-02 (claims above). The API-docs news list starts 2024-07-25 and the change log 2024-05-17; no maker post with a launch day was found, and two WebSearch queries for a 2023/2024 launch announcement found none."
+  },
+  {
+   "subject": "Model served by deepseek-chat before DeepSeek-V2 (2024-01 to 2024-05)",
+   "provider": "DeepSeek",
+   "family": "DeepSeek API legacy ids",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "field": "identity",
+   "kind": "identity",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/awesome-deepseek-integration/blob/a6e18c7/docs/huixiangdou/README.md",
+     "quote": "remote_llm_max_text_length = 16000 remote_llm_model = \"deepseek-chat\"",
+     "read": "git",
+     "title": "The only early config naming the id; it names no model",
+     "kind": "maker repo content (third-party contributor, git)"
+    }
+   ],
+   "note": "Presumably DeepSeek LLM 67B Chat, but no source says so; do not state it."
+  }
+ ],
+ "open": [
+  "Network: WebFetch of www.ithome.com failed (ENOTFOUND: outside this session's allowed domains); following the session hint, no other news host was tried (thepaper.cn, yicai.com, ifanr.com, 36kr.com, huxiu.com, cls.cn, tech.ifeng.com, wallstreetcn.com, 163.com, eastmoney.com, aastocks.com). Media were read only through dated git captures (joyce677/TrendRadar hot-list archive, Supwils/swil-news digests) or search summaries; allowing those hosts would let a check read the articles themselves.",
+  "Paper-date convention still to choose (arXiv v1 vs first public version). It decides between the 7 'correct' claims and the verified arXiv-v1 claims, and between the two V4.1-Flash claims; DeepSeek-V4 (verified claims[41], 0-based) needs the same choice (its first public PDF is 2026-04-24 per its own note).",
+  "Commit times say when a file was committed, not when it became public; push times need the GitHub API, which is refused here for these repos. It matters only for Janus-Pro (PDF commit 2025-01-27 16:43 UTC = 2025-01-28 00:43 Beijing); the other six PDFs arrived in the release commit on the maker's dated release day.",
+  "arxiv.org and x.com are blocked: the arXiv v1 day of 2609.19969 rests on Hugging Face Papers (a bare date) plus a search summary; the DeepSeek researcher's posts about the vision mode (2026-04-29, 2026-06-18) were not read; the 2026-02-13 statement was made in a developer community group and is known only through media.",
+  "The V4.1-Flash PDF's own commit day in the Hugging Face repo was not read (HF commit history is not reachable here); the maker linked it on 2026-09-10 from its news page and model card.",
+  "A NeurIPS 2026 poster titled 'Thinking with Visual Primitives' appears in search results (neurips.cc/virtual/2026/poster/154630; not opened). Whether it is the same paper, and whether DeepSeek re-released the report anywhere, is unverified.",
+  "New lead, not researched: a Zhihu hot question captured 2026-06-18 14:02 reads '如何看待 6 月 16 日 DeepSeek 网页端 /App 中的「快速模式」思维链发生明显变化？', another unannounced first-party model change (2026-06-16).",
+  "Critic correction: deepseek-coder first appears in the maker's integration repo on 2024-06-25 (d7e76d1, docs/continue/README.md), not 2024-06-13; git log -S and -G agree.",
+  "WebSearch: 10 calls (standard mode), all answered.",
+  "Disk: the clones made for this run (TrendRadar, swil-news, the two community copies, one-api, chatbox, HuixiangDou) and the PDF extracts were deleted at the end; the shared clones under scratchpad/ds and scratchpad/vds were reused read-only. An early git log -S on the shared clone scratchpad/mirrors/uwuclxdy__ai-pricelog triggered git's background auto-pack before it was stopped; nothing else in that clone was changed."
+ ],
+ "summary": "Read-only research (2026-10-28) of the 7 items of completeness critic round 1 for DeepSeek: 25 claims, 15 confirmed, 4 single-source, 1 disputed, 5 not-found (11 add, 7 correct, 7 informational). (1) DeepSeek-V3.2-Exp report: paper 2025-09-29, confirmed (zh/en maker post in two independent mirrors; maker commit f4c7a4c adds DeepSeek_V3_2.pdf, title 'DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention'; no arXiv or HF Papers record, so the date holds under any convention). (2) DeepSeek-V4.1-Flash report: first public PDF 2026-09-10, confirmed (maker page of that day with 'Read Paper', post copies, model card linking it); arXiv 2609.19969 on 2026-09-17 kept as the arXiv-v1 alternative, single-source. (3) Under the first-public-version reading of 'paper (first version)', 7 verified paper dates move 1-2 days earlier: V2 2024-05-06, V3 2024-12-26, R1 2025-01-20, Janus-Pro 2025-01-27 (UTC; 01-28 Beijing), OCR 2025-10-20, V3.2 2025-12-01, OCR-2 2026-01-27. Each rests on the maker's release commit carrying the PDF and a paper link plus the maker's dated post or README line; the PDF titles were read. They are 'correct' claims tagged with the convention; under arXiv v1 the verified claims stand. (4) 'Thinking with Visual Primitives' (DeepSeek-AI; built on DeepSeek-V4-Flash): paper 2026-04-30, confirmed through three byte-identical copies of the withdrawn maker repo, one preserving the original commit by charlesCXK (2026-04-30 18:07 +08:00); unavailable by 2026-05-01 15:04 +08:00 (single-source) and unreachable on 2026-10-28. The web/app vision mode (识图模式): gray test 2026-04-29, confirmed by dated captures of 华尔街见闻 and Baidu hot lists; web launch 2026-06-18, single-source (digest citing 观察者网/网易; 澎湃 headline captured 06-19 07:51; app still beta); its model was never named. (5) Expert/Fast modes: live by 2026-04-08 11:17 Beijing per two captured hot lists, day disputed (night of 04-07 per IT之家 vs 04-08 per 36kr/ifanr/澎湃, search summaries only); what served them before the 2026-04-24 V4 Preview is not stated. (6) 1M-context gray test 2026-02-11, confirmed by captured 财联社/Weibo/Zhihu hot lists; the maker's disclosure ('正测试新的长文本模型结构，支持1M上下文'; API stays V3.2 with 128K) was relayed on 2026-02-13 by 华尔街见闻 and 澎湃 (confirmed); the model was never named. Items 4-6 are unnamed first-party previews with no API id or weights: suggested as timeline notes, not model rows. (7) Before V2: the maker's integration repo describes the DeepSeek API on 2024-01-11 and names platform.deepseek.com on 2024-01-18; deepseek-chat is named by 2024-02-02 (merged by the maker 2024-02-05); deepseek-coder appears in a third-party gateway on 2024-04-26 (single-source); the launch day and the pre-V2 backing model were not found. Routes: the existing blobless clones of 8 deepseek-ai repos and of the docs mirrors (thevibeworks/deepseek-docs@4e1995a, LLM-Docs@628d6fd); new clones of the two community copies, of a news hot-list archive (joyce677/TrendRadar, Beijing-time captures), of a news-digest repo (Supwils/swil-news) and treeless clones of one-api, chatbox and HuixiangDou; UniBench's 2026-09-12 captures; the Hugging Face connector; 10 WebSearch calls for leads. A script re-found every git-read quote in its cited commit, file, capture or PDF (139 fragments); the one non-text fragment, the two copies' identical blob ids, was checked with git rev-parse."
+}

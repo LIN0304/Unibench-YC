@@ -1,0 +1,1257 @@
+{
+ "topic": "releases-mistral more-1: the 8 items that completeness critic round 1 found missing or doubtful for Mistral AI (Mistral Embed 2510 at 256 and 128 dimensions; codestral-next-edit and the briefly listed codestral-edit-260225; the API-availability dates of OCR 4.1, OCR 3, Medium 3.5 and Moderation 2; the Robostral Navigate paper; the Voxtral 3 and Mistral Large 4 announcement posts)",
+ "claims": [
+  {
+   "subject": "Mistral Embed 2510, 256 dimensions (mistral-embed-dim256-2510)",
+   "provider": "Mistral AI",
+   "family": "Mistral Embed",
+   "apiIds": [
+    "mistral-embed-dim256-2510"
+   ],
+   "field": "release",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://pypi.org/project/mistralai-search-toolkit/0.0.6/",
+     "quote": "MODEL_256_EMBEDDING: str = \"mistral-embed-dim256-2510\"  # 256 dim",
+     "read": "fetched",
+     "title": "mistralai-search-toolkit 0.0.6 wheel, mistralai/search/toolkit/embedders/mistral_embedder.py (sha256 83e830d0f369e675...)",
+     "kind": "primary: Mistral AI's own PyPI package (wheel downloaded and read; package author field names Mistral AI)"
+    },
+    {
+     "url": "https://pypi.org/pypi/mistralai-search-toolkit/json",
+     "quote": "mistralai_search_toolkit-0.0.6-py3-none-any.whl ... 2026-05-21T09:08:18.512960Z",
+     "read": "fetched",
+     "title": "PyPI JSON for mistralai-search-toolkit: upload time of the 0.0.6 wheel (first release on PyPI)",
+     "kind": "primary: package registry record (fetched)"
+    },
+    {
+     "url": "https://pypi.org/project/mistralai-search-toolkit/0.1.0/",
+     "quote": "MistralEmbeddingPreset.MISTRAL_EMBED_DIM_256: (\"mistral-embed-dim256-2510\", 256, DistanceMetric.COSINE),",
+     "read": "fetched",
+     "title": "mistralai-search-toolkit 0.1.0 wheel (uploaded 2026-10-28T10:24:16Z), mistralai/search/toolkit/embedding/models.py",
+     "kind": "primary: Mistral AI's own PyPI package (wheel downloaded and read)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/09ffb26a312dbe7c101a8195a6cacb7f1f649ab5/src/content/en/docs/studio-api/knowledge-rag/search-toolkit/ingestion/embedders/page.mdx",
+     "quote": "| `MODEL_256_EMBEDDING` | `\"mistral-embed-dim256-2510\"` | 256 | Low-latency, memory-constrained environments |",
+     "read": "git",
+     "title": "Mistral docs, Search Toolkit > Embedders, at 09ffb26 (2026-05-28T09:29:43Z, 'chore: sync docs to v1.1.1'), the first docs commit naming the id",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/7c188a5/src/content/en/docs/studio/search/search-toolkit/concepts/embedding-model/page.mdx",
+     "quote": "**`MistralEmbeddingModel`**: a model served by the **Mistral Embedding API**. ... `MistralEmbeddingPreset` enumerates the supported Mistral embedding models ... | `MISTRAL_EMBED_DIM_256` | `\"mistral-embed-dim256-2510\"` | 256 | `COSINE` |",
+     "read": "git",
+     "title": "Mistral docs, Search Toolkit > Concepts > Embedding model (docs source at 7c188a5, 2026-10-20)",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/be92f38b9bf24e54f35fc87245f1100a2d596b96",
+     "quote": "be92f38 2026-04-21T13:11:04+00:00 update ... mistral.txt: +mistral-embed-dim128-2510 +mistral-embed-dim256-2510",
+     "read": "git",
+     "title": "spullara/models: first listing in GET /v1/models",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/spullara/models/blob/2bc5a88/evals/eval-mistral-embed-dim256-2510.txt",
+     "quote": "Model: mistral-embed-dim256-2510 ... \"message\":\"Invalid model: mistral-embed-dim256-2510\"",
+     "read": "git",
+     "title": "spullara/models: chat-completions probe of mistral-embed-dim256-2510 (2026-04-21)",
+     "kind": "secondary: third-party probe (git); a chat probe, so not evidence about the embeddings endpoint"
+    },
+    {
+     "url": "https://github.com/spullara/models/blob/e62a06a/evals/eval-mistral-moderation-2603.txt",
+     "quote": "Model: mistral-moderation-2603 ... \"message\":\"Invalid model: mistral-moderation-2603\"",
+     "read": "git",
+     "title": "spullara/models: the same chat probe also rejects a real non-chat model (2026-04-07)",
+     "kind": "secondary: third-party probe (git); calibration"
+    },
+    {
+     "url": "https://github.com/spullara/models/blob/a28650c/evals/eval-mistral-ocr-4-1.txt",
+     "quote": "Model: mistral-ocr-4-1 ... \"message\":\"Invalid model: mistral-ocr-4-1\"",
+     "read": "git",
+     "title": "spullara/models: the same chat probe rejects mistral-ocr-4-1 (2026-08-04)",
+     "kind": "secondary: third-party probe (git); calibration"
+    }
+   ],
+   "note": "Release or API-availability date: none found. Existence is confirmed by Mistral's own sources: its PyPI package mistralai-search-toolkit defines mistral-embed-dim256-2510 as a 256-dimension embedding model from its first release (0.0.6, 2026-05-21) to 0.1.0 (2026-10-28), and Mistral's docs (from 09ffb26, 2026-05-28, to 7c188a5, 2026-10-20) list it among 'the supported Mistral embedding models', served by the Mistral Embedding API. Earliest dated trace: third-party /v1/models observers listed it on 2026-04-21 13:11 UTC (spullara), by 2026-04-22 12:24 UTC (truefoundry bot) and in a 2026-04-23 snapshot (edgequake); see the first-listing claim. A chat probe answered 'Invalid model', but the same probe rejects real non-chat models too (mistral-moderation-2603 on 2026-04-07, mistral-ocr-4-1 on 2026-08-04), so callability on the embeddings endpoint is neither shown nor refuted. The '2510' suffix fits Mistral's YYMM naming (October 2025), but no source states that date: keep it undated. No model card, changelog entry, post, Hugging Face repo or SDK mention found."
+  },
+  {
+   "subject": "Mistral Embed 2510, 128 dimensions (mistral-embed-dim128-2510)",
+   "provider": "Mistral AI",
+   "family": "Mistral Embed",
+   "apiIds": [
+    "mistral-embed-dim128-2510"
+   ],
+   "field": "release",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://pypi.org/project/mistralai-search-toolkit/0.0.6/",
+     "quote": "MODEL_128_EMBEDDING: str = \"mistral-embed-dim128-2510\"  # 128 dim",
+     "read": "fetched",
+     "title": "mistralai-search-toolkit 0.0.6 wheel, mistralai/search/toolkit/embedders/mistral_embedder.py (sha256 83e830d0f369e675...)",
+     "kind": "primary: Mistral AI's own PyPI package (wheel downloaded and read; package author field names Mistral AI)"
+    },
+    {
+     "url": "https://pypi.org/pypi/mistralai-search-toolkit/json",
+     "quote": "mistralai_search_toolkit-0.0.6-py3-none-any.whl ... 2026-05-21T09:08:18.512960Z",
+     "read": "fetched",
+     "title": "PyPI JSON for mistralai-search-toolkit: upload time of the 0.0.6 wheel (first release on PyPI)",
+     "kind": "primary: package registry record (fetched)"
+    },
+    {
+     "url": "https://pypi.org/project/mistralai-search-toolkit/0.1.0/",
+     "quote": "MistralEmbeddingPreset.MISTRAL_EMBED_DIM_128: (\"mistral-embed-dim128-2510\", 128, DistanceMetric.COSINE),",
+     "read": "fetched",
+     "title": "mistralai-search-toolkit 0.1.0 wheel (uploaded 2026-10-28T10:24:16Z), mistralai/search/toolkit/embedding/models.py",
+     "kind": "primary: Mistral AI's own PyPI package (wheel downloaded and read)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/09ffb26a312dbe7c101a8195a6cacb7f1f649ab5/src/content/en/docs/studio-api/knowledge-rag/search-toolkit/ingestion/embedders/page.mdx",
+     "quote": "| `MODEL_128_EMBEDDING` | `\"mistral-embed-dim128-2510\"` | 128 | Minimum dimensions (default fallback) |",
+     "read": "git",
+     "title": "Mistral docs, Search Toolkit > Embedders, at 09ffb26 (2026-05-28T09:29:43Z, 'chore: sync docs to v1.1.1'), the first docs commit naming the id",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/7c188a5/src/content/en/docs/studio/search/search-toolkit/concepts/embedding-model/page.mdx",
+     "quote": "**`MistralEmbeddingModel`**: a model served by the **Mistral Embedding API**. ... `MistralEmbeddingPreset` enumerates the supported Mistral embedding models ... | `MISTRAL_EMBED_DIM_128` | `\"mistral-embed-dim128-2510\"` | 128 | `COSINE` |",
+     "read": "git",
+     "title": "Mistral docs, Search Toolkit > Concepts > Embedding model (docs source at 7c188a5, 2026-10-20)",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/be92f38b9bf24e54f35fc87245f1100a2d596b96",
+     "quote": "be92f38 2026-04-21T13:11:04+00:00 update ... mistral.txt: +mistral-embed-dim128-2510 +mistral-embed-dim256-2510",
+     "read": "git",
+     "title": "spullara/models: first listing in GET /v1/models",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/spullara/models/blob/2bc5a88/evals/eval-mistral-embed-dim128-2510.txt",
+     "quote": "Model: mistral-embed-dim128-2510 ... \"message\":\"Invalid model: mistral-embed-dim128-2510\"",
+     "read": "git",
+     "title": "spullara/models: chat-completions probe of mistral-embed-dim128-2510 (2026-04-21)",
+     "kind": "secondary: third-party probe (git); a chat probe, so not evidence about the embeddings endpoint"
+    },
+    {
+     "url": "https://github.com/spullara/models/blob/e62a06a/evals/eval-mistral-moderation-2603.txt",
+     "quote": "Model: mistral-moderation-2603 ... \"message\":\"Invalid model: mistral-moderation-2603\"",
+     "read": "git",
+     "title": "spullara/models: the same chat probe also rejects a real non-chat model (2026-04-07)",
+     "kind": "secondary: third-party probe (git); calibration"
+    },
+    {
+     "url": "https://github.com/spullara/models/blob/a28650c/evals/eval-mistral-ocr-4-1.txt",
+     "quote": "Model: mistral-ocr-4-1 ... \"message\":\"Invalid model: mistral-ocr-4-1\"",
+     "read": "git",
+     "title": "spullara/models: the same chat probe rejects mistral-ocr-4-1 (2026-08-04)",
+     "kind": "secondary: third-party probe (git); calibration"
+    }
+   ],
+   "note": "Release or API-availability date: none found. Existence is confirmed by Mistral's own sources: its PyPI package mistralai-search-toolkit defines mistral-embed-dim128-2510 as a 128-dimension embedding model from its first release (0.0.6, 2026-05-21) to 0.1.0 (2026-10-28), and Mistral's docs (from 09ffb26, 2026-05-28, to 7c188a5, 2026-10-20) list it among 'the supported Mistral embedding models', served by the Mistral Embedding API (the toolkit's default embedder is the 128-dimension model). Earliest dated trace: third-party /v1/models observers listed it on 2026-04-21 13:11 UTC (spullara), by 2026-04-22 12:24 UTC (truefoundry bot) and in a 2026-04-23 snapshot (edgequake); see the first-listing claim. A chat probe answered 'Invalid model', but the same probe rejects real non-chat models too (mistral-moderation-2603 on 2026-04-07, mistral-ocr-4-1 on 2026-08-04), so callability on the embeddings endpoint is neither shown nor refuted. The '2510' suffix fits Mistral's YYMM naming (October 2025), but no source states that date: keep it undated. No model card, changelog entry, post, Hugging Face repo or SDK mention found."
+  },
+  {
+   "subject": "Mistral Embed 2510, 256 and 128 dimensions (first listing in GET /v1/models)",
+   "provider": "Mistral AI",
+   "family": "Mistral Embed",
+   "apiIds": [
+    "mistral-embed-dim256-2510",
+    "mistral-embed-dim128-2510"
+   ],
+   "field": "release",
+   "kind": "other",
+   "value": "2026-04-21",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/spullara/models/commit/be92f38b9bf24e54f35fc87245f1100a2d596b96",
+     "quote": "be92f38 2026-04-21T13:11:04+00:00 update ... mistral.txt: +mistral-embed-dim128-2510 +mistral-embed-dim256-2510",
+     "read": "git",
+     "title": "spullara/models: first listing of the ids",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/truefoundry/models/commit/6a8f8484662f5702a04d0c46942c448d557794a0",
+     "quote": "6a8f848 2026-04-22T12:24:01+00:00 feat(mistral-ai): add new models [bot] (#782)",
+     "read": "git",
+     "title": "truefoundry/models registry bot: ids added (second independent observer)",
+     "kind": "secondary: third-party model registry updated by a bot from Mistral's model list (git)"
+    },
+    {
+     "url": "https://github.com/raphaelmansuy/edgequake-llm/blob/7f33643/docs/providers/mistral/live-models-2026-04-23.md",
+     "quote": "# Mistral Live Models Snapshot (2026-04-23) ... Source: GET https://api.mistral.ai/v1/models (using MISTRAL_API_KEY) ... | mistral-embed-dim128-2510 | false | false | false | false | ... | mistral-embed-dim256-2510 | false | false | false | false |",
+     "read": "git",
+     "title": "edgequake-llm: live /v1/models snapshot of 2026-04-23 (committed 7f33643, 2026-04-25)",
+     "kind": "secondary: third-party snapshot of GET /v1/models (git); third independent observer"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/9e0333779cb892f8b96d0f34e4911e9c0e5c2f15",
+     "quote": "9e03337 2026-04-23T15:57:04+00:00 update ... mistral.txt: -mistral-embed-dim128-2510 -mistral-embed-dim256-2510",
+     "read": "git",
+     "title": "spullara/models: last removal; not listed again through 2026-10-27",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/spullara/models/blob/728952421000b7768105208bf43fae964d298ebb/README.md",
+     "quote": "- mistral-embed-dim256-2510 (deleted: 2026-04-23) ... - mistral-embed-dim128-2510 (deleted: 2026-04-23)",
+     "read": "git",
+     "title": "spullara/models README at 7289524 (2026-10-27)",
+     "kind": "secondary: third-party tracker summary (git)"
+    }
+   ],
+   "note": "Third-party listing event (kind other: never places a model). The first-seen day 2026-04-21 (13:11 UTC) rests on one tracker; two independent observers confirm the ids were listed by 2026-04-22 12:24 UTC (truefoundry bot) and on 2026-04-23 (edgequake snapshot). spullara's tracker saw them flap on 2026-04-23 and has not listed them since 15:57 UTC that day (README: 'deleted: 2026-04-23'), while Mistral's package and docs kept them as supported presets through 2026-10-28; whether they stayed callable for other accounts is unknown."
+  },
+  {
+   "subject": "Mistral Embed 2510 (256 and 128 dimensions): new model or reduced-dimension variant of mistral-embed",
+   "provider": "Mistral AI",
+   "family": "Mistral Embed",
+   "apiIds": [
+    "mistral-embed-dim256-2510",
+    "mistral-embed-dim128-2510",
+    "mistral-embed"
+   ],
+   "field": "identity",
+   "kind": "identity",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/7c188a5/src/content/en/docs/studio/search/search-toolkit/concepts/embedding-model/page.mdx",
+     "quote": "| `MISTRAL_EMBED_DIM_1024` | `\"mistral-embed\"` | 1024 | `COSINE` | ... Resolve a preset from a model name with `MistralEmbeddingPreset.from_name(\"mistral-embed\")`.",
+     "read": "git",
+     "title": "Mistral docs, Search Toolkit > Concepts > Embedding model (presets table)",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://pypi.org/project/mistralai-search-toolkit/0.0.6/",
+     "quote": "# All embedding models use the same tokenizer, so we can just return the same one for all models",
+     "read": "fetched",
+     "title": "mistralai-search-toolkit 0.0.6 wheel, embedders/mistral_embedder.py",
+     "kind": "primary: Mistral AI's own PyPI package (fetched)"
+    }
+   ],
+   "note": "None found. Mistral's sources treat each id as its own 'embedding model' with a fixed dimension, beside mistral-embed (1024), and say all share one tokenizer; none says whether the 2510 models were trained separately or derive from mistral-embed (e.g. truncated or projected outputs). Third-party code comments calling them 'variable-dimension' (edgequake-llm) are not evidence. Suggested modelling: two Mistral AI embedding entries in family Mistral Embed, undated."
+  },
+  {
+   "subject": "Codestral Next Edit (codestral-next-edit), the model behind Next Edit Prediction in Mistral Code",
+   "provider": "Mistral AI",
+   "family": "Codestral",
+   "apiIds": [
+    "codestral-next-edit"
+   ],
+   "field": "identity",
+   "kind": "identity",
+   "value": "codestral-next-edit powers Next Edit Prediction in Mistral Code from version 1.14 (VS Code); on-premise Next Edit requires it",
+   "precision": "none",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://help.mistral.ai/en/articles/347608-what-s-mistral-code-and-how-can-it-help-me-as-a-developer",
+     "quote": "It says Mistral Code, powered by the codestral-next-edit model, goes beyond simple completions and can jump to the next relevant edit location. It also notes that on-premise deployments require the codestral-next-edit model",
+     "read": "search-summary",
+     "title": "WebSearch '\"codestral-next-edit\"' (2026-10-28): summary of Mistral's help-center article (help.mistral.ai did not resolve from this session)",
+     "kind": "secondary: search result summary only; page not opened"
+    },
+    {
+     "url": "https://help.mistral.ai/en/articles/347608-what-s-mistral-code-and-how-can-it-help-me-as-a-developer",
+     "quote": "starting from version 1.14, Mistral Code includes Next Edit Prediction, which it describes as an inline editing feature that replaces the classic autocomplete by default. It is powered by the codestral-next-edit model",
+     "read": "search-summary",
+     "title": "WebSearch '\"Mistral Code\" \"1.14\" \"Next Edit\"' (2026-10-28): summary of the same help-center article",
+     "kind": "secondary: search result summary only; page not opened"
+    },
+    {
+     "url": "https://github.com/cbruyndoncx/awesome-comparisons/blob/bf5796ce134f3235953730addbb9ceaf58528b4a/datasets/code-editor/data/mistral-code.md",
+     "quote": "- v1.14 additions (2026): Next Edit Prediction (VS Code only) replaces classic autocomplete ... powered by codestral-next-edit model; ... ### Last Update 2026-05-14",
+     "read": "git",
+     "title": "cbruyndoncx/awesome-comparisons: Mistral Code entry as first changed in bf5796c (2026-05-18T10:27:00+02:00)",
+     "kind": "secondary: third-party comparison dataset (git); paraphrases the help-center text"
+    }
+   ],
+   "note": "The model id rests on Mistral's help-center article, read here only through search summaries (help.mistral.ai does not resolve from this session), plus a third-party dataset that paraphrases it; that is one underlying source, so single-source. The id is in none of: the docs source (to 7c188a5, 2026-10-20), Mistral's SDKs and tools (client-python, client-ts, mistral-common, mistral-vibe, cookbook, mistral-inference at their latest commits, 2026-06-16..10-28), four independent /v1/models observers (spullara, truefoundry, genai, edgequake), or mistralai's Hugging Face models (connector search). It looks like a product-internal Codestral model for Mistral Code (now a legacy product per Mistral's docs), not a public API model."
+  },
+  {
+   "subject": "Codestral Next Edit (codestral-next-edit): release",
+   "provider": "Mistral AI",
+   "family": "Codestral",
+   "apiIds": [
+    "codestral-next-edit"
+   ],
+   "field": "release",
+   "kind": "ga",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/cbruyndoncx/awesome-comparisons/blob/bf5796ce134f3235953730addbb9ceaf58528b4a/datasets/code-editor/data/mistral-code.md",
+     "quote": "- v1.14 additions (2026): Next Edit Prediction (VS Code only) replaces classic autocomplete ... powered by codestral-next-edit model; ... ### Last Update 2026-05-14",
+     "read": "git",
+     "title": "cbruyndoncx/awesome-comparisons: Mistral Code entry as first changed in bf5796c (2026-05-18T10:27:00+02:00)",
+     "kind": "secondary: third-party comparison dataset (git); paraphrases the help-center text"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/a370995c786d5efa75396f9aeca9433a09455b60/openapi-public-doc.yaml",
+     "quote": "VibeOrganizationStatsOUT: ... next_edit_suggestions: ... title: Next Edit Suggestions",
+     "read": "git",
+     "title": "Mistral docs OpenAPI at a370995 (2026-06-23T13:59:05Z, 'chore: sync docs to v1.1.17'), first commit with next-edit usage fields",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/de0e715ef6b9d7c8df8e872d709a9d555e183dea/src/content/en/docs/admin/admin-api/usage-metrics/page.mdx",
+     "quote": "Returns daily series for next-edit suggestions (by outcome), next-edit active users, and modified lines of code.",
+     "read": "git",
+     "title": "Mistral docs, Admin API > Usage metrics, at de0e715 (2026-06-29T12:42:34Z, 'chore: sync docs to v1.1.23'), first docs page naming next-edit metrics",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/7c188a5/src/content/en/docs/vibe/code/use-vibe-in-other-ides/page.mdx",
+     "quote": "**Don't use the [Mistral Code Enterprise](https://plugins.jetbrains.com/plugin/27493-mistral-code-enterprise) JetBrains plugin.** It's deprecated",
+     "read": "git",
+     "title": "Mistral docs, Vibe > Use Vibe in other IDEs (docs source at 7c188a5, 2026-10-20)",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    }
+   ],
+   "note": "Kind ga here means shipped inside the Mistral Code product (no public API id is known). No source read dates the model or Mistral Code 1.14. Bounds only: a third-party dataset described Mistral Code 1.14 with Next Edit Prediction powered by codestral-next-edit with 'Last Update 2026-05-14' (committed 2026-05-18), so no later than mid-May 2026 (single-source); Mistral's admin analytics gained next-edit usage fields on 2026-06-23 (OpenAPI) and a docs paragraph on 2026-06-29. Mistral Code's changelog could not be read: help.mistral.ai, marketplace.visualstudio.com, open-vsx.org and plugins.jetbrains.com are unreachable from this session. Do not place."
+  },
+  {
+   "subject": "codestral-edit-260225 (Mistral API id seen once in GET /v1/models)",
+   "provider": "Mistral AI",
+   "family": "Codestral",
+   "apiIds": [
+    "codestral-edit-260225"
+   ],
+   "field": "release",
+   "kind": "other",
+   "value": "2026-04-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/spullara/models/commit/5bc13e8f622dcb8a6e00ec17aee1be1db1bd17c2",
+     "quote": "5bc13e8 2026-04-23T14:41:04+00:00 update ... mistral.txt: +codestral-edit-260225",
+     "read": "git",
+     "title": "spullara/models: codestral-edit-260225 listed in GET /v1/models",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/spullara/models/blob/d81947ea6c3172708b6fd0d205e429960ca5c9ba/evals/eval-codestral-edit-260225.txt",
+     "quote": "Model: codestral-edit-260225 ... Evaluated: 2026-04-23T14:41:05.990197+00:00 ... Sum matches: YES",
+     "read": "git",
+     "title": "spullara/models: chat probe of codestral-edit-260225 (answered with working code)",
+     "kind": "secondary: third-party probe (git)"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/9e0333779cb892f8b96d0f34e4911e9c0e5c2f15",
+     "quote": "9e03337 2026-04-23T15:57:04+00:00 update ... mistral.txt: -codestral-edit-260225",
+     "read": "git",
+     "title": "spullara/models: last removal the same day",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/spullara/models/blob/728952421000b7768105208bf43fae964d298ebb/README.md",
+     "quote": "- codestral-edit-260225 (deleted: 2026-04-23)",
+     "read": "git",
+     "title": "spullara/models README at 7289524 (2026-10-27)",
+     "kind": "secondary: third-party tracker summary (git)"
+    }
+   ],
+   "note": "Third-party listing event only (kind other; never places a model). One tracker saw the id from 2026-04-23 14:41 UTC to 15:57 UTC, flapping, and its chat probe returned working code; nothing lists it before or since (to 2026-10-27). Not seen by the other observers: the edgequake snapshot of 2026-04-23 lacks it, and truefoundry and genai never list it. The suffix looks like a YYMMDD build tag (2026-02-25), like the briefly listed voxtral-mini-tts-260213 before voxtral-mini-tts-2603, but no source says so."
+  },
+  {
+   "subject": "codestral-edit-260225 and codestral-next-edit: same model?",
+   "provider": "Mistral AI",
+   "family": "Codestral",
+   "apiIds": [
+    "codestral-edit-260225",
+    "codestral-next-edit"
+   ],
+   "field": "identity",
+   "kind": "identity",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/spullara/models/commit/5bc13e8f622dcb8a6e00ec17aee1be1db1bd17c2",
+     "quote": "5bc13e8 2026-04-23T14:41:04+00:00 update ... mistral.txt: +codestral-edit-260225",
+     "read": "git",
+     "title": "spullara/models: codestral-edit-260225 listed in GET /v1/models",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://help.mistral.ai/en/articles/347608-what-s-mistral-code-and-how-can-it-help-me-as-a-developer",
+     "quote": "It says Mistral Code, powered by the codestral-next-edit model, goes beyond simple completions and can jump to the next relevant edit location. It also notes that on-premise deployments require the codestral-next-edit model",
+     "read": "search-summary",
+     "title": "WebSearch '\"codestral-next-edit\"' (2026-10-28): summary of Mistral's help-center article (help.mistral.ai did not resolve from this session)",
+     "kind": "secondary: search result summary only; page not opened"
+    }
+   ],
+   "note": "None found: no source links the two ids. The match (a Codestral edit model in April 2026, before Next Edit Prediction was documented by mid-May) is an inference only; keep them apart."
+  },
+  {
+   "subject": "Mistral OCR 4.1",
+   "provider": "Mistral AI",
+   "family": "Mistral OCR",
+   "apiIds": [
+    "mistral-ocr-4-1"
+   ],
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-07-16",
+   "precision": "day",
+   "status": "disputed",
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#68",
+   "sources": [
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/7c188a5/changelog/en/2026-07-16.mdx",
+     "quote": "date: 2026-07-16 ... - We released OCR 4.1 (`mistral-ocr-4-1`). `mistral-ocr-latest` and `mistral-ocr-4` now point to it. <Tag model/>",
+     "read": "git",
+     "title": "Mistral changelog 2026-07-16 (docs source at 7c188a5)",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/50c1afe7a5f9169264cacb8bb75937ca1c187d3b/src/schema/models/models/ocr-4-1.ts",
+     "quote": "name: 'OCR 4.1', ... releaseDate: '2026-07-16', ... status: 'PublicPreview',",
+     "read": "git",
+     "title": "Mistral model card ocr-4-1.ts as first committed in 50c1afe (2026-08-13T14:34:46Z, 'chore: sync docs to v1.5.0'), with the changelog file",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://docs.mistral.ai/resources/changelogs",
+     "quote": "July 16 We released OCR 4.1 ( mistral-ocr-4-1 ). mistral-ocr-latest and mistral-ocr-4 now point to it.",
+     "read": "git",
+     "title": "Mistral docs changelog page, live capture of 2026-09-12 kept in this repo (committed 4e1d7b5)",
+     "kind": "primary: in-repo capture of the live docs changelog (git)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/commit/50c1afe7a5f9169264cacb8bb75937ca1c187d3b",
+     "quote": "50c1afe 2026-08-13T14:34:46+00:00 chore: sync docs to v1.5.0",
+     "read": "git",
+     "title": "First docs-source commit with mistral-ocr-4-1, the 2026-07-16 changelog file and the OCR 4.1 card",
+     "kind": "primary: Mistral docs-source commit (commit time, not a stated release date)"
+    }
+   ],
+   "note": "Status corrected confirmed -> disputed; both candidates kept (R-6). Candidate A, 2026-07-16: Mistral's changelog and card, but both were first published on 2026-08-13 (50c1afe; card PublicPreview), and none of the 16 docs syncs from 2026-07-16 to 2026-08-12 mentions the id. Candidate B, 2026-08-04: see the next claim. Against A: genai's live listing of 2026-07-20 has no mistral-ocr-4-1, and mistral-ocr-4 and mistral-ocr-4-0 both still carry the name mistral-ocr-latest (the alias group is still OCR 4.0), contradicting the changelog's 'now point to it'; a registry bot that ran repeatedly from 07-16 first recorded the id on 08-05; Mistral's SDKs gained the same entry's 'block' granularity only on 07-31 (TypeScript) and 08-04 (Python 2.9.0); the docs OpenAPI gained it on 08-13. Every other changelog entry since May 2026 was committed 0-2 days after its date; this one 28 days. No OCR 4.1 post exists (Mistral's RSS, mirrored through 2026-10-28). GA 2026-08-31 (releases-mistral-minimax#69) is unaffected."
+  },
+  {
+   "subject": "Mistral OCR 4.1",
+   "provider": "Mistral AI",
+   "family": "Mistral OCR",
+   "apiIds": [
+    "mistral-ocr-4-1",
+    "mistral-ocr-4",
+    "mistral-ocr-latest"
+   ],
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-08-04",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#68",
+   "sources": [
+    {
+     "url": "https://github.com/spullara/models/commit/1d27ab367ef02ba9e0203adbee7fef8c37c35fde",
+     "quote": "1d27ab3 2026-08-04T08:24:04+00:00 update ... mistral.txt: +mistral-ocr-4-1",
+     "read": "git",
+     "title": "spullara/models: first listing of mistral-ocr-4-1 (tracker active throughout July)",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/eccd7b5a4c91117c7789783f62748ec63cd4674f",
+     "quote": "eccd7b5 2026-08-04T09:33:03+00:00 update ... mistral.txt: -mistral-ocr-4 -mistral-ocr-4-1 -mistral-ocr-latest",
+     "read": "git",
+     "title": "spullara/models: the 4.1 id and both aliases drop together",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/14447bf493a3782072c21d34e4ad0646df4ee72f",
+     "quote": "14447bf 2026-08-04T10:07:03+00:00 update ... mistral.txt: +mistral-ocr-4 +mistral-ocr-4-1",
+     "read": "git",
+     "title": "spullara/models: mistral-ocr-4 and mistral-ocr-4-1 return (mistral-ocr-latest returned at 09:44 UTC)",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/truefoundry/models/commit/9a2b5bca8a230d3727c3b102e64031b8ec20b3aa",
+     "quote": "9a2b5bc 2026-08-05T00:07:36+00:00 feat(mistral-ai/mistral-ocr-4-1): add new models [bot]",
+     "read": "git",
+     "title": "truefoundry/models bot: mistral-ocr-4-1 first recorded (the bot also ran on 2026-07-16, 07-17, 07-21, 07-23, 07-24, 07-26, 08-01 and 08-04 without it)",
+     "kind": "secondary: third-party model registry updated by a bot from Mistral's model list (git)"
+    },
+    {
+     "url": "https://github.com/maruel/genai/blob/aeb9cf6ddcf636affcc8108af40d01a063924d64/docs/MODELS.md",
+     "quote": "Snapshot of the models available on each provider as of 2026-07-20 ... - mistral-ocr-4 (mistral-ocr-latest): function/vision Context: 16384 ... - mistral-ocr-4-0 (mistral-ocr-latest): function/vision Context: 16384",
+     "read": "git",
+     "title": "maruel/genai: automated live model-list snapshot 'ci: update model list on 2026-07-20' (format: id (name returned by /v1/models)); no mistral-ocr-4-1",
+     "kind": "secondary: third-party live GET /v1/models snapshot (git); built from scratch each run and fails on any provider error"
+    },
+    {
+     "url": "https://github.com/maruel/genai/blob/e430e2969a924bd73a089fb7eca1fd3bcdf567e9/docs/MODELS.md",
+     "quote": "Snapshot of the models available on each provider as of 2026-08-17 ... - mistral-ocr-4-0: function/vision Context: 16384 ... - mistral-ocr-4-1 (mistral-ocr-latest): function/vision Context: 16384",
+     "read": "git",
+     "title": "maruel/genai: next live snapshot (2026-08-17); the alias name has moved from 4.0 to 4.1",
+     "kind": "secondary: third-party live GET /v1/models snapshot (git)"
+    },
+    {
+     "url": "https://github.com/mistralai/client-python/commit/c53dcfd878dae304e03c7c9eca6d423047ae4720",
+     "quote": "c53dcfd 2026-08-04T05:24:00-04:00 chore: 🐝 Update SDK - Generate MISTRALAI MISTRALAI-SDK [speakeasy/mistralai-sdk- [...] ... src/mistralai/client/models/ocrrequest.py: +    \"block\",",
+     "read": "git",
+     "title": "mistralai/client-python 2.9.0 adds the changelog entry's 'block' confidence granularity",
+     "kind": "primary: Mistral SDK generated from Mistral's API spec (git, main branch)"
+    },
+    {
+     "url": "https://pypi.org/pypi/mistralai/json",
+     "quote": "mistralai-2.9.0-py3-none-any.whl ... 2026-08-04T09:48:43.782987Z",
+     "read": "fetched",
+     "title": "PyPI JSON for mistralai: upload time of 2.9.0",
+     "kind": "primary: package registry record (fetched)"
+    },
+    {
+     "url": "https://github.com/mistralai/client-python/blob/7749c848a3777f504f01f16fba61c61203afb810/src/mistralai/client/models/ocrrequest.py",
+     "quote": "ConfidenceScoresGranularity = Literal[ \"word\", \"page\", ]",
+     "read": "git",
+     "title": "mistralai/client-python 2.8.0 regenerated on 2026-07-28 (7749c84): no 'block' yet (likewise the regenerations of 2026-07-21 and 07-24)",
+     "kind": "primary: Mistral SDK generated from Mistral's API spec (git, main branch)"
+    },
+    {
+     "url": "https://github.com/mistralai/client-ts/commit/74adc4a7d9692f8e5ae9d67170d1da6a5dab51cb",
+     "quote": "74adc4a 2026-07-31T13:36:38+00:00 ci: regenerated with OpenAPI Doc , Speakeasy CLI 1.763.6 ... src/models/components/ocrrequest.ts: +  Block: \"block\",",
+     "read": "git",
+     "title": "mistralai/client-ts regenerated from the OpenAPI doc on 2026-07-31: first SDK with 'block'",
+     "kind": "primary: Mistral SDK generated from Mistral's API spec (git, main branch)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/commit/6f9ae2ac178740a60db196b9903d42c22cf70156",
+     "quote": "6f9ae2a 2026-08-04T13:31:34+00:00 chore: sync docs to v1.3.7",
+     "read": "git",
+     "title": "Docs sync of 2026-08-04 13:31 UTC: no 'mistral-ocr-4-1' anywhere in the tree (one of 16 syncs from 2026-07-16 to 2026-08-12 without it)",
+     "kind": "primary: Mistral docs-source commit (commit time, not a stated release date)"
+    }
+   ],
+   "note": "Second candidate of the disputed event above (same existingRef); never draw one point. 2026-08-04: first listing of mistral-ocr-4-1 in GET /v1/models at 08:24 UTC (spullara; the tracker was active all of July and saw OCR 4.0 on its release day, 2026-06-23); between 09:33 and 10:07 UTC the 4.1 id and both aliases dropped and returned together, consistent with the alias move the changelog dates to 07-16; a second observer (truefoundry bot) first recorded the id at 2026-08-05 00:07 UTC; a third (genai) shows no 4.1 on 07-20 and 4.1 holding the mistral-ocr-latest name on 08-17. Mistral's Python SDK 2.9.0 (PyPI 2026-08-04 09:48 UTC) is the first with the entry's 'block' granularity. A is Mistral's own statement; B rests on first-party SDK timing plus three independent third-party observations of the API."
+  },
+  {
+   "subject": "Mistral OCR 4.1 (first public documentation: model card and changelog entry)",
+   "provider": "Mistral AI",
+   "family": "Mistral OCR",
+   "apiIds": [
+    "mistral-ocr-4-1"
+   ],
+   "field": "release",
+   "kind": "other",
+   "value": "2026-08-13",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/commit/50c1afe7a5f9169264cacb8bb75937ca1c187d3b",
+     "quote": "50c1afe 2026-08-13T14:34:46+00:00 chore: sync docs to v1.5.0",
+     "read": "git",
+     "title": "First docs-source commit with mistral-ocr-4-1, the 2026-07-16 changelog file and the OCR 4.1 card",
+     "kind": "primary: Mistral docs-source commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://github.com/Turi-Labs/Newsletter-Editor-Agents/blob/be0766bb74dafe1240460b6398e4cc0997dd15a0/knowledgebase/2026-08-13/hn_posts.md",
+     "quote": "Title: Mistral OCR 4.1\nStory URL: https://docs.mistral.ai/models/ocr-4-1",
+     "read": "connector",
+     "title": "Third-party Hacker News digest for 2026-08-13 (GitHub code search result)",
+     "kind": "secondary: HN digest (connector: GitHub code search)"
+    },
+    {
+     "url": "https://github.com/kejun/daily-rss/blob/520103c882a5b573f5525f3349512a42f4be312f/2026/08/2026-08-14.md",
+     "quote": "**Mistral OCR 4.1** — 新版 OCR 模型，HN 205 分（[HN](https://news.ycombinator.com/item?id=49288889)）",
+     "read": "connector",
+     "title": "Third-party daily digest for 2026-08-14 (GitHub code search result)",
+     "kind": "secondary: daily digest (connector: GitHub code search)"
+    },
+    {
+     "url": "https://pasqualepillitteri.it/en/news/11041/mistral-ocr-4-1-bounding-boxes-marked-up-pages",
+     "quote": "On August 13, 2026 Mistral released Mistral OCR 4.1, an update to the OCR 4 model launched on June 23, and it quotes a Mistral Developers post dated the same day",
+     "read": "search-summary",
+     "title": "WebSearch '\"Mistral OCR 4.1\" released' (2026-10-28): summary of a third-party blog (host unreachable from this session)",
+     "kind": "secondary: search result summary only; page not opened"
+    }
+   ],
+   "note": "Context event (kind other; never places a model): Mistral first published the OCR 4.1 card and the backdated 2026-07-16 changelog entry on 2026-08-13 (14:34 UTC), and Hacker News discussed the card page that day. A Mistral Developers social post of 2026-08-13 is reported only through a search summary of a third-party blog (x.com is unreachable); if it is read later, record it as the announcement. The docs' own OpenAPI first lists the 'block' granularity in the same commit."
+  },
+  {
+   "subject": "Mistral OCR 3",
+   "provider": "Mistral AI",
+   "family": "Mistral OCR",
+   "apiIds": [
+    "mistral-ocr-2512"
+   ],
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-12-18",
+   "precision": "day",
+   "status": "disputed",
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#55",
+   "sources": [
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/7c188a5/changelog/en/2025-12-18.mdx",
+     "quote": "date: 2025-12-18 ... - We released OCR 3 (`mistral-ocr-2512`). <Tag model/>",
+     "read": "git",
+     "title": "Mistral changelog 2025-12-18 (docs source at 7c188a5)",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/7c188a5/src/schema/models/models/ocr-3-25-12.ts",
+     "quote": "name: 'OCR 3', ... releaseDate: '2025-12-18',",
+     "read": "git",
+     "title": "Mistral model card ocr-3-25-12.ts at 7c188a5 (2026-10-20)",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/commit/5b5fecbc86544fbedca11364080a994b50d7eb9f",
+     "quote": "5b5fecb 2026-01-23T15:27:52+00:00 Update version to v0.1.45 ... src/schema/models/models/ocr-3-25-12.ts: -  releaseDate: 'December 15, 2025', +  releaseDate: 'December 18, 2025',",
+     "read": "git",
+     "title": "Card revision: releaseDate changed to December 18, 2025",
+     "kind": "primary: Mistral docs-source commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://docs.mistral.ai/resources/changelogs",
+     "quote": "December 18 We released OCR 3 ( mistral-ocr-2512 ).",
+     "read": "git",
+     "title": "Mistral docs changelog page, live capture of 2026-09-12 kept in this repo (committed 4e1d7b5)",
+     "kind": "primary: in-repo capture of the live docs changelog (git)"
+    }
+   ],
+   "note": "Status corrected confirmed -> disputed; both candidates kept (R-6). Candidate A, 2025-12-18: Mistral's changelog and the card since its 2026-01-23 revision. Candidate B, 2025-12-15: the card's original date, written in the same commit as the 2025-12-18 changelog file and kept until 2026-01-23, plus two independent observations of GET /v1/models on 2025-12-15 (next claim). Mistral's SDKs gained the entry's table_format field on 2025-12-16, before the changelog date. The announcement post of 2025-12-17 (releases-mistral-minimax#54; Mistral's RSS gives 'Wed, 17 Dec 2025 15:00:00 +0000') is unaffected."
+  },
+  {
+   "subject": "Mistral OCR 3",
+   "provider": "Mistral AI",
+   "family": "Mistral OCR",
+   "apiIds": [
+    "mistral-ocr-2512",
+    "mistral-ocr-latest"
+   ],
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-12-15",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#55",
+   "sources": [
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/2a7d138b2ce5b8b0fd6d4d2f1dd783c17ee9d433/src/schema/models/models/ocr-3-25-12.ts",
+     "quote": "name: 'OCR 3', ... releaseDate: 'December 15, 2025', ... identifiers: { apiNames: ['mistral-ocr-2512', 'mistral-ocr-latest'] },",
+     "read": "git",
+     "title": "Mistral model card ocr-3-25-12.ts as first committed in 2a7d138 (2025-12-18T15:01:48Z, the same commit as the 2025-12-18 changelog file); unchanged until 2026-01-23",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/c0fac79fa6474873b096df8ec83e5def251ba8c3",
+     "quote": "c0fac79 2025-12-15T13:30:03+00:00 update ... mistral.txt: +mistral-ocr-2512",
+     "read": "git",
+     "title": "spullara/models: first listing of mistral-ocr-2512 (never dropped since)",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/maruel/genai/blob/f32e0757295e46bb1ac2640d8cadb8e9c652ee7d/docs/MODELS.md",
+     "quote": "Snapshot of the models available on each provider as of 2025-12-14 ... - mistral-ocr-latest (mistral-ocr-2505): function/vision Context: 16384",
+     "read": "git",
+     "title": "maruel/genai: live model-list snapshot of 2025-12-14 (no mistral-ocr-2512)",
+     "kind": "secondary: third-party live GET /v1/models snapshot (git)"
+    },
+    {
+     "url": "https://github.com/maruel/genai/blob/90be3b748f40e3a49061c1703a471ea3545ce7f7/docs/MODELS.md",
+     "quote": "Snapshot of the models available on each provider as of 2025-12-15 ... - mistral-ocr-2512: function/vision Context: 16384 ... - mistral-ocr-latest (mistral-ocr-2512): function/vision Context: 16384",
+     "read": "git",
+     "title": "maruel/genai: live model-list snapshot of 2025-12-15 (regenerated 23:45 UTC); mistral-ocr-latest already resolves to mistral-ocr-2512",
+     "kind": "secondary: third-party live GET /v1/models snapshot (git); independent of the tracker above"
+    },
+    {
+     "url": "https://github.com/mistralai/client-ts/commit/09e7a706e86d0aee2b77a1931172ae325d288414",
+     "quote": "09e7a70 2025-12-16T18:11:57+00:00 ## SDK Changes Detected: * `mistral.beta.libraries.create()`:  `response.owner_i [...] ... src/models/components/ocrrequest.ts: +  tableFormat?: TableFormat | null | undefined;",
+     "read": "git",
+     "title": "mistralai/client-ts regenerated on 2025-12-16 with the OCR 3 entry's new table_format field",
+     "kind": "primary: Mistral SDK generated from Mistral's API spec (git, main branch)"
+    }
+   ],
+   "note": "Second candidate of the disputed event above (same existingRef). 2025-12-15: Mistral's original card date ('December 15, 2025', with mistral-ocr-latest among its apiNames); first listing in GET /v1/models at 13:30 UTC by one tracker; an independent live snapshot of the same day lists mistral-ocr-2512 with mistral-ocr-latest already resolving to it, while the 2025-12-14 snapshot still resolved the alias to mistral-ocr-2505. Mistral's TypeScript and Python SDKs added the entry's table_format and extract_footer fields on 2025-12-16 (18:11 and 19:45 UTC)."
+  },
+  {
+   "subject": "Mistral Medium 3.5",
+   "provider": "Mistral AI",
+   "family": "Mistral Medium",
+   "apiIds": [
+    "mistral-medium-3-5",
+    "mistral-medium-3.5",
+    "mistral-medium-2604"
+   ],
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-04-28",
+   "precision": "day",
+   "status": "disputed",
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#62",
+   "sources": [
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/7c188a5/changelog/en/2026-04-28.mdx",
+     "quote": "date: 2026-04-28 ... - We released Mistral Medium 3.5 (`mistral-medium-3-5`), our frontier-class multimodal model",
+     "read": "git",
+     "title": "Mistral changelog 2026-04-28 (docs source at 7c188a5)",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/7c188a5/src/schema/models/models/mistral-medium-3-5-26-04.ts",
+     "quote": "name: 'Mistral Medium 3.5', ... releaseDate: '2026-04-28', ... identifiers: { apiNames: ['mistral-medium-3-5', 'mistral-medium-3', 'mistral-medium-latest'] },",
+     "read": "git",
+     "title": "Mistral model card mistral-medium-3-5-26-04.ts at 7c188a5",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://docs.mistral.ai/resources/changelogs",
+     "quote": "April 28 We released Mistral Medium 3.5 ( mistral-medium-3-5 ), our frontier-class multimodal model",
+     "read": "git",
+     "title": "Mistral docs changelog page, live capture of 2026-09-12 kept in this repo (committed 4e1d7b5)",
+     "kind": "primary: in-repo capture of the live docs changelog (git)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/commit/b5d54ece4849209ddfbecd05d6a807b3c51b9394",
+     "quote": "b5d54ec 2026-04-29T14:03:07+00:00 chore: sync docs to v1.0.12 ... date: 2026-04-28 ... releaseDate: 'April 2026',",
+     "read": "git",
+     "title": "First docs-source commit with the 2026-04-28 changelog file and the card (card then said only April 2026)",
+     "kind": "primary: Mistral docs-source commit (commit time, not a stated release date)"
+    }
+   ],
+   "note": "Status corrected confirmed -> disputed; both candidates kept (R-6). Candidate A, 2026-04-28: Mistral's changelog and card (the card said only 'April 2026' until the 2026-05-28 date-format migration); the changelog file was first committed 2026-04-29 14:03 UTC. Candidate B, 2026-04-29: next claim. apiIds widened: mistral-medium-3.5 and the dated alias mistral-medium-2604 are Medium 3.5 ids (identity claim below). Pre-announcement listings from 2026-04-09 are a separate context event, not a release."
+  },
+  {
+   "subject": "Mistral Medium 3.5",
+   "provider": "Mistral AI",
+   "family": "Mistral Medium",
+   "apiIds": [
+    "mistral-medium-3-5",
+    "mistral-medium-3.5",
+    "mistral-medium-2604"
+   ],
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-04-29",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#62",
+   "sources": [
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/commit/b5d54ece4849209ddfbecd05d6a807b3c51b9394",
+     "quote": "b5d54ec 2026-04-29T14:03:07+00:00 chore: sync docs to v1.0.12 ... date: 2026-04-28 ... releaseDate: 'April 2026',",
+     "read": "git",
+     "title": "First docs-source commit with the 2026-04-28 changelog file and the card (card then said only April 2026)",
+     "kind": "primary: Mistral docs-source commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://github.com/mistralai/mistral-vibe/commit/1fd7eea2893c23b1b5af2547e385c57a4d75d4a0",
+     "quote": "1fd7eea 2026-04-29T17:20:27+02:00 v2.9.1 (#644) ... ## [2.9.1] - 2026-04-29 ... - Migrated default model to `mistral-medium-3.5`",
+     "read": "git",
+     "title": "mistralai/mistral-vibe v2.9.1: CHANGELOG entry",
+     "kind": "primary: Mistral's own CLI repository (git, main branch); v2.9.0 of 2026-04-28 does not mention the model"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/68c87b8044c1618f1f4a22d0e6957db1e48e1f7e",
+     "quote": "68c87b8 2026-04-29T16:52:05+00:00 update ... mistral.txt: -mistral-vibe-cli-latest",
+     "read": "git",
+     "title": "spullara/models: first poll after a gap since 2026-04-24; the list then holds no Mistral Medium 3.5 id",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/80dc8caa4ff7525c6d58b4ac779ecb0332161eca",
+     "quote": "80dc8ca 2026-04-29T17:39:04+00:00 update ... mistral.txt: +mistral-medium-2604 +mistral-medium-3 +mistral-medium-3-5 +mistral-medium-3.5 +mistral-medium-c21211-r0-75 +mistral-vibe-cli-latest",
+     "read": "git",
+     "title": "spullara/models: Medium 3.5 ids listed (stable from here) with mistral-vibe-cli-latest back",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/414695db9/providers/mistral/models/mistral-medium-2604.toml",
+     "quote": "name = \"Mistral Medium 3.5\" ... release_date = \"2026-04-29\"",
+     "read": "git",
+     "title": "anomalyco/models.dev entry as first added in 414695db9 (2026-04-29T18:44:28-04:00, 'feat(mistral): add Mistral Medium 3.5'); still 2026-04-29 at 2026-10-28",
+     "kind": "secondary: third-party model catalog (git)"
+    },
+    {
+     "url": "https://github.com/maruel/genai/blob/ca0df2123352d5f2aa24447835290e00e61727a3/docs/MODELS.md",
+     "quote": "Snapshot of the models available on each provider as of 2026-04-26 ... - mistral-medium-latest (mistral-medium-2508): chat/function/fine-tuning/vision Context: 131072",
+     "read": "git",
+     "title": "maruel/genai: live snapshot of 2026-04-26 (no Medium 3.5 id)",
+     "kind": "secondary: third-party live GET /v1/models snapshot (git)"
+    },
+    {
+     "url": "https://github.com/maruel/genai/blob/d2dac0dce9636d03e2c9d51a21370881104d125a/docs/MODELS.md",
+     "quote": "Snapshot of the models available on each provider as of 2026-05-02 ... - mistral-medium-2604 (mistral-medium-3-5): chat/function/vision Context: 262144 ... - mistral-medium-3.5 (mistral-medium-3-5): chat/function/vision Context: 262144",
+     "read": "git",
+     "title": "maruel/genai: next live snapshot (2026-05-02)",
+     "kind": "secondary: third-party live GET /v1/models snapshot (git)"
+    }
+   ],
+   "note": "Second candidate of the disputed event above (same existingRef). On 2026-04-29: Mistral's first docs commit for the model (14:03 UTC); Mistral's Vibe CLI 2.9.1, dated 2026-04-29 and committed 15:20 UTC, migrated its default model to mistral-medium-3.5; a /v1/models tracker that polled at 16:52 UTC (after a gap from 2026-04-24) saw no Medium 3.5 id, then listed all five at 17:39 UTC; models.dev added the model the same evening with release_date 2026-04-29. No observation covers 2026-04-25..04-28, so the tracker cannot exclude a 04-28 listing; press dates of 04-29 are search-only (earlier batch)."
+  },
+  {
+   "subject": "Mistral Medium 3.5 (pre-announcement listing in GET /v1/models)",
+   "provider": "Mistral AI",
+   "family": "Mistral Medium",
+   "apiIds": [
+    "mistral-medium-3.5",
+    "mistral-medium-2604",
+    "mistral-medium-3",
+    "mistral-medium-3.5.0",
+    "mistral-medium-c21211-r0-75"
+   ],
+   "field": "release",
+   "kind": "other",
+   "value": "2026-04-09",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/spullara/models/commit/93e1e320917fd3d3a46b8fc0decb3dde267394d8",
+     "quote": "93e1e32 2026-04-09T14:29:04+00:00 update ... mistral.txt: +mistral-medium-2604 +mistral-medium-3 +mistral-medium-3.5 +mistral-medium-3.5.0 +mistral-medium-c21211-r0-75",
+     "read": "git",
+     "title": "spullara/models: Medium 3.5 ids first listed, 19 days before the changelog date",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/spullara/models/blob/f920d4a52816132ae19982879a55afd21f06a881/evals/eval-mistral-medium-3.5.txt",
+     "quote": "Model: mistral-medium-3.5 ... Evaluated: 2026-04-09T14:29:13.350370+00:00 ... Sum matches: YES",
+     "read": "git",
+     "title": "spullara/models: chat probe of mistral-medium-3.5 on 2026-04-09 (answered correctly)",
+     "kind": "secondary: third-party probe (git)"
+    },
+    {
+     "url": "https://github.com/spullara/models/blob/f920d4a52816132ae19982879a55afd21f06a881/evals/eval-mistral-medium-2604.txt",
+     "quote": "Model: mistral-medium-2604 ... \"message\":\"Service tier capacity exceeded for this model.\"",
+     "read": "git",
+     "title": "spullara/models: probe of mistral-medium-2604 on 2026-04-09 (id known to the API, capacity-limited)",
+     "kind": "secondary: third-party probe (git)"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/cedc9dc6dbfaa340b195a5943f4f26269ac5e880",
+     "quote": "cedc9dc 2026-04-10T07:28:04+00:00 update ... mistral.txt: -mistral-medium-2604 -mistral-medium-3 -mistral-medium-3.5 -mistral-medium-3.5.0 -mistral-medium-c21211-r0-75",
+     "read": "git",
+     "title": "spullara/models: ids dropped again (listed again 2026-04-21 15:28 to 2026-04-23 15:57 UTC, flapping)",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/truefoundry/models/commit/f75ec4562ba5dc3850a2a4d99f4b9e031ebdfdb0",
+     "quote": "f75ec45 2026-04-10T00:32:08+00:00 feat(mistral-ai): add new models [bot]",
+     "read": "git",
+     "title": "truefoundry/models bot: mistral-medium-3.5, -2604, -3 and -c21211-r0-75 first recorded (independent observer)",
+     "kind": "secondary: third-party model registry updated by a bot from Mistral's model list (git)"
+    },
+    {
+     "url": "https://github.com/raphaelmansuy/edgequake-llm/blob/7f33643/docs/providers/mistral/live-models-2026-04-23.md",
+     "quote": "# Mistral Live Models Snapshot (2026-04-23) ... | mistral-medium-3-5 | true | false | true | true | ... | mistral-medium-2604 | true | false | true | true | ... | mistral-medium-c21211-r0-75 | true | false | true | true |",
+     "read": "git",
+     "title": "edgequake-llm: live /v1/models snapshot of 2026-04-23",
+     "kind": "secondary: third-party snapshot of GET /v1/models (git)"
+    }
+   ],
+   "note": "Context event (kind other; never places a model; not a release). The ids were listed on 2026-04-09 14:29 UTC and a chat probe of mistral-medium-3.5 answered correctly at 14:29:13 UTC (one tracker; mistral-medium-2604 returned 'Service tier capacity exceeded'); an independent registry bot recorded the same ids at 2026-04-10 00:32 UTC, and a third observer still saw them on 2026-04-23. The listing came and went (dropped 04-10 07:28, back 04-21 15:28 to 04-23 15:57 UTC) before the stable listing of 04-29. 'Callable on 2026-04-09' is single-source; 'listed on 2026-04-09/10' has two independent observers."
+  },
+  {
+   "subject": "Mistral Medium 3.5 API ids: mistral-medium-2604 and mistral-medium-3.5",
+   "provider": "Mistral AI",
+   "family": "Mistral Medium",
+   "apiIds": [
+    "mistral-medium-2604",
+    "mistral-medium-3.5",
+    "mistral-medium-3-5"
+   ],
+   "field": "identity",
+   "kind": "identity",
+   "value": "mistral-medium-2604 (dated alias) and mistral-medium-3.5 resolve to Mistral Medium 3.5",
+   "precision": "none",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#62",
+   "sources": [
+    {
+     "url": "https://github.com/mistralai/mistral-vibe/blob/7bb48f213ac677f943d5c791199ed3dddf302f00/harness/runtimes/python/python/mistralai_vibe_local_harness/vibe/completion_profile/known_models.py",
+     "quote": "\"mistral-medium-3.5\", ... \"mistral-medium-3-5\", ... \"mistral-medium-2604\", ... \"mistral-medium-latest\", ... _MISTRAL_MEDIUM_3_5,",
+     "read": "git",
+     "title": "mistralai/mistral-vibe v3.0.3 (7bb48f2, 2026-10-26): KNOWN_MODELS row for Mistral Medium 3.5",
+     "kind": "primary: Mistral's own CLI repository (git)"
+    },
+    {
+     "url": "https://github.com/maruel/genai/blob/d2dac0dce9636d03e2c9d51a21370881104d125a/docs/MODELS.md",
+     "quote": "Snapshot of the models available on each provider as of 2026-05-02 ... - mistral-medium-2604 (mistral-medium-3-5): chat/function/vision Context: 262144 ... - mistral-medium-3.5 (mistral-medium-3-5): chat/function/vision Context: 262144",
+     "read": "git",
+     "title": "maruel/genai: next live snapshot (2026-05-02)",
+     "kind": "secondary: third-party live GET /v1/models snapshot (git)"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/5e018e922/providers/mistral/models/mistral-medium-2604.toml",
+     "quote": "# Model: https://docs.mistral.ai/models/mistral-medium-3-5-26-04 (Mistral Medium 3.5; /v1/models lists ... # mistral-medium-2604 as an alias of mistral-medium-latest",
+     "read": "git",
+     "title": "anomalyco/models.dev entry at 5e018e922 (2026-10-28)",
+     "kind": "secondary: third-party model catalog (git)"
+    }
+   ],
+   "note": "Mistral's card lists only mistral-medium-3-5, mistral-medium-3 and mistral-medium-latest; Mistral's own Vibe code groups mistral-medium-3.5 and mistral-medium-2604 with them under one Medium 3.5 profile, and an independent live /v1/models snapshot (2026-05-02) shows both ids named mistral-medium-3-5. Attach both ids to the Medium 3.5 row (each id owned by one model)."
+  },
+  {
+   "subject": "Mistral Moderation 2",
+   "provider": "Mistral AI",
+   "family": "Mistral Moderation",
+   "apiIds": [
+    "mistral-moderation-2603"
+   ],
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-03-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-mistral-minimax#58",
+   "sources": [
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/7c188a5/changelog/en/2026-03-12.mdx",
+     "quote": "date: 2026-03-12 ... - We released Mistral Moderation 2603 (`mistral-moderation-2603`). <Tag model/> ... - We added [Custom Guardrails](/studio-api/safety-moderation#custom-guardrails) support for Agents and Conversations. <Tag api/>",
+     "read": "git",
+     "title": "Mistral changelog 2026-03-12 (docs source at 7c188a5)",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://docs.mistral.ai/resources/changelogs",
+     "quote": "March 12 We released Mistral Moderation 2603 ( mistral-moderation-2603 ). MODEL RELEASED We added Custom Guardrails support for Agents and Conversations.",
+     "read": "git",
+     "title": "Mistral docs changelog page, live capture of 2026-09-12 kept in this repo (committed 4e1d7b5)",
+     "kind": "primary: in-repo capture of the live docs changelog (git)"
+    },
+    {
+     "url": "https://github.com/mistralai/client-python/commit/8da1e18ca94e633a9516d95906a8ad234644f99d",
+     "quote": "8da1e18 2026-03-12T08:58:01+01:00 chore: 🐝 Update SDK - Generate MISTRALAI MISTRALAI-SDK 2.0.1 (#421) ... src/mistralai/client/models/moderationllmv2config.py: +    model_name: Optional[str] = \"mistral-moderation-2603\"",
+     "read": "git",
+     "title": "mistralai/client-python 2.0.1: new guardrails config whose default model is mistral-moderation-2603",
+     "kind": "primary: Mistral SDK generated from Mistral's API spec (git, main branch)"
+    },
+    {
+     "url": "https://pypi.org/pypi/mistralai/json",
+     "quote": "mistralai-2.0.1-py3-none-any.whl ... 2026-03-12T08:00:01.459063Z",
+     "read": "fetched",
+     "title": "PyPI JSON for mistralai: upload time of 2.0.1",
+     "kind": "primary: package registry record (fetched)"
+    },
+    {
+     "url": "https://pypi.org/project/mistralai/2.0.1/",
+     "quote": "model_name: Optional[str] = \"mistral-moderation-2603\"",
+     "read": "fetched",
+     "title": "mistralai 2.0.1 wheel, mistralai/client/models/moderationllmv2config.py (sha256 verified against PyPI)",
+     "kind": "primary: Mistral's SDK as published (wheel downloaded and read)"
+    },
+    {
+     "url": "https://github.com/mistralai/client-ts/commit/25fc496d018121d5f318baa5bffd7cfd78602239",
+     "quote": "25fc496 2026-03-12T11:14:11+01:00 Switch to ESM module format, populated-fields union strategy, and Speakeasy v1.751.1 ... model_name: z.string().default(\"mistral-moderation-2603\"),",
+     "read": "git",
+     "title": "mistralai/client-ts on 2026-03-12: the same default in the TypeScript SDK",
+     "kind": "primary: Mistral SDK generated from Mistral's API spec (git, main branch)"
+    },
+    {
+     "url": "https://github.com/mistralai/client-python/commit/fc6460daac3820c0e6e9f5e4658029bb8af0175f",
+     "quote": "fc6460d 2026-03-11T17:17:57+00:00 ## Python SDK Changes: * `mistral.chat.complete()`:   *  `request.messages[].uni [...] ... src/mistralai/client/models/moderationllmv2config.py: +    model_name: Optional[str] = \"mistral-moderation-2603\"",
+     "read": "git",
+     "title": "mistralai/client-python regeneration branch speakeasy-sdk-regen-1773249358 (not main): the default already present on 2026-03-11",
+     "kind": "primary: Mistral SDK generated from Mistral's API spec (git, regeneration branch)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/commit/63c81ca63f0ac2281bb9f530b5e0abc972927714",
+     "quote": "63c81ca 2026-03-17T15:05:18+00:00 Update version to v0.1.81",
+     "read": "git",
+     "title": "First docs-source commit with mistral-moderation-2603, the card and the 2026-03-12 changelog file (syncs of 03-13 and 03-16 lack them)",
+     "kind": "primary: Mistral docs-source commit (commit time, not a stated release date)"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/2d04c1f696802048a0bb72629e1f5dd99202f7f0",
+     "quote": "2d04c1f 2026-04-07T13:05:04+00:00 update ... mistral.txt: +mistral-moderation-2603",
+     "read": "git",
+     "title": "spullara/models: first listing of mistral-moderation-2603 (listing lag; see note)",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    },
+    {
+     "url": "https://github.com/truefoundry/models/commit/e9e7a35e9e2d82b92de64a529cd039f7a3a754a4",
+     "quote": "e9e7a35 2026-04-08T00:32:40+00:00 feat(mistral-ai): add new models [bot]",
+     "read": "git",
+     "title": "truefoundry/models bot: first recorded (bot active 2026-03-13..03-17 without it)",
+     "kind": "secondary: third-party model registry updated by a bot from Mistral's model list (git)"
+    },
+    {
+     "url": "https://github.com/maruel/genai/blob/1f8978a7607bb7ea3f9d40c13fd0b4a59ae7e10a/docs/MODELS.md",
+     "quote": "Snapshot of the models available on each provider as of 2026-04-05 ... - mistral-moderation-latest (mistral-moderation-2411):  Context: 8192 (deprecated)",
+     "read": "git",
+     "title": "maruel/genai: live snapshot of 2026-04-05 (only the 2411 moderation model)",
+     "kind": "secondary: third-party live GET /v1/models snapshot (git)"
+    },
+    {
+     "url": "https://github.com/maruel/genai/blob/c7b9de78444296a6d9b72ec340293124110ae84c/docs/MODELS.md",
+     "quote": "Snapshot of the models available on each provider as of 2026-04-13 ... - mistral-moderation-2603:  Context: 131072",
+     "read": "git",
+     "title": "maruel/genai: live snapshot of 2026-04-13 (2603 listed)",
+     "kind": "secondary: third-party live GET /v1/models snapshot (git)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/blob/7c188a5/changelog/en/2026-02-04.mdx",
+     "quote": "date: 2026-02-04 ... Voxtral Mini Transcribe Realtime (`voxtral-mini-transcribe-realtime-2602`). <Tag model/>",
+     "read": "git",
+     "title": "Calibration: Mistral changelog 2026-02-04",
+     "kind": "primary: Mistral docs source (git, public fork mirror of the private upstream)"
+    },
+    {
+     "url": "https://github.com/mistralai/client-python/commit/caf71b23f165f202a81afa11fdbc9d51a1f34ea5",
+     "quote": "caf71b2 2026-02-01T22:50:14+01:00 feat(realtime): add realtime audio transcription support ... default=\"voxtral-mini-transcribe-realtime-2602\"",
+     "read": "git",
+     "title": "Calibration: the realtime id in a Python SDK example on 2026-02-01",
+     "kind": "primary: Mistral's own SDK repository (git, main branch); a hand-written example, not generated code"
+    },
+    {
+     "url": "https://github.com/spullara/models/commit/7851fef7ff0aad097c6126ab441049c9d8506fef",
+     "quote": "7851fef 2026-03-13T11:48:05+00:00 update ... mistral.txt: +voxtral-mini-transcribe-realtime-2602",
+     "read": "git",
+     "title": "Calibration: the same id first listed in GET /v1/models only on 2026-03-13",
+     "kind": "secondary: third-party tracker that polls GET api.mistral.ai/v1/models (git); listing, not a release date"
+    }
+   ],
+   "note": "Kept confirmed, now with a second first-party source: Mistral's Python SDK 2.0.1, generated from Mistral's API spec and published on PyPI at 2026-03-12 08:00 UTC, makes mistral-moderation-2603 the default model of the Custom Guardrails config that the same changelog entry introduces (the TypeScript SDK has the same default the same day; a Python regeneration branch had it on 2026-03-11 17:17 UTC). Weak counter-evidence, explained as listing lag: the changelog file and card were first published on 2026-03-17, and GET /v1/models first listed the id on 2026-04-07 13:05 UTC (one tracker), 2026-04-08 00:32 UTC (registry bot) and between the 2026-04-05 and 04-13 snapshots of a third observer. Such lag recurs: voxtral-mini-transcribe-realtime-2602 is the default of an example in Mistral's Python SDK repository from 2026-02-01 (caf71b2) and in the 2026-02-04 changelog, yet was first listed on 2026-03-13."
+  },
+  {
+   "subject": "Mistral Moderation 2 (announcement)",
+   "provider": "Mistral AI",
+   "family": "Mistral Moderation",
+   "apiIds": [
+    "mistral-moderation-2603"
+   ],
+   "field": "release",
+   "kind": "announcement",
+   "value": "2026-03-17",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/GetStream/awesome-ai-news/blob/5bf57c0a97a97bcf3995456c8b3ffb269c784efc/README.md",
+     "quote": "- [Mistral Moderation 2](https://x.com/MistralDevs/status/2033950300902502749?s=20)",
+     "read": "connector",
+     "title": "GetStream/awesome-ai-news README: link to the official @MistralDevs post (GitHub code search result)",
+     "kind": "secondary: third-party news list linking an official social post (connector: GitHub code search)"
+    },
+    {
+     "url": "https://github.com/snowmy-tech/platform-docs-public/commit/63c81ca63f0ac2281bb9f530b5e0abc972927714",
+     "quote": "63c81ca 2026-03-17T15:05:18+00:00 Update version to v0.1.81",
+     "read": "git",
+     "title": "First docs-source commit with mistral-moderation-2603, the card and the 2026-03-12 changelog file (syncs of 03-13 and 03-16 lack them)",
+     "kind": "primary: Mistral docs-source commit (commit time, not a stated release date)"
+    }
+   ],
+   "note": "Official social post by Mistral's developer account, seen only through a third-party link (x.com is unreachable). Its status id 2033950300902502749 encodes 2026-03-17T16:55:15Z (X snowflake: (id >> 22) + 1288834974657 ms; the same decoding reproduces a third party's recorded time for another @MistralDevs post to the minute). The same day, 15:05 UTC, Mistral published the card and the 2026-03-12 changelog entry. The post text was not read, so single-source; no mistral.ai news post exists for this model (Mistral's RSS, mirrored through 2026-10-28)."
+  },
+  {
+   "subject": "Robostral Navigate",
+   "provider": "Mistral AI",
+   "family": "Robostral",
+   "apiIds": [],
+   "field": "release",
+   "kind": "paper",
+   "value": "2026-07-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2607.20785",
+     "quote": "\"id\": \"2607.20785\" ... \"name\": \"Guillaume Lample\" ... \"publishedAt\": \"2026-07-22T00:00:00.000Z\" ... \"title\": \"Robostral Navigate\" ... \"projectPage\": \"https://mistral.ai/news/robostral-navigate/\" ... \"name\": \"mistralai\"",
+     "read": "connector",
+     "title": "arXiv 2607.20785 (Hugging Face paper record, hf://papers/2607.20785/metadata.json)",
+     "kind": "primary: paper record (arXiv metadata via HF connector)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2607.20785",
+     "quote": "Title: Robostral Navigate\n\nURL Source: https://arxiv.org/html/2607.20785 ... https://arxiv.org/html/2607.20785v1/images/header.jpeg",
+     "read": "connector",
+     "title": "arXiv 2607.20785 paper text (hf://papers/2607.20785/paper.md)",
+     "kind": "primary: paper text mirrored by the HF connector"
+    },
+    {
+     "url": "https://github.com/tanioklyce-dev/robot_research/blob/840a57e/wiki/sources/robostral-navigate-paper.md",
+     "quote": "published: 2026-07-22 ... venue: arXiv (cs.RO) technical report; v3 2026-07-31 ... All three arXiv versions (v1 07-22, v2 07-24, v3 07-31)",
+     "read": "git",
+     "title": "tanioklyce-dev/robot_research source note on the paper (added 0a60d6e, 2026-09-28; it keeps the v3 PDF)",
+     "kind": "secondary: third-party reading of the arXiv versions (git)"
+    }
+   ],
+   "note": "First version 2026-07-22 (day). The HF record is date-only (same caveat as the Shieldstral and Timestral paper rows, #182 and #188); an independent third-party note that read the arXiv listing gives v1 2026-07-22, v2 07-24 and v3 07-31. The record names organization mistralai, Mistral's post as project page, and authors incl. Guillaume Lample. arXiv itself is unreachable. The post (2026-07-08, releases-mistral-minimax#67) came two weeks earlier; its RSS item time is 'Wed, 08 Jul 2026 12:00:59 +0000'."
+  },
+  {
+   "subject": "Voxtral 3 (announcement post: Voxtral 3, speech models and voice agent SDK)",
+   "provider": "Mistral AI",
+   "family": "Voxtral",
+   "apiIds": [
+    "voxtral-mini-transcribe-3-0",
+    "voxtral-mini-transcribe-realtime-3-0",
+    "voxtral-small-transcribe-3-0",
+    "voxtral-mini-tts-3-0",
+    "voxtral-mini-tts-realtime-3-0"
+   ],
+   "field": "release",
+   "kind": "announcement",
+   "value": "2026-10-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/Olshansk/rss-feeds/blob/7609683851a9f94ee31a08aba709836d0657ade5/feeds/feed_mistral.xml",
+     "quote": "<title>Voxtral 3</title> ... <link>https://mistral.ai/news/voxtral-3</link> ... <pubDate>Tue, 20 Oct 2026 12:00:22 +0000</pubDate>",
+     "read": "git",
+     "title": "Olshansk/rss-feeds feed_mistral.xml at 7609683 ('Update RSS feeds', 2026-10-20T16:06:54Z), the first version with the item",
+     "kind": "secondary: third-party mirror of Mistral's official RSS (git)"
+    },
+    {
+     "url": "https://github.com/Olshansk/rss-feeds/blob/3fd019aa/feed_generators/mistral_blog.py",
+     "quote": "\"\"\"Refresh the existing Mistral endpoint from its official RSS feed.\"\"\" ... RSS_URL = \"https://mistral.ai/news/rss\"",
+     "read": "git",
+     "title": "Olshansk/rss-feeds: generator for its Mistral feed (copies the official RSS items and dates)",
+     "kind": "secondary: third-party mirror of Mistral's official RSS (git)"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/7f22059a842404ff031fa266c854bb27d17e02eb/docs/articles/mistral/4c6292fc5ecb.en.md",
+     "quote": "url: https://mistral.ai/news/voxtral-3 ... date: 2026-10-20 ... captured: 2026-10-21",
+     "read": "git",
+     "title": "rockbenben/free-llm-intel: archived copy of the post, committed 2026-10-21T01:03:46Z by its scheduled job",
+     "kind": "secondary: third-party archive of Mistral posts and RSS (git)"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374/llm-news-feeds.md",
+     "quote": "（官方源抓取于 2026-10-28，标题自动汉化） ... 2. [Voxtral 3](https://mistral.ai/news/voxtral-3/)（2026-10-20）",
+     "read": "git",
+     "title": "rockbenben/free-llm-intel: Mistral list built from the official feed fetched 2026-10-28",
+     "kind": "secondary: third-party archive of Mistral's RSS (git)"
+    },
+    {
+     "url": "https://github.com/Develata/AI-Barking/blob/5bfeec1/docs/2610/1021/sources/c-voxtral-dates.json",
+     "quote": "\"source\": \"https://mistral.ai/news/voxtral-3/\" ... \\\"datePublished\\\":\\\"2026-10-20T12:00:22.000Z\\\",\\\"dateModified\\\":\\\"2026-10-21T09:56:32.450Z\\\"",
+     "read": "git",
+     "title": "Develata/AI-Barking: JSON-LD extracted from its capture of the post at 2026-10-22T08:45:10Z (fetch log in the same commit; HTML sha256 recorded)",
+     "kind": "secondary: third-party capture of the post's metadata (git)"
+    },
+    {
+     "url": "https://github.com/GetStream/awesome-ai-news/blob/5bf57c0a97a97bcf3995456c8b3ffb269c784efc/README.md",
+     "quote": "- [Introducing Voxtral 3](https://x.com/MistralAI/status/2112574615318876178?s=20): State-of-the-art Transcribe and Speech models powering Mistral’s new voice agents API. [Blog](https://mistral.ai/news/voxtral-3/)",
+     "read": "connector",
+     "title": "GetStream/awesome-ai-news README: link to the official @MistralAI post (GitHub code search result)",
+     "kind": "secondary: third-party news list linking an official social post (connector: GitHub code search)"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a3/sources/mistral.ai/voxtral-3-launch/2026-10-26.md",
+     "quote": "- Publication date: **2026-10-20** per the site RSS feed; the page's own JSON-LD says `2026-10-22T09:00:00+02:00`",
+     "read": "git",
+     "title": "wsxiaoys/omsi: capture of the post on 2026-10-26",
+     "kind": "secondary: third-party capture notes (git)"
+    }
+   ],
+   "note": "Post https://mistral.ai/news/voxtral-3/ published 2026-10-20 12:00:22 UTC per Mistral's own RSS item, mirrored independently by two third parties (one first carried it at 16:06 UTC that day), and per the post's original JSON-LD datePublished as captured on 2026-10-22 by a third. The X post id cited for the launch decodes to 2026-10-20T16:00:12Z. mistral.ai itself is unreachable here, so the date rests on these copies (two or more independent secondary records of the primary date). Later conflict: on 2026-10-26 one capture found the page's JSON-LD changed to 2026-10-22T09:00:00+02:00; the post was already archived on 2026-10-21 01:03 UTC, so that value is a later edit, not the first publication. The API ids were first listed 2026-10-20 13:32 UTC; the model rows (#189-#192) are unaffected."
+  },
+  {
+   "subject": "Mistral Large 4 (announcement post: Introducing Mistral Large 4)",
+   "provider": "Mistral AI",
+   "family": "Mistral Large",
+   "apiIds": [
+    "mistral-large-4",
+    "mistral-large-4-0"
+   ],
+   "field": "release",
+   "kind": "announcement",
+   "value": "2026-10-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/rcarmo/piclaw/blob/fcc1092b/docs/finops/2026-10-06/sources/mistral-announcement.html",
+     "quote": "\"name\":\"Introducing Mistral Large 4\" ... \"datePublished\":\"2026-10-06T12:00:27.000Z\",\"dateModified\":\"2026-10-06T15:24:14.171Z\"",
+     "read": "git",
+     "title": "rcarmo/piclaw: raw HTML capture of the post (retrieved 2026-10-06T16:20:16.864Z, committed fcc1092 at 2026-10-06T16:29:51Z; sha256 matches its manifest), JSON-LD",
+     "kind": "primary content via a third-party raw capture (git)"
+    },
+    {
+     "url": "https://github.com/rcarmo/piclaw/blob/fcc1092b/docs/finops/2026-10-06/sources/mistral-announcement.html",
+     "quote": "Introducing Mistral Large 4 Back to Blog 14 min read October 6, 2026 By Mistral ... Today, we’re launching a public preview of Mistral Large 4.",
+     "read": "git",
+     "title": "rcarmo/piclaw: same capture, visible text",
+     "kind": "primary content via a third-party raw capture (git)"
+    },
+    {
+     "url": "https://github.com/rcarmo/piclaw/blob/fcc1092b/docs/finops/2026-10-06/sources/evidence-manifest.json",
+     "quote": "\"url\": \"https://mistral.ai/news/mistral-large-4/\" ... \"retrievedAt\": \"2026-10-06T16:20:16.864Z\" ... \"sha256\": \"8c2f9484e2a59a4194ce83e580767b7a032005850f60a75c61c09ca58101ef4b\"",
+     "read": "git",
+     "title": "rcarmo/piclaw: evidence manifest for the capture",
+     "kind": "secondary: third-party capture manifest (git)"
+    },
+    {
+     "url": "https://github.com/Olshansk/rss-feeds/blob/9123f5a6c8a8e83420fbe15e4737325d82fdd9d1/feeds/feed_mistral.xml",
+     "quote": "<title>Introducing Mistral Large 4</title> ... <pubDate>Tue, 06 Oct 2026 12:00:27 +0000</pubDate>",
+     "read": "git",
+     "title": "Olshansk/rss-feeds feed_mistral.xml at 9123f5a ('Update RSS feeds', 2026-10-06T14:07:27Z), the first version with the item",
+     "kind": "secondary: third-party mirror of Mistral's official RSS (git)"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/e4b1f7c/docs/articles/mistral/6f131bbed5e7.en.md",
+     "quote": "url: https://mistral.ai/news/mistral-large-4 ... date: 2026-10-06 ... captured: 2026-10-06",
+     "read": "git",
+     "title": "rockbenben/free-llm-intel: archived copy of the post, first committed 2026-10-06T14:08:29Z",
+     "kind": "secondary: third-party archive of Mistral posts and RSS (git)"
+    },
+    {
+     "url": "https://github.com/smol-ai/ainews-web-2025/blob/f48f2c930d7e7d22dca75cb80f442ef78db8ac79/src/content/issues/26-10-06-not-much.md",
+     "quote": "is available via API now ([announcement](https://x.com/MistralAI/status/2107457414387622310)). Open weights are promised for end of October.",
+     "read": "connector",
+     "title": "smol-ai AINews issue of 2026-10-06 linking the official @MistralAI post (GitHub code search result)",
+     "kind": "secondary: third-party newsletter linking an official social post (connector: GitHub code search)"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a3/sources/mistral.ai/mistral-large-4-launch/2026-10-26.md",
+     "quote": "- **Publication date:** October 6, 2026 (stated on the page).",
+     "read": "git",
+     "title": "wsxiaoys/omsi: capture of the post on 2026-10-26",
+     "kind": "secondary: third-party capture notes (git)"
+    }
+   ],
+   "note": "Post https://mistral.ai/news/mistral-large-4/ dated 'October 6, 2026' on the page, with JSON-LD datePublished 2026-10-06T12:00:27Z, read from a raw HTML capture made the same day by a third party (its sha256 matches the capture manifest); Mistral's RSS item carries the same time (12:00:27 UTC, Olshansk mirror; the rockbenben mirror gives the day). The @MistralAI launch post id decodes to 2026-10-06T13:06:16Z. A capture of 2026-10-26 still shows 'October 6, 2026'. The API preview row (#184, 2026-10-06) is unaffected; open weights: none found as of 2026-10-28 (#185)."
+  }
+ ],
+ "open": [
+  "Network: help.mistral.ai did not resolve, so the codestral-next-edit article (and its 'Updated' date) was read only through WebSearch summaries; marketplace.visualstudio.com, open-vsx.org and plugins.jetbrains.com were refused by the proxy, so Mistral Code's version history (the 1.14 date) is unread. Allowing help.mistral.ai and marketplace.visualstudio.com would let a verifier settle both.",
+  "x.com is unreachable: the official posts were seen only as links in third-party lists and dated by decoding their status ids (@MistralDevs 2033950300902502749 -> 2026-03-17T16:55:15Z for Moderation 2; @MistralAI 2112574615318876178 -> 2026-10-20T16:00:12Z for Voxtral 3; @MistralAI 2107457414387622310 -> 2026-10-06T13:06:16Z for Large 4). A Mistral Developers post about OCR 4.1 dated 2026-08-13 is reported only by a search summary of a third-party blog; no status id was found.",
+  "Voxtral 3 post metadata changed after publication: its JSON-LD said datePublished 2026-10-20T12:00:22Z on 2026-10-22 08:45 UTC (AI-Barking capture) but 2026-10-22T09:00:00+02:00 on 2026-10-26 (omsi capture). The RSS item and pre-10-22 archives keep 2026-10-20; a verifier with mistral.ai access should re-read the page.",
+  "Knock-on for U-DATA: with the API-availability rows of OCR 4.1, OCR 3 and Medium 3.5 now disputed (two candidates each, never one point), placement falls to other confirmed events: OCR 4.1 to its GA of 2026-08-31; OCR 3 keeps its announcement of 2025-12-17; Medium 3.5 would place on the new open-weights claim of 2026-04-28 (#181 in releases-mistral.verified.json), but that claim rests on the same changelog entry, first committed 2026-04-29, so the same dispute probably applies to it; it was not re-researched here.",
+  "Modelling decisions for U-DATA: (a) two undated Mistral Embed 2510 entries (256 and 128 dimensions) or one entry with two ids; (b) whether codestral-next-edit (a Mistral Code product model with no public API id) belongs in the ledger at all; (c) whether third-party listing events (kind other: embed ids 2026-04-21, codestral-edit-260225 2026-04-23, Medium 3.5 pre-announcement 2026-04-09) are recorded as context; (d) the OCR 4.1 first-public-docs event (2026-08-13) as context or as the announcement once the 08-13 social post is read.",
+  "Lead closed: the 'created' field of GET /v1/models is not a usable release date for Mistral; maruel/genai's Mistral client noted in December 2025 'Not including Created and Description because Created is not set' (providers/mistral/client.go at 90be3b7). The API itself was not queried (no key).",
+  "Not covered: Mistral publications after the docs fork's last sync (7c188a5, 2026-10-20) other than the posts above; Mistral Large 4 weights (none on Hugging Face as of 2026-10-28, see #185)."
+ ],
+ "summary": "Read-only research on 2026-10-28 of the 8 round-1 critic items. 22 claims: 6 confirmed, 5 single-source, 6 disputed, 5 not-found (18 add, 3 correct, 1 confirm). Results. (1) Mistral Embed 2510: both ids are real Mistral embedding models per Mistral's own PyPI package (mistralai-search-toolkit 0.0.6, 2026-05-21, to 0.1.0, 2026-10-28; wheels read) and docs (2026-05-28 to 2026-10-20); release date none found; first seen in GET /v1/models 2026-04-21 (one tracker; a registry bot and a snapshot confirm 04-22/04-23); new model vs variant of mistral-embed: none found. (2) codestral-next-edit: single-source (Mistral's help center via search summaries, plus a third-party paraphrase); release none found, described no later than 2026-05-14; codestral-edit-260225 was listed once (2026-04-23, one tracker, working probe); the two ids are not linked by any source. (3) OCR 4.1 api-availability -> disputed: 2026-07-16 (changelog and card, both first published 2026-08-13) vs 2026-08-04 (first /v1/models listing and alias move; a registry bot first saw it 08-05; a live snapshot of 07-20 still had the aliases on OCR 4.0; Mistral's SDKs gained the entry's 'block' granularity on 07-31 TypeScript and 08-04 Python 2.9.0); plus a context event: first public docs 2026-08-13. (4) OCR 3 api-availability -> disputed: 2025-12-18 (changelog, revised card) vs 2025-12-15 (original card; two independent /v1/models observations, alias already on OCR 3; SDK fields 2025-12-16). (5) Medium 3.5 api-availability -> disputed: 2026-04-28 (changelog, card) vs 2026-04-29 (first docs commit 14:03 UTC, Vibe 2.9.1 default switch 15:20 UTC, first stable /v1/models listing between 16:52 and 17:39 UTC, models.dev); pre-announcement listing 2026-04-09/10 (two observers; callable per one); mistral-medium-2604 and mistral-medium-3.5 are Medium 3.5 ids (Mistral's Vibe code + live snapshot). (6) Moderation 2 stays confirmed 2026-03-12, now with Mistral's SDK 2.0.1 (PyPI 2026-03-12 08:00 UTC) defaulting its new guardrails config to mistral-moderation-2603; /v1/models listing lagged to 04-07 (three observers), as it did for voxtral-mini-transcribe-realtime-2602; an official @MistralDevs post decodes to 2026-03-17 (single-source). (7) Robostral Navigate paper 2026-07-22 (HF paper record, org mistralai; a third party gives v1 07-22, v2 07-24, v3 07-31). (8) Posts: Voxtral 3 2026-10-20 12:00:22 UTC and Mistral Large 4 2026-10-06 12:00:27 UTC, from Mistral's RSS mirrored by two independent third parties, a same-day raw HTML capture of the Large 4 post (JSON-LD and visible date) and a JSON-LD capture of the Voxtral 3 post; one capture of 2026-10-26 found the Voxtral 3 JSON-LD re-dated to 2026-10-22, after the post had been archived on 10-21. How: 120 source reads (99 git, 10 fetched, 7 connector, 4 search-summary). Own blobless clones of 19 repositories (the docs fork snowmy-tech/platform-docs-public, completed to all objects; spullara/models; truefoundry/models; raphaelmansuy/edgequake-llm; maruel/genai; anomalyco/models.dev; Olshansk/rss-feeds; rcarmo/piclaw; rockbenben/free-llm-intel; Develata/AI-Barking; wsxiaoys/omsi; tanioklyce-dev/robot_research; cbruyndoncx/awesome-comparisons and six other catalogs used only for leads), plus read-only use of full clones of mistralai/client-python, client-ts, mistral-vibe, mistral-common, cookbook and mistral-inference already on disk (commits checked on their origin branches), and this repo's 2026-09-12 changelog capture. PyPI JSON and three wheels fetched (sha256 checked). Hugging Face connector: paper metadata and text, org searches. GitHub code search (connector) for leads and four third-party pages. A script re-checked every git and fetched quote (105 checks: blob fragments, commit headers and diff lines, wheels, PyPI records, and absence of the ids in 19 docs syncs): all pass. 4 WebSearch calls (leads only). Unreachable: help.mistral.ai and pasqualepillitteri.it (DNS), marketplace.visualstudio.com, open-vsx.org and plugins.jetbrains.com (proxy 403); mistral.ai, docs.mistral.ai and x.com were not tried (known refused)."
+}

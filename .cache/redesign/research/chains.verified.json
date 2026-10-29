@@ -1,0 +1,1524 @@
+{
+ "topic": "Benchmark version chains: release dates, order and membership for multi-version families (excluding FrontierMath and Terminal-Bench), checked 2026-10-28 (independently verified 2026-10-28)",
+ "claims": [
+  {
+   "subject": "SWE-bench > Full (original)",
+   "field": "release_date",
+   "value": "2023-10-10",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv via HF Papers) [verifier: checked through the Hugging Face connector (paper metadata); matches]",
+     "url": "https://huggingface.co/papers/2310.06770",
+     "quote": "\"publishedAt\": \"2023-10-10T16:47:29.000Z\""
+    }
+   ],
+   "note": "Repo already confirmed; re-read this pass. Unchanged.",
+   "verified": true,
+   "verifier_note": "Verified: HF Papers record 2310.06770 (connector) has publishedAt 2023-10-10T16:47:29.000Z and title 'SWE-bench: Can Language Models Resolve Real-World GitHub Issues?'."
+  },
+  {
+   "subject": "SWE-bench > Lite",
+   "field": "release_date",
+   "value": "2024-03",
+   "status": "confirmed",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "primary-repo (site commit) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/af4d2f584d8138f0b31f9c5e3dac5ea97ea0c76a",
+     "quote": "Add lite page (2024-03-14 17:00:22 -0400)"
+    },
+    {
+     "kind": "primary-repo (harness commit) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/SWE-bench/commit/220e97036433c76212c76f9600a921fa08a23524",
+     "quote": "Merge branch 'lite' (2024-03-19 10:57:32 -0400)"
+    }
+   ],
+   "note": "Upgrade from single-source: two maintainer repos agree on March 2024. Day candidates 2024-03-14 (site page and leaderboard added) and 2024-03-19 (harness lite branch merged, results added); no dated announcement found. Lite is a 300-task subset (relation subset-of), not a version.",
+   "verified": true,
+   "verifier_note": "Verified by git: af4d2f5 'Add lite page' 2024-03-14 17:00:22 -0400 (SWE-bench/swe-bench.github.io) and 220e970 'Merge branch 'lite'' 2024-03-19 10:57:32 -0400 (SWE-bench/SWE-bench). Both are the maker's repos, so March 2024 is confirmed at month precision. These are commit dates, not an announcement, so the day stays open. The README has no dated news line for Lite."
+  },
+  {
+   "subject": "SWE-bench > Verified",
+   "field": "release_date",
+   "value": "2024-08-13",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (README news) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/SWE-bench/blob/main/README.md",
+     "quote": "* **[Aug. 13, 2024]**: Introducing *SWE-bench Verified*! Part 2 of our collaboration with [OpenAI Preparedness](https://openai.com/preparedness/). A subset of 500 problems that real software engineers have confirmed are solvable."
+    }
+   ],
+   "note": "Upgrade precision month -> day (repo has 2024-08; its OpenAI source was not re-fetched this pass). A 500-task subset, not a version.",
+   "verified": true,
+   "verifier_note": "Verified: README.md at HEAD (line 38) carries the quoted news line verbatim, dated Aug. 13, 2024. The same line links OpenAI's report (openai.com not re-read)."
+  },
+  {
+   "subject": "SWE-bench > Multimodal (original, 617 tasks)",
+   "field": "release_date",
+   "value": "2024-10-04",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv via HF Papers) [verifier: checked through the Hugging Face connector (paper metadata); matches]",
+     "url": "https://huggingface.co/papers/2410.03859",
+     "quote": "\"publishedAt\": \"2024-10-04T18:48:58.000Z\""
+    },
+    {
+     "kind": "primary-repo (site commit) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/47e2d1ff1af063f40a8b82f22a3e6683c279e63e",
+     "quote": "Add multimodal page (2024-10-06 15:35:25 -0700)"
+    },
+    {
+     "kind": "primary-repo (README news) [added by verifier]",
+     "url": "https://github.com/SWE-bench/SWE-bench/blob/main/README.md",
+     "quote": "* **[Jan. 13, 2025]**: We've integrated [SWE-bench Multimodal](https://swebench.com/multimodal) ([paper](https://arxiv.org/abs/2410.03859), [dataset](https://huggingface.co/datasets/SWE-bench/SWE-bench_Multimodal)) into this repository!"
+    }
+   ],
+   "note": "MEMBERSHIP: missing from data/benchmarks/families.json. data/history/benchmark-families.json has it (2024-10, existence 'unverified'), but the built chain only carries 'Multimodal v2', so v2 has no predecessor. Existence is confirmed by the paper and swebench.com/multimodal ('The original SWE-bench Multimodal release augmented the benchmark with 517 issues').",
+   "verified": true,
+   "verifier_note": "Verified: HF Papers 2410.03859 publishedAt 2024-10-04T18:48:58.000Z; its abstract says 'SWE-bench M features 617 task instances collected from 17 JavaScript libraries', which matches the subject's 617. swebench.com/multimodal (templates/pages/multimodal.html at HEAD) says 'The original SWE-bench Multimodal release augmented the benchmark with 517 issues' (the test split), so the site and the paper count different things. Site commit 47e2d1f 'Add multimodal page' 2024-10-06 15:35:25 -0700 verified. README news also has '[Jan. 13, 2025]: We've integrated SWE-bench Multimodal ... into this repository!' (harness support, not the release). Repo-data statements checked: data/benchmarks/families.json has no Multimodal (original) entry for swe-bench; data/history/benchmark-families.json has 'Multimodal' at 2024-10 with existence 'unverified'."
+  },
+  {
+   "subject": "SWE-bench > Multilingual",
+   "field": "release_date",
+   "value": "2025-05",
+   "status": "confirmed",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "primary-repo (harness commit) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/SWE-bench/commit/9f55b523b0bdd386513064e9a319096a75dd51dc",
+     "quote": "Support multilingual evaluation (#392) (2025-05-06 18:15:30 +0100)"
+    },
+    {
+     "kind": "primary-repo (site commit) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/758268c76d2436d635939cb5af52ae0d6e1a08bc",
+     "quote": "Add multilingual link (2025-05-07 03:33:49 -0700)"
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://www.datalearner.com/blog/swe-bench-multilingual-multi-language-code",
+     "quote": "Search summary of this page: release date of May 6, 2025 (exact page text not fetched)"
+    },
+    {
+     "kind": "primary-repo (site commit) [added by verifier]",
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/467c0fe84ea091fe89a73a616aae6c0ca407145a",
+     "quote": "Add multilingual blog post (2025-05-20 19:08:22 -0700)"
+    }
+   ],
+   "note": "Upgrade from single-source to confirmed at month precision. Day candidates 2025-05-06 (harness + DataLearner), 2025-05-20 (blog post added to swebench.com, commit 467c0fe). A new 300-task dataset in 9 languages, related variant rather than a version.",
+   "verified": true,
+   "verifier_note": "Verified by git: 9f55b52 'Support multilingual evaluation (#392)' authored 2025-05-06 18:15:30 +0100, and 758268c 'Add multilingual link' 2025-05-07 03:33:49 -0700. Added: 467c0fe 'Add multilingual blog post' 2025-05-20 19:08:22 -0700 (the day-candidate commit the note names). May 2025 is confirmed from the maker's repos. The DataLearner page was not re-read."
+  },
+  {
+   "subject": "SWE-bench > Bash Only",
+   "field": "release_date",
+   "value": "2025-07-11",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (site commit) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/2212eb9e64a518ae4076435325a12269641acc30",
+     "quote": "Add bash only page (2025-07-11 18:10:23 -0700)"
+    },
+    {
+     "kind": "primary-repo (site commit) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/10aded9d06b456aadcd79eb219965796d16a60f3",
+     "quote": "Combine verified and bash-only leaderboards (2026-02-26)"
+    },
+    {
+     "kind": "primary-repo (site commit) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/commit/193160a463a435d05cf44a1fa9dc5eac832113c3",
+     "quote": "Drop bash-only board; show mini icon alongside model logo (2026-09-01)"
+    }
+   ],
+   "note": "Only commit dates, no dated announcement (keep single-source). MEMBERSHIP: not a version or dataset. It is an evaluation setting (mini-SWE-agent in a bare bash shell) run on SWE-bench Verified; its board was merged into Verified on 2026-02-26 and dropped on 2026-09-01. Better modelled as a Verified leaderboard mode than a chain node.",
+   "verified": true,
+   "verifier_note": "Verified by git: 2212eb9 'Add bash only page' 2025-07-11 18:10:23 -0700 (that is 2025-07-12 01:10 UTC, so the day depends on the time zone); 10aded9 'Combine verified and bash-only leaderboards' 2026-02-26 16:20:16 -0500; 193160a 'Drop bash-only board; show mini icon alongside model logo' 2026-09-01 02:53:40 +0000. The 193160a diff removes the 'bash-only' board from data/leaderboards.json and says 'mini-SWE-agent submissions live in the Verified board; there is no longer a separate 'bash-only' board'. templates/pages/verified.html at HEAD still has the section 'Bash Only: Comparing Language Models', selected with the Agent dropdown. The membership note (a setting on Verified, not a version) is supported. single-source is kept."
+  },
+  {
+   "subject": "SWE-bench > Multimodal v2",
+   "field": "release_date",
+   "value": "2026-09-01",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (README news) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/SWE-bench/blob/main/README.md",
+     "quote": "* **[Sep. 1, 2026]**: SWE-bench Multimodal v2 is now fully open source, with 480 tasks available for local evaluation!"
+    },
+    {
+     "kind": "primary-site (page template) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/swe-bench.github.io/blob/master/templates/pages/multimodal.html",
+     "quote": "<time datetime=\"2026-09-01\">September 1, 2026</time>"
+    }
+   ],
+   "note": "Repo already confirmed; unchanged. It is v2 of Multimodal, so it needs the Multimodal (original) node above as predecessor.",
+   "verified": true,
+   "verifier_note": "Verified: README news line (line 34) is verbatim, and templates/pages/multimodal.html at HEAD has '<time datetime=\"2026-09-01\">September 1, 2026</time>' followed by 'V2 retains 480 tasks selected for reproducible evaluation'."
+  },
+  {
+   "subject": "SWE-bench (chain)",
+   "field": "chain_order",
+   "value": "Full 2023-10-10 < Lite 2024-03 < Verified 2024-08-13 < Multimodal 2024-10-04 < Multilingual 2025-05 < Bash Only 2025-07-11 < Multimodal v2 2026-09-01",
+   "status": "confirmed",
+   "precision": "mixed (day for Full, Verified, Multimodal, Bash Only, Multimodal v2; month for Lite, Multilingual)",
+   "sources": [
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/SWE-bench/SWE-bench/blob/main/README.md",
+     "quote": "* **[Sep. 1, 2026]**: SWE-bench Multimodal v2 is now fully open source"
+    }
+   ],
+   "note": "The history import orders Bash Only (2025-07) before Multimodal (2024-10) and Multilingual (2025-05), which is not chronological. Most members are subsets, variants or settings (Lite, Verified, Multilingual, Bash Only). Only Multimodal -> Multimodal v2 is a real version step. SWE-bench Pro stays a related benchmark (repo already says so).",
+   "verified": true,
+   "verifier_note": "Verified: each member date in the order was checked above. The chain holds day precision only for Full, Verified, Multimodal, Bash Only and Multimodal v2; Lite and Multilingual are month-only, so precision is changed from 'day' to 'mixed'. Repo-data statement checked: the history file's orderIndex puts Bash Only (3) before Multimodal (4) and Multilingual (5), and its own note says the order 'is a presentation order, not a verified chronology'."
+  },
+  {
+   "subject": "ARC-AGI > ARC-AGI-1",
+   "field": "release_date",
+   "value": "2019-11",
+   "status": "confirmed",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv via HF Papers) [verifier: checked through the Hugging Face connector (paper metadata); matches]",
+     "url": "https://huggingface.co/papers/1911.01547",
+     "quote": "\"publishedAt\": \"2019-11-05T00:31:38.000Z\""
+    },
+    {
+     "kind": "primary-repo (commit) [added by verifier]",
+     "url": "https://github.com/fchollet/ARC-AGI/commit/3dd36081561e628dc4cc6f09e7a252152ed76e27",
+     "quote": "Update paper URL (2019-11-05 17:14:20 -0800): 'A complete description of the dataset, its goals, and its underlying logic, can be found in: [The Measure of Intelligence](https://arxiv.org/abs/1911.01547).'"
+    }
+   ],
+   "note": "Repo already confirmed; re-read. Paper 'On the Measure of Intelligence' introduced the Abstraction and Reasoning Corpus. Day 2019-11-05 (arXiv v1).",
+   "verified": true,
+   "verifier_note": "Verified: HF Papers 1911.01547 publishedAt 2019-11-05T00:31:38.000Z ('On the Measure of Intelligence'). Added the maker's data repo: fchollet/ARC-AGI initial commit 2019-11-04 16:40:09 -0800 and 3dd3608 'Update paper URL' 2019-11-05 17:14:20 -0800, which links arxiv.org/abs/1911.01547."
+  },
+  {
+   "subject": "ARC-AGI > ARC-AGI-2",
+   "field": "release_date",
+   "value": "2025-03-24",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://arcprize.org/arc-agi/2",
+     "quote": "Published 24 Mar 2025"
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://gigazine.net/gsc_news/en/20250325-arc-prize-play",
+     "quote": "URL path 20250325 (next-day coverage)"
+    },
+    {
+     "kind": "primary-repo (context only; no date quoted) [added by verifier]",
+     "url": "https://github.com/arcprize/ARC-AGI-2",
+     "quote": "first commit d5d528b 'first' 2025-03-20 11:53:05 -0700; first external fix PRs merged 2025-03-27 (#23, #25, #26)"
+    }
+   ],
+   "note": "Repo already confirmed; unchanged. arcprize.org page title in the search index; page text: \"Today we're excited to launch ARC-AGI-2 to challenge the new frontier.\"",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: arcprize.org failed DNS here and gigazine.net was not tried, so 'Published 24 Mar 2025' was not re-read. Status 'confirmed' is left as the researcher's label (primary site, quote taken from the search index). Consistent but not proof: the maker's data repo arcprize/ARC-AGI-2 has its first commit on 2025-03-20 and outside contributors' fix PRs from 2025-03-26. The repo text gives no launch date."
+  },
+  {
+   "subject": "ARC-AGI > ARC-AGI-3",
+   "field": "release_date",
+   "value": "2026-03-25",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://arcprize.org/blog/arc-agi-3-launch",
+     "quote": "Published 25 Mar 2026"
+    }
+   ],
+   "note": "Repo already confirmed; unchanged. Chain order 1 < 2 < 3 matches release chronology. No missing version found.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: arcprize.org failed DNS here, so 'Published 25 Mar 2026' was not re-read. The maker's ARC-AGI-3 toolkit repo (arcprize/arc-agi, changelog 0.9.1-0.9.9, Jan-Jun 2026) has no launch date. Status left as the researcher's label."
+  },
+  {
+   "subject": "Humanity's Last Exam > HLE (original, 2,500 Q; Full track)",
+   "field": "release_date",
+   "value": "2025-01",
+   "status": "confirmed",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv) [verifier: NOT re-read; arxiv.org is outside this session's network]",
+     "url": "https://arxiv.org/abs/2501.14249",
+     "quote": "Submitted on 24 Jan 2025 (v1), last revised 20 Feb 2026 (this version, v10)"
+    },
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/centerforaisafety/hle/commit/afee49570444705e7e6b64da84346514eb02414b",
+     "quote": "Initial commit (2025-01-22 16:10:22 -0800)"
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://gigazine.net/gsc_news/en/20250124-humanitys-last-exam/",
+     "quote": "URL path 20250124"
+    },
+    {
+     "kind": "primary-repo (README at launch) [added by verifier]",
+     "url": "https://github.com/centerforaisafety/hle/blob/57d495d5e247134a8dd5b8da0d2bf49c04c96f5e/README.md",
+     "quote": "Humanity's Last Exam consists of 3,000 questions across dozens of subjects (commit 57d495d 'Update README', 2025-01-23 04:39:26 -0800)"
+    },
+    {
+     "kind": "primary-repo (README revision) [added by verifier]",
+     "url": "https://github.com/centerforaisafety/hle/commit/58c09af2d3fe70069cfd42567da66999434fd268",
+     "quote": "-...consists of 2,700 questions... +...consists of 2,500 questions... (Update README.md, 2025-04-03 20:55:00 -0700)"
+    }
+   ],
+   "note": "Upgrade from single-source to confirmed. The arXiv quote is the search tool's rendering of the abstract page (arxiv.org blocked to WebFetch here). Day candidates: 2025-01-23 (public launch; Scale AI podcast entry 'Thursday Jan 23, 2025') and 2025-01-24 (arXiv v1).",
+   "verified": true,
+   "verifier_note": "Verified at month precision from the maker's repo: initial commit afee495 2025-01-22 16:10:22 -0800, then on 2025-01-23 'add minimal codebase', 'Update documentation' and 57d495d 'Update README'. The README at 57d495d links the website, paper and dataset. HF Papers lists 2501.14249 on its daily page for 2025-01-27. The arXiv quote was NOT re-read (arxiv.org unreachable). The HF connector now shows published_at 2026-07-28 for 2501.14249, so the arXiv line 'last revised 20 Feb 2026 (this version, v10)' may be stale. The Gigazine page was not re-read. CORRECTION to the subject label: the January 2025 original had 3,000 questions (README at a47bf7f/57d495d, 2025-01-23). It became 2,700 on 2025-02-11 (b5f4b0d) and 2,500 on 2025-04-03 (58c09af). '2,500 Q' describes the current set, not the launch set. Day candidates stand: 2025-01-23 (public launch, repo docs) and 2025-01-24 (arXiv v1, not re-read)."
+  },
+  {
+   "subject": "Humanity's Last Exam > Text Only",
+   "field": "release_date",
+   "value": "",
+   "status": "not-found",
+   "precision": "",
+   "sources": [
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/centerforaisafety/hle/blob/main/README.md",
+     "quote": "Humanity's Last Exam consists of 2,500 questions across dozens of subjects"
+    }
+   ],
+   "note": "No separate release date found. Text Only is a split/track of the original set, not a version. Keep it as a track.",
+   "verified": true,
+   "verifier_note": "Verified: README.md at HEAD line 9 has the quote. No separate Text Only release is in the repo history (README, citation and eval code commits only). 'Not found' stands."
+  },
+  {
+   "subject": "Humanity's Last Exam > HLE-Rolling",
+   "field": "release_date",
+   "value": "2025-10-08",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "secondary (wiki) [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://grokipedia.com/page/Humanity's_Last_Exam",
+     "quote": "Search summary of this page: launch on October 8, 2025 (exact page text not fetched)"
+    },
+    {
+     "kind": "primary-dataset (existence) [verifier: checked through the Hugging Face connector (dataset card/metadata); matches]",
+     "url": "https://huggingface.co/datasets/cais/hle-rolling",
+     "quote": "cais/hle-rolling (updated_at 2026-09-17T16:14:16Z)"
+    },
+    {
+     "kind": "primary-repo (existence) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/centerforaisafety/hle/blob/main/hle-rolling-changes.txt",
+     "quote": "[07/27/2026][add]6a03367ebd3c478bc6848d84"
+    },
+    {
+     "kind": "primary-dataset (existence) [added by verifier]",
+     "url": "https://huggingface.co/datasets/cais/hle-rolling",
+     "quote": "HLE-Rolling is a dynamic fork of the original HLE dataset that is continually updated with feedback from the research community. We also replaced some easy questions with harder questions from our held out set."
+    }
+   ],
+   "note": "Existence is now confirmed by first-party sources (CAIS dataset and change log; 201 entries dated 02/20/2026 and 85 dated 07/27/2026), so it can be placed in the chain. The launch date has only one wiki-type source. One search summary attributed '10/08/2025' to lastexam.ai, but I could not reproduce it. Scale's leaderboard reportedly relabelled the old board 'HLE-preview' (search summary only).",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: the launch date 2025-10-08 rests on one wiki page (grokipedia.com, not re-read; outside this session's network). Existence is verified. The HF connector shows cais/hle-rolling exists (gated, updated_at 2026-09-17T16:14:16Z) with the description 'HLE-Rolling is a dynamic fork of the original HLE dataset that is continually updated with feedback from the research community'. hle-rolling-changes.txt at HEAD has exactly 201 lines dated [02/20/2026] and 85 dated [07/27/2026], and contains the quoted line. The file was created 2026-02-20 (26dca2e), and its first entries are '[readd]'. The repo has no commit near 2025-10-08 except 87c92ea 'Update citation.txt' (2025-10-07, an author-list change), which does not date the launch. Keep single-source."
+  },
+  {
+   "subject": "Humanity's Last Exam > HLE-Verified (Alibaba/Qwen authors)",
+   "field": "release_date",
+   "value": "2026-02",
+   "status": "confirmed",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv) [verifier: NOT re-read; arxiv.org is outside this session's network]",
+     "url": "https://arxiv.org/pdf/2602.13964",
+     "quote": "HLE-Verified: A Systematic Verification and Structured Revision of Humanity's Last Exam"
+    },
+    {
+     "kind": "primary-paper (HF Papers record of arXiv 2602.13964) [added by verifier]",
+     "url": "https://huggingface.co/papers/2602.13964",
+     "quote": "published_at 2026-02-15T02:50:15Z; 'we introduce HLE-Verified, a verified and revised version of HLE'; affiliations '1 Alibaba Group', '2 Qwen Team, Alibaba Group'"
+    }
+   ],
+   "note": "Repo date is fine (HF Papers published_at 2026-02-15). MEMBERSHIP: a third-party revision by Alibaba Group / Qwen Team authors, not a CAIS/Scale release. Model it as a third-party variant (relation variant-of), not as the official next version. The official line is HLE -> HLE-Rolling -> HLE-Diamond.",
+   "verified": true,
+   "verifier_note": "Verified through the HF connector instead of arxiv.org (unreachable): 2602.13964 published_at 2026-02-15T02:50:15Z. The arXiv-HTML rendering is titled 'A Systematic Verification and Structured Revision of Humanity's Last Exam'. Its abstract says 'we introduce HLE-Verified, a verified and revised version of HLE'. Affiliations are '1 Alibaba Group' and '2 Qwen Team, Alibaba Group', so the membership note (third-party variant, not CAIS) is supported."
+  },
+  {
+   "subject": "Humanity's Last Exam > HLE-Diamond (1,000 Q)",
+   "field": "release_date",
+   "value": "2026-09-22",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "secondary (AI-written) [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://postcutoff.com/e/2026-09-22-hle-diamond/",
+     "quote": "CAIS releases HLE-Diamond, a refined 1,000-question Humanity's Last Exam"
+    },
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://lastexam.ai/blog/hle-diamond",
+     "quote": "Introducing HLE-Diamond"
+    },
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/centerforaisafety/hle/commit/1001c327f5e487addc902292e86fc266690913ac",
+     "quote": "Document HLE-Diamond tool evaluation settings and blocklist (2026-09-23 06:59:59 +0000)"
+    },
+    {
+     "kind": "primary-dataset [verifier: checked through the Hugging Face connector (dataset card/metadata); matches]",
+     "url": "https://huggingface.co/datasets/cais/hle-diamond",
+     "quote": "cais/hle-diamond (gated; updated_at 2026-09-24T21:30:53Z)"
+    },
+    {
+     "kind": "primary-dataset (dataset card) [added by verifier]",
+     "url": "https://huggingface.co/datasets/cais/hle-diamond",
+     "quote": "We are releasing HLE-Diamond, a refined subset of Humanity's Last Exam (HLE) question collection, following a year-long process of cleaning and refinement with input from research communities. HLE-Diamond consists of 1,000 questions"
+    }
+   ],
+   "note": "MEMBERSHIP: missing from the repo chain. September 2026 is backed by first-party sources (CAIS repo commit and dataset). The day 2026-09-22 comes only from an AI-written aggregator: the lastexam.ai blog title had no date in the search index. Scale has a separate board at labs.scale.com/leaderboard/hle-diamond.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: the day 2026-09-22 comes only from postcutoff.com (AI-written, not re-read), and lastexam.ai was not re-read. September 2026 is confirmed by two first-party sources. First, CAIS repo commit 1001c32 'Document HLE-Diamond tool evaluation settings and blocklist' at 2026-09-23 06:59:59 +0000, which is 2026-09-22 23:59:59 US Pacific, consistent with a 22 Sept launch. Second, the cais/hle-diamond dataset card (HF connector; gated; updated_at 2026-09-24T21:30:53Z), which reads 'We are releasing HLE-Diamond, a refined subset of Humanity's Last Exam (HLE) question collection ... HLE-Diamond consists of 1,000 questions'. Day status single-source is right. Month 2026-09 can be shown as confirmed."
+  },
+  {
+   "subject": "OSWorld > OSWorld (v1)",
+   "field": "release_date",
+   "value": "2024-04-11",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (README updates) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/xlang-ai/OSWorld/blob/main/README.md",
+     "quote": "- 2024-04-11: We released our [paper](https://arxiv.org/abs/2404.07972), [environment and benchmark](https://github.com/xlang-ai/OSWorld), and [project page](https://os-world.github.io/). Check it out!"
+    }
+   ],
+   "note": "Repo already confirmed; unchanged.",
+   "verified": true,
+   "verifier_note": "Verified: xlang-ai/OSWorld README.md at HEAD line 40 is verbatim. The OSWorld-V2 README calls this line 'OSWorld 1.0' ('Migrating from OSWorld 1.0 to OSWorld 2.1')."
+  },
+  {
+   "subject": "OSWorld > OSWorld-Verified",
+   "field": "release_date",
+   "value": "2025-07-28",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (README updates) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/xlang-ai/OSWorld/blob/main/README.md",
+     "quote": "- 2025-07-28: Introducing **OSWorld-Verified**! We have made major updates, fixed several issues reported by the community"
+    },
+    {
+     "kind": "primary-repo (commit) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/xlang-ai/OSWorld/commit/0dc78937d02220425bbe2c7786d387020e57f5a5",
+     "quote": "docs: update README.md with enhanced OSWorld-Verified details and AWS support (2025-07-28 08:22:25 +0000)"
+    }
+   ],
+   "note": "MEMBERSHIP/ORDER: the repo merges v1 and Verified into one node '1 / Verified' dated 2024-04-11, which hides a separate release 15 months later. Split it into OSWorld (2024-04-11) and OSWorld-Verified (2025-07-28), or keep one node and record both dates.",
+   "verified": true,
+   "verifier_note": "Verified: README line 36 begins with the quoted text, and commit 0dc7893 (2025-07-28 08:22:25 +0000) has the quoted subject. The split recommendation is supported."
+  },
+  {
+   "subject": "OSWorld > OSWorld 2.0 (OSWorld-V2)",
+   "field": "release_date",
+   "value": "2026-06-26",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (README updates) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/xlang-ai/OSWorld-V2/blob/main/README.md",
+     "quote": "- 2026-06-26: We released our [paper](https://arxiv.org/pdf/2606.29537), [environment and benchmark](https://github.com/xlang-ai/OSWorld-V2), [project page](https://osworld-v2.xlang.ai/), and the [`osworld-v2-2026.06.24`](benchmark_releases/osworld-v2-2026.06.24.json) benchmark release."
+    },
+    {
+     "kind": "primary-repo (tag) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/xlang-ai/OSWorld-V2/releases/tag/v2026.06.24",
+     "quote": "tag v2026.06.24 -> commit 2b9b7b4e, committed 2026-06-26 22:01:41 +0800"
+    },
+    {
+     "kind": "primary-repo (GitHub release page) [added by verifier]",
+     "url": "https://github.com/xlang-ai/OSWorld-V2/releases/tag/v2026.06.24",
+     "quote": "OSWorld 2.0 Initial Release ... This is the first public release of **OSWorld 2.0**! (released 26 Jun 14:07)"
+    }
+   ],
+   "note": "Repo has month 2026-06 confirmed; it can take day 2026-06-26. The release name says 06.24 but publication was 06-26.",
+   "verified": true,
+   "verifier_note": "Verified: OSWorld-V2 README line 144 is verbatim. Tag v2026.06.24 is a lightweight tag on 2b9b7b4 ('feat: add OSWorld2.0.pdf file', 2026-06-26 22:01:41 +0800). Added: the GitHub release page 'OSWorld 2.0 Initial Release' (published 26 Jun 14:07 UTC), which says 'This is the first public release of OSWorld 2.0!'. The HF record of the paper (arXiv 2606.29537) shows published_at 2026-06-28. 2026-06-26 is the release day."
+  },
+  {
+   "subject": "OSWorld > '2.0 release 06.24'",
+   "field": "chain_membership",
+   "value": "not a version: the initial benchmark release (manifest osworld-v2-2026.06.24) of OSWorld 2.0, published 2026-06-26",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (release matrix) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/xlang-ai/OSWorld-V2/blob/main/benchmark_releases/README.md",
+     "quote": "| [`osworld-v2-2026.06.24`](osworld-v2-2026.06.24.json) | Active | `v2026.06.24` |"
+    }
+   ],
+   "note": "Fold into the 2.0 node (same event). The repo's 2026-06-26 date is right, but it is a release of 2.0, not a separate version.",
+   "verified": true,
+   "verifier_note": "Verified: benchmark_releases/README.md at HEAD has that row, now followed by '| Not hosted; self-host [`v2026.06.24`](...) | Images pinned by `2026.06.24` |'. The GitHub release for this tag is titled 'OSWorld 2.0 Initial Release', so folding it into the 2.0 node is right."
+  },
+  {
+   "subject": "OSWorld > '2.0 release 08.08 (v2026.08.08)'",
+   "field": "release_date",
+   "value": "2026-08-08",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (README updates) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/xlang-ai/OSWorld-V2/blob/main/README.md",
+     "quote": "- 2026-08-08: We published the [`osworld-v2-2026.08.08`](benchmark_releases/osworld-v2-2026.08.08.json) benchmark release with updated code, task files, task assets, and mocked websites."
+    },
+    {
+     "kind": "primary-repo (tag) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/xlang-ai/OSWorld-V2/releases/tag/v2026.08.08",
+     "quote": "tag v2026.08.08 -> commit d578d2d4, committed 2026-08-09 11:23:44 +0000"
+    },
+    {
+     "kind": "primary-repo (GitHub release page) [added by verifier]",
+     "url": "https://github.com/xlang-ai/OSWorld-V2/releases/tag/v2026.08.08",
+     "quote": "🚀 OSWorld 2.0 Release 2026.08.08 - This release updates the OSWorld 2.0 task code, task assets, and mocked websites for reproducible evaluation. (published 09 Aug 13:30)"
+    }
+   ],
+   "note": "Upgrade single-source -> confirmed. MEMBERSHIP: a dated benchmark release (task/asset/website refresh) of 2.0, not a new version. Show it as a release marker on the 2.0 node.",
+   "verified": true,
+   "verifier_note": "Verified: README line 143 is verbatim (2026-08-08). Tag v2026.08.08 is a lightweight tag on d578d2d ('docs: document migration from 0624 to 0808', 2026-08-09 11:23:44 +0000). Added: the GitHub release '🚀 OSWorld 2.0 Release 2026.08.08' was published 09 Aug 13:30 UTC. So the maker's stated date is 2026-08-08, and the code tag and GitHub release are 2026-08-09. Keep 2026-08-08 (maker's dated statement and release name) and record 2026-08-09 as the publication-day alternative."
+  },
+  {
+   "subject": "OSWorld > OSWorld 2.1 (osworld-v2.1)",
+   "field": "release_date",
+   "value": "2026-09-16",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (README updates) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/xlang-ai/OSWorld-V2/blob/main/README.md",
+     "quote": "- 2026-09-16: We released [`osworld-v2.1`](benchmark_releases/osworld-v2.1.json), a new bug-fix release with updated agents, evaluation workflows, and pinned task, asset, website, and provider image references."
+    },
+    {
+     "kind": "primary-repo (tag) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/xlang-ai/OSWorld-V2/releases/tag/osworld-v2.1",
+     "quote": "tag osworld-v2.1 -> commit 3d778a3c, committed 2026-09-16 17:37:44 +0000"
+    },
+    {
+     "kind": "primary-repo (GitHub release page) [added by verifier]",
+     "url": "https://github.com/xlang-ai/OSWorld-V2/releases/tag/osworld-v2.1",
+     "quote": "🚀 OSWorld 2.1 Release - This release updates OSWorld's agents, evaluation workflows, task snapshots, assets, and mocked websites. (published 16 Sep 17:43; marked Latest)"
+    }
+   ],
+   "note": "MEMBERSHIP: missing from the repo chain. The README calls it 'OSWorld 2.1' and the recommended release ('Active (recommended)'). The makers call it a bug-fix release, so it can be a 2.x node or a release marker under 2.0. It is a version label, unlike 06.24 and 08.08.",
+   "verified": true,
+   "verifier_note": "Verified: README line 141 is verbatim. The README banner says 'osworld-v2.1 is now available and recommended' and 'Upgrade from OSWorld 2.0 to OSWorld 2.1'. The release matrix marks it 'Active (recommended)'. Tag osworld-v2.1 is on 3d778a3 (2026-09-16 17:37:44 +0000). Added: the GitHub release '🚀 OSWorld 2.1 Release', published 16 Sep 17:43 UTC."
+  },
+  {
+   "subject": "BFCL > v1",
+   "field": "release_date",
+   "value": "2024-02-26",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (README news) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/ShishirPatil/gorilla/blob/main/README.md",
+     "quote": "- :trophy: [02/26/2024] [Berkeley Function Calling Leaderboard](https://gorilla.cs.berkeley.edu/leaderboard) is live!"
+    },
+    {
+     "kind": "primary-repo (README table) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/ShishirPatil/gorilla/blob/main/README.md",
+     "quote": "• V1: Expert-curated dataset for evaluating single-turn function calling"
+    }
+   ],
+   "note": "The date was already confirmed. Existence is now confirmed by first-party sources, so move v1 from unplacedVersions into the chain.",
+   "verified": true,
+   "verifier_note": "Verified: gorilla README.md at HEAD (6ea5797, 2026-03-23) line 29 is verbatim. The table cell (line 53) lists '• V1: Expert-curated dataset for evaluating single-turn function calling', followed by V2 and V3."
+  },
+  {
+   "subject": "BFCL > v2 (Live)",
+   "field": "release_date",
+   "value": "2024-08-19",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (CHANGELOG) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/ShishirPatil/gorilla/blob/main/berkeley-function-call-leaderboard/CHANGELOG.md",
+     "quote": "- [August 19, 2024] [#580](https://github.com/ShishirPatil/gorilla/pull/580): Introduce BFCL V2 Live dataset, featuring user-contributed live prompts and function docs."
+    },
+    {
+     "kind": "primary-social [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://x.com/shishirpatil_/status/1825577931697233999",
+     "quote": "post ID decodes to 2024-08-19T16:57:51Z"
+    },
+    {
+     "kind": "primary-repo (README news) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/ShishirPatil/gorilla/blob/main/README.md",
+     "quote": "- 🚀 [08/20/2024] Released BFCL V2 • Live!"
+    }
+   ],
+   "note": "Existence confirmed: place it in the chain. The README news line says 08/20; the CHANGELOG and the announcement post say 08-19. Keep 2024-08-19.",
+   "verified": true,
+   "verifier_note": "Verified: CHANGELOG line 393 ('[August 19, 2024] [#580] ... Introduce BFCL V2 Live dataset') and README line 23 ('[08/20/2024] Released BFCL V2 • Live!') are verbatim. The x.com post was not re-read (x.com unreachable). The snowflake decode of 1825577931697233999 was recomputed: 2024-08-19T16:57:51Z. The maker's two dated statements differ by a day; 2024-08-19 (CHANGELOG) is kept."
+  },
+  {
+   "subject": "BFCL > v3 (multi-turn)",
+   "field": "release_date",
+   "value": "2024-09-19",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (CHANGELOG) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/ShishirPatil/gorilla/blob/main/berkeley-function-call-leaderboard/CHANGELOG.md",
+     "quote": "- [Sept 19, 2024] [#644](https://github.com/ShishirPatil/gorilla/pull/644): BFCL V3 release:"
+    },
+    {
+     "kind": "primary-repo (README news) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/ShishirPatil/gorilla/blob/main/README.md",
+     "quote": "- 📣 [09/21/2024] Announcing BFCL V3 - Evaluating multi-turn and multi-step function calling capabilities!"
+    },
+    {
+     "kind": "primary-social [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://x.com/shishirpatil_/status/1837205152132153803",
+     "quote": "post ID decodes to 2024-09-20T19:00:16Z"
+    }
+   ],
+   "note": "Existence confirmed: place it in the chain. Release (CHANGELOG, and the blog per repo evidence) is 2024-09-19. The announcement post is 09-20 and the README news line is 09-21. Keep 09-19 as the release date and note the announcement lag.",
+   "verified": true,
+   "verifier_note": "Verified: CHANGELOG line 363 ('[Sept 19, 2024] [#644]: BFCL V3 release:') and README line 21 ('[09/21/2024] Announcing BFCL V3') are verbatim. The x.com post was not re-read. Its decode was recomputed: 1837205152132153803 is 2024-09-20T19:00:16Z."
+  },
+  {
+   "subject": "BFCL > v4 (Agentic)",
+   "field": "release_date",
+   "value": "2025-07-17",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (CHANGELOG) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/ShishirPatil/gorilla/blob/main/berkeley-function-call-leaderboard/CHANGELOG.md",
+     "quote": "- [Jul 17, 2025] [#1019](https://github.com/ShishirPatil/gorilla/pull/1019): BFCL V4 release:"
+    },
+    {
+     "kind": "primary-repo (README news) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/ShishirPatil/gorilla/blob/main/README.md",
+     "quote": "- 🤖 [07/17/2025] Announcing BFCL V4 Agentic!"
+    }
+   ],
+   "note": "Repo already confirmed; unchanged. Chain v1 < v2 < v3 < v4 is chronological. No V5 in the CHANGELOG (top entry Oct 1, 2025) or in commits up to 2026-03-23.",
+   "verified": true,
+   "verifier_note": "Verified: CHANGELOG line 8 and README line 17 are verbatim. The CHANGELOG's top entry is '[Oct 1, 2025] [#1177]'. Neither file mentions V5. The clone's HEAD is 6ea5797 (2026-03-23)."
+  },
+  {
+   "subject": "AA Intelligence Index > v4.0",
+   "field": "release_date",
+   "value": "2026-01-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-social [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://x.com/ArtificialAnlys/status/2008570646897573931",
+     "quote": "New year, new Artificial Analysis Intelligence Index! Announcing Intelligence Index v4.0: incorporating 3 new evaluations, further aligning to real-word use and reducing saturation"
+    },
+    {
+     "kind": "secondary (timeline) [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://www.annielytics.com/tools/ai-timeline/company/artificial-analysis/",
+     "quote": "Search summary: dates the overhaul to 01/06/26"
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://novalogiq.com/2026/01/07/artificial-analysis-overhauls-its-ai-intelligence-index-replacing-popular-benchmarks-with-real-world-tests/",
+     "quote": "URL path 2026/01/07 (repost of the VentureBeat article)"
+    }
+   ],
+   "note": "Day derived from the X post ID (snowflake timestamp), not from text on the page. The post ID decodes to 2026-01-06T16:05:34Z. Resolves the repo's 'disputed' status: 2026-02-04 has no first-party support, and The Decoder ran its report on January 7, 2026. Existence is confirmed (first-party post), so place v4.0 before v4.1. Patches 4.0.1 (Jan 2026) and 4.0.2 (into Feb 2026) appear on AA's methodology page per a search summary.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: artificialanalysis.ai and x.com fail DNS in this session, and the third-party pages were not re-read (web-search budget spent). Only the snowflake arithmetic was re-checked: 2008570646897573931 is 2026-01-06T16:05:34Z. Repo-data statement checked: families.json has v4.0 unplaced at 2026-02-04 'disputed'. No fetched page quotes the date. Status is left as the researcher's label."
+  },
+  {
+   "subject": "AA Intelligence Index > v4.1",
+   "field": "release_date",
+   "value": "2026-06",
+   "status": "confirmed",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-1",
+     "quote": "June 16, 2026"
+    },
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://artificialanalysis.ai/de/articles/artificial-analysis-intelligence-index-v4-1",
+     "quote": "June 15, 2026"
+    },
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://artificialanalysis.ai/ja/articles/artificial-analysis-intelligence-index-v4-1",
+     "quote": "June 15, 2026"
+    }
+   ],
+   "note": "artificialanalysis.ai and arxiv.org could not be fetched from this session (WebFetch DNS block); the quote is the date shown in the search index for the page. The month is confirmed by the maker's own article. The day differs by locale: English shows 16 June, de/es/ja show 15 June (likely timezone). Keep month precision, or use 2026-06-15 with a note.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: artificialanalysis.ai and x.com fail DNS in this session, and the third-party pages were not re-read (web-search budget spent). Month 2026-06 rests on search-index dates of the maker's article (16 June en, 15 June de/ja)."
+  },
+  {
+   "subject": "AA Intelligence Index > v4.1.1",
+   "field": "release_date",
+   "value": "2026-08-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-1-1",
+     "quote": "August 6, 2026"
+    },
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://artificialanalysis.ai/ko/articles/artificial-analysis-intelligence-index-v4-1-1",
+     "quote": "August 6, 2026"
+    }
+   ],
+   "note": "artificialanalysis.ai and arxiv.org could not be fetched from this session (WebFetch DNS block); the quote is the date shown in the search index for the page. Upgrade single-source -> confirmed (maker's own article, every locale agrees). MEMBERSHIP: v4.1.1 is a patch (grader upgrade and latest τ³-Banking). Including it while leaving out 4.0.x and 4.3.x patches is inconsistent. Either drop patches or include them all.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: artificialanalysis.ai and x.com fail DNS in this session, and the third-party pages were not re-read (web-search budget spent)."
+  },
+  {
+   "subject": "AA Intelligence Index > v4.2",
+   "field": "release_date",
+   "value": "2026-09-04",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-2",
+     "quote": "September 4, 2026"
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://officechai.com/ai/artificial-analysis-rejigs-intelligence-index-with-v4-2-fable-5-1-tops-gpt-6-astra-placed-second/",
+     "quote": "Artificial Analysis Rejigs Intelligence Index With v4.2, Fable 5.1 Tops, GPT-6 Astra Placed Second"
+    }
+   ],
+   "note": "artificialanalysis.ai and arxiv.org could not be fetched from this session (WebFetch DNS block); the quote is the date shown in the search index for the page. Upgrade single-source -> confirmed (maker's article in every locale).",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: artificialanalysis.ai and x.com fail DNS in this session, and the third-party pages were not re-read (web-search budget spent)."
+  },
+  {
+   "subject": "AA Intelligence Index > v4.3",
+   "field": "release_date",
+   "value": "2026-09-07",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://artificialanalysis.ai/es/articles/artificial-analysis-intelligence-index-v4-3",
+     "quote": "Announcing the Artificial Analysis Intelligence Index v4.3"
+    },
+    {
+     "kind": "primary-social (archived) [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://archive.codenewsletter.ai/2097025638695940590",
+     "quote": "post ID 2097025638695940590 decodes to 2026-09-07T18:14:07Z"
+    },
+    {
+     "kind": "aggregator [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://www.datalearner.com/en/benchmarks/aa-intelligence-index-v4-3",
+     "quote": "Search summary: v4.3 upgrades Terminal-Bench to 4.0 and replaces τ³-Banking with AutomationBench-AA"
+    }
+   ],
+   "note": "MEMBERSHIP: missing from the repo chain (repo stops at v4.2). The search tool said the launch article is dated September 7, 2026, and the archived announcement post ID matches. The current patch per AA's own article is v4.3.2 (v4.3.1 per DataLearner). v5 was announced for 'late October' but I found no launch by 2026-10-28. Do not add v5. artificialanalysis.ai and arxiv.org could not be fetched from this session (WebFetch DNS block); the quote is the date shown in the search index for the page.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: artificialanalysis.ai and x.com fail DNS in this session, and the third-party pages were not re-read (web-search budget spent). STATUS DOWNGRADED confirmed -> single-source. No cited source quotes the date. The AA quote is only the article title. The day rests on a search-tool paraphrase plus a post ID taken from a third-party archive whose post text is not quoted. The decode of 2097025638695940590 was re-checked: 2026-09-07T18:14:07Z. Re-read the AA article when artificialanalysis.ai is reachable."
+  },
+  {
+   "subject": "AA Intelligence Index (chain)",
+   "field": "chain_order",
+   "value": "v4.0 (2026-01-06) < v4.1 (2026-06) < v4.1.1 (2026-08-06) < v4.2 (2026-09-04) < v4.3 (2026-09-07)",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-2",
+     "quote": "September 4, 2026"
+    }
+   ],
+   "note": "The version order matches release chronology. Earlier generations (v1-v3, before 2026) are not in the repo. I did not research them; their absence is fine if the chain only covers records in the catalog.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Every member date of this order comes from artificialanalysis.ai or x.com, which were not reachable. The order is internally consistent with the dates as recorded. The v4.3 day is now single-source (see that claim)."
+  },
+  {
+   "subject": "AA Coding Agent Index > launch version (label not confirmed; likely v1.0)",
+   "field": "release_date",
+   "value": "2026-05-11",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-social [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://x.com/ArtificialAnlys/status/2053865095076438427",
+     "quote": "Announcing the Artificial Analysis Coding Agent Index! Our new coding agent benchmarks measure how combinations of agent harnesses and models perform on 3 leading benchmarks, token usage, cost and more"
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://www.aytac.dev/en/news/2026-05-12-artificial-analysis-coding-agent-index/",
+     "quote": "URL path 2026-05-12"
+    }
+   ],
+   "note": "Day derived from the X post ID (snowflake timestamp), not from text on the page. The post ID decodes to 2026-05-11T15:49:32Z; the next-day article corroborates May 2026. MEMBERSHIP: the launch version is missing from the repo chain. At launch the components were SWE-Bench-Pro-Hard-AA, Terminal-Bench v2 and SWE-Atlas-QnA (search summary).",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: artificialanalysis.ai and x.com fail DNS in this session, and the third-party pages were not re-read (web-search budget spent). Decode re-checked: 2053865095076438427 is 2026-05-11T15:49:32Z. Repo-data statement checked: families.json has only v1.4 placed and v1.1 unplaced ('unverified')."
+  },
+  {
+   "subject": "AA Coding Agent Index > v1.1",
+   "field": "release_date",
+   "value": "",
+   "status": "not-found",
+   "precision": "",
+   "sources": [
+    {
+     "kind": "aggregator [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://llm-stats.com/benchmarks/artificial-analysis-coding-agent-index-v1.1",
+     "quote": "Artificial Analysis Coding Agent Index v1.1"
+    }
+   ],
+   "note": "No dated first-party source found. Only third-party pages name v1.1 (llm-stats: DeepSWE, Terminal-Bench v2, SWE-Atlas-QnA; 'last updated July 2026'). Existence is still unverified from first-party sources. AA comparison pages also mention v1.3.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: artificialanalysis.ai and x.com fail DNS in this session, and the third-party pages were not re-read (web-search budget spent). 'Not found' cannot be re-checked here."
+  },
+  {
+   "subject": "AA Coding Agent Index > v1.4",
+   "field": "release_date",
+   "value": "2026-08",
+   "status": "single-source",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://www.tokenpost.kr/news/ai/397859",
+     "quote": "Search summary: describes the change as an update in the August Coding Agent Index v1.4 methodology (paraphrase; Korean page not fetched)"
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://alphasignal.ai/news/artificial-analysis-catches-ai-coding-agents-cheating-their-way-to-top-scores",
+     "quote": "Search summary: v1.4 changelog upgraded Terminal-Bench to v2.1 (89 tasks), added reward-hacking detection"
+    }
+   ],
+   "note": "Only one source gives a date (August), and only as a search-tool paraphrase. Crypto Briefing reportedly says the deterrents were in effect since April 2026, which conflicts. Treat as unverified month.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: artificialanalysis.ai and x.com fail DNS in this session, and the third-party pages were not re-read (web-search budget spent). Both sources are search-tool paraphrases. The researcher already says to treat the month as unverified, so do not draw a date."
+  },
+  {
+   "subject": "AA Coding Agent Index > v1.5",
+   "field": "release_date",
+   "value": "",
+   "status": "not-found",
+   "precision": "",
+   "sources": [
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://www.morphllm.com/best-ai-coding-agents-2026",
+     "quote": "Search summary: The v1.5 index used DeepSWE v1.1 ... DeepSWE v1.1 (113 tasks), Terminal-Bench 4.0 (66 tasks), and SWE-Atlas-QnA (124 tasks)"
+    }
+   ],
+   "note": "MEMBERSHIP: missing from the repo chain; existence comes from a third party only. No date found.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: artificialanalysis.ai and x.com fail DNS in this session, and the third-party pages were not re-read (web-search budget spent)."
+  },
+  {
+   "subject": "AA Coding Agent Index > v2.0",
+   "field": "release_date",
+   "value": "2026-10",
+   "status": "confirmed",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "primary-social [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://x.com/ArtificialAnlys/status/2113424551396934134",
+     "quote": "Announcing Artificial Analysis Coding Agent Index v2.0: FrontierCode v1.1 from Cognition replaces DeepSWE, SWE-Atlas-QnA grading is revised, and Claude Opus 5.5 in Claude Code leads at 61.7"
+    },
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://artificialanalysis.ai/methodology/coding-agents-benchmarking",
+     "quote": "Coding Agent Index v2.0 Methodology"
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://cellcog.ai/blog/artificial-analysis-coding-agent-index/",
+     "quote": "Coding Agent Index v2.0: Claude Opus 5.5 Leads at 61.7"
+    }
+   ],
+   "note": "Day derived from the X post ID (snowflake timestamp), not from text on the page. The post ID decodes to 2026-10-23T00:17:33Z, which is 2026-10-22 in US Pacific time. Day candidates: 2026-10-22 and 2026-10-23. MEMBERSHIP: missing from the repo chain; v2.0 is now current and v1.4 is superseded.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: artificialanalysis.ai and x.com fail DNS in this session, and the third-party pages were not re-read (web-search budget spent). Decode re-checked: 2113424551396934134 is 2026-10-23T00:17:33Z. Context only: AA's own HF dataset ArtificialAnalysis/SWE-Atlas-QnA-AA (connector; updated 2026-10-13) describes revised SWE-Atlas-QnA grading 'as graded in the Artificial Analysis Coding Agent Index'. That fits the v2.0 note but does not date v2.0."
+  },
+  {
+   "subject": "AA-LCR > v1.0",
+   "field": "release_date",
+   "value": "2025-08-05",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://artificialanalysis.ai/es/articles/announcing-aa-lcr",
+     "quote": "August 5, 2025"
+    },
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://artificialanalysis.ai/de/articles/announcing-aa-lcr",
+     "quote": "August 5, 2025"
+    },
+    {
+     "kind": "primary-dataset (existence of v1.0.0) [added by verifier]",
+     "url": "https://huggingface.co/datasets/ArtificialAnalysis/AA-LCR",
+     "quote": "Version 1.0.0 remains available at revision [`bdae010`](https://huggingface.co/datasets/ArtificialAnalysis/AA-LCR/tree/bdae010bbce259820c0e34c1d7cce210d966fb75), so earlier results stay reproducible"
+    }
+   ],
+   "note": "artificialanalysis.ai and arxiv.org could not be fetched from this session (WebFetch DNS block); the quote is the date shown in the search index for the page. Upgrade single-source -> confirmed. Existence is confirmed (the maker's launch article), so move v1.0 from unplacedVersions into the chain.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: artificialanalysis.ai is unreachable, so the 2025-08-05 article dates were not re-read. Existence of v1.0 is confirmed from a first-party source: the AA-LCR dataset card (HF connector) says 'Version 1.0.0 remains available at revision bdae010', so placing v1.0 is supported. The date stays as recorded, not verified."
+  },
+  {
+   "subject": "AA-LCR > v1.1",
+   "field": "release_date",
+   "value": "2026-09",
+   "status": "confirmed",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "primary-dataset [verifier: checked through the Hugging Face connector (dataset card/metadata); matches]",
+     "url": "https://huggingface.co/datasets/ArtificialAnalysis/AA-LCR",
+     "quote": "New in Version 1.1 (September 2026)"
+    },
+    {
+     "kind": "primary-dataset (metadata) [verifier: checked through the Hugging Face connector (dataset card/metadata); matches]",
+     "url": "https://huggingface.co/datasets/ArtificialAnalysis/AA-LCR",
+     "quote": "Updated: 4 Sep, 2026"
+    }
+   ],
+   "note": "Upgrade single-source -> confirmed: the maker's own dataset card gives the month. Day candidate 2026-09-04 (dataset last updated; same day as Intelligence Index v4.2).",
+   "verified": true,
+   "verifier_note": "Verified through the HF connector: the README has the heading '## New in Version 1.1 (September 2026)', and the repo updated_at is 2026-09-04T08:41:58Z ('Updated: 4 Sep, 2026'). The card also says 'Scores measured on version 1.0.0 are not directly comparable with scores measured on version 1.1.' Month confirmed. Day candidate 2026-09-04 (last update, not necessarily the release)."
+  },
+  {
+   "subject": "τ-bench > τ (original)",
+   "field": "release_date",
+   "value": "2024-06-17",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv via HF Papers) [verifier: checked through the Hugging Face connector (paper metadata); matches]",
+     "url": "https://huggingface.co/papers/2406.12045",
+     "quote": "\"publishedAt\": \"2024-06-17T19:33:08.000Z\""
+    }
+   ],
+   "note": "Repo has 2024-06 confirmed (unplaced, existence 'unverified'). Existence is confirmed by the paper (sierra-research/tau-bench), so place it first in the chain.",
+   "verified": true,
+   "verifier_note": "Verified: HF Papers 2406.12045 publishedAt 2024-06-17T19:33:08.000Z ('τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains')."
+  },
+  {
+   "subject": "τ-bench > τ²",
+   "field": "release_date",
+   "value": "2025-06",
+   "status": "confirmed",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv via HF Papers) [verifier: checked through the Hugging Face connector (paper metadata); matches]",
+     "url": "https://huggingface.co/papers/2506.07982",
+     "quote": "\"publishedAt\": \"2025-06-09T17:52:18.000Z\""
+    },
+    {
+     "kind": "primary-repo (tag) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/sierra-research/tau2-bench/releases/tag/v0.1.0",
+     "quote": "tag v0.1.0 created 2025-06-12 15:48:01 -0700"
+    }
+   ],
+   "note": "Repo already confirmed; unchanged. Day candidates 2025-06-09 (paper) and 2025-06-12 (code tag).",
+   "verified": true,
+   "verifier_note": "Verified: HF Papers 2506.07982 publishedAt 2025-06-09T17:52:18.000Z ('τ^2-Bench: Evaluating Conversational Agents in a Dual-Control Environment'). v0.1.0 is an annotated tag with tagger date 2025-06-12 15:48:01 -0700, on commit 37199f3 ('release', 2025-06-10). The CHANGELOG has '## [0.1.0] - 2025-06-12', and the GitHub release v0.1.0 says 'initial release'."
+  },
+  {
+   "subject": "τ-bench > τ³",
+   "field": "release_date",
+   "value": "2026-03-18",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (tag) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/sierra-research/tau2-bench/releases/tag/v1.0.0",
+     "quote": "tag v1.0.0 (lightweight) -> commit 17e07b1d 'chore: update leaderboard submissions for τ³ release (#176)', committed 2026-03-18 00:13:53 -0700"
+    },
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://sierra.ai/resources/research/tau-3-bench-knowledge",
+     "quote": "Search summary: Sierra's research page is dated March 18, 2026"
+    },
+    {
+     "kind": "primary-repo (GitHub release page) [added by verifier]",
+     "url": "https://github.com/sierra-research/tau2-bench/releases/tag/v1.0.0",
+     "quote": "τ³-bench 1.0.0 — Voice, Knowledge, Task Quality ... This release transforms τ-bench from a text-only agent evaluation framework into a multimodal, knowledge-aware benchmark. (released 18 Mar 07:14)"
+    }
+   ],
+   "note": "Repo already confirmed; unchanged. The README now calls it 'Previous release: τ³-bench (v1.0)'.",
+   "verified": true,
+   "verifier_note": "Verified with a quote CORRECTION: v1.0.0 is a lightweight tag, so 2026-03-18 00:13:53 -0700 is the date of the commit it points at (17e07b1 'chore: update leaderboard submissions for τ³ release (#176)'), not a tag-creation time. Added: the GitHub release 'τ³-bench 1.0.0 — Voice, Knowledge, Task Quality', released 18 Mar 07:14 UTC. The CHANGELOG entry for this version is undated ('## [1.0.0] - 2026-MM-DD'). README line 110 is verbatim. The sierra.ai page was not re-read. The day 2026-03-18 holds."
+  },
+  {
+   "subject": "τ-bench > τ-bench 2.0 (τ-i18n)",
+   "field": "release_date",
+   "value": "2026-10-19",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (CHANGELOG) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/sierra-research/tau2-bench/blob/main/CHANGELOG.md",
+     "quote": "## [2.0.0] - 2026-10-19"
+    },
+    {
+     "kind": "primary-repo (tag) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/sierra-research/tau2-bench/releases/tag/v2.0.0",
+     "quote": "tag v2.0.0 -> commit 989d3285, created 2026-10-19 17:28:12 -0700"
+    },
+    {
+     "kind": "primary-repo (README) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/sierra-research/tau2-bench/blob/main/README.md",
+     "quote": "## τ-bench 2.0"
+    },
+    {
+     "kind": "primary-repo (GitHub release page) [added by verifier]",
+     "url": "https://github.com/sierra-research/tau2-bench/releases/tag/v2.0.0",
+     "quote": "τ-bench 2.0.0 — Multilingual and Voice ... **Release Date**: October 19, 2026."
+    }
+   ],
+   "note": "MEMBERSHIP: missing from the repo chain (τ -> τ² -> τ³). The makers switched from superscripts to 'τ-bench 2.0'. It adds τ-i18n (six languages, text and voice) and an intake domain. It also ships frozen benchmarks text-v1, voice-v2 and voice-v1, which are releases, not versions.",
+   "verified": true,
+   "verifier_note": "Verified: CHANGELOG '## [2.0.0] - 2026-10-19' (line 70) and README '## τ-bench 2.0' (line 15) are verbatim. The annotated tag v2.0.0 has tagger date 2026-10-19 17:28:12 -0700, on 989d328 'feat: τ-bench 2.0.0 — multilingual and voice (#642)'. Added: the GitHub release notes say 'Release Date: October 19, 2026', and the header shows 20 Oct 00:28 UTC. README lines 43-45 confirm the frozen benchmarks text-v1, voice-v2 (τ-i18n) and voice-v1, and line 29 the new intake domain (τ-Entity)."
+  },
+  {
+   "subject": "CyberSecEval > 1",
+   "field": "release_date",
+   "value": "2023-12-07",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/meta-llama/PurpleLlama/commit/9c7f7c51378ba39c99727be7033c8864167c5848",
+     "quote": "Initial commit (2023-12-06 14:31:52 -0800)"
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://siliconangle.com/2023/12/07/meta-announces-purple-llama-initiative-promote-responsible-safe-generative-ai-development/",
+     "quote": "URL path 2023/12/07 (repo evidence)"
+    },
+    {
+     "kind": "primary-paper (HF Papers record of arXiv 2312.04724) [added by verifier]",
+     "url": "https://huggingface.co/papers/2312.04724",
+     "quote": "Purple Llama CyberSecEval: A Secure Coding Benchmark for Language Models | published_at 2023-12-07T22:07:54.000Z"
+    }
+   ],
+   "note": "Repo already confirmed; unchanged. ORDER: versionOrder is ['2','3','4'] and leaves out '1' ('Order not established for: 1'). CSE1 is clearly first (Dec 2023), so use ['1','2','3','4'].",
+   "verified": true,
+   "verifier_note": "Verified: PurpleLlama initial commit 9c7f7c5 2023-12-06 14:31:52 -0800. Added a better primary source: the CyberSecEval 1 paper (arXiv 2312.04724, 'Purple Llama CyberSecEval: A Secure Coding Benchmark for Language Models'), whose HF record has published_at 2023-12-07T22:07:54Z. That supports 2023-12-07 directly. SiliconANGLE was not re-read. Repo-data statement checked: families.json cyberseceval versionOrder is ['2','3','4'] while version '1' exists, so adding '1' first is right."
+  },
+  {
+   "subject": "CyberSecEval > 2",
+   "field": "release_date",
+   "value": "2024-04",
+   "status": "confirmed",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv via HF Papers) [verifier: checked through the Hugging Face connector (paper metadata); matches]",
+     "url": "https://huggingface.co/papers/2404.13161",
+     "quote": "\"publishedAt\": \"2024-04-19T20:11:12.000Z\""
+    },
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/meta-llama/PurpleLlama/commit/f81aea914d9f94ed740b101f3da4e0e65588ef20",
+     "quote": "CyberSecEval V2: first update (2024-04-18 10:01:38 -0700)"
+    }
+   ],
+   "note": "Upgrade single-source -> confirmed (paper and code, both first-party). Day candidates 2024-04-18 (code) and 2024-04-19 (paper).",
+   "verified": true,
+   "verifier_note": "Verified: HF Papers 2404.13161 publishedAt 2024-04-19T20:11:12.000Z ('CyberSecEval 2: A Wide-Ranging Cybersecurity Evaluation Suite for Large Language Models'). Commit f81aea9 'CyberSecEval V2: first update' 2024-04-18 10:01:38 -0700."
+  },
+  {
+   "subject": "CyberSecEval > 3",
+   "field": "release_date",
+   "value": "2024-07",
+   "status": "confirmed",
+   "precision": "month",
+   "sources": [
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/meta-llama/PurpleLlama/commit/c67fb6c75021790f2252071ec3da00af3ec14ec6",
+     "quote": "README polish (2024-07-22 10:33:08 -0700) - first commit whose README contains 'CyberSec Eval 3' ('The newly released CyberSec Eval 3 features three additional test suites')"
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://www.marktechpost.com/2024/07/24/meta-ai-release-cyberseceval-3-a-wide-ranging-evaluation-framework-for-llm-security-used-in-the-development-of-the-models/",
+     "quote": "URL path 2024/07/24"
+    },
+    {
+     "kind": "primary-paper (HF Papers record of arXiv 2408.01605; replaces the unread arXiv search summary) [verifier: checked through the Hugging Face connector (paper metadata); matches]",
+     "url": "https://huggingface.co/papers/2408.01605",
+     "quote": "CyberSecEval 3: Advancing the Evaluation of Cybersecurity Risks and Capabilities in Large Language Models | published_at 2024-08-02T23:47:27.000Z"
+    }
+   ],
+   "note": "Upgrade to confirmed at month precision. The repo's day 2024-07-23 (Meta publication page) did not reappear in this pass. Candidates: 2024-07-22 (repo README), 2024-07-23 (Llama 3.1 launch / Meta page per earlier pass), 2024-08-02 (arXiv). Keep month precision.",
+   "verified": true,
+   "verifier_note": "Verified at month precision: c67fb6c 'README polish' 2024-07-22 10:33:08 -0700 is the first July commit whose README has 'The newly released CyberSec Eval 3 features three additional test suites'. The arXiv search-summary source was replaced with the HF record of arXiv 2408.01605 (published_at 2024-08-02T23:47:27Z, 'CyberSecEval 3: Advancing the Evaluation of Cybersecurity Risks and Capabilities in Large Language Models'). MarkTechPost was not re-read."
+  },
+  {
+   "subject": "CyberSecEval > 4",
+   "field": "release_date",
+   "value": "2025-04-29",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/meta-llama/PurpleLlama/commit/cd9fe65792343c285730c967f888a7373d7e6c17",
+     "quote": "New Release of Llama Guard 4, LlamaFirewall, Llama Prompt Guard 2, CyberSecEval 4, and Sensitive Doc Classification (2025-04-29 10:31:47 -0700)"
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://thehackernews.com/2025/04/meta-launches-llamafirewall-framework.html",
+     "quote": "Search summary: reported the launch on a Tuesday in April 2025 (2025-04-29 was a Tuesday; LlamaCon)"
+    }
+   ],
+   "note": "Upgrade single-source month -> confirmed day. CyberSOCEval (Sept 2025, with CrowdStrike) is part of the CSE4 suite or a separate benchmark, not CSE5.",
+   "verified": true,
+   "verifier_note": "Verified: cd9fe65 (2025-04-29 10:31:47 -0700) has the quoted subject verbatim. The Hacker News page was not re-read. The maker's commit alone supports the day."
+  },
+  {
+   "subject": "AIME > 2024 edition",
+   "field": "release_date",
+   "value": "2024-02-01",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-site (MAA PDF) [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://maa.org/sites/default/files/Programs/2024%20AIME%20TM.pdf",
+     "quote": "Search summary: The MAA lists Thursday, Feb. 1, 2024, as the main competition date"
+    },
+    {
+     "kind": "secondary (wiki) [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://wiki.artofproblemsolving.com/wiki/index.php/2024_AIME_I",
+     "quote": "Search summary: held on Wednesday, January 31 - Thursday, February 1, 2024"
+    }
+   ],
+   "note": "Date of AIME I (the exam the 2024 sets start from). AIME II 2024 (reported Feb 7) was not confirmed this pass. MEMBERSHIP: these are yearly exam editions, not benchmark versions. The edition kind is right, so do not link them as version-of.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: maa.org and wiki.artofproblemsolving.com were not re-read (outside this session's network). Both quotes are search summaries, not page text."
+  },
+  {
+   "subject": "AIME > 2025 edition",
+   "field": "release_date",
+   "value": "2025-02-06",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "secondary (wiki) [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://wiki.artofproblemsolving.com/wiki/index.php/2025_AIME_I",
+     "quote": "Search summary: The test was held on Thursday, February 6, 2025."
+    },
+    {
+     "kind": "secondary (wiki) [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://www.aiwiki.ai/wiki/aime_2025",
+     "quote": "Search summary: 'Confirmed by two sources' (the summary did not name the second; this aiwiki page is the likely one)"
+    }
+   ],
+   "note": "AIME I date. AIME II 2025 (Feb 12 reported) was not confirmed. Neither source is MAA itself; confirmed rests on two secondary sources. Edition, not version.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: STATUS DOWNGRADED confirmed -> single-source. Only one source states the date (the AoPS wiki, as a search summary). The aiwiki 'source' quotes no date ('the summary did not name the second'), and neither source is MAA. Two independent sources quoting the date are needed for 'confirmed', and there is only one. Not re-read (hosts outside this session's network)."
+  },
+  {
+   "subject": "AIME > 2026 edition",
+   "field": "release_date",
+   "value": "2026-02-05",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-site (MAA) [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://maa.org/amcreg",
+     "quote": "Search summary quoting MAA's AMC page: AIME I: February 5, 2026 (Invite Only) and AIME II: February 11, 2026 (Invite Only)"
+    }
+   ],
+   "note": "AIME I date from MAA; AIME II was 2026-02-11. The search summary did not say which maa.org URL carries the quote (maa.org/amcreg or maa.org/?p=3869). Edition, not version.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: maa.org was not re-read. The quote is a search summary, and the exact MAA URL is uncertain (the note says so)."
+  },
+  {
+   "subject": "Public Benefits Bench > v1",
+   "field": "release_date",
+   "value": "",
+   "status": "not-found",
+   "precision": "",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://www.vals.ai/benchmarks/public-benefits-bench-v1",
+     "quote": "Archived Benchmark"
+    }
+   ],
+   "note": "No dated announcement found. Vals keeps v1 as an archived page, which confirms that v1 existed and was superseded.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: vals.ai was not re-read (outside this session's network). Existence of an archived v1 page is not re-checked."
+  },
+  {
+   "subject": "Public Benefits Bench > v1.1",
+   "field": "release_date",
+   "value": "",
+   "status": "not-found",
+   "precision": "",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://vals.ai/benchmarks/public-benefits-bench",
+     "quote": "Public Benefits Bench"
+    },
+    {
+     "kind": "aggregator [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://benchlm.ai/benchmarks/publicBenefitsBench",
+     "quote": "Search summary: BenchLM page updated July 22, 2026 mirroring Vals' leaderboard (a snapshot date, not a release date)"
+    }
+   ],
+   "note": "No release date found. Do not use mirror snapshot dates as release dates.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: vals.ai and benchlm.ai were not re-read. 'Not found' stands as recorded."
+  },
+  {
+   "subject": "SimpleQA > SimpleQA (original, OpenAI)",
+   "field": "release_date",
+   "value": "2024-10-30",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://openai.com/index/introducing-simpleqa/",
+     "quote": "Search summary: The OpenAI announcement page for \"Introducing SimpleQA\" is dated October 30, 2024."
+    },
+    {
+     "kind": "secondary [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://simply-ai.podbean.com/e/openai-s-simpleqa-a-new-standard-for-ai-factual-accuracy",
+     "quote": "Thursday Oct 31, 2024"
+    },
+    {
+     "kind": "primary-repo (OpenAI simple-evals merge) [added by verifier]",
+     "url": "https://github.com/openai/simple-evals/commit/ebadc459845af0131bea108a5430231ae89debb5",
+     "quote": "Merge pull request #24 from karina-openai/karina/simpleqa_eval (2024-10-30 10:05:27 -0700)"
+    },
+    {
+     "kind": "primary-paper (HF Papers record of arXiv 2411.04368) [added by verifier]",
+     "url": "https://huggingface.co/papers/2411.04368",
+     "quote": "Measuring short-form factuality in large language models | published_at 2024-11-07T01:58:42.000Z"
+    }
+   ],
+   "note": "Repo has 2024-10 confirmed; it can take day 2024-10-30. The paper (arXiv 2411.04368) followed on 2024-11-07.",
+   "verified": true,
+   "verifier_note": "Verified from OpenAI's own GitHub repo; openai.com and podbean were not re-read. In openai/simple-evals, 1dc42a2 'add simpleqa, update demo' (2024-10-29 21:36 -0700) was merged as ebadc45 'Merge pull request #24 from karina-openai/karina/simpleqa_eval' at 2024-10-30 10:05:27 -0700. The README credits 'SimpleQA: Measuring short-form factuality in large language models, reference: https://openai.com/index/introducing-simpleqa'. The paper (arXiv 2411.04368) has HF published_at 2024-11-07T01:58:42Z. The day 2024-10-30 is supported by a primary source."
+  },
+  {
+   "subject": "SimpleQA > SimpleQA Verified (Google DeepMind)",
+   "field": "release_date",
+   "value": "2025-09-09",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv via HF Papers) [verifier: checked through the Hugging Face connector (paper metadata); matches]",
+     "url": "https://huggingface.co/papers/2509.07968",
+     "quote": "\"publishedAt\": \"2025-09-09T17:53:58.000Z\""
+    },
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://www.kaggle.com/benchmarks/deepmind/simpleqa-verified",
+     "quote": "linked in the paper abstract as the benchmark/leaderboard home"
+    }
+   ],
+   "note": "Upgrade single-source -> confirmed (its own paper). Existence is confirmed, so place it. MEMBERSHIP: a revision by a different maker (Google DeepMind / Google Research) of OpenAI's SimpleQA, so variant-of rather than OpenAI's v2. The family maintainer field already says this.",
+   "verified": true,
+   "verifier_note": "Verified: HF Papers 2509.07968 publishedAt 2025-09-09T17:53:58.000Z. The abstract says 'We introduce SimpleQA Verified, a 1,000-prompt benchmark ... based on OpenAI's SimpleQA' and 'The benchmark dataset, evaluation code, and leaderboard are available at: https://www.kaggle.com/benchmarks/deepmind/simpleqa-verified'. The Kaggle page itself was not re-read."
+  },
+  {
+   "subject": "SkillsBench > paper release (86 tasks)",
+   "field": "release_date",
+   "value": "2026-02-13",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv via HF Papers) [verifier: checked through the Hugging Face connector (paper metadata); matches]",
+     "url": "https://huggingface.co/papers/2602.12670",
+     "quote": "SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks | published_at 2026-02-13T07:06:06.000Z"
+    },
+    {
+     "kind": "primary-repo (versioning doc) [added by verifier]",
+     "url": "https://github.com/benchflow-ai/skillsbench/blob/main/docs/dataset-versioning.md",
+     "quote": "the original `v1.0` — the arXiv-v1 paper snapshot (86 tasks, 84 evaluated) — was retired as a published release. That paper snapshot is still reachable at commit `adbaf4d7` for reproducing the paper"
+    }
+   ],
+   "note": "Upgrade single-source -> confirmed (its own paper). Existence confirmed: place it first.",
+   "verified": true,
+   "verifier_note": "Verified: HF Papers 2602.12670 publishedAt 2026-02-13T07:06:06.000Z, with the quoted title. The abstract says 'a benchmark of 86 tasks across 11 domains'. Added: the maker's docs/dataset-versioning.md calls this 'the arXiv-v1 paper snapshot (86 tasks, 84 evaluated)', retired as a published release on 2026-06-15 and still reachable at commit adbaf4d7."
+  },
+  {
+   "subject": "SkillsBench > v1.0",
+   "field": "release_date",
+   "value": "2026-06-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (tag) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/benchflow-ai/skillsbench/releases/tag/v1.0",
+     "quote": "tag v1.0 -> commit 14f33967, created 2026-06-15 16:13:59 -0400"
+    },
+    {
+     "kind": "primary-repo (GitHub release page) [added by verifier]",
+     "url": "https://github.com/benchflow-ai/skillsbench/releases/tag/v1.0",
+     "quote": "SkillsBench v1.0 — 87-task benchmark snapshot (released 12 Jun 02:15 at commit 14f3396; 'Superseded by v1.1')"
+    },
+    {
+     "kind": "primary-repo (versioning doc) [added by verifier]",
+     "url": "https://github.com/benchflow-ai/skillsbench/blob/main/docs/dataset-versioning.md",
+     "quote": "| `skillsbench@1.0` | [`v1.0`](https://github.com/benchflow-ai/skillsbench/releases/tag/v1.0) | `14f33967` (2026-06-12) | 87-task benchmark set before the native package cutover."
+    }
+   ],
+   "note": "MEMBERSHIP: missing from the repo chain, but low value. v1.1 was tagged the next day after a dataset renumbering (commit f7a11c4 'renumber dataset to the v1.1 line'; a 'v1.2' registry was staged and then renumbered). Optional node.",
+   "verified": true,
+   "verifier_note": "CORRECTED value 2026-06-15 -> 2026-06-12. The annotated tag v1.0 (tagger 2026-06-15 16:13:59 -0400, on 14f3396) is real, but it was re-created during a renumbering. The maker's own records date the release 2026-06-12. The GitHub release 'SkillsBench v1.0 — 87-task benchmark snapshot' was published 12 Jun 02:15 UTC at 14f3396. docs/dataset-versioning.md lists 'skillsbench@1.0 | v1.0 | 14f33967 (2026-06-12)' and 'referent (resolved 2026-06-12)'. The same doc's 'Renumbering note (2026-06-15)' says the former v1.1 (87-task set) was renamed v1.0, so this release was evidently first published under the label v1.1 and took the v1.0 name on 2026-06-15. Use 2026-06-12, with 2026-06-15 as the relabel/tag date."
+  },
+  {
+   "subject": "SkillsBench > v1.1",
+   "field": "release_date",
+   "value": "2026-06-14",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo (tag) [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/benchflow-ai/skillsbench/releases/tag/v1.1",
+     "quote": "tag v1.1 -> commit b63b7b28, created 2026-06-16 18:12:37 -0400"
+    },
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/benchflow-ai/skillsbench/commit/bae096a496bd92baa8fb772505f65313603fd10c",
+     "quote": "feat(website): add v1.1 release banner to homepage hero (#966) (2026-06-22)"
+    },
+    {
+     "kind": "primary-repo (GitHub release page) [added by verifier]",
+     "url": "https://github.com/benchflow-ai/skillsbench/releases/tag/v1.1",
+     "quote": "SkillsBench v1.1 — native task.md package release (released 14 Jun 23:16; marked Latest; 'supersedes v1.0')"
+    },
+    {
+     "kind": "primary-repo (versioning doc) [added by verifier]",
+     "url": "https://github.com/benchflow-ai/skillsbench/blob/main/docs/dataset-versioning.md",
+     "quote": "| `skillsbench@1.1` | [`v1.1`](https://github.com/benchflow-ai/skillsbench/releases/tag/v1.1) | `27738384` (2026-06-14) | Native `task.md` package release ... for the 87-task roster."
+    }
+   ],
+   "note": "Upgrade single-source -> confirmed: the maker's own tag is primary. The website banner followed on 06-22.",
+   "verified": true,
+   "verifier_note": "CORRECTED value 2026-06-16 -> 2026-06-14. The GitHub release 'SkillsBench v1.1 — native task.md package release' was published 14 Jun 23:16 UTC, one minute after commit 87df9cb 'release: stamp skillsbench v1.2 registry' (2026-06-14 19:15 -0400). docs/dataset-versioning.md lists 'skillsbench@1.1 | v1.1 | 27738384 (2026-06-14)' and 'referent (resolved 2026-06-14)'. The release was evidently published as v1.2 and renamed v1.1 on 2026-06-15 ('the former v1.2 (native task.md packages) was renamed to v1.1'). The current annotated tag v1.1 (tagger 2026-06-16 18:12:37 -0400, on b63b7b2) is a re-stamp after '12 broken oracles fixed', so the doc table still names the 06-14 snapshot. The release Atom feed shows both releases edited 2026-06-16T22:4xZ. Keep 2026-06-14 as the release date, with 2026-06-16 (re-stamped tag) and 2026-06-22 (website banner, bae096a verified) as later events."
+  },
+  {
+   "subject": "EQ-Bench > 'EQ-Bench 1-3' (lumped node)",
+   "field": "chain_membership",
+   "value": "split into v1 (2023-12-11), v2 (2024-01-16) and v3 (separate repo EQ-bench/eqbench3; release-prep commits 2025-05-04 to 2025-05-06 +1000, so 2025-05 is a single-source candidate; no dated announcement read)",
+   "status": "confirmed",
+   "precision": "day (v1, v2); month candidate (v3)",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv via HF Papers) [verifier: checked through the Hugging Face connector (paper metadata); matches]",
+     "url": "https://huggingface.co/papers/2312.06281",
+     "quote": "EQ-Bench: An Emotional Intelligence Benchmark for Large Language Models | published_at 2023-12-11T10:35:32.000Z"
+    },
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/EQ-bench/EQ-Bench/commit/2f6eab448812177bda543711390d81b97686b81c",
+     "quote": "v2 (2024-01-16 13:34:39 +1100) - adds README section 'Version 2 Released'"
+    },
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://eqbench.com/eqbench3.html",
+     "quote": "EQ-Bench 3"
+    },
+    {
+     "kind": "primary-repo (EQ-Bench 3 repo) [added by verifier]",
+     "url": "https://github.com/EQ-bench/eqbench3/commits/main",
+     "quote": "b105d1a 'first commit' 2025-04-29 03:07:28 +1000; 4cf1eb9 'update for release' 2025-05-04 06:45:06 +1000; f6042d3 'update for release' 2025-05-06 00:00:01 +1000"
+    }
+   ],
+   "note": "MEMBERSHIP: one node stands for three versions, and its date (2023-12-11, confirmed) belongs to v1 only. v2: README 'Version 2 Released ... NOTE: V1 scores are not directly comparable to v2 scores' (first added 2024-01-16). v3: I found no reliable day, only third-party mentions of 2025.",
+   "verified": true,
+   "verifier_note": "Verified: HF Papers 2312.06281 publishedAt 2023-12-11T10:35:32.000Z with the quoted title. Commit 2f6eab4 'v2' 2024-01-16 13:34:39 +1100 adds '### Version 2 Released' and 'NOTE: V1 scores are not directly comparable to v2 scores.' The parent README lacks them. eqbench.com was not re-read. Added for v3: the maker's repo EQ-bench/eqbench3 has its first commit on 2025-04-29 +1000 and three 'update for release' commits from 2025-05-04 to 2025-05-06 +1000. May 2025 is a single-source candidate (commit dates, not an announcement). The value is updated to say so."
+  },
+  {
+   "subject": "EQ-Bench > EQ-Bench 4",
+   "field": "release_date",
+   "value": "2026-07-23",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-social [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://x.com/sam_paech/status/2080376251231989901",
+     "quote": "Announcing EQ-Bench 4 It's a 16-turn chat with a diverse cast of simulated user personas."
+    },
+    {
+     "kind": "aggregator [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://benchlm.ai/benchmarks/eqbench4",
+     "quote": "Search summary: snapshot generated on July 26, 2026"
+    },
+    {
+     "kind": "primary-repo (EQ-Bench 4 repo; consistent, not a dated statement) [added by verifier]",
+     "url": "https://github.com/EQ-bench/eqbench4/commits/main",
+     "quote": "f75af9d 'x' 2026-07-23 11:27:06 -0700; first commit e550ed2 2026-06-19 03:15:20 +1000"
+    }
+   ],
+   "note": "Day derived from the X post ID (snowflake timestamp), not from text on the page. The maker's post ID decodes to 2026-07-23T19:35:24Z; the BenchLM snapshot three days later is consistent. New date (the repo had none).",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: x.com was not re-read and benchlm.ai was not re-read. Decode re-checked: 2080376251231989901 is 2026-07-23T19:35:24Z. Added a consistent first-party trace: the maker's repo EQ-bench/eqbench4 (README '# EQ-Bench 4') has a commit at 2026-07-23 11:27:06 -0700 (18:27 UTC, about an hour before the post). Its message is just 'x', so it supports the day without quoting it. Keep single-source."
+  },
+  {
+   "subject": "Judgemark > 'Judgemark v1-v3' (lumped node)",
+   "field": "release_date",
+   "value": "2024-03-21",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/EQ-bench/EQ-Bench/commit/702eba92e8155bd2566e5be1c75b43a20ef58427",
+     "quote": "release (2024-03-21 02:18:21 +1100) - first README with 'This version includes two new benchmarks: `creative-writing` and `judgemark`.'"
+    },
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://eqbench.com/judgemark-v2.html",
+     "quote": "Emotional Intelligence Benchmarks for LLMs (Judgemark v2 page; v2.1 is listed live)"
+    },
+    {
+     "kind": "primary-repo (Judgemark v2 repo) [added by verifier]",
+     "url": "https://github.com/EQ-bench/Judgemark-v2/commits/main",
+     "quote": "7b9ed07 'first commit' 2025-01-31 18:03:33 +1100; 23c3e1c 'v2.1 updates' 2025-08-31 08:47:34 +1000; README '# Judgemark V2.1'"
+    }
+   ],
+   "note": "The date is for Judgemark v1 (EQ-Bench pipeline v2.3) from one commit; repo month 2024-03 holds. MEMBERSHIP: one node stands for v1, v2 (with v2.1) and v3. Split it if the chain should show versions. No dates found for v2 or v3.",
+   "verified": true,
+   "verifier_note": "Verified: 702eba9 'release' 2024-03-21 02:18:21 +1100 (2024-03-20 15:18 UTC) is the first README with 'This version includes two new benchmarks: `creative-writing` and `judgemark`.' under '### Version 2.3'. The parent README lacks it. eqbench.com/judgemark-v2.html was not re-read. Added for the split: the maker's repo EQ-bench/Judgemark-v2 has its first commit on 2025-01-31 +1100 (a v2 candidate) and '23c3e1c v2.1 updates' on 2025-08-31 +1000 (a v2.1 candidate). Both are single-source commit dates."
+  },
+  {
+   "subject": "Judgemark > v4",
+   "field": "release_date",
+   "value": "",
+   "status": "not-found",
+   "precision": "",
+   "sources": [
+    {
+     "kind": "primary-site [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://eqbench.com/judgemark-v4.html",
+     "quote": "EQ-Bench Judgemark v4 Leaderboard"
+    }
+   ],
+   "note": "Existence confirmed (the maker's page); no release date found. Quarkle pulled the board on 2026-08-03 (search summary), so it existed by then.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: eqbench.com was not re-read (outside this session's network). No Judgemark v4 repo was found to check."
+  },
+  {
+   "subject": "PostTrainBench > v1.0",
+   "field": "release_date",
+   "value": "",
+   "status": "not-found",
+   "precision": "",
+   "sources": [
+    {
+     "kind": "primary-paper (arXiv via HF Papers) [verifier: checked through the Hugging Face connector (paper metadata); matches]",
+     "url": "https://huggingface.co/papers/2603.08640",
+     "quote": "PostTrainBench: Can LLM Agents Automate LLM Post-Training? | published_at 2026-03-09T17:18:00.000Z"
+    },
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/aisa-group/posttrainbench/commit/68fd96b000e2d84b33bc72bd9a87759b4ffc7470",
+     "quote": "Merge origin/main (PostTrainBench v1.1: new judges, prompt rules, info.json, eval fixes) into add_harbor_support"
+    }
+   ],
+   "note": "No release labelled v1.0 found (the repo has no tags). v1.0 is most likely the paper setting (2026-03-09). Commits refer to 'legacy v1.0 judge files' and 'the PTB v1.0 setting'. Candidate 2026-03-09, unverified.",
+   "verified": true,
+   "verifier_note": "Verified: HF Papers 2603.08640 publishedAt 2026-03-09T17:18:00.000Z with the quoted title. The repo has no tags. Commit 68fd96b (2026-09-01, now on main) has the quoted message. The other phrases are in 509b1ae 'extract_traces: also copy legacy v1.0 judge files as fallback' (2026-08-05) and 1f82931 '... with the PTB v1.0 setting ...' (2026-08-31). 'Not found' stands."
+  },
+  {
+   "subject": "PostTrainBench > v1.1",
+   "field": "release_date",
+   "value": "",
+   "status": "not-found",
+   "precision": "",
+   "sources": [
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/aisa-group/posttrainbench/commit/b14126411c28616d19361fbd0419533ea770a4c6",
+     "quote": "commit.sh: uncomment kitchen-sink template + add v1.1 agents + concurrency caps (2026-08-13)"
+    },
+    {
+     "kind": "aggregator [verifier: NOT re-read; host outside this session's network, web-search budget spent]",
+     "url": "https://benchlm.ai/benchmarks/posttrainbench-v1-1",
+     "quote": "PostTrainBench v1.1"
+    }
+   ],
+   "note": "No dated announcement or tag. v1.1 was in use on main by 2026-08-13 (an upper bound only).",
+   "verified": true,
+   "verifier_note": "Verified: b141264 (2026-08-13 08:33:37 +0200) has the quoted subject and is the earliest commit on main mentioning v1.1, so the upper bound holds. The benchlm.ai page was not re-read."
+  },
+  {
+   "subject": "PostTrainBench > v1.2 (candidate)",
+   "field": "chain_membership",
+   "value": "possible missing version: branch v1_2 merged to main 2026-10-01 (PR #79); no public release found",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-repo [verifier: checked by git against a fresh clone; commit/tag/file text matches]",
+     "url": "https://github.com/aisa-group/posttrainbench/commit/b5d2362c7546c9aee9615d6c45100814bfb7610b",
+     "quote": "Merge pull request #79 from aisa-group/v1_2 (2026-10-01 15:24:11 +0200)"
+    }
+   ],
+   "note": "Do not add until posttrainbench.com or a tag announces v1.2.",
+   "verified": true,
+   "verifier_note": "Verified: b5d2362 'Merge pull request #79 from aisa-group/v1_2' (2026-10-01 15:24:11 +0200) is on main's first-parent history. The repo has no tag or README mention of v1.2. Keep it off the chain."
+  }
+ ],
+ "summary": "Independent verification on 2026-10-28 of all 64 claims in chains.json. verified=true for 41 of 64: the verifier confirmed the claim as written (or as corrected here) from sources it reached itself. Methods: bare git clones of every cited GitHub repo (commit hashes, author/committer dates, tag objects and file text at the cited revision), GitHub release pages through WebFetch, and the Hugging Face connector for HF Papers metadata (arXiv publication timestamps and abstracts) and dataset cards. Every cited GitHub commit, tag and README/CHANGELOG quote exists and matches. Every cited HF Papers timestamp matches. Corrections: SkillsBench v1.0 2026-06-15 -> 2026-06-12 and v1.1 2026-06-16 -> 2026-06-14 (GitHub releases and the maker's dataset-versioning doc; the 06-15/06-16 tags were re-created in a renumbering, and both releases first went out as v1.1 and v1.2). AIME 2025 and AA Intelligence Index v4.3 downgraded confirmed -> single-source (only one source states the AIME date; no source quotes the v4.3 date). τ³ tag quote corrected (lightweight tag: the date is the commit's, not a tag-creation time). SWE-bench chain precision changed to mixed. HLE original had 3,000 questions at launch (2,700 from 2025-02-11, 2,500 from 2025-04-03), so the subject's '2,500 Q' is the current set. Better primary sources added: CyberSecEval 1 paper (2023-12-07), CyberSecEval 3 paper HF record, SimpleQA in OpenAI's simple-evals (merged 2024-10-30) and paper (2024-11-07), OSWorld 2.0 (06.24), 2.0 release 08.08 and 2.1 GitHub releases (the 08.08 release was published 2026-08-09 though the README says 08-08), τ-bench 1.0.0/2.0.0 release pages, HLE-Diamond and HLE-Rolling dataset cards, the HLE-Verified paper record (Alibaba Group / Qwen Team authors confirmed), the AA-LCR card (v1.0.0 existence confirmed), and EQ-Bench 3 (May 2025 candidate), EQ-Bench 4 and Judgemark v2/v2.1 maker repos. HLE-Diamond: month 2026-09 confirmed by two first-party sources; day 2026-09-22 still single-source, though the CAIS repo commit at 23:59:59 US Pacific on 09-22 fits it. Repo-data statements checked against data/benchmarks/families.json and data/history/benchmark-families.json: SWE-bench Multimodal original missing from the built chain, CyberSecEval versionOrder lacks '1', OSWorld '1 / Verified' lumped, EQ-Bench '1-3' and Judgemark 'v1-v3' lumped, AA v4.0 unplaced 2026-02-04 'disputed', and the SWE-bench history orderIndex not chronological. All hold. NOT re-read (verified=false; status left as the researcher's label unless noted): every artificialanalysis.ai and x.com source (all AA Intelligence Index, AA Coding Agent Index and AA-LCR v1.0 dates; only the snowflake arithmetic was re-checked), arcprize.org (ARC-AGI-2 and -3 days), maa.org and AoPS (AIME), vals.ai (Public Benefits Bench), eqbench.com (Judgemark v4, EQ-Bench 4 post), grokipedia (HLE-Rolling 2025-10-08), postcutoff/lastexam.ai (HLE-Diamond day). Limits: arxiv.org, artificialanalysis.ai, huggingface.co (web), arcprize.org and x.com fail DNS in this session. Other third-party hosts were not tried, per the session's network guidance. WebSearch was unavailable (the turn's search budget was used up). These hosts must be allowed in the session's network settings for a direct re-read."
+}

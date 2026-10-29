@@ -8,7 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { KeyboardEvent } from "react";
+import type { ComponentType, KeyboardEvent } from "react";
 import {
   Activity,
   ArrowDownToLine,
@@ -24,12 +24,22 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { CountValue } from "../CountValue";
+import { lazyView } from "../LazyView";
+import { AvailabilityTag } from "../availability/AvailabilityTag";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
+import { EmptyPanel, FrameLine, LcdMeter } from "../../cosmic";
 import { DIRECTORY_ROWS, useFlip } from "../../lib/flip";
 import { benchmarks, downloadFile, safeUrl } from "../../lib/catalog";
 import { useSlidingIndicator } from "../../lib/motion";
 import { identityName } from "../../lib/modelCardData";
 import { formatDay } from "../../lib/modelCardLayout";
+import {
+  availabilityFor,
+  availabilityRows,
+  countdownToday,
+  isUnavailable,
+  loadAvailabilityDetail,
+} from "../../lib/availability";
 import {
   checkLine,
   countWords,
@@ -55,12 +65,41 @@ import type {
 } from "../../lib/liveSources";
 import { RateLadder } from "./RateLadder";
 import { AsOf, SourceHealth } from "./SourceHealth";
+import type { AvailabilityTabProps } from "./AvailabilityTab";
+import "../../cosmic/pages/live.css";
 import "./live.css";
+// The API availability tab's sheet arrives with the view (its chunk carries
+// no sheet of its own), so the tab is styled the moment it renders.
+import "./availability-tab.css";
 import sourceRegistry from "../../../data/live/source-registry.json";
 
 const fixedSourceById = new Map(
   sourceRegistry.sources.map((source) => [source.id, source]),
 );
+/** The fixed registry the local service fetches from. */
+const REGISTERED_SOURCES = sourceRegistry.sources.length;
+
+/*
+ * The API availability tab loads on intent (hover, focus or press on its
+ * tab) or when a link opens it: its chunk and the per-entry record it reads
+ * stay out of the view's own arrival.
+ */
+const availabilityTab = lazyView(
+  () => import("./AvailabilityTab"),
+  (module) => module.AvailabilityTab,
+);
+const preloadAvailability = () => {
+  availabilityTab.preload().catch(() => undefined);
+  loadAvailabilityDetail().catch(() => undefined);
+};
+const availabilityIntent = {
+  onPointerEnter: preloadAvailability,
+  onFocus: preloadAvailability,
+  onPointerDown: preloadAvailability,
+};
+const AVAILABILITY_ENTRIES = availabilityRows().length;
+/** The day the pricing rows' availability tags count from (lib/availability). */
+const AVAILABILITY_DAY = countdownToday();
 
 const snapshots = import.meta.glob("../../../data/pricing/models.json", {
   eager: true,
@@ -69,6 +108,53 @@ const snapshots = import.meta.glob("../../../data/pricing/models.json", {
 const initialPricing = Object.values(snapshots)[0] as
   | PricingSnapshot
   | undefined;
+/*
+ * The chapters' counted words (C-8), as pure functions so the unit tests
+ * check the words the view prints. No snapshot is not zero configurations:
+ * without one there is no count, no badge and no "0 of 0".
+ */
+/** "02 :: API PRICING :: 75 MODEL CONFIGURATIONS :: 32 WITH VERIFIED RATES". */
+export function pricingFrameLabel(pricing: PricingSnapshot | null | undefined) {
+  if (!pricing) return "02 :: API PRICING :: NO SNAPSHOT";
+  const n = pricing.models.length;
+  const verified = pricing.models.filter(
+    (entry) => entry.priceStatus === "verified",
+  ).length;
+  return `02 :: API PRICING :: ${n} MODEL ${n === 1 ? "CONFIGURATION" : "CONFIGURATIONS"} :: ${verified} WITH VERIFIED RATES`;
+}
+/** The ledger's frame; an unreachable service's ledger has no count. */
+export function ledgerFrameLabel(count: number | null | undefined) {
+  return count == null
+    ? "03 :: SOURCE LEDGER :: SOURCE COUNT UNKNOWN"
+    : `03 :: SOURCE LEDGER :: ${count.toLocaleString("en")} ${count === 1 ? "SOURCE" : "SOURCES"}`;
+}
+/** The pricing tab's badge: the snapshot's configurations, or none at all. */
+export function pricingBadge(pricing: PricingSnapshot | null | undefined) {
+  return pricing ? pricing.models.length : null;
+}
+/** The pricing result line: a count only when there is a snapshot. */
+export function pricingCountWords(
+  shown: number,
+  pricing: PricingSnapshot | null | undefined,
+) {
+  return pricing
+    ? `${shown} of ${pricing.models.length} model configurations`
+    : "No pricing snapshot";
+}
+/**
+ * The pricing date says what it is (R-2): the day the rates were verified,
+ * and whether that is the checked-in pricing snapshot or the local
+ * service's answer; never a check of today.
+ */
+export function ratesVerifiedWords(
+  pricing: PricingSnapshot | null | undefined,
+  fromSnapshot: boolean,
+) {
+  return pricing?.verifiedAt
+    ? `Rates verified ${formatDay(pricing.verifiedAt)} (${fromSnapshot ? "pricing snapshot" : "as the local service reports them"}).`
+    : "";
+}
+
 const scopeNames: Record<string, string> = {
   all: "All registered sources",
   price: "API pricing",
@@ -248,8 +334,16 @@ const PriceRow = memo(
     const expired = freshness.expired && !entry.freshness?.error;
     const missing =
       entry.priceStatus === "not-published" ? "Not published" : "Not verified";
-    const cell = (value: number | null) =>
-      value == null ? missing : priceLabel(value, price.currency);
+    // A model its availability entry marks retired or no longer listed keeps
+    // its listed rates, struck through beside the tag that says why; a row
+    // without a rate keeps its own words (a gap is never struck).
+    const availability = availabilityFor(entry.modelId);
+    const gone = isUnavailable(availability);
+    const struck = gone && !gap;
+    const cell = (value: number | null) => {
+      const words = value == null ? missing : priceLabel(value, price.currency);
+      return struck ? <s>{words}</s> : words;
+    };
     const referenceName = gap?.referenceModelId
       ? identityName(gap.referenceModelId)
       : null;
@@ -286,6 +380,14 @@ const PriceRow = memo(
               <TriangleAlert size={12} aria-hidden="true" />
               STALE · LAST VERIFIED RATES
             </span>
+          ) : null}
+          {gone ? (
+            <AvailabilityTag
+              row={availability}
+              today={AVAILABILITY_DAY.today}
+              asOf={AVAILABILITY_DAY.asOf}
+              dense
+            />
           ) : null}
           {gap?.kind === "not-published" ? null : (
             <span className="live-state" data-state={entry.priceStatus}>
@@ -333,6 +435,13 @@ const PriceRow = memo(
               </div>
               <p className="live-price-unit">
                 {entry.unit} · {price.currency}
+                {struck ? (
+                  <span className="cs-sr">
+                    {" "}
+                    · listed rates, struck through: the model is marked
+                    unavailable
+                  </span>
+                ) : null}
               </p>
             </>
           )}
@@ -457,7 +566,7 @@ function SourceFetchButton({
   return (
     <button
       className="live-text-button"
-      data-state={state}
+      data-command={state}
       aria-busy={busy(state)}
       disabled={disabled}
       aria-label={`Fetch ${name}`}
@@ -477,8 +586,68 @@ function SourceFetchButton({
   );
 }
 
-type Tab = "sources" | "pricing";
-const TABS: Tab[] = ["pricing", "sources"];
+type Tab = "sources" | "pricing" | "availability";
+const TABS: Tab[] = ["pricing", "sources", "availability"];
+
+/**
+ * The API availability tab's place in the view: a loading line while its
+ * chunk arrives (a real load, said once to a screen reader), the tab once it
+ * is in, or an alert with one retry if the chunk could not be loaded.
+ */
+// Memoised: the view re-renders on every poll of the local service, and
+// the tab (500 rows and an axis) should re-render only when it is shown or
+// hidden, or the connection changes.
+const AvailabilityHost = memo(function AvailabilityHost({
+  shown,
+  connection,
+}: {
+  shown: boolean;
+  connection: "online" | "lost" | "unknown";
+}) {
+  const [Tab, setTab] = useState<ComponentType<AvailabilityTabProps> | null>(
+    () => availabilityTab.module(),
+  );
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [said, setSaid] = useState("");
+  useEffect(() => {
+    if (Tab) return;
+    let live = true;
+    setFailed(false);
+    setSaid("Loading the API availability tab");
+    availabilityTab.preload().then(
+      () => {
+        if (live) setTab(() => availabilityTab.module());
+      },
+      () => {
+        if (live) setFailed(true);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [Tab, attempt]);
+  if (Tab)
+    return <Tab Tag={AvailabilityTag} shown={shown} connection={connection} />;
+  if (failed)
+    return (
+      <EmptyPanel
+        role="alert"
+        frame="API AVAILABILITY :: NOT LOADED"
+        reason="The API availability tab could not be loaded."
+        action={{ label: "Try again", onClick: () => setAttempt((n) => n + 1) }}
+      />
+    );
+  return (
+    <p className="cs-loading live-tab-loading">
+      <span className="cs-spinner" aria-hidden="true" />{" "}
+      <span aria-hidden="true">Loading the API availability tab</span>
+      <span className="cs-sr" role="status">
+        {said}
+      </span>
+    </p>
+  );
+});
 
 export function LiveSources() {
   const [priceModelId, setPriceModelId] = useState(
@@ -546,14 +715,33 @@ export function LiveSources() {
   const [priceProvider, setPriceProvider] = useState("");
   const [priceAvailability, setPriceAvailability] = useState("");
   const [page, setPage] = useState(0);
-  const [tab, setTab] = useState<Tab>(() => {
+  const [tab, setTabState] = useState<Tab>(() => {
     const params = new URLSearchParams(location.search);
-    return params.get("liveTab") === "sources" ||
-      (params.get("liveTab") !== "pricing" &&
+    const asked = params.get("liveTab");
+    if (asked === "availability") return "availability";
+    return asked === "sources" ||
+      (asked !== "pricing" &&
         (params.has("liveSource") || params.has("sourceKind")))
       ? "sources"
       : "pricing";
   });
+  // The availability tab mounts on its first show and then stays, hidden
+  // like the others, so a return finds it as it was left.
+  const [availabilityOpened, setAvailabilityOpened] = useState(
+    () => tab === "availability",
+  );
+  const setTab = (next: Tab) => {
+    if (next === "availability") setAvailabilityOpened(true);
+    setTabState(next);
+  };
+  // A link that names the availability tab (a Journal figure, the Model
+  // releases header) lands on it, as a link to an exact row lands on its
+  // filter line.
+  const [landsOnTab] = useState(
+    () =>
+      tab === "availability" &&
+      new URLSearchParams(location.search).get("liveTab") === "availability",
+  );
   const [expanded, setExpanded] = useState<string | null>(null);
   const [events, setEvents] = useState<
     { id: number; message: string; at: string }[]
@@ -897,15 +1085,17 @@ export function LiveSources() {
   const changed = known(status?.counts.changed);
   const failed = known(status?.counts.errors ?? status?.counts.error);
   const count = known(status?.counts.total ?? status?.counts.sources);
-  // Progress is only a fraction when the service reports a denominator;
-  // otherwise it is indeterminate, never a made-up 0%. A
+  // Progress is a count of a total only when the service reports both the
+  // total and how many are done; otherwise it is indeterminate, never a
+  // made-up 0. Only counts are printed, never a percentage (SPEC R-4). A
   // lost service's last report is not a running fetch: nothing loops then.
   const refreshing = online && Boolean(status?.refresh.running);
-  const refreshTotal = status?.refresh.total ?? 0;
-  const refreshDone = Math.min(status?.refresh.completed ?? 0, refreshTotal);
-  const percent = refreshTotal
-    ? Math.round((100 * refreshDone) / refreshTotal)
-    : null;
+  const refreshTotal = status?.refresh.total;
+  const refreshDone = status?.refresh.completed;
+  const progress =
+    refreshTotal && refreshDone != null
+      ? { done: Math.min(refreshDone, refreshTotal), total: refreshTotal }
+      : null;
   const fetchState = commandState("all", refreshing);
   const monitorState = commandState("monitor", false);
   const monitorLabels = ["Start monitoring", "Stop monitoring"];
@@ -967,12 +1157,35 @@ export function LiveSources() {
   // rate ladder: like a link to an anchor, the page lands there at once.
   // App has already put the new view at the top when this runs; whatever
   // the reader scrolls afterwards is theirs.
+  // A link to the availability tab lands on the tab list, the tab selected.
+  const landing = () =>
+    tab === "pricing"
+      ? priceModelId && priceFilterRef.current
+      : tab === "sources"
+        ? liveSourceId && sourceFilterRef.current
+        : landsOnTab && tabsRef.current;
   useLayoutEffect(() => {
-    const line =
-      tab === "pricing"
-        ? priceModelId && priceFilterRef.current
-        : liveSourceId && sourceFilterRef.current;
-    if (line) line.scrollIntoView({ block: "start", behavior: "instant" });
+    const line = landing();
+    if (!line) return;
+    if (tab !== "availability") {
+      line.scrollIntoView({ block: "start", behavior: "instant" });
+      return;
+    }
+    // The tab list lands one frame after the view first paints. The view
+    // loads on its first visit, so it replaces a loading line: a scroll in
+    // that same frame would count everything below the line (the activity
+    // log, the footer) as having moved while the reader watched.
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        if (line.isConnected)
+          line.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
     // Only the link that opened the view lands; later filters never jump.
   }, []);
   // Focus lands with the view. A link followed inside the dashboard moves
@@ -985,17 +1198,23 @@ export function LiveSources() {
   // opened from the address bar has nothing focused and keeps it that way.
   // The reader's first key or pointer press, or two seconds, end the watch.
   useEffect(() => {
-    const line =
-      tab === "pricing"
-        ? priceModelId && priceFilterRef.current
-        : liveSourceId && sourceFilterRef.current;
+    const line = landing();
     if (!line) return;
+    // On the tab list, focus goes to the selected tab itself; a page opened
+    // from the address bar on that tab focuses it too (the link named it).
+    const target =
+      tab === "availability"
+        ? document.getElementById("live-availability-tab")
+        : line;
     const isTitle = (target: EventTarget | null) =>
       target instanceof HTMLElement && target.matches(".page-title");
     const land = () => {
-      if (line.isConnected) line.focus({ preventScroll: true });
+      if (target?.isConnected) target.focus({ preventScroll: true });
     };
-    if (isTitle(document.activeElement)) {
+    if (
+      isTitle(document.activeElement) ||
+      (tab === "availability" && document.activeElement === document.body)
+    ) {
       land();
       return;
     }
@@ -1074,6 +1293,21 @@ export function LiveSources() {
   const filtered = Boolean(
     priceQuery || priceModelId || priceProvider || priceAvailability,
   );
+  // Counted labels for the chapters' frame lines (C-8), from the data on
+  // screen (the helpers above).
+  const pricingFrame = pricingFrameLabel(pricing);
+  const ledgerFrame = ledgerFrameLabel(count);
+  const ratesVerified = ratesVerifiedWords(pricing, pricing === initialPricing);
+  const metrics: {
+    value: number | null;
+    label: string;
+    meter?: "ember" | "neutral";
+  }[] = [
+    { value: count, label: "Registered sources" },
+    { value: checked, label: "Sources checked", meter: "ember" },
+    { value: changed, label: "Changed since baseline", meter: "ember" },
+    { value: failed, label: "Fetch errors", meter: "neutral" },
+  ];
 
   return (
     <div
@@ -1083,17 +1317,22 @@ export function LiveSources() {
       data-connection={connection}
     >
       <section className="live-intro">
-        <div>
-          <span className="live-kicker">Source control · public evidence</span>
-          <h2>
-            A fixed source. <em>A visible change.</em>
+        <div className="live-intro-head">
+          <FrameLine
+            label={`01 :: SOURCE CONTROL :: ${REGISTERED_SOURCES.toLocaleString("en")} REGISTERED SOURCES`}
+          />
+          <h2 className="cs-display cs-h2" data-cs-heading="">
+            A fixed source. A visible change.
           </h2>
           <p>
-            Official prices, exact source paths and every detected change, in
-            one place.
+            Official prices, exact source paths and every change the local
+            service detects, in one place.
           </p>
         </div>
-        <div className="live-connection" data-connection={connection}>
+        <div
+          className="live-connection cs-bracketed"
+          data-connection={connection}
+        >
           <Radio size={24} aria-hidden="true" />
           <strong>
             {online ? "Local service connected" : "SNAPSHOT MODE"}
@@ -1104,19 +1343,19 @@ export function LiveSources() {
             ) : connection === "lost" ? (
               <AsOf time={asOf} />
             ) : (
-              "Live fetching needs the local backend"
+              "Fetching needs the local service"
             )}
           </span>
           {!online && <code>npm run dev</code>}
           <span>
-            All {benchmarks.length} benchmark records retain fixed source
-            mappings. Source access does not establish score correctness.
+            All {benchmarks.length} catalog records keep fixed source mappings.
+            Source access does not establish score correctness.
           </span>
         </div>
       </section>
 
       <section
-        className="live-control-room"
+        className="live-control-room cs-bracketed"
         aria-label="Fetch and monitoring controls"
       >
         <div className="live-control-heading">
@@ -1195,7 +1434,7 @@ export function LiveSources() {
           </label>
           <button
             className="live-button"
-            data-state={monitorState}
+            data-command={monitorState}
             aria-busy={busy(monitorState)}
             disabled={!online || pending}
             aria-pressed={Boolean(status?.monitor.enabled)}
@@ -1231,9 +1470,11 @@ export function LiveSources() {
           </button>
         </div>
         <p className="live-note">
-          Monitoring polls the selected public sources while the local service
-          runs. It reports detected changes; publishers do not provide an
-          instant push feed. Original benchmark snapshots remain available.
+          Monitoring reports the changes it detects in the selected public
+          sources; publishers do not provide an instant push feed. This polls
+          the fixed source registry while the local service runs. It is not the
+          scheduled API-docs monitor. Original benchmark snapshots remain
+          available.
         </p>
         {online && status?.monitor.enabled && (
           <p className="live-monitor-state" role="status">
@@ -1245,21 +1486,21 @@ export function LiveSources() {
         {refreshing && (
           <div
             className="live-fetch-progress"
-            data-progress={percent === null ? "indeterminate" : "determinate"}
+            data-progress={progress ? "determinate" : "indeterminate"}
           >
-            {percent === null ? (
-              <progress aria-label="Source fetch progress" />
-            ) : (
+            {progress ? (
               <progress
                 aria-label="Source fetch progress"
-                value={refreshDone}
-                max={refreshTotal}
+                value={progress.done}
+                max={progress.total}
               />
+            ) : (
+              <progress aria-label="Source fetch progress" />
             )}
             <span>
-              {percent === null
-                ? "Fetching · total not reported yet"
-                : `${refreshDone} / ${refreshTotal} · ${percent}%`}
+              {progress
+                ? `${progress.done} of ${progress.total} ${progress.total === 1 ? "source" : "sources"} fetched`
+                : "Fetching · total not reported yet"}
             </span>
           </div>
         )}
@@ -1277,16 +1518,21 @@ export function LiveSources() {
       </section>
 
       <div className="live-figures">
-        <div className="live-metrics" aria-label="Live source audit counts">
-          {[
-            { value: count, label: "Registered sources" },
-            { value: checked, label: "Sources checked" },
-            { value: changed, label: "Changed since baseline" },
-            { value: failed, label: "Fetch errors" },
-          ].map((metric) => (
+        <div className="live-metrics" aria-label="Local service counts">
+          {metrics.map((metric) => (
             <div key={metric.label}>
               <Figure value={metric.value} />
               <span className="live-metric-label">{metric.label}</span>
+              {/* A count over the registry, when the service gave both. */}
+              {metric.meter && metric.value != null && count ? (
+                <LcdMeter
+                  className="live-metric-meter"
+                  value={metric.value}
+                  max={count}
+                  single={metric.meter === "ember"}
+                  words={`${countWords(metric.value)} of ${count.toLocaleString("en")}`}
+                />
+              ) : null}
             </div>
           ))}
         </div>
@@ -1308,11 +1554,12 @@ export function LiveSources() {
         className="live-tabs has-sliding-indicator"
         data-indicator-style="underline"
         role="tablist"
-        aria-label="Live data views"
+        aria-label="Fetch & pricing views"
         ref={tabsRef}
       >
         <button
           role="tab"
+          className="cs-tab"
           aria-selected={tab === "pricing"}
           aria-controls="live-pricing-panel"
           id="live-pricing-tab"
@@ -1320,10 +1567,13 @@ export function LiveSources() {
           onClick={() => setTab("pricing")}
           onKeyDown={onTabKey}
         >
-          API pricing<span>{pricing?.models.length || 0}</span>
+          API pricing
+          {/* No snapshot is not zero configurations: no badge then. */}
+          {pricing ? <span>{pricingBadge(pricing)}</span> : null}
         </button>
         <button
           role="tab"
+          className="cs-tab"
           aria-selected={tab === "sources"}
           aria-controls="live-sources-panel"
           id="live-sources-tab"
@@ -1349,6 +1599,19 @@ export function LiveSources() {
             )}
           </span>
         </button>
+        <button
+          role="tab"
+          className="cs-tab"
+          aria-selected={tab === "availability"}
+          aria-controls="live-availability-panel"
+          id="live-availability-tab"
+          tabIndex={tab === "availability" ? 0 : -1}
+          onClick={() => setTab("availability")}
+          onKeyDown={onTabKey}
+          {...availabilityIntent}
+        >
+          API availability<span>{AVAILABILITY_ENTRIES}</span>
+        </button>
       </div>
 
       <section
@@ -1360,11 +1623,14 @@ export function LiveSources() {
       >
         <div className="live-section-heading">
           <div>
-            <span className="live-kicker">Official API prices</span>
-            <h2>Compare the actual billing units.</h2>
+            <FrameLine label={pricingFrame} />
+            <h2 className="cs-display cs-h2" data-cs-heading="">
+              Compare the actual billing units.
+            </h2>
             <p>
-              Input, cache reads, and output are separate. Batch, long-context,
+              Input, cache reads and output are separate. Batch, long-context
               and peak/off-peak conditions stay attached to their rates.
+              {ratesVerified ? ` ${ratesVerified}` : null}
             </p>
           </div>
           <button
@@ -1483,10 +1749,7 @@ export function LiveSources() {
           </label>
         </div>
         <div className="live-price-result-count" role="status">
-          <span>
-            {prices.length} of {pricing?.models.length || 0} model
-            configurations
-          </span>
+          <span>{pricingCountWords(prices.length, pricing)}</span>
           {(priceQuery || priceProvider || priceAvailability) && (
             <button
               className="live-text-button"
@@ -1541,8 +1804,10 @@ export function LiveSources() {
       >
         <div className="live-section-heading">
           <div>
-            <span className="live-kicker">Fixed source registry</span>
-            <h2>Every source has an address.</h2>
+            <FrameLine label={ledgerFrame} />
+            <h2 className="cs-display cs-h2" data-cs-heading="">
+              Every source has an address.
+            </h2>
             <p>
               Inspect the exact URL, linked benchmark IDs, most recent result,
               and content fingerprint.
@@ -1808,8 +2073,27 @@ export function LiveSources() {
         </div>
       </section>
 
+      <section
+        id="live-availability-panel"
+        role="tabpanel"
+        aria-labelledby="live-availability-tab"
+        tabIndex={0}
+        hidden={tab !== "availability"}
+      >
+        {availabilityOpened ? (
+          <AvailabilityHost
+            shown={tab === "availability"}
+            connection={connection}
+          />
+        ) : null}
+      </section>
+
       <details className="live-events">
-        <summary>Recent acquisition activity ({events.length})</summary>
+        {/* A count of what the service reported; none is known without it. */}
+        <summary>
+          Recent acquisition activity
+          {connection === "unknown" ? "" : ` (${events.length})`}
+        </summary>
         {events.length ? (
           events.map((event) => (
             <p key={event.id}>

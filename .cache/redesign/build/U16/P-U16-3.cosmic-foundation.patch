@@ -1,0 +1,37 @@
+--- a/tests/e2e/cosmic-foundation.spec.ts	2026-10-28 07:37:49.549228478 +0000
++++ b/tests/e2e/cosmic-foundation.spec.ts	2026-10-28 07:37:49.614074277 +0000
+@@ -127,7 +127,7 @@
+     // Each view's first heading, one line per view (each view's unit
+     // changes its own line).
+     const firstHeading = {
+-      lineage: "Arriving in this build",
++      lineage: "Universe",
+       launches: "Arriving in this build",
+     }[view];
+     await expect(
+@@ -185,16 +185,22 @@
+ 
+ test("the Benchmark graph's export action", async ({ page }) => {
+   await open(page, "lineage");
++  // The family table's first rows are in the view's first paint.
++  await page.locator("#lg-every tbody tr[data-family]").first().waitFor();
+   const action = page.getByRole("button", { name: "Export families (CSV)" });
+   // The action works once the view listens for it (SPEC §3.1 Work 5).
+   await expect(action).not.toHaveAttribute("aria-disabled", "true");
+   const heard = nextExport(page);
++  const download = page.waitForEvent("download");
+   await action.click();
+   expect(await heard).toBe("lineage");
+-  // Nothing to export yet, and the page says so rather than staying silent.
++  // The view writes every family and says what it wrote (U16).
++  expect((await download).suggestedFilename()).toBe(
++    "unibench-benchmark-families.csv",
++  );
+   await expect(
+-    page.getByRole("status").filter({ hasText: /export/ }),
+-  ).toHaveText(/Nothing to export yet/);
++    page.getByRole("status").filter({ hasText: /Exported/ }),
++  ).toHaveText(/Exported 363 families as CSV/);
+ });
+ 
+ test("the Benchmark graph's destination action opens the Benchmark catalog", async ({

@@ -1,0 +1,1160 @@
+{
+ "topic": "releases-xiaomi completeness critic, round 1",
+ "checkedOn": "2026-10-28",
+ "inputs": [
+  ".cache/redesign/research/releases-xiaomi.verified.json (61 claims) and releases-xiaomi.json (open list)",
+  "data/history/releases.json (1 Xiaomi row: releases-nvidia-tencent-xiaomi-tml#7)",
+  "data/releases/ledger.json (2 Xiaomi entries: mimo-v2-5, mimo-v2-5-pro)",
+  "data/history/coverage.json (Xiaomi gap notes gaps[3], gaps[5])",
+  "data/availability/models.json (2 Xiaomi entries, status unknown)"
+ ],
+ "method": "Independent routes only. Hugging Face connector: createdAt-sorted listings of XiaomiMiMo (30 repos, all covered), XiaomiRobotics (15), xiaomi-research (31), mispeech (27), SeerRay-Lab (6), k2-fsa (25), xiaomi-open-source (2), ModelSpace (4), plus query searches 'xiaomi' (by date and by downloads), 'MiLM', 'Xiaomi-GUI', 'DiffRhythm2', 'ReCogDrive'; hf_fs stat/cat of 30 paper records (dates, affiliations). GitHub: repository search of org:XiaomiMiMo (13 repos), org:XiaomiRobotics (3), org:xiaomi-research (58), org:XiaoMi (21 since 2023), org:SeerRay-Lab (11); code search for Healer Alpha; my own blobless clones of 38 repos (deleted afterwards) plus four shared clones already on disk (models.dev, the free-llm-intel crawler, Toudsour/ArxivLearning, haonan-li/CMMLU), read with git show / git log -S (the commit that first wrote each dated line). models.dev (HEAD 3595a8f, 2026-10-28) and the crawler (HEAD b2a0374b90, 2026-10-28) were checked for API launches after 2026-10-16. 3 WebSearch calls (leads only).",
+ "items": [
+  {
+   "subject": "Xiaomi-Robotics-0 (4.7B vision-language-action model; Pretrain + LIBERO/CALVIN/SimplerEnv fine-tunes)",
+   "priority": 1,
+   "scope": "open weights, Xiaomi Robotics (XiaomiRobotics org); not in the verified file's open list at all",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-02",
+     "precision": "month",
+     "statusAsFound": "maker README (git) + HF repos (connector) agree on February 2026"
+    },
+    {
+     "kind": "open-weights (day candidate)",
+     "value": "2026-02-12",
+     "precision": "day",
+     "statusAsFound": "first commit 2026-02-12 02:29 +08:00 (git) and a search summary of Lei Jun's Weibo post; no maker page with the day was readable"
+    },
+    {
+     "kind": "paper",
+     "value": "2026-02-13",
+     "precision": "day",
+     "statusAsFound": "HF paper record (connector)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-0/blob/0a4e82e/README.md",
+     "read": "git",
+     "quote": "- [Feb 2026] We released the [pre-trained weights](https://huggingface.co/collections/XiaomiRobotics/xiaomi-robotics-0) of Xiaomi-Robotics-0, along with the [fine-tuned weights](...) and inference code for LIBERO, CALVIN, and SimplerEnv."
+    },
+    {
+     "url": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-0/commit/0a4e82e",
+     "read": "git",
+     "quote": "0a4e82e 2026-02-12T02:29:04+08:00 initial commit"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiRobotics/Xiaomi-Robotics-0-Pretrain",
+     "read": "connector",
+     "quote": "XiaomiRobotics/Xiaomi-Robotics-0-Pretrain ... Created: 10 Feb, 2026 (the five fine-tuned repos also 10 Feb, 2026)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2602.12684",
+     "read": "connector",
+     "quote": "\"publishedAt\": \"2026-02-13T07:30:43.000Z\", \"title\": \"Xiaomi-Robotics-0: An Open-Sourced Vision-Language-Action Model with Real-Time Execution\""
+    },
+    {
+     "url": "https://autonews.gasgoo.com/articles/news/xiaomi-robotics-open-sources-vla-model-xiaomi-robotics-0-2021913256057122817",
+     "read": "search-summary",
+     "quote": "On February 12, Xiaomi CEO Lei Jun revealed on Weibo that the company's robotics team has officially open-sourced Xiaomi-Robotics-0, a 4.7 billion-parameter embodied intelligence VLA model (WebFetch refused: ENOTFOUND)"
+    }
+   ],
+   "why": "Xiaomi's first open VLA model (weights on HF, code on GitHub, Feb 2026) is absent from the claims, the rows, the coverage note and even the verified file's list of unresearched lines (which names only Robotics-U0 and -1).",
+   "lead": "github.com/XiaomiRobotics/Xiaomi-Robotics-0 (git log/README); hf.co/collections/XiaomiRobotics/xiaomi-robotics-0; arXiv 2602.12684; day: Lei Jun Weibo 12 Feb 2026 / robotics.xiaomi.com/xiaomi-robotics-0.html (host refused here)"
+  },
+  {
+   "subject": "OmniVoice (k2-fsa / Xiaomi Corp.; omnilingual zero-shot TTS, 600+ languages; OmniVoice and OmniVoice-Emilia checkpoints)",
+   "priority": 1,
+   "scope": "open-weights speech model by Xiaomi's Next-gen Kaldi team (k2-fsa org); 2.5M HF downloads",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-04-01",
+     "precision": "day",
+     "statusAsFound": "candidate: arXiv v1 2026-04-01 09:45 UTC states models are public; HF repos created 2026-03-30 (creation is not publication); GitHub init 2026-04-02 00:10 +08:00 (= 2026-04-01 16:10 UTC). No maker news line with a day found."
+    },
+    {
+     "kind": "paper",
+     "value": "2026-04-01",
+     "precision": "day",
+     "statusAsFound": "HF paper record (connector)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2604.00688",
+     "read": "connector",
+     "quote": "Title: OmniVoice: Towards Omnilingual Zero-Shot Text-to-Speech with Diffusion Language Models ... Xiaomi Corp., China ... Our code and pre-trained models are publicly available"
+    },
+    {
+     "url": "https://huggingface.co/papers/2604.00688",
+     "read": "connector",
+     "quote": "published_at: 2026-04-01T09:45:51.000Z"
+    },
+    {
+     "url": "https://huggingface.co/k2-fsa/OmniVoice",
+     "read": "connector",
+     "quote": "k2-fsa/OmniVoice ... Task: text-to-speech ... Downloads: 2.5M | Likes: 1609 ... Created: 30 Mar, 2026 (k2-fsa/OmniVoice-Emilia also 30 Mar, 2026)"
+    },
+    {
+     "url": "https://github.com/k2-fsa/OmniVoice/commit/c8c0a62",
+     "read": "git",
+     "quote": "c8c0a62 2026-04-02T00:10:46+08:00 Init commit"
+    }
+   ],
+   "why": "A very widely used Xiaomi speech model (paper affiliation 'Xiaomi Corp., China') with open weights; no Xiaomi speech model outside MiMo/MiDashengLM is in the claims.",
+   "lead": "hf.co/k2-fsa/OmniVoice; github.com/k2-fsa/OmniVoice; arXiv 2604.00688; search 'OmniVoice Xiaomi k2-fsa release'"
+  },
+  {
+   "subject": "ZipVoice family (k2-fsa / Xiaomi): ZipVoice and ZipVoice-Distill; ZipVoice-Dialog and ZipVoice-Dialog-Stereo",
+   "priority": 1,
+   "scope": "open-weights TTS / spoken-dialogue models by the same Xiaomi k2-fsa team as OmniVoice",
+   "events": [
+    {
+     "kind": "open-weights",
+     "ids": [
+      "ZipVoice",
+      "ZipVoice-Distill"
+     ],
+     "value": "2025-06-16",
+     "precision": "day",
+     "statusAsFound": "maker README news line (git) + HF repo created 2025-06-15 + arXiv 2025-06-16"
+    },
+    {
+     "kind": "open-weights",
+     "ids": [
+      "ZipVoice-Dialog",
+      "ZipVoice-Dialog-Stereo"
+     ],
+     "value": "2025-07-14",
+     "precision": "day",
+     "statusAsFound": "maker README news line (git; written 2025-07-15 10:21 +08:00); arXiv 2507.09318 record 2025-07-12"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/k2-fsa/ZipVoice/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "**2025/06/16**: **ZipVoice** and **ZipVoice-Distill** are released. [arXiv 2506.13053]"
+    },
+    {
+     "url": "https://github.com/k2-fsa/ZipVoice/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "**2025/07/14**: **ZipVoice-Dialog** and **ZipVoice-Dialog-Stereo**, two spoken dialogue generation models, are released."
+    },
+    {
+     "url": "https://github.com/k2-fsa/ZipVoice/commit/b32edbb",
+     "read": "git",
+     "quote": "b32edbb 2025-07-15T10:21:56+08:00 Release ZipVoice-Dialog and OpenDialog dataset (#43)"
+    },
+    {
+     "url": "https://huggingface.co/k2-fsa/ZipVoice",
+     "read": "connector",
+     "quote": "k2-fsa/ZipVoice ... text-to-speech ... arxiv:2506.13053, arxiv:2507.09318 ... Created: 15 Jun, 2025"
+    },
+    {
+     "url": "https://huggingface.co/papers/2506.13053",
+     "read": "connector",
+     "quote": "ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching ... Han Zhu, Wei Kang, Zengwei Yao, Liyong Guo, Fangjun Kuang, Zhaoqing Li, Weiji Zhuang, Long Lin, Daniel Povey; published_at 2025-06-16T02:48:17Z"
+    }
+   ],
+   "why": "Maker-dated open TTS releases (2025) absent from claims and rows. Caveat: the ZipVoice papers' own affiliation line was not in the HF extract; Xiaomi attribution rests on the same author team's OmniVoice paper ('Xiaomi Corp., China').",
+   "lead": "github.com/k2-fsa/ZipVoice (README News); hf.co/k2-fsa/ZipVoice; arXiv 2506.13053 and 2507.09318 (check the PDF affiliation line)"
+  },
+  {
+   "subject": "Xiaomi-CocktailASR-1 (target-speaker ASR SpeechLLM)",
+   "priority": 1,
+   "scope": "open-weights speech model; repo in the xiaomi-research GitHub org; weights on HF account Ease3 named by the maker README",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-08-24..2026-09-11",
+     "precision": "none",
+     "statusAsFound": "HF repo created 2026-08-24 (creation is not publication); arXiv 2609.11274 record 2026-09-10; GitHub content first commit 2026-09-11 11:07 +08:00; no dated maker news line"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/xiaomi-cocktailasr-1/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "Xiaomi-CocktailASR-1是小米推出的目标说话人语音识别大模型。模型基于大规模多说话人数据训练，在多个多说话人测试集上达到 SOTA 水平"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/xiaomi-cocktailasr-1/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "> 模型定义代码与权重发布在 HuggingFace（`Ease3/Xiaomi-CocktailASR-1`），经 `trust_remote_code` 加载"
+    },
+    {
+     "url": "https://huggingface.co/Ease3/Xiaomi-CocktailASR-1",
+     "read": "connector",
+     "quote": "Ease3/Xiaomi-CocktailASR-1 ... Created: 24 Aug, 2026"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/xiaomi-cocktailasr-1/commit/f223174",
+     "read": "git",
+     "quote": "f223174 2026-09-11T11:07:32+08:00 Add files via upload"
+    },
+    {
+     "url": "https://huggingface.co/papers/2609.11274",
+     "read": "connector",
+     "quote": "published_at: 2026-09-10T00:00:00.000Z (Xiaomi-CocktailASR-1 Technical Report)"
+    }
+   ],
+   "why": "A 'Xiaomi-' branded speech model with open weights, not in claims, rows or the open list.",
+   "lead": "github.com/xiaomi-research/xiaomi-cocktailasr-1; hf.co/Ease3/Xiaomi-CocktailASR-1; arXiv 2609.11274"
+  },
+  {
+   "subject": "MiMo-V2-Omni (as OpenRouter stealth model 'Healer Alpha')",
+   "priority": 1,
+   "scope": "preview of a covered model (analogue of claim #25 for MiMo-V2-Pro/Hunter Alpha); must not place the model",
+   "events": [
+    {
+     "kind": "preview",
+     "value": "2026-03-11",
+     "precision": "day",
+     "statusAsFound": "models.dev commit 2026-03-11 adds Healer Alpha (git, already cited in #25); two independent git-readable readers state the MiMo-V2-Omni identity; Xiaomi's own Omni page not readable here"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/commit/f5e6a402e6",
+     "read": "git",
+     "quote": "f5e6a402e6 2026-03-11T18:41:58-04:00 | Add OpenRouter stealth models: Hunter Alpha and Healer Alpha"
+    },
+    {
+     "url": "https://github.com/jasonm4130/when-model/blob/e549d4da4c32a02d08b7a1e5466973ff4a4461f8/src/domain/stealth.ts",
+     "read": "connector",
+     "quote": "slot: 'Hunter/Healer Alpha', slotIds: ['openrouter/healer-alpha', 'openrouter/hunter-alpha'], ... stealthCreatedAt: '2026-03-11T20:24:28Z', revealedAs: 'MiMo-V2-Pro and MiMo-V2-Omni'"
+    },
+    {
+     "url": "https://github.com/jeinlee1991/chinese-llm-benchmark/blob/e1e3d006d853ab355f49f5322e6548ad5a566645/%E6%AF%8F%E5%91%A8%E6%9C%80%E6%96%B0%E6%A8%A1%E5%9E%8B.md",
+     "read": "connector",
+     "quote": "【闭源】小米发布Xiaomi MiMo-V2-Omni，面向Agent时代的全模态基座模型。... Healer Alpha测试期间Pinchbench均分第一。详情请参见 https://mimo.xiaomi.com/mimo-v2-omni"
+    },
+    {
+     "url": "https://github.com/GlacierEQ/openrouter-free-gateway/blob/e4cc2a4ff43545fa1fbfcb90785d158905705cf7/server.py",
+     "read": "connector",
+     "quote": "\"name\": \"[STEALTH-RET] Healer Alpha → Xiaomi MiMo-V2-Omni multimodal (262K ctx)\" ... \"Stealth #12 (2026-03-11). Same Xiaomi MiMo reveal as Hunter — MiMo-V2-Omni, multimodal sibling. Retired.\""
+    },
+    {
+     "url": "https://www.ifanr.com/1658781",
+     "read": "search-summary",
+     "quote": "Xiaomi confirmed on March 19, 2026 that Healer Alpha is MiMo-V2-Omni (search summary; WebFetch refused, ENOTFOUND)"
+    }
+   ],
+   "why": "Claim #25's note says Healer Alpha is linked to MiMo-V2-Omni 'only by community/press leads; not claimed'. Several independent git-readable readers state the identity, and one quotes Xiaomi's Omni page; this preview row is missing.",
+   "lead": "mimo.xiaomi.com/mimo-v2-omni (refused here; look for a GitHub copy like Toudsour/ArxivLearning, which has V2-Pro/V2.5/V2.5-Pro pages only); GitHub code search \"Healer Alpha\" \"MiMo-V2-Omni\""
+  },
+  {
+   "subject": "GemmaX2-28-2B and GemmaX2-28-9B (Xiaomi multilingual translation LLMs on Gemma 2; v0.1, then v0.2)",
+   "priority": 1,
+   "scope": "open-weights translation LLMs by Xiaomi AI Lab (paper affiliation 'Xiaomi Inc.'); v0.1 under HF account ModelSpace, v0.2 under xiaomi-research",
+   "events": [
+    {
+     "kind": "open-weights",
+     "ids": [
+      "GemmaX2-28-2B-v0.1",
+      "GemmaX2-28-9B-v0.1",
+      "-Pretrain"
+     ],
+     "value": "2024-11-28..2025-02-04",
+     "precision": "none",
+     "statusAsFound": "HF repos created 2024-11-28 (creation is not publication); paper v1 2025-02-04; gemmax README lists them from 2025-03-20"
+    },
+    {
+     "kind": "paper",
+     "value": "2025-02-04",
+     "precision": "day",
+     "statusAsFound": "HF paper record (connector)"
+    },
+    {
+     "kind": "open-weights",
+     "ids": [
+      "GemmaX2-28-2B-v0.2",
+      "GemmaX2-28-9B-v0.2"
+     ],
+     "value": "2026-02-02/03",
+     "precision": "day",
+     "statusAsFound": "HF created 2026-02-02; README row added 2026-02-03 18:18 +08:00 (git)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2502.02481",
+     "read": "connector",
+     "quote": "Multilingual Machine Translation with Open Large Language Models at Practical Scale: An Empirical Study ... Menglong Cui, Pengzhi Gao, Wei Liu, Jian Luan, Bin Wang ... Xiaomi Inc., Beijing, China"
+    },
+    {
+     "url": "https://huggingface.co/ModelSpace/GemmaX2-28-9B-v0.1",
+     "read": "connector",
+     "quote": "ModelSpace/GemmaX2-28-9B-v0.1 ... translation ... Created: 28 Nov, 2024 (2B-v0.1 and both -Pretrain repos also 28 Nov, 2024)"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/gemmax/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "| [GemmaX2-28-9B-v0.1](https://huggingface.co/ModelSpace/GemmaX2-28-9B-v0.1) | Finetuned on GemmaX2-28-9B-Pretrain with translation instructions (v0.1). |"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/gemmax/commit/5d858bc",
+     "read": "git",
+     "quote": "5d858bc 2026-02-03T18:18:05+08:00 Update README.md (first commit containing GemmaX2-28-9B-v0.2)"
+    },
+    {
+     "url": "https://huggingface.co/xiaomi-research/GemmaX2-28-9B-v0.2",
+     "read": "connector",
+     "quote": "xiaomi-research/GemmaX2-28-9B-v0.2 ... Created: 2 Feb, 2026"
+    }
+   ],
+   "why": "Xiaomi LLM releases (translation) since 2024 not in claims, rows or the open list.",
+   "lead": "github.com/xiaomi-research/gemmax; hf.co/ModelSpace (GemmaX2 v0.1); arXiv 2502.02481; the public day of v0.1 needs a maker post or a dated third-party derivative"
+  },
+  {
+   "subject": "MiLMMT-46 v0.1 (1B/4B/12B translation LLMs on Gemma 3, with -Pretrain checkpoints)",
+   "priority": 1,
+   "scope": "first release of the MiLMMT line; the verified file's open list dates MiLMMT only by its v1.0 repos (2026-07-29, 2026-08-05)",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-01-29..2026-02-12",
+     "precision": "none",
+     "statusAsFound": "HF repos created 2026-01-29; maker README added the models 2026-02-03 (as MiMT-46) and documented them 2026-02-12; paper 2026-02-12"
+    },
+    {
+     "kind": "paper",
+     "value": "2026-02-12",
+     "precision": "day",
+     "statusAsFound": "maker README news line (git) + HF paper record (connector)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/gemmax/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "* **Feb. 12 2026**: The MiLMMT-v0.1 paper [Scaling Model and Data for Multilingual Machine Translation with Open Large Language Models](https://arxiv.org/abs/2602.11961) is available on ArXiv!"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/gemmax/commit/82c5192",
+     "read": "git",
+     "quote": "82c5192 2026-02-03T17:32:53+08:00 Add MiMT-46 Models (#12)"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/gemmax/commit/e1d1b0e",
+     "read": "git",
+     "quote": "e1d1b0e 2026-02-12T20:29:53+08:00 Document MiLMMT-46 models in README"
+    },
+    {
+     "url": "https://huggingface.co/xiaomi-research/MiLMMT-46-12B-v0.1",
+     "read": "connector",
+     "quote": "xiaomi-research/MiLMMT-46-12B-v0.1 ... translation ... arxiv:2602.11961 ... Created: 29 Jan, 2026 (1B/4B v0.1 and all -Pretrain repos also 29 Jan, 2026)"
+    }
+   ],
+   "why": "Missing release; also corrects the open-list lead, which would date the line's start to July 2026.",
+   "lead": "github.com/xiaomi-research/gemmax (git log -S MiLMMT); hf.co/xiaomi-research; arXiv 2602.11961"
+  },
+  {
+   "subject": "MiLMMT-46 v1.0 (1B/4B/12B)",
+   "priority": 2,
+   "scope": "listed in the verified file's open list (HF dates only) but never researched",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-08-06",
+     "precision": "day",
+     "statusAsFound": "candidate: maker README adds the v1.0 models 2026-08-06 20:56 +08:00 (git); HF 12B created 2026-07-29, 1B/4B 2026-08-05; a third-party GGUF of 1B-v1.0 created 2026-08-06"
+    },
+    {
+     "kind": "paper",
+     "value": "2026-08-11",
+     "precision": "day",
+     "statusAsFound": "maker README news line (git) + HF paper record"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/gemmax/commit/9c87558",
+     "read": "git",
+     "quote": "9c87558 2026-08-06T20:56:20+08:00 Add MiLMMT-46 v1.0 models to README"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/gemmax/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "* **Aug. 11 2026**: The MiLMMT-v1.0 paper [Reference-Free Post-Training of Open Large Language Models for Multilingual Machine Translation](https://arxiv.org/abs/2608.10812) is available on ArXiv!"
+    },
+    {
+     "url": "https://huggingface.co/xiaomi-research/MiLMMT-46-12B-v1.0",
+     "read": "connector",
+     "quote": "xiaomi-research/MiLMMT-46-12B-v1.0 ... Created: 29 Jul, 2026; MiLMMT-46-1B-v1.0 and -4B-v1.0 Created: 5 Aug, 2026"
+    },
+    {
+     "url": "https://huggingface.co/mradermacher/MiLMMT-46-1B-v1.0-GGUF",
+     "read": "connector",
+     "quote": "mradermacher/MiLMMT-46-1B-v1.0-GGUF ... base_model:xiaomi-research/MiLMMT-46-1B-v1.0 ... Created: 6 Aug, 2026"
+    }
+   ],
+   "why": "Version release of a Xiaomi LLM line; no claim.",
+   "lead": "github.com/xiaomi-research/gemmax commit 9c87558; arXiv 2608.10812"
+  },
+  {
+   "subject": "Xiaomi-Robotics-U0 and Xiaomi-Robotics-U0-FlashAR (34B embodied world foundation model)",
+   "priority": 2,
+   "scope": "listed in the open list (HF 2026-07-13) but never researched",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-07-13",
+     "precision": "day",
+     "statusAsFound": "GitHub 'Initial release' commit 2026-07-13 21:08 +08:00 whose README says the weights are released (git) + HF repos created 2026-07-13 (connector) + arXiv record 2026-07-13"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-U0/blob/58500f4/README.md",
+     "read": "git",
+     "quote": "- [July 2026] 🔥 Released Xiaomi-Robotics-U0 and Xiaomi-Robotics-U0-FlashAR weights."
+    },
+    {
+     "url": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-U0/commit/58500f4",
+     "read": "git",
+     "quote": "58500f4 2026-07-13T21:08:50+08:00 Initial release"
+    },
+    {
+     "url": "https://huggingface.co/XiaomiRobotics/Xiaomi-Robotics-U0",
+     "read": "connector",
+     "quote": "XiaomiRobotics/Xiaomi-Robotics-U0 ... any-to-any ... arxiv:2607.11643 ... Created: 13 Jul, 2026 (-FlashAR also 13 Jul, 2026)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2607.11643",
+     "read": "connector",
+     "quote": "published_at: 2026-07-13T00:00:00.000Z"
+    }
+   ],
+   "why": "Xiaomi-branded open model, no claim.",
+   "lead": "github.com/XiaomiRobotics/Xiaomi-Robotics-U0; hf.co/collections/XiaomiRobotics/xiaomi-robotics-u0; arXiv 2607.11643"
+  },
+  {
+   "subject": "Xiaomi-Robotics-U0-4B, Xiaomi-Robotics-U0-Sequence and Xiaomi-Robotics-U0-4B-Sequence",
+   "priority": 3,
+   "scope": "size/variant additions to U0 (modeling choice: variants)",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-09-08",
+     "precision": "day",
+     "statusAsFound": "HF repos created 2026-09-08 (connector); README says September 2026 (git); repo commit adding 4B sequence inference 2026-09-09"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-U0/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "- [September 2026] 🔥 Released Xiaomi-Robotics-U0-4B, Xiaomi-Robotics-U0-Sequence, and Xiaomi-Robotics-U0-4B-Sequence weights."
+    },
+    {
+     "url": "https://huggingface.co/XiaomiRobotics/Xiaomi-Robotics-U0-4B",
+     "read": "connector",
+     "quote": "XiaomiRobotics/Xiaomi-Robotics-U0-4B ... Created: 8 Sep, 2026 (-Sequence and -4B-Sequence also 8 Sep, 2026)"
+    },
+    {
+     "url": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-U0/commit/6444df2",
+     "read": "git",
+     "quote": "6444df2 2026-09-09T20:32:53+08:00 Restructure repository and add 4B sequence inference"
+    }
+   ],
+   "why": "Later checkpoints of a missing line; record as variants of U0 if U0 is added.",
+   "lead": "github.com/XiaomiRobotics/Xiaomi-Robotics-U0 (README News)"
+  },
+  {
+   "subject": "Xiaomi-Robotics-1 (VLA trained on 100K+ hours of trajectories; 5B, RoboCasa/RoboCasa365/VLABench checkpoints)",
+   "priority": 2,
+   "scope": "listed in the open list (HF 2026-07-28) but never researched; HF creation precedes the maker's release day",
+   "events": [
+    {
+     "kind": "paper",
+     "value": "2026-07-16",
+     "precision": "day",
+     "statusAsFound": "maker README update line (git) + HF paper record (connector)"
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-08-03",
+     "precision": "day",
+     "statusAsFound": "maker README update line written the same day, 2026-08-03 11:59 +08:00 (git); HF repos created 2026-07-28; third-party copies from 2026-08-05"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-1/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "- **[2026-08-03]** 💻 Released code and checkpoints for post-training, inference, and benchmark evaluation."
+    },
+    {
+     "url": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-1/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "- **[2026-07-16]** 📄 Released technical report ([arXiv:2607.15330](https://arxiv.org/abs/2607.15330))."
+    },
+    {
+     "url": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-1/commit/4da1db0",
+     "read": "git",
+     "quote": "4da1db0 2026-08-03T11:59:11+08:00 Released code and checkpoints for post-training, inference, and benchmark evaluation."
+    },
+    {
+     "url": "https://huggingface.co/XiaomiRobotics/Xiaomi-Robotics-1-5B",
+     "read": "connector",
+     "quote": "XiaomiRobotics/Xiaomi-Robotics-1-5B ... vision-language-action ... Created: 28 Jul, 2026 (RoboCasa, RoboCasa365, VLABench repos also 28 Jul, 2026)"
+    }
+   ],
+   "why": "Xiaomi-branded open model with a maker-stated release day; no claim.",
+   "lead": "github.com/XiaomiRobotics/Xiaomi-Robotics-1; arXiv 2607.15330"
+  },
+  {
+   "subject": "Xiaomi-OCR-0 (0.8B OCR / document-parsing VLM)",
+   "priority": 2,
+   "scope": "listed in the open list with 'org affiliation not checked': SeerRay-Lab's own GitHub profile says it is a Xiaomi group",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-09-30",
+     "precision": "day",
+     "statusAsFound": "maker README news line (git; written 2026-10-08); HF repo created 2026-09-29 UTC and README commits 2026-09-30 02:22-02:48 +08:00, the same UTC/Beijing split seen in the MiMo claims"
+    },
+    {
+     "kind": "paper",
+     "value": "2026-09-28..2026-09-30",
+     "precision": "none",
+     "statusAsFound": "HF paper record says 2026-09-28; maker says the report was published 2026-09-30"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/SeerRay-Lab/.github/blob/HEAD/profile/README.md",
+     "read": "git",
+     "quote": "We are the Visual Understanding Group within Xiaomi's Large Language Model (LLM) Applications Team ([@XiaoMi](https://github.com/XiaoMi) · [@xiaomi-research](https://github.com/xiaomi-research))."
+    },
+    {
+     "url": "https://github.com/SeerRay-Lab/Xiaomi-OCR-0/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "- **2026-09-30:** Technical report published and model weights released."
+    },
+    {
+     "url": "https://huggingface.co/SeerRay-Lab/Xiaomi-OCR-0",
+     "read": "connector",
+     "quote": "SeerRay-Lab/Xiaomi-OCR-0 ... base_model:Qwen/Qwen3.5-0.8B-Base ... arxiv:2609.36136 ... Created: 29 Sep, 2026"
+    },
+    {
+     "url": "https://github.com/SeerRay-Lab/Xiaomi-OCR-0/commit/69b27d1",
+     "read": "git",
+     "quote": "69b27d1 2026-09-28T19:47:14+08:00 Initial commit"
+    }
+   ],
+   "why": "Xiaomi-branded open model with a maker-stated day; affiliation now established.",
+   "lead": "github.com/SeerRay-Lab/Xiaomi-OCR-0; hf.co/SeerRay-Lab/Xiaomi-OCR-0; arXiv 2609.36136"
+  },
+  {
+   "subject": "Xiaomi-Lens-0 (4B grounding / segmentation MLLM on Qwen3.5-4B)",
+   "priority": 2,
+   "scope": "listed in the open list (HF 2026-10-19) but never researched; code, paper and weights arrived on different days",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-10-19",
+     "precision": "day",
+     "statusAsFound": "maker commit announcing the weights 2026-10-19 12:11 +08:00 (git) + HF repo created 2026-10-19 (connector)"
+    },
+    {
+     "kind": "announcement (code + project site)",
+     "value": "2026-10-15",
+     "precision": "day",
+     "statusAsFound": "git"
+    },
+    {
+     "kind": "paper",
+     "value": "2026-10-16",
+     "precision": "day",
+     "statusAsFound": "HF paper record"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/SeerRay-Lab/Xiaomi-Lens-0/commit/bd720c6",
+     "read": "git",
+     "quote": "bd720c6 2026-10-19T12:11:16+08:00 docs: announce model weights and LensBench release"
+    },
+    {
+     "url": "https://github.com/SeerRay-Lab/Xiaomi-Lens-0/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "- The [Xiaomi-Lens-0](https://huggingface.co/SeerRay-Lab/Xiaomi-Lens-0) model weights and the [LensBench](...) benchmark dataset are now publicly available on Hugging Face."
+    },
+    {
+     "url": "https://github.com/SeerRay-Lab/Xiaomi-Lens-0/commit/5b37cbb",
+     "read": "git",
+     "quote": "5b37cbb 2026-10-15T21:59:39+08:00 Release Xiaomi-Lens-0 inference code and project website"
+    },
+    {
+     "url": "https://huggingface.co/SeerRay-Lab/Xiaomi-Lens-0",
+     "read": "connector",
+     "quote": "SeerRay-Lab/Xiaomi-Lens-0 ... base_model:Qwen/Qwen3.5-4B ... arxiv:2610.23279 ... Created: 19 Oct, 2026"
+    }
+   ],
+   "why": "Newest Xiaomi-branded open model (Oct 2026); no claim.",
+   "lead": "github.com/SeerRay-Lab/Xiaomi-Lens-0 (git log); arXiv 2610.23279"
+  },
+  {
+   "subject": "Xiaomi-GUI-0 (end-to-end mobile GUI agent; Xiaomi-GUI-0-30B-A3B)",
+   "priority": 3,
+   "scope": "listed in the open list (arXiv only); announcement/paper only, weights 'coming soon'",
+   "events": [
+    {
+     "kind": "paper",
+     "value": "2026-06-30",
+     "precision": "day",
+     "statusAsFound": "HF paper record (connector); maker README says June 2026"
+    },
+    {
+     "kind": "open-weights",
+     "value": null,
+     "precision": "none",
+     "statusAsFound": "not-found: README badge says 'Model coming soon'; no HF repo found by search"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/SeerRay-Lab/Xiaomi-GUI/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "- **2026-06** — 🚀 Released the **Xiaomi-GUI-0** [technical report](https://arxiv.org/abs/2606.31410), code, and evaluation suites."
+    },
+    {
+     "url": "https://github.com/SeerRay-Lab/Xiaomi-GUI/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "<img src=\"https://img.shields.io/badge/🤗_HuggingFace-Model_coming_soon-FFD21E?style=flat-square\" alt=\"HuggingFace\"/>"
+    },
+    {
+     "url": "https://huggingface.co/papers/2606.31410",
+     "read": "connector",
+     "quote": "published_at: 2026-06-30T00:00:00.000Z"
+    }
+   ],
+   "why": "A paper/announcement row at most (no weights, no API found); include only if announcements of unreleased models are drawn.",
+   "lead": "github.com/SeerRay-Lab/Xiaomi-GUI; hf.co/collections/SeerRay-Lab/xiaomi-gui-0"
+  },
+  {
+   "subject": "MiDashengLM-Gen (LLM-driven text-to-audio scene generation)",
+   "priority": 2,
+   "scope": "listed in the open list (HF 2026-08-12) but never researched",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-08-12",
+     "precision": "day",
+     "statusAsFound": "maker GitHub 'Initial release' commit 2026-08-12 17:17 +08:00 (git) + HF repo created 2026-08-12 + arXiv 2026-08-12 08:46 UTC"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/midashenglm-gen/commit/b2157c4",
+     "read": "git",
+     "quote": "b2157c4 2026-08-12T17:17:16+08:00 Initial release: MiDashengLM-Gen"
+    },
+    {
+     "url": "https://huggingface.co/mispeech/midashenglm-gen",
+     "read": "connector",
+     "quote": "mispeech/midashenglm-gen ... text-to-audio ... arxiv:2608.11804 ... Created: 12 Aug, 2026"
+    },
+    {
+     "url": "https://huggingface.co/papers/2608.11804",
+     "read": "connector",
+     "quote": "published_at: 2026-08-12T08:46:28.000Z"
+    }
+   ],
+   "why": "Family member of MiDashengLM (claims #12-#15 cover only the 7B/0.6B understanding models).",
+   "lead": "github.com/xiaomi-research/midashenglm-gen; hf.co/mispeech/midashenglm-gen"
+  },
+  {
+   "subject": "MiDashengLM-Spatial (unified general + spatial audio understanding)",
+   "priority": 2,
+   "scope": "listed in the open list (HF 2026-09-23) but never researched; HF creation precedes the code and paper",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-09-23..2026-10-08",
+     "precision": "none",
+     "statusAsFound": "HF repo created 2026-09-23 (creation is not publication); project uploaded to GitHub 2026-10-08 21:20 +08:00; arXiv record 2026-10-08"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/midashenglm-spatial/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "**MiDashengLM-Spatial**, to our knowledge, is the **first open-source end-to-end** **unified** audio-language model that supports both **general audio understanding** and **spatial awareness** within a single architecture."
+    },
+    {
+     "url": "https://github.com/xiaomi-research/midashenglm-spatial/commit/fbfeed7",
+     "read": "git",
+     "quote": "fbfeed7 2026-10-08T21:20:10+08:00 Upload the project."
+    },
+    {
+     "url": "https://huggingface.co/mispeech/midashenglm-spatial",
+     "read": "connector",
+     "quote": "mispeech/midashenglm-spatial ... audio-text-to-text ... arxiv:2610.11156 ... Created: 23 Sep, 2026"
+    },
+    {
+     "url": "https://huggingface.co/papers/2610.11156",
+     "read": "connector",
+     "quote": "published_at: 2026-10-08T00:00:00.000Z"
+    }
+   ],
+   "why": "Family member of MiDashengLM; no claim.",
+   "lead": "github.com/xiaomi-research/midashenglm-spatial; arXiv 2610.11156"
+  },
+  {
+   "subject": "SpatioLM (spatial-intelligence VLM checkpoints: Understanding / Perception / Action-VLA0)",
+   "priority": 3,
+   "scope": "listed in the open list (HF 2026-08-04) but never researched; fine-tunes of InternVL3.5-8B / SenseNova-SI",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-08-04",
+     "precision": "day",
+     "statusAsFound": "HF repos created 2026-08-04 (connector) + 'Update model zoo' commit 2026-08-04 16:17 +08:00 (git); arXiv 2026-08-03; GitHub initial commit 2026-08-03"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/spatio-lm/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "Official checkpoints are available in the [SpatioLM collection on Hugging Face](https://huggingface.co/collections/xiaomi-research/spatiolm)."
+    },
+    {
+     "url": "https://github.com/xiaomi-research/spatio-lm/commit/27f5fe8",
+     "read": "git",
+     "quote": "27f5fe8 2026-08-04T16:17:36+08:00 docs: Update model zoo and README layout"
+    },
+    {
+     "url": "https://huggingface.co/xiaomi-research/SpatioLM-Understanding-InternVL3.5",
+     "read": "connector",
+     "quote": "xiaomi-research/SpatioLM-Understanding-InternVL3.5 ... arxiv:2608.01899 ... Created: 4 Aug, 2026 (the other four SpatioLM repos also 4 Aug, 2026)"
+    }
+   ],
+   "why": "Research checkpoints (ICML 2026 Oral); scope call for U-DATA.",
+   "lead": "github.com/xiaomi-research/spatio-lm; arXiv 2608.01899"
+  },
+  {
+   "subject": "Dasheng audio encoders (dasheng-base, dasheng-0.6B, dasheng-1.2B)",
+   "priority": 3,
+   "scope": "listed in the open list (2024-06-06) but never researched",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2024-06-06..2024-06-11",
+     "precision": "none",
+     "statusAsFound": "HF repos created 2024-06-06; GitHub XiaoMi/dasheng first commit 2024-06-11 14:55 +08:00 states it provides the checkpoints; arXiv record 2024-06-11"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/XiaoMi/dasheng/blob/50219b7/README.md",
+     "read": "git",
+     "quote": "This repo provides checkpoints for the Interspeech 2024 paper `Scaling up masked audio encoder learning for general audio classification`."
+    },
+    {
+     "url": "https://github.com/XiaoMi/dasheng/commit/50219b7",
+     "read": "git",
+     "quote": "50219b7 2024-06-11T14:55:07+08:00 First commit"
+    },
+    {
+     "url": "https://huggingface.co/mispeech/dasheng-1.2B",
+     "read": "connector",
+     "quote": "mispeech/dasheng-1.2B ... audio-classification ... Created: 6 Jun, 2024 (dasheng-base and dasheng-0.6B also 6 Jun, 2024)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2406.06992",
+     "read": "connector",
+     "quote": "published_at: 2024-06-11T06:44:54.000Z"
+    }
+   ],
+   "why": "Xiaomi audio encoder release (the base of MiDashengLM); scope call (encoder, not a generative model).",
+   "lead": "github.com/XiaoMi/dasheng; hf.co/mispeech"
+  },
+  {
+   "subject": "CED audio-tagging models (ced-tiny, ced-mini, ced-small, ced-base)",
+   "priority": 3,
+   "scope": "listed in the open list (2023-11) but never researched",
+   "events": [
+    {
+     "kind": "paper",
+     "value": "2023-08-23",
+     "precision": "day",
+     "statusAsFound": "HF paper record; author's GitHub repo created the same day"
+    },
+    {
+     "kind": "open-weights (HF)",
+     "value": "2023-11-01 / 2023-11-24",
+     "precision": "day",
+     "statusAsFound": "HF repo creation (connector); weights may have been public earlier via the author's repo (not checked)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2308.11957",
+     "read": "connector",
+     "quote": "CED: CONSISTENT ENSEMBLE DISTILLATION FOR AUDIO TAGGING ... Heinrich Dinkel, Yongqing Wang, Zhiyong Yan, Junbo Zhang, Yujun Wang ... Xiaomi Corporation, Beijing, China"
+    },
+    {
+     "url": "https://huggingface.co/mispeech/ced-base",
+     "read": "connector",
+     "quote": "mispeech/ced-base ... audio-classification ... arxiv:2308.11957 ... Created: 24 Nov, 2023 (ced-mini: 1 Nov, 2023)"
+    },
+    {
+     "url": "https://github.com/RicherMans/CED",
+     "read": "connector",
+     "quote": "RicherMans/CED 'Source code for Consistent ensemble distillation for audio tagging' created_at 2023-08-23T06:52:33Z"
+    }
+   ],
+   "why": "Earliest Xiaomi open model in the window after MiLM; scope call (classifier).",
+   "lead": "github.com/RicherMans/CED (README/releases for first checkpoint day); hf.co/mispeech/ced-*"
+  },
+  {
+   "subject": "Dasheng family 2026 additions: DashengTokenizer, Dasheng-Denoiser, Dasheng-AudioGen and Dasheng-AudioGen-Multilingual",
+   "priority": 3,
+   "scope": "not in claims, rows or the open list; audio tokenizer / enhancement / text-to-audio models (HF org mispeech, GitHub xiaomi-research)",
+   "events": [
+    {
+     "kind": "open-weights",
+     "ids": [
+      "mispeech/dashengtokenizer"
+     ],
+     "value": "2026-02-12..2026-03-10",
+     "precision": "none",
+     "statusAsFound": "HF created 2026-02-12; arXiv 2026-02-27; GitHub first commit 2026-03-10"
+    },
+    {
+     "kind": "open-weights",
+     "ids": [
+      "mispeech/dasheng-denoiser"
+     ],
+     "value": "2026-03-03",
+     "precision": "day",
+     "statusAsFound": "HF creation only (paper 2025-06-13, Interspeech 2025)"
+    },
+    {
+     "kind": "open-weights",
+     "ids": [
+      "mispeech/Dasheng-AudioGen"
+     ],
+     "value": "2026-04-07..2026-05-27",
+     "precision": "none",
+     "statusAsFound": "HF created 2026-04-07; GitHub first commit and arXiv 2026-05-27"
+    },
+    {
+     "kind": "open-weights",
+     "ids": [
+      "mispeech/Dasheng-AudioGen-Multilingual"
+     ],
+     "value": "2026-04-21",
+     "precision": "day",
+     "statusAsFound": "HF creation only"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://huggingface.co/mispeech/Dasheng-AudioGen",
+     "read": "connector",
+     "quote": "mispeech/Dasheng-AudioGen ... text-to-audio ... text-to-speech, text-to-music, sound-effects ... arxiv:2605.27838 ... Created: 7 Apr, 2026"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/dasheng-audiogen/commit/2ef57ac",
+     "read": "git",
+     "quote": "2ef57ac 2026-05-27T09:53:55+08:00 initial commit"
+    },
+    {
+     "url": "https://huggingface.co/mispeech/dashengtokenizer",
+     "read": "connector",
+     "quote": "mispeech/dashengtokenizer ... arxiv:2602.23765 ... Created: 12 Feb, 2026"
+    },
+    {
+     "url": "https://huggingface.co/mispeech/dasheng-denoiser",
+     "read": "connector",
+     "quote": "mispeech/dasheng-denoiser ... audio-to-audio ... arxiv:2506.11514 ... Created: 3 Mar, 2026"
+    }
+   ],
+   "why": "Audio generation/tokenizer models the maker ships as models; scope call.",
+   "lead": "hf.co/mispeech (listing); github.com/xiaomi-research/dasheng-audiogen, dasheng-tokenizer, dasheng-denoiser"
+  },
+  {
+   "subject": "GLAP (General Language-Audio Pretraining; multilingual audio-text embedding model)",
+   "priority": 3,
+   "scope": "embedding-class model (the critic brief names embedding models); not flagged anywhere",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-05-26..2025-06-12",
+     "precision": "none",
+     "statusAsFound": "HF created 2025-05-26; arXiv and GitHub repo 2025-06-12"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://huggingface.co/mispeech/GLAP",
+     "read": "connector",
+     "quote": "mispeech/GLAP ... glap_model ... arxiv:2506.11350 ... Created: 26 May, 2025"
+    },
+    {
+     "url": "https://huggingface.co/papers/2506.11350",
+     "read": "connector",
+     "quote": "published_at: 2025-06-12T22:54:31.000Z"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/dasheng-glap",
+     "read": "connector",
+     "quote": "xiaomi-research/dasheng-glap 'Official Implementation of GLAP - General Language Audio Pretraining' created_at 2025-06-12T08:49:33Z"
+    }
+   ],
+   "why": "Embedding model by Xiaomi's audio team; no claim.",
+   "lead": "github.com/xiaomi-research/dasheng-glap; hf.co/mispeech/GLAP"
+  },
+  {
+   "subject": "R1-AQA (audio question-answering reasoning model on Qwen2-Audio)",
+   "priority": 3,
+   "scope": "research fine-tune; not flagged anywhere",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-03-13..2025-03-14",
+     "precision": "none",
+     "statusAsFound": "HF created 2025-03-13; arXiv and GitHub repo 2025-03-14"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://huggingface.co/mispeech/r1-aqa",
+     "read": "connector",
+     "quote": "mispeech/r1-aqa ... qwen2_audio ... arxiv:2503.11197 ... Created: 13 Mar, 2025"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/r1-aqa",
+     "read": "connector",
+     "quote": "xiaomi-research/r1-aqa '🤗 R1-AQA Model: mispeech/r1-aqa' created_at 2025-03-14T11:56:44Z"
+    }
+   ],
+   "why": "Reasoning audio model checkpoint; scope call.",
+   "lead": "github.com/xiaomi-research/r1-aqa"
+  },
+  {
+   "subject": "TTS-PRISM-7B (speech diagnosis model built on MiMo-Audio)",
+   "priority": 3,
+   "scope": "research checkpoint; not flagged anywhere",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-04-14..2026-04-24",
+     "precision": "none",
+     "statusAsFound": "HF created 2026-04-14; arXiv 2026-04-24; GitHub first commit 2026-03-03"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://huggingface.co/xiaomi-research/TTS-PRISM-7B",
+     "read": "connector",
+     "quote": "xiaomi-research/TTS-PRISM-7B ... mimo_audio, speech-diagnosis ... arxiv:2604.22225 ... Created: 14 Apr, 2026"
+    },
+    {
+     "url": "https://huggingface.co/papers/2604.22225",
+     "read": "connector",
+     "quote": "published_at: 2026-04-24T00:00:00.000Z"
+    }
+   ],
+   "why": "MiMo-Audio derivative published by Xiaomi; scope call.",
+   "lead": "github.com/xiaomi-research/tts-prism"
+  },
+  {
+   "subject": "OneVL (autonomous-driving VLA checkpoints on Qwen3-VL-4B)",
+   "priority": 3,
+   "scope": "research checkpoints; not flagged anywhere",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-05-01",
+     "precision": "day",
+     "statusAsFound": "HF repos created 2026-05-01 (creation only); MLP-head model: maker README '2026.05.22', HF 2026-05-23; arXiv 2026-04-20"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/onevl/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "- 🔥 **2026.05.22** Released *OneVL NAVSIM MLP head* model, supporting faster waypoint decoding, visual explanation and text explanation."
+    },
+    {
+     "url": "https://huggingface.co/xiaomi-research/OneVL_NAVSIM",
+     "read": "connector",
+     "quote": "xiaomi-research/OneVL_NAVSIM ... autonomous-driving, vision-language-action ... arxiv:2604.18486 ... Created: 1 May, 2026"
+    }
+   ],
+   "why": "Scope call.",
+   "lead": "github.com/xiaomi-research/onevl; hf.co/collections/xiaomi-research/onevl-models"
+  },
+  {
+   "subject": "Xiaomi-SpatialEmbodied / XEmbodied (embodied VQA model on Qwen3-VL-30B-A3B + VGGT)",
+   "priority": 3,
+   "scope": "Xiaomi-branded research model; weights on a personal ModelScope account linked by the maker",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-09-19",
+     "precision": "day",
+     "statusAsFound": "maker README gained the weights link 2026-09-19 00:27 +08:00 (git); ModelScope not readable here"
+    },
+    {
+     "kind": "announcement (code)",
+     "value": "2026-09-14",
+     "precision": "day",
+     "statusAsFound": "maker README news line (git)"
+    },
+    {
+     "kind": "paper",
+     "value": "2026-04-20",
+     "precision": "day",
+     "statusAsFound": "maker README + HF paper record"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/xiaomi_spatialembodied/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "- 2026/09/14: Xiaomi-SpatialEmbodied code officially released\n- 2026/04/20: Xiaomi-SpatialEmbodied paper available on arXiv"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/xiaomi_spatialembodied/commit/5b3eeec",
+     "read": "git",
+     "quote": "5b3eeec 2026-09-19T00:27:45+08:00 Update model weights in README"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/xiaomi_spatialembodied/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "| Xiaomi-SpatialEmbodied (main) | Qwen3-VL-30B-A3B-Instruct | `xiaomi_spatialembodied/3DA/my_qwen3_vggt_xattnv2/` | [ModelScope](https://www.modelscope.cn/models/xzhong/xembodied-v0) |"
+    }
+   ],
+   "why": "Scope call.",
+   "lead": "github.com/xiaomi-research/xiaomi_spatialembodied; modelscope.cn/models/xzhong/xembodied-v0"
+  },
+  {
+   "subject": "ProactiveMobile-Qwen2.5-VL-7B (proactive mobile agent fine-tune)",
+   "priority": 3,
+   "scope": "newest Xiaomi checkpoint seen (HF 2026-10-27), after the researcher's listing window; research fine-tune",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-10-27",
+     "precision": "day",
+     "statusAsFound": "HF creation only (connector)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://huggingface.co/xiaomi-research/ProactiveMobile-Qwen2.5-VL-7B",
+     "read": "connector",
+     "quote": "xiaomi-research/ProactiveMobile-Qwen2.5-VL-7B ... base_model:Qwen/Qwen2.5-VL-7B-Instruct ... Created: 27 Oct, 2026"
+    },
+    {
+     "url": "https://github.com/xiaomi-research/proactive-mobile/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "The fine-tuned proactive agent (Qwen2.5-VL-7B-Instruct + Proactive) is released on 🤗 Hugging Face: [**xiaomi-research/ProactiveMobile-Qwen2.5-VL-7B**](...)"
+    }
+   ],
+   "why": "Scope call; shows the coverage window should be re-read up to 28 Oct.",
+   "lead": "github.com/xiaomi-research/proactive-mobile; arXiv 2602.21858"
+  },
+  {
+   "subject": "Xiaomi-TabLDM (tabular foundation model for classification/regression)",
+   "priority": 3,
+   "scope": "Xiaomi-branded model but tabular, likely outside the dashboard's model classes; listed so U-DATA can decide",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-09-05",
+     "precision": "day",
+     "statusAsFound": "maker README news line (git; written 2026-09-28); HF repo (account occams, linked by the maker) created 2026-08-28; arXiv 2026-09-03"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research/xiaomi-tabldm/blob/HEAD/README.md",
+     "read": "git",
+     "quote": "- **[5 Sept 2026] 🚀 Xiaomi-TabLDM officially released.** The Xiaomi-TabLDM technical report is released on [arxiv](https://arxiv.org/abs/2609.03880). The Xiaomi-TabLDM weights ... and inference code are released with this repository."
+    },
+    {
+     "url": "https://huggingface.co/occams/Xiaomi-TabLDM",
+     "read": "connector",
+     "quote": "occams/Xiaomi-TabLDM ... tabular, in-context-learning ... arxiv:2609.03880 ... Created: 28 Aug, 2026"
+    }
+   ],
+   "why": "Scope call (tabular).",
+   "lead": "github.com/xiaomi-research/xiaomi-tabldm"
+  },
+  {
+   "subject": "MiLM-1.3B (results-only announcement, Aug 2023)",
+   "priority": 3,
+   "scope": "mentioned only inside claim #1's note/verifier note, never as its own claim",
+   "events": [
+    {
+     "kind": "announcement",
+     "value": "2023-08-11",
+     "precision": "day",
+     "statusAsFound": "CMMLU leaderboard merge of Xiaomi's own PR #17 (git, per claim #1's verifier note); same single-source status as MiLM-6B"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/haonan-li/CMMLU/commit/73dac51",
+     "read": "git",
+     "quote": "73dac51 2023-08-11T16:41:03+08:00 add MiLM-1.3B results (#17)"
+    }
+   ],
+   "why": "If U-DATA draws MiLM-6B as a row, MiLM-1.3B is a separate model with the same evidence; otherwise ignore.",
+   "lead": "github.com/XiaoMi/MiLM-6B README (MiLM-1.3B rows); github.com/haonan-li/CMMLU commit 73dac51"
+  },
+  {
+   "subject": "Long tail of Xiaomi research checkpoints (scope decision, not researched individually)",
+   "priority": 3,
+   "scope": "research artifacts in Xiaomi orgs; listed so the scope choice is explicit",
+   "events": [],
+   "sources": [
+    {
+     "url": "https://github.com/xiaomi-research",
+     "read": "connector",
+     "quote": "GitHub search org:xiaomi-research total_count 58 (repos incl. recogdrive, unidrivevla, controlfoley, svor, drivelaw, diffrhythm2, lego-edit, time-r1, shuffle-r1, timeviper, btl-ui, hyperclick)"
+    },
+    {
+     "url": "https://huggingface.co/SeerRay-Lab",
+     "read": "connector",
+     "quote": "SeerRay-Lab/Qwen2.5-VL-7B-HyperClick (Created: 4 Oct, 2026), SeerRay-Lab/ICM-r2 (14 Sep, 2026), SeerRay-Lab/Unitranslator (14 Sep, 2026)"
+    },
+    {
+     "url": "https://huggingface.co/xiaomi-research",
+     "read": "connector",
+     "quote": "xiaomi-research/lego-edit (Created: 10 Sep, 2025), xiaomi-research/dggt (11 Nov, 2025), xiaomi-research/milyte (10 Sep, 2026)"
+    },
+    {
+     "url": "https://huggingface.co/k2-fsa",
+     "read": "connector",
+     "quote": "k2-fsa/Flow2GAN (Created: 27 Dec, 2025); sherpa-onnx Zipformer ASR exports 2023-12..2025-06"
+    }
+   ],
+   "why": "Mostly fine-tunes of other makers' bases or non-LLM vision/driving models; DiffRhythm2's maker attribution (HF ASLP-lab, 2025-10-13, mirrored in xiaomi-research) is unclear. Including all would inflate Xiaomi's same-period counts relative to other providers' batches.",
+   "lead": "GitHub org listing xiaomi-research; HF org listings xiaomi-research, SeerRay-Lab, k2-fsa, mispeech"
+  }
+ ],
+ "watchAndLeadsForExistingClaims": [
+  "No Xiaomi API launch found between 2026-10-16 and 2026-10-28 (none found, not 'no'): models.dev's Xiaomi files last changed in b05718dc0 (2026-10-16, deprecation marks) and later schema migrations only; MiMo-Code commits to 2026-10-28 name only mimo-v2.6-flash/-pro; the crawler's Xiaomi index ('抓取于 2026-10-16') is unchanged at its 2026-10-28 HEAD; a WebSearch summary also found no October launch.",
+  "XiaomiMiMo HF org: 30 model repos, newest 2026-09-27, every one already covered by claims #3-#57 (GGUF builds and MiMo-7B-MTPs intentionally skipped by the researcher).",
+  "The existing rows have no other date to correct: the one releases.json row (#7, 2026-05-19 Qwen AI platform) is already corrected in kind by claim #0; the two ledger entries carry no maker date.",
+  "UTC vs Beijing split also affects the new items: Xiaomi-OCR-0 (HF 2026-09-29 UTC vs maker 2026-09-30), Xiaomi-Robotics-0 (first commit 2026-02-11 18:29 UTC vs 2026-02-12 Beijing). The owner rule requested in the verified file's open list should cover them too.",
+  "Claim #25 (Hunter Alpha) note: the companion 'Healer Alpha' now has git-readable readers stating the MiMo-V2-Omni identity (see the Healer Alpha item)."
+ ],
+ "open": [
+  "Network: WebFetch refused autonews.gasgoo.com, robotics.xiaomi.com and www.ifanr.com (ENOTFOUND); per the session rule no further non-GitHub host was tried. The GitHub MCP's repo-scoped endpoints are limited to the owner's configured repos, so commit histories were read from blobless clones instead.",
+  "Day-level dates for many research checkpoints rest on HF repo creation (not publication) or commit times. Maker-stated days exist only for Xiaomi-Robotics-1 (2026-08-03), Xiaomi-OCR-0 (2026-09-30), ZipVoice (2025-06-16), ZipVoice-Dialog (2025-07-14), Xiaomi-TabLDM (2026-09-05, written 2026-09-28), XEmbodied code (2026-09-14) and the OneVL MLP head (2026-05-22). The rest are month-only or ranges.",
+  "Scope is U-DATA's call: priority-1 items are Xiaomi-branded or major speech/LLM releases with open weights; priority-3 items are research checkpoints, often fine-tunes of other makers' bases, that other providers' batches probably did not include."
+ ]
+}

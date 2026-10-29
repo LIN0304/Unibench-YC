@@ -1,0 +1,8 @@
+delete HEAD[4042:4689] (59014 B) unit[4042:4042] (0 B)
+   HEAD first: .live-workspace{min-width:0;color:var(--text);font-size:14px;line-height:1.6}
+   HEAD last : @keyframes rv-disclose{0%{opacity:0;clip-path:inset(0 0 100% 0)}
+   unit first: -
+insert HEAD[5074:5074] (0 B) unit[4427:4429] (160 B)
+   HEAD first: -
+   HEAD last : -
+   unit first: .main-content>p.cs-loading,.main-content>div>p.cs-loading{min-height:calc(100dvh - var(--topbar-h))}

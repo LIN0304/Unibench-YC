@@ -1,5 +1,17 @@
 import { test, expect, type Page } from "@playwright/test";
 
+/**
+ * Opens Fetch & pricing and waits for the view itself: it loads on first
+ * visit, so its content commits after its chunk and the checks read the
+ * view, never its loading line (SPEC R-20).
+ */
+async function openLive(page: Page) {
+  await page.goto("/?view=live");
+  await page
+    .locator('main[data-view-ready="live"]')
+    .waitFor({ state: "attached" });
+}
+
 async function mockService(page: Page) {
   let running = false;
   let enabled = false;
@@ -153,7 +165,7 @@ test("pricing keeps billing columns, zero cache rates, tier conditions and fixed
   page,
 }) => {
   await mockService(page);
-  await page.goto("/?view=live");
+  await openLive(page);
   const row = page.locator('[data-price-model="fixture-model"]');
   await expect(row).toContainText("$10.00");
   await expect(row).toContainText("$0.00");
@@ -191,7 +203,7 @@ test("Fetch sends a registered scope and receives progress, changed prices and e
   page,
 }) => {
   const service = await mockService(page);
-  await page.goto("/?view=live");
+  await openLive(page);
   await page.getByLabel("Fetch source scope").selectOption("price");
   await page.getByRole("button", { name: "Fetch now", exact: true }).click();
   // The routed request is recorded asynchronously, after the click resolves.
@@ -204,6 +216,12 @@ test("Fetch sends a registered scope and receives progress, changed prices and e
   await expect(
     page.getByRole("progressbar", { name: "Source fetch progress" }),
   ).toBeVisible();
+  // A reported total reads as a count with its unit, never a percentage
+  // (SPEC R-4): the fixture service has done 0 of its 1 source.
+  await expect(page.locator(".live-fetch-progress")).toContainText(
+    "0 of 1 source fetched",
+  );
+  await expect(page.locator(".live-fetch-progress")).not.toContainText("%");
   await expect(
     page.locator('[data-price-model="fixture-model"]'),
   ).toContainText("$12.00");
@@ -220,7 +238,7 @@ test("monitor starts and stops, and source details retain linked IDs and error s
   page,
 }) => {
   const service = await mockService(page);
-  await page.goto("/?view=live");
+  await openLive(page);
   await page
     .getByRole("button", { name: "Start monitoring", exact: true })
     .click();
@@ -255,7 +273,7 @@ test("offline backend disables live mutations and labels the remaining snapshot"
   page,
 }) => {
   await page.route("**/api/**", (route) => route.abort());
-  await page.goto("/?view=live");
+  await openLive(page);
   await expect(page.getByTestId("live-sources")).toHaveAttribute(
     "data-connected",
     "false",
@@ -270,16 +288,22 @@ test("offline backend disables live mutations and labels the remaining snapshot"
 });
 
 for (const width of [320, 375, 768, 1024, 1440, 1920]) {
-  test(`live source and pricing surfaces remain readable at ${width}px`, async ({
+  test(`live source, pricing and availability surfaces remain readable at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await mockService(page);
-    await page.goto("/?view=live");
+    await openLive(page);
     await expect(page.locator(".live-price-row")).toHaveCount(1);
-    for (const name of [/API pricing/, /Source ledger/]) {
+    for (const name of [/API pricing/, /Source ledger/, /API availability/]) {
       await page.getByRole("tab", { name }).click();
+      // The availability tab fills its tables in slices: measure them all
+      // once the last one is in (data-stage, SPEC R-20).
+      if (String(name).includes("availability"))
+        await page
+          .locator('.av-tab[data-stage="complete"]')
+          .waitFor({ state: "attached" });
       const dimensions = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
         page: document.documentElement.scrollWidth,
@@ -311,7 +335,7 @@ test("pricing provider and rate-state filters preserve exact identities and expo
   page,
 }) => {
   await mockService(page);
-  await page.goto("/?view=live");
+  await openLive(page);
   await page
     .getByLabel("Pricing provider", { exact: true })
     .selectOption("Test provider");
@@ -341,4 +365,122 @@ test("pricing provider and rate-state filters preserve exact identities and expo
   await expect(
     page.locator('[data-price-model="fixture-model"]'),
   ).toBeVisible();
+});
+
+test("without a pricing snapshot the pricing chapter prints no count, no badge and no zero", async ({
+  page,
+}) => {
+  await page.route("**/api/**", (route) => route.abort());
+  // The view's module as the dev server serves it, with the checked-in
+  // snapshot taken out of its import.meta.glob: the page then has none.
+  let removed = false;
+  await page.route("**/src/components/live/LiveSources.tsx*", async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const body = source.replace(
+      /Object\.assign\(\{"\.\.\/\.\.\/\.\.\/data\/pricing\/models\.json": __vite_glob_0_0\s*\}\)/,
+      "Object.assign({})",
+    );
+    removed = body !== source;
+    await route.fulfill({ response, body });
+  });
+  await openLive(page);
+  await expect(page.getByTestId("live-sources")).toBeVisible();
+  expect(removed).toBe(true);
+  await expect(
+    page.locator("#live-pricing-panel .live-section-heading .cs-frame"),
+  ).toHaveAttribute("data-frame", "02 :: API PRICING :: NO SNAPSHOT");
+  await expect(page.locator("#live-pricing-tab > span")).toHaveCount(0);
+  const count = page.locator(".live-price-result-count");
+  await expect(count).toContainText("No pricing snapshot");
+  await expect(count).not.toContainText(/\d/);
+  await expect(page.locator("#live-pricing-panel .live-price-row")).toHaveCount(
+    0,
+  );
+});
+
+test("a priced model its availability entry marks retired keeps its listed rates, struck through beside a dense tag (fixture)", async ({
+  page,
+}) => {
+  // No retired model has a listed rate at HEAD; this one is a fixture.
+  const retired = {
+    modelId: "claude-instant-1.2",
+    modelName: "Claude Instant 1.2 (fixture)",
+    provider: "Anthropic",
+    currency: "USD",
+    unit: "per 1M tokens",
+    input: 0.8,
+    cachedInput: 0.08,
+    output: 2.4,
+    priceStatus: "verified",
+    sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing",
+    verifiedAt: "2026-09-12T00:00:00Z",
+    conditions: "Deterministic UI fixture; not a published model price.",
+    tiers: [],
+  };
+  await page.route("**/api/**", async (route) => {
+    const path = new URL(route.request().url()).pathname.replace("/api/", "");
+    const body =
+      path === "status"
+        ? {
+            service: "unibench-local-sources/1",
+            registryVersion: "fixture",
+            counts: { total: 1, checked: 0, changed: 0, errors: 0 },
+            refresh: { running: false, queued: 0, completed: 0, total: 0 },
+            monitor: { enabled: false, intervalSeconds: 900, nextRunAt: null },
+            lastEventId: 0,
+            events: [],
+          }
+        : path === "sources"
+          ? { total: 0, sources: [] }
+          : path === "prices"
+            ? {
+                schemaVersion: 1,
+                verifiedAt: "2026-09-12T00:00:00Z",
+                scope: "Deterministic browser test fixture",
+                models: [retired],
+              }
+            : null;
+    if (!body) return route.abort();
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify(body),
+    });
+  });
+  await openLive(page);
+  const row = page.locator('[data-price-model="claude-instant-1.2"]');
+  await expect(row).toBeVisible();
+  await expect(row.locator(".cs-availability")).toHaveAttribute(
+    "data-state",
+    /^(retired|unlisted)$/,
+  );
+  await expect(row.locator(".cs-availability")).toContainText("Unavailable");
+  // Every listed rate is struck through, and says why to a screen reader.
+  await expect(row.locator(".live-price-values strong s")).toHaveCount(3);
+  await expect(row.locator(".live-price-values strong s").first()).toHaveText(
+    /0\.8/,
+  );
+  await expect(row.locator(".live-price-unit .cs-sr")).toHaveText(
+    "· listed rates, struck through: the model is marked unavailable",
+  );
+});
+
+test("with the checked-in snapshot, the pricing chapter counts its configurations and verified rates and dates them as the snapshot's", async ({
+  page,
+}) => {
+  await page.route("**/api/**", (route) => route.abort());
+  await openLive(page);
+  await expect(
+    page.locator("#live-pricing-panel .live-section-heading .cs-frame"),
+  ).toHaveAttribute(
+    "data-frame",
+    "02 :: API PRICING :: 75 MODEL CONFIGURATIONS :: 32 WITH VERIFIED RATES",
+  );
+  await expect(page.locator("#live-pricing-tab > span")).toHaveText("75");
+  await expect(page.locator(".live-price-result-count")).toContainText(
+    "75 of 75 model configurations",
+  );
+  await expect(
+    page.locator("#live-pricing-panel .live-section-heading p"),
+  ).toContainText("Rates verified 12 Sep 2026 (pricing snapshot).");
 });

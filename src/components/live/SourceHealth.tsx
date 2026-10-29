@@ -137,7 +137,7 @@ export function SourceHealth({
       data-connection={connection}
     >
       <div className="source-health-heading">
-        <h2 id="source-health-title">Source states now</h2>
+        <h2 id="source-health-title">Source states</h2>
         <p>
           {health
             ? `${countWords(health.total)} registered ${health.total === 1 ? "source" : "sources"}, each in exactly one current state`

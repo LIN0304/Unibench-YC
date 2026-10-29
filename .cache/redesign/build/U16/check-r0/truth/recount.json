@@ -1,0 +1,243 @@
+{
+ "catalog_records": 527,
+ "records_homed": 527,
+ "records_homed_in_catalog": 527,
+ "catalog_not_homed": [],
+ "families": 363,
+ "drawn_versions": 54,
+ "version_families": 8,
+ "chain_versions": 23,
+ "multi_ids": [
+  "aa-intelligence-index",
+  "aime",
+  "arc-agi",
+  "cyberseceval",
+  "osworld",
+  "public-benefits-bench",
+  "tau-bench",
+  "terminal-bench"
+ ],
+ "undated_drawn_versions": 21,
+ "undated_chain_versions": 5,
+ "unplaced_versions": 26,
+ "unplaced_families": 20,
+ "dated_entries": 268,
+ "status": {
+  "single-source": 183,
+  "confirmed": 76,
+  "disputed": 9
+ },
+ "check": {
+  "unverified": 183,
+  "confirmed": 76,
+  "rejected": 9
+ },
+ "precision": {
+  "day": 188,
+  "month": 80
+ },
+ "by_kind": {
+  "family-port": 97,
+  "family": 95,
+  "version": 33,
+  "port": 13,
+  "track": 30
+ },
+ "first_last": [
+  "2018-02-24",
+  "2026-09-04"
+ ],
+ "families_dated": 214,
+ "families_with_confirmed_entry": 61,
+ "families_undated": 149,
+ "dateBasis_verifier_found_single": 39,
+ "first_year": {
+  "2018": 3,
+  "2019": 5,
+  "2020": 3,
+  "2021": 4,
+  "2022": 4,
+  "2023": 16,
+  "2024": 51,
+  "2025": 57,
+  "2026": 68
+ },
+ "first_year_confirmed": {
+  "2019": 1,
+  "2022": 2,
+  "2023": 5,
+  "2024": 15,
+  "2025": 16,
+  "2026": 18
+ },
+ "first_year_disagree": [
+  [
+   "KernelBench",
+   [
+    "2025-02",
+    "2024-12-03",
+    "2025-02-14"
+   ]
+  ],
+  [
+   "LMArena",
+   [
+    "2023-05-03",
+    "2024-12"
+   ]
+  ],
+  [
+   "MCP Atlas",
+   [
+    "2025-12-18",
+    "2026-01-31"
+   ]
+  ]
+ ],
+ "first_year_confirmed_total": 57,
+ "kind_year": {
+  "family-port": {
+   "2018": 2,
+   "2019": 4,
+   "2020": 2,
+   "2021": 3,
+   "2022": 2,
+   "2023": 9,
+   "2024": 36,
+   "2025": 25,
+   "2026": 14
+  },
+  "family": {
+   "2018": 1,
+   "2020": 1,
+   "2022": 2,
+   "2023": 3,
+   "2024": 14,
+   "2025": 28,
+   "2026": 44,
+   "disagree": 2
+  },
+  "version": {
+   "2019": 1,
+   "2023": 1,
+   "2024": 4,
+   "2025": 5,
+   "2026": 22
+  },
+  "port": {
+   "2021": 1,
+   "2023": 1,
+   "2024": 4,
+   "2025": 5,
+   "2026": 2
+  },
+  "track": {
+   "2023": 3,
+   "2024": 4,
+   "2025": 9,
+   "2026": 13,
+   "disagree": 1
+  }
+ },
+ "release_cells": [
+  95,
+  119,
+  149
+ ],
+ "domains": {
+  "safety": [
+   91,
+   110
+  ],
+  "creative": [
+   19,
+   43
+  ],
+  "agents": [
+   45,
+   69
+  ],
+  "coding": [
+   50,
+   103
+  ],
+  "knowledge": [
+   20,
+   32
+  ],
+  "retrieval": [
+   16,
+   23
+  ],
+  "reasoning": [
+   14,
+   16
+  ],
+  "language": [
+   17,
+   19
+  ],
+  "mathematics": [
+   9,
+   18
+  ],
+  "science": [
+   23,
+   26
+  ],
+  "multimodal": [
+   22,
+   26
+  ],
+  "professional": [
+   33,
+   37
+  ],
+  "unresolved": [
+   4,
+   5
+  ]
+ },
+ "records_in_families": 527,
+ "historyImportedAt": "2026-10-21",
+ "builtAt": "2026-10-22",
+ "snapshot_date": "2026-09-06",
+ "null_source_candidates": [
+  [
+   "KernelBench",
+   "public",
+   "2024-12-03"
+  ],
+  [
+   "KernelBench",
+   "public",
+   "2025-02-14"
+  ],
+  [
+   "MCP Atlas",
+   "MCP Atlas",
+   "2026-01-31"
+  ],
+  [
+   "NoveltyBench",
+   "Inspect",
+   "2025-08-09"
+  ],
+  [
+   "ScreenSpot-Pro",
+   "ScreenSpot-Pro",
+   "2025-01-04"
+  ],
+  [
+   "Video-MME",
+   "Video-MME",
+   "2024-06-03"
+  ],
+  [
+   "WorldVQA",
+   "WorldVQA",
+   "2026-01-28"
+  ]
+ ],
+ "impl_only_families": 137
+}

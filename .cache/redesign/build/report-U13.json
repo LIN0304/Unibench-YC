@@ -1,0 +1,114 @@
+{
+  "unit": "U13",
+  "title": "Fetch & pricing restyle + the API availability tab (view=live)",
+  "status": "built and re-verified on PIN-LAZY's real build (live lazy); not committed; awaiting PIN-LAZY's and U17's commits, the orchestrator's pins (P-U13-1 required, P-U13-2/3 recommended) and the pending-quiet timing run",
+  "sitting": "third (resumed 28 Oct 2026 16:36 UTC after the second usage limit and reboot); finished 17:58 UTC",
+  "head": "970660e",
+  "clean_copy": "scratchpad/wt-u13 = HEAD 970660e + PIN-LAZY's 12 main-tree build files (App.tsx 09ac3fb5...; hashes in scratchpad/u13/pinlazy-files.sha256) + P-LAZY-1/2 pinned specs + P-LAZY-4 stubs + U13's 17 files + P-U13-1 on PIN-LAZY's split cosmic-foundation spec (sha256 50248257...); Vite 5300, backend 5301; matches the main tree file for file (only the harness vite.config.ts differs). Stopped at the end of the sitting; scratchpad/u13/scripts/mk-copy.sh recreates it.",
+  "files_owned_changed": [
+    "src/components/live/LiveSources.tsx",
+    "src/components/live/SourceHealth.tsx",
+    "src/components/live/live.css",
+    "src/cosmic/pages/live.css",
+    "tests/live-sources.test.ts",
+    "tests/e2e/live-sources.spec.ts",
+    "tests/e2e/live-upgrade.spec.ts"
+  ],
+  "files_owned_unchanged": [
+    "src/components/live/RateLadder.tsx",
+    "src/lib/liveSources.ts"
+  ],
+  "files_new": [
+    "src/components/live/AvailabilityTab.tsx",
+    "src/components/live/RetirementAxis.tsx",
+    "src/components/live/ChangeFeed.tsx",
+    "src/components/live/AvailabilityCells.tsx",
+    "src/components/live/availabilityModel.ts",
+    "src/components/live/availability-tab.css",
+    "tests/live-availability.test.ts",
+    "tests/e2e/api-availability.spec.ts"
+  ],
+  "file_hashes": ".cache/redesign/build/U13/files.sha256 (17 files, 28 Oct 17:56 UTC)",
+  "changed_this_sitting": [
+    "src/components/live/LiveSources.tsx: the local fetch progress prints '<done> of <total> source(s) fetched', never a percentage (R-4), and is indeterminate unless the service reports both counts (HEAD printed 0 for a missing done count)",
+    "tests/e2e/live-sources.spec.ts: openLive waits for main[data-view-ready=live] after each of its 9 navigations (R-20, live is lazy now); pins the progress words and no '%'",
+    "tests/e2e/live-upgrade.spec.ts: viewReady waits for main[data-view-ready=live] in open(), the base-checkpoint landing, the reload and the Model Card link (R-20); no assertion, timeout or expected sentence changed"
+  ],
+  "notes": ".cache/redesign/build/U13/NOTES.md",
+  "pin_requests": {
+    "file": ".cache/redesign/pin-requests/U13.md",
+    "P-U13-1": "required: tests/e2e/cosmic-foundation.spec.ts 'the Model releases destination action opens Fetch & pricing' lands on liveTab=availability with #live-availability-tab selected; patches .cache/redesign/build/U13/P-U13-1.cosmic-foundation.patch (PIN-LAZY's split) and P-U13-1.HEAD-shape.cosmic-foundation.patch (HEAD), both git apply --check clean at 16:55 UTC; the test passed in the smoke set",
+    "P-U13-2": "recommended: src/main.tsx stops importing cosmic/pages/live.css (LiveSources imports it), moving 46 B of every-page CSS into live's lazy CSS (36,054 -> about 36,100 of 37,000 B)",
+    "P-U13-3": "recommended: move the availability presentation helpers into src/lib/availabilityWords.ts so they leave the entry chunk (entry +1,976 B gz on PIN-LAZY's build, +491 B after U17)"
+  },
+  "checks": {
+    "tsc": "clean (load 9.6); again clean inside npm run build after the spec edits",
+    "vitest": "45 files, 821/821 (798 with PIN-LAZY + 23 U13); U13's two files 39/39",
+    "test_python": "356 OK",
+    "check_data": "ok",
+    "prettier": "clean on all 17 U13 files",
+    "build_and_budgets_in_copy": "npm run build ok; PIN-LAZY's check-budgets: every row ok (entry 394.0 kB, initial 556.4 kB, every-page CSS 686.4 kB, live lazy CSS 36.1/37 kB, live arrival JS 14.1/16 kB, src/cosmic CSS 1,745/2,400 lines)",
+    "e2e_api_availability": "45 passed, 3 skipped (rlRelease landings on the U0 stub): 41 with 2 workers at load 8-25, the 4 load timeouts (three reduced-motion runs, 'still 14 s') + the link run 5/5 alone at load 12-21",
+    "e2e_rlRelease_landings_with_U17": "3/3 (preview, snapshot, variant) with U17's current main-tree view, load 21-25",
+    "e2e_live_specs_A_U13_10": "84/89 at load 11-31; re-run alone: live-backend:5, live-sources struck-rate, live-upgrade changed-row marker, ops-motion:84 all green; pulse-destinations:370 fails the same with HEAD's live files (A/B, load 23-29)",
+    "e2e_live_sources_and_live_upgrade_final": "42/42 with the R-20 waits, load 25-30",
+    "e2e_live_tests_in_other_specs": "15/15 (13 with 2 workers at load 24-31; cosmic-shell:457 and pulse-buttons:1058 re-run alone): reveal-lazy-isolation (live x2, rail Tab x2), reveal-late live cases (7), cosmic-shell:170 and :457, homepage:182, pulse-buttons:1058, reference-upgrade:133",
+    "smoke_set": "134/134: 130 with 3 workers at load 28-34; the 4 failures (continuum fonts, overview typography x2, secondary workspaces; none live) 7/7 alone at load 25; P-U13-1's test and every live row green in the main run",
+    "truth_audit": "full SPEC 6.6 item 2 list over every tab at 1440 and 375, service down and connected (truth4/, truth5/): hits only 'Fetch now', App's VIEW[13]::live trace, the library frame 'API DOCS MONITOR', AvailabilityTag's 'Not checked' for the 66 unread entries, R-1's own words beside 75/252/529/42, and the pricing snapshot's data text 'All 75 exact model and configuration identities' (noted for U-DATA); each justified in NOTES.md; no '%' (the fetch progress is pinned by e2e)"
+  },
+  "budgets_real_pin_lazy_build": {
+    "entry_js_gz": "392,012 -> 393,988 (+1,976); with U17 393,698 -> 394,189 (+491); cap 455,572",
+    "initial_js_gz": "554,379 -> 556,355 (+1,976); cap 637,807",
+    "every_page_css_raw": "686,306 -> 686,352 (+46); cap 745,738",
+    "live_lazy_css_raw": "29,211 -> 36,054 (cap 37,000); 36,055 with U17",
+    "live_arrival_js_gz": "12,377 -> 14,075 (cap 16,000); 14,384 with U17",
+    "availability_tab_chunk_gz": "19,341 (its own dynamic entry, no CSS)",
+    "data_files": "status.json 45.9 kB, models.json 240.5 kB, unchanged"
+  },
+  "performance": {
+    "method": "production builds of HEAD + PIN-LAZY's real build + stubs without (A) and with (B) U13's files, served port-free with /api aborted, 1440x1000, fresh context per run, 12 + 12 interleaved runs, nice -15 (scratchpad/u13/scripts/perf.mjs, summ.py)",
+    "pricing_cold_load": "load 1.3-1.9: content 830.5 -> 781.5 ms, h1 +29.5 ms (limit 32.9), TaskDuration -6.6%, LayoutCount -19.6%, RecalcStyleCount -15.1%, CLS 0 -> 0: not slower (R-17 settled at load < 4)",
+    "deep_link_availability": "load 1.9-4.6: view content 922 -> 841 ms, mount 819 -> 718 ms, CLS 0; R-18 longest task after mount median 102.5 ms, max 207 ms; data-stage complete 1,311.5 ms (median) after data-view-ready, max 1,950 ms; the tab itself is new content (33,898 vs 8,491 nodes), which is what first h2 +90.5 ms and TaskDuration +0.57 s measure",
+    "tab_switch_to_availability": "load 3.6-15: longest task median 173 ms (max 547; the base's switch to Source ledger reached 258 ms in the same window); second sitting at load 3.2-6: 82.5 ms",
+    "rail_click": "load 24-32: content 2,303 -> 2,425.5 ms (+5.3%, 7 ms over the threshold; runs 1.5-3.7 s), TaskDuration +0.9%, layout/style counts equal, CLS within +0.01 (App's header reflow in both): not shown at this load; second sitting at load 3-6: 536.5 -> 500.5 ms"
+  },
+  "pending_quiet": {
+    "command": "/tmp/claude-0/-home-user-Unibench-YC/206da187-6d34-5b69-bd09-cb2078c277f4/scratchpad/u13/scripts/pending-quiet.sh",
+    "what": "rebuilds both sides from the main tree, then switch, deep, rail and pricing scenarios at load < 4 (12 + 12 interleaved, nice -15) with medians against the thresholds",
+    "pass_if": "switch longest median < 200 ms; deep longestAfterMount median < 200 ms and every run <= 250 ms, stage - content <= 2,000 ms every run, CLS B <= A + 0.01; rail content B <= A + max(5%, 30 ms), CLS B <= A + 0.01; pricing timings within max(5%, 30 ms), counts within max(10%, 10)",
+    "e2e_at_low_load": "S=/tmp/claude-0/-home-user-Unibench-YC/206da187-6d34-5b69-bd09-cb2078c277f4/scratchpad; $S/u13/scripts/mk-copy.sh > $S/u13/mk-copy.log 2>&1; cd $S/wt-u13 && ATLAS_TEST_BASE_URL=http://127.0.0.1:5300 npx playwright test -c .cache/pw.config.ts tests/e2e/api-availability.spec.ts --workers=2; /home/user/Unibench-YC/.cache/orchestrator/clean-copy.sh --stop wt-u13"
+  },
+  "acceptance": {
+    "A-U13-1": "pass",
+    "A-U13-2": "pass",
+    "A-U13-3": "pass (wording avoids the deny-listed 'awaiting')",
+    "A-U13-4": "pass",
+    "A-U13-5": "pass with the owner default for last-supported dates",
+    "A-U13-6": "pass",
+    "A-U13-7": "pass with U17's view (3/3 landings; they skip on the U0 stub)",
+    "A-U13-8": "pass",
+    "A-U13-9": "pass",
+    "A-U13-10": "pass (load failures re-run green alone; pulse-destinations:370 fails the same without U13)",
+    "A-U13-11": "pass",
+    "A-U13-12": "pass where measured at load < 4 (pricing arrival, deep link R-18/C-12.6); tab switch and rail click pending-quiet",
+    "A-U13-13": "partly: lazy CSS, arrival JS, every-page CSS (+46 B) and data files ok; entry JS +1,976 B gz (+491 B after U17) needs P-U13-3",
+    "A-U13-14": "pass"
+  },
+  "decisions": [
+    "the tab is its own lazy chunk inside the view (PIN-LAZY's lazyView), loaded on intent or show; its sheet ships with the view",
+    "tables fill in idle slices under startTransition; data-stage=complete on the tab root; sections use content-visibility: auto",
+    "filled vs hollow from host kind + read mode (batch notes); owner default for last-supported dates",
+    "deny-listed 'awaiting' avoided in the coverage sentence; open-items sentence computed from data",
+    "counts not yet known are never printed as zero (retirement frame, table count, pricing badge and count, ledger frame, events summary, fetch progress)",
+    "the axis keeps its width while its tab is hidden and re-measures on show",
+    "a link to the tab scrolls the tab list into place one frame after the view's first paint and the tab's loading line holds a screen of room: no layout shift",
+    "the local fetch progress counts sources, never a percentage (R-4)",
+    "specs wait on main[data-view-ready=live] after every navigation into the lazy view (R-20), never on a fixed delay or a raised timeout"
+  ],
+  "open_risks": [
+    "A-U13-13 entry JS growth without P-U13-3 (+491 B gz once U17 lands)",
+    "tab-switch and rail-click absolute timings need the quiet-window run (pending_quiet)",
+    "the availability spec's reduced-motion and 'still 14 s' tests time out with 2 workers at load >= 18 (they pass alone at 12-21)",
+    "PIN-LAZY's checker may still repair its files: re-run scripts/build-ab-pl.sh and the unit's specs on the real PIN-LAZY commit (SPEC 5.2)"
+  ]
+}

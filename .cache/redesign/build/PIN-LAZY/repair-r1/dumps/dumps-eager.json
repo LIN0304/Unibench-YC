@@ -1,0 +1,178 @@
+[
+ {
+  "view": "dashboard",
+  "mode": "cold",
+  "width": 1440,
+  "head": 1517,
+  "unit": 1517,
+  "diffs": []
+ },
+ {
+  "view": "dashboard",
+  "mode": "cold",
+  "width": 375,
+  "head": 1517,
+  "unit": 1517,
+  "diffs": []
+ },
+ {
+  "view": "continuum",
+  "mode": "cold",
+  "width": 1440,
+  "head": 629,
+  "unit": 629,
+  "diffs": []
+ },
+ {
+  "view": "continuum",
+  "mode": "cold",
+  "width": 375,
+  "head": 629,
+  "unit": 629,
+  "diffs": []
+ },
+ {
+  "view": "explore",
+  "mode": "cold",
+  "width": 1440,
+  "head": 2028,
+  "unit": 2028,
+  "diffs": []
+ },
+ {
+  "view": "explore",
+  "mode": "cold",
+  "width": 375,
+  "head": 2031,
+  "unit": 2031,
+  "diffs": []
+ },
+ {
+  "view": "observatory",
+  "mode": "cold",
+  "width": 1440,
+  "head": 1285,
+  "unit": 1285,
+  "diffs": []
+ },
+ {
+  "view": "observatory",
+  "mode": "cold",
+  "width": 375,
+  "head": 1285,
+  "unit": 1285,
+  "diffs": []
+ },
+ {
+  "view": "models",
+  "mode": "cold",
+  "width": 1440,
+  "head": 1578,
+  "unit": 1578,
+  "diffs": []
+ },
+ {
+  "view": "models",
+  "mode": "cold",
+  "width": 375,
+  "head": 1578,
+  "unit": 1578,
+  "diffs": []
+ },
+ {
+  "view": "compare",
+  "mode": "cold",
+  "width": 1440,
+  "head": 629,
+  "unit": 629,
+  "diffs": []
+ },
+ {
+  "view": "compare",
+  "mode": "cold",
+  "width": 375,
+  "head": 629,
+  "unit": 629,
+  "diffs": []
+ },
+ {
+  "view": "ontology",
+  "mode": "cold",
+  "width": 1440,
+  "head": 2157,
+  "unit": 2157,
+  "diffs": []
+ },
+ {
+  "view": "ontology",
+  "mode": "cold",
+  "width": 375,
+  "head": 2157,
+  "unit": 2157,
+  "diffs": []
+ },
+ {
+  "view": "releases",
+  "mode": "cold",
+  "width": 1440,
+  "head": 1033,
+  "unit": 1033,
+  "diffs": []
+ },
+ {
+  "view": "releases",
+  "mode": "cold",
+  "width": 375,
+  "head": 956,
+  "unit": 956,
+  "diffs": []
+ },
+ {
+  "view": "sources",
+  "mode": "cold",
+  "width": 1440,
+  "head": 921,
+  "unit": 921,
+  "diffs": []
+ },
+ {
+  "view": "sources",
+  "mode": "cold",
+  "width": 375,
+  "head": 921,
+  "unit": 921,
+  "diffs": []
+ },
+ {
+  "view": "evidence",
+  "mode": "cold",
+  "width": 1440,
+  "head": 800,
+  "unit": 800,
+  "diffs": []
+ },
+ {
+  "view": "evidence",
+  "mode": "cold",
+  "width": 375,
+  "head": 800,
+  "unit": 800,
+  "diffs": []
+ },
+ {
+  "view": "journal",
+  "mode": "cold",
+  "width": 1440,
+  "head": 1062,
+  "unit": 1062,
+  "diffs": []
+ },
+ {
+  "view": "journal",
+  "mode": "cold",
+  "width": 375,
+  "head": 1062,
+  "unit": 1062,
+  "diffs": []
+ }
+]

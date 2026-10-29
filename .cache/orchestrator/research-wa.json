@@ -1,0 +1,24 @@
+{
+ "topics": [
+  {
+   "key": "releases-alibaba",
+   "kind": "release",
+   "prompt": "Release history of Alibaba (Qwen and other Alibaba model lines: Qwen, Qwen1.5/2/2.5/3/3.5/3.6/3.8, QwQ, QVQ, Qwen-VL/Omni/Audio/Image/Coder/Math, Wan video, embedding/rerank) since 2023-01-01. Start from Alibaba's rows in data/history/releases.json (batch releases-alibaba-zai) and the Alibaba gap notes in data/history/coverage.json, which list many undated models (Qwen-7B Aug 2023, Qwen1.5 Feb 2024, Qwen2 June 2024, Qwen2.5 Sept 2024, Qwen3, Qwen3.5 incl. 397B-A17B and Omni-Plus, Qwen3.6, Qwen3.8 reconciliation, API id generations of qwen-max/plus/turbo/flash). For every existing row: confirm or correct it (existingRef = the row's ref). For every model missing: add it with each dated event (announcement, open-weights, api-availability with the DashScope/Model Studio API ids, paper). Hugging Face org Qwen via the connector gives model-repo creation dates; GitHub QwenLM repos give release commits and READMEs. Also lifecycle: Alibaba Cloud Model Studio deprecation/retirement dates for API ids (field 'shutdown' or 'deprecation')."
+  },
+  {
+   "key": "releases-mistral",
+   "kind": "release",
+   "prompt": "Release history of Mistral AI since 2023-01-01 (Mistral 7B, Mixtral, Mistral Small/Medium/Large and their dated versions, Codestral, Pixtral, Ministral, Mathstral, Devstral, Magistral, Voxtral, OCR, embed, and any 2026 models). Start from Mistral AI's 71 rows in data/history/releases.json and its gap notes in data/history/coverage.json. Confirm or correct every existing row (existingRef) and add every missing model with each dated event (announcement, open-weights, api-availability with API ids such as mistral-large-2411, paper). Mistral's docs changelog and model pages, its GitHub (mistralai) and its Hugging Face org via the connector are good routes. Also lifecycle: Mistral's published deprecation and retirement dates for API ids (field 'shutdown' or 'deprecation')."
+  },
+  {
+   "key": "releases-xiaomi",
+   "kind": "release",
+   "prompt": "Release history of Xiaomi models (MiMo, MiMo-VL, MiMo-Audio and any other Xiaomi model line) since 2023-01-01. Start from Xiaomi's row(s) in data/history/releases.json and its gap notes in data/history/coverage.json; confirm or correct existing rows and add every missing release with each dated event (announcement, open-weights, api-availability with API ids, paper). Xiaomi's GitHub (XiaomiMiMo) and Hugging Face org via the connector are good routes. Also lifecycle dates for API ids if published."
+  },
+  {
+   "key": "releases-tencent",
+   "kind": "release",
+   "prompt": "Release history of Tencent models (Hunyuan LLMs incl. Hunyuan-Large, Hunyuan-T1, Hunyuan-A13B, Hunyuan-TurboS, Hunyuan image/video/3D lines) since 2023-01-01. Start from Tencent's rows in data/history/releases.json and its gap notes in data/history/coverage.json; confirm or correct existing rows and add every missing release with each dated event (announcement, open-weights, api-availability with Tencent Cloud API ids, paper). Tencent's GitHub (Tencent-Hunyuan) and Hugging Face org via the connector are good routes. Also lifecycle (Tencent Cloud deprecation/retirement) dates for API ids if published."
+  }
+ ]
+}

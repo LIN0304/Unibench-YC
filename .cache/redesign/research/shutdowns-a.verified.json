@@ -1,0 +1,2419 @@
+{
+ "topic": "shutdowns-a: provider-published last-supported dates (OpenAI, Anthropic, Google Gemini API + Vertex AI) for retired/deprecated entries in data/availability/status.json [independently verified 2026-10-28]",
+ "claims": [
+  {
+   "subject": "google:gemini-3-7-flash",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "gemini-3.7-flash was released August 13, 2026. The shutdown column reads N/A, and the replacement is gemini-3.8-flash. The table notes that the model can't be selected in Google AI Studio, and that the endpoint is not shutting down and routes requests to gemini-3.8-flash.",
+     "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "(gemini-3.7-flash is deprecated and has been replaced by gemini-3.8-flash.)",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    }
+   ],
+   "note": "Deprecated 2026-10-08 and auto-routed; no shutdown date, so no last-supported date.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Both sources on record (search renderings of the Gemini deprecations page and release notes) say the model is deprecated and auto-routed to gemini-3.8-flash with no shutdown date; not re-read here. The in-repo capture of the Gemini pricing page (2026-09-12, before the 2026-10-08 deprecation) still lists gemini-3.7-flash, which is consistent but says nothing about a shutdown date. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "anthropic:claude-mythos-preview",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| claude-mythos-preview      | Deprecated    | June 9, 2026       | To be announced                    |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "note": "Deprecated on June 9, 2026; the retirement date is 'To be announced', so there is no last-supported date.",
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited page on 2026-10-28; the row is on it verbatim and the retirement date reads 'To be announced', so there is no last-supported date (not-found is correct). The model is still Deprecated, i.e. served."
+  },
+  {
+   "subject": "google:gemini-3-5-flash",
+   "field": "lastSupported",
+   "value": "",
+   "status": "not-found",
+   "precision": "none",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The release notes say it is deprecated, is no longer selectable in Google AI Studio, and has API requests automatically routed to gemini-3.6-flash.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The deprecations page lists its shutdown date as N/A, and says the endpoint is not shutting down.",
+     "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    }
+   ],
+   "note": "No shutdown date. Note: the provider routes gemini-3.5-flash to gemini-3.6-flash, while status.json lists replacement gemini-3.8-flash.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Both sources on record say deprecated and auto-routed to gemini-3.6-flash with no shutdown date; not re-read here. CORRECTION to the producer's note: status.json's replacement for this entry is gemini-3.6-flash, not gemini-3.8-flash, so it agrees with the routing target; the import snippet adds 'or gemini-3.8-flash' as an alternative. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "anthropic:claude-1.0",
+   "field": "lastSupported",
+   "value": "2024-11-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| November 6, 2024 | `claude-1.0`         | `claude-haiku-4-5-20251001` |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "note": "Section note: \"These models were retired November 6, 2024.\"",
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-1.1",
+   "field": "lastSupported",
+   "value": "2024-11-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| November 6, 2024 | `claude-1.1`         | `claude-haiku-4-5-20251001` |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-1.2",
+   "field": "lastSupported",
+   "value": "2024-11-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| November 6, 2024 | `claude-1.2`         | `claude-haiku-4-5-20251001` |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-1.3",
+   "field": "lastSupported",
+   "value": "2024-11-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| November 6, 2024 | `claude-1.3`         | `claude-haiku-4-5-20251001` |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-2.0",
+   "field": "lastSupported",
+   "value": "2025-07-21",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| July 21, 2025   | `claude-2.0`               | `claude-opus-4-8`       |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "note": "Section note: \"These models were retired July 21, 2025.\"",
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-2.1",
+   "field": "lastSupported",
+   "value": "2025-07-21",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| July 21, 2025   | `claude-2.1`               | `claude-opus-4-8`       |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-3-5-haiku-20241022",
+   "field": "lastSupported",
+   "value": "2026-02-19",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| claude-3-5-haiku-20241022  | Retired       | December 19, 2025  | February 19, 2026                  |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-3-5-sonnet-20240620",
+   "field": "lastSupported",
+   "value": "2025-10-28",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| October 28, 2025 | `claude-3-5-sonnet-20240620` | `claude-sonnet-5-5`     |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "note": "Section note: \"These models were retired October 28, 2025.\"",
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-3-5-sonnet-20241022",
+   "field": "lastSupported",
+   "value": "2025-10-28",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| October 28, 2025 | `claude-3-5-sonnet-20241022` | `claude-sonnet-5-5`     |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-3-7-sonnet-20250219",
+   "field": "lastSupported",
+   "value": "2026-02-19",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| claude-3-7-sonnet-20250219 | Retired       | October 28, 2025   | February 19, 2026                  |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-3-haiku-20240307",
+   "field": "lastSupported",
+   "value": "2026-04-20",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| claude-3-haiku-20240307    | Retired       | February 19, 2026  | April 20, 2026                     |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-3-opus-20240229",
+   "field": "lastSupported",
+   "value": "2026-01-05",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| January 5, 2026 | `claude-3-opus-20240229` | `claude-opus-4-8`       |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "note": "Section note: \"This model was retired January 5, 2026.\"",
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-3-sonnet-20240229",
+   "field": "lastSupported",
+   "value": "2025-07-21",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| July 21, 2025   | `claude-3-sonnet-20240229` | `claude-sonnet-5-5`     |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-instant-1.0",
+   "field": "lastSupported",
+   "value": "2024-11-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| November 6, 2024 | `claude-instant-1.0` | `claude-haiku-4-5-20251001` |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-instant-1.1",
+   "field": "lastSupported",
+   "value": "2024-11-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| November 6, 2024 | `claude-instant-1.1` | `claude-haiku-4-5-20251001` |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-instant-1.2",
+   "field": "lastSupported",
+   "value": "2024-11-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| November 6, 2024 | `claude-instant-1.2` | `claude-haiku-4-5-20251001` |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-opus-4-1-20250805",
+   "field": "lastSupported",
+   "value": "2026-08-05",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| claude-opus-4-1-20250805   | Retired       | June 5, 2026       | August 5, 2026                     |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "note": "Section note: \"This model was retired August 5, 2026.\"",
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-opus-4-20250514",
+   "field": "lastSupported",
+   "value": "2026-06-15",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| claude-opus-4-20250514     | Retired       | April 14, 2026     | June 15, 2026                      |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-sonnet-4-20250514",
+   "field": "lastSupported",
+   "value": "2026-06-15",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| claude-sonnet-4-20250514   | Retired       | April 14, 2026     | June 15, 2026                      |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page)."
+  },
+  {
+   "subject": "anthropic:claude-sonnet-4-5-20250929",
+   "field": "lastSupported",
+   "value": "2026-11-30",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-verbatim",
+     "quote": "| claude-sonnet-4-5-20250929 | Deprecated    | September 30, 2026 | November 30, 2026                  |",
+     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"
+    }
+   ],
+   "note": "Scheduled (future) retirement; still Deprecated (served) on 2026-10-28.",
+   "verified": true,
+   "verifier_note": "VERIFIED: re-fetched the cited Anthropic page on 2026-10-28; the quoted row is on it verbatim and gives this date for this exact model id. A primary verbatim source, so 'confirmed' is correct. Dates apply to Anthropic-operated platforms only (stated on the page). The date is in the future: the model is Deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "vertex:code-bison@002",
+   "field": "lastSupported",
+   "value": "2025-04-09",
+   "status": "disputed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The search didn't confirm an April 9, 2025 retirement date for code-bison@002 or codechat-bison@002 ... The row I could see is for text-bison, with a retirement date of April 21, 2025, not April 9.",
+     "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/legacy/legacy-models"
+    },
+    {
+     "kind": "secondary-via-search",
+     "quote": "Cognigy's documentation lists codechat-bison@002 among the Vertex AI PaLM 2 models with a removal date of October 9, 2024.",
+     "url": "https://docs.cognigy.com/release-notes/deprecations-and-removals"
+    }
+   ],
+   "note": "The code-bison@002 / codechat-bison@002 rows of the Vertex legacy-models page were not visible in any search. status.json's 2025-04-09 came from an earlier search rendering of a localized copy of that page. In this session: a domain-restricted search found only text-bison / chat-bison / code-gecko rows (retirement April 21, 2025); a promptfoo GitHub issue reportedly refers to a Vertex PaLM deprecation notice 'as of April 9, 2025' (not naming these ids; could not be opened: repo outside this session's scope); third-party Cognigy docs list codechat-bison@002 with a removal date of October 9, 2024 (likely Cognigy's own removal). Treat as unverified until the legacy-models page is read directly.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: No source in this record states 2025-04-09 for code-bison@002: the Vertex legacy-models rendering explicitly did not show it (only text-bison, April 21, 2025), and the Cognigy page is about codechat-bison@002 only. The value rests solely on status.json's earlier search-rendered import of a localized Vertex page. Not re-read here. Treat as unverified. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "vertex:codechat-bison@002",
+   "field": "lastSupported",
+   "value": "2025-04-09",
+   "status": "disputed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The search didn't confirm an April 9, 2025 retirement date for code-bison@002 or codechat-bison@002 ... The row I could see is for text-bison, with a retirement date of April 21, 2025, not April 9.",
+     "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/legacy/legacy-models"
+    },
+    {
+     "kind": "secondary-via-search",
+     "quote": "Cognigy's documentation lists codechat-bison@002 among the Vertex AI PaLM 2 models with a removal date of October 9, 2024.",
+     "url": "https://docs.cognigy.com/release-notes/deprecations-and-removals"
+    }
+   ],
+   "note": "The code-bison@002 / codechat-bison@002 rows of the Vertex legacy-models page were not visible in any search. status.json's 2025-04-09 came from an earlier search rendering of a localized copy of that page. In this session: a domain-restricted search found only text-bison / chat-bison / code-gecko rows (retirement April 21, 2025); a promptfoo GitHub issue reportedly refers to a Vertex PaLM deprecation notice 'as of April 9, 2025' (not naming these ids; could not be opened: repo outside this session's scope); third-party Cognigy docs list codechat-bison@002 with a removal date of October 9, 2024 (likely Cognigy's own removal). Treat as unverified until the legacy-models page is read directly.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: No source in this record states 2025-04-09: the Vertex legacy-models rendering did not show these ids, and Cognigy's third-party page gives 2024-10-09 (probably Cognigy's own removal). The value rests solely on status.json's earlier search-rendered import. Not re-read here. Treat as unverified. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-1.5-flash",
+   "field": "lastSupported",
+   "value": "2025-09-24",
+   "status": "disputed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "If you're using the gemini-1.5-flash alias, it points to the latest stable model (002), so it will be affected on that date.",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-retirement-date/83258"
+    },
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "The notice lists September 24, 2025 for Gemini 1.5 Pro 002, Gemini 1.5 Flash 002, and Gemini 1.5 Flash-8B 001.",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-retirement-date/83258"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "Under a September 29, 2025 entry, Google lists gemini-1.5-pro, gemini-1.5-flash-8b, and gemini-1.5-flash as shut down.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    }
+   ],
+   "note": "Google's emailed notice (quoted on the Google AI developer forum) scheduled 2025-09-24; the Gemini API release notes record these models as shut down under an entry dated 2025-09-29. The release-note entry date may be the posting date rather than the switch-off day. The deprecations table rows for 1.5 were not visible in search. The alias pointed to the -002 version, so it followed that date.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Dispute (notice 2025-09-24 vs release-note entry dated 2025-09-29) stands as recorded; no source was re-read here. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-1.5-flash-001",
+   "field": "lastSupported",
+   "value": "2025-05-27",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The official release notes confirm that the last tuning-capable model, Flash 001, was shut down that day and that tuning is no longer supported on any model",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "The notice listed May 27, 2025 for Gemini 1.5 Pro 001, Gemini 1.5 Flash 001, and tuned versions of Flash 001",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-retirement-date/83258"
+    }
+   ],
+   "note": "Release notes plus Google's notice quoted on the forum.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: DOWNGRADED from confirmed: only the forum quote states May 27, 2025; the release-note quote says Flash 001 'was shut down that day' without the date appearing in the quote, so it cannot carry the date on its own. Neither was re-read here. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-1.5-flash-002",
+   "field": "lastSupported",
+   "value": "2025-09-24",
+   "status": "disputed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "The notice lists September 24, 2025 for Gemini 1.5 Pro 002, Gemini 1.5 Flash 002, and Gemini 1.5 Flash-8B 001.",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-retirement-date/83258"
+    },
+    {
+     "kind": "provider-forum-title",
+     "quote": "Gemini-1.5-Flash-002 Discontinuation date is September 24, 2025? It's too short. We hopt at least 5 years - Gemini API - Google AI Developers Forum",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-002-discontinuation-date-is-september-24-2025-its-too-short-we-hopt-at-least-5-years/47703"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "Under a September 29, 2025 entry, Google lists gemini-1.5-pro, gemini-1.5-flash-8b, and gemini-1.5-flash as shut down.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    }
+   ],
+   "note": "Google's emailed notice (quoted on the Google AI developer forum) scheduled 2025-09-24; the Gemini API release notes record these models as shut down under an entry dated 2025-09-29. The release-note entry date may be the posting date rather than the switch-off day. The deprecations table rows for 1.5 were not visible in search.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Dispute (notice 2025-09-24 vs release-note entry dated 2025-09-29) stands as recorded; no source was re-read here. Note: the release-note quote names the aliases gemini-1.5-flash / -pro / -flash-8b, not this dated id. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-1.5-flash-8b-001",
+   "field": "lastSupported",
+   "value": "2025-09-24",
+   "status": "disputed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "The notice lists September 24, 2025 for Gemini 1.5 Pro 002, Gemini 1.5 Flash 002, and Gemini 1.5 Flash-8B 001.",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-retirement-date/83258"
+    },
+    {
+     "kind": "provider-forum-title",
+     "quote": "Gemini-1.5-Flash-002 Discontinuation date is September 24, 2025? It's too short. We hopt at least 5 years - Gemini API - Google AI Developers Forum",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-002-discontinuation-date-is-september-24-2025-its-too-short-we-hopt-at-least-5-years/47703"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "Under a September 29, 2025 entry, Google lists gemini-1.5-pro, gemini-1.5-flash-8b, and gemini-1.5-flash as shut down.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    }
+   ],
+   "note": "Google's emailed notice (quoted on the Google AI developer forum) scheduled 2025-09-24; the Gemini API release notes record these models as shut down under an entry dated 2025-09-29. The release-note entry date may be the posting date rather than the switch-off day. The deprecations table rows for 1.5 were not visible in search.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Dispute (notice 2025-09-24 vs release-note entry dated 2025-09-29) stands as recorded; no source was re-read here. The release-note quote names gemini-1.5-flash-8b, not this dated id. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-1.5-pro",
+   "field": "lastSupported",
+   "value": "2025-09-24",
+   "status": "disputed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "If you're using the gemini-1.5-flash alias, it points to the latest stable model (002), so it will be affected on that date.",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-retirement-date/83258"
+    },
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "The notice lists September 24, 2025 for Gemini 1.5 Pro 002, Gemini 1.5 Flash 002, and Gemini 1.5 Flash-8B 001.",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-retirement-date/83258"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "Under a September 29, 2025 entry, Google lists gemini-1.5-pro, gemini-1.5-flash-8b, and gemini-1.5-flash as shut down.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    }
+   ],
+   "note": "Google's emailed notice (quoted on the Google AI developer forum) scheduled 2025-09-24; the Gemini API release notes record these models as shut down under an entry dated 2025-09-29. The release-note entry date may be the posting date rather than the switch-off day. The deprecations table rows for 1.5 were not visible in search. The alias pointed to the -002 version, so it followed that date.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Dispute (notice 2025-09-24 vs release-note entry dated 2025-09-29) stands as recorded; no source was re-read here. CORRECTION: the first quote is about the gemini-1.5-flash alias, not gemini-1.5-pro; that the pro alias also pointed to its -002 version is an inference, not quoted. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-1.5-pro-001",
+   "field": "lastSupported",
+   "value": "2025-05-27",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "The notice listed May 27, 2025 for Gemini 1.5 Pro 001, Gemini 1.5 Flash 001, and tuned versions of Flash 001",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-retirement-date/83258"
+    }
+   ],
+   "note": "Only Google's emailed notice as quoted on the developer forum; the release-note rendering mentioned Flash 001 only. Exact forum post not pinpointed.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Only one source (Google's notice as quoted on the developer forum, via a search rendering); not re-read here. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-1.5-pro-002",
+   "field": "lastSupported",
+   "value": "2025-09-24",
+   "status": "disputed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "The notice lists September 24, 2025 for Gemini 1.5 Pro 002, Gemini 1.5 Flash 002, and Gemini 1.5 Flash-8B 001.",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-retirement-date/83258"
+    },
+    {
+     "kind": "provider-forum-title",
+     "quote": "Gemini-1.5-Flash-002 Discontinuation date is September 24, 2025? It's too short. We hopt at least 5 years - Gemini API - Google AI Developers Forum",
+     "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-002-discontinuation-date-is-september-24-2025-its-too-short-we-hopt-at-least-5-years/47703"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "Under a September 29, 2025 entry, Google lists gemini-1.5-pro, gemini-1.5-flash-8b, and gemini-1.5-flash as shut down.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    }
+   ],
+   "note": "Google's emailed notice (quoted on the Google AI developer forum) scheduled 2025-09-24; the Gemini API release notes record these models as shut down under an entry dated 2025-09-29. The release-note entry date may be the posting date rather than the switch-off day. The deprecations table rows for 1.5 were not visible in search.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Dispute (notice 2025-09-24 vs release-note entry dated 2025-09-29) stands as recorded; no source was re-read here. The release-note quote names the gemini-1.5-pro alias, not this dated id. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-2.0-flash",
+   "field": "lastSupported",
+   "value": "2026-06-01",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The release notes say The following Gemini 2.0 models are now shut down for gemini-2.0-flash, gemini-2.0-flash-001, gemini-2.0-flash-lite, and gemini-2.0-flash-lite-001. Each model page also reports a June 1, 2026 shutdown.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The deprecation announcement came on February 18, 2026, when the four models were scheduled to be shut down June 1, 2026.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "Each model page also reports a June 1, 2026 shutdown.",
+     "url": "https://ai.google.dev/gemini-api/docs/models/gemini-2.0-flash"
+    }
+   ],
+   "note": "Release notes say these are now shut down. Earlier forum posts cited 2026-03-31 before the date moved to 2026-06-01. status.json holds 2026-06-01 only as retirementNotBefore (kind 'not-before'); the release notes say these are now shut down, so it can be treated as the shutdown date.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Release notes and the model page (two provider pages, both search renderings) give 2026-06-01; not re-read here. Consistent but dateless: the in-repo capture of the Gemini pricing page (2026-09-12) no longer lists any gemini-2.0 model. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-2.0-flash-001",
+   "field": "lastSupported",
+   "value": "2026-06-01",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The release notes say The following Gemini 2.0 models are now shut down for gemini-2.0-flash, gemini-2.0-flash-001, gemini-2.0-flash-lite, and gemini-2.0-flash-lite-001. Each model page also reports a June 1, 2026 shutdown.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The deprecation announcement came on February 18, 2026, when the four models were scheduled to be shut down June 1, 2026.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "Each model page also reports a June 1, 2026 shutdown.",
+     "url": "https://ai.google.dev/gemini-api/docs/models/gemini-2.0-flash"
+    }
+   ],
+   "note": "Release notes say these are now shut down. Earlier forum posts cited 2026-03-31 before the date moved to 2026-06-01. status.json holds 2026-06-01 only as retirementNotBefore (kind 'not-before'); the release notes say these are now shut down, so it can be treated as the shutdown date.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: As gemini-2.0-flash: two provider-page renderings give 2026-06-01; not re-read here. The 2026-09-12 pricing-page capture no longer lists gemini-2.0 models. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-2.0-flash-lite",
+   "field": "lastSupported",
+   "value": "2026-06-01",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The release notes say The following Gemini 2.0 models are now shut down for gemini-2.0-flash, gemini-2.0-flash-001, gemini-2.0-flash-lite, and gemini-2.0-flash-lite-001. Each model page also reports a June 1, 2026 shutdown.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The deprecation announcement came on February 18, 2026, when the four models were scheduled to be shut down June 1, 2026.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "Each model page also reports a June 1, 2026 shutdown.",
+     "url": "https://ai.google.dev/gemini-api/docs/models/gemini-2.0-flash-lite"
+    }
+   ],
+   "note": "Release notes say these are now shut down. Earlier forum posts cited 2026-03-31 before the date moved to 2026-06-01. status.json holds 2026-06-01 only as retirementNotBefore (kind 'not-before'); the release notes say these are now shut down, so it can be treated as the shutdown date.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Release notes and the model page (two provider pages, search renderings) give 2026-06-01; not re-read here. The 2026-09-12 pricing-page capture no longer lists gemini-2.0 models. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-2.0-flash-lite-001",
+   "field": "lastSupported",
+   "value": "2026-06-01",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The release notes say The following Gemini 2.0 models are now shut down for gemini-2.0-flash, gemini-2.0-flash-001, gemini-2.0-flash-lite, and gemini-2.0-flash-lite-001. Each model page also reports a June 1, 2026 shutdown.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The deprecation announcement came on February 18, 2026, when the four models were scheduled to be shut down June 1, 2026.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "Each model page also reports a June 1, 2026 shutdown.",
+     "url": "https://ai.google.dev/gemini-api/docs/models/gemini-2.0-flash-lite"
+    }
+   ],
+   "note": "Release notes say these are now shut down. Earlier forum posts cited 2026-03-31 before the date moved to 2026-06-01. status.json holds 2026-06-01 only as retirementNotBefore (kind 'not-before'); the release notes say these are now shut down, so it can be treated as the shutdown date.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: As gemini-2.0-flash-lite; not re-read here. The 2026-09-12 pricing-page capture no longer lists gemini-2.0 models. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-2.5-flash-image",
+   "field": "lastSupported",
+   "value": "2026-10-02",
+   "status": "disputed",
+   "precision": "day (scheduled; switch-off not confirmed)",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "Google's deprecations page lists gemini-2.5-flash-image with a release date of October 2, 2025 and an earliest possible shutdown of March 15, 2027. The recommended replacement is gemini-3.1-flash-lite-image.",
+     "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "One pricing page warning says the model is deprecated and will be shut down on October 2, 2026, and recommends moving to Gemini 3.1 Flash Image or Gemini 3.1 Flash Lite Image.",
+     "url": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
+    {
+     "kind": "primary-verbatim (in-repo capture of the provider page, retrieved 2026-09-12)",
+     "quote": "Warning: Gemini 2.5 Flash Image ( gemini-2.5-flash-image ) is deprecated and will be shut down on October 2, 2026; migrate to Gemini 3.1 Flash Image or Gemini 3.1 Flash Lite Image to avoid service disruption.",
+     "url": "https://ai.google.dev/gemini-api/docs/pricing"
+    }
+   ],
+   "note": "Two provider pages disagree: the lifecycle (deprecations) page gives 'earliest possible' 2027-03-15, the pricing page warning gives 2026-10-02. October 2 is also the model's 2025 release date in the deprecations table. status.json marks this entry retired with 2026-10-02 (from the pricing page); the lifecycle page would make it still served until at least 2027-03-15. Needs a direct read of both pages.",
+   "verified": false,
+   "verifier_note": "CORRECTED value 2027-03-15 -> 2026-10-02, status stays disputed. The only provider text read verbatim is the repo's own capture of the Gemini pricing page (data/pricing/raw/2026-09-12/google-api-pricing.html, retrieved 2026-09-12T09:44:47Z, sha256 0e83b7fe...), which says the model 'is deprecated and will be shut down on October 2, 2026'; the producer's search rendering of the live pricing page says the same. The 'earliest possible March 15, 2027' figure comes from one search rendering of the deprecations page that could not be re-read here; it may reflect a later postponement, so the dispute is real and unresolved. No source on record confirms the switch-off happened on 2026-10-02. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent). Do not show either date as fact; status.json's 'retired' is not confirmed."
+  },
+  {
+   "subject": "google:gemini-2.5-flash-image-preview",
+   "field": "lastSupported",
+   "value": "2026-01-15",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "gemini-2.5-flash-image-preview (January 15, 2026): The release notes list the model as shut down on that date, after a December 4, 2025 deprecation announcement.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "gemini-2.5-flash-image-preview: The gemini-2.5-flash-image-preview model has been shut down. The shutdown was January 15, 2026.",
+     "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    }
+   ],
+   "note": "status.json holds this date only as retirementNotBefore (kind 'not-before'); the release notes record the shutdown.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Release notes and deprecations page (two provider-page renderings) give 2026-01-15; not re-read here. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-2.5-flash-lite-preview-09-2025",
+   "field": "lastSupported",
+   "value": "2026-03-31",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "gemini-2.5-flash-lite-preview-09-2025: This one has already been shut down. The changelog says it was shut down on March 31, 2026, and points users to gemini-3.1-flash-lite-preview as the replacement.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The release notes confirm the model was shut down, and the deprecation page lists gemini-3.1-flash-lite as its replacement.",
+     "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    }
+   ],
+   "note": "Replacement differs between pages (gemini-3.1-flash-lite-preview vs gemini-3.1-flash-lite).",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: DOWNGRADED from confirmed: only the release-notes rendering states March 31, 2026; the deprecations-page quote mentions the shutdown and replacement but no date. Not re-read here. Consistent but dateless: the 2026-09-12 pricing-page capture does not list this id. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-2.5-flash-preview-05-20",
+   "field": "lastSupported",
+   "value": "2025-11-18",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "On November 4, 2025, Google announced that gemini-2.5-flash-preview-05-20 would shut down on November 18, and that gemini-2.5-pro-preview-06-05 would shut down on December 2",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "For gemini-2.5-flash-preview-05-20, it lists November 18, 2025 and suggests gemini-3.6-flash.",
+     "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    }
+   ],
+   "note": "One earlier search run did not surface this row; the later run surfaced both the release note and the table row.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Release notes and deprecations page (two provider-page renderings) give November 18 (2025); not re-read here. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-2.5-pro-preview-03-25",
+   "field": "lastSupported",
+   "value": "2025-12-02",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "gemini-2.5-pro-preview-03-25: The deprecations page lists a December 2, 2025 shutdown date with gemini-3.1-pro-preview as the recommended replacement.",
+     "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "the preview models gemini-2.5-pro-preview-05-06 and gemini-2.5-pro-preview-03-25 are now redirecting to the latest stable version gemini-2.5-pro",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    }
+   ],
+   "note": "The model id was redirected to gemini-2.5-pro before the endpoint shutdown; the underlying 03-25 checkpoint therefore stopped being served earlier than the 2025-12-02 id shutdown (redirect date not established).",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: DOWNGRADED from confirmed: only the deprecations-page rendering states December 2, 2025; the release-note quote is about the earlier redirect to gemini-2.5-pro and has no shutdown date. Not re-read here. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-2.5-pro-preview-06-05",
+   "field": "lastSupported",
+   "value": "2025-12-02",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "It gives December 2, 2025 as the shutdown date for gemini-2.5-pro-preview-06-05 and names gemini-3.1-pro-preview as its replacement.",
+     "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "On November 4, 2025, Google announced that gemini-2.5-flash-preview-05-20 would shut down on November 18, and that gemini-2.5-pro-preview-06-05 would shut down on December 2",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    }
+   ],
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Deprecations page and release notes (two provider-page renderings) give December 2 (2025); not re-read here. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-3-pro-image-preview",
+   "field": "lastSupported",
+   "value": "2026-06-25",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "(The gemini-3.1-flash-image-preview and gemini-3-pro-image-preview models are deprecated and will be shut down on June 25, 2026.)",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "gemini-3-pro-image-preview: Deprecated May 28, 2026, with shutdown set for June 25, 2026 ... The replacement listed is gemini-3-pro-image.",
+     "url": "https://ai.google.dev/gemini-api/docs/deprecations"
+    }
+   ],
+   "note": "No post-2026-06-25 release note confirming the switch-off was found; the scheduled date is the provider's stated date.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Release notes and deprecations page (two provider-page renderings) give June 25, 2026 as the scheduled shutdown; not re-read here. No post-date note confirming the switch-off is on record; the 2026-09-12 pricing-page capture lists gemini-3-pro-image but not this preview id (consistent, dateless). The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-3-pro-preview",
+   "field": "lastSupported",
+   "value": "2026-03-09",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "gemini-3-pro-preview (March 9, 2026): The API docs say this model was shut down that day. Requests to the old ID now go to gemini-3.1-pro-preview",
+     "url": "https://ai.google.dev/gemini-api/docs/models/gemini-3-pro-preview"
+    },
+    {
+     "kind": "provider-forum-title",
+     "quote": "Migrate from Gemini 3 Pro Preview to Gemini 3.1 Pro Preview before March 9, 2026 - Gemini API - Google AI Developers Forum",
+     "url": "https://discuss.ai.google.dev/t/migrate-from-gemini-3-pro-preview-to-gemini-3-1-pro-preview-before-march-9-2026/127062"
+    }
+   ],
+   "note": "The alias now points to gemini-3.1-pro-preview.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Model-page rendering plus the Google AI forum title give March 9, 2026; not re-read here. The 2026-09-12 pricing-page capture does not list this id (consistent, dateless). The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "google:gemini-3.1-flash-lite-preview",
+   "field": "lastSupported",
+   "value": "2026-05-25",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "Gemini 3.1 Flash-Lite Preview is deprecated and has been shut down on May 25, 2026. Migrate to gemini-3.1-flash-lite.",
+     "url": "https://ai.google.dev/gemini-api/docs/changelog"
+    }
+   ],
+   "note": "Earlier repo research reported the same date as consistent across snapshots of the deprecations page.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: DOWNGRADED from confirmed: one release-notes rendering is the only source on record (the 'consistent across snapshots' remark refers to earlier repo research, not a cited source). Not re-read here. The 2026-09-12 pricing-page capture lists gemini-3.1-flash-lite but not this preview id (consistent, dateless). The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:babbage-002",
+   "field": "lastSupported",
+   "value": "2026-09-28",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "babbage-002 and davinci-002: These match your 2026-09-28 date. ... the Completions guide confirms gpt-3.5-turbo-instruct, babbage-002, and davinci-002 were shut down on September 28, 2026.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "What happened to babbage-002? Model retired on 28 SEP 2026",
+     "url": "https://cookiesforai.app/ai-changelog/tools/babbage-002"
+    }
+   ],
+   "note": "Notice entry '2025-09-26: Legacy GPT model snapshots' (status.json has deprecatedAt null; the page gives 2025-09-26).",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Two sources on record name babbage-002 with 2026-09-28 (a search rendering of the OpenAI deprecations page and the cookiesforai title), so the label meets the two-source rule on its face, but neither was re-read here. OpenAI's OpenAPI spec (commit 1e201c9, 2026-10-28) still lists babbage-002 in the completions and fine-tuning model enums with no deprecation message, so it neither confirms nor contradicts the date. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:chatgpt-4o-latest",
+   "field": "lastSupported",
+   "value": "2026-02-17",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "OpenAI's deprecations page says developers were notified on November 18, 2025, and the model was removed from the API on February 17, 2026. The recommended replacement is gpt-5.1-chat-latest.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "provider-forum-title",
+     "quote": "Feedback on Deprecation of ChatGPT-4o Feb 17, 2026 API Endpoint - ChatGPT - OpenAI Developer Community",
+     "url": "https://community.openai.com/t/feedback-on-deprecation-of-chatgpt-4o-feb-17-2026-api-endpoint/1372477"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "chatgpt-4o-latest: message: \"Announced shutdown date: 2026-02-17. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58070"
+    }
+   ],
+   "note": "The API reference page for the model also shows 2026-02-17.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for chatgpt-4o-latest in ModelIdsShared (line 58070), read verbatim, gives 2026-02-17. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:chatgpt-image-latest",
+   "field": "lastSupported",
+   "value": "2026-12-01",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "(On June 2, 2026, we notified developers using older GPT Image models of their deprecation and removal from the API on December 1, 2026.) ... The same table covers gpt-image-1-mini, gpt-image-1.5 | gpt-image-1.5-2025-12-16, and chatgpt-image-latest, each with a Dec 1, 2026 shutdown date.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-06-02; replacements gpt-image-2.5-sunburst or gpt-image-2.5-flare.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: DOWNGRADED from confirmed: the only source is one search rendering of the OpenAI deprecations page (not a verbatim quote). OpenAI's own OpenAPI spec (commit 1e201c9, 2026-10-28) lists chatgpt-image-latest among 'Supported models' for image generation and gives it no deprecation message, while the same enums do mark gpt-image-1 (shut down 2026-10-23) and dall-e-2/3 (retired 2026-05-12), and the spec gives 'Announced shutdown date' messages for other deprecated-but-served models. The spec's silence is not a contradiction, but it means the 2026-12-01 date rests on one unchecked rendering. status.json gives the replacement as gpt-image-2; the producer's rendering names gpt-image-2.5-sunburst or gpt-image-2.5-flare. If the date holds, it is scheduled and the model is still served on 2026-10-28. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:codex-mini-latest",
+   "field": "lastSupported",
+   "value": "2026-02-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "codex-mini-latest: Notices went out on November 17, 2025, with removal from the API on February 12, 2026. ... The recommended replacement is gpt-5-codex-mini",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The API reference pages for both models also show the same shutdown dates (2026-02-17 and 2026-02-12).",
+     "url": "https://developers.openai.com/api/reference/resources/responses/methods/compact"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "codex-mini-latest: message: \"Announced shutdown date: 2026-02-12. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58066"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for codex-mini-latest in ModelIdsShared (line 58066), read verbatim, gives 2026-02-12. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:computer-use-preview",
+   "field": "lastSupported",
+   "value": "2026-07-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The page lists computer-use-preview-2025-03-11 | computer-use-preview, gpt-5-chat-latest, gpt-5-codex, gpt-audio-mini-2025-10-06, and o3-deep-research-2025-06-26 | o3-deep-research under July 23, 2026 shutdown dates.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "Migrating Off OpenAI Codex, Deep Research, and Computer Use Before the July 23 Shutdown — TheRouter.ai",
+     "url": "https://therouter.ai/blog/openai-codex-deep-research-july-23-model-retirement-migration-guide/"
+    },
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "July 23, 2026: The post lists a batch of models, including computer-use-preview, several gpt-4o search-preview variants, gpt-5-chat-latest, and the gpt-5.1 and gpt-5.2 Codex models",
+     "url": "https://community.openai.com/t/deprecation-notice-upcoming-model-shutdowns-in-2026/1379553"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "computer-use-preview: message: \"Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57709"
+    }
+   ],
+   "note": "Announced in the 2026-04-22 notice; shutdown group 2026-07-23.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for computer-use-preview in ModelIdsResponses (line 57709), read verbatim, gives 2026-07-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:dall-e-2",
+   "field": "lastSupported",
+   "value": "2026-05-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "OpenAI's deprecations page lists a 2025-11-14 notice to developers, with both dall-e-2 and dall-e-3 shutting down on 2026-05-12. OpenAI's changelog also records that both snapshots were deprecated and removed from the API on May 12, 2026.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "provider-forum-title",
+     "quote": "Deprecation Reminder: DALL·E will be shut down on May 12, 2026 - Deprecations - OpenAI Developer Community",
+     "url": "https://community.openai.com/t/deprecation-reminder-dall-e-will-be-shut-down-on-may-12-2026/1378754"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "dall-e-2: message: \"This model was retired on May 12, 2026. Use a GPT image model instead.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L47569"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for dall-e-2 in CreateImageEditRequest (line 47569), read verbatim, gives 2026-05-12. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. The spec states this in the past tense ('was retired'), so the switch-off itself is confirmed."
+  },
+  {
+   "subject": "openai:dall-e-3",
+   "field": "lastSupported",
+   "value": "2026-05-12",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "OpenAI's deprecations page lists a 2025-11-14 notice to developers, with both dall-e-2 and dall-e-3 shutting down on 2026-05-12. OpenAI's changelog also records that both snapshots were deprecated and removed from the API on May 12, 2026.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "provider-forum-title",
+     "quote": "Deprecation Reminder: DALL·E will be shut down on May 12, 2026 - Deprecations - OpenAI Developer Community",
+     "url": "https://community.openai.com/t/deprecation-reminder-dall-e-will-be-shut-down-on-may-12-2026/1378754"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "dall-e-3: message: \"This model was retired on May 12, 2026. Use a GPT image model instead.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L47764"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for dall-e-3 in CreateImageRequest (line 47764), read verbatim, gives 2026-05-12. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. The spec states this in the past tense ('was retired'), so the switch-off itself is confirmed."
+  },
+  {
+   "subject": "openai:davinci-002",
+   "field": "lastSupported",
+   "value": "2026-09-28",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "babbage-002 and davinci-002: These match your 2026-09-28 date. ... the Completions guide confirms gpt-3.5-turbo-instruct, babbage-002, and davinci-002 were shut down on September 28, 2026.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI Shuts Down Sora 2 and GPT-3.5 Models: Sep 24 and 28",
+     "url": "https://heydev.us/blog/openai-model-shutdowns-september-2026-audit-your-app"
+    }
+   ],
+   "note": "Notice entry '2025-09-26: Legacy GPT model snapshots' (status.json has deprecatedAt null; the page gives 2025-09-26).",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: DOWNGRADED from confirmed. Only one source on record names davinci-002 with 2026-09-28: a search rendering (paraphrase, not a verbatim quote) of the OpenAI deprecations page. The heydev title says 'GPT-3.5 Models: Sep 24 and 28' and does not name davinci-002, which is a GPT-3 base model, so it does not count for this subject. OpenAI's OpenAPI spec (commit 1e201c9) has no deprecation message for davinci-002. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:gpt-3.5-turbo-0125",
+   "field": "lastSupported",
+   "value": "2026-10-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The April 22, 2026 batch of legacy model deprecations has already taken effect. Per OpenAI's deprecations page, access to these models was shut down on October 23, 2026.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The OpenAI deprecations page lists all five models you named as shut down on October 23, 2026 ... gpt-3.5-turbo-0125: gpt-5.6-terra; gpt-4o-2024-05-13: gpt-5.6-sol; o1-2024-12-17 (and the alias o1): gpt-5.6-sol; o1-pro: gpt-5.6-sol, with the reasoning mode set to pro, per the same table; o3-mini-2025-01-31 (and the alias o3-mini): gpt-5.6-sol",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI API shutdown dates: o4-mini, o3-mini, o1 and GPT-4 Turbo stop working on October 23",
+     "url": "https://madrobot.blog/2026/10/04/openai-api-model-deprecations-shutdown-dates-october-23/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-3.5-turbo-0125: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58010"
+    }
+   ],
+   "note": "Notice dated 2026-04-22 ('Legacy GPT model snapshots'). Third-party coverage agrees on 2026-10-23.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-3.5-turbo-0125 in ModelIdsShared (line 58010), read verbatim, gives 2026-10-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. The spec words this as an 'Announced shutdown date', which confirms the date but not by itself that the switch-off happened; status.json still lists the entry as deprecated although the date has passed."
+  },
+  {
+   "subject": "openai:gpt-3.5-turbo-0301",
+   "field": "lastSupported",
+   "value": "2024-09-13",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "OpenAI's deprecations page lists it in the June 13, 2023 chat-model update section, with 2024-09-13 as the shutdown date, $15 / $20 per million input/output tokens, and gpt-3.5-turbo as the recommended replacement.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The API reference for the compact conversation endpoint gives the same date, marking the model as deprecated with an announced shutdown date of 2024-09-13.",
+     "url": "https://developers.openai.com/api/reference/resources/responses/methods/compact"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-3.5-turbo-0301: message: \"Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58014"
+    }
+   ],
+   "note": "One other search run rendered the compact reference as 'announced shutdown date of 2026-07-23' for this snapshot; the targeted run and the lifecycle page both say 2024-09-13. A community-maintained list gives a separate fine-tune shutoff of 2026-10-23 (not on the provider page).",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-3.5-turbo-0301 in ModelIdsShared (line 58014), read verbatim, gives 2024-09-13. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:gpt-3.5-turbo-0613",
+   "field": "lastSupported",
+   "value": "2024-09-13",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The 2023-11-06 chat model updates entry lists 2024-09-13 as the shutdown date for both gpt-3.5-turbo-0613 and gpt-3.5-turbo-16k-0613, and recommends gpt-3.5-turbo as the replacement.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The API reference for the compact endpoint also shows \"gpt-3.5-turbo-16k-0613\" and \"gpt-3.5-turbo-0613\" as deprecated, with an announced shutdown date of 2024-09-13.",
+     "url": "https://developers.openai.com/api/reference/resources/responses/methods/compact"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-3.5-turbo-0613: message: \"Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58018"
+    }
+   ],
+   "note": "From June 17, 2024 only existing users could keep using these snapshots (per forum posts), before the 2024-09-13 shutdown.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-3.5-turbo-0613 in ModelIdsShared (line 58018), read verbatim, gives 2024-09-13. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:gpt-3.5-turbo-1106",
+   "field": "lastSupported",
+   "value": "2026-09-28",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The official OpenAI deprecations page lists gpt-3.5-turbo-1106 with a shutdown date of 2026-09-28, and it names gpt-5.6-terra as the recommended replacement. (2025-09-26: Legacy GPT model snapshots. Access to these models was shut down on September 28, 2026.)",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "gpt-3.5-turbo-1106 Shut down",
+     "url": "https://developers.openai.com/api/docs/models/gpt-3.5-turbo"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-3.5-turbo-1106: message: \"Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58006"
+    }
+   ],
+   "note": "Notice entry '2025-09-26: Legacy GPT model snapshots' (status.json has deprecatedAt null; the page gives 2025-09-26). status.json cites a third-party page (layer3labs) for this entry; the provider page now supports the same date. A community-maintained list adds a separate fine-tune shutoff of 2026-10-23 (not on the provider page).",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-3.5-turbo-1106 in ModelIdsShared (line 58006), read verbatim, gives 2026-09-28. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:gpt-3.5-turbo-16k-0613",
+   "field": "lastSupported",
+   "value": "2024-09-13",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The 2023-11-06 chat model updates entry lists 2024-09-13 as the shutdown date for both gpt-3.5-turbo-0613 and gpt-3.5-turbo-16k-0613, and recommends gpt-3.5-turbo as the replacement.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The API reference for the compact endpoint also shows \"gpt-3.5-turbo-16k-0613\" and \"gpt-3.5-turbo-0613\" as deprecated, with an announced shutdown date of 2024-09-13.",
+     "url": "https://developers.openai.com/api/reference/resources/responses/methods/compact"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-3.5-turbo-16k-0613: message: \"Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58026"
+    }
+   ],
+   "note": "From June 17, 2024 only existing users could keep using these snapshots (per forum posts), before the 2024-09-13 shutdown.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-3.5-turbo-16k-0613 in ModelIdsShared (line 58026), read verbatim, gives 2024-09-13. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:gpt-3.5-turbo-instruct",
+   "field": "lastSupported",
+   "value": "2026-09-28",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The Completions guide gives the same September 28, 2026 shutdown date as above.",
+     "url": "https://developers.openai.com/api/docs/guides/completions"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "babbage-002 and davinci-002: These match your 2026-09-28 date. ... the Completions guide confirms gpt-3.5-turbo-instruct, babbage-002, and davinci-002 were shut down on September 28, 2026.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI Shuts Down Sora 2 and GPT-3.5 Models: Sep 24 and 28",
+     "url": "https://heydev.us/blog/openai-model-shutdowns-september-2026-audit-your-app"
+    }
+   ],
+   "note": "Notice entry '2025-09-26: Legacy GPT model snapshots' (status.json has deprecatedAt null; the page gives 2025-09-26).",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Two provider pages (the Completions guide and the deprecations page) plus a third-party title on record give 2026-09-28, so the label meets the rule on its face; none was re-read here. OpenAI's OpenAPI spec (commit 1e201c9) still lists gpt-3.5-turbo-instruct in the completions enum with no deprecation message. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:gpt-4-0314",
+   "field": "lastSupported",
+   "value": "2026-03-26",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "OpenAI's official deprecations page lists gpt-4-0314 under a 2025-09-26 deprecation of legacy GPT model snapshots, with a shutdown date of 2026-03-26. The recommended replacements are gpt-5 or gpt-4.1 (2026‑03‑26 | gpt-4-0314 | gpt-5 or gpt-4.1*).",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "gpt-4-0314 has a shutdown date of 2026-03-26, and the same page's 2023 entry for it gives \"at earliest 2024-06-13\" with gpt-4o as the replacement. Access to these models was shut down on March 26, 2026.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "A developer community post's shutoff table also lists gpt-4-0314 with a \"shutoff\": \"2026-03-26\" date.",
+     "url": "https://community.openai.com/t/deprecation-notice-upcoming-model-shutdowns-in-2026/1379553"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4-0314: message: \"Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57994"
+    }
+   ],
+   "note": "status.json currently has retirementDate null and retirementNotBefore 2024-06-13 (the 2023 'at earliest 2024-06-13' row); the later 2025-09-26 notice set the shutdown to 2026-03-26, and deprecatedAt in status.json (2023-06-13) is the first notice, not the one that set this date.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4-0314 in ModelIdsShared (line 57994), read verbatim, gives 2026-03-26. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:gpt-4-0613",
+   "field": "lastSupported",
+   "value": "2026-10-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The April 22, 2026 batch of legacy model deprecations has already taken effect. Per OpenAI's deprecations page, access to these models was shut down on October 23, 2026. gpt-4-0613 and gpt-4-1106-preview: the page points developers to gpt-5.6-sol as the substitute for both",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The same table, which covers a batch of legacy snapshots first announced April 22, 2026, also maps gpt-4-turbo and gpt-4-0613 to gpt-5.6-sol.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI Switches Off GPT-4 Turbo, o1 and Nine Other API Models on October 23 - Scoy Agentic",
+     "url": "https://scoy.ai/guides/openai-older-models-api-shutdown-list/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4-0613: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57998"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57990"
+    }
+   ],
+   "note": "Notice dated 2026-04-22 ('Legacy GPT model snapshots'). Third-party coverage agrees on 2026-10-23.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4-0613 in ModelIdsShared (line 57998); gpt-4 in ModelIdsShared (line 57990), read verbatim, gives 2026-10-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. The spec words this as an 'Announced shutdown date', which confirms the date but not by itself that the switch-off happened; status.json still lists the entry as deprecated although the date has passed."
+  },
+  {
+   "subject": "openai:gpt-4-1106-preview",
+   "field": "lastSupported",
+   "value": "2026-10-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The April 22, 2026 batch of legacy model deprecations has already taken effect. Per OpenAI's deprecations page, access to these models was shut down on October 23, 2026. gpt-4-0613 and gpt-4-1106-preview: the page points developers to gpt-5.6-sol as the substitute for both",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "gpt-4-1106-preview: This is not in the March batch. It appears in a separate April 22, 2026 announcement with an October 23, 2026 shutdown, with gpt-5.6-sol as the replacement.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI API shutdown dates: o4-mini, o3-mini, o1 and GPT-4 Turbo stop working on October 23",
+     "url": "https://madrobot.blog/2026/10/04/openai-api-model-deprecations-shutdown-dates-october-23/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4-1106-preview: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57986"
+    }
+   ],
+   "note": "Notice dated 2026-04-22 ('Legacy GPT model snapshots'). Third-party coverage agrees on 2026-10-23. Not part of the 2026-03-26 group (gpt-4-0314, gpt-4-0125-preview).",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4-1106-preview in ModelIdsShared (line 57986), read verbatim, gives 2026-10-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. The spec words this as an 'Announced shutdown date', which confirms the date but not by itself that the switch-off happened; status.json still lists the entry as deprecated although the date has passed."
+  },
+  {
+   "subject": "openai:gpt-4-1106-vision-preview",
+   "field": "lastSupported",
+   "value": "2024-12-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "gpt-4-vision-preview and gpt-4-1106-vision-preview: Shutdown on 2024-12-06, with gpt-4o as the recommended replacement.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The Responses compact-conversation reference lists the same shutdown dates for these models, which matches the deprecations page.",
+     "url": "https://developers.openai.com/api/reference/resources/responses/methods/compact"
+    }
+   ],
+   "note": "Notice 2024-06-06.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Two search renderings of different OpenAI pages on record give 2024-12-06; neither was re-read here. Partial corroboration read verbatim: OpenAI's OpenAPI spec (commit 1e201c9) gives 'Announced shutdown date: 2024-12-06' for the alias gpt-4-vision-preview (ModelIdsShared, line 58030), but has no entry for the dated id gpt-4-1106-vision-preview itself, so the exact subject is not verified. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:gpt-4-32k-0314",
+   "field": "lastSupported",
+   "value": "2025-06-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "gpt-4-32k, gpt-4-32k-0613, gpt-4-32k-0314: Shutdown on 2025-06-06, with gpt-4o as the suggested replacement. The 0314 snapshot also appears in a separate 2023 \"updated chat models\" entry with the same date.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4-32k-0314: message: \"Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58038"
+    }
+   ],
+   "note": "The compact-conversation API reference reportedly lists the same date.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4-32k-0314 in ModelIdsShared (line 58038), read verbatim, gives 2025-06-06. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:gpt-4-32k-0613",
+   "field": "lastSupported",
+   "value": "2025-06-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "gpt-4-32k, gpt-4-32k-0613, gpt-4-32k-0314: Shutdown on 2025-06-06, with gpt-4o as the suggested replacement.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4-32k-0613: message: \"Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58042"
+    }
+   ],
+   "note": "Notice 2024-06-06 ('GPT-4-32K and Vision Preview models'). status.json cites a community thread for this entry; the provider page supports the same date.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4-32k-0613 in ModelIdsShared (line 58042), read verbatim, gives 2025-06-06. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:gpt-4.1",
+   "field": "lastSupported",
+   "value": "2027-01-14",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "2026-10-14: GPT-4 series model deprecations. Shutdown date: January 14, 2027. ... GPT-4o (gpt-4o-2024-08-06, gpt-4o-2024-11-20); GPT-4o mini (gpt-4o-mini-2024-07-18); GPT-4.1 (gpt-4.1-2025-04-14); GPT-4.1 mini (gpt-4.1-mini-2025-04-14)",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "GPT-4o and GPT-4.1 Leave OpenAI's API on January 14, 2027",
+     "url": "https://www.digitalapplied.com/blog/gpt-4o-gpt-4-1-api-shutdown-january-2027"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI will remove GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini from the API on January 14, 2027, recommending gpt-6-luna — AICoder",
+     "url": "https://aicoder.com/news/news-20261014-openai-gpt-4o-gpt-4-1-api-shutdown-jan-2027-gpt-6-luna"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4.1: message: \"Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L41064"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-10-14; replacement gpt-6-luna. One search run rendered the compact-conversation API reference with 'Announced shutdown date: 2027-01-20' for the gpt-4o family; a second run rendered it as 2027-01-14. The lifecycle page says January 14, 2027. The page row names the snapshot gpt-4.1-2025-04-14; this entry id is the alias. The fine-tuning guide gives the same date for gpt-4.1-2025-04-14 and its fine-tunes.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4.1 in AssistantSupportedModels (line 41064), read verbatim, gives 2027-01-14. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:gpt-4.1-mini",
+   "field": "lastSupported",
+   "value": "2027-01-14",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "2026-10-14: GPT-4 series model deprecations. Shutdown date: January 14, 2027. ... GPT-4o (gpt-4o-2024-08-06, gpt-4o-2024-11-20); GPT-4o mini (gpt-4o-mini-2024-07-18); GPT-4.1 (gpt-4.1-2025-04-14); GPT-4.1 mini (gpt-4.1-mini-2025-04-14)",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "GPT-4o and GPT-4.1 Leave OpenAI's API on January 14, 2027",
+     "url": "https://www.digitalapplied.com/blog/gpt-4o-gpt-4-1-api-shutdown-january-2027"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI will remove GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini from the API on January 14, 2027, recommending gpt-6-luna — AICoder",
+     "url": "https://aicoder.com/news/news-20261014-openai-gpt-4o-gpt-4-1-api-shutdown-jan-2027-gpt-6-luna"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4.1-mini: message: \"Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L41068"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-10-14; replacement gpt-6-luna. One search run rendered the compact-conversation API reference with 'Announced shutdown date: 2027-01-20' for the gpt-4o family; a second run rendered it as 2027-01-14. The lifecycle page says January 14, 2027. The page row names the snapshot gpt-4.1-mini-2025-04-14; this entry id is the alias.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4.1-mini in AssistantSupportedModels (line 41068), read verbatim, gives 2027-01-14. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:gpt-4.5-preview",
+   "field": "lastSupported",
+   "value": "2025-07-14",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "gpt-4.5-preview (shutdown 2025-07-14): OpenAI's page gives gpt-4.1 as the replacement. The table lists gpt-4.5-preview with gpt-4.1 as its recommended replacement.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    }
+   ],
+   "note": "Notice in April 2025 (status.json: 2025-04-14).",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: DOWNGRADED from confirmed: the only source is one search rendering (paraphrase) of the OpenAI deprecations page. OpenAI's OpenAPI spec (commit 1e201c9) still lists gpt-4.5-preview and gpt-4.5-preview-2025-02-27 in model enums with no deprecation message, so it gives no date. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:gpt-4o-2024-05-13",
+   "field": "lastSupported",
+   "value": "2026-10-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The April 22, 2026 batch of legacy model deprecations has already taken effect. Per OpenAI's deprecations page, access to these models was shut down on October 23, 2026.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The OpenAI deprecations page lists all five models you named as shut down on October 23, 2026 ... gpt-3.5-turbo-0125: gpt-5.6-terra; gpt-4o-2024-05-13: gpt-5.6-sol; o1-2024-12-17 (and the alias o1): gpt-5.6-sol; o1-pro: gpt-5.6-sol, with the reasoning mode set to pro, per the same table; o3-mini-2025-01-31 (and the alias o3-mini): gpt-5.6-sol",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI API shutdown dates: o4-mini, o3-mini, o1 and GPT-4 Turbo stop working on October 23",
+     "url": "https://madrobot.blog/2026/10/04/openai-api-model-deprecations-shutdown-dates-october-23/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4o-2024-05-13: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57954"
+    }
+   ],
+   "note": "Notice dated 2026-04-22 ('Legacy GPT model snapshots'). Third-party coverage agrees on 2026-10-23. One search run rendered the compact-conversation API reference as listing gpt-4o snapshots with 'Announced shutdown date: 2027-01-20'; a second run rendered the same reference as 2027-01-14. The lifecycle page itself puts gpt-4o-2024-05-13 in the 2026-10-23 group.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4o-2024-05-13 in ModelIdsShared (line 57954), read verbatim, gives 2026-10-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. The spec words this as an 'Announced shutdown date', which confirms the date but not by itself that the switch-off happened; status.json still lists the entry as deprecated although the date has passed."
+  },
+  {
+   "subject": "openai:gpt-4o-2024-08-06",
+   "field": "lastSupported",
+   "value": "2027-01-14",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "2026-10-14: GPT-4 series model deprecations. Shutdown date: January 14, 2027. ... GPT-4o (gpt-4o-2024-08-06, gpt-4o-2024-11-20); GPT-4o mini (gpt-4o-mini-2024-07-18); GPT-4.1 (gpt-4.1-2025-04-14); GPT-4.1 mini (gpt-4.1-mini-2025-04-14)",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "GPT-4o and GPT-4.1 Leave OpenAI's API on January 14, 2027",
+     "url": "https://www.digitalapplied.com/blog/gpt-4o-gpt-4-1-api-shutdown-january-2027"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI will remove GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini from the API on January 14, 2027, recommending gpt-6-luna — AICoder",
+     "url": "https://aicoder.com/news/news-20261014-openai-gpt-4o-gpt-4-1-api-shutdown-jan-2027-gpt-6-luna"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4o-2024-08-06: message: \"Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57870"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-10-14; replacement gpt-6-luna. One search run rendered the compact-conversation API reference with 'Announced shutdown date: 2027-01-20' for the gpt-4o family; a second run rendered it as 2027-01-14. The lifecycle page says January 14, 2027.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4o-2024-08-06 in ModelIdsShared (line 57870), read verbatim, gives 2027-01-14. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:gpt-4o-2024-11-20",
+   "field": "lastSupported",
+   "value": "2027-01-14",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "2026-10-14: GPT-4 series model deprecations. Shutdown date: January 14, 2027. ... GPT-4o (gpt-4o-2024-08-06, gpt-4o-2024-11-20); GPT-4o mini (gpt-4o-mini-2024-07-18); GPT-4.1 (gpt-4.1-2025-04-14); GPT-4.1 mini (gpt-4.1-mini-2025-04-14)",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "GPT-4o and GPT-4.1 Leave OpenAI's API on January 14, 2027",
+     "url": "https://www.digitalapplied.com/blog/gpt-4o-gpt-4-1-api-shutdown-january-2027"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI will remove GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini from the API on January 14, 2027, recommending gpt-6-luna — AICoder",
+     "url": "https://aicoder.com/news/news-20261014-openai-gpt-4o-gpt-4-1-api-shutdown-jan-2027-gpt-6-luna"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4o-2024-11-20: message: \"Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57874"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-10-14; replacement gpt-6-luna. One search run rendered the compact-conversation API reference with 'Announced shutdown date: 2027-01-20' for the gpt-4o family; a second run rendered it as 2027-01-14. The lifecycle page says January 14, 2027.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4o-2024-11-20 in ModelIdsShared (line 57874), read verbatim, gives 2027-01-14. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:gpt-4o-audio-preview-2024-10-01",
+   "field": "lastSupported",
+   "value": "2025-10-10",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "gpt-4o-audio-preview-2024-10-01 (shutdown 2025-10-10): The recommended replacement is gpt-audio-1.5. OpenAI notified developers using this snapshot of its deprecation on June 10, 2025, with removal three months later.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The reference lists this snapshot as deprecated, with an announced shutdown date of 2025-10-10.",
+     "url": "https://developers.openai.com/api/reference/resources/responses/methods/compact"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4o-audio-preview-2024-10-01: message: \"Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58054"
+    }
+   ],
+   "note": "Notice date 2025-06-10 per the search rendering (status.json has deprecatedAt null).",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4o-audio-preview-2024-10-01 in ModelIdsShared (line 58054), read verbatim, gives 2025-10-10. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:gpt-4o-mini",
+   "field": "lastSupported",
+   "value": "2027-01-14",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "2026-10-14: GPT-4 series model deprecations. Shutdown date: January 14, 2027. ... GPT-4o (gpt-4o-2024-08-06, gpt-4o-2024-11-20); GPT-4o mini (gpt-4o-mini-2024-07-18); GPT-4.1 (gpt-4.1-2025-04-14); GPT-4.1 mini (gpt-4.1-mini-2025-04-14)",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "GPT-4o and GPT-4.1 Leave OpenAI's API on January 14, 2027",
+     "url": "https://www.digitalapplied.com/blog/gpt-4o-gpt-4-1-api-shutdown-january-2027"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI will remove GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini from the API on January 14, 2027, recommending gpt-6-luna — AICoder",
+     "url": "https://aicoder.com/news/news-20261014-openai-gpt-4o-gpt-4-1-api-shutdown-jan-2027-gpt-6-luna"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4o-mini: message: \"Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L41076"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-10-14; replacement gpt-6-luna. One search run rendered the compact-conversation API reference with 'Announced shutdown date: 2027-01-20' for the gpt-4o family; a second run rendered it as 2027-01-14. The lifecycle page says January 14, 2027. The page row names the snapshot gpt-4o-mini-2024-07-18; this entry id is the alias.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4o-mini in AssistantSupportedModels (line 41076), read verbatim, gives 2027-01-14. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:gpt-4o-mini-tts",
+   "field": "lastSupported",
+   "value": "2027-01-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The following text-to-speech models are deprecated and will be removed from the API on January 6, 2027, with at least three months' notice. Migrate to gpt-realtime-2.1-mini before the shutdown date.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "OpenAI's deprecations page lists tts-1, tts-1-hd, and the gpt-4o-mini-tts snapshots under a 2026-10-01 entry, with removal on January 6, 2027",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4o-mini-tts: message: \"Announced shutdown date: 2027-01-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L48916"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "The `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, and `gpt-4o-mini-tts-2025-12-15` models are deprecated and scheduled to shut down on January 6, 2027.",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L625"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice entry dated 2026-10-01 (status.json has deprecatedAt null). A user comment in the OpenAI community 2026 shutdown thread says gpt-4o-mini-tts-2025-03-20 was 'supposedly deprecated on July 23rd' but still worked; a specific dated snapshot may have had an earlier date. Not resolved.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4o-mini-tts in CreateSpeechRequest (line 48916), read verbatim, gives 2027-01-06. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:gpt-4o-transcribe",
+   "field": "lastSupported",
+   "value": "2027-02-26",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "OpenAI's deprecation notice confirms the August 26, 2026 announcement. It covers whisper-1, gpt-4o-transcribe, gpt-4o-mini-transcribe, and gpt-4o-transcribe-diarize, with removal from the API on February 26, 2027",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The changelog lists the same four models and the same shutdown date, and recommends migrating to gpt-live-transcribe or gpt-transcribe",
+     "url": "https://developers.openai.com/api/docs/changelog"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-4o-transcribe: message: \"Announced shutdown date: 2027-02-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L41264"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-4o-transcribe in AudioTranscription (line 41264), read verbatim, gives 2027-02-26. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:gpt-5-2025-08-07",
+   "field": "lastSupported",
+   "value": "2026-12-11",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The OpenAI deprecations page confirms the June 11, 2026 notice and the December 11, 2026 shutdown for all six models you listed. gpt-5 (gpt-5-2025-08-07): replacement is gpt-5.6-sol.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The Compact conversation API reference also gives 2026-12-11 as the announced shutdown date for gpt-5",
+     "url": "https://developers.openai.com/api/reference/resources/responses/methods/compact"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "GPT-5 and o3 API shutdown, Dec 11 2026: how to migrate to GPT-5.6 Sol, Terra, Luna",
+     "url": "https://aivax.net/blog/migrate-gpt-5-and-o3-to-gpt-5-6-before-december-11/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-5-2025-08-07: message: \"Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L41052"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-06-11.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-5-2025-08-07 in AssistantSupportedModels (line 41052), read verbatim, gives 2026-12-11. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:gpt-5-chat-latest",
+   "field": "lastSupported",
+   "value": "2026-07-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The page lists computer-use-preview-2025-03-11 | computer-use-preview, gpt-5-chat-latest, gpt-5-codex, gpt-audio-mini-2025-10-06, and o3-deep-research-2025-06-26 | o3-deep-research under July 23, 2026 shutdown dates.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "provider-forum-via-search",
+     "quote": "July 23, 2026: The post lists a batch of models, including computer-use-preview, several gpt-4o search-preview variants, gpt-5-chat-latest, and the gpt-5.1 and gpt-5.2 Codex models",
+     "url": "https://community.openai.com/t/deprecation-notice-upcoming-model-shutdowns-in-2026/1379553"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-5-chat-latest: message: \"Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57914"
+    }
+   ],
+   "note": "Announced in the 2026-04-22 notice; shutdown group 2026-07-23. A third-party search could not confirm gpt-5-chat-latest in the July 23 batch; the provider page rendering and the OpenAI community notice both list it.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-5-chat-latest in ModelIdsShared (line 57914), read verbatim, gives 2026-07-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:gpt-5-codex",
+   "field": "lastSupported",
+   "value": "2026-07-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The page lists computer-use-preview-2025-03-11 | computer-use-preview, gpt-5-chat-latest, gpt-5-codex, gpt-audio-mini-2025-10-06, and o3-deep-research-2025-06-26 | o3-deep-research under July 23, 2026 shutdown dates.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "Migrating Off OpenAI Codex, Deep Research, and Computer Use Before the July 23 Shutdown — TheRouter.ai",
+     "url": "https://therouter.ai/blog/openai-codex-deep-research-july-23-model-retirement-migration-guide/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-5-codex: message: \"Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57717"
+    }
+   ],
+   "note": "Announced in the 2026-04-22 notice; shutdown group 2026-07-23.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-5-codex in ModelIdsResponses (line 57717), read verbatim, gives 2026-07-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:gpt-5-mini-2025-08-07",
+   "field": "lastSupported",
+   "value": "2026-12-11",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The OpenAI deprecations page confirms the June 11, 2026 notice and the December 11, 2026 shutdown for all six models you listed. gpt-5-mini (gpt-5-mini-2025-08-07): replacement is gpt-5.6-terra.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "GPT-5 and o3 API shutdown, Dec 11 2026: how to migrate to GPT-5.6 Sol, Terra, Luna",
+     "url": "https://aivax.net/blog/migrate-gpt-5-and-o3-to-gpt-5-6-before-december-11/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-5-mini-2025-08-07: message: \"Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L41056"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-06-11.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-5-mini-2025-08-07 in AssistantSupportedModels (line 41056), read verbatim, gives 2026-12-11. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:gpt-5-nano-2025-08-07",
+   "field": "lastSupported",
+   "value": "2026-12-11",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The OpenAI deprecations page confirms the June 11, 2026 notice and the December 11, 2026 shutdown for all six models you listed. gpt-5-nano (gpt-5-nano-2025-08-07): replacement is gpt-5.6-luna.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "GPT-5 and o3 API shutdown, Dec 11 2026: how to migrate to GPT-5.6 Sol, Terra, Luna",
+     "url": "https://aivax.net/blog/migrate-gpt-5-and-o3-to-gpt-5-6-before-december-11/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-5-nano-2025-08-07: message: \"Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L41060"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-06-11.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-5-nano-2025-08-07 in AssistantSupportedModels (line 41060), read verbatim, gives 2026-12-11. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:gpt-5-pro-2025-10-06",
+   "field": "lastSupported",
+   "value": "2026-12-11",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The OpenAI deprecations page confirms the June 11, 2026 notice and the December 11, 2026 shutdown for all six models you listed. gpt-5-pro (gpt-5-pro-2025-10-06): replacement is gpt-5.6-sol with `reasoning.mode: pro`.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "GPT-5 and o3 API shutdown, Dec 11 2026: how to migrate to GPT-5.6 Sol, Terra, Luna",
+     "url": "https://aivax.net/blog/migrate-gpt-5-and-o3-to-gpt-5-6-before-december-11/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-5-pro-2025-10-06: message: \"Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57721"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-06-11.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-5-pro-2025-10-06 in ModelIdsResponses (line 57721), read verbatim, gives 2026-12-11. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:gpt-audio-mini",
+   "field": "lastSupported",
+   "value": "2027-01-20",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The page lists computer-use-preview-2025-03-11 | computer-use-preview, gpt-5-chat-latest, gpt-5-codex, gpt-audio-mini-2025-10-06, and o3-deep-research-2025-06-26 | o3-deep-research under July 23, 2026 shutdown dates.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "the page maps gpt-realtime-mini and its 2025-12-15 snapshot to gpt-realtime-2.1-mini, and gpt-audio-mini and its 2025-12-15 snapshot to gpt-audio-1.5 ... The older gpt-audio-mini-2025-10-06 and gpt-realtime-mini-2025-10-06 snapshots were shut down on July 23, 2026, per a separate April 22 notice.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-audio-mini: message: \"Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57958"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-audio-mini-2025-12-15: message: \"Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58118"
+    }
+   ],
+   "note": "The July 23, 2026 date applies to the snapshot gpt-audio-mini-2025-10-06. The gpt-audio-mini alias and its 2025-12-15 snapshot are in the 2026-07-20 notice with removal on January 20, 2027. If this entry means the alias, it is still Deprecated (served) until 2027-01-20, not retired; if it means the 2025-10-06 snapshot, 2026-07-23 is right.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-audio-mini in ModelIdsShared (line 57958); gpt-audio-mini-2025-12-15 in ModelIdsShared (line 58118), read verbatim, gives 2027-01-20. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. CORRECTED value 2026-07-23 -> 2027-01-20 and status disputed -> confirmed. This entry's API id is the alias gpt-audio-mini (models.json/identities.json apiIds ['gpt-audio-mini']), and OpenAI's spec gives the alias and its gpt-audio-mini-2025-12-15 snapshot 'Announced shutdown date: 2027-01-20'. The 2026-07-23 date applies only to the older snapshot gpt-audio-mini-2025-10-06 (per the producer's search rendering; the spec has no deprecation message for that snapshot). So the alias is a scheduled shutdown and is still served on 2026-10-28: status.json's 'retired' with 2026-07-23 is wrong for this entry."
+  },
+  {
+   "subject": "openai:gpt-image-1",
+   "field": "lastSupported",
+   "value": "2026-10-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The April 22, 2026 batch of legacy model deprecations has already taken effect. Per OpenAI's deprecations page, access to these models was shut down on October 23, 2026. gpt-image-1: the page lists gpt-image-2.5-sunburst or gpt-image-2.5-flare as replacements",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "GPT Image 1 was shut down on October 23, 2026 and is no longer available.",
+     "url": "https://developers.openai.com/api/reference/resources/images/methods/generate"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-image-1: message: \"GPT Image 1 was shut down on October 23, 2026. Use gpt-image-2.5-sunburst or gpt-image-2.5-flare instead.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L47566"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "`gpt-image-1` was shut down on October 23, 2026. Use `gpt-image-2.5-sunburst` or `gpt-image-2.5-flare` instead.",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L47782"
+    }
+   ],
+   "note": "Notice dated 2026-04-22 ('Legacy GPT model snapshots'). Third-party coverage agrees on 2026-10-23.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-image-1 in CreateImageEditRequest (line 47566), read verbatim, gives 2026-10-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. The spec states this in the past tense ('was shut down'), so the switch-off itself is confirmed."
+  },
+  {
+   "subject": "openai:gpt-image-1-mini",
+   "field": "lastSupported",
+   "value": "2026-12-01",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "(On June 2, 2026, we notified developers using older GPT Image models of their deprecation and removal from the API on December 1, 2026.) ... The same table covers gpt-image-1-mini, gpt-image-1.5 | gpt-image-1.5-2025-12-16, and chatgpt-image-latest, each with a Dec 1, 2026 shutdown date.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-06-02; replacements gpt-image-2.5-sunburst or gpt-image-2.5-flare. status.json has deprecatedAt null for this entry; the page gives the notice date 2026-06-02.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: DOWNGRADED from confirmed: one search rendering of the OpenAI deprecations page is the only source. OpenAI's OpenAPI spec (commit 1e201c9, 2026-10-28) lists gpt-image-1-mini among 'Supported models' with no deprecation message (see chatgpt-image-latest). If the date holds, it is scheduled and the model is still served on 2026-10-28. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:gpt-image-1.5",
+   "field": "lastSupported",
+   "value": "2026-12-01",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "(On June 2, 2026, we notified developers using older GPT Image models of their deprecation and removal from the API on December 1, 2026.) ... The same table covers gpt-image-1-mini, gpt-image-1.5 | gpt-image-1.5-2025-12-16, and chatgpt-image-latest, each with a Dec 1, 2026 shutdown date.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-06-02; replacements gpt-image-2.5-sunburst or gpt-image-2.5-flare.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: DOWNGRADED from confirmed: one search rendering of the OpenAI deprecations page is the only source. OpenAI's OpenAPI spec (commit 1e201c9, 2026-10-28) lists gpt-image-1.5 among 'Supported models', uses it as the example model for image requests, and gives it no deprecation message (see chatgpt-image-latest). status.json gives the replacement as gpt-image-2. If the date holds, it is scheduled and the model is still served on 2026-10-28. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:gpt-realtime",
+   "field": "lastSupported",
+   "value": "2027-01-20",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "On July 20, 2026, developers using legacy audio, realtime, and transcription model families and snapshots were notified of their deprecation and removal from the API on January 20, 2027. ... The full-size gpt-realtime and gpt-audio models go to gpt-realtime-2.1 and gpt-audio-1.5 on the same date.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "gpt-realtime: message: \"Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L68005"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Third-party listings also give 'gpt-realtime -> gpt-realtime-2.1' for January 20, 2027.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for gpt-realtime in RealtimeSession (line 68005), read verbatim, gives 2027-01-20. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:o1-2024-12-17",
+   "field": "lastSupported",
+   "value": "2026-10-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The April 22, 2026 batch of legacy model deprecations has already taken effect. Per OpenAI's deprecations page, access to these models was shut down on October 23, 2026.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The OpenAI deprecations page lists all five models you named as shut down on October 23, 2026 ... gpt-3.5-turbo-0125: gpt-5.6-terra; gpt-4o-2024-05-13: gpt-5.6-sol; o1-2024-12-17 (and the alias o1): gpt-5.6-sol; o1-pro: gpt-5.6-sol, with the reasoning mode set to pro, per the same table; o3-mini-2025-01-31 (and the alias o3-mini): gpt-5.6-sol",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI API shutdown dates: o4-mini, o3-mini, o1 and GPT-4 Turbo stop working on October 23",
+     "url": "https://madrobot.blog/2026/10/04/openai-api-model-deprecations-shutdown-dates-october-23/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "o1-2024-12-17: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57950"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "o1: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57946"
+    }
+   ],
+   "note": "Notice dated 2026-04-22 ('Legacy GPT model snapshots'). Third-party coverage agrees on 2026-10-23.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for o1-2024-12-17 in ModelIdsShared (line 57950); o1 in ModelIdsShared (line 57946), read verbatim, gives 2026-10-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. The spec words this as an 'Announced shutdown date', which confirms the date but not by itself that the switch-off happened; status.json still lists the entry as deprecated although the date has passed."
+  },
+  {
+   "subject": "openai:o1-preview-2024-09-12",
+   "field": "lastSupported",
+   "value": "2025-07-28",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "o1-preview-2024-09-12 (shutdown 2025-07-28): The listed replacement is o3. OpenAI's table pairs the o1-preview shutdown on 2025-07-28 with o3 as the replacement.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The compact-conversation reference marks \"o1-preview-2024-09-12\" as deprecated, with an announced shutdown date of 2025-07-28.",
+     "url": "https://developers.openai.com/api/reference/resources/responses/methods/compact"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "o1-preview-2024-09-12: message: \"Announced shutdown date: 2025-07-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L58050"
+    }
+   ],
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for o1-preview-2024-09-12 in ModelIdsShared (line 58050), read verbatim, gives 2025-07-28. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:o1-pro",
+   "field": "lastSupported",
+   "value": "2026-10-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The April 22, 2026 batch of legacy model deprecations has already taken effect. Per OpenAI's deprecations page, access to these models was shut down on October 23, 2026.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The OpenAI deprecations page lists all five models you named as shut down on October 23, 2026 ... gpt-3.5-turbo-0125: gpt-5.6-terra; gpt-4o-2024-05-13: gpt-5.6-sol; o1-2024-12-17 (and the alias o1): gpt-5.6-sol; o1-pro: gpt-5.6-sol, with the reasoning mode set to pro, per the same table; o3-mini-2025-01-31 (and the alias o3-mini): gpt-5.6-sol",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI API shutdown dates: o4-mini, o3-mini, o1 and GPT-4 Turbo stop working on October 23",
+     "url": "https://madrobot.blog/2026/10/04/openai-api-model-deprecations-shutdown-dates-october-23/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "o1-pro: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57681"
+    }
+   ],
+   "note": "Notice dated 2026-04-22 ('Legacy GPT model snapshots'). Third-party coverage agrees on 2026-10-23.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for o1-pro in ModelIdsResponses (line 57681), read verbatim, gives 2026-10-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. The spec words this as an 'Announced shutdown date', which confirms the date but not by itself that the switch-off happened; status.json still lists the entry as deprecated although the date has passed."
+  },
+  {
+   "subject": "openai:o3-2025-04-16",
+   "field": "lastSupported",
+   "value": "2026-12-11",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The OpenAI deprecations page confirms the June 11, 2026 notice and the December 11, 2026 shutdown for all six models you listed. o3 (o3-2025-04-16): replacement is gpt-5.6-sol.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "GPT-5 and o3 API shutdown, Dec 11 2026: how to migrate to GPT-5.6 Sol, Terra, Luna",
+     "url": "https://aivax.net/blog/migrate-gpt-5-and-o3-to-gpt-5-6-before-december-11/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "o3-2025-04-16: message: \"Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57934"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-06-11.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for o3-2025-04-16 in ModelIdsShared (line 57934), read verbatim, gives 2026-12-11. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:o3-deep-research-2025-06-26",
+   "field": "lastSupported",
+   "value": "2026-07-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The page lists computer-use-preview-2025-03-11 | computer-use-preview, gpt-5-chat-latest, gpt-5-codex, gpt-audio-mini-2025-10-06, and o3-deep-research-2025-06-26 | o3-deep-research under July 23, 2026 shutdown dates.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "Migrating Off OpenAI Codex, Deep Research, and Computer Use Before the July 23 Shutdown — TheRouter.ai",
+     "url": "https://therouter.ai/blog/openai-codex-deep-research-july-23-model-retirement-migration-guide/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "o3-deep-research-2025-06-26: message: \"Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57697"
+    }
+   ],
+   "note": "Announced in the 2026-04-22 notice; shutdown group 2026-07-23.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for o3-deep-research-2025-06-26 in ModelIdsResponses (line 57697), read verbatim, gives 2026-07-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source."
+  },
+  {
+   "subject": "openai:o3-mini-2025-01-31",
+   "field": "lastSupported",
+   "value": "2026-10-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The April 22, 2026 batch of legacy model deprecations has already taken effect. Per OpenAI's deprecations page, access to these models was shut down on October 23, 2026.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The OpenAI deprecations page lists all five models you named as shut down on October 23, 2026 ... gpt-3.5-turbo-0125: gpt-5.6-terra; gpt-4o-2024-05-13: gpt-5.6-sol; o1-2024-12-17 (and the alias o1): gpt-5.6-sol; o1-pro: gpt-5.6-sol, with the reasoning mode set to pro, per the same table; o3-mini-2025-01-31 (and the alias o3-mini): gpt-5.6-sol",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI API shutdown dates: o4-mini, o3-mini, o1 and GPT-4 Turbo stop working on October 23",
+     "url": "https://madrobot.blog/2026/10/04/openai-api-model-deprecations-shutdown-dates-october-23/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "o3-mini-2025-01-31: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57942"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "o3-mini: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57938"
+    }
+   ],
+   "note": "Notice dated 2026-04-22 ('Legacy GPT model snapshots'). Third-party coverage agrees on 2026-10-23.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for o3-mini-2025-01-31 in ModelIdsShared (line 57942); o3-mini in ModelIdsShared (line 57938), read verbatim, gives 2026-10-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. The spec words this as an 'Announced shutdown date', which confirms the date but not by itself that the switch-off happened; status.json still lists the entry as deprecated although the date has passed."
+  },
+  {
+   "subject": "openai:o3-pro-2025-06-10",
+   "field": "lastSupported",
+   "value": "2026-12-11",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The OpenAI deprecations page confirms the June 11, 2026 notice and the December 11, 2026 shutdown for all six models you listed. o3-pro (o3-pro-2025-06-10): replacement is gpt-5.6-sol with `reasoning.mode: pro`.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "GPT-5 and o3 API shutdown, Dec 11 2026: how to migrate to GPT-5.6 Sol, Terra, Luna",
+     "url": "https://aivax.net/blog/migrate-gpt-5-and-o3-to-gpt-5-6-before-december-11/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "o3-pro-2025-06-10: message: \"Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57689"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice dated 2026-06-11.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for o3-pro-2025-06-10 in ModelIdsResponses (line 57689), read verbatim, gives 2026-12-11. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:o4-mini-2025-04-16",
+   "field": "lastSupported",
+   "value": "2026-10-23",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The April 22, 2026 batch of legacy model deprecations has already taken effect. Per OpenAI's deprecations page, access to these models was shut down on October 23, 2026. o4-mini-2025-04-16: the page lists gpt-5.6-terra as its replacement",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The same table ... maps o4-mini to gpt-5.6-terra.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI API shutdown dates: o4-mini, o3-mini, o1 and GPT-4 Turbo stop working on October 23",
+     "url": "https://madrobot.blog/2026/10/04/openai-api-model-deprecations-shutdown-dates-october-23/"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "o4-mini-2025-04-16: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57930"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "o4-mini: message: \"Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L57926"
+    }
+   ],
+   "note": "Notice dated 2026-04-22 ('Legacy GPT model snapshots'). Third-party coverage agrees on 2026-10-23. An earlier unrestricted search claimed the table listed only ft-o4-mini-2025-04-16 for that date; two later domain-restricted searches list o4-mini-2025-04-16 itself.",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for o4-mini-2025-04-16 in ModelIdsShared (line 57930); o4-mini in ModelIdsShared (line 57926), read verbatim, gives 2026-10-23. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. The spec words this as an 'Announced shutdown date', which confirms the date but not by itself that the switch-off happened; status.json still lists the entry as deprecated although the date has passed."
+  },
+  {
+   "subject": "openai:sora-2",
+   "field": "lastSupported",
+   "value": "2026-09-24",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "On March 24, 2026, OpenAI notified developers using the Videos API and the Sora 2 video generation aliases and snapshots that they would be removed from the API on September 24, 2026. The shutdown table lists the same date for the Videos API, sora-2, sora-2-pro, and the dated sora-2 and sora-2-pro snapshots. No recommended replacement is listed for any of them.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The API reference for video creation also flags the Sora API as scheduled to permanently shut down on September 24, 2026.",
+     "url": "https://developers.openai.com/api/reference/resources/videos/methods/create"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI Shuts Down Sora 2 and GPT-3.5 Models: Sep 24 and 28",
+     "url": "https://heydev.us/blog/openai-model-shutdowns-september-2026-audit-your-app"
+    }
+   ],
+   "note": "status.json cites a third-party page (zilliz) for this entry; the provider page supports the same date.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Two provider pages (deprecations page and the Videos create reference, both search renderings) and a third-party title on record give 2026-09-24; none was re-read here. Partial corroboration: OpenAI's OpenAPI spec (commit 1e201c9, 2026-10-28) marks every /videos endpoint 'deprecated: true' and its error descriptions include 'the Videos API is unavailable', but the spec gives no date and still lists sora-2 in the VideoModel enum. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:sora-2-pro",
+   "field": "lastSupported",
+   "value": "2026-09-24",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "On March 24, 2026, OpenAI notified developers using the Videos API and the Sora 2 video generation aliases and snapshots that they would be removed from the API on September 24, 2026. The shutdown table lists the same date for the Videos API, sora-2, sora-2-pro, and the dated sora-2 and sora-2-pro snapshots. No recommended replacement is listed for any of them.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "The API reference for video creation also flags the Sora API as scheduled to permanently shut down on September 24, 2026.",
+     "url": "https://developers.openai.com/api/reference/resources/videos/methods/create"
+    },
+    {
+     "kind": "secondary-title",
+     "quote": "OpenAI Shuts Down Sora 2 and GPT-3.5 Models: Sep 24 and 28",
+     "url": "https://heydev.us/blog/openai-model-shutdowns-september-2026-audit-your-app"
+    }
+   ],
+   "note": "status.json cites a third-party page (zilliz) for this entry; the provider page supports the same date.",
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: Same evidence as sora-2: the deprecations-page rendering names sora-2-pro with 2026-09-24 and the Videos reference rendering covers the whole Sora API; none was re-read here. OpenAI's OpenAPI spec (commit 1e201c9) marks all /videos endpoints 'deprecated: true' without a date. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:text-davinci-003",
+   "field": "lastSupported",
+   "value": "2024-01-04",
+   "status": "single-source",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "2024-01-04 | text-davinci-003 | $20.00 / 1M tokens | gpt-3.5-turbo-instruct",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "On July 06, 2023, we announced the upcoming retirements of older GPT-3 and GPT-3.5 models served via the completions endpoint.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    }
+   ],
+   "verified": false,
+   "verifier_note": "UNVERIFIED by the verifier: DOWNGRADED from confirmed: both quotes are search renderings of the same page, and only one of them states 2024-01-04 (the other is the 2023-07-06 announcement sentence without a shutdown date). Not in OpenAI's OpenAPI spec. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent)."
+  },
+  {
+   "subject": "openai:tts-1",
+   "field": "lastSupported",
+   "value": "2027-01-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The following text-to-speech models are deprecated and will be removed from the API on January 6, 2027, with at least three months' notice. Migrate to gpt-realtime-2.1-mini before the shutdown date.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "OpenAI's deprecations page lists tts-1, tts-1-hd, and the gpt-4o-mini-tts snapshots under a 2026-10-01 entry, with removal on January 6, 2027",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "tts-1: message: \"Announced shutdown date: 2027-01-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L48920"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "The `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, and `gpt-4o-mini-tts-2025-12-15` models are deprecated and scheduled to shut down on January 6, 2027.",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L625"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice entry dated 2026-10-01 (status.json has deprecatedAt null).",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for tts-1 in CreateSpeechRequest (line 48920), read verbatim, gives 2027-01-06. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  },
+  {
+   "subject": "openai:tts-1-hd",
+   "field": "lastSupported",
+   "value": "2027-01-06",
+   "status": "confirmed",
+   "precision": "day",
+   "sources": [
+    {
+     "kind": "primary-via-search",
+     "quote": "The following text-to-speech models are deprecated and will be removed from the API on January 6, 2027, with at least three months' notice. Migrate to gpt-realtime-2.1-mini before the shutdown date.",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-via-search",
+     "quote": "OpenAI's deprecations page lists tts-1, tts-1-hd, and the gpt-4o-mini-tts snapshots under a 2026-10-01 entry, with removal on January 6, 2027",
+     "url": "https://developers.openai.com/api/docs/deprecations"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "tts-1-hd: message: \"Announced shutdown date: 2027-01-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.\"",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L48924"
+    },
+    {
+     "kind": "primary-verbatim (OpenAI OpenAPI spec)",
+     "quote": "The `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`, and `gpt-4o-mini-tts-2025-12-15` models are deprecated and scheduled to shut down on January 6, 2027.",
+     "url": "https://github.com/openai/openai-openapi/blob/1e201c9304c0a9e66d90f8f2fd379c096aa2e0e8/openapi.yaml#L625"
+    }
+   ],
+   "note": "Scheduled (future) shutdown; still Deprecated (served) on 2026-10-28. Notice entry dated 2026-10-01 (status.json has deprecatedAt null).",
+   "verified": true,
+   "verifier_note": "VERIFIED against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28): x-openai-enum-deprecations entry for tts-1-hd in CreateSpeechRequest (line 48924), read verbatim, gives 2027-01-06. The cited developers.openai.com, community.openai.com, ai.google.dev and Google Cloud pages were not re-read (unreachable from this session; web-search budget spent), so the date stands on the spec, a primary verbatim source. Scheduled date: the model is deprecated and still served on 2026-10-28."
+  }
+ ],
+ "summary": "Independent verification (2026-10-28) of shutdowns-a.json: 99 last-supported (shutdown or retirement) claims for OpenAI (54), Anthropic (21), Google Gemini API (22) and Vertex AI (2). 64 claims verified (verified=true) against provider text read verbatim, 35 left unverified (verified=false). Anthropic: all 21 verified; re-fetched platform.claude.com/docs/en/about-claude/model-deprecations.md and every quoted row is on the page verbatim (20 confirmed dates; claude-mythos-preview is 'To be announced', not-found). OpenAI: developers.openai.com and community.openai.com could not be opened from this session and the shared web-search budget was used up, so the producer's search-rendered quotes were not re-checked; instead 43 OpenAI claims were verified against OpenAI's own OpenAPI spec (github.com/openai/openai-openapi, commit 1e201c9, committed 2026-10-28), whose x-openai-enum-deprecations entries give an 'Announced shutdown date' (or 'was shut down on' / 'was retired on') per model id; each such claim now carries that spec line as an added primary-verbatim source. One correction: openai:gpt-audio-mini is the alias, which the spec schedules for 2027-01-20 (2026-07-23 applied only to the 2025-10-06 snapshot), so the value is now 2027-01-20, confirmed, and status.json's 'retired' is wrong for it. The spec also settles the producer's open notes: gpt-4-0314 2026-03-26; gpt-4o-2024-08-06/11-20, gpt-4o-mini, gpt-4.1, gpt-4.1-mini 2027-01-14 (not 2027-01-20); gpt-3.5-turbo-0301 2024-09-13; o4-mini-2025-04-16 2026-10-23. gpt-image-1's switch-off on 2026-10-23 and dall-e-2/3's retirement on 2026-05-12 are stated in the past tense; the other 2026-10-23 entries are 'announced' dates that status.json still lists as deprecated. 11 OpenAI claims are not in the spec and stay unverified: babbage-002, gpt-3.5-turbo-instruct, sora-2, sora-2-pro, gpt-4-1106-vision-preview keep 'confirmed' on their recorded two-source evidence; davinci-002, gpt-4.5-preview, text-davinci-003, gpt-image-1-mini, gpt-image-1.5 and chatgpt-image-latest are downgraded to single-source (one search paraphrase each; the spec lists the three image models as supported with no deprecation message). Google/Vertex: ai.google.dev and Google Cloud docs could not be opened, so none of the 24 claims is verified. Downgraded to single-source where only one recorded quote actually states the date: gemini-1.5-flash-001, gemini-2.5-flash-lite-preview-09-2025, gemini-2.5-pro-preview-03-25, gemini-3.1-flash-lite-preview. gemini-2.5-flash-image: the value is changed to 2026-10-02, the only date read verbatim (in-repo capture of the Gemini pricing page, 2026-09-12); it stays disputed against an unchecked 'earliest 2027-03-15' rendering of the deprecations page, and no source confirms the switch-off. The code-bison@002 / codechat-bison@002 value 2025-04-09 has no supporting quote in the record (it rests on status.json's earlier import), so both stay disputed and unverified. Corrected the gemini-3.5-flash note (status.json's replacement is gemini-3.6-flash) and the gemini-1.5-pro quote attribution. Values are the provider's shutdown/retirement day (the day access ends), carried in the lastSupported field as the producer defined it. Final statuses: confirmed 77, disputed 8, not-found 3, single-source 11. To verify the remaining 35 claims verbatim, allow developers.openai.com, ai.google.dev and docs.cloud.google.com in the session's network settings, or rerun with web-search budget."
+}

@@ -1,0 +1,36 @@
+--- a/tests/e2e/cosmic-foundation.spec.ts
++++ b/tests/e2e/cosmic-foundation.spec.ts
+@@ -119,9 +119,14 @@
+     );
+     await expect(page.locator(".brand-crumb-current")).toHaveText(title);
+     await expect(page).toHaveTitle(`${title} — UniBench`);
+-    // The stub says what is missing, in words, with one way onward.
++    // The lineage stub says what is missing; Model releases opens on its
++    // own first chapter (U17).
+     await expect(
+-      page.getByRole("heading", { level: 2, name: "Arriving in this build" }),
++      page.getByRole("heading", {
++        level: 2,
++        name:
++          view === "launches" ? "The release ledger" : "Arriving in this build",
++      }),
+     ).toBeVisible();
+   }
+   const rail = page.getByRole("navigation", {
+@@ -194,8 +199,16 @@
+         ),
+       ),
+   );
++  const download = page.waitForEvent("download");
+   await page.getByRole("button", { name: "Export ledger (CSV)" }).click();
+   expect(await ledger).toBe("launches");
++  // The view writes the ledger and says what it wrote (U17).
++  expect((await download).suggestedFilename()).toBe(
++    "unibench-model-releases.csv",
++  );
++  await expect(
++    page.getByRole("status").filter({ hasText: /Exported/ }),
++  ).toHaveText(/Exported 415 models as CSV/);
+   // Fetch & pricing opens. Its third tab, API availability, arrives with
+   // U13, which pins liveTab=availability; until then the view keeps its
+   // own default tab.

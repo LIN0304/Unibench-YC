@@ -1,0 +1,22 @@
+diff --git a/tests/e2e/shell-navigation.spec.ts b/tests/e2e/shell-navigation.spec.ts
+index 1b7999b..3c57529 100644
+--- a/tests/e2e/shell-navigation.spec.ts
++++ b/tests/e2e/shell-navigation.spec.ts
+@@ -46,6 +46,8 @@ for (const [label, view] of destinations) {
+       expect(bounds!.y).toBe(62);
+       expect(Math.round(bounds!.y + bounds!.height)).toBe(page.viewportSize()!.height);
+     }
++    // The overflow read is of the view's content, never its loading line (SPEC R-20).
++    if (view !== "continuum") await page.locator(`main[data-view-ready="${view}"]`).waitFor({ state: "attached" });
+     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+   });
+ 
+@@ -67,6 +69,8 @@ for (const [label, view] of destinations) {
+       expect(bounds!.y).toBe(62);
+       expect(Math.round(bounds!.y + bounds!.height)).toBe(page.viewportSize()!.height);
+     }
++    // The overflow read is of the view's content, never its loading line (SPEC R-20).
++    if (view !== "continuum") await page.locator(`main[data-view-ready="${view}"]`).waitFor({ state: "attached" });
+     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+   });
+ }

@@ -46,5 +46,5 @@ import "./cosmic/pages/report-coverage.css";
 import "./cosmic/pages/live.css";
 import "./cosmic/pages/monitor.css";
 import "./cosmic/pages/journal.css";
-import "./cosmic/pages/lineage.css";
-import "./cosmic/pages/launches.css";
+// Benchmark graph and Model releases load on first visit: each view imports
+// its own page sheet, so it counts under that view's lazy CSS cap.

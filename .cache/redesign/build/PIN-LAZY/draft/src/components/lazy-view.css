@@ -1,0 +1,15 @@
+/* LazyView (src/components/LazyView.tsx). The loading line holds the
+   view's place, so the footer starts where the view will end and nothing
+   below jumps when the view arrives. Direct in main, or inside the hidden
+   wrapper App keeps a visited view in. */
+.main-content > p.cs-loading,
+.main-content > div > p.cs-loading {
+  min-height: calc(100dvh - var(--topbar-h));
+}
+
+/* A lazy view's export action is described as loading until the view can
+   export (aria-disabled, never disabled, so it keeps its place in the Tab
+   order); the pointer says the same. */
+.header-actions .button[aria-disabled="true"] {
+  cursor: progress;
+}

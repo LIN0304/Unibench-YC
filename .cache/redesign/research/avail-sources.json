@@ -1,0 +1,1315 @@
+{
+ "topic": "avail-sources",
+ "claims": [
+  {
+   "subject": "NVIDIA API Catalog hosted model list (proposed source nvidia-hosted-models)",
+   "provider": "NVIDIA",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://integrate.api.nvidia.com/v1/models + new adapter openai_models_json (reads data[].id from the OpenAI-style list; presence hits only, require_hits guard); role models-list, format json, platform first-party-api, allowHosts [integrate.api.nvidia.com], misses true; needsApiKey not established",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/aa1bbf5bb36f3ce0d853b51b809112cec30a8e8d/libs/ai-endpoints/docs/model_registry.md#L11",
+     "quote": "The hosted catalog is the NVIDIA hosted `/v1/models` response, not the NGC downloadable catalog.",
+     "read": "git",
+     "title": "langchain-nvidia: Reviewed NIM model registry",
+     "kind": "connector docs (secondary)"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/aa1bbf5bb36f3ce0d853b51b809112cec30a8e8d/libs/ai-endpoints/scripts/model_registry.py#L20",
+     "quote": "HOSTED_URL = \"https://integrate.api.nvidia.com/v1/models\"",
+     "read": "git",
+     "title": "langchain-nvidia scripts/model_registry.py",
+     "kind": "connector code (secondary)"
+    },
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/nvidia.md#L9",
+     "quote": "The NVIDIA provider connects promptfoo to [NVIDIA's hosted inference API](https://build.nvidia.com) at `https://integrate.api.nvidia.com/v1`. The endpoint is OpenAI-compatible, so any model NVIDIA exposes through it can be used the same way you'd use OpenAI Chat Completions.",
+     "read": "git",
+     "title": "promptfoo docs: NVIDIA provider",
+     "kind": "third-party docs (secondary)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/951a1a1114e9818073ddbe2a5fdbfa824751f4d3/docs/source/customization/swapping-models.md#L149",
+     "quote": "Models served through `integrate.api.nvidia.com` are subject to change:",
+     "read": "git",
+     "title": "NVIDIA AI-Q blueprint docs: Swapping Models (Known Limitations)",
+     "kind": "maker docs (primary)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/951a1a1114e9818073ddbe2a5fdbfa824751f4d3/docs/source/customization/swapping-models.md#L89",
+     "quote": "Use the model identifier returned by the local NIM's `/v1/models` endpoint; it can differ from the hosted API identifier.",
+     "read": "git",
+     "title": "NVIDIA AI-Q blueprint docs: Swapping Models (local NIM)",
+     "kind": "maker docs (primary)"
+    }
+   ],
+   "note": "Single-source for the exact path: only the LangChain connector states that the hosted catalog is integrate.api.nvidia.com/v1/models; NVIDIA's own docs confirm the hosted host and a /v1/models list on NIM endpoints (local ones), and promptfoo confirms the base URL is OpenAI-compatible. Never fetched: integrate.api.nvidia.com was refused by this session's egress proxy (HTTP 403 to CONNECT, 28 Oct 2026). The connector sends a bearer key when it has one; whether the list answers without a key was not established, so the first CI dry run must decide needsApiKey (check invariant 9: a keyed source can never be a row's only evidence). The list prints hosted request names, so the NVIDIA identities need the hosted ids from the apiId claims below; the ids they hold today are Hugging Face/Tinker names this list would never print. No adapter for an OpenAI-style JSON list exists yet in backend/availability.py ADAPTERS (17 names)."
+  },
+  {
+   "subject": "NVIDIA hosted API lifecycle policy (no advance notice)",
+   "provider": "NVIDIA",
+   "field": "deprecationPolicy",
+   "kind": "deprecation",
+   "value": "NVIDIA says models served through integrate.api.nvidia.com may be updated or deprecated without notice, and points to build.nvidia.com/explore/discover for current availability and changelogs",
+   "status": "confirmed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/951a1a1114e9818073ddbe2a5fdbfa824751f4d3/docs/source/customization/swapping-models.md#L149-L153",
+     "quote": "- Model versions may be updated or deprecated without notice\n- Preview model identifiers can change when a model reaches general availability\n- Check [build.nvidia.com](https://build.nvidia.com/explore/discover) for current model availability and changelogs",
+     "read": "git",
+     "title": "NVIDIA AI-Q blueprint docs (file last changed 2026-10-06)",
+     "kind": "maker docs (primary)"
+    },
+    {
+     "url": "https://docs.nvidia.com/aiq-blueprint/2.2.1/customization/swapping-models.html",
+     "quote": "NVIDIA's AI-Q blueprint docs warn that models served through integrate.api.nvidia.com are subject to change, and that versions can be retired without notice.",
+     "read": "search-summary",
+     "title": "Swapping Models (published docs, search result)",
+     "kind": "maker docs"
+    }
+   ],
+   "note": "Consequence for the monitor: for NVIDIA the models-list miss (two successful runs at least 5 h apart -> unlisted) is the main signal; a dated deprecation or a last-supported date will often not exist, and none may be inferred."
+  },
+  {
+   "subject": "build.nvidia.com catalog and per-model pages (proposed source nvidia-build-pages)",
+   "provider": "NVIDIA",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://build.nvidia.com/explore/discover (the page NVIDIA points to; promptfoo cites https://build.nvidia.com/models for the catalog) and per-model pages https://build.nvidia.com/nvidia/<hosted-id> (e.g. https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b) + new lifecycle adapter nvidia_build_notice (reads a page's dated deprecation notice); keep disabled until a dry run shows the notice in the served HTML (whether build.nvidia.com renders it server-side was not checked)",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/951a1a1114e9818073ddbe2a5fdbfa824751f4d3/docs/source/customization/swapping-models.md#L153",
+     "quote": "- Check [build.nvidia.com](https://build.nvidia.com/explore/discover) for current model availability and changelogs",
+     "read": "git",
+     "title": "NVIDIA AI-Q blueprint docs",
+     "kind": "maker docs (primary)"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/nvidia-model-commercial-status.html",
+     "quote": "Try Nemotron 3.5 Lightning on build.nvidia.com to evaluate the model interactively.",
+     "read": "git",
+     "title": "NVIDIA developer blog (repo capture; the link targets https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b); repo capture of https://developer.nvidia.com/blog/nvidia-nemotron-3-5-lightning-delivers-fast-accurate-specialized-task-execution-for-long-running-agents/, retrievedAt 2026-09-12T09:44:50Z, sha256 31a4f21ee6dcc091b9d87d5fc86af62df83ec6ef68c049b5de7b9d26e8c8db3a",
+     "kind": "maker blog (primary)"
+    },
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/nvidia.md#L78-L81",
+     "quote": "The catalog changes over time. Copy the exact publisher/model ID from\n[build.nvidia.com](https://build.nvidia.com/models) or NVIDIA's\n[LLM API reference](https://docs.api.nvidia.com/nim/reference/llm-apis) before adding it to a\nlong-lived config.",
+     "read": "git",
+     "title": "promptfoo docs: NVIDIA provider",
+     "kind": "third-party docs (secondary)"
+    }
+   ],
+   "note": "Status covers the pages being NVIDIA's availability reference. What a model page says when it is deprecated was seen only in search summaries (next claim), so the adapter's target text is unverified. build.nvidia.com was refused by this session's proxy (403)."
+  },
+  {
+   "subject": "build.nvidia.com model-page deprecation notice wording",
+   "provider": "NVIDIA",
+   "field": "noticeFormat",
+   "kind": "deprecation",
+   "value": "A model page shows a dated notice such as 'this API will be deprecated on 05/18/2026' (US month/day/year) or 'This NIM Endpoint has been deprecated...'; a retired hosted endpoint answers HTTP 404 with that sentence",
+   "status": "single-source",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://build.nvidia.com/nvidia/llama-3_2-nv-embedqa-1b-v2/deploy",
+     "quote": "A build.nvidia.com page for an embedding model states that this API will be deprecated on 05/18/2026. A separate model page shows a notice that the endpoint has been deprecated and points users to the API Reference for other models.",
+     "read": "search-summary",
+     "title": "build.nvidia.com (search result summary)",
+     "kind": "maker page"
+    },
+    {
+     "url": "https://forums.developer.nvidia.com/t/hosted-image-gen-nims-sdxl-qwen-return-404-function-not-found-for-account-on-free-tier-june-2026/374508",
+     "quote": "A developer forum post from June 2026 reports 404 errors on hosted Stability AI image models, with the response saying \"This NIM Endpoint has been deprecated. Please transition to another model to avoid any service interruptions.\"",
+     "read": "search-summary",
+     "title": "NVIDIA developer forum (search result summary)",
+     "kind": "community forum"
+    }
+   ],
+   "note": "Search summaries only; the pages were not readable here. A nvidia_build_notice adapter must parse MM/DD/YYYY, never guess the order, and raise LayoutError when no notice block is found on a page that should have one."
+  },
+  {
+   "subject": "NVIDIA LLM API reference (candidate models-list source)",
+   "provider": "NVIDIA",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://docs.api.nvidia.com/nim/reference/llm-apis + presence (HTML); role models-list, allowHosts [docs.api.nvidia.com]",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/nvidia.md#L78-L81",
+     "quote": "The catalog changes over time. Copy the exact publisher/model ID from\n[build.nvidia.com](https://build.nvidia.com/models) or NVIDIA's\n[LLM API reference](https://docs.api.nvidia.com/nim/reference/llm-apis) before adding it to a\nlong-lived config.",
+     "read": "git",
+     "title": "promptfoo docs: NVIDIA provider",
+     "kind": "third-party docs (secondary)"
+    }
+   ],
+   "note": "Whether the reference lists retired models (which would make presence wrong) is unknown; docs.api.nvidia.com was refused by this session's proxy (403). Lower priority than the /v1/models list."
+  },
+  {
+   "subject": "NVIDIA AI Enterprise End of Life Notices (candidate lifecycle source, self-hosted NIM only)",
+   "provider": "NVIDIA",
+   "field": "source",
+   "kind": "deprecation",
+   "value": "https://docs.nvidia.com/ai-enterprise/lifecycle/latest/eol-notices.html + new adapter nvidia_eol_table (html_lifecycle_table variant: component/NIM column, End of Support Date column); would need its own platform scope (downloadable NIM), never the hosted-API rows",
+   "status": "single-source",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://docs.nvidia.com/ai-enterprise/lifecycle/latest/eol-notices.html",
+     "quote": "NIM Llama-3.1-70b-instruct: An NVIDIA AI Enterprise notice lists this as End of Support (Model Replaced), with an End of Support Date of July 2026. This concerns the self-hosted NIM container, not necessarily the hosted catalog.",
+     "read": "search-summary",
+     "title": "End of Life Notices (search result summary)",
+     "kind": "maker docs"
+    }
+   ],
+   "note": "Search summary only; docs.nvidia.com was refused by this session's proxy (403). UniBench's 3 NVIDIA rows are first-party API rows, so this page does not speak for them."
+  },
+  {
+   "subject": "nvidia:nvidia-nemotron-3-5-lightning",
+   "provider": "NVIDIA",
+   "apiIds": [
+    "nvidia/nemotron-3.5-lightning-30b-a3b"
+   ],
+   "field": "apiId (NVIDIA hosted API)",
+   "kind": "api-availability",
+   "value": "nvidia/nemotron-3.5-lightning-30b-a3b",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/availability/identities.json nvidia:nvidia-nemotron-3-5-lightning apiIds ['nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16'] (from data/releases/identity-map.json catalogApiIds)",
+   "sources": [
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/951a1a1114e9818073ddbe2a5fdbfa824751f4d3/docs/source/resources/troubleshooting.md#L48",
+     "quote": "Nemotron 3.5 Lightning (`nvidia/nemotron-3.5-lightning-30b-a3b`) and Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b`) are compatible and tested with Deep Researcher Agent, but their NVIDIA-hosted endpoints can have limited availability during high demand.",
+     "read": "git",
+     "title": "NVIDIA AI-Q blueprint docs: Troubleshooting",
+     "kind": "maker docs (primary)"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/nvidia-model-commercial-status.html",
+     "quote": "Try Nemotron 3.5 Lightning on build.nvidia.com to evaluate the model interactively.",
+     "read": "git",
+     "title": "NVIDIA developer blog (repo capture; link href https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b); repo capture of https://developer.nvidia.com/blog/nvidia-nemotron-3-5-lightning-delivers-fast-accurate-specialized-task-execution-for-long-running-agents/, retrievedAt 2026-09-12T09:44:50Z, sha256 31a4f21ee6dcc091b9d87d5fc86af62df83ec6ef68c049b5de7b9d26e8c8db3a",
+     "kind": "maker blog (primary)"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/aa1bbf5bb36f3ce0d853b51b809112cec30a8e8d/libs/ai-endpoints/langchain_nvidia_ai_endpoints/data/model_registry.json#L4737",
+     "quote": "\"id\": \"nvidia/nemotron-3.5-lightning-30b-a3b\",",
+     "read": "git",
+     "title": "langchain-nvidia reviewed registry (added in commit 520d5b0, 2026-08-14)",
+     "kind": "connector data (secondary)"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/88fb643c913341279f7c7a666e1e8fbb5c6e8f63/skills/research/references/models.md",
+     "quote": "| `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` | Hybrid | MoE | Medium |",
+     "read": "git",
+     "title": "tinker-cookbook model lineup (the id UniBench holds is the Tinker / Hugging Face name)",
+     "kind": "platform docs"
+    }
+   ],
+   "note": "The id now in identities.json is the name Tinker and Hugging Face use; keep it only for a tinker-platform row. A first-party NVIDIA source would print the lowercase hosted id."
+  },
+  {
+   "subject": "nvidia:nvidia-nemotron-3-ultra",
+   "provider": "NVIDIA",
+   "apiIds": [
+    "nvidia/nemotron-3-ultra-550b-a55b"
+   ],
+   "field": "apiId (NVIDIA hosted API)",
+   "kind": "api-availability",
+   "value": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "data/availability/identities.json nvidia:nvidia-nemotron-3-ultra apiIds ['nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16']",
+   "sources": [
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/951a1a1114e9818073ddbe2a5fdbfa824751f4d3/docs/source/resources/troubleshooting.md#L48",
+     "quote": "Nemotron 3.5 Lightning (`nvidia/nemotron-3.5-lightning-30b-a3b`) and Nemotron 3 Ultra (`nvidia/nemotron-3-ultra-550b-a55b`) are compatible and tested with Deep Researcher Agent, but their NVIDIA-hosted endpoints can have limited availability during high demand.",
+     "read": "git",
+     "title": "NVIDIA AI-Q blueprint docs: Troubleshooting",
+     "kind": "maker docs (primary)"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/aa1bbf5bb36f3ce0d853b51b809112cec30a8e8d/libs/ai-endpoints/langchain_nvidia_ai_endpoints/data/model_registry.json#L5470",
+     "quote": "\"id\": \"nvidia/nemotron-3-ultra-550b-a55b\",",
+     "read": "git",
+     "title": "langchain-nvidia reviewed registry",
+     "kind": "connector data (secondary)"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/88fb643c913341279f7c7a666e1e8fbb5c6e8f63/skills/research/references/models.md",
+     "quote": "| `nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16` | Hybrid | MoE | Large |",
+     "read": "git",
+     "title": "tinker-cookbook model lineup (Tinker name)",
+     "kind": "platform docs"
+    }
+   ]
+  },
+  {
+   "subject": "nvidia:nvidia-nemotron-3-nano-omni",
+   "provider": "NVIDIA",
+   "apiIds": [
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+   ],
+   "field": "apiId (NVIDIA hosted API)",
+   "kind": "api-availability",
+   "value": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "data/availability/identities.json nvidia:nvidia-nemotron-3-nano-omni apiIds [] (catalog name 'NVIDIA Nemotron 3 Nano Omni')",
+   "sources": [
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/951a1a1114e9818073ddbe2a5fdbfa824751f4d3/README.md#L172",
+     "quote": "| VLM (image/chart extraction, optional) | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | [Nemotron 3 Nano Omni](https://build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning) |",
+     "read": "git",
+     "title": "NVIDIA AI-Q blueprint README",
+     "kind": "maker docs (primary)"
+    }
+   ],
+   "note": "One NVIDIA repo names this build.nvidia.com id; matching it to UniBench's 'NVIDIA Nemotron 3 Nano Omni' is by name only (the hosted id carries a '-reasoning' suffix), so it stays single-source until a model page or the /v1/models list is read."
+  },
+  {
+   "subject": "Tencent Cloud TokenHub documentation (product 1823)",
+   "provider": "Tencent",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://cloud.tencent.com/document/product/1823 (TokenHub docs root; API reference https://cloud.tencent.com/document/product/1823/132290). TokenHub is where Tencent serves Hy4 preview by API.",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/1f200037bdffa426fc6d37d2de5ad36715a283d0/products.md#L233",
+     "quote": "| tokenhub | [TokenHub](https://cloud.tencent.com/document/product/1823) | [查看](https://cloud.tencent.com/document/product/1823/132290) | 2026-09-18 02:06:27 |",
+     "read": "git",
+     "title": "tencentcloud-sdk-python products.md (release 3.1.196, 2026-10-28)",
+     "kind": "maker SDK (primary)"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/tencent-api-pricing.html",
+     "quote": "Users can try the model directly through these applications, or connect to it via API through Tencent Cloud TokenHub and OpenRouter.",
+     "read": "git",
+     "title": "Tencent: Tencent releases and open-sources Tencent Hy4 preview (repo capture); repo capture of https://www.tencent.com/tencent-releases-and-open-sources-tencent-hy4-preview/, retrievedAt 2026-09-12T09:44:48Z, sha256 2b88ba16039432318d145c4526524a3615a4030ae7a204e71b4480aa87504885",
+     "kind": "maker announcement (primary)"
+    }
+   ],
+   "note": "cloud.tencent.com, intl.cloud.tencent.com and www.tencentcloud.com were refused by this session's proxy (403), so no TokenHub doc page was read."
+  },
+  {
+   "subject": "TokenHub model list page (模型列表)",
+   "provider": "Tencent",
+   "field": "source",
+   "kind": "models-list",
+   "value": "URL not established. A TokenHub quick-start page (https://cloud.tencent.com/document/product/1823/130058) reportedly points to the 模型列表 page as the source of model details and model parameters. Adapter once seen: presence (HTML), or a lifecycle table reader if the page prints status/下线时间 columns.",
+   "status": "not-found",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://cloud.tencent.com/document/product/1823/130058",
+     "quote": "TokenHub 快速入门文档指向\"模型列表\"作为各模型详细信息和 model 参数的来源(https://cloud.tencent.com/document/product/1823/130058)。但搜索结果中没有该页面的内容",
+     "read": "search-summary",
+     "title": "cloud.tencent.com (search result summary)",
+     "kind": "maker docs"
+    }
+   ]
+  },
+  {
+   "subject": "TokenHub DescribeModelList API (proposed machine source tencent-tokenhub-models-api)",
+   "provider": "Tencent",
+   "field": "source",
+   "kind": "models-list",
+   "value": "Tencent Cloud API product tokenhub, Version 2026-03-22, Action DescribeModelList (TC3-signed request; needsApiKey true) + new adapter tencent_tokenhub_models: ModelSet[].ModelId and ExtraModelIds; Status online -> presence available; pre-offline -> lifecycle deprecated with retirementDate = OfflineAt (exact); discontinued (停止新购) -> deprecated with providerState 'discontinued', never retired; maintenance -> presence only; an id absent from the full list -> miss",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/1f200037bdffa426fc6d37d2de5ad36715a283d0/tencentcloud/tokenhub/v20260322/tokenhub_client.py#L451-L452",
+     "quote": "    def DescribeModelList(self, request):\n        r\"\"\"查询模型列表。",
+     "read": "git",
+     "title": "tencentcloud-sdk-python TokenHub client",
+     "kind": "maker SDK (primary)"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/1f200037bdffa426fc6d37d2de5ad36715a283d0/tencentcloud/tokenhub/v20260322/models.py#L5413",
+     "quote": ":param _Status: <p>模型状态。取值：online（上线）、offline（下线）。</p><p>枚举值：</p><ul><li>online ： 上线</li><li>pre-offline： 预下线</li><li>discontinued： 停止新购</li><li>maintenance： 维护中</li></ul>",
+     "read": "git",
+     "title": "tencentcloud-sdk-python TokenHub Model type",
+     "kind": "maker SDK (primary)"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/1f200037bdffa426fc6d37d2de5ad36715a283d0/tencentcloud/tokenhub/v20260322/models.py#L5429-L5431",
+     "quote": ":param _OfflineAt: <p>模型下线时间，Status=pre-offline 时，会配置模型下线时间</p>\n        :type OfflineAt: str\n        :param _DiscontinuedAt: <p>停止新购时间</p>",
+     "read": "git",
+     "title": "tencentcloud-sdk-python TokenHub Model type",
+     "kind": "maker SDK (primary)"
+    }
+   ],
+   "note": "TokenHub entered the SDK in release 3.1.106 (2026-06-01); OfflineAt arrived in 3.1.127 (2026-07-06); the pre-offline wording changed in 3.1.157 (2026-08-17) and 3.1.169 (2026-09-04). Keyed: needs a Tencent Cloud SecretId/SecretKey as CI secrets, and by invariant 9 it can never be a row's only evidence; pair it with a docs page. OfflineAt is a scheduled offline time, so it maps to retirementDate, not lastSupportedDate (no last-supported phrase)."
+  },
+  {
+   "subject": "TokenHub OpenAI-compatible model list (candidate machine source)",
+   "provider": "Tencent",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://tokenhub.tencentmaas.com/v1/models (global: https://tokenhub-intl.tencentmaas.com/v1/models) + openai_models_json; needsApiKey true",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/openclaw/openclaw/blob/703618fa7bc4f348a1e31e7b77afde2a30445175/docs/providers/tencent.md#L22-L23",
+     "quote": "| TokenHub base URL         | `https://tokenhub.tencentmaas.com/v1`                 |\n| TokenHub global base URL  | `https://tokenhub-intl.tencentmaas.com/v1` (override) |",
+     "read": "git",
+     "title": "OpenClaw docs: Tencent Cloud (TokenHub / TokenPlan)",
+     "kind": "third-party docs (secondary)"
+    }
+   ],
+   "note": "The /v1/models path follows from the OpenAI-compatible base URL and was not seen stated; the host was not tried here."
+  },
+  {
+   "subject": "Tencent Hunyuan API v20230901 (legacy platform)",
+   "provider": "Tencent",
+   "field": "status",
+   "kind": "deprecation",
+   "value": "API documentation set to pre-offline (预下线); the old Hunyuan console goes offline on 9月30日, i.e. 2026-09-30 (the sentence gives no year; it was added in SDK release 3.1.180 on 2026-09-23)",
+   "precision": "day (year from the SDK release date)",
+   "status": "single-source",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/1f200037bdffa426fc6d37d2de5ad36715a283d0/tencentcloud/hunyuan/v20230901/hunyuan_client.py#L53",
+     "quote": "混元大模型老控制台将于9月30日下线，5月已发对外公告并通知客户，现将API接口文档变更为预下线状态",
+     "read": "git",
+     "title": "tencentcloud-sdk-python Hunyuan client, ChatCompletions docstring (added in release 3.1.180, commit d98dece, 2026-09-23)",
+     "kind": "maker SDK (primary)"
+    },
+    {
+     "url": "https://www.tencentcloud.com/announce/detail/101147",
+     "quote": "原大模型旧平台(包括腾讯混元大模型和 LLM 知识引擎基础 API——DeepSeek API)将迁移至 TokenHub。 公告称旧平台将分阶段下线。搜索结果中可见的第一个节点是 2026 年 6 月 30 日北京时间 00:00 停止销售。",
+     "read": "search-summary",
+     "title": "Tencent Cloud announcement 101147 (2026-05-12; search result summary)",
+     "kind": "maker announcement"
+    }
+   ],
+   "note": "Primary text, but the year is inferred from the SDK release date and the announcement it refers to was seen only as a search summary, hence single-source. No UniBench availability row holds a hunyuan-* id, so nothing changes now; relevant if hunyuan-* lifecycle rows are added. The 2026-06-30 stop-sale milestone is search-summary only."
+  },
+  {
+   "subject": "Tencent Hunyuan legacy model list (产品概述)",
+   "provider": "Tencent",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://cloud.tencent.com/document/product/1729/104753 + presence; not recommended as a long-term source because the platform's API docs are pre-offline",
+   "status": "confirmed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/1f200037bdffa426fc6d37d2de5ad36715a283d0/tencentcloud/hunyuan/v20230901/models.py#L239",
+     "quote": ":param _Model: 模型名称，可选值参考 [产品概述](https://cloud.tencent.com/document/product/1729/104753) 中混元生文模型列表。",
+     "read": "git",
+     "title": "tencentcloud-sdk-python Hunyuan ChatCompletionsRequest",
+     "kind": "maker SDK (primary)"
+    }
+   ]
+  },
+  {
+   "subject": "tencent:hy4-preview",
+   "provider": "Tencent",
+   "apiIds": [
+    "hy4-preview"
+   ],
+   "field": "apiId (TokenHub)",
+   "kind": "api-availability",
+   "value": "hy4-preview",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "data/availability/identities.json tencent:hy4-preview apiIds []",
+   "sources": [
+    {
+     "url": "https://github.com/openclaw/openclaw/blob/703618fa7bc4f348a1e31e7b77afde2a30445175/docs/providers/tencent.md#L112",
+     "quote": "`hy4-preview` is Tencent Hunyuan's large MoE language model for reasoning, long-context instruction following, code, and agent workflows. Tencent's OpenAI-compatible examples use `hy4-preview` as the model id and support standard chat-completions tool calling plus `reasoning_effort`.",
+     "read": "git",
+     "title": "OpenClaw docs: Tencent Cloud (TokenHub / TokenPlan)",
+     "kind": "third-party docs (secondary)"
+    },
+    {
+     "url": "hf://models/tencent/Hy4-preview/README.md",
+     "quote": "    --served-model-name hy4-preview",
+     "read": "connector",
+     "title": "Hugging Face model card tencent/Hy4-preview (self-hosting example only, not TokenHub)",
+     "kind": "maker model card"
+    }
+   ],
+   "note": "Tencent's own announcement (capture 2026-09-12) names TokenHub but no model id; the model card's id is for self-hosted vLLM/SGLang. Treat as single-source until a TokenHub page or DescribeModelList shows it."
+  },
+  {
+   "subject": "meta-models (data/availability/sources.json)",
+   "provider": "Meta",
+   "field": "disabledReason",
+   "value": "Disabled from the start because its URL was never fetched: SOURCE_TABLE adds it with enabled False and the note 'UNVERIFIED URL; disabled until the first dry run confirms it'; checks.json shows status pending, lastCheckedAt null, lastSuccessAt null",
+   "status": "confirmed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/scripts/check-api-availability.py#L45-L46",
+     "quote": "# SPEC §6.4. URLs marked live were fetched from this container; the rest are confirmed by the\n# first CI run (dry_run, then real). Meta and Moonshot stay disabled until a dry run confirms them.",
+     "read": "git",
+     "title": "scripts/check-api-availability.py",
+     "kind": "repo code"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/scripts/check-api-availability.py#L69",
+     "quote": "(\"meta-models\", \"Meta\", FIRST, \"models-list\", \"https://ai.developer.meta.com/docs/models/\", \"meta_models_presence\", False, None),",
+     "read": "git",
+     "title": "scripts/check-api-availability.py SOURCE_TABLE",
+     "kind": "repo code"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/scripts/check-api-availability.py#L79",
+     "quote": "\"meta-models\": \"UNVERIFIED URL; disabled until the first dry run confirms it.\",",
+     "read": "git",
+     "title": "scripts/check-api-availability.py SOURCE_NOTES",
+     "kind": "repo code"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/availability/checks.json#L306-L314",
+     "quote": "\"enabled\": false,\n      \"url\": \"https://ai.developer.meta.com/docs/models/\",\n      \"lastCheckedAt\": null,\n      \"lastSuccessAt\": null,\n      \"status\": \"pending\",",
+     "read": "git",
+     "title": "data/availability/checks.json, entry meta-models",
+     "kind": "repo data"
+    }
+   ],
+   "note": "run() skips disabled sources (check-api-availability.py:566), so the scheduled job would never read it. The ci workflow is not installed either."
+  },
+  {
+   "subject": "meta-models dry run (scratch copy, 28 Oct 2026)",
+   "provider": "Meta",
+   "field": "dryRun",
+   "value": "Read nothing: 'https://ai.developer.meta.com/docs/models/: DNS lookup failed for ai.developer.meta.com' (0 observations, 0 confirmed, 0 issues). The host is outside this session's network (the proxy answered 403 to CONNECT; WebFetch reported ENOTFOUND). In the same conditions the enabled control source anthropic-models-md read ok with 8 observations, so the failure is the host, not the monitor.",
+   "status": "confirmed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "file:///tmp/claude-0/avail-sources/state-direct/run/dryrun-direct-20261028.json",
+     "quote": "\"meta-models\": {\n      \"ok\": false,\n      \"error\": \"https://ai.developer.meta.com/docs/models/: DNS lookup failed for ai.developer.meta.com\",\n      \"observations\": 0\n    },",
+     "read": "git",
+     "title": "local run: python3 -I scripts/check-api-availability.py --run --dry-run --sources meta-models,moonshot-platform --state-dir <scratch> in a copy with both sources enabled",
+     "kind": "dry-run log"
+    },
+    {
+     "url": "file:///tmp/claude-0/avail-sources/state-direct-anthropic/run/dryrun-direct-control-20261028.json",
+     "quote": "\"anthropic-models-md\": {\n      \"ok\": true,\n      \"error\": null,\n      \"observations\": 8\n    },",
+     "read": "git",
+     "title": "local control run of the same script (anthropic-models-md, tinker-models-json, tinker-retired)",
+     "kind": "dry-run log"
+    }
+   ],
+   "note": "Nothing was written outside /tmp/claude-0/avail-sources (dry run: no checks.json, models.json or pending state in the repo). A real reading needs the first CI dry run, or ai.developer.meta.com allowed in this session's network settings."
+  },
+  {
+   "subject": "meta-models adapter behaviour (meta_models_presence = presence)",
+   "provider": "Meta",
+   "apiIds": [
+    "muse-spark-1.2",
+    "muse-spark-1.3",
+    "Llama-3.3-70B-Instruct",
+    "Llama-3.3-8B-Instruct",
+    "Llama-4-Maverick-17B-128E-Instruct-FP8"
+   ],
+   "field": "adapterBehavior",
+   "value": "Five identities map to meta-models: muse-spark-1.2 and muse-spark-1.3 (unknown) and three Llama ids (retired). No mapped row is available or deprecated, so expectedApiIds is empty and require_hits never fires: a wrong or client-rendered page reads as ok with 0 observations (replayed on Meta's retained Muse Spark 1.3 post: ok, 0 observations). Presence hits can only move the two unknown rows to pending 'available' (confirmed on a second run at least 5 h later); a hit on a retired row changes nothing, and no miss is counted for unknown or retired rows.",
+   "status": "confirmed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/backend/availability.py#L310-L312",
+     "quote": "    expected = [api_id for api_id in ctx.get(\"expectedApiIds\", [])]\n    if not expected:\n        return",
+     "read": "git",
+     "title": "backend/availability.py require_hits",
+     "kind": "repo code"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/backend/availability.py#L828-L830",
+     "quote": "    if obs[\"kind\"] == \"presence\":\n        if status in (\"unknown\", \"unlisted\"):\n            fields = {\"status\": \"available\"}",
+     "read": "git",
+     "title": "backend/availability.py candidate_for",
+     "kind": "repo code"
+    },
+    {
+     "url": "file:///tmp/claude-0/avail-sources/replay-mm.out",
+     "quote": "\"meta-models\": {\n   \"ok\": true,\n   \"error\": null,\n   \"observations\": [],\n   \"mentioned\": []",
+     "read": "git",
+     "title": "local replay: run() with a fetch that serves the retained Muse Spark 1.3 post for the meta-models URL (not the configured page; adapter behaviour only)",
+     "kind": "replay log"
+    }
+   ]
+  },
+  {
+   "subject": "Meta Model API models page (proposed URL for meta-models)",
+   "provider": "Meta",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://dev.meta.ai/docs/models (try https://dev.meta.ai/docs/models.md first) with fallback https://ai.developer.meta.com/docs/models/ + meta_models_presence; allowHosts [dev.meta.ai, ai.developer.meta.com] (today allowHosts holds only ai.developer.meta.com, so a redirect between the two hosts would be refused by backend/fetcher.py)",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "data/availability/sources.json meta-models url https://ai.developer.meta.com/docs/models/",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/meta.md#L30",
+     "quote": "Check the [models page](https://dev.meta.ai/docs/models) for the live list. As of writing:",
+     "read": "git",
+     "title": "promptfoo docs: Meta Model API (line added 2026-09-03, commit 8e0de03)",
+     "kind": "third-party docs (secondary)"
+    },
+    {
+     "url": "https://github.com/BerriAI/litellm/blob/df9091deb666f0d689c7df01056374569019c03e/model_prices_and_context_window.json#L40429-L40434",
+     "quote": "\"source\": \"https://ai.developer.meta.com/docs/models\",",
+     "read": "git",
+     "title": "LiteLLM model catalog, entry meta_llama/Llama-3.3-70B-Instruct",
+     "kind": "third-party catalog (secondary)"
+    },
+    {
+     "url": "https://ai.developer.meta.com/docs/models/",
+     "quote": "The Meta Model API docs at ai.developer.meta.com group the IDs by pricing tier. Standard covers muse-spark-1.1 and muse-spark-1.2 ... The page says you can query the live catalog with the OpenAI SDK pointed at https://api.meta.ai/v1 and calling client.models.list()",
+     "read": "search-summary",
+     "title": "Meta Model API (search result titled so at this URL)",
+     "kind": "maker docs"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/meta-model-commercial-status.html",
+     "quote": "Muse Spark 1.3 with max reasoning is now available on Muse Code and Meta Model API. Get started at dev.meta.ai.",
+     "read": "git",
+     "title": "Meta: Introducing Muse Spark 1.3 (repo capture); repo capture of https://research.meta.ai/blog/introducing-muse-spark-1-3, retrievedAt 2026-09-12T09:44:50Z, sha256 bbeb0e1decfa7ece23446ca1a0468414106cf06978daf8c2b79559d0bacd5221",
+     "kind": "maker blog (primary)"
+    }
+   ],
+   "note": "The two secondary sources name different hosts for the same page, so each URL is single-source. The .md variant is inferred from LiteLLM citing https://dev.meta.ai/docs/pricing-rate-limits.md, not seen for the models page. dev.meta.ai was refused by this session's proxy (403). Whether the page also prints retired ids (which would break presence) is unknown."
+  },
+  {
+   "subject": "Meta Llama API deprecation page (proposed lifecycle source meta-llama-api-deprecation)",
+   "provider": "Meta",
+   "field": "source",
+   "kind": "shutdown",
+   "value": "https://llama.developer.meta.com/docs/llama-api-deprecation/ + new adapter meta_llama_deprecation (one dated statement for all Llama API ids; retired when the date has passed); would replace the third-party history source history-www-spheron-network-6097e4ea as evidence for the three retired Llama rows",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/llamaApi.md#L11-L13",
+     "quote": "Meta [retired the Llama API Public Preview on July 6, 2026](https://llama.developer.meta.com/docs/llama-api-deprecation/),\nincluding `api.llama.com`. The `llamaapi:` provider is still registered so existing configs load,\nbut requests to the retired endpoint will not succeed.",
+     "read": "git",
+     "title": "promptfoo docs: Llama API (retired); notice added in commit e6f06da, 2026-07-12",
+     "kind": "third-party docs (secondary)"
+    }
+   ],
+   "note": "Meta's page itself was not readable (llama.developer.meta.com refused by this session's proxy), so whether it uses a last-supported phrase is unknown; lastSupportedDate stays empty unless the page says so."
+  },
+  {
+   "subject": "Meta Llama API ids (first-party)",
+   "provider": "Meta",
+   "apiIds": [
+    "Llama-3.3-70B-Instruct",
+    "Llama-3.3-8B-Instruct",
+    "Llama-4-Maverick-17B-128E-Instruct-FP8"
+   ],
+   "field": "retirementDate",
+   "kind": "shutdown",
+   "value": "2026-07-06",
+   "precision": "day",
+   "status": "single-source",
+   "action": "confirm",
+   "existingRef": "data/availability/status.json meta:llama-3.3-70b-instruct, meta:llama-3.3-8b-instruct, meta:llama-4-maverick-17b-128e-instruct-fp8 (retired, retirementDate 2026-07-06, origin history-confirmed, evidence www.spheron.network)",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/llamaApi.md#L11",
+     "quote": "Meta [retired the Llama API Public Preview on July 6, 2026](https://llama.developer.meta.com/docs/llama-api-deprecation/),",
+     "read": "git",
+     "title": "promptfoo docs: Llama API (retired)",
+     "kind": "third-party docs (secondary)"
+    },
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/meta.md#L12",
+     "quote": "This provider uses the Meta Model API at `api.meta.ai` for Muse models. Meta retired the separate [Llama API](/docs/providers/llamaApi.md) at `api.llama.com` on July 6, 2026.",
+     "read": "git",
+     "title": "promptfoo docs: Meta Model API (same publisher as above, not independent)",
+     "kind": "third-party docs (secondary)"
+    },
+    {
+     "url": "https://www.spheron.network/blog/meta-shut-down-the-llama-api-self-hosting-llama-is-now-offic/",
+     "quote": "A Spheron blog post says the Meta Llama API shutdown became official on July 6, 2026, and its hosted endpoint at api.llama.com stopped answering requests that day.",
+     "read": "search-summary",
+     "title": "Spheron blog (search result summary)",
+     "kind": "third-party blog"
+    },
+    {
+     "url": "https://www.aibase.com/tw/search/Llama 2&type=0",
+     "quote": "Meta宣佈將於2026年7月6日正式關閉Llama API的公共預覽服務。",
+     "read": "search-summary",
+     "title": "AIbase search page (search result title)",
+     "kind": "third-party news"
+    }
+   ],
+   "note": "One secondary source was read (promptfoo, which links Meta's own deprecation page); two more agree but were seen only as search summaries, and Meta's page was not readable here. So the committed 'history-confirmed' origin is stronger than what this pass could re-read."
+  },
+  {
+   "subject": "Meta Model API machine list (candidate source)",
+   "provider": "Meta",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://api.meta.ai/v1/models + openai_models_json; needsApiKey true (META_API_KEY)",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/BerriAI/litellm/blob/df9091deb666f0d689c7df01056374569019c03e/litellm/llms/openai_like/providers.json#L171-L173",
+     "quote": "\"meta\": {\n    \"base_url\": \"https://api.meta.ai/v1\",\n    \"api_key_env\": \"META_API_KEY\",",
+     "read": "git",
+     "title": "LiteLLM openai_like providers.json",
+     "kind": "third-party code (secondary)"
+    },
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/meta.md#L116-L117",
+     "quote": "      base_url: https://api.meta.ai/v1\n      model: muse-spark-1.3",
+     "read": "git",
+     "title": "promptfoo docs: Meta Model API",
+     "kind": "third-party docs (secondary)"
+    }
+   ],
+   "note": "Base URL confirmed by two independent secondary sources; the models.list path rests on the search summary of Meta's models page. Keyed, so never a row's only evidence."
+  },
+  {
+   "subject": "meta:muse-spark-1-3",
+   "provider": "Meta",
+   "apiIds": [
+    "muse-spark-1.3"
+   ],
+   "field": "apiId (Meta Model API)",
+   "kind": "api-availability",
+   "value": "muse-spark-1.3",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "data/availability/identities.json meta:muse-spark-1-3 apiIds ['muse-spark-1.3']",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/meta.md#L32",
+     "quote": "- `muse-spark-1.3` — latest model for coding and agentic workflows, with a 1,048,576-token context window, text/image/video/PDF input, tool calling, structured output, and search grounding.",
+     "read": "git",
+     "title": "promptfoo docs: Meta Model API",
+     "kind": "third-party docs (secondary)"
+    },
+    {
+     "url": "https://github.com/BerriAI/litellm/blob/df9091deb666f0d689c7df01056374569019c03e/model_prices_and_context_window.json#L40291-L40304",
+     "quote": "\"meta/muse-spark-1.3\": {",
+     "read": "git",
+     "title": "LiteLLM model catalog (entry source https://ai.developer.meta.com/docs/pricing-rate-limits)",
+     "kind": "third-party catalog (secondary)"
+    }
+   ],
+   "note": "promptfoo's 'as of writing' list names muse-spark-1.3, muse-spark-1.3-contributor and muse-spark-1.1 and does not name muse-spark-1.2; that absence is not evidence that 1.2 left the API."
+  },
+  {
+   "subject": "moonshot-platform (data/availability/sources.json)",
+   "provider": "Moonshot AI",
+   "field": "disabledReason",
+   "value": "Disabled because its URL was never fetched (same 'UNVERIFIED URL' note; checks.json pending). The URL is the platform root, which Moonshot's own pages link as the 'Kimi API Platform' (console entry), not a docs page that prints model ids",
+   "status": "confirmed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/scripts/check-api-availability.py#L70",
+     "quote": "(\"moonshot-platform\", \"Moonshot AI\", FIRST, \"models-list\", \"https://platform.kimi.ai/\", \"presence\", False, None),",
+     "read": "git",
+     "title": "scripts/check-api-availability.py SOURCE_TABLE",
+     "kind": "repo code"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/scripts/check-api-availability.py#L80",
+     "quote": "\"moonshot-platform\": \"UNVERIFIED URL; disabled until the first dry run confirms it.\",",
+     "read": "git",
+     "title": "scripts/check-api-availability.py SOURCE_NOTES",
+     "kind": "repo code"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/moonshot-api-pricing.html",
+     "quote": "Build with the Kimi API: Visit the Kimi API Platform and select kimi-k3.",
+     "read": "git",
+     "title": "Moonshot: Kimi K3 post (repo capture; 'Kimi API Platform' links https://platform.kimi.ai/); repo capture of https://www.kimi.ai/blog/kimi-k3, retrievedAt 2026-09-12T09:40:46Z, sha256 054becb7fcb96693247d0b91d5714bc68e1b486f6b0774577b4277bbe167d7ed",
+     "kind": "maker blog (primary)"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K3/blob/3cb39dfd32e51c3328e2e4b4af21341247d06c43/README.md#L608",
+     "quote": "> You can access Kimi K3's API on https://platform.kimi.ai by selecting `kimi-k3`, and we provide an OpenAI/Anthropic-compatible API for you.",
+     "read": "git",
+     "title": "MoonshotAI/Kimi-K3 README",
+     "kind": "maker repo (primary)"
+    }
+   ],
+   "note": "That the root page prints no model ids is an inference from how Moonshot links it, not a reading; the page was not readable here."
+  },
+  {
+   "subject": "moonshot-platform dry run (scratch copy, 28 Oct 2026)",
+   "provider": "Moonshot AI",
+   "apiIds": [
+    "kimi-k3"
+   ],
+   "field": "dryRun",
+   "value": "Read nothing: 'https://platform.kimi.ai/: DNS lookup failed for platform.kimi.ai' (0 observations). Replaying the same adapter against Moonshot's retained Kimi K3 post gave ok with one presence hit, kimi-k3, taken from the sentence 'Visit the Kimi API Platform and select kimi-k3', which would put moonshot-ai:kimi-k3 into pending 'available': presence cannot tell a blog mention from a model list, and with kimi-k3 'unknown' (expectedApiIds empty) nothing would flag a wrong page.",
+   "status": "confirmed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "file:///tmp/claude-0/avail-sources/state-direct/run/dryrun-direct-20261028.json",
+     "quote": "\"moonshot-platform\": {\n      \"ok\": false,\n      \"error\": \"https://platform.kimi.ai/: DNS lookup failed for platform.kimi.ai\",\n      \"observations\": 0\n    }",
+     "read": "git",
+     "title": "local dry run of scripts/check-api-availability.py in a scratch copy",
+     "kind": "dry-run log"
+    },
+    {
+     "url": "file:///tmp/claude-0/avail-sources/replay-mm.out",
+     "quote": "\"moonshot-platform\": {\n   \"ok\": true,\n   \"error\": null,\n   \"observations\": [\n    {\n     \"apiId\": \"kimi-k3\",\n     \"kind\": \"presence\",",
+     "read": "git",
+     "title": "local replay against the retained Kimi K3 post (not the configured page; adapter behaviour only); pendingCount 1",
+     "kind": "replay log"
+    }
+   ]
+  },
+  {
+   "subject": "Kimi API docs models page (proposed lifecycle source moonshot-models)",
+   "provider": "Moonshot AI",
+   "field": "source",
+   "kind": "deprecation",
+   "value": "https://platform.kimi.ai/docs/models (try the .md variant first) + new adapter kimi_models_md (lifecycle: the page reportedly lists deprecated ids as well, so plain presence would read them as available); allowHosts [platform.kimi.ai]",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://platform.kimi.ai/docs/models",
+     "quote": "kimi-k2-0711-preview:属于 K2 系列。IT之家报道称,月之暗面官方通知 K2 系列 API 下线 ... Kimi 官方文档也把它列为已弃用的模型。 kimi-latest:官方文档称,kimi-latest 于 2026 年 1 月 28 日正式停止维护和支持。",
+     "read": "search-summary",
+     "title": "platform.kimi.ai (search result summary)",
+     "kind": "maker docs"
+    },
+    {
+     "url": "https://platform.kimi.ai/docs/pricing/chat-k2.md",
+     "quote": "The one platform.kimi.ai page returned is a Kimi K2 pricing page ... It points to https://platform.kimi.ai/docs/llms.txt as the page index",
+     "read": "search-summary",
+     "title": "platform.kimi.ai (search result summary; shows .md pages and an llms.txt index)",
+     "kind": "maker docs"
+    }
+   ],
+   "note": "Layout never seen; keep disabled until a dry run shows which part of the page lists current ids and which lists deprecated ones. platform.kimi.ai was refused by this session's proxy (403)."
+  },
+  {
+   "subject": "Kimi API pricing page (proposed models-list source moonshot-pricing)",
+   "provider": "Moonshot AI",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://platform.kimi.ai/docs/pricing/chat + presence (HTML, or the .md variant); per-model pages such as https://platform.kimi.ai/docs/pricing/chat-k3 exist",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/moonshot.md#L53",
+     "quote": "Moonshot's [official pricing page](https://platform.kimi.ai/docs/pricing/chat) publishes rates in USD per 1 million tokens",
+     "read": "git",
+     "title": "promptfoo docs: Moonshot (Kimi)",
+     "kind": "third-party docs (secondary)"
+    },
+    {
+     "url": "https://github.com/BerriAI/litellm/blob/df9091deb666f0d689c7df01056374569019c03e/model_prices_and_context_window.json#L41956",
+     "quote": "\"moonshot/kimi-k3\": {",
+     "read": "git",
+     "title": "LiteLLM model catalog (entry source https://platform.kimi.ai/docs/pricing/chat-k3)",
+     "kind": "third-party catalog (secondary)"
+    }
+   ],
+   "note": "Whether the pricing page also lists legacy or sunset ids (moonshot-v1, kimi-k2.5) is unknown; if it does, presence there does not mean availability."
+  },
+  {
+   "subject": "Kimi list-models API (candidate machine source)",
+   "provider": "Moonshot AI",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://api.moonshot.ai/v1/models (China: https://api.moonshot.cn/v1/models) + openai_models_json; needsApiKey true",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/kimi-cli/blob/9ab1286b8fe4e6bcd116949a27ce5e0ac3389c82/src/kimi_cli/auth/platforms.py#L273-L277",
+     "quote": "    models_url = f\"{base_url.rstrip('/')}/models\"\n    try:\n        async with session.get(\n            models_url,\n            headers={\"Authorization\": f\"Bearer {api_key}\"},",
+     "read": "git",
+     "title": "MoonshotAI/kimi-cli platforms.py (_list_models)",
+     "kind": "maker code (primary)"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/kimi-cli/blob/9ab1286b8fe4e6bcd116949a27ce5e0ac3389c82/src/kimi_cli/auth/platforms.py#L68-L70",
+     "quote": "        id=\"moonshot-cn\",\n        name=\"Moonshot AI Open Platform (moonshot.cn)\",\n        base_url=\"https://api.moonshot.cn/v1\",",
+     "read": "git",
+     "title": "MoonshotAI/kimi-cli platforms.py",
+     "kind": "maker code (primary)"
+    },
+    {
+     "url": "https://github.com/MoonshotAI/kimi-cli/blob/9ab1286b8fe4e6bcd116949a27ce5e0ac3389c82/src/kimi_cli/auth/platforms.py#L73-L76",
+     "quote": "    Platform(\n        id=\"moonshot-ai\",\n        name=\"Moonshot AI Open Platform (moonshot.ai)\",\n        base_url=\"https://api.moonshot.ai/v1\",",
+     "read": "git",
+     "title": "MoonshotAI/kimi-cli platforms.py",
+     "kind": "maker code (primary)"
+    },
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/moonshot.md#L26",
+     "quote": "Moonshot's lineup rotates over time — call the [list models API](https://platform.kimi.ai/docs/api/list-models) (`GET https://api.moonshot.ai/v1/models`) for the live set.",
+     "read": "git",
+     "title": "promptfoo docs: Moonshot (Kimi)",
+     "kind": "third-party docs (secondary)"
+    }
+   ],
+   "note": "Keyed, so never a row's only evidence (invariant 9)."
+  },
+  {
+   "subject": "moonshot-ai:kimi-k3",
+   "provider": "Moonshot AI",
+   "apiIds": [
+    "kimi-k3"
+   ],
+   "field": "apiId (Kimi API)",
+   "kind": "api-availability",
+   "value": "kimi-k3",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "data/availability/identities.json moonshot-ai:kimi-k3 apiIds ['kimi-k3'] (source moonshot-platform)",
+   "sources": [
+    {
+     "url": "https://github.com/MoonshotAI/Kimi-K3/blob/3cb39dfd32e51c3328e2e4b4af21341247d06c43/README.md#L608",
+     "quote": "> You can access Kimi K3's API on https://platform.kimi.ai by selecting `kimi-k3`, and we provide an OpenAI/Anthropic-compatible API for you.",
+     "read": "git",
+     "title": "MoonshotAI/Kimi-K3 README (initial commit 521359a, 2026-07-27)",
+     "kind": "maker repo (primary)"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/moonshot-api-pricing.html",
+     "quote": "Build with the Kimi API: Visit the Kimi API Platform and select kimi-k3.",
+     "read": "git",
+     "title": "Moonshot: Kimi K3 post (repo capture); repo capture of https://www.kimi.ai/blog/kimi-k3, retrievedAt 2026-09-12T09:40:46Z, sha256 054becb7fcb96693247d0b91d5714bc68e1b486f6b0774577b4277bbe167d7ed",
+     "kind": "maker blog (primary)"
+    }
+   ]
+  },
+  {
+   "subject": "moonshot-ai:kimi-k2-6",
+   "provider": "Moonshot AI",
+   "apiIds": [
+    "kimi-k2.6"
+   ],
+   "field": "apiId (Kimi API)",
+   "kind": "api-availability",
+   "value": "kimi-k2.6",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/availability/identities.json moonshot-ai:kimi-k2-6 apiIds [] and no sourceIds",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/moonshot.md#L29",
+     "quote": "- **Kimi K2 — thinking models, 256k context:** `kimi-k2.6`, `kimi-k2.5`, `kimi-k2.7-code`, `kimi-k2.7-code-highspeed`. These reason before answering and emit a separate reasoning stream (see below).",
+     "read": "git",
+     "title": "promptfoo docs: Moonshot (Kimi)",
+     "kind": "third-party docs (secondary)"
+    },
+    {
+     "url": "https://github.com/BerriAI/litellm/blob/df9091deb666f0d689c7df01056374569019c03e/model_prices_and_context_window.json#L41940-L41948",
+     "quote": "\"source\": \"https://platform.kimi.ai/docs/pricing/chat-k26\",",
+     "read": "git",
+     "title": "LiteLLM model catalog, entry moonshot/kimi-k2.6",
+     "kind": "third-party catalog (secondary)"
+    }
+   ],
+   "note": "Two independent secondary sources; no Moonshot page was readable here. Mapping the identity to kimi-k2.6 would let a Moonshot source speak for it."
+  },
+  {
+   "subject": "Moonshot older Kimi API ids",
+   "provider": "Moonshot AI",
+   "apiIds": [
+    "kimi-k2-0711-preview",
+    "kimi-k2-0905-preview",
+    "kimi-k2-turbo-preview",
+    "kimi-k2-thinking",
+    "kimi-k2-thinking-turbo",
+    "kimi-latest"
+   ],
+   "field": "status",
+   "kind": "shutdown",
+   "value": "discontinued in 2026 (no day given); Moonshot recommends migrating to kimi-k3",
+   "precision": "year",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/moonshot.md#L32",
+     "quote": "The older `kimi-k2-0711-preview`, `kimi-k2-0905-preview`, `kimi-k2-turbo-preview`, `kimi-k2-thinking`, `kimi-k2-thinking-turbo`, and `kimi-latest` ids were discontinued in 2026 — Moonshot recommends migrating to `kimi-k3`.",
+     "read": "git",
+     "title": "promptfoo docs: Moonshot (Kimi)",
+     "kind": "third-party docs (secondary)"
+    }
+   ],
+   "note": "None of these ids has an availability row today (ledger rows kimi-k2, kimi-k2-instruct-0905 and kimi-k2-thinking carry no apiIds). Owner rule: retired models never listed are added as unavailable, so these are candidates, marked unverified until a Moonshot page is read."
+  },
+  {
+   "subject": "Moonshot kimi-latest",
+   "provider": "Moonshot AI",
+   "apiIds": [
+    "kimi-latest"
+   ],
+   "field": "retirementDate",
+   "kind": "shutdown",
+   "value": "2026-01-28",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://platform.kimi.ai/docs/models",
+     "quote": "kimi-latest:官方文档称,kimi-latest 于 2026 年 1 月 28 日正式停止维护和支持。",
+     "read": "search-summary",
+     "title": "platform.kimi.ai docs (search result summary)",
+     "kind": "maker docs"
+    }
+   ],
+   "note": "Search summary only; the wording is 'stopped maintenance and support', which the monitor would need to see verbatim before storing a date."
+  },
+  {
+   "subject": "Moonshot Kimi K2 series API",
+   "provider": "Moonshot AI",
+   "field": "retirementDate",
+   "kind": "shutdown",
+   "value": "2026-05-25",
+   "precision": "day",
+   "status": "single-source",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://www.ithome.com/0/955/092.htm",
+     "quote": "IT之家报道称,月之暗面官方通知 K2 系列 API 下线,kimi-k2 系列模型将在 2026 年 5 月 25 日下线,将不再维护和支持。",
+     "read": "search-summary",
+     "title": "IT之家 (search result summary)",
+     "kind": "third-party news"
+    }
+   ],
+   "note": "Which ids 'K2 series' covers is not stated in the summary; www.ithome.com is refused by this session's proxy. Not mapped to any row."
+  },
+  {
+   "subject": "Moonshot moonshot-v1 series and kimi-k2.5",
+   "provider": "Moonshot AI",
+   "apiIds": [
+    "moonshot-v1-8k",
+    "moonshot-v1-32k",
+    "moonshot-v1-128k",
+    "moonshot-v1-8k-vision-preview",
+    "moonshot-v1-32k-vision-preview",
+    "moonshot-v1-128k-vision-preview",
+    "moonshot-v1-auto",
+    "kimi-k2.5"
+   ],
+   "field": "retirementDate",
+   "kind": "deprecation",
+   "value": "2026-08-31 (scheduled sunset, written on 2026-07-17)",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/promptfoo/promptfoo/blob/e48ed85e08ff8a1ca74fa7d0e41daf47cf155efb/site/docs/providers/moonshot.md#L30",
+     "quote": "The `moonshot-v1` series and `kimi-k2.5` are closed to newly registered users and sunset platform-wide on August 31, 2026.",
+     "read": "git",
+     "title": "promptfoo docs: Moonshot (Kimi); sentence added in commit a1168b6, 2026-07-17",
+     "kind": "third-party docs (secondary)"
+    }
+   ],
+   "note": "A schedule written before the date; whether the sunset happened was not read anywhere. ledger:moonshot-ai:kimi-k2.5 exists with no apiIds and no availability row."
+  },
+  {
+   "subject": "tinker-models-json (enabled source, platform tinker)",
+   "provider": "Thinking Machines Lab",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://tinker-docs.thinkingmachines.ai/tinker/models.json + tinker_json (keep)",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "data/availability/sources.json tinker-models-json (enabled, never read: checks.json status pending)",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "quote": "The data behind them is published as JSON alongside this page, and those files are the stable interface for scripts (the tables' HTML is presentational and may change): models.json: the Training table. One object per model with name, tinker_id, context, size, params, arch, type, url,",
+     "read": "git",
+     "title": "Tinker docs: Models & Pricing (repo capture); repo capture of https://tinker-docs.thinkingmachines.ai/tinker/models/, retrievedAt 2026-09-12T09:44:48Z, sha256 940c79de83a245e94ed26149800c42b467f602111e69fc341878bd84693fff68",
+     "kind": "maker docs (primary)"
+    },
+    {
+     "url": "file:///tmp/claude-0/avail-sources/state-direct-anthropic/run/dryrun-direct-control-20261028.json",
+     "quote": "\"tinker-models-json\": {\n      \"ok\": false,\n      \"error\": \"https://tinker-docs.thinkingmachines.ai/tinker/models.json: DNS lookup failed for tinker-docs.thinkingmachines.ai\",\n      \"observations\": 0\n    },",
+     "read": "git",
+     "title": "local dry run in a scratch copy, 28 Oct 2026",
+     "kind": "dry-run log"
+    }
+   ],
+   "note": "tinker-docs.thinkingmachines.ai is outside this session's network (fetcher DNS failure; proxy 403). models.json was never captured: tinker_json has only run on tests/fixtures/availability/synthetic-tinker-models.json, never on a real document."
+  },
+  {
+   "subject": "tinker-retired (enabled source, platform tinker)",
+   "provider": "Thinking Machines Lab",
+   "field": "source",
+   "kind": "shutdown",
+   "value": "https://tinker-docs.thinkingmachines.ai/tinker/models/ + tinker_retired_html (keep). Replayed on the 2026-09-12 capture: ok, 20 lifecycle observations (19 retired 2026-06-12, Kimi-K2.5 retired 2026-07-12), 0 pending changes against the committed rows",
+   "status": "confirmed",
+   "action": "confirm",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "quote": "Retired Models These models have been retired and can no longer be used for training or inference, grouped by retirement date. See Model deprecations for the recommended replacement for each. July 12, 2026 Kimi: Kimi-K2.5 June 12, 2026 Qwen: Qwen3-235B-A22B-Instruct-2507, Qwen3-VL-235B-A22B-Instruct",
+     "read": "git",
+     "title": "Tinker docs: Models & Pricing (repo capture); repo capture of https://tinker-docs.thinkingmachines.ai/tinker/models/, retrievedAt 2026-09-12T09:44:48Z, sha256 940c79de83a245e94ed26149800c42b467f602111e69fc341878bd84693fff68",
+     "kind": "maker docs (primary)"
+    },
+    {
+     "url": "file:///tmp/claude-0/avail-sources/replay-tinker.out",
+     "quote": "\"tinker-retired\": {\n   \"ok\": true,",
+     "read": "git",
+     "title": "local replay of run() over the capture (20 observations; pendingCount 0)",
+     "kind": "replay log"
+    }
+   ]
+  },
+  {
+   "subject": "TML first-party model list (proposed source tml-models-json)",
+   "provider": "Thinking Machines Lab",
+   "apiIds": [
+    "thinkingmachines/Inkling",
+    "thinkingmachines/Inkling-Small"
+   ],
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://tinker-docs.thinkingmachines.ai/tinker/models.json + tinker_json restricted to ids starting 'thinkingmachines/' (new adapter option), platform first-party-api, role models-list; map thinking-machines-lab:inkling-small (thinkingmachines/Inkling-Small) and thinking-machines-lab:inkling (add apiId thinkingmachines/Inkling)",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/availability/identities.json thinking-machines-lab:inkling (apiIds [], sourceIds []), thinking-machines-lab:inkling-small (apiIds ['thinkingmachines/Inkling-Small'], sourceIds [])",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "quote": "Model Tinker ID Context SizeTotal params ActiveParams per token Arch Type PrefillCached: 80% discount Sample Train InklingLimited-time 50% discount thinkingmachines/Inkling 64K 975B 41B MoE Hybrid + Audio + Vision",
+     "read": "git",
+     "title": "Tinker docs: Models & Pricing, Training table (repo capture); repo capture of https://tinker-docs.thinkingmachines.ai/tinker/models/, retrievedAt 2026-09-12T09:44:48Z, sha256 940c79de83a245e94ed26149800c42b467f602111e69fc341878bd84693fff68",
+     "kind": "maker docs (primary)"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/88fb643c913341279f7c7a666e1e8fbb5c6e8f63/skills/research/references/models.md#L9-L10",
+     "quote": "| `thinkingmachines/Inkling` | Hybrid + Audio + Vision | MoE | Large |\n| `thinkingmachines/Inkling-Small` | Hybrid + Audio + Vision | MoE | Medium |",
+     "read": "git",
+     "title": "tinker-cookbook model lineup ('Thinking Machines family')",
+     "kind": "maker repo (primary)"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/frontier/raw/2026-09-12/inkling-small.html",
+     "quote": "We are releasing the full weights of Inkling-Small. We’re also making it available for fine-tuning on Tinker, and for text, image, and audio chat on Tinker Playground.",
+     "read": "git",
+     "title": "Thinking Machines Lab: Introducing Inkling-Small (repo capture); repo capture of https://thinkingmachines.ai/news/inkling-small/, retrievedAt 2026-09-12T09:22:22Z, sha256 3673adb416aa9f29b088087e23b0522f8dd3dd54ad19adbe6c3f42bf933ff3b4",
+     "kind": "maker announcement (primary)"
+    },
+    {
+     "url": "file:///tmp/claude-0/avail-sources/replay-tml.out",
+     "quote": "\"apiId\": \"thinkingmachines/Inkling-Small\",\n     \"kind\": \"presence\",\n     \"status\": \"available\",",
+     "read": "git",
+     "title": "local replay of a scratch-only first-party presence source over the 2026-09-12 capture: 2 hits, pendingCount 2",
+     "kind": "replay log"
+    }
+   ],
+   "note": "Tinker is the maker's own API only for TML-made models; D-28 still forbids a Tinker page from speaking for another maker, hence the id filter. models.json is the page's stated stable interface; the replay used presence over the HTML because no models.json capture exists."
+  },
+  {
+   "subject": "TML serverless list (proposed source tml-serverless-json)",
+   "provider": "Thinking Machines Lab",
+   "field": "source",
+   "kind": "models-list",
+   "value": "https://tinker-docs.thinkingmachines.ai/tinker/serverless.json + tinker_json (first-party, thinkingmachines/ filter); serverless ids carry a suffix (thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4, thinkingmachines/Inkling:peft:262144:sampling-nvfp4), so they need alias apiIds",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "quote": "serverless.json: the Serverless Inference table, with name, tinker_id, context, url, input, cached_input, output.",
+     "read": "git",
+     "title": "Tinker docs: Models & Pricing (repo capture); repo capture of https://tinker-docs.thinkingmachines.ai/tinker/models/, retrievedAt 2026-09-12T09:44:48Z, sha256 940c79de83a245e94ed26149800c42b467f602111e69fc341878bd84693fff68",
+     "kind": "maker docs (primary)"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "quote": "Serverless inference is currently in beta and available for Inkling and Inkling-Small only. We do not recommend it for intensive production use until it is out of beta.",
+     "read": "git",
+     "title": "Tinker docs: Models & Pricing (repo capture); repo capture of https://tinker-docs.thinkingmachines.ai/tinker/models/, retrievedAt 2026-09-12T09:44:48Z, sha256 940c79de83a245e94ed26149800c42b467f602111e69fc341878bd84693fff68",
+     "kind": "maker docs (primary)"
+    }
+   ]
+  },
+  {
+   "subject": "Tinker Model Deprecations page (proposed lifecycle source tml-model-deprecations)",
+   "provider": "Thinking Machines Lab",
+   "field": "source",
+   "kind": "deprecation",
+   "value": "https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/ + new adapter tinker_deprecations_html (retiring models with dates and recommended replacements); layout never seen, keep disabled until a dry run. The docs changelog https://tinker-docs.thinkingmachines.ai/changelog/ is a possible changelog-role source.",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "quote": "See Model deprecations for the recommended replacement for each.",
+     "read": "git",
+     "title": "Tinker docs: Models & Pricing (repo capture; the link is href=\"../model-deprecations/\", and the changelog link is href=\"../../changelog/\"); repo capture of https://tinker-docs.thinkingmachines.ai/tinker/models/, retrievedAt 2026-09-12T09:44:48Z, sha256 940c79de83a245e94ed26149800c42b467f602111e69fc341878bd84693fff68",
+     "kind": "maker docs (primary)"
+    },
+    {
+     "url": "https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/",
+     "quote": "Notice is meant to come via email and Tinker documentation before removing a model, along with a recommended replacement. The page also suggests testing replacements well before the retirement date.",
+     "read": "search-summary",
+     "title": "Model Deprecations (search result titled so at this URL)",
+     "kind": "maker docs"
+    }
+   ],
+   "note": "Status covers the page's existence and role (linked by TML's own page); its table layout and contents were not read. A first-party use must apply the thinkingmachines/ filter."
+  },
+  {
+   "subject": "Tinker server capabilities API (candidate machine source)",
+   "provider": "Thinking Machines Lab",
+   "field": "source",
+   "kind": "models-list",
+   "value": "GET https://tinker.thinkingmachines.dev/services/tinker-prod/api/v1/get_server_capabilities (TINKER_API_KEY) + new adapter tinker_capabilities_json (supported_models[].model_name with trainable/sampleable); needsApiKey true",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker/blob/3ba0810907775e9938e912ed457af5dd08313708/src/tinker/resources/service.py#L30-L33",
+     "quote": "    async def get_server_capabilities(self) -> GetServerCapabilitiesResponse:\n        \"\"\"Retrieves information about supported models and server capabilities\"\"\"\n        return await self._get(\n            \"/api/v1/get_server_capabilities\",",
+     "read": "git",
+     "title": "thinking-machines-lab/tinker SDK",
+     "kind": "maker SDK (primary)"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker/blob/3ba0810907775e9938e912ed457af5dd08313708/src/tinker/lib/base_url.py#L17",
+     "quote": "DEFAULT_BASE_URL = \"https://tinker.thinkingmachines.dev/services/tinker-prod\"",
+     "read": "git",
+     "title": "thinking-machines-lab/tinker SDK",
+     "kind": "maker SDK (primary)"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker/blob/3ba0810907775e9938e912ed457af5dd08313708/src/tinker/types/get_server_capabilities_response.py#L24-L27",
+     "quote": "class GetServerCapabilitiesResponse(BaseModel):\n    \"\"\"Response containing the server's supported models and capabilities.\"\"\"\n\n    supported_models: List[SupportedModel]",
+     "read": "git",
+     "title": "thinking-machines-lab/tinker SDK",
+     "kind": "maker SDK (primary)"
+    }
+   ],
+   "note": "Keyed (the client reads TINKER_API_KEY), so never a row's only evidence; the ids it returns (model_name) may differ in form from tinker_id."
+  },
+  {
+   "subject": "tinker_retired_html as a first-party source without an id filter (pitfall)",
+   "provider": "Thinking Machines Lab",
+   "field": "adapterBehavior",
+   "value": "Run as a first-party source, tinker_retired_html returns all 20 retired third-party ids under first-party-api: 19 would be appended to discovered.json as unknown first-party ids, and one (Llama-3.3-70B-Instruct) equals Meta's first-party identity id; a TML page must never speak for another maker's API (D-28), so the first-party TML sources need the thinkingmachines/ filter",
+   "status": "confirmed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "file:///tmp/claude-0/avail-sources/replay-tml-discovered.out",
+     "quote": "tml-retired ok True observations 20 would-be discovered (first-party) 19",
+     "read": "git",
+     "title": "local replay of a scratch-only first-party tinker_retired_html source over the 2026-09-12 capture (output of harness/discovered.py)",
+     "kind": "replay log"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/scripts/check-api-availability.py#L598-L599",
+     "quote": "                for obs in observations:\n                    if (obs[\"platform\"], av.fold(obs[\"apiId\"])) not in known and obs[\"kind\"] in (\"lifecycle\", \"presence\"):",
+     "read": "git",
+     "title": "scripts/check-api-availability.py run(): discovered ids",
+     "kind": "repo code"
+    }
+   ]
+  },
+  {
+   "subject": "Tinker platform: Qwen/Qwen3.6-27B (no UniBench row)",
+   "provider": "Thinking Machines Lab",
+   "apiIds": [
+    "Qwen/Qwen3.6-27B"
+   ],
+   "field": "retirementDate",
+   "kind": "deprecation",
+   "value": "'Retiring September 2' tag with no year on the 2026-09-12 capture",
+   "status": "disputed",
+   "action": "none",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+     "quote": "<a href=\"https://huggingface.co/Qwen/Qwen3.6-27B\">Qwen3.6-27B</a><a class=\"tag tag-note\" href=\"../model-deprecations/\">Retiring September 2</a></td><td class=\"tinker-id\">Qwen/Qwen3.6-27B</td>",
+     "read": "git",
+     "title": "Tinker docs: Models & Pricing, Training table (repo capture, raw HTML); repo capture of https://tinker-docs.thinkingmachines.ai/tinker/models/, retrievedAt 2026-09-12T09:44:48Z, sha256 940c79de83a245e94ed26149800c42b467f602111e69fc341878bd84693fff68",
+     "kind": "maker docs (primary)"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/88fb643c913341279f7c7a666e1e8fbb5c6e8f63/skills/research/references/models.md#L21",
+     "quote": "| `Qwen/Qwen3.6-27B` | Hybrid + Vision | Dense | Medium |",
+     "read": "git",
+     "title": "tinker-cookbook model lineup at HEAD 2026-10-27 ('Full listing of available models')",
+     "kind": "maker repo"
+    }
+   ],
+   "note": "The capture was taken ten days after 2 Sep 2026 and still lists and prices the model, and TML's cookbook still lists it on 27 Oct, so the year and outcome are unsettled. No adapter reads these 'Retiring <date>' tags (tinker_retired_html reads only the Retired Models section); a deprecations adapter should."
+  },
+  {
+   "subject": "inkling-small",
+   "provider": "Thinking Machines Lab",
+   "apiIds": [
+    "thinkingmachines/Inkling-Small"
+   ],
+   "field": "api-availability (Tinker, TML's own API)",
+   "kind": "api-availability",
+   "value": "2026-07-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "data/releases/ledger.json inkling-small (announcement 2026-07-30 reviewed; open-weights 2026-07-30 confirmed; no api-availability event)",
+   "sources": [
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/frontier/raw/2026-09-12/inkling-small.html",
+     "quote": "Introducing Inkling-Small Jul 30, 2026",
+     "read": "git",
+     "title": "Thinking Machines Lab: Introducing Inkling-Small (repo capture); repo capture of https://thinkingmachines.ai/news/inkling-small/, retrievedAt 2026-09-12T09:22:22Z, sha256 3673adb416aa9f29b088087e23b0522f8dd3dd54ad19adbe6c3f42bf933ff3b4",
+     "kind": "maker announcement (primary)"
+    },
+    {
+     "url": "https://github.com/LIN0304/Unibench-YC/blob/970660e/data/frontier/raw/2026-09-12/inkling-small.html",
+     "quote": "We’re also making it available for fine-tuning on Tinker, and for text, image, and audio chat on Tinker Playground.",
+     "read": "git",
+     "title": "Thinking Machines Lab: Introducing Inkling-Small (repo capture); repo capture of https://thinkingmachines.ai/news/inkling-small/, retrievedAt 2026-09-12T09:22:22Z, sha256 3673adb416aa9f29b088087e23b0522f8dd3dd54ad19adbe6c3f42bf933ff3b4",
+     "kind": "maker announcement (primary)"
+    },
+    {
+     "url": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/88fb643c913341279f7c7a666e1e8fbb5c6e8f63/skills/research/references/models.md",
+     "quote": "4973dc01d97a7be564df6734b96ea87912ef8e61 2026-07-30T17:32:14+00:00 Release 2026-07-30 (first commit whose models list contains `thinkingmachines/Inkling-Small`)",
+     "read": "git",
+     "title": "tinker-cookbook history (git log -S)",
+     "kind": "maker repo (primary)"
+    }
+   ]
+  }
+ ],
+ "open": [
+  "Network: every host that would confirm these sources was unreachable from this session. The egress proxy answered 403 to CONNECT for ai.developer.meta.com, llama.developer.meta.com, dev.meta.ai, platform.kimi.ai, platform.moonshot.ai, tinker-docs.thinkingmachines.ai, build.nvidia.com, docs.api.nvidia.com, integrate.api.nvidia.com and docs.nvidia.com (seen in the proxy's failure log at 06:40 UTC, and directly by curl for dev.meta.ai); www.spheron.network also could not be read. Another agent saw the same for cloud.tencent.com, intl.cloud.tencent.com, www.tencentcloud.com and www.ithome.com. WebFetch reported ENOTFOUND (outside the allowed domains). The monitor's own fetcher (direct DNS) failed for the same hosts while platform.claude.com read ok. The first CI dry run, or allowing these hosts in the session's network settings, is needed to confirm any URL as live.",
+  "NVIDIA: whether https://integrate.api.nvidia.com/v1/models answers without a key; what a deprecated build.nvidia.com model page prints in its served HTML; the layout of docs.api.nvidia.com/nim/reference/llm-apis and of the AI Enterprise EOL notices page.",
+  "Tencent: the URL of the TokenHub 模型列表 page; whether it prints status or 下线时间; TokenHub's own id for Hy4 preview (hy4-preview is single-source); DescribeModelList needs a Tencent Cloud SecretId/SecretKey stored as CI secrets; announcement 101147 (2026-05-12) was seen only as a search summary.",
+  "Meta: which of https://dev.meta.ai/docs/models and https://ai.developer.meta.com/docs/models/ is canonical (one may redirect to the other, and the fetcher refuses a redirect to a host not in allowHosts); whether the page prints retired ids; the wording of Meta's Llama API deprecation page (needed before any last-supported date could be stored).",
+  "Moonshot AI: the layout of https://platform.kimi.ai/docs/models and whether its .md variant exists; the kimi-latest (2026-01-28) and K2-series (2026-05-25) dates rest on search summaries only; whether the 2026-08-31 moonshot-v1 / kimi-k2.5 sunset took effect.",
+  "Thinking Machines Lab: the layout of /tinker/model-deprecations/ (never seen); models.json and serverless.json were never captured, so tinker_json has only run on a synthetic test fixture; the year of Qwen3.6-27B's 'Retiring September 2' tag.",
+  "Adapters proposed here do not exist yet: openai_models_json, nvidia_build_notice, nvidia_eol_table, tencent_tokenhub_models, meta_llama_deprecation, kimi_models_md, tinker_deprecations_html, tinker_capabilities_json, plus an id-prefix option for tinker_json and tinker_retired_html. Each needs a fixture from a real fetch before it is enabled.",
+  "A weak spot in the monitor that this pass found: when no mapped row is available or deprecated (Meta, Moonshot, the TML first-party rows), expectedApiIds is empty and require_hits cannot catch a wrong or client-rendered page, so a mistaken URL reads as 'ok, 0 observations'. Consider requiring a layout anchor (ctx layout.anchor) for such sources.",
+  "WebSearch: 13 of the 25 allowed calls used; search kept answering throughout."
+ ],
+ "summary": "Availability sources for the API docs monitor (SPEC §4 U-DATA item 5), researched 28 Oct 2026. Read only from the repo, cloned repositories (git), the Hugging Face connector and search summaries; no provider host could be fetched from this session. (a) NVIDIA: the LangChain connector names https://integrate.api.nvidia.com/v1/models as the hosted catalog (single-source for the exact path). NVIDIA itself says hosted models 'may be updated or deprecated without notice' and points to build.nvidia.com for current availability. Proposed: nvidia-hosted-models (/v1/models + new openai_models_json), build.nvidia.com model pages (+ new nvidia_build_notice, notice wording seen only in search summaries), and the LLM API reference and AI Enterprise EOL notices as lower-priority candidates. The three NVIDIA identities hold Tinker/Hugging Face ids, which an NVIDIA source would never print. Their hosted ids are nvidia/nemotron-3.5-lightning-30b-a3b and nvidia/nemotron-3-ultra-550b-a55b (confirmed) and nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (single-source). Tencent: Hy4 preview's API is TokenHub (docs product 1823, confirmed through Tencent's SDK). The best lifecycle source is TokenHub's DescribeModelList API (Version 2026-03-22): it has Status online/pre-offline/discontinued/maintenance plus OfflineAt and DiscontinuedAt, but it is keyed. The TokenHub model-list page URL was not found. The legacy Hunyuan API (v20230901) docs are marked pre-offline, and the old console goes offline on 9月30日 (2026, from SDK release 3.1.180 of 2026-09-23). hy4-preview as the TokenHub id is single-source. (b) Meta and Moonshot AI are disabled because their URLs were never fetched ('UNVERIFIED URL; disabled until the first dry run confirms it'; checks.json pending). A dry run in a scratch copy read nothing for either: DNS lookup failed, because the hosts are outside this session's network; a control source read ok. Replays show the presence adapter returns 'ok, 0 observations' on a Meta page with no ids, and would take kimi-k3 from a blog sentence. Neither guard fires, because no mapped row is available or deprecated. Proposed for Meta: https://dev.meta.ai/docs/models with ai.developer.meta.com as fallback and both hosts in allowHosts; Meta's Llama API deprecation page as the lifecycle source for the three retired Llama rows. The 2026-07-06 retirement is single-source on re-read. Proposed for Moonshot: https://platform.kimi.ai/docs/models (lifecycle adapter, since it reportedly lists deprecated ids), the pricing page for presence, and the keyed /v1/models list. Confirmed ids: kimi-k3 and kimi-k2.6. (c) Thinking Machines Lab: the enabled Tinker sources are the right pages. Replayed on the 2026-09-12 capture, tinker_retired_html reads the 20 retired ids with their dates and no changes. TML's own models need first-party sources limited to thinkingmachines/ ids: models.json, serverless.json, the Model Deprecations page, and the keyed get_server_capabilities API. A replay found 2 presence hits; without the filter there would be 19 spurious discovered ids. Inkling-Small became usable on Tinker on 2026-07-30 (confirmed). 44 claims in total."
+}

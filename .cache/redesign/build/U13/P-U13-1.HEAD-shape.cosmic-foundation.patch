@@ -1,0 +1,23 @@
+--- a/tests/e2e/cosmic-foundation.spec.ts
++++ b/tests/e2e/cosmic-foundation.spec.ts
+@@ -196,14 +196,17 @@
+   );
+   await page.getByRole("button", { name: "Export ledger (CSV)" }).click();
+   expect(await ledger).toBe("launches");
+-  // Fetch & pricing opens. Its third tab, API availability, arrives with
+-  // U13, which pins liveTab=availability; until then the view keeps its
+-  // own default tab.
++  // Fetch & pricing opens on its third tab, API availability (U13).
+   await page.getByRole("button", { name: "API availability" }).click();
+   await expect(page).toHaveURL(/view=live/);
++  await expect(page).toHaveURL(/liveTab=availability/);
+   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+     "Fetch & pricing",
+   );
++  await expect(page.locator("#live-availability-tab")).toHaveAttribute(
++    "aria-selected",
++    "true",
++  );
+ });
+ 
+ test("an unknown view still falls back to Frontier Pulse", async ({ page }) => {

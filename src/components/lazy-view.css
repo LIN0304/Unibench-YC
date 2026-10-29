@@ -1,0 +1,21 @@
+/* LazyView (src/components/LazyView.tsx). While a loading line stands in
+   for a view, the footer waits with it: shown below the line, it would jump
+   down (or, under a short view, up into view) when the view arrives.
+   Displayed with the view, it arrives as new content, never as a shift. The
+   line sits in main itself, or in the wrapper App keeps a visited view in
+   (only while that wrapper is shown).
+   No height is reserved for the view: a viewport-tall placeholder made the
+   page taller than the screen while the chunk loaded, and the extra first
+   frames to raster cost more main-thread time than the view's own arrival
+   (cold deep link to the Benchmark graph, measured). */
+.main-content > p.cs-loading ~ .workspace-footer,
+.main-content > div:not([hidden]):has(> p.cs-loading) ~ .workspace-footer {
+  display: none;
+}
+
+/* A lazy view's export action is described as loading until the view can
+   export (aria-disabled, never disabled, so it keeps its place in the Tab
+   order); the pointer says the same. */
+.header-actions .button[aria-disabled="true"] {
+  cursor: progress;
+}

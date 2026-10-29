@@ -1,0 +1,560 @@
+/*
+ * The API availability tab (SPEC §3.4), cosmic skin. Imported by the view
+ * (LiveSources), so it arrives with the view and the tab's own chunk
+ * carries no sheet. States are glyphs and words in the neutral text tier;
+ * marks keep their provider inks; ember paints only chrome (frames, rules,
+ * kickers, the count meter); cream marks focus and the reticle.
+ */
+.av-tab {
+  container: av / inline-size;
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+  padding-bottom: 24px;
+}
+.av-head {
+  margin-bottom: 0;
+}
+.av-section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px 20px 22px;
+  background-color: var(--surface);
+  border-top: 1px solid var(--rule-hi);
+  border-bottom: 1px solid var(--rule-lo);
+}
+/* A section away from the viewport skips style, layout and paint until it
+   nears it: its rows are in the page from the start (find in page, focus,
+   assistive technology and the R-15 checks all see them), but the first
+   show of the tab does not lay out 500 table rows nobody is looking at.
+   Each section's size is remembered once drawn; the estimates only set the
+   scrollbar before that. */
+.av-tab .av-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+.av-tab #av-status {
+  contain-intrinsic-size: auto 1700px;
+}
+.av-tab #av-retirement {
+  contain-intrinsic-size: auto 2600px;
+}
+.av-tab #av-unavailable {
+  contain-intrinsic-size: auto 1100px;
+}
+/* A wide table scrolls inside its frame; it never widens its section. */
+.av-section > *,
+.av-every {
+  min-width: 0;
+}
+.av-section .cs-frame {
+  --bg-under: var(--surface);
+}
+.av-h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font: 700 18px / 1.25 var(--font-mono);
+}
+.av-subhead {
+  margin: 12px 0 0;
+  color: var(--ember-text);
+  font: 400 12px / 1.4 var(--font-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+.av-section p {
+  margin: 0;
+  max-width: 82ch;
+  line-height: 1.6;
+}
+.av-deck,
+.av-last,
+.av-key-line,
+.av-feed-when,
+.av-glyph-words {
+  color: var(--muted);
+  font-size: 13px;
+}
+.av-open,
+.av-local {
+  padding-left: 10px;
+  border-left: 2px solid var(--line-mark);
+}
+.av-meter {
+  --lcd-w: 168px;
+}
+
+/* Status per entry: one glyph per entry, then the counts in words. */
+.av-glyph-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.av-glyph-rows li {
+  display: grid;
+  gap: 2px;
+}
+.av-glyphs {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  word-break: break-all;
+}
+.av-glyph-words {
+  font-size: 12px;
+}
+
+/* Filters, counts and tables. Rules that restyle a .cs-table cell carry
+   .av-tab in front: the shared table sheet may load before or after this
+   one (the dev server orders sheets by import), and a tie must not decide. */
+.av-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.av-filters label {
+  flex: 1 1 160px;
+  max-width: 260px;
+}
+.av-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 32px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.live-workspace .av-sort {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.av-sort[aria-pressed="true"] {
+  box-shadow: inset 0 -2px 0 var(--lock);
+}
+.av-table-frame {
+  min-width: 0;
+  overflow-x: auto;
+}
+/* A long table scrolls inside its own frame (all its rows are in the page),
+   its header held at the frame's top. */
+.av-scroll {
+  /* Contains the rows' visually hidden words, which would otherwise hang
+     below the frame and lengthen the page. */
+  position: relative;
+  max-height: min(72vh, 760px);
+  overflow: auto;
+  border-bottom: 1px solid var(--rule-lo);
+}
+.av-scroll:focus-visible {
+  outline: 2px solid var(--lock);
+  outline-offset: 2px;
+}
+.av-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.av-tab .av-table :is(td, th) {
+  padding: 6px 8px;
+}
+/* The sortable head's buttons keep the 14px control floor (base.css), so
+   its plain headers match them rather than sit smaller beside them. */
+.av-tab .av-every-table th {
+  font-size: 14px;
+}
+/* Column floors (border-box widths): a status tag always reads whole; on a
+   wide frame a date line and a host do too (together they fit the 1,134 px
+   frame at 1440). Between the stacked layout and that, columns share. */
+.av-table td[data-label="Status"] {
+  min-width: 12.5rem;
+}
+.av-table td[data-label="Model"] {
+  min-width: 8rem;
+}
+.av-table td[data-label="Source"] {
+  min-width: 11rem;
+}
+@container av (min-width: 1160px) {
+  .av-table td[data-label="Model"] {
+    min-width: 10rem;
+  }
+  .av-table td[data-label="Replacement"] {
+    min-width: 8rem;
+  }
+  .av-table td[data-label="Dates"] {
+    min-width: 20.5rem;
+  }
+  .av-table td[data-label="Source"] {
+    min-width: 12rem;
+  }
+}
+/* Every entry (252 rows, filled in slices) takes fixed column widths, so a
+   slice lays out its own rows instead of measuring the whole table again. */
+@container av (min-width: 760px) {
+  .av-tab .av-every-table {
+    table-layout: fixed;
+  }
+  .av-every-table th:nth-child(1) {
+    width: 15%;
+  }
+  .av-every-table th:nth-child(2) {
+    width: 10%;
+  }
+  .av-every-table th:nth-child(3) {
+    width: 21%;
+  }
+  .av-every-table th:nth-child(4),
+  .av-every-table th:nth-child(6) {
+    width: 12%;
+  }
+  .av-every-table th:nth-child(5) {
+    width: 11%;
+  }
+  .av-every-table th:nth-child(7) {
+    width: 19%;
+  }
+}
+/* A date never breaks inside itself; the words around it may wrap. */
+.av-date {
+  white-space: nowrap;
+}
+.av-dates {
+  display: grid;
+  grid-template-columns: max-content minmax(min-content, 1fr);
+  gap: 2px 10px;
+  margin: 0;
+}
+.av-dates > div {
+  display: contents;
+}
+.av-dates dt {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: var(--track-label);
+}
+.av-dates dd {
+  margin: 0;
+}
+.av-table td {
+  vertical-align: top;
+}
+.av-table tr:focus-visible {
+  outline: 2px solid var(--lock);
+  outline-offset: -2px;
+}
+.av-model {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.av-link,
+.av-source-link {
+  display: inline-flex;
+  align-items: center;
+  /* A short name ("o3") is still a whole target. */
+  min-width: 24px;
+  min-height: 24px;
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.av-link:hover,
+.av-source-link:hover {
+  text-decoration-color: currentColor;
+}
+.av-tab .av-api-id {
+  color: var(--muted);
+  font-size: 12px;
+}
+.av-source {
+  display: grid;
+  gap: 2px;
+}
+.av-source-how {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+/* Missing is never zero: missing ink and a dashed under-rule (R-3). */
+.av-missing {
+  text-decoration: underline dashed var(--missing);
+  text-underline-offset: 4px;
+}
+/* The status cell's tag and its Why? in one block (the cell's one node). */
+.av-status {
+  min-width: 0;
+}
+.av-why summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.av-why-quote,
+.av-why-claim {
+  display: block;
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: 12px;
+}
+.av-preparing {
+  display: flex;
+  align-items: center;
+  min-height: 96px;
+  color: var(--muted);
+}
+
+/* Narrow: a table row becomes a stack of "label value" lines instead of
+   scrolling sideways; the header cells stay for assistive technology. */
+@container av (max-width: 759px) {
+  .av-table,
+  .av-table tbody,
+  .av-table tr,
+  .av-table td {
+    display: block;
+  }
+  .av-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .av-table tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule-lo);
+  }
+  .av-tab .av-table td {
+    display: grid;
+    grid-template-columns: minmax(96px, 32%) minmax(0, 1fr);
+    gap: 10px;
+    padding: 3px 0;
+    border: 0;
+  }
+  .av-table td::before {
+    content: attr(data-label) / "";
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+  }
+  .av-tab .av-table tr.cs-unavailable td {
+    border-bottom: 0;
+  }
+  .av-table tr.cs-unavailable {
+    border-bottom: 1px dashed var(--missing);
+  }
+  /* The dates read as running lines ("Retirement 6 Nov 2024 · exact")
+     beside the cell's own label, so a phone never scrolls sideways. */
+  .av-dates,
+  .av-dates > div {
+    display: block;
+  }
+  .av-dates :is(dt, dd) {
+    display: inline;
+  }
+}
+
+/* ---- The retirement axis -------------------------------------------------- */
+.av-axis-frame {
+  position: relative;
+  min-width: 0;
+  overflow-x: auto;
+}
+.av-axis-canvas {
+  position: relative;
+}
+.av-axis {
+  display: block;
+  overflow: visible;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.av-axis text {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.av-axis .av-lane-label,
+.av-axis .av-plate-name,
+.av-axis .av-plate text {
+  fill: var(--text);
+}
+.av-gridline {
+  stroke: var(--ev-spine);
+}
+.av-tickline,
+.av-baseline {
+  stroke: var(--line-mark);
+}
+.av-lane-rule {
+  stroke: var(--rule-lo);
+}
+.av-hit {
+  fill: transparent;
+}
+.av-mark {
+  cursor: pointer;
+}
+.av-mark > :not(.av-hit) {
+  pointer-events: none;
+}
+/* Focus on an SVG target (C-6a): the shared ring is a box shadow, which SVG
+   never paints, so the hit shape's group takes a cream outline. It must
+   out-rank the shared [role=button] ring rule (base.css). */
+.av-tab .av-axis .av-mark:focus-visible {
+  outline: 2px solid var(--lock);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.av-dot,
+.av-band,
+.av-diamond,
+.av-month,
+.av-tick :is(circle, path),
+.av-plate rect {
+  stroke-width: 1.5;
+}
+.av-band {
+  fill: none;
+}
+.av-plate rect {
+  fill: var(--plate);
+}
+/* Not established first-hand (R-6): a plate's edge and a not-before band
+   are dashed, on the page's own ground; dots, halves, diamonds and month
+   bars are drawn hollow by the component itself. */
+.av-plate:not([data-fill="filled"]) rect {
+  fill: var(--bg);
+  stroke-dasharray: 3 2;
+}
+.av-band:not([data-fill="filled"]) {
+  stroke-dasharray: 3 2;
+}
+/* A filter dims the lanes it leaves out to .55 (R-12); it never removes them. */
+.av-lane[data-dimmed] .av-mark,
+.av-mark[data-dimmed] {
+  opacity: 0.55;
+}
+.av-today line {
+  stroke: var(--line-mark);
+  stroke-dasharray: 4 3;
+}
+.av-tip {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  gap: 2px;
+  width: 300px;
+  max-width: calc(100% - 8px);
+  pointer-events: none;
+}
+.av-axis-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.av-axis-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.av-key-mark {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--text);
+  border-radius: 50%;
+}
+.av-key-mark[data-key="filled"] {
+  background: var(--text);
+}
+.av-key-mark[data-key="tick"] {
+  background: linear-gradient(90deg, var(--text) 50%, transparent 50%);
+}
+.av-key-mark:is([data-key="band"], [data-key="plate"], [data-key="today"]) {
+  border-radius: 0;
+}
+.av-key-mark[data-key="band"] {
+  width: 20px;
+  height: 7px;
+  border-right: 0;
+}
+.av-key-mark[data-key="plate"] {
+  width: 18px;
+  height: 12px;
+  background: var(--plate);
+}
+.av-key-mark[data-key="today"] {
+  width: 0;
+  height: 12px;
+  border: 0;
+  border-left: 1px dashed var(--line-mark);
+}
+
+/* ---- The change record ------------------------------------------------------ */
+.av-feed {
+  display: grid;
+  gap: 10px;
+}
+.av-feed-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- Motion ----------------------------------------------------------------
+   The sections arrive by dither (CHOREOGRAPHY); the axis marks sweep left to
+   right in steps with their section's arrival and the today rule comes
+   last; change rows cascade. Reduced motion: the final frame at once. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-reduced) .reveal-in:not([data-grown]) .av-axis-sweep {
+    animation: av-sweep 480ms steps(12, end) 160ms both;
+  }
+  :root:not(.motion-reduced) .reveal-in:not([data-grown]) .av-today {
+    animation: av-fade 120ms steps(2, end) 640ms both;
+  }
+  :root:not(.motion-reduced) .av-feed-list > li {
+    animation: av-fade 320ms var(--ease-standard) calc(var(--i, 0) * 30ms) both;
+  }
+}
+@keyframes av-sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes av-fade {
+  from {
+    opacity: 0;
+  }
+}

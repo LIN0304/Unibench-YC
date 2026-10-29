@@ -1,0 +1,2401 @@
+{
+ "topic": "releases-minimax: MiniMax release history since 2023-01-01 (abab, MiniMax-01, M1, M2 to M3.1 Flash, Hailuo video, Speech, Music, Image API models) plus maker lifecycle dates for API ids; checked 2026-10-28",
+ "claims": [
+  {
+   "provider": "MiniMax",
+   "subject": "abab5.5 (abab5.5-chat-240123, abab5.5s-chat-240119)",
+   "field": "date",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12)",
+     "quote": "\"platform_price_finetune_model_1\":\"abab5.5-chat-240123\" ... \"platform_price_finetune_model_2\":\"abab5.5s-chat-240119\"",
+     "read": "git"
+    },
+    {
+     "url": "https://www.scriptbyai.com/minimax-ai-model-timeline/",
+     "title": "minimax ai model timeline",
+     "kind": "search summary",
+     "quote": "发布时间有争议:一个时间线页面把 abab5.5 的上线时间记为 2023 年 5 月,作为 MiniMax 首个商业 API 客户合作的起点。",
+     "read": "search-summary"
+    }
+   ],
+   "action": "confirm",
+   "existingRef": "releases-mistral-minimax#78",
+   "family": "abab",
+   "kind": "announcement",
+   "precision": "none",
+   "apiIds": [
+    "abab5.5-chat-240123",
+    "abab5.5s-chat-240119"
+   ],
+   "note": "Row stays undated: no maker page dates abab5.5 (both release-note copies start 2025-01-15); one secondary timeline (search summary) says May 2023. The 2401xx suffixes are snapshot ids, not dates."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "abab6",
+   "field": "date",
+   "value": "2024-01-16",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://juejin.cn/post/7327101630147100722",
+     "title": "MiniMax 国内首个 MoE 大语言模型全量上线啦",
+     "kind": "search summary",
+     "quote": "MiniMax released the first MoE large language model in China, abab6, on January 16, 2024.",
+     "read": "search-summary"
+    },
+    {
+     "url": "https://www.sohu.com/a/752415592_355140",
+     "title": "对标 OpenAI GPT-4,MiniMax 国内首个 MoE 大语言模型全量上线",
+     "kind": "search summary",
+     "quote": "A Chinese-language article describes the full launch after about two weeks of testing with select customers (经过了半个月的部分客户的内测和反馈).",
+     "read": "search-summary"
+    }
+   ],
+   "action": "add",
+   "family": "abab",
+   "kind": "announcement",
+   "precision": "day",
+   "note": "Missing release. Rests on search summaries only (minimax.io / minimaxi.com are blocked in this session), so it cannot be confirmed. API id not established from a maker source."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "abab6.5s",
+   "field": "date",
+   "value": "2024-04-17",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://www.minimax.io/news/abab65-series",
+     "title": "abab65 series",
+     "kind": "search summary",
+     "quote": "MiniMax's official announcement is dated April 17, 2024. It describes the abab6.5 series as two models, abab6.5 and abab6.5s.",
+     "read": "search-summary"
+    },
+    {
+     "url": "https://36kr.jp/286571/",
+     "title": "中国AIユニコーン「MiniMax」、1秒で3万字を処理するMoEモデル「abab 6.5」リリース",
+     "kind": "search summary",
+     "quote": "MiniMax released a trillion-parameter MoE model series, abab 6.5, on April 17",
+     "read": "search-summary"
+    },
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12)",
+     "quote": "\"platform_pricing_text_model_name_3\":\"abab6.5g\",\"platform_pricing_text_model_name_2\":\"abab6.5t\",\"platform_pricing_text_model_name_1\":\"abab6.5s\"",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#79",
+   "family": "abab",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "abab6.5s"
+   ],
+   "note": "Date agrees with the maker page as rendered in search results (page not opened, so single-source). Correction: the announcement names abab6.5 and abab6.5s, not abab6.5g; abab6.5g has no date."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "abab6.5",
+   "field": "date",
+   "value": "2024-04-17",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://www.minimax.io/news/abab65-series",
+     "title": "abab65 series",
+     "kind": "search summary",
+     "quote": "The official page says abab6.5 has a trillion parameters and a 200k-token context, and that abab6.5s uses the same training techniques and data but is more efficient.",
+     "read": "search-summary"
+    }
+   ],
+   "action": "add",
+   "family": "abab",
+   "kind": "announcement",
+   "precision": "day",
+   "note": "Missing sibling of abab6.5s from the same 2024-04-17 announcement (search summary of the maker page only). API id not established."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "abab6.5g / abab6.5t",
+   "field": "date",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12)",
+     "quote": "\"platform_pricing_text_model_name_3\":\"abab6.5g\",\"platform_pricing_text_model_name_2\":\"abab6.5t\",\"platform_pricing_text_model_name_1\":\"abab6.5s\"",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#79",
+   "family": "abab",
+   "kind": "announcement",
+   "precision": "none",
+   "apiIds": [
+    "abab6.5g",
+    "abab6.5t"
+   ],
+   "note": "Both ids appear only in the price table strings embedded in the maker's IR page. No dated source names them; the 2024-04-17 date on row #79 must not be applied to abab6.5g."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "abab7-preview",
+   "field": "date",
+   "value": "2024-11-06",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://www.minimax.io/news/abab7-preview-release",
+     "title": "abab7 preview release",
+     "kind": "search summary",
+     "quote": "It is dated November 6, 2024, and says the abab7-preview model improves on the abab6.5 series for long-text inputs, math, and writing. For API related inquiries the page directs users to an email contact.",
+     "read": "search-summary"
+    },
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12)",
+     "quote": "\"official_website_footer_update_4\":\"abab7-preview\"",
+     "read": "git"
+    }
+   ],
+   "action": "confirm",
+   "existingRef": "releases-mistral-minimax#80",
+   "family": "abab",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "abab7-preview"
+   ],
+   "note": "Same date as the row, from the maker's own page but only as a search rendering (not opened), so single-source. The page offered API access by email enquiry, so no general API-availability date follows from it."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "video-01 (Hailuo video model)",
+   "field": "date",
+   "value": "2024-08-31",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://aiwiki.ai/wiki/hailuo",
+     "title": "aiwiki.ai: Hailuo",
+     "kind": "search summary",
+     "quote": "One aggregator wiki says MiniMax announced Video-01 on August 31, 2024, as its first AI-native video model.",
+     "read": "search-summary"
+    },
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12)",
+     "quote": "\"platform_price_vedio_tool_1\":\"video-01\"",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Hailuo video",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "video-01"
+   ],
+   "note": "Missing release. Date from a secondary wiki seen only as a search summary; another product summary says 2024-09. API-availability date not found. The maker's IR page strings also name 'abab-video-1' and the ids T2V-01 / I2V-01."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "I2V-01-live",
+   "field": "date",
+   "value": "2024-12-03",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://www.nemovideo.com/model/hailuo-i2v-01-live",
+     "title": "AI Model Guide: Hailuo I2V-01-Live",
+     "kind": "search summary",
+     "quote": "Released on December 3, 2024, I2V-01-Live was designed specifically for animating 2D illustrations.",
+     "read": "search-summary"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-MCP/commit/4161cd57e94826b30b17131ff78463c305651930",
+     "kind": "primary: maker commit (2025-04-10 15:10 +0800)",
+     "quote": "Values range [\"T2V-01\", \"T2V-01-Director\", \"I2V-01\", \"I2V-01-Director\", \"I2V-01-live\"], with \"T2V-01\" being the default.",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Hailuo video",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "I2V-01-live"
+   ],
+   "note": "Missing release; one secondary source via search summary. The maker's MCP server (first commit 2025-04-10) shows the id was callable by then."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "T2V-01 / I2V-01 / S2V-01 / video-01-live (video API ids)",
+   "field": "date",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-MCP/commit/4161cd57e94826b30b17131ff78463c305651930",
+     "kind": "primary: maker commit (2025-04-10 15:10 +0800)",
+     "quote": "Values range [\"T2V-01\", \"T2V-01-Director\", \"I2V-01\", \"I2V-01-Director\", \"I2V-01-live\"], with \"T2V-01\" being the default.",
+     "read": "git"
+    },
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12)",
+     "quote": "\"official_website_banner3\":\"S2V-01\"",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/lobehub/lobehub/blob/d09f0ea6a2e7/packages/model-bank/src/aiModels/minimax.ts",
+     "kind": "secondary catalog (LobeHub)",
+     "quote": "displayName: 'S2V 01', ... id: 'S2V-01', ... releasedAt: '2025-01-10'",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Hailuo video",
+   "kind": "api-availability",
+   "precision": "none",
+   "apiIds": [
+    "T2V-01",
+    "I2V-01",
+    "S2V-01",
+    "video-01-live"
+   ],
+   "note": "No maker date. LobeHub gives S2V-01 2025-01-10 and T2V-01/I2V-01 2025-03-03 (the latter contradicts video-01's 2024 launch); not adopted. Maker code had T2V-01 and I2V-01 by 2025-04-10."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "speech-01 (speech-01-turbo, speech-01-hd, speech-01-240228)",
+   "field": "date",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12)",
+     "quote": "\"platform_pricing_speech_model_name_2\":\"speech-01-240228\",\"platform_pricing_speech_model_name_1\":\"speech-01\"",
+     "read": "git"
+    },
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12)",
+     "quote": "\"official_website_tech_card3\":\"speech-01-hd\"",
+     "read": "git"
+    },
+    {
+     "url": "https://www.minimax.io/news/speech-01-hd-release",
+     "title": "speech 01 hd release",
+     "kind": "search summary",
+     "quote": "MiniMax has an announcement page for Speech-01-hd ... The page does not show a date in the excerpt.",
+     "read": "search-summary"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Speech",
+   "kind": "announcement",
+   "precision": "none",
+   "apiIds": [
+    "speech-01-turbo",
+    "speech-01-hd",
+    "speech-01-240228"
+   ],
+   "note": "Missing first-generation speech ids. A maker page exists but no date was readable; release notes start in 2025."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "music-01",
+   "field": "date",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12)",
+     "quote": "\"platform_pricing_music_model_name_1\":\"music-01\"",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Music",
+   "kind": "announcement",
+   "precision": "none",
+   "apiIds": [
+    "music-01"
+   ],
+   "note": "Missing first music API id; no dated source found (no search spent on it)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-Text-01 (MiniMax-01)",
+   "field": "date",
+   "value": "2025-01-15",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Jan. 15, 2025 MiniMax-Text-01 / MiniMax-VL-01 Released the next-generation LLM, MiniMax-Text-01, and the vision-language model, MiniMax-VL-01.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/2697eaa6b560.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 1 月 15 日 ## MiniMax-Text-01 / MiniMax-VL-01 全新一代语言模型MiniMax-Text-01和视觉理解模型MiniMax-VL-01正式发布",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#81",
+   "family": "MiniMax-01",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-Text-01"
+   ],
+   "note": "Row's date confirmed; correct its check from unverified to confirmed (EN and CN release notes and the CN launch post agree)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-Text-01 (MiniMax-01)",
+   "field": "date",
+   "value": "2025-01-15",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Jan. 15, 2025 MiniMax-Text-01 / MiniMax-VL-01 Released the next-generation LLM, MiniMax-Text-01, and the vision-language model, MiniMax-VL-01.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/e472d3997e59.md",
+     "kind": "copy of maker CN post minimax.cn/blog/minimax-01-%E7%B3%BB%E5%88%97 (dated 2025-01-15) (free-llm-intel, 2026-10-08)",
+     "quote": "标准定价是输入Token 人民币1元/百万Token",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#81",
+   "family": "MiniMax-01",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-Text-01"
+   ],
+   "note": "The API platform's release notes list the model on 2025-01-15 and the launch post gives API prices."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-Text-01 (MiniMax-01)",
+   "field": "date",
+   "value": "2025-01-15",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/e472d3997e59.md",
+     "kind": "copy of maker CN post minimax.cn/blog/minimax-01-%E7%B3%BB%E5%88%97 (dated 2025-01-15) (free-llm-intel, 2026-10-08)",
+     "quote": "为方便开发者做更多的研究，我们开源了两个模型的完整权重",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-01/commit/15dcc3fda65084dec7b6d786ef865630f8b7df31",
+     "kind": "primary: maker commit (2025-01-14 23:45 +0800, 'Initial Commit')",
+     "quote": "For general use and evaluation, we provide a [Chatbot](https://www.hailuo.ai/) with online search capabilities and the [online API](https://intl.minimaxi.com) for developers.",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#81",
+   "family": "MiniMax-01",
+   "kind": "open-weights",
+   "precision": "day",
+   "note": "Launch post (2025-01-15) says both models' full weights are open-sourced. The Hugging Face repo was created 2025-01-12 (lower bound only)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-01 paper (MiniMax-Text-01, MiniMax-VL-01)",
+   "field": "date",
+   "value": "2025-01-14",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2501.08313",
+     "kind": "paper record (HF Papers, connector)",
+     "quote": "\"id\": \"2501.08313\" ... \"title\": \"MiniMax-01: Scaling Foundation Models with Lightning Attention\" ... \"publishedAt\": \"2025-01-14T18:50:05.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#81",
+   "family": "MiniMax-01",
+   "kind": "paper",
+   "precision": "day"
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-VL-01",
+   "field": "date",
+   "value": "2025-01-15",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Jan. 15, 2025 MiniMax-Text-01 / MiniMax-VL-01 Released the next-generation LLM, MiniMax-Text-01, and the vision-language model, MiniMax-VL-01.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/2697eaa6b560.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 1 月 15 日 ## MiniMax-Text-01 / MiniMax-VL-01 全新一代语言模型MiniMax-Text-01和视觉理解模型MiniMax-VL-01正式发布",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax-01",
+   "kind": "announcement",
+   "precision": "day",
+   "note": "Missing release (the old notes said VL-01 was not seen). Same day for announcement, API listing and open weights as Text-01. Its API id was not seen in a maker source read here."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "T2V-01-Director / I2V-01-Director",
+   "field": "date",
+   "value": "2025-02-11",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Feb. 11, 2025 T2V-01-Director / I2V-01-Director Released a video generation model with enhanced camera control",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/606efac32e55.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 2 月 11 日 ## T2V-01-Director / I2V-01-Director 导演级视频生成模型正式发布，对运镜描述指令有更好遵循，电影级镜头叙事语言",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Hailuo video",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "T2V-01-Director",
+    "I2V-01-Director"
+   ],
+   "note": "Missing release."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Image-01",
+   "field": "date",
+   "value": "2025-02-15 / 2025-04-02",
+   "status": "disputed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Feb. 15, 2025 Image-01 Released the Image-01 model, which supports text-to-image generation in multiple sizes.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/6f31b5e1b9da.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 4 月 2 日 ## Image-01 图像生成模型Image-01模型发布，支持文本描述生成多种尺寸的图片",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-MCP/commit/4161cd57e94826b30b17131ff78463c305651930",
+     "kind": "primary: maker commit (2025-04-10 15:10 +0800)",
+     "quote": "DEFAULT_T2I_MODEL = \"image-01\"",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Image",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "image-01"
+   ],
+   "note": "Missing release. The maker's EN release notes say 2025-02-15; the CN release notes put Image-01 under 2025-04-02 (where the EN page has Speech-02). Both are copies of maker pages; unresolved. The id was in the maker's MCP code by 2025-04-10."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Image-01",
+   "field": "date",
+   "value": "2025-02-28",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://www.minimax.io/news/image-01",
+     "title": "image 01",
+     "kind": "search summary",
+     "quote": "MiniMax's own blog dates the launch to February 28, 2025 and calls Image-01 its first text-to-image generation model",
+     "read": "search-summary"
+    },
+    {
+     "url": "https://github.com/lobehub/lobehub/blob/d09f0ea6a2e7/packages/model-bank/src/aiModels/minimax.ts",
+     "kind": "secondary catalog (LobeHub)",
+     "quote": "displayName: 'Image 01', ... id: 'image-01', ... releasedAt: '2025-02-28'",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Image",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "image-01"
+   ],
+   "note": "Launch post date seen only as a search rendering of the maker page; LobeHub's catalogue agrees but may derive from the same page. image-01-live: no date found (LobeHub repeats 2025-02-28)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Speech-02 (speech-02-hd, speech-02-turbo)",
+   "field": "date",
+   "value": "2025-04-02",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Apr. 2, 2025 Speech-02-turbo / Speech-02-hd Released the Speech-02 model series, delivering hyper-realistic vocal performance.",
+     "read": "git"
+    },
+    {
+     "url": "https://platform.minimax.io/docs/release-notes/models",
+     "title": "MiniMax API Docs, Release Notes > Models",
+     "kind": "search summary",
+     "quote": "The official MiniMax release notes give April 2, 2025 as the date for Speech-02-turbo and Speech-02-hd. Apr. 2, 2025 Speech-02-turbo / Speech-02-hd",
+     "read": "search-summary"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-MCP/commit/4161cd57e94826b30b17131ff78463c305651930",
+     "kind": "primary: maker commit (2025-04-10 15:10 +0800)",
+     "quote": "DEFAULT_SPEECH_MODEL = \"speech-02-hd\"",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#lifecycle-18",
+   "family": "MiniMax Speech",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "speech-02-hd",
+    "speech-02-turbo"
+   ],
+   "note": "Missing release (lifecycle-only so far). Raw copy and a search rendering of the EN release notes agree on 2025-04-02; maker code defaulted to speech-02-hd on 2025-04-10. An AI-written transcription (omsi) says 'Jun. 2025', contradicted by that code; the CN copy has no entry."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Speech-02 / MiniMax-Speech paper",
+   "field": "date",
+   "value": "2025-05-12",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2505.07916",
+     "kind": "paper record (HF Papers, connector)",
+     "quote": "\"id\": \"2505.07916\" ... \"title\": \"MiniMax-Speech: Intrinsic Zero-Shot Text-to-Speech with a Learnable Speaker Encoder\" ... \"publishedAt\": \"2025-05-12T14:25:20.000Z\"",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-AI.github.io/blob/990c6fc35eaff2498d81411cf014afa66c7801d9/tts_tech_report/index.html",
+     "title": "MiniMax Speech tech report page (maker's GitHub Pages)",
+     "kind": "primary: maker's GitHub repo (page committed 2025-05-12/13)",
+     "quote": "Speech-02-HD maintains high naturalness in less common languages",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Speech",
+   "kind": "paper",
+   "precision": "day"
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M1",
+   "field": "date",
+   "value": "2025-06-16",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/fc4a186a2569.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 6 月 16 日 ## MiniMax-M1 推理模型MiniMax-M1正式发布，全球领先，80K思维链 x 1M输入，效果比肩海外顶尖模型",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-M1/commit/4917af1b9b77cdf6fafa78f31779fdb20cc18e79",
+     "kind": "primary: maker commit (2025-06-16 18:23 +0800, 'add README and model files')",
+     "quote": "We introduce MiniMax-M1, the world's first open-weight, large-scale hybrid-attention reasoning model.",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#82",
+   "family": "MiniMax M1",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M1"
+   ],
+   "note": "Row's date confirmed; correct its check from unverified to confirmed. The EN release-notes copy has no M1 entry; the CN release notes, the maker's GitHub README and the paper all date it 2025-06-16."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M1",
+   "field": "date",
+   "value": "2025-06-16",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/fc4a186a2569.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 6 月 16 日 ## MiniMax-M1 推理模型MiniMax-M1正式发布",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-M1/commit/4917af1b9b77cdf6fafa78f31779fdb20cc18e79",
+     "kind": "primary: maker commit (2025-06-16 18:23 +0800)",
+     "quote": "## 5. Chatbot & API For general use and evaluation, we provide a [Chatbot](https://chat.minimax.io/) with online search capabilities and the [online API](https://www.minimax.io/platform/) for developers.",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#82",
+   "family": "MiniMax M1",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M1"
+   ]
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M1 (MiniMax-M1-40k, MiniMax-M1-80k)",
+   "field": "date",
+   "value": "2025-06-16",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-M1/commit/4917af1b9b77cdf6fafa78f31779fdb20cc18e79",
+     "kind": "primary: maker commit (2025-06-16 18:23 +0800)",
+     "quote": "Download the model from HuggingFace repository: - [MiniMax-M1-40k](https://huggingface.co/MiniMaxAI/MiniMax-M1-40k)",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/MiniMaxAI/MiniMax-M1-40k",
+     "kind": "HF repo createdAt (connector; lower bound)",
+     "quote": "MiniMaxAI/MiniMax-M1-40k ... **Created:** 5 Jun, 2025",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/MiniMaxAI/MiniMax-M1-80k",
+     "kind": "HF repo createdAt (connector; lower bound)",
+     "quote": "MiniMaxAI/MiniMax-M1-80k ... **Created:** 13 Jun, 2025",
+     "read": "connector"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#82",
+   "family": "MiniMax M1",
+   "kind": "open-weights",
+   "precision": "day",
+   "note": "Weights announced with the README on 2025-06-16; the Hugging Face repos were created earlier (private creation, lower bounds only)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M1 paper",
+   "field": "date",
+   "value": "2025-06-16",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2506.13585",
+     "kind": "paper record (HF Papers, connector)",
+     "quote": "\"id\": \"2506.13585\" ... \"title\": \"MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention\" ... \"publishedAt\": \"2025-06-16T15:08:02.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#82",
+   "family": "MiniMax M1",
+   "kind": "paper",
+   "precision": "day"
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-Hailuo-02",
+   "field": "date",
+   "value": "2025-06-18",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Jun. 18, 2025 MiniMax-Hailuo-02 Released MiniMax Hailuo 02, a next-generation video generation model with support for 1080p resolution and video generation of up to 10 seconds.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/2324041c186f.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 6 月 18 日 ## MiniMax-Hailuo 02 新一代视频生成模型MiniMax Hailuo 02正式发布，支持1080P分辨率以及10s视频生成",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#lifecycle-21",
+   "family": "MiniMax Hailuo video",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-Hailuo-02"
+   ],
+   "note": "Adds a release date to an entry known so far only from the lifecycle listing (ledger:minimax:minimax-hailuo-02)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Music-1.5 (Beta)",
+   "field": "date",
+   "value": "2025-06-20",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Jun. 20, 2025 Music-1.5 (Beta) Released Music-1.5 (Beta), a next-generation music generation model that supports creating music from musical prompts and lyrics.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/5f28135a61db.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 6 月 20 日 ## Music-1.5（Beta) 新一代音乐生成模型Music-1.5（Beta)发布，支持输入音乐灵感和歌词进行音乐生成",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Music",
+   "kind": "preview",
+   "precision": "day",
+   "apiIds": [
+    "music-1.5"
+   ],
+   "note": "Missing release (beta)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Music-1.5",
+   "field": "date",
+   "value": "2025-09-11",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Sept. 11, 2025 Music-1.5 New music model released. Now supports 4-minute songs, getting back to the core of great sound.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/41c712764e16.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 9 月 11 日 ## Music-1.5 最新音乐模型发布，支持4分钟音乐时长、回归“好听”本质",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Music",
+   "kind": "ga",
+   "precision": "day",
+   "apiIds": [
+    "music-1.5"
+   ],
+   "note": "Missing release. The id was already callable during the beta (maker MCP code 2025-06-30)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Speech-2.5",
+   "field": "date",
+   "value": "2025-08-06",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Aug. 6, 2025 Speech-2.5 Released a next-generation speech synthesis model featuring broader language coverage and exceptionally high voice similarity.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/01ccd06a01b7.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 8 月 6 日 ## Speech-2.5 最新一代语音生成模型，支持更多语种，具备极高相似度声音表现",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Speech",
+   "kind": "api-availability",
+   "precision": "day",
+   "note": "Missing release. API ids not seen in a maker source read here."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2",
+   "field": "date",
+   "value": "2025-10-27",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Oct. 27, 2025 MiniMax-M2 MiniMax-M2 Released. An Efficient Model for the Agentic Era. Get free MiniMax M2 model API calls now.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/4118e46b76bb.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 10 月 27 日 ## MiniMax M2 全新语言模型MiniMax-M2正式发布，专为高效编码与Agent工作流打造 MiniMax M2 模型 API 限时免费调用！",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#83",
+   "family": "MiniMax M2",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M2"
+   ],
+   "note": "Row's date confirmed; correct its check from unverified to confirmed and its source from the pricing page to the release notes / launch post."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2",
+   "field": "date",
+   "value": "2025-10-27",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Oct. 27, 2025 MiniMax-M2 MiniMax-M2 Released. An Efficient Model for the Agentic Era. Get free MiniMax M2 model API calls now.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/d462da8cd4c2.md",
+     "kind": "copy of maker CN post minimax.cn/blog/minimax-m2 (dated 2025-10-27) (free-llm-intel, 2026-10-08)",
+     "quote": "MiniMax-M2 API已在MiniMax开放平台开放使用, 并限时免费",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#83",
+   "family": "MiniMax M2",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M2"
+   ]
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2",
+   "field": "date",
+   "value": "2025-10-27",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/d462da8cd4c2.md",
+     "kind": "copy of maker CN post minimax.cn/blog/minimax-m2 (dated 2025-10-27) (free-llm-intel, 2026-10-08)",
+     "quote": "MiniMax-M2模型权重已开源, 可以本地部署使用。",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-M2/commit/ab049d538caa1e3df90fce7995123d0f2032a361",
+     "kind": "primary: maker commit (2025-10-27 03:43 +0800)",
+     "quote": "Today, we release and open source MiniMax-M2 ... The MiniMax-M2 API is now live on the **MiniMax Open Platform** and is **free** for a limited time",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#83",
+   "family": "MiniMax M2",
+   "kind": "open-weights",
+   "precision": "day",
+   "note": "Hugging Face repo created 2025-10-22 (lower bound only)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2-Stable",
+   "field": "date",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://github.com/MiniMax-AI/vercel-minimax-ai-provider/commit/7279aa29193b5afd8d5b93c6794f1d9161203f72",
+     "kind": "primary: maker commit (2025-12-05 14:28 +0800)",
+     "quote": "- **MiniMax-M2-Stable**: High concurrency and commercial use",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/lobehub/lobehub/blob/d09f0ea6a2e7/packages/model-bank/src/aiModels/minimax.ts",
+     "kind": "secondary catalog (LobeHub)",
+     "quote": "displayName: 'MiniMax M2 Stable', ... id: 'MiniMax-M2-Stable', ... releasedAt: '2025-10-27'",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax M2",
+   "kind": "api-availability",
+   "precision": "none",
+   "apiIds": [
+    "MiniMax-M2-Stable"
+   ],
+   "note": "API id variant of M2 documented by the maker's own AI-SDK provider by 2025-12-05. No maker date; LobeHub repeats M2's 2025-10-27, which is not adopted."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2 series technical report",
+   "field": "date",
+   "value": "2026-05-26",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2605.26494",
+     "title": "The MiniMax-M2 Series: Mini Activations Unleashing Max Real-World Intelligence",
+     "kind": "paper record (Hugging Face Papers search listing via connector; author 'MiniMax', claimed by the MiniMax-AI account)",
+     "quote": "\"name\":\"2605.26494\" ... \"title\":\"The MiniMax-M2 Series: Mini Activations Unleashing Max Real-World Intelligence\" ... \"published_at\":\"2026-05-26T00:00:00.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#83",
+   "family": "MiniMax M2",
+   "kind": "paper",
+   "precision": "day"
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-Hailuo-2.3 / MiniMax-Hailuo-2.3-Fast",
+   "field": "date",
+   "value": "2025-10-28",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Oct. 28, 2025 MiniMax-Hailuo-2.3 & 2.3-Fast Released MiniMax-Hailuo-2.3 & 2.3-Fast, featuring breakthroughs in body movement, facial expressions, physical realism, and prompt adherence.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/b954b5e753b8.md",
+     "kind": "copy of maker CN release notes/apis (free-llm-intel, 2026-10-09)",
+     "quote": "### 2025 年 10 月 28 日 - **视频生成接口**，新增 **MiniMax-Hailuo-2.3** 和 **MiniMax-Hailuo-2.3-Fast** 两个模型",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#lifecycle-19",
+   "family": "MiniMax Hailuo video",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-Hailuo-2.3",
+    "MiniMax-Hailuo-2.3-Fast"
+   ],
+   "note": "Adds a release date to both lifecycle-only entries (#lifecycle-19 Hailuo-2.3, #lifecycle-20 Hailuo-2.3-Fast)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Speech-2.6 (speech-2.6-hd, speech-2.6-turbo)",
+   "field": "date",
+   "value": "2025-10-29",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Oct. 29, 2025 Speech-2.6 Released Speech 2.6 — More human and instantly responsive voice for your agent.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/bf7daf06a7f2.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 10 月 29 日 ## MiniMax-Speech-2.6 新一代语音 HD 模型，极致音质与韵律表现，生成更快更自然",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#lifecycle-18",
+   "family": "MiniMax Speech",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "speech-2.6-hd",
+    "speech-2.6-turbo"
+   ],
+   "note": "Adds a release date to the lifecycle-only speech entries (#lifecycle-18 hd, #lifecycle-17 turbo; those rows pair 2.6 with speech-02, which has its own date above)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Music-2.0",
+   "field": "date",
+   "value": "2025-10-29 / 2025-10-30",
+   "status": "disputed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Oct. 29, 2025 Music-2.0 Released Music 2.0, enhanced musical expression that makes every melody deeply emotional.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/music-release-notes/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/release-notes/models (omsi, 2026-10-26)",
+     "quote": "> #### Oct. 29, 2025 > > **[Music-2.0](https://www.minimax.io/news/minimax-music-20)**",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/e78838e510c8.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 10 月 30 日 ## Music-2.0 最新音乐模型发布，百变唱将，人声灵动，精准乐器控制，专业级音质表现，支持5分钟音乐创作",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#lifecycle-10",
+   "family": "MiniMax Music",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "music-2.0"
+   ],
+   "note": "The maker's EN release notes (two independent copies) say 2025-10-29; its CN release notes say 2025-10-30. Both kept. A secondary article (search summary) places it a day after Hailuo 2.3, which fits 10-29."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.1",
+   "field": "date",
+   "value": "2025-12-23",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/blog.md",
+     "kind": "copy of maker EN blog index (ai-pricelog, 2026-10-22)",
+     "quote": "AI Coding 2025-12-23 MiniMax M2.1: Significantly Enhanced Multi-Language Programming, Built for Real-World Complex Tasks",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/f10efe43a6ef.md",
+     "kind": "copy of maker CN post minimax.cn/blog/minimax-m21 (dated 2025-12-23) (free-llm-intel, 2026-10-08)",
+     "quote": "提供 M2.1 和 M2.1-lightning 两个版本 API，全面支持自动 Cache。",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#84",
+   "family": "MiniMax M2",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M2.1"
+   ],
+   "note": "Row's 2025-12-23 is the launch post's date (confirmed: EN and CN blog copies). Correct the check to confirmed, and add the API listing one day earlier (next claim)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.1",
+   "field": "date",
+   "value": "2025-12-22",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Dec. 22, 2025 MiniMax-M2.1 Released MiniMax-M2.1. Polyglot Programming Mastery, Precision Code Refactoring.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/b26ee3cdbf7a.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 12 月 22 日 ## MiniMax M2.1 全新语言模型 MiniMax-M2.1 系列模型 MiniMax-M2.1 / M2.1-highspeed 正式发布，多语言编程专家，全面升级复杂编程体验",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#84",
+   "family": "MiniMax M2",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M2.1"
+   ],
+   "note": "EN and CN release notes both date the release 2025-12-22, a day before the launch post."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.1-highspeed",
+   "field": "date",
+   "value": "2025-12-22",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/b26ee3cdbf7a.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2025 年 12 月 22 日 ## MiniMax M2.1 全新语言模型 MiniMax-M2.1 系列模型 MiniMax-M2.1 / M2.1-highspeed 正式发布",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#84",
+   "family": "MiniMax M2",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M2.1-highspeed"
+   ],
+   "note": "Only the CN release notes name the -highspeed id with the 2025-12-22 entry; the launch post calls the fast tier 'M2.1-lightning'. Replaces the variant's unverified 2025-12-23."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.1",
+   "field": "date",
+   "value": "2025-12-23",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/f10efe43a6ef.md",
+     "kind": "copy of maker CN post minimax.cn/blog/minimax-m21 (dated 2025-12-23) (free-llm-intel, 2026-10-08)",
+     "quote": "- Open Source: HuggingFace | GitHub",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/MiniMaxAI/MiniMax-M2.1",
+     "kind": "HF repo createdAt (connector; lower bound)",
+     "quote": "MiniMaxAI/MiniMax-M2.1 ... **Created:** 20 Dec, 2025",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-M2.1/commit/c64a30071bd6aa39efacc3ef7e1c1e10e8eb6672",
+     "kind": "primary: maker commit (2025-12-26 15:14 +0800)",
+     "quote": "Today, we are handing **MiniMax-M2.1** over to the open-source community.",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#84",
+   "family": "MiniMax M2",
+   "kind": "open-weights",
+   "precision": "day",
+   "note": "The 2025-12-23 launch post links the open weights (Hugging Face / GitHub); the Hugging Face repo was created 2025-12-20 (lower bound) and the GitHub README text followed on 2025-12-26."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2-her",
+   "field": "date",
+   "value": "2026-01-27",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12); publishDate in the quote = 2026-01-27T00:00:00Z",
+     "quote": "\"title\":\"A Deep Dive into the MiniMax-M2-her\" ... \"publishDate\":1769472000000",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/blog.md",
+     "kind": "copy of maker EN blog index (ai-pricelog, 2026-10-22)",
+     "quote": "AI Role-Play 2026-01-27 A Deep Dive into the MiniMax-M2-her Worlds to Dream, Stories to Live.",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#71",
+   "family": "MiniMax M2",
+   "kind": "announcement",
+   "precision": "day",
+   "note": "Was 'rejected'. EN post date confirmed by the maker's IR list (repo capture) and EN blog index; the post introduces the model ('today we officially bring MiniMax-M2-her'). CN post dated 2026-01-28."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2-her",
+   "field": "date",
+   "value": "2026-01-23",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobehub/blob/d09f0ea6a2e7/packages/model-bank/src/aiModels/minimax.ts",
+     "kind": "secondary catalog (LobeHub)",
+     "quote": "displayName: 'MiniMax M2-her', id: 'M2-her', ... releasedAt: '2026-01-23'",
+     "read": "git"
+    },
+    {
+     "url": "https://openrouter.ai/models/minimax/minimax-m2-her-20260123",
+     "title": "minimax m2 her 20260123",
+     "kind": "search summary",
+     "quote": "OpenRouter says MiniMax M2-her was released on January 23, 2026. Puter gives January 27, 2026.",
+     "read": "search-summary"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#71",
+   "family": "MiniMax M2",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "M2-her"
+   ],
+   "note": "Third-party evidence only: LobeHub's MiniMax-provider catalogue (id 'M2-her') and OpenRouter's dated slug. No maker page with an API date was read."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Music-2.5",
+   "field": "date",
+   "value": "2026-01-16",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Jan. 16, 2026 Music-2.5 Released Music 2.5, Direct the Detail. Define the Real.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/384119d9be22.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2026 年 1 月 16 日 ## Music-2.5 最新音乐模型发布，全维度突破，指挥细节，定义真实",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#lifecycle-9",
+   "family": "MiniMax Music",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "Music-2.5"
+   ]
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Speech-2.8 (speech-2.8-hd, speech-2.8-turbo)",
+   "field": "date",
+   "value": "2026-01-23",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Jan. 23, 2026 Speech-2.8 Natural Sound Tags, lifelike voice, pristine audio quality",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/3373067e9e2d.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2026 年 1 月 23 日 ## Speech-2.8 自然语气词，逼真音色，通透音质",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax Speech",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "speech-2.8-hd",
+    "speech-2.8-turbo"
+   ],
+   "note": "Missing release."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.5",
+   "field": "date",
+   "value": "2026-02-12",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12); publishDate in the quote = 2026-02-12T00:00:00Z",
+     "quote": "\"title\":\"MiniMax M2.5: Built for Real-World Productivity.\" ... \"publishDate\":1770854400000",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/blog.md",
+     "kind": "copy of maker EN blog index (ai-pricelog, 2026-10-22)",
+     "quote": "M2.5 Model Release 2026-02-12 MiniMax M2.5: Built for Real-World Productivity.",
+     "read": "git"
+    }
+   ],
+   "action": "confirm",
+   "existingRef": "releases-mistral-minimax#72",
+   "family": "MiniMax M2",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M2.5"
+   ]
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.5 / MiniMax-M2.5-highspeed",
+   "field": "date",
+   "value": "2026-02",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Feb. 2026 MiniMax M2.5 Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/data/history/minimax.ndjson",
+     "kind": "third-party pricing tracker (ai-pricelog)",
+     "quote": "{\"schema\":4,\"source\":\"minimax\",\"model_id\":\"MiniMax-M2.5\",\"observed_at\":\"2026-02-12\",\"rates\":{\"input\":0.15,\"output\":1.2},\"provenance\":{\"url\":\"https://www.minimax.io/news/minimax-m25\"}}",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/98d05f16d7b5.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2026 年 2 月 ## MiniMax M2.5 全新语言模型 MiniMax-M2.5 系列模型 MiniMax-M2.5 / M2.5-highspeed 正式发布",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#72",
+   "family": "MiniMax M2",
+   "kind": "api-availability",
+   "precision": "month",
+   "apiIds": [
+    "MiniMax-M2.5",
+    "MiniMax-M2.5-highspeed"
+   ],
+   "note": "Release notes give the month only. A third-party tracker recorded API prices from the 2026-02-12 launch post, which named the fast tier 'M2.5-Lightning'; the API id is MiniMax-M2.5-highspeed. Settles the -highspeed variant's date to Feb 2026 (month)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.5",
+   "field": "date",
+   "value": "2026-02-13",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-M2.5/commit/60fa60fdbfbc8ac9c987fdc611d31d48c0ebd87d",
+     "kind": "primary: maker commit (2026-02-13 13:29 +0800, 'init')",
+     "quote": "Download the model from HuggingFace repository: https://huggingface.co/MiniMaxAI/MiniMax-M2.5",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/MiniMaxAI/MiniMax-M2.5",
+     "kind": "HF repo createdAt (connector; lower bound)",
+     "quote": "MiniMaxAI/MiniMax-M2.5 ... **Created:** 12 Feb, 2026",
+     "read": "connector"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#72",
+   "family": "MiniMax M2",
+   "kind": "open-weights",
+   "precision": "day (no-later-than)",
+   "note": "Earliest dated maker statement that the weights are downloadable (GitHub README, 2026-02-13 05:29 UTC); the Hugging Face repo was created 2026-02-12. The exact public day (12 or 13 Feb) is not established."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Music-2.5+",
+   "field": "date",
+   "value": "2026-03",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Mar. 2026 Music2.5+ Released Music2.5+, Instrumental Unlocked, break through style boundaries",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/llm-news/minimax.md",
+     "kind": "copy of maker CN release-notes index (free-llm-intel, 2026-10-23)",
+     "quote": "16. [Music-2.5+](https://platform.minimax.cn/docs/release-notes/models#2026-%E5%B9%B4-3-%E6%9C%88)（2026-03-01） <!--orig:Music-2.5+-->",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#lifecycle-8",
+   "family": "MiniMax Music",
+   "kind": "api-availability",
+   "precision": "month",
+   "apiIds": [
+    "Music-2.5+"
+   ],
+   "note": "Month only on both release-note pages (the CN crawler's '2026-03-01' is its stand-in for the month heading, not a day). The id was a default in maker code by 2026-03-17."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.7",
+   "field": "date",
+   "value": "2026-03-18",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Mar. 18, 2026 MiniMax M2.7 Released MiniMax-M2.7 series (MiniMax-M2.7 / M2.7-highspeed).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/61464166b592.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2026 年 3 月 18 日 ## MiniMax M2.7 全新语言模型 MiniMax-M2.7 系列模型 MiniMax-M2.7 / M2.7-highspeed 正式发布，开启模型的自我迭代",
+     "read": "git"
+    }
+   ],
+   "action": "confirm",
+   "existingRef": "releases-mistral-minimax#73",
+   "family": "MiniMax M2",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M2.7"
+   ]
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.7 / MiniMax-M2.7-highspeed",
+   "field": "date",
+   "value": "2026-03-18",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Mar. 18, 2026 MiniMax M2.7 Released MiniMax-M2.7 series (MiniMax-M2.7 / M2.7-highspeed).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/770891337378.md",
+     "kind": "copy of maker CN post minimax.cn/blog/minimax-m27 (dated 2026-03-18) (free-llm-intel, 2026-10-08)",
+     "quote": "MiniMax M2.7 已在 MiniMax Agent 与开放平台上全量上线",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#73",
+   "family": "MiniMax M2",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M2.7",
+    "MiniMax-M2.7-highspeed"
+   ],
+   "note": "Also settles the -highspeed variant's date (both ids are named in the release-notes entry)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.7",
+   "field": "date",
+   "value": "2026-04-09",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-M2.7/commit/0e65e15da819aa3239ae84ac761796347cd81b39",
+     "kind": "primary: maker commit (2026-04-09 14:16 -0700 (21:16 UTC), 'Add model card README.md')",
+     "quote": "Download the model from HuggingFace repository: https://huggingface.co/MiniMaxAI/MiniMax-M2.7",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/MiniMaxAI/MiniMax-M2.7",
+     "kind": "HF repo createdAt (connector; lower bound)",
+     "quote": "MiniMaxAI/MiniMax-M2.7 ... **Created:** 9 Apr, 2026",
+     "read": "connector"
+    },
+    {
+     "url": "https://www.analyticsvidhya.com/blog/2026/04/minimax-m2-7-goes-open-weight-to-let-you-run-agents-locally/",
+     "title": "MiniMax M2.7 Goes Open-Weight to Let You Run Agents Locally",
+     "kind": "search summary",
+     "quote": "Another dates the Hugging Face release to April, noting MiniMax has now made its latest model, MiniMax M2.7, completely open-weight.",
+     "read": "search-summary"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#73",
+   "family": "MiniMax M2",
+   "kind": "open-weights",
+   "precision": "day",
+   "note": "Weights followed the API launch by three weeks. Day in UTC (2026-04-10 in China time for the merge). Secondary reports note a later licence change (non-commercial terms)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Music-2.6",
+   "field": "date",
+   "value": "2026-04",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Apr. 2026 Music-2.6 Cover Reborn. Bass Redefined.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/e403c2c88f70.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2026 年 4 月 ## Music-2.6 以声传情：翻唱入心，器乐入魂",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#lifecycle-6",
+   "family": "MiniMax Music",
+   "kind": "api-availability",
+   "precision": "month",
+   "apiIds": [
+    "music-2.6",
+    "music-cover"
+   ]
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Music-2.6",
+   "field": "date",
+   "value": "2026-04-10",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/music-26-launch/2026-10-26.md",
+     "kind": "transcribed copy of maker page www.minimax.io/news/music-26 (omsi, 2026-10-26)",
+     "quote": "> 2026-04-10 > > MiniMax Music 2.6: Four Stories We Want to Tell > > Today we release MiniMax Music 2.6.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/cli/commit/98b1f33750f47f214ba38b5f47b665476c9cba25",
+     "kind": "primary: maker commit (2026-04-09 22:13 -0700 (2026-04-10 05:13 UTC))",
+     "quote": "feat: add music cover command and upgrade to music-2.6",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#lifecycle-6",
+   "family": "MiniMax Music",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "music-2.6",
+    "music-cover"
+   ],
+   "note": "News-page day from a transcription, matched the same day by the maker's CLI switching to music-2.6 and by the Music Skills the post announces. A 14-day free 'global creative beta'. No Music 2.6 weights."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M3",
+   "field": "date",
+   "value": "2026-06-01",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Jun. 1, 2026 MiniMax M3 Released MiniMax-M3, the latest M-series language model",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/2d3456c35fd2.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2026 年 6 月 1 日 ## MiniMax M3 全新语言模型 MiniMax-M3 正式发布，面向 Agent 推理、工具调用、代码、多模态 Chat 输入和长上下文任务。",
+     "read": "git"
+    }
+   ],
+   "action": "confirm",
+   "existingRef": "releases-mistral-minimax#74",
+   "family": "MiniMax M3",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M3"
+   ],
+   "note": "Post time 2026-05-31 17:31 UTC = 2026-06-01 China time; every maker page dates it 2026-06-01."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M3",
+   "field": "date",
+   "value": "2026-06",
+   "status": "disputed",
+   "sources": [
+    {
+     "url": "https://www.minimax.io/blog/minimax-m3",
+     "kind": "primary: repo capture of the M3 post (2026-09-12)",
+     "quote": "Over the next 10 days, we will release the model’s technical report and open-source the corresponding model weights.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-M3/commit/49afbca90c18adef0203ebfc1a022bb49b0d9101",
+     "kind": "primary: maker commit (2026-06-03 11:45 +0800)",
+     "quote": "The model is not yet released — this repository exists so the community can share what they need next.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-M3/commit/0b43f401c586eae55d2f3b13ba077fdab6e461e2",
+     "kind": "primary: maker commit (2026-06-15 23:23 +0800)",
+     "quote": "Download the model: ... hf download MiniMaxAI/MiniMax-M3 --local-dir MiniMax-M3",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/MiniMaxAI/MiniMax-M3",
+     "kind": "HF repo createdAt (connector; lower bound)",
+     "quote": "MiniMaxAI/MiniMax-M3 ... **Created:** 2 Jun, 2026",
+     "read": "connector"
+    },
+    {
+     "url": "https://www.buildmvpfast.com/blog/minimax-m3-open-weights-chinese-model-2026",
+     "title": "MiniMax M3 Open Weights: The Chinese Model Nobody Expected",
+     "kind": "search summary",
+     "quote": "One source says weights went live on Hugging Face by June 7 ... Another, a buildmvpfast post, says the weights were still missing as of June 12",
+     "read": "search-summary"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#74",
+   "family": "MiniMax M3",
+   "kind": "open-weights",
+   "precision": "month (between 2026-06-03 and 2026-06-15)",
+   "note": "Maker README said 'not yet released' on 2026-06-03 and gave the download command by 2026-06-15; secondary reports disagree on the day (by June 7 vs still missing June 12). HF repo created 2026-06-02 (lower bound)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M3 technical report (MiniMax Sparse Attention)",
+   "field": "date",
+   "value": "2026-06-11",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2606.13392",
+     "kind": "paper record (HF Papers, connector)",
+     "quote": "\"id\": \"2606.13392\" ... \"title\": \"MiniMax Sparse Attention\" ... \"publishedAt\": \"2026-06-11T00:00:00.000Z\"",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-M3/commit/0b43f401c586eae55d2f3b13ba077fdab6e461e2",
+     "kind": "primary: maker commit (2026-06-15 23:23 +0800)",
+     "quote": "> 📄 Read the technical report: [arXiv:2606.13392](https://arxiv.org/abs/2606.13392)",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#74",
+   "family": "MiniMax M3",
+   "kind": "paper",
+   "precision": "day"
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Music-3.0",
+   "field": "date",
+   "value": "2026-07-16",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Jul. 16, 2026 Music-3.0 Experience the New Music Generation Capabilities",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/e8be9baff8ea.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2026 年 7 月 16 日 ## Music-3.0 即刻体验全新音乐生成能力",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#77",
+   "family": "MiniMax Music",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "Music-3.0"
+   ],
+   "note": "Correction: the API model was released 2026-07-16 per both release-note pages; the row's 2026-08-13 post is the open-weights announcement (next claim). Placement should move to 2026-07-16."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax Music 3.0",
+   "field": "date",
+   "value": "2026-08-13",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12); publishDate in the quote = 2026-08-13T13:33:59Z",
+     "quote": "\"title\":\"MiniMax Music 3.0: Next-Generation Open-Weights, Production-Ready \\u0026 Versatile Music Model\" ... \"publishDate\":1786628039000",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/blog.md",
+     "kind": "copy of maker EN blog index (ai-pricelog, 2026-10-22)",
+     "quote": "MiniMax Music 3.0 Music Generation 2026-08-13 MiniMax Music 3.0: Next-Generation Open-Weights, Production-Ready & Versatile Music Model",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#77",
+   "family": "MiniMax Music",
+   "kind": "open-weights",
+   "precision": "day",
+   "note": "Re-kind the row's event from announcement to open-weights. Weights repo MiniMaxAI/MiniMax-Music3 (created 2026-08-07, lower bound)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax H3",
+   "field": "date",
+   "value": "2026-07-31",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Jul. 31, 2026 MiniMax H3 A new-generation open general-purpose multimodal video model.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/2a96af11bec7.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-08)",
+     "quote": "## 2026 年 7 月 31 日 ## MiniMax H3 新一代开放通用多模态视频模型",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#75",
+   "family": "MiniMax H3",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-H3"
+   ],
+   "note": "Date confirmed for MiniMax-H3 only. Correction: drop MiniMax-H3-Max from this event's API ids; the H3 post and release notes do not mention it (see the H3-Max claim)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax H3",
+   "field": "date",
+   "value": "2026-07-31",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Jul. 31, 2026 MiniMax H3 A new-generation open general-purpose multimodal video model.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/cli/commit/0c4affd462845f19cb7956801762ae4d48338a88",
+     "kind": "primary: maker commit (2026-08-01 13:51 +0800)",
+     "quote": "feat: add Hailuo H3 video generation support ... +# MiniMax-H3 (Video Generation V2)",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "existingRef": "releases-mistral-minimax#75",
+   "family": "MiniMax H3",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-H3"
+   ],
+   "note": "Listed in the API platform's release notes on 2026-07-31; the maker's CLI shipped MiniMax-H3 API support (with a real task id in its examples) the next morning, China time."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-H3-Max",
+   "field": "date",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/models-intro/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/guides/models-intro (omsi, 2026-10-26)",
+     "quote": "| MiniMax H3 Max | High-speed video model post-trained by fal.ai on MiniMax H3, optimized for high-speed generation |",
+     "read": "git"
+    },
+    {
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "kind": "primary: repo capture of pricing-paygo (2026-09-12)",
+     "quote": "MiniMax-H3-Max 480P Billed per second $0.05 / second MiniMax-H3-Max 768P Billed per second $0.08 / second",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/fal.ai/minimax-h3-max-catalogue/2026-10-26.md",
+     "title": "omsi record: fal.ai minimax/h3-max catalogue",
+     "kind": "secondary: third-party host catalogue (fal.ai) transcribed by omsi",
+     "quote": "Publication date: per-endpoint `date`/`publishedAt` recorded below; earliest 2026-08-23/26.",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#75",
+   "family": "MiniMax H3",
+   "kind": "api-availability",
+   "precision": "none",
+   "apiIds": [
+    "MiniMax-H3-Max"
+   ],
+   "note": "No first-party date: absent from the release notes and the H3 post; the maker calls it fal's post-trained H3. On MiniMax's price list by 2026-09-12; fal endpoints from 2026-08-23/26. ledger:minimax:minimax-h3-max should lose its 2026-07-31 placement."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-H3-Highspeed / MiniMax-H3-Lite",
+   "field": "date",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/video-generation-v2-create/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/api-reference/video-generation-v2-create (omsi, 2026-10-26)",
+     "quote": "`model` enum: `MiniMax-H3`, `MiniMax-H3-Highspeed`, `MiniMax-H3-Lite`, `MiniMax-H3-Max`.",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax H3",
+   "kind": "api-availability",
+   "precision": "none",
+   "apiIds": [
+    "MiniMax-H3-Highspeed",
+    "MiniMax-H3-Lite"
+   ],
+   "note": "API ids present in the maker's API reference by 2026-10-26; not in the 2026-09-12 pricing capture; no dated source."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax H3",
+   "field": "date",
+   "value": "2026-08-03",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "kind": "primary: repo capture of the IR new-releases page (2026-09-12); publishDate in the quote = 2026-08-03T11:24:27Z",
+     "quote": "\"title\":\"Open General Intelligence: MiniMax H3 Is Now Open Source\",\"summary\":\"Today, we are officially open-sourcing Min ... \"publishDate\":1785756267890",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-h3-launch/2026-10-26.md",
+     "kind": "transcribed copy of maker page www.minimax.io/blog/minimax-h3 (omsi, 2026-10-26)",
+     "quote": "> and make it easier for users to build their own customized versions, we plan to open up the model > weights in the coming days, subject to applicable laws and regulations.",
+     "read": "git"
+    }
+   ],
+   "action": "confirm",
+   "existingRef": "releases-mistral-minimax#76",
+   "family": "MiniMax H3",
+   "kind": "open-weights",
+   "precision": "day",
+   "note": "Maker's own news item dated 2026-08-03 (repo capture). Hugging Face repo created 2026-07-28 (lower bound); fal's H3 LoRA endpoints carry 2026-08-02 dates (partner access), not adopted as the public date."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M3.1-Flash-Preview",
+   "field": "date",
+   "value": "2026-09-28",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://github.com/MiniMax-AI/minimax-code/commit/0b7403c663ba3253e72b57226243033b5e8e50a9",
+     "kind": "primary: maker commit (2026-09-28 14:08 +0800)",
+     "quote": "feat(config): add M3.1 Flash Preview to the fallback catalog (#375) ... \"MiniMax-M3.1-Flash-Preview\": {",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/cli/commit/e5f207a6b79c7521d1dfa78a9e8eb89ad2096d49",
+     "kind": "primary: maker commit (2026-09-28 18:48 +0800)",
+     "quote": "feat: align Codex setup with M3.1 Flash Preview",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-m3.1-flash-launch/2026-10-26.md",
+     "kind": "transcribed copy of maker page www.minimax.io/blog/minimax-m31f (omsi, 2026-10-26)",
+     "quote": "> Space Bunny 🐰, which processed more than 200 trillion tokens while operating anonymously, > was an early version of MiniMax M3.1 Flash.",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax M3",
+   "kind": "preview",
+   "precision": "day (first appearance in maker code)",
+   "apiIds": [
+    "MiniMax-M3.1-Flash-Preview"
+   ],
+   "note": "First dated maker reference to the preview id; no preview announcement. Until 2026-10-19 the maker CLI said the model required M Plan or MiniMax Code (pay-as-you-go keys used M3)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax M3.1 Flash",
+   "field": "date",
+   "value": "2026-10-19",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/announce/minimax/models.md",
+     "kind": "copy of maker EN release notes (ai-pricelog raw capture, 2026-10-26)",
+     "quote": "Oct. 19, 2026 MiniMax M3.1 Flash An ultra-efficient open-weight model for everyday work.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/e7183b033fd4.md",
+     "kind": "copy of maker CN release notes/models (free-llm-intel, 2026-10-20)",
+     "quote": "## 2026 年 10 月 19 日 ## MiniMax M3.1 Flash 一个面向真实工作的日常高效主力模型",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax M3",
+   "kind": "announcement",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M3.1-Flash"
+   ],
+   "note": "Missing release after the old 2026-09-12 cut-off. The post says a Pro version 'will also arrive later' (none found by 2026-10-28)."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax M3.1 Flash",
+   "field": "date",
+   "value": "2026-10-19",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b9007/docs/articles/minimax/52a6db02c820.md",
+     "kind": "copy of maker CN post minimax.cn/blog/minimax-m31f (dated 2026-10-19) (free-llm-intel, 2026-10-20)",
+     "quote": "M3.1 Flash 现已正式上线 MiniMax API、MPlan 以及 MiniMax Code 中，并将于稍后开放权重。",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/cli/commit/38aba5f26173dd1065b115b221d79c9ddd87c6bb",
+     "kind": "primary: maker commit (2026-10-19 18:26 +0800)",
+     "quote": "feat(agent): default pay-as-you-go keys to MiniMax-M3.1-Flash (#296) ... It is available with Token Plan, MiniMax Code, and pay-as-you-go keys.",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax M3",
+   "kind": "api-availability",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M3.1-Flash"
+   ]
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax M3.1 Flash",
+   "field": "date",
+   "value": "2026-10-23",
+   "status": "single-source",
+   "sources": [
+    {
+     "url": "https://technode.com/2026/10/23/minimax-releases-open-weights-for-428-billion-parameter-m3-1-flash-model/",
+     "title": "MiniMax releases open weights for 428-billion-parameter M3.1 Flash model",
+     "kind": "search summary",
+     "quote": "Most sources put the release at October 23, 2026 ... Another notes they came four days after the model launched through MiniMax's hosted API.",
+     "read": "search-summary"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/huggingface.co/minimax-m3.1-flash-model-card/2026-10-26.md",
+     "kind": "transcribed copy of maker page huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash (omsi, 2026-10-26)",
+     "quote": "Repository metadata (API): `createdAt 2026-10-17T06:37:50Z`, `lastModified 2026-10-26T07:08:15Z`, `gated: false`, **8,782 downloads**",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
+     "kind": "HF repo createdAt (connector; lower bound)",
+     "quote": "MiniMaxAI/MiniMax-M3.1-Flash ... **Created:** 17 Oct, 2026",
+     "read": "connector"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax M3",
+   "kind": "open-weights",
+   "precision": "day",
+   "note": "Bounds from read sources: the 2026-10-19 post says weights later; the repo was public by the 2026-10-26 capture (created 2026-10-17, private). The day 2026-10-23 rests on search summaries of several outlets."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.5 / MiniMax-M2.5-highspeed",
+   "field": "deprecation",
+   "value": "2026-10-19",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-m3.1-flash-model-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "> As we roll out newer models, we'll be retiring the MiniMax M2.5 and M2.7 model families. ... > * **October 19, 2026:** These models will no longer be available to new users. > * **November 18, 2026:** These models will be retired.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/data/history/minimax.ndjson",
+     "kind": "third-party pricing tracker (ai-pricelog)",
+     "quote": "{\"schema\":4,\"source\":\"minimax\",\"model_id\":\"MiniMax-M2.5\",\"observed_at\":\"2026-10-19\",\"removed\":true",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-m3.1-flash-model-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "> **M Plan and Token Plan users** — Starting October 19, 2026, all requests to M2.5 and M2.7 > models under these plans will automatically be routed to **M3.1 Flash**.",
+     "read": "git"
+    }
+   ],
+   "action": "confirm",
+   "family": "MiniMax M2",
+   "kind": "deprecation",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M2.5",
+    "MiniMax-M2.5-highspeed"
+   ],
+   "note": "Closed to new users; plan traffic rerouted to M3.1 Flash. Earlier research had only search renderings of this notice; a copy of the page now quotes it, and a price tracker saw the ids leave the pay-as-you-go page on 2026-10-19. Same values for #lifecycle-13 (M2.5-highspeed).",
+   "existingRef": "releases-mistral-minimax#lifecycle-12"
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.5 / MiniMax-M2.5-highspeed",
+   "field": "shutdown",
+   "value": "2026-11-18",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-m3.1-flash-model-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "> As we roll out newer models, we'll be retiring the MiniMax M2.5 and M2.7 model families. ... > * **October 19, 2026:** These models will no longer be available to new users. > * **November 18, 2026:** These models will be retired.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-m3.1-flash-model-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "> **Pay-as-you-go API users** — Existing users can continue accessing these models until their > retirement on November 18, 2026.",
+     "read": "git"
+    }
+   ],
+   "action": "confirm",
+   "family": "MiniMax M2",
+   "kind": "shutdown",
+   "precision": "day (scheduled; future as of 2026-10-28)",
+   "apiIds": [
+    "MiniMax-M2.5",
+    "MiniMax-M2.5-highspeed"
+   ],
+   "note": "Scheduled last day for existing pay-as-you-go users. Conflict on the same page: the Retired Models table already lists these ids as Retired at the 2026-10-26 capture. Same values for #lifecycle-13 (M2.5-highspeed).",
+   "existingRef": "releases-mistral-minimax#lifecycle-12"
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.7 / MiniMax-M2.7-highspeed",
+   "field": "deprecation",
+   "value": "2026-10-19",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-m3.1-flash-model-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "> As we roll out newer models, we'll be retiring the MiniMax M2.5 and M2.7 model families. ... > * **October 19, 2026:** These models will no longer be available to new users. > * **November 18, 2026:** These models will be retired.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/data/history/minimax.ndjson",
+     "kind": "third-party pricing tracker (ai-pricelog)",
+     "quote": "{\"schema\":4,\"source\":\"minimax\",\"model_id\":\"MiniMax-M2.7\",\"observed_at\":\"2026-10-19\",\"removed\":true",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-m3.1-flash-model-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "> **M Plan and Token Plan users** — Starting October 19, 2026, all requests to M2.5 and M2.7 > models under these plans will automatically be routed to **M3.1 Flash**.",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax M2",
+   "kind": "deprecation",
+   "precision": "day",
+   "apiIds": [
+    "MiniMax-M2.7",
+    "MiniMax-M2.7-highspeed"
+   ],
+   "note": "Closed to new users; plan traffic rerouted to M3.1 Flash. Earlier research had only search renderings of this notice; a copy of the page now quotes it, and a price tracker saw the ids leave the pay-as-you-go page on 2026-10-19. No lifecycle rows exist yet for these ids (status.json has minimax:minimax-m2-7 as 'unknown')."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.7 / MiniMax-M2.7-highspeed",
+   "field": "shutdown",
+   "value": "2026-11-18",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-m3.1-flash-model-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "> As we roll out newer models, we'll be retiring the MiniMax M2.5 and M2.7 model families. ... > * **October 19, 2026:** These models will no longer be available to new users. > * **November 18, 2026:** These models will be retired.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-m3.1-flash-model-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "> **Pay-as-you-go API users** — Existing users can continue accessing these models until their > retirement on November 18, 2026.",
+     "read": "git"
+    }
+   ],
+   "action": "add",
+   "family": "MiniMax M2",
+   "kind": "shutdown",
+   "precision": "day (scheduled; future as of 2026-10-28)",
+   "apiIds": [
+    "MiniMax-M2.7",
+    "MiniMax-M2.7-highspeed"
+   ],
+   "note": "Scheduled last day for existing pay-as-you-go users. Conflict on the same page: the Retired Models table already lists these ids as Retired at the 2026-10-26 capture. No lifecycle rows exist yet for these ids (status.json has minimax:minimax-m2-7 as 'unknown')."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2.1 / MiniMax-M2.1-highspeed",
+   "field": "shutdown",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-m3.1-flash-model-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "| MiniMax-M2.1 | LLM | Retired | | MiniMax-M2.1-highspeed | LLM | Retired |",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/data/history/minimax.ndjson",
+     "kind": "third-party pricing tracker (ai-pricelog)",
+     "quote": "{\"schema\":4,\"source\":\"minimax\",\"model_id\":\"MiniMax-M2.1\",\"observed_at\":\"2026-10-19\",\"removed\":true",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#lifecycle-14",
+   "family": "MiniMax M2",
+   "kind": "shutdown",
+   "precision": "none",
+   "apiIds": [
+    "MiniMax-M2.1",
+    "MiniMax-M2.1-highspeed"
+   ],
+   "note": "Rows #lifecycle-14 and -15 ('Legacy, still listed and priced') are out of date: the Model List marks both ids Retired (2026-10-26 copy) and they left the pay-as-you-go page on 2026-10-19 (tracker). No retirement or last-supported date is published."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-M2",
+   "field": "shutdown",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/39b4c4b65039/state/absence/minimax.json",
+     "kind": "third-party tracker state (absent from the maker's pricing page)",
+     "quote": "\"MiniMax-M2\": {\"absent_runs\": 2, \"since\": \"2026-10-19\"}",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-m3.1-flash-model-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "| MiniMax-M3.1-Flash | Frontier multimodal coding model with a 1M context window and tunable thinking depth. | | MiniMax-M3 | Frontier multimodal coding model with a 1M context window. |",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#lifecycle-16",
+   "family": "MiniMax M2",
+   "kind": "shutdown",
+   "precision": "none",
+   "apiIds": [
+    "MiniMax-M2"
+   ],
+   "note": "Row's 'Legacy, still listed and priced' is out of date: M2 left the pay-as-you-go page on 2026-10-19 (tracker) and the Model List shows only M3.1-Flash and M3 as available LLMs (2026-10-26). No maker notice or date found."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Paid music APIs (Music-3.0, Music-2.6, Music-2.5+, Music-2.5, Music-2.0, Lyrics Generation)",
+   "field": "deprecation",
+   "value": "2026-08-20",
+   "status": "confirmed",
+   "sources": [
+    {
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "kind": "primary: repo capture of pricing-paygo (2026-09-12)",
+     "quote": "Starting August 20, 2026, the paid APIs (Music Generation and Lyrics Generation) will no longer be available to new users; existing paying users can continue to use the current API services.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/MiniMax-AI/MiniMax-MCP/commit/ea504e2c792a9dca913a2a4077940575ae563d84",
+     "kind": "primary: maker commit (2026-08-20 16:46 +0800)",
+     "quote": "chore: retire Music MCP tool",
+     "read": "git"
+    }
+   ],
+   "action": "correct",
+   "existingRef": "releases-mistral-minimax#lifecycle-5",
+   "family": "MiniMax Music",
+   "kind": "deprecation",
+   "precision": "day",
+   "apiIds": [
+    "Music-3.0",
+    "Music-2.6",
+    "Lyrics Generation",
+    "Music-2.5+",
+    "Music-2.5",
+    "Music-2.0"
+   ],
+   "note": "Applies to rows #lifecycle-5, -6, -7, -8, -9, -10. Closed to new users from 2026-08-20 while existing paying users kept access - the same meaning as M2.5's deprecation date, so it belongs in deprecationDate (rows hold it only in extra.closedToNewUsersDate). The maker removed its Music MCP tool that day."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "Music ids (paid and free)",
+   "field": "shutdown",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "kind": "primary: repo capture of pricing-paygo (2026-09-12)",
+     "quote": "Starting August 20, 2026, the paid APIs (Music Generation and Lyrics Generation) will no longer be available to new users; existing paying users can continue to use the current API services.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/music-26-model-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "> | music-3.0 | Music | Retired | > | music-2.6 | Music | Retired | > | music-cover | Music | Retired | > | music-3.0-free | Music | Retired |",
+     "read": "git"
+    },
+    {
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "kind": "primary: repo capture of pricing-paygo (2026-09-12)",
+     "quote": "The free music generation APIs (Music-3.0-free, Music-2.6-free, music-cover-free) will be discontinued.",
+     "read": "git"
+    }
+   ],
+   "action": "confirm",
+   "existingRef": "releases-mistral-minimax#lifecycle-5",
+   "family": "MiniMax Music",
+   "kind": "shutdown",
+   "precision": "none",
+   "apiIds": [
+    "Music-3.0",
+    "Music-2.6",
+    "Lyrics Generation",
+    "Music-2.5+",
+    "Music-2.5",
+    "Music-2.0",
+    "music-cover",
+    "Music-3.0-free",
+    "Music-2.6-free",
+    "music-cover-free"
+   ],
+   "note": "Applies to rows #lifecycle-5 to -11. No shutdown or last-supported date is published for any music id. The Model List's Retired table names them all (2026-10-26 copy) while the pricing page still lets existing paying users continue; the free APIs' discontinuation carries no date."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "speech-2.6-hd/-turbo and speech-02-hd/-turbo",
+   "field": "shutdown",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://github.com/wsxiaoys/omsi/blob/0d064a383aad/sources/minimax.io/minimax-speech-2.8-models-list/2026-10-26.md",
+     "kind": "transcribed copy of maker page platform.minimax.io/docs/faq/models (omsi, 2026-10-26)",
+     "quote": "> | `speech-2.6-hd` | Ultimate similarity and ultra-high quality. | ... > | `speech-02-hd` | Stronger replication similarity and high-quality voice generation. |",
+     "read": "git"
+    }
+   ],
+   "action": "confirm",
+   "existingRef": "releases-mistral-minimax#lifecycle-18",
+   "family": "MiniMax Speech",
+   "kind": "shutdown",
+   "precision": "none",
+   "apiIds": [
+    "speech-2.6-hd",
+    "speech-2.6-turbo",
+    "speech-02-hd",
+    "speech-02-turbo"
+   ],
+   "note": "Applies to #lifecycle-17 and -18. Legacy on the Models overview but listed as available on the Model List (2026-10-26); no deprecation or shutdown date published."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-Hailuo-2.3 / -2.3-Fast / -02",
+   "field": "shutdown",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+     "kind": "primary: repo capture of pricing-paygo (2026-09-12)",
+     "quote": "Legacy Models Model Price MiniMax-Hailuo-2.3-Fast $0.19 per 768P, 6s video MiniMax-Hailuo-2.3-Fast $0.32 per 768P, 10s video",
+     "read": "git"
+    }
+   ],
+   "action": "confirm",
+   "existingRef": "releases-mistral-minimax#lifecycle-19",
+   "family": "MiniMax Hailuo video",
+   "kind": "shutdown",
+   "precision": "none",
+   "apiIds": [
+    "MiniMax-Hailuo-2.3",
+    "MiniMax-Hailuo-2.3-Fast",
+    "MiniMax-Hailuo-02"
+   ],
+   "note": "Applies to #lifecycle-19, -20, -21. Priced under Legacy Models in the 2026-09-12 capture; no maker deprecation or shutdown date found."
+  },
+  {
+   "provider": "MiniMax",
+   "subject": "MiniMax-Text-01 / MiniMax-M1 / abab6.5s / abab6.5g / abab5.5 (first-party API)",
+   "field": "shutdown",
+   "value": "",
+   "status": "not-found",
+   "sources": [
+    {
+     "url": "https://help.aliyun.com/en/model-studio/model-depreciation",
+     "title": "Alibaba Cloud Model Studio: model depreciation",
+     "kind": "search summary",
+     "quote": "Alibaba Cloud Model Studio lists both abab6.5s-chat and abab6.5g-chat among models it retires, with a sunset date of September 8, 2026 ... This is Alibaba's hosted version, not necessarily MiniMax's own API.",
+     "read": "search-summary"
+    }
+   ],
+   "action": "confirm",
+   "existingRef": "releases-mistral-minimax#81",
+   "family": "abab / MiniMax-01 / MiniMax M1",
+   "kind": "shutdown",
+   "precision": "none",
+   "note": "No maker notice found; these ids are absent from the maker's 2026-09-12 price page and the 2026-10-26 available-model list. The only dated retirement found is a third-party platform's (Alibaba Model Studio, 2026-09-08), not a MiniMax date."
+  }
+ ],
+ "summary": "Re-survey of MiniMax since 2023-01-01, done on 2026-10-28. Every MiniMax host was refused by the proxy (minimax.io, ir.minimax.io, platform.minimax.io, platform.minimaxi.com, minimaxi.com), so maker pages were read through copies: (1) the UniBench repo's own 2026-09-12 captures (IR New Releases list with publishDate, pay-as-you-go pricing, M3 post); (2) a raw text copy of the English Release Notes > Models page and the blog index kept by the ai-pricelog tracker on GitHub (last changed 2026-10-26); (3) a crawl of the Chinese release notes and blog posts in rockbenben/free-llm-intel (captured 2026-10-08 to 10-23); (4) transcriptions of the Model List, pricing and launch pages in wsxiaoys/omsi (2026-10-26). These were checked against the maker's own GitHub repos (22 MiniMax-AI repos cloned: model READMEs, CLI, MCP, SDK commits), the Hugging Face connector (MiniMaxAI org creation dates, paper records) and 16 WebSearch calls used only for leads. Results: all 14 existing release rows are confirmed or corrected. Confirmed with corrected checks: MiniMax-Text-01 2025-01-15, M1 2025-06-16, M2 2025-10-27, M2-her post 2026-01-27 (was 'rejected'). Corrections: M2.1's API listing is 2025-12-22 (post 2025-12-23); Music-3.0's API release is 2026-07-16 and the 2026-08-13 post is its open-weights release; the H3 launch does not cover MiniMax-H3-Max (fal's post-trained derivative, no first-party date); the abab6.5 announcement (2024-04-17) names abab6.5 and abab6.5s, not abab6.5g. Added with confirmed dates: MiniMax-VL-01, T2V/I2V-01-Director 2025-02-11, Speech-02 2025-04-02, Hailuo-02 2025-06-18, Music-1.5 beta 2025-06-20 and GA 2025-09-11, Speech-2.5 2025-08-06, Hailuo-2.3/-Fast 2025-10-28, Speech-2.6 2025-10-29, Music-2.5 2026-01-16, Speech-2.8 2026-01-23, Music-2.5+ (Mar 2026), Music-2.6 (Apr 2026; post 2026-04-10), M2.7 weights 2026-04-09, papers, and, after the old 2026-09-12 cut-off, MiniMax M3.1 Flash (preview id 2026-09-28 in maker code; launch and API 2026-10-19; weights reported 2026-10-23, single-source). Disputed: Image-01 (EN 2025-02-15 vs CN 2025-04-02), Music-2.0 (EN 10-29 vs CN 10-30), M3 weights (between 06-03 and 06-15). The abab era (abab6, abab6.5/6.5s, abab7-preview, video-01, I2V-01-live) rests on search summaries and stays single-source; abab5.5, speech-01, music-01 and several video ids have no date. Lifecycle: the maker's Model List schedules M2.5, M2.5-highspeed, M2.7 and M2.7-highspeed to close to new users on 2026-10-19 and retire on 2026-11-18 (now confirmed for M2.7 too); paid Music and Lyrics APIs closed to new users on 2026-08-20; M2.1, M2.1-highspeed, M2 and all music ids have no published shutdown date (Model List shows them Retired; M2 and M2.x left the price page on 2026-10-19).",
+ "open": [
+  "Network: minimax.io, ir.minimax.io, platform.minimax.io, platform.minimaxi.com, www.minimaxi.com and filecdn.minimax.chat were refused (CONNECT 403); WebFetch of 36kr.jp and www.pingwest.com failed (ENOTFOUND), so no further WebFetch was tried. No MiniMax page was opened live; every maker quote comes from a repo capture or a third-party copy on GitHub. Allowing platform.minimax.io and www.minimax.io would let a verifier read the live release notes, Model List and news pages directly.",
+  "Copies are not all equal: ai-pricelog (raw text scrape) and free-llm-intel (readability crawl) are mechanical copies; omsi records are partly AI-written transcriptions. One omsi record dates Speech-02 to 'Jun. 2025', against the raw copy and a search rendering of the live page (Apr. 2, 2025) and the maker's own April 2025 code; it was not adopted.",
+  "Pre-2025 history is thin: both release-note pages start at 2025-01-15. abab6 (2024-01-16), abab6.5/abab6.5s (2024-04-17), abab7-preview (2024-11-06), video-01 (2024-08-31) and I2V-01-live (2024-12-03) rest on search summaries only. No date found for abab5.5 (one secondary timeline says May 2023), abab6.5g, abab6.5t, speech-01 (turbo/hd/240228), music-01, T2V-01, I2V-01, S2V-01 or video-01-live. MiniMax's HKEX prospectus (Dec 2025) likely lists model milestones but was not tried.",
+  "Disputed and unresolved: Image-01 (EN release notes 2025-02-15, CN release notes 2025-04-02, news post 2025-02-28 by search summary); Music-2.0 (EN 2025-10-29 vs CN 2025-10-30); MiniMax-M3 open weights (maker README says not released on 2026-06-03 and downloadable by 2026-06-15; secondary reports say by June 7 or still missing June 12).",
+  "Open-weights days not pinned: MiniMax-M2.5 (repo created 2026-02-12, README with download link 2026-02-13); MiniMax M3.1 Flash (post 2026-10-19 says weights later; repo public by the 2026-10-26 capture; 2026-10-23 only from search summaries).",
+  "No first-party date: MiniMax-H3-Max (fal's post-trained H3, on MiniMax's price list by 2026-09-12; fal endpoints from 2026-08-23/26), MiniMax-H3-Highspeed and -Lite (in the API enum by 2026-10-26), MiniMax-M2-Stable (in the maker's AI-SDK README by 2025-12-05), image-01-live, the Speech-2.5 API ids, music-cover (with Music 2.6).",
+  "MiniMax-M2-her: the first-party API id ('M2-her') and the 2026-01-23 date come only from LobeHub and OpenRouter. An omsi summary (not verbatim) says the Model List's Retired table includes M2-her; no retirement date found.",
+  "M2.5 / M2.7 lifecycle conflict on the maker's Model List: the banner schedules retirement for 2026-11-18 while the Retired table already lists the four ids as Retired at the 2026-10-26 capture. Re-check after 2026-11-18. status.json still has minimax:minimax-m2-7 as 'unknown' and minimax:minimax-m2 / m2.1 as available Legacy; both are out of date.",
+  "Music lifecycle: no shutdown or last-supported date for any music id. 2026-08-20 is the new-user cut-off for the paid Music and Lyrics APIs (existing paying users continue); the Model List shows every music id as Retired by 2026-10-26.",
+  "Third-party platform retirements found but not used as MiniMax dates: Alibaba Model Studio retires abab6.5s-chat and abab6.5g-chat on 2026-09-08 (search summary); SiliconFlow scheduled MiniMax-M1-80k for 2026-02-08 (search summary).",
+  "Not added as releases (judgement): research checkpoints SynLogic-7B/32B (2025-05/06), VTP tokenizers (2025-12-16), -hf conversion repos (Text-01-hf 2025-06-03, M1-40k/80k-hf 2025-07-01), MiniMax-M3-MXFP8 (quantised M3 weights, 2026-06-02); API features (Voice Design 2025-06-12, Video Agent 2025-07-15). A 'Pro' M3.1 model was announced as coming later; none found by 2026-10-28.",
+  "Coverage end: the EN release-notes and Model List copies run to 2026-10-26, the CN crawl index and the Hugging Face/GitHub reads to 2026-10-28. Anything MiniMax published after 2026-10-26 on the EN docs only is not covered.",
+  "Ledger mapping notes: Music-3.0's placement should move to 2026-07-16; ledger:minimax:minimax-h3-max should lose its 2026-07-31 placement; MiniMax-VL-01, Speech-02/2.5/2.6/2.8, Music-1.5/2.5/2.5+/2.6, Hailuo-02/2.3/2.3-Fast, Image-01, T2V/I2V-01-Director and M3.1 Flash (+ preview id) gain release events; the coverage gap 'MiniMax pre-2026 history is undated' can be narrowed to the pre-2025 abab era."
+ ]
+}

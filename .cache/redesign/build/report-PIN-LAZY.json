@@ -1,0 +1,71 @@
+{
+  "unit": "PIN-LAZY",
+  "phase": "build (resumed 28 Oct 2026 10:35 after the reboot; HEAD 970660e)",
+  "status": "built and checked on a clean copy; A-LAZY-16 (performance parity) not settled on this machine for deep:frontier and deep:explore; three decisions for the orchestrator to ratify",
+  "files": [
+    "src/App.tsx",
+    "src/lib/motion.ts",
+    "src/main.tsx",
+    "src/components/LazyView.tsx",
+    "src/components/lazy-view.css",
+    "scripts/check-budgets.mjs",
+    "vite.config.ts",
+    "docs/COSMIC.md",
+    "tests/lazy-view.test.ts",
+    "tests/e2e/reveal-late.spec.ts",
+    "tests/e2e/reveal-revisit.spec.ts",
+    "tests/e2e/reveal-lazy-isolation.spec.ts"
+  ],
+  "deliverables": [
+    ".cache/redesign/build/PIN-LAZY/NOTES.md",
+    ".cache/redesign/build/PIN-LAZY/evidence/ (logs, perf runs, harness scripts)",
+    ".cache/redesign/build/PIN-LAZY/P-LAZY-1.patch",
+    ".cache/redesign/build/PIN-LAZY/P-LAZY-2.patch",
+    ".cache/redesign/build/PIN-LAZY/pins/tests/e2e/{cosmic-foundation,shell-navigation}.spec.ts",
+    ".cache/redesign/pin-requests/PIN-LAZY.md (P-LAZY-1..5)"
+  ],
+  "measurements": {
+    "entry_js_gz": "449,698 -> 392,012 B (-57,686)",
+    "initial_js_gz": "612,065 -> 554,379 B (-57,686)",
+    "every_page_css_raw": "745,190 -> 686,306 B (-58,884; budget 745,738)",
+    "lazy_css": "live 29,211 / reviews 29,835 B (caps 37 / 38 kB); frontier, monitor: no sheet of their own (sheets kept on every page, decision 4); galaxy 17,481 B (cap 22 kB)",
+    "arrival_js_gz": "live 12,377 / reviews 13,099 / frontier 15,537 / monitor 22,588 B (caps 16 / 17 / 20 / 29 kB); lineage 628, launches 613 B with the P-LAZY-4 stubs (caps 110 / 130 kB)"
+  },
+  "checks": {
+    "tsc": "clean",
+    "vitest": "798/798 (786 at HEAD + 12 in tests/lazy-view.test.ts)",
+    "test_python": "356 OK",
+    "check_data": "ok",
+    "build_and_budgets": "build ok; every check-budgets row ok",
+    "prettier": "clean on every owned code and test file (vite.config.ts and COSMIC.md are unformatted at HEAD too)",
+    "frozen_draft_files": "motion.ts, LazyView.tsx, lazy-view.css, main.tsx match draft.sha256",
+    "pin_patches": "P-LAZY-1 and P-LAZY-2 git apply --check clean on HEAD",
+    "pin_lazy_specs": "64/64 on the final code (reveal-late 43, reveal-revisit 11, isolation 10), load 11-25; longest 27-28 s at load 12-18",
+    "smoke_set": "134/134 (with P-LAZY-1/2), 3 workers, load 19-23",
+    "a_lazy_15_list": "372 tests: 352 passed under load 15-28; of the 20 failures 17 passed alone (1 worker, nice -15); the remaining 3 (cosmic-shell.spec.ts:267, :498 x2) fail 3/3 on HEAD as on the unit (pre-existing)",
+    "extra_lazy_view_specs": "7/7 (homepage legacy deep links x5, pulse-buttons:1058, reference-upgrade:133)",
+    "a_lazy_14_dumps": "0 differences on 24 runs (6 lazy views x cold/warm x 1440/375); eager views (10 views x 1440/375): 0 differences",
+    "css_order": "entry CSS = HEAD's modules in HEAD's order minus live.css, reviews.css, the two page sheets, plus lazy-view.css",
+    "performance_ab": "four rounds (load 2-28; two with a quiet gate): rail clicks and the live, monitor, reviews, dashboard deep links at or under HEAD on content; deep:frontier +180/+200 ms in two rounds and -30/-50 ms in two; deep:explore (eager, bimodal on both builds) over threshold in the last 12-run round; CPU profiles show no extra work beyond sample noise"
+  },
+  "acceptance": [
+    "A-LAZY-1: pass for the four views' code and live.css/reviews.css; frontier.css and monitor.css stay on every page (decision 4, to ratify)",
+    "A-LAZY-2..A-LAZY-14: pass",
+    "A-LAZY-15: pass, with 3 pre-existing failures A/B'd against HEAD",
+    "A-LAZY-16: not settled on this machine (deep:frontier, deep:explore); re-run at the gate on a quiet machine",
+    "A-LAZY-17..A-LAZY-19: pass"
+  ],
+  "pin_requests": [
+    "P-LAZY-1: tests/e2e/cosmic-foundation.spec.ts (wait for data-view-ready; first-heading map one line per view; header-actions test split in four; export clicks wait for aria-disabled to clear)",
+    "P-LAZY-2: tests/e2e/shell-navigation.spec.ts (overflow reads wait for data-view-ready)",
+    "P-LAZY-3: src/App.tsx lines 1-9 React import drops lazy and Suspense",
+    "P-LAZY-4: the two U0 stubs announce their export listener (superseded by U16/U17)",
+    "P-LAZY-5 (recommended): tests/e2e/monitor-upgrade.spec.ts:382 preloads the monitor before its 4 s frame window"
+  ],
+  "open_risks": [
+    "deep:frontier cold deep link may be slower than HEAD on content (+175-200 ms in some rounds, first contentful paint earlier); if the gate's quiet A/B confirms it, keep the Frontier lab eager (its sheet already is)",
+    "deep:explore medians swing with the catalog galaxy's long task (bimodal on both builds); the last 12-run round put it over threshold although PIN-LAZY changes no explore code and the page's computed styles match HEAD",
+    "Decisions 4 and 5 need the orchestrator's ruling",
+    "The machine never reached the SPEC's load < 4 for a whole round; dev-server specs near 27-28 s at load 12-25"
+  ]
+}

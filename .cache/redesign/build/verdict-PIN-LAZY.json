@@ -1,0 +1,59 @@
+{
+  "unit": "PIN-LAZY",
+  "round": 0,
+  "checker": "independent adversarial check, 28 Oct 2026 15:46-18:12 UTC, HEAD 970660e",
+  "clean": false,
+  "failures": [
+    {
+      "criterion": "R-17 (SPEC §1 performance parity; orchestrator: every page the unit's files load) on the cold deep link ?view=lineage, which PIN-LAZY moves from Suspense to LazyView and whose chunk App now starts at module load",
+      "problem": "The 12-run interleaved re-run on a quiet machine (load 0.57-1.12, CPU busy <= 0.03) leaves deep:lineage slower than HEAD on two R-17 metrics: TaskDuration median 507.6 -> 538.0 ms (+30.4; limit max(5 %, 30 ms) = 30.0) and the per-run longest task median 182.5 -> 217.5 ms (+35; limit 30). The 6-run round had TaskDuration +57.7 ms. Content and the export action arrive 134 ms earlier, h1 +3.5 ms, counts and CLS (+0.0085) within limits, but R-17 counts every metric and the 12-run verdict stands. Cause found for the longest task: the module-level `lazyModule(view)?.preload()` in src/App.tsx (decision 2) calls import() inside the entry module's top-level evaluation, and in the measurement browser V8 then collects source positions for the whole 1.8 MB entry: in the first long task V8.ParseProgram 6.3 -> 34.5 ms, V8.CollectSourcePositions 13.1 -> 44.2 ms, V8.PreParse 10.3 -> 25.1 ms (6-8 traced runs per build); deep:explore, which has no early preload, shows no difference. A checker-built variant with only that call deferred by queueMicrotask restores HEAD's values in the trace and brings the 12-run longest task to +8 ms (lineage) and +4.5 ms (launches), but its TaskDuration still read +50.8 ms and h1 +31 ms (load 0.8-2.9), so the TaskDuration excess is not settled by that change alone. One measured contributor: each unibench:export-ready / export-gone re-renders all of App (exportReady is App state); two toggles cost 14.6-28.3 ms on the unit build (load 26). A raw-CDP Chromium without Playwright showed no first-task increase (-8 to -11 ms), so the longest-task part is partly a property of the instrumented harness, but R-17 is defined by that harness.",
+      "evidence": ".cache/redesign/build/PIN-LAZY/check-r0/perf/r2.summary, r3.summary (12-run verdict), r4-mt.summary (microtask variant); check-r0/diag/trace-first-lineage.log, trace-first-explore.log, trace-first-lineage-mt.log, diag-lineage.log, rawcdp-lineage-*.log, rerender-cost.log; harness check-r0/harness/perf-chk.mjs, sum.py, trace-first.mjs",
+      "file": "src/App.tsx"
+    }
+  ],
+  "truth_problems": [],
+  "regressions": [
+    "CLS of the two U0 stub views with the browser's scrollbars shown (desktop Chrome on Windows/Linux): deep:lineage 0.0181 -> 0.0497 and deep:launches 0.0181 -> 0.0495 (+0.031, over R-17's HEAD + 0.01), identical in 3 runs each. Cause: lazy-view.css reserves calc(100dvh - var(--topbar-h)) for the loading line, so the page gains a scrollbar and the footer drops below the fold; the short stub then replaces it, the scrollbar goes, the footer moves up into view and the right-aligned chrome (.topbar-actions, .header-actions, .cs-ticker) shifts by the scrollbar width. With the §6.5 harness's default hidden scrollbars the same pages read 0.0267 (+0.0085, within). live, reviews, frontier, monitor, dashboard and explore read CLS 0 on both builds with scrollbars shown. It lasts until U17/U16 replace the stubs with tall views (check-r0/diag/cls-sb.log, cls-nosb.log, cls-sb-others.log; harness cls.mjs)."
+  ],
+  "ownership_violations": [],
+  "quality": [
+    "A-LAZY-16 settled on a quiet machine (15:57-16:18 UTC, load 0.4-1.7, CPU busy <= 0.06, vite preview of two builds made by the checker from a clean HEAD copy and HEAD + the 12 unit files + P-LAZY-4, Playwright 1440x1000, fresh context per run, interleaved, nice -15): deep:frontier 12 runs content 675 -> 655 ms, h1 625 -> 572, TaskDuration 676 -> 642, longest 227 -> 203, LayoutCount 47 -> 31; deep:explore 12 runs content 711 -> 647, h1 588 -> 551, TaskDuration 1579 -> 1517, longest 524 -> 522. Neither is slower; the build's +175-200 ms for deep:frontier was load noise, so Frontier lab stays lazy. deep:reviews was over in the 6-run round (content +50) and within in its 12-run re-run (content 592 -> 585, longest +25). deep:live, deep:monitor, deep:dashboard, deep:launches and rail clicks to live, reviews, frontier, monitor (preloaded) within thresholds in 6 runs. R-18: longest task after view:<id>:mounted 0 ms median for every lazy view (lineage max 54 ms).",
+    "Eager views other than dashboard and explore (models, observatory, journal, ...) were not timed: the machine was at load 13-37 after the hold ended. Their computed styles equal HEAD's (22 dumps) and the entry is 57.7 kB gz smaller.",
+    "P-LAZY-5 (monitor-upgrade.spec.ts:382): the test passed without it in the A-LAZY-15 run (45.9 s at load ~30) and with it alone (32.2 s). With it, every assertion stays and the 4 s frame window measures the first shown frame's layout and the absence of redraws on the path its comment describes (monitor mounted hidden, then shown), not chunk loading, so it still measures what it was written for. After it, no test checks the map's first-frame layout on a cold rail click (the blocks' cold arrival is covered by reveal-late).",
+    "Decision 2's module-level preload is also what makes V8 re-parse the entry for source positions under an attached inspector; deferring it with queueMicrotask keeps the early start and removes that cost (verified by trace).",
+    "exportReady is App state, so each unibench:export-ready / export-gone re-renders the whole shell (measured 7-14 ms per toggle under load); decision 8 removed the same cost for readyViews but not for exportReady. A small component holding the lineage/launches header actions would confine it.",
+    "window.__unibenchLazy is installed in every build, production included (SPEC Work 4 says a dev and preview probe; preview is the production build, so this is the reading that works, but the global ships).",
+    "LazyView removes its status region once the view is in, where SPEC Work 2 says a persistent region emptied once ready; equivalent for assistive technology (neither is announced) and keeps the loaded DOM identical to HEAD's, which the dumps confirm.",
+    "App gains a second layout effect (the export-ready listener) beyond the 'one new layout effect' of the ownership line; Work 5 needs a writer for exportReady and the pin request records it, but no ruling names it.",
+    "While its view loads, an export action looks enabled apart from cursor: progress; keyboard users get the aria-describedby words, sighted keyboard users only the loading line nearby. Within the SPEC (aria-disabled, focusable).",
+    "P-LAZY-2 skips the data-view-ready wait for continuum; continuum is eager, so nothing is weakened.",
+    "A-LAZY-15 list by the SPEC's own rule is 506 tests here (smoke 134 + unit specs 64 + 308 others); the build reported 372.",
+    "Formatting: prettier --check clean on every owned code and test file; vite.config.ts and docs/COSMIC.md are unformatted at HEAD too."
+  ],
+  "acceptance": {
+    "A-LAZY-1": "pass with ratified decision 4: FrontierLab, LiveSources, AgentMonitor, ReviewWorkspace are dynamic entries outside the entry's static closure (check-budgets --measure lazy); LiveSources-*.css 29,211 B and ReviewWorkspace-*.css 29,835 B load on visit; frontier.css, monitor.css, mc-diagrams.css stay on every page. The every-page CSS bundle equals HEAD's with one contiguous 59,014 B block (the live and reviews sheets) removed and lazy-view.css (160 B) added, every other rule in HEAD's order (check-r0/diag/css-order-diff.txt).",
+    "A-LAZY-2": "pass: entry JS 449.7 -> 392.0 kB gz, initial JS 612.1 -> 554.4 kB gz, every-page CSS 745.2 -> 686.3 kB (HEAD's script on HEAD's build vs the unit's on the unit's).",
+    "A-LAZY-3": "pass: lazy CSS caps live 37, reviews 38, frontier 45, monitor 52, lineage 20, launches 20 kB (+ galaxy 22, decision 5 ratified); arrival caps 16/17/20/29/110/130 kB; tests/lazy-view.test.ts drives check-budgets on fixtures (uncapped entry fails, missing capped entry fails).",
+    "A-LAZY-4": "pass: git diff -U0 shows no removed or changed limit line.",
+    "A-LAZY-5..A-LAZY-12, A-LAZY-18, A-LAZY-19": "pass: reveal-late 43, reveal-revisit 11 (2 new), reveal-lazy-isolation 10: 64/64, 3 workers, load 15-31.",
+    "A-LAZY-13": "pass (10 isolation tests).",
+    "A-LAZY-14": "pass: checker's own dump harness, chrome included: 0 differences in 24 lazy comparisons (live, reviews, frontier, monitor, lineage, launches x cold/warm x 1440/375) and 22 eager comparisons (11 views x 1440/375).",
+    "A-LAZY-15": "pass apart from 3 pre-existing failures: smoke 133/134 at load 22-37 (readability.spec.ts:69 at 768 timed out waiting for the galaxy; passed alone), the other 308 tests 287 passed + 1 flaky + 20 failed at load 18-36; 17 of the 20 passed alone (1 worker, nice -15, load 7-14); cosmic-shell.spec.ts:267 and :498 (system, switch) fail 3/3 on the unit and 3/3 on the HEAD copy, interleaved (orchestrator: logged for U19).",
+    "A-LAZY-16": "pass for the named scenarios (see quality); R-17 fails on deep:lineage (see failures).",
+    "A-LAZY-17": "pass: COSMIC.md paragraph in '## Budgets'; main.tsx no longer imports lineage.css/launches.css (both comment-only at HEAD); vite.config.ts differs by exactly the benchmarkGraph.ts rule line."
+  },
+  "checks": {
+    "copies": "unit: scratchpad/chk-pinlazy (5002/5003) = HEAD 970660e + the 12 files of report-PIN-LAZY.json + draft-stubs.patch (P-LAZY-4; identical to draft-stubs/) + P-LAZY-1/2 patches (identical to pins/, sha256 420c55e3..., 24347388...); HEAD: scratchpad/chk-pinlazy-head (5004/5005)",
+    "tsc": "npx tsc -b: exit 0",
+    "vitest": "npx vitest run: 798/798 in 44 files (HEAD copy: 786 tests; 3 of them failed there at load 27 on wall-clock limits, unrelated)",
+    "test_python": "npm run test:python: 356 OK",
+    "check_data": "npm run check:data: ok",
+    "build": "npm run build: ok",
+    "budgets": "node scripts/check-budgets.mjs: every row ok",
+    "privacy": "no private Taste names in the unit's files (the one 'Taste motion grammar' mention in motion.ts is HEAD's)",
+    "truth": "new visible words: 'Loading <label>', '<label> :: NOT LOADED', '<label> could not be loaded.', 'Try again', 'Export is available once the <label> view has loaded.'; no dates, counts, statuses or zero defaults in new code; screenshots at 320/390/768/1440/1920 with motion on and reduced (loading, error, waiting export action, loaded views): one status announcement, no sideways overflow",
+    "frozen_interface": "motion.ts, LazyView.tsx, lazy-view.css, main.tsx match draft.sha256"
+  },
+  "evidence_dir": ".cache/redesign/build/PIN-LAZY/check-r0",
+  "summary": "Not clean. The quiet-machine A/B settles A-LAZY-16: deep:frontier and deep:explore are not slower than HEAD (12 runs each), so Frontier lab can stay lazy. But R-17 fails on the cold deep link to the Benchmark graph: in the 12-run verdict TaskDuration is +30.4 ms (limit 30) and the longest task +35 ms (limit 30), although its content arrives 134 ms earlier. The longest-task cause is the module-level early preload (decision 2), which makes V8 re-parse the entry under the measuring browser; deferring it to a microtask removes that part, but the TaskDuration excess also needs the App-wide export-ready re-render looked at. With visible scrollbars the two stub views' CLS rises from 0.018 to 0.050 because of the reserved loading height. Everything else holds: budgets lower than HEAD on every count, 0 computed-style differences in 46 dumps, tsc/vitest 798/python 356/check:data/build/budgets clean, unit specs 64/64, smoke 134/134 once a load flake was re-run, the A-LAZY-15 list green apart from 3 failures HEAD shares, no truth or ownership problems."
+}

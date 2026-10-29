@@ -1,0 +1,268 @@
+{
+ "topic": "releases-minimax completeness critic, round 1",
+ "checkedOn": "2026-10-28",
+ "inputs": [
+  ".cache/redesign/research/releases-minimax.verified.json (79 claims, open list) and releases-minimax.json",
+  "data/history/releases.json (14 MiniMax rows), data/releases/ledger.json (33 MiniMax entries), data/history/coverage.json (MiniMax gap notes), data/history/lifecycle.json (17 MiniMax rows), data/availability/status.json (22 MiniMax rows)",
+  "UniBench repo capture data/frontier/raw/2026-09-12/minimax-release-index.html (IR new-releases page with i18n strings)"
+ ],
+ "method": "Independent routes, chosen to differ from the researcher's release-notes route. Full listings: GitHub org MiniMax-AI (37 repos, GitHub repository search via the MCP connector), Hugging Face org MiniMaxAI (22 model repos, 7 datasets, 7 Spaces, 10 collections; hf_fs search and hub_repo_search for createdAt), HF Papers search for MiniMax technical reports. Maker code: blobless clones (mine) of MiniMax-AI/cli and MiniMax-AI/One-RL-to-See-Them-All read with git log/git show; read-only use of existing scratchpad clones of MiniMax-MCP, MiniMax-MCP-JS, MiniMax-Coding-Plan-MCP, skills, minimax-code. Copies of maker pages: uwuclxdy/ai-pricelog (EN release notes, blog index, Model List and pricing-paygo fixtures at three commits), rockbenben/free-llm-intel (CN index to 2026-10-23), wsxiaoys/omsi. SDK/integration catalogues: Dify official plugin (blobless clone of langgenius/dify-official-plugins @888886e), LobeHub model bank, LiteLLM price map, models.dev; early third-party code (LangChain, C-Eval, Dify) through GitHub commit/code search and raw.githubusercontent.com. 11 WebSearch calls (leads only). WebFetch of www.usagepricing.com and www.huxiu.com failed (ENOTFOUND, one try each); no other non-GitHub host was tried.",
+ "items": [
+  {
+   "subject": "MiniMax speech recognition model asr-1.0 (Speech-to-Text API, POST /v1/speech_to_text)",
+   "priority": 1,
+   "scope": "model missing everywhere (no claim, no history row, no ledger entry, no gap note). It is not in the EN 'Models' release notes (copy to 2026-10-26), which is why the release-notes route missed it; it is a speech model the maker ships on its API and prices separately.",
+   "events": [
+    {
+     "kind": "api-availability",
+     "ids": [
+      "asr-1.0"
+     ],
+     "value": "between 2026-08-27 and 2026-09-14 (no day found)",
+     "precision": "window",
+     "statusAsFound": "not-found as a day. Upper bound 2026-09-14 from a third-party integration that called the API (git); maker code names the id on 2026-09-19 (git); lower bound: absent from the 2026-08-26 pricing-page copy, present in the 2026-09-29 copy (git, third-party copies)."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/MiniMax-AI/cli/commit/8678a7de58ca978e9d70cf122cf5ac57df892455",
+     "read": "git",
+     "quote": "feat: add mmx speech transcribe for speech-to-text (asr-1.0) (#262) ... Adds a speech-to-text command on top of POST /v1/speech_to_text ... Speech-to-text. Default model: `asr-1.0`. (commit 2026-09-19T22:44:52+08:00, on main)"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/29eee5a/tests/fixtures/minimax_page/pricing-paygo.md",
+     "read": "git",
+     "quote": "**Automatic Speech Recognition (ASR)** ... | Speech Recognition | Speech-to-Text | Audio-to-text transcription with streaming, speaker diarization, and subtitle (srt/vtt) export. | \\$0.38 / hour | (fixture commit 2026-09-29; the 7169c25 fixture of 2026-08-26 has no ASR section)"
+    },
+    {
+     "url": "https://github.com/SuperdeMan/cockpit-agent/commit/40ccb9b6e1628925c0ecc8322d522276536b84d9",
+     "read": "connector",
+     "quote": "feat(asr): MiniMax speech_to_text engine ... MiniMax's new ASR is a file-transcription API (multipart upload, no raw PCM, stream=true only streams the output text) (2026-09-14T20:32:37+08:00)"
+    },
+    {
+     "url": "https://raw.githubusercontent.com/SuperdeMan/cockpit-agent/HEAD/docs/design/2026-09-14-minimax-asr-provider.md",
+     "read": "fetched",
+     "quote": "**官方文档**：https://platform.minimax.cn/docs/api-reference/speech-to-text（2026-09-14 读取） ... | 模型 | 只有 `asr-1.0` |"
+    },
+    {
+     "url": "https://www.usagepricing.com/blueprint/activity/minimax-2026-09-23-h3-max-video-asr-launch",
+     "read": "search-summary",
+     "quote": "result title 'minimax 2026 09 23 h3 max video asr launch' (page not reachable: ENOTFOUND); a tracker's detection date, not a launch statement"
+    }
+   ],
+   "lead": "MiniMax 'APIs' release notes (not the Models notes): platform.minimax.io/docs/release-notes/apis and platform.minimaxi.com/docs/release-notes/apis; guide platform.minimax.io/docs/guides/speech-to-text; WebSearch 'MiniMax 语音识别 API 上线 asr-1.0'."
+  },
+  {
+   "subject": "MiniMax embedding model embo-01 (text embeddings, /v1/embeddings)",
+   "priority": 2,
+   "scope": "model missing everywhere; the only MiniMax embedding model found. Still served in 2026.",
+   "events": [
+    {
+     "kind": "api-availability",
+     "ids": [
+      "embo-01"
+     ],
+     "value": "no later than 2023-05-25",
+     "precision": "day (upper bound only)",
+     "statusAsFound": "not-found as a release day; third-party SDK code (git/fetched) proves it was callable by 2023-05-25."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain/commit/5cdd9ab7e1567d3a55e76ec2b80423083d72b5e4",
+     "read": "fetched",
+     "quote": "endpoint_url: str = \"https://api.minimax.chat/v1/embeddings\" ... model: str = \"embo-01\" (langchain/embeddings/minimax.py at this commit; message 'Add MiniMax embeddings (#5174) ... Doc: [MiniMax embeddings](https://api.minimax.chat/document/guides/embeddings?id=6464722084cdc277dfaa966a)', 2023-05-25T21:57:49+08:00)"
+    },
+    {
+     "url": "https://github.com/langgenius/dify-official-plugins/blob/888886e6ae4a388b618fcfbf2b1a2c93976d51ce/models/minimax/models/text_embedding/embo-01.yaml",
+     "read": "git",
+     "quote": "model: embo-01\nmodel_type: text-embedding\nmodel_properties:\n  context_size: 4096"
+    },
+    {
+     "url": "https://github.com/assafelovic/gpt-researcher/commit/27e27060df660086f3d71111120760c38cb7ccb2",
+     "read": "connector",
+     "quote": "feat: add MiniMax as a native LLM and embedding provider ... This includes both LLM chat and embedding (embo-01) support (2026-03-14T23:00:04+08:00, authored by a MiniMax-domain 'PR Bot' account)"
+    }
+   ],
+   "lead": "MiniMax CN docs Embeddings guide (platform.minimaxi.com, 'Embeddings'/'向量化'); MiniMax HKEX prospectus (Dec 2025) business history. Hint only, not a date: the guide's id 6464722084cdc277dfaa966a is a MongoDB ObjectId whose timestamp decodes to 2023-05-17T06:20:16Z."
+  },
+  {
+   "subject": "abab5 (API id abab5-chat), MiniMax's first public chat-completion model",
+   "priority": 2,
+   "scope": "model missing everywhere; the coverage gap note lists abab5.5 as the 2023 model and never names abab5.",
+   "events": [
+    {
+     "kind": "api-availability",
+     "ids": [
+      "abab5-chat"
+     ],
+     "value": "no later than 2023-05-16",
+     "precision": "day (upper bound only)",
+     "statusAsFound": "not-found as a release day; third-party benchmark code calling the API on 2023-05-16 (fetched). A third-party catalogue's 2023-08-01 (search summary) is contradicted by that code."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/hkust-nlp/ceval/blob/93bb9d5b8015d12457e4e6b05131677079903e61/code/evaluator_series/evaluators/minimax.py",
+     "read": "fetched",
+     "quote": "self.url = f\"https://api.minimax.chat/v1/text/chatcompletion?GroupId={self.group_id}\" ... \"model\": 'abab5-chat', (commit 'Added ChatGLM and MiniMax evaluators.', 2023-05-16T13:52:32Z)"
+    },
+    {
+     "url": "https://github.com/langgenius/dify-official-plugins/blob/888886e6ae4a388b618fcfbf2b1a2c93976d51ce/models/minimax/models/llm/abab5-chat.yaml",
+     "read": "git",
+     "quote": "model: abab5-chat\nlabel:\n  en_US: Abab5-Chat ... context_size: 6144"
+    },
+    {
+     "url": "https://raw.githubusercontent.com/langchain-ai/langchain/f505320a73fbebf3c7c0ebd40178aa8f764f79b4/libs/langchain/langchain/chat_models/minimax.py",
+     "read": "fetched",
+     "quote": "llm = MiniMaxChat(model_name=\"abab5-chat\") (commit 'Add Minimax chat model (#10776)', 2023-09-20)"
+    },
+    {
+     "url": "https://www.llmreference.com/model/abab-5-chat",
+     "read": "search-summary",
+     "quote": "It was released 2023-08-01. Abab 5 Chat has a 16K-token context window. (contradicted by the 2023-05-16 code above)"
+    },
+    {
+     "url": "https://ai-tldr.dev/models/abab-5-5/",
+     "read": "search-summary",
+     "quote": "abab family the Shanghai lab opened to developers through its MiniMax Open Platform (launched April 2023)"
+    }
+   ],
+   "lead": "MiniMax HKEX prospectus (published around 2025-12-31 on hkexnews.hk) company-history section; 2023 open-platform announcements (MiniMax WeChat account / minimaxi.com news). Hint only: the chat guide id 6433f37294878d408fc82953 cited by early third-party code decodes to 2023-04-10T11:30:58Z."
+  },
+  {
+   "subject": "Existing rows abab5.5s-chat-240119 and abab5.5-chat-240123: the 2023-05 date of claim #0 looks wrong for them",
+   "priority": 3,
+   "scope": "date of existing rows looks wrong. Claim #0 gives the abab5.5 launch month (2023-05, one timeline seen as a search summary) to both snapshot-id rows. Its source speaks only of abab5.5; nothing dates abab5.5s to 2023, and the ids follow MiniMax's YYMMDD snapshot pattern (cf. speech-01-240228), so the rows most likely denote January 2024 snapshots.",
+   "events": [
+    {
+     "kind": "api-availability",
+     "ids": [
+      "abab5.5s-chat"
+     ],
+     "value": "no later than 2024-01-16",
+     "precision": "day (upper bound only)",
+     "statusAsFound": "single third-party code bound (fetched); no maker date"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://raw.githubusercontent.com/langgenius/dify/d7209d9057a0a2800e5245dda8fec079a667da70/api/core/model_runtime/model_providers/minimax/llm/abab5.5s-chat.yaml",
+     "read": "fetched",
+     "quote": "model: abab5.5s-chat ... context_size: 8192 (commit 'feat: add abab5.5s-chat (#2063)', 2024-01-16T19:45:21+08:00)"
+    },
+    {
+     "url": "https://raw.githubusercontent.com/langchain-ai/langchain/d5884017a917282eac7ea1fc7e0e2d734cf9fa64/libs/langchain/langchain/llms/minimax.py",
+     "read": "fetched",
+     "quote": "model: str = \"abab5.5-chat\" (commit 'Add Minimax llm model to langchain (#7645)', 2023-07-28; earliest dated third-party use of abab5.5-chat found, while C-Eval still called abab5-chat on 2023-05-16)"
+    },
+    {
+     "url": "https://ir.minimax.io/news-events/new-releases",
+     "read": "git",
+     "quote": "platform_price_finetune_model_1 = abab5.5-chat-240123 ... platform_price_finetune_model_2 = abab5.5s-chat-240119 (repo capture data/frontier/raw/2026-09-12/minimax-release-index.html; finetune price ids, undated)"
+    }
+   ],
+   "lead": "Do not place the two snapshot rows at 2023-05; give abab5.5 (base id abab5.5-chat) its own row if U-DATA keeps the 2023-05 month, and look for abab5.5s and the 2401xx snapshots in the MiniMax January 2024 abab6 launch coverage (www.sohu.com/a/752415592_355140, juejin.cn/post/7327101630147100722) or the HKEX prospectus."
+  },
+  {
+   "subject": "Orsta-7B, Orsta-32B-0321, Orsta-32B-0326 (V-Triune research VLMs) and their paper 'One RL to See Them All'",
+   "priority": 3,
+   "scope": "open-weight research checkpoints from the maker's own GitHub org and HF collection, missing everywhere (not even in the 'not added' list). Same class as SynLogic-7B/32B, which the researcher excluded; U-DATA must apply one rule to both and say so.",
+   "events": [
+    {
+     "kind": "open-weights",
+     "ids": [
+      "Orsta-7B",
+      "Orsta-32B-0321",
+      "Orsta-32B-0326"
+     ],
+     "value": "2025-05-25",
+     "precision": "day",
+     "statusAsFound": "maker README states 'Released: May 25, 2025' (git) and the three HF repos were created 2025-05-25 (connector); would be confirmed if counted"
+    },
+    {
+     "kind": "paper",
+     "ids": [],
+     "value": "2025-05-23",
+     "precision": "day",
+     "statusAsFound": "HF Papers record (connector) and maker README 'Technical Report (Released: May 23, 2025)' (git)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/MiniMax-AI/One-RL-to-See-Them-All/blob/0a53da4/README.md",
+     "read": "git",
+     "quote": "- [x] 🤗 **Model Weights** (Released: May 25, 2025) ... - [x] 📄 **Technical Report** (Released: May 23, 2025) (README at commit 0a53da4, 2025-05-26T11:09:27+08:00; at 8a2f8fc, 2025-05-24T00:11:40+08:00, weights were still 'Coming Soon')"
+    },
+    {
+     "url": "https://huggingface.co/One-RL-to-See-Them-All/Orsta-7B",
+     "read": "connector",
+     "quote": "One-RL-to-See-Them-All/Orsta-7B ... base_model:Qwen/Qwen2.5-VL-7B-Instruct ... Created: 25 May, 2025 (Orsta-32B-0321 and Orsta-32B-0326 also Created: 25 May, 2025)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2505.18129",
+     "read": "connector",
+     "quote": "published_at 2025-05-23T17:41:14.000Z; daily_papers_date 2025-05-26"
+    },
+    {
+     "url": "https://huggingface.co/One-RL-to-See-Them-All/Orsta-7B/blob/main/README.md",
+     "read": "connector",
+     "quote": "🐙 **GitHub Repo:** [MiniMax-AI/One-RL-to-See-Them-All] ... **Orsta-7B** is a cutting-edge vision-language model (VLM) ... a result of post-training with [**V-Triune**]"
+    }
+   ],
+   "lead": "https://github.com/MiniMax-AI/One-RL-to-See-Them-All (README checklist history); HF org One-RL-to-See-Them-All; the HF collection 'One-RL-to-See-Them-All' in the MiniMaxAI org."
+  },
+  {
+   "subject": "Free music API ids Music-3.0-free, Music-2.6-free and music-cover-free: ledger rows with no release event",
+   "priority": 4,
+   "scope": "existing ledger rows (lifecycle-only) that no claim dates. Claim #53 already quotes the maker skills commit that names music-2.6-free and music-cover-free on 2026-04-10 but lists only music-2.6 and music-cover in apiIds; Music-3.0-free has no dated source in the claims.",
+   "events": [
+    {
+     "kind": "api-availability",
+     "ids": [
+      "Music-2.6-free",
+      "music-cover-free"
+     ],
+     "value": "no later than 2026-04-10",
+     "precision": "day (upper bound)",
+     "statusAsFound": "maker code (git); evidence already inside claim #53, unmapped"
+    },
+    {
+     "kind": "api-availability",
+     "ids": [
+      "Music-3.0-free"
+     ],
+     "value": "between 2026-07-17 and 2026-08-19",
+     "precision": "window",
+     "statusAsFound": "not-found as a day: absent from maker CLI v1.0.18 (2026-07-16, git), present in the 2026-08-19 pricing-page copy (git, third-party copy)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/MiniMax-AI/cli/commit/98b1f33",
+     "read": "git",
+     "quote": "'music-2.6' 'music-2.6-free' 'music-cover' 'music-cover-free' (src/commands/music at 'feat: add music cover command and upgrade to music-2.6', 2026-04-09T22:13:29-07:00 = 2026-04-10 05:13 UTC); at a14a46a (release v1.0.18, 2026-07-16) only 'music-3.0' is added, no 'music-3.0-free'"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/dbfce0a/tests/fixtures/minimax_page/pricing-paygo.md",
+     "read": "git",
+     "quote": "| Music-3.0-free    | RPM = 3                              |             Free             | (fixture commit 2026-08-19T15:54:01+02:00)"
+    }
+   ],
+   "lead": "Map claim #53's evidence to ledger:minimax:music-2.6-free and ledger:minimax:music-cover-free; for Music-3.0-free read the Music-3.0 entry (Jul. 16, 2026) of platform.minimax.io/docs/release-notes/models and its 'Learn More' page."
+  }
+ ],
+ "watchAndLeadsForExistingClaims": [
+  "#1 abab6 2024-01-16 (single-source, API id not established): third-party code switched to the id 'abab6-chat' that same morning: xielong/ai-hub commit 1cdc66c 'Upgrade Minimax language model to abab6-chat' (2024-01-16T11:01:55+08:00, connector); Dify 76c5230 'feat: abab6-chat supported (#2184)' (2024-01-24). Gives the API id abab6-chat; a usage bound, not a launch statement.",
+  "#2/#3 abab6.5s / abab6.5 2024-04-17: API ids per third-party code are abab6.5s-chat and abab6.5-chat (Dify 1e6e8b4 'feat: support minimax abab6.5, abab6.5s (#4012)', 2024-04-30; Dify plugin yaml 'model: abab6.5-chat'). The ledger's apiIds 'abab6.5s' and 'abab6.5g' are price-page display names, not API ids.",
+  "#5 abab7-preview: the API id in the Dify official plugin is 'abab7-chat-preview' (models/minimax/models/llm/abab7-chat-preview.yaml, 'model: abab7-chat-preview', context_size 245760); the ledger uses 'abab7-preview'. The IR capture also carries an undated 'official_website_footer_update_1 = abab 7'; a search summary of the abab7-preview page says the official abab7 was 'in beta testing', and no separate abab7 release was found (MiniMax-01 appears to be its successor).",
+  "#9 speech-01 (not-found): weak lead only. A search summary of Wikipedia's MiniMax Group article says MiniMax launched audio functions for Hailuo AI on 20 January 2025 (no model named); it may correspond to speech-01-hd ('T2A-01-HD'). Search-summary only.",
+  "#0 abab5.5 2023-05 (single-source): no corroboration found. Earliest dated third-party use of abab5.5-chat is LangChain d588401 (2023-07-28, default model 'abab5.5-chat'); C-Eval still called abab5-chat on 2023-05-16. Hint only: the ChatCompletion Pro guide id 64b79fa3e74cddc5215939f4 (used with abab5.5) decodes to 2023-07-19."
+ ],
+ "open": [
+  "Network: WebFetch to www.usagepricing.com and www.huxiu.com failed with ENOTFOUND (one try each); per the session rule no other non-GitHub web host was tried. MiniMax hosts were not retried (the verifier recorded ENOTFOUND for platform.minimax.io and www.minimax.io). raw.githubusercontent.com, git clone and the GitHub/HF connectors worked.",
+  "WebSearch: 11 standard calls, all answered; used for leads only.",
+  "Checked and nothing to add: the EN Models release notes (copy to 2026-10-26), EN blog index (copy last changed 2026-10-22, unchanged in ai-pricelog at 2026-10-28T17:08Z), CN index (2026-10-23) and IR new-releases capture (2026-09-12) map one-to-one to existing claims; HF org MiniMaxAI (22 model repos) and GitHub org MiniMax-AI (37 repos) hold nothing else that is a model release besides Orsta (VTP, SynLogic, -hf conversions and M3-MXFP8 are already listed as not added). 'MiniMax-M4' occurs only as a unit-test fixture in MiniMax-AI/minimax-code; 'Hailuo 3' / 'hailuo3' on third-party hosts is MiniMax H3; MiniMax-H3 Turbo LoRAs (incl. the one used by the MiniMaxAI/MiniMax-H3-Turbo-Lora Space) are third-party; 'MiniMax-Remover' is not a MiniMax-company model (named after minimax optimization); 'API-vlm' on the pricing page is an MCP image-understanding endpoint, not a named model.",
+  "Not resolved: release days for asr-1.0, embo-01 and abab5 need a maker page (APIs release notes, CN docs, HKEX prospectus); the ObjectId timestamps of MiniMax doc ids are hints, never dates."
+ ]
+}

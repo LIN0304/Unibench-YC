@@ -14,7 +14,15 @@ import {
   sourceTime,
   verificationLine,
 } from "../src/lib/liveSources";
-import type { ModelPrice } from "../src/lib/liveSources";
+import type { ModelPrice, PricingSnapshot } from "../src/lib/liveSources";
+import {
+  ledgerFrameLabel,
+  pricingBadge,
+  pricingCountWords,
+  pricingFrameLabel,
+  ratesVerifiedWords,
+} from "../src/components/live/LiveSources";
+import pricingFile from "../data/pricing/models.json";
 
 describe("official-price presentation", () => {
   it("keeps missing prices distinct from a published zero", () => {
@@ -343,5 +351,59 @@ describe("price freshness", () => {
       } as never),
     );
     expect(payloadKey({ a: 1 })).not.toBe(payloadKey({ a: 2 }));
+  });
+});
+
+describe("the chapters' counted words (SPEC 3.4 Restyle)", () => {
+  const pricing = pricingFile as unknown as PricingSnapshot;
+  const verified = pricing.models.filter(
+    (m) => m.priceStatus === "verified",
+  ).length;
+
+  it("names the pricing chapter by its snapshot's own counts", () => {
+    expect(pricingFrameLabel(pricing)).toBe(
+      `02 :: API PRICING :: ${pricing.models.length} MODEL CONFIGURATIONS :: ${verified} WITH VERIFIED RATES`,
+    );
+    // The committed snapshot (re-pinned when the pricing data changes).
+    expect(pricingFrameLabel(pricing)).toBe(
+      "02 :: API PRICING :: 75 MODEL CONFIGURATIONS :: 32 WITH VERIFIED RATES",
+    );
+    expect(pricingBadge(pricing)).toBe(75);
+    expect(pricingCountWords(12, pricing)).toBe(
+      "12 of 75 model configurations",
+    );
+    const one = { ...pricing, models: pricing.models.slice(0, 1) };
+    expect(pricingFrameLabel(one)).toMatch(/:: 1 MODEL CONFIGURATION :: /);
+  });
+
+  it("prints no count, no badge and no zero without a snapshot", () => {
+    for (const none of [null, undefined]) {
+      expect(pricingFrameLabel(none)).toBe("02 :: API PRICING :: NO SNAPSHOT");
+      expect(pricingBadge(none)).toBeNull();
+      expect(pricingCountWords(0, none)).toBe("No pricing snapshot");
+      expect(ratesVerifiedWords(none, true)).toBe("");
+    }
+    expect(pricingCountWords(0, null)).not.toMatch(/\d/);
+  });
+
+  it("names the pricing date as a verification, of the snapshot or the service", () => {
+    expect(ratesVerifiedWords(pricing, true)).toBe(
+      "Rates verified 12 Sep 2026 (pricing snapshot).",
+    );
+    expect(ratesVerifiedWords(pricing, false)).toBe(
+      "Rates verified 12 Sep 2026 (as the local service reports them).",
+    );
+    expect(ratesVerifiedWords({ ...pricing, verifiedAt: "" }, true)).toBe("");
+  });
+
+  it("counts the ledger only when the service gave a count", () => {
+    expect(ledgerFrameLabel(null)).toBe(
+      "03 :: SOURCE LEDGER :: SOURCE COUNT UNKNOWN",
+    );
+    expect(ledgerFrameLabel(undefined)).toBe(
+      "03 :: SOURCE LEDGER :: SOURCE COUNT UNKNOWN",
+    );
+    expect(ledgerFrameLabel(1)).toBe("03 :: SOURCE LEDGER :: 1 SOURCE");
+    expect(ledgerFrameLabel(1529)).toBe("03 :: SOURCE LEDGER :: 1,529 SOURCES");
   });
 });

@@ -1,12 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import {
   Activity,
@@ -105,8 +97,15 @@ import type { TransitionDirection } from "./lib/motion";
 import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
 import { chapterForHref, readPulsePlace } from "./lib/pulse";
-import AgentMonitor from "./components/monitor/AgentMonitor";
-import { FrontierLab } from "./components/frontier/FrontierLab";
+// The Agent monitor's and the Frontier lab's code loads on first visit
+// (lazyViews below), but their sheets keep the place in every page's CSS
+// that the views' imports gave them here. Loaded later, after the global
+// layers, each would win a tie it loses today (the monitor's LCD bar width,
+// the lab's .sr-only margins) and its page would change. The model card's
+// diagram sheet, which the lab imported first, keeps its place too.
+import "./components/monitor/monitor.css";
+import "./components/modelcard/mc-diagrams.css";
+import "./components/frontier/frontier.css";
 import { ContinuumFrame } from "./components/home/ContinuumFrame";
 import {
   frontierModelById,
@@ -116,8 +115,6 @@ import {
 import { postBySlug } from "./lib/journal";
 import type { FigureDestination } from "./lib/journalFigures";
 import releaseRegistry from "../data/frontier/registry.json";
-import { LiveSources } from "./components/live/LiveSources";
-import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
 import { ModelCard } from "./components/modelcard/ModelCard";
 import type { OpenModelCardDetail } from "./components/modelcard/ModelCardLink";
 import { identityName } from "./lib/modelCardData";
@@ -140,14 +137,140 @@ import {
   useScrollEngine,
 } from "./cosmic";
 
-// The two new views load on first visit only; their data never reaches the
-// entry bundle (docs/COSMIC.md, budgets).
-const BenchmarkGraphView = lazy(
-  () => import("./components/lineage/BenchmarkGraphView"),
+import { LazyView, lazyView } from "./components/LazyView";
+import type { LazyModule } from "./components/LazyView";
+
+// Views that load on first visit only; their chunks, data and sheets never
+// reach the entry bundle (docs/COSMIC.md, budgets). LazyView renders them;
+// every other view is eager, and its place is ready when it commits. A lazy
+// view's sheet loads after the global layers and wins a tie it used to
+// lose, so the four secondary views here are the ones whose sheets share
+// the fewest classes with global rules (docs/COSMIC.md says why the rest
+// stay eager). A named export is read through `pick` (see lazyView).
+const lazyViews = {
+  reviews: lazyView(
+    () => import("./components/reviews/ReviewWorkspace"),
+    (module) => module.ReviewWorkspace,
+  ),
+  frontier: lazyView(
+    () => import("./components/frontier/FrontierLab"),
+    (module) => module.FrontierLab,
+  ),
+  live: lazyView(
+    () => import("./components/live/LiveSources"),
+    (module) => module.LiveSources,
+  ),
+  monitor: lazyView(() => import("./components/monitor/AgentMonitor")),
+  lineage: lazyView(() => import("./components/lineage/BenchmarkGraphView")),
+  launches: lazyView(() => import("./components/launches/ModelReleasesView")),
+};
+/** A view's chunk if it loads lazily, else undefined (an eager view). */
+const lazyModule = (v: string): LazyModule<never> | undefined =>
+  Object.hasOwn(lazyViews, v)
+    ? (lazyViews as Record<string, LazyModule<never>>)[v]
+    : undefined;
+// Specs and the performance harness wait on a preload with this instead of
+// a fixed delay. It ships in every build, since the harness measures the
+// production build itself, and it only reads whether a chunk is in.
+window.__unibenchLazy = {
+  loaded: (v) => validViews.includes(v) && (lazyModule(v)?.loaded() ?? true),
+};
+// A link that opens on a lazy view starts its chunk before the shell's first
+// render, rather than once its loading line has committed. It starts from a
+// microtask, right after this module has run, and not from the module's own
+// top-level code: a browser that records the script stack of every request
+// it starts (devtools, test and measuring harnesses) would otherwise re-parse
+// the whole entry to place that top-level frame (about 30 ms in the
+// measuring harness). A failure here is LazyView's to show: its own load
+// tries again.
+queueMicrotask(() =>
+  lazyModule(new URLSearchParams(window.location.search).get("view") ?? "")
+    ?.preload()
+    .catch(() => undefined),
 );
-const ModelReleasesView = lazy(
-  () => import("./components/launches/ModelReleasesView"),
-);
+/**
+ * Props for a control that opens view `v`. For a lazy view, pointing at,
+ * focusing or pressing the control starts its chunk, so the visit usually
+ * commits with the view in place, as an eager one does. Nothing preloads
+ * at idle: that would bring every lazy view's sheet to every page.
+ */
+const intentProps = (v: string) => {
+  const loader = lazyModule(v);
+  if (!loader) return {};
+  const preload = () => {
+    if (!loader.loaded()) loader.preload().catch(() => undefined);
+  };
+  return { onPointerEnter: preload, onFocus: preload, onPointerDown: preload };
+};
+// Views whose export listener is in place. A view sends
+// unibench:export-ready right after it adds its unibench:export listener and
+// unibench:export-gone when it removes it (SPEC §3.1 Work 5), so a header
+// action never dispatches to a listener that is not there. Heard from the
+// moment this module runs, before any view can announce. Kept out of App's
+// state: an announcement re-renders only the export action that shows it,
+// not the whole shell.
+const exportReady = new Set<string>();
+const exportWatchers = new Set<() => void>();
+const hearExport = (on: boolean) => (event: Event) => {
+  const v = (event as CustomEvent<unknown>).detail;
+  if (typeof v !== "string" || !validViews.includes(v)) return;
+  if (exportReady.has(v) === on) return;
+  if (on) exportReady.add(v);
+  else exportReady.delete(v);
+  for (const watch of exportWatchers) watch();
+};
+window.addEventListener("unibench:export-ready", hearExport(true));
+window.addEventListener("unibench:export-gone", hearExport(false));
+/**
+ * A lazy view's export action in the page header. Until the view can export
+ * it stays focusable but inert: aria-disabled, described by words saying it
+ * waits for the view, and a click does nothing. Once the view is ready, a
+ * click sends unibench:export to it.
+ */
+function ExportAction({ view, name }: { view: View; name: string }) {
+  const [ready, setReady] = useState(() => exportReady.has(view));
+  useLayoutEffect(() => {
+    // Also reads the set once now, in case the view announced between this
+    // action's render and this effect.
+    const watch = () => setReady(exportReady.has(view));
+    exportWatchers.add(watch);
+    watch();
+    return () => {
+      exportWatchers.delete(watch);
+    };
+  }, [view]);
+  if (ready)
+    return (
+      <button
+        className="button"
+        onClick={() =>
+          window.dispatchEvent(
+            new CustomEvent("unibench:export", { detail: view }),
+          )
+        }
+      >
+        <ArrowDownToLine size={14} />
+        {` ${name}`}
+      </button>
+    );
+  const label = views.find((item) => item.id === view)!.label;
+  return (
+    <>
+      <button
+        className="button"
+        aria-disabled="true"
+        aria-describedby={`export-wait-${view}`}
+        onClick={() => undefined}
+      >
+        <ArrowDownToLine size={14} />
+        {` ${name}`}
+      </button>
+      <span id={`export-wait-${view}`} className="cs-sr">
+        {`Export is available once the ${label} view has loaded.`}
+      </span>
+    </>
+  );
+}
 
 type View =
   | "reviews"
@@ -920,6 +1043,29 @@ function ProductApp() {
   // A new place brings new headings and a new page height: the engine
   // re-reads its targets on the next frame.
   useEffect(() => kickScroll(), [placeKey]);
+  // Lazy views that have committed their content (LazyView's onReady). A
+  // ref, not state: as state, marking a view ready rendered the whole shell
+  // again inside the commit that brings the view in, on every lazy view's
+  // first visit.
+  const readyViews = useRef(new Set<View>());
+  // main[data-view-ready="<view>"] says the place's content has committed:
+  // at once for an eager view, once LazyView reports for a lazy one. Only
+  // App writes it, never a view: below when the place commits, and here
+  // when a lazy view the reader is on commits its content later. In a
+  // commit that does both, LazyView's layout effect (a child's) runs first
+  // and the place's effect then writes the same value. The place on screen
+  // is the one <main> names: React updates data-workspace before any layout
+  // effect of the commit runs.
+  const markReady = (v: View) => {
+    readyViews.current.add(v);
+    if (mainElement?.dataset.workspace === v) mainElement.dataset.viewReady = v;
+  };
+  useLayoutEffect(() => {
+    if (!mainElement) return;
+    if (!lazyModule(view) || readyViews.current.has(view))
+      mainElement.dataset.viewReady = view;
+    else delete mainElement.dataset.viewReady;
+  }, [mainElement, placeKey, view]);
   const pageTitle = viewTitles[view][0];
   // The page title decodes on the first visit to each view in a session
   // (D-24: an overlay; the heading's text and name never change), and its
@@ -1192,6 +1338,7 @@ function ProductApp() {
                           ? "true"
                           : undefined
                     }
+                    {...intentProps(id)}
                     onClick={() => go(id)}
                   >
                     <item.icon size={17} strokeWidth={1.6} />
@@ -1393,6 +1540,7 @@ function ProductApp() {
                               ? "true"
                               : undefined
                         }
+                        {...intentProps(id)}
                         onClick={() => go(id)}
                       >
                         <item.icon size={18} />
@@ -1628,12 +1776,20 @@ function ProductApp() {
                       <ArrowUpRight size={16} />
                     </a>
                   ) : view === "frontier" ? (
-                    <button className="button" onClick={() => go("live")}>
+                    <button
+                      className="button"
+                      {...intentProps("live")}
+                      onClick={() => go("live")}
+                    >
                       <Radio size={16} /> Fetch official data{" "}
                       <ArrowUpRight size={16} />
                     </button>
                   ) : view === "live" ? (
-                    <button className="button" onClick={() => go("frontier")}>
+                    <button
+                      className="button"
+                      {...intentProps("frontier")}
+                      onClick={() => go("frontier")}
+                    >
                       <Atom size={16} /> Explore releases
                     </button>
                   ) : view === "dashboard" || view === "observatory" ? (
@@ -1643,6 +1799,7 @@ function ProductApp() {
                       </button>
                       <button
                         className="button primary"
+                        {...intentProps("monitor")}
                         onClick={() => go("monitor")}
                       >
                         <Workflow size={16} /> Plan a task
@@ -1662,33 +1819,17 @@ function ProductApp() {
                       <button className="button" onClick={() => go("explore")}>
                         <Network size={16} /> Benchmark catalog
                       </button>
-                      <button
-                        className="button"
-                        onClick={() =>
-                          window.dispatchEvent(
-                            new CustomEvent("unibench:export", {
-                              detail: "lineage",
-                            }),
-                          )
-                        }
-                      >
-                        <ArrowDownToLine size={14} /> Export families (CSV)
-                      </button>
+                      <ExportAction
+                        view="lineage"
+                        name="Export families (CSV)"
+                      />
                     </>
                   ) : view === "launches" ? (
                     <>
-                      <button
-                        className="button"
-                        onClick={() =>
-                          window.dispatchEvent(
-                            new CustomEvent("unibench:export", {
-                              detail: "launches",
-                            }),
-                          )
-                        }
-                      >
-                        <ArrowDownToLine size={14} /> Export ledger (CSV)
-                      </button>
+                      <ExportAction
+                        view="launches"
+                        name="Export ledger (CSV)"
+                      />
                       <button
                         className="button"
                         onClick={() =>
@@ -1781,6 +1922,7 @@ function ProductApp() {
                   key={v.id}
                   className={view === v.id ? "active" : ""}
                   aria-current={view === v.id ? "page" : undefined}
+                  {...intentProps(v.id)}
                   onClick={() => go(v.id)}
                 >
                   <v.icon size={14} />
@@ -2286,13 +2428,43 @@ function ProductApp() {
                 onOpen={openDestination}
               />
             )}
-            {view === "reviews" && <ReviewWorkspace />}
-            {view === "live" && <LiveSources />}
+            {/* Lazy views (LazyView): a loading line in the view's place
+                until its chunk is in, then the view itself, with no element
+                of LazyView's own around it. */}
+            {view === "reviews" && (
+              <LazyView
+                view={view}
+                label={views.find((item) => item.id === view)!.label}
+                active
+                loader={lazyViews.reviews}
+                props={{}}
+                onReady={markReady}
+              />
+            )}
+            {view === "live" && (
+              <LazyView
+                view={view}
+                label={views.find((item) => item.id === view)!.label}
+                active
+                loader={lazyViews.live}
+                props={{}}
+                onReady={markReady}
+              />
+            )}
+            {/* Kept views stay mounted, hidden, once visited; the wrapper is
+                App's, so a revisit shows the same elements at rest. */}
             {frontierVisited && (
               <div hidden={view !== "frontier"}>
-                <FrontierLab
-                  onOpenModel={openScoreModel}
-                  onOpenSource={openScoreSource}
+                <LazyView
+                  view="frontier"
+                  label={views.find((item) => item.id === "frontier")!.label}
+                  active={view === "frontier"}
+                  loader={lazyViews.frontier}
+                  props={{
+                    onOpenModel: openScoreModel,
+                    onOpenSource: openScoreSource,
+                  }}
+                  onReady={markReady}
                 />
               </div>
             )}
@@ -2334,7 +2506,14 @@ function ProductApp() {
             )}
             {monitorVisited && (
               <div hidden={view !== "monitor"}>
-                <AgentMonitor />
+                <LazyView
+                  view="monitor"
+                  label={views.find((item) => item.id === "monitor")!.label}
+                  active={view === "monitor"}
+                  loader={lazyViews.monitor}
+                  props={{}}
+                  onReady={markReady}
+                />
               </div>
             )}
             {view === "models" && <ModelWorkspace key={modelsRevision} />}
@@ -2407,24 +2586,28 @@ function ProductApp() {
               />
             )}
             {view === "evidence" && <EvidenceView />}
-            {(view === "lineage" || view === "launches") && (
-              // A lazy view says it is loading in words; the spinner glyph
-              // beside them is decoration and holds still under reduced
-              // motion.
-              <Suspense
-                fallback={
-                  <p className="cs-loading" role="status">
-                    <span className="cs-spinner" aria-hidden="true" /> Loading{" "}
-                    {views.find((item) => item.id === view)?.label}
-                  </p>
-                }
-              >
-                {view === "lineage" ? (
-                  <BenchmarkGraphView onNavigate={(target) => go(target)} />
-                ) : (
-                  <ModelReleasesView onNavigate={(target) => go(target)} />
-                )}
-              </Suspense>
+            {/* A lazy view says it is loading in words; the spinner glyph
+                beside them is decoration and holds still under reduced
+                motion (LazyView). */}
+            {view === "lineage" && (
+              <LazyView
+                view={view}
+                label={views.find((item) => item.id === view)!.label}
+                active
+                loader={lazyViews.lineage}
+                props={{ onNavigate: (target) => go(target) }}
+                onReady={markReady}
+              />
+            )}
+            {view === "launches" && (
+              <LazyView
+                view={view}
+                label={views.find((item) => item.id === view)!.label}
+                active
+                loader={lazyViews.launches}
+                props={{ onNavigate: (target) => go(target) }}
+                onReady={markReady}
+              />
             )}
             {view === "compare" && (
               <ComparisonView

@@ -13,6 +13,11 @@
  * 71f1918 (the commit the redesign started from) with
  *   npx vite build --manifest
  * and is recorded here; it never moves. U19 tightens the budgets.
+ *
+ * Views that load on first visit are measured by their dynamic entry: the
+ * sheets and JS their first visit adds to what every page already loads
+ * (LAZY_ENTRIES, BUDGET.lazyCss, BUDGET.arrivalGz). `--measure` lists every
+ * lazy entry under `lazy`.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -66,7 +71,40 @@ const BUDGET = {
   lazyCss: {
     lineage: 20,
     launches: 20,
+    /* The four secondary views that load on first visit (src/App.tsx
+       lazyViews): measured in a lazy build + 25 %, rounded up to a kB. */
+    live: 37,
+    reviews: 38,
+    frontier: 45,
+    monitor: 52,
+    /* The catalog's galaxy map, lazy before these caps existed: 17,481 B
+       measured + 25 %, so a lazy sheet is never left without a cap. */
+    galaxy: 22,
   },
+  /* What a lazy view's first visit downloads beyond the initial set (gz kB):
+     its dynamic entry and every chunk that entry imports statically. A
+     named chunk's own size hides the data chunks it pulls in. */
+  arrivalGz: {
+    live: 16,
+    reviews: 17,
+    frontier: 20,
+    monitor: 29,
+    lineage: 110,
+    launches: 130,
+  },
+};
+
+/* Which dynamic entry each lazy cap above belongs to: the module the view
+   imports, as the manifest names it (`src`). A dynamic entry without a
+   `src` (a manual chunk such as cosmic-field) goes by its chunk name. */
+const LAZY_ENTRIES = {
+  lineage: "src/components/lineage/BenchmarkGraphView.tsx",
+  launches: "src/components/launches/ModelReleasesView.tsx",
+  live: "src/components/live/LiveSources.tsx",
+  reviews: "src/components/reviews/ReviewWorkspace.tsx",
+  frontier: "src/components/frontier/FrontierLab.tsx",
+  monitor: "src/components/monitor/AgentMonitor.tsx",
+  galaxy: "src/components/galaxy/BenchmarkGalaxy.tsx",
 };
 
 const gz = (path) => gzipSync(readFileSync(path), { level: 9 }).length;
@@ -120,13 +158,35 @@ function measure(dir) {
     (sum, file) => sum + size(file),
     0,
   );
-  // A lazy chunk's sheets that no page already loads.
-  const lazyCss = {};
-  for (const [, chunk] of entries)
-    if (chunk.name && !initialCss.has(chunk.file))
-      for (const file of chunk.css ?? [])
-        if (!initialCss.has(file))
-          lazyCss[chunk.name] = (lazyCss[chunk.name] ?? 0) + size(file);
+  // Every lazy entry (a dynamic import's target that no page loads up
+  // front): what its first load brings beyond the initial set. That is the
+  // entry and every chunk it imports statically, transitively; their
+  // sheets that no page already loads are its lazy CSS, and their JS its
+  // arrival JS. A sheet or chunk two lazy views share counts in each.
+  const lazy = {};
+  for (const [key, chunk] of entries) {
+    if (!chunk.isDynamicEntry || seen.has(key)) continue;
+    const closure = new Set();
+    const reach = (next) => {
+      if (closure.has(next)) return;
+      closure.add(next);
+      for (const imported of manifest[next]?.imports ?? []) reach(imported);
+    };
+    reach(key);
+    const sheets = new Set(
+      [...closure]
+        .flatMap((k) => manifest[k]?.css ?? [])
+        .filter((file) => !initialCss.has(file)),
+    );
+    lazy[chunk.src ?? chunk.name ?? key] = {
+      file: chunk.file,
+      sheets: [...sheets],
+      cssBytes: [...sheets].reduce((sum, file) => sum + size(file), 0),
+      arrivalGz: [...closure]
+        .filter((k) => !seen.has(k) && manifest[k]?.file.endsWith(".js"))
+        .reduce((sum, k) => sum + gz(join(dir, manifest[k].file)), 0),
+    };
+  }
   // Only what Vite emits: public/ (Frontier Pulse's own sheets and fonts)
   // is copied through untouched and has its own owner.
   const files = walk(join(dir, "assets"));
@@ -142,7 +202,7 @@ function measure(dir) {
     chunks,
     cssBytes,
     initialCssBytes,
-    lazyCss,
+    lazy,
     fonts,
   };
 }
@@ -212,10 +272,41 @@ check(
   m.initialCssBytes,
   BUDGET.initialCssBytes,
 );
-for (const [name, limit] of Object.entries(BUDGET.lazyCss))
-  if (name in m.lazyCss)
-    check(`Lazy CSS ${name} (raw)`, m.lazyCss[name], limit * KB);
-  else skip(`Lazy CSS ${name} (raw)`, "skipped: no sheet of its own");
+// Lazy caps never pass by default: a capped entry missing from the build
+// fails (a renamed view would otherwise lose its cap without a word), and
+// so does a lazy sheet that no cap covers.
+const lazyEntry = (id) => m.lazy[LAZY_ENTRIES[id] ?? id];
+const missing = (name, id) =>
+  rows.push({
+    name,
+    value: `missing: no dynamic entry ${LAZY_ENTRIES[id] ?? id} in the manifest`,
+    limit: "",
+    ok: false,
+  });
+for (const [id, limit] of Object.entries(BUDGET.lazyCss)) {
+  const name = `Lazy CSS ${id} (raw)`;
+  const entry = lazyEntry(id);
+  if (!entry) missing(name, id);
+  else if (entry.cssBytes) check(name, entry.cssBytes, limit * KB);
+  else skip(name, "no sheet of its own");
+}
+const capped = new Set(
+  Object.keys(BUDGET.lazyCss).map((id) => LAZY_ENTRIES[id] ?? id),
+);
+for (const [key, entry] of Object.entries(m.lazy))
+  if (entry.cssBytes && !capped.has(key))
+    rows.push({
+      name: `Lazy CSS ${key} (raw)`,
+      value: `uncapped lazy CSS: ${key} (${kb(entry.cssBytes)})`,
+      limit: "",
+      ok: false,
+    });
+for (const [id, limit] of Object.entries(BUDGET.arrivalGz)) {
+  const name = `Arrival JS ${id}: entry + its static imports (gz)`;
+  const entry = lazyEntry(id);
+  if (!entry) missing(name, id);
+  else check(name, entry.arrivalGz, limit * KB);
+}
 rows.push({
   name: "CSS emitted, all sheets (raw, for information)",
   value: kb(m.cssBytes),

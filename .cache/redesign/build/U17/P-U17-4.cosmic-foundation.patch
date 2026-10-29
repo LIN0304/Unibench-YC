@@ -1,0 +1,28 @@
+--- a/tests/e2e/cosmic-foundation.spec.ts
++++ b/tests/e2e/cosmic-foundation.spec.ts
+@@ -128,7 +128,7 @@
+     // changes its own line).
+     const firstHeading = {
+       lineage: "Arriving in this build",
+-      launches: "Arriving in this build",
++      launches: "The release ledger",
+     }[view];
+     await expect(
+       page.getByRole("heading", { level: 2, name: firstHeading }),
+@@ -210,8 +210,16 @@
+   const action = page.getByRole("button", { name: "Export ledger (CSV)" });
+   await expect(action).not.toHaveAttribute("aria-disabled", "true");
+   const heard = nextExport(page);
++  const download = page.waitForEvent("download");
+   await action.click();
+   expect(await heard).toBe("launches");
++  // The view writes the ledger and says what it wrote (U17).
++  expect((await download).suggestedFilename()).toBe(
++    "unibench-model-releases.csv",
++  );
++  await expect(
++    page.getByRole("status").filter({ hasText: /Exported/ }),
++  ).toHaveText(/Exported 415 models as CSV/);
+ });
+ 
+ test("the Model releases destination action opens Fetch & pricing", async ({

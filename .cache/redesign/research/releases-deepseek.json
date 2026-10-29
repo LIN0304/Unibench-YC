@@ -1,0 +1,3318 @@
+{
+ "topic": "releases-deepseek: DeepSeek release history since 2023-01-01 (LLM, Coder, MoE, Math, VL, V2/V2.5/V3/V3.1/V3.2/V4/V4.1 and Flash variants, R1 and distills, Prover, OCR, Janus) plus API-id lifecycle; checked 2026-10-28",
+ "claims": [
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2.5",
+   "family": "DeepSeek V2.5",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2024-09-05",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#0",
+   "apiIds": [
+    "deepseek-chat",
+    "deepseek-coder"
+   ],
+   "sources": [
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12; news-sidebar link text)",
+     "quote": "DeepSeek-V2.5 Release 2024/09/05",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2024-09-05 … The DeepSeek V2 Chat and DeepSeek Coder V2 models have been merged and upgraded into the new model, DeepSeek V2.5.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "Date: 2024-09-05",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees. The API ids were empty in the row: the change log says both deepseek-chat and deepseek-coder serve V2.5 from this day (separate api-availability claim)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2.5",
+   "family": "DeepSeek V2.5",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-09-05",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#0",
+   "apiIds": [
+    "deepseek-chat",
+    "deepseek-coder"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2024-09-05 … For backward compatibility, API users can access the new model through either `deepseek-coder` or `deepseek-chat`.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "For backward compatibility, API users can access the new model through either `deepseek-coder` or `deepseek-chat`.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news0905.md",
+     "kind": "copy of maker post /news/news0905 'DeepSeek-V2.5: A New Open-Source Model Combining General and Coding Capabilities' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "Users can access the new model via deepseek-coder or deepseek-chat.",
+     "read": "git"
+    }
+   ],
+   "note": "Merged successor of DeepSeek-V2-0628 (deepseek-chat) and DeepSeek-Coder-V2-0724 (deepseek-coder)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2.5",
+   "family": "DeepSeek V2.5",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-09-05",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#0",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news0905.md",
+     "kind": "copy of maker post /news/news0905 'DeepSeek-V2.5: A New Open-Source Model Combining General and Coding Capabilities' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "DeepSeek-V2.5 is now open-source on HuggingFace!",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V2.5",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V2.5 … **Created:** 5 Sep, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "The release post (news0905) announces the open weights; the repo was created the same day."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-R1-Lite (preview)",
+   "family": "DeepSeek R1",
+   "field": "date",
+   "kind": "preview",
+   "value": "2024-11-20",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#1",
+   "sources": [
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12; news-sidebar link text)",
+     "quote": "DeepSeek-R1-Lite Release 2024/11/20",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news1120.md",
+     "kind": "copy of maker post /news/news1120 'DeepSeek-R1-Lite-Preview is now live' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "🚀 DeepSeek-R1-Lite-Preview is now live: unleashing supercharged reasoning power! … 🛠️ Open-source models & API coming soon!",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees. The post's full name is DeepSeek-R1-Lite-Preview; it went live on the chat website only (\"Open-source models & API coming soon!\"). No API id and no open weights were published for R1-Lite (none found in the change log or the deepseek-ai Hugging Face org)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2.5-1210",
+   "family": "DeepSeek V2.5",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2024-12-10",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#2",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "sources": [
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12; news-sidebar link text)",
+     "quote": "DeepSeek-V2.5-1210 Release 2024/12/10",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2024-12-10 … The deepseek-chat model has been upgraded to **DeepSeek-V2.5-1210**, with improvements across various capabilities.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "The deepseek-chat model has been upgraded to **DeepSeek-V2.5-1210**",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees; add api id deepseek-chat."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2.5-1210",
+   "family": "DeepSeek V2.5",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-12-10",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#2",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2024-12-10 … The deepseek-chat model has been upgraded to **DeepSeek-V2.5-1210**",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "The deepseek-chat model has been upgraded to **DeepSeek-V2.5-1210**",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2.5-1210",
+   "family": "DeepSeek V2.5",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-12-10",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#2",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news1210.md",
+     "kind": "copy of maker post /news/news1210 'DeepSeek V2.5: The Grand Finale' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "🔧 Explore the open-source model on Hugging Face: <https://huggingface.co/deepseek-ai/DeepSeek-V2.5-1210>",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V2.5-1210",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V2.5-1210 … **Created:** 10 Dec, 2024",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3",
+   "family": "DeepSeek V3",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2024-12-26",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#3",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "sources": [
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12; news-sidebar link text)",
+     "quote": "Introducing DeepSeek-V3 2024/12/26",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V3/blob/4c2fdb8/README.md",
+     "kind": "primary: maker's GitHub README (commit 4c2fdb8 'Release DeepSeek-V3', 2024-12-26T19:01+08:00)",
+     "quote": "You can chat with DeepSeek-V3 on DeepSeek's official website",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees. The row's second check was a third-party timeline (scriptbyai); the maker's GitHub release commit of the same day is primary."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3",
+   "family": "DeepSeek V3",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-12-26",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#3",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2024-12-26 … The `deepseek-chat` model has been upgraded to DeepSeek-V3. The API remains unchanged.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "The `deepseek-chat` model has been upgraded to DeepSeek-V3. The API remains unchanged.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news1226.md",
+     "kind": "copy of maker post /news/news1226 'Introducing DeepSeek-V3' (mirror thevibeworks, fetched 2026-08-03)",
+     "quote": "- 🛠 API compatibility intact",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3",
+   "family": "DeepSeek V3",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-12-26",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#3",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news1226.md",
+     "kind": "copy of maker post /news/news1226 'Introducing DeepSeek-V3' (mirror thevibeworks, fetched 2026-08-03)",
+     "quote": "- 🌍 Fully open-source models & papers",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V3/blob/4c2fdb8/README.md",
+     "kind": "primary: maker's GitHub README (commit 4c2fdb8 'Release DeepSeek-V3', 2024-12-26)",
+     "quote": "| DeepSeek-V3-Base | 671B | 37B | 128K | [🤗 HuggingFace](https://huggingface.co/deepseek-ai/DeepSeek-V3-Base) |",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V3 … **Created:** 25 Dec, 2024",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3-Base",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V3-Base … **Created:** 25 Dec, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "Covers DeepSeek-V3 and DeepSeek-V3-Base. Both repos were created on 2024-12-25 (UTC); whether either was public before the 2024-12-26 release was not checked, so the release day is used."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3",
+   "family": "DeepSeek V3",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-12-27",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#3",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2412.19437",
+     "kind": "paper 'DeepSeek-V3 Technical Report': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2412.19437\",\"published_at\":\"2024-12-27T04:03:16.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-R1",
+   "family": "DeepSeek R1",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-01-20",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#4",
+   "apiIds": [
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12; news-sidebar link text)",
+     "quote": "DeepSeek-R1 Release 2025/01/20",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250120.md",
+     "kind": "copy of maker post /news/news250120 'DeepSeek-R1 Release' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "- 🌐 Website & API are live now!",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-R1/blob/23807ce/README.md",
+     "kind": "primary: maker's GitHub README (commit 23807ce 'Release DeepSeek-R1', 2025-01-20T20:19+08:00)",
+     "quote": "To support the research community, we have open-sourced DeepSeek-R1-Zero, DeepSeek-R1, and six dense models distilled from DeepSeek-R1 based on Llama and Qwen.",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-R1",
+   "family": "DeepSeek R1",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-01-20",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#4",
+   "apiIds": [
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-01-20 … `deepseek-reasoner` is our new model DeepSeek-R1.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "`deepseek-reasoner` is our new model DeepSeek-R1.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250120.md",
+     "kind": "copy of maker post /news/news250120 'DeepSeek-R1 Release' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "- ⚙️ Use DeepSeek-R1 by setting model=deepseek-reasoner",
+     "read": "git"
+    }
+   ],
+   "note": "New API id deepseek-reasoner (the change-log line goes on to say 'You can invoke DeepSeek-V3 by specifying model='deepseek-reasoner'', an evident slip for R1)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-R1",
+   "family": "DeepSeek R1",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-01-20",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#4",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-R1/blob/23807ce/README.md",
+     "kind": "primary: maker's GitHub README (commit 23807ce, 2025-01-20)",
+     "quote": "we have open-sourced DeepSeek-R1-Zero, DeepSeek-R1, and six dense models distilled from DeepSeek-R1",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-R1 … **Created:** 20 Jan, 2025",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-R1",
+   "family": "DeepSeek R1",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-01-22",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#4",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2501.12948",
+     "kind": "paper 'DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2501.12948\",\"published_at\":\"2025-01-22T15:19:35.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3-0324",
+   "family": "DeepSeek V3",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-03-25",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#5",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "sources": [
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12; news-sidebar link text)",
+     "quote": "DeepSeek-V3-0324 Release 2025/03/25",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250325.md",
+     "kind": "copy of maker post /news/news250325 'DeepSeek-V3-0324 Release' (mirror thevibeworks, fetched 2026-08-03)",
+     "quote": "- 🔌 API usage remains unchanged",
+     "read": "git"
+    }
+   ],
+   "note": "The news post (id news250325) is dated 2025-03-25, but the change log dates the deepseek-chat upgrade 2025-03-24 and the weights repo was created 2025-03-24, so the model's placement should move to 2025-03-24 (api-availability claim below)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3-0324",
+   "family": "DeepSeek V3",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-03-24",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#5",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-03-24 … `deepseek-chat` Model Upgraded to DeepSeek-V3-0324:",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "Date: 2025-03-24",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "**`deepseek-chat` Model Upgraded to DeepSeek-V3-0324:**",
+     "read": "git"
+    }
+   ],
+   "note": "One day before the news post. All three independent copies of the change log carry 2025-03-24."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3-0324",
+   "family": "DeepSeek V3",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-03-24",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#5",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3-0324",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V3-0324 … **Created:** 24 Mar, 2025",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250325.md",
+     "kind": "copy of maker post /news/news250325 'DeepSeek-V3-0324 Release' (mirror thevibeworks, fetched 2026-08-03)",
+     "quote": "- 🔗 Open-source weights: <https://huggingface.co/deepseek-ai/DeepSeek-V3-0324>",
+     "read": "git"
+    }
+   ],
+   "note": "Weights are confirmed public by the 2025-03-25 post; the 2025-03-24 day rests on the repository creation date alone."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-R1-0528",
+   "family": "DeepSeek R1",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-05-28",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#6",
+   "apiIds": [
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12; news-sidebar link text)",
+     "quote": "DeepSeek-R1-0528 Release 2025/05/28",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-05-28 … `deepseek-reasoner` Model Upgraded to DeepSeek-R1-0528:",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees; add api id deepseek-reasoner."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-R1-0528",
+   "family": "DeepSeek R1",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-05-28",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#6",
+   "apiIds": [
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-05-28 … `deepseek-reasoner` Model Upgraded to DeepSeek-R1-0528:",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "**`deepseek-reasoner` Model Upgraded to DeepSeek-R1-0528:**",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "Date: 2025-05-28",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-R1-0528",
+   "family": "DeepSeek R1",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-05-28",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#6",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250528.md",
+     "kind": "copy of maker post /news/news250528 'DeepSeek-R1-0528 Release' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "🔗 Open-source weights: <https://huggingface.co/deepseek-ai/DeepSeek-R1-0528>",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-R1-0528 … **Created:** 28 May, 2025",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.1",
+   "family": "DeepSeek V3.1",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-08-21",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#7",
+   "apiIds": [
+    "deepseek-chat",
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12; news-sidebar link text)",
+     "quote": "DeepSeek V3.1 Release 2025/08/21",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-08-21 … Both `deepseek-chat` and `deepseek-reasoner` have been upgraded to DeepSeek-V3.1.",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees. The SiliconFlow 2025-08-25 outlier in the row's note is a third-party listing date. The ledger also hangs the 2025-09-22 update on this row; that update is a separate checkpoint, DeepSeek-V3.1-Terminus (see the #8 claims)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.1",
+   "family": "DeepSeek V3.1",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-08-21",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#7",
+   "apiIds": [
+    "deepseek-chat",
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-08-21 … Both `deepseek-chat` and `deepseek-reasoner` have been upgraded to DeepSeek-V3.1.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "have been upgraded to DeepSeek-V3.1.** `deepseek-chat` corresponds to DeepSeek-V3.1's **non-thinking mode**",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250821.md",
+     "kind": "copy of maker post /news/news250821 'DeepSeek-V3.1 Release' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "- 🔹 deepseek-chat → non-thinking mode … - 🔹 deepseek-reasoner → thinking mode",
+     "read": "git"
+    }
+   ],
+   "note": "deepseek-chat = non-thinking mode, deepseek-reasoner = thinking mode of the same model."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.1",
+   "family": "DeepSeek V3.1",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-08-21",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#7",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250821.md",
+     "kind": "copy of maker post /news/news250821 'DeepSeek-V3.1 Release' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "- 🔗 V3.1 Base Open-source weights: <https://huggingface.co/deepseek-ai/DeepSeek-V3.1-Base> … - 🔗 V3.1 Open-source weights: <https://huggingface.co/deepseek-ai/DeepSeek-V3.1>",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.1",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V3.1 … **Created:** 21 Aug, 2025",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.1-Base",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V3.1-Base … **Created:** 19 Aug, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "Covers DeepSeek-V3.1 and DeepSeek-V3.1-Base. The Base repo was created 2025-08-19, two days before the release post; whether it was public on the 19th was not checked."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.1 (update)",
+   "family": "DeepSeek V3.1",
+   "field": "identity",
+   "kind": "identity",
+   "value": "DeepSeek-V3.1-Terminus",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-deepseek-moonshot#8",
+   "apiIds": [
+    "deepseek-chat",
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-09-22 … DeepSeek-V3.1-Terminus … Both `deepseek-chat` and `deepseek-reasoner` have been upgraded to DeepSeek-V3.1-Terminus.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250922.md",
+     "kind": "copy of maker post /news/news250922 'DeepSeek-V3.1-Terminus' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "🔗 Open-source weights here: <https://huggingface.co/deepseek-ai/DeepSeek-V3.1-Terminus>",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.1-Terminus",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V3.1-Terminus … **Created:** 22 Sep, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "The 2025-09-22 'V3.1 Update' is the checkpoint DeepSeek-V3.1-Terminus (change-log heading, news title and model repo). It has its own weights repo, so it fits a row of its own (like DeepSeek-V3-0324) rather than a second event on the V3.1 row."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.1-Terminus",
+   "family": "DeepSeek V3.1",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-09-22",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#8",
+   "sources": [
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12; news-sidebar link text)",
+     "quote": "DeepSeek V3.1 Update 2025/09/22",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250922.md",
+     "kind": "copy of maker post /news/news250922 'DeepSeek-V3.1-Terminus' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "👉 Available now on: App / Web / API",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.1-Terminus",
+   "family": "DeepSeek V3.1",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-09-22",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#8",
+   "apiIds": [
+    "deepseek-chat",
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-09-22 … Both `deepseek-chat` and `deepseek-reasoner` have been upgraded to DeepSeek-V3.1-Terminus.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "have been upgraded to DeepSeek-V3.1-Terminus.**",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.1-Terminus",
+   "family": "DeepSeek V3.1",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-09-22",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#8",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250922.md",
+     "kind": "copy of maker post /news/news250922 'DeepSeek-V3.1-Terminus' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "🔗 Open-source weights here: <https://huggingface.co/deepseek-ai/DeepSeek-V3.1-Terminus>",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.1-Terminus",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V3.1-Terminus … **Created:** 22 Sep, 2025",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.2-Exp",
+   "family": "DeepSeek V3.2",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-09-29",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#9",
+   "apiIds": [
+    "deepseek-chat",
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12; news-sidebar link text)",
+     "quote": "DeepSeek-V3.2-Exp Release 2025/09/29",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/57d74a1/README.md",
+     "kind": "primary: maker's GitHub README (commit 57d74a1, 2025-09-29T16:19+08:00)",
+     "quote": "We are excited to announce the official release of DeepSeek-V3.2-Exp, an experimental version of our model.",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees. The SiliconFlow 2025-10-10 outlier in the row's note is a third-party listing date."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.2-Exp",
+   "family": "DeepSeek V3.2",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-09-29",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#9",
+   "apiIds": [
+    "deepseek-chat",
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-09-29 … Both `deepseek-chat` and `deepseek-reasoner` have been upgraded to DeepSeek-V3.2-Exp.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "Both `deepseek-chat` and `deepseek-reasoner` have been upgraded to DeepSeek-V3.2-Exp.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250929.md",
+     "kind": "copy of maker post /news/news250929 'Introducing DeepSeek-V3.2-Exp' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "👉 Now live on App, Web, and API",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.2-Exp",
+   "family": "DeepSeek V3.2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-09-29",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#9",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250929.md",
+     "kind": "copy of maker post /news/news250929 'Introducing DeepSeek-V3.2-Exp' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "🔗 Model: <https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp>",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V3.2-Exp … **Created:** 29 Sep, 2025",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp-Base",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V3.2-Exp-Base … **Created:** 29 Sep, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "Covers DeepSeek-V3.2-Exp and DeepSeek-V3.2-Exp-Base (both repos created the release day)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.2",
+   "family": "DeepSeek V3.2",
+   "field": "date",
+   "kind": "ga",
+   "value": "2025-12-01",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#10",
+   "apiIds": [
+    "deepseek-chat",
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12; news-sidebar link text)",
+     "quote": "DeepSeek-V3.2 Release 2025/12/01",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news251201.md",
+     "kind": "copy of maker post /news/news251201 'DeepSeek-V3.2 Release' (mirror thevibeworks, fetched 2026-08-23)",
+     "quote": "- 🔹 DeepSeek-V3.2: Official successor to V3.2-Exp. Now live on App, Web & API.",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees ('official successor' fits kind ga). The lmlearning.cn 2026-01-10 outlier in the row's note is wrong against every maker source."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.2",
+   "family": "DeepSeek V3.2",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-12-01",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#10",
+   "apiIds": [
+    "deepseek-chat",
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-12-01 … Both `deepseek-chat` and `deepseek-reasoner` have been upgraded to DeepSeek-V3.2.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "Both `deepseek-chat` and `deepseek-reasoner` have been upgraded to DeepSeek-V3.2.",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.2",
+   "family": "DeepSeek V3.2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-12-01",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#10",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news251201.md",
+     "kind": "copy of maker post /news/news251201 'DeepSeek-V3.2 Release' (mirror thevibeworks, fetched 2026-08-23)",
+     "quote": "- 📦 DeepSeek-V3.2 Model: <https://huggingface.co/deepseek-ai/DeepSeek-V3.2>",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V3.2 … **Created:** 1 Dec, 2025",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.2",
+   "family": "DeepSeek V3.2",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-12-02",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#10",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2512.02556",
+     "kind": "paper 'DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models': arXiv v1 time via HF connector",
+     "quote": "\"name\":\"2512.02556\" … \"published_at\":\"2025-12-02T09:25:14.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "The tech report PDF was linked from the model repo on release day; this is the arXiv v1 date."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.2-Speciale",
+   "family": "DeepSeek V3.2",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-12-01",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#11",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news251201.md",
+     "kind": "copy of maker post /news/news251201 'DeepSeek-V3.2 Release' (mirror thevibeworks, fetched 2026-08-23)",
+     "quote": "- 🔹 DeepSeek-V3.2-Speciale: Pushing the boundaries of reasoning capabilities. API-only for now.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-12-01 … DeepSeek-V3.2-Speciale is served via a temporary endpoint",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees. API terms, unread before, are now known: a temporary endpoint, no tool calls, until 2025-12-15 15:59 UTC (api-availability and shutdown claims)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.2-Speciale",
+   "family": "DeepSeek V3.2",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-12-01",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#11",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-12-01 … DeepSeek-V3.2-Speciale is served via a temporary endpoint … Same pricing as V3.2, no tool calls, available until Dec 15th, 2025, 15:59 (UTC Time).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "DeepSeek-V3.2-Speciale is served via a temporary endpoint",
+     "read": "git"
+    }
+   ],
+   "note": "Served on a temporary base_url (https://api.deepseek.com/v3.2_speciale_expires_on_20251215); the change log names no separate model id, so apiIds is left empty."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.2-Speciale",
+   "family": "DeepSeek V3.2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-12-01",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#11",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news251201.md",
+     "kind": "copy of maker post /news/news251201 'DeepSeek-V3.2 Release' (mirror thevibeworks, fetched 2026-08-23)",
+     "quote": "- 📦 DeepSeek-V3.2-Speciale Model: <https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Speciale>",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Speciale",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V3.2-Speciale … **Created:** 28 Nov, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "The repo was created 2025-11-28 but the weights were announced with the 2025-12-01 release; the release day is used."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V4 Preview (V4-Pro Preview, V4-Flash Preview)",
+   "family": "DeepSeek V4",
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-04-24",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#12",
+   "apiIds": [
+    "deepseek-v4-pro",
+    "deepseek-v4-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-04-24 … the model parameter should be set to `deepseek-v4-pro` or `deepseek-v4-flash`.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "🚀 **DeepSeek-V4 Preview** is officially live & open-sourced! Welcome to the era of cost-effective 1M context length.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news260424.md",
+     "kind": "copy of maker post /news/news260424 'DeepSeek V4 Preview Release' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "🔹 Keep base\\_url, just update model to deepseek-v4-pro or deepseek-v4-flash.",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees. Its note said the preview post itself was not read: two independent copies of that post and of the change log now show the API ids on the release day. 'Officially live' = API availability and open weights the same day."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V4 Preview (V4-Pro Preview, V4-Flash Preview)",
+   "family": "DeepSeek V4",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-04-24",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#12",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news260424.md",
+     "kind": "copy of maker post /news/news260424 'DeepSeek V4 Preview Release' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "🤗 Open Weights: <https://huggingface.co/collections/deepseek-ai/deepseek-v4>",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V4-Pro … **Created:** 22 Apr, 2026",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V4-Flash … **Created:** 22 Apr, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Repos DeepSeek-V4-Pro and DeepSeek-V4-Flash were created 2026-04-22; the release post of 2026-04-24 announces the open weights."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V4-Pro-Base and DeepSeek-V4-Flash-Base",
+   "family": "DeepSeek V4",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-04-24",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/README.md",
+     "kind": "primary: maker's model card via HF connector (read 2026-10-28)",
+     "quote": "We present a preview version of **DeepSeek-V4** series … | DeepSeek-V4-Flash-Base | 284B | 13B | 1M | FP8 Mixed | … | DeepSeek-V4-Pro-Base | 1.6T | 49B | 1M | FP8 Mixed |",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-Base",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V4-Pro-Base … **Created:** 22 Apr, 2026",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Base",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V4-Flash-Base … **Created:** 22 Apr, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Closes the coverage gap 'V4 base checkpoints not separately sourced' only partly: the preview card's download table lists both bases and the repos were created 2026-04-22, but the DeepSeek-V4 collection the post links could not be listed (connector: private or inaccessible), so the 2026-04-24 day is inferred. Ledger ids deepseek-v4-pro-base, deepseek-v4-flash-base."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V4 (technical report)",
+   "family": "DeepSeek V4",
+   "field": "date",
+   "kind": "paper",
+   "value": "2026-04-26",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2606.19348",
+     "kind": "paper 'DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2606.19348\",\"published_at\":\"2026-04-26T00:00:00.000Z\"",
+     "read": "connector"
+    }
+   ],
+   "note": "Hugging Face Papers gives 2026-04-26 00:00 UTC, but an arXiv id 2606.x implies a June 2026 submission; arxiv.org is unreachable here, so the arXiv v1 day is unsettled. The release post linked a PDF in the model repo (DeepSeek_V4.pdf) on 2026-04-24."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek V4 Pro 0813 (V4-Pro GA)",
+   "family": "DeepSeek V4",
+   "field": "date",
+   "kind": "ga",
+   "value": "2026-08-13",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#13",
+   "apiIds": [
+    "deepseek-v4-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-08-13 … The GA release of DeepSeek-V4-Pro has been rolled out on the APP, Web, and API. The API calling method remains unchanged — simply set the model name to `deepseek-v4-pro` to use the latest version.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/830bc69/state/announce/deepseek/updates.md",
+     "kind": "copy of maker page /updates (independent tracker capture 2026-09-03T17:34Z)",
+     "quote": "Date: 2026-08-13",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news260813.md",
+     "kind": "copy of maker post /news/news260813 'DeepSeek-V4-Pro GA Release' (mirror thevibeworks, fetched 2026-08-13)",
+     "quote": "We’re launching DeepSeek-V4-Pro today! 🚀",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees. The new peak/off-peak prices took effect 16:00 UTC on 2026-08-16 (= 00:00 Beijing time 2026-08-17, as the row's note says)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek V4 Pro 0813 (V4-Pro GA)",
+   "family": "DeepSeek V4",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-08-13",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#13",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V4-Pro-0813 … **Created:** 13 Aug, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Neither the 0813 post nor the change log mentions weights; the day rests on the repository creation date (repo last updated 2026-08-13T16:28Z)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek V4 Flash Vision Exp",
+   "family": "DeepSeek V4",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-08-21",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#14",
+   "apiIds": [
+    "deepseek-v4-flash-vision-exp"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-08-21 … Today, the new multimodal vision understanding model DeepSeek-V4-Flash-Vision-Exp is now available on the DeepSeek API platform.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/830bc69/state/announce/deepseek/updates.md",
+     "kind": "copy of maker page /updates (independent tracker capture 2026-09-03T17:34Z)",
+     "quote": "Date: 2026-08-21",
+     "read": "git"
+    },
+    {
+     "url": "https://api-docs.deepseek.com/news/news260821",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-flash-vision-exp.html (retrieved 2026-09-12)",
+     "quote": "DeepSeek-V4-Flash-Vision-Exp is now live on the DeepSeek API Platform!",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek V4 Flash Vision Exp",
+   "family": "DeepSeek V4",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-08-31",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-deepseek-moonshot#14",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V4-Flash-Vision-Exp … **Created:** 31 Aug, 2026",
+     "read": "connector"
+    },
+    {
+     "url": "https://rits.shanghai.nyu.edu/ai/deepseek-v4-flash-vision-exp-open-weights",
+     "kind": "WebSearch summary only, page not opened (DeepSeek Open-Sources V4-Flash-Vision-Exp Ten Days After API Launch)",
+     "quote": "Several reports say DeepSeek published the checkpoint on August 31, 2026, ten days after the API launch on August 21.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Ten days after the API launch. No maker post on the weights was found (the 0821 post and change log are silent); the date rests on the repo creation date, with search summaries agreeing."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek V4.1 Flash",
+   "family": "DeepSeek V4.1",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-09-10",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#15",
+   "apiIds": [
+    "deepseek-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-09-10 … DeepSeek V4.1 Flash is now available on the DeepSeek API with native multimodal support. Change the model name to `deepseek-flash` to call the latest V4.1 Flash model.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/177b7b0/state/announce/deepseek/updates.md",
+     "kind": "copy of maker page /updates (independent tracker capture 2026-09-10T11:07Z)",
+     "quote": "Date: 2026-09-10 DeepSeek-V4.1-Flash Release",
+     "read": "git"
+    },
+    {
+     "url": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-1-flash-release.html (retrieved 2026-09-12)",
+     "quote": "V4.1-Flash is now live on the DeepSeek API with native multimodal support. … Set your model to deepseek-flash.",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees. The ai-pricelog tracker captured the 2026-09-10 change-log entry at 2026-09-10T11:07Z, the same day."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek V4.1 Flash (open weights)",
+   "family": "DeepSeek V4.1",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-09-10",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#16",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news260910.md",
+     "kind": "copy of maker post /news/news260910 'DeepSeek-V4.1-Flash: Smarter, Faster, More Efficient' (mirror thevibeworks, fetched 2026-09-18)",
+     "quote": "🔹 Model: <https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash>",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V4.1-Flash … **Created:** 10 Sep, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Row agrees. Correction to the row's verification note: the connector does give the creation date (hub_repo_search sorted by createdAt: 10 Sep 2026). No separate DeepSeek-V4.1-Flash-Base repo exists in the deepseek-ai org (see the not-found claim)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "deepseek-v4-flash",
+   "family": "DeepSeek V4",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-09-10",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#lifecycle-0",
+   "apiIds": [
+    "deepseek-v4-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-09-10 … The previous-generation models V4 Flash and V4 Flash Vision Exp have been retired; for compatibility, the model names `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp` are temporarily routed to V4.1 Flash.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/177b7b0/state/announce/deepseek/updates.md",
+     "kind": "copy of maker page /updates (independent tracker capture 2026-09-10T11:07Z)",
+     "quote": "The previous-generation models V4 Flash and V4 Flash Vision Exp have been retired",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/quick_start/pricing.md",
+     "kind": "copy of maker page /quick_start/pricing (mirror thevibeworks, fetched 2026-10-17)",
+     "quote": "(1) Use `deepseek-flash` as the model name. The legacy names `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp` are still accepted, but the corresponding models have been retired, their requests are served by the DeepSeek-V4.1-Flash-1017 model and billed at the Flash price.",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees: the model was retired on the day of the post; the name still resolves and, since 2026-10-17, routes to DeepSeek-V4.1-Flash-1017 (pricing footnote). No end date for the alias has been published ('temporarily'; none found). Under 'last supported' this is the day of the retirement notice, not a published final moment of service."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "deepseek-v4-flash-vision-exp",
+   "family": "DeepSeek V4",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-09-10",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#lifecycle-1",
+   "apiIds": [
+    "deepseek-v4-flash-vision-exp"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-09-10 … The previous-generation models V4 Flash and V4 Flash Vision Exp have been retired",
+     "read": "git"
+    },
+    {
+     "url": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-1-flash-release.html (retrieved 2026-09-12)",
+     "quote": "V4-Flash & V4-Flash-Vision-Exp are retired. For compatibility, deepseek-v4-flash and deepseek-v4-flash-vision-exp temporarily route to V4.1-Flash.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/quick_start/pricing.md",
+     "kind": "copy of maker page /quick_start/pricing (mirror thevibeworks, fetched 2026-10-17)",
+     "quote": "The legacy names `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp` are still accepted, but the corresponding models have been retired",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees; it lived as its own model from 2026-08-21 to 2026-09-10. The alias now routes to DeepSeek-V4.1-Flash-1017."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "deepseek-v4-pro",
+   "family": "DeepSeek V4",
+   "field": "providerState",
+   "kind": "shutdown",
+   "value": "Available; the reroute to V4.1-Flash announced for 2026-09-14 04:00 UTC was withdrawn; still listed with MODEL VERSION DeepSeek-V4-Pro-0813 on 2026-10-17",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-deepseek-moonshot#lifecycle-2",
+   "apiIds": [
+    "deepseek-v4-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-09-10 … In response to user demand, we have decided to continue providing API services for DeepSeek V4 Pro after September 14, 2026, with the billing method remaining unchanged.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/177b7b0/state/announce/deepseek/updates.md",
+     "kind": "copy of maker page /updates (independent tracker capture 2026-09-10T11:07Z)",
+     "quote": "we plan to retire V4 Pro in an orderly manner. After 12:00 Beijing Time on September 14, 2026, and until the future release of V4.1 Pro, all requests to deepseek-v4-pro will be routed to V4.1 Flash",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/6ce34a4/state/announce/deepseek/updates.md",
+     "kind": "copy of maker page /updates (independent tracker capture 2026-09-12T07:30Z)",
+     "quote": "In response to user demand, we have decided to continue providing API services for DeepSeek V4 Pro after September 14, 2026",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/quick_start/pricing.md",
+     "kind": "copy of maker page /quick_start/pricing (mirror thevibeworks, fetched 2026-10-17)",
+     "quote": "| MODEL VERSION | | | DeepSeek-V4.1-Flash-1017 | DeepSeek-V4-Pro-0813 |",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/zh-cn/quick_start/pricing.md",
+     "kind": "copy of maker page /zh-cn/quick_start/pricing (mirror thevibeworks, fetched 2026-10-17)",
+     "quote": "| 模型版本 | | | DeepSeek-V4.1-Flash-1017 | DeepSeek-V4-Pro-0813 |",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news260910.md",
+     "kind": "copy of maker post /news/news260910 'DeepSeek-V4.1-Flash: Smarter, Faster, More Efficient' (mirror thevibeworks, fetched 2026-09-18)",
+     "quote": "🔹 Starting at 04:00 UTC on Sept 14, 2026, all `deepseek-v4-pro` requests will route to V4.1-Flash at V4.1-Flash rates. This will continue until V4.1-Pro launches.",
+     "read": "git"
+    }
+   ],
+   "note": "Resolves the row's 'disputed' check. The 2026-09-10 change-log entry first announced the retirement (tracker capture 2026-09-10T11:07Z) and was edited by 2026-09-12T07:30Z (next tracker capture; the UniBench pricing capture of 2026-09-12T09:44Z agrees) to withdraw it. Only the news post keeps the original plan. The en and zh-cn pricing pages last changed 2026-10-17 and still list deepseek-v4-pro (zh-cn page fetched without error through the mirror's 2026-10-27 metadata). No shutdown date has been published (none found). Its status after 2026-10-27 was not checked."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "deepseek-v4-pro",
+   "family": "DeepSeek V4",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "none found",
+   "status": "not-found",
+   "action": "correct",
+   "existingRef": "releases-deepseek-moonshot#lifecycle-2",
+   "apiIds": [
+    "deepseek-v4-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/quick_start/pricing.md",
+     "kind": "copy of maker page /quick_start/pricing (mirror thevibeworks, fetched 2026-10-17)",
+     "quote": "| MODEL | | | deepseek-flash(1) | deepseek-v4-pro |",
+     "read": "git"
+    }
+   ],
+   "note": "No retirement or shutdown date for deepseek-v4-pro in the change log or on the pricing page through the mirror's last fetch (2026-10-27). The 2026-09-10 post ties its end to a V4.1-Pro launch, and no V4.1-Pro launch is found."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "deepseek-v4-pro (V4-Pro Preview checkpoint behind the alias)",
+   "family": "DeepSeek V4",
+   "field": "superseded",
+   "kind": "superseded",
+   "value": "2026-08-13",
+   "status": "confirmed",
+   "action": "confirm",
+   "existingRef": "releases-deepseek-moonshot#lifecycle-3",
+   "apiIds": [
+    "deepseek-v4-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-08-13 … simply set the model name to `deepseek-v4-pro` to use the latest version.",
+     "read": "git"
+    },
+    {
+     "url": "https://api-docs.deepseek.com/zh-cn/news/news260813",
+     "kind": "primary: UniBench repo capture data/frontier/raw/2026-09-12/deepseek-v4-pro-0813.html (retrieved 2026-09-12)",
+     "quote": "当前，DeepSeek V4 Pro 正式版已同步在 APP、网页端和 API 更新上线。",
+     "read": "git"
+    }
+   ],
+   "note": "Row agrees on the day. The id deepseek-v4-pro serves the GA checkpoint from 2026-08-13, so the preview checkpoint stopped being served under it that day. DeepSeek published no separate retirement notice: this is a replacement behind a stable alias, recorded as superseded rather than as a shutdown or last-supported date."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "deepseek-chat",
+   "family": "DeepSeek API legacy ids",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-07-24",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news260424.md",
+     "kind": "copy of maker post /news/news260424 'DeepSeek V4 Preview Release' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "⚠️ Note: deepseek-chat & deepseek-reasoner will be fully retired and inaccessible after Jul 24th, 2026, 15:59 (UTC Time).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "⚠️ Note: deepseek-chat & deepseek-reasoner will be fully retired and inaccessible after Jul 24th, 2026, 15:59 (UTC Time).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "\\* The model names `deepseek-chat` and `deepseek-reasoner` will be deprecated on 2026/07/24. For compatibility, they correspond to the non-thinking mode and thinking mode of `deepseek-v4-flash`, respectively.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-04-24 … The two legacy API model names, `deepseek-chat` and `deepseek-reasoner`, will be discontinued in three months (2026-07-24).",
+     "read": "git"
+    }
+   ],
+   "note": "Last supported 2026-07-24 15:59 UTC (published by the maker; the pricing footnote calls this date 'deprecated on'). From 2026-04-24 until then the name pointed to the non-thinking mode of deepseek-v4-flash. Absent from the 2026-09-12/09-20 pricing captures, which fits. Earlier this id served (from the change log): DeepSeek-V2 (named in the V2 README by 2024-05-10; the backing models before that were not found), V2-0517 (2024-05-17), V2-0628 (2024-06-28), V2.5 (2024-09-05), V2.5-1210 (2024-12-10), V3 (2024-12-26), V3-0324 (2025-03-24), V3.1 (2025-08-21), V3.1-Terminus (2025-09-22), V3.2-Exp (2025-09-29), V3.2 (2025-12-01), V4-Flash non-thinking (2026-04-24)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "deepseek-chat",
+   "family": "DeepSeek API legacy ids",
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2026-04-24",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-04-24 … The two legacy API model names, `deepseek-chat` and `deepseek-reasoner`, will be discontinued in three months (2026-07-24).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "The two legacy API model names, `deepseek-chat` and `deepseek-reasoner`, will be discontinued in three months (2026-07-24).",
+     "read": "git"
+    }
+   ],
+   "note": "Day the end-of-service was announced (V4 preview change-log entry)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "deepseek-reasoner",
+   "family": "DeepSeek API legacy ids",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2026-07-24",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news260424.md",
+     "kind": "copy of maker post /news/news260424 'DeepSeek V4 Preview Release' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "⚠️ Note: deepseek-chat & deepseek-reasoner will be fully retired and inaccessible after Jul 24th, 2026, 15:59 (UTC Time).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "⚠️ Note: deepseek-chat & deepseek-reasoner will be fully retired and inaccessible after Jul 24th, 2026, 15:59 (UTC Time).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "\\* The model names `deepseek-chat` and `deepseek-reasoner` will be deprecated on 2026/07/24. For compatibility, they correspond to the non-thinking mode and thinking mode of `deepseek-v4-flash`, respectively.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-04-24 … The two legacy API model names, `deepseek-chat` and `deepseek-reasoner`, will be discontinued in three months (2026-07-24).",
+     "read": "git"
+    }
+   ],
+   "note": "Last supported 2026-07-24 15:59 UTC (published by the maker; the pricing footnote calls this date 'deprecated on'). From 2026-04-24 until then the name pointed to the thinking mode of deepseek-v4-flash. Absent from the 2026-09-12/09-20 pricing captures, which fits. Earlier this id served (from the change log): DeepSeek-R1 (2025-01-20), R1-0528 (2025-05-28), V3.1 thinking (2025-08-21), V3.1-Terminus (2025-09-22), V3.2-Exp (2025-09-29), V3.2 (2025-12-01), V4-Flash thinking (2026-04-24)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "deepseek-reasoner",
+   "family": "DeepSeek API legacy ids",
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2026-04-24",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-reasoner"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-04-24 … The two legacy API model names, `deepseek-chat` and `deepseek-reasoner`, will be discontinued in three months (2026-07-24).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "The two legacy API model names, `deepseek-chat` and `deepseek-reasoner`, will be discontinued in three months (2026-07-24).",
+     "read": "git"
+    }
+   ],
+   "note": "Day the end-of-service was announced (V4 preview change-log entry)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "deepseek-coder",
+   "family": "DeepSeek API legacy ids",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "none found",
+   "status": "not-found",
+   "action": "add",
+   "apiIds": [
+    "deepseek-coder"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2024-09-05 … For backward compatibility, API users can access the new model through either `deepseek-coder` or `deepseek-chat`.",
+     "read": "git"
+    },
+    {
+     "url": "https://chat-deep.ai/?p=7431",
+     "kind": "WebSearch summary only, page not opened (DeepSeek API Updates and Deprecated Models Tracker, third-party)",
+     "quote": "The main evidence is a tracker that tested it on 2026-07-25: requests using deepseek-chat, deepseek-reasoner, and the historical deepseek-coder name each returned HTTP 400.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "The maker's last word on the id is 2024-09-05 (backward-compatible alias of V2.5). No maker deprecation or shutdown date was found in the change log, the news posts or the pricing pages. A third-party tracker reports HTTP 400 on 2026-07-25 (search summary only), so 'not served' is unverified. Earlier it served Coder-V2-0614 (2024-06-14) and Coder-V2-0724 (2024-07-24)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.2-Speciale (temporary API endpoint)",
+   "family": "DeepSeek V3.2",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2025-12-15",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2025-12-01 … Same pricing as V3.2, no tool calls, available until Dec 15th, 2025, 15:59 (UTC Time).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "Same pricing as V3.2, no tool calls, available until Dec 15th, 2025, 15:59 (UTC Time).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news251201.md",
+     "kind": "copy of maker post /news/news251201 'DeepSeek-V3.2 Release' (mirror thevibeworks, fetched 2026-08-23)",
+     "quote": "Same pricing as V3.2, no tool calls, available until Dec 15th, 2025, 15:59 (UTC Time).",
+     "read": "git"
+    }
+   ],
+   "note": "Last supported 2025-12-15 15:59 UTC on base_url https://api.deepseek.com/v3.2_speciale_expires_on_20251215. Whether service actually ended then was not checked."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V3.1-Terminus (temporary comparison API)",
+   "family": "DeepSeek V3.1",
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2025-10-15",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250929.md",
+     "kind": "copy of maker post /news/news250929 'Introducing DeepSeek-V3.2-Exp' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "🔹 For comparison testing, V3.1-Terminus remains available via a temporary API until Oct 15th, 2025, 15:59 (UTC Time).",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/news/news250929.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "🔹 For comparison testing, V3.1-Terminus remains available via a temporary API until Oct 15th, 2025, 15:59 (UTC Time).",
+     "read": "git"
+    }
+   ],
+   "note": "Last supported 2025-10-15 15:59 UTC (endpoint per guides/comparison_testing, not read). From 2025-09-29 the main ids served V3.2-Exp."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek V4 Flash Preview (checkpoint behind deepseek-v4-flash)",
+   "family": "DeepSeek V4",
+   "field": "superseded",
+   "kind": "superseded",
+   "value": "2026-07-31",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-v4-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-07-31 … The official release of the DeepSeek-V4-Flash API is now in public beta. The API calling method remains unchanged — simply set the model name to `deepseek-v4-flash` to use the latest version.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/830bc69/state/announce/deepseek/updates.md",
+     "kind": "copy of maker page /updates (independent tracker capture 2026-09-03T17:34Z)",
+     "quote": "simply set the model name to deepseek-v4-flash to use the latest version.",
+     "read": "git"
+    }
+   ],
+   "note": "Replacement behind a stable alias (DeepSeek-V4-Flash-0731 took over deepseek-v4-flash), not a published shutdown; no separate notice. Ledger id deepseek-v4-flash-preview."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek V4.1 Flash (first checkpoint behind deepseek-flash)",
+   "family": "DeepSeek V4.1",
+   "field": "superseded",
+   "kind": "superseded",
+   "value": "2026-10-17",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-10-17 … DeepSeek V4.1 Flash has been upgraded to DeepSeek-V4.1-Flash-1017.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/70350f9/state/announce/deepseek/updates.md",
+     "kind": "copy of maker page /updates (independent tracker capture 2026-10-18T05:03Z)",
+     "quote": "DeepSeek V4.1 Flash has been upgraded to DeepSeek-V4.1-Flash-1017.",
+     "read": "git"
+    }
+   ],
+   "note": "Replacement behind a stable alias, not a published shutdown; the 2026-09-10 checkpoint is no longer what deepseek-flash serves. Ledger id deepseek-v4-1-flash."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek Coder (1.3B, 5.7B MQA, 6.7B, 33B; Base and Instruct)",
+   "family": "DeepSeek Coder",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2023-11-02",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-Coder/blob/a4ba628/README.md",
+     "kind": "primary: maker's GitHub README (first commit 'init project', 2023-11-02T22:07+08:00)",
+     "quote": "We provide various sizes of the code model, ranging from 1B to 33B versions.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-coder-6.7b-base",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-coder-6.7b-base … **Created:** 23 Oct, 2023",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-coder-33b-instruct",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-coder-33b-instruct … **Created:** 1 Nov, 2023",
+     "read": "connector"
+    },
+    {
+     "url": "https://epoch.ai/models/deepseek-coder-33b",
+     "kind": "WebSearch summary only, page not opened (Epoch AI model page; epoch.ai is not reachable from this session)",
+     "quote": "One aggregator lists 2023-11-01, while Epoch AI gives 2023-11-02.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Eight checkpoints: deepseek-coder-1.3b/6.7b/33b-base and -instruct, plus deepseek-coder-5.7bmqa-base. Repos were created 2023-10-23 to 2023-11-01 (6.7b-base 23 Oct; 1.3b-base and 33b-base 28 Oct; 1.3b- and 6.7b-instruct 29 Oct; 5.7bmqa-base 31 Oct; 33b-instruct 1 Nov). The GitHub repo starts 2023-11-02 and search summaries disagree (11-01 vs 11-02). No maker post with a date was found, so the day is unsettled."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek Coder",
+   "family": "DeepSeek Coder",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-01-25",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2401.14196",
+     "kind": "paper 'DeepSeek-Coder: When the Large Language Model Meets Programming -- The Rise of Code Intelligence': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2401.14196\",\"published_at\":\"2024-01-25T14:17:53.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek LLM 7B and 67B (Base and Chat)",
+   "family": "DeepSeek LLM",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2023-11-29",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-LLM/blob/f8b3d77/README.md",
+     "kind": "primary: maker's GitHub README (first public commit 'chore: rebase commits', committed 2023-11-29T20:46+08:00)",
+     "quote": "We release the DeepSeek LLM 7B/67B, including both base and chat models, to the public.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-llm-67b-chat",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-llm-67b-chat … **Created:** 29 Nov, 2023",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-llm-7b-base",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-llm-7b-base … **Created:** 29 Nov, 2023",
+     "read": "connector"
+    }
+   ],
+   "note": "Four checkpoints (deepseek-llm-7b-base/-chat, -67b-base/-chat), all created 2023-11-29; the release README was published the same day."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek LLM",
+   "family": "DeepSeek LLM",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-01-05",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2401.02954",
+     "kind": "paper 'DeepSeek LLM: Scaling Open-Source Language Models with Longtermism': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2401.02954\",\"published_at\":\"2024-01-05T18:59:13.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeekMoE 16B (Base and Chat)",
+   "family": "DeepSeekMoE",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-01-11",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-MoE/blob/1c8e791/README.md",
+     "kind": "primary: maker's GitHub README (first commit, 2024-01-11T10:35+08:00)",
+     "quote": "For research purposes, we release the model checkpoints of DeepSeekMoE 16B Base and DeepSeekMoE 16B Chat to the public",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-moe-16b-base",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-moe-16b-base … **Created:** 8 Jan, 2024",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-moe-16b-chat",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-moe-16b-chat … **Created:** 9 Jan, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "GitHub release README and paper are both 2024-01-11; the weight repos were created 2024-01-08/09, and whether they were public before the 11th was not checked."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeekMoE 16B",
+   "family": "DeepSeekMoE",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-01-11",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2401.06066",
+     "kind": "paper 'DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2401.06066\",\"published_at\":\"2024-01-11T17:31:42.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek Coder 7B v1.5 (Base and Instruct)",
+   "family": "DeepSeek Coder",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-01-25",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-coder-7b-instruct-v1.5",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-coder-7b-instruct-v1.5 … **Created:** 25 Jan, 2024",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-coder-7b-base-v1.5",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-coder-7b-base-v1.5 … **Created:** 25 Jan, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "Repo creation dates only; no README news line or post was found (the DeepSeek-Coder README history has no v1.5 entry)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeekMath 7B (Base, Instruct, RL)",
+   "family": "DeepSeekMath",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-02-05",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-math-7b-base",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-math-7b-base … **Created:** 5 Feb, 2024",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-math-7b-rl",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-math-7b-rl … **Created:** 5 Feb, 2024",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-Math/blob/21cc5c6/README.md",
+     "kind": "primary: maker's GitHub README (first commit 'init', 2024-02-06T10:27+08:00 (2024-02-06T02:27Z))",
+     "quote": "For research purposes, we release [checkpoints](#4-model-downloads) of base, instruct, and RL models to the public.",
+     "read": "git"
+    }
+   ],
+   "note": "Repos created 2024-02-05 (UTC); the GitHub README stating the release was committed 2024-02-06 02:27 UTC; paper 2024-02-05 18:55 UTC. Day 2024-02-05 rests on repo creation; 2024-02-06 is the first dated maker statement."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeekMath 7B",
+   "family": "DeepSeekMath",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-02-05",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2402.03300",
+     "kind": "paper 'DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2402.03300\",\"published_at\":\"2024-02-05T18:55:32.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-VL 1.3B and 7B (Base and Chat)",
+   "family": "DeepSeek-VL",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-03-11",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-VL/blob/8d4d9a6/README.md",
+     "kind": "primary: maker's GitHub README (first public commit, committed 2024-03-12)",
+     "quote": "✅ <b>2024-03-11</b>: DeepSeek-VL family released, including <code>DeepSeek-VL-7B-base</code>, <code>DeepSeek-VL-7B-chat</code>, <code>DeepSeek-VL-1.3B-base</code>, and <code>DeepSeek-VL-1.3B-chat</code>.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-vl-7b-chat",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-vl-7b-chat … **Created:** 7 Mar, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "The maker's release line says 2024-03-11; the repos were created 2024-03-07 and the paper is 2024-03-08."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-VL",
+   "family": "DeepSeek-VL",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-03-08",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2403.05525",
+     "kind": "paper 'DeepSeek-VL: Towards Real-World Vision-Language Understanding': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2403.05525\",\"published_at\":\"2024-03-08T18:46:00.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2 (236B; Base and Chat)",
+   "family": "DeepSeek V2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-05-06",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V2/blob/18bc52e/README.md",
+     "kind": "primary: maker's GitHub README (README news, commit 18bc52e 2024-05-17)",
+     "quote": "- 2024.05.06: We released the DeepSeek-V2.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V2",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V2 … **Created:** 22 Apr, 2024",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V2-Chat",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V2-Chat … **Created:** 28 Apr, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "The maker's news line gives 2024-05-06 (the first public README commit is 2024-05-06T21:24+08:00); the repos were created earlier, privately or unannounced."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2 (236B; Base and Chat)",
+   "family": "DeepSeek V2",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-05-06",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V2/blob/da42dcd/README.md",
+     "kind": "primary: maker's GitHub README (release README, committed 2024-05-06T21:24+08:00)",
+     "quote": "We also provide OpenAI-Compatible API at DeepSeek Platform: [platform.deepseek.com](https://platform.deepseek.com/). Sign up for over millions of free tokens.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V2/blob/4e01a7b/README.md",
+     "kind": "primary: maker's GitHub README (README example added 2024-05-10)",
+     "quote": "model='deepseek-chat',",
+     "read": "git"
+    }
+   ],
+   "note": "Inference: the V2 release README offers the API, and the id deepseek-chat first appears in it on 2024-05-10. The change log begins 2024-05-17 (V2-0517), so the exact day deepseek-chat switched to V2 is not stated by the maker."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2",
+   "family": "DeepSeek V2",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-05-07",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2405.04434",
+     "kind": "paper 'DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2405.04434\",\"published_at\":\"2024-05-07T15:56:43.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2-Lite (16B; Base and Chat)",
+   "family": "DeepSeek V2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-05-16",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-V2/blob/18bc52e/README.md",
+     "kind": "primary: maker's GitHub README (README news, commit 18bc52e 2024-05-17)",
+     "quote": "- 2024.05.16: We released the DeepSeek-V2-Lite.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V2-Lite",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V2-Lite … **Created:** 15 May, 2024",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2-0517",
+   "family": "DeepSeek V2",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-05-17",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2024-05-17 … The `deepseek-chat` model has been upgraded to DeepSeek-V2-0517.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "The `deepseek-chat` model has been upgraded to DeepSeek-V2-0517.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "The `deepseek-chat` model has been upgraded to DeepSeek-V2-0517.",
+     "read": "git"
+    }
+   ],
+   "note": "API-only checkpoint; no weights repo of that name in the deepseek-ai org."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Prover (V1)",
+   "family": "DeepSeek-Prover",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-08-16",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-Prover-V1",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-Prover-V1 … **Created:** 16 Aug, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "Weights repo created 2024-08-16, a day after the V1.5 repos and about three months after the paper; no maker post dates it."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Prover (V1)",
+   "family": "DeepSeek-Prover",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-05-23",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2405.14333",
+     "kind": "paper 'DeepSeek-Prover: Advancing Theorem Proving in LLMs through Large-Scale Synthetic Data': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2405.14333\",\"published_at\":\"2024-05-23T09:03:42.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Coder-V2-0614",
+   "family": "DeepSeek Coder V2",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-06-14",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-coder"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2024-06-14 … The `deepseek-coder` model has been upgraded to DeepSeek-Coder-V2-0614",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "The `deepseek-coder` model has been upgraded to DeepSeek-Coder-V2-0614",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "The `deepseek-coder` model has been upgraded to DeepSeek-Coder-V2-0614",
+     "read": "git"
+    }
+   ],
+   "note": "The API checkpoint, three days before the open-weights release of DeepSeek-Coder-V2."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Coder-V2 (236B and 16B Lite; Base and Instruct)",
+   "family": "DeepSeek Coder V2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-06-17",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-Coder-V2/blob/c84bfab/README.md",
+     "kind": "primary: maker's GitHub README (first commit 'upload readme and paper', 2024-06-17T20:12+08:00)",
+     "quote": "We release the DeepSeek-Coder-V2 with 16B and 236B parameters based on the [DeepSeekMoE](https://arxiv.org/pdf/2401.06066) framework, which has actived parameters of only 2.4B and 21B , including base and instruct models, to the public.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-Coder-V2-Instruct",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-Coder-V2-Instruct … **Created:** 14 Jun, 2024",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-Coder-V2-Lite-Base",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-Coder-V2-Lite-Base … **Created:** 14 Jun, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "The release README and the paper are 2024-06-17; all four repos (Base, Instruct, Lite-Base, Lite-Instruct) were created 2024-06-14, and whether they were public before the 17th was not checked."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Coder-V2",
+   "family": "DeepSeek Coder V2",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-06-17",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2406.11931",
+     "kind": "paper 'DeepSeek-Coder-V2: Breaking the Barrier of Closed-Source Models in Code Intelligence': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2406.11931\",\"published_at\":\"2024-06-17T13:51:35.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2-0628 (DeepSeek-V2-Chat-0628)",
+   "family": "DeepSeek V2",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-06-28",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-chat"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2024-06-28 … The `deepseek-chat` model has been upgraded to DeepSeek-V2-0628.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "The `deepseek-chat` model has been upgraded to DeepSeek-V2-0628.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "The `deepseek-chat` model has been upgraded to DeepSeek-V2-0628.",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V2-0628 (DeepSeek-V2-Chat-0628)",
+   "family": "DeepSeek V2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-07-18",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V2-Chat-0628",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V2-Chat-0628 … **Created:** 18 Jul, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "Repo creation date only (last modified 2024-07-18T12:40Z)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Coder-V2-0724 (DeepSeek-Coder-V2-Instruct-0724)",
+   "family": "DeepSeek Coder V2",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-07-24",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-coder"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2024-07-24 … The `deepseek-coder` model has been upgraded to DeepSeek-Coder-V2-0724.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/xu-yuanhao/LLM-Docs/blob/628d6fd/data/docs/DeepSeek/English/updates.md",
+     "kind": "copy of maker docs (independent copy committed 2025-12-20)",
+     "quote": "The `deepseek-coder` model has been upgraded to DeepSeek-Coder-V2-0724.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/musamusakannike/sabilearn/blob/96dca0d/backup/frontend/src/docs/deepseek.md",
+     "kind": "copy of maker docs (independent scrape of api-docs.deepseek.com, 2026-05-19)",
+     "quote": "The `deepseek-coder` model has been upgraded to DeepSeek-Coder-V2-0724.",
+     "read": "git"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Coder-V2-0724 (DeepSeek-Coder-V2-Instruct-0724)",
+   "family": "DeepSeek Coder V2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-09-05",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-Coder-V2-Instruct-0724",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-Coder-V2-Instruct-0724 … **Created:** 5 Sep, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "Repo created the day V2.5 shipped, six weeks after the API upgrade."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Prover-V1.5 (Base, SFT, RL)",
+   "family": "DeepSeek-Prover",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-08-15",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-Prover-V1.5-RL",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-Prover-V1.5-RL … **Created:** 15 Aug, 2024",
+     "read": "connector"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-Prover-V1.5/blob/2c4ba91/README.md",
+     "kind": "primary: maker's GitHub README (only commit, 2024-08-16T11:33+08:00 (2024-08-16T03:33Z))",
+     "quote": "We release the DeepSeek-Prover-V1.5 with 7B parameters, including base, SFT and RL models, to the public.",
+     "read": "git"
+    }
+   ],
+   "note": "Repos and paper are 2024-08-15 (UTC); the GitHub README stating the release is 2024-08-16 03:33 UTC."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Prover-V1.5",
+   "family": "DeepSeek-Prover",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-08-15",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2408.08152",
+     "kind": "paper 'DeepSeek-Prover-V1.5: Harnessing Proof Assistant Feedback for Reinforcement Learning and Monte-Carlo Tree Search': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2408.08152\",\"published_at\":\"2024-08-15T13:40:03.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "Janus-1.3B",
+   "family": "Janus",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-10-18",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/Janus/blob/659982f/README.md",
+     "kind": "primary: maker's GitHub README (first commit, 2024-10-18T11:58+08:00)",
+     "quote": "We release Janus to the public to support a broader and more diverse range of research within both academic and commercial communities.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/Janus-1.3B",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/Janus-1.3B … **Created:** 18 Oct, 2024",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "Janus-1.3B",
+   "family": "Janus",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-10-17",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2410.13848",
+     "kind": "paper 'Janus: Decoupling Visual Encoding for Unified Multimodal Understanding and Generation': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2410.13848\",\"published_at\":\"2024-10-17T17:58:37.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "JanusFlow-1.3B",
+   "family": "Janus",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-11-13",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/Janus/blob/b010135/README.md",
+     "kind": "primary: maker's GitHub README (commit 'add janusflow', 2024-11-13T11:39+08:00)",
+     "quote": "**2024.11.13**: JanusFlow is released, a new unified model with rectified flow for image generation.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/JanusFlow-1.3B",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/JanusFlow-1.3B … **Created:** 12 Nov, 2024",
+     "read": "connector"
+    }
+   ],
+   "note": "The maker's news line gives 2024-11-13; the repo was created 2024-11-12 (UTC) and the paper is 2024-11-12."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "JanusFlow-1.3B",
+   "family": "Janus",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-11-12",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2411.07975",
+     "kind": "paper 'JanusFlow: Harmonizing Autoregression and Rectified Flow for Unified Multimodal Understanding and Generation': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2411.07975\",\"published_at\":\"2024-11-12T17:55:10.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-VL2 (Tiny, Small, base)",
+   "family": "DeepSeek-VL2",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-12-13",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-VL2/blob/d527122/README.md",
+     "kind": "primary: maker's GitHub README (initial commit, 2024-12-13T20:38+08:00)",
+     "quote": "✅ <b>2024-12-13</b>: DeepSeek-VL2 family released, including <code>DeepSeek-VL2-tiny</code>, <code>DeepSeek-VL2-small</code>, <code>DeepSeek-VL2</code>.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/deepseek-vl2",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/deepseek-vl2 … **Created:** 13 Dec, 2024",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-VL2",
+   "family": "DeepSeek-VL2",
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-12-13",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2412.10302",
+     "kind": "paper 'DeepSeek-VL2: Mixture-of-Experts Vision-Language Models for Advanced Multimodal Understanding': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2412.10302\",\"published_at\":\"2024-12-13T17:37:48.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-R1-Zero",
+   "family": "DeepSeek R1",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-01-20",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-R1/blob/23807ce/README.md",
+     "kind": "primary: maker's GitHub README (commit 'Release DeepSeek-R1', 2025-01-20)",
+     "quote": "we have open-sourced DeepSeek-R1-Zero, DeepSeek-R1, and six dense models distilled from DeepSeek-R1",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Zero",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-R1-Zero … **Created:** 20 Jan, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "Research release (RL-only model). No API id for it was found in the change log."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-R1-Distill (Qwen-1.5B, Qwen-7B, Qwen-14B, Qwen-32B, Llama-8B, Llama-70B)",
+   "family": "DeepSeek R1",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-01-20",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news250120.md",
+     "kind": "copy of maker post /news/news250120 'DeepSeek-R1 Release' (mirror thevibeworks, fetched 2026-08-02)",
+     "quote": "- 🔬 Distilled from DeepSeek-R1, 6 small models fully open-sourced",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-R1/blob/23807ce/README.md",
+     "kind": "primary: maker's GitHub README (commit 'Release DeepSeek-R1', 2025-01-20)",
+     "quote": "We open-source distilled 1.5B, 7B, 8B, 14B, 32B, and 70B checkpoints based on Qwen2.5 and Llama3 series to the community.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-R1-Distill-Qwen-32B … **Created:** 20 Jan, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "Six checkpoints fine-tuned from Qwen2.5 and Llama 3.x bases; all six repos were created 2025-01-20."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "Janus-Pro (1B and 7B)",
+   "family": "Janus",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-01-27",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/Janus/blob/95bde08/README.md",
+     "kind": "primary: maker's GitHub README (commit 'add Janus-Pro', 2025-01-27T23:46+08:00)",
+     "quote": "**2025.01.27**: Janus-Pro is released, an advanced version of Janus, improving both multimodal understanding and visual generation significantly.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/Janus-Pro-7B",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/Janus-Pro-7B … **Created:** 26 Jan, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "The maker's news line gives 2025-01-27; the repos were created 2025-01-26 (UTC)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "Janus-Pro (1B and 7B)",
+   "family": "Janus",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-01-29",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2501.17811",
+     "kind": "paper 'Janus-Pro: Unified Multimodal Understanding and Generation with Data and Model Scaling': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2501.17811\",\"published_at\":\"2025-01-29T18:00:19.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Prover-V2 (7B and 671B)",
+   "family": "DeepSeek-Prover",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-04-30",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-Prover-V2/blob/36acbf5/README.md",
+     "kind": "primary: maker's GitHub README (first commit, 2025-04-30T22:31+08:00)",
+     "quote": "We release DeepSeek-Prover-V2 in two model sizes: 7B and 671B parameters.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-Prover-V2-671B",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-Prover-V2-671B … **Created:** 30 Apr, 2025",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-Prover-V2-7B",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-Prover-V2-7B … **Created:** 30 Apr, 2025",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Prover-V2 (7B and 671B)",
+   "family": "DeepSeek-Prover",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-04-30",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2504.21801",
+     "kind": "paper 'DeepSeek-Prover-V2: Advancing Formal Mathematical Reasoning via Reinforcement Learning for Subgoal Decomposition': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2504.21801\",\"published_at\":\"2025-04-30T16:57:48.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-R1-0528-Qwen3-8B",
+   "family": "DeepSeek R1",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-05-29",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-R1-0528-Qwen3-8B … **Created:** 29 May, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "Distilled from DeepSeek-R1-0528 onto Qwen3-8B; the 0528 news post does not mention it, so the day rests on the repo creation date."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-OCR",
+   "family": "DeepSeek-OCR",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-10-20",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-OCR/blob/8cf003d/README.md",
+     "kind": "primary: maker's GitHub README (README release line, commit 8cf003d 2025-10-21; repo's first commit 2025-10-20T10:48+08:00)",
+     "quote": "[2025/10/20]🚀🚀🚀 We release DeepSeek-OCR, a model to investigate the role of vision encoders from an LLM-centric viewpoint.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-OCR",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-OCR … **Created:** 17 Oct, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "The maker's release line gives 2025-10-20; the repo was created 2025-10-17."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-OCR",
+   "family": "DeepSeek-OCR",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-10-21",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2510.18234",
+     "kind": "paper 'DeepSeek-OCR: Contexts Optical Compression': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2510.18234\",\"published_at\":\"2025-10-21T02:41:44.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Math-V2 (DeepSeekMath-V2)",
+   "family": "DeepSeekMath",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-11-27",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-Math-V2/blob/b775efa/README.md",
+     "kind": "primary: maker's GitHub README (first commit, 2025-11-27T16:47+08:00)",
+     "quote": "DeepSeekMath-V2 is built on top of DeepSeek-V3.2-Exp-Base, which can be downloaded from [🤗 HuggingFace](https://huggingface.co/deepseek-ai/DeepSeek-Math-V2).",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-Math-V2",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-Math-V2 … **Created:** 27 Nov, 2025",
+     "read": "connector"
+    }
+   ],
+   "note": "The GitHub repo, model repo and paper all date 2025-11-27."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-Math-V2 (DeepSeekMath-V2)",
+   "family": "DeepSeekMath",
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-11-27",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2511.22570",
+     "kind": "paper 'DeepSeekMath-V2: Towards Self-Verifiable Mathematical Reasoning': arXiv v1 time via HF connector",
+     "quote": "\"name\":\"2511.22570\" … \"published_at\":\"2025-11-27T16:01:22.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-OCR-2",
+   "family": "DeepSeek-OCR",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-01-27",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-OCR/blob/09eaf52/README.md",
+     "kind": "primary: maker's GitHub README (commit 'Update README with DeepSeek-OCR2 release info', 2026-01-27T11:45+08:00)",
+     "quote": "[2026/01/27]🚀🚀🚀🚀🚀🚀 We present [DeepSeek-OCR2](https://github.com/deepseek-ai/DeepSeek-OCR-2)",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-OCR-2/blob/b5db44d/README.md",
+     "kind": "primary: maker's GitHub README (initial commit, 2026-01-27T10:54+08:00)",
+     "quote": "DeepSeek-OCR 2: Visual Causal Flow",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-OCR-2",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-OCR-2 … **Created:** 27 Jan, 2026",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-OCR-2",
+   "family": "DeepSeek-OCR",
+   "field": "date",
+   "kind": "paper",
+   "value": "2026-01-28",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2601.20552",
+     "kind": "paper 'DeepSeek-OCR 2: Visual Causal Flow': arXiv v1 time via HF connector",
+     "quote": "\"path\":\"2601.20552\",\"published_at\":\"2026-01-28T12:46:07.000Z\"",
+     "read": "connector"
+    }
+   ]
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V4-Pro-DSpark and DeepSeek-V4-Flash-DSpark",
+   "family": "DeepSeek V4",
+   "field": "unit",
+   "kind": "identity",
+   "value": "configuration (same checkpoint plus a speculative-decoding module), not a new model",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-DSpark/blob/main/README.md",
+     "kind": "primary: maker's model card via HF connector (read 2026-10-28)",
+     "quote": "**Note: DeepSeek-V4-Pro-DSpark** is **not** a new model. It is the same checkpoint with an additional speculative decoding module attached.",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-DSpark",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V4-Pro-DSpark … **Created:** 27 Jun, 2026",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-DSpark",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V4-Flash-DSpark … **Created:** 27 Jun, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Repos created 2026-06-27. Per the card they must not be counted as releases. The 12 speculative-decoding drafter repos created 2026-06-28 (eagle3_/dflash_/dspark_ for Gemma 4 and Qwen3 targets) are research artifacts for other makers' models and were not added."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek V4 Flash 0731",
+   "family": "DeepSeek V4",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-07-31",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-v4-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-07-31 … The official release of the DeepSeek-V4-Flash API is now in public beta. … DeepSeek-V4-Flash-0731 keeps the same model architecture and size as DeepSeek-V4-Flash-Preview, and was only re-post-trained.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/830bc69/state/announce/deepseek/updates.md",
+     "kind": "copy of maker page /updates (independent tracker capture 2026-09-03T17:34Z)",
+     "quote": "Date: 2026-07-31 DeepSeek-V4-Flash Update The official release of the DeepSeek-V4-Flash API is now in public beta.",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731/blob/main/README.md",
+     "kind": "primary: maker's model card via HF connector (read 2026-10-28)",
+     "quote": "**DeepSeek-V4-Flash-0731** is the official release of **DeepSeek-V4-Flash**, superseding the preview version, with substantially enhanced agentic capabilities.",
+     "read": "connector"
+    }
+   ],
+   "note": "Closes the coverage gap 'no announcement for V4 Flash 0731': there is a change-log entry, but no news post. The API change was a public beta under the unchanged id; the change log says the V4-Pro API and app/web were not changed that day. Ledger id deepseek-v4-flash-0731 (snapshot of deepseek-v4-flash)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek V4 Flash 0731",
+   "family": "DeepSeek V4",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-07-31",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V4-Flash-0731 … **Created:** 31 Jul, 2026",
+     "read": "connector"
+    }
+   ],
+   "note": "Repo creation date only (last modified 2026-08-01T03:07Z)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V4.1-Flash-1017",
+   "family": "DeepSeek V4.1",
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-10-17",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news261017.md",
+     "kind": "copy of maker post /news/news261017 'DeepSeek-V4.1-Flash-1017: Wish-Driven Programming Made Real' (mirror thevibeworks, fetched 2026-10-17)",
+     "quote": "Stronger benchmark performance, faster task completion, and shorter outputs than the previous version—a Pareto improvement in performance and cost. Now live on our website, app, and API.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-10-17 … DeepSeek-V4.1-Flash-1017 Update",
+     "read": "git"
+    }
+   ],
+   "note": "After the earlier batch's cut-off (2026-09-20). Update of V4.1 Flash under the same id; fits a snapshot row of ledger deepseek-v4-1-flash."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V4.1-Flash-1017",
+   "family": "DeepSeek V4.1",
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-10-17",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "deepseek-flash"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/updates.md",
+     "kind": "copy of maker page /updates (mirror thevibeworks @4e1995a, fetched 2026-10-17)",
+     "quote": "Date: 2026-10-17 … The API calling method and pricing remain unchanged — simply use `deepseek-flash` to access the latest model.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/uwuclxdy/ai-pricelog/blob/70350f9/state/announce/deepseek/updates.md",
+     "kind": "copy of maker page /updates (independent tracker capture 2026-10-18T05:03Z)",
+     "quote": "The API calling method and pricing remain unchanged — simply use deepseek-flash to access the latest model.",
+     "read": "git"
+    },
+    {
+     "url": "https://github.com/deepseek-ai/DeepSeek-Harness/commit/3c937cd0ba",
+     "kind": "primary: maker's DeepSeek-Harness repo (2026-10-17T13:33+08:00: a '1017' badge on deepseek-flash)",
+     "quote": "describe.skipIf(MODE === 'record')('web e2e: temporary DeepSeek release badge'",
+     "read": "git"
+    }
+   ],
+   "note": "The tracker captured the entry by 2026-10-18T05:03Z; its 2026-10-17T05:04Z capture did not have it yet. DeepSeek's own harness added a temporary '1017' release badge to deepseek-flash on 2026-10-17."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V4.1-Flash-1017",
+   "family": "DeepSeek V4.1",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-10-17",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news261017.md",
+     "kind": "copy of maker post /news/news261017 'DeepSeek-V4.1-Flash-1017: Wish-Driven Programming Made Real' (mirror thevibeworks, fetched 2026-10-17)",
+     "quote": "🤗 Hugging Face: <https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017>",
+     "read": "git"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+     "kind": "maker's HF repo creation date via connector (lower bound for publication)",
+     "quote": "### deepseek-ai/DeepSeek-V4.1-Flash-1017 … **Created:** 17 Oct, 2026",
+     "read": "connector"
+    },
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/main/README.md",
+     "kind": "primary: maker's model card via HF connector (read 2026-10-28)",
+     "quote": "**DeepSeek-V4.1-Flash-1017** is a minor update to [**DeepSeek-V4.1-Flash**](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)",
+     "read": "connector"
+    }
+   ],
+   "note": "The release post has an 'Open-source release' section linking the repo; the repo was created the same day (last modified 2026-10-17T05:46Z)."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V4.1-Pro",
+   "family": "DeepSeek V4.1",
+   "field": "date",
+   "kind": "announcement",
+   "value": "none found",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/thevibeworks/deepseek-docs/blob/4e1995a/content/en/news/news260910.md",
+     "kind": "copy of maker post /news/news260910 'DeepSeek-V4.1-Flash: Smarter, Faster, More Efficient' (mirror thevibeworks, fetched 2026-09-18)",
+     "quote": "This will continue until V4.1-Pro launches.",
+     "read": "git"
+    },
+    {
+     "url": "https://www.orcarouter.ai/he/blog/deepseek-v4-1-pro",
+     "kind": "WebSearch summary only, page not opened (third-party blog)",
+     "quote": "I found no confirmed release of DeepSeek V4.1 Pro as of late October 2026.",
+     "read": "search-summary"
+    }
+   ],
+   "note": "Promised in the 2026-09-10 post. No V4.1-Pro entry in the change log or news through the mirror's last fetch (en content 2026-10-17; zh-cn pages fetched to 2026-10-27), and no V4.1-Pro repo among the 106 deepseek-ai model repos listed 2026-10-28."
+  },
+  {
+   "provider": "DeepSeek",
+   "precision": "day",
+   "subject": "DeepSeek-V4.1-Flash-Base",
+   "family": "DeepSeek V4.1",
+   "field": "date",
+   "kind": "open-weights",
+   "value": "none found",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/README.md",
+     "kind": "primary: maker's model card via HF connector (read 2026-10-28)",
+     "quote": "| Benchmark (Metric) | # Shots | DeepSeek-V4-Flash-Base | DeepSeek-V4-Pro-Base | DeepSeek-V4.1-Flash-Base |",
+     "read": "connector"
+    }
+   ],
+   "note": "The V4.1-Flash card evaluates a V4.1-Flash-Base, but no repo of that name exists in the deepseek-ai org (connector search for 'Base' returned only older bases). Ledger/availability id deepseek-v4-1-flash-base."
+  }
+ ],
+ "summary": "DeepSeek releases since 2023-01-01, re-surveyed on 2026-10-28 from four independent routes: (1) the maker's GitHub repos (git clones of 22 deepseek-ai repos: release READMEs, news lines and commit dates); (2) the Hugging Face connector (all 106 deepseek-ai model repos with creation dates, model cards, and arXiv v1 dates of 22 papers); (3) copies of the maker's API docs (api-docs.deepseek.com is outside this session's allowed domains): an automated 6-hourly GitHub mirror (thevibeworks/deepseek-docs, 2026-08-02 to 2026-10-27), a 2026-05-19 scrape (sabilearn), a 2025-12-20 copy (LLM-Docs) and a tracker (ai-pricelog, 2026-09-03 to 2026-10-18), which agree wherever they overlap (every change-log entry from 2024-05-17 to 2026-10-17 is in at least two of them); and (4) the UniBench repo's own 2026-09-12/09-20 captures. WebSearch was used 5 times, only for leads. Results: all 17 existing release rows are confirmed (#8 renamed DeepSeek-V3.1-Terminus; #5 V3-0324 also reached the API 2025-03-24, a day before its post). API ids from the change log are added to the rows that had none (V2.5 through V3.2; V3.2-Speciale ran on a temporary endpoint with no id named; R1-Lite had no API). The pre-2024-07-25 gap is filled (DeepSeek Coder Nov 2023, LLM 2023-11-29, MoE, Coder v1.5, Math, VL 2024-03-11, V2 2024-05-06, V2-Lite, V2-0517, Coder-V2-0614, Coder-V2 2024-06-17, V2-0628, Coder-V2-0724, Prover V1). Other additions: Prover-V1.5, Janus, JanusFlow, VL2, Janus-Pro, R1-Zero, the R1 distills, Prover-V2, R1-0528-Qwen3-8B, OCR, Math-V2, OCR-2, V4-Flash-0731 (2026-07-31) and, after the old cut-off, DeepSeek-V4.1-Flash-1017 (2026-10-17, API + weights). Lifecycle: deepseek-chat and deepseek-reasoner last supported 2026-07-24 15:59 UTC (announced 2026-04-24); V3.2-Speciale's temporary endpoint 2025-12-15; V3.1-Terminus' comparison API 2025-10-15. deepseek-v4-flash and -vision-exp were retired 2026-09-10 (both names now route to V4.1-Flash-1017). The deepseek-v4-pro reroute was withdrawn; it is still listed 2026-10-17 (no shutdown date found). deepseek-coder: no maker date found. Not found: V4.1-Pro, a V4.1-Flash-Base repo. Single-source claims rest on Hugging Face repo creation dates (a lower bound, since repos are often created privately before release) or on an undated README.",
+ "open": [
+  "Network: api-docs.deepseek.com (WebFetch ENOTFOUND; curl 403) and simonwillison.net are outside the allowed domains. Per the tool guidance no further DeepSeek hosts were tried (www.deepseek.com, platform.deepseek.com, cdn.deepseek.com). Every API-docs quote here comes from third-party copies of the maker's pages, read via git. Allowing api-docs.deepseek.com would let a verifier read the live change log, news posts and pricing page directly.",
+  "Coverage end: the docs mirror's English pages fail to fetch since 2026-10-26 (fallback shell). The zh-cn pages and the HF org listing are current to 2026-10-27/28. Anything DeepSeek published on 2026-10-26 to 2026-10-28 in English only is not covered.",
+  "The day deepseek-chat first served DeepSeek-V2 (between the 2024-05-06 release and the 2024-05-17 V2-0517 entry) and the original launch dates and backing models of deepseek-chat and deepseek-coder before May 2024 were not found. The change log starts 2024-05-17.",
+  "deepseek-coder: no maker deprecation or shutdown date found; only a third-party tracker (search summary) reports HTTP 400 from 2026-07-25.",
+  "Open-weights days marked single-source rest on Hugging Face repo creation dates; the commit history and public-visibility dates of HF repos could not be read (huggingface.co web is blocked; the connector exposes createdAt only). Affected: Coder 1.3B-33B (2023-10-23 to 11-01 vs GitHub 11-02), Coder v1.5, MoE (repos 01-08/09 vs README 01-11), Math (02-05 vs 02-06), Coder-V2 (06-14 vs 06-17), V2-Chat-0628, Coder-V2-Instruct-0724, Prover V1/V1.5, R1-0528-Qwen3-8B, V3-0324 (03-24 vs post 03-25), V4 bases, V4-Flash-0731, V4-Pro-0813, V4-Flash-Vision-Exp (2026-08-31).",
+  "DeepSeek-V4 technical report: HF Papers gives published_at 2026-04-26, but the arXiv id 2606.19348 implies June 2026; arxiv.org is unreachable.",
+  "Not added as releases (judgement, not evidence of absence): 13 ESFT research checkpoints (repos 2024-07-04; paper 2024-07-02); DreamCraft3D (2023-12) and Engram (2026-01) code-only repos; the 2026-06-28 speculative-decoding drafters for Gemma 4 and Qwen3; the DSpark V4 repos, which the card says are not new models.",
+  "Ledger mapping: DeepSeek-V3.1-Terminus should become its own row (today it is the second event of ledger:deepseek:deepseek-v3.1); DeepSeek-V4.1-Flash-1017 is a new snapshot of deepseek-v4-1-flash; deepseek-v4-flash-0731 gains a 2026-07-31 placement; deepseek-v4-flash (model) could take the preview (2026-04-24), the 0731 official API (2026-07-31) and retirement (2026-09-10).",
+  "Status of deepseek-v4-pro after 2026-10-27, and whether the deepseek-v4-flash / -vision-exp aliases have since been switched off, are unknown (the maker says only 'temporarily')."
+ ]
+}

@@ -1,0 +1,108 @@
+{
+  "unit": "U13",
+  "round": 0,
+  "checker": "independent adversarial checker, 28 Oct 2026 17:59-19:10 UTC",
+  "clean": false,
+  "judged_on": {
+    "head": "970660e",
+    "copy": "scratchpad/u13chk (Vite 5302, backend 5303) = HEAD + PIN-LAZY's 12 main-tree build files (sha256 equal to scratchpad/u13/pinlazy-files.sha256, App.tsx 09ac3fb5...) + P-LAZY-4 draft stubs + P-LAZY-1/2 pinned specs + U13's 17 files (sha256 equal to build/U13/files.sha256) + P-U13-1 applied (cosmic-foundation sha256 50248257...)",
+    "ab_copy": "scratchpad/u13chk-head (Vite 5304, backend 5305) = the same without U13's files and without P-U13-1",
+    "note": "PIN-LAZY is in repair round 1 (shared task list); U13 must re-verify on PIN-LAZY's real commit (SPEC 5.2). Both copies stopped at the end; ports free; main-tree artifacts/ untouched.",
+    "evidence_dir": "/tmp/claude-0/-home-user-Unibench-YC/206da187-6d34-5b69-bd09-cb2078c277f4/scratchpad/u13chk-notes (logs, truth/, shots/, perf/, scripts/)"
+  },
+  "failures": [
+    {
+      "criterion": "A-U13-11 (weightAudit on .live-workspace per tab)",
+      "file": "src/cosmic/pages/live.css (D-3 alias) with src/components/live/live.css",
+      "problem": "U13's mono alias turns --mono into IBM Plex Mono for the whole view, so the evidence kit's .ev-head (font: 500 12px/1.3 var(--mono), src/components/evidence/evidence.css:213-219, untouchable) now renders Plex Mono at weight 500, which ships only 400 and 700. No override in live.css.",
+      "evidence": "weightAudit('.live-workspace') at 390 and 1440: pricing tab (service down and connected) flags .rate-ladder-head .ev-head-words 'USD per 1M tokens · log scale · a price, not a quality rank' and its tick labels; every tab with the service connected flags .source-health .ev-head-words 'sources · a count, not a ranking' and ticks '0' '200' '400' '600'. The PIN-LAZY base copy returns [] in the same audit (A/B). The unit's own weightAudit runs only inside the availability panel. Harness: scripts/harness/zz-checker-u13.spec.ts; logs e2e-checker.log, e2e-checker-head.log."
+    },
+    {
+      "criterion": "A-U13-11 (cursorShape) and SPEC 3.4 Restyle 'the one primary action (Fetch now) keeps the cream fill'",
+      "file": "src/components/live/live.css:215-219",
+      "problem": "`.live-primary:disabled { border-style: dashed; background-color: transparent; color: var(--subtle) }` drops the cream fill whenever the local service is absent, which is the state every visitor of the deployed site and every default e2e run sees. The primary action then shows its state by nothing cursorShape accepts (1px dashed border only), and its text falls to 2.14:1.",
+      "evidence": "cursorShape('.live-workspace') returns [{state: '.live-primary', path: '...button.live-button.live-primary'}] on pricing and ledger at 390 and 1440 with /api aborted; base copy: [] (solid cream fill, lock ink: bg rgb(255,208,138), color rgb(20,11,6)); U13: bg transparent, color rgb(160,143,123), border dashed (probe1.mjs)."
+    },
+    {
+      "criterion": "A-U13-13 (entry JS unchanged ± 0.1 kB)",
+      "file": "src/components/live/LiveSources.tsx, src/components/live/AvailabilityTab.tsx (imports from src/lib/availability.ts)",
+      "problem": "Entry JS grows beyond the ±0.1 kB allowance because src/lib/journalFigures.ts loads lib/availability.ts eagerly, so every export U13 now uses (AvailabilityTag's words, freshness, staleFor, unverifiedNote, countdownToday, loadAvailabilityDetail) is emitted in the entry chunk. The engineer's remedy P-U13-3 has no orchestrator ruling.",
+      "evidence": "Production builds, check-budgets --measure: PIN-LAZY base 392,012 B gz -> with U13 393,988 B (+1,976); with identical U17 files in both builds (U17 commits first) 393,688 -> 394,193 B (+505). Passing parts: every-page CSS 686,306 -> 686,352 B (+46), live lazy CSS 36,054 / 37,000 B, live arrival JS 14,075 / 16,000 B gz, status.json/models.json unchanged, every check-budgets row ok."
+    },
+    {
+      "criterion": "A-U13-5 (88 retired exact marks 44 filled / 44 hollow; 32 scheduled 3 / 29)",
+      "file": "src/components/live/RetirementAxis.tsx (MarkShape plate branch, dataMark) and src/components/live/availabilityModel.ts axisModel",
+      "problem": "The filled/hollow split exists in the model only. axisModel groups marks by lane|kind|date regardless of fill, and a plate is drawn and named the same whatever its entries' sources, so 103 of the 120 retirement entries (88 retired + 32 scheduled) carry no filled/hollow encoding on the axis; only 17 single marks (6 filled, 11 hollow) do.",
+      "evidence": "Recount from data (scripts/plates.py): 45 plates hold 174 entries; e.g. 'OpenAI: 9 entries scheduled to retire 23 Oct 2026' (9 of 9 quoted from search summaries), 'SpaceXAI: 8 entries retired 15 May 2026' (8 of 8 search summaries), 'Google: 5 entries retired 24 Sep 2025' (0 of 5 first-hand) are drawn exactly like 'Anthropic: 7 entries retired 6 Nov 2024' (7 of 7 read from the provider's page); screenshot shots/availability-1440-reduced-av-retirement.png. The e2e counts entries per kind (88/32/29/76/18) but never the drawn fill."
+    },
+    {
+      "criterion": "A-U13-12 ('tables stacked') and SPEC 3.4 item 4 'rows stack (label: value)'",
+      "file": "src/components/live/availability-tab.css:345-352 with src/components/live/AvailabilityCells.tsx withDates() and the status cell in AvailabilityTab.tsx",
+      "problem": "A stacked cell is a two-column grid (the ::before label, then the value), so every cell holding more than one child node sends its second child into the label column of a new grid row: dates split from their words and disclosures sit under the label.",
+      "evidence": "At 320, 390 and 768 px (container <= 759 px): Every entry 358 of 1,764 cells split ('Why?' under STATUS; '9 Jun 2027' under RETIREMENT, away from 'not before'), Unavailable 44 of 510 'Last supported' cells ('10 Sep 2026' detached under the label), coverage table 2 of 85 ('Vertex AI' in the label column); 0 at 1440 (probe4.mjs). Screenshots shots/every-row-390.png, shots/coverage-row-390.png, shots/availability-390-motion-av-unavailable.png. The unit's 320 test checks display, thead, label and sideways scroll only."
+    }
+  ],
+  "truth_problems": [
+    "Unavailable deck says '2 of them are retirements on Vertex AI only, not on the model maker's own API.' Vertex AI is Google's own API platform (both rows have provider Google), and the two entries (vertex:code-bison@002, vertex:codechat-bison@002) have no Gemini API rows, so 'only' also implies service elsewhere that the data does not show. availabilityModel.ts unavailableDeck generalizes the SPEC's Tinker-only sentence (true for Tinker, whose rows retire other makers' models) to every partner platform.",
+    "When the per-entry record (availability-detail chunk) fails to load, unknown read modes are printed as negatives (R-3, SPEC 6.6 item 4): the deck says '102 of these 102 entries rest on a page other than the provider's own documentation or announcement, or on a search summary of it; their rows say which.' (true count 45) while those rows say 'how it was read is not loaded'; 91 last-supported cells say 'Not read on a provider page' for entries whose provider page was read (lastSupportedCell treats mode undefined as not first-hand); the 6 first-hand single retirement marks are named 'Unverified date.' Evidence: truth/availability-1440-nodetail.json (route aborting /data/availability/models.json).",
+    "R-6/R-2 on the retirement axis: dates not established first-hand look different and say 'unverified' only on single retirement marks. The 103 retirement entries inside same-day plates and the 46 of 76 deprecation dates that come from search summaries, forums or independent pages are drawn exactly like first-hand dates (plain plates; the same half-filled tick) and their accessible names never say unverified, e.g. 'SpaceXAI: 8 entries retired 15 May 2026. Press Enter to list them in the table.' (all 8 quoted from search summaries)."
+  ],
+  "regressions": [
+    "Against the PIN-LAZY base, same audit and widths: weightAudit on .live-workspace goes from [] to Plex Mono weight-500 text in the rate-ladder and source-health heads.",
+    "Against the PIN-LAZY base: cursorShape on .live-workspace goes from [] to the disabled 'Fetch now' (lost cream fill); its text contrast falls from 3.49:1 to 2.14:1.",
+    "Entry JS +1,976 B gz on PIN-LAZY's build (+505 B gz once U17 is in), against A-U13-13's ±0.1 kB."
+  ],
+  "ownership_violations": [],
+  "quality": [
+    "chromeOnDataScan on .live-workspace flags the 'Start monitoring' command button (data-state='idle' plus a --rule-hi ember border) on every tab; identical in the PIN-LAZY base (pre-existing), but A-U13-11 asks for the audit clean per tab: rename the command attribute or change the border token.",
+    "src/cosmic/pages/live.css header comment says the sheet is imported by the view 'so it loads with the view and counts in its lazy CSS, not on every page'; false while PIN-LAZY's main.tsx:46 still imports it (P-U13-2 unapplied; measured +46 B every-page CSS).",
+    "live.css keeps HEAD's `.live-workspace [hidden] { display: none !important; }` (C-1: no !important).",
+    "api-availability.spec.ts:851 (snapshot landing, needs U17) flaked once in three alone at load 17-19: the row rendered after the 7 s expect window; it waits on data-view-ready only, not on the launches root's data-stage='complete' (R-20). The 77 links themselves all land (77/77 by URL, 6/6 by click, with longer waits).",
+    "The reduced-motion first-show tests run each trigger on one path only (system: tab click; Motion switch: link); the checker's harness covered the other two pairs and both rest at once.",
+    "The three tables are 72vh/760 px inner scrollers holding 252/167/102 rows; wheel-scrolling the page over them scrolls the table instead (a probe's page scroll stalled at y=3200 over Every entry).",
+    "Not-before plates use the ⊘ glyph that the status key calls 'retired' even when every entry is available (e.g. Anthropic's two 'retirement not sooner than 9 Jun 2027' entries drawn ⊘2); their words are right.",
+    "h3 'Which sources are read' reads as present tense; 'have been read' would match the sentence under it.",
+    "Disabled controls' text is 2.14-2.19:1 (WCAG exempts inactive controls, but the disabled 'Fetch now' is what deployed-site visitors see)."
+  ],
+  "acceptance": {
+    "A-U13-1": "pass (e2e: three tabs in order, deep link keeps liveTab=availability and focuses the tab, one dashed underline; live-upgrade key test over three tabs)",
+    "A-U13-2": "pass (freshness frame/words = freshness(); scheduled-run fixture incl. a later local read; deny words absent on the tab, service down and connected)",
+    "A-U13-3": "pass (sentence exact, recomputed independently: 20/42, 11/15, 22 = 2 + 1 + 19, NVIDIA/Tencent, TML Tinker-only, 2 read once in a local run 22 Oct 2026 / 18 not read; 'awaiting' replaced to stay off the deny list; unit test recomputes from a mutated registry)",
+    "A-U13-4": "pass (17 glyph rows = 252; 25/46/102/66/13; 216/20/3/13; 66 unknown rows read 'Not checked' x3, 13 not-applicable '–' x3)",
+    "A-U13-5": "fail: entry counts per kind pass (88/32/29 with 16 'not sooner than'/76/18; no shared x; range Jun 2023 -> Oct 2027; last-supported fixture), but the 44/44 and 3/29 filled/hollow split is not drawn for the 103 entries in plates. 'Last supported'/'Supported until' on 47 first-hand provider-page dates follows the orchestrator's owner default (accepted)",
+    "A-U13-6": "pass (158/3/10/15 by kind, 67 'quoted from a search summary; page not opened', 119 read, 66 'No source recorded'; recomputed from data and the batch notes)",
+    "A-U13-7": "pass for rows and links (102 rows; 3 cards / 77 Model releases / 22 plain, by unit 51/14/8/4; Tinker 20; 77/77 rlRelease landings focused with U17's current main-tree view, needs U17's commit); the deck carries the Vertex AI truth problem",
+    "A-U13-8": "pass (171/13/2/66 seed words recomputed; discovered words both ways; no '0')",
+    "A-U13-9": "pass (75 / 32 frame, NO SNAPSHOT with no badge and 'No pricing snapshot', 'Rates verified 12 Sep 2026 (pricing snapshot).', struck-rate fixture)",
+    "A-U13-10": "pass (live-sources + live-upgrade 42/42; live-backend, ops-motion, pulse-destinations, model-card-surfaces:287 26/26)",
+    "A-U13-11": "fail on the restyled pricing and ledger tabs (weightAudit, cursorShape; U13-introduced). The availability tab's audits pass (unit spec per section at 390/1440 plus the checker's floor/targets/amber/chrome/axis overlaps at 320, 768 and 1920)",
+    "A-U13-12": "performance passes; fail on the stacked tables (content misplaced into the label column at <= 759 px)",
+    "A-U13-13": "fail on entry JS (+1,976 B gz; +505 B gz with U17); every other budget clause passes",
+    "A-U13-14": "pass (e2e id sets: axis entries = dated rows; with the not-announced plates = all 167 table rows)"
+  },
+  "checks": {
+    "tsc": "clean (load 7)",
+    "vitest": "45 files, 821/821",
+    "test_python": "356 OK",
+    "check_data": "ok",
+    "build_and_budgets": "npm run build ok; check-budgets every row ok (entry 394.0 kB, initial 556.4 kB, every-page CSS 686.4 kB, live lazy CSS 36.1/37 kB, live arrival 14.1/16 kB, src/cosmic CSS 1,745/2,400 lines)",
+    "prettier": "clean on the 17 files",
+    "e2e_api_availability": "45 passed, 3 skipped (rlRelease landings on the U0 stub), 2 workers, load 5-12, 5.0 min; with U17's view swapped in: preview and variant pass, snapshot 2 of 3 alone at load 17-19",
+    "e2e_live_sources_live_upgrade": "42/42, 2 workers, load 5.7-9.2",
+    "e2e_A_U13_10_list": "26/26 (live-backend, ops-motion, pulse-destinations, model-card-surfaces:287), load 8.6-11",
+    "smoke_set": "134/134 (shell-navigation, page-header, readability, audit-helpers, cosmic-foundation with P-LAZY-1/2 and P-U13-1), 3 workers, load 9.7-14.9",
+    "reveal_live_cases": "13/13 (reveal-late live cases, reveal-lazy-isolation Fetch & pricing and rail-Tab cases), load 16-19",
+    "checker_audits": "pricing/ledger x 390/1440 x service down/connected: 8 fail (see failures); A/B base: chromeOnDataScan identical, no weight or cursor findings; availability at 320/768/1920: amber, chrome, floor, targets, overflow, axis overlaps all clean; reduced motion system+link and switch+tab-click rest at once; motion-on first show: every section arrives as it scrolls in",
+    "screenshots": "320, 390, 768, 1440, 1920 x 3 tabs x motion on and reduced (shots/); no horizontal overflow at any width",
+    "truth_recount": "every printed availability number recomputed from status.json, models.json, checks.json and sources.json with the library's expansion rules (scripts/recount.py)"
+  },
+  "performance": {
+    "method": "production builds of both copies served port-free via page routes, /api aborted, fresh context per run, A/B interleaved, nice -15, SPEC 6.5 metrics (scripts/harness/perf.mjs, scripts/summ.py)",
+    "deep_link_availability": "load 2.8-4.2, 6+6: R-18 longest after view:live:mounted median 91 ms, max 101; C-12.6 stage - content 1,198-1,543 ms; CLS 0; view content 875.5 -> 738 ms (base opens pricing at this URL, so act/TaskDuration compare different pages)",
+    "pricing_cold": "load 5.2-9.8, 6+6: every timing and count lower than base, CLS 0",
+    "tab_switch": "hovered first, load 3.8-6.0: longest median 135.5 ms (max 236), complete 1,267.5 ms after the click; cold click, load 5.6-9.3: median 60.5 ms (max 81)",
+    "rail_click": "12+12 at load 2.3-5.9: content 517.5 -> 509.5 ms, longest +7.5 ms, longest after mount 81 -> 94.5 ms (max 126), TaskDuration +2.4 %, Layout/RecalcStyle counts lower, CLS 0 (two earlier rounds at load 9.6-21 disagreed in sign: noise)",
+    "pending_quiet": "absolute load<4 re-run for the orchestrator's quiet window: /tmp/claude-0/-home-user-Unibench-YC/206da187-6d34-5b69-bd09-cb2078c277f4/scratchpad/u13chk-notes/scripts/pending-quiet.sh (builds both sides in build-only worktrees, waits for load < 4 per scenario, 12+12 each of deep, switch, switchcold, pricing, rail, prints R-17 medians, removes the worktrees)"
+  },
+  "summary": "Not clean. Static checks, the unit's and existing live specs, the smoke set (134/134), every recounted number and the performance gates pass, and ownership is clean. It fails on: Plex Mono weight 500 and a fill-less disabled 'Fetch now' on the restyled pricing/ledger tabs (A-U13-11, both new against the PIN-LAZY base); entry JS +1,976 B gz (+505 with U17) against ±0.1 kB (A-U13-13, needs P-U13-3 or a ruling); plates that drop the filled/hollow encoding for 103 of 120 retirement dates (A-U13-5, R-6); and stacked phone/tablet rows that push dates and disclosures into the label column (A-U13-12). Truth problems: the Vertex AI 'only, not on the model maker's own API' sentence, a failed record load printing '102 of these 102' and 'Not read on a provider page', and unverified dates in plates and deprecation ticks never named unverified."
+}

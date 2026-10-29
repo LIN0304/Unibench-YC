@@ -1,0 +1,19 @@
+{
+ "topics": [
+  {
+   "key": "avail-sources",
+   "kind": "other",
+   "prompt": "Availability sources for the API docs monitor (SPEC \u00a74 U-DATA item 5). Read data/availability/sources.json and checks.json, backend/availability.py and scripts/check-api-availability.py (adapters, how a source is parsed). Establish, with sources: (a) NVIDIA and Tencent: the official pages that list model availability, deprecations or retirements for their APIs (NIM / build.nvidia.com; Tencent Cloud Hunyuan API docs), proposed as new sources with the adapter that would parse them; (b) Meta and Moonshot AI: why their sources are disabled; run the monitor's adapters against their pages in dry-run mode in a scratch copy under /tmp/claude-0 (never write data/**), and report what each would read; (c) Thinking Machines Lab's own API (Tinker): its model list and deprecation pages as a source. Output claims with field 'source' (value = proposed URL + adapter) and any status/date claims found, each with read method."
+  },
+  {
+   "key": "shutdowns-pass2",
+   "kind": "other",
+   "prompt": "Second pass on provider last-supported (shutdown/retirement) dates. Read .cache/redesign/research/shutdowns-a.verified.json and shutdowns-b.verified.json and take every claim with verified=false or status other than confirmed. For each, try different routes than the first pass (provider docs mirrored on GitHub, SDK repos that list deprecations, official changelog RSS/feeds, archived copies via web.archive.org if reachable, the provider's status or blog pages) to confirm the exact date for that exact API id, or record clearly why it cannot be confirmed. Same claim shape; subject = the status.json entry id; field 'lastSupported'."
+  },
+  {
+   "key": "chains-pass2",
+   "kind": "other",
+   "prompt": "Second pass on benchmark version chains (SPEC \u00a74 U-DATA items 1-3 and 7). Read .cache/redesign/research/{frontiermath,terminalbench,chains}.verified.json and take every claim with verified=false or status other than confirmed, plus: Terminal-Bench 1.0's day date and 2.1's primary source; FrontierMath Open Problems re-dating; the chain-structure problems the first pass found (SWE-bench Multimodal original missing; CyberSecEval lacks 1; OSWorld '1 / Verified', EQ-Bench '1-3' and Judgemark 'v1-v3' lumped; AA v4.0 unplaced 2026-02-04 disputed; SWE-bench history orderIndex not chronological). Confirm or correct each through GitHub (clone the benchmark repos: tags, releases, CHANGELOGs, commit dates), the Hugging Face connector (dataset cards, paper metadata) and makers' pages. Also establish a 'checkedOn' date per family you verify (today's date for claims you confirm now)."
+  }
+ ]
+}

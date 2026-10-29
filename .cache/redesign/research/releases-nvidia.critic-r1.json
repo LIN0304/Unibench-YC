@@ -1,0 +1,2492 @@
+{
+ "topic": "releases-nvidia completeness critic, round 1",
+ "checkedOn": "2026-10-28",
+ "inputs": [
+  ".cache/redesign/research/releases-nvidia.verified.json (147 claims, 14 open notes)",
+  "data/history/releases.json (4 NVIDIA rows, batch releases-nvidia-tencent-xiaomi-tml #0-#3)",
+  "data/releases/ledger.json (5 NVIDIA entries)",
+  "data/history/coverage.json (NVIDIA gap notes 1 and 5)"
+ ],
+ "method": "Independent routes, all read-only. (1) Hugging Face connector: hf_fs ls of hf://models/nvidia sorted by createdAt (newest 322 of 1,026 entries, output budget) and by likes (318 most-liked), name searches (hub_repo_search with creation dates) for ~45 families, ~90 model cards read with hf_fs cat (release-date blocks grepped locally from saved tool output), 25 paper records via hf_fs stat (published_at); Efficient-Large-Model org for VILA/NVILA/Sana. (2) GitHub: blobless clones of NVlabs/EAGLE, NVlabs/VILA, NVlabs/Sana, NVlabs/OmniVinci, NVlabs/describe-anything, NVlabs/alpamayo, NVIDIA/Isaac-GR00T, NVIDIA/personaplex, NVIDIA/audio-flamingo, NVIDIA/Cosmos-Tokenizer, nv-tlabs/ChronoEdit, MineDojo/NitroGen, NVIDIA-NeMo/Guardrails (CHANGELOG); the existing NVIDIA/NeMo blobless clone (README news history, gh-pages-src blog sources, fetched to origin/main 7b05f096d); the existing langchain-ai/langchain-nvidia clone, where a script parsed every one of the 165 commits of _statics.py and recorded first-seen, deprecated-flag and removal commits for 228 hosted ids. (3) PyPI JSON of langchain-nvidia-ai-endpoints 0.0.1 (fetched). (4) WebSearch, 9 calls, leads only (Nemotron Oct 2026 news, PersonaPlex, NeVA-22B, Parakeet/Canary, USD Code, NV-Embed-v2, Fugatto, Canary-1B-Flash, Riva-Translate). Every candidate was checked against the 147 claims (subjects, notes, open list) and against releases.json, ledger.json, lifecycle.json and availability/models.json (none of the candidate names occurs there).",
+ "items": [
+  {
+   "subject": "NVIDIA Nemotron 3.5 Transcribe 30B-A4B (offline speech/audio LLM; nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B)",
+   "priority": 1,
+   "scope": "new Nemotron 3.5 model released today; absent from all 147 verified claims (which list Nemotron 3.5 Content Safety, ASR, Lightning, Super VL, Bolt, Embed, Rerank, Parse only), the 4 NVIDIA history rows and the 5 NVIDIA ledger entries",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-10-28",
+     "precision": "day",
+     "basis": "maker card release-date block",
+     "statusAsFound": "confirmed-grade (maker card, connector)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+       "read": "connector",
+       "quote": "### Release Date … - Build.Nvidia.com 10/28/2026 … - Github 10/28/2026 via [NVIDIA NeMo Speech](https://github.com/NVIDIA-NeMo/NeMo/) … - Hugging Face 10/28/2026 via [NVIDIA-Nemotron-3.5-Transcribe-30B-A4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B)",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+       "read": "connector",
+       "quote": "**Nemotron 3.5 Transcribe is an open-weight, offline speech and audio model** for transcription in 40 languages, with support for recordings up to one hour and a 65,536-token context.",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+       "read": "connector",
+       "quote": "### nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B … **Created:** 7 Oct, 2026",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "api-availability",
+     "value": "2026-10-28",
+     "precision": "day",
+     "basis": "same card: 'Build.Nvidia.com 10/28/2026'; hosted id not read (build.nvidia.com blocked)",
+     "statusAsFound": "confirmed-grade for the date (maker card); hosted id unknown",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+       "read": "connector",
+       "quote": "- Build.Nvidia.com 10/28/2026",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "Card also lists NGC 10/28/2026 and a DFlash2 draft repo (nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-DFlash2, created 2026-10-07; a variant, not a model). The NeMo README (origin/main 7b05f096d, 2026-10-28) has no Transcribe news line yet. 'Results captured on October 12, 2026' in the card is an eval date, not a release date.",
+   "lead": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B (Release Date block); build.nvidia.com hosted id once the host is allowed"
+  },
+  {
+   "subject": "NVIDIA PersonaPlex-7B-v1 (full-duplex speech-to-speech conversational model, Moshi-based)",
+   "priority": 1,
+   "scope": "named only as a lead in the verified open list ('Leads not covered'); no claim, row or ledger entry; 2,913 likes, the second most-liked NVIDIA repo",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-01",
+     "precision": "month",
+     "basis": "maker GitHub code commit and paper record on 2026-01-14; HF repo created 2025-12-31 (gated, card unreadable)",
+     "statusAsFound": "month confirmed-grade; day single-source/disputed (search summaries give 2026-01-15 and 2026-01-20)",
+     "sources": [
+      {
+       "url": "https://github.com/NVIDIA/personaplex/commit/ff29e42",
+       "read": "git",
+       "quote": "ff29e42 2026-01-14 14:48:51 -0800 Rajarshi Roy Adding PersonaPlex inference code.",
+       "kind": "primary: maker GitHub repo NVIDIA/personaplex, first commit (blobless clone)"
+      },
+      {
+       "url": "https://huggingface.co/papers/2602.06053",
+       "read": "connector",
+       "quote": "\"published_at\":\"2026-01-14T07:47:46.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2602.06053 via connector; arXiv 2602.06053)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/personaplex-7b-v1",
+       "read": "connector",
+       "quote": "### nvidia/personaplex-7b-v1 … **Created:** 31 Dec, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://comfyui-wiki.com/en/news/2026-01-20-nvidia-personaplex-7b-v1-release",
+       "read": "search-summary",
+       "quote": "On January 20, 2026, NVIDIA Research officially launched PersonaPlex-7B-v1",
+       "kind": "secondary (search summary); another summary says released on January 15, 2026"
+      }
+     ]
+    }
+   ],
+   "note": "Card is gated (HF_FS_ACCESS_DENIED with this account), so its release-date line was not read; README says weights are under the NVIDIA Open Model license.",
+   "lead": "https://huggingface.co/nvidia/personaplex-7b-v1 (card Release Date once access is granted); https://research.nvidia.com/labs/adlr/personaplex ; https://github.com/NVIDIA/personaplex"
+  },
+  {
+   "subject": "NVIDIA LocateAnything-3B (Eagle-family grounding VLM)",
+   "priority": 1,
+   "scope": "absent from claims, rows and ledger; 3,136 likes (most-liked NVIDIA repo), ~392K downloads",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-05-26",
+     "precision": "day",
+     "basis": "maker card and maker GitHub model zoo agree",
+     "statusAsFound": "confirmed-grade (two maker sources)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/LocateAnything-3B",
+       "read": "connector",
+       "quote": "- Hugging Face [05/26/2026] via https://huggingface.co/nvidia/LocateAnything-3B.",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://github.com/NVlabs/EAGLE/blob/783f656/README.md",
+       "read": "git",
+       "quote": "| LocateAnything-3B | 2026.05.26 | [Qwen2.5-3B-Instruct](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct) | [MoonViT-SO-400M]",
+       "kind": "primary: maker GitHub README model zoo (NVlabs/EAGLE HEAD 783f656, 2026-06-24)"
+      },
+      {
+       "url": "https://github.com/NVlabs/EAGLE/blob/783f656/README.md",
+       "read": "git",
+       "quote": "- [2026/05] 🔥 Release [LocateAnything](./Embodied/) — A generalist vision-language grounding model based on Eagle.",
+       "kind": "primary: maker GitHub README news"
+      }
+     ]
+    },
+    {
+     "kind": "paper",
+     "value": "2026-05-26",
+     "precision": "day",
+     "basis": "card: 'Tech Report [05/26/2026]'; arXiv 2605.27365 not stat-checked",
+     "statusAsFound": "single-source (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/LocateAnything-3B",
+       "read": "connector",
+       "quote": "- Tech Report [05/26/2026] via https://research.nvidia.com/labs/lpr/locate-anything/LocateAnything.pdf",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "Research/non-commercial licence; the card says it was integrated into Nemotron 3 Nano Omni.",
+   "lead": "https://huggingface.co/nvidia/LocateAnything-3B ; https://github.com/NVlabs/EAGLE"
+  },
+  {
+   "subject": "NVIDIA NeMo Parakeet ASR family v1 (parakeet-rnnt/ctc-1.1b and -0.6b; with Suno.ai) and Parakeet-TDT-1.1B",
+   "priority": 1,
+   "scope": "named only as a lead in the verified open list; no claim/row/ledger entry",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2024-01-03",
+     "precision": "day",
+     "basis": "maker's NeMo blog post announcing the release (blog source kept in NVIDIA/NeMo), repos created 2023-12-27/28",
+     "statusAsFound": "confirmed-grade (maker blog read via git); repo creation is only a lower bound",
+     "sources": [
+      {
+       "url": "https://github.com/NVIDIA/NeMo/blob/af9c257f0/docs/blogs/posts/2024/2024-01-parakeet.md",
+       "read": "git",
+       "quote": "date: 2024-01-03 … NVIDIA NeMo, a leading open-source toolkit for conversational AI, announces the release of Parakeet, a family of state-of-the-art automatic speech recognition (ASR) models",
+       "kind": "primary: maker blog source (nvidia.github.io/NeMo/blogs), commit af9c257f0 2024-01-03 'Add NeMo Parakeet post (#8114)'"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/parakeet-rnnt-1.1b",
+       "read": "connector",
+       "quote": "### nvidia/parakeet-rnnt-1.1b … **Created:** 27 Dec, 2023",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/parakeet-ctc-1.1b",
+       "read": "connector",
+       "quote": "### nvidia/parakeet-ctc-1.1b … **Created:** 28 Dec, 2023",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2024-01-25",
+     "precision": "day",
+     "basis": "Parakeet-TDT-1.1B blog post date; HF repo created the same day",
+     "statusAsFound": "confirmed-grade (maker blog via git + repo creation)",
+     "sources": [
+      {
+       "url": "https://github.com/NVIDIA/NeMo/blob/5289ca650/docs/blogs/posts/2024/2024-01-parakeet-tdt.md",
+       "read": "git",
+       "quote": "date: 2024-01-25 … # Unveiling NVIDIA NeMo's Parakeet-TDT -- Turbocharged ASR with Unrivaled Accuracy",
+       "kind": "primary: maker blog source, commit 5289ca650 (2024-01-31)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/parakeet-tdt-1.1b",
+       "read": "connector",
+       "quote": "### nvidia/parakeet-tdt-1.1b … **Created:** 25 Jan, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    }
+   ],
+   "note": "Later checkpoints of the same line: parakeet-tdt_ctc-1.1b (created 2024-05-07), parakeet-tdt_ctc-0.6b-ja (2024-05-13), parakeet-tdt_ctc-110m (2024-09-17), parakeet-rnnt-110m-da-dk (2025-05-28), parakeet-ctc-0.6b-Vietnamese (2026-01-15) are undated variants; decide whether the ledger counts language/size variants.",
+   "lead": "https://github.com/NVIDIA/NeMo/tree/gh-pages-src/docs/blogs/posts/2024 ; https://huggingface.co/collections/nvidia/parakeet-659711f49d1469e51546e021"
+  },
+  {
+   "subject": "NVIDIA Parakeet-TDT-0.6B-v2, Parakeet-TDT-0.6B-v3 and Parakeet-unified-en-0.6b (plus Nemotron-Labs-Unified-ASR-0.6b)",
+   "priority": 1,
+   "scope": "absent from claims, rows and ledger; v2/v3 are among the most-used open ASR models (1,585 and 1,234 likes)",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-05-01",
+     "precision": "day",
+     "basis": "parakeet-tdt-0.6b-v2 card",
+     "statusAsFound": "confirmed-grade (maker card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2",
+       "read": "connector",
+       "quote": "### <span style=\"color:#466f00;\">Release Date:</span> … 05/01/2025",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2",
+       "read": "connector",
+       "quote": "### nvidia/parakeet-tdt-0.6b-v2 … **Created:** 15 Apr, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-08-14",
+     "precision": "day",
+     "basis": "parakeet-tdt-0.6b-v3 card; NeMo README month 2025-08 (written retrospectively in acf73d79f, 2026-03-20)",
+     "statusAsFound": "confirmed-grade (maker card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
+       "read": "connector",
+       "quote": "Huggingface [08/14/2025](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3)",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://github.com/NVIDIA/NeMo/blob/7b05f096d/README.md",
+       "read": "git",
+       "quote": "- 2025-08: [Parakeet V3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) and [Canary V2](https://huggingface.co/nvidia/canary-1b-v2) have been released",
+       "kind": "primary: maker README news (NVIDIA/NeMo origin/main 7b05f096d)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
+       "read": "connector",
+       "quote": "### nvidia/parakeet-tdt-0.6b-v3 … **Created:** 4 Aug, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-04-07",
+     "precision": "day",
+     "basis": "parakeet-unified-en-0.6b card; NeMo README news 2026-04 (line added 69288f2a4, 2026-04-14)",
+     "statusAsFound": "confirmed-grade (maker card + README)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/parakeet-unified-en-0.6b",
+       "read": "connector",
+       "quote": "- Hugging Face [04/07/2026] via [https://huggingface.co/nvidia/parakeet-unified-en-0.6b](https://huggingface.co/nvidia/parakeet-unified-en-0.6b)",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://github.com/NVIDIA/NeMo/blob/7b05f096d/README.md",
+       "read": "git",
+       "quote": "- 2026-04: [Parakeet-unified-en-0.6b](https://huggingface.co/nvidia/parakeet-unified-en-0.6b) has been released with high-quality offline and streaming (with a minimum latency of 160ms) inference in one model",
+       "kind": "primary: maker README news"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-10-27",
+     "precision": "day",
+     "basis": "nemotron-labs-unified-asr-0.6b card (multilingual unified ASR, Nemotron Labs)",
+     "statusAsFound": "confirmed-grade (maker card); repo created 2026-08-21",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b",
+       "read": "connector",
+       "quote": "Hugging Face [10/27/26](https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b) <br>",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b",
+       "read": "connector",
+       "quote": "### nvidia/nemotron-labs-unified-asr-0.6b … **Created:** 21 Aug, 2026",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    }
+   ],
+   "note": "Hosted NIM for v2: card links build.nvidia.com/nvidia/parakeet-tdt-0_6b-v2 (no date read). Related undated streaming/agent ASR: parakeet_realtime_eou_120m-v1 (created 2025-10-10), multitalker-parakeet-streaming-0.6b-v1 (created 2025-10-15).",
+   "lead": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2 ; https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 ; https://huggingface.co/nvidia/parakeet-unified-en-0.6b ; https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b"
+  },
+  {
+   "subject": "NVIDIA Canary speech recognition/translation family (Canary-1B, Canary-1B-Flash and -180M-Flash, Canary-Qwen-2.5B, Canary-1B-v2)",
+   "priority": 1,
+   "scope": "named only as a lead in the verified open list; no claim/row/ledger entry",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2024-02-08",
+     "precision": "day",
+     "basis": "maker NeMo blog post announcing Canary-1B (HF repo created 2024-02-07)",
+     "statusAsFound": "confirmed-grade (maker blog via git)",
+     "sources": [
+      {
+       "url": "https://github.com/NVIDIA/NeMo/blob/728bccff2/docs/blogs/posts/2024/2024-02-canary.md",
+       "read": "git",
+       "quote": "date: 2024-02-08 … NVIDIA NeMo team is thrilled to announce [Canary](https://huggingface.co/nvidia/canary-1b), a multilingual model that sets a new standard in speech-to-text recognition and translation.",
+       "kind": "primary: maker blog source, commit 728bccff2 'Canary blog (#8375)'"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/canary-1b",
+       "read": "connector",
+       "quote": "### nvidia/canary-1b … **Created:** 7 Feb, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-03",
+     "precision": "month",
+     "basis": "repos created 2025-03-07 (1B-Flash) and 2025-03-11 (180M-Flash); cards read have no release date; a third-party table says March 2025",
+     "statusAsFound": "single-source for the month (search summary); creation dates are lower bounds",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/canary-1b-flash",
+       "read": "connector",
+       "quote": "### nvidia/canary-1b-flash … **Created:** 7 Mar, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/canary-180m-flash",
+       "read": "connector",
+       "quote": "### nvidia/canary-180m-flash … **Created:** 11 Mar, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://aiwiki.ai/wiki/canary",
+       "read": "search-summary",
+       "quote": "lists Canary-1B-Flash with a March 2025 date and CC-BY-4.0 licensing",
+       "kind": "secondary (search summary); a build.nvidia.com 'Canary-1B-Flash 2.0' page reportedly says 10/15/2025"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-07-17",
+     "precision": "day",
+     "basis": "Canary-Qwen-2.5B card; NeMo README month 2025-06 (written retrospectively 2026-03-20); repo created 2025-06-26",
+     "statusAsFound": "disputed (card 2025-07-17 vs README '2025-06')",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/canary-qwen-2.5b",
+       "read": "connector",
+       "quote": "### Release Date: … Huggingface 07/17/2025 via https://huggingface.co/nvidia/canary-qwen-2.5b",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://github.com/NVIDIA/NeMo/blob/7b05f096d/README.md",
+       "read": "git",
+       "quote": "- 2025-06: [Canary-Qwen-2.5B](https://huggingface.co/nvidia/canary-qwen-2.5b) has been released with record-setting 5.63% WER on English Open ASR Leaderboard.",
+       "kind": "primary: maker README news (line first added 2026-03-20)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/canary-qwen-2.5b",
+       "read": "connector",
+       "quote": "### nvidia/canary-qwen-2.5b … **Created:** 26 Jun, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-08",
+     "precision": "month",
+     "basis": "NeMo README 'Canary V2' with Parakeet V3; repo created 2025-08-04; tech report arXiv 2509.14128",
+     "statusAsFound": "month from maker README (retrospective line); day not found in the first 50 KB of the card",
+     "sources": [
+      {
+       "url": "https://github.com/NVIDIA/NeMo/blob/7b05f096d/README.md",
+       "read": "git",
+       "quote": "- 2025-08: [Parakeet V3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) and [Canary V2](https://huggingface.co/nvidia/canary-1b-v2) have been released",
+       "kind": "primary: maker README news"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/canary-1b-v2",
+       "read": "connector",
+       "quote": "### nvidia/canary-1b-v2 … **Created:** 4 Aug, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    }
+   ],
+   "note": "Canary-1B-v2 and Parakeet-TDT-0.6B-v3 probably share 2025-08-14 (v3 card), not checked for Canary.",
+   "lead": "https://huggingface.co/nvidia/canary-1b ; https://huggingface.co/nvidia/canary-1b-flash ; https://huggingface.co/nvidia/canary-qwen-2.5b ; https://huggingface.co/nvidia/canary-1b-v2 ; search 'canary-1b-flash release'"
+  },
+  {
+   "subject": "NVIDIA MagpieTTS Multilingual 357M (text-to-speech; releases v2512, v2602, v2607) and the hosted Magpie TTS NIMs",
+   "priority": 1,
+   "scope": "absent from claims/rows/ledger; NVIDIA's open TTS model",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-01",
+     "precision": "month",
+     "basis": "card and NeMo README both say v2512 released January 2026; repo created 2025-12-11",
+     "statusAsFound": "month confirmed-grade (maker card + README)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/magpie_tts_multilingual_357m",
+       "read": "connector",
+       "quote": "> - Released on January 2026, [v2512](https://huggingface.co/nvidia/magpie_tts_multilingual_357m/tree/v2512).",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://github.com/NVIDIA/NeMo/blob/7b05f096d/README.md",
+       "read": "git",
+       "quote": "- 2026-01: [MagpieTTS v2512](https://huggingface.co/nvidia/magpie_tts_multilingual_357m/tree/v2512) was released.",
+       "kind": "primary: maker README news"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/magpie_tts_multilingual_357m",
+       "read": "connector",
+       "quote": "### nvidia/magpie_tts_multilingual_357m … **Created:** 11 Dec, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-07-21",
+     "precision": "day",
+     "basis": "card: v2607 (3 new languages); v2602 'Released on March 2026'",
+     "statusAsFound": "confirmed-grade (maker card) for v2607; v2602 month only",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/magpie_tts_multilingual_357m",
+       "read": "connector",
+       "quote": "> July 21, 2026: MagpieTTS v2607 was released with support for 3 new languages (Arabic, Korean, Portuguese).",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "Versions of one checkpoint line (decide whether v2602/v2607 are events of one model). Hosted NIM build.nvidia.com/nvidia/magpie-tts-multilingual (no date read); models.dev lists a separate magpie-tts-zeroshot NIM with release_date 2025-05-22 (third-party, not verified).",
+   "lead": "https://huggingface.co/nvidia/magpie_tts_multilingual_357m ; build.nvidia.com/nvidia/magpie-tts-multilingual ; build.nvidia.com/nvidia/magpie-tts-zeroshot"
+  },
+  {
+   "subject": "NVIDIA Riva-Translate-4B-Instruct (translation LLM) v1, v1.1 and v2",
+   "priority": 1,
+   "scope": "absent from claims/rows/ledger, although its hosted id is in the LangChain registry the verifier parsed",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-06",
+     "precision": "month",
+     "basis": "repo created 2025-06-09; build.nvidia.com card reportedly says Hugging Face June 5, 2025 and NGC July 3, 2025 (conflicts with the creation date)",
+     "statusAsFound": "disputed / single-source (search summary); creation date is a lower bound",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Riva-Translate-4B-Instruct",
+       "read": "connector",
+       "quote": "### nvidia/Riva-Translate-4B-Instruct … **Created:** 9 Jun, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Riva-Translate-4B-Instruct",
+       "read": "connector",
+       "quote": "**Model Dates:** Riva-Translate-4B-Instruct was trained between Jan 2025 and April 2025.",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://build.nvidia.com/nvidia/riva-translate-4b-instruct.md",
+       "read": "search-summary",
+       "quote": "NVIDIA's model card lists a Hugging Face release date of June 5, 2025, and the NGC catalog lists July 3, 2025.",
+       "kind": "maker page via search summary only (host blocked)"
+      }
+     ]
+    },
+    {
+     "kind": "api-availability",
+     "value": "2025-08-05",
+     "precision": "day",
+     "basis": "observed-by upper bound: id added in a LangChain backfill commit",
+     "statusAsFound": "single-source (connector registry, git)",
+     "sources": [
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/d4f32c2",
+       "read": "git",
+       "quote": "d4f32c2 2025-08-05 11:37:16 -0700 Backfill gaps … 'nvidia/riva-translate-4b-instruct': Model(",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-12-11",
+     "precision": "day",
+     "basis": "v1.1: repo created 2025-11-05; Build docs date via search summary",
+     "statusAsFound": "single-source (search summary)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Riva-Translate-4B-Instruct-v1.1",
+       "read": "connector",
+       "quote": "### nvidia/Riva-Translate-4B-Instruct-v1.1 … **Created:** 5 Nov, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://docs.api.nvidia.com/nim/reference/nvidia-riva-translate-4b-instruct-v1_1",
+       "read": "search-summary",
+       "quote": "The Build.nvidia.com documentation gives a release date of December 11, 2025.",
+       "kind": "maker docs via search summary only"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-07-17",
+     "precision": "day",
+     "basis": "v2 (36 languages): repo created 2026-04-15; HF July 17 / Build July 27, 2026 via search summary; card read without a date",
+     "statusAsFound": "single-source (search summary)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Riva-Translate-4B-Instruct-v2",
+       "read": "connector",
+       "quote": "### nvidia/Riva-Translate-4B-Instruct-v2 … **Created:** 15 Apr, 2026",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://build.nvidia.com/nvidia/riva-translate-4b-instruct-v2/modelcard",
+       "read": "search-summary",
+       "quote": "The Hugging Face date is listed as July 17, 2026, and the Build.nvidia.com date as July 27, 2026.",
+       "kind": "maker page via search summary only"
+      }
+     ]
+    }
+   ],
+   "note": "LangChain registry flags nvidia/riva-translate-4b-instruct deprecated in 6046644 (2026-04-28) (connector view only). Pruned and distilled from nvidia/Mistral-NeMo-12B-Base per the card.",
+   "lead": "build.nvidia.com/nvidia/riva-translate-4b-instruct(.md), -v1_1, -v2 model cards (allow build.nvidia.com); https://huggingface.co/nvidia/Riva-Translate-4B-Instruct-v2"
+  },
+  {
+   "subject": "NVIDIA NV-Embed-v1 and NV-Embed-v2 (generalist text embedding models; #1 on MTEB) and NV-Retriever-v1",
+   "priority": 1,
+   "scope": "absent from claims/rows/ledger (the claims cover only Nemotron 3 / 3.5 Embed)",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2024-05",
+     "precision": "month",
+     "basis": "NV-Embed-v1 repo created 2024-05-23, paper first version 2024-05-27; card benchmark note 'as of May 24, 2024' (search summary)",
+     "statusAsFound": "month confirmed-grade (repo + paper); day not found",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/NV-Embed-v1",
+       "read": "connector",
+       "quote": "### nvidia/NV-Embed-v1 … **Created:** 23 May, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/papers/2405.17428",
+       "read": "connector",
+       "quote": "\"published_at\":\"2024-05-27T17:59:45.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2405.17428 via connector; arXiv 2405.17428)"
+      }
+     ]
+    },
+    {
+     "kind": "api-availability",
+     "value": "2024-06-07",
+     "precision": "day",
+     "basis": "observed-by upper bound (nvidia/nv-embed-v1 added to LangChain table)",
+     "statusAsFound": "single-source (git)",
+     "sources": [
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/c67baa3",
+       "read": "git",
+       "quote": "c67baa3 2024-06-07 14:11:04 add nvidia/nv-embed-v1 to set of NVIDIAEmbeddings models",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2024-08",
+     "precision": "month",
+     "basis": "NV-Embed-v2 repo created 2024-08-29; 'No. 1 on MTEB as of Aug 30, 2024' (card text via search summary)",
+     "statusAsFound": "lower bound 2024-08-29 (connector); day single-source",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/NV-Embed-v2",
+       "read": "connector",
+       "quote": "### nvidia/NV-Embed-v2 … **Created:** 29 Aug, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/NV-Embed-v2",
+       "read": "search-summary",
+       "quote": "ranks No. 1 on the Massive Text Embedding Benchmark (MTEB) (as of Aug 30, 2024)",
+       "kind": "maker card text via search summary (connector read of first 12 KB is model-index YAML only)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2024-07",
+     "precision": "month",
+     "basis": "NV-Retriever-v1 repo created 2024-07-08 (gated); 'No. 1 MTEB BEIR as of July 12, 2024' cited in later NVIDIA cards",
+     "statusAsFound": "lower bound only (connector)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/NV-Retriever-v1",
+       "read": "connector",
+       "quote": "### nvidia/NV-Retriever-v1 … **Created:** 8 Jul, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/llama-embed-nemotron-8b",
+       "read": "connector",
+       "quote": "| [nvidia/NV-Retriever-v1](https://huggingface.co/nvidia/NV-Retriever-v1)                    | Research-Only          | #1 MTEB BEIR as of July 12, 2024",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "Non-commercial research embeddings; MM-Embed (multimodal retriever, repo created 2024-10-30, arXiv 2411.02571) and dragon-multiturn-query-encoder (ChatQA retriever, 2024) are related undated releases.",
+   "lead": "https://huggingface.co/nvidia/NV-Embed-v2 (card text past the model-index YAML); arXiv 2405.17428 v1-v3"
+  },
+  {
+   "subject": "NeMo Retriever hosted embedding/rerank NIM ids on the NVIDIA API catalog (nvolveqa_40k / embed-qa-4, rerank-qa-mistral-4b, nv-embedqa-e5-v5, nv-embedqa-mistral-7b-v2, nv-rerankqa-mistral-4b-v3, llama-3.2-nv-embedqa/rerankqa-1b v1 and v2, nemoretriever VLM/300M embed, nv-embedcode-7b-v1, llama-nemotron-embed/rerank-1b-v2, llama-nemotron-rerank-vl-1b-v2)",
+   "priority": 1,
+   "scope": "the verified open list says 'NemoRetriever/llama-nemotron embedding and rerank v1/v2 dates' are not covered; the same LangChain table the verifier parsed holds dated first-seen commits for all of them",
+   "events": [
+    {
+     "kind": "api-availability",
+     "value": "2023-12-15",
+     "precision": "day",
+     "basis": "observed-by: PyPI langchain-nvidia-ai-endpoints 0.0.1 (uploaded 2023-12-15T20:26Z) lists 'playground_nvolveqa_40k' (NVIDIA Retrieval QA embedding)",
+     "statusAsFound": "single-source upper bound (fetched)",
+     "sources": [
+      {
+       "url": "https://pypi.org/pypi/langchain-nvidia-ai-endpoints/0.0.1/json",
+       "read": "fetched",
+       "quote": "# 'playground_nvolveqa_40k',",
+       "kind": "secondary: connector package README in the PyPI JSON (description), upload_time 2023-12-15T20:26:03Z"
+      }
+     ]
+    },
+    {
+     "kind": "api-availability",
+     "value": "2024-05-20 .. 2026-04-17",
+     "precision": "day (per id)",
+     "basis": "first commit naming each id in the table: nv-rerank-qa-mistral-4b:1 81ebefd 2024-05-20 (the commit that created the model table, so the id may be older); nvidia/embed-qa-4 1440857 2024-05-23; nv-embedqa-e5-v5 + nv-embedqa-mistral-7b-v2 + nv-rerankqa-mistral-4b-v3 d58e334 2024-07-19; llama-3.2-nv-embedqa/rerankqa-1b-v1 51a8dc5 2024-10-25; -v2 04b0d20 2024-12-16; llama-3.2-nemoretriever-1b-vlm-embed-v1 and nv-embedcode-7b-v1 d4f32c2 2025-08-05 (backfill); llama-3.2-nemoretriever-300m-embed-v2 44191f7 2025-12-12; llama-nemotron-rerank-1b-v2 8026f13 and llama-nemotron-embed-1b-v2 8e5d072 2026-03-10; llama-nemotron-rerank-vl-1b-v2 e5df5e6 2026-04-17",
+     "statusAsFound": "single-source observed-by upper bounds (git)",
+     "sources": [
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/d58e334",
+       "read": "git",
+       "quote": "d58e334 2024-07-19 06:30:42 add support for nvidia/nv-rerankqa-mistral-4b-v3 (ranking) and nvidia/nv-embedqa-mistral-7b-v2",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      },
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/51a8dc5",
+       "read": "git",
+       "quote": "51a8dc5 2024-10-25 08:16:01 add nvidia/llama-3.2-nv-embedqa-1b-v1 and nvidia/llama-3.2-nv-rerankqa-1b-v1 as new embedd…",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      },
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/04b0d20",
+       "read": "git",
+       "quote": "04b0d20 2024-12-16 16:26:26 add support for nvidia/llama-3.2-nv-embedqa-1b-v2 and nvidia/llama-3.2-nv-rerankqa-1b-v2",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      }
+     ]
+    },
+    {
+     "kind": "deprecation",
+     "value": "2025-09-19 / 2026-01-06 / 2026-04-28",
+     "precision": "day",
+     "basis": "removals: embed-qa-4 removed 95cbd0c 2025-09-19; nv-rerankqa-mistral-4b-v3 removed 6e95212 2026-01-06; deprecated=True flags (6046644, 2026-04-28) on nv-embedqa-mistral-7b-v2, llama-3.2-nv-embedqa-1b-v2, llama-3.2-nv-rerankqa-1b-v2, llama-3.2-nemoretriever-1b-vlm-embed-v1",
+     "statusAsFound": "single-source (connector view, git); not NVIDIA notices",
+     "sources": [
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/6046644",
+       "read": "git",
+       "quote": "deprecated=True (parsed from _statics.py at 6046644, 2026-04-28)",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      }
+     ]
+    }
+   ],
+   "note": "These are hosted ids, not chat models; NVIDIA's own build.nvidia.com pages (blocked) carry 'This API will be deprecated on MM/DD/YYYY' notices (avail-sources claim 3; one search summary gives 05/18/2026 for llama-3_2-nv-embedqa-1b-v2). nvidia/nvclip (NV-CLIP) appears in the same 2025-08-05 backfill.",
+   "lead": "git log -p libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py in langchain-ai/langchain-nvidia; build.nvidia.com/nvidia/<slug> deprecation notices once the host is allowed"
+  },
+  {
+   "subject": "NVIDIA open-weight Llama Nemotron / NeMo Retriever embedding and rerank models on Hugging Face (llama-nemoretriever-colembed-3b-v1, omni-embed-nemotron-3b, llama-embed-nemotron-8b, llama-nemotron-embed/rerank-1b-v2, llama-nemotron-embed-vl/rerank-vl-1b-v2, nemotron-colembed-vl-8b-v2 (+4b), llama-nv-embed-reasoning-3b, NV-EmbedCode-7b-v1)",
+   "priority": 2,
+   "scope": "absent from claims/rows/ledger; same class as the claimed Nemotron 3/3.5 Embed and Rerank (#129, #130)",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-06-27",
+     "precision": "day",
+     "basis": "llama-nemoretriever-colembed-3b-v1 card",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/llama-nemoretriever-colembed-3b-v1",
+       "read": "connector",
+       "quote": "Huggingface on 06/27/2025 via [https://huggingface.co/nvidia/llama-nemoretriever-colembed-3b-v1]",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-10-01",
+     "precision": "day",
+     "basis": "omni-embed-nemotron-3b card (repo created 2025-09-30)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/omni-embed-nemotron-3b",
+       "read": "connector",
+       "quote": "Huggingface 10/1/2025 via [https://huggingface.co/nvidia/omni-embed-nemotron-3b]",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-10-21",
+     "precision": "day",
+     "basis": "llama-embed-nemotron-8b card (repo created 2025-10-07; #1 multilingual MTEB 'as of October 21, 2025')",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/llama-embed-nemotron-8b",
+       "read": "connector",
+       "quote": "Hugging Face on 10/21/2025 via https://huggingface.co/nvidia/llama-embed-nemotron-8b <br>",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-10-16",
+     "precision": "day",
+     "basis": "llama-nemotron-embed-1b-v2 and llama-nemotron-rerank-1b-v2 repos created 2025-10-16; cards have no release date ('We are excited to announce the open sourcing of this commercial embedding model')",
+     "statusAsFound": "lower bound only (connector)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/llama-nemotron-embed-1b-v2",
+       "read": "connector",
+       "quote": "### nvidia/llama-nemotron-embed-1b-v2 … **Created:** 16 Oct, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/llama-nemotron-rerank-1b-v2",
+       "read": "connector",
+       "quote": "### nvidia/llama-nemotron-rerank-1b-v2 … **Created:** 16 Oct, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-12-18",
+     "precision": "day",
+     "basis": "llama-nemotron-embed-vl-1b-v2 and llama-nemotron-rerank-vl-1b-v2 cards",
+     "statusAsFound": "confirmed-grade (cards)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/llama-nemotron-embed-vl-1b-v2",
+       "read": "connector",
+       "quote": "### Release Date:  <br> … 12/18/2025 via https://huggingface.co/nvidia/llama-nemotron-embed-vl-1b-v2",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/llama-nemotron-rerank-vl-1b-v2",
+       "read": "connector",
+       "quote": "### Release Date … 12/18/2025 via https://huggingface.co/nvidia/llama-nemotron-rerank-vl-1b-v2",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-01-26",
+     "precision": "day",
+     "basis": "nemotron-colembed-vl-8b-v2 card (4b-v2 sibling, colembed-3b-v1 points to llama-nemotron-colembed-vl-3b-v2)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/nemotron-colembed-vl-8b-v2",
+       "read": "connector",
+       "quote": "### Release Date … 01/26/2026 via [https://huggingface.co/nvidia/nemotron-colembed-vl-8b-v2]",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-03-10",
+     "precision": "day",
+     "basis": "llama-nv-embed-reasoning-3b card (repo created 2026-02-18)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/llama-nv-embed-reasoning-3b",
+       "read": "connector",
+       "quote": "### Release Date … 03/10/2026 via https://huggingface.co/nvidia/llama-nv-embed-reasoning-3b",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "NV-EmbedCode-7b-v1 repo created 2025-07-10, card has no date (hosted id nvidia/nv-embedcode-7b-v1 in the 2025-08-05 LangChain backfill). Retrieval models, not generative; the ledger decides whether they count.",
+   "lead": "https://huggingface.co/collections/nvidia (Llama Nemotron retriever collections); per-repo cards listed above"
+  },
+  {
+   "subject": "NVIDIA Nemotron Parse v1.1 / v1.1-TC / v1.2 and nemotron-ocr v1 / v2 (document parsing and OCR)",
+   "priority": 1,
+   "scope": "the verified open list says 'Nemotron Parse v1.1/v1.2 and nemotron-ocr v1/v2 dates' are not covered (claims hold only Parse 2.0 and 3.5 Parse); the cards carry release dates",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-11-17",
+     "precision": "day",
+     "basis": "Parse v1.1 card (repo created 2025-11-15; paper arXiv 2511.20478)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Parse-v1.1",
+       "read": "connector",
+       "quote": "## Release Date: … November 17, 2025",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-02-17",
+     "precision": "day",
+     "basis": "Parse v1.2 card (repo created 2026-02-18, one day later: card date may be the internal/NGC day)",
+     "statusAsFound": "confirmed-grade for the card date; check vs repo creation 2026-02-18",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Parse-v1.2",
+       "read": "connector",
+       "quote": "Hugging Face [02/17/2026] via [[URL](https://huggingface.co/nvidia/NVIDIA-Nemotron-Parse-v1.2)] <br>",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Parse-v1.2",
+       "read": "connector",
+       "quote": "### nvidia/NVIDIA-Nemotron-Parse-v1.2 … **Created:** 18 Feb, 2026",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-10-23",
+     "precision": "day",
+     "basis": "nemotron-ocr-v1 card (repo created 2025-10-21)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/nemotron-ocr-v1",
+       "read": "connector",
+       "quote": "### Release Date … 10/23/2025 via https://huggingface.co/nvidia/nemotron-ocr-v1",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "api-availability",
+     "value": "2026-04-15",
+     "precision": "day",
+     "basis": "nemotron-ocr-v2 card: Build.Nvidia.com and NGC 04/15/2026 (repo created 2026-04-01)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/nemotron-ocr-v2",
+       "read": "connector",
+       "quote": "Build.Nvidia.com 04/15/2026 via [https://build.nvidia.com/nvidia/nemotron-ocr-v2](https://build.nvidia.com/nvidia/nemotron-ocr-v2) <br>",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "Hosted nvidia/nemoretriever-parse (Parse v1 / 'Eclair') appears in the 2025-08-05 LangChain backfill; its first release date was not found. The Parse v1.1 card mentions an optimized NIM at build.nvidia.com/nvidia/nemotron-parse.",
+   "lead": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Parse-v1.1 ; https://huggingface.co/nvidia/NVIDIA-Nemotron-Parse-v1.2 ; https://huggingface.co/nvidia/nemotron-ocr-v1 ; https://huggingface.co/nvidia/nemotron-ocr-v2"
+  },
+  {
+   "subject": "NVIDIA NeVA-22B (NVIDIA's LLaVA-style VLM on a NVIDIA GPT LLM; AI Foundation Models playground, later nvidia/neva-22b)",
+   "priority": 2,
+   "scope": "only mentioned inside verified claim #140's note and as a lead in the open list; no claim of its own",
+   "events": [
+    {
+     "kind": "api-availability",
+     "value": "2023-12-15",
+     "precision": "day",
+     "basis": "observed-by upper bound: PyPI langchain-nvidia-ai-endpoints 0.0.1 lists playground_neva_22b",
+     "statusAsFound": "single-source upper bound (fetched)",
+     "sources": [
+      {
+       "url": "https://pypi.org/pypi/langchain-nvidia-ai-endpoints/0.0.1/json",
+       "read": "fetched",
+       "quote": "# 'playground_neva_22b',",
+       "kind": "secondary: connector package README in PyPI JSON, uploaded 2023-12-15T20:26:03Z"
+      }
+     ]
+    },
+    {
+     "kind": "deprecation",
+     "value": "2025-09-19",
+     "precision": "day",
+     "basis": "nvidia/neva-22b (present when the LangChain model table was created, 81ebefd 2024-05-20) removed in 95cbd0c 'Remove deprecated models from the API catalog'",
+     "statusAsFound": "single-source (git); observed-by",
+     "sources": [
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/95cbd0c",
+       "read": "git",
+       "quote": "95cbd0c 2025-09-19 Remove deprecated models from the API catalog (#189) (removes 'nvidia/neva-22b')",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      }
+     ]
+    }
+   ],
+   "note": "No launch announcement found (one search, summary only describes the model card). No open weights on Hugging Face (hf search 'neva' under nvidia returns nothing).",
+   "lead": "build.nvidia.com/nvidia/neva-22b/modelcard and docs.api.nvidia.com/nim/reference/nvidia-neva-22b (blocked); search 'NeVA 22B AI Foundation Models November 2023'"
+  },
+  {
+   "subject": "NVIDIA Eagle VLM family: Eagle (X4/X5, 2024), Eagle 2 (1B/2B/9B/34B, 2025) and Eagle 2.5-8B",
+   "priority": 1,
+   "scope": "named only as a lead in the verified open list; no claim/row/ledger entry",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2024-08",
+     "precision": "month",
+     "basis": "maker README news; paper 2024-08-28; model zoo dates the 'Plus' checkpoints 2024.09.16",
+     "statusAsFound": "month confirmed-grade (maker README + paper)",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/EAGLE/blob/783f656/README.md",
+       "read": "git",
+       "quote": "- [2024/08] 🎉 Release [Eagle](./Eagle/README.md).",
+       "kind": "primary: maker README news (NVlabs/EAGLE HEAD 783f656)"
+      },
+      {
+       "url": "https://huggingface.co/papers/2408.15998",
+       "read": "connector",
+       "quote": "\"published_at\":\"2024-08-28T17:59:31.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2408.15998 via connector; arXiv 2408.15998)"
+      },
+      {
+       "url": "https://github.com/NVlabs/EAGLE/blob/783f656/README.md",
+       "read": "git",
+       "quote": "| Eagle-X5-7B | 2024.09.16 | [vicuna-7b-v1.5]",
+       "kind": "primary: maker README model zoo"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-01-11",
+     "precision": "day",
+     "basis": "model zoo date for Eagle2-1B/2B/9B/34B; README news '[2025/01] Release Eagle 2 tech report and models'; HF repos created 2025-01-10; paper 2025-01-20",
+     "statusAsFound": "confirmed-grade (maker README zoo + news)",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/EAGLE/blob/783f656/README.md",
+       "read": "git",
+       "quote": "| Eagle2-9B | 2025.01.11 | [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct)",
+       "kind": "primary: maker README model zoo"
+      },
+      {
+       "url": "https://github.com/NVlabs/EAGLE/blob/783f656/README.md",
+       "read": "git",
+       "quote": "- [2025/01] 🎉 Release Eagle 2 [tech report](http://arxiv.org/abs/2501.14818) and [models](https://huggingface.co/collections/nvidia/eagle).",
+       "kind": "primary: maker README news"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Eagle2-9B",
+       "read": "connector",
+       "quote": "### nvidia/Eagle2-9B … **Created:** 10 Jan, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/papers/2501.14818",
+       "read": "connector",
+       "quote": "\"published_at\":\"2025-01-20T18:40:47.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2501.14818 via connector; arXiv 2501.14818)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-04-16 / 2025-07",
+     "precision": "day vs month",
+     "basis": "model zoo says Eagle2.5-8B 2025.04.16 but README news says the model was released 2025/07 (tech report 2025/04); HF repo created 2025-04-12, gated",
+     "statusAsFound": "disputed (two maker statements in the same README)",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/EAGLE/blob/783f656/README.md",
+       "read": "git",
+       "quote": "| Eagle2.5-8B | 2025.04.16 | [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) | [SigLIP2]",
+       "kind": "primary: maker README model zoo"
+      },
+      {
+       "url": "https://github.com/NVlabs/EAGLE/blob/783f656/README.md",
+       "read": "git",
+       "quote": "- [2025/07] 🎉 Release Eagle 2.5 [model](https://huggingface.co/nvidia/Eagle2.5-8B).",
+       "kind": "primary: maker README news"
+      },
+      {
+       "url": "https://huggingface.co/papers/2504.15271",
+       "read": "connector",
+       "quote": "\"published_at\":\"2025-04-21T17:57:28.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2504.15271 via connector; arXiv 2504.15271)"
+      }
+     ]
+    }
+   ],
+   "note": "Eagle 2 / 2.5 are also the VLM backbones of GR00T N1 / N1.5 and of the llama-nemotron-embed-vl/rerank-vl retrievers.",
+   "lead": "https://github.com/NVlabs/EAGLE (README news + model zoo; git log of README); https://huggingface.co/nvidia/Eagle2.5-8B (gated card)"
+  },
+  {
+   "subject": "NVIDIA VILA / VILA-1.5 / NVILA (VILA 2.0) / LongVILA / VILA-HD (NVlabs + Efficient-Large-Model) and hosted nvidia/vila",
+   "priority": 2,
+   "scope": "named only as a lead in the verified open list; no claim/row/ledger entry",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2024-02",
+     "precision": "month",
+     "basis": "maker README news; paper 2023-12-12",
+     "statusAsFound": "month confirmed-grade (maker README)",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/VILA/blob/0f1426e/README.md",
+       "read": "git",
+       "quote": "- \\[2024/02\\] VILA is released. … We open source everything: including training code, evaluation code, datasets, model ckpts.",
+       "kind": "primary: maker README news (NVlabs/VILA HEAD 0f1426e)"
+      },
+      {
+       "url": "https://huggingface.co/papers/2312.07533",
+       "read": "connector",
+       "quote": "\"published_at\":\"2023-12-12T18:58:18.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2312.07533 via connector; arXiv 2312.07533)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2024-05",
+     "precision": "month",
+     "basis": "README '[2024/05] We release VILA-1.5 … 3B/8B/13B/40B'; Efficient-Large-Model/VILA1.5-40b and -3b-s2 created 2024-04-30",
+     "statusAsFound": "month confirmed-grade",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/VILA/blob/0f1426e/README.md",
+       "read": "git",
+       "quote": "- \\[2024/05\\] We release VILA-1.5, which offers **video understanding capability**. VILA-1.5 comes with four model sizes: 3B/8B/13B/40B.",
+       "kind": "primary: maker README news"
+      },
+      {
+       "url": "https://huggingface.co/Efficient-Large-Model/VILA1.5-40b",
+       "read": "connector",
+       "quote": "### Efficient-Large-Model/VILA1.5-40b … **Created:** 30 Apr, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "api-availability",
+     "value": "2024-09-10",
+     "precision": "day",
+     "basis": "observed-by: nvidia/vila added to the LangChain VLM table; removed 2025-09-19 (95cbd0c)",
+     "statusAsFound": "single-source (git)",
+     "sources": [
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/6ec6b73",
+       "read": "git",
+       "quote": "6ec6b73 2024-09-10 add nvidia/vila to set of vlm model (does not pass all tests, cannot be default)",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2024-12-12",
+     "precision": "day",
+     "basis": "maker commit 'NVILA release' (README news [2024/12]); paper 2024-12-05; LongVILA also [2024/12]",
+     "statusAsFound": "confirmed-grade (maker git)",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/VILA/commit/36f6adc",
+       "read": "git",
+       "quote": "36f6adc 2024-12-12 14:25:07 -0500 NVILA release",
+       "kind": "primary: maker GitHub commit"
+      },
+      {
+       "url": "https://github.com/NVlabs/VILA/blob/0f1426e/README.md",
+       "read": "git",
+       "quote": "- \\[2024/12\\] We release [NVILA](https://arxiv.org/abs/2412.04468) (a.k.a VILA2.0) that explores the full stack efficiency of multi-modal design",
+       "kind": "primary: maker README news"
+      },
+      {
+       "url": "https://huggingface.co/papers/2412.04468",
+       "read": "connector",
+       "quote": "\"published_at\":\"2024-12-05T18:59:55.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2412.04468 via connector; arXiv 2412.04468)"
+      }
+     ]
+    }
+   ],
+   "note": "README also: '[2025/1] As of January 6, 2025 VILA is now part of the new Cosmos Nemotron vision language models' (an announcement, not a separate release found) and '[2025/6] We release PS3 and VILA-HD'. nvidia/NVILA-8B-HD-Video (HF, 2026) is a later checkpoint. VILA is NVIDIA+MIT research (org Efficient-Large-Model).",
+   "lead": "https://github.com/NVlabs/VILA ; https://huggingface.co/Efficient-Large-Model"
+  },
+  {
+   "subject": "NVIDIA OmniVinci (omni-modal LLM: vision, audio, text) and Describe Anything Model DAM-3B / DAM-3B-Video",
+   "priority": 2,
+   "scope": "absent from claims/rows/ledger",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-10-19",
+     "precision": "day",
+     "basis": "maker README news; paper 2025-10-17; repo init 2025-10-16",
+     "statusAsFound": "confirmed-grade (maker README via git)",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/OmniVinci/blob/9307faa/README.md",
+       "read": "git",
+       "quote": "- [x] **[2025 Oct 19] OmniVinci-9B** is released! It supports joint understanding of **vision, audio, and text**.",
+       "kind": "primary: maker README news (NVlabs/OmniVinci)"
+      },
+      {
+       "url": "https://huggingface.co/papers/2510.15870",
+       "read": "connector",
+       "quote": "\"published_at\":\"2025-10-17T17:59:59.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2510.15870 via connector; arXiv 2510.15870)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-04",
+     "precision": "month",
+     "basis": "DAM: maker repo created 2025-04-20 (git), paper 2025-04-22; card has no date",
+     "statusAsFound": "month from repo + paper; day not found",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/describe-anything/commit/b9a76be",
+       "read": "git",
+       "quote": "b9a76be 2025-04-20 21:11:21 -0700 Create README.md",
+       "kind": "primary: maker repo first commit"
+      },
+      {
+       "url": "https://huggingface.co/papers/2504.16072",
+       "read": "connector",
+       "quote": "\"published_at\":\"2025-04-22T17:51:41.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2504.16072 via connector; arXiv 2504.16072)"
+      }
+     ]
+    }
+   ],
+   "note": "Research releases (non-commercial). Decide in the ledger whether NVIDIA research VLMs count as models.",
+   "lead": "https://github.com/NVlabs/OmniVinci ; https://huggingface.co/nvidia/omnivinci ; https://github.com/NVlabs/describe-anything ; https://huggingface.co/nvidia/DAM-3B"
+  },
+  {
+   "subject": "NVIDIA Audio Flamingo 2 / Audio Flamingo 3 (+AF3-Chat, Sound-CoT) / Audio Flamingo Next and Music Flamingo (audio-language models)",
+   "priority": 2,
+   "scope": "named only as a lead ('Audio Flamingo 2/3') in the verified open list; Music Flamingo and AF-Next are not named anywhere",
+   "events": [
+    {
+     "kind": "paper",
+     "value": "2025-03-06",
+     "precision": "day",
+     "basis": "Audio Flamingo 2 paper; weights repos created 2025-02-09 (3B) and 2025-02-14 (0.5B/1.5B); README badge 'Checkpoints v20250625'",
+     "statusAsFound": "paper confirmed (connector); weights day not found",
+     "sources": [
+      {
+       "url": "https://huggingface.co/papers/2503.03983",
+       "read": "connector",
+       "quote": "\"published_at\":\"2025-03-06T00:10:26.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2503.03983 via connector; arXiv 2503.03983)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/audio-flamingo-2",
+       "read": "connector",
+       "quote": "### nvidia/audio-flamingo-2 … **Created:** 9 Feb, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-07-10",
+     "precision": "day",
+     "basis": "AF3 and AF3-Chat repos created 2025-07-10, paper the same day; transformers-format audio-flamingo-3-hf created 2025-10-24",
+     "statusAsFound": "repo creation + paper agree; no card release line (single-day lower bound)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/audio-flamingo-3",
+       "read": "connector",
+       "quote": "### nvidia/audio-flamingo-3 … **Created:** 10 Jul, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/papers/2507.08128",
+       "read": "connector",
+       "quote": "\"published_at\":\"2025-07-10T19:40:21.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2507.08128 via connector; arXiv 2507.08128)"
+      }
+     ]
+    },
+    {
+     "kind": "paper",
+     "value": "2025-11-13",
+     "precision": "day",
+     "basis": "Music Flamingo paper; music-flamingo-hf created 2025-11-10; newer checkpoint music-flamingo-2601-hf created 2026-01-01 (+ think variant 2026-02-15)",
+     "statusAsFound": "paper confirmed (connector)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/papers/2511.10289",
+       "read": "connector",
+       "quote": "\"published_at\":\"2025-11-13T13:21:09.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2511.10289 via connector; arXiv 2511.10289)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/music-flamingo-hf",
+       "read": "connector",
+       "quote": "### nvidia/music-flamingo-hf … **Created:** 10 Nov, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-04-05",
+     "precision": "day",
+     "basis": "audio-flamingo-next-hf (+think, +captioner) repos created 2026-04-05 (lower bound); card read without a date",
+     "statusAsFound": "lower bound only",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/audio-flamingo-next-hf",
+       "read": "connector",
+       "quote": "### nvidia/audio-flamingo-next-hf … **Created:** 5 Apr, 2026",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    }
+   ],
+   "note": "Original Audio Flamingo (paper 2024-02-02; repo created 2024-07-17) is pre-2025 research. Repo creation is not publication; the maker README (NVIDIA/audio-flamingo) has no dated news, its branches audio_flamingo_2/3 hold first-commit dates.",
+   "lead": "https://github.com/NVIDIA/audio-flamingo (branches audio_flamingo_2, audio_flamingo_3, music_flamingo: first commits); https://research.nvidia.com/labs/adlr/AF2/"
+  },
+  {
+   "subject": "NVIDIA Nemotron Labs Audex 2B (audio-language model; sibling of Audex-30B-A3B)",
+   "priority": 3,
+   "scope": "the verifier kept Audex-30B-A3B out of claims for a date conflict; the 2B sibling is not mentioned at all",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-06-08 (card) vs >= 2026-07-06 (repo)",
+     "precision": "day",
+     "basis": "card says June 8, 2026 but both Audex repos were created 2026-07-06 (arXiv 2607.05196)",
+     "statusAsFound": "disputed (card date predates repo creation)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Nemotron-Labs-Audex-2B",
+       "read": "connector",
+       "quote": "## Release Date … June 8, 2026",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Nemotron-Labs-Audex-2B",
+       "read": "connector",
+       "quote": "### nvidia/Nemotron-Labs-Audex-2B … **Created:** 6 Jul, 2026",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    }
+   ],
+   "note": "Resolve together with Audex-30B-A3B (verified open note).",
+   "lead": "https://huggingface.co/nvidia/Nemotron-Labs-Audex-2B ; arXiv 2607.05196 (paper date via hf_fs stat)"
+  },
+  {
+   "subject": "NVIDIA Ising Calibration VLMs (Ising-Calibration-1-35B-A3B, Ising-Calibration-1.5-31B) with hosted ids",
+   "priority": 2,
+   "scope": "absent from claims/rows/ledger although nvidia/ising-calibration-1-35b-a3b is in the LangChain table the verifier parsed",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-04-14",
+     "precision": "day",
+     "basis": "card release table and release block (repo created 2026-03-30; Qwen3.5-35B-A3B base)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Ising-Calibration-1-35B-A3B",
+       "read": "connector",
+       "quote": "| **Release Date** | April 14, 2026 |",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Ising-Calibration-1-35B-A3B",
+       "read": "connector",
+       "quote": "Hugging Face 04/14/2026 via https://huggingface.co/nvidia/NVIDIA-Ising-Calibration-1-35B-A3B <br>",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "api-availability",
+     "value": "2026-04-24",
+     "precision": "day",
+     "basis": "observed-by: id added to LangChain table",
+     "statusAsFound": "single-source (git)",
+     "sources": [
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/dcfa4de",
+       "read": "git",
+       "quote": "dcfa4de 2026-04-24 20:09:04 chore: Add support for new models (#292) … 'nvidia/ising-calibration-1-35b-a3b'",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      }
+     ]
+    },
+    {
+     "kind": "api-availability",
+     "value": "2026-07-23",
+     "precision": "day",
+     "basis": "Ising Calibration 1.5 card: NGC 07/23/2026 (repos created 2026-07-13; Gemma-4 base; build.nvidia.com/nvidia/ising-calibration-1.5-31b badge)",
+     "statusAsFound": "confirmed-grade for the NGC date (card); HF date not in the first 9.8 KB",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Ising-Calibration-1.5-31B-BF16",
+       "read": "connector",
+       "quote": "**NGC:** 07/23/2026 via https://catalog.ngc.nvidia.com/orgs/nim/teams/nvidia/models/nvidia-ising-calibration-1-5-31b",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "Domain VLMs for quantum-processor calibration; the Ising Decoder repos (QEC decoders) are not language models.",
+   "lead": "https://huggingface.co/nvidia/Ising-Calibration-1-35B-A3B ; https://huggingface.co/nvidia/Ising-Calibration-1.5-31B-BF16 (rest of card)"
+  },
+  {
+   "subject": "NVIDIA GPT-2B-001 (2B multilingual GPT, NeMo; 2023)",
+   "priority": 2,
+   "scope": "a 2023 NVIDIA LLM inside the survey window; absent from claims/rows/ledger",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2023-04/05",
+     "precision": "month",
+     "basis": "repo created 2023-04-10, last updated 2023-05-04; card has no date",
+     "statusAsFound": "bounds only (connector)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/GPT-2B-001",
+       "read": "connector",
+       "quote": "### nvidia/GPT-2B-001 … **Created:** 10 Apr, 2023",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/GPT-2B-001",
+       "read": "connector",
+       "quote": "GPT-2B-001 is a transformer-based language model. GPT refers to a class of transformer decoder-only models similar to GPT-2 and 3 while 2B refers to the total trainable parameter count (2 Billion) [1, 2].",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "Base model only ('We did not perform any bias/toxicity removal or model alignment on this checkpoint').",
+   "lead": "https://huggingface.co/nvidia/GPT-2B-001 ; the card pins nemo_toolkit 1.17.0 (NVIDIA/NeMo tag v1.17.0 points to d3017e4d3, 2023-04-04, read via git)"
+  },
+  {
+   "subject": "NVIDIA SteerLM open weights: SteerLM-llama2-13B (2023), Llama2-70B-SteerLM-Chat weights (2023), Llama2-13B-SteerLM-RM (2024), Llama3-70B-SteerLM-Chat and -RM (2024)",
+   "priority": 2,
+   "scope": "verified claim #140 covers only the Llama2-70B-SteerLM-Chat playground id; the open weights and the other SteerLM models have no claim",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2023-09/10",
+     "precision": "month",
+     "basis": "SteerLM-llama2-13B repo created 2023-09-01, last updated 2023-10-11; SteerLM paper 2023-10-09",
+     "statusAsFound": "bounds only",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/SteerLM-llama2-13B",
+       "read": "connector",
+       "quote": "### nvidia/SteerLM-llama2-13B … **Created:** 1 Sep, 2023",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/papers/2310.05344",
+       "read": "connector",
+       "quote": "\"published_at\":\"2023-10-09T02:11:21.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2310.05344 via connector; arXiv 2310.05344)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2023-11",
+     "precision": "month",
+     "basis": "Llama2-70B-SteerLM-Chat repo created 2023-11-22; card benchmark note 'as of 15 Nov 2023'",
+     "statusAsFound": "bounds only",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Llama2-70B-SteerLM-Chat",
+       "read": "connector",
+       "quote": "### nvidia/Llama2-70B-SteerLM-Chat … **Created:** 22 Nov, 2023",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Llama2-70B-SteerLM-Chat",
+       "read": "connector",
+       "quote": "Llama2-70B-SteerLM-Chat reaches **7.54** on MT Bench, the highest among **commercial-use-friendly** models trained on open-source datasets based on [MT Bench Leaderboard](...) as of 15 Nov 2023.",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2024-06",
+     "precision": "month",
+     "basis": "Llama3-70B-SteerLM-RM created 2024-06-02, Llama3-70B-SteerLM-Chat created 2024-06-13 (HelpSteer2 paper 2406.08673); NeMo-Aligner README linked them 2024-07-22 (researcher's note)",
+     "statusAsFound": "bounds only",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Llama3-70B-SteerLM-RM",
+       "read": "connector",
+       "quote": "### nvidia/Llama3-70B-SteerLM-RM … **Created:** 2 Jun, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Llama3-70B-SteerLM-Chat",
+       "read": "connector",
+       "quote": "### nvidia/Llama3-70B-SteerLM-Chat … **Created:** 13 Jun, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    }
+   ],
+   "note": "Llama2-13B-SteerLM-RM repo created 2024-02-19.",
+   "lead": "https://huggingface.co/nvidia/SteerLM-llama2-13B ; https://github.com/NVIDIA/NeMo-Aligner README history"
+  },
+  {
+   "subject": "NVIDIA Mamba2-Hybrid 8B and Mamba2 8B (3.5T tokens; 4K/32K/128K)",
+   "priority": 2,
+   "scope": "absent from claims/rows/ledger",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2024-06-12/13",
+     "precision": "day",
+     "basis": "repos created 2024-06-12 (mamba2-8b-3t-4k) and 2024-06-13 (hybrid 4k/32k/128k); paper 2024-06-12; card: 'We release the 8B-parameter Mamba-2 and Mamba-2-Hybrid model'",
+     "statusAsFound": "repo creation + paper agree (connector); no card date",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/mamba2-hybrid-8b-3t-4k",
+       "read": "connector",
+       "quote": "### nvidia/mamba2-hybrid-8b-3t-4k … **Created:** 13 Jun, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/papers/2406.07887",
+       "read": "connector",
+       "quote": "\"published_at\":\"2024-06-12T05:25:15.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2406.07887 via connector; arXiv 2406.07887)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/mamba2-hybrid-8b-3t-4k",
+       "read": "connector",
+       "quote": "We release the 8B-parameter [Mamba-2](https://arxiv.org/abs/2405.21060) and Mamba-2-Hybrid model (made of Mamba-2, attention, and MLP layers) trained for the paper",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "Research base models (precursor of Nemotron-H).",
+   "lead": "https://huggingface.co/collections/nvidia/ssms-666a362c5c3bb7e4a6bcfb9c ; NeMo README '(2024/06/17)' hybrid SSM blog entry"
+  },
+  {
+   "subject": "NVIDIA OpenMath (OpenMathInstruct-1 models, Feb 2024) and OpenMath2-Llama3.1-8B/70B (Oct 2024)",
+   "priority": 2,
+   "scope": "claims cover only OpenMath-Nemotron (2025-04-23)",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2024-02",
+     "precision": "month",
+     "basis": "OpenMath-Mistral-7B-v0.1 created 2024-02-06, CodeLlama 7B-70B and Llama-2-70B variants 2024-02-09/10; paper 2024-02-15",
+     "statusAsFound": "bounds + paper (connector)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/OpenMath-Mistral-7B-v0.1-hf",
+       "read": "connector",
+       "quote": "### nvidia/OpenMath-Mistral-7B-v0.1-hf … **Created:** 6 Feb, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/papers/2402.10176",
+       "read": "connector",
+       "quote": "\"published_at\":\"2024-02-15T18:26:11.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2402.10176 via connector; arXiv 2402.10176)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2024-09-30/10-02",
+     "precision": "day",
+     "basis": "OpenMath2 repos created 2024-09-30; paper 2024-10-02",
+     "statusAsFound": "bounds + paper (connector)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/OpenMath2-Llama3.1-8B",
+       "read": "connector",
+       "quote": "### nvidia/OpenMath2-Llama3.1-8B … **Created:** 30 Sep, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/papers/2410.01560",
+       "read": "connector",
+       "quote": "\"published_at\":\"2024-10-02T14:00:09.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2410.01560 via connector; arXiv 2410.01560)"
+      }
+     ]
+    }
+   ],
+   "note": "Math-specialised fine-tunes of third-party bases (same class as the claimed OpenMath-Nemotron).",
+   "lead": "https://github.com/NVIDIA/NeMo-Skills README history (OpenMathInstruct-1/2 release lines)"
+  },
+  {
+   "subject": "NVIDIA AceMath (1.5B/7B/72B-Instruct, 7B/72B-RM) and AceInstruct (1.5B/7B/72B)",
+   "priority": 2,
+   "scope": "absent from claims (AceMath-RL-Nemotron-7B is only in the open notes as undated)",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-01-13/15",
+     "precision": "day",
+     "basis": "repos created 2025-01-13 (AceMath 1.5B/7B), 2025-01-14 (72B, RMs), 2025-01-15 (AceInstruct); paper 2024-12-19",
+     "statusAsFound": "bounds + paper (connector); no card date",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/AceMath-7B-Instruct",
+       "read": "connector",
+       "quote": "### nvidia/AceMath-7B-Instruct … **Created:** 13 Jan, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/AceInstruct-7B",
+       "read": "connector",
+       "quote": "### nvidia/AceInstruct-7B … **Created:** 15 Jan, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/papers/2412.15084",
+       "read": "connector",
+       "quote": "\"published_at\":\"2024-12-19T17:29:44.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2412.15084 via connector; arXiv 2412.15084)"
+      }
+     ]
+    }
+   ],
+   "note": "Paper (2024-12-19) precedes the weights; research page research.nvidia.com/labs/adlr/acemath/.",
+   "lead": "https://huggingface.co/nvidia/AceMath-7B-Instruct ; https://research.nvidia.com/labs/adlr/acemath/"
+  },
+  {
+   "subject": "NVIDIA Llama3-ChatQA-2 (8B/70B, 128K RAG) plus paper events for ChatQA and for models the open notes list as undated (UltraLong 1M/2M/4M, Nemotron-Flash)",
+   "priority": 2,
+   "scope": "verified claim #138's note and open[7] list these weights as undated; their paper records give citable dates and the repos give lower bounds",
+   "events": [
+    {
+     "kind": "paper",
+     "value": "2024-07-19",
+     "precision": "day",
+     "basis": "ChatQA 2 paper; repos Llama3-ChatQA-2-70B created 2024-08-26 and -8B 2024-08-28",
+     "statusAsFound": "paper confirmed (connector); weights lower bound 2024-08-26",
+     "sources": [
+      {
+       "url": "https://huggingface.co/papers/2407.14482",
+       "read": "connector",
+       "quote": "\"published_at\":\"2024-07-19T17:35:47.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2407.14482 via connector; arXiv 2407.14482)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Llama3-ChatQA-2-70B",
+       "read": "connector",
+       "quote": "### nvidia/Llama3-ChatQA-2-70B … **Created:** 26 Aug, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "paper",
+     "value": "2024-01-18",
+     "precision": "day",
+     "basis": "ChatQA (1.0) paper; ChatQA-1.5 weights 2024-04-28 (already in #138's note)",
+     "statusAsFound": "paper confirmed (connector)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/papers/2401.10225",
+       "read": "connector",
+       "quote": "\"published_at\":\"2024-01-18T18:59:11.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2401.10225 via connector; arXiv 2401.10225)"
+      }
+     ]
+    },
+    {
+     "kind": "paper",
+     "value": "2025-04-08",
+     "precision": "day",
+     "basis": "UltraLong paper 'From 128K to 4M'; repos 1M/2M/4M created 2025-03-04",
+     "statusAsFound": "paper confirmed (connector)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/papers/2504.06214",
+       "read": "connector",
+       "quote": "\"published_at\":\"2025-04-08T16:58:58.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2504.06214 via connector; arXiv 2504.06214)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-8B-UltraLong-4M-Instruct",
+       "read": "connector",
+       "quote": "### nvidia/Llama-3.1-Nemotron-8B-UltraLong-4M-Instruct … **Created:** 4 Mar, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "paper",
+     "value": "2025-11-24",
+     "precision": "day",
+     "basis": "Nemotron-Flash paper; repos Nemotron-Flash-3B (2025-05-20), -3B-Instruct (2025-10-14), -1B (2025-11-06)",
+     "statusAsFound": "paper confirmed (connector)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/papers/2511.18890",
+       "read": "connector",
+       "quote": "\"published_at\":\"2025-11-24T08:46:36.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2511.18890 via connector; arXiv 2511.18890)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Nemotron-Flash-1B",
+       "read": "connector",
+       "quote": "### nvidia/Nemotron-Flash-1B … **Created:** 6 Nov, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    }
+   ],
+   "note": "Keeps the 'weights undated' decision of the verifier but adds dated paper events.",
+   "lead": "hf_fs stat hf://papers/2407.14482, 2504.06214, 2511.18890; https://chatqa2-project.github.io/"
+  },
+  {
+   "subject": "NVIDIA gpt-oss-puzzle-88B (Puzzle-compressed gpt-oss-120b) and CUDA-Autocomplete (CUDA code-completion model)",
+   "priority": 2,
+   "scope": "absent from claims/rows/ledger (same class as Llama-3.1-Nemotron-51B, a Puzzle derivative that is claimed)",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-03-26",
+     "precision": "day",
+     "basis": "gpt-oss-puzzle-88B card (repo created 2026-03-25; arXiv 2602.11937)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/gpt-oss-puzzle-88B",
+       "read": "connector",
+       "quote": "### Release Date … March 26, 2026 via [Hugging Face](https://huggingface.co/nvidia/gpt-oss-puzzle-88B)",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-06-09",
+     "precision": "day",
+     "basis": "CUDA-Autocomplete card (repo created 2026-05-19; fine-tune of Qwen2.5-Coder-7B)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/CUDA-Autocomplete",
+       "read": "connector",
+       "quote": "Huggingface : 06/09/2026 via [https://huggingface.co/nvidia/CUDA-Autocomplete](https://huggingface.co/nvidia/CUDA-Autocomplete)",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "Derivatives of third-party bases; the ledger decides whether they count as NVIDIA models (the claimed Nemotron-51B and OpenMath set a precedent).",
+   "lead": "https://huggingface.co/nvidia/gpt-oss-puzzle-88B ; https://huggingface.co/nvidia/CUDA-Autocomplete"
+  },
+  {
+   "subject": "NVIDIA USD Code (OpenUSD code-generation LLM NIM: nvidia/usdcode-llama3-70b-instruct, later nvidia/usdcode-llama-3.1-70b-instruct)",
+   "priority": 2,
+   "scope": "a hosted NVIDIA coding model absent from claims/rows/ledger",
+   "events": [
+    {
+     "kind": "announcement",
+     "value": "2024-07-29",
+     "precision": "day",
+     "basis": "SIGGRAPH 2024 announcement (preview); only search summaries read",
+     "statusAsFound": "single-source (search summary)",
+     "sources": [
+      {
+       "url": "https://www.geoweeknews.com/news/nvidia-siggraph-2024-openusd-digital-twins-simulation-generative-ai",
+       "read": "search-summary",
+       "quote": "NVIDIA announced USD Code as a NIM microservice that answers general OpenUSD questions and generates OpenUSD-Python code from text prompts",
+       "kind": "secondary (search summary; article dated July 31, 2024)"
+      }
+     ]
+    },
+    {
+     "kind": "api-availability",
+     "value": "2024-07-30",
+     "precision": "day",
+     "basis": "observed-by: id added to the LangChain table; removed 95cbd0c 2025-09-19; the Llama-3.1 version was added 2024-12-09 (6a90668) and is still present at HEAD",
+     "statusAsFound": "single-source (git)",
+     "sources": [
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/920bbb0",
+       "read": "git",
+       "quote": "920bbb0 2024-07-30 06:34:31 add support for nvidia/usdcode-llama3-70b-instruct",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      },
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/6a90668",
+       "read": "git",
+       "quote": "6a90668 2024-12-09 11:25:42 add chat support for nvidia/usdcode-llama-3.1-70b-instruct and meta/llama-3.3-70b-instruct",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      }
+     ]
+    }
+   ],
+   "note": "models.dev (anomalyco/models.dev 3595a8f, git) marks 'usdcode' deprecated: 'no longer in the build.nvidia.com catalog (… accessed 2026-10-21)' (third-party).",
+   "lead": "docs.api.nvidia.com/nim/reference/nvidia-usdcode-llama3-70b-instruct ; developer.nvidia.com/blog/integrate-generative-ai-into-openusd-workflows-using-new-nvidia-omniverse-developer-tools"
+  },
+  {
+   "subject": "NVIDIA NemoGuard NIMs (Llama-3.1-NemoGuard-8B-ContentSafety, -TopicControl, NemoGuard-JailbreakDetect) and Aegis 1.0 content-safety models",
+   "priority": 2,
+   "scope": "claims cover Safety Guard v3, Content-Safety-Reasoning-4B and Nemotron 3/3.5 Content Safety only; #126's note says the NemoGuard predecessor has no card date",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-01-16",
+     "precision": "day",
+     "basis": "maker's NeMo-Guardrails CHANGELOG adds the three NemoGuard NIM connectors in the 0.11.1 release dated 2025-01-16; HF repos created 2025-01-14 (JailbreakDetect) and 2025-01-15 (ContentSafety, TopicControl)",
+     "statusAsFound": "confirmed-grade for the launch window (maker CHANGELOG via git + repo creation); exact HF publication day not read",
+     "sources": [
+      {
+       "url": "https://github.com/NVIDIA/NeMo-Guardrails/blob/731f6d0f8/CHANGELOG.md",
+       "read": "git",
+       "quote": "## [0.11.1] - 2025-01-16 … - **ContentSafety**: Add ContentSafety NIM connector ([#930]…) … - **TopicControl**: Add TopicControl NIM connector … - **JailbreakDetect**: Add jailbreak detection NIM connector",
+       "kind": "primary: maker CHANGELOG (NVIDIA-NeMo/Guardrails HEAD 731f6d0f8)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/llama-3.1-nemoguard-8b-content-safety",
+       "read": "connector",
+       "quote": "### nvidia/llama-3.1-nemoguard-8b-content-safety … **Created:** 15 Jan, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/NemoGuard-JailbreakDetect",
+       "read": "connector",
+       "quote": "### nvidia/NemoGuard-JailbreakDetect … **Created:** 14 Jan, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    },
+    {
+     "kind": "api-availability",
+     "value": "2025-08-05",
+     "precision": "day",
+     "basis": "observed-by: nvidia/llama-3.1-nemoguard-8b-content-safety and -topic-control in the LangChain backfill",
+     "statusAsFound": "single-source (git)",
+     "sources": [
+      {
+       "url": "https://github.com/langchain-ai/langchain-nvidia/commit/d4f32c2",
+       "read": "git",
+       "quote": "d4f32c2 2025-08-05 Backfill gaps … 'nvidia/llama-3.1-nemoguard-8b-content-safety' … 'nvidia/llama-3.1-nemoguard-8b-topic-control'",
+       "kind": "secondary: LangChain NVIDIA connector model table (libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py), commit date = observed-by upper bound, read from a blobless clone"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2024-04",
+     "precision": "month",
+     "basis": "Aegis-AI-Content-Safety-LlamaGuard-Defensive/Permissive-1.0 repos created 2024-04-17 (paper arXiv 2404.05993); card renames it 'Llama Nemotron Safety Guard Defensive V1'",
+     "statusAsFound": "lower bound only",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Aegis-AI-Content-Safety-LlamaGuard-Defensive-1.0",
+       "read": "connector",
+       "quote": "### nvidia/Aegis-AI-Content-Safety-LlamaGuard-Defensive-1.0 … **Created:** 17 Apr, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Aegis-AI-Content-Safety-LlamaGuard-Defensive-1.0",
+       "read": "connector",
+       "quote": "Llama Nemotron Safety Guard Defensive V1, formerly known as Aegis-AI-Content-Safety-LlamaGuard-LLM-Defensive-1.0, is an LLM content safety model.",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "The ContentSafety card: 'Llama Nemotron Safety Guard V2, formerly known as Llama-3.1-NemoGuard-8B-ContentSafety' (so V1 = Aegis, V2 = NemoGuard, V3 = the claimed #126).",
+   "lead": "https://github.com/NVIDIA-NeMo/Guardrails/blob/main/CHANGELOG.md ; build.nvidia.com/nvidia/llama-3_1-nemoguard-8b-content-safety"
+  },
+  {
+   "subject": "NVIDIA reward models not in the claims: Qwen-3-Nemotron-32B-Reward, Qwen3-Nemotron-32B-GenRM-Principle, Qwen3-Nemotron-32B-RLBFF, Qwen3-Nemotron-235B-A22B-GenRM-2603, Qwen3-Nemotron-8B/14B-BRRM",
+   "priority": 3,
+   "scope": "claims #113/#114 cover Llama-3.3-Nemotron-70B-Reward, Super-49B-GenRM and Qwen3-Nemotron-235B-A22B-GenRM only",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-06-27",
+     "precision": "day",
+     "basis": "Qwen-3-Nemotron-32B-Reward card (same day as #113)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Qwen-3-Nemotron-32B-Reward",
+       "read": "connector",
+       "quote": "## Release Date: … HuggingFace 06/27/2025 via https://huggingface.co/nvidia/Qwen-3-Nemotron-32B-Reward",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-10-27",
+     "precision": "day",
+     "basis": "GenRM-Principle and RLBFF cards",
+     "statusAsFound": "confirmed-grade (cards)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Qwen3-Nemotron-32B-GenRM-Principle",
+       "read": "connector",
+       "quote": "HuggingFace 10/27/2025 via https://huggingface.co/nvidia/Qwen3-Nemotron-32B-GenRM-Principle",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Qwen3-Nemotron-32B-RLBFF",
+       "read": "connector",
+       "quote": "HuggingFace 10/27/2025 via https://huggingface.co/nvidia/Qwen3-Nemotron-32B-RLBFF",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-03-11",
+     "precision": "day",
+     "basis": "GenRM-2603 card (Nemotron 3 Super launch day)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Qwen3-Nemotron-235B-A22B-GenRM-2603",
+       "read": "connector",
+       "quote": "HuggingFace 2026-03-11 via https://huggingface.co/nvidia/Qwen3-Nemotron-235B-A22B-GenRM-2603",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "BRRM 8B/14B cards have no date (last updated 2025-12-18). Reward models; include only if the ledger keeps #113/#114 as models.",
+   "lead": "per-repo cards above"
+  },
+  {
+   "subject": "NVIDIA Sortformer speaker-diarization models (diar_sortformer_4spk-v1, diar_streaming_sortformer_4spk-v2, -v2.1)",
+   "priority": 3,
+   "scope": "predecessors of the claimed Nemotron 3 Diarization (#133); not mentioned",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2024-12 / 2025-06 / 2025-10",
+     "precision": "month (lower bounds)",
+     "basis": "repos created 2024-12-09 (v1), 2025-06-04 (streaming v2), 2025-10-22 (v2.1); cards point to Nemotron-3-Diarization as the new version",
+     "statusAsFound": "lower bounds only",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/diar_sortformer_4spk-v1",
+       "read": "connector",
+       "quote": "### nvidia/diar_sortformer_4spk-v1 … **Created:** 9 Dec, 2024",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2",
+       "read": "connector",
+       "quote": "### nvidia/diar_streaming_sortformer_4spk-v2 … **Created:** 4 Jun, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1",
+       "read": "connector",
+       "quote": "### nvidia/diar_streaming_sortformer_4spk-v2.1 … **Created:** 22 Oct, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    }
+   ],
+   "note": "Speech-pipeline component models; include only if diarization counts (it does for #133).",
+   "lead": "https://huggingface.co/nvidia/diar_sortformer_4spk-v1 ; NeMo release notes"
+  },
+  {
+   "subject": "NVIDIA RE-USE universal speech enhancement (RE-USE, NemotronLabs-RE-USE, -laughter, Real-time_RE-USE)",
+   "priority": 3,
+   "scope": "absent; audio-to-audio speech models",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-03-18",
+     "precision": "day",
+     "basis": "RE-USE card (paper arXiv 2603.02641)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/RE-USE",
+       "read": "connector",
+       "quote": "## Release Date … Hugging Face 2026/03/18",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-10-22",
+     "precision": "day",
+     "basis": "NemotronLabs-RE-USE and -laughter cards (repos created 2026-07-22 and 2026-09-01)",
+     "statusAsFound": "confirmed-grade (cards)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/NVIDIA-NemotronLabs-RE-USE",
+       "read": "connector",
+       "quote": "### Release Date: … [Hugging Face](https://huggingface.co/nvidia/NVIDIA-NemotronLabs-RE-USE) 10/22/2026",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/NVIDIA-NemotronLabs-RE-USE-laughter",
+       "read": "connector",
+       "quote": "[Hugging Face](https://huggingface.co/nvidia/NVIDIA-NemotronLabs-RE-USE-laughter) 10/22/2026",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "Likely out of scope for an LLM timeline (speech enhancement); listed because the Nemotron Labs brand is used.",
+   "lead": "https://huggingface.co/nvidia/RE-USE ; https://huggingface.co/nvidia/NVIDIA-NemotronLabs-RE-USE"
+  },
+  {
+   "subject": "NVIDIA NemotronLabs AI-for-Media Sports Tennis (31B-A3B multimodal fine-tune of Nemotron 3 Nano Omni)",
+   "priority": 2,
+   "scope": "a Nemotron Labs release absent from claims (other Labs releases #120-#125 are claimed)",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-09-10",
+     "precision": "day",
+     "basis": "card (repo created 2026-09-01)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/NVIDIA-NemotronLabs-AI-for-Media-Sports-Tennis",
+       "read": "connector",
+       "quote": "### Release Date: <br> … Hugging Face 09/10/2026 via [Hugging Face](https://huggingface.co/nvidia/NVIDIA-NemotronLabs-AI-for-Media-Sports-Tennis) <br>",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "Domain fine-tune ('derived from Nemotron 3 Nano Omni'); ledger decides whether domain fine-tunes count.",
+   "lead": "https://huggingface.co/nvidia/NVIDIA-NemotronLabs-AI-for-Media-Sports-Tennis"
+  },
+  {
+   "subject": "NVIDIA Nemotron Labs Diffusion (3B/8B/14B + Base, Diffusion-VLM-8B) and Nemotron Labs TwoTower 30B-A3B",
+   "priority": 3,
+   "scope": "open[7] lists their cards as read without a release date; a dating lead exists",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2026-06-03 (lead)",
+     "precision": "day",
+     "basis": "all seven Diffusion repos show last update 2026-06-03 (created 2026-02-04 .. 2026-05-08, private before); TwoTower created 2026-04-11, updated 2026-07-01",
+     "statusAsFound": "not-found as a stated date; update dates are a lead only",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Nemotron-Labs-Diffusion-14B",
+       "read": "connector",
+       "quote": "### nvidia/Nemotron-Labs-Diffusion-14B … **Created:** 22 Apr, 2026",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Nemotron-Labs-TwoTower-30B-A3B-Base-BF16",
+       "read": "connector",
+       "quote": "### nvidia/Nemotron-Labs-TwoTower-30B-A3B-Base-BF16 … **Created:** 11 Apr, 2026",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    }
+   ],
+   "note": "Look for a paper or NVIDIA-NeMo GitHub announcement around 2026-06-03.",
+   "lead": "search 'Nemotron Labs Diffusion language model NVIDIA June 2026'; hf_fs search hf://papers 'Nemotron Labs Diffusion'"
+  },
+  {
+   "subject": "NVIDIA Isaac GR00T N1 / N1.5 / N1.6 / N1.7 (open humanoid robot VLA foundation models)",
+   "priority": 2,
+   "scope": "absent from claims/rows/ledger; the verified set already includes Cosmos world models, so NVIDIA's physical-AI models are in its scope",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-03-18",
+     "precision": "day",
+     "basis": "maker release commit at GTC 2025 (repo readme-only commit 2025-03-17); GR00T-N1-2B repo created 2025-03-05 (private); paper 2025-03-18",
+     "statusAsFound": "confirmed-grade (maker git + paper)",
+     "sources": [
+      {
+       "url": "https://github.com/NVIDIA/Isaac-GR00T/commit/a5c6719",
+       "read": "git",
+       "quote": "a5c6719 2025-03-18 14:56:58 -0700 release gr00t n1 opensource code",
+       "kind": "primary: maker GitHub NVIDIA/Isaac-GR00T (tag n1-release)"
+      },
+      {
+       "url": "https://huggingface.co/papers/2503.14734",
+       "read": "connector",
+       "quote": "\"published_at\":\"2025-03-18T21:06:21.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2503.14734 via connector; arXiv 2503.14734)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-06-11",
+     "precision": "day",
+     "basis": "N1.5 release commit (GR00T-N1.5-3B repo created 2025-05-28)",
+     "statusAsFound": "confirmed-grade (maker git)",
+     "sources": [
+      {
+       "url": "https://github.com/NVIDIA/Isaac-GR00T/commit/5e3ef5e",
+       "read": "git",
+       "quote": "5e3ef5e 2025-06-11 06:02:28 -0700 N1.5 Opensource Release (#203)",
+       "kind": "primary: maker GitHub commit (tag n1.5-release)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-12-15",
+     "precision": "day",
+     "basis": "N1.6 release commit (GR00T-N1.6-3B created 2025-12-01)",
+     "statusAsFound": "confirmed-grade (maker git)",
+     "sources": [
+      {
+       "url": "https://github.com/NVIDIA/Isaac-GR00T/commit/4e62473",
+       "read": "git",
+       "quote": "4e62473 2025-12-15 17:18:11 -0800 GR00T N1.6 Release (#456)",
+       "kind": "primary: maker GitHub commit (tag n1.6-release)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-04-17",
+     "precision": "day",
+     "basis": "N1.7 release commit (GR00T-N1.7-3B created 2026-02-25); general availability commit 2026-07-06",
+     "statusAsFound": "confirmed-grade (maker git)",
+     "sources": [
+      {
+       "url": "https://github.com/NVIDIA/Isaac-GR00T/commit/23ace64",
+       "read": "git",
+       "quote": "23ace64 2026-04-17 21:17:34 -0700 GR00T N1.7 Release",
+       "kind": "primary: maker GitHub commit (tag n1.7-release)"
+      },
+      {
+       "url": "https://github.com/NVIDIA/Isaac-GR00T/commit/1a1837f",
+       "read": "git",
+       "quote": "1a1837f 2026-07-06 22:03:59 -0700 GR00T N1.7 General Release",
+       "kind": "primary: maker GitHub commit (GA)"
+      }
+     ]
+    }
+   ],
+   "note": "GR00T-H / GR00T-H-N1.7 (healthcare, 2026-05/08) are further variants. Robotics VLA: a scope decision for the release timeline.",
+   "lead": "https://github.com/NVIDIA/Isaac-GR00T (tags n1-release … n1.7-release); https://huggingface.co/nvidia/GR00T-N1.7-3B"
+  },
+  {
+   "subject": "NVIDIA Alpamayo autonomous-driving reasoning VLA models (Alpamayo-R1-10B renamed Alpamayo 1; Alpamayo 1.5-10B; Alpamayo 2 Super)",
+   "priority": 2,
+   "scope": "absent from claims/rows/ledger",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-12-03",
+     "precision": "day",
+     "basis": "Alpamayo-R1-10B card (repo created 2025-11-22; paper 2025-10-30)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Alpamayo-R1-10B",
+       "read": "connector",
+       "quote": "### Release Date: … Hugging Face 12/03/2025 via this repository.",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/papers/2511.00088",
+       "read": "connector",
+       "quote": "\"published_at\":\"2025-10-30T01:25:34.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2511.00088 via connector; arXiv 2511.00088)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-03-19",
+     "precision": "day",
+     "basis": "Alpamayo-1.5-10B card; maker README '[March 2026] Alpamayo 1.5 has been released'",
+     "statusAsFound": "confirmed-grade (card + maker README)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Alpamayo-1.5-10B",
+       "read": "connector",
+       "quote": "Hugging Face 03/19/2026 via https://huggingface.co/nvidia/Alpamayo-1.5-10B",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://github.com/NVlabs/alpamayo/blob/11a0e01/README.md",
+       "read": "git",
+       "quote": "- [March 2026] [🏔️ Alpamayo 1.5](https://github.com/NVlabs/alpamayo1.5) has been released!",
+       "kind": "primary: maker README news"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-08-04",
+     "precision": "day",
+     "basis": "Alpamayo2-Super card (repo created 2026-05-27; base Cosmos3-Super)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Alpamayo2-Super",
+       "read": "connector",
+       "quote": "**Hugging Face:** 08/04/2026 via https://huggingface.co/nvidia/Alpamayo2-Super",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "README: '[January 2026] Following the release of NVIDIA Alpamayo at CES 2026, Alpamayo-R1 has been renamed to Alpamayo 1.' Scope decision (driving VLA).",
+   "lead": "https://github.com/NVlabs/alpamayo ; https://huggingface.co/nvidia/Alpamayo-R1-10B"
+  },
+  {
+   "subject": "NVIDIA Cosmos releases not in the claims: Cosmos Tokenizer (0.1, Nov 2024; 1.0, Jan 2025), Cosmos-Embed1 (2025), Cosmos3-H-Dreams and Cosmos3-H-Embodied-Nano (healthcare, Oct 2026), Cosmos-H-Surgical",
+   "priority": 3,
+   "scope": "claims #87-#93 and #134-#136 cover the main Cosmos world-model line only",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2024-11-06",
+     "precision": "day",
+     "basis": "maker repo NVIDIA/Cosmos-Tokenizer first commits (incl. 'HuggingFace link') and NeMo README entry '(2024-11-06)' saying the tokenizer is available now; HF Cosmos-0.1-Tokenizer repos last updated 2024-11-11",
+     "statusAsFound": "confirmed-grade (maker git)",
+     "sources": [
+      {
+       "url": "https://github.com/NVIDIA/Cosmos-Tokenizer/commit/170a676",
+       "read": "git",
+       "quote": "4336cd6 2024-11-06 06:08:56 -0800 first commit; 170a676 2024-11-06 10:04:03 -0600 HuggingFace link",
+       "kind": "primary: maker GitHub repo history"
+      },
+      {
+       "url": "https://github.com/NVIDIA/NeMo/blob/0042f34ca/README.md",
+       "read": "git",
+       "quote": "The tokenizer is available now on the <a href=https://github.com/NVIDIA/cosmos-tokenizer>NVIDIA/cosmos-tokenizer</a> GitHub repo and on <a href=https://huggingface.co/nvidia/Cosmos-Tokenizer-CV8x8x8>Hugging Face</a>.",
+       "kind": "primary: maker README news entry dated (2024-11-06)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-10-20",
+     "precision": "day",
+     "basis": "Cosmos3-H-Dreams and Cosmos3-H-Embodied-Nano cards (GitHub and Hugging Face 10/20/2026)",
+     "statusAsFound": "confirmed-grade (cards)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Cosmos3-H-Dreams",
+       "read": "connector",
+       "quote": "- **GitHub:** 10/20/2026 via https://github.com/isaac-for-healthcare/Cosmos3-H-Dreams … - **Huggingface:** 10/20/2026 via https://huggingface.co/nvidia/Cosmos3-H-Dreams",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Cosmos3-H-Embodied-Nano",
+       "read": "connector",
+       "quote": "- **Huggingface:** 10/20/2026 via https://huggingface.co/nvidia/Cosmos3-H-Embodied-Nano",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-05/06",
+     "precision": "month (lower bound)",
+     "basis": "Cosmos-Embed1 224p/336p/448p repos created 2025-05-26 (card's 'January 6, 2025' line is the licence version date, not a release)",
+     "statusAsFound": "lower bound only",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Cosmos-Embed1-448p",
+       "read": "connector",
+       "quote": "### nvidia/Cosmos-Embed1-448p … **Created:** 26 May, 2025",
+       "kind": "primary: Hugging Face repo creation date (hub_repo_search via connector); lower bound for publication, not a release date"
+      }
+     ]
+    }
+   ],
+   "note": "Cosmos-H-Surgical card has no date in its first 8.5 KB. Cosmos3-Super-Text2Image/-Image2Video(-4Step), Cosmos3-Nano/Edge-Policy-DROID, Cosmos3-Nano-Sim-* (Oct 2026) are post-trained variants of the claimed Cosmos 3.",
+   "lead": "https://github.com/NVIDIA/Cosmos-Tokenizer ; https://huggingface.co/nvidia/Cosmos3-H-Dreams ; https://huggingface.co/nvidia/Cosmos-H-Surgical"
+  },
+  {
+   "subject": "NVIDIA/MIT Sana image and video generation family (Sana 1.6B, Sana 1.5, Sana-Sprint, SANA-Video, SANA-WM, SANA-Streaming, SANA-Video 2.0)",
+   "priority": 3,
+   "scope": "named only as a lead ('Sana') in the verified open list",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2024-11",
+     "precision": "month",
+     "basis": "maker README news; paper 2024-10-14",
+     "statusAsFound": "month confirmed-grade (maker README)",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/Sana/blob/25adaaf/README.md",
+       "read": "git",
+       "quote": "- ✅ [2024/11] 1.6B [Sana models](https://huggingface.co/collections/Efficient-Large-Model/sana) are released.",
+       "kind": "primary: maker README news (NVlabs/Sana HEAD 25adaaf)"
+      },
+      {
+       "url": "https://huggingface.co/papers/2410.10629",
+       "read": "connector",
+       "quote": "\"published_at\":\"2024-10-14T15:36:42.000Z\"",
+       "kind": "paper record (hf_fs stat hf://papers/2410.10629 via connector; arXiv 2410.10629)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-03-16",
+     "precision": "day",
+     "basis": "README '[2025/3/16] SANA-1.5 code & weights are released!'; commit 2082c75 2025-03-16",
+     "statusAsFound": "confirmed-grade (maker README + commit)",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/Sana/blob/25adaaf/README.md",
+       "read": "git",
+       "quote": "- ✅ [2025/3/16] 🔥**SANA-1.5 code & weights are released!**",
+       "kind": "primary: maker README news"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-03-22",
+     "precision": "day",
+     "basis": "README '[2025/3/22] SANA-Sprint code & weights are released!'",
+     "statusAsFound": "confirmed-grade (maker README)",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/Sana/blob/25adaaf/README.md",
+       "read": "git",
+       "quote": "- ✅ [2025/3/22] 🔥**SANA-Sprint code & weights are released!**",
+       "kind": "primary: maker README news"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-10-27",
+     "precision": "day",
+     "basis": "README '[2025/10/27] SANA-Video is released' (code commit 92c7459 on 2025-10-30)",
+     "statusAsFound": "confirmed-grade (maker README); code landed 2025-10-30",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/Sana/blob/25adaaf/README.md",
+       "read": "git",
+       "quote": "- 🔥 [2025/10/27] 📺**SANA-Video** is released. [[README]](https://nvlabs.github.io/Sana/docs/sana_video/) | [[Weights]]",
+       "kind": "primary: maker README news"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-05 / 2026-06 / 2026-08",
+     "precision": "month",
+     "basis": "README: SANA-WM 2.6B (2026/05), SANA-Streaming 2B (2026/06), SANA-Video 2.0 5B checkpoint (2026/08)",
+     "statusAsFound": "month confirmed-grade (maker README)",
+     "sources": [
+      {
+       "url": "https://github.com/NVlabs/Sana/blob/25adaaf/README.md",
+       "read": "git",
+       "quote": "- 🔥 [2026/08] 🎬 **SANA-Video 2.0** training, inference, model architecture, and 5B 720p checkpoint are released!",
+       "kind": "primary: maker README news"
+      }
+     ]
+    }
+   ],
+   "note": "Image/video generation; published under the Efficient-Large-Model org (NVIDIA + MIT). Scope decision.",
+   "lead": "https://github.com/NVlabs/Sana ; https://huggingface.co/Efficient-Large-Model"
+  },
+  {
+   "subject": "Other NVIDIA image/video/3D and research multimodal releases (ChronoEdit-14B, Lyra / Lyra-2.0, Qwen-Image-Flash, PixelDiT, PiD, NLD-Uni, Flora, 4D-RGPT-8B, EGM, SDLLM 1.7B, NitroGen, Privasis-Cleaner)",
+   "priority": 3,
+   "scope": "absent; listed for the scope decision, not as core LLM releases",
+   "events": [
+    {
+     "kind": "open-weights",
+     "value": "2025-10-29",
+     "precision": "day",
+     "basis": "ChronoEdit-14B: maker README news and card ('GitHub: 29/10/2025'); paper 2025-10-04",
+     "statusAsFound": "confirmed-grade (maker README + card)",
+     "sources": [
+      {
+       "url": "https://github.com/nv-tlabs/ChronoEdit/blob/37b0da5/README.md",
+       "read": "git",
+       "quote": "- ```2025/10/29```: 👋 ChronoEdit-14B is released on 🤗 <a href=\"https://huggingface.co/nvidia/ChronoEdit-14B-Diffusers\">HuggingFace</a>!",
+       "kind": "primary: maker README news"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/ChronoEdit-14B-Diffusers",
+       "read": "connector",
+       "quote": "- GitHub: 29/10/2025 via [GitHub Repo Link](https://github.com/nv-tlabs/ChronoEdit)",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-04-14",
+     "precision": "day",
+     "basis": "Lyra-2.0 card (GitHub 04/14/2026)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Lyra-2.0",
+       "read": "connector",
+       "quote": "Github 04/14/2026 via https://github.com/nv-tlabs/lyra/tree/main/Lyra-2 <br>",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-07-23",
+     "precision": "day",
+     "basis": "Qwen-Image-Flash card (4-step DMD2 distillation of Qwen-Image)",
+     "statusAsFound": "confirmed-grade (card)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Qwen-Image-Flash",
+       "read": "connector",
+       "quote": "Hugging Face 07/23/2026 via [nvidia/Qwen-Image-Flash](https://huggingface.co/nvidia/Qwen-Image-Flash)",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2026-06-01 / 2026-09-02 / 2026-10-15 / 2026-10-27",
+     "precision": "day",
+     "basis": "4D-RGPT-8B card 06/01/2026; SDLLM-*-1.7B-Base card 09/02/2026; Flora-Captioner card 10/15/2026; NLD-Uni card 10/27/2026",
+     "statusAsFound": "confirmed-grade (cards)",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/4D-RGPT-8B",
+       "read": "connector",
+       "quote": "Hugging Face [06/01/2026] via [https://huggingface.co/nvidia/4D-RGPT-8B]",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/Flora-Captioner",
+       "read": "connector",
+       "quote": "- **Hugging Face:** 10/15/2026 via [Flora-Captioner](https://huggingface.co/nvidia/Flora-Captioner).",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      },
+      {
+       "url": "https://huggingface.co/nvidia/NLD-Uni",
+       "read": "connector",
+       "quote": "## Release Date … 10/27/2026",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "2025-12 / 2026-01",
+     "precision": "month",
+     "basis": "NitroGen (gaming vision-to-action foundation model): maker repo init 2025-12-18; paper arXiv 2601.02427",
+     "statusAsFound": "bounds only",
+     "sources": [
+      {
+       "url": "https://github.com/MineDojo/NitroGen/commit/3f467ff",
+       "read": "git",
+       "quote": "3f467ff 2025-12-18 22:02:20 +0100 init commit",
+       "kind": "maker-affiliated repo (MineDojo), first commit"
+      }
+     ]
+    },
+    {
+     "kind": "open-weights",
+     "value": "06-29 (year from repo: 2026)",
+     "precision": "day (year inferred)",
+     "basis": "Privasis-Cleaner card gives 'June 29th' with no year; repo last updated 2026-06-29",
+     "statusAsFound": "single-source, year not stated",
+     "sources": [
+      {
+       "url": "https://huggingface.co/nvidia/Privasis-Cleaner-4B",
+       "read": "connector",
+       "quote": "**Github:** June 29th    … **HuggingFace:** June 29th",
+       "kind": "primary: maker's Hugging Face model card (hf_fs cat README.md via connector)"
+      }
+     ]
+    }
+   ],
+   "note": "PixelDiT-1300M-1024px (2026-04), PiD ('[July 2026] PiD v1.5 checkpoints … are released'), EGM-4B/8B (2026-04), PixelUMM (2026-10) cards carry no release date. Medical VLMs NV-Reason-CXR-3B (2025-10) and NV-Reason-CT (2026-09) are a separate scope question.",
+   "lead": "per-repo cards on huggingface.co/nvidia; https://github.com/nv-tlabs/ChronoEdit"
+  }
+ ],
+ "watchAndLeadsForExistingClaims": [
+  {
+   "claim": "#53 Llama Nemotron family announcement, CES 2025 (2025-01-06, single-source)",
+   "lead": "A maker GitHub README independently dates the CES 2025 Nemotron-branded announcements: NVlabs/VILA README (0f1426e, read via git) '- \\[2025/1\\] As of January 6, 2025 VILA is now part of the new Cosmos Nemotron vision language models.' It concerns Cosmos Nemotron, not Llama Nemotron, so it supports the day of the CES keynote announcements but not #53's model list."
+  },
+  {
+   "claim": "#87 Cosmos 1.0 world foundation models (2025-01, month)",
+   "lead": "NVIDIA/NeMo README (0042f34ca, git) carries dated entries '(2025-01-09)' for the blog 'Advancing Physical AI with NVIDIA Cosmos World Foundation Model Platform' and '(2025-01-07)' for 'Accelerate Custom Video Foundation Model Pipelines…'; the hub creation dates of nvidia/Cosmos-1.0-Diffusion-* repos (not read here) could narrow the month to a day."
+  },
+  {
+   "claim": "#120-#125 Nemotron Labs releases",
+   "lead": "Further Nemotron Labs releases exist beyond the claimed set: AI-for-Media Sports Tennis (2026-09-10), RE-USE and RE-USE-laughter (2026-10-22), Unified-ASR-0.6b (2026-10-27), Audex-2B (disputed), Diffusion and TwoTower (undated) — see items."
+  },
+  {
+   "claim": "open[10] 'reported 2026 NVIDIA-Mistral Nemotron 4 coalition model'",
+   "lead": "Still not released as of 2026-10-28: the newest 322 nvidia repos (back to March 2026) contain no Nemotron-4 2026 checkpoint; a search summary (ground.news, Aug 2026) calls Nemotron 4 a 1-trillion-parameter model in development. Keep as a watch item, not a release."
+  },
+  {
+   "claim": "Fugatto (not in claims)",
+   "lead": "Announced 2024-11-25 (search summaries: pureai.com 2024-11-26; outlets say NVIDIA had no public release timeline). No nvidia/ Hugging Face repo named Fugatto exists (hf_fs search). If the timeline records announcements without releases, add it as an announcement event with single-source status; otherwise skip."
+  }
+ ],
+ "notReleases": [
+  "Quantized, speculative-decoding or distilled repos of other makers' models (…-NVFP4, -FP8, -Eagle3, -DFlash/-DFlash2, -DSpark of Qwen, DeepSeek, Kimi, GLM, MiniMax, Gemma, Mistral, Meta Muse; Muse-Spark-Open-816B-A42B-DFlash2; kokoro-82M-onnx-opt) are NVIDIA uploads of variants, not NVIDIA model releases.",
+  "Out of an LLM/multimodal/speech timeline unless the owner widens scope: biology/chemistry (RFD4-Proteina, NV-Proteina-Complexa, NV-JEPA-DNA, NV-KERMT, nvDock), weather/climate (CorrDiff, StormCast, StormScope, FourCastNet3, HealDA, DLESyM), medical imaging (NV-Generate-MR-Brain, NV-Segment-CT, NV-Raw2Insights), tabular (Kumo-Tabular/-Relational/-Forecast/-Anomaly), quantum error-correction decoders (Ising-Decoder-*), humanoid motion/control (Kimodo, ARDY, SOMA-X, GEM-X, GEAR-SONIC, Metatron, MotionBricks), 3D reconstruction and repair (Fixer, difix, ArtiFixer, asset-harvester, instant-nurec, dvlt, PartPacker, nvpanoptix), detectors and classifiers (nemotron-page-elements, nemotron-table-structure, RT-DETR-Hand-Detector, NeMo Curator classifiers, gliner-PII), vocoder/animation (BigVGAN v2, Audio2Face-3D, Audio2Emotion), vision encoders (RADIO/C-RADIO, MambaVision, SegFormer).",
+  "Per-language and per-size NeMo ASR checkpoints (stt_* FastConformer models, Parakeet language variants, VAD models) are checkpoints of the Parakeet/Canary lines, not separate model releases, unless the ledger counts checkpoints.",
+  "GR00T fine-tuned task checkpoints (GR00T-N1.x-<task>, gr00t17-lerobot-*, cosmos3-nano-libero10-*) and Cosmos 3 post-trained policy/sim variants are task checkpoints of claimed or listed models."
+ ],
+ "open": [
+  "Coverage limit: the connector's hf_fs listing of hf://models/nvidia stops at an output budget (322 newest and 318 most-liked of 1,026 entries), so 2023-2025 repos with few likes were found only through name searches; long-tail NVIDIA research repos may remain unlisted.",
+  "Gated cards not readable with the connector account: nvidia/personaplex-7b-v1, nvidia/Eagle2.5-8B, nvidia/NV-Retriever-v1 (release-date lines unread).",
+  "Network (one try each, as in the verified run): huggingface.co API 403 via the proxy; build.nvidia.com, docs.api.nvidia.com and NVIDIA blogs are blocked, so hosted-id launch days (USD Code, NeVA-22B, NemoGuard NIMs, Riva-Translate, MagpieTTS NIMs, retrieval NIMs) rest on LangChain observed-by commits or search summaries. pypi.org and GitHub git work.",
+  "Disputed items needing a maker page: Eagle 2.5 (model zoo 2025.04.16 vs news 2025/07), Canary-Qwen-2.5B (card 2025-07-17 vs README 2025-06), Audex-2B (card 2026-06-08 vs repo 2026-07-06), Riva-Translate v1 (Build card June 5, 2025 per search summary vs repo created 2025-06-09), Nemotron Parse v1.2 (card 02/17/2026 vs repo created 2026-02-18).",
+  "No existing NVIDIA history row or ledger date was found wrong beyond the corrections already in the verified file (#0-#12).",
+  "WebSearch: 9 calls used, all answered; every search-summary lead above stays single-source until a maker page or second independent source is read.",
+  "Scope decisions for U-DATA: whether the NVIDIA release timeline counts (a) non-Nemotron research VLMs/audio LMs (Eagle, VILA, OmniVinci, Audio Flamingo), (b) speech models (Parakeet, Canary, MagpieTTS, Sortformer), (c) retrieval/safety models and hosted retrieval NIM ids, (d) robotics/driving VLAs (GR00T, Alpamayo) and image/video generators (Sana, ChronoEdit, Cosmos sub-releases). The verified file already counts Cosmos, reward, safety, embed/rerank, parse, ASR and diarization models, which argues for (b) and (c)."
+ ]
+}

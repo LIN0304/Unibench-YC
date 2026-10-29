@@ -1,0 +1,999 @@
+/*
+ * Model releases (view=launches; SPEC §3.3). Loads with the view's chunk,
+ * after every global layer, so it wins ties on purpose; no !important.
+ * Chrome is ember (rules, frames, kickers, the LCD counts inside
+ * [data-single-series]); data keeps the provider inks, each printed beside
+ * its name; the cursor (--lock) marks only focus, the pressed chip, the
+ * compared periods and the selected row, each with a shape.
+ */
+
+/* Every grid that holds a chapter, a figure or the table sizes its one
+   column as minmax(0, 1fr): the width comes from the page, never from the
+   contents, so a change to 400 table rows lays them out once instead of
+   once per intrinsic size the grid would otherwise ask each level for. */
+.launches {
+  container: launches / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
+  min-width: 0;
+  font-size: var(--type-body);
+}
+@media (min-width: 1240px) {
+  .launches {
+    padding-right: 40px;
+  }
+}
+.rl-top {
+  display: grid;
+  gap: 4px;
+}
+/* The chapter rail (the kit's SectionRail). Each cell keeps its drawn
+   size (20 x 5 in the row, 7 x 34 in the column) but takes a 24px target,
+   as the Journal's rail does: the padding is hit area, the LCD fill is
+   clipped to the content box, and the cell's outline and cursor ring move
+   to a pseudo-element drawn round the content box. */
+.rl-rail.cs-section-rail a {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin-block: 0;
+  padding: 10px 2px 9px;
+  background-clip: content-box;
+  background-origin: content-box;
+  box-shadow: none;
+}
+.rl-rail.cs-section-rail a::before {
+  content: "" / "";
+  position: absolute;
+  inset: 10px 2px 9px;
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 26, 0.5);
+}
+.rl-rail.cs-section-rail a[aria-current="location"]::before {
+  box-shadow: 0 0 0 2px var(--lock);
+}
+.rl-rail .cs-sr {
+  opacity: 0;
+}
+@media (min-width: 1240px) {
+  .rl-rail.cs-section-rail ol {
+    gap: 4px;
+  }
+  .rl-rail.cs-section-rail a {
+    width: 25px;
+    height: 34px;
+    padding: 0 9px;
+  }
+  .rl-rail.cs-section-rail a::before {
+    inset: 0 9px;
+  }
+  .rl-rail.cs-section-rail a::after {
+    right: 23px;
+  }
+}
+.launches :is(.rl-status, .rl-export) {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 12px;
+  color: var(--muted);
+}
+.launches :is(.rl-deck, .rl-note, .rl-total) {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.launches .rl-total {
+  max-width: 90ch;
+  color: var(--text);
+  font-size: 14px;
+}
+.rl-chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.rl-chapter > .cs-frame {
+  --bg-under: var(--bg);
+}
+.rl-chapter h2 {
+  margin: 0;
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+}
+.rl-preparing {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  min-height: 880px;
+  border: 1px dashed var(--rule-lo);
+  color: var(--muted);
+  font-size: 13px;
+}
+/* The charts and the gaps arrive a step after the first paint. Their
+   placeholders hold the height those chapters take at each width (measured
+   on the 22 Oct 2026 ledger; the gaps between the three charts included), so
+   what is below them barely moves when they arrive. The timeline's
+   placeholder is sized from its layout instead (exact). */
+.rl-preparing-charts {
+  min-height: 1629px;
+}
+.rl-preparing-cadence {
+  min-height: 716px;
+}
+@container launches (max-width: 1240px) {
+  .rl-preparing-charts {
+    min-height: 1668px;
+  }
+}
+@container launches (max-width: 1099px) {
+  .rl-preparing-charts {
+    min-height: 1705px;
+  }
+  .rl-preparing-cadence {
+    min-height: 796px;
+  }
+}
+@container launches (max-width: 899px) {
+  .rl-preparing-cadence {
+    min-height: 849px;
+  }
+}
+@container launches (max-width: 849px) {
+  .rl-preparing-charts {
+    min-height: 1835px;
+  }
+}
+@container launches (max-width: 700px) {
+  .rl-preparing-charts {
+    min-height: 1989px;
+  }
+  .rl-preparing-cadence {
+    min-height: 1663px;
+  }
+}
+@container launches (max-width: 599px) {
+  .rl-preparing-charts {
+    min-height: 2009px;
+  }
+}
+@container launches (max-width: 499px) {
+  .rl-preparing-charts {
+    min-height: 2108px;
+  }
+  .rl-preparing-cadence {
+    min-height: 1680px;
+  }
+}
+@container launches (max-width: 399px) {
+  .rl-preparing-cadence {
+    min-height: 1701px;
+  }
+}
+@container launches (max-width: 359px) {
+  .rl-preparing-charts {
+    min-height: 2226px;
+  }
+  .rl-preparing-cadence {
+    min-height: 1757px;
+  }
+}
+@container launches (max-width: 329px) {
+  .rl-preparing-charts {
+    min-height: 2289px;
+  }
+  .rl-preparing-cadence {
+    min-height: 1778px;
+  }
+}
+@container launches (max-width: 299px) {
+  .rl-preparing-charts {
+    min-height: 2310px;
+  }
+}
+.rl-ink {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background-color: var(--ink);
+}
+.rl-scopes {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  max-width: 90ch;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rl-scopes q {
+  color: var(--text);
+}
+
+/* The story band: copy over the field, never under it. */
+.rl-intro {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  min-height: 240px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule-lo);
+}
+.rl-intro-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  max-width: 66ch;
+}
+.rl-intro-copy p {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* Controls: chip rows (one Tab stop each) and labelled selects. */
+.rl-controls,
+.rl-table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 20px;
+}
+.rl-chips,
+.rl-pick {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.rl-chips [role="toolbar"] {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule-lo);
+}
+.rl-chip {
+  min-height: 32px;
+}
+.rl-pick .cs-input {
+  min-width: 112px;
+}
+.rl-search .cs-input {
+  width: min(320px, 80vw);
+}
+.rl-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* The key: each mark it draws, in words. */
+.rl-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.rl-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rl-key-dot {
+  fill: var(--text);
+}
+.rl-key-dot.is-hollow,
+.rl-key-halo {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.rl-key-dot.is-hollow {
+  fill: var(--bg);
+}
+.rl-key-plate {
+  padding: 0 3px;
+  border: 1px solid var(--text);
+  line-height: 14px;
+  color: var(--text-strong);
+}
+.rl-key-ps {
+  stroke: var(--missing);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+.rl-hatch-ink {
+  fill: var(--missing);
+}
+
+/* The timeline: names, plot and tallies on one grid that scrolls inside its
+   own frame below its width, the names held at the left edge. */
+.rl-tl {
+  min-width: 0;
+}
+/* Positioned, so the tallies' visually hidden headers (absolute) are held
+   by the frame that scrolls, not placed out past the page's edge. */
+.rl-tl-scroll {
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.rl-tl-grid {
+  display: grid;
+  grid-template-rows: var(--head-h) auto;
+  width: max-content;
+}
+.rl-tl-corner,
+.rl-tl-names {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--bg);
+}
+.rl-tl-corner {
+  align-self: end;
+  padding: 0 8px 6px 0;
+  color: var(--muted);
+}
+.rl-tl-names {
+  grid-row: 2;
+  position: sticky;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rl-tl-names li {
+  position: absolute;
+  left: 0;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--rule-lo);
+  font-size: 13px;
+  color: var(--text);
+}
+.rl-lane-name {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.rl-lane-name small {
+  font-size: 12px;
+}
+.rl-tl-plot {
+  position: relative;
+  grid-row: 2;
+}
+.rl-tl-svg {
+  display: block;
+  overflow: visible;
+  font-family: var(--font-mono);
+}
+.rl-gridlines line {
+  stroke: var(--ev-spine);
+}
+.rl-lane-rule {
+  stroke: var(--rule-lo);
+}
+.rl-ns {
+  stroke: none;
+}
+.rl-ps {
+  stroke: var(--missing);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+.rl-span-words {
+  fill: var(--missing);
+  font-size: 12px;
+}
+.rl-mark {
+  cursor: pointer;
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+}
+.rl-hit {
+  fill: transparent;
+}
+.rl-body {
+  pointer-events: none;
+}
+.rl-dot,
+.rl-bar {
+  fill: var(--ink);
+}
+:is(.rl-dot, .rl-bar).is-hollow {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.rl-halo {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.rl-plate-box {
+  fill: var(--plate);
+  stroke: var(--ink);
+}
+.rl-plate-n {
+  fill: var(--text-strong);
+  font-size: 12px;
+}
+/* A provider filter dims the other lanes' marks, never their words (R-12):
+   .58 keeps every provider ink at 3:1 or more on every surface (Tencent's
+   #6aa5e0 drops to 2.97:1 at .55). */
+.rl-lane[data-dim] .rl-body,
+.rl-tl-names li[data-dim] .rl-ink {
+  opacity: 0.58;
+}
+.rl-axis line {
+  stroke: var(--line-mark);
+}
+.rl-axis text {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.rl-end line {
+  stroke-dasharray: 4 3;
+}
+/* SVG never paints the shared box-shadow ring (C-6a): an outline does. */
+.design-v2 .launches .rl-tl-svg .rl-mark:focus-visible {
+  outline: 2px solid var(--lock);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.rl-tip {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 300px;
+  pointer-events: none;
+}
+.rl-tip[data-align="middle"] {
+  transform: translateX(-50%);
+}
+.rl-tip strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+.rl-tallies {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  display: grid;
+  grid-template-rows: var(--head-h) auto;
+  font-size: 14px;
+}
+.rl-tallies-head,
+.rl-tallies-body > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  text-align: right;
+}
+.rl-tallies-head {
+  align-items: end;
+  padding-bottom: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.2;
+}
+.rl-tallies-head > span,
+.rl-tallies-body span {
+  padding: 0 6px;
+}
+.rl-tallies-body {
+  position: relative;
+}
+.rl-tallies-body > div {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid var(--rule-lo);
+  color: var(--text);
+}
+.rl-disclose {
+  justify-self: start;
+}
+
+/* (a) Placements per period: ember LCD columns, one series. */
+.rl-figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+}
+.rl-figure figcaption {
+  color: var(--muted);
+}
+.rl-cols {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 100%;
+  width: max-content;
+  height: 230px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line-mark);
+}
+.rl-cols li {
+  display: flex;
+  flex: 1 0 24px;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  min-width: 24px;
+}
+.rl-cols-year li {
+  flex-basis: 64px;
+}
+.rl-col-n,
+.rl-col-label {
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+.rl-col-n {
+  color: var(--text);
+}
+.rl-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.rl-col-lcd {
+  background-color: var(--ember);
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent 0 3px,
+    rgba(14, 8, 4, 0.9) 3px 4px
+  );
+}
+.rl-col-lcd[data-zero] {
+  height: 3px;
+  background: var(--line-mark);
+}
+.rl-col-unverified {
+  border: 1.5px solid var(--ember);
+}
+.rl-col-survey {
+  height: 8px;
+  border: 1px dashed var(--missing);
+}
+.rl-cols li.is-partial .rl-col {
+  outline: 1px dashed var(--line-mark);
+  outline-offset: 2px;
+}
+.rl-col-label {
+  display: grid;
+  height: 34px;
+  padding-top: 4px;
+  white-space: nowrap;
+}
+.rl-col-label small {
+  font-size: 12px;
+}
+/* The two compared periods wear the cursor's dashed 2px underline, a bar
+   of its own (a shape, never a hue alone), as the kit's selected tab. */
+.rl-col-label[aria-current="true"],
+.rl-grid th[aria-current="true"] {
+  position: relative;
+  color: var(--text-strong);
+}
+.rl-col-label[aria-current="true"]::after,
+.rl-grid th[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lock) 0 5px,
+    transparent 5px 11px
+  );
+}
+
+/* (b) Same period, compared. */
+.rl-db-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.rl-db-key {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--text);
+}
+.rl-db-key.is-now {
+  border-radius: 50%;
+}
+.rl-db {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rl-db-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 24%) minmax(120px, 1fr) minmax(
+      150px,
+      30%
+    );
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 30px;
+  padding: 2px 8px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 13px / 1.3 var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+}
+.rl-db-row:hover {
+  background: var(--surface-raised);
+}
+.rl-db-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rl-db-track {
+  position: relative;
+  height: 14px;
+  margin: 0 6px;
+}
+.rl-db-rule {
+  position: absolute;
+  top: 6px;
+  left: calc(var(--a) * 100%);
+  width: calc((var(--b) - var(--a)) * 100%);
+  height: 1px;
+  background: var(--line-mark);
+}
+.rl-db-mark {
+  position: absolute;
+  top: 3px;
+  left: calc(var(--v) * 100% - 4px);
+  width: 8px;
+  height: 8px;
+  background: var(--ink);
+  transition: left 240ms steps(6, end);
+}
+.rl-db-mark.is-now {
+  border-radius: 50%;
+}
+.rl-db-band {
+  position: absolute;
+  inset: 3px 0;
+  border: 1px dashed var(--missing);
+}
+.rl-db-row.is-left-out .rl-db-words {
+  color: var(--muted);
+}
+
+/* (c) The provider x quarter grid. */
+.rl-grid th,
+.rl-grid td {
+  padding: 4px 6px;
+}
+.rl-grid thead th {
+  vertical-align: bottom;
+  text-align: right;
+}
+.rl-grid th small {
+  display: block;
+  font-size: 12px;
+}
+.rl-grid td {
+  position: relative;
+  min-width: 40px;
+  text-align: right;
+}
+.rl-grid-provider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rl-fill {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  width: calc(round(down, var(--share) * (100% - 8px), 4px));
+  height: 4px;
+  background-color: var(--ember);
+  background-image: var(--lcd);
+}
+.rl-cell-n {
+  position: relative;
+}
+.rl-grid td[data-survey="not-surveyed"] {
+  color: var(--missing);
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 3px,
+    rgba(146, 132, 116, 0.35) 3px 4px
+  );
+}
+.rl-grid td[data-survey="partly-surveyed"] .rl-cell-n {
+  border-bottom: 1px dashed var(--missing);
+}
+.rl-grid .is-partial {
+  outline: 1px dashed var(--line-mark);
+  outline-offset: -2px;
+}
+
+/* Chapter 04: gaps in days, one dot each. */
+.rl-cad {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rl-cad-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 17%) 64px minmax(0, 1fr) minmax(
+      120px,
+      20%
+    );
+  align-items: end;
+  gap: 12px;
+  font-size: 13px;
+}
+.rl-cad li {
+  min-height: 28px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--rule-lo);
+}
+.rl-cad-head {
+  color: var(--muted);
+  font-size: 12px;
+}
+.rl-cad-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rl-cad-same {
+  text-align: right;
+}
+.rl-cad-strip {
+  position: relative;
+}
+.rl-cad-bin {
+  position: absolute;
+  bottom: 2px;
+  left: calc(var(--x) * 100% - 2px);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1px;
+}
+.rl-cad-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.rl-cad-dot.is-hollow {
+  border: 1px solid var(--ink);
+  background: var(--bg);
+}
+.rl-cad-count {
+  color: var(--muted);
+  font-size: 12px;
+}
+.rl-cad-axis {
+  position: relative;
+  height: 18px;
+  border-top: 1px solid var(--line-mark);
+  font-size: 12px;
+  color: var(--muted);
+}
+.rl-cad-axis span {
+  position: absolute;
+  top: 2px;
+  left: calc(var(--x) * 100%);
+}
+.rl-cad-axis .is-end {
+  translate: -100% 0;
+}
+
+/* Chapter 05: every entry. Fixed columns from 1060px, so the nine fit a
+   laptop; narrower, the table scrolls inside its own frame. */
+.rl-table-scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+.rl-table {
+  table-layout: fixed;
+  min-width: 1060px;
+}
+.rl-table caption {
+  padding: 0 0 8px;
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+}
+.rl-table thead th:nth-child(1) {
+  width: 9%;
+}
+.rl-table thead th:nth-child(2) {
+  width: 12%;
+}
+.rl-table thead th:nth-child(3) {
+  width: 7.5%;
+}
+.rl-table thead th:nth-child(4) {
+  width: 9.5%;
+}
+.rl-table thead th:nth-child(5) {
+  width: 10.5%;
+}
+.rl-table thead th:nth-child(6) {
+  width: 17%;
+}
+.rl-table thead th:nth-child(7) {
+  width: 14%;
+}
+.rl-table thead th:nth-child(8) {
+  width: 13%;
+}
+.rl-table :is(th, td) {
+  padding: 8px;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+.rl-table tr {
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+}
+.rl-table tr:focus-visible {
+  outline: 2px solid var(--lock);
+  outline-offset: -2px;
+}
+.rl-sort {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.rl-prov {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.rl-none {
+  border-bottom: 1px dashed var(--missing);
+}
+.rl-sources,
+.rl-api-split {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rl-table a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+.rl-src-type {
+  color: var(--muted);
+  font-size: 12px;
+}
+.rl-api-split code {
+  font-size: 12px;
+}
+
+/* Motion (C-11, C-13): the timeline sweeps in by date, lanes top to bottom;
+   columns and grid fills grow with their chapter; reduced motion (either
+   source) shows the last frame at once. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-reduced) .rl-chapter.reveal-in:not([data-grown]) .rl-lane {
+    animation: rl-sweep 480ms steps(12, end) backwards;
+    animation-delay: calc(var(--reveal-delay, 0ms) + var(--lane-lag, 0ms));
+  }
+  :root:not(.motion-reduced)
+    .rl-chapter.reveal-in:not([data-grown])
+    .rl-col
+    > i {
+    animation: rl-rise var(--motion-settle) steps(12, end) backwards;
+    animation-delay: calc(var(--reveal-delay, 0ms) + 160ms);
+  }
+  :root:not(.motion-reduced) .rl-cols[data-regrow] .rl-col > i {
+    animation: rl-rise 240ms steps(8, end) backwards;
+  }
+  :root:not(.motion-reduced) .rl-chapter.reveal-in:not([data-grown]) .rl-fill {
+    animation: rl-sweep 400ms steps(8, end) backwards;
+    animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+  }
+  :root:not(.motion-reduced) .rl-ghosts {
+    animation: rl-fade-out 200ms steps(3, end) forwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rl-db-mark {
+    transition: none;
+  }
+}
+:root.motion-reduced .rl-db-mark {
+  transition: none;
+}
+@keyframes rl-sweep {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes rl-rise {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes rl-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@container launches (max-width: 700px) {
+  .launches {
+    gap: 40px;
+  }
+  .rl-db-row {
+    grid-template-columns: minmax(96px, 34%) minmax(60px, 1fr);
+  }
+  .rl-db-words {
+    grid-column: 1 / -1;
+  }
+  .rl-cad-row {
+    grid-template-columns: minmax(0, 1fr) 48px;
+  }
+  .rl-cad-row > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}

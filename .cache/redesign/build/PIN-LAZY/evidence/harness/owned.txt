@@ -1,0 +1,12 @@
+src/App.tsx
+src/lib/motion.ts
+src/main.tsx
+src/components/LazyView.tsx
+src/components/lazy-view.css
+tests/lazy-view.test.ts
+scripts/check-budgets.mjs
+vite.config.ts
+docs/COSMIC.md
+tests/e2e/reveal-revisit.spec.ts
+tests/e2e/reveal-late.spec.ts
+tests/e2e/reveal-lazy-isolation.spec.ts

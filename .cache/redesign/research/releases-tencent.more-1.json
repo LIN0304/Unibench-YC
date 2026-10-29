@@ -1,0 +1,3544 @@
+{
+ "topic": "releases-tencent more-1: the 33 Tencent items that completeness critic round 1 found missing or misdated (API-only Hunyuan models and ids from the maker changelog: Embedding, the 2024 image APIs, TurboS-Vision, Vision-Video, Vision 1.5 Instruct, large-role-latest, HY 2.0, Large-Vision, T1-Vision, long-text, 2025 snapshots; API launch-day corrections of claims #1, #2-#42 and #27; Hy Image 3.5 Preview, Hy ASR 3.0 preview, Hunyuan Voice, the 2023 text-to-image opening; open-weights releases AuK, SRPO, InstantCharacter, HY-OmniWeaving, HY-WU, HY-Embodied-0.5-X, Hy-Embodied-RxBrain-1.0, Rosetta and variants; ten SDK-only 3D/image/video/motion API launches; Hy3 preview and Hy-MT2 API SKUs; non-Hunyuan Tencent labs and personal-account checkpoints as scope calls)",
+ "claims": [
+  {
+   "subject": "Hunyuan on Tencent Cloud (腾讯混元大模型上线; the original model, later hunyuan-pro): API availability day",
+   "provider": "Tencent",
+   "family": "Hunyuan",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2023-09-06",
+   "precision": "day",
+   "status": "disputed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#1 (api-availability 2023-09-07, single-source); #0 announcement 2023-09-07 unaffected",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 腾讯混元大模型上线 | 腾讯混元大模型（Tencent Hunyuan）是由 ... | 2023-09-06 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://www.sznews.com/news/content/2023-09/07/content_30456993.htm",
+     "quote": "(search summary) 2023年9月7日，腾讯在2023腾讯全球数字生态大会上发布混元大模型，并宣布通过腾讯云对外开放 ... 深圳新闻网报道，腾讯混元大模型正式亮相，并宣布通过腾讯云对外开放",
+     "read": "search-summary",
+     "title": "WebSearch result '全面拥抱大模型 腾讯混元正式亮相' (sznews.com, dated 2023-09-07 in its URL) and the search summary; page not opened",
+     "kind": "secondary: search summary only"
+    },
+    {
+     "url": "https://www.qbitai.com/2023/09/84071.html",
+     "quote": "(search summary) 据青亿智能（量子位）报道，客户既可以直接通过API调用，也可以把混元大模型作为基底模型",
+     "read": "search-summary",
+     "title": "WebSearch result (量子位, 2023-09 per its URL); page not opened",
+     "kind": "secondary: search summary only"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/commit/eea81cc070",
+     "quote": "eea81cc070 2023-11-23T12:44:47+08:00 release 3.0.1037",
+     "read": "git",
+     "title": "Tencent Cloud SDK for Python: first release that contains the hunyuan product (ChatPro and ChatStd), 3.0.1037",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    }
+   ],
+   "note": "Two values for the day the original Hunyuan model became available on Tencent Cloud: 2023-09-06 (the maker changelog row 腾讯混元大模型上线, read through a third-party crawl; detail page 1729/97729) and 2023-09-07 (the summit day on which Tencent said Hunyuan opens through Tencent Cloud; search summaries only, the basis of claims #0/#1). Value kept at the maker row; a direct read of cloud.tencent.com would settle it. The announcement itself (#0, 2023-09-07) is a separate event and is not contradicted. Tencent's Python SDK first documents the hunyuan product (ChatPro, ChatStd) only in 3.0.1037 on 2023-11-23, so no SDK date exists for September."
+  },
+  {
+   "subject": "Hunyuan standard edition (腾讯混元大模型标准版; ChatStd API; renamed hunyuan-standard on 2024-04-25)",
+   "provider": "Tencent",
+   "family": "Hunyuan",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2023-11-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-tencent.verified.json#1 (ChatPro/ChatStd dated 2023-09-07); #3 hunyuan-standard 2024-04-26",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 腾讯混元大模型标准版上线 | 新增模型：腾讯混元大模型标准版，由腾讯研发的大语言模 ... | 2023-11-23 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/eea81cc070/tencentcloud/hunyuan/v20230901/hunyuan_client.py",
+     "quote": "\"\"\"腾讯混元大模型标准版是由腾讯研发的大语言模型，具备强大的中文创作能力，复杂语境下的逻辑推理能力，以及可靠的任务执行能力。本接口为SSE协议。",
+     "read": "git",
+     "title": "SDK release 3.0.1037, committed 2023-11-23T12:44:47+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1037-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2023-11-23T05:05:52.226942Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1037 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 混元大模型各模型版本品牌升级 | 原“混元大模型高级版”更名为“hunyuan-pro ... | 2024-04-25 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    }
+   ],
+   "note": "A separate model launched two and a half months after the original Hunyuan (claim #1 folds ChatStd into the September launch). The maker changelog row and Tencent's SDK release 3.0.1037 (committed 2023-11-23 12:44 +08:00, on PyPI 05:05 UTC the same day) agree on the day. On 2024-04-25 the standard edition was renamed hunyuan-standard (claim #3 dates that id to 2024-04-26 from the SDK)."
+  },
+  {
+   "subject": "Hunyuan Embedding (腾讯混元-Embedding; GetEmbedding API; OpenAI-compatible id hunyuan-embedding, 1024-dim)",
+   "provider": "Tencent",
+   "family": "Hunyuan Embedding",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-01-05",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-embedding"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/219271f1b8/tencentcloud/hunyuan/v20230901/hunyuan_client.py",
+     "quote": "\"\"\"腾讯混元-Embedding接口，可以将文本转化为高质量的向量数据。",
+     "read": "git",
+     "title": "SDK release 3.0.1068, committed 2024-01-05T04:18:27+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1068-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2024-01-04T20:38:17.855046Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1068 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 腾讯混元-Embedding 上线 | 新增 Embedding 接口：可以将文本转化为高质 ... | 2024-01-05 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/Tencent/WeKnora/blob/e8e0d2ed4b/internal/models/catalog/data/seed.json",
+     "quote": "\"id\": \"hunyuan-embedding\", \"name\": \"Hunyuan Embedding\", \"type\": \"Embedding\", \"dimension\": 1024, \"source\": \"https://cloud.tencent.com/document/product/1729/111007\"",
+     "read": "git",
+     "title": "Tencent/WeKnora model catalog (Tencent-owned repo) at HEAD e8e0d2ed4b",
+     "kind": "primary: Tencent-owned repo (id only)"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/2e7668cc0d/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Embedding: Embedding 信息，目前为 1024 维浮点数。",
+     "read": "git",
+     "title": "SDK release 3.0.1163, committed 2024-06-06T04:17:16+08:00; first SDK statement of the vector size",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    }
+   ],
+   "note": "Tencent's SDK release 3.0.1068 (committed 2024-01-05 04:18 +08:00; on PyPI 2024-01-04 20:38 UTC) adds the GetEmbedding action, and the maker changelog row dates the launch 2024-01-05: the same day in Beijing time, so primary and maker statement agree. The OpenAI-compatible id hunyuan-embedding and its 1024 dimensions come from Tencent's own WeKnora catalog and SDK 3.0.1163 (2024-06-06); the WeKnora entry points to doc 1729/111007 (not readable here). No embedding row exists in the release history yet."
+  },
+  {
+   "subject": "Hunyuan text-to-image engine in the Tencent Cloud AI-art API (aiart SubmitTextToImageProJob, engine1 文生图（高级版）-混元)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-04-19",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/d32a6fc286/tencentcloud/aiart/v20221229/models.py",
+     "quote": "engine1：文生图（高级版）-混元",
+     "read": "git",
+     "title": "SDK release 3.0.1132, committed 2024-04-19T04:18:23+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-aiart/json",
+     "quote": "tencentcloud_sdk_python_aiart-3.0.1132-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2024-04-18T20:21:18.766402Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-aiart 3.0.1132 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Upper bound only: the aiart SDK release 3.0.1132 (committed 2024-04-19 04:18 +08:00; PyPI 2024-04-18 20:21 UTC) is the first to name a Hunyuan engine (engine1, the default) for the Pro text-to-image job API, which itself appeared in 3.0.1116 (2024-03-26) without naming its model. No launch statement was read. This is the earliest Tencent document read here of a callable Hunyuan image model; it is not the model behind Hunyuan-DiT's open weights (#62, 2024-05-14), which no source links to this engine."
+  },
+  {
+   "subject": "Hunyuan image generation API (混元生图: SubmitHunyuanImageJob / QueryHunyuanImageJob) on Tencent Cloud",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-05-13",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 混元生图上线 | 混元生图 API 上线，支持根据输入的 Prompt ... | 2024-05-13 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/09d527c521/tencentcloud/hunyuan/v20230901/hunyuan_client.py",
+     "quote": "\"\"\"混元生图接口基于混元大模型，将根据输入的文本描述，智能生成与之相关的结果图。分为提交任务和查询任务2个接口。",
+     "read": "git",
+     "title": "SDK release 3.0.1144, committed 2024-05-13T12:22:45+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1144-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2024-05-13T04:53:39.100461Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1144 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 混元生图模型体验中心上线 | 腾讯混元大模型控制台上线模型体验中心，支持在线体验混元生图。 | 2024-05-13 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    }
+   ],
+   "note": "The maker changelog dates the API launch 2024-05-13 (with a console try-out centre the same day), and Tencent's SDK 3.0.1144 documents the two actions in an out-of-cycle release committed 2024-05-13 12:22 +08:00 (PyPI 04:53 UTC): the same day. The SDK and the changelog do not name the model behind the API; Hunyuan-DiT open weights followed one day later (#62). Earlier, a Hunyuan engine was already offered through the separate aiart API (upper bound 2024-04-19, previous claim)."
+  },
+  {
+   "subject": "Hunyuan text-to-image Lite API (文生图轻量版; TextToImageLite)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-07-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 文生图轻量版上线 | 文生图轻量版 API 上线。 | 2024-07-15 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/c8585b4cfa/tencentcloud/hunyuan/v20230901/hunyuan_client.py",
+     "quote": "\"\"\"文生图轻量版接口根据输入的文本描述，智能生成与之相关的结果图。",
+     "read": "git",
+     "title": "SDK release 3.0.1190, committed 2024-07-16T04:16:36+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1190-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2024-07-15T20:48:59.112485Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1190 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "A separate lightweight Hunyuan text-to-image model. The maker changelog says 2024-07-15; Tencent's SDK documents TextToImageLite in the next nightly build, committed 2024-07-16 04:16 +08:00 and uploaded to PyPI 2024-07-15 20:48 UTC, so the primary record falls within hours of the stated day. Whether this lite model is the later TokenHub id hy-image-lite (LobeChat releasedAt 2025-09-12) is not established."
+  },
+  {
+   "subject": "Hunyuan image multi-turn chat API (混元生图（多轮对话）: SubmitHunyuanImageChatJob)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-08-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 混元生图（多轮对话）上线 | 混元生图（多轮对话） API 上线，支持通过多轮对话 ... | 2024-08-28 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/ba1278d907/tencentcloud/hunyuan/v20230901/hunyuan_client.py",
+     "quote": "\"\"\"混元生图（多轮对话）接口基于混元大模型，将根据输入的文本描述生成图像，支持通过多轮对话的方式不断调整图像内容。分为提交任务和查询任务2个接口。",
+     "read": "git",
+     "title": "SDK release 3.0.1222, committed 2024-08-29T04:23:39+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1222-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2024-08-28T20:34:48.899270Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1222 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "An API feature (iterative image editing by dialogue) on the Hunyuan image model, not a separate model: U-DATA should not count it as a model release. Maker changelog 2024-08-28; SDK 3.0.1222 committed 2024-08-29 04:23 +08:00 (PyPI 2024-08-28 20:34 UTC), the next nightly build."
+  },
+  {
+   "subject": "Hunyuan-TurboS-Vision (hunyuan-turbos-vision), TurboS-based flagship vision-language model",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-04-07",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-turbos-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbos-vision 重磅推出 | 此模型适用于图文理解场景，是基于混元最新 turbo ... | 2025-04-07 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/81d9bf33e/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-turbos-vision' ... releasedAt: '2025-04-07'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-turbos-vision (2025-04-16T11:36:37+08:00)",
+     "kind": "secondary: third-party client catalog"
+    },
+    {
+     "url": "https://github.com/Tencent/WeKnora/blob/e8e0d2ed4b/internal/models/catalog/data/seed.json",
+     "quote": "\"id\": \"hunyuan-turbos-vision\", \"name\": \"Hunyuan TurboS Vision\", \"reasoning\": false, \"input\": [ \"text\", \"image\" ], \"context_window\": 32000,",
+     "read": "git",
+     "title": "Tencent/WeKnora model catalog (Tencent-owned repo) at HEAD e8e0d2ed4b",
+     "kind": "primary: Tencent-owned repo (id only)"
+    }
+   ],
+   "note": "Two independent records agree on the day: the maker changelog row (third-party crawl, 2026-10) and LobeChat, which added the id on 2025-04-16 (9 days after) with releasedAt 2025-04-07 (it later moved the field to 2025-05-23 for the v1.1 update, next claim). Tencent's SDK stopped enumerating ids in 2025, so no Tencent document dates it; Tencent's WeKnora catalog confirms the id (no date)."
+  },
+  {
+   "subject": "Hunyuan-TurboS-Vision v1.1 update (hunyuan-turbos-vision; context 8K to 32K)",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-05-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-turbos-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbos-vision-v1.1更新 | 1. 此模型适用于图文理解场景，是基于混元最新 tu ... | 2025-05-23 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    }
+   ],
+   "note": "A version update of the same id, not a new model; U-DATA may treat it as a version note rather than a release row. Only the maker changelog (crawl) states the day. LobeChat changed the id's releasedAt to 2025-05-23 on 2025-07-13 (commit 09ca978f9), but a later edit of an existing field is not counted as an independent record here."
+  },
+  {
+   "subject": "hunyuan-turbos-vision-20250619 (fixed snapshot of TurboS-Vision)",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-06-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-turbos-vision-20250619"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbos-vision-20250619 上线 | 特性：混元最新版 turbos-vision 视觉语 ... | 2025-06-19 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/09ca978f9/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-turbos-vision-20250619' ... releasedAt: '2025-06-19'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-turbos-vision-20250619 (2025-07-13T12:52:39+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Snapshot (ledger unit \"snapshot\" if kept). Maker changelog row and LobeChat agree: LobeChat added the id on 2025-07-13 (24 days after) with releasedAt 2025-06-19."
+  },
+  {
+   "subject": "Hunyuan-TurboS-Vision-Video (hunyuan-turbos-vision-video; TokenHub id hunyuan-turbos-vision-video-20250728), video-understanding model",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-07-28",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-turbos-vision-video",
+    "hunyuan-turbos-vision-video-20250728"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbos-vision-video 上线 | 适用于视频理解场景。发布特性：基于混元 turbos ... | 2025-07-28 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-cli/blob/77aaa1b10f/tccli/services/hunyuan/v20230901/examples.json",
+     "quote": "\"document\": \"推荐使用 API Explorer 调用接口，见本文档顶部说明。该示例说明hunyuan-turbos-vision-video模型如何调用接口。\\n\",",
+     "read": "git",
+     "title": "Tencent Cloud CLI release 3.1.13.1 (commit 77aaa1b10f, committed 2025-12-17T17:40:35+08:00): first ChatCompletions example for this id",
+     "kind": "primary: maker CLI (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/fded8dbb4/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-turbos-vision-video' ... releasedAt: '2025-07-28'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-turbos-vision-video (2026-03-12T11:20:48+08:00)",
+     "kind": "secondary: third-party client catalog"
+    },
+    {
+     "url": "https://github.com/Stack-Cairn/modelinfo/blob/75ee123/data/models/hunyuan-turbos-vision-video-20250728.json",
+     "quote": "\"id\": \"hunyuan-turbos-vision-video-20250728\" ... \"release_date\": \"2025-07-28\" ... \"hunyuan-turbos-vision-video\"",
+     "read": "git",
+     "title": "Stack-Cairn/modelinfo entry (TokenHub id with the 20250728 suffix)",
+     "kind": "secondary: third-party catalog copying maker docs"
+    }
+   ],
+   "note": "The day rests on the maker changelog alone. Tencent's CLI adds an example for the id in release 3.1.13.1 (2025-12-17), a primary upper bound; LobeChat added the id only on 2026-03-12 (227 days later, not counted); TokenHub lists it as hunyuan-turbos-vision-video-20250728 per third-party catalogs (a version suffix matching the day, not a launch statement). Tencent's WeKnora catalog lists hunyuan-turbos-vision-video (text, image, video input; no date)."
+  },
+  {
+   "subject": "Tencent HY Vision 1.5 Instruct (hunyuan-vision-1.5-instruct), fast-thinking image-to-text model on the TurboS base",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-12-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-vision-1.5-instruct"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| Tencent HY Vision 1.5 Instruct 上线 | 基于文本 TurboS 基座生成图生文快思考模型，相 ... | 2025-12-17 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/cb3593585/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-vision-1.5-instruct' ... releasedAt: '2025-12-17'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-vision-1.5-instruct (2026-01-01T22:42:25+08:00)",
+     "kind": "secondary: third-party client catalog"
+    },
+    {
+     "url": "https://github.com/Tencent/WeKnora/blob/e8e0d2ed4b/internal/models/catalog/data/seed.json",
+     "quote": "\"id\": \"hunyuan-vision-1.5-instruct\", \"name\": \"Hunyuan Vision 1.5 Instruct (fast thinking)\"",
+     "read": "git",
+     "title": "Tencent/WeKnora model catalog (Tencent-owned repo) at HEAD e8e0d2ed4b",
+     "kind": "primary: Tencent-owned repo (id only)"
+    }
+   ],
+   "note": "Instruct sibling of Hunyuan-Vision-1.5 Thinking (claim #42 covers hunyuan-t1-vision-20250916). Maker changelog row and LobeChat agree: LobeChat added the id on 2026-01-01 (15 days after) with releasedAt 2025-12-17 (LobeChat display name 混元图生文). No weights found for either Vision-1.5 variant (as in the verified file)."
+  },
+  {
+   "subject": "hunyuan-large-role-latest (role-play model; TokenHub lists hunyuan-role-latest, display name Hunyuan-role)",
+   "provider": "Tencent",
+   "family": "Hunyuan Role",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-09-24",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-large-role-latest"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-large-role-latest 上线 | 1. 适用场景：AI 数字分身、AI 角色扮演、AI ... | 2025-09-24 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/Stack-Cairn/modelinfo/blob/75ee123/data/models/hunyuan-large-role.json",
+     "quote": "\"release_date\": \"2025-09-24\" ... \"hunyuan-large-role-latest\"",
+     "read": "git",
+     "title": "Stack-Cairn/modelinfo entry hunyuan-large-role (aliases include hunyuan-large-role-latest)",
+     "kind": "secondary: third-party catalog copying maker docs"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-cli/blob/83f4323d82/tccli/services/tokenhub/v20260322/examples.json",
+     "quote": "\"ModelId\": \"hunyuan-role-latest\", \"ModelName\": \"Hunyuan-role\",",
+     "read": "git",
+     "title": "Tencent Cloud CLI release 3.1.127.1 (commit 83f4323d82, committed 2026-07-14T03:48:05+08:00): TokenHub DescribeModelEndpointList example",
+     "kind": "primary: maker CLI (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/04775f66f/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-role-latest' ... releasedAt: '2026-03-04'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-role-latest (2026-04-29T02:31:21+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Single-source for the day: only the maker changelog (crawl) dates hunyuan-large-role-latest; the modelinfo catalog copies the same row. Tencent's own TokenHub CLI example (2026-07-14) shows a TokenHub id hunyuan-role-latest named Hunyuan-role, and LobeChat lists that id with releasedAt 2026-03-04 (added 2026-04-29); whether hunyuan-role-latest is the same model as hunyuan-large-role-latest is not established, so the 2026-03-04 value is not treated as a conflicting date for this id. Earlier role models: hunyuan-role (#7) and hunyuan-large-role-group (#29)."
+  },
+  {
+   "subject": "Tencent HY 2.0 Think API (hunyuan-2.0-thinking-20251109) on Tencent Cloud",
+   "provider": "Tencent",
+   "family": "Hunyuan HY 2.0",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-11-09",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-tencent.verified.json#45 (announcement 2025-12-05, single-source); this adds the api-availability event",
+   "apiIds": [
+    "hunyuan-2.0-thinking-20251109"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| Tencent HY 2.0 Think 上线 | 发布特性：1. 模型底座从 TurboS 升级为混元 ... | 2025-11-09 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05; row absent from the 2026-10-08 per-row re-capture",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/28b1455f2/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-2.0-thinking-20251109' ... releasedAt: '2025-11-09'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-2.0-thinking-20251109 (2026-02-22T09:50:48+08:00)",
+     "kind": "secondary: third-party client catalog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-cli/blob/83f4323d82/tccli/services/tokenhub/v20260322/examples.json",
+     "quote": "\"ModelId\": \"hunyuan-2.0-thinking-20251109\", \"ModelName\": \"HY 2.0 Think\",",
+     "read": "git",
+     "title": "Tencent Cloud CLI release 3.1.127.1 (commit 83f4323d82, committed 2026-07-14T03:48:05+08:00): TokenHub DescribeModelEndpointList example",
+     "kind": "primary: maker CLI (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/Tencent/WeKnora/blob/e8e0d2ed4b/internal/models/catalog/data/seed.json",
+     "quote": "\"id\": \"hunyuan-2.0-thinking-20251109\"",
+     "read": "git",
+     "title": "Tencent/WeKnora model catalog (Tencent-owned repo) at HEAD e8e0d2ed4b, entry pointing to doc 1729/127293",
+     "kind": "primary: Tencent-owned repo (id only)"
+    },
+    {
+     "url": "https://www.ithome.com/0/902/856.htm",
+     "quote": "(summary) The search didn't turn up a Tencent Cloud announcement that names those two exact model IDs with a launch date ... IT之家 reports that Tencent HY 2.0 was officially released on December 5",
+     "read": "search-summary",
+     "title": "WebSearch (2026-10-28) for the two ids; result titles include IT之家 12 月 5 日消息 ... 混元 2.0(Tencent HY 2.0)今日正式发布",
+     "kind": "secondary: search summary only"
+    }
+   ],
+   "note": "The maker changelog row says HY 2.0 Think went live (上线) on 2025-11-09, almost four weeks before the public HY 2.0 announcement (#45, 2025-12-05, search summaries). The id suffix equals this day. No contemporaneous record was found: LobeChat added the id only on 2026-02-22 (105 days later), the modelinfo catalog copies the 2026 page, and one search (2026-10-28) found no November report of a launch. The row title uses the Tencent HY naming, which public reports first show in December 2025 (search summaries); the row may have been written or re-titled later, and a backdated row cannot be excluded. Kept single-source; #45's note that the suffix dates are not launch dates is contradicted by the maker row but not disproved."
+  },
+  {
+   "subject": "Tencent HY 2.0 Instruct API (hunyuan-2.0-instruct-20251111) on Tencent Cloud",
+   "provider": "Tencent",
+   "family": "Hunyuan HY 2.0",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-11-11",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "existingRef": "releases-tencent.verified.json#45 (announcement 2025-12-05, single-source); this adds the api-availability event",
+   "apiIds": [
+    "hunyuan-2.0-instruct-20251111"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| Tencent HY 2.0 Instruct 上线 | 发布特性：1. 模型底座从 TurboS 升级为混元 ... | 2025-11-11 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/28b1455f2/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-2.0-instruct-20251111' ... releasedAt: '2025-11-11'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-2.0-instruct-20251111 (2026-02-22T09:50:48+08:00)",
+     "kind": "secondary: third-party client catalog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-cli/blob/83f4323d82/tccli/services/tokenhub/v20260322/examples.json",
+     "quote": "\"ModelId\": \"hunyuan-2.0-instruct-20251111\", \"ModelName\": \"HY 2.0 Instruct\",",
+     "read": "git",
+     "title": "Tencent Cloud CLI release 3.1.127.1 (commit 83f4323d82, committed 2026-07-14T03:48:05+08:00): TokenHub DescribeModelEndpointList example",
+     "kind": "primary: maker CLI (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/Tencent/WeKnora/blob/e8e0d2ed4b/internal/models/catalog/data/seed.json",
+     "quote": "\"id\": \"hunyuan-2.0-instruct-20251111\"",
+     "read": "git",
+     "title": "Tencent/WeKnora model catalog (Tencent-owned repo) at HEAD e8e0d2ed4b, entry pointing to doc 1729/127293",
+     "kind": "primary: Tencent-owned repo (id only)"
+    },
+    {
+     "url": "https://www.ithome.com/0/902/856.htm",
+     "quote": "(summary) The search didn't turn up a Tencent Cloud announcement that names those two exact model IDs with a launch date ... IT之家 reports that Tencent HY 2.0 was officially released on December 5",
+     "read": "search-summary",
+     "title": "WebSearch (2026-10-28) for the two ids; result titles include IT之家 12 月 5 日消息 ... 混元 2.0(Tencent HY 2.0)今日正式发布",
+     "kind": "secondary: search summary only"
+    }
+   ],
+   "note": "The maker changelog row says HY 2.0 Instruct went live (上线) on 2025-11-11, almost four weeks before the public HY 2.0 announcement (#45, 2025-12-05, search summaries). The id suffix equals this day. No contemporaneous record was found: LobeChat added the id only on 2026-02-22 (103 days later), the modelinfo catalog copies the 2026 page, and one search (2026-10-28) found no November report of a launch. The row title uses the Tencent HY naming, which public reports first show in December 2025 (search summaries); the row may have been written or re-titled later, and a backdated row cannot be excluded. Kept single-source; #45's note that the suffix dates are not launch dates is contradicted by the maker row but not disproved."
+  },
+  {
+   "subject": "Hunyuan-Large-Vision (hunyuan-large-vision), vision-language model trained on Hunyuan-Large",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-05-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#122 (announcement, value none, not-found)",
+   "apiIds": [
+    "hunyuan-large-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-large-vision 上线 | 此模型适用于图文理解场景，是基于混元 Large 训 ... | 2025-05-26 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/2eb198c68/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-large-vision' ... releasedAt: '2025-05-26'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-large-vision (2025-05-31T22:45:36+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Replaces not-found: the maker changelog row dates the launch 2025-05-26 and LobeChat added the id on 2025-05-31 (5 days after) with releasedAt 2025-05-26. API only; no weights (as in #122)."
+  },
+  {
+   "subject": "Hunyuan-T1-Vision official API release (hunyuan-t1-vision 正式版发布)",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-05-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-tencent.verified.json#35 (announcement 2025-05-21, single-source); this adds the api-availability event",
+   "apiIds": [
+    "hunyuan-t1-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-t1-vision正式版发布 | 混元多模态理解深度思考模型，支持多模态原生长思维链， ... | 2025-05-16 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/5244f22bf/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-t1-vision' ... releasedAt: '2025-05-16'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-t1-vision (2025-05-25T12:41:29+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "The API release precedes the 2025-05-21 summit announcement of claim #35 by five days. Maker changelog row and LobeChat agree: LobeChat added the id on 2025-05-25 (9 days after) with releasedAt 2025-05-16. The summit day of #35 stays as the announcement."
+  },
+  {
+   "subject": "hunyuan-turbos-longtext-128k-20250325 (TurboS long-text MoE model)",
+   "provider": "Tencent",
+   "family": "Hunyuan TurboS",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-03-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-turbos-longtext-128k-20250325"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbos-longtext-128k-20250325重磅推出 | 混元全新一代 MOE 模型长文版本，基于混元 Tur ... | 2025-03-25 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/81d9bf33e/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-turbos-longtext-128k-20250325' ... releasedAt: '2025-03-25'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-turbos-longtext-128k-20250325 (2025-04-16T11:36:37+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Described by the maker as a new-generation MoE long-text version further trained on the TurboS base. Maker changelog row and LobeChat agree: LobeChat added the id on 2025-04-16 (22 days after) with releasedAt 2025-03-25."
+  },
+  {
+   "subject": "hunyuan-turbos-20250313 (fixed snapshot)",
+   "provider": "Tencent",
+   "family": "Hunyuan TurboS",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-03-13",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-turbos-20250313"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbos-20250313模型版本更新 | hunyuan-TurboS 混元旗舰大模型最新版本 ... | 2025-03-13 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05; row absent from the 2026-10-08 per-row re-capture",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/d017f3555/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-turbos-20250313' ... releasedAt: '2025-03-13'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-turbos-20250313 (2025-03-17T12:29:48+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Fixed snapshot (ledger unit \"snapshot\" if kept). Maker changelog row and LobeChat agree: LobeChat added the id on 2025-03-17 (4 days after) with releasedAt 2025-03-13."
+  },
+  {
+   "subject": "hunyuan-turbos-20250416 (fixed snapshot)",
+   "provider": "Tencent",
+   "family": "Hunyuan TurboS",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-04-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-turbos-20250416"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbos-20250416 重磅推出 | hunyuan-TurboS 混元旗舰大模型最新版本 ... | 2025-04-16 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/2eb198c68/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-turbos-20250416' ... releasedAt: '2025-04-16'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-turbos-20250416 (2025-05-31T22:45:36+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Fixed snapshot (ledger unit \"snapshot\" if kept). Maker changelog row and LobeChat agree: LobeChat added the id on 2025-05-31 (45 days after) with releasedAt 2025-04-16."
+  },
+  {
+   "subject": "hunyuan-turbos-20250515 (fixed snapshot)",
+   "provider": "Tencent",
+   "family": "Hunyuan TurboS",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-05-20",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-turbos-20250515"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbos-20250515 | 一、发布特性：1. 长短思维链自适应融合。2. 全面 ... | 2025-05-20 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    }
+   ],
+   "note": "Fixed snapshot (ledger unit \"snapshot\" if kept). Only the maker changelog row (crawl) dates this id. Not in LobeChat as an id; LobeChat moved hunyuan-turbos-latest to releasedAt 2025-05-20 on 2025-05-25, matching the maker row 'hunyuan-turbos-latest 模型版本更新' of the same day, but that is a -latest alias edit, not a record of this snapshot id. The suffix (0515) is the version date; the maker row dates the id 2025-05-20."
+  },
+  {
+   "subject": "hunyuan-turbos-20250604 (fixed snapshot)",
+   "provider": "Tencent",
+   "family": "Hunyuan TurboS",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-06-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-turbos-20250604"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbos-20250604 上线 | 能力和特征：预训练底座升级，写作、阅读理解能力提升， ... | 2025-06-04 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/63082377d/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-turbos-20250604' ... releasedAt: '2025-06-04'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-turbos-20250604 (2025-06-07T01:36:35+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Fixed snapshot (ledger unit \"snapshot\" if kept). Maker changelog row and LobeChat agree: LobeChat added the id on 2025-06-07 (3 days after) with releasedAt 2025-06-04."
+  },
+  {
+   "subject": "hunyuan-turbos-20250716 (fixed snapshot)",
+   "provider": "Tencent",
+   "family": "Hunyuan TurboS",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-07-16",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-turbos-20250716"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbos-20250716 | 1. 训练策略：升级 PostTrain 训练策略， ... | 2025-07-16 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    }
+   ],
+   "note": "Fixed snapshot (ledger unit \"snapshot\" if kept). Only the maker changelog row (crawl) dates this id. Not in LobeChat as an id; LobeChat moved hunyuan-turbos-latest to releasedAt 2025-07-16 on 2025-08-13 (an alias edit, not counted)."
+  },
+  {
+   "subject": "hunyuan-t1-20250403 (fixed snapshot)",
+   "provider": "Tencent",
+   "family": "Hunyuan-T1",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-04-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-t1-20250403"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-t1-20250403重磅推出 | 全面提升模型文本生成能力、文本逻辑严谨性与专业规范性 ... | 2025-04-03 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/2eb198c68/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-t1-20250403' ... releasedAt: '2025-04-03'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-t1-20250403 (2025-05-31T22:45:36+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Fixed snapshot (ledger unit \"snapshot\" if kept). Maker changelog row and LobeChat agree: LobeChat added the id on 2025-05-31 (58 days after) with releasedAt 2025-04-03. LobeChat also moved hunyuan-t1-latest to 2025-04-03 on 2025-04-16."
+  },
+  {
+   "subject": "hunyuan-t1-20250521 (fixed snapshot)",
+   "provider": "Tencent",
+   "family": "Hunyuan-T1",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-05-21",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-t1-20250521"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-t1-20250521 | 【最新版本】1. 数学、代码、科学、知识问答能力显著 ... | 2025-05-21 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    }
+   ],
+   "note": "Fixed snapshot (ledger unit \"snapshot\" if kept). Only the maker changelog row (crawl) dates this id. Not in LobeChat as an id; LobeChat moved hunyuan-t1-latest to 2025-05-21 on 2025-05-31 (an alias edit, not counted). The maker changelog has a separate 'hunyuan-t1-latest 模型版本更新' row on 2025-05-28."
+  },
+  {
+   "subject": "hunyuan-t1-20250529 (fixed snapshot)",
+   "provider": "Tencent",
+   "family": "Hunyuan-T1",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-05-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-t1-20250529"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-t1-20250529 上线 | 能力和特征： 优化文本创作、作文写作，优化代码前端、 ... | 2025-05-29 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/63082377d/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-t1-20250529' ... releasedAt: '2025-05-29'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-t1-20250529 (2025-06-07T01:36:35+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Fixed snapshot (ledger unit \"snapshot\" if kept). Maker changelog row and LobeChat agree: LobeChat added the id on 2025-06-07 (9 days after) with releasedAt 2025-05-29."
+  },
+  {
+   "subject": "hunyuan-t1-20250711 (fixed snapshot)",
+   "provider": "Tencent",
+   "family": "Hunyuan-T1",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-07-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-t1-20250711"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-t1-20250711 | 能力和特征：大幅提升高难度数学、逻辑和代码能力，优化 ... | 2025-07-11 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/a796495e1/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-t1-20250711' ... releasedAt: '2025-07-11'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-t1-20250711 (2025-07-30T01:46:56+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Fixed snapshot (ledger unit \"snapshot\" if kept). Maker changelog row and LobeChat agree: LobeChat added the id on 2025-07-30 (19 days after) with releasedAt 2025-07-11."
+  },
+  {
+   "subject": "hunyuan-t1-vision-20250619 (fixed snapshot)",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-06-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-t1-vision-20250619"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-t1-vision-20250619 上线 | 特性：混元最新版 t1-vision 多模态理解深度 ... | 2025-06-19 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/09ca978f9/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-t1-vision-20250619' ... releasedAt: '2025-06-19'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-t1-vision-20250619 (2025-07-13T12:52:39+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Fixed snapshot (ledger unit \"snapshot\" if kept). Maker changelog row and LobeChat agree: LobeChat added the id on 2025-07-13 (24 days after) with releasedAt 2025-06-19."
+  },
+  {
+   "subject": "hunyuan-t1-latest update of 2025-08-22 (search and third-party lists call the snapshot Hunyuan-T1-20250822)",
+   "provider": "Tencent",
+   "family": "Hunyuan-T1",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-08-22",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "hunyuan-t1-latest"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-t1-latest 模型版本更新 | 一、发布特性：大幅提升主模型慢思考模型的高难数学、复 ... | 2025-08-22 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/Stack-Cairn/modelinfo/blob/75ee123/data/models/hunyuan-t1.json",
+     "quote": "\"hunyuan-t1-20250822\"",
+     "read": "git",
+     "title": "Stack-Cairn/modelinfo entry hunyuan-t1 (alias list names a 20250822 snapshot)",
+     "kind": "secondary: third-party catalog copying maker docs"
+    }
+   ],
+   "note": "A version update of the -latest alias (the maker row describes gains on hard maths, reasoning, code and writing), not a new id in Tencent's own text. Only the maker changelog dates it; LobeChat moved hunyuan-t1-latest to 2025-08-22 on 2025-09-06 (an alias edit, not counted), and the modelinfo catalog lists a hunyuan-t1-20250822 alias without a source for it."
+  },
+  {
+   "subject": "hunyuan-turbos-20250226 / hunyuan-turbos-latest: API availability day (claim #27)",
+   "provider": "Tencent",
+   "family": "Hunyuan TurboS",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-02-26",
+   "precision": "day",
+   "status": "disputed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#27 (api-availability 2025-02-27, confirmed); #26 announcement 2025-02-27 unaffected",
+   "apiIds": [
+    "hunyuan-turbos-20250226",
+    "hunyuan-turbos-latest"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbos-20250226 重磅推出 | hunyuan-TurboS pv2.1.2 固定版本。 | 2025-02-26 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/ad8f8452e3/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-turbo-20241120、hunyuan-large、hunyuan-large-longcontext、hunyuan-turbo-vision、hunyuan-standard-vision、hunyuan-lite-vision、hunyuan-turbos-20250226、hunyuan-turbos-latest。各模型介绍请阅读 [产品概述](https://cloud.tencent.com/document/product/1729/104753) 中的说明。注意：不同的模型计费不同，请根据 [购买指南](https://cloud.t",
+     "read": "git",
+     "title": "SDK release 3.0.1328, committed 2025-02-27T04:44:51+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1328-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2025-02-26T20:59:46.454936Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1328 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    },
+    {
+     "url": "https://github.com/Tencent/Hunyuan-TurboS/blob/bef892c193/README.md",
+     "quote": "2月27日，腾讯混元自研的快思考模型Turbo S正式发布，有别于Deepseek R1等擅长深度推理的慢思考模型，腾讯混元Turbo S 能够快速处理各类通用任务，吐字速度提升一倍，首字时延降低44%，同时在知识、数理、创作等方面也有突出表现。通过模型架构上的技术创新，Turbo S 部署成本大幅下降，持续推动大模型应用门槛降低。",
+     "read": "git",
+     "title": "Tencent/Hunyuan-TurboS README at bef892c, the commit that first wrote the line (2025-02-27T14:43:05+08:00)",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent/Hunyuan-TurboS/blob/bf7a9fb0f8/README.md",
+     "quote": "腾讯混元Turbo S模型已在腾讯云官网上架，开发者和企业用户可以通过API调用，今天开始在腾讯元宝灰度上线，供广大用户使用和体验。",
+     "read": "git",
+     "title": "Tencent/Hunyuan-TurboS README at bf7a9fb, the commit that first wrote the line (2025-02-27T17:05:12+08:00)",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/d017f3555/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-turbos-20250226' ... releasedAt: '2025-02-25'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-turbos-20250226 (2025-03-17T12:29:48+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Three values. 2025-02-26: the maker changelog row (crawl) launches the snapshot that day, and Tencent's SDK documented both ids in release 3.0.1328, committed 2025-02-27 04:44 +08:00 (PyPI 2025-02-26 20:59 UTC), i.e. before the announcement day began, which fits a 26 Feb go-live. 2025-02-27: Tencent's TurboS page (lines written that afternoon) says Turbo S was officially released on 2月27日 and is listed on Tencent Cloud and callable by API; #27 used this. 2025-02-25: LobeChat's releasedAt when it added the id on 2025-03-17 (source unknown). Value set to the maker row because the SDK shows the ids documented before 27 Feb; the 27 Feb page is the announcement (#26) and says only that the API is available by then."
+  },
+  {
+   "subject": "hunyuan-lite: API launch day (claim #2)",
+   "provider": "Tencent",
+   "family": "Hunyuan",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-04-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#2 (api-availability 2024-04-26, single-source)",
+   "apiIds": [
+    "hunyuan-lite"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 新增 hunyuan-lite | 新增更具性价比的 hunyuan-lite 版本。 | 2024-04-25 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/4c4d4f2629/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-pro。",
+     "read": "git",
+     "title": "SDK release 3.0.1137, committed 2024-04-26T04:18:25+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1137-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2024-04-25T20:52:14.041222Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1137 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Correction of #2 (2024-04-26, an SDK documentation upper bound): the maker's changelog dates the launch 2024-04-25. Tencent's SDK documents the id in the next nightly build (release 3.0.1137, committed 2024-04-26T04:18:25+08:00; PyPI upload the evening of 2024-04-25 UTC), so the primary record falls within hours of the maker's stated day."
+  },
+  {
+   "subject": "hunyuan-standard-256K: API launch day (claim #5)",
+   "provider": "Tencent",
+   "family": "Hunyuan",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-05-11",
+   "precision": "day",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#5 (api-availability 2024-05-13, single-source)",
+   "apiIds": [
+    "hunyuan-standard-256K"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 新增 hunyuan-standard-256K | 新增超长上下文的 hunyuan-standard- ... | 2024-05-11 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/09d527c521/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro。",
+     "read": "git",
+     "title": "SDK release 3.0.1144, committed 2024-05-13T12:22:45+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    }
+   ],
+   "note": "Correction of #5 (2024-05-13, an SDK documentation upper bound): the maker's changelog dates the launch 2024-05-11. Only the maker changelog (crawl) states the day; Tencent's SDK first lists the id in release 3.0.1144 (2024-05-13), an upper bound 2 days later, which stays valid."
+  },
+  {
+   "subject": "hunyuan-code: API launch day (claim #6)",
+   "provider": "Tencent",
+   "family": "Hunyuan",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-07-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#6 (api-availability 2024-07-05, single-source)",
+   "apiIds": [
+    "hunyuan-code"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 新增代码生成专属模型hunyuan-code | 混元最新代码生成模型，经过 200B 高质量代码数据 ... | 2024-07-04 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/228a2a4812/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision。",
+     "read": "git",
+     "title": "SDK release 3.0.1183, committed 2024-07-05T04:17:49+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1183-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2024-07-04T20:41:11.053483Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1183 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Correction of #6 (2024-07-05, an SDK documentation upper bound): the maker's changelog dates the launch 2024-07-04. Tencent's SDK documents the id in the next nightly build (release 3.0.1183, committed 2024-07-05T04:17:49+08:00; PyPI upload the evening of 2024-07-04 UTC), so the primary record falls within hours of the maker's stated day."
+  },
+  {
+   "subject": "hunyuan-role: API launch day (claim #7)",
+   "provider": "Tencent",
+   "family": "Hunyuan",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-07-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#7 (api-availability 2024-07-05, single-source)",
+   "apiIds": [
+    "hunyuan-role"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 新增角色扮演专属模型hunyuan-role | 混元最新版角色扮演模型，混元官方精调训练推出的角色扮 ... | 2024-07-04 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/228a2a4812/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision。",
+     "read": "git",
+     "title": "SDK release 3.0.1183, committed 2024-07-05T04:17:49+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1183-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2024-07-04T20:41:11.053483Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1183 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Correction of #7 (2024-07-05, an SDK documentation upper bound): the maker's changelog dates the launch 2024-07-04. Tencent's SDK documents the id in the next nightly build (release 3.0.1183, committed 2024-07-05T04:17:49+08:00; PyPI upload the evening of 2024-07-04 UTC), so the primary record falls within hours of the maker's stated day. LobeChat set releasedAt 2024-07-04 for hunyuan-role only on 2025-01-24 (an edit of an id first added without a date; not counted)."
+  },
+  {
+   "subject": "hunyuan-functioncall: API launch day (claim #8)",
+   "provider": "Tencent",
+   "family": "Hunyuan",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-07-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#8 (api-availability 2024-07-05, single-source)",
+   "apiIds": [
+    "hunyuan-functioncall"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 新增 functioncall 专属模型 | 混元最新 MOE 架构 FUNCCALL-SFT 模 ... | 2024-07-04 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/228a2a4812/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision。",
+     "read": "git",
+     "title": "SDK release 3.0.1183, committed 2024-07-05T04:17:49+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1183-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2024-07-04T20:41:11.053483Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1183 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Correction of #8 (2024-07-05, an SDK documentation upper bound): the maker's changelog dates the launch 2024-07-04. Tencent's SDK documents the id in the next nightly build (release 3.0.1183, committed 2024-07-05T04:17:49+08:00; PyPI upload the evening of 2024-07-04 UTC), so the primary record falls within hours of the maker's stated day. The maker row names the model only as a FunctionCall model; the id comes from the SDK listing."
+  },
+  {
+   "subject": "hunyuan-vision: API launch day (claim #9)",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-07-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#9 (api-availability 2024-07-05, single-source)",
+   "apiIds": [
+    "hunyuan-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| 重磅推出混元多模态模型 hunyuan-vision | 支持在对话中输入图片生成文本：包括图片基础识别、图片 ... | 2024-07-04 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/228a2a4812/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision。",
+     "read": "git",
+     "title": "SDK release 3.0.1183, committed 2024-07-05T04:17:49+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1183-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2024-07-04T20:41:11.053483Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1183 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Correction of #9 (2024-07-05, an SDK documentation upper bound): the maker's changelog dates the launch 2024-07-04. Tencent's SDK documents the id in the next nightly build (release 3.0.1183, committed 2024-07-05T04:17:49+08:00; PyPI upload the evening of 2024-07-04 UTC), so the primary record falls within hours of the maker's stated day. The changelog also has a second 'hunyuan-vision 重磅推出' row on 2024-10-23 (multi-image input), an upgrade of the same id."
+  },
+  {
+   "subject": "hunyuan-turbo-20241120: API launch day (claim #13)",
+   "provider": "Tencent",
+   "family": "Hunyuan Turbo",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-12-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#13 (api-availability 2025-02-13, single-source)",
+   "apiIds": [
+    "hunyuan-turbo-20241120"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbo-20241120 上线 | hunyuan-turbo 2024 年 11 月 ... | 2024-12-23 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05; row absent from the 2026-10-08 per-row re-capture",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/7c035e5f2e/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-code、hunyuan-role、hunyuan-functioncall、hunyuan-vision、hunyuan-turbo、hunyuan-turbo-latest、hunyuan-turbo-20241223、hunyuan-turbo-20241120、hunyuan-large、hunyuan-large-longcontext、hunyuan-turbo-vision、hunyuan-standard-vision、hunyuan-lite-vision。",
+     "read": "git",
+     "title": "SDK release 3.0.1318, committed 2025-02-13T04:43:44+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/7b075efda/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-turbo-20241120' ... releasedAt: '2024-11-20'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-turbo-20241120 (2025-01-24T12:16:31+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Correction of #13 (2025-02-13, an SDK documentation upper bound): the maker's changelog dates the launch 2024-12-23. Only the maker changelog (crawl) states the day; Tencent's SDK first lists the id in release 3.0.1318 (2025-02-13), an upper bound 52 days later, which stays valid. The maker row calls it the fixed version of hunyuan-turbo of 20 Nov 2024; the changelog's own 'hunyuan-turbo-latest 模型版本更新' row of 2024-11-20 is when that version was first served through the -latest alias. LobeChat (added 2025-01-24) gives releasedAt 2024-11-20, the version date, so it does not contradict the fixed id's go-live on 2024-12-23."
+  },
+  {
+   "subject": "hunyuan-turbo-20241223: API launch day (claim #14)",
+   "provider": "Tencent",
+   "family": "Hunyuan Turbo",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-01-10",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#14 (api-availability 2025-02-13, single-source)",
+   "apiIds": [
+    "hunyuan-turbo-20241223"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbo-20241223 上线 | turbo pv2.0.6 固定版本本版本优化：数据 ... | 2025-01-10 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05; row absent from the 2026-10-08 per-row re-capture",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/7c035e5f2e/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-standard-256K、hunyuan-code、hunyuan-role、hunyuan-functioncall、hunyuan-vision、hunyuan-turbo、hunyuan-turbo-latest、hunyuan-turbo-20241223、hunyuan-turbo-20241120、hunyuan-large、hunyuan-large-longcontext、hunyuan-turbo-vision、hunyuan-standard-vision、hunyuan-lite-vision。",
+     "read": "git",
+     "title": "SDK release 3.0.1318, committed 2025-02-13T04:43:44+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/7b075efda/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-turbo-20241223' ... releasedAt: '2025-01-10'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-turbo-20241223 (2025-01-24T12:16:31+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Correction of #14 (2025-02-13, an SDK documentation upper bound): the maker's changelog dates the launch 2025-01-10. Two independent records agree: the maker changelog row and LobeChat, which added the id on 2025-01-24 (14 days after) with releasedAt 2025-01-10. Tencent's SDK lists the id only from release 3.0.1318 (2025-02-13), an upper bound 34 days later. The maker row calls it the fixed version turbo pv2.0.6."
+  },
+  {
+   "subject": "hunyuan-large: API launch day (claim #18)",
+   "provider": "Tencent",
+   "family": "Hunyuan-Large",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-11-05",
+   "precision": "day",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#18 (api-availability 2024-11-07, single-source)",
+   "apiIds": [
+    "hunyuan-large"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-large 重磅推出 | 腾讯开发的开源业界参数规模最大、效果最好的 tran ... | 2024-11-05 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/bbfd1f2341/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision、 hunyuan-turbo、 hunyuan-turbo-latest、 hunyuan-large。",
+     "read": "git",
+     "title": "SDK release 3.0.1262, committed 2024-11-07T16:59:04+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    }
+   ],
+   "note": "Correction of #18 (2024-11-07, an SDK documentation upper bound): the maker's changelog dates the launch 2024-11-05. Only the maker changelog (crawl) states the day; Tencent's SDK first lists the id in release 3.0.1262 (2024-11-07), an upper bound 2 days later, which stays valid. The API id launched the same day as the open weights (#15) and the TI-platform availability (#17). LobeChat's releasedAt for hunyuan-large (2024-11-20, later 2025-02-10) follows the changelog's version-update rows, not the launch."
+  },
+  {
+   "subject": "hunyuan-large-longcontext: API launch day (claim #19)",
+   "provider": "Tencent",
+   "family": "Hunyuan-Large",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-11-08",
+   "precision": "day",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#19 (api-availability 2024-11-29, single-source)",
+   "apiIds": [
+    "hunyuan-large-longcontext"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-large-longcontext 重磅推出 | 此模型采用混元 MoE 结构，拥有 A52B 的参数 ... | 2024-11-08 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/e8a08ec7b7/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision、 hunyuan-turbo、 hunyuan-turbo-latest、 hunyuan-large、 hunyuan-large-longcontext、 hunyuan-turbo-vision。",
+     "read": "git",
+     "title": "SDK release 3.0.1275, committed 2024-11-29T04:19:52+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    }
+   ],
+   "note": "Correction of #19 (2024-11-29, an SDK documentation upper bound): the maker's changelog dates the launch 2024-11-08. Only the maker changelog (crawl) states the day; Tencent's SDK first lists the id in release 3.0.1275 (2024-11-29), an upper bound 21 days later, which stays valid. LobeChat's releasedAt (2024-12-18) follows the changelog's version-update row of that day."
+  },
+  {
+   "subject": "hunyuan-turbo-vision: API launch day (claim #20)",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-11-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#20 (api-availability 2024-11-29, single-source)",
+   "apiIds": [
+    "hunyuan-turbo-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-turbo-vision 重磅推出 | 混元新一代视觉语言旗舰大模型，采用全新的混合专家模型 ... | 2024-11-26 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/e8a08ec7b7/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision、 hunyuan-turbo、 hunyuan-turbo-latest、 hunyuan-large、 hunyuan-large-longcontext、 hunyuan-turbo-vision。",
+     "read": "git",
+     "title": "SDK release 3.0.1275, committed 2024-11-29T04:19:52+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/7b075efda/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-turbo-vision' ... releasedAt: '2024-11-26'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-turbo-vision (2025-01-24T12:16:31+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Correction of #20 (2024-11-29, an SDK documentation upper bound): the maker's changelog dates the launch 2024-11-26. Two independent records agree: the maker changelog row and LobeChat, which added the id on 2025-01-24 (59 days after) with releasedAt 2024-11-26. Tencent's SDK lists the id only from release 3.0.1275 (2024-11-29), an upper bound 3 days later."
+  },
+  {
+   "subject": "hunyuan-translation: API launch day (claim #21)",
+   "provider": "Tencent",
+   "family": "Hunyuan-MT",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-10-25",
+   "precision": "day",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#21 (api-availability 2024-12-06, single-source)",
+   "apiIds": [
+    "hunyuan-translation"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-translation 重磅推出 | 支持中文和英语、日语、法语、葡萄牙语、西班牙语、土耳 ... | 2024-10-25 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/e2ba839725/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-translation、hunyuan-translation-lite。",
+     "read": "git",
+     "title": "SDK release 3.0.1276, committed 2024-12-06T16:14:50+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/c477588f9/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-translation' ... releasedAt: '2024-10-25'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-translation (2025-02-24T00:15:03+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Correction of #21 (2024-12-06, an SDK documentation upper bound): the maker's changelog dates the launch 2024-10-25. Only the maker changelog (crawl) states the day; Tencent's SDK first lists the id in release 3.0.1276 (2024-12-06), an upper bound 42 days later, which stays valid. LobeChat gives the same day but added the id only on 2025-02-24 (122 days later; not counted as contemporaneous). The changelog also has a 2025-10-14 version-update row (33 languages)."
+  },
+  {
+   "subject": "hunyuan-translation-lite: API launch day (claim #22)",
+   "provider": "Tencent",
+   "family": "Hunyuan-MT",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-11-25",
+   "precision": "day",
+   "status": "single-source",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#22 (api-availability 2024-12-06, single-source)",
+   "apiIds": [
+    "hunyuan-translation-lite"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-translation-lite 重磅推出 | 混元翻译模型支持自然语言对话式翻译；支持中文和英语、 ... | 2024-11-25 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/e2ba839725/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-translation、hunyuan-translation-lite。",
+     "read": "git",
+     "title": "SDK release 3.0.1276, committed 2024-12-06T16:14:50+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/c477588f9/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-translation-lite' ... releasedAt: '2024-11-25'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-translation-lite (2025-02-24T00:15:03+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Correction of #22 (2024-12-06, an SDK documentation upper bound): the maker's changelog dates the launch 2024-11-25. Only the maker changelog (crawl) states the day; Tencent's SDK first lists the id in release 3.0.1276 (2024-12-06), an upper bound 11 days later, which stays valid. LobeChat gives the same day but added the id only on 2025-02-24 (91 days later; not counted)."
+  },
+  {
+   "subject": "hunyuan-standard-vision: API launch day (claim #23)",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-12-31",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#23 (api-availability 2025-01-06, single-source)",
+   "apiIds": [
+    "hunyuan-standard-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-standard-vision 重磅推出 | 混元最新多模态模型，支持多语种作答，中英文能力均衡。 | 2024-12-31 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/63d2d86c92/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _Model: 模型名称，可选值包括 hunyuan-lite、hunyuan-standard、hunyuan-standard-256K、hunyuan-pro、 hunyuan-code、 hunyuan-role、 hunyuan-functioncall、 hunyuan-vision、 hunyuan-turbo、 hunyuan-turbo-latest、 hunyuan-large、 hunyuan-large-longcontext、 hunyuan-turbo-vision、 hunyuan-standard-vision。",
+     "read": "git",
+     "title": "SDK release 3.0.1296, committed 2025-01-06T04:23:03+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/7b075efda/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-standard-vision' ... releasedAt: '2024-12-31'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-standard-vision (2025-01-24T12:16:31+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Correction of #23 (2025-01-06, an SDK documentation upper bound): the maker's changelog dates the launch 2024-12-31. Two independent records agree: the maker changelog row and LobeChat, which added the id on 2025-01-24 (24 days after) with releasedAt 2024-12-31. Tencent's SDK lists the id only from release 3.0.1296 (2025-01-06), an upper bound 6 days later."
+  },
+  {
+   "subject": "hunyuan-lite-vision: API launch day (claim #24)",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2024-12-12",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#24 (api-availability 2025-02-13, single-source)",
+   "apiIds": [
+    "hunyuan-lite-vision"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-lite-vision 重磅推出 | 混元最新7B 多模态模型，支持中英文场景的多模态对话 ... | 2024-12-12 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/7c035e5f2e/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-turbo-20241223、hunyuan-turbo-20241120、hunyuan-large、hunyuan-large-longcontext、hunyuan-turbo-vision、hunyuan-standard-vision、hunyuan-lite-vision。",
+     "read": "git",
+     "title": "SDK release 3.0.1318, committed 2025-02-13T04:43:44+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/7b075efda/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-lite-vision' ... releasedAt: '2024-12-12'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-lite-vision (2025-01-24T12:16:31+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Correction of #24 (2025-02-13, an SDK documentation upper bound): the maker's changelog dates the launch 2024-12-12. Two independent records agree: the maker changelog row and LobeChat, which added the id on 2025-01-24 (43 days after) with releasedAt 2024-12-12. Tencent's SDK lists the id only from release 3.0.1318 (2025-02-13), an upper bound 63 days later. The maker row describes it as the latest 7B multimodal model."
+  },
+  {
+   "subject": "hunyuan-t1-20250321 / hunyuan-t1-latest: API launch day (claim #31)",
+   "provider": "Tencent",
+   "family": "Hunyuan-T1",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-03-21",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#31 (api-availability 2025-03-24, single-source)",
+   "apiIds": [
+    "hunyuan-t1-20250321",
+    "hunyuan-t1-latest"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-t1-20250321重磅推出 | 全面构建模型文理科能力，长文本信息捕捉能力强。支持推 ... | 2025-03-21 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/a2afede61f/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": "hunyuan-turbo-vision、hunyuan-standard-vision、hunyuan-lite-vision、hunyuan-turbos-20250226、hunyuan-turbos-latest、hunyuan-t1-20250321、hunyuan-t1-latest。各模型介绍请阅读 [产品概述](https://cloud.tencent.com/document/product/1729/104753) 中的说明。注意：不同的模型计费不同，请根据 [购买指南](https://cloud.tencent.com/document/produ",
+     "read": "git",
+     "title": "SDK release 3.0.1346, committed 2025-03-24T04:46:02+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/8377c6b61/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-t1-20250321' ... releasedAt: '2025-03-21'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-t1-20250321 (2025-03-25T12:33:03+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Correction of #31 (2025-03-24, an SDK documentation upper bound): the maker's changelog dates the launch 2025-03-21. Two independent records agree: the maker changelog row and LobeChat, which added the id on 2025-03-25 (4 days after) with releasedAt 2025-03-21. Tencent's SDK lists the id only from release 3.0.1346 (2025-03-24), an upper bound 3 days later. A second maker row of the same day, 'hunyuan-t1-latest重磅推出', announces Hunyuan-T1 itself; Tencent's Hugging Face Space tencent/Hunyuan-T1 (created 2025-03-21) calls hunyuan-t1-latest in its current app.py."
+  },
+  {
+   "subject": "hunyuan-a13b: API launch day (claim #38)",
+   "provider": "Tencent",
+   "family": "Hunyuan-A13B",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-06-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#38 (api-availability 2025-06-27, single-source)",
+   "apiIds": [
+    "hunyuan-a13b"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-a13b 上线 | 适用场景：绝大部分场景，同时兼顾效果及推理性能。模型 ... | 2025-06-25 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/59e76e3488/tencentcloud/hunyuan/v20230901/models.py",
+     "quote": ":param _EnableThinking: 模型思维链开关 说明： 1. 未传值时默认开启，打开模型思维链推理能力。 2. 关闭后，关闭模型思维链推理能力。  开关当前仅对hunyuan-a13b模型生效 示例值：ture",
+     "read": "git",
+     "title": "SDK release 3.0.1411, committed 2025-06-27T16:05:41+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/09ca978f9/src/config/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-a13b' ... releasedAt: '2025-06-25'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-a13b (2025-07-13T12:52:39+08:00)",
+     "kind": "secondary: third-party client catalog"
+    }
+   ],
+   "note": "Correction of #38 (2025-06-27, an SDK documentation upper bound): the maker's changelog dates the launch 2025-06-25. Two independent records agree: the maker changelog row and LobeChat, which added the id on 2025-07-13 (18 days after) with releasedAt 2025-06-25. Tencent's SDK lists the id only from release 3.0.1411 (2025-06-27), an upper bound 2 days later. The API id launched two days before the open weights (#36, 2025-06-27, disputed with 06-26)."
+  },
+  {
+   "subject": "hunyuan-t1-vision-20250916: API launch day (claim #42)",
+   "provider": "Tencent",
+   "family": "Hunyuan Vision",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-09-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "existingRef": "releases-tencent.verified.json#42 (api-availability 2025-10-06, single-source)",
+   "apiIds": [
+    "hunyuan-t1-vision-20250916"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/d747539/docs/articles/tencent_hunyuan/ad25c251efd6.md",
+     "quote": "| hunyuan-t1-vision-20250916 | 混元最新版 t1-vision 视觉深度思考模型，相 ... | 2025-09-16 |",
+     "read": "git",
+     "title": "Hunyuan 产品动态 1729/97765, crawl captured 2026-10-05",
+     "kind": "secondary: crawl of the maker's changelog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/582f6d1fb/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'hunyuan-t1-vision-20250916' ... releasedAt: '2025-09-16'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hunyuan-t1-vision-20250916 (2025-10-04T19:20:58+08:00)",
+     "kind": "secondary: third-party client catalog"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanVision/blob/702845bf4f/README.md",
+     "quote": "MODEL_NAME = 'hunyuan-t1-vision-20250916'",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanVision README at its root commit 702845b (2025-10-06T17:54:30+08:00)",
+     "kind": "primary: maker GitHub repository"
+    }
+   ],
+   "note": "Correction of #42 (2025-10-06, an SDK documentation upper bound): the maker's changelog dates the launch 2025-09-16. Two independent records agree: the maker changelog row and LobeChat, which added the id on 2025-10-04 (18 days after) with releasedAt 2025-09-16. No SDK lists this id; #42's value is the first commit of Tencent-Hunyuan/HunyuanVision (2025-10-06), an upper bound. The maker row calls it the latest t1-vision deep-thinking model; the repo calls it Hunyuan-Vision-1.5 (Thinking)."
+  },
+  {
+   "subject": "Hy Image 3.5 Preview (hy-image-v3.5-preview), API-only image generation and multi-turn editing model",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-09-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [
+    "hy-image-v3.5-preview"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/Comfy-Org/ComfyUI/commit/b09760de30",
+     "quote": "b09760de30 2026-09-22T14:03:25+08:00 [Partner Nodes] feat(Tencent): add Hunyuan Image 3.5 text-to-image and edit nodes (#16462)",
+     "read": "git",
+     "title": "Comfy-Org/ComfyUI commit adding the Tencent HY Image 3.5 partner nodes",
+     "kind": "secondary: third-party integration"
+    },
+    {
+     "url": "https://github.com/Comfy-Org/ComfyUI/blob/b09760de30/comfy_api_nodes/nodes_hunyuan_image.py",
+     "quote": "HUNYUAN_IMAGE_MODELS = {\"hy-image-3.5-preview\": \"hy-image-v3.5-preview\"}",
+     "read": "git",
+     "title": "Comfy-Org/ComfyUI comfy_api_nodes/nodes_hunyuan_image.py at b09760de",
+     "kind": "secondary: third-party integration"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/ad6fb8c4a0/models/tencent/hy-image-v3.5-preview.toml",
+     "quote": "# Released 2026-09-22: https://stock.10jqka.com.cn/20260922/c680158069.shtml",
+     "read": "git",
+     "title": "anomalyco/models.dev model entry (created 2026-10-20), citing a 10jqka report of 2026-09-22",
+     "kind": "secondary: third-party catalog"
+    },
+    {
+     "url": "https://news.aibase.com/zh/news/31258",
+     "quote": "9月22日,腾讯混元正式发布图像3.5(Hy Image3.5preview)预览版。新版本在画质、排版、修图等核心能力上全面升级,同时大幅降低使用成本",
+     "read": "search-summary",
+     "title": "WebSearch result title (AIBase)",
+     "kind": "secondary: search summary only"
+    },
+    {
+     "url": "https://tidenews.com.cn/news.html?id=3566237",
+     "quote": "腾讯混元发布最新生图模型 Hy Image3.5 preview,2K图0.15元一张",
+     "read": "search-summary",
+     "title": "WebSearch result title (潮新闻); the summary adds Tencent Cloud API pricing",
+     "kind": "secondary: search summary only"
+    }
+   ],
+   "note": "Two independent secondary records read via git agree on 2026-09-22: the ComfyUI partner-node merge (14:03 +08:00 that day; the PR branch commit is 2026-09-22 00:16 +04:00, i.e. 21 Sep UTC evening, so the API existed for partners by then) and models.dev (release date 2026-09-22, citing a 10jqka report dated that day). Search summaries (AIBase, 潮新闻) say Tencent released it on 9月22日 with Tencent Cloud API pricing and Yuanbao/ima availability. No Tencent page was read (TokenHub doc 1823/130051 and intl doc 1300/83708 are unreachable here). An OpenRouter listing reportedly gives 2026-10-05 (a lead from the critic's search, not re-read here); that would be a third-party platform date in any case. A preview-named model; no weights."
+  },
+  {
+   "subject": "Hy ASR 3.0 preview (engine Hy-ASR-3.0-preview), speech-recognition model built on Hy3; Tencent Cloud API closed beta (混元ASR（内测版）) and Yuanbao",
+   "provider": "Tencent",
+   "family": "Hy ASR",
+   "field": "release",
+   "kind": "preview",
+   "value": "2026-08-04",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "Hy-ASR-3.0-preview"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/xuyungit/VoiceX/blob/7cbca76929/docs/tencent-hy-asr3-research.md",
+     "quote": "- 腾讯混元 **2026-08-04** 发布新一代语音识别模型 **Hy ASR 3.0 preview**，已上线腾讯云官网提供 PaaS API。",
+     "read": "git",
+     "title": "xuyungit/VoiceX docs/tencent-hy-asr3-research.md (third-party research note; first research 2026-08-08, committed 2026-09-06)",
+     "kind": "secondary: third-party research note"
+    },
+    {
+     "url": "https://github.com/xuyungit/VoiceX/blob/7cbca76929/docs/tencent-hy-asr3-research.md",
+     "quote": "- 引擎参数名：**`Hy-ASR-3.0-preview`**。",
+     "read": "git",
+     "title": "same note: engine parameter",
+     "kind": "secondary: third-party research note"
+    },
+    {
+     "url": "https://news.qq.com/rain/a/20260804A0CLVP00",
+     "quote": "腾讯混元Hy ASR 3.0 preview发布:通用识别、方言覆盖、场景鲁棒性全面提升",
+     "read": "search-summary",
+     "title": "WebSearch result title (QQ News; the URL path carries 20260804)",
+     "kind": "secondary: search summary only"
+    },
+    {
+     "url": "https://www.bbtnews.com.cn/2026/0804/601297.shtml",
+     "quote": "(summary) 腾讯混元于2026年8月4日发布了语音识别模型 Hy ASR 3.0 preview，多家媒体报道一致 ... 有一篇网易文章写的是 8 月 5 日发布，但其他多家媒体（北京商报、IT之家等）均为 8 月 4 日",
+     "read": "search-summary",
+     "title": "WebSearch summary over 北京商报, IT之家, 网易, 凤凰网 results",
+     "kind": "secondary: search summary only"
+    }
+   ],
+   "note": "Single-source: one third-party note read via git states 2026-08-04 (release, API on Tencent Cloud, engine name); search summaries from several outlets agree (one NetEase item says 8月5日). The Tencent Cloud doc 1093/135476 titled 混元ASR（内测版） (closed beta, one-minute audio limit per the note) and Tencent's announcement were not readable here, and Tencent's SDK has no Hy-ASR engine string as of 3.1.196. Kind preview: the API is a closed beta and the model is named preview. Speech model, in scope."
+  },
+  {
+   "subject": "AuK and AuK-Flash (open speech generation and editing foundation model; Tencent-Hunyuan)",
+   "provider": "Tencent",
+   "family": "AuK",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-09-09",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "existingRef": "releases-tencent.verified.json open list: AuK listed as out of scope (not Hunyuan-branded)",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/AuK/blob/0d40366b10/README.md",
+     "quote": "- **[2026/09/09]** 🎉 We open-source **AuK**. Code and model weights are publicly available. Try it on the [🤗 Demo Space](https://huggingface.co/spaces/tencent/AuK) or the [🤖 ModelScope Space](https://modelscope.cn/studios/Tencent-Hunyuan/AuK)!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/AuK README at HEAD 0d40366",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/AuK/commit/e3828bdac1",
+     "quote": "e3828bdac1 2026-09-09T08:49:41+08:00 docs: simplify README contents and update release date",
+     "read": "git",
+     "title": "Tencent-Hunyuan/AuK commit that set the release line to 2026/09/09",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/AuK/blob/903002cd1c/README.md",
+     "quote": "- **[2026/09/07]** 🎉 We open-source **AuK**. Code and model weights are publicly available. Try it on the [🤗 Demo Space](https://huggingface.co/spaces/tencent/AuK) or the [🤖 ModelScope Space](https://modelscope.cn/studios/Tencent-Hunyuan/AuK)!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/AuK README at the initial commit 903002c (2026-09-04T11:40:26+08:00), before release",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/AuK/blob/0d40366b10/README.md",
+     "quote": "- **[2026/09/09]** 🙌 Thanks to **SGLang-Omni** for Day 0 support for **AuK** and **AuK-Flash**! Check out the [SGLang-Omni cookbook](https://sgl-project.github.io/sglang-omni/cookbook/auk.html) to get started.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/AuK README at HEAD (line first written 2026-09-10)",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tencent/AuK",
+     "quote": "### tencent/AuK ... **Task:** text-to-speech ... arxiv:2609.08936 ... **Created:** 18 Aug, 2026",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query AuK)",
+     "kind": "primary: maker Hugging Face record"
+    },
+    {
+     "url": "https://huggingface.co/tencent/AuK-Flash",
+     "quote": "### tencent/AuK-Flash ... base_model:finetune:tencent/AuK ... **Created:** 21 Aug, 2026",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query AuK)",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "Day stated by the maker: the README line was changed from the pre-release draft's 2026/09/07 to 2026/09/09 on the morning of 9 Sep (08:49 +08:00), and a maker line thanks SGLang-Omni for Day 0 support of AuK and AuK-Flash on 2026/09/09 (written on 10 Sep). The Hugging Face repos were created on 18 and 21 Aug (creation, not publication). Scope: the code is Tencent-Hunyuan/AuK and the paper record's organisation is Tencent-Hunyuan, so the verified file's exclusion of AuK as not Hunyuan-branded does not hold; U-DATA should decide on the brand question, not on ownership. Speech model."
+  },
+  {
+   "subject": "AuK technical report (arXiv 2609.08936)",
+   "provider": "Tencent",
+   "family": "AuK",
+   "field": "release",
+   "kind": "paper",
+   "value": "2026-09-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2609.08936",
+     "quote": "\"publishedAt\": \"2026-09-08T00:00:00.000Z\", \"submittedOnDailyAt\": \"2026-09-09T00:00:00.000Z\", \"title\": \"AuK Technical Report: An Open-Source Foundational Model for Speech Generation and Editing\"",
+     "read": "connector",
+     "title": "hf_fs cat hf://papers/2609.08936/metadata.json (organisation Tencent-Hunyuan; githubRepo Tencent-Hunyuan/AuK)",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "Date-only arXiv record mirrored by Hugging Face; listed in HF daily papers on 2026-09-09, the release day. Must not place the model."
+  },
+  {
+   "subject": "Hunyuan Voice (混元Voice), end-to-end voice-call model on the TurboS base (grey release in the Yuanbao app)",
+   "provider": "Tencent",
+   "family": "Hunyuan Voice",
+   "field": "release",
+   "kind": "announcement",
+   "value": "2025-05-21",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://news.aibase.com/zh/news/18244",
+     "quote": "今日,腾讯混元正式宣布其模型矩阵的全面升级,包括 旗舰快思考模型混元TurboS、深度思考模型混元T1升级,并基于TurboS基座,新推出视觉深度推理模型T1-Vision和端到端语音通话模型混元Voice。",
+     "read": "search-summary",
+     "title": "WebSearch result title (AIBase)",
+     "kind": "secondary: search summary only"
+    },
+    {
+     "url": "https://www.pingwest.com/w/305011",
+     "quote": "(summary) 混元Voice是腾讯在2025年5月21日随混元模型矩阵升级一同发布的端到端语音通话模型，目前处于元宝App灰度上线阶段",
+     "read": "search-summary",
+     "title": "WebSearch summary over AIBase, PingWest and a 26 May report",
+     "kind": "secondary: search summary only"
+    },
+    {
+     "url": "https://github.com/Angus998/Angus998.github.io/blob/81a23d073d/2025-05-22_ai_daily.html",
+     "quote": "腾讯混元宣布模型矩阵全面升级，新推视觉推理模型T1-Vision和语音通话模型混元Voice",
+     "read": "git",
+     "title": "Angus998.github.io daily AI digest page for 2025-05-22 (third-party)",
+     "kind": "secondary: third-party news digest"
+    }
+   ],
+   "note": "Announced with the TurboS/T1 upgrades and T1-Vision at Tencent Cloud's AI industry application summit; the day 2025-05-21 rests on search summaries only (the git-read digest page for 2025-05-22 reports it with the word 今日 inside an AI summary of a news item, which does not fix the day). Grey release in Yuanbao; no API id or weights found. Speech model, in scope; the existing T1-Vision announcement (#35) has the same day and the same kind of evidence."
+  },
+  {
+   "subject": "Hunyuan text-to-image (文生图) opened to the public with a Hunyuan LLM upgrade",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "announcement",
+   "value": "2023-10-26",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://www.donews.com/news/detail/1/3744889.html",
+     "quote": "(summary) 2023年10月26日，腾讯宣布混元大模型全面升级，并正式对外开放“文生图”功能",
+     "read": "search-summary",
+     "title": "WebSearch summary over DoNews, 开源中国, 证券时报, 量子位 and 爱范儿 results",
+     "kind": "secondary: search summary only"
+    },
+    {
+     "url": "https://www.qbitai.com/2023/10/93059.html",
+     "quote": "(summary) 量子位的实测文章指出，写实风格人像表现较好",
+     "read": "search-summary",
+     "title": "WebSearch result (量子位 hands-on of the new feature, 2023-10 per URL)",
+     "kind": "secondary: search summary only"
+    }
+   ],
+   "note": "Tencent's first public Hunyuan image generator (in the Hunyuan assistant), announced with an LLM upgrade; search summaries only, all giving 2023-10-26. No Tencent page or repo was read; no API date is implied (the earliest API evidence read is the aiart Hunyuan engine, upper bound 2024-04-19). The image history currently starts with Hunyuan-DiT (May 2024)."
+  },
+  {
+   "subject": "Hy3 preview API (hy3-preview) on TokenHub: candidate earlier day checked (claim #49)",
+   "provider": "Tencent",
+   "family": "Hunyuan Hy3",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-04-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "confirm",
+   "existingRef": "releases-tencent.verified.json#49 (api-availability 2026-04-23, single-source)",
+   "apiIds": [
+    "hy3-preview"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/04775f66f/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'hy3-preview' ... releasedAt: '2026-04-23'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added hy3-preview (2026-04-29T02:31:21+08:00)",
+     "kind": "secondary: third-party client catalog"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/73b81ac027/providers/tencent-tokenhub/models/hy3-preview.toml",
+     "quote": "release_date = \"2026-04-20\"",
+     "read": "git",
+     "title": "anomalyco/models.dev TokenHub provider entry as first added in commit 73b81ac02 (committed 2026-04-17T17:27:35+08:00 by a Tencent-domain author, i.e. three days before the date it states)",
+     "kind": "secondary: third-party catalog"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/ad6fb8c4a0/models/tencent/hy3-preview.toml",
+     "quote": "release_date = \"2026-04-20\"",
+     "read": "git",
+     "title": "anomalyco/models.dev model entry (created 2026-06-03)",
+     "kind": "secondary: third-party catalog"
+    },
+    {
+     "url": "https://www.itiger.com/news/2629885462",
+     "quote": "(summary) IT之家 4 月 23 日报道称，腾讯混元 Hy3 preview 语言模型当天发布并开源 ... 华尔街见闻的报道称，Hy3 preview 已在腾讯云大模型服务平台 TokenHub 上架 ... 搜索结果中没有提到 4 月 20 日的任何上线或发布信息",
+     "read": "search-summary",
+     "title": "WebSearch summary (results incl. 老虎/itiger news, OpenClaw docs)",
+     "kind": "secondary: search summary only"
+    }
+   ],
+   "note": "#49's 2026-04-23 holds; the earlier candidates do not stand up. The 2026-04-20 value was written on 2026-04-17 into models.dev's TokenHub entry by a Tencent-domain contributor (a planned date, three days ahead; the later models.dev model entry copies it); OpenRouter's 22 April is US time (23 April in Beijing). Search summaries put the release and the TokenHub listing on 4月23日 and report nothing on 4月20日. Still single-source for the API day: the only git-read record is LobeChat (added 2026-04-29 with releasedAt 2026-04-23); no Tencent page was readable."
+  },
+  {
+   "subject": "Hy-MT2-Pro (TokenHub API translation SKU)",
+   "provider": "Tencent",
+   "family": "Hunyuan-MT",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-05-21",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "hy-mt2-pro"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/ad6fb8c4a0/providers/vercel/models/tencent/hy-mt2-pro.toml",
+     "quote": "release_date = \"2026-05-21\"",
+     "read": "git",
+     "title": "anomalyco/models.dev Vercel AI Gateway entry (synced from Vercel from 2026-08-21)",
+     "kind": "secondary: third-party catalog"
+    },
+    {
+     "url": "https://github.com/rockbenben/free-llm-intel/blob/b2a0374b90/llm-intel-changelog.md",
+     "quote": "`Hy-MT2-Pro`（翻译）",
+     "read": "git",
+     "title": "rockbenben/free-llm-intel changelog (crawler summary of Tencent's free-quota page 1729/97731, 2026-10)",
+     "kind": "secondary: third-party crawler summary"
+    },
+    {
+     "url": "https://longportapp.cn/news/289576891",
+     "quote": "Tencent Cloud: Reduces prices for Hy-MT2-Pro and MiniMax-M3 models",
+     "read": "search-summary",
+     "title": "WebSearch result title; the summary says TokenHub cut Hy-MT2-Pro prices from 6月12日",
+     "kind": "secondary: search summary only"
+    }
+   ],
+   "note": "Lead quality only. A third-party gateway catalog dates the SKU 2026-05-21, the day Hy-MT2 was open-sourced (#52); Tencent's price cut for Hy-MT2-Pro effective 12 June 2026 (search summary) shows it was on TokenHub before then. Which open model (1.8B, 7B or 30B-A3B) the Pro SKU serves is not stated in anything read. No Tencent page was readable (TokenHub list 1823/130051, free-quota page 1729/97731)."
+  },
+  {
+   "subject": "Hy-MT2-Plus (TokenHub API translation SKU)",
+   "provider": "Tencent",
+   "family": "Hunyuan-MT",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-05-21",
+   "precision": "day",
+   "status": "disputed",
+   "action": "add",
+   "apiIds": [
+    "hy-mt2-plus"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/ad6fb8c4a0/providers/llmgateway/models/hy-mt2-plus.toml",
+     "quote": "release_date = \"2026-05-21\"",
+     "read": "git",
+     "title": "anomalyco/models.dev LLM Gateway entry (synced 2026-09-12)",
+     "kind": "secondary: third-party catalog"
+    },
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/ad6fb8c4a0/providers/vercel/models/tencent/hy-mt2-plus.toml",
+     "quote": "release_date = \"2026-06-12\"",
+     "read": "git",
+     "title": "anomalyco/models.dev Vercel AI Gateway entry (synced from 2026-08-21)",
+     "kind": "secondary: third-party catalog"
+    }
+   ],
+   "note": "Two third-party catalogs disagree: 2026-05-21 (LLM Gateway) and 2026-06-12 (Vercel AI Gateway; 12 June is also the day of a TokenHub price change per search summaries). Value set to the earlier candidate; neither is a Tencent statement. Mapping to an open model is unverified. A third SKU, Hy-MT2-Lite, is listed by Vercel with 2026-06-12 (next claim)."
+  },
+  {
+   "subject": "Hy-MT2-Lite (TokenHub API translation SKU)",
+   "provider": "Tencent",
+   "family": "Hunyuan-MT",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-06-12",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "hy-mt2-lite"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/anomalyco/models.dev/blob/ad6fb8c4a0/providers/vercel/models/tencent/hy-mt2-lite.toml",
+     "quote": "release_date = \"2026-06-12\"",
+     "read": "git",
+     "title": "anomalyco/models.dev Vercel AI Gateway entry (synced from 2026-08-21)",
+     "kind": "secondary: third-party catalog"
+    },
+    {
+     "url": "https://github.com/Stack-Cairn/modelinfo/blob/75ee123/data/models/hy-mt2-lite.json",
+     "quote": "\"name\": \"Hy-MT2-Lite\" ... \"release_date\": null",
+     "read": "git",
+     "title": "Stack-Cairn/modelinfo entry (TokenHub model list, retrieved 2026-10-10)",
+     "kind": "secondary: third-party catalog copying maker docs"
+    }
+   ],
+   "note": "Found during this research (not in the critic list): one third-party gateway date only; the modelinfo catalog, which read Tencent's TokenHub list in Oct 2026, lists the SKU without a date. Lead quality."
+  },
+  {
+   "subject": "SRPO (Tencent Hunyuan fine-tune of FLUX.1-dev aligned with Semantic Relative Preference Optimization; text-to-image)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-09-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/SRPO/blob/e3138711bf/README.md",
+     "quote": "- __[2025.9.8]__:   🎉 We released the paper, checkpoint, inference code.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/SRPO README at HEAD e313871",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/SRPO/blob/05498e2d18/README.md",
+     "quote": "- __[2025.9.8]__:  We released the paper, checkpoint, inference code",
+     "read": "git",
+     "title": "Tencent-Hunyuan/SRPO README in its first commit 05498e2 (2025-09-09T16:36:48+08:00)",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tencent/SRPO",
+     "quote": "### tencent/SRPO ... **Task:** text-to-image | **Library:** diffusers ... **Created:** 8 Sep, 2025",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query SRPO)",
+     "kind": "primary: maker Hugging Face record"
+    },
+    {
+     "url": "https://huggingface.co/papers/2509.06942",
+     "quote": "\"publishedAt\": \"2025-09-08T17:54:08.000Z\"",
+     "read": "connector",
+     "title": "hf_fs cat hf://papers/2509.06942/metadata.json",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "Day stated by the maker (paper, checkpoint and inference code on 2025.9.8); the line was first written the next day in the repository's first upload, and the HF repo and the arXiv submission are both dated 8 Sep (UTC). 989 likes. Scope call for U-DATA: a fine-tune of another maker's base (FLUX.1-dev, Black Forest Labs), published under Tencent-Hunyuan."
+  },
+  {
+   "subject": "SRPO paper (arXiv 2509.06942, Directly Aligning the Full Diffusion Trajectory with Fine-Grained Human Preference)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "paper",
+   "value": "2025-09-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2509.06942",
+     "quote": "\"publishedAt\": \"2025-09-08T17:54:08.000Z\", \"submittedOnDailyAt\": \"2025-09-10T00:00:00.000Z\", \"title\": \"Directly Aligning the Full Diffusion Trajectory with Fine-Grained Human\\n  Preference\"",
+     "read": "connector",
+     "title": "hf_fs cat hf://papers/2509.06942/metadata.json",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "arXiv v1 submission time via the HF record (17:54 UTC, i.e. 9 Sep 01:54 Beijing)."
+  },
+  {
+   "subject": "InstantCharacter (Tencent Hunyuan with InstantX; character-personalisation adapter for FLUX.1-dev)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-04-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/InstantCharacter/blob/5f5c49a98b/README.md",
+     "quote": "- [2025/04/18] 🔥 We release the [demo](https://huggingface.co/spaces/InstantX/InstantCharacter) [checkpoints](https://huggingface.co/InstantX/InstantCharacter/) and [code](https://github.com/Tencent/InstantCharacter).",
+     "read": "git",
+     "title": "Tencent-Hunyuan/InstantCharacter README at HEAD 5f5c49a",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/InstantCharacter/commit/71ed96d083",
+     "quote": "71ed96d083 2025-04-17T19:50:55+08:00 first commit",
+     "read": "git",
+     "title": "Tencent-Hunyuan/InstantCharacter first commit, which already contains the 2025/04/18 line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tencent/InstantCharacter",
+     "quote": "### tencent/InstantCharacter ... **Created:** 28 Nov, 2024",
+     "read": "connector",
+     "title": "hub_repo_search (query InstantCharacter); hub_repo_details gives Updated: 9 Apr, 2025",
+     "kind": "primary: maker Hugging Face record"
+    },
+    {
+     "url": "https://huggingface.co/papers/2504.12395",
+     "quote": "\"published_at\":\"2025-04-16T18:01:59.000Z\"",
+     "read": "connector",
+     "title": "hf_fs search hf://papers 2504.12395",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "Day stated by the maker; the line was written in the repository's first commit on 2025-04-17 19:50 +08:00, the evening before the date it states, and the checkpoint link points to InstantX/InstantCharacter, which resolves to tencent/InstantCharacter (created 2024-11-28, last updated 2025-04-09: creation and upload are not publication). The paper preceded it on 16 Apr. Scope call: an adapter on another maker's base (FLUX.1-dev), co-developed with InstantX."
+  },
+  {
+   "subject": "InstantCharacter paper (arXiv 2504.12395)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "paper",
+   "value": "2025-04-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2504.12395",
+     "quote": "\"published_at\":\"2025-04-16T18:01:59.000Z\"",
+     "read": "connector",
+     "title": "hf_fs search hf://papers 2504.12395 (title: InstantCharacter: Personalize Any Characters with a Scalable Diffusion Transformer Framework)",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "arXiv v1 via the HF record (18:01 UTC = 17 Apr 02:01 Beijing)."
+  },
+  {
+   "subject": "HY-OmniWeaving (unified video generation on HunyuanVideo-1.5)",
+   "provider": "Tencent",
+   "family": "HunyuanVideo",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-04-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/OmniWeaving/blob/8a741ab251/readme.md",
+     "quote": "* 🚀 April 3, 2026: We release the [code](https://github.com/Tencent-Hunyuan/OmniWeaving)",
+     "read": "git",
+     "title": "Tencent-Hunyuan/OmniWeaving readme.md at HEAD 8a741ab",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/OmniWeaving/commit/c25be6a682",
+     "quote": "c25be6a682 2026-04-03T02:26:00+08:00 first commit",
+     "read": "git",
+     "title": "Tencent-Hunyuan/OmniWeaving first commit, which already contains the April 3, 2026 line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HY-OmniWeaving",
+     "quote": "### tencent/HY-OmniWeaving ... **Task:** image-to-video | **Library:** HunyuanVideo-1.5 ... **Created:** 31 Mar, 2026",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query OmniWeaving)",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "Day stated by the maker and written the same day (first commit 2026-04-03 02:26 +08:00). The HF repo was created 31 Mar (creation, not publication); the paper of 25 Mar said code and model would follow soon. HY-branded, fine-tuned from Tencent's own HunyuanVideo-1.5."
+  },
+  {
+   "subject": "OmniWeaving paper (arXiv 2603.24458)",
+   "provider": "Tencent",
+   "family": "HunyuanVideo",
+   "field": "release",
+   "kind": "paper",
+   "value": "2026-03-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2603.24458",
+     "quote": "\"publishedAt\": \"2026-03-25T16:08:18.000Z\", \"submittedOnDailyAt\": \"2026-03-26T00:00:00.000Z\", \"title\": \"OmniWeaving: Towards Unified Video Generation with Free-form Composition and Reasoning\"",
+     "read": "connector",
+     "title": "hf_fs cat hf://papers/2603.24458/metadata.json",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "arXiv v1 via the HF record; the maker readme also lists Mar 26, 2026 for the paper (Beijing day of the arXiv listing)."
+  },
+  {
+   "subject": "HY-WU (functional neural memory; instance-conditioned adapter generator for HunyuanImage-3.0-Instruct editing)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-03-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-WU/blob/a9f4206523/README.md",
+     "quote": "- **March 6, 2026**: 🎉 **[HY-WU](https://github.com/Tencent-Hunyuan/HY-WU)** open source - Inference code and model weights publicly available.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-WU README at HEAD a9f4206",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-WU/commit/99b2e2e60a",
+     "quote": "99b2e2e60a committed 2026-03-06T17:08:20+08:00 (authored 2026-03-05T21:57:00+08:00) Initial commit",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-WU root commit, which already contains the March 6, 2026 line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HY-WU",
+     "quote": "### tencent/HY-WU ... **Task:** image-text-to-image ... base_model:finetune:tencent/HunyuanImage-3.0-Instruct ... **Created:** 5 Mar, 2026",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query HY-WU); hf_fs search gives updated_at 2026-03-05T19:06:22.000Z",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "Day stated by the maker; the root commit was authored 2026-03-05 21:57 and committed 2026-03-06 17:08 (+08:00). The HF repo was created 5 Mar (its last update, 2026-03-05 19:06 UTC, is 6 Mar 03:06 Beijing). An 8.1B parameter generator built on Tencent's own HunyuanImage-3.0-Instruct."
+  },
+  {
+   "subject": "HY-WU (Part I) paper (arXiv 2603.07236)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "paper",
+   "value": "2026-03-07",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2603.07236",
+     "quote": "\"published_at\":\"2026-03-07T14:40:05.000Z\"",
+     "read": "connector",
+     "title": "hf_fs search hf://papers 2603.07236 (title: HY-WU (Part I): An Extensible Functional Neural Memory Framework and An Instantiation in Text-Guided Image Editing)",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "arXiv v1 via the HF record, one day after the weights."
+  },
+  {
+   "subject": "HY-Embodied-0.5-X (embodied-focused enhancement of HY-Embodied-0.5 MoT-2B; Tencent Robotics X with the HY Vision team)",
+   "provider": "Tencent",
+   "family": "HY-Embodied",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-04-24",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-Embodied-0.5-X/blob/cf23678a76/README.md",
+     "quote": "- **`[2026-04-24]`** 🚀 Released **HY-Embodied-0.5-X**, an embodied-focused",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-Embodied-0.5-X README at HEAD cf23678",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY-Embodied-0.5-X/commit/9871f3f95e",
+     "quote": "9871f3f95e 2026-04-23T21:01:27+08:00 Initial commit: HY-Embodied-0.5-X full codebase",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY-Embodied-0.5-X root commit, which already contains the [2026-04-24] line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HY-Embodied-0.5-X",
+     "quote": "### tencent/HY-Embodied-0.5-X ... base_model:finetune:tencent/HY-Embodied-0.5 ... **Created:** 23 Apr, 2026",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query Embodied); hf_fs search gives updated_at 2026-04-24T03:00:09.000Z",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "Day stated by the maker; the line was written in the root commit on 2026-04-23 21:01 +08:00, the evening before the date it states, and the HF repo was created 23 Apr and last updated 24 Apr 11:00 Beijing. No paper record found. Sits between HY-Embodied-0.5 (#113) and HY-VLA-0.5 (#115)."
+  },
+  {
+   "subject": "Hy-Embodied-RxBrain-1.0 (embodied cognition foundation model, about 6.2B, unified MoT)",
+   "provider": "Tencent",
+   "family": "HY-Embodied",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-07",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy-Embodied-RxBrain-1.0/blob/7d35a9c706/README.md",
+     "quote": "- **[2026-07]** 🎉 We release **Hy-Embodied-RxBrain-1.0** — the technical report, inference code and model weights.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy-Embodied-RxBrain-1.0 README at HEAD 7d35a9c",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hy-Embodied-RxBrain-1.0/commit/4098c6b39f",
+     "quote": "4098c6b39f committed 2026-07-15T16:28:28+08:00 (authored 2026-07-15T03:18:51+08:00) Initial commit",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hy-Embodied-RxBrain-1.0 root commit, which already contains the [2026-07] line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hy-Embodied-RxBrain-1.0",
+     "quote": "### tencent/Hy-Embodied-RxBrain-1.0 ... **Task:** any-to-any ... arxiv:2607.14187 ... **Created:** 14 Jul, 2026",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query Embodied)",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "Month stated by the maker (technical report, inference code and weights in 2026-07). Day candidates only: HF repo created 14 Jul; root commit authored 15 Jul 03:18 and committed 15 Jul 16:28 (+08:00); paper record 15 Jul. A 15 Jul day would rest on artifact times, not a maker statement."
+  },
+  {
+   "subject": "RxBrain paper (arXiv 2607.14187)",
+   "provider": "Tencent",
+   "family": "HY-Embodied",
+   "field": "release",
+   "kind": "paper",
+   "value": "2026-07-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2607.14187",
+     "quote": "\"publishedAt\": \"2026-07-15T00:00:00.000Z\", \"submittedOnDailyAt\": \"2026-07-17T00:00:00.000Z\", \"title\": \"RxBrain: Embodied Cognition Foundation Model with Joint Language-Visual Reasoning and Imagination\"",
+     "read": "connector",
+     "title": "hf_fs cat hf://papers/2607.14187/metadata.json",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "Date-only arXiv record via HF."
+  },
+  {
+   "subject": "Rosetta checkpoints (Rosetta-3.8B-A1B, MoE-3.8B-A1B, MoT-4.5B-A1B and 12 stage checkpoints; native multimodal pretraining research, Tencent Hunyuan)",
+   "provider": "Tencent",
+   "family": "Rosetta",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-06-28",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Rosetta-inference/blob/b94af8a06f/README.md",
+     "quote": "| Rosetta-3.8B-A1B | LM + MMU + T2I | 3.8B / 0.97B | 🤗 [Download](https://huggingface.co/tencent/Rosetta-inference/tree/main/checkpoints/Rosetta-3.8B-A1B) |",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Rosetta-inference README at HEAD b94af8a",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Rosetta-inference/commit/572d2242b9",
+     "quote": "572d2242b9 2026-06-28T18:31:31+08:00 Update README.md",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Rosetta-inference commit that first links tencent/Rosetta-inference (the init commit of 2026-06-26 had TODO placeholders)",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Rosetta-inference",
+     "quote": "### tencent/Rosetta-inference ... base_model:finetune:Qwen/Qwen3-0.6B ... **Created:** 26 Jun, 2026",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query Rosetta); hub_repo_details: Updated 2 Jul, 2026",
+     "kind": "primary: maker Hugging Face record"
+    },
+    {
+     "url": "https://huggingface.co/papers/2607.00293",
+     "quote": "\"publishedAt\": \"2026-07-01T00:00:00.000Z\", \"title\": \"Rosetta: Composable Native Multimodal Pretraining\"",
+     "read": "connector",
+     "title": "hf_fs cat hf://papers/2607.00293/metadata.json",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "Day not established: no dated release line. The value is the day the maker first linked the weights from its README (2026-06-28 18:31 +08:00); the HF repo was created 26 Jun and last updated 2 Jul, and the paper (1 Jul, date only) says code and checkpoints are released. Whether the repositories were public on 28 Jun is unknown, so the public day lies between 2026-06-28 and 2026-07-01. Scope call: research checkpoints whose HF card names Qwen/Qwen3-0.6B as base."
+  },
+  {
+   "subject": "HunyuanCaptioner (Hunyuan-Captioner, caption model for Hunyuan-DiT training data)",
+   "provider": "Tencent",
+   "family": "Hunyuan-DiT",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2024-06-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanDiT/blob/bf37693476/README.md",
+     "quote": "* Jun 27, 2024: :art: Hunyuan-Captioner is released, providing fine-grained caption for training data. See [mllm](./mllm) for details.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanDiT README at HEAD",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanDiT/commit/3bb80e1ded",
+     "quote": "3bb80e1ded committed 2024-06-30T22:59:48+08:00 (authored 2024-06-21T16:30:23+08:00) 1. Hunyuan-Captioner is released. 2. 6GB GPU VRAM Inference scripts are released. 3. Support LoRa and ControlNet in diffusers and Comfyui. 4. support specify different controlnet layer weight. 5. fix Comfyui bug.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanDiT commit that first wrote the line",
+     "kind": "primary: maker GitHub repository"
+    }
+   ],
+   "note": "Day stated by the maker; the line was written in a commit authored 2024-06-21 and committed 2024-06-30, i.e. drafted before and pushed three days after the date it states. Scope call for U-DATA (variant or tool): ledger unit \"variant\" if kept."
+  },
+  {
+   "subject": "Hunyuan3D-DiT-v2-0-Fast (guidance-distilled Hunyuan3D 2.0 shape model, 1.1B)",
+   "provider": "Tencent",
+   "family": "Hunyuan3D",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-02-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/f8db63096c/README.md",
+     "quote": "| Hunyuan3D-DiT-v2-0-Fast    | Guidance Distillation Model | 2025-02-03 | 1.1B | [Download](https://huggingface.co/tencent/Hunyuan3D-2/tree/main/hunyuan3d-dit-v2-0-fast)    |",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 README model table at HEAD",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/commit/32074738f0",
+     "quote": "32074738f0 2025-02-03T15:13:32+08:00 release hunyuan3d-dit-v2-0-fast",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 commit that added the row",
+     "kind": "primary: maker GitHub repository"
+    }
+   ],
+   "note": "Date column of the maker's model table, written the same day (\"release hunyuan3d-dit-v2-0-fast\", 2025-02-03 15:13 +08:00). Scope call for U-DATA (variant or tool): ledger unit \"variant\" if kept."
+  },
+  {
+   "subject": "Hunyuan3D-2-Turbo, Hunyuan3D-2mini-Turbo and FlashVDM (turbo shape models and the accelerated decoder)",
+   "provider": "Tencent",
+   "family": "Hunyuan3D",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-03-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/f8db63096c/README.md",
+     "quote": "- Mar 19, 2025: 🤗 Release turbo model [Hunyuan3D-2-Turbo](https://huggingface.co/tencent/Hunyuan3D-2/), [Hunyuan3D-2mini-Turbo](https://huggingface.co/tencent/Hunyuan3D-2mini/) and [FlashVDM](https://github.com/Tencent/FlashVDM).",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 README at HEAD",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/commit/baab8ba18e",
+     "quote": "baab8ba18e 2025-03-19T17:24:52+08:00 release turbo and flashvdm",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 commit that first wrote the line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent/FlashVDM/blob/d16f5b99b5/README.md",
+     "quote": "- **[2025-03-19]**: FlashVDM is released and integrated into [Hunyuan3D-2](https://github.com/Tencent/Hunyuan3D-2).",
+     "read": "git",
+     "title": "Tencent/FlashVDM README at HEAD (line written in 1a96c1c, 2025-03-19T10:40:31+08:00)",
+     "kind": "primary: maker GitHub repository"
+    }
+   ],
+   "note": "Day stated by the maker in two repositories and written the same day. Scope call for U-DATA (variant or tool): ledger unit \"variant\" if kept."
+  },
+  {
+   "subject": "Hunyuan3D-Paint-v2-0-Turbo (turbo texture model)",
+   "provider": "Tencent",
+   "family": "Hunyuan3D",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-04-01",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/blob/f8db63096c/README.md",
+     "quote": "- Apr 1, 2025: 🤗 Release turbo paint model [Hunyuan3D-Paint-v2-0-Turbo](https://huggingface.co/tencent/Hunyuan3D-2/tree/main/hunyuan3d-paint-v2-0-turbo), and multiview texture generation pipeline, try it [here](examples/fast_texture_gen_multiview.py)! Stay tuned for our new texture generation m",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 README at HEAD",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2/commit/10f2d1c863",
+     "quote": "10f2d1c863 2025-04-01T12:14:50+08:00 Update README.md",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Hunyuan3D-2 commit that first wrote the line",
+     "kind": "primary: maker GitHub repository"
+    }
+   ],
+   "note": "Day stated by the maker and written the same day. Scope call for U-DATA (variant or tool): ledger unit \"variant\" if kept."
+  },
+  {
+   "subject": "HunyuanWorld-1.0-lite (quantised HunyuanWorld-1.0 for consumer GPUs)",
+   "provider": "Tencent",
+   "family": "HunyuanWorld (HY-World)",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-08-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0/blob/57fa9f3a79/README.md",
+     "quote": "- August 15, 2025: 🤗 We release the quantization version of HunyuanWorld-1.0 (HunyuanWorld-1.0-lite), which now supports running on Consumer-grade GPUs such as 4090!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanWorld-1.0 README at HEAD",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0/commit/bf49b5b7f0",
+     "quote": "bf49b5b7f0 committed 2025-08-15T14:27:54+08:00 (authored 2025-08-15T14:17:00+08:00) update HunyuanWorld-1.0-lite",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HunyuanWorld-1.0 commit that first wrote the line",
+     "kind": "primary: maker GitHub repository"
+    }
+   ],
+   "note": "Day stated by the maker and written the same day. Scope call for U-DATA (variant or tool): ledger unit \"variant\" if kept."
+  },
+  {
+   "subject": "HY3D-Bench baseline model (Hunyuan3D-Shape-v2-1 Small, 0.8B DiT trained on the HY3D-Bench full-level data)",
+   "provider": "Tencent",
+   "family": "Hunyuan3D",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-02-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY3D-Bench/blob/9675fa2e77/README.md",
+     "quote": "- 🚀 **Baseline Model**: Hunyuan3D-Shape-v2-1 Small (0.8B DiT) trained on our Full-level data",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HY3D-Bench README at its init commit 9675fa2 (2026-02-04T11:47:14+08:00)",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HY3D-Bench/blob/9675fa2e77/README.md",
+     "quote": "- **Feb 04, 2026**: 🎉 We release **HY3D-Bench** - a comprehensive collection of high-quality 3D datasets with 3 DIFFERENT subsets!",
+     "read": "git",
+     "title": "same README, release line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tencent/HY3D-Bench",
+     "quote": "### tencent/HY3D-Bench ... **Task:** image-to-3d | **Library:** hunyuan3d-2 ... base_model:finetune:tencent/Hunyuan3D-2.1 ... **Created:** 13 Jan, 2026",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query HY3D-Bench); the model repo holds token2048 and token4096 folders",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "Mainly a dataset release (three 3D datasets); the baseline model is dated 2026-02-04 in the maker's model table and announced in the init commit the same morning, although the table's Download link is still empty and the HF model repo (created 13 Jan) is linked from the badge. A fine-tune of Hunyuan3D-2.1 for benchmarking. Scope call for U-DATA (variant or tool): ledger unit \"variant\" if kept."
+  },
+  {
+   "subject": "Hy-MT1.5-1.8B-1.25bit and Hy-MT1.5-1.8B-2bit (with GGUF builds; AngelSlim extreme quantisation of HY-MT1.5-1.8B)",
+   "provider": "Tencent",
+   "family": "Hunyuan-MT",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-04-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent/AngelSlim/blob/1d9525eb05/README.md",
+     "quote": "- [26/04/29] We have released 2-bit and 1.25-bit versions of Tencent Hy-MT1.5-1.8B Translation Model: [Hy-MT1.5-1.8B-2bit](https://huggingface.co/AngelSlim/Hy-MT1.5-1.8B-2bit) and [Hy-MT1.5-1.8B-1.25bit](https://huggingface.co/AngelSlim/Hy-MT1.5-1.8B-1.25bit). Additionally, we have make an [off",
+     "read": "git",
+     "title": "Tencent/AngelSlim README at HEAD (line first written in db94e50, 2026-04-29T12:03:08+08:00)",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tencent/Hy-MT1.5-1.8B-1.25bit",
+     "quote": "### tencent/Hy-MT1.5-1.8B-1.25bit ... base_model:finetune:tencent/HY-MT1.5-1.8B ... **Created:** 29 Apr, 2026",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query Hy-MT1.5-1.8B); -2bit, -1.25bit-GGUF and -2bit-GGUF also created 29 Apr, 2026",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "Day stated by the maker (Tencent's AngelSlim compression team) and written the same day; HF repos created the same day. AngelSlim also announced HY-1.8B-2Bit on [26/02/09] (line written 2026-02-10), another quantised variant not researched further. Scope call for U-DATA (variant or tool): ledger unit \"variant\" if kept."
+  },
+  {
+   "subject": "MixGRPO checkpoint (FLUX.1-dev fine-tune trained with MixGRPO; weights on the personal HF account tulvgengenr)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-07-30",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/MixGRPO/blob/19946facae/README.md",
+     "quote": "- [2025/7/30] We released the [model checkpoint](https://huggingface.co/tulvgengenr/MixGRPO) fine-tuned based on [FLUX.1 Dev](https://huggingface.co/black-forest-labs/FLUX.1-dev) using the MixGRPO algorithm, with [HPSv2](https://github.com/tgxs002/HPSv2), [ImageReward](https://huggingface.co/za",
+     "read": "git",
+     "title": "Tencent-Hunyuan/MixGRPO README at HEAD",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/MixGRPO/commit/75c797fc45",
+     "quote": "75c797fc45 2025-07-30T16:35:02+08:00 init",
+     "read": "git",
+     "title": "Tencent-Hunyuan/MixGRPO commit that first wrote the dated line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tulvgengenr/MixGRPO",
+     "quote": "# tulvgengenr/MixGRPO ... arxiv:2507.21802 ... **Updated:** 5 Aug, 2025",
+     "read": "connector",
+     "title": "hub_repo_details",
+     "kind": "Hugging Face record of a personal account"
+    }
+   ],
+   "note": "Day stated by the maker and written the same day (init commit 2025-07-30 16:35 +08:00). Fine-tune of another maker's base; weights on a personal account. Probably out of scope (Hunyuan-team research checkpoint outside the tencent org); listed for completeness."
+  },
+  {
+   "subject": "Prism preview checkpoint (video generation; Fudan University with Tencent Hunyuan; weights on the personal HF account FrancisRing)",
+   "provider": "Tencent",
+   "family": "HunyuanVideo",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-10-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Prism/blob/e5ef67bf70/README.md",
+     "quote": "* `[2026-10-06]`:🔥 The project page, training/inference code, technical report and [a preview model checkpoint](https://huggingface.co/FrancisRing/Prism/tree/main) are released. Stay tuned!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Prism README at HEAD",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/Prism/commit/e5ef67bf70",
+     "quote": "e5ef67bf70 2026-10-15T15:45:33+08:00 Update README.md",
+     "read": "git",
+     "title": "Tencent-Hunyuan/Prism commit that first wrote the dated line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/FrancisRing/Prism",
+     "quote": "# FrancisRing/Prism ... **Task:** image-to-video ... arxiv:2610.05416 ... **Updated:** 6 Oct, 2026",
+     "read": "connector",
+     "title": "hub_repo_details",
+     "kind": "Hugging Face record of a personal account"
+    }
+   ],
+   "note": "Day stated by the maker, but written on 2026-10-15 in place of a [2026-x-xx] placeholder; the HF repo's last update is 6 Oct. Joint research release on a personal account. Probably out of scope (Hunyuan-team research checkpoint outside the tencent org); listed for completeness."
+  },
+  {
+   "subject": "HYDRA-1.5B, HYDRA-7B and HYDRA-TOK tokenizers (unified multimodal research model; weights on the personal HF account Xuerui123)",
+   "provider": "Tencent",
+   "family": "HYDRA",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-10",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HYDRA/blob/ca3e71d935/README.md",
+     "quote": "- **[2026-10]** 🔥 Model weights released on [HuggingFace](https://huggingface.co/Xuerui123/HYdra) — HYDRA-1.5B, HYDRA-7B and both HYDRA-TOK tokenizers.",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HYDRA README at HEAD",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/HYDRA/commit/b363932bb3",
+     "quote": "b363932bb3 2026-10-14T13:44:16+08:00 Upload HYDRA project documentation",
+     "read": "git",
+     "title": "Tencent-Hunyuan/HYDRA commit that first wrote the dated line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/Xuerui123/HYdra",
+     "quote": "# Xuerui123/HYdra ... base_model:finetune:Qwen/Qwen2.5-1.5B-Instruct ... **Updated:** 14 Oct, 2026",
+     "read": "connector",
+     "title": "hub_repo_details",
+     "kind": "Hugging Face record of a personal account"
+    }
+   ],
+   "note": "Month stated by the maker (line written 2026-10-14). Fine-tune of Qwen2.5 (another maker's base); personal account. Probably out of scope (Hunyuan-team research checkpoint outside the tencent org); listed for completeness."
+  },
+  {
+   "subject": "R-DMesh checkpoint (feed-forward 3D mesh animation, SIGGRAPH 2026; weights on the personal HF account JarrentWu)",
+   "provider": "Tencent",
+   "family": "Hunyuan3D",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-05-13",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent-Hunyuan/R-DMesh/blob/467cb35a9f/README.md",
+     "quote": "* May 13, 2026: 👋 The checkpoint of **R-DMesh** has been released! Please give it a try!",
+     "read": "git",
+     "title": "Tencent-Hunyuan/R-DMesh README at HEAD",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/Tencent-Hunyuan/R-DMesh/commit/76310dccca",
+     "quote": "76310dccca 2026-05-13T17:47:07+08:00 Update README.md",
+     "read": "git",
+     "title": "Tencent-Hunyuan/R-DMesh commit that first wrote the dated line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/JarrentWu/R-DMesh",
+     "quote": "# JarrentWu/R-DMesh ... `Siggraph2026` ... **Updated:** 11 May, 2026",
+     "read": "connector",
+     "title": "hub_repo_details",
+     "kind": "Hugging Face record of a personal account"
+    }
+   ],
+   "note": "Day stated by the maker and written the same day (2026-05-13 17:47 +08:00); the HF repo's last update (11 May) precedes it. README also cites Wan2.2-TI2V-5B. Personal account. Probably out of scope (Hunyuan-team research checkpoint outside the tencent org); listed for completeness."
+  },
+  {
+   "subject": "LLaMA-Pro-8B and LLaMA-Pro-8B-Instruct (Tencent ARC; block expansion of LLaMA-2-7B)",
+   "provider": "Tencent",
+   "family": "LLaMA-Pro (Tencent ARC)",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2024-01-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentARC/LLaMA-Pro/blob/bead65718f/README.md",
+     "quote": "* [2024/01/06] We open source the [LLaMA-Pro repository](https://github.com/TencentARC/LLaMA-Pro) and [Demo & Model](https://huggingface.co/TencentARC/LLaMA-Pro-8B).",
+     "read": "git",
+     "title": "TencentARC/LLaMA-Pro README at HEAD",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/TencentARC/LLaMA-Pro/commit/e1e4cfb318",
+     "quote": "e1e4cfb318 2024-01-07T17:31:04+08:00 first commit",
+     "read": "git",
+     "title": "TencentARC/LLaMA-Pro commit that first wrote the line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/TencentARC/LLaMA-Pro-8B",
+     "quote": "### TencentARC/LLaMA-Pro-8B ... **Created:** 5 Jan, 2024",
+     "read": "connector",
+     "title": "hub_repo_search (author TencentARC); LLaMA-Pro-8B-Instruct created 6 Jan, 2024",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "Day stated by the maker (repository, demo and model on 2024/01/06); the line was written 2024-01-07 17:31 +08:00. Expansion of Meta's LLaMA-2 (another maker's base). Scope call for U-DATA: a non-Hunyuan Tencent lab; the verified file researched Hunyuan only and its exclusion list does not name this model."
+  },
+  {
+   "subject": "Mistral-Pro-8B-v0.1 (Tencent ARC; block expansion of Mistral-7B)",
+   "provider": "Tencent",
+   "family": "LLaMA-Pro (Tencent ARC)",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2024-02-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentARC/LLaMA-Pro/blob/bead65718f/README.md",
+     "quote": "* [2024/02/23] We release the [Mistral-Pro-8B-v0.1](https://huggingface.co/TencentARC/Mistral_Pro_8B_v0.1) with superior performance on a range of benchmarks. It enhances the code and math performance of Mistral and matches the performance of the recently dominant model, [Gemma](https://hugging",
+     "read": "git",
+     "title": "TencentARC/LLaMA-Pro README at HEAD",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://github.com/TencentARC/LLaMA-Pro/commit/7353e10a93",
+     "quote": "7353e10a93 2024-02-23T21:36:37+08:00 add Mistral-Pro",
+     "read": "git",
+     "title": "TencentARC/LLaMA-Pro commit that first wrote the line",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/TencentARC/Mistral_Pro_8B_v0.1",
+     "quote": "### TencentARC/Mistral_Pro_8B_v0.1 ... **Created:** 22 Feb, 2024",
+     "read": "connector",
+     "title": "hub_repo_search (author TencentARC)",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "Day stated by the maker and written the same day (2024-02-23 21:36 +08:00); HF repo created the day before. Built on Mistral AI's base. Scope call for U-DATA: a non-Hunyuan Tencent lab; the verified file researched Hunyuan only and its exclusion list does not name this model."
+  },
+  {
+   "subject": "WeDLM-7B and WeDLM-8B (Base and Instruct; WeChat AI diffusion language models)",
+   "provider": "Tencent",
+   "family": "WeDLM (WeChat AI)",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-12-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/Tencent/WeDLM/blob/8d3f66b18f/Readme.md",
+     "quote": "| **2025-12-29** | 🚀 Initial release: WeDLM-7B/8B models, inference engine, evaluation suite |",
+     "read": "git",
+     "title": "Tencent/WeDLM Readme.md at HEAD (news table; line first written in c64417a, 2026-01-02T20:08:58+08:00)",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/tencent/WeDLM-8B-Instruct",
+     "quote": "### tencent/WeDLM-8B-Instruct ... arxiv:2512.22737 ... **Created:** 25 Dec, 2025",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query WeDLM); base repos tag Qwen/Qwen2.5-7B and Qwen/Qwen3-8B as base_model",
+     "kind": "primary: maker Hugging Face record"
+    },
+    {
+     "url": "https://huggingface.co/papers/2512.22737",
+     "quote": "\"published_at\":\"2025-12-28T01:25:48.000Z\"",
+     "read": "connector",
+     "title": "hf_fs search hf://papers 2512.22737",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "Day stated by the maker's news table, written four days later; HF repos were created 25 Dec and the paper appeared 28 Dec (UTC). The base checkpoints are tagged on HF as fine-tunes of Qwen2.5-7B and Qwen3-8B (another maker's bases). Scope call for U-DATA: a non-Hunyuan Tencent lab; the verified file researched Hunyuan only and its exclusion list does not name this model."
+  },
+  {
+   "subject": "Youtu-LLM-2B and Youtu-LLM-2B-Base (Tencent Youtu Lab, 1.96B)",
+   "provider": "Tencent",
+   "family": "Youtu (Tencent Youtu Lab)",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-12-31",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/tencent/Youtu-LLM-2B",
+     "quote": "### tencent/Youtu-LLM-2B ... arxiv:2512.24618, base_model:tencent/Youtu-LLM-2B-Base ... **Created:** 31 Dec, 2025",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query Youtu); Youtu-LLM-2B-Base also created 31 Dec, 2025",
+     "kind": "primary: maker Hugging Face record"
+    },
+    {
+     "url": "https://github.com/TencentCloudADP/youtu-tip/commit/a8fe51d43d",
+     "quote": "a8fe51d43d 2025-12-31T22:04:11+08:00 Initial commit",
+     "read": "git",
+     "title": "TencentCloudADP/youtu-tip: first commit of the youtu-llm folder linked from the model card",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/papers/2512.24618",
+     "quote": "\"published_at\":\"2025-12-31T04:25:11.000Z\"",
+     "read": "connector",
+     "title": "hf_fs search hf://papers 2512.24618",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "Day not stated by the maker (its news list starts with 2026-01-04 tooling items); three Tencent artifacts share 2025-12-31 (HF repos, code folder 22:04 +08:00, paper 04:25 UTC). Tencent's own model, not a fine-tune. Scope call for U-DATA: a non-Hunyuan Tencent lab; the verified file researched Hunyuan only and its exclusion list does not name this model."
+  },
+  {
+   "subject": "Youtu-LLM-A7B-Base (Tencent Youtu Lab)",
+   "provider": "Tencent",
+   "family": "Youtu (Tencent Youtu Lab)",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-01-05",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/tencent/Youtu-LLM-A7B-Base",
+     "quote": "### tencent/Youtu-LLM-A7B-Base ... **Created:** 5 Jan, 2026",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query Youtu)",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "HF repo creation day only (creation is not publication); no release line found. Scope call for U-DATA: a non-Hunyuan Tencent lab; the verified file researched Hunyuan only and its exclusion list does not name this model."
+  },
+  {
+   "subject": "Youtu-VL-4B-Instruct (Tencent Youtu Lab vision-language model, with GGUF)",
+   "provider": "Tencent",
+   "family": "Youtu (Tencent Youtu Lab)",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2026-01-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/tencent/Youtu-VL-4B-Instruct",
+     "quote": "### tencent/Youtu-VL-4B-Instruct ... arxiv:2601.19798, arxiv:2512.24618 ... **Created:** 23 Jan, 2026",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query Youtu)",
+     "kind": "primary: maker Hugging Face record"
+    },
+    {
+     "url": "https://github.com/TencentCloudADP/youtu-vl/commit/4346be8515",
+     "quote": "4346be8515 2026-01-27T11:59:07+08:00 Initial commit",
+     "read": "git",
+     "title": "TencentCloudADP/youtu-vl initial commit",
+     "kind": "primary: maker GitHub repository"
+    },
+    {
+     "url": "https://huggingface.co/papers/2601.19798",
+     "quote": "\"published_at\":\"2026-01-27T17:01:16.000Z\"",
+     "read": "connector",
+     "title": "hf_fs search hf://papers 2601.19798",
+     "kind": "paper record (Hugging Face mirror of arXiv)"
+    }
+   ],
+   "note": "Day not established: HF repo created 23 Jan, code repository first commit 27 Jan and paper 27 Jan (UTC); no dated release line. Scope call for U-DATA: a non-Hunyuan Tencent lab; the verified file researched Hunyuan only and its exclusion list does not name this model."
+  },
+  {
+   "subject": "Youtu-Embedding (Tencent Youtu Lab 2B text embedding model)",
+   "provider": "Tencent",
+   "family": "Youtu (Tencent Youtu Lab)",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-09-24",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/tencent/Youtu-Embedding",
+     "quote": "### tencent/Youtu-Embedding ... **Task:** sentence-similarity ... arxiv:2508.11442 ... **Created:** 24 Sep, 2025",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query Youtu)",
+     "kind": "primary: maker Hugging Face record"
+    },
+    {
+     "url": "https://github.com/TencentCloudADP/youtu-embedding/blob/41c6771ce3/README.md",
+     "quote": "- [2025-09-xx] We release our latest 2B-scale embedding model [Youtu-Embedding-V1](https://huggingface.co/Youtu-RAG)  ! -->",
+     "read": "git",
+     "title": "TencentCloudADP/youtu-embedding README at HEAD (a commented-out news line)",
+     "kind": "primary: maker GitHub repository"
+    }
+   ],
+   "note": "HF repo creation day only; the maker's own news line is a commented-out placeholder 2025-09-xx and the code repository starts 2025-09-28. Scope call for U-DATA: a non-Hunyuan Tencent lab; the verified file researched Hunyuan only and its exclusion list does not name this model."
+  },
+  {
+   "subject": "KaLM-Embedding-Gemma3-12B-2511 (embedding model on the tencent org; fine-tune of Gemma 3 12B)",
+   "provider": "Tencent",
+   "family": "KaLM-Embedding",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2025-11-04",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/tencent/KaLM-Embedding-Gemma3-12B-2511",
+     "quote": "### tencent/KaLM-Embedding-Gemma3-12B-2511 ... base_model:finetune:google/gemma-3-12b-pt ... **Created:** 4 Nov, 2025",
+     "read": "connector",
+     "title": "hub_repo_search (author tencent, query KaLM)",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "HF repo creation day only; the card says SOTA on MMTEB as of 11-2025 and the HITsz-TMG/KaLM-Embedding README does not mention this checkpoint. Fine-tune of Google's Gemma 3; attribution to Tencent rests on the tencent org and the tencent-kalm-embedding licence name. Scope call for U-DATA: a non-Hunyuan Tencent lab; the verified file researched Hunyuan only and its exclusion list does not name this model."
+  },
+  {
+   "subject": "Conan-embedding-v1 and Conan-embedding-v2 (Tencent BAC embedding models)",
+   "provider": "Tencent",
+   "family": "Conan-embedding (Tencent BAC)",
+   "field": "release",
+   "kind": "open-weights",
+   "value": "2024-08-22",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://huggingface.co/TencentBAC/Conan-embedding-v1",
+     "quote": "### TencentBAC/Conan-embedding-v1 ... arxiv:2408.15710 ... **Created:** 22 Aug, 2024",
+     "read": "connector",
+     "title": "hub_repo_search (author TencentBAC)",
+     "kind": "primary: maker Hugging Face record"
+    },
+    {
+     "url": "https://huggingface.co/TencentBAC/Conan-embedding-v2",
+     "quote": "### TencentBAC/Conan-embedding-v2 ... **Created:** 10 Apr, 2025",
+     "read": "connector",
+     "title": "hub_repo_search (author TencentBAC)",
+     "kind": "primary: maker Hugging Face record"
+    }
+   ],
+   "note": "HF repo creation days only: v1 2024-08-22 (value), v2 2025-04-10 (a second release, separate row if kept). No release lines read. Scope call for U-DATA: a non-Hunyuan Tencent lab; the verified file researched Hunyuan only and its exclusion list does not name this model."
+  },
+  {
+   "subject": "YT-Video-2.0 and YT-VITA (Tencent Youtu models on Tencent Cloud APIs)",
+   "provider": "Tencent",
+   "family": "Youtu (Tencent Youtu Lab)",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-11-27",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [
+    "yt-video-2.0",
+    "youtu-vita"
+   ],
+   "sources": [
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/04775f66f/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'yt-video-2.0' ... releasedAt: '2025-11-27'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added yt-video-2.0 (2026-04-29T02:31:21+08:00)",
+     "kind": "secondary: third-party client catalog"
+    },
+    {
+     "url": "https://github.com/lobehub/lobe-chat/blob/04775f66f/packages/model-bank/src/aiModels/hunyuan.ts",
+     "quote": "id: 'youtu-vita' ... releasedAt: '2026-01-10'",
+     "read": "git",
+     "title": "LobeChat model bank, commit that first added youtu-vita (2026-04-29T02:31:21+08:00)",
+     "kind": "secondary: third-party client catalog"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/30705376f3/tencentcloud/vclm/v20240523/models.py",
+     "quote": "]</p><p>● 当ModelName为SA时，可选值[SA2]</p><p>● 当ModelName为VO时，可选值[V3, V3.1, V3-Fast, V3.1-Fast]</p><p>● 当ModelName为HY时，默认选择：v1.5</p><p>● 当ModelName为YT时，默认值选择：v2.0</p>",
+     "read": "git",
+     "title": "SDK release 3.1.48, committed 2026-02-26T18:11:24+08:00; AIGC video API vendor list",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    }
+   ],
+   "note": "Third-party dates only: LobeChat gives releasedAt 2025-11-27 (YT-Video-2.0, value) and 2026-01-10 (YT-VITA), both added on 2026-04-29 (not contemporaneous). Tencent's SDK lists vendor YT with default v2.0 in the AIGC video API by release 3.1.48 (2026-02-26), an upper bound for YT-Video-2.0. Scope call for U-DATA: a non-Hunyuan Tencent lab; the verified file researched Hunyuan only and its exclusion list does not name this model."
+  },
+  {
+   "subject": "Hunyuan 3D generation API on Tencent Cloud (SubmitHunyuanTo3DJob, hunyuan product; model version not named)",
+   "provider": "Tencent",
+   "family": "Hunyuan3D",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-04-14",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/7ac455c9a7/tencentcloud/hunyuan/v20230901/hunyuan_client.py",
+     "quote": "\"\"\"提交混元生3D任务",
+     "read": "git",
+     "title": "SDK release 3.0.1359, committed 2025-04-14T04:41:08+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.0.1359-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2025-04-13T20:58:27.963847Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.0.1359 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Upper bound only: the date of the first Tencent SDK release that documents the action (Beijing date of the release commit); no launch statement was read. Nine days before the Hunyuan3D 2.5 announcement (#91, 2025-04-23); the API may have opened with 2.0 or 2.5. The ai3d product's SDK documents the same action from 3.0.1418 (2025-07-07), and the hunyuan product's copy is gone after 3.0.1416."
+  },
+  {
+   "subject": "Hunyuan text-to-image Rapid API (aiart TextToImageRapid)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-07-04",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/01ec01946e/tencentcloud/aiart/v20221229/aiart_client.py",
+     "quote": "\"\"\"混元文生图接口，基于混元大模型，根据输入的文本描述智能生成图片",
+     "read": "git",
+     "title": "SDK release 3.0.1415, committed 2025-07-04T04:48:53+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-aiart/json",
+     "quote": "tencentcloud_sdk_python_aiart-3.0.1415-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2025-07-03T20:50:12.020596Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-aiart 3.0.1415 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Upper bound only: the date of the first Tencent SDK release that documents the action (Beijing date of the release commit); no launch statement was read. The model behind it is not named. Tencent's aiart SDK removed TextToImageRapid (with TextToImageLite and SubmitTextToImageJob) in release 3.1.179 (2026-09-22), a lifecycle lead not researched here."
+  },
+  {
+   "subject": "Hunyuan 3D Pro generation API (ai3d SubmitHunyuanTo3DProJob; Hunyuan3D 3.0 by later docs)",
+   "provider": "Tencent",
+   "family": "Hunyuan3D",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-09-16",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/18e4e9ab47/tencentcloud/ai3d/v20250513/ai3d_client.py",
+     "quote": "r\"\"\"混元生3D接口，基于混元大模型，根据输入的文本描述/图片智能生成3D。",
+     "read": "git",
+     "title": "SDK release 3.0.1460, committed 2025-09-16T04:50:51+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-ai3d/json",
+     "quote": "tencentcloud_sdk_python_ai3d-3.0.1460-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2025-09-15T20:52:28.845283Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-ai3d 3.0.1460 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Upper bound only: the date of the first Tencent SDK release that documents the action (Beijing date of the release commit); no launch statement was read. Committed 04:50 +08:00 on the day of the Hunyuan3D 3.0 announcement (#95), PyPI 2025-09-15 20:52 UTC; the version is first named in 3.1.32 (2026-01-15: default 3.0, option 3.1), which #123 covers."
+  },
+  {
+   "subject": "Hunyuan 3D Rapid generation API (ai3d SubmitHunyuanTo3DRapidJob)",
+   "provider": "Tencent",
+   "family": "Hunyuan3D",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-09-17",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/8cdde8b090/tencentcloud/ai3d/v20250513/ai3d_client.py",
+     "quote": "r\"\"\"混元生3D接口，基于混元大模型，根据输入的文本描述/图片智能生成3D。",
+     "read": "git",
+     "title": "SDK release 3.0.1461, committed 2025-09-17T04:50:51+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-ai3d/json",
+     "quote": "tencentcloud_sdk_python_ai3d-3.0.1461-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2025-09-16T20:51:59.378096Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-ai3d 3.0.1461 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Upper bound only: the date of the first Tencent SDK release that documents the action (Beijing date of the release commit); no launch statement was read. Model version not named."
+  },
+  {
+   "subject": "HunyuanImage 3.0 on the Tencent Cloud AI-art API (aiart SubmitTextToImageJob)",
+   "provider": "Tencent",
+   "family": "HunyuanImage",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-11-05",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/3dec676c96/tencentcloud/aiart/v20221229/aiart_client.py",
+     "quote": "r\"\"\"混元生图接口，基于混元大模型，根据输入的文本描述快速生成图片。",
+     "read": "git",
+     "title": "SDK release 3.0.1482, committed 2025-11-05T04:55:43+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-aiart/json",
+     "quote": "tencentcloud_sdk_python_aiart-3.0.1482-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2025-11-04T20:57:12.375203Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-aiart 3.0.1482 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/3dec676c96/tencentcloud/aiart/v20221229/models.py",
+     "quote": "如果关闭改写，需要调用方自己接改写，否则对生图效果有较大影响，改写方法可以参考：[改写](https://github.com/Tencent-Hunyuan/HunyuanImage-3.0/tree/main/PE)",
+     "read": "git",
+     "title": "SDK release 3.0.1482, committed 2025-11-05T04:55:43+08:00; Revise parameter of SubmitTextToImageJob",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    }
+   ],
+   "note": "Upper bound only: the date of the first Tencent SDK release that documents the action (Beijing date of the release commit); no launch statement was read. The request's Revise parameter points to the HunyuanImage-3.0 prompt-rewrite code (next source), which ties the API to HunyuanImage 3.0 (open weights #68, 2025-09-28). The aiart SDK removed this action in release 3.1.179 (2026-09-22), a lifecycle lead."
+  },
+  {
+   "subject": "Hunyuan video generation API (vclm SubmitHunyuanToVideoJob; HunyuanVideo, version not named)",
+   "provider": "Tencent",
+   "family": "HunyuanVideo",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-12-08",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/ec29c8d982/tencentcloud/vclm/v20240523/vclm_client.py",
+     "quote": "r\"\"\"●混元生视频接口，基于混元大模型，根据输入的文本或图片智能生成视频。",
+     "read": "git",
+     "title": "SDK release 3.1.8, committed 2025-12-08T11:42:01+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-vclm/json",
+     "quote": "tencentcloud_sdk_python_vclm-3.1.8-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2025-12-08T03:52:27.192134Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-vclm 3.1.8 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    },
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/30705376f3/tencentcloud/vclm/v20240523/models.py",
+     "quote": "，可选值[v1.6, v2.0, v2.1, v2.5 , v2.6]</p><p>● 当ModelName为SA时，可选值[SA2]</p><p>● 当ModelName为VO时，可选值[V3, V3.1, V3-Fast, V3.1-Fast]</p><p>● 当ModelName为HY时，默认选择：v1.5</p><p>● 当ModelName为YT时，默认值选择：v2.0</p>",
+     "read": "git",
+     "title": "SDK release 3.1.48, committed 2026-02-26T18:11:24+08:00; AIGC video API vendor list",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    }
+   ],
+   "note": "Upper bound only: the date of the first Tencent SDK release that documents the action (Beijing date of the release commit); no launch statement was read. Out-of-cycle release (11:42 +08:00). By release 3.1.48 (2026-02-26) the AIGC video API lists vendor HY with default v1.5 (HunyuanVideo-1.5, open weights #84), an upper bound for the 1.5 API."
+  },
+  {
+   "subject": "Hunyuan3D-Part API (ai3d SubmitHunyuan3DPartJob, component generation)",
+   "provider": "Tencent",
+   "family": "Hunyuan3D",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2025-12-13",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/fb2ba3b105/tencentcloud/ai3d/v20250513/ai3d_client.py",
+     "quote": "r\"\"\"输入3D模型文件后，根据模型结构自动进行组件识别生成。",
+     "read": "git",
+     "title": "SDK release 3.1.12, committed 2025-12-13T19:28:52+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-ai3d/json",
+     "quote": "tencentcloud_sdk_python_ai3d-3.1.12-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2025-12-13T11:30:27.275361Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-ai3d 3.1.12 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Upper bound only: the date of the first Tencent SDK release that documents the action (Beijing date of the release commit); no launch statement was read. Hunyuan3D-Part weights (#98) have no date (not-found); this is the first dated Tencent document of the Part model."
+  },
+  {
+   "subject": "Hunyuan 3D smart topology API with the Polygon 1.5 model (Submit3DSmartTopologyJob)",
+   "provider": "Tencent",
+   "family": "Hunyuan3D",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-01-22",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/e1abedc5b5/tencentcloud/hunyuan/v20230901/hunyuan_client.py",
+     "quote": "r\"\"\"混元生3D接口，采用 Polygon 1.5模型，输入3D 高模后，可生成布线规整，较低面数的3D 模型。",
+     "read": "git",
+     "title": "SDK release 3.1.35, committed 2026-01-22T05:08:08+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-hunyuan/json",
+     "quote": "tencentcloud_sdk_python_hunyuan-3.1.35-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2026-01-21T21:11:56.159173Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-hunyuan 3.1.35 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Upper bound only: the date of the first Tencent SDK release that documents the action (Beijing date of the release commit); no launch statement was read. An API-only model version (Polygon 1.5) not otherwise found; no weights or announcement read."
+  },
+  {
+   "subject": "Hunyuan3D-Part model version 1.5 on the ai3d API (Model option 1.5)",
+   "provider": "Tencent",
+   "family": "Hunyuan3D",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-01-26",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/f90af6689d/tencentcloud/ai3d/v20250513/models.py",
+     "quote": ":param _Model: 组件生成模型版本，默认为1.0，可选项：1.0，1.5；",
+     "read": "git",
+     "title": "SDK release 3.1.37, committed 2026-01-26T05:06:10+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-ai3d/json",
+     "quote": "tencentcloud_sdk_python_ai3d-3.1.37-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2026-01-25T21:07:33.859284Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-ai3d 3.1.37 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Upper bound only: the date of the first Tencent SDK release that documents the action (Beijing date of the release commit); no launch statement was read. A new Part version offered through the API only; no weights or announcement read."
+  },
+  {
+   "subject": "HY-Motion-1.0 on the ai3d API (SubmitHunyuanTo3DMotionJob)",
+   "provider": "Tencent",
+   "family": "HY-Motion",
+   "field": "release",
+   "kind": "api-availability",
+   "value": "2026-05-07",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "apiIds": [],
+   "sources": [
+    {
+     "url": "https://github.com/TencentCloud/tencentcloud-sdk-python/blob/e3c233d498/tencentcloud/ai3d/v20250513/models.py",
+     "quote": ":param _Model: <p>模型名称：HY-Motion-1.0，默认HY-Motion-1.0。</p>",
+     "read": "git",
+     "title": "SDK release 3.1.91, committed 2026-05-07T05:17:06+08:00",
+     "kind": "primary: maker SDK (documentation upper bound)"
+    },
+    {
+     "url": "https://pypi.org/pypi/tencentcloud-sdk-python-ai3d/json",
+     "quote": "tencentcloud_sdk_python_ai3d-3.1.91-py2.py3-none-any.whl ... \"upload_time_iso_8601\":\"2026-05-06T21:19:47.020083Z\"",
+     "read": "fetched",
+     "title": "PyPI tencentcloud-sdk-python-ai3d 3.1.91 upload time (UTC)",
+     "kind": "primary: maker package on PyPI (UTC time)"
+    }
+   ],
+   "note": "Upper bound only: the date of the first Tencent SDK release that documents the action (Beijing date of the release commit); no launch statement was read. API availability of the model whose weights were released 2025-12-30 (#99)."
+  }
+ ],
+ "open": [
+  "Network: cloud.tencent.com stays unreachable (one WebFetch this run: ENOTFOUND, as for earlier runs); a curl attempt was refused by the session's permission policy and not retried. Allowing cloud.tencent.com would let a verifier read the changelog 1729/97765 directly (it is the only source for 15 single-source days here and for one side of the #1 and #27 disputes), the product overview 1729/104753, the TokenHub list 1823/130051, the free-quota page 1729/97731 and the Hy ASR doc 1093/135476; intl.cloud.tencent.com would give doc 1300/83708 (Hy Image 3.5).",
+  "Evidence rule to judge: 20 confirmed claims rest on the maker changelog crawl plus LobeChat's releasedAt recorded when LobeChat first added the id (4 to 59 days after the stated day). If the verifier does not accept LobeChat as the second independent record, those 20 become single-source with unchanged values. Two other LobeChat values were excluded on purpose: hunyuan-turbos-20250226 (2025-02-25, kept as a disputing value in #27) and hunyuan-turbo-20241120 (2024-11-20, the version date per the maker's own 2024-11-20 row).",
+  "HY 2.0 Think/Instruct: the maker rows (2025-11-09/11) predate the public announcement (2025-12-05, #45) by four weeks and use the Tencent HY naming seen publicly only from December; no contemporaneous November record was found (LobeChat added the ids on 2026-02-22). Possible backdating; a direct read of 1729/127293 or an archive of 1729/97765 from November 2025 would settle it.",
+  "Disputes needing an owner rule or a direct read: #1 (2023-09-06 maker row vs 2023-09-07 summit reports), #27 (2025-02-26 maker row and SDK vs 2025-02-27 TurboS page vs 2025-02-25 LobeChat), Hy-MT2-Plus (2026-05-21 vs 2026-06-12, both third-party gateways).",
+  "Scope calls for U-DATA: AuK (Tencent-Hunyuan repo and paper organisation, not Hunyuan-branded); fine-tunes of other makers' bases published by Tencent teams (SRPO, InstantCharacter, MixGRPO, HYDRA, Prism, WeDLM, KaLM-Embedding-Gemma3-12B, LLaMA-Pro, Mistral-Pro; Rosetta's HF card names Qwen3-0.6B); non-Hunyuan labs (Youtu, WeChat AI, ARC, BAC); API features (multi-turn image chat) and version updates (TurboS-Vision v1.1, hunyuan-t1-latest 2025-08-22) that are not new models; 11 snapshot ids (ledger unit snapshot); 7 variants; personal-account checkpoints.",
+  "Found but not researched (not in the critic list): HY-1.8B-2Bit (AngelSlim news [26/02/09], written 2026-02-10); TokenHub ids hy-vision-2.0-instruct, hy-role, hy-image-v3 and hy-video-v1.5 (third-party catalogs, no date read); hunyuan-turbos-20250926 (LobeChat releasedAt 2025-09-26, not in the changelog crawl); hunyuan-2.0-thinking-dev-20251012 (modelinfo alias only); LobeChat dates for hy-image-v3.0 (2026-01-26, later 2026-03-10), hy-image-lite (2025-09-12) and hy-video-1.5 (2026-01-06); HY-Video-PRFL (code only: maker line Dec 07, 2025 written 2026-01-06; its HF repo holds code, no weights); HY3D-Bench datasets (data, not models).",
+  "Leads for existing claims outside this list: the changelog crawl has maker rows for the hunyuan-turbo launch (2024-09-05, #10) and Hunyuan-T1 (hunyuan-t1-latest, 2025-03-21, #30) that could upgrade those announcements; lifecycle: the row 'Tencent HY 文生文旧版本模型下线' (2026-06-22, detail 1729/131925) and the aiart SDK release 3.1.179 (2026-09-22) that removes TextToImageLite, TextToImageRapid and SubmitTextToImageJob bear on the legacy-API shutdown claims #118-#120.",
+  "Time zones: SDK and CLI commit times and maker rows are Beijing (UTC+8); PyPI upload times and HF records are UTC. Several SDK nightly builds (04:xx Beijing) fall on the previous UTC day; claims say which zone each time is in.",
+  "Identity questions left open: whether TokenHub's hunyuan-role-latest (Hunyuan-role, LobeChat releasedAt 2026-03-04) is the changelog's hunyuan-large-role-latest; which open Hy-MT2 size each API SKU serves; which model the 2024 image APIs (aiart engine, SubmitHunyuanImageJob, TextToImageLite) run, and whether TextToImageLite is the later hy-image-lite."
+ ],
+ "summary": "Read-only research on 2026-10-28 of the 33 items in the Tencent round-1 critic list. 101 claims: 58 confirmed, 40 single-source, 3 disputed, 0 not-found (64 api-availability, 28 open-weights, 6 paper, 2 announcement, 1 preview); 79 add, 21 correct, 1 confirm. Main new evidence: Tencent's own Hunyuan changelog (cloud.tencent.com/document/product/1729/97765, 95 rows, 2023-09-06 to 2026-06-22) read through a third-party full-page crawl (rockbenben/free-llm-intel @d747539, captured 2026-10-05; 45 of the 49 rows cited are also in its per-row re-capture of 2026-10-08), checked against Tencent's SDK history (every release of the hunyuan, aiart, ai3d and vclm modules), Tencent's CLI examples, PyPI upload times, Tencent-Hunyuan GitHub repos, the Hugging Face connector and LobeChat's model-bank history. Rule used for \"confirmed\", stated so the verifier can test it: a Tencent-owned primary that states the value, or documents it in the next nightly SDK build (within 24 h), or two independent records, where the crawl of the maker page counts once (Stack-Cairn/modelinfo, another Oct-2026 copy, is only a transcription check) and LobeChat counts only when it recorded the same date at the commit that first added the id, within 60 days (later edits of its releasedAt field and -latest alias moves are not counted). Basis of the 58 confirmed: 20 maker row plus LobeChat first-addition record; 10 maker row plus a same-day or next-nightly SDK release; 21 maker README/news lines (Tencent-Hunyuan, Tencent ARC, WeChat AI, AngelSlim); 6 paper records; 1 two third-party records (Hy Image 3.5 Preview). Results: Embedding 2024-01-05, image API 2024-05-13, Lite image API 2024-07-15 and the standard edition 2023-11-23 confirmed (a Hunyuan engine was already in the aiart API by 2024-04-19, upper bound); #1 (2023-09-07) becomes disputed with the maker row 2023-09-06; 18 SDK upper bounds of #2-#42 corrected to the maker rows (10 confirmed, 8 single-source; all SDK dates are 1-63 days later, never earlier); #27 disputed (2025-02-26 maker row, ids in the SDK before 27 Feb; 2025-02-27 TurboS page; 2025-02-25 LobeChat); #122 not-found replaced by 2025-05-26 (confirmed); T1-Vision API 2025-05-16 precedes #35; HY 2.0 Think/Instruct API rows 2025-11-09/11 stay single-source (no contemporaneous record; the rows use December 2025 naming); TurboS-Vision 2025-04-07, Vision 1.5 Instruct 2025-12-17, long-text 2025-03-25 confirmed; Vision-Video 2025-07-28 and large-role-latest 2025-09-24 single-source; 11 snapshot rows (7 confirmed). Hy Image 3.5 Preview 2026-09-22 confirmed; Hy ASR 3.0 preview 2026-08-04, Hunyuan Voice 2025-05-21 and the 2023-10-26 text-to-image opening single-source; #49 Hy3 preview API 2026-04-23 holds (the 2026-04-20 value was a pre-release catalog entry written 2026-04-17); Hy-MT2 Pro/Plus/Lite rest on third-party gateway dates (Plus disputed). Open weights by maker statement: AuK and AuK-Flash 2026-09-09 (README changed from a pre-release 09-07 that morning), SRPO 2025-09-08, InstantCharacter 2025-04-18, HY-OmniWeaving 2026-04-03, HY-WU 2026-03-06, HY-Embodied-0.5-X 2026-04-24, Hy-Embodied-RxBrain-1.0 2026-07 (month); Rosetta 2026-06-28 is the first maker link only (single-source); 7 maker-dated variants; 4 personal-account checkpoints and 10 non-Hunyuan-lab releases as scope calls; 10 SDK-only API launches (3D 2025-04-14, Rapid image 2025-07-04, 3D Pro 2025-09-16, 3D Rapid 2025-09-17, HunyuanImage 3.0 on aiart 2025-11-05, HunyuanVideo 2025-12-08, 3D-Part 2025-12-13, Polygon 1.5 2026-01-22, Part 1.5 2026-01-26, HY-Motion-1.0 2026-05-07) as upper bounds. Sources: 269 (196 git, 37 connector, 22 fetched PyPI JSON, 14 search-summary). A script re-found all 196 git quotes in the cited blob or commit header after collapsing whitespace and JSON escapes, and all 22 PyPI quotes (0 mismatches); connector and search quotes were copied from the tool output. Git: 34 new blobless clones in this run plus 8 shared clones (tencentcloud-sdk-python, free-llm-intel, WeKnora, models.dev and four Tencent-Hunyuan repos). WebSearch: 8 calls, all answered (leads and search-summary sources only). No existing release row (Hy3 GA, Hy4 Preview) is changed."
+}

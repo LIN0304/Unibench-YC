@@ -1,0 +1,17 @@
+ M docs/COSMIC.md
+ M scripts/check-budgets.mjs
+ M src/App.tsx
+ M src/components/launches/ModelReleasesView.tsx
+ M src/components/lineage/BenchmarkGraphView.tsx
+ M src/lib/motion.ts
+ M src/main.tsx
+ M tests/e2e/cosmic-foundation.spec.ts
+ M tests/e2e/reveal-revisit.spec.ts
+ M tests/e2e/shell-navigation.spec.ts
+?? .logs/
+?? node_modules
+?? src/components/LazyView.tsx
+?? src/components/lazy-view.css
+?? tests/e2e/reveal-late.spec.ts
+?? tests/e2e/reveal-lazy-isolation.spec.ts
+?? tests/lazy-view.test.ts

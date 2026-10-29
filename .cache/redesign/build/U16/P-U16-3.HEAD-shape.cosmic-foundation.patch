@@ -1,0 +1,39 @@
+--- a/tests/e2e/cosmic-foundation.spec.ts	2026-10-28 07:37:49.672121921 +0000
++++ b/tests/e2e/cosmic-foundation.spec.ts	2026-10-28 07:37:49.722404115 +0000
+@@ -119,9 +119,12 @@
+     );
+     await expect(page.locator(".brand-crumb-current")).toHaveText(title);
+     await expect(page).toHaveTitle(`${title} — UniBench`);
+-    // The stub says what is missing, in words, with one way onward.
++    // Each view's first heading: the Benchmark graph's own (U16); Model
++    // releases' stub says what is missing, in words, with one way onward.
++    const firstHeading =
++      view === "lineage" ? "Universe" : "Arriving in this build";
+     await expect(
+-      page.getByRole("heading", { level: 2, name: "Arriving in this build" }),
++      page.getByRole("heading", { level: 2, name: firstHeading }),
+     ).toBeVisible();
+   }
+   const rail = page.getByRole("navigation", {
+@@ -174,12 +177,18 @@
+         ),
+       ),
+   );
++  // The family table's first rows are in the view's first paint.
++  await page.locator("#lg-every tbody tr[data-family]").first().waitFor();
++  const download = page.waitForEvent("download");
+   await page.getByRole("button", { name: "Export families (CSV)" }).click();
+   expect(await heard).toBe("lineage");
+-  // Nothing to export yet, and the page says so rather than staying silent.
++  // The view writes every family and says what it wrote (U16).
++  expect((await download).suggestedFilename()).toBe(
++    "unibench-benchmark-families.csv",
++  );
+   await expect(
+-    page.getByRole("status").filter({ hasText: /export/ }),
+-  ).toHaveText(/Nothing to export yet/);
++    page.getByRole("status").filter({ hasText: /Exported/ }),
++  ).toHaveText(/Exported 363 families as CSV/);
+   await page.getByRole("button", { name: "Benchmark catalog" }).first().click();
+   await expect(page).toHaveURL(/view=explore/);
+ 

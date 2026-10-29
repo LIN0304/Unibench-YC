@@ -1,0 +1,900 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index c625145..20d0d2b 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,12 +1,4 @@
+-import {
+-  lazy,
+-  Suspense,
+-  useEffect,
+-  useLayoutEffect,
+-  useMemo,
+-  useRef,
+-  useState,
+-} from "react";
++import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+ import type { CSSProperties } from "react";
+ import {
+   Activity,
+@@ -140,14 +132,26 @@ import {
+   useScrollEngine,
+ } from "./cosmic";
+ 
+-// The two new views load on first visit only; their data never reaches the
+-// entry bundle (docs/COSMIC.md, budgets).
+-const BenchmarkGraphView = lazy(
+-  () => import("./components/lineage/BenchmarkGraphView"),
+-);
+-const ModelReleasesView = lazy(
+-  () => import("./components/launches/ModelReleasesView"),
+-);
++import { LazyView, lazyView } from "./components/LazyView";
++import type { LazyModule } from "./components/LazyView";
++
++// Views that load on first visit only; their chunks, data and sheets never
++// reach the entry bundle (docs/COSMIC.md, budgets). LazyView renders them;
++// every other view is eager, and its place is ready when it commits.
++const lazyViews = {
++  lineage: lazyView(() => import("./components/lineage/BenchmarkGraphView")),
++  launches: lazyView(() => import("./components/launches/ModelReleasesView")),
++};
++/** A view's chunk if it loads lazily, else undefined (an eager view). */
++const lazyModule = (v: string): LazyModule<never> | undefined =>
++  Object.hasOwn(lazyViews, v)
++    ? (lazyViews as Record<string, LazyModule<never>>)[v]
++    : undefined;
++// Specs and the performance harness wait on a preload with this instead of
++// a fixed delay. It only reads whether a chunk is in.
++window.__unibenchLazy = {
++  loaded: (v) => validViews.includes(v) && (lazyModule(v)?.loaded() ?? true),
++};
+ 
+ type View =
+   | "reviews"
+@@ -920,6 +924,65 @@ function ProductApp() {
+   // A new place brings new headings and a new page height: the engine
+   // re-reads its targets on the next frame.
+   useEffect(() => kickScroll(), [placeKey]);
++  // Lazy views that have committed their content (LazyView's onReady), and
++  // views whose export listener is in place (their unibench:export-ready).
++  const [readyViews, setReadyViews] = useState<ReadonlySet<View>>(
++    () => new Set(),
++  );
++  const [exportReady, setExportReady] = useState<ReadonlySet<View>>(
++    () => new Set(),
++  );
++  const markReady = (v: View) =>
++    setReadyViews((ready) => (ready.has(v) ? ready : new Set(ready).add(v)));
++  // main[data-view-ready="<view>"] says the place's content has committed:
++  // at once for an eager view, once LazyView reports for a lazy one. App
++  // writes it, never a view: a child's layout effect runs before this one
++  // and its write would be erased here. Specs wait on it before auditing.
++  useLayoutEffect(() => {
++    if (!mainElement) return;
++    if (!lazyModule(view) || readyViews.has(view))
++      mainElement.dataset.viewReady = view;
++    else delete mainElement.dataset.viewReady;
++  }, [mainElement, placeKey, view, readyViews]);
++  // A view announces its export listener right after adding it and takes
++  // the announcement back when it removes it, so a header action never
++  // dispatches to a listener that is not there. A layout effect, so this
++  // listens before any view's own (passive) effects run.
++  useLayoutEffect(() => {
++    const listen = (on: boolean) => (event: Event) => {
++      const v = (event as CustomEvent<unknown>).detail;
++      if (typeof v !== "string" || !validViews.includes(v)) return;
++      setExportReady((ready) => {
++        if (ready.has(v as View) === on) return ready;
++        const next = new Set(ready);
++        if (on) next.add(v as View);
++        else next.delete(v as View);
++        return next;
++      });
++    };
++    const onReady = listen(true);
++    const onGone = listen(false);
++    window.addEventListener("unibench:export-ready", onReady);
++    window.addEventListener("unibench:export-gone", onGone);
++    return () => {
++      window.removeEventListener("unibench:export-ready", onReady);
++      window.removeEventListener("unibench:export-gone", onGone);
++    };
++  }, []);
++  /** A lazy view's export action: described as loading, and inert, until its view can export. */
++  const exportAction = (v: View) =>
++    exportReady.has(v)
++      ? {
++          onClick: () =>
++            window.dispatchEvent(
++              new CustomEvent("unibench:export", { detail: v }),
++            ),
++        }
++      : {
++          "aria-disabled": true,
++          "aria-describedby": `export-wait-${v}`,
++          onClick: () => undefined,
++        };
+   const pageTitle = viewTitles[view][0];
+   // The page title decodes on the first visit to each view in a session
+   // (D-24: an overlay; the heading's text and name never change), and its
+@@ -1662,33 +1725,27 @@ function ProductApp() {
+                       <button className="button" onClick={() => go("explore")}>
+                         <Network size={16} /> Benchmark catalog
+                       </button>
+-                      <button
+-                        className="button"
+-                        onClick={() =>
+-                          window.dispatchEvent(
+-                            new CustomEvent("unibench:export", {
+-                              detail: "lineage",
+-                            }),
+-                          )
+-                        }
+-                      >
++                      <button className="button" {...exportAction("lineage")}>
+                         <ArrowDownToLine size={14} /> Export families (CSV)
+                       </button>
++                      {!exportReady.has("lineage") && (
++                        <span id="export-wait-lineage" className="cs-sr">
++                          Export is available once the Benchmark graph view has
++                          loaded.
++                        </span>
++                      )}
+                     </>
+                   ) : view === "launches" ? (
+                     <>
+-                      <button
+-                        className="button"
+-                        onClick={() =>
+-                          window.dispatchEvent(
+-                            new CustomEvent("unibench:export", {
+-                              detail: "launches",
+-                            }),
+-                          )
+-                        }
+-                      >
++                      <button className="button" {...exportAction("launches")}>
+                         <ArrowDownToLine size={14} /> Export ledger (CSV)
+                       </button>
++                      {!exportReady.has("launches") && (
++                        <span id="export-wait-launches" className="cs-sr">
++                          Export is available once the Model releases view has
++                          loaded.
++                        </span>
++                      )}
+                       <button
+                         className="button"
+                         onClick={() =>
+@@ -2407,24 +2464,28 @@ function ProductApp() {
+               />
+             )}
+             {view === "evidence" && <EvidenceView />}
+-            {(view === "lineage" || view === "launches") && (
+-              // A lazy view says it is loading in words; the spinner glyph
+-              // beside them is decoration and holds still under reduced
+-              // motion.
+-              <Suspense
+-                fallback={
+-                  <p className="cs-loading" role="status">
+-                    <span className="cs-spinner" aria-hidden="true" /> Loading{" "}
+-                    {views.find((item) => item.id === view)?.label}
+-                  </p>
+-                }
+-              >
+-                {view === "lineage" ? (
+-                  <BenchmarkGraphView onNavigate={(target) => go(target)} />
+-                ) : (
+-                  <ModelReleasesView onNavigate={(target) => go(target)} />
+-                )}
+-              </Suspense>
++            {/* A lazy view says it is loading in words; the spinner glyph
++                beside them is decoration and holds still under reduced
++                motion (LazyView). */}
++            {view === "lineage" && (
++              <LazyView
++                view={view}
++                label={views.find((item) => item.id === view)!.label}
++                active
++                loader={lazyViews.lineage}
++                props={{ onNavigate: (target) => go(target) }}
++                onReady={markReady}
++              />
++            )}
++            {view === "launches" && (
++              <LazyView
++                view={view}
++                label={views.find((item) => item.id === view)!.label}
++                active
++                loader={lazyViews.launches}
++                props={{ onNavigate: (target) => go(target) }}
++                onReady={markReady}
++              />
+             )}
+             {view === "compare" && (
+               <ComparisonView
+diff --git a/src/lib/motion.ts b/src/lib/motion.ts
+index 85950a7..986859b 100644
+--- a/src/lib/motion.ts
++++ b/src/lib/motion.ts
+@@ -420,6 +420,187 @@ function inKeptView(el: Element, root: Element) {
+   return false;
+ }
+ 
++/*
++ * One place's choreography, live from useScrollReveal's layout effect until
++ * its cleanup. useScrollReveal queries the place once, when it commits; a
++ * block that mounts later (a lazy view whose chunk arrives after its loading
++ * line, a section drawn when its data lands) is handed to the same session by
++ * revealLate, so it arrives exactly as it would have on the commit, is
++ * stripped or kept by the same cleanup, and records its view for revisits.
++ */
++type RevealSession = {
++  root: HTMLElement;
++  key: string;
++  /** Every element a choreography pass on this place has taken. */
++  seen: Set<Element>;
++  /** Blocks given data-reveal; the cleanup strips them or keeps them arrived. */
++  targets: HTMLElement[];
++  /** What the reader has on this place, for recording kept views on leaving. */
++  onPlace: Element[];
++  /** Plays pending blocks as they scroll in; null under reduced motion. */
++  observer: IntersectionObserver | null;
++  /** The pending blocks the observer is watching. */
++  observing: Set<Element>;
++  play: ((el: HTMLElement, delay: number) => void) | null;
++  /** Reduced motion when the place committed: the session only records. */
++  reduced: boolean;
++};
++
++const sessions = new Set<RevealSession>();
++
++declare global {
++  interface Window {
++    /** Dev-only probe of the live choreography sessions (tests). */
++    __unibenchReveal?: {
++      /** Live sessions: 1 on any settled place. */
++      sessions: () => number;
++      /** Blocks given data-reveal across live sessions. */
++      registered: () => number;
++      /** Pending blocks observed across live sessions. */
++      observing: () => number;
++    };
++  }
++}
++
++if (import.meta.env.DEV && typeof window !== "undefined")
++  window.__unibenchReveal = {
++    sessions: () => sessions.size,
++    registered: () =>
++      [...sessions].reduce((sum, session) => sum + session.targets.length, 0),
++    observing: () =>
++      [...sessions].reduce((sum, session) => sum + session.observing.size, 0),
++  };
++
++/**
++ * True when an ancestor of `el` (below the root) is a block of this place
++ * whose arrival is over: it played and its figures grew (data-grown, set
++ * 1,200 ms after it plays) or focus released it. A block that mounts inside
++ * one later is new content of an arrived block and rests (docs/COSMIC.md:
++ * content that mounts after its block has revealed appears at rest, never
++ * with a second arrival). Inside a block still waiting or still playing, it
++ * arrives as it would have with the commit.
++ */
++function insideArrived(el: Element, session: RevealSession) {
++  for (let a = el.parentElement; a && a !== session.root; a = a.parentElement)
++    if (session.seen.has(a) && a.dataset.grown !== undefined) return true;
++  return false;
++}
++
++/** True when an ancestor of `el` (below the root) has been taken already. */
++function insideTaken(el: Element, session: RevealSession) {
++  for (let a = el.parentElement; a && a !== session.root; a = a.parentElement)
++    if (session.seen.has(a)) return true;
++  return false;
++}
++
++/**
++ * Choreographs blocks that mounted inside `within` after the place they are
++ * on committed, exactly as useScrollReveal would have on the commit: the
++ * same CHOREOGRAPHY rows, nested-fade and slider rules, fold, stagger
++ * (90 + min(n,10) × 55 ms from a fresh count) and observer. Blocks already
++ * taken, blocks of a view the reader has left, of a view mounting hidden
++ * (its own place takes them when it is shown) and of views that run their
++ * own reveals are left alone; a block inside one that has already arrived
++ * rests. Under reduced motion it only records them.
++ *
++ * Synchronous, for a layout effect (no frame paints a block before it is
++ * marked); idempotent (StrictMode's double effects take nothing twice); a
++ * no-op when no live session holds `within`, as in the commit that changes
++ * the place, where the old session is already gone and the new one, created
++ * after its children's layout effects, takes every block itself.
++ */
++export function revealLate(within: Element): void {
++  const session = [...sessions].find(
++    (live) => live.root.isConnected && live.root.contains(within),
++  );
++  if (!session) return;
++  const { root, seen, onPlace } = session;
++  // What is new here, first CHOREOGRAPHY row wins, `within` included.
++  const fresh: [HTMLElement, Reveal][] = [];
++  const taken = new Set<Element>();
++  for (const [selector, reveal] of CHOREOGRAPHY) {
++    const matches = [...within.querySelectorAll<HTMLElement>(selector)];
++    if (within instanceof HTMLElement && within.matches(selector))
++      matches.unshift(within);
++    for (const el of matches) {
++      if (seen.has(el) || taken.has(el)) continue;
++      // A view mounting hidden is its own place's to choreograph when
++      // shown; nothing here records it.
++      if (hiddenViewOf(el, root)) continue;
++      if (el.closest(SKIP) || inKeptView(el, root)) continue;
++      taken.add(el);
++      fresh.push([el, reveal]);
++    }
++  }
++  // Hosts of views with their own reveals are recorded, never marked, so
++  // a self-revealing view first shown late is still kept on leaving.
++  const hosts = [...within.querySelectorAll(SKIP)];
++  if (within.matches(SKIP)) hosts.unshift(within);
++  for (const host of hosts)
++    if (!hiddenViewOf(host, root) && !onPlace.includes(host))
++      onPlace.push(host);
++  if (!fresh.length) return;
++  // Containment is judged against what this place had before this call.
++  const arrived = fresh.map(([el]) => insideArrived(el, session));
++  for (const [el] of fresh) {
++    seen.add(el);
++    onPlace.push(el);
++  }
++  const { observer, play } = session;
++  // The Motion switch may have turned on since the place committed: then
++  // nothing is hidden or played, and nothing waits.
++  if (session.reduced || !observer || !play || prefersReducedMotion()) return;
++  // Reads first: kinds, containment and every box, before any write. A
++  // write between two reads forces the browser to lay the page out again.
++  const blocks = fresh
++    .filter(
++      ([el, reveal], index) =>
++        !arrived[index] && (reveal !== "fade" || !insideTaken(el, session)),
++    )
++    .map(([el, reveal]) => ({
++      el,
++      kind: (el.matches(STILL) || el.querySelector(STILL)
++        ? "fade"
++        : reveal) as Reveal,
++    }));
++  blocks.sort((a, b) =>
++    a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING
++      ? -1
++      : 1,
++  );
++  const fold = window.innerHeight * 0.92;
++  const boxes = blocks.map(({ el }) => el.getBoundingClientRect());
++  let arriving = 0;
++  blocks.forEach(({ el, kind }, index) => {
++    el.dataset.reveal = kind;
++    session.targets.push(el);
++    const box = boxes[index];
++    if (!box.width && !box.height) return;
++    if (box.top > fold) {
++      el.classList.add("reveal-pending");
++      observer.observe(el);
++      session.observing.add(el);
++    } else if (el.parentElement !== root) {
++      play(el, 90 + Math.min(arriving++, 10) * 55);
++    }
++  });
++}
++
++/**
++ * revealLate for a block a component draws late: once `ready` is true (its
++ * data has landed and the block is in the DOM), the block at `ref` and every
++ * block inside it arrive as if they had mounted with the place. A layout
++ * effect, so they are marked before the frame that would first paint them.
++ */
++export function useRevealLate(
++  ref: RefObject<Element | null>,
++  ready: boolean,
++): void {
++  useLayoutEffect(() => {
++    if (ready && ref.current) revealLate(ref.current);
++  }, [ref, ready]);
++}
++
+ /**
+  * Plays the choreography for a view. Blocks already on screen play their
+  * motion once as the page arrives (top-level sections arrive with the view
+@@ -427,7 +608,9 @@ function inKeptView(el: Element, root: Element) {
+  * cascading when several arrive together. Elements are only hidden once JS
+  * has marked them pending, so content never disappears if this fails, and
+  * reduced motion skips all of it. An arrival plays once: a view kept
+- * mounted while hidden returns at rest (see keptViews).
++ * mounted while hidden returns at rest (see keptViews). Blocks that mount
++ * after the place commits are handed to this place's session by
++ * revealLate (a lazy view's LazyView, a component's useRevealLate).
+  */
+ export function useScrollReveal(root: HTMLElement | null, key: string) {
+   useLayoutEffect(() => {
+@@ -473,8 +656,27 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
+             keptViews.set(part, true);
+       }
+     };
+-    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined")
+-      return leave;
++    // The place's session, for blocks that mount after this commit
++    // (revealLate). Under reduced motion it only records what is on the
++    // place, so a kept view first shown late still rests on its revisit.
++    const session: RevealSession = {
++      root,
++      key,
++      seen,
++      targets: [],
++      onPlace,
++      observer: null,
++      observing: new Set(),
++      play: null,
++      reduced:
++        prefersReducedMotion() || typeof IntersectionObserver === "undefined",
++    };
++    sessions.add(session);
++    if (session.reduced)
++      return () => {
++        sessions.delete(session);
++        leave();
++      };
+     // A figure (the "fade" row) inside a block that is registered itself
+     // arrives once, with that block: registering both would fade it twice.
+     // Its bars grow on the block's own arrival (motion.css keys them on the
+@@ -493,6 +695,8 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
+     targets.sort((a, b) =>
+       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+     );
++    // Late blocks join this list, so the cleanup below treats them alike.
++    session.targets = targets;
+     const timers = new Set<number>();
+     const play = (el: HTMLElement, delay: number) => {
+       el.style.setProperty("--reveal-delay", `${delay}ms`);
+@@ -531,12 +735,18 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
+         for (const entry of entries) {
+           if (!entry.isIntersecting) continue;
+           observer.unobserve(entry.target);
++          session.observing.delete(entry.target);
+           play(entry.target as HTMLElement, Math.min(batch++, 8) * 70);
+         }
+       },
+       { rootMargin: "0px 0px -8% 0px" },
+     );
+-    pending.forEach((el) => observer.observe(el));
++    pending.forEach((el) => {
++      observer.observe(el);
++      session.observing.add(el);
++    });
++    session.observer = observer;
++    session.play = play;
+     // Focus never lands inside hidden or half-faded content. When it moves
+     // into a block still waiting (Tab from above, a skip link, a script), the
+     // block shows its final state this frame instead of fading in around
+@@ -625,6 +835,7 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
+         el = el.parentElement?.closest<HTMLElement>(".reveal-pending") ?? null
+       ) {
+         observer.unobserve(el);
++        session.observing.delete(el);
+         el.classList.remove("reveal-pending");
+         el.dataset.revealed = "focus";
+         el.dataset.grown = "";
+@@ -655,7 +866,9 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
+     window.addEventListener("pointercancel", lift, true);
+     window.addEventListener("keydown", lift, true);
+     return () => {
++      sessions.delete(session);
+       observer.disconnect();
++      session.observing.clear();
+       root.removeEventListener("focusin", onFocus);
+       root.removeEventListener("pointerdown", press, true);
+       window.removeEventListener("pointerup", lift, true);
+diff --git a/src/main.tsx b/src/main.tsx
+index 27bcda4..56a27aa 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -46,5 +46,5 @@ import "./cosmic/pages/report-coverage.css";
+ import "./cosmic/pages/live.css";
+ import "./cosmic/pages/monitor.css";
+ import "./cosmic/pages/journal.css";
+-import "./cosmic/pages/lineage.css";
+-import "./cosmic/pages/launches.css";
++// Benchmark graph and Model releases load on first visit: each view imports
++// its own page sheet, so it counts under that view's lazy CSS cap.
+diff --git a/src/components/LazyView.tsx b/src/components/LazyView.tsx
+new file mode 100644
+index 0000000..f60a6ca
+--- /dev/null
++++ b/src/components/LazyView.tsx
+@@ -0,0 +1,274 @@
++import {
++  createElement,
++  useEffect,
++  useLayoutEffect,
++  useRef,
++  useState,
++} from "react";
++import type { ComponentType, ReactNode } from "react";
++import { EmptyPanel } from "../cosmic/EmptyPanel";
++import { kickScroll } from "../cosmic/motion/scrollEngine";
++import { revealLate } from "../lib/motion";
++import "./lazy-view.css";
++
++/*
++ * Views that load on first visit only (docs/COSMIC.md, budgets). Their
++ * chunk, data and sheets stay out of the entry bundle; LazyView shows a
++ * loading line in the view's place until the chunk is in, then renders the
++ * view and hands its blocks to the place's choreography (revealLate).
++ *
++ * No Suspense: React holds a Suspense boundary's content back for at least
++ * 300 ms after its fallback showed (FALLBACK_THROTTLE_MS), which put lazy
++ * content 100-240 ms behind the eager page in measurement. A plain state
++ * update when the chunk resolves is not a Suspense retry and is not held
++ * back, and a chunk already loaded (a preload on hover or focus) renders in
++ * the same commit as the place, exactly as an eager view does.
++ */
++
++/** A view's chunk: load it ahead of a visit, and read it once it is in. */
++export type LazyModule<P> = {
++  /**
++   * Loads the chunk (once; a call while it loads joins that load). Rejects
++   * with the load's error; the next call after a failure tries again.
++   */
++  preload(): Promise<void>;
++  /** True once the chunk is in: a visit then renders without a fallback. */
++  loaded(): boolean;
++  /** The view's component once loaded, else null. */
++  module(): ComponentType<P> | null;
++};
++
++declare global {
++  interface Window {
++    /**
++     * Test and harness probe (dev and preview): whether a view's chunk is
++     * in, so a spec waits on a preload instead of a fixed delay. An eager
++     * view is always loaded; an unknown view id is not.
++     */
++    __unibenchLazy?: { loaded: (view: string) => boolean };
++  }
++}
++
++/** The module URL a failed dynamic import names, if the engine says it. */
++function failedUrl(error: unknown) {
++  const message = error instanceof Error ? error.message : String(error);
++  return message.match(/https?:\/\/[^\s'"]+/)?.[0] ?? null;
++}
++
++/**
++ * Wraps a view's dynamic import. A default export needs only the import:
++ *   lazyView(() => import("./components/lineage/BenchmarkGraphView"))
++ * A named export passes `pick`, so a retry can find it again in a module
++ * reloaded under a new URL (see below):
++ *   lazyView(() => import("./components/live/LiveSources"), (m) => m.LiveSources)
++ */
++export function lazyView<P>(
++  load: () => Promise<{ default: ComponentType<P> }>,
++): LazyModule<P>;
++export function lazyView<M, P>(
++  load: () => Promise<M>,
++  pick: (module: M) => ComponentType<P>,
++): LazyModule<P>;
++export function lazyView<M, P>(
++  load: () => Promise<M>,
++  pick: (module: M) => ComponentType<P> = (module) =>
++    (module as { default: ComponentType<P> }).default,
++): LazyModule<P> {
++  let component: ComponentType<P> | null = null;
++  let loading: Promise<void> | null = null;
++  let failures = 0;
++  const settle = (module: M) => {
++    const found = pick(module);
++    if (!found) throw new Error("The view's module has no such export.");
++    component = found;
++  };
++  const attempt = async () => {
++    if (!failures) return settle(await load());
++    // A retry. Chromium answers a repeated import of a URL whose fetch
++    // failed with the cached failure (measured on 153), so when the same
++    // import fails again it is reloaded once under a cache-busting query
++    // on the URL the error names. Its own imports resolve to the same URLs,
++    // so it shares every module already loaded.
++    try {
++      return settle(await load());
++    } catch (error) {
++      const url = failedUrl(error);
++      if (!url) throw error;
++      const busted = new URL(url);
++      busted.searchParams.set("lazy-retry", String(failures));
++      return settle((await import(/* @vite-ignore */ busted.href)) as M);
++    }
++  };
++  return {
++    preload() {
++      if (component) return Promise.resolve();
++      loading ??= attempt().then(
++        () => {
++          loading = null;
++        },
++        (error: unknown) => {
++          loading = null;
++          failures += 1;
++          throw error;
++        },
++      );
++      return loading;
++    },
++    loaded: () => component !== null,
++    module: () => component,
++  };
++}
++
++/**
++ * The loaded view's first commit. Its layout effect runs before paint and
++ * after the view's own layout effects (a parent's run after its
++ * children's): it marks `view:<id>:mounted` for the performance harness
++ * (R-18 counts long tasks after it), and while the view is the one on
++ * screen it hands the view's blocks to the place's choreography and tells
++ * the scroll engine to find its headings. Either way it tells App the view
++ * is ready; App, not this, writes data-view-ready (a child's write would be
++ * erased by App's own layout effect in the same commit).
++ */
++function Ready<V extends string>({
++  view,
++  active,
++  onReady,
++  children,
++}: {
++  view: V;
++  active: boolean;
++  onReady: (view: V) => void;
++  children: ReactNode;
++}) {
++  // The latest callback, so a new function each App render does not re-run
++  // the effect (and the choreography query) on every render.
++  const ready = useRef(onReady);
++  ready.current = onReady;
++  const marked = useRef(false);
++  useLayoutEffect(() => {
++    if (!marked.current) {
++      marked.current = true;
++      // One entry per view: a remount (a revisit) replaces the old one.
++      const name = `view:${view}:mounted`;
++      performance.clearMarks?.(name);
++      performance.mark?.(name);
++    }
++    if (active) {
++      // In the commit that changes the place this finds no live session
++      // (the old place's cleanup has run, the new one's starts after this),
++      // and the new place's own pass takes the blocks.
++      const main = document.getElementById("main-content");
++      if (main) revealLate(main);
++      kickScroll();
++    }
++    ready.current(view);
++  }, [view, active]);
++  return children;
++}
++
++/**
++ * Renders a lazy view in App's main. No wrapper element of its own, so the
++ * loaded view's DOM is the eager view's. Until the chunk is in it shows the
++ * loading line (no role: the status region below says it once), which
++ * reserves the view's height (lazy-view.css) so the footer does not jump.
++ * If the import fails it shows an alert with "Try again".
++ *
++ *   view     the view id; `onReady(view)` once the view has committed
++ *   label    the view's rail label ("Loading <label>", the error words)
++ *   active   true while the view is the one on screen (a kept view mounts
++ *            hidden and is choreographed by its own place when shown)
++ *   loader   the view's lazyView(...)
++ *   props    the view component's props
++ */
++export function LazyView<V extends string, P extends object>({
++  view,
++  label,
++  active,
++  loader,
++  props,
++  onReady,
++}: {
++  view: V;
++  label: string;
++  active: boolean;
++  loader: LazyModule<P>;
++  props: P;
++  onReady: (view: V) => void;
++}) {
++  const [Component, setComponent] = useState<ComponentType<P> | null>(() =>
++    loader.module(),
++  );
++  const [failed, setFailed] = useState(false);
++  // The status region is empty when it mounts and gets its words after,
++  // so they are announced.
++  const [announce, setAnnounce] = useState(false);
++  const refocus = useRef(false);
++  useEffect(() => {
++    if (Component || failed) return;
++    let live = true;
++    setAnnounce(true);
++    loader.preload().then(
++      () => {
++        if (live) setComponent(() => loader.module());
++      },
++      () => {
++        if (live) setFailed(true);
++      },
++    );
++    return () => {
++      live = false;
++    };
++  }, [Component, failed, loader]);
++  // "Try again" leaves with its panel; focus goes to the page title (the
++  // place's own focus target), which stays while the view loads and renders.
++  useLayoutEffect(() => {
++    if (!refocus.current) return;
++    refocus.current = false;
++    const focused = document.activeElement;
++    if (focused && focused !== document.body && focused.isConnected) return;
++    document
++      .getElementById("main-content")
++      ?.querySelector<HTMLElement>("h1[tabindex]")
++      ?.focus({ preventScroll: true });
++  });
++  if (Component)
++    return (
++      <Ready view={view} active={active} onReady={onReady}>
++        {createElement(Component, props)}
++      </Ready>
++    );
++  // Removed (not only emptied) once the view is in, so the loaded view's
++  // DOM matches the eager one; neither an emptied nor a removed region is
++  // announced.
++  const status = (
++    <span className="cs-sr" role="status">
++      {announce && !failed ? `Loading ${label}` : ""}
++    </span>
++  );
++  if (failed)
++    return (
++      <>
++        <EmptyPanel
++          role="alert"
++          frame={`${label} :: NOT LOADED`}
++          reason={`${label} could not be loaded.`}
++          action={{
++            label: "Try again",
++            onClick: () => {
++              refocus.current = true;
++              setFailed(false);
++            },
++          }}
++        />
++        {status}
++      </>
++    );
++  return (
++    <>
++      <p className="cs-loading">
++        <span className="cs-spinner" aria-hidden="true" /> Loading {label}
++      </p>
++      {status}
++    </>
++  );
++}
+diff --git a/src/components/lazy-view.css b/src/components/lazy-view.css
+new file mode 100644
+index 0000000..be73a66
+--- /dev/null
++++ b/src/components/lazy-view.css
+@@ -0,0 +1,15 @@
++/* LazyView (src/components/LazyView.tsx). The loading line holds the
++   view's place, so the footer starts where the view will end and nothing
++   below jumps when the view arrives. Direct in main, or inside the hidden
++   wrapper App keeps a visited view in. */
++.main-content > p.cs-loading,
++.main-content > div > p.cs-loading {
++  min-height: calc(100dvh - var(--topbar-h));
++}
++
++/* A lazy view's export action is described as loading until the view can
++   export (aria-disabled, never disabled, so it keeps its place in the Tab
++   order); the pointer says the same. */
++.header-actions .button[aria-disabled="true"] {
++  cursor: progress;
++}
+diff --git a/tests/lazy-view.test.ts b/tests/lazy-view.test.ts
+new file mode 100644
+index 0000000..fd76cc0
+--- /dev/null
++++ b/tests/lazy-view.test.ts
+@@ -0,0 +1,87 @@
++import { describe, expect, it } from "vitest";
++import { lazyView } from "../src/components/LazyView";
++
++// lazyView is how App names a view's chunk (SPEC §3.1 Work 2). A visit
++// renders without a fallback exactly when loaded() is true, so these pin
++// when it flips and that a view keeps one component once it is in.
++const View = () => null;
++const Named = () => null;
++
++describe("lazyView", () => {
++  it("is not loaded until its chunk is in, then returns the same component", async () => {
++    let calls = 0;
++    const view = lazyView(async () => {
++      calls += 1;
++      return { default: View };
++    });
++    expect(view.loaded()).toBe(false);
++    expect(view.module()).toBeNull();
++    await view.preload();
++    expect(view.loaded()).toBe(true);
++    expect(view.module()).toBe(View);
++    await view.preload();
++    expect(view.module()).toBe(View);
++    expect(calls).toBe(1);
++  });
++
++  it("joins a load already running instead of starting another", async () => {
++    let calls = 0;
++    let finish: (value: { default: typeof View }) => void = () => undefined;
++    const view = lazyView(() => {
++      calls += 1;
++      return new Promise<{ default: typeof View }>((resolve) => {
++        finish = resolve;
++      });
++    });
++    const first = view.preload();
++    const second = view.preload();
++    expect(second).toBe(first);
++    finish({ default: View });
++    await Promise.all([first, second]);
++    expect(calls).toBe(1);
++    expect(view.loaded()).toBe(true);
++  });
++
++  it("reads a named export through pick", async () => {
++    const view = lazyView(
++      async () => ({ Named, Other: View }),
++      (module) => module.Named,
++    );
++    await view.preload();
++    expect(view.module()).toBe(Named);
++  });
++
++  it("rejects a failed load, stays unloaded, and tries again on the next preload", async () => {
++    let calls = 0;
++    const view = lazyView(async () => {
++      calls += 1;
++      if (calls === 1) throw new Error("offline");
++      return { default: View };
++    });
++    await expect(view.preload()).rejects.toThrow("offline");
++    expect(view.loaded()).toBe(false);
++    expect(view.module()).toBeNull();
++    await view.preload();
++    expect(calls).toBe(2);
++    expect(view.module()).toBe(View);
++  });
++
++  it("keeps the error when a retry fails and the error names no module URL", async () => {
++    const view = lazyView(async (): Promise<{ default: typeof View }> => {
++      throw new Error("Importing a module script failed.");
++    });
++    await expect(view.preload()).rejects.toThrow("module script failed");
++    await expect(view.preload()).rejects.toThrow("module script failed");
++    expect(view.loaded()).toBe(false);
++  });
++
++  it("fails rather than render nothing when the export is missing", async () => {
++    const view = lazyView(
++      async () => ({ Other: View }),
++      (module: { Other: typeof View; Missing?: typeof View }) =>
++        module.Missing as typeof View,
++    );
++    await expect(view.preload()).rejects.toThrow("no such export");
++    expect(view.loaded()).toBe(false);
++  });
++});

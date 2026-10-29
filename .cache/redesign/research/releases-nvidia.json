@@ -1,0 +1,4013 @@
+{
+ "topic": "releases-nvidia: NVIDIA release history since 2023-01-01 (Nemotron-3 8B, Nemotron-4 15B/340B, Minitron, Mistral NeMo (joint, NVIDIA side), Mistral-NeMo-Minitron, Nemotron-Mini, Llama-3.1-Nemotron 51B/70B, NVLM 1.0, Hymba, Llama Nemotron Nano/Super/Ultra and v1.1/v1.5, Nemotron-H, Nemotron Nano 2 and Nano 2 VL, Nemotron 3 Nano/Super/Ultra/Nano 4B/Nano Omni/ASR/VoiceChat, Nemotron 3.5 Content Safety/ASR/Lightning/Super VL/Bolt, research and Nemotron Labs releases, safety/retrieval/parse models, Cosmos world models) with NVIDIA API catalog (NIM) ids and lifecycle; checks the 4 NVIDIA rows of data/history/releases.json and the undated ledger entry nvidia-nemotron-3-nano-omni; researched 2026-10-28 (first pass to 08:23 UTC, continuation 10:30-11:10 UTC)",
+ "claims": [
+  {
+   "subject": "NVIDIA Nemotron 3 Ultra",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-06-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+     "quote": "| **Release Date** | June 4, 2026 |",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-NeMo/Megatron-Bridge/commit/a80ae1c6b",
+     "quote": "- [06/04/2026] [**NVIDIA Nemotron 3 Ultra**](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16) is now public!",
+     "read": "git",
+     "kind": "primary: NVIDIA's Megatron-Bridge README news line, introduced by commit a80ae1c6b (2026-06-04)"
+    },
+    {
+     "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-ultra-powers-faster-more-efficient-reasoning-for-long-running-agents/",
+     "quote": "NVIDIA Nemotron 3 Ultra Powers Faster, More Efficient Reasoning for Long-Running Agents Jun 04, 2026 By Chris Alexiuk and Chintan Patel … Download the model weights from Hugging Face for local deployment or customization.",
+     "read": "git",
+     "kind": "primary: maker's page read from the UniBench repo capture data/scores/raw/nvidia-nemotron-3-ultra.text.txt (retrieved 2026-09-07; host blocked in this session)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
+     "quote": "### nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16 … **Created:** 3 Jun, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Correction of kind: the 2026-06-04 post is the release (weights on Hugging Face and the hosted API the same day), not the first announcement; Ultra was announced at GTC San Jose on 2026-03-16 (separate claim) and named as coming in H1 2026 in the 2025-12-15 Nemotron 3 family release (separate claim). The row's apiIds hold the Hugging Face repo id nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16 (also the Tinker id), not an NVIDIA API id; the hosted id is nvidia/nemotron-3-ultra-550b-a55b (next claim). Checkpoints released: Base BF16, BF16, NVFP4 (repos created 2026-06-03); a GenRM repo was created 2026-05-26.",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#0"
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Ultra",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [
+    "nvidia/nemotron-3-ultra-550b-a55b"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-06-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-ultra-powers-faster-more-efficient-reasoning-for-long-running-agents/",
+     "quote": "Next Steps Try Nemotron 3 Ultra on build.nvidia.com to spin up an autoresearch flow with Hermes Agent. [link href=\"https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b\"] … Jun 04, 2026",
+     "read": "git",
+     "kind": "primary: maker's page read from the UniBench repo capture data/frontier/raw/2026-09-12/nvidia-nemotron-3-ultra.html (retrieved 2026-09-12; host blocked in this session)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/951a1a111/README.md",
+     "quote": "| LLM (clarifier and all deep-research roles) | `nvidia/nemotron-3-ultra-550b-a55b` | [Nemotron 3 Ultra](https://build.nvidia.com/nvidia/nemotron-3-ultra-550b-a55b) |",
+     "read": "git",
+     "kind": "primary: NVIDIA AI-Q blueprint README (NVIDIA-AI-Blueprints/aiq @951a1a111, 2026-10-10) naming the hosted request id"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/2aeaa01",
+     "quote": "2aeaa01 2026-06-26 chore: add more model configs to static list (#326) | +\"nvidia/nemotron-3-ultra-550b-a55b\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "Launch post (dated 2026-06-04) sends readers to the build.nvidia.com page whose path is the hosted id; NVIDIA's AI-Q docs name the same id. Status reflects the launch-day statement; build.nvidia.com itself is blocked here, so whether the id answers today was not checked.",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#0"
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Ultra",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-03-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/NVIDIA-NeMo/Nemotron/commit/736f8be",
+     "quote": "> 🎉Nemotron 3 Ultra was announced at GTC San Jose 2026\\. To learn more, [see the usage guide](./usage-cookbook/Nemotron-3-Ultra-Base/README.md)\\!",
+     "read": "git",
+     "kind": "primary: NVIDIA-NeMo/Nemotron README line added by commit 736f8be 'Add README update for Nemotron ultra base' (2026-03-16 08:34 -0700)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-NeMo/Nemotron/blob/736f8be/usage-cookbook/Nemotron-3-Ultra-Base/README.md",
+     "quote": "**Announced at GTC San Jose 2026** · Best Open Base Model … Weights will become available with the full release of Nemotron 3 Ultra, expected to release in 1H 2026\\.",
+     "read": "git",
+     "kind": "primary: NVIDIA usage guide added in the same commit (2026-03-16)"
+    },
+    {
+     "url": "https://techcrunch.com/2026/03/16/nvidia-gtc-how-to-watch-jensen-huang-2026-keynote",
+     "quote": "Nvidia's keynote was set for Monday, March 16, 2026, at 11 a.m. PT at the SAP Center",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary (TechCrunch, abc7news); page not opened"
+    }
+   ],
+   "note": "Pre-release announcement: GTC San Jose 2026 opened with the keynote on 2026-03-16 and NVIDIA's own repo recorded the announcement that day; no weights or API until 2026-06-04. If the ledger places a model by its earliest confirmed announcement, Ultra moves from June to March 2026; that placement choice is for U-DATA/the owner.",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#0"
+  },
+  {
+   "subject": "Nemotron 3.5 Content Safety",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-06-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "sources": [
+    {
+     "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-ultra-powers-faster-more-efficient-reasoning-for-long-running-agents/",
+     "quote": "Two new Nemotron models are also launching: Nemotron 3.5 Content Safety For teams building safer enterprise AI, Nemotron 3.5 Content Safety is an open, efficient 4B guardrail model for classifying unsafe, disallowed, or policy-violating content",
+     "read": "git",
+     "kind": "primary: maker's page read from the UniBench repo capture data/scores/raw/nvidia-nemotron-3-ultra.text.txt (retrieved 2026-09-07; host blocked in this session)"
+    }
+   ],
+   "note": "Row agrees (post dated Jun 04, 2026). The post links https://huggingface.co/nvidia/Nemotron-3.5-Content-Safety and a Hugging Face blog post.",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#1"
+  },
+  {
+   "subject": "Nemotron 3.5 Content Safety",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-06-02",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3.5-Content-Safety",
+     "quote": "### Release Date:\n\nHuggingface [06/02/2026]",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3.5-Content-Safety",
+     "quote": "**Model Developer:** NVIDIA Corporation\n\n**Model Dates:** June 2, 2026",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3.5-Content-Safety",
+     "quote": "### nvidia/Nemotron-3.5-Content-Safety … **Created:** 22 May, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "The maker's card gives a Hugging Face release two days before the 2026-06-04 launch post; if placement takes the earliest confirmed event this row moves to 2026-06-02. Gemma-3-4B-it based guardrail model (not a general LLM). Repo id nvidia/Nemotron-3.5-Content-Safety; no hosted API id seen.",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#1"
+  },
+  {
+   "subject": "Nemotron 3.5 ASR",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-06-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "sources": [
+    {
+     "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-ultra-powers-faster-more-efficient-reasoning-for-long-running-agents/",
+     "quote": "Nemotron 3.5 ASR For voice-native agents, Nemotron 3.5 ASR uses the same cache-aware streaming architecture as its English predecessor, Nemotron 3 ASR, to process audio deltas instantly.",
+     "read": "git",
+     "kind": "primary: maker's page read from the UniBench repo capture data/scores/raw/nvidia-nemotron-3-ultra.text.txt (retrieved 2026-09-07; host blocked in this session)"
+    }
+   ],
+   "note": "Row agrees. The same capture links the weights at https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-ASR-Streaming-Multilingual-0.6b (repo now listed as nvidia/nemotron-3.5-asr-streaming-0.6b).",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#2"
+  },
+  {
+   "subject": "Nemotron 3.5 ASR (nemotron-3.5-asr-streaming-0.6b)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-06-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b",
+     "quote": "## Release Date … - Hugging Face [06/04/2026] via https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b",
+     "quote": "June 4, 2026: **New multilingual model released:** [NVIDIA Nemotron 3.5 ASR Streaming 0.6B](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) extends this English streaming ASR model to **40 language-locales**",
+     "read": "connector",
+     "kind": "primary: model card of the English predecessor (Hugging Face MCP connector)"
+    },
+    {
+     "url": "https://github.com/NVIDIA/NeMo/commit/a409dfd1b",
+     "quote": "- 2026-06: [Nemotron-3.5-ASR-Streaming-0.6B](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) has been released with 40 languages supported, controllable latency 80ms-1s",
+     "read": "git",
+     "kind": "primary: NVIDIA/NeMo README news line added by commit a409dfd1b (2026-06-08)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b",
+     "quote": "### nvidia/nemotron-3.5-asr-streaming-0.6b … **Created:** 15 May, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Day now read from the card's Release Date section (second pass); NVIDIA's NeMo README gives the month (2026-06) and the launch post is dated 2026-06-04 (the row). Repo created 2026-05-15 (private before release). The Ultra launch post links huggingface.co/nvidia/NVIDIA-Nemotron-3.5-ASR-Streaming-Multilingual-0.6b; the connector lists nvidia/nemotron-3.5-asr-streaming-0.6b (rename or redirect not checked).",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#2"
+  },
+  {
+   "subject": "NVIDIA Nemotron 3.5 Lightning",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-08-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "confirm",
+   "sources": [
+    {
+     "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-lightning-delivers-fast-accurate-specialized-task-execution-for-long-running-agents/",
+     "quote": "NVIDIA Nemotron 3.5 Lightning Delivers Fast, Accurate Specialized Task Execution for Long-Running Agents Aug 11, 2026 By Chris Alexiuk and Chintan Patel",
+     "read": "git",
+     "kind": "primary: maker's page read from the UniBench repo capture data/frontier/raw/2026-09-12/nvidia-nemotron-3-5-lightning.html (retrieved 2026-09-12; host blocked in this session)"
+    },
+    {
+     "url": "https://developer.nvidia.com/blog/tag/nemotron/",
+     "quote": "Aug 11, 2026 NVIDIA Nemotron 3.5 Lightning Delivers Fast, Accurate Specialized Task Execution for Long-Running Agents",
+     "read": "git",
+     "kind": "primary: maker's page read from the UniBench repo capture data/frontier/raw/2026-09-12/nvidia-model-index.html (retrieved 2026-09-12; host blocked in this session)"
+    }
+   ],
+   "note": "Row agrees.",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#3"
+  },
+  {
+   "subject": "NVIDIA Nemotron 3.5 Lightning",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-08-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+     "quote": "| **Release Date** | August 11, 2026 |",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-NeMo/Megatron-Bridge/commit/d088a304e",
+     "quote": "- [08/11/2026] **NVIDIA Nemotron 3.5 Lightning is released!**",
+     "read": "git",
+     "kind": "primary: NVIDIA Megatron-Bridge README news line, commit d088a304e (2026-08-11)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-NeMo/Nemotron/commit/91958ce",
+     "quote": "> 🎉**Nemotron 3.5 Lightning** is now released — a 30B-A3B hybrid Mamba-Transformer MoE with Multi-Token Prediction, built for the high-volume execution layer of long-running agents.",
+     "read": "git",
+     "kind": "primary: NVIDIA-NeMo/Nemotron README, commit 91958ce 'Adding training recipe for lightning-3.5' (2026-08-11)"
+    }
+   ],
+   "note": "Checkpoints: Base BF16, BF16, NVFP4 (NVFP4 repo created 2026-08-04). The row's apiIds entry nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 is the Hugging Face (and Tinker) id.",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#3"
+  },
+  {
+   "subject": "NVIDIA Nemotron 3.5 Lightning",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [
+    "nvidia/nemotron-3.5-lightning-30b-a3b"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-08-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-lightning-delivers-fast-accurate-specialized-task-execution-for-long-running-agents/",
+     "quote": "Next Steps Try Nemotron 3.5 Lightning on build.nvidia.com to evaluate the model interactively. [link href=\"https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b\"] … Aug 11, 2026",
+     "read": "git",
+     "kind": "primary: maker's page read from the UniBench repo capture data/frontier/raw/2026-09-12/nvidia-nemotron-3-5-lightning.html (retrieved 2026-09-12; host blocked in this session)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/951a1a111/README.md",
+     "quote": "| LLM (intent classifier, shallow researcher) | `nvidia/nemotron-3.5-lightning-30b-a3b` | [Nemotron 3.5 Lightning](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b/modelcard) |",
+     "read": "git",
+     "kind": "primary: NVIDIA AI-Q blueprint README (@951a1a111) naming the hosted id"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/520d5b0",
+     "quote": "520d5b0 2026-08-14 Add nvidia/nemotron-3.5-lightning-30b-a3b and meta/muse-glimmer-30b (#359)",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "Hosted id from the launch post's link and NVIDIA's AI-Q docs; corrects the HF/Tinker id in the row and in data/availability/identities.json.",
+   "existingRef": "releases-nvidia-tencent-xiaomi-tml#3"
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Nano Omni",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-04-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
+     "quote": "Hugging Face 04/28/2026 via:\n- [BF16](https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16) <br>",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-NeMo/Megatron-Bridge/commit/fbc0c6d15",
+     "quote": "- [04/28/2026] Day 0 support for [**Nemotron-3 Nano Omni**](https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16), a 30B-A3B MoE multimodal model that jointly processes image, video, audio, and text.",
+     "read": "git",
+     "kind": "primary: NVIDIA Megatron-Bridge README, commit fbc0c6d15 (2026-04-28 09:00 -0700)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-NeMo/Nemotron/commit/65311da",
+     "quote": "> 🎉**Nemotron 3 Nano Omni** is now released — a 30B-A3B hybrid Mamba-Transformer MoE with native text, image, video, and audio support",
+     "read": "git",
+     "kind": "primary: NVIDIA-NeMo/Nemotron README, commit 65311da 'Adding Omni-3 recipes' (2026-04-28)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
+     "quote": "### nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16 … **Created:** 20 Apr, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "The ledger entry nvidia-nemotron-3-nano-omni has no events; this dates it. Variants BF16, FP8, NVFP4.",
+   "existingRef": "data/releases/ledger.json#nvidia-nemotron-3-nano-omni (no events, no placement)"
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Nano Omni",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-04-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
+     "quote": "### Release Date: <br>\nBuild.Nvidia.com 04/28/2026 via [URL](https://build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning) <br>",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
+     "quote": "NGC 04/28/2026  via [URL](https://catalog.ngc.nvidia.com/orgs/nim/teams/nvidia/containers/nemotron-3-nano-omni-30b-a3b-reasoning) <br>",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/951a1a111/README.md",
+     "quote": "| VLM (image/chart extraction, optional) | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | [Nemotron 3 Nano Omni](https://build.nvidia.com/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning) |",
+     "read": "git",
+     "kind": "primary: NVIDIA AI-Q blueprint README (@951a1a111)"
+    }
+   ],
+   "note": "The maker's card ties the build.nvidia.com id to UniBench's 'NVIDIA Nemotron 3 Nano Omni'; this upgrades the avail-sources single-source id claim.",
+   "existingRef": "data/releases/ledger.json#nvidia-nemotron-3-nano-omni (no events, no placement)"
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Nano Omni (technical report)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2026-04-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2604.24954",
+     "quote": "\"title\":\"Nemotron 3 Nano Omni: Efficient and Open Multimodal Intelligence\" … \"published_at\":\"2026-04-27T00:00:00.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "arXiv 2604.24954; the index gives the day without a time.",
+   "existingRef": "data/releases/ledger.json#nvidia-nemotron-3-nano-omni (no events, no placement)"
+  },
+  {
+   "subject": "Nemotron-3 8B family (base-4k, chat-4k-sft/-rlhf/-steerlm, qa-4k)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2023-11-15",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://nvidianews.nvidia.com/news/nvidia-introduces-generative-ai-foundry-service-on-microsoft-azure-for-enterprises-and-startups-worldwide",
+     "quote": "SEATTLE, Nov. 15, 2023 (GLOBE NEWSWIRE) -- Microsoft Ignite— NVIDIA today introduced an AI foundry service … a new family of NVIDIA Nemotron-3 8B models hosted in the Azure AI model catalog",
+     "read": "search-summary",
+     "kind": "maker press release seen only as a WebSearch summary (nvidianews.nvidia.com and investor.nvidia.com blocked here)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/nemotron-3-8b-base-4k",
+     "quote": "### nvidia/nemotron-3-8b-base-4k … **Created:** 14 Nov, 2023",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/nemotron-3-8b-chat-4k-rlhf",
+     "quote": "### nvidia/nemotron-3-8b-chat-4k-rlhf … **Created:** 14 Nov, 2023",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Announced with NVIDIA's AI foundry service at Microsoft Ignite. The day rests on the press release seen only in search summaries; the Hugging Face repos (gated; card not readable with this account) were created the day before, which only bounds publication from below."
+  },
+  {
+   "subject": "Nemotron-3 8B (NVIDIA AI Foundation Endpoints playground ids)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-3",
+   "apiIds": [
+    "playground_nemotron_steerlm_8b",
+    "playground_nemotron_qa_8b"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2023-12-15",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://pypi.org/project/langchain-nvidia-ai-endpoints/0.0.1/",
+     "quote": "# 'playground_nemotron_steerlm_8b', … # 'playground_nemotron_qa_8b',",
+     "read": "fetched",
+     "kind": "secondary: README of langchain-nvidia-ai-endpoints 0.0.1 (sdist downloaded from files.pythonhosted.org; uploaded 2023-12-15T20:26:06), example output of llm.available_models"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/023b74c/libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py",
+     "quote": "\"playground_nemotron_qa_8b\": {\"model_type\": \"qa\"}, … \"playground_nemotron_steerlm_8b\": {\"model_type\": \"chat\"},",
+     "read": "git",
+     "kind": "secondary: connector model table at its first commit in this repo (023b74c, 2024-03-11)"
+    }
+   ],
+   "note": "Upper bound only: the ids were listed by 2023-12-15; NVIDIA's own first-availability date was not read. These were NVIDIA AI Foundation playground ids, not today's integrate.api.nvidia.com ids."
+  },
+  {
+   "subject": "Nemotron-3 8B (NVIDIA AI Foundation Endpoints playground ids)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-3",
+   "apiIds": [
+    "playground_nemotron_steerlm_8b",
+    "playground_nemotron_qa_8b"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2024-05-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/38502fd",
+     "quote": "38502fd 2024-05-23 playground_* models no longer exist - add aliases for model alternatives, remove those without an alternative",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published; authored 2024-05-23, merged 2024-05-31"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/38502fd",
+     "quote": "-    \"playground_nemotron_qa_8b\": Model( … -    \"playground_nemotron_steerlm_8b\": Model(",
+     "read": "git",
+     "kind": "secondary: same commit's diff (no alternative alias added for the Nemotron ids); authored 2024-05-23, merged 2024-05-31"
+    }
+   ],
+   "note": "Observed-by date (upper bound) from the connector, not a maker-published retirement date; none found from NVIDIA."
+  },
+  {
+   "subject": "Nemotron-4 15B (technical report)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-4",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-02-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2402.16819",
+     "quote": "\"title\":\"Nemotron-4 15B Technical Report\" … \"published_at\":\"2024-02-26T18:43:45.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "Paper only; no Nemotron-4 15B weights or API id were found (Minitron 8B/4B were pruned from it)."
+  },
+  {
+   "subject": "Nemotron-4 340B (Base, Instruct, Reward)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-4",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-06-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/NVIDIA/NeMo-Aligner/commit/986d93da",
+     "quote": "- We released Nemotron-4-340B [Base](https://huggingface.co/nvidia/Nemotron-4-340B-Base), [Instruct](https://huggingface.co/nvidia/Nemotron-4-340B-Instruct), [Reward](https://huggingface.co/nvidia/Nemotron-4-340B-Reward).",
+     "read": "git",
+     "kind": "primary: NVIDIA/NeMo-Aligner README, commit 986d93da 'add nemotron-4' (authored 2024-06-13 22:18 -0700, committed 2024-06-14 09:01 -0700)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-4-340B-Instruct",
+     "quote": "### nvidia/Nemotron-4-340B-Instruct … **Created:** 13 Jun, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-4-340B-Base",
+     "quote": "### nvidia/Nemotron-4-340B-Base … **Created:** 14 Jun, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://gigazine.net/gsc_news/en/20240615-nemotron-4-nvidia",
+     "quote": "Gigazine reports that on June 14, 2024, NVIDIA announced the Nemotron-4 340B",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary (gigazine.net not reachable by WebFetch)"
+    },
+    {
+     "url": "https://blogs.nvidia.com/blog/nemotron-4-synthetic-data-generation-llm-training/",
+     "quote": "Nemotron-4 340B can be downloaded now from the NVIDIA NGC catalog and Hugging Face.",
+     "read": "search-summary",
+     "kind": "maker blog 'NVIDIA Releases Open Synthetic Data Generation Pipeline for Training Large Language Models' seen only via WebSearch summary"
+    },
+    {
+     "url": "https://github.com/NVIDIA/NeMo/blob/728615c83/README.md",
+     "quote": "NVIDIA releases 340B base, instruct, and reward models pretrained on a total of 9T tokens. </a> (2024-06-18)",
+     "read": "git",
+     "kind": "primary: NVIDIA/NeMo README news entry added 2024-06-19 (commit 728615c83); its date differs, see note"
+    }
+   ],
+   "note": "NeMo-Aligner records the release on 2024-06-14 and the repos were created 13-14 June; NVIDIA's NeMo README carries a later news entry dated 2024-06-18 (added 2024-06-19), which cannot be the first release because the weights were already linked as released on 2024-06-14. Reward model repo nvidia/Nemotron-4-340B-Reward created 2024-06-13."
+  },
+  {
+   "subject": "Nemotron-4 340B (Base, Instruct, Reward)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-4",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2024-06-14",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://gigazine.net/gsc_news/en/20240615-nemotron-4-nvidia",
+     "quote": "Gigazine reports that on June 14, 2024, NVIDIA announced the Nemotron-4 340B, and an AI news archive is dated the same day.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary; NVIDIA's blog (blogs.nvidia.com/blog/nemotron-4-synthetic-data-generation-llm-training/) not opened"
+    }
+   ],
+   "note": "The blog's own date was not opened; the open-weights claim above carries the primary evidence for the same day."
+  },
+  {
+   "subject": "Nemotron-4 340B Technical Report",
+   "provider": "NVIDIA",
+   "family": "Nemotron-4",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-06-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2406.11704",
+     "quote": "\"title\":\"Nemotron-4 340B Technical Report\" … \"published_at\":\"2024-06-17T16:25:04.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "arXiv 2406.11704."
+  },
+  {
+   "subject": "Nemotron-4 340B Instruct (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-4",
+   "apiIds": [
+    "nvidia/nemotron-4-340b-instruct"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-06-17",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/8787b8e",
+     "quote": "8787b8e 2024-06-17 add mistralai/mistral-7b-instruct-v0.3, 01-ai/yi-large, nvidia/nemotron-4-340b-instruct, and mistralai/codestral-22b-instruct-v0.1 to ChatNVIDIA supported chat models",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "Upper bound from the connector; NVIDIA's own availability day not read (blog summary says downloadable from NGC and Hugging Face on launch). The reward id nvidia/nemotron-4-340b-reward appears in the connector only from 2025-08-05 ('Backfill gaps', d4f32c2), so its first availability is not dated."
+  },
+  {
+   "subject": "Nemotron-4 340B Instruct / Reward (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-4",
+   "apiIds": [
+    "nvidia/nemotron-4-340b-instruct",
+    "nvidia/nemotron-4-340b-reward"
+   ],
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2025-09-19",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/95cbd0c",
+     "quote": "95cbd0c 2025-09-19 chore: Remove deprecated models from the API catalog (#189)",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published; authored 2025-09-19, merged 2025-09-24"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/95cbd0c",
+     "quote": "-    \"nvidia/nemotron-4-340b-instruct\": Model( … -    \"nvidia/nemotron-4-340b-reward\": Model(",
+     "read": "git",
+     "kind": "secondary: the commit's diff; authored 2025-09-19, merged 2025-09-24"
+    }
+   ],
+   "note": "Observed-by date: the NVIDIA connector removed both ids as deprecated in the API catalog by 2025-09-19. NVIDIA's own deprecation or retirement notice and its date were not read (build.nvidia.com is blocked); not a maker-published date."
+  },
+  {
+   "subject": "Minitron 8B / 4B Base (pruned from Nemotron-4 15B)",
+   "provider": "NVIDIA",
+   "family": "Minitron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-07-19",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Minitron-8B-Base",
+     "quote": "### nvidia/Minitron-8B-Base … **Created:** 19 Jul, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Minitron-4B-Base",
+     "quote": "### nvidia/Minitron-4B-Base … **Created:** 19 Jul, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://github.com/NVlabs/Minitron/blob/2ad1b64/README.md",
+     "quote": "model_path = \"nvidia/Minitron-8B-Base\"",
+     "read": "git",
+     "kind": "primary: NVlabs/Minitron README at commit 2ad1b64 'fix HF instructions' (2024-07-19 14:44 -0700); paper and blog links were still empty placeholders then"
+    },
+    {
+     "url": "https://huggingface.co/papers/2407.14679",
+     "quote": "We have open-sourced Minitron model weights on Huggingface 1 1 1[Minitron Collection on HuggingFace](https://huggingface.co/collections/nvidia/minitron-669ac727dc9c86e6ab7f0f3e)",
+     "read": "connector",
+     "kind": "primary: paper text via the connector (HTML rendering that shows v2 figures, so this sentence may not be the v1 wording)"
+    }
+   ],
+   "note": "Repos created 2024-07-19 and NVIDIA's README gave Hugging Face loading instructions that day, the same day as the paper's v1; no dated statement that the weights went public on that exact day was read, so the day is single-source."
+  },
+  {
+   "subject": "Minitron (Compact Language Models via Pruning and Knowledge Distillation)",
+   "provider": "NVIDIA",
+   "family": "Minitron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-07-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2407.14679",
+     "quote": "\"title\":\"Compact Language Models via Pruning and Knowledge Distillation\" … \"published_at\":\"2024-07-19T21:47:57.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "arXiv 2407.14679."
+  },
+  {
+   "subject": "Mistral NeMo 12B (NVIDIA–Mistral AI joint model; NVIDIA NeMo checkpoints)",
+   "provider": "NVIDIA",
+   "family": "Mistral NeMo",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-07-18",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Mistral-NeMo-12B-Instruct",
+     "quote": "### nvidia/Mistral-NeMo-12B-Instruct … **Created:** 18 Jul, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Mistral-NeMo-12B-Base",
+     "quote": "### nvidia/Mistral-NeMo-12B-Base … **Created:** 18 Jul, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Mistral-NeMo-12B-Instruct",
+     "quote": "Mistral-NeMo-12B-Instruct is a Large Language Model (LLM) composed of 12B parameters, trained jointly by NVIDIA and Mistral AI.",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Joint model: the release row already exists under Mistral AI (releases-mistral-minimax#11, open-mistral-nemo, 2024-07-18, confirmed in releases-mistral research). Add NVIDIA's NeMo-format repos and NIM id to that model, not a second NVIDIA model, or the joint release is counted twice. Repo creation is only a lower bound."
+  },
+  {
+   "subject": "Mistral NeMo 12B (NVIDIA API catalog / NIM)",
+   "provider": "NVIDIA",
+   "family": "Mistral NeMo",
+   "apiIds": [
+    "nv-mistralai/mistral-nemo-12b-instruct"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-07-19",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/2ae37aa",
+     "quote": "2ae37aa 2024-07-19 add nv-mistralai/mistral-nemo-12b-instruct to set of supported chat models | +\"nv-mistralai/mistral-nemo-12b-instruct\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "Upper bound from the connector (2024-07-19 05:52 -0400). NVIDIA's hosted id for the joint model; attach to the Mistral AI row."
+  },
+  {
+   "subject": "Mistral NeMo 12B (NVIDIA API catalog / NIM)",
+   "provider": "NVIDIA",
+   "family": "Mistral NeMo",
+   "apiIds": [
+    "nv-mistralai/mistral-nemo-12b-instruct"
+   ],
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2026-04-28",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/6046644",
+     "quote": "chore: add deprecation warnings for deprecated models (#291) … Only deprecate models on hosted endpoints",
+     "read": "git",
+     "kind": "secondary: connector commit 6046644 (2026-04-28) setting deprecated=True for this id among others"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/aa1bbf5bb/libs/ai-endpoints/langchain_nvidia_ai_endpoints/data/model_registry.json",
+     "quote": "\"id\": \"nv-mistralai/mistral-nemo-12b-instruct\" … \"deprecated\": true",
+     "read": "git",
+     "kind": "secondary: reviewed registry at HEAD aa1bbf5bb (2026-10-26)"
+    }
+   ],
+   "note": "Observed-by date: the connector flags the hosted id deprecated from 2026-04-28; no NVIDIA notice or date was read."
+  },
+  {
+   "subject": "Llama-3.1-Minitron 4B (Width-Base, Depth-Base)",
+   "provider": "NVIDIA",
+   "family": "Minitron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-08",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Minitron-4B-Width-Base",
+     "quote": "### nvidia/Llama-3.1-Minitron-4B-Width-Base … **Created:** 13 Aug, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Minitron-4B-Depth-Base",
+     "quote": "### nvidia/Llama-3.1-Minitron-4B-Depth-Base … **Created:** 13 Aug, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://github.com/NVlabs/Minitron/blob/8515d31/README.md",
+     "quote": "1. New blog post on Llama-3.1 models: [How to Prune and Distill Llama-3.1 8B to an NVIDIA Llama-3.1-Minitron 4B Model](https://developer.nvidia.com/blog/how-to-prune-and-distill-llama-3-1-8b-to-a-4b-model-with-llama-minitron).",
+     "read": "git",
+     "kind": "primary: NVlabs/Minitron README, commit 8515d31 (2024-08-15 14:53 -0700), which also lists both checkpoints"
+    }
+   ],
+   "note": "Bracketed between repo creation (2024-08-13) and NVIDIA's README linking the released checkpoints (2024-08-15); the exact day (the blog's date) was not read."
+  },
+  {
+   "subject": "Mistral-NeMo-Minitron 8B Base",
+   "provider": "NVIDIA",
+   "family": "Minitron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-08-21",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/NVlabs/Minitron/blob/a51c04d/README.md",
+     "quote": "1. New [Technical report](…) and blog post: [Mistral-NeMo-Minitron 8B Foundation Model Delivers Unparalleled Accuracy](https://developer.nvidia.com/blog/mistral-nemo-minitron-8b-foundation-model-delivers-unparalleled-accuracy/)",
+     "read": "git",
+     "kind": "primary: NVlabs/Minitron README at commit a51c04d 'new model' (2024-08-21 08:59 -0700)"
+    },
+    {
+     "url": "https://github.com/NVlabs/Minitron/blob/a51c04d/README.md",
+     "quote": "1. [Mistral-NeMo-Minitron-8B-Base](https://huggingface.co/nvidia/Mistral-NeMo-Minitron-8B-Base)",
+     "read": "git",
+     "kind": "primary: same README, checkpoint list"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Mistral-NeMo-Minitron-8B-Base",
+     "quote": "### nvidia/Mistral-NeMo-Minitron-8B-Base … **Created:** 19 Aug, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://www.link-nemo.com/u/10000/post/1680299",
+     "quote": "IT之家 8 月 23 日消息,英伟达于 8 月 21 日发布博文,发布了 Mistral-NeMo-Minitron 8B 小语言 AI 模型",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch result title (IT之家 report repost)"
+    },
+    {
+     "url": "https://blogs.nvidia.com/blog/mistral-nemo-minitron-8b-small-language-model/",
+     "quote": "It is available as an NVIDIA NIM microservice with a standard application programming interface (API), or as a download from Hugging Face.",
+     "read": "search-summary",
+     "kind": "maker blog 'Lightweight Champ: NVIDIA Releases Small Language Model With State-of-the-Art Accuracy' seen only via WebSearch summary"
+    },
+    {
+     "url": "https://huggingface.co/papers/2408.11796",
+     "quote": "\"title\":\"LLM Pruning and Distillation in Practice: The Minitron Approach\" … \"published_at\":\"2024-08-21T17:38:48.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "Bracketed between the repo's creation (2024-08-19) and NVIDIA's README listing the checkpoint and launch blog on 2024-08-21 08:59 -0700; the blog's Aug 21 date is seen only in search summaries and the paper's v1 is also 2024-08-21, so the day is well corroborated but not stated by a primary source read here."
+  },
+  {
+   "subject": "Mistral-NeMo-Minitron 8B Base (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Minitron",
+   "apiIds": [
+    "nvidia/mistral-nemo-minitron-8b-base"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-08-27",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/ac5d18a",
+     "quote": "ac5d18a 2024-08-27 set default model to nvidia/mistral-nemo-minitron-8b-base | +\"nvidia/mistral-nemo-minitron-8b-base\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "Upper bound from the connector; the launch blog (search summary only) says it was available as a NIM on launch day 2024-08-21."
+  },
+  {
+   "subject": "Mistral-NeMo-Minitron 8B Instruct",
+   "provider": "NVIDIA",
+   "family": "Minitron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-10-02",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Mistral-NeMo-Minitron-8B-Instruct",
+     "quote": "### nvidia/Mistral-NeMo-Minitron-8B-Instruct … **Created:** 2 Oct, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://github.com/NVlabs/Minitron/blob/64d0613/README.md",
+     "quote": "1. [Mistral-NeMo-Minitron-8B-Base](https://huggingface.co/nvidia/Mistral-NeMo-Minitron-8B-Base) / [Instruct](https://huggingface.co/nvidia/Mistral-NeMo-Minitron-8B-Instruct).",
+     "read": "git",
+     "kind": "primary: NVlabs/Minitron README at commit 64d0613 'link to instruct variants' (2024-10-02 14:15 -0700)"
+    }
+   ],
+   "note": "The repo was created and NVIDIA's README linked it on the same day (2024-10-02); a README link can precede publication, so the day is single-source."
+  },
+  {
+   "subject": "Mistral-NeMo-Minitron 8B Instruct (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Minitron",
+   "apiIds": [
+    "nvidia/mistral-nemo-minitron-8b-8k-instruct"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-10-07",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/c19b5fe",
+     "quote": "c19b5fe 2024-10-07 add nvidia/mistral-nemo-minitron-8b-8k-instruct to set of known chat models | +\"nvidia/mistral-nemo-minitron-8b-8k-instruct\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "Upper bound from the connector."
+  },
+  {
+   "subject": "Mistral-NeMo-Minitron 8B (NVIDIA API catalog ids)",
+   "provider": "NVIDIA",
+   "family": "Minitron",
+   "apiIds": [
+    "nvidia/mistral-nemo-minitron-8b-8k-instruct",
+    "nvidia/mistral-nemo-minitron-8b-base"
+   ],
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2025-09-19",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/95cbd0c",
+     "quote": "95cbd0c 2025-09-19 chore: Remove deprecated models from the API catalog (#189)",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published; authored 2025-09-19, merged 2025-09-24"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/95cbd0c",
+     "quote": "-    \"nvidia/mistral-nemo-minitron-8b-8k-instruct\": Model(",
+     "read": "git",
+     "kind": "secondary: the commit's diff; authored 2025-09-19, merged 2025-09-24"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/aa1bbf5bb/libs/ai-endpoints/langchain_nvidia_ai_endpoints/data/model_registry.json",
+     "quote": "\"id\": \"nvidia/mistral-nemo-minitron-8b-base\" … \"deprecated\": true",
+     "read": "git",
+     "kind": "secondary: reviewed registry at HEAD (base id flagged deprecated; first flagged in 6046644, 2026-04-28)"
+    }
+   ],
+   "note": "Observed-by dates from the connector: the 8k-instruct id was removed as deprecated by 2025-09-19; the base id is flagged deprecated from 2026-04-28. No NVIDIA notice read."
+  },
+  {
+   "subject": "Nemotron-Mini-4B-Instruct (Nemotron-4 4B Instruct, NVIDIA ACE)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-4",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2024-08",
+   "precision": "month",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://technews.tw/2024/08/22/nvidia-announces-first-digital-human-technologies-on-device-small-language-model/",
+     "quote": "NVIDIA's first on-device small language model was announced at Gamescom 2024 as part of the ACE suite … The Gamescom announcement and the technews.tw article date to August 2024.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary; NVIDIA's blog 'SLMming Down Latency …' (blogs.nvidia.com/blog/ai-decoded-gamescom-ace-nemotron-instruct) not opened"
+    }
+   ],
+   "note": "Month only; NVIDIA's materials call it both 'Nemotron-4 4B Instruct' and 'Nemotron-Mini 4B Instruct'."
+  },
+  {
+   "subject": "Nemotron-Mini-4B-Instruct (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-4",
+   "apiIds": [
+    "nvidia/nemotron-mini-4b-instruct"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-08-22",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/8fab970",
+     "quote": "8fab970 2024-08-22 add microsoft/phi-3.5-mini-instruct, microsoft/phi-3.5-moe-instruct, nvidia/nemotron-mini-4b-instruct, ai21labs/jamba-1.5-large-instruct, ai21labs/jamba-1.5-mini-instruct to set of supported chat models",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-Mini-4B-Instruct",
+     "quote": "Try this model on [build.nvidia.com](https://build.nvidia.com/nvidia/nemotron-mini-4b-instruct).",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Upper bound from the connector; the card confirms the hosted id but gives no date."
+  },
+  {
+   "subject": "Nemotron-Mini-4B-Instruct (Hugging Face weights)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-4",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-Mini-4B-Instruct",
+     "quote": "### nvidia/Nemotron-Mini-4B-Instruct … **Created:** 10 Sep, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://github.com/NVlabs/Minitron/blob/64d0613/README.md",
+     "quote": "5. [Minitron-4B-Base](https://huggingface.co/nvidia/Minitron-4B-Base) / [Instruct](https://huggingface.co/nvidia/Nemotron-Mini-4B-Instruct).",
+     "read": "git",
+     "kind": "primary: NVlabs/Minitron README at commit 64d0613 (2024-10-02, upper bound)"
+    }
+   ],
+   "note": "No publication day found: the repo was created 2024-09-10 and NVIDIA linked it by 2024-10-02; the card states no release date."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-51B-Instruct",
+   "provider": "NVIDIA",
+   "family": "Llama-3.1-Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2024-09-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://www.ithome.com/0/798/257.htm",
+     "quote": "A Chinese-language report says NVIDIA published the blog post on September 23. A Sep 24, 2024 article from blockchain.news covers the same announcement.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary of IT之家 and blockchain.news about NVIDIA's blog 'Advancing the Accuracy-Efficiency Frontier with Llama-3.1-Nemotron-51B'"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3_1-Nemotron-51B-Instruct",
+     "quote": "### nvidia/Llama-3_1-Nemotron-51B-Instruct … **Created:** 22 Sep, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3_1-Nemotron-51B-Instruct",
+     "quote": "Links to [NIM](https://build.nvidia.com/nvidia/llama-3_1-nemotron-51b-instruct), [blog](https://developer.nvidia.com/blog/advancing-the-accuracy-efficiency-frontier-with-llama-3-1-nemotron-51b/) and [huggingface](https://huggingface.co/nvidia/Llama-3_1-Nemotron-51B-Instruct)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Weights, NIM and blog were linked together; the day rests on a search summary, with the repo created the day before and the connector listing the hosted id on 2024-09-23 (next claim)."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-51B-Instruct (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama-3.1-Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.1-nemotron-51b-instruct"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-09-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/4b47391",
+     "quote": "4b47391 2024-09-23 add nvidia/llama-3.1-nemotron-51b-instruct to set of known chat models | +\"nvidia/llama-3.1-nemotron-51b-instruct\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "Upper bound from the connector (2024-09-23 15:49 -0400)."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-51B-Instruct (Puzzle NAS paper)",
+   "provider": "NVIDIA",
+   "family": "Llama-3.1-Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-11-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2411.19146",
+     "quote": "\"title\":\"Puzzle: Distillation-Based NAS for Inference-Optimized LLMs\" … \"published_at\":\"2024-11-28T13:45:42.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "The 51B model's method paper; later than the model."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-51B-Instruct (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama-3.1-Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.1-nemotron-51b-instruct"
+   ],
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2025-09-19",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/95cbd0c",
+     "quote": "95cbd0c 2025-09-19 chore: Remove deprecated models from the API catalog (#189)",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published; authored 2025-09-19, merged 2025-09-24"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/95cbd0c",
+     "quote": "-    \"nvidia/llama-3.1-nemotron-51b-instruct\": Model(",
+     "read": "git",
+     "kind": "secondary: the commit's diff; authored 2025-09-19, merged 2025-09-24"
+    }
+   ],
+   "note": "Observed-by date from the connector; no NVIDIA notice or date read."
+  },
+  {
+   "subject": "NVLM 1.0 (NVLM-D-72B)",
+   "provider": "NVIDIA",
+   "family": "NVLM",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2024-09-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVLM-D-72B",
+     "quote": "Today (September 17th, 2024), we introduce [NVLM 1.0](https://arxiv.org/abs/2409.11402), a family of frontier-class multimodal large language models (LLMs)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2409.11402",
+     "quote": "\"title\":\"NVLM: Open Frontier-Class Multimodal LLMs\" … \"published_at\":\"2024-09-17T17:59:06.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "Announcement with the paper; the weights came later (next claim)."
+  },
+  {
+   "subject": "NVLM 1.0 (NVLM-D-72B)",
+   "provider": "NVIDIA",
+   "family": "NVLM",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-09-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2409.11402",
+     "quote": "\"title\":\"NVLM: Open Frontier-Class Multimodal LLMs\" … \"published_at\":\"2024-09-17T17:59:06.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "arXiv 2409.11402."
+  },
+  {
+   "subject": "NVLM-D-72B (open weights)",
+   "provider": "NVIDIA",
+   "family": "NVLM",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVLM-D-72B",
+     "quote": "### nvidia/NVLM-D-72B … **Created:** 30 Sep, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://mediatech.group/ai-news/nvidia-unveils-open-source-ai-model-nvlmd-72b",
+     "quote": "The earliest dated coverage I found is October 4, and a post from October 2 links to the release.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary sentence (originating result not identified; URL is the most likely result)"
+    }
+   ],
+   "note": "Exact day not found: repo created 2024-09-30; coverage links the released weights from about 2024-10-02. Card: 'In this repo, we are open-sourcing NVLM-1.0-D-72B'. License CC-BY-NC-4.0."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-70B-Instruct (+ Reward)",
+   "provider": "NVIDIA",
+   "family": "Llama-3.1-Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-10",
+   "precision": "month",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-70B-Instruct-HF",
+     "quote": "### nvidia/Llama-3.1-Nemotron-70B-Instruct-HF … **Created:** 12 Oct, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-70B-Instruct-HF",
+     "quote": "As of Oct 24th, 2024 the model has Elo Score of 1267(+-7), rank 9 and style controlled rank of 26 on [ChatBot Arena leaderboard](https://lmarena.ai/?leaderboard).",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://deepinfra.com/nvidia/Llama-3.1-Nemotron-70B-Instruct/versions",
+     "quote": "A DeepInfra version record is timestamped 2024-10-16T17:47:08+00:00",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary (third-party host)"
+    },
+    {
+     "url": "https://webrazzi.com/2024/10/17/nvidia-nin-gpt-4o-yu-geride-birakan-yapay-zeka-modeli-llama-3-1-nemotron-70b-instruct/",
+     "quote": "NVIDIA quietly released the new Llama-3.1-Nemotron-70B-Instruct model on the Hugging Face platform, in an article dated October 17, 2024.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary"
+    }
+   ],
+   "note": "Released quietly; no NVIDIA dated statement found. October 2024 rests on the repo creation (12 Oct) and third-party hosting by 16 Oct. Reward model repos created 2024-09-28. Card: 'Try hosted inference for free at build.nvidia.com/nvidia/llama-3_1-nemotron-70b-instruct'."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-70B-Instruct (HelpSteer2-Preference paper)",
+   "provider": "NVIDIA",
+   "family": "Llama-3.1-Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-10-02",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2410.01257",
+     "quote": "\"title\":\"HelpSteer2-Preference: Complementing Ratings with Preferences\" … \"published_at\":\"2024-10-02T06:05:52.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "The model card cites this paper as the method."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-70B-Instruct (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama-3.1-Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.1-nemotron-70b-instruct"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-10-28",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/5637081",
+     "quote": "5637081 2024-10-28 add nvidia/nemotron-4-mini-hindi-4b-instruct and nvidia/llama-3.1-nemotron-70b-instruct to set of supported chat models",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "Upper bound from the connector."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-70B-Reward (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama-3.1-Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.1-nemotron-70b-reward"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-01-08",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/e533395",
+     "quote": "e533395 2025-01-08 add chat models: qwen/qwen2.5-coder-32b-instruct, qwen/qwen2.5-coder-7b-instruct, nvidia/llama-3.1-nemotron-70b-reward",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "Upper bound from the connector."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-70B-Instruct (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama-3.1-Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.1-nemotron-70b-instruct"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2025-09-19",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/95cbd0c",
+     "quote": "95cbd0c 2025-09-19 chore: Remove deprecated models from the API catalog (#189)",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published; authored 2025-09-19, merged 2025-09-24"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/95cbd0c",
+     "quote": "-    \"nvidia/llama-3.1-nemotron-70b-instruct\": Model(",
+     "read": "git",
+     "kind": "secondary: the commit's diff; authored 2025-09-19, merged 2025-09-24"
+    },
+    {
+     "url": "https://build.nvidia.com/nvidia/llama-3_1-nemotron-70b-instruct",
+     "quote": "The build.nvidia.com page says \"This NIM has been deprecated\".",
+     "read": "search-summary",
+     "kind": "maker page seen only via WebSearch summary (host blocked here)"
+    },
+    {
+     "url": "https://forums.developer.nvidia.com/t/llama-3-1-nemotron-70b-instruct-api-access-not-working-correctly/353245",
+     "quote": "An NVIDIA developer forum reply says \"we no longer host the Llama 3.1 nemotron 70b model\" and suggests Llama 3.3 Nemotron Super 49b or Nemotron nano 9b v2 instead.",
+     "read": "search-summary",
+     "kind": "NVIDIA developer forum seen only via WebSearch summary"
+    }
+   ],
+   "note": "Status: deprecated and no longer hosted (maker page and forum, via search summary only); the date is an observed-by date from the connector, not NVIDIA's. No 'last supported' date found."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-70B-Reward (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama-3.1-Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.1-nemotron-70b-reward"
+   ],
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2026-04-28",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/6046644",
+     "quote": "chore: add deprecation warnings for deprecated models (#291) … Only deprecate models on hosted endpoints",
+     "read": "git",
+     "kind": "secondary: connector commit setting deprecated=True"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/aa1bbf5bb/libs/ai-endpoints/langchain_nvidia_ai_endpoints/data/model_registry.json",
+     "quote": "\"id\": \"nvidia/llama-3.1-nemotron-70b-reward\" … \"deprecated\": true",
+     "read": "git",
+     "kind": "secondary: reviewed registry at HEAD"
+    }
+   ],
+   "note": "Observed-by date from the connector; no NVIDIA notice read."
+  },
+  {
+   "subject": "Nemotron-4-Mini-Hindi-4B (Base, Instruct)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-4",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-10-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2410.14815",
+     "quote": "\"title\":\"Adapting Multilingual LLMs to Low-Resource Languages using Continued\\n  Pre-training and Synthetic Corpus\" … \"published_at\":\"2024-10-18T18:35:19.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-4-Mini-Hindi-4B-Instruct",
+     "quote": "### nvidia/Nemotron-4-Mini-Hindi-4B-Instruct … **Created:** 22 Oct, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Repos (Base and Instruct) created 2024-10-22; their publication day was not found."
+  },
+  {
+   "subject": "Nemotron-4-Mini-Hindi-4B-Instruct (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-4",
+   "apiIds": [
+    "nvidia/nemotron-4-mini-hindi-4b-instruct"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-10-28",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/5637081",
+     "quote": "5637081 2024-10-28 add nvidia/nemotron-4-mini-hindi-4b-instruct and nvidia/llama-3.1-nemotron-70b-instruct to set of supported chat models",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/aa1bbf5bb/libs/ai-endpoints/langchain_nvidia_ai_endpoints/data/model_registry.json",
+     "quote": "\"id\": \"nvidia/nemotron-4-mini-hindi-4b-instruct\" … \"deprecated\": true",
+     "read": "git",
+     "kind": "secondary: reviewed registry at HEAD marks it deprecated (undated)"
+    }
+   ],
+   "note": "Upper bound for availability from the connector; the reviewed registry (2026-09-30) now flags the id deprecated, undated."
+  },
+  {
+   "subject": "Hymba-1.5B (Base, Instruct)",
+   "provider": "NVIDIA",
+   "family": "Hymba",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2024-11",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Hymba-1.5B-Instruct",
+     "quote": "**Model Dates:** Hymba-1.5B-Instruct was trained between September 4, 2024 and November 10th, 2024.",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Hymba-1.5B-Base",
+     "quote": "**Model Dates:** Hymba-1.5B-Base was trained between September 1, 2024 and November 10th, 2024.",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVlabs/hymba/blob/f7ee6c2/README.md",
+     "quote": "1. 🚀 Hymba is out! Check our blog post: [Hymba: A Hybrid-head Architecture for Small Language Models.](xxx).",
+     "read": "git",
+     "kind": "primary: NVlabs/hymba README at commit f7ee6c2 'added main content' (2024-11-19 20:35 -0800); the blog link was still a placeholder, so the line was written before publication"
+    },
+    {
+     "url": "https://huggingface.co/papers/2411.13676",
+     "quote": "\"title\":\"Hymba: A Hybrid-head Architecture for Small Language Models\" … \"published_at\":\"2024-11-20T19:51:25.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Hymba-1.5B-Instruct",
+     "quote": "### nvidia/Hymba-1.5B-Instruct … **Created:** 31 Oct, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Hymba-1.5B-Base",
+     "quote": "### nvidia/Hymba-1.5B-Base … **Created:** 9 Oct, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Month bounded by two NVIDIA sources: training ended 2024-11-10 (cards) and NVlabs' README said 'Hymba is out!' with links to both Hugging Face repos on 2024-11-19 (Pacific; 2024-11-20 UTC). The exact publication day is not stated anywhere read (blog links were still placeholders; paper links were updated 2024-11-21). Repos were created in October 2024 while private."
+  },
+  {
+   "subject": "Hymba (paper)",
+   "provider": "NVIDIA",
+   "family": "Hymba",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2024-11-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2411.13676",
+     "quote": "\"title\":\"Hymba: A Hybrid-head Architecture for Small Language Models\" … \"published_at\":\"2024-11-20T19:51:25.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "arXiv 2411.13676."
+  },
+  {
+   "subject": "Llama Nemotron family (Nano, Super, Ultra) announcement, CES 2025",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-01-06",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://blogs.nvidia.com/blog/nemotron-model-families",
+     "quote": "NVIDIA's blog post is titled \"NVIDIA Announces Nemotron Model Families to Advance Agentic AI.\" … A Japanese outlet notes the original article was posted January 6, and that the launch was part of CES 2025 AI news.",
+     "read": "search-summary",
+     "kind": "maker blog seen only via WebSearch summary (blogs.nvidia.com blocked here); date via thebridge.jp in the same summary"
+    },
+    {
+     "url": "https://gamesbeat.com/nvidias-nemotron-model-families-will-advance-ai-agents/",
+     "quote": "GamesBeat reports that Nvidia made the announcement as part of CEO Jensen Huang's opening keynote at CES 2025.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary (GamesBeat)"
+    },
+    {
+     "url": "https://pureai.com/Articles/2025/01/07/Nvidia-Paves-the-Path-to-an-AI-Driven-Future-at-CES-2025.aspx",
+     "quote": "NVIDIA's CES 2025 announcements covered the Llama Nemotron and Cosmos Nemotron model families. … One report says the family comes in three sizes, Nano is 4B parameters, Super is 49B and Ultra is 253B.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary of CES 2025 coverage (originating result not identified; articles dated 2025-01-07 and 2025-01-08); NVIDIA's press release not seen"
+    }
+   ],
+   "note": "Pre-release family announcement at the CES 2025 keynote (Llama Nemotron and Cosmos Nemotron, Nano/Super/Ultra). Day rests on search summaries only, so single-source. No weights until 2025-03-18 (Nano 8B, Super 49B) and 2025-04-07 (Ultra 253B); this announcement must not place those models."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-Nano-8B-v1",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-03-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-8B-v1",
+     "quote": "## Release Date: <br>\n3/18/2025 <br>",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-8B-v1",
+     "quote": "## Model Version:\n1.0 (3/18/2025)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-8B-v1",
+     "quote": "### nvidia/Llama-3.1-Nemotron-Nano-8B-v1 … **Created:** 16 Mar, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Card also says: 'You can try this model out through the preview API, using this link: build.nvidia.com/nvidia/llama-3_1-nemotron-nano-8b-v1' (undated)."
+  },
+  {
+   "subject": "Llama-3.3-Nemotron-Super-49B-v1",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-03-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3_3-Nemotron-Super-49B-v1",
+     "quote": "### Release Date:  <br>\n3/18/2025 <br>",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3_3-Nemotron-Super-49B-v1",
+     "quote": "### nvidia/Llama-3_3-Nemotron-Super-49B-v1 … **Created:** 16 Mar, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Released with Nano 8B v1 (GTC 2025 week). FP8 variant repo created 2025-05-13; GenRM variant 2025-05-28."
+  },
+  {
+   "subject": "Llama Nemotron Nano 8B v1 / Super 49B v1 (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.1-nemotron-nano-8b-v1",
+    "nvidia/llama-3.3-nemotron-super-49b-v1"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-03-18",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3_3-Nemotron-Super-49B-v1",
+     "quote": "### Release Date:  <br> 3/18/2025 <br> … You can try this model out through the preview API, using this link: [Llama-3_3-Nemotron-Super-49B-v1](https://build.nvidia.com/nvidia/llama-3_3-nemotron-super-49b-v1).",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md); the card read is today's version, so the API sentence is not dated by it"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-8B-v1",
+     "quote": "## Release Date: <br> 3/18/2025 <br> … You can try this model out through the preview API, using this link: [Llama-3.1-Nemotron-Nano-8B-v1](https://build.nvidia.com/nvidia/llama-3_1-nemotron-nano-8b-v1).",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md); the card read is today's version, so the API sentence is not dated by it"
+    },
+    {
+     "url": "https://siliconangle.com/2025/03/18/nvidias-new-reasoning-models-building-blocks-pave-way-next-gen-ai-agents/",
+     "quote": "SiliconANGLE reported that NVIDIA unveiled the Llama Nemotron family at its GTC 2025 conference on March 18, 2025 … SiliconANGLE adds that the models were offered through NVIDIA's NIM microservices platform.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary (SiliconANGLE)"
+    },
+    {
+     "url": "https://neurohive.io/en/state-of-the-art/llama-nemotron-nvidia-launches-family-of-open-reasoning-ai-models-overtaking-deepseek-r1/",
+     "quote": "Neurohive reports that Llama Nemotron Nano 8B and Super 49B models are available through build.nvidia.com and Hugging Face.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary (Neurohive)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/86fd553/aira/configs/hosted-config.yml",
+     "quote": "nemotron: _type: openai model_name : nvidia/llama-3.3-nemotron-super-49b-v1 temperature: 0.5 base_url: https://integrate.api.nvidia.com/v1",
+     "read": "git",
+     "kind": "primary: NVIDIA AI-Q blueprint hosted config at its '1.0.0 release' commit 86fd553 (2025-05-30); an NVIDIA-side observed-by date for the Super id"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/2235e32",
+     "quote": "2235e32 2025-06-25 detailed thinking/reasoning support for nemotron models (#162) | +\"nvidia/llama-3.1-nemotron-nano-8b-v1\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/2235e32",
+     "quote": "\"nvidia/llama-3.3-nemotron-super-49b-v1\": Model(",
+     "read": "git",
+     "kind": "secondary: same commit's diff"
+    }
+   ],
+   "note": "Launch-day hosted availability (GTC 2025, 2025-03-18) is stated only by search summaries; the cards give the 3/18/2025 release and a 'preview API' link without a date. Observed-by bounds read here: NVIDIA's AI-Q hosted config names nvidia/llama-3.3-nemotron-super-49b-v1 on integrate.api.nvidia.com by 2025-05-30; the LangChain connector lists both ids from 2025-06-25. The connector flagged nano-8b-v1 deprecated on 2026-04-28 (6046644) but its reviewed registry (2026-09-30 and HEAD 2026-10-25) does not, so that status is not settled."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-Ultra-253B-v1",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-04-07",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3_1-Nemotron-Ultra-253B-v1",
+     "quote": "### Release Date: \n2025-04-07",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3_1-Nemotron-Ultra-253B-v1",
+     "quote": "### nvidia/Llama-3_1-Nemotron-Ultra-253B-v1 … **Created:** 7 Apr, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "CPT variant created 2025-04-08, FP8 2025-04-30."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-Ultra-253B-v1 (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.1-nemotron-ultra-253b-v1"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-08-05",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/d4f32c2",
+     "quote": "d4f32c2 2025-08-05 Backfill gaps | +\"nvidia/llama-3.1-nemotron-ultra-253b-v1\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published; authored 2025-08-05, merged 2025-08-06"
+    }
+   ],
+   "note": "Upper bound only (a backfill commit)."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-Ultra-253B-v1 (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.1-nemotron-ultra-253b-v1"
+   ],
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2026-04-28",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/6046644",
+     "quote": "chore: add deprecation warnings for deprecated models (#291) … Only deprecate models on hosted endpoints",
+     "read": "git",
+     "kind": "secondary: connector commit setting deprecated=True"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/aa1bbf5bb/libs/ai-endpoints/langchain_nvidia_ai_endpoints/data/model_registry.json",
+     "quote": "\"id\": \"nvidia/llama-3.1-nemotron-ultra-253b-v1\" … \"deprecated\": true",
+     "read": "git",
+     "kind": "secondary: reviewed registry at HEAD"
+    }
+   ],
+   "note": "Observed-by date from the connector; no NVIDIA notice read."
+  },
+  {
+   "subject": "Llama-Nemotron: Efficient Reasoning Models (paper)",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-05-02",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2505.00949",
+     "quote": "\"title\":\"Llama-Nemotron: Efficient Reasoning Models\" … \"published_at\":\"2025-05-02T01:35:35.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "Technical report for Nano/Super/Ultra v1."
+  },
+  {
+   "subject": "Nemotron-H (8B, 47B, 56B Base-8K)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-H",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-04-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-H-8B-Base-8K",
+     "quote": "## Release Date: \n\n4/14/2025",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-H-56B-Base-8K",
+     "quote": "### nvidia/Nemotron-H-56B-Base-8K … **Created:** 8 Apr, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-H-8B-Base-8K",
+     "quote": "### nvidia/Nemotron-H-8B-Base-8K … **Created:** 19 Mar, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Release date read from the 8B Base card only (47B and 56B cards not read; their repos were created 2025-04-08). Research license (NVIDIA Internal Scientific Research and Development Model License). Reasoning variants: 47B-Reasoning-128K repo created 2025-05-22, 8B-Reasoning-128K 2025-06-05 (release days not read)."
+  },
+  {
+   "subject": "Nemotron-H (paper)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-H",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-04-04",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2504.03624",
+     "quote": "\"title\":\"Nemotron-H: A Family of Accurate and Efficient Hybrid Mamba-Transformer\\n  Models\" … \"published_at\":\"2025-04-04T17:41:58.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "arXiv 2504.03624."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-Nano-4B-v1.1",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-05-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
+     "quote": "## Release Date: <br>\n5/20/2025 <br>",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1",
+     "quote": "### nvidia/Llama-3.1-Nemotron-Nano-4B-v1.1 … **Created:** 3 May, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Built on Llama-3.1-Minitron-4B-Width-Base."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-Nano-4B-v1.1 (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.1-nemotron-nano-4b-v1.1"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-08-05",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/d4f32c2",
+     "quote": "d4f32c2 2025-08-05 Backfill gaps | +\"nvidia/llama-3.1-nemotron-nano-4b-v1.1\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published; authored 2025-08-05, merged 2025-08-06"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/aa1bbf5bb/libs/ai-endpoints/langchain_nvidia_ai_endpoints/data/model_registry.json",
+     "quote": "\"id\": \"nvidia/llama-3.1-nemotron-nano-4b-v1.1\" … \"deprecated\": true",
+     "read": "git",
+     "kind": "secondary: reviewed registry at HEAD marks it deprecated (undated)"
+    }
+   ],
+   "note": "Upper bound for availability (backfill); the reviewed registry (2026-09-30) flags the id deprecated, undated."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-Nano-VL-8B-V1",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-06-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-VL-8B-V1",
+     "quote": "- Hugging Face [June 3rd, 2025]",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-VL-8B-V1",
+     "quote": "### nvidia/Llama-3.1-Nemotron-Nano-VL-8B-V1 … **Created:** 3 Jun, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Document-intelligence VLM (C-RADIOv2-H + Llama-3.1-8B-Instruct)."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-Nano-VL-8B-V1 (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.1-nemotron-nano-vl-8b-v1"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-06-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-Nano-VL-8B-V1",
+     "quote": "- Build.Nvidia.com [June 3rd, 2025] via [nvidia/llama-3.1-nemotron-nano-vl-8b-v1](https://build.nvidia.com/nvidia/llama-3.1-nemotron-nano-vl-8b-v1)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/d4f32c2",
+     "quote": "d4f32c2 2025-08-05 Backfill gaps | +\"nvidia/llama-3.1-nemotron-nano-vl-8b-v1\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published; authored 2025-08-05, merged 2025-08-06"
+    }
+   ],
+   "note": "Maker's card dates the build.nvidia.com release; the connector lists the same id later."
+  },
+  {
+   "subject": "Llama-3.3-Nemotron-Super-49B-v1.5",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-07-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3_3-Nemotron-Super-49B-v1_5",
+     "quote": "- Hugging Face 7/25/2025 via [Llama-3_3-Nemotron-Super-49B-v1_5](https://huggingface.co/nvidia/Llama-3_3-Nemotron-Super-49B-v1_5)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3_3-Nemotron-Super-49B-v1_5",
+     "quote": "### nvidia/Llama-3_3-Nemotron-Super-49B-v1_5 … **Created:** 25 Jul, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "FP8 repo created 2025-07-31, NVFP4 2025-11-11."
+  },
+  {
+   "subject": "Llama-3.3-Nemotron-Super-49B-v1.5 (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [
+    "nvidia/llama-3.3-nemotron-super-49b-v1.5"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-07-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3_3-Nemotron-Super-49B-v1_5",
+     "quote": "- build.nvidia.com 7/25/2025 [Llama-3_3-Nemotron-Super-49B-v1_5](https://build.nvidia.com/nvidia/llama-3_3-nemotron-super-49b-v1_5)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/7a130e8",
+     "quote": "7a130e8 2025-08-01 Add support for llama3.3 nemotron super 49b v1.5 | +\"nvidia/llama-3.3-nemotron-super-49b-v1.5\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "Request id from the connector (nvidia/llama-3.3-nemotron-super-49b-v1.5); the card's page path uses underscores."
+  },
+  {
+   "subject": "NVIDIA Nemotron Nano 2 (NVIDIA-Nemotron-Nano-9B-v2, 9B-v2-Base, 12B-v2-Base)",
+   "provider": "NVIDIA",
+   "family": "Nemotron Nano 2",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-08-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "correct",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+     "quote": "### Release Date: 08/18/2025\n\n- Huggingface 08/18/2025 via https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+     "quote": "### nvidia/NVIDIA-Nemotron-Nano-9B-v2 … **Created:** 12 Aug, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2-Base",
+     "quote": "### Release Date: 08/18/2025 … Huggingface 08/18/2025 via [https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2-Base](https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2-Base)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2-Base",
+     "quote": "### Release Date: 08/18/2025 … Hugging Face 08/18/2025  via [https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2-Base](https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2-Base)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Correction of scope (second pass): 2025-08-18 covers 9B-v2 and both Base checkpoints (their cards); the post-trained NVIDIA-Nemotron-Nano-12B-v2 has its own card date 2025-08-29 (separate claim). This is a first-pass claim (no existingRef row); 'correct' refers to that claim."
+  },
+  {
+   "subject": "NVIDIA-Nemotron-Nano-9B-v2 (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Nemotron Nano 2",
+   "apiIds": [
+    "nvidia/nvidia-nemotron-nano-9b-v2"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-08-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+     "quote": "- API Catalog 08/18/2025 via https://build.nvidia.com/nvidia/nvidia-nemotron-nano-9b-v2",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/ed07a7f",
+     "quote": "ed07a7f 2025-09-26 chore: Support more chat models (#193) | +\"nvidia/nvidia-nemotron-nano-9b-v2\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "The connector flagged this id deprecated on 2026-04-28 (6046644) but the reviewed registry (2026-09-30) does not; status not settled."
+  },
+  {
+   "subject": "NVIDIA Nemotron Nano 2 (paper)",
+   "provider": "NVIDIA",
+   "family": "Nemotron Nano 2",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-08-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2508.14444",
+     "quote": "\"title\":\"NVIDIA Nemotron Nano 2: An Accurate and Efficient Hybrid\\n  Mamba-Transformer Reasoning Model\" … \"published_at\":\"2025-08-20T06:00:57.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "arXiv 2508.14444."
+  },
+  {
+   "subject": "NVIDIA Nemotron Nano 2 VL (NVIDIA-Nemotron-Nano-12B-v2-VL)",
+   "provider": "NVIDIA",
+   "family": "Nemotron Nano 2",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-10-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16",
+     "quote": "- Hugging Face [October 28th, 2025] via [nvidia/NVIDIA-Nemotron-Nano-VL-12B-V2-BF16](https://huggingface.co/nvidia/Nemotron-Nano-12B-v2-VL-BF16)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16",
+     "quote": "### nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16 … **Created:** 21 Oct, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "BF16, FP8 and NVFP4-QAD checkpoints all dated October 28th, 2025 on the card."
+  },
+  {
+   "subject": "NVIDIA Nemotron Nano 2 VL (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Nemotron Nano 2",
+   "apiIds": [
+    "nvidia/nemotron-nano-12b-v2-vl",
+    "nvidia/nvidia-nemotron-nano-vl-12b-v2"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-10-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16",
+     "quote": "- Build.Nvidia.com [October 28th, 2025] via [nvidia/NVIDIA-Nemotron-Nano-VL-12B-V2](https://build.nvidia.com/nvidia/nvidia-nemotron-nano-vl-12b-v2)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/dcfa4de",
+     "quote": "dcfa4de 2026-04-24 chore: Add support for new models (#292) | +\"nvidia/nemotron-nano-12b-v2-vl\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "The card's page path is nvidia/nvidia-nemotron-nano-vl-12b-v2 while the connector's request id is nvidia/nemotron-nano-12b-v2-vl (listed only from 2026-04-24); which string the hosted API answers to was not checked."
+  },
+  {
+   "subject": "NVIDIA Nemotron Nano V2 VL (paper)",
+   "provider": "NVIDIA",
+   "family": "Nemotron Nano 2",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-11-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2511.03929",
+     "quote": "\"title\":\"NVIDIA Nemotron Nano V2 VL\" … \"published_at\":\"2025-11-06T00:10:19.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "arXiv 2511.03929."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 family (Nano, Super, Ultra) announcement",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2025-12-15",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Debuts-Nemotron-3-Family-of-Open-Models/",
+     "quote": "NVIDIA's press release is dated December 15, 2025. … Nemotron 3 Super and Ultra are expected to be available in the first half of 2026. … Nano is available through Hugging Face, multiple inference providers, and as an NVIDIA NIM microservice.",
+     "read": "search-summary",
+     "kind": "maker press release 'NVIDIA Debuts Nemotron 3 Family of Open Models' seen only via WebSearch"
+    }
+   ],
+   "note": "Family announcement: Nano released that day (see Nano claims); Super and Ultra only pre-announced (released 2026-03-11 and 2026-06-04). Do not use this as Super's or Ultra's release date."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 (white paper: Nano, Super, Ultra)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-12-24",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2512.20856",
+     "quote": "\"title\":\"NVIDIA Nemotron 3: Efficient and Open Intelligence\" … \"published_at\":\"2025-12-24T00:24:05.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "arXiv 2512.20856 introduces the family."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Nano 30B-A3B",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-12-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/NVIDIA-NeMo/Megatron-Bridge/commit/f9355de9a",
+     "quote": "* [12/15/2025] Day 0 support for [NVIDIA-NeMotron-3-Nano-30B-A3B-FP8](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8)!",
+     "read": "git",
+     "kind": "primary: NVIDIA Megatron-Bridge README, commit f9355de9a (2025-12-15)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-NeMo/RL/commit/d4fffe04e",
+     "quote": "* [12/15/2025] NeMo-RL is the framework that trained [NVIDIA-NeMotron-3-Nano-30B-A3B-FP8](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-FP8)! [Reproducible code here](https://github.com/NVIDIA-NeMo/RL/tree/nano-v3)",
+     "read": "git",
+     "kind": "primary: NVIDIA NeMo-RL README, commit d4fffe04e (2025-12-15)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+     "quote": "### nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 … **Created:** 4 Dec, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "BF16 and FP8 released 2025-12-15 (repos created 4 and 6 Dec); the NVFP4 repo was created 2025-12-20 (its release day not read)."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Nano 30B-A3B (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [
+    "nvidia/nemotron-3-nano-30b-a3b"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-12-15",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/2970b0b",
+     "quote": "2970b0b 2025-12-15 chore: Support nvidia/nemotron-3-nano-30b-a3b (#223) | +\"nvidia/nemotron-3-nano-30b-a3b\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    },
+    {
+     "url": "https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Debuts-Nemotron-3-Family-of-Open-Models/",
+     "quote": "Nano is available through Hugging Face, multiple inference providers, and as an NVIDIA NIM microservice.",
+     "read": "search-summary",
+     "kind": "maker press release seen only via WebSearch"
+    }
+   ],
+   "note": "Connector commit on launch day (2025-12-15 11:09 -0800) plus the press release summary; the card links https://build.nvidia.com/nvidia/nemotron-3-nano-30b-a3b without a date."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Nano (paper)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-12-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2512.20848",
+     "quote": "\"title\":\"Nemotron 3 Nano: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning\" … \"published_at\":\"2025-12-23T23:54:32.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "arXiv 2512.20848."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Super 120B-A12B",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-03-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+     "quote": "| **Release Date** | March 11, 2026 |",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVIDIA/TensorRT-Model-Optimizer/commit/34a9fc79",
+     "quote": "- [2026/03/11] Model Optimizer quantized Nemotron-3-Super checkpoints are available on Hugging Face for download: [FP8](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8), [NVFP4](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4).",
+     "read": "git",
+     "kind": "primary: NVIDIA Model Optimizer README, line first added by commit 34a9fc79 (2026-03-11 11:12 -0700)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-NeMo/RL/commit/cda4dafcd",
+     "quote": "* [03/11/2026] [Nemotron-3-Super](https://research.nvidia.com/labs/nemotron/Nemotron-3-Super/) was post-trained with NeMo-RL!",
+     "read": "git",
+     "kind": "primary: NVIDIA NeMo-RL README, commit cda4dafcd (2026-03-11)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+     "quote": "### nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16 … **Created:** 10 Mar, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Pre-announced 2025-12-15 with the Nemotron 3 family (single-source claim above)."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Super 120B-A12B (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [
+    "nvidia/nemotron-3-super-120b-a12b"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-03-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/commit/57a2ad1",
+     "quote": "+- [NIM of nvidia/nemotron-3-super-120b-a12b](https://build.nvidia.com/nvidia/nemotron-3-super-120b-a12b) … -    model_name: nvidia/nemotron-3-nano-30b-a3b +    model_name: nvidia/nemotron-3-super-120b-a12b",
+     "read": "git",
+     "kind": "primary: NVIDIA AI-Q blueprint commit 57a2ad1 'update researcher model as well as docs (#136)' (2026-03-11 19:11 -0700)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/commit/444720e",
+     "quote": "-    model_name: nvidia/nemotron-3-super-120b-a12b -    base_url: \"https://integrate.api.nvidia.com/v1\" +    model_name: temp-nemotron-super-120b-a12b",
+     "read": "git",
+     "kind": "primary: AI-Q commit 444720e 'bugfix: dependency version errors and endpoint change (#148)' (2026-03-13), whose removed lines show the 2026-03-11 configs used the hosted id on integrate.api.nvidia.com"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+     "quote": "| **Release Date** | March 11, 2026 | … <a href=\"https://build.nvidia.com/nvidia/nemotron-3-super-120b-a12b\"",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/0331d73",
+     "quote": "0331d73 2026-03-11 chore: Support nvidia/nemotron-3-super-120b-a12b (#271) | +\"nvidia/nemotron-3-super-120b-a12b\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    }
+   ],
+   "note": "Upgraded (second pass): NVIDIA's own AI-Q blueprint pointed nvidia/nemotron-3-super-120b-a12b at integrate.api.nvidia.com and linked its build.nvidia.com NIM page on release day; the connector added the id the same morning (10:54 -0700). Capacity note from the same repo: on 2026-03-13 AI-Q moved to a temporary NVCF endpoint ('temp-nemotron-super-120b-a12b'), and on 2026-03-16 (7e53572) back to build.nvidia.com, calling it 'compatible but Build API has limited availability due to high demand'. Not a lifecycle event."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3 Nano 4B",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-03-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+     "quote": "### Release Date: 3/16/2026\n\nHuggingface 3/16/2026 via [https://huggingface.co/](https://huggingface.co/)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+     "quote": "### nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16 … **Created:** 7 Mar, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Edge SLM compressed from NVIDIA-Nemotron-Nano-9B-v2 with Nemotron Elastic; GGUF repo created 2026-03-07, FP8 2026-03-12. No hosted API id seen."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3.5 Super VL 120B-A12B",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-10-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/NVIDIA-NeMo/Megatron-Bridge/commit/79df4f1e2",
+     "quote": "- [10/15/2026] **NVIDIA Nemotron 3.5 Super VL is released!** Megatron Bridge supports the 120B-A12B vision-language model",
+     "read": "git",
+     "kind": "primary: NVIDIA Megatron-Bridge README, commit 79df4f1e2 (2026-10-15 15:52 -0700)"
+    },
+    {
+     "url": "https://github.com/NVIDIA/TensorRT-Model-Optimizer/commit/238a641c",
+     "quote": "- [2026/10/15] [NVIDIA Nemotron 3.5 Super VL 120B-A12B NVFP4 checkpoint](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4): Quantized with Model Optimizer",
+     "read": "git",
+     "kind": "primary: NVIDIA Model Optimizer README, commit 238a641c (2026-10-15)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-NeMo/Nemotron/commit/57a6991",
+     "quote": "> 🎉**Nemotron 3.5 Super** is now released — a 120B-A12B hybrid Mamba-Transformer LatentMoE vision-language model with native Multi-Token Prediction and up to 1M context",
+     "read": "git",
+     "kind": "primary: NVIDIA-NeMo/Nemotron README, commit 57a6991 'Adding Super 3.5' (2026-10-15)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+     "quote": "### nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16 … **Created:** 12 Oct, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Announced with Nemotron 3.5 Bolt the same day (hpcwire 2026/10/15, search summary). Checkpoints Base BF16, BF16, NVFP4."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3.5 Super VL 120B-A12B (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [
+    "nvidia/nemotron-3.5-super-vl-120b-a12b"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/9d3438f",
+     "quote": "Prepare ChatNVIDIA capability metadata for Nemotron 3.5 Super VL using its final API model ID, so Deep Agents can select its vision and tool paths when the model appears on NVIDIA Build.",
+     "read": "git",
+     "kind": "secondary: connector commit 9d3438f (2026-10-13, by an NVIDIA engineer) naming the final API id before launch"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+     "quote": "### Release Date … Hugging Face - 10/15/2026 via [Hugging Face](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md); the release-date section lists Hugging Face only, no build.nvidia.com line"
+    }
+   ],
+   "note": "API id known (nvidia/nemotron-3.5-super-vl-120b-a12b, in the connector registry at HEAD 2026-10-25, not flagged deprecated) but no dated statement that it went live on build.nvidia.com was read; the card's release-date section names Hugging Face only (its training-content PDF sits under assets.ngc.nvidia.com/products/api-catalog/, which is not a date)."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3.5 Bolt E4B (announcement with Super VL and Bolt 74B)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "announcement",
+   "value": "2026-10-15",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://www.hpcwire.com/aiwire/2026/10/15/nvidia-expands-nemotron-family-with-highest-efficiency-super-vl-and-bolt-models/",
+     "quote": "It was announced October 15 alongside Nemotron 3.5 Super VL and a larger Bolt model.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary (HPCwire 2026/10/15, letsdatascience)"
+    }
+   ],
+   "note": "Announcement only (search summary): Super VL and Bolt 74B-A9B weights went up the same day (2026-10-15, their cards), but the Bolt E4B cards give 10/23/2026 for Hugging Face and build.nvidia.com (separate claims). The E4B card says it was further post-trained from Gemma-4-E4B-it by NVIDIA. Single-source, so it does not place the model ahead of the confirmed 2026-10-23 events."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3.5 Bolt E4B (4GB / BF16 weights)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-10-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+     "quote": "### Release Date - Hugging Face 10/23/2026 via https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16 … ## Model Version(s) * GA (10/23/2026)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+     "quote": "### Release Date - Hugging Face 10/23/2026 via https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://thenewstack.io/nvidia-nemotron-bolt-laptop/",
+     "quote": "One report says NVIDIA released Nemotron 3.5 Bolt E4B 4GB on October 23, adding a downloadable model for assistants that converse with users and invoke software tools on local hardware.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary sentence (originating result not identified; URL is the most likely result)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+     "quote": "### nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB … **Created:** 5 Oct, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Upgraded (second pass): both E4B cards state 10/23/2026 for Hugging Face and 'GA (10/23/2026)'. Repos were created 2026-10-05 (private before). Model Dates: December 2025 - May 2026."
+  },
+  {
+   "subject": "NVIDIA Cosmos 1.0 world foundation models (Diffusion 7B/14B Text2World and Video2World, Autoregressive, Guardrail)",
+   "provider": "NVIDIA",
+   "family": "Cosmos",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-01",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Cosmos-1.0-Diffusion-7B-Text2World",
+     "quote": "### nvidia/Cosmos-1.0-Diffusion-7B-Text2World … **Created:** 7 Jan, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://github.com/NVIDIA/NeMo/commit/a6116fa05",
+     "quote": "NeMo Curator and NeMo Framework support video curation and post-training of the Cosmos World Foundation Models, which are open and available on [NGC](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/cosmos/collections/cosmos) and [Hugging Face]",
+     "read": "git",
+     "kind": "primary: NVIDIA/NeMo README, commit a6116fa05 (2025-01-16)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2501.03575",
+     "quote": "\"title\":\"Cosmos World Foundation Model Platform for Physical AI\" … \"published_at\":\"2025-01-07T06:55:50.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "Announced at CES 2025 (January); bracketed between repo creation (2025-01-07) and NVIDIA's README stating them open and available (2025-01-16). Cosmos models are video world models, not LLMs."
+  },
+  {
+   "subject": "NVIDIA Cosmos-Transfer1 / Cosmos-Predict1",
+   "provider": "NVIDIA",
+   "family": "Cosmos",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-03-18",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/nvidia-cosmos/cosmos-transfer1/blob/65b90d7/README.md",
+     "quote": "The model is available via [Hugging Face](https://huggingface.co/collections/nvidia/cosmos-transfer1-67c9d328196453be6e568d3e). The post-training scripts will be released soon!",
+     "read": "git",
+     "kind": "primary: nvidia-cosmos/cosmos-transfer1 README at its first commit 65b90d7 (2025-03-18 14:34 -0700)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2503.14492",
+     "quote": "\"title\":\"Cosmos-Transfer1: Conditional World Generation with Adaptive Multimodal\\n  Control\" … \"published_at\":\"2025-03-18T17:57:54.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "NVIDIA's README said the model was available on Hugging Face in its first commit on 2025-03-18 (GTC 2025 keynote day), the same day as the paper; cosmos-predict1's first commit is also 2025-03-18. Kept single-source because a first commit can precede the repo going public."
+  },
+  {
+   "subject": "NVIDIA Cosmos-Reason1 (7B)",
+   "provider": "NVIDIA",
+   "family": "Cosmos",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-05-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/nvidia-cosmos/cosmos-reason1/blob/b84a3fae3/README.md",
+     "quote": "* 2025-05-17: We release model weights and training data under [Hugging Face](https://huggingface.co/collections/nvidia/cosmos-reason1-67c9e926206426008f1da1b7).",
+     "read": "git",
+     "kind": "primary: nvidia-cosmos/cosmos-reason1 README news (line added 2025-06-11)"
+    },
+    {
+     "url": "https://github.com/nvidia-cosmos/cosmos-reason1/commit/4fea6a2",
+     "quote": "4fea6a2 2025-05-18 21:53:30 -0700 Release Cosmos-Reason1 models, datasets, benchmarks and training framework",
+     "read": "git",
+     "kind": "primary: release commit in the same repo"
+    },
+    {
+     "url": "https://huggingface.co/papers/2503.15558",
+     "quote": "\"title\":\"Cosmos-Reason1: From Physical Common Sense To Embodied Reasoning\" … \"published_at\":\"2025-03-18T22:06:58.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; published_at = arXiv v1)"
+    }
+   ],
+   "note": "README dates the Hugging Face weights 2025-05-17; the GitHub release commit is a day later (Pacific time). Paper 2025-03-18."
+  },
+  {
+   "subject": "NVIDIA Cosmos-Predict2",
+   "provider": "NVIDIA",
+   "family": "Cosmos",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-06-11",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/nvidia-cosmos/cosmos-predict2/blob/661da4774/README.md",
+     "quote": "* 2025-06-11: We released post-training and inference code, along with model weights.",
+     "read": "git",
+     "kind": "primary: nvidia-cosmos/cosmos-predict2 README news; repo initial commit 04f4823 is also 2025-06-11"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "subject": "NVIDIA Cosmos-Predict2.5 and Cosmos-Transfer2.5",
+   "provider": "NVIDIA",
+   "family": "Cosmos",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-10-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/nvidia-cosmos/cosmos-predict2.5/commit/6b54ba6",
+     "quote": "* [October 6, 2025] We released [Cosmos-Predict2.5](https://github.com/nvidia-cosmos/cosmos-predict2.5) and [Cosmos-Transfer2.5](https://github.com/nvidia-cosmos/cosmos-transfer2.5) - the next generation of our world simulation models!",
+     "read": "git",
+     "kind": "primary: nvidia-cosmos/cosmos-predict2.5 README, initial commit 6b54ba6 (2025-10-06 19:03 -0700)"
+    }
+   ],
+   "note": "Cosmos-Predict2.5-14B base models followed on December 5, 2025 per the same README."
+  },
+  {
+   "subject": "NVIDIA Cosmos-Reason2 (2B, 8B)",
+   "provider": "NVIDIA",
+   "family": "Cosmos",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-12-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/nvidia-cosmos/cosmos-reason2/blob/a3b4a1db4/README.md",
+     "quote": "* [December 19, 2025] We have released the Cosmos-Reason2 models and code for Physical AI common sense and embodied reasoning. The 2B and 8B models are now available on Hugging Face.",
+     "read": "git",
+     "kind": "primary: nvidia-cosmos/cosmos-reason2 README news (line committed 2025-12-18 17:12 UTC, aeaffae)"
+    }
+   ],
+   "note": "Cosmos-Reason2-32B followed on April 29, 2026 per the same README."
+  },
+  {
+   "subject": "NVIDIA Cosmos 3 (Nano, Super)",
+   "provider": "NVIDIA",
+   "family": "Cosmos",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-05-31",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Cosmos3-Super",
+     "quote": "### Release Date … Hugging Face 05/31/2026 via [https://huggingface.co/collections/nvidia/cosmos3](https://huggingface.co/collections/nvidia/cosmos3) GitHub 05/31/2026 via [https://github.com/nvidia/cosmos](https://github.com/nvidia/cosmos)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Cosmos3-Nano",
+     "quote": "### Release Date … Hugging Face 05/31/2026 via [https://huggingface.co/collections/nvidia/cosmos3](https://huggingface.co/collections/nvidia/cosmos3) GitHub 05/31/2026 via [https://github.com/nvidia/cosmos](https://github.com/nvidia/cosmos)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVIDIA/Cosmos/commit/284be18",
+     "quote": "284be18 2026-05-31 21:36:42 -0700 Import all content for the release.",
+     "read": "git",
+     "kind": "primary: root commit of NVIDIA/Cosmos main (the CES 2025 history lives on branch archived-ces2025)"
+    },
+    {
+     "url": "https://github.com/nvidia-cosmos/cosmos-transfer2.5/commit/66be6d6",
+     "quote": "* [June 1, 2026] [Cosmos 3](https://github.com/nvidia/cosmos) is live! We’re excited to share that Cosmos 3 has launched — NVIDIA’s next-generation family of open omnimodal world foundation models for Physical AI.",
+     "read": "git",
+     "kind": "primary: nvidia-cosmos/cosmos-transfer2.5 README (commit 66be6d6, 2026-06-01 15:36 -0700; the same line is in cosmos-reason2)"
+    },
+    {
+     "url": "https://github.com/NVIDIA/Cosmos/blob/0c9e2f133/README.md",
+     "quote": "- **[May 2026]** Cosmos 3 released: [HF collection](https://huggingface.co/collections/nvidia/cosmos3) · [Technical Report](https://research.nvidia.com/labs/cosmos-lab/cosmos3/technical-report.pdf).",
+     "read": "git",
+     "kind": "primary: NVIDIA/Cosmos README (line added 2026-09-22); the repo's first commit 284be18 'Import all content for the release.' is dated 2026-05-31"
+    },
+    {
+     "url": "https://axios.com/2026/06/01/nvidia-ai-push-cosmos-3-world-model",
+     "quote": "One source says NVIDIA launched Cosmos 3 at GTC Taipei on May 31, 2026. Others date the announcement to June 1, and one notes that model weights released 2026-05-31.",
+     "read": "search-summary",
+     "kind": "secondary: WebSearch summary"
+    }
+   ],
+   "note": "Settled (was disputed): both Cosmos 3 cards state 05/31/2026 for Hugging Face and GitHub, and the GitHub release import is dated 2026-05-31 21:36 Pacific (2026-06-01 04:36 UTC). The 'June 1, 2026 … Cosmos 3 is live!' lines in cosmos-transfer2.5 and cosmos-reason2 were written later that day Pacific time and match the UTC/Taipei date; coverage dated June 1 reflects the same launch. Repos were created 2026-03-10 (private before)."
+  },
+  {
+   "subject": "NVIDIA hosted API (integrate.api.nvidia.com) lifecycle policy",
+   "provider": "NVIDIA",
+   "family": "NVIDIA API catalog",
+   "apiIds": [],
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "none found",
+   "precision": "none",
+   "status": "not-found",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/NVIDIA-AI-Blueprints/aiq/blob/951a1a111/docs/source/customization/swapping-models.md",
+     "quote": "- Model versions may be updated or deprecated without notice",
+     "read": "git",
+     "kind": "primary: NVIDIA AI-Q blueprint docs (@951a1a111)"
+    }
+   ],
+   "note": "NVIDIA states hosted models may be deprecated without notice; no maker-published deprecation, retirement or shutdown date for any Nemotron API id was found (build.nvidia.com, docs.api.nvidia.com and docs.nvidia.com are blocked here). All lifecycle dates in this file are observed-by dates from the LangChain NVIDIA connector, not NVIDIA's dates."
+  },
+  {
+   "subject": "Nemotron 3 ASR (Nemotron ASR Streaming, nvidia/nemotron-speech-streaming-en-0.6b)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-01-05",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b",
+     "quote": "(older checkpoint [01/05/2026] via https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b/tree/nemotron-speech-streaming-jan2026)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b",
+     "quote": "March 12, 2026: nemotron-asr-streaming was released with updated checkpoint (trained on larger corpora). For the older checkpoint released in January 2026, please refer to the",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVIDIA/NeMo/commit/acf73d79f",
+     "quote": "- 2026-01: Nemotron-Speech-Streaming was released: One checkpoint that enables users to pick their optimal point",
+     "read": "git",
+     "kind": "primary: NVIDIA/NeMo README news line (commit acf73d79f, 2026-03-20)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b",
+     "quote": "- Nemotron ASR Streaming (English) (Nemotron 3 ASR) - https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b",
+     "read": "connector",
+     "kind": "primary: Nemotron 3.5 ASR model card naming its predecessor (Hugging Face MCP connector)"
+    }
+   ],
+   "note": "Settles the first-pass open item: NVIDIA's own 3.5 ASR card calls this English model 'Nemotron 3 ASR'. First checkpoint 2026-01-05 (card, kept on branch nemotron-speech-streaming-jan2026); updated checkpoint v2603 on 2026-03-12/13 (the card's note says March 12, its Release Date list says 03/13/2026)."
+  },
+  {
+   "subject": "Nemotron 3 ASR (NVIDIA hosted NIM nemotron-asr-streaming)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [
+    "nvidia/nemotron-asr-streaming"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-03-13",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b",
+     "quote": "## Release Date:  <br> - Build.Nvidia.com [03/13/2026] via https://build.nvidia.com/nvidia/nemotron-asr-streaming/ <br> - Hugging Face [03/13/2026] via https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVIDIA/NeMo/commit/acf73d79f",
+     "quote": "- 2026-03: [Nemotron-Speech-Streaming v2603](https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b) has been … [the NIM](https://build.nvidia.com/nvidia/nemotron-asr-streaming).",
+     "read": "git",
+     "kind": "primary: NVIDIA/NeMo README news line (commit acf73d79f, 2026-03-20)"
+    }
+   ],
+   "note": "Hosted id from the build.nvidia.com path (nvidia/nemotron-asr-streaming; called over Riva gRPC per the card, not the OpenAI-style chat API). The date is the card's for the March checkpoint; whether the January checkpoint was hosted earlier is not stated. NGC listing 03/13/2026 too."
+  },
+  {
+   "subject": "Nemotron 3 VoiceChat (early access)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "preview",
+   "value": "2026-03-16",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://build.nvidia.com/nvidia/nemotron-voicechat/modelcard",
+     "quote": "NVIDIA's model card lists a release date of 03/16/2026 on NGC. The model card also says this model is ready for early access evaluation purposes only.",
+     "read": "search-summary",
+     "kind": "maker model card seen only via WebSearch summary (build.nvidia.com and catalog.ngc.nvidia.com blocked here)"
+    },
+    {
+     "url": "https://github.com/NVIDIA/NeMo/commit/b5565341b",
+     "quote": "- 2026-03: [Nemotron 3 VoiceChat](https://build.nvidia.com/nvidia/nemotron-voicechat/modelcard) is now released in Early Access.",
+     "read": "git",
+     "kind": "primary: NVIDIA/NeMo README news line (commit b5565341b, 2026-03-31)"
+    }
+   ],
+   "note": "Early access (preview), not general availability: the month (2026-03) is confirmed by NVIDIA's README; the day rests on a search summary of the model card. Built on the Nemotron Nano v2 backbone. The open checkpoint NVIDIA-NemotronLabs-VoiceChat-11B followed on 2026-08-03 (separate claim)."
+  },
+  {
+   "subject": "NVIDIA NemotronLabs VoiceChat 11B (open weights)",
+   "provider": "NVIDIA",
+   "family": "Nemotron Labs",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-08-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B",
+     "quote": "### Release Date:  <br> August 3, 2026.",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B",
+     "quote": "### nvidia/NVIDIA-NemotronLabs-VoiceChat-11B … **Created:** 29 Jul, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Full-duplex speech model, fine-tuned from NVIDIA-Nemotron-Nano-9B-v2 (card tags); research release under OpenMDW-1.1. Related to, but not the same artifact as, the March 2026 'Nemotron 3 VoiceChat' early access."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3.5 Bolt 74B-A9B (BF16, 24GB)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-10-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-BF16",
+     "quote": "### Release Date  Hugging Face 10/15/2026 via https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-BF16",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB",
+     "quote": "### Release Date  Hugging Face 10/15/2026 via https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB",
+     "quote": "### nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB … **Created:** 7 Oct, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "New model (not in the first pass): the 'larger Bolt model' announced with Super VL on 2026-10-15. The 24GB version 'uses a native 2-bit quantization to fit in 24GB of memory' (card). No hosted id or build.nvidia.com date was found."
+  },
+  {
+   "subject": "NVIDIA Nemotron 3.5 Bolt E4B (NVIDIA hosted API)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [
+    "nvidia/nemotron-3.5-bolt-e4b"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2026-10-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+     "quote": "- Build.NVIDIA.com 10/23/2026 via https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+     "quote": "- Build.NVIDIA.com 10/23/2026 via https://build.nvidia.com/nvidia/nemotron-3.5-bolt-e4b",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Hosted id taken from the build.nvidia.com path the card gives; the LangChain connector registry (HEAD 2026-10-25) does not list it yet. Whether the id answers today was not checked (host blocked)."
+  },
+  {
+   "subject": "NVIDIA-Nemotron-Nano-12B-v2 (post-trained)",
+   "provider": "NVIDIA",
+   "family": "Nemotron Nano 2",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-08-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2",
+     "quote": "### Release Date: 08/29/2025 … - Huggingface 08/29/2025 via https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2",
+     "quote": "### nvidia/NVIDIA-Nemotron-Nano-12B-v2 … **Created:** 21 Aug, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Settles the first-pass open item: the 12B post-trained model shipped 11 days after the 9B-v2 and Base checkpoints (2025-08-18). Variant of the Nemotron Nano 2 release, not a separate family."
+  },
+  {
+   "subject": "NVIDIA-Nemotron-Nano-9B-v2-Japanese",
+   "provider": "NVIDIA",
+   "family": "Nemotron Nano 2",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-02-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese",
+     "quote": "### リリース日 (Release Date): 02/17/2026 … - Huggingface 02/17/2026 via [https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese](https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese",
+     "quote": "### nvidia/NVIDIA-Nemotron-Nano-9B-v2-Japanese … **Created:** 4 Feb, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Japanese-language variant of Nemotron Nano 9B v2 (repo created 2026-02-04, private before)."
+  },
+  {
+   "subject": "Nemotron-H Reasoning 128K (Nemotron-H-47B-Reasoning-128K, Nemotron-H-8B-Reasoning-128K)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-H",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-06-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-H-47B-Reasoning-128K",
+     "quote": "### Release Date: 06/06/2025 … Huggingface 06/06/2025 via [https://huggingface.co/](https://huggingface.co/)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-H-8B-Reasoning-128K",
+     "quote": "### Release Date: 06/06/2025 … Huggingface 06/06/2025 via [https://huggingface.co/](https://huggingface.co/)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Reasoning post-trained Nemotron-H models; repos created 2025-05-22 (47B) and 2025-06-05 (8B). FP8 variants exist."
+  },
+  {
+   "subject": "Nemotron-H-4B-Instruct-128K (and Nemotron-H-4B-Base-8K)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-H",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-10-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-H-4B-Instruct-128K",
+     "quote": "### Release Date: Huggingface: 10/23/2025 via https://huggingface.co/",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Card date for the Instruct model; NVlabs/Minitron's README mentioned the 4B models on 2025-11-05 (first pass). The Base-8K card was not read."
+  },
+  {
+   "subject": "OpenMath-Nemotron (1.5B, 7B, 14B, 14B-Kaggle, 32B)",
+   "provider": "NVIDIA",
+   "family": "OpenMath-Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-04-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/OpenMath-Nemotron-32B",
+     "quote": "### Release Date:  <br> Huggingface 04/23/2025 <br>",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVIDIA/NeMo-Skills/commit/0f7bd733",
+     "quote": "To demonstrate the quality of this dataset, we release a series of OpenMath-Nemotron models trained on this data.",
+     "read": "git",
+     "kind": "primary: NVIDIA NeMo-Skills docs, commit 0f7bd733 (2025-04-23)"
+    }
+   ],
+   "note": "Research math models (Qwen2.5-based) trained on OpenMathReasoning; repos created 2025-04-22."
+  },
+  {
+   "subject": "OpenCodeReasoning-Nemotron (7B, 14B, 32B, 32B-IOI)",
+   "provider": "NVIDIA",
+   "family": "OpenCodeReasoning-Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-04-25",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/OpenCodeReasoning-Nemotron-32B",
+     "quote": "### Release Date:  <br> Huggingface [04/25/2025] via https://huggingface.co/nvidia/OpenCodeReasoning-Nemotron-32B/ <br> … 1.0 (4/25/2025)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Research code-reasoning models (Qwen2.5-based); the 32B repo was created 2025-04-15 (private before)."
+  },
+  {
+   "subject": "OpenCodeReasoning-Nemotron-1.1 (7B, 14B, 32B)",
+   "provider": "NVIDIA",
+   "family": "OpenCodeReasoning-Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-07-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/OpenCodeReasoning-Nemotron-1.1-32B",
+     "quote": "### Release Date:  <br> Huggingface [07/08/2025] via https://huggingface.co/nvidia/OpenCodeReasoning-Nemotron-1.1-32B/ <br> … 1.1 (07/08/2025)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Repo for 1.1-32B created 2025-06-12 (private before)."
+  },
+  {
+   "subject": "OpenReasoning-Nemotron (1.5B, 7B, 14B, 32B)",
+   "provider": "NVIDIA",
+   "family": "OpenReasoning-Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-07-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/OpenReasoning-Nemotron-32B",
+     "quote": "### Release Date:  <br> Huggingface [07/16/2025] via https://huggingface.co/nvidia/OpenReasoning-Nemotron-32B/ <br> … 1.0 (7/16/2025)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Distilled reasoning models (Qwen2.5-based); repos created 2025-07-15."
+  },
+  {
+   "subject": "AceReason-Nemotron-14B (paper)",
+   "provider": "NVIDIA",
+   "family": "AceReason-Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-05-22",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2505.16400",
+     "quote": "\"title\": \"AceReason-Nemotron: Advancing Math and Code Reasoning through Reinforcement Learning\" … \"publishedAt\": \"2025-05-22T08:50:47.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; publishedAt = arXiv v1)"
+    }
+   ],
+   "note": "The 14B card gives no release date and the repo was created 2025-05-20, so the weights' publication day is not established (none found); a 7B model shares the paper."
+  },
+  {
+   "subject": "AceReason-Nemotron-1.1-7B",
+   "provider": "NVIDIA",
+   "family": "AceReason-Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-06-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/AceReason-Nemotron-1.1-7B",
+     "quote": "We're thrilled to introduce [AceReason-Nemotron-1.1-7B](https://huggingface.co/nvidia/AceReason-Nemotron-1.1-7B) (**Release Date: June 16, 2025**)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/papers/2506.13284",
+     "quote": "\"title\": \"AceReason-Nemotron 1.1: Advancing Math and Code Reasoning through SFT and RL Synergy\" … \"publishedAt\": \"2025-06-16T09:27:48.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; publishedAt = arXiv v1)"
+    }
+   ],
+   "note": "Weights and paper on the same day (the 14B card's news list also dates the 1.1-7B release 6/16/2025)."
+  },
+  {
+   "subject": "Nemotron-Research-Reasoning-Qwen-1.5B (ProRL)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-Research",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-05-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-Research-Reasoning-Qwen-1.5B",
+     "quote": "- [2025-05-29] Nemotron-Research-Reasoning-Qwen-1.5B is released.",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Same card: '[2025-07-23] Nemotron-Research-Reasoning-Qwen-1.5B-v2 is released.' and '[2025-11-20] Nemotron-Research-Reasoning-Qwen-1.5B-BroRL ... is released.' (revisions of the same repo)."
+  },
+  {
+   "subject": "Llama-3.3-Nemotron-70B-Feedback (with Edit and Select)",
+   "provider": "NVIDIA",
+   "family": "Llama Nemotron",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-03-18",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.3-Nemotron-70B-Feedback",
+     "quote": "## Release Date: 03/18/2025",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Feedback-Edit inference-time-scaling models released with the Llama Nemotron launch; only the Feedback card was read (Edit and Select assumed same day, not checked)."
+  },
+  {
+   "subject": "Llama-3.3-Nemotron-70B-Reward and Llama-3_3-Nemotron-Super-49B-GenRM",
+   "provider": "NVIDIA",
+   "family": "Nemotron reward models",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-06-27",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.3-Nemotron-70B-Reward",
+     "quote": "## Release Date: HuggingFace 06/27/2025 via https://huggingface.co/nvidia/Llama-3.3-Nemotron-70B-Reward",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3_3-Nemotron-Super-49B-GenRM",
+     "quote": "## Release Date: HuggingFace 06/27/2025 via https://huggingface.co/nvidia/Llama-3_3-Nemotron-Super-49B-GenRM",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Reward models (multilingual variants exist; not read)."
+  },
+  {
+   "subject": "Qwen3-Nemotron-235B-A22B-GenRM",
+   "provider": "NVIDIA",
+   "family": "Nemotron reward models",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-12-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Qwen3-Nemotron-235B-A22B-GenRM",
+     "quote": "## Release Date: HuggingFace 2025-12-15 via https://huggingface.co/nvidia/Qwen3-Nemotron-235B-A22B-GenRM",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Generative reward model used in Nemotron 3 Nano's RLHF (the Nano 3 card links it); released with Nano 3."
+  },
+  {
+   "subject": "Nemotron-Cascade (14B-Thinking, 8B-Thinking, 8B)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-Cascade",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-12-08",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-Cascade-14B-Thinking",
+     "quote": "## Release Date Dec 08, 2025",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-Cascade-14B-Thinking",
+     "quote": "### nvidia/Nemotron-Cascade-14B-Thinking … **Created:** 8 Dec, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-Cascade-8B-Thinking",
+     "quote": "### nvidia/Nemotron-Cascade-8B-Thinking … **Created:** 8 Dec, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Research reasoning models post-trained from Qwen3 bases. The Nemotron-Cascade-8B card also says Dec 08, 2025, but that repo was created 2025-12-16, so its own publication cannot predate 2025-12-16."
+  },
+  {
+   "subject": "Nemotron-Cascade (paper)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-Cascade",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-12-15",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2512.13607",
+     "quote": "\"title\": \"Nemotron-Cascade: Scaling Cascaded Reinforcement Learning for General-Purpose Reasoning Models\" … \"publishedAt\": \"2025-12-15T18:02:35.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; publishedAt = arXiv v1)"
+    }
+   ],
+   "note": "arXiv v1."
+  },
+  {
+   "subject": "Nemotron-Cascade-2-30B-A3B",
+   "provider": "NVIDIA",
+   "family": "Nemotron-Cascade",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-03-19",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-Cascade-2-30B-A3B",
+     "quote": "## Release Date Mar 19, 2026",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-Cascade-2-30B-A3B",
+     "quote": "### nvidia/Nemotron-Cascade-2-30B-A3B … **Created:** 18 Mar, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    },
+    {
+     "url": "https://huggingface.co/papers/2603.19220",
+     "quote": "\"title\": \"Nemotron-Cascade 2: Post-Training LLMs with Cascade RL and Multi-Domain On-Policy Distillation\" … \"publishedAt\": \"2026-03-19T17:58:52.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; publishedAt = arXiv v1)"
+    }
+   ],
+   "note": "Post-trained from Nemotron-3-Nano-30B-A3B-Base; paper the same day."
+  },
+  {
+   "subject": "Nemotron-Orchestrator-8B (ToolOrchestra paper)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-Research",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2025-11-26",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2511.21689",
+     "quote": "\"title\": \"ToolOrchestra: Elevating Intelligence via Efficient Model and Tool Orchestration\" … \"publishedAt\": \"2025-11-26T18:59:46.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; publishedAt = arXiv v1)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-Orchestrator-8B",
+     "quote": "### nvidia/Nemotron-Orchestrator-8B … **Created:** 25 Nov, 2025",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Research model (Qwen3-8B fine-tune, 'for research and development only'); its card gives no release date, so the weights' publication day is none found (repo created 2025-11-25)."
+  },
+  {
+   "subject": "Nemotron-Terminal (8B, 14B, 32B) (paper)",
+   "provider": "NVIDIA",
+   "family": "Nemotron-Terminal",
+   "apiIds": [],
+   "field": "date",
+   "kind": "paper",
+   "value": "2026-02-24",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/papers/2602.21193",
+     "quote": "\"title\": \"On Data Engineering for Scaling LLM Terminal Capabilities\" … \"publishedAt\": \"2026-02-24T18:51:04.000Z\"",
+     "read": "connector",
+     "kind": "primary: paper record (Hugging Face papers index via connector; publishedAt = arXiv v1)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-Terminal-32B",
+     "quote": "### nvidia/Nemotron-Terminal-32B … **Created:** 17 Feb, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Qwen3 fine-tunes for Terminal-Bench 2.0 (card: 32B scores 27.4%). The card gives no release date; repos were created 2026-02-17, so the weights' day is none found."
+  },
+  {
+   "subject": "NVIDIA Nemotron Labs 3 Elastic 30B-A3B",
+   "provider": "NVIDIA",
+   "family": "Nemotron Labs",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-05-07",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Elastic-30B-A3B-BF16",
+     "quote": "## Release Date - Hugging Face: 05/07/2026 via [NVIDIA-Nemotron-Labs-3-Elastic-30B-A3B-BF16](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Elastic-30B-A3B-BF16)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Research release (repo created 2026-04-14, private before). The NVFP4 variant's last update was 2026-05-08."
+  },
+  {
+   "subject": "NVIDIA Nemotron Labs 3 Puzzle 75B-A9B",
+   "provider": "NVIDIA",
+   "family": "Nemotron Labs",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-07-06",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-BF16",
+     "quote": "### Release Date:  <br> July 6, 2026 via [Hugging Face](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-BF16)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Research release (Puzzle NAS); repos created 2026-06-24."
+  },
+  {
+   "subject": "NVIDIA Nemotron Labs Teacher models (Chat, Competition-Coding, Instruction-Following, General-Reasoning, STEM)",
+   "provider": "NVIDIA",
+   "family": "Nemotron Labs",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-08-14",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Teacher-General-Reasoning",
+     "quote": "### Release Date  Hugging Face - 08/14/2026 via [Hugging Face](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Teacher-General-Reasoning)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Specialist teachers from the Nemotron 3 Ultra recipe; only the General-Reasoning card was read (all five repos were created 2026-08-14)."
+  },
+  {
+   "subject": "Nemotron 3 Labs Ultra Math (SFT, RL)",
+   "provider": "NVIDIA",
+   "family": "Nemotron Labs",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-09-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3-Labs-Ultra-Math-RL",
+     "quote": "### Release Date **HuggingFace:** September 3, 2026 via https://huggingface.co/collections/nvidia/nemotron-labs-imo-2026",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Math fine-tunes of Nemotron 3 Ultra; repos created 2026-09-02."
+  },
+  {
+   "subject": "NVIDIA Nemotron Labs 3 Competitive Coding 550B-A55B",
+   "provider": "NVIDIA",
+   "family": "Nemotron Labs",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-09-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Competitive-Coding-550B-A55B-NVFP4",
+     "quote": "| **Release Date** | Hugging Face: 09/03/2026 via [model page](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Competitive-Coding-550B-A55B-NVFP4) | … * v1.0 - GA (2026-09-03)",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Research release (paper arXiv 2609.02849); the connector lists the repo as created 4 Sep 2026 (UTC display), one day after the card's date."
+  },
+  {
+   "subject": "NVIDIA Nemotron Labs Dory1.0-4B",
+   "provider": "NVIDIA",
+   "family": "Nemotron Labs",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-10-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+     "quote": "| **Release Date** | October 16, 2026 |",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+     "quote": "### nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16 … **Created:** 16 Oct, 2026",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Looped (latent-recurrent) 4B research model; BF16, NVFP4, MXFP8 and GGUF repos the same day."
+  },
+  {
+   "subject": "Llama-3.1-Nemotron-Safety-Guard-8B-v3",
+   "provider": "NVIDIA",
+   "family": "Nemotron Safety",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-10-28",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Llama-3.1-Nemotron-Safety-Guard-8B-v3",
+     "quote": "Experience the model in the NVIDIA NIM Preview [here](https://build.nvidia.com/nvidia/llama-3_1-nemotron-safety-guard-8b-v3). … ### Release Date: 10/28/2025",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Guardrail model; the card links a NIM preview (build path nvidia/llama-3_1-nemotron-safety-guard-8b-v3) without a date, so no api-availability claim. Its predecessor Llama-3.1-NemoGuard-8B-ContentSafety (renamed 'Llama Nemotron Safety Guard V2') has no date in its card."
+  },
+  {
+   "subject": "Nemotron-Content-Safety-Reasoning-4B",
+   "provider": "NVIDIA",
+   "family": "Nemotron Safety",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-11",
+   "precision": "month",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-Content-Safety-Reasoning-4B",
+     "quote": "### Release Date - **HuggingFace**: November 2025",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Month only (card); repo created 2025-11-26 (first pass). Gemma-3-4B-based."
+  },
+  {
+   "subject": "Nemotron 3 Content Safety",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-03-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3-Content-Safety",
+     "quote": "### Release Date: March 16, 2026",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Card: trained between Oct 2025 and March 2026; repo created 2026-03-06. Predecessor of Nemotron 3.5 Content Safety (row #1)."
+  },
+  {
+   "subject": "Nemotron 3 Embed (8B, 1B)",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-07-16",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3-Embed-8B-BF16",
+     "quote": "### Release Date: <br> 07/16/2026 via https://huggingface.co/nvidia/Nemotron-3-Embed-8B-BF16",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Embedding models (repos created 2026-07-14); retrieval, not a generative model."
+  },
+  {
+   "subject": "Nemotron 3.5 Embed (8B, 1B) and Nemotron 3.5 Rerank 8B",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-10-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3.5-Embed-8B-BF16",
+     "quote": "### Release Date: Hugging Face 10/20/2026 via https://huggingface.co/nvidia/Nemotron-3.5-Embed-8B-BF16",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3.5-Rerank-8B-BF16",
+     "quote": "### Release Date: Hugging Face 10/20/2026 via https://huggingface.co/nvidia/Nemotron-3.5-Rerank-8B-BF16",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVIDIA-NeMo/Nemotron/commit/e68db15",
+     "quote": "e68db15 2026-10-20 17:33:49 +0100 Add Nemotron 3.5 embedding and reranking workflows (#351)",
+     "read": "git",
+     "kind": "primary: NVIDIA-NeMo/Nemotron commit"
+    }
+   ],
+   "note": "Retrieval models (embed repos created 2026-10-07, rerank 2026-10-15)."
+  },
+  {
+   "subject": "NVIDIA Nemotron Parse 2.0",
+   "provider": "NVIDIA",
+   "family": "Nemotron Parse",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-08-03",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Parse-2.0",
+     "quote": "### Release Date:  <br> Hugging Face August 3, 2026 on the [NVIDIA Nemotron Parse 2.0 model page](https://huggingface.co/nvidia/NVIDIA-Nemotron-Parse-2.0) <br>",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Document-parsing VLM (repo created 2026-06-30). Earlier Parse v1.1/v1.2 not dated here."
+  },
+  {
+   "subject": "Nemotron 3.5 Parse",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3.5",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-10-17",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3.5-Parse",
+     "quote": "- [Try the API on NVIDIA Build](https://build.nvidia.com/nvidia/nemotron-3.5-parse) … ### Release Date:  <br> Hugging Face 10/17/2026 via https://huggingface.co/nvidia/Nemotron-3.5-Parse <br>",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Document-parsing VLM (repo created 2026-09-03). The card links a build.nvidia.com page (nvidia/nemotron-3.5-parse) without a date."
+  },
+  {
+   "subject": "Nemotron 3 Diarization",
+   "provider": "NVIDIA",
+   "family": "Nemotron 3",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-09-23",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Nemotron-3-Diarization",
+     "quote": "## Release Date September 23, 2026",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    }
+   ],
+   "note": "Speaker-diarization model (Streaming Sortformer); repo created 2026-09-01 (private before)."
+  },
+  {
+   "subject": "NVIDIA Cosmos3-Edge",
+   "provider": "NVIDIA",
+   "family": "Cosmos",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-07-20",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://huggingface.co/nvidia/Cosmos3-Edge",
+     "quote": "**Released on: 07/20/2026** … ### Release Date Hugging Face 07/20/2026 via [https://huggingface.co/collections/nvidia/cosmos3](https://huggingface.co/collections/nvidia/cosmos3) GitHub 07/20/2026",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md)"
+    },
+    {
+     "url": "https://github.com/NVIDIA/Cosmos/blob/main/README.md",
+     "quote": "- **[Jul 2026]** [Cosmos3-Edge](https://huggingface.co/nvidia/Cosmos3-Edge) released - the 4B tier for on-device, real-time deployment (Jetson AGX Orin / Thor / RTX Pro 6000).",
+     "read": "git",
+     "kind": "primary: NVIDIA/Cosmos README (HEAD of 28 Oct 2026)"
+    }
+   ],
+   "note": "4B tier of Cosmos 3; repo created 2026-07-01 (private before); card updated 2026-08-25."
+  },
+  {
+   "subject": "NVIDIA Cosmos-Predict2.5-14B",
+   "provider": "NVIDIA",
+   "family": "Cosmos",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2025-12-05",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/nvidia-cosmos/cosmos-predict2.5/commit/18d7de5",
+     "quote": "* [December 5, 2025] Released Cosmos-Predict2.5-14B [base models](https://huggingface.co/nvidia/Cosmos-Predict2.5-14B), [inference](docs/inference.md) and [post training for DreamGen](docs/post-training_video2world_gr00t.md).",
+     "read": "git",
+     "kind": "primary: nvidia-cosmos/cosmos-predict2.5 README, line added by commit 18d7de5 (2025-12-05 15:52 -0800)"
+    }
+   ],
+   "note": "Larger tier of Cosmos-Predict2.5 (the 2B shipped 2025-10-06, first pass)."
+  },
+  {
+   "subject": "NVIDIA Cosmos-Reason2-32B",
+   "provider": "NVIDIA",
+   "family": "Cosmos",
+   "apiIds": [],
+   "field": "date",
+   "kind": "open-weights",
+   "value": "2026-04-29",
+   "precision": "day",
+   "status": "confirmed",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/nvidia-cosmos/cosmos-reason2/commit/dc7ffe3",
+     "quote": "* [April 29, 2026] The [Cosmos-Reason2-32B](https://huggingface.co/nvidia/Cosmos-Reason2-32B) model is now available on HuggingFace, along with its performance benchmarks.",
+     "read": "git",
+     "kind": "primary: nvidia-cosmos/cosmos-reason2 README, line added by commit dc7ffe3 (2026-04-29 20:02 -0700)"
+    }
+   ],
+   "note": "Larger tier of Cosmos-Reason2 (2B and 8B shipped 2025-12-19, first pass)."
+  },
+  {
+   "subject": "Mistral Nemotron (Mistral AI model hosted on the NVIDIA API catalog)",
+   "provider": "Mistral AI",
+   "family": "Mistral Nemotron",
+   "apiIds": [
+    "mistralai/mistral-nemotron"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2025-06-11",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://docs.api.nvidia.com/nim/reference/mistralai-mistral-nemotron",
+     "quote": "NVIDIA's model documentation gives a release date on build.nvidia.com of 06/11/2025, which matches June 2025.",
+     "read": "search-summary",
+     "kind": "maker API docs seen only via WebSearch summary (docs.api.nvidia.com and build.nvidia.com blocked here)"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/d4f32c2",
+     "quote": "d4f32c2 2025-08-05 Backfill gaps | +    \"mistralai/mistral-nemotron\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published; merged 2025-08-06"
+    }
+   ],
+   "note": "Joint-model lead (provider set to Mistral AI; NVIDIA hosts it): the model is Mistral AI's ('mistralai/' namespace) and was served first on NVIDIA's API catalog; the release row belongs under Mistral AI if U-DATA adds it (the Mistral batch has no claim for it). Not flagged deprecated in the connector registry at HEAD (2026-10-25). Whether it was announced at GTC Paris was not confirmed."
+  },
+  {
+   "subject": "Llama3-ChatQA-1.5 8B / 70B (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "ChatQA",
+   "apiIds": [
+    "nvidia/llama3-chatqa-1.5-8b",
+    "nvidia/llama3-chatqa-1.5-70b"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2024-06-26",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/4a81f2a",
+     "quote": "4a81f2a 2024-06-26 add support for nvidia/llama3-chatqa-1.5-8b and nvidia/llama3-chatqa-1.5-70b qa models to ChatNVIDIA | +    \"nvidia/llama3-chatqa-1.5-8b\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama3-ChatQA-1.5-8B",
+     "quote": "### nvidia/Llama3-ChatQA-1.5-8B … **Created:** 28 Apr, 2024",
+     "read": "connector",
+     "kind": "primary: maker's Hugging Face repo creation date (hub_repo_search via connector); a lower bound for publication, not a release date"
+    }
+   ],
+   "note": "Observed-by date only. NVIDIA's Llama-3-based ChatQA 1.5 weights: repos created 2024-04-28; no release date in the card, so the open-weights day is none found. ChatQA 2 (8B/70B) repos were created 2024-08-26/28 (paper arXiv 2407.14482); not dated here."
+  },
+  {
+   "subject": "Llama3-ChatQA-1.5 70B / 8B (NVIDIA API catalog)",
+   "provider": "NVIDIA",
+   "family": "ChatQA",
+   "apiIds": [
+    "nvidia/llama3-chatqa-1.5-70b",
+    "nvidia/llama3-chatqa-1.5-8b"
+   ],
+   "field": "deprecation",
+   "kind": "deprecation",
+   "value": "2025-09-19",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/95cbd0c",
+     "quote": "95cbd0c 2025-09-19 chore: Remove deprecated models from the API catalog (#189) | -    \"nvidia/llama3-chatqa-1.5-70b\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published; authored 2025-09-19, merged 2025-09-24"
+    },
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/blob/aa1bbf5/libs/ai-endpoints/langchain_nvidia_ai_endpoints/data/model_registry.json#L5582-L5588",
+     "quote": "\"id\": \"nvidia/llama3-chatqa-1.5-8b\", \"model_type\": \"qa\", \"client\": \"ChatNVIDIA\", \"aliases\": [ \"ai-chatqa-1.5-8b\" ], \"deprecated\": true",
+     "read": "git",
+     "kind": "secondary: connector's reviewed registry at HEAD (aa1bbf5, 2026-10-25)"
+    }
+   ],
+   "note": "Observed-by: the 70B id was removed as deprecated by 2025-09-19; the 8B id is still listed but flagged deprecated (no date). No NVIDIA-published deprecation or retirement date found."
+  },
+  {
+   "subject": "NV-Llama2-70B-RLHF and Llama2-70B-SteerLM-Chat (NVIDIA AI Foundation playground ids)",
+   "provider": "NVIDIA",
+   "family": "SteerLM",
+   "apiIds": [
+    "playground_nv_llama2_rlhf_70b",
+    "playground_steerlm_llama_70b"
+   ],
+   "field": "date",
+   "kind": "api-availability",
+   "value": "2023-12-15",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://pypi.org/project/langchain-nvidia-ai-endpoints/0.0.1/",
+     "quote": "# 'playground_nv_llama2_rlhf_70b', … # 'playground_steerlm_llama_70b',",
+     "read": "fetched",
+     "kind": "secondary: README of langchain-nvidia-ai-endpoints 0.0.1 (sdist from files.pythonhosted.org, uploaded 2023-12-15), example output of available_models"
+    },
+    {
+     "url": "https://huggingface.co/nvidia/Llama2-70B-SteerLM-Chat",
+     "quote": "Try this model instantly for free hosted by us at [NVIDIA AI Playground](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/ai-foundation/models/llama2-70b-steerlm).",
+     "read": "connector",
+     "kind": "primary: maker's model card (Hugging Face MCP connector, hf_fs cat README.md); repo created 2023-11-22"
+    }
+   ],
+   "note": "Observed-by date (upper bound) for NVIDIA's own 2023 Llama 2 fine-tunes on the AI Foundation endpoints; the SteerLM card's benchmark note is 'as of 15 Nov 2023'. NeVA-22B (playground_neva_22b, NVIDIA's VLM) was listed too and continued as nvidia/neva-22b."
+  },
+  {
+   "subject": "NV-Llama2-70B-RLHF and Llama2-70B-SteerLM-Chat (NVIDIA AI Foundation playground ids)",
+   "provider": "NVIDIA",
+   "family": "SteerLM",
+   "apiIds": [
+    "playground_nv_llama2_rlhf_70b",
+    "playground_steerlm_llama_70b"
+   ],
+   "field": "shutdown",
+   "kind": "shutdown",
+   "value": "2024-05-23",
+   "precision": "day",
+   "status": "single-source",
+   "action": "add",
+   "sources": [
+    {
+     "url": "https://github.com/langchain-ai/langchain-nvidia/commit/38502fd",
+     "quote": "playground_* models no longer exist - add aliases for model alternatives, remove those without an alternative | -    \"playground_nv_llama2_rlhf_70b\": Model( … -    \"playground_steerlm_llama_70b\": Model(",
+     "read": "git",
+     "kind": "secondary: LangChain NVIDIA connector (langchain-nvidia-ai-endpoints) commit; its date is an observed-by date (upper bound), not a date NVIDIA published; authored 2024-05-23, merged 2024-05-31"
+    }
+   ],
+   "note": "Observed-by date, not a maker-published retirement date: both ids were removed without an alternative alias (unlike playground_neva_22b, which became an alias of nvidia/neva-22b)."
+  }
+ ],
+ "summary": "Read-only research on 2026-10-28, continued from the first pass (95 claims). 142 claims now: open-weights 71, api-availability 28, paper 19, announcement 12, deprecation 8, shutdown 3, preview 1. Status: 97 confirmed, 41 single-source, 4 not-found. Sources by how read: connector 163, git 103, search-summary 26, fetched 2. Existing rows (unchanged from the first pass): Nemotron 3 Ultra (#0) corrected to a release on 2026-06-04 (weights + hosted id nvidia/nemotron-3-ultra-550b-a55b) after a confirmed GTC announcement on 2026-03-16; Content Safety (#1) and ASR (#2) announcements 2026-06-04 confirmed; Lightning (#3) 2026-08-11 confirmed; the undated ledger entry Nemotron 3 Nano Omni is dated 2026-04-28 (weights and hosted id). Continuation changes: Nemotron 3.5 ASR weights upgraded from month to 2026-06-04 (card); Hymba weights from not-found to 2024-11 (confirmed month); Cosmos 3 from disputed to 2026-05-31 (both cards state Hugging Face and GitHub 05/31/2026; the 'June 1' lines are UTC/Taipei-day); Bolt E4B weights upgraded to confirmed 2026-10-23 and its hosted id nvidia/nemotron-3.5-bolt-e4b added (card: Build.NVIDIA.com 10/23/2026); Nemotron 3 Super hosted id upgraded to confirmed 2026-03-11 (NVIDIA's AI-Q blueprint used it on integrate.api.nvidia.com that day); Llama Nemotron Nano 8B / Super 49B hosted ids moved from an observed-by 2025-06-25 to the launch day 2025-03-18 (single-source; AI-Q shows the Super id by 2025-05-30); CES 2025 announcement narrowed to 2025-01-06 (single-source); Nano 2 split (9B-v2 and Bases 2025-08-18; 12B-v2 2025-08-29). Added 47 claims: Nemotron 3 ASR (weights 2026-01-05, hosted nvidia/nemotron-asr-streaming 2026-03-13; NVIDIA's 3.5 ASR card names it 'Nemotron 3 ASR'), Nemotron 3 VoiceChat early access (2026-03-16, single-source), Bolt 74B-A9B (2026-10-15), Nano 9B v2 Japanese (2026-02-17), Nemotron-H Reasoning (2025-06-06) and 4B (2025-10-23), OpenMath/OpenCodeReasoning/OpenReasoning/AceReason/ProRL/Cascade/Cascade 2 research models, reward and safety models, Nemotron 3 / 3.5 Embed, Rerank, Parse and Diarization, Nemotron Labs releases (Elastic, Puzzle, Teacher, Ultra Math, Competitive Coding, Dory, VoiceChat 11B), Cosmos3-Edge (2026-07-20), Cosmos-Predict2.5-14B (2025-12-05), Cosmos-Reason2-32B (2026-04-29), papers for Orchestrator-8B and Nemotron-Terminal, Mistral Nemotron (joint, hosted 2025-06-11, single-source), ChatQA 1.5 hosted ids and lifecycle, and the 2023 AI Foundation playground ids for NV-Llama2-70B-RLHF and Llama2-70B-SteerLM-Chat (listed by 2023-12-15, gone by 2024-05-23). Lifecycle is unchanged in substance: NVIDIA publishes no deprecation, retirement or last-supported date for any hosted Nemotron id that could be read; all lifecycle dates are observed-by dates from the LangChain NVIDIA connector (author dates; merged dates now noted). Routes: Hugging Face connector (about 70 model cards read this pass, papers metadata, repo creation dates), git clones of NVIDIA repos (NVIDIA-NeMo/Nemotron, NVIDIA/NeMo, NeMo-Aligner, NeMo-RL, Megatron-Bridge, Model-Optimizer, NeMo-Skills, NVlabs/Minitron and hymba, NVIDIA/Cosmos and nvidia-cosmos/*, NVIDIA-AI-Blueprints/aiq) and langchain-ai/langchain-nvidia, the PyPI sdist of langchain-nvidia-ai-endpoints 0.0.1, and WebSearch for leads (6 calls this pass, 22 of 25 in total). Every NVIDIA web host stayed blocked.",
+ "open": [
+  "Network (re-tested 10:3x UTC): build.nvidia.com, nvidianews.nvidia.com, developer.nvidia.com, blogs.nvidia.com, docs.api.nvidia.com, docs.nvidia.com, integrate.api.nvidia.com, catalog.ngc.nvidia.com, research.nvidia.com, forums.developer.nvidia.com, investor.nvidia.com and huggingface.co (web) all return proxy 403; WebFetch reports ENOTFOUND for build.nvidia.com, developer.nvidia.com and mistral.ai. The GitHub API (gh) is not enabled for these repos; git clones work. Allowing build.nvidia.com, docs.api.nvidia.com and nvidianews.nvidia.com would turn most single-source API and announcement dates into read primary sources. WebSearch answered all 6 calls of this pass (22 of the 25 allowed in total).",
+  "Placement decision for pre-release announcements (owner/U-DATA): Nemotron 3 Ultra was announced at GTC on 2026-03-16 (confirmed) but released 2026-06-04; the Nemotron 3 family press release (2025-12-15, single-source) pre-announced Super and Ultra; the CES 2025 Llama Nemotron announcement (2025-01-06, single-source) preceded the 2025-03-18 weights; Bolt E4B was announced 2026-10-15 (single-source) and shipped 2026-10-23 (confirmed). Under the ledger rule only Ultra would move (to March 2026), because the others' announcements are unverified.",
+  "Lifecycle: no NVIDIA-published deprecation/retirement/shutdown or last-supported date was found for any Nemotron hosted id (NVIDIA's AI-Q docs say hosted models 'may be updated or deprecated without notice'). Only observed-by dates from the LangChain NVIDIA connector exist (single-source). Its reviewed registry at HEAD (aa1bbf5, 2026-10-25) flags as deprecated: nv-mistralai/mistral-nemo-12b-instruct, nvidia/nemotron-4-mini-hindi-4b-instruct, nvidia/llama-3.1-nemotron-70b-reward, nvidia/llama-3.1-nemotron-nano-4b-v1.1, nvidia/llama-3.1-nemotron-ultra-253b-v1, nvidia/llama3-chatqa-1.5-8b and nvidia/mistral-nemo-minitron-8b-base (no dates); the 2026-04-28 flags on nano-8b-v1, nvidia-nemotron-nano-9b-v2, nano-vl-8b-v1 and nemotron-nano-12b-v2-vl were later dropped, so those statuses are unknown. A dry run of the proposed nvidia_build_notice adapter is still needed to read dated notices on build.nvidia.com.",
+  "Hosted ids with only observed-by (upper-bound) dates: nvidia/nemotron-4-340b-instruct (2024-06-17), nvidia/nemotron-4-340b-reward (2025-08-05), nv-mistralai/mistral-nemo-12b-instruct (2024-07-19), nvidia/mistral-nemo-minitron-8b-base (2024-08-27), nvidia/mistral-nemo-minitron-8b-8k-instruct (2024-10-07), nvidia/nemotron-mini-4b-instruct (2024-08-22), nvidia/llama-3.1-nemotron-51b-instruct (2024-09-23), nvidia/llama-3.1-nemotron-70b-instruct (2024-10-28), nvidia/llama-3.1-nemotron-70b-reward (2025-01-08), nvidia/nemotron-4-mini-hindi-4b-instruct (2024-10-28), nvidia/llama3-chatqa-1.5-8b/70b (2024-06-26), nvidia/llama-3.1-nemotron-ultra-253b-v1 and nano-4b-v1.1 (2025-08-05), nvidia/nemotron-3-nano-30b-a3b (2025-12-15; NVIDIA's own launch-day notebook used OpenRouter, so no NVIDIA-side read), mistralai/mistral-nemotron (2025-08-05; launch 2025-06-11 only via search summary). nvidia/nemotron-3.5-super-vl-120b-a12b, nvidia/nemotron-3.5-parse and nvidia/llama-3_1-nemotron-safety-guard-8b-v3 (NIM preview) have no availability date.",
+  "Availability identities (data/availability/identities.json, data/releases/identity-map.json): the NVIDIA rows hold Hugging Face/Tinker ids; hosted ids read here are nvidia/nemotron-3-ultra-550b-a55b, nvidia/nemotron-3.5-lightning-30b-a3b, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (confirmed by its card), nvidia/nemotron-3.5-bolt-e4b and nvidia/nemotron-asr-streaming (both from cards; the ASR id is a Riva gRPC NIM, not a chat-completions model).",
+  "Joint models: Mistral NeMo 12B belongs under Mistral AI (releases-mistral-minimax#11); NVIDIA's NeMo-format repos and the NIM id attach to it. Mistral Nemotron (mistralai/mistral-nemotron, hosted by NVIDIA, 2025-06-11 single-source) is a Mistral AI model missing from the Mistral batch; it needs a Mistral-side source before it becomes a row.",
+  "Unit decision for U-DATA: this file now includes many research and specialised releases with confirmed card dates (Nemotron Labs, OpenMath/OpenCodeReasoning/OpenReasoning/AceReason/ProRL, Cascade, reward, safety, embed/rerank, parse, diarization). Whether the release timeline counts them as models or keeps them apart is a ledger decision; quantized repos (FP8, NVFP4, MXFP8, GGUF, LiLiCorr, DFlash, DSpark, 24GB/4GB) are variants of the listed models, not models.",
+  "Not dated (only bounds): Nemotron-Mini-4B-Instruct weights (repo 2024-09-10, linked by 2024-10-02); NVLM-D-72B weights (repo 2024-09-30); Nemotron-4-Mini-Hindi-4B weights (repo 2024-10-22); Llama-3.1-Nemotron-70B-Instruct exact day (repo 2024-10-12, third-party hosting by 2024-10-16); AceReason-Nemotron-14B weights (repo 2025-05-20); Nemotron-Orchestrator-8B weights (repo 2025-11-25); Nemotron-Terminal weights (repos 2026-02-17); Nemotron 3 Nano NVFP4 (repo 2025-12-20). Cards read without a release date (not claimed): Nemotron-Flash-3B-Instruct, Nemotron-Elastic-12B (gated, unreadable), Nemotron-Labs-Diffusion 8B/14B and Diffusion-VLM-8B, Nemotron-Labs-TwoTower-30B-A3B (first 15 KB), nemotron-labs-audio-visual-flamingo, Nemotron-Research-GooseReason-4B, AceMath-RL-Nemotron-7B, Llama-3.1-Nemotron-8B-UltraLong-1M, Llama3-ChatQA-1.5-8B and ChatQA-2-70B, Llama-3.1-NemoGuard-8B-ContentSafety. Not read: Nemotron-Flash 1B/3B base, Labs-Diffusion 3B, UltraLong 2M/4M, NemoGuard topic-control, Llama3-70B-SteerLM-Chat (repo 2024-06-13; NeMo-Aligner README linked it on 2024-07-22).",
+  "Conflicting maker dates kept out of claims or in notes: Nemotron-Labs-Audex-30B-A3B card says 'Release Date June 8, 2026' but the repo was created 2026-07-06 and its report is arXiv 2607.05196 (not claimed); Nemotron-Cascade-8B card says Dec 08, 2025 but its repo was created 2025-12-16; Labs Competitive Coding card 09/03/2026 vs connector listing 4 Sep 2026; Nemotron-4 340B (NeMo-Aligner 2024-06-14 vs NeMo README news 2024-06-18); Cosmos-Reason1 (README 2025-05-17 vs release commit 2025-05-18 Pacific).",
+  "Nemotron 3 VoiceChat (early access): the day 2026-03-16 comes only from a search summary of the model card; NVIDIA's NeMo README confirms March 2026. How it relates to the open NVIDIA-NemotronLabs-VoiceChat-11B (2026-08-03) was not established.",
+  "Leads not covered: NVIDIA's other 2023-2025 model lines without the Nemotron name (NeVA-22B, VILA/NVILA, Eagle 2/2.5, Audio Flamingo 2/3, Canary/Parakeet ASR, Sana, PersonaPlex), NemoRetriever/llama-nemotron embedding and rerank v1/v2 dates, Nemotron Parse v1.1/v1.2 and nemotron-ocr v1/v2 dates, and a reported 2026 NVIDIA-Mistral 'Nemotron 4' coalition model (search result title only; no release).",
+  "The Nemotron 3 Ultra launch capture links ASR weights at huggingface.co/nvidia/NVIDIA-Nemotron-3.5-ASR-Streaming-Multilingual-0.6b while the connector lists nvidia/nemotron-3.5-asr-streaming-0.6b (rename or redirect not checked); the Nemotron-3-8B repos are gated and their cards could not be read with the connector's account."
+ ]
+}

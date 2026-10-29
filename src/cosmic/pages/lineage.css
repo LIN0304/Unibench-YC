@@ -1,6 +1,14 @@
 /*
- * Cosmic restyle: Benchmark graph. Owner: U16 (docs/COSMIC.md, SPEC §8).
- * Created empty by U0. Loads after every global layer, so a rule here wins
- * at equal specificity; no !important (the reduced-motion net and the
- * plain-case rule are the only exceptions, and they live elsewhere).
+ * Cosmic restyle: Benchmark graph. Owner: U16 (docs/COSMIC.md; rebuilt
+ * SPEC §3.2). Imported by the lazy view itself, so it loads with the view
+ * (counted under the lineage lazy CSS cap, never on every page). It holds
+ * only the mono alias for the view's root (D-3); the skin lives in
+ * src/components/lineage/lineage-view.css. No !important.
  */
+.design-v2 .main-content[data-workspace="lineage"] {
+  --sans: var(--font-mono);
+  --mono: var(--font-mono);
+  --code-font: var(--font-mono);
+  font-family: var(--font-mono);
+  font-synthesis: none;
+}
