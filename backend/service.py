@@ -51,6 +51,11 @@ def failed_check(freshness):
     return {key: value for key, value in freshness.items() if key != "reason"}
 
 
+# Commit a range of SSE cursors before publishing any of its events.
+# After an interrupted job unused IDs can be skipped safely.
+EVENT_CURSOR_BLOCK = 256
+
+
 class SourceService:
     def __init__(self, root=ROOT, cache=None, fetch=retrieve, workers=6):
         self.root = Path(root)
@@ -81,6 +86,8 @@ class SourceService:
         self.stop_event = threading.Event()
         self.events = []
         self.event_id = 0
+        self.reserved_event_id = 0
+        self.event_stream_error = None
         self.states = {}
         snapshots = self.cache / "snapshots"
         self.cache_bytes = sum(path.stat().st_size for path in snapshots.glob("*.body") if path.is_file())
@@ -99,6 +106,14 @@ class SourceService:
                     raise ValueError("Invalid cached source state")
                 previous_event_id = saved.get("lastEventId", 0)
                 self.event_id = previous_event_id if type(previous_event_id) is int and previous_event_id >= 0 else 0
+                reserved = saved.get("reservedEventId", self.event_id)
+                if type(reserved) is int and self.event_id <= reserved <= self.event_id + EVENT_CURSOR_BLOCK:
+                    self.event_id = reserved
+                if "reservedEventId" not in saved and self.event_id:
+                    # The previous format checkpointed a completed job just
+                    # before publishing its final event.
+                    self.event_id += 1
+                self.reserved_event_id = self.event_id
                 fields = {"status", "checkedAt", "lastCheckedAt", "lastSuccessAt", "sha256", "bytes", "contentType", "finalUrl", "httpStatus", "firstCheck", "contentChanged", "changeCount", "error", "lastChangedAt", "pricingStatus", "pricingError"}
                 self.states = {key: {field: item for field, item in value.items() if field in fields} for key, value in saved.get("states", {}).items() if key in self.by_id and isinstance(value, dict)}
                 for state in self.states.values():
@@ -113,8 +128,12 @@ class SourceService:
             except (OSError, ValueError, TypeError):
                 self.states = {}
 
-    def save_state(self):
-        atomic_write(self.cache / "state.json", json.dumps({"schemaVersion": 1, "states": self.states, "lastEventId": self.event_id}, ensure_ascii=False, allow_nan=False).encode())
+    def save_state(self, *, reserve_until=None):
+        limit = self.event_id if reserve_until is None else reserve_until
+        checkpoint = {"schemaVersion": 1, "states": self.states, "lastEventId": self.event_id,
+                      "reservedEventId": limit}
+        atomic_write(self.cache / "state.json", json.dumps(checkpoint, ensure_ascii=False, allow_nan=False).encode())
+        self.reserved_event_id = limit
 
     def save_snapshot(self, source_id, body, max_bytes=DEFAULT_RESPONSE_BYTES):
         if type(max_bytes) is not int or not 0 < max_bytes <= MAX_REVIEWED_RESPONSE_BYTES or len(body) > max_bytes:
@@ -254,6 +273,15 @@ class SourceService:
                 return message
 
     def emit(self, event_type, source_id=None, message=""):
+        if self.event_id >= self.reserved_event_id:
+            try:
+                self.save_state(reserve_until=self.event_id + EVENT_CURSOR_BLOCK)
+            except OSError as error:
+                # Polling and source checks can continue. Resume event
+                # delivery once the store can allocate a unique cursor.
+                self.event_stream_error = f"Could not persist event cursor: {error}"
+                return
+            self.event_stream_error = None
         self.event_id += 1
         event = {"id": self.event_id, "type": event_type, "sourceId": source_id, "at": now(), "message": message}
         self.events.append(event)
@@ -286,7 +314,7 @@ class SourceService:
                 "errors": by_status["error"],
                 "byStatus": by_status,
             }
-            return {"service": "unibench-local-sources/1", "running": self.refresh["running"], "registryVersion": self.registry_version, "summary": counts, "counts": counts, "refresh": dict(self.refresh), "monitor": dict(self.monitor), "lastEventId": self.event_id, "events": self.events[-30:], "coverage": {"benchmarkRecords": len(self.coverage), "withFixedSource": len(self.coverage), "modelRecords": len(self.model_coverage), "withModelSource": sum(bool(model["releaseSourceUrl"] or model["reports"] or model["pricingSourceUrl"]) for model in self.model_coverage)}}
+            return {"service": "unibench-local-sources/1", "running": self.refresh["running"], "registryVersion": self.registry_version, "summary": counts, "counts": counts, "refresh": dict(self.refresh), "monitor": dict(self.monitor), "lastEventId": self.event_id, "eventStreamError": self.event_stream_error, "events": self.events[-30:], "coverage": {"benchmarkRecords": len(self.coverage), "withFixedSource": len(self.coverage), "modelRecords": len(self.model_coverage), "withModelSource": sum(bool(model["releaseSourceUrl"] or model["reports"] or model["pricingSourceUrl"]) for model in self.model_coverage)}}
 
     def listing(self, kind="", query="", limit=100, offset=0):
         kind = {"price": "pricing", "prices": "pricing", "benchmarks": "benchmark", "reports": "report", "releases": "release"}.get(kind, kind)
@@ -487,18 +515,20 @@ class SourceService:
                         self.refresh["queued"] = self.refresh["total"] - self.refresh["completed"]
                         if self.refresh["completed"] % 10 == 0:
                             try:
-                                self.save_state()
+                                self.save_state(reserve_until=self.reserved_event_id)
                             except OSError as error:
                                 self.emit("error", message=f"Could not persist source cache: {error}")
         finally:
             with self.lock:
                 self.refresh["running"] = False
                 self.refresh["finishedAt"] = now()
+                self.emit("refresh-completed", message=f"Checked {self.refresh['completed']} sources")
+                # Waiters acquire this same lock before reading the event.
+                # Persist its cursor together with the completed source states.
                 try:
                     self.save_state()
                 except OSError as error:
                     self.emit("error", message=f"Could not persist source cache: {error}")
-                self.emit("refresh-completed", message=f"Checked {self.refresh['completed']} sources")
 
     def set_monitor(self, data):
         enabled = data.get("enabled")

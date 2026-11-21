@@ -352,6 +352,50 @@ class SourceHTTPTests(unittest.TestCase):
                 self.service.emit("test")
         self.assertEqual(len(self.service.events), 250)
 
+    def test_completed_refresh_cursor_survives_restart(self):
+        self.refresh()
+        observed = self.service.status()["events"][-1]
+        self.assertEqual(observed["type"], "refresh-completed")
+        cache = Path(self.directory.name)
+        saved = json.loads((cache / "state.json").read_bytes())
+        self.assertEqual(saved["lastEventId"], observed["id"])
+        restored = SourceService(ROOT, cache=cache, fetch=self.service.fetch)
+        self.addCleanup(restored.close)
+        self.assertEqual(restored.status()["lastEventId"], observed["id"])
+        restored.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        self.assertGreater(restored.status()["events"][-1]["id"], observed["id"])
+
+    def test_uncheckpointed_events_are_never_reused_after_restart(self):
+        cache = Path(self.directory.name)
+        # A process stops after a monitoring change was visible, before a
+        # refresh had an opportunity to checkpoint its final source states.
+        self.service.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        observed = self.service.status()["lastEventId"]
+        restored = SourceService(ROOT, cache=cache, fetch=self.service.fetch)
+        self.addCleanup(restored.close)
+        self.assertGreaterEqual(restored.status()["lastEventId"], observed)
+        restored.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        self.assertGreater(restored.status()["events"][-1]["id"], observed)
+
+    def test_legacy_checkpoint_allows_for_the_completion_readers_already_saw(self):
+        cache = Path(self.directory.name)
+        (cache / "state.json").write_text(json.dumps({"schemaVersion": 1, "states": {}, "lastEventId": 20}))
+        restored = SourceService(ROOT, cache=cache, fetch=self.service.fetch)
+        self.addCleanup(restored.close)
+        restored.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        self.assertGreater(restored.status()["lastEventId"], 21)
+
+    def test_events_wait_for_a_writable_cursor_then_resume(self):
+        with mock.patch("backend.service.atomic_write", side_effect=OSError("Volume is full")):
+            self.service.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        paused = self.service.status()
+        self.assertEqual((paused["lastEventId"], paused["events"]), (0, []))
+        self.assertIn("Volume is full", paused["eventStreamError"])
+        self.service.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        healthy = self.service.status()
+        self.assertIsNone(healthy["eventStreamError"])
+        self.assertEqual(healthy["events"][0]["id"], 1)
+
     def test_empty_and_old_price_caches_cannot_hide_new_official_ledger_identities(self):
         temporary_root = Path(self.directory.name) / "project"
         target = temporary_root / "data/pricing/models.json"
