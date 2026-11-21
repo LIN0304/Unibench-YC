@@ -54,6 +54,10 @@
   flex: 1 1 auto;
   align-self: center;
 }
+.palette-frame .palette-dismiss {
+  min-width: 44px;
+  min-height: 44px;
+}
 .palette-chip {
   flex: 0 0 auto;
   font-size: 12px;

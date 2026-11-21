@@ -144,6 +144,45 @@ for (const width of [1440, 375]) {
 }
 
 
+test.describe("mobile global search", () => {
+  test.use({ viewport: { width: 393, height: 664 }, hasTouch: true });
+
+  test("opens from a workspace, returns focus on cancel, and finds the exact catalog record", async ({ page }) => {
+    await page.goto("/dashboard?view=models");
+    const menu = page.getByRole("button", { name: "Toggle navigation" });
+    const drawer = page.getByRole("dialog", { name: "Workspace menu" });
+    const search = drawer.getByRole("button", { name: "Search everything" });
+    const palette = page.getByRole("dialog", { name: "Command palette" });
+    const input = palette.getByRole("combobox");
+
+    await menu.tap();
+    await expect(search).toBeInViewport();
+    await search.tap();
+    await expect(drawer).toBeHidden();
+    await expect(input).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(palette).toBeHidden();
+    await expect(menu).toBeFocused();
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+
+    await menu.tap();
+    await search.tap();
+    await palette.getByRole("button", { name: "Close search" }).tap();
+    await expect(palette).toBeHidden();
+    await expect(menu).toBeFocused();
+
+    await menu.tap();
+    await search.tap();
+    await input.fill("B0125");
+    await palette.getByRole("option", { name: /Terminal-Bench 4\.0/ }).tap();
+    await expect(palette).toBeHidden();
+    await expect(page.getByRole("textbox", { name: "Search benchmark catalog" })).toHaveValue("B0125");
+    const rows = page.locator(".benchmark-table tbody tr");
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText("Terminal-Bench 4.0");
+  });
+});
+
 for (const from of ["models", "explore"]) {
   test(`global search reaches an exact catalog record from ${from}`, async ({ page }) => {
     await page.goto(`/dashboard?view=${from}`);

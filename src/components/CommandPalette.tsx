@@ -16,6 +16,7 @@ import {
   Newspaper,
   Search,
   Target,
+  X,
 } from "lucide-react";
 import releaseRegistry from "../../data/frontier/registry.json";
 import { benchmarks } from "../lib/catalog";
@@ -474,12 +475,19 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
       }}
     >
       <div className="palette-box" onKeyDown={onKeyDown} ref={box}>
-        {/* The CRT sheet's header: a frame line and its keycaps, all
-            decoration (the dialog's name is "Command palette"). */}
-        <div className="palette-frame" aria-hidden="true">
+        <div className="palette-frame">
           <FrameLine label="UniBench :: Search everything" />
-          <span className="palette-chip">⌘K</span>
-          <span className="palette-chip">Esc</span>
+          <span className="palette-chip" aria-hidden="true">
+            ⌘K
+          </span>
+          <button
+            type="button"
+            className="icon-button palette-dismiss"
+            aria-label="Close search"
+            onClick={onClose}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
         </div>
         <label className="palette-search">
           <Search size={18} aria-hidden="true" />
