@@ -78,3 +78,31 @@ for (const room of [
     } finally { release(); }
   });
 }
+
+test("later citation checks appear on the two release rows and in the downloaded ledger", async ({ page }) => {
+  await page.goto("/dashboard?view=launches");
+  const search = page.getByPlaceholder("Model name or API id");
+  await search.fill("MiniMax Music 3.0");
+  const weights = page.locator('tr[data-release="ledger:minimax:music-3.0"]');
+  await expect(weights).toContainText("open-weight release to 13 Aug 2026");
+  await expect(weights).toContainText("hosted API debut to 16 Jul 2026");
+  await expect(weights.getByRole("link", { name: /NYU Shanghai/ })).toHaveAttribute("href", /rits\.shanghai\.nyu\.edu/);
+  await expect(weights).toContainText("Original citation returned HTTP 404 on");
+
+  await search.fill("Grok Voice Transcribe 2.0");
+  const voice = page.locator('tr[data-release="ledger:spacexai:grok-voice-transcribe-2.0"]');
+  await expect(voice).toContainText("API availability dates differ.");
+  await expect(voice.getByRole("link", { name: /official release notes/ })).toHaveAttribute("href", /#grok-voice-transcribe-20$/);
+  await expect(voice.getByRole("link", { name: /contributor report/ })).toHaveAttribute("href", /community\.vercel\.com/);
+  await expect(voice.getByRole("link", { name: "vpsranking.com" })).toHaveAttribute("href", /2026-09-18/);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export ledger (CSV)" }).click();
+  const csv = await readFile((await (await download).path())!, "utf8");
+  const voiceLine = csv.split("\n").find((line) => line.includes('"Grok Voice Transcribe 2.0"'))!;
+  expect(voiceLine).toContain('"2026-09-18"');
+  expect(voiceLine).toContain("17 Sep 2026");
+  expect(voiceLine).not.toMatch(/confirmed/i);
+  expect(voiceLine).toContain("vpsranking.com/");
+  expect(voiceLine).toContain("x.ai/developers/release-notes#grok-voice-transcribe-20");
+  expect(voiceLine).toContain("community.vercel.com/");
+});

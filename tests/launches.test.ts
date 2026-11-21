@@ -674,11 +674,13 @@ describe("the API status join", () => {
 });
 
 describe("the table", () => {
-  it("carries the secondary-only words on the 56 confirmed dates that rest only on secondary pages", () => {
+  it("preserves 56 secondary-only ledger placements and qualifies the one with a later citation review", () => {
     const rows = tableRows(ledger, DEFAULT_TOGGLES);
     const secondary = rows.filter((row) => row.secondaryOnly);
     expect(secondary).toHaveLength(56);
-    for (const row of secondary) {
+    const unchanged = secondary.filter((row) => !row.citation);
+    expect(unchanged).toHaveLength(55);
+    for (const row of unchanged) {
       expect(row.check).toBe("confirmed");
       expect(row.checkText).toContain("confirmed from secondary sources only");
     }
@@ -941,5 +943,67 @@ describe("the timeline layout", () => {
     expect(layout.lanes.find((l) => l.provider === "Anthropic")!.spans).toEqual(
       [],
     );
+  });
+});
+
+describe("later reviews of two archived release citations", () => {
+  const allRows = tableRows(ledger, ALL);
+  const weights = allRows.find((row) => row.id === "ledger:minimax:music-3.0")!;
+  const voice = allRows.find((row) => row.id === "ledger:spacexai:grok-voice-transcribe-2.0")!;
+
+  it("distinguishes the weight announcement from earlier hosted API access", () => {
+    expect(weights.date).toBe("2026-08-13");
+    expect(weights.checkText).toMatch(/open-weight release to 13 Aug 2026/i);
+    expect(weights.checkText).toMatch(/hosted API debut to 16 Jul 2026/i);
+  });
+
+  it("retains the recorded 18th and names both sources of the disagreement", () => {
+    expect(voice.date).toBe("2026-09-18");
+    expect(voice.checkText).toMatch(/dates differ/i);
+    expect(voice.checkText).toMatch(/xAI release notes.*17 Sep 2026/i);
+    expect(voice.checkText).toMatch(/community.*18 Sep 2026/i);
+    expect(voice.checkText).not.toMatch(/confirmed/i);
+    for (const row of [voice, weights]) {
+      const mark = marks.find((entry) => entry.ids.includes(row.id))!;
+      expect(model.markLabel(mark)).toContain(row.checkText);
+    }
+  });
+
+  it("keeps both archived links and the evidence already recorded in UniBench", () => {
+    const history = JSON.parse(readFileSync("data/history/releases.json", "utf8")) as {
+      releases: { ref: string; sourceUrl: string; verification: {url: string}; extra?: {altSources?: string[]} }[];
+    };
+    for (const row of [weights, voice]) {
+      const review = row.citation!;
+      const original = history.releases.find((r) => r.ref === review.historyRef)!;
+      expect(row.sources).toContain(original.sourceUrl);
+      expect(review.originalUrl).toBe(original.sourceUrl);
+      const links = review.links.map((entry) => entry.url);
+      if (row === weights) expect(links).toEqual([original.verification.url]);
+      else {
+        expect(links).toContain(original.extra!.altSources![0]);
+        expect(links).toContain("https://docs.x.ai/developers/release-notes#grok-voice-transcribe-20");
+        expect(readFileSync("data/history/lifecycle.json", "utf8")).toContain("https://docs.x.ai/developers/release-notes");
+      }
+    }
+  });
+
+  it("qualifies the export of exactly two rows while retaining all ten columns and the archived chronology", () => {
+    const source = releaseRows(ledger, model.countOptions(ALL));
+    const projected = source.map(model.releaseExportRow);
+    const changed = source.filter((row, index) => row !== projected[index]);
+    expect(changed.map((row) => row.id).sort()).toEqual([weights.id, voice.id].sort());
+    for (const row of [weights, voice]) {
+      const review = row.citation!;
+      const updated = model.releaseExportRow(row);
+      const csv = releasesCsv([updated]);
+      expect(csv.split("\n")[0].split(",")).toHaveLength(10);
+      expect(csv).toContain(review.summary);
+      expect(csv).toContain(model.originalCitationStatus(review));
+      expect(updated.sources).toEqual([...row.sources, ...review.links.map((link) => link.url)]);
+      expect(updated.date).toBe(row.date);
+      const differentEvent = {...row, event: {...row.event!, date: "2026-11-20"}};
+      expect(model.releaseExportRow(differentEvent)).toBe(differentEvent);
+    }
   });
 });

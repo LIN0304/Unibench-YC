@@ -2,9 +2,9 @@
  * Model releases: the pure helpers behind the view (SPEC §3.3). They live in
  * the view's folder so they ride the `launches` chunk, never the entry.
  *
- * Three sources meet here and nowhere else:
- *  - the release ledger (src/lib/releases.ts reads and counts it; that file
- *    is never edited and never imports availability);
+ * The view combines these sources:
+ *  - the release ledger (src/lib/releases.ts reads and counts it);
+ *  - later citation reviews scoped to a matching ledger event;
  *  - data/releases/survey-gaps.json, the hand-curated survey state of each
  *    provider. The ledger gives every provider the same window (1 Jan 2023
  *    to 21 Oct 2026), so `surveyed()` and `countsBy()` would call every
@@ -20,6 +20,7 @@
  * entries).
  */
 
+import reviewedCitations from "../../../data/releases/citation-reviews.json";
 import {
   cadence,
   checkWords,
@@ -46,6 +47,27 @@ import {
   lifecycleForLedger,
   type AvailabilityRow,
 } from "../../lib/availability";
+
+type CitationReview = (typeof reviewedCitations)[keyof typeof reviewedCitations];
+const citationReviews = new Map<string, CitationReview>(Object.entries(reviewedCitations));
+
+function citationFor(id: string, event: ReleaseEvent | null): CitationReview | undefined {
+  const review = citationReviews.get(id);
+  if (review && event?.date === review.recordedDate && event.kind === review.kind &&
+      event.sources.some((source) => source.url === review.originalUrl)) return review;
+}
+
+export const originalCitationStatus = (review: CitationReview) => `Original citation returned HTTP 404 on ${review.checkedOn}.`;
+
+export function releaseExportRow(row: ReleaseRow) {
+  const review = citationFor(row.id, row.event);
+  if (!review) return row;
+  return {
+    ...row,
+    citationCheck: `${review.summary} ${originalCitationStatus(review)}`,
+    sources: [...new Set([...row.sources, ...review.links.map((link) => link.url)])],
+  };
+}
 
 /* ---- survey gaps ---------------------------------------------------------- */
 
@@ -352,7 +374,9 @@ export function placedMarks(ledger: Ledger, toggles: Toggles): Mark[] {
       confirmed.every((p) => allSecondary(p.placed.event));
     // The words describe the date the mark stands at: an announcement's
     // confirmed member when it has one.
-    const described = (confirmed[0] ?? lead).placed.event;
+    const description = confirmed[0] ?? lead;
+    const described = description.placed.event;
+    const citation = citationFor(description.model.id, described);
     marks.push({
       key: toggles.unit === "announcements" ? `a:${row.key}` : row.key,
       ids: models.map((model) => model.id),
@@ -372,9 +396,9 @@ export function placedMarks(ledger: Ledger, toggles: Toggles): Mark[] {
       modelCard:
         models.find((m) => m.catalog.modelCard)?.catalog.modelCard ?? null,
       units: models.map((model) => model.unit),
-      checkText: secondaryOnly
+      checkText: citation?.summary ?? (secondaryOnly
         ? `${checkWords(row.check, described)} · ${SECONDARY_ONLY}`
-        : checkWords(row.check, described),
+        : checkWords(row.check, described)),
     });
   }
   return marks;
@@ -1048,6 +1072,7 @@ export interface SourceLink {
 export interface TableRow extends ReleaseRow {
   /** The check words: checkWords(), plus the secondary-only words where they apply. */
   checkText: string;
+  citation?: CitationReview;
   secondaryOnly: boolean;
   /** "12 Oct 2026", "Mar 2026", or null when the row has no release date. */
   dateText: string | null;
@@ -1084,14 +1109,16 @@ export function enrichRow(
   const secondaryOnly =
     placed?.check === "confirmed" && allSecondary(placed.event);
   const types = new Map<string, SourceType>();
+  const citation = citationFor(row.id, row.event);
   for (const event of model.events)
     for (const source of event.sources)
       if (!types.has(source.url)) types.set(source.url, source.type ?? null);
   return {
     ...row,
-    checkText: secondaryOnly
+    citation,
+    checkText: citation?.summary ?? (secondaryOnly
       ? `${checkWords(row.check, row.event)} · ${SECONDARY_ONLY}`
-      : checkWords(row.check, row.event),
+      : checkWords(row.check, row.event)),
     secondaryOnly,
     dateText: row.date ? formatDate(row.date, row.precision) : null,
     kindText: row.date ? kindWords(row.dateKind) : null,

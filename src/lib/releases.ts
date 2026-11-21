@@ -928,7 +928,7 @@ const csvCell = (value: unknown) =>
     .replace(/"/g, '""')}"`;
 
 /** `unibench-model-releases.csv`, with the check column. */
-export function releasesCsv(rows: ReleaseRow[]): string {
+export function releasesCsv(rows: readonly (ReleaseRow & { citationCheck?: string })[]): string {
   const head = [
     "Provider",
     "Model",
@@ -950,7 +950,7 @@ export function releasesCsv(rows: ReleaseRow[]): string {
       row.date ?? "",
       row.precision ?? "",
       row.dateKind ?? "",
-      checkWords(row.check, row.event),
+      row.citationCheck ?? checkWords(row.check, row.event),
       row.sources.join(" "),
       row.modelCard ?? "Not in score catalog",
     ]

@@ -400,7 +400,7 @@ function ModelReleasesView(_props: {
       );
       downloadFile(
         "unibench-model-releases.csv",
-        releasesCsv(exported),
+        releasesCsv(exported.map(M.releaseExportRow)),
         "text/csv",
       );
       setNotice(
