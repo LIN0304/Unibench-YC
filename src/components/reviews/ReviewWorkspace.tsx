@@ -711,7 +711,7 @@ function LocalReviewPlan({ record }: { record: ResearchRecord }) {
           </span>
           <ArrowRight size={16} aria-hidden="true" />
         </button>
-        <a href="/api/advisory/contracts" target="_blank" rel="noreferrer">
+        <a href="/advisory-contract.json" target="_blank" rel="noreferrer">
           Inspect the contract
           <ArrowUpRight size={14} />
         </a>
