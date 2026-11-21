@@ -1447,6 +1447,20 @@ function ProductApp() {
               </button>
             </div>
             <nav className="mobile-global-nav" aria-label="Mobile workspaces">
+              <button
+                className="nav-item"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  // This drawer action disappears when the palette opens.
+                  // Give the palette a visible trigger to restore on dismissal.
+                  menuButtonRef.current?.focus({ preventScroll: true });
+                  setMobileNav(false);
+                  setPaletteOpen(true);
+                }}
+              >
+                <Search size={18} aria-hidden="true" />
+                <span>Search everything</span>
+              </button>
               {navigationGroups.map((group) => (
                 <div className="mobile-workspace-group" key={group.label}>
                   <span className="rail-section-label">{group.label}</span>
