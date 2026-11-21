@@ -17,7 +17,7 @@ import {
   benchmarks,
   domainFor,
   evidenceLabels,
-  safeUrl,
+  primarySourceHref,
 } from "../../lib/catalog";
 import { domains } from "../../data/ontology";
 import { buildGalaxyLayout } from "../../lib/galaxyLayout";
@@ -163,9 +163,7 @@ export default function BenchmarkGalaxy({
   );
   const record = items.find((item) => item.id === selected);
   const hoveredRecord = items.find((item) => item.id === hovered);
-  const sourceUrl = record
-    ? safeUrl(record.canonical_url) || safeUrl(record.evidence_url)
-    : null;
+  const sourceUrl = record ? primarySourceHref(record) : null;
   const filteredSystem = domain
     ? systems.find((system) => system.id === domain)
     : undefined;

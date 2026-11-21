@@ -74,6 +74,14 @@ class FixedSourcesTests(unittest.TestCase):
 
     def test_reviewed_source_migrations_preserve_historical_urls_and_versions(self):
         sources, coverage, _ = load_sources(ROOT)
+        old_frames = "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames/index.html"
+        shared_implementation = "https://github.com/sahil350/frames-eval/blob/2fbb1a123431d559180547e325f0765d97ab2a39/src/frames_eval/frames.py"
+        frames = next(row for row in coverage if row["benchmarkId"] == "B0322")
+        self.assertEqual(frames["primaryUrl"], shared_implementation)
+        self.assertEqual(frames["historicalPrimaryUrl"], old_frames)
+        self.assertEqual(frames["references"]["canonical_url"], old_frames)
+        fixed_source = next(row for row in sources if "B0322" in row["relatedIds"])
+        self.assertEqual((fixed_source["id"], fixed_source["url"]), ("benchmark-805326011d6eb5c6369b", shared_implementation))
         osworld = next(row for row in coverage if row["benchmarkId"] == "B0147")
         self.assertEqual(osworld["primaryUrl"], "https://osworld-v1.xlang.ai/")
         self.assertEqual(osworld["historicalPrimaryUrl"], "https://os-world.github.io/")

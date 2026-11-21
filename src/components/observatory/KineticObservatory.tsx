@@ -38,6 +38,7 @@ import {
   exportJson,
   leafLabel,
   references,
+  primarySourceHref,
   safeUrl,
   atlas,
 } from "../../lib/catalog";
@@ -1181,9 +1182,9 @@ const LedgerRows = memo(function LedgerRows({
           <td>{item.checked_on ? formatDay(item.checked_on) : "Undated"}</td>
           <td>{item.source}</td>
           <td>
-            {safeUrl(item.canonical_url || item.evidence_url) ? (
+            {primarySourceHref(item) ? (
               <a
-                href={safeUrl(item.canonical_url || item.evidence_url)!}
+                href={primarySourceHref(item)!}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Open source for ${item.name} (opens in a new tab)`}
