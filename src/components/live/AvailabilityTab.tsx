@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { ComponentType, ReactNode, RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { FrameLine, LcdMeter, kickScroll } from "../../cosmic";
 import { useScrollReveal } from "../../lib/motion";
 import "./availability-tab.css";
@@ -30,7 +30,7 @@ import {
   type AvailabilityRow,
   type StaleInfo,
 } from "../../lib/availability";
-import type { AvailabilityTagProps } from "../availability/AvailabilityTag";
+import { AvailabilityTag } from "../availability/AvailabilityTag";
 import discoveredFile from "../../../data/availability/discovered.json";
 import sourcesFile from "../../../data/availability/sources.json";
 import { CellText, EvidenceLink, ModelCell } from "./AvailabilityCells";
@@ -85,7 +85,6 @@ import {
  * and the tab says data-stage="complete" once every row is in.
  */
 
-type Tag = ComponentType<AvailabilityTagProps>;
 type Detail = AvailabilityDetail | null | "failed";
 
 const DISCOVERED = (discoveredFile as { discovered: DiscoveredId[] })
@@ -147,12 +146,6 @@ const SORT_LABELS: Record<SortKey, string> = {
 };
 
 export interface AvailabilityTabProps {
-  /**
-   * The status tag. The view hands in its own copy (its pricing rows use it
-   * too), so this chunk imports nothing from the view's chunk and adds no
-   * sheet of its own: the tab's CSS arrives with the view.
-   */
-  Tag: Tag;
   /** True while the tab is the selected one. */
   shown: boolean;
   /** The local service's state (section 7 speaks only when it is online). */
@@ -160,7 +153,6 @@ export interface AvailabilityTabProps {
 }
 
 export function AvailabilityTab({
-  Tag,
   shown,
   connection,
 }: AvailabilityTabProps) {
@@ -287,7 +279,7 @@ export function AvailabilityTab({
   }, [shown, settled]);
 
   const tagFor = (row: AvailabilityRow) => (
-    <Tag
+    <AvailabilityTag
       row={row}
       today={today}
       asOf={asOf}

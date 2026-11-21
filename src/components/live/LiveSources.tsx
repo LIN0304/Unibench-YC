@@ -9,7 +9,6 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { ComponentType, KeyboardEvent } from "react";
-import { AvailabilityTag } from "../availability/AvailabilityTag";
 import { availabilityRows } from "../../lib/availability";
 import type { AvailabilityTabProps } from "./AvailabilityTab";
 import {
@@ -486,7 +485,7 @@ const TABS: Tab[] = ["pricing", "sources", "availability"];
 const AvailabilityHost = memo(function AvailabilityHost({
   shown,
   connection,
-}: Omit<AvailabilityTabProps, "Tag">) {
+}: AvailabilityTabProps) {
   const [Panel, setPanel] = useState<ComponentType<AvailabilityTabProps> | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -500,7 +499,7 @@ const AvailabilityHost = memo(function AvailabilityHost({
     return () => { mounted = false; };
   }, [attempt]);
 
-  if (Panel) return <Panel Tag={AvailabilityTag} shown={shown} connection={connection} />;
+  if (Panel) return <Panel shown={shown} connection={connection} />;
   if (failed) return (
     <div role="alert">
       <p>The API availability tab could not be loaded.</p>
