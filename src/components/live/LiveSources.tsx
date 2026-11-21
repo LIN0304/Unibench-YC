@@ -8,7 +8,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { KeyboardEvent } from "react";
+import type { ComponentType, KeyboardEvent } from "react";
+import { availabilityRows } from "../../lib/availability";
+import type { AvailabilityTabProps } from "./AvailabilityTab";
 import {
   Activity,
   ArrowDownToLine,
@@ -477,8 +479,38 @@ function SourceFetchButton({
   );
 }
 
-type Tab = "sources" | "pricing";
-const TABS: Tab[] = ["pricing", "sources"];
+type Tab = "sources" | "pricing" | "availability";
+const TABS: Tab[] = ["pricing", "sources", "availability"];
+
+const AvailabilityHost = memo(function AvailabilityHost({
+  shown,
+  connection,
+}: AvailabilityTabProps) {
+  const [Panel, setPanel] = useState<ComponentType<AvailabilityTabProps> | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    import("./AvailabilityTab").then(
+      module => { if (mounted) setPanel(() => module.AvailabilityTab); },
+      () => { if (mounted) setFailed(true); },
+    );
+    return () => { mounted = false; };
+  }, [attempt]);
+
+  if (Panel) return <Panel shown={shown} connection={connection} />;
+  if (failed) return (
+    <div role="alert">
+      <p>The API availability tab could not be loaded.</p>
+      <button type="button" className="live-button" onClick={() => {
+        setFailed(false);
+        setAttempt(value => value + 1);
+      }}>Try again</button>
+    </div>
+  );
+  return <p role="status">Loading the API availability tab…</p>;
+});
 
 export function LiveSources() {
   const [priceModelId, setPriceModelId] = useState(
@@ -548,12 +580,17 @@ export function LiveSources() {
   const [page, setPage] = useState(0);
   const [tab, setTab] = useState<Tab>(() => {
     const params = new URLSearchParams(location.search);
+    if (params.get("liveTab") === "availability") return "availability";
     return params.get("liveTab") === "sources" ||
       (params.get("liveTab") !== "pricing" &&
         (params.has("liveSource") || params.has("sourceKind")))
       ? "sources"
       : "pricing";
   });
+  const [availabilityOpened, setAvailabilityOpened] = useState(tab === "availability");
+  useEffect(() => {
+    if (tab === "availability") setAvailabilityOpened(true);
+  }, [tab]);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [events, setEvents] = useState<
     { id: number; message: string; at: string }[]
@@ -971,7 +1008,7 @@ export function LiveSources() {
     const line =
       tab === "pricing"
         ? priceModelId && priceFilterRef.current
-        : liveSourceId && sourceFilterRef.current;
+        : tab === "sources" && liveSourceId && sourceFilterRef.current;
     if (line) line.scrollIntoView({ block: "start", behavior: "instant" });
     // Only the link that opened the view lands; later filters never jump.
   }, []);
@@ -988,7 +1025,7 @@ export function LiveSources() {
     const line =
       tab === "pricing"
         ? priceModelId && priceFilterRef.current
-        : liveSourceId && sourceFilterRef.current;
+        : tab === "sources" && liveSourceId && sourceFilterRef.current;
     if (!line) return;
     const isTitle = (target: EventTarget | null) =>
       target instanceof HTMLElement && target.matches(".page-title");
@@ -1348,6 +1385,18 @@ export function LiveSources() {
               count.toLocaleString("en")
             )}
           </span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "availability"}
+          aria-controls="live-availability-panel"
+          id="live-availability-tab"
+          tabIndex={tab === "availability" ? 0 : -1}
+          onClick={() => setTab("availability")}
+          onKeyDown={onTabKey}
+        >
+          API availability <span>{availabilityRows().length}</span>
         </button>
       </div>
 
@@ -1806,6 +1855,16 @@ export function LiveSources() {
             </button>
           </div>
         </div>
+      </section>
+
+      <section
+        id="live-availability-panel"
+        role="tabpanel"
+        aria-labelledby="live-availability-tab"
+        tabIndex={0}
+        hidden={tab !== "availability"}
+      >
+        {availabilityOpened && <AvailabilityHost shown={tab === "availability"} connection={connection} />}
       </section>
 
       <details className="live-events">

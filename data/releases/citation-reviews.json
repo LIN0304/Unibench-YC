@@ -1,0 +1,34 @@
+{
+  "ledger:minimax:music-3.0": {
+    "historyRef": "releases-mistral-minimax#77",
+    "recordedDate": "2026-08-13",
+    "kind": "announcement",
+    "originalUrl": "https://www.minimax.io/blog/minimax-music-3-0-next-generation-open-weights-production-read",
+    "checkedOn": "2026-11-21",
+    "summary": "NYU Shanghai dates the open-weight release to 13 Aug 2026 and the earlier hosted API debut to 16 Jul 2026.",
+    "links": [
+      {
+        "label": "NYU Shanghai · independent verification",
+        "url": "https://rits.shanghai.nyu.edu/ai/minimax-opens-music-3-0-weights-no-territorial-carve-out-this-time/"
+      }
+    ]
+  },
+  "ledger:spacexai:grok-voice-transcribe-2.0": {
+    "historyRef": "releases-meta-xai#49",
+    "recordedDate": "2026-09-18",
+    "kind": "api-availability",
+    "originalUrl": "https://vpsranking.com/news/ai/ai-2026-09-18-xai-grok-voice-transcribe-2/",
+    "checkedOn": "2026-11-21",
+    "summary": "API availability dates differ. The xAI release notes say 17 Sep 2026. A Vercel Community post reports 18 Sep 2026, the day retained in the ledger.",
+    "links": [
+      {
+        "label": "xAI · official release notes",
+        "url": "https://docs.x.ai/developers/release-notes#grok-voice-transcribe-20"
+      },
+      {
+        "label": "Vercel Community · contributor report",
+        "url": "https://community.vercel.com/t/ai-gateway-spacexai-grok-stt-which-xai-model-version-does-it-call-since-18-sep/49498"
+      }
+    ]
+  }
+}

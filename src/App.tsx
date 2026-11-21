@@ -149,6 +149,76 @@ const ModelReleasesView = lazy(
   () => import("./components/launches/ModelReleasesView"),
 );
 
+// Views whose export listener is in place. A view sends
+// unibench:export-ready right after it adds its unibench:export listener and
+// unibench:export-gone when it removes it (SPEC §3.1 Work 5), so a header
+// action never dispatches to a listener that is not there. Heard from the
+// moment this module runs, before any view can announce. Kept out of App's
+// state: an announcement re-renders only the export action that shows it,
+// not the whole shell.
+const exportReady = new Set<string>();
+const exportWatchers = new Set<() => void>();
+const hearExport = (on: boolean) => (event: Event) => {
+  const v = (event as CustomEvent<unknown>).detail;
+  if (typeof v !== "string" || !validViews.includes(v)) return;
+  if (exportReady.has(v) === on) return;
+  if (on) exportReady.add(v);
+  else exportReady.delete(v);
+  for (const watch of exportWatchers) watch();
+};
+window.addEventListener("unibench:export-ready", hearExport(true));
+window.addEventListener("unibench:export-gone", hearExport(false));
+/**
+ * A lazy view's export action in the page header. Until the view can export
+ * it stays focusable but inert: aria-disabled, described by words saying it
+ * waits for the view, and a click does nothing. Once the view is ready, a
+ * click sends unibench:export to it.
+ */
+function ExportAction({ view, name }: { view: View; name: string }) {
+  const [ready, setReady] = useState(() => exportReady.has(view));
+  useLayoutEffect(() => {
+    // Also reads the set once now, in case the view announced between this
+    // action's render and this effect.
+    const watch = () => setReady(exportReady.has(view));
+    exportWatchers.add(watch);
+    watch();
+    return () => {
+      exportWatchers.delete(watch);
+    };
+  }, [view]);
+  if (ready)
+    return (
+      <button
+        className="button"
+        onClick={() =>
+          window.dispatchEvent(
+            new CustomEvent("unibench:export", { detail: view }),
+          )
+        }
+      >
+        <ArrowDownToLine size={14} />
+        {` ${name}`}
+      </button>
+    );
+  const label = views.find((item) => item.id === view)!.label;
+  return (
+    <>
+      <button
+        className="button"
+        aria-disabled="true"
+        aria-describedby={`export-wait-${view}`}
+        onClick={() => undefined}
+      >
+        <ArrowDownToLine size={14} />
+        {` ${name}`}
+      </button>
+      <span id={`export-wait-${view}`} className="cs-sr">
+        {`Export is available once the ${label} view has loaded.`}
+      </span>
+    </>
+  );
+}
+
 type View =
   | "reviews"
   | "continuum"
@@ -1377,6 +1447,20 @@ function ProductApp() {
               </button>
             </div>
             <nav className="mobile-global-nav" aria-label="Mobile workspaces">
+              <button
+                className="nav-item"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  // This drawer action disappears when the palette opens.
+                  // Give the palette a visible trigger to restore on dismissal.
+                  menuButtonRef.current?.focus({ preventScroll: true });
+                  setMobileNav(false);
+                  setPaletteOpen(true);
+                }}
+              >
+                <Search size={18} aria-hidden="true" />
+                <span>Search everything</span>
+              </button>
               {navigationGroups.map((group) => (
                 <div className="mobile-workspace-group" key={group.label}>
                   <span className="rail-section-label">{group.label}</span>
@@ -1662,33 +1746,11 @@ function ProductApp() {
                       <button className="button" onClick={() => go("explore")}>
                         <Network size={16} /> Benchmark catalog
                       </button>
-                      <button
-                        className="button"
-                        onClick={() =>
-                          window.dispatchEvent(
-                            new CustomEvent("unibench:export", {
-                              detail: "lineage",
-                            }),
-                          )
-                        }
-                      >
-                        <ArrowDownToLine size={14} /> Export families (CSV)
-                      </button>
+                      <ExportAction view="lineage" name="Export families (CSV)" />
                     </>
                   ) : view === "launches" ? (
                     <>
-                      <button
-                        className="button"
-                        onClick={() =>
-                          window.dispatchEvent(
-                            new CustomEvent("unibench:export", {
-                              detail: "launches",
-                            }),
-                          )
-                        }
-                      >
-                        <ArrowDownToLine size={14} /> Export ledger (CSV)
-                      </button>
+                      <ExportAction view="launches" name="Export ledger (CSV)" />
                       <button
                         className="button"
                         onClick={() =>
