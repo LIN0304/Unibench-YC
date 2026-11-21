@@ -277,8 +277,15 @@ class SourceService:
 
     def status(self):
         with self.lock:
-            states = list(self.states.values())
-            counts = {"total": len(self.sources), "checked": sum(bool(s.get("lastCheckedAt")) for s in states), "changed": sum(s.get("changeCount", 0) > 0 for s in states), "errors": sum(s.get("status") == "error" for s in states), "byStatus": self.status_partition()}
+            states = [self.states.get(source["id"], {}) for source in self.sources]
+            by_status = self.status_partition()
+            counts = {
+                "total": len(states),
+                "checked": sum(bool(state.get("lastCheckedAt")) for state in states),
+                "changed": sum(state.get("changeCount", 0) > 0 for state in states),
+                "errors": by_status["error"],
+                "byStatus": by_status,
+            }
             return {"service": "unibench-local-sources/1", "running": self.refresh["running"], "registryVersion": self.registry_version, "summary": counts, "counts": counts, "refresh": dict(self.refresh), "monitor": dict(self.monitor), "lastEventId": self.event_id, "events": self.events[-30:], "coverage": {"benchmarkRecords": len(self.coverage), "withFixedSource": len(self.coverage), "modelRecords": len(self.model_coverage), "withModelSource": sum(bool(model["releaseSourceUrl"] or model["reports"] or model["pricingSourceUrl"]) for model in self.model_coverage)}}
 
     def listing(self, kind="", query="", limit=100, offset=0):

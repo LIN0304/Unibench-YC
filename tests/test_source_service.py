@@ -541,6 +541,32 @@ class SourceHTTPTests(unittest.TestCase):
         self.assertEqual(by_status["unchanged"], 3)
         self.assertEqual(by_status["pending"], len(self.service.sources) - 3)
 
+    def test_registry_totals_exclude_the_separate_availability_feed(self):
+        registered_id = self.source_id
+        self.refresh()
+        _, before = self.request("GET", "/api/status")
+        _, listing = self.request("GET", "/api/sources?kind=availability")
+        self.source_id = next(source["id"] for source in listing["sources"]
+                              if source["availabilitySource"]["id"] == "anthropic-deprecations-md")
+        self.body = (ROOT / "tests/fixtures/availability/anthropic-model-deprecations-2026-10-22.md").read_bytes()
+        self.assertEqual(self.refresh()["status"], "unchanged")
+        self.body += b"\n"
+        self.assertEqual(self.refresh()["status"], "changed")
+        self.failure = "Source temporarily unavailable"
+        self.assertEqual(self.refresh()["status"], "error")
+
+        _, after = self.request("GET", "/api/status")
+        self.assertEqual(after["counts"], before["counts"])
+        _, availability = self.request("GET", "/api/sources?kind=availability")
+        observed = next(source for source in availability["sources"] if source["id"] == self.source_id)
+        self.assertEqual((observed["status"], observed["changeCount"]), ("error", 1))
+
+        self.source_id = registered_id
+        self.refresh()
+        _, after_registered_failure = self.request("GET", "/api/status")
+        self.assertEqual(after_registered_failure["counts"]["errors"], 1)
+        self.assertEqual(after_registered_failure["counts"]["byStatus"]["error"], 1)
+
     def test_status_partition_counts_the_last_result_not_the_ever_changed_counter(self):
         self.refresh()
         self.body = b"changed official body"
