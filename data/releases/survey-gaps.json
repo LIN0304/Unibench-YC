@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "from": "data/history/coverage.json",
+  "providers": {
+    "Alibaba": {
+      "decision": "gaps",
+      "noSearch": "WebSearch budget for this turn was already exhausted (shared 200-call limit) before this batch made any search",
+      "scope": "Wan 3.0 video (2026-08-06 invite, 2026-08-24 public), Wan 2.7 snapshots, HappyHorse 1.0/1.1, fun-asr-flash-2026-06-15 and third-party models hosted on the Qwen platform (DeepSeek, Kimi, MiniMax, Vidu, PixVerse, Kling, StepFun, MiMo) appear in the same changelog but are out of this batch's Qwen/GLM scope.",
+      "gaps": [
+        {"from": "2023-01-01", "through": "2026-05-14", "kind": "partly-surveyed", "quote": "earlier Qwen 3.x API launches (Qwen3.5/3.6 era) happened on Alibaba Cloud Model Studio / DashScope and are not covered"}
+      ]
+    },
+    "Anthropic": {
+      "decision": "none-stated",
+      "named": [
+        {"quote": "claude-1.1, 1.2, 1.3", "names": ["claude-1.1", "claude-1.2", "claude-1.3"]},
+        {"quote": "Claude Instant 1.1"},
+        {"quote": "Claude 3.5 Sonnet"}
+      ],
+      "gaps": []
+    },
+    "DeepSeek": {
+      "decision": "gaps",
+      "noSearch": "SEARCH BUDGET: WebSearch was unavailable for this whole batch",
+      "gaps": [
+        {"from": "2023-01-01", "through": "2024-07-24", "kind": "not-surveyed", "quote": "DeepSeek before 2024-07-25 is missing"},
+        {"from": "2025-09-01", "through": "2025-09-30", "kind": "partly-surveyed", "quote": "DeepSeek V3.1 'Update' 2025-09-22: the checkpoint name is not in the sources read"},
+        {"from": "2026-09-13", "through": "2026-10-21", "kind": "not-surveyed", "quote": "Any DeepSeek or Moonshot release or retirement from 2026-09-13 to 2026-10-21 is missing"}
+      ]
+    },
+    "Google": {
+      "decision": "gaps",
+      "scope": "Imagen, Veo, Lyria, Gemini Embedding, TTS and Live/audio-native models are out of scope for this LLM batch",
+      "gaps": [
+        {"from": "2024-12-01", "through": "2024-12-31", "kind": "partly-surveyed", "quote": "gemini-exp-1206"},
+        {"from": "2025-01-01", "through": "2025-01-31", "kind": "partly-surveyed", "quote": "gemini-2.0-flash-thinking-exp-01-21"},
+        {"from": "2025-03-01", "through": "2025-03-31", "kind": "partly-surveyed", "quote": "Gemini 2.0 Flash native image generation (experimental, March 2025)"},
+        {"from": "2025-06-01", "through": "2025-06-30", "kind": "partly-surveyed", "quote": "gemini-2.5-flash-lite-preview-06-17"}
+      ]
+    },
+    "Meta": {
+      "decision": "none-stated",
+      "named": [
+        {"quote": "Muse Wonder"},
+        {"quote": "Llama 4 Scout"},
+        {"quote": "Llama 4 Behemoth"},
+        {"quote": "muse-spark-1.1"},
+        {"quote": "muse-spark-1.2"},
+        {"quote": "Llama 3.2"}
+      ],
+      "gaps": []
+    },
+    "MiniMax": {
+      "decision": "gaps",
+      "noSearch": "SEARCH BUDGET: WebSearch was unavailable for this batch",
+      "gaps": [
+        {"from": "2023-01-01", "through": "2026-01-26", "kind": "partly-surveyed", "quote": "The IR list snapshot starts 2026-01-27"},
+        {"from": "2026-09-13", "through": "2026-10-21", "kind": "not-surveyed", "quote": "Any Mistral or MiniMax release, deprecation or retirement from 2026-09-13 to 2026-10-21 is missing"}
+      ]
+    },
+    "Mistral AI": {
+      "decision": "gaps",
+      "noSearch": "SEARCH BUDGET: WebSearch was unavailable for this batch",
+      "gaps": [
+        {"from": "2023-12-01", "through": "2023-12-31", "kind": "partly-surveyed", "quote": "first Mistral Medium (2312; launch day not read)"},
+        {"from": "2026-05-01", "through": "2026-05-31", "kind": "partly-surveyed", "quote": "physics-AI models announced 2026-05-27 (no model named)"},
+        {"from": "2026-08-01", "through": "2026-08-31", "kind": "partly-surveyed", "quote": "whatever the 2026-08-11 post 'In-region inference, open models, and new European infrastructure' announced (content not read)"},
+        {"from": "2026-09-13", "through": "2026-10-21", "kind": "not-surveyed", "quote": "Any Mistral or MiniMax release, deprecation or retirement from 2026-09-13 to 2026-10-21 is missing"}
+      ]
+    },
+    "Moonshot AI": {
+      "decision": "gaps",
+      "noSearch": "SEARCH BUDGET: WebSearch was unavailable for this whole batch",
+      "gaps": [
+        {"from": "2023-01-01", "through": "2023-12-31", "kind": "partly-surveyed", "quote": "the moonshot-v1 API launch (2023)"},
+        {"from": "2026-09-13", "through": "2026-10-21", "kind": "not-surveyed", "quote": "Any DeepSeek or Moonshot release or retirement from 2026-09-13 to 2026-10-21 is missing"}
+      ]
+    },
+    "NVIDIA": {
+      "decision": "gaps",
+      "noSearch": "SEARCH BUDGET: the shared WebSearch budget for this turn (200 calls) was already exhausted when this batch started",
+      "gaps": [
+        {"from": "2023-01-01", "through": "2026-05-31", "kind": "not-surveyed", "quote": "A follow-up run with search budget is needed to cover 2023-01-01..2026-05"},
+        {"from": "2026-06-01", "through": "2026-09-20", "kind": "partly-surveyed", "quote": "All rows come ONLY from first-party pages already retained in the repo"},
+        {"from": "2026-09-21", "through": "2026-10-21", "kind": "not-surveyed", "quote": "retrieved 2026-09-12/20"}
+      ]
+    },
+    "OpenAI": {
+      "decision": "gaps",
+      "gaps": [
+        {"from": "2024-12-01", "through": "2024-12-31", "kind": "partly-surveyed", "quote": "gpt-4o-mini-realtime/-audio (Dec 2024)"}
+      ]
+    },
+    "SpaceXAI": {
+      "decision": "gaps",
+      "gaps": [
+        {"from": "2025-08-01", "through": "2025-08-31", "kind": "partly-surveyed", "quote": "Grok 2.5 open weights (Aug 2025)"}
+      ]
+    },
+    "Tencent": {
+      "decision": "gaps",
+      "noSearch": "SEARCH BUDGET: the shared WebSearch budget for this turn (200 calls) was already exhausted when this batch started",
+      "gaps": [
+        {"from": "2023-01-01", "through": "2026-05-31", "kind": "not-surveyed", "quote": "A follow-up run with search budget is needed to cover 2023-01-01..2026-05"},
+        {"from": "2026-06-01", "through": "2026-09-20", "kind": "partly-surveyed", "quote": "All rows come ONLY from first-party pages already retained in the repo"},
+        {"from": "2026-09-21", "through": "2026-10-21", "kind": "not-surveyed", "quote": "retrieved 2026-09-12/20"}
+      ]
+    },
+    "Thinking Machines Lab": {
+      "decision": "gaps",
+      "noSearch": "SEARCH BUDGET: the shared WebSearch budget for this turn (200 calls) was already exhausted when this batch started",
+      "gaps": [
+        {"from": "2023-01-01", "through": "2026-05-31", "kind": "not-surveyed", "quote": "A follow-up run with search budget is needed to cover 2023-01-01..2026-05"},
+        {"from": "2026-06-01", "through": "2026-09-20", "kind": "partly-surveyed", "quote": "All rows come ONLY from first-party pages already retained in the repo"},
+        {"from": "2026-09-21", "through": "2026-10-21", "kind": "not-surveyed", "quote": "retrieved 2026-09-12/20"}
+      ]
+    },
+    "Xiaomi": {
+      "decision": "gaps",
+      "noSearch": "SEARCH BUDGET: the shared WebSearch budget for this turn (200 calls) was already exhausted when this batch started",
+      "gaps": [
+        {"from": "2023-01-01", "through": "2026-05-31", "kind": "not-surveyed", "quote": "A follow-up run with search budget is needed to cover 2023-01-01..2026-05"},
+        {"from": "2026-06-01", "through": "2026-09-20", "kind": "partly-surveyed", "quote": "All rows come ONLY from first-party pages already retained in the repo"},
+        {"from": "2026-09-21", "through": "2026-10-21", "kind": "not-surveyed", "quote": "retrieved 2026-09-12/20"}
+      ]
+    },
+    "Z.ai": {
+      "decision": "gaps",
+      "noSearch": "WebSearch budget for this turn was already exhausted (shared 200-call limit) before this batch made any search",
+      "scope": "Wan 3.0 video (2026-08-06 invite, 2026-08-24 public), Wan 2.7 snapshots, HappyHorse 1.0/1.1, fun-asr-flash-2026-06-15 and third-party models hosted on the Qwen platform (DeepSeek, Kimi, MiniMax, Vidu, PixVerse, Kling, StepFun, MiMo) appear in the same changelog but are out of this batch's Qwen/GLM scope.",
+      "gaps": [
+        {"from": "2023-01-01", "through": "2026-10-21", "kind": "partly-surveyed", "quote": "Not dated (need search): ChatGLM-6B"}
+      ]
+    }
+  }
+}

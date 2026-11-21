@@ -1,6 +1,14 @@
 /*
- * Cosmic restyle: Model releases. Owner: U17 (docs/COSMIC.md, SPEC §8).
- * Created empty by U0. Loads after every global layer, so a rule here wins
- * at equal specificity; no !important (the reduced-motion net and the
- * plain-case rule are the only exceptions, and they live elsewhere).
+ * Cosmic restyle: Model releases. Owner: U17 (docs/COSMIC.md; SPEC §3.3).
+ * Imported by the view itself (src/components/launches/ModelReleasesView),
+ * so it loads with the view's chunk and counts under its lazy CSS cap, not
+ * on every page. It holds only the mono alias (D-3); the view's skin lives
+ * in src/components/launches/launches.css. No !important.
  */
+.design-v2 .main-content[data-workspace="launches"] {
+  --sans: var(--font-mono);
+  --mono: var(--font-mono);
+  --code-font: var(--font-mono);
+  font-family: var(--font-mono);
+  font-synthesis: none;
+}
