@@ -16,3 +16,4 @@ test-results-*/
 .env*
 # Local state of the API availability monitor (CI keeps it in actions/cache, never in git)
 /.availability-state/
+/public/advisory-contract.json

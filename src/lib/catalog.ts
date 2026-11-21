@@ -1,4 +1,5 @@
 import raw from "../../data/raw/atlas.json";
+import sourceOverrides from "../../data/live/source-overrides.json";
 import { classifyBenchmark } from "../data/classify";
 import { domains } from "../data/ontology";
 
@@ -95,6 +96,14 @@ export const safeUrl = (url: string) => {
     return null;
   }
 };
+const reviewedSources = new Map(
+  Object.entries(sourceOverrides.overrides).flatMap(([original, review]) =>
+    "url" in review ? [[original, review.url] as const] : [],
+  ),
+);
+const sourceHref = (url: string) => safeUrl(reviewedSources.get(url) ?? url);
+export const primarySourceHref = (b: RawBenchmark) =>
+  sourceHref(b.canonical_url) || sourceHref(b.evidence_url);
 export const references = (b: RawBenchmark) =>
   (
     [
@@ -104,7 +113,10 @@ export const references = (b: RawBenchmark) =>
       ["Paper", b.paper_url],
       ["Source evidence", b.evidence_url],
     ] as const
-  ).filter(([, url]) => safeUrl(url));
+  ).flatMap(([label, url]) => {
+    const href = sourceHref(url);
+    return href ? [[label, href] as const] : [];
+  });
 
 export interface Filters {
   query: string;

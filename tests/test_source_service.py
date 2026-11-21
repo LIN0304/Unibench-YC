@@ -74,6 +74,14 @@ class FixedSourcesTests(unittest.TestCase):
 
     def test_reviewed_source_migrations_preserve_historical_urls_and_versions(self):
         sources, coverage, _ = load_sources(ROOT)
+        old_frames = "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames/index.html"
+        shared_implementation = "https://github.com/sahil350/frames-eval/blob/2fbb1a123431d559180547e325f0765d97ab2a39/src/frames_eval/frames.py"
+        frames = next(row for row in coverage if row["benchmarkId"] == "B0322")
+        self.assertEqual(frames["primaryUrl"], shared_implementation)
+        self.assertEqual(frames["historicalPrimaryUrl"], old_frames)
+        self.assertEqual(frames["references"]["canonical_url"], old_frames)
+        fixed_source = next(row for row in sources if "B0322" in row["relatedIds"])
+        self.assertEqual((fixed_source["id"], fixed_source["url"]), ("benchmark-805326011d6eb5c6369b", shared_implementation))
         osworld = next(row for row in coverage if row["benchmarkId"] == "B0147")
         self.assertEqual(osworld["primaryUrl"], "https://osworld-v1.xlang.ai/")
         self.assertEqual(osworld["historicalPrimaryUrl"], "https://os-world.github.io/")
@@ -344,6 +352,50 @@ class SourceHTTPTests(unittest.TestCase):
                 self.service.emit("test")
         self.assertEqual(len(self.service.events), 250)
 
+    def test_completed_refresh_cursor_survives_restart(self):
+        self.refresh()
+        observed = self.service.status()["events"][-1]
+        self.assertEqual(observed["type"], "refresh-completed")
+        cache = Path(self.directory.name)
+        saved = json.loads((cache / "state.json").read_bytes())
+        self.assertEqual(saved["lastEventId"], observed["id"])
+        restored = SourceService(ROOT, cache=cache, fetch=self.service.fetch)
+        self.addCleanup(restored.close)
+        self.assertEqual(restored.status()["lastEventId"], observed["id"])
+        restored.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        self.assertGreater(restored.status()["events"][-1]["id"], observed["id"])
+
+    def test_uncheckpointed_events_are_never_reused_after_restart(self):
+        cache = Path(self.directory.name)
+        # A process stops after a monitoring change was visible, before a
+        # refresh had an opportunity to checkpoint its final source states.
+        self.service.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        observed = self.service.status()["lastEventId"]
+        restored = SourceService(ROOT, cache=cache, fetch=self.service.fetch)
+        self.addCleanup(restored.close)
+        self.assertGreaterEqual(restored.status()["lastEventId"], observed)
+        restored.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        self.assertGreater(restored.status()["events"][-1]["id"], observed)
+
+    def test_legacy_checkpoint_allows_for_the_completion_readers_already_saw(self):
+        cache = Path(self.directory.name)
+        (cache / "state.json").write_text(json.dumps({"schemaVersion": 1, "states": {}, "lastEventId": 20}))
+        restored = SourceService(ROOT, cache=cache, fetch=self.service.fetch)
+        self.addCleanup(restored.close)
+        restored.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        self.assertGreater(restored.status()["lastEventId"], 21)
+
+    def test_events_wait_for_a_writable_cursor_then_resume(self):
+        with mock.patch("backend.service.atomic_write", side_effect=OSError("Volume is full")):
+            self.service.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        paused = self.service.status()
+        self.assertEqual((paused["lastEventId"], paused["events"]), (0, []))
+        self.assertIn("Volume is full", paused["eventStreamError"])
+        self.service.set_monitor({"enabled": False, "sourceIds": [self.source_id]})
+        healthy = self.service.status()
+        self.assertIsNone(healthy["eventStreamError"])
+        self.assertEqual(healthy["events"][0]["id"], 1)
+
     def test_empty_and_old_price_caches_cannot_hide_new_official_ledger_identities(self):
         temporary_root = Path(self.directory.name) / "project"
         target = temporary_root / "data/pricing/models.json"
@@ -540,6 +592,32 @@ class SourceHTTPTests(unittest.TestCase):
         self.assertEqual(by_status["checking"], 0)
         self.assertEqual(by_status["unchanged"], 3)
         self.assertEqual(by_status["pending"], len(self.service.sources) - 3)
+
+    def test_registry_totals_exclude_the_separate_availability_feed(self):
+        registered_id = self.source_id
+        self.refresh()
+        _, before = self.request("GET", "/api/status")
+        _, listing = self.request("GET", "/api/sources?kind=availability")
+        self.source_id = next(source["id"] for source in listing["sources"]
+                              if source["availabilitySource"]["id"] == "anthropic-deprecations-md")
+        self.body = (ROOT / "tests/fixtures/availability/anthropic-model-deprecations-2026-10-22.md").read_bytes()
+        self.assertEqual(self.refresh()["status"], "unchanged")
+        self.body += b"\n"
+        self.assertEqual(self.refresh()["status"], "changed")
+        self.failure = "Source temporarily unavailable"
+        self.assertEqual(self.refresh()["status"], "error")
+
+        _, after = self.request("GET", "/api/status")
+        self.assertEqual(after["counts"], before["counts"])
+        _, availability = self.request("GET", "/api/sources?kind=availability")
+        observed = next(source for source in availability["sources"] if source["id"] == self.source_id)
+        self.assertEqual((observed["status"], observed["changeCount"]), ("error", 1))
+
+        self.source_id = registered_id
+        self.refresh()
+        _, after_registered_failure = self.request("GET", "/api/status")
+        self.assertEqual(after_registered_failure["counts"]["errors"], 1)
+        self.assertEqual(after_registered_failure["counts"]["byStatus"]["error"], 1)
 
     def test_status_partition_counts_the_last_result_not_the_ever_changed_counter(self):
         self.refresh()
