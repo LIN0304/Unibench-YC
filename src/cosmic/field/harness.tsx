@@ -78,7 +78,13 @@ export function mountHarness(
   root = createRoot(host);
   mounted = mode;
   releasing = Boolean(options.release);
-  root.render(<Harness mode={mode} backdrop={options.backdrop ?? true} release={releasing} />);
+  root.render(
+    <Harness
+      mode={mode}
+      backdrop={options.backdrop ?? true}
+      release={releasing}
+    />,
+  );
   return mode;
 }
 
@@ -94,7 +100,15 @@ export function unmountHarness(): void {
   host = null;
 }
 
-function Harness({ mode, backdrop, release }: { mode: Mode; backdrop: boolean; release: boolean }) {
+function Harness({
+  mode,
+  backdrop,
+  release,
+}: {
+  mode: Mode;
+  backdrop: boolean;
+  release: boolean;
+}) {
   const copy: CSSProperties = {
     position: "relative",
     zIndex: 1,
@@ -113,20 +127,55 @@ function Harness({ mode, backdrop, release }: { mode: Mode; backdrop: boolean; r
       {backdrop ? (
         <CosmicBackdrop
           variant={mode === "forge" ? "forge" : "field"}
-          atom={mode === "forge" ? { rings: datasetFiles, electrons: sourceReports } : undefined}
-          beacons={mode === "field" ? beaconReports.map((s) => ({ id: s.id })) : undefined}
+          atom={
+            mode === "forge"
+              ? { rings: datasetFiles, electrons: sourceReports }
+              : undefined
+          }
+          beacons={
+            mode === "field"
+              ? beaconReports.map((s) => ({ id: s.id }))
+              : undefined
+          }
           rainTokens={mode === "rain" ? rainWords : undefined}
           release={release}
         />
       ) : null}
       <div style={copy}>
-        <p data-fx-exclude="" data-testid="harness-kicker" style={{ margin: 0, color: "var(--ember-text)", font: "var(--type-label) var(--font-mono)", textTransform: "uppercase", letterSpacing: ".06em" }}>
+        <p
+          data-fx-exclude=""
+          data-testid="harness-kicker"
+          style={{
+            margin: 0,
+            color: "var(--ember-text)",
+            font: "var(--type-label) var(--font-mono)",
+            textTransform: "uppercase",
+            letterSpacing: ".06em",
+          }}
+        >
           Dev harness :: {mode}
         </p>
-        <h2 data-fx-exclude="" data-testid="harness-title" style={{ margin: "16px 0", font: "700 clamp(34px, 5vw, 64px)/0.94 var(--font-mono)", color: "var(--text-strong)" }}>
+        <h2
+          data-fx-exclude=""
+          data-testid="harness-title"
+          style={{
+            margin: "16px 0",
+            font: "700 clamp(34px, 5vw, 64px)/0.94 var(--font-mono)",
+            color: "var(--text-strong)",
+          }}
+        >
           Cosmic backdrop
         </h2>
-        <p data-fx-exclude="" data-testid="harness-deck" style={{ margin: 0, color: "var(--text)", font: "400 15px/1.6 var(--font-mono)", maxWidth: "46ch" }}>
+        <p
+          data-fx-exclude=""
+          data-testid="harness-deck"
+          style={{
+            margin: 0,
+            color: "var(--text)",
+            font: "400 15px/1.6 var(--font-mono)",
+            maxWidth: "46ch",
+          }}
+        >
           {words} It settles 8 seconds after the last scroll or pointer input.
         </p>
       </div>

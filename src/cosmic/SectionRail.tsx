@@ -67,9 +67,9 @@ export function SectionRail({
   const go = (id: string) => {
     const section = document.getElementById(id);
     if (!section) return;
-    const heading =
-      section.querySelector<HTMLElement>("h1, h2, h3") ?? section;
-    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    const heading = section.querySelector<HTMLElement>("h1, h2, h3") ?? section;
+    if (!heading.hasAttribute("tabindex"))
+      heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: true });
     window.scrollTo({
       top: section.getBoundingClientRect().top + window.scrollY - LANDING,

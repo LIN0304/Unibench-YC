@@ -40,9 +40,17 @@ export function AvailabilityPill({
       className={["cs-availability-pill", className].filter(Boolean).join(" ")}
       data-availability-pill={words.status}
     >
-      <AvailabilityTag row={row} today={today} asOf={asOf} stale={stale} extras={false} />
+      <AvailabilityTag
+        row={row}
+        today={today}
+        asOf={asOf}
+        stale={stale}
+        extras={false}
+      />
       {words.qualifiers.length ? (
-        <p className="cs-availability-pill__line">{words.qualifiers.join(" · ")}</p>
+        <p className="cs-availability-pill__line">
+          {words.qualifiers.join(" · ")}
+        </p>
       ) : null}
       {words.overlays.map((overlay) => (
         <p key={overlay} className="cs-availability-pill__overlay">
@@ -54,7 +62,12 @@ export function AvailabilityPill({
               {conflict.map((url, index) => (
                 <span key={url}>
                   {index ? " · " : null}
-                  <a className="cs-availability-pill__link" href={url} target="_blank" rel="noreferrer">
+                  <a
+                    className="cs-availability-pill__link"
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     source {index + 1}
                     <span aria-hidden="true"> ↗</span>
                   </a>

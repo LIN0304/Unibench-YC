@@ -68,7 +68,10 @@ export const DITHER_TILE = PX * TILE_CELLS;
 /** The attribute the scroll engine writes and pixel.module.css reads. */
 export const PX_ATTR = "data-px";
 /** Pre-built attribute values, so level writes never build a string. */
-export const PX_LEVEL_TEXT: readonly string[] = Array.from({ length: DITHER_LEVELS + 1 }, (_, level) => String(level));
+export const PX_LEVEL_TEXT: readonly string[] = Array.from(
+  { length: DITHER_LEVELS + 1 },
+  (_, level) => String(level),
+);
 
 export type RevealTiming = {
   /** enter value at which slot 0 starts to arrive. */
@@ -130,8 +133,16 @@ export type PixelRevealGroup = {
  * grid.
  */
 export const PIXEL_REVEAL_GROUPS: readonly PixelRevealGroup[] = [
-  { parent: '[data-px-reveal="finale"]', timing: FINALE_REVEAL, enterWindow: FINALE_WINDOW },
-  { parent: '[data-px-reveal="module"]', timing: MODULE_REVEAL, enterWindow: REVEAL_WINDOW },
+  {
+    parent: '[data-px-reveal="finale"]',
+    timing: FINALE_REVEAL,
+    enterWindow: FINALE_WINDOW,
+  },
+  {
+    parent: '[data-px-reveal="module"]',
+    timing: MODULE_REVEAL,
+    enterWindow: REVEAL_WINDOW,
+  },
 ];
 
 /**
@@ -140,8 +151,16 @@ export const PIXEL_REVEAL_GROUPS: readonly PixelRevealGroup[] = [
  * the window ends there if it would otherwise end past the bottom of the
  * page, so every reveal is complete (enter 1) once the page bottoms out.
  */
-export function revealEnter(top: number, viewHeight: number, enterWindow: number, lastTop: number): number {
-  const travel = Math.max(1, Math.min(viewHeight * enterWindow, viewHeight - lastTop));
+export function revealEnter(
+  top: number,
+  viewHeight: number,
+  enterWindow: number,
+  lastTop: number,
+): number {
+  const travel = Math.max(
+    1,
+    Math.min(viewHeight * enterWindow, viewHeight - lastTop),
+  );
   const t = (viewHeight - top) / travel;
   return t > 0 ? (t < 1 ? t : 1) : 0;
 }
@@ -152,13 +171,24 @@ export function revealEnter(top: number, viewHeight: number, enterWindow: number
  * at or below the viewport bottom, 1 once the bottom is at or above the
  * viewport top, linear between, in whole 1/TRAVEL_STEPS steps.
  */
-export function revealTravel(top: number, height: number, scrollY: number, viewHeight: number): number {
+export function revealTravel(
+  top: number,
+  height: number,
+  scrollY: number,
+  viewHeight: number,
+): number {
   const t = (scrollY + viewHeight - top) / Math.max(1, height + viewHeight);
-  return Math.round((t > 0 ? (t < 1 ? t : 1) : 0) * TRAVEL_STEPS) / TRAVEL_STEPS;
+  return (
+    Math.round((t > 0 ? (t < 1 ? t : 1) : 0) * TRAVEL_STEPS) / TRAVEL_STEPS
+  );
 }
 
 /** Continuous arrival of stagger slot `index`, 0..1 (the CSS --rv). */
-export function revealProgress(enter: number, index: number, timing: RevealTiming): number {
+export function revealProgress(
+  enter: number,
+  index: number,
+  timing: RevealTiming,
+): number {
   const t = (enter - timing.lead - index * timing.step) / timing.span;
   return t > 0 ? (t < 1 ? t : 1) : 0;
 }
@@ -174,7 +204,11 @@ export function ditherLevel(progress: number): number {
   return 1 + Math.floor(progress * (DITHER_LEVELS - 1));
 }
 
-export function revealLevel(enter: number, index: number, timing: RevealTiming): number {
+export function revealLevel(
+  enter: number,
+  index: number,
+  timing: RevealTiming,
+): number {
   return ditherLevel(revealProgress(enter, index, timing));
 }
 
@@ -200,7 +234,11 @@ export function cellLit(x: number, y: number, level: number): boolean {
  * SVG path of the lit cells of a cols x rows grid: one closed subpath per
  * horizontal run, so a solid row costs one rect whatever its length.
  */
-export function cellPath(cols: number, rows: number, lit: (x: number, y: number) => boolean): string {
+export function cellPath(
+  cols: number,
+  rows: number,
+  lit: (x: number, y: number) => boolean,
+): string {
   let d = "";
   for (let y = 0; y < rows; y += 1) {
     let x = 0;
@@ -235,7 +273,13 @@ export function svgUrl(markup: string): string {
  */
 export function levelMask(level: number): string {
   if (level <= 0 || level >= DITHER_LEVELS) return "none";
-  return svgUrl(svgMarkup(DITHER_TILE, DITHER_TILE, cellPath(TILE_CELLS, TILE_CELLS, (x, y) => cellLit(x, y, level))));
+  return svgUrl(
+    svgMarkup(
+      DITHER_TILE,
+      DITHER_TILE,
+      cellPath(TILE_CELLS, TILE_CELLS, (x, y) => cellLit(x, y, level)),
+    ),
+  );
 }
 
 // Heading wipe. One repeat-y strip carries a solid lead-in followed by a
@@ -257,8 +301,11 @@ export function wipeLevelAt(col: number): number {
 
 export function wipeStripMask(): string {
   const cols = WIPE_LEAD_CELLS + WIPE_RAMP_CELLS;
-  const lit = (x: number, y: number) => x < WIPE_LEAD_CELLS || cellLit(x, y, wipeLevelAt(x - WIPE_LEAD_CELLS));
-  return svgUrl(svgMarkup(WIPE_STRIP, DITHER_TILE, cellPath(cols, TILE_CELLS, lit)));
+  const lit = (x: number, y: number) =>
+    x < WIPE_LEAD_CELLS || cellLit(x, y, wipeLevelAt(x - WIPE_LEAD_CELLS));
+  return svgUrl(
+    svgMarkup(WIPE_STRIP, DITHER_TILE, cellPath(cols, TILE_CELLS, lit)),
+  );
 }
 
 // Hero boot. Sixteen layers of one single-cell tile, layer k shifted onto
@@ -267,7 +314,13 @@ export function wipeStripMask(): string {
 // the dissolve patterns. Driving the mask this way needs no `animation`, so
 // the banner's and title's own loops survive.
 export function bootCellMask(): string {
-  return svgUrl(svgMarkup(DITHER_TILE, DITHER_TILE, cellPath(TILE_CELLS, TILE_CELLS, (x, y) => x === 0 && y === 0)));
+  return svgUrl(
+    svgMarkup(
+      DITHER_TILE,
+      DITHER_TILE,
+      cellPath(TILE_CELLS, TILE_CELLS, (x, y) => x === 0 && y === 0),
+    ),
+  );
 }
 
 function pxLength(value: number): string {
@@ -279,7 +332,9 @@ export function bootCellOffsets(): string[] {
   const offsets: string[] = [];
   for (let k = 0; k < DITHER_LEVELS; k += 1) {
     const index = BAYER4.indexOf(k);
-    offsets.push(`${pxLength((index % TILE_CELLS) * PX)} ${pxLength(Math.floor(index / TILE_CELLS) * PX)}`);
+    offsets.push(
+      `${pxLength((index % TILE_CELLS) * PX)} ${pxLength(Math.floor(index / TILE_CELLS) * PX)}`,
+    );
   }
   return offsets;
 }

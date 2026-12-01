@@ -80,11 +80,26 @@ export function initGlyphAtlas(): boolean {
 // (the font's # leans a pixel), which reads the same at backdrop alpha.
 const SHAPES: Record<string, readonly [number[], number[]]> = {
   //      size 0 (10px)                 size 1 (13px)
-  ".": [[3, 8, 2, 1], [4, 9, 2, 3]],
-  ":": [[3, 3, 2, 2, 3, 8, 2, 1], [4, 4, 2, 3, 4, 9, 2, 3]],
-  "-": [[3, 5, 2, 2], [3, 7, 4, 1]],
-  "=": [[2, 4, 4, 1, 2, 6, 4, 1], [2, 5, 6, 2, 2, 8, 6, 1]],
-  "+": [[3, 4, 2, 4, 2, 5, 4, 1], [4, 4, 2, 7, 2, 7, 6, 1]],
+  ".": [
+    [3, 8, 2, 1],
+    [4, 9, 2, 3],
+  ],
+  ":": [
+    [3, 3, 2, 2, 3, 8, 2, 1],
+    [4, 4, 2, 3, 4, 9, 2, 3],
+  ],
+  "-": [
+    [3, 5, 2, 2],
+    [3, 7, 4, 1],
+  ],
+  "=": [
+    [2, 4, 4, 1, 2, 6, 4, 1],
+    [2, 5, 6, 2, 2, 8, 6, 1],
+  ],
+  "+": [
+    [3, 4, 2, 4, 2, 5, 4, 1],
+    [4, 4, 2, 7, 2, 7, 6, 1],
+  ],
   "*": [
     [3, 3, 2, 4, 1, 5, 6, 1, 2, 7, 1, 1, 5, 7, 1, 1],
     [4, 4, 2, 5, 1, 6, 7, 1, 2, 9, 2, 1, 6, 9, 1, 1],
@@ -111,7 +126,9 @@ for (let i = 0; i < GLYPH_CHARSET.length; i += 1) {
 // it has recorded so far (a one-pixel read), inside the slice's own time
 // budget. The caches are read back that way on purpose, hence
 // willReadFrequently (CPU-backed: no GPU readback per settle).
-export const CACHE_CONTEXT: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+export const CACHE_CONTEXT: CanvasRenderingContext2DSettings = {
+  willReadFrequently: true,
+};
 
 /** Rasterises a glyph cache's recorded draws now (see GLYPH CACHES). */
 export function settleCache(ctx: CanvasRenderingContext2D): void {
@@ -137,7 +154,12 @@ export function blitGlyph(
     const gy = y | 0;
     ctx.fillStyle = GLYPH_COLORS[color];
     for (let r = 0; r < shape.length; r += 4)
-      ctx.fillRect(gx + shape[r], gy + shape[r + 1], shape[r + 2], shape[r + 3]);
+      ctx.fillRect(
+        gx + shape[r],
+        gy + shape[r + 1],
+        shape[r + 2],
+        shape[r + 3],
+      );
     return;
   }
   const h = GLYPH_CELL_H[size];
@@ -172,7 +194,14 @@ const KEYS = GLYPH_COLORS.length * (ALPHA_LEVELS + 1);
 
 export type GlyphBatch = {
   /** Queues glyph `index` at (x, y) in colour row `color` at `alpha`. */
-  add(index: number, x: number, y: number, size: 0 | 1, color: number, alpha: number): void;
+  add(
+    index: number,
+    x: number,
+    y: number,
+    size: 0 | 1,
+    color: number,
+    alpha: number,
+  ): void;
   /** Draws every queued glyph and empties the batch. */
   flush(ctx: CanvasRenderingContext2D): void;
 };
@@ -227,7 +256,12 @@ export function createGlyphBatch(max: number): GlyphBatch {
           const x = gx[k];
           const y = gy[k];
           for (let r = 0; r < shape.length; r += 4)
-            ctx.fillRect(x + shape[r], y + shape[r + 1], shape[r + 2], shape[r + 3]);
+            ctx.fillRect(
+              x + shape[r],
+              y + shape[r + 1],
+              shape[r + 2],
+              shape[r + 3],
+            );
         } else blitGlyph(ctx, gi[k], gx[k], gy[k], size, color);
       }
       ctx.globalAlpha = 1;

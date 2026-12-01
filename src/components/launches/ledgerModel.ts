@@ -48,16 +48,28 @@ import {
   type AvailabilityRow,
 } from "../../lib/availability";
 
-type CitationReview = (typeof reviewedCitations)[keyof typeof reviewedCitations];
-const citationReviews = new Map<string, CitationReview>(Object.entries(reviewedCitations));
+type CitationReview =
+  (typeof reviewedCitations)[keyof typeof reviewedCitations];
+const citationReviews = new Map<string, CitationReview>(
+  Object.entries(reviewedCitations),
+);
 
-function citationFor(id: string, event: ReleaseEvent | null): CitationReview | undefined {
+function citationFor(
+  id: string,
+  event: ReleaseEvent | null,
+): CitationReview | undefined {
   const review = citationReviews.get(id);
-  if (review && event?.date === review.recordedDate && event.kind === review.kind &&
-      event.sources.some((source) => source.url === review.originalUrl)) return review;
+  if (
+    review &&
+    event?.date === review.recordedDate &&
+    event.kind === review.kind &&
+    event.sources.some((source) => source.url === review.originalUrl)
+  )
+    return review;
 }
 
-export const originalCitationStatus = (review: CitationReview) => `Original citation returned HTTP 404 on ${review.checkedOn}.`;
+export const originalCitationStatus = (review: CitationReview) =>
+  `Original citation returned HTTP 404 on ${review.checkedOn}.`;
 
 export function releaseExportRow(row: ReleaseRow) {
   const review = citationFor(row.id, row.event);
@@ -65,7 +77,9 @@ export function releaseExportRow(row: ReleaseRow) {
   return {
     ...row,
     citationCheck: `${review.summary} ${originalCitationStatus(review)}`,
-    sources: [...new Set([...row.sources, ...review.links.map((link) => link.url)])],
+    sources: [
+      ...new Set([...row.sources, ...review.links.map((link) => link.url)]),
+    ],
   };
 }
 
@@ -396,9 +410,11 @@ export function placedMarks(ledger: Ledger, toggles: Toggles): Mark[] {
       modelCard:
         models.find((m) => m.catalog.modelCard)?.catalog.modelCard ?? null,
       units: models.map((model) => model.unit),
-      checkText: citation?.summary ?? (secondaryOnly
-        ? `${checkWords(row.check, described)} · ${SECONDARY_ONLY}`
-        : checkWords(row.check, described)),
+      checkText:
+        citation?.summary ??
+        (secondaryOnly
+          ? `${checkWords(row.check, described)} · ${SECONDARY_ONLY}`
+          : checkWords(row.check, described)),
     });
   }
   return marks;
@@ -1116,9 +1132,11 @@ export function enrichRow(
   return {
     ...row,
     citation,
-    checkText: citation?.summary ?? (secondaryOnly
-      ? `${checkWords(row.check, row.event)} · ${SECONDARY_ONLY}`
-      : checkWords(row.check, row.event)),
+    checkText:
+      citation?.summary ??
+      (secondaryOnly
+        ? `${checkWords(row.check, row.event)} · ${SECONDARY_ONLY}`
+        : checkWords(row.check, row.event)),
     secondaryOnly,
     dateText: row.date ? formatDate(row.date, row.precision) : null,
     kindText: row.date ? kindWords(row.dateKind) : null,

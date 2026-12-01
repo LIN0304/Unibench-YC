@@ -13,7 +13,11 @@
   border: 1px solid rgba(255, 122, 26, 0.55);
   border-radius: 0;
   background:
-    repeating-linear-gradient(180deg, rgba(255, 138, 34, 0.03) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 138, 34, 0.03) 0 1px,
+      transparent 1px 3px
+    ),
     linear-gradient(180deg, rgba(255, 122, 26, 0.09), transparent 110px),
     rgb(18, 10, 5);
   color: var(--text);
@@ -26,8 +30,16 @@
 }
 .palette::backdrop {
   background:
-    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse 70% 50% at 50% 22%, rgba(255, 122, 26, 0.1), transparent 72%),
+    repeating-linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.2) 0 1px,
+      transparent 1px 3px
+    ),
+    radial-gradient(
+      ellipse 70% 50% at 50% 22%,
+      rgba(255, 122, 26, 0.1),
+      transparent 72%
+    ),
     rgba(8, 4, 2, 0.74);
   backdrop-filter: blur(3px) saturate(0.85);
 }
@@ -203,16 +215,32 @@
   color: var(--text-strong);
   background-color: var(--lock-soft);
   background-image:
-    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
-    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
-    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
-    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock));
+    linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock));
   background-position:
-    left top, left top, right top, right top,
-    left bottom, left bottom, right bottom, right bottom;
+    left top,
+    left top,
+    right top,
+    right top,
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom;
   background-size:
-    10px 1px, 1px 10px, 10px 1px, 1px 10px,
-    10px 1px, 1px 10px, 10px 1px, 1px 10px;
+    10px 1px,
+    1px 10px,
+    10px 1px,
+    1px 10px,
+    10px 1px,
+    1px 10px,
+    10px 1px,
+    1px 10px;
   background-repeat: no-repeat;
   box-shadow: inset 2px 0 0 var(--lock);
 }
@@ -221,7 +249,11 @@
    is placed, so the choice reads without JS. */
 .palette .palette-results.has-sliding-indicator::after {
   border-radius: 0;
-  background: linear-gradient(90deg, rgba(255, 138, 34, 0.12), rgba(255, 122, 26, 0.03));
+  background: linear-gradient(
+    90deg,
+    rgba(255, 138, 34, 0.12),
+    rgba(255, 122, 26, 0.03)
+  );
 }
 .palette .palette-results.has-sliding-indicator[data-indicator="ready"]::after {
   transition-duration: 140ms;

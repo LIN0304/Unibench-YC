@@ -22,7 +22,12 @@ import { domainCountWords, plural, recordsWord } from "./words";
  * domain's ink, beside its name.
  */
 
-type Move = "enter-forward" | "enter-back" | "leave-forward" | "leave-back" | undefined;
+type Move =
+  | "enter-forward"
+  | "enter-back"
+  | "leave-forward"
+  | "leave-back"
+  | undefined;
 
 const FIRST_ROWS = 24;
 const BEAD_GAP = 28;
@@ -52,17 +57,31 @@ export function DomainBoard({
   onBack: () => void;
 }) {
   const recordDomain = useMemo(
-    () => new Map(graph.nodes.filter((n) => n.kind === "record").map((n) => [n.id, n.domain])),
+    () =>
+      new Map(
+        graph.nodes
+          .filter((n) => n.kind === "record")
+          .map((n) => [n.id, n.domain]),
+      ),
     [graph],
   );
   const board = useMemo(
-    () => layoutDomainBoard(graph, domain, (id) => recordDomain.get(id) ?? domain),
+    () =>
+      layoutDomainBoard(graph, domain, (id) => recordDomain.get(id) ?? domain),
     [graph, domain, recordDomain],
   );
-  const familyById = useMemo(() => new Map(graph.families.map((f) => [f.id, f])), [graph]);
+  const familyById = useMemo(
+    () => new Map(graph.families.map((f) => [f.id, f])),
+    [graph],
+  );
   const view = graph.domains.find((d) => d.id === domain);
-  const start = Math.max(0, focus ? board.rows.findIndex((r) => r.familyId === focus) : 0);
-  const [shown, setShown] = useState(Math.min(board.rows.length, Math.max(FIRST_ROWS, start + 1)));
+  const start = Math.max(
+    0,
+    focus ? board.rows.findIndex((r) => r.familyId === focus) : 0,
+  );
+  const [shown, setShown] = useState(
+    Math.min(board.rows.length, Math.max(FIRST_ROWS, start + 1)),
+  );
   const [active, setActive] = useState(start);
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -76,16 +95,19 @@ export function DomainBoard({
   useLayoutEffect(() => {
     if (leaving) return;
     setActive(start);
-    const row = list.current?.querySelectorAll<HTMLButtonElement>("button.lg-row")[start];
+    const row =
+      list.current?.querySelectorAll<HTMLButtonElement>("button.lg-row")[start];
     row?.focus({ preventScroll: true });
     row?.scrollIntoView({ block: "nearest" });
     // Only on opening: a later re-render never takes focus back.
   }, [leaving]);
   const onKey = (event: KeyboardEvent<HTMLOListElement>) => {
-    const buttons = list.current?.querySelectorAll<HTMLButtonElement>("button.lg-row");
+    const buttons =
+      list.current?.querySelectorAll<HTMLButtonElement>("button.lg-row");
     if (!buttons?.length) return;
     let next = active;
-    if (event.key === "ArrowDown") next = Math.min(active + 1, buttons.length - 1);
+    if (event.key === "ArrowDown")
+      next = Math.min(active + 1, buttons.length - 1);
     else if (event.key === "ArrowUp") next = Math.max(active - 1, 0);
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = buttons.length - 1;
@@ -114,18 +136,28 @@ export function DomainBoard({
       <h3 id="lg-board-title" className="lg-level-title">
         {heading}
       </h3>
-      <div className="lg-level-scroll" role="region" aria-label={`${view?.label ?? domain}: every family`} tabIndex={0}>
+      <div
+        className="lg-level-scroll"
+        role="region"
+        aria-label={`${view?.label ?? domain}: every family`}
+        tabIndex={0}
+      >
         <ol className="lg-board-rows" ref={list} onKeyDown={onKey}>
           {board.rows.slice(0, shown).map((row, i) => {
             const family = familyById.get(row.familyId)!;
             const ghosts = new Map<string, number>();
-            for (const ghost of row.crossDomain) ghosts.set(ghost.domain, (ghosts.get(ghost.domain) ?? 0) + 1);
+            for (const ghost of row.crossDomain)
+              ghosts.set(ghost.domain, (ghosts.get(ghost.domain) ?? 0) + 1);
             const n = family.versions.length;
             const parts = [
               recordsWord(family.records.length),
               n ? plural(n, "version", "versions") : "",
-              family.tracks.length ? plural(family.tracks.length, "track", "tracks") : "",
-              family.implementations.length ? plural(family.implementations.length, "port", "ports") : "",
+              family.tracks.length
+                ? plural(family.tracks.length, "track", "tracks")
+                : "",
+              family.implementations.length
+                ? plural(family.implementations.length, "port", "ports")
+                : "",
             ].filter(Boolean);
             const chainIds = new Set(family.chain);
             return (
@@ -137,10 +169,14 @@ export function DomainBoard({
                   onFocus={() => setActive(i)}
                   onClick={(event) => {
                     const box = event.currentTarget.getBoundingClientRect();
-                    const frame = event.currentTarget.closest(".lg-frame")?.getBoundingClientRect();
+                    const frame = event.currentTarget
+                      .closest(".lg-frame")
+                      ?.getBoundingClientRect();
                     onOpenFamily(
                       row.familyId,
-                      frame ? `${Math.round(box.left - frame.left + box.width / 2)}px ${Math.round(box.top - frame.top + box.height / 2)}px` : undefined,
+                      frame
+                        ? `${Math.round(box.left - frame.left + box.width / 2)}px ${Math.round(box.top - frame.top + box.height / 2)}px`
+                        : undefined,
                     );
                   }}
                   style={{ "--i": Math.min(i, 8) } as CSSProperties}
@@ -155,26 +191,38 @@ export function DomainBoard({
                       aria-hidden="true"
                       style={{ color: colors.get(family.domain) }}
                     >
-                      {family.versions.slice(1).map((v, k) =>
-                        chainIds.has(v.id) && chainIds.has(family.versions[k].id) ? (
-                          <path
-                            key={v.id}
-                            className="lg-row-link"
-                            d={`M${8 + k * BEAD_GAP + 7} 8H${8 + (k + 1) * BEAD_GAP - 7}M${8 + (k + 1) * BEAD_GAP - 11} 5L${8 + (k + 1) * BEAD_GAP - 7} 8L${8 + (k + 1) * BEAD_GAP - 11} 11`}
-                          />
-                        ) : null,
-                      )}
+                      {family.versions
+                        .slice(1)
+                        .map((v, k) =>
+                          chainIds.has(v.id) &&
+                          chainIds.has(family.versions[k].id) ? (
+                            <path
+                              key={v.id}
+                              className="lg-row-link"
+                              d={`M${8 + k * BEAD_GAP + 7} 8H${8 + (k + 1) * BEAD_GAP - 7}M${8 + (k + 1) * BEAD_GAP - 11} 5L${8 + (k + 1) * BEAD_GAP - 7} 8L${8 + (k + 1) * BEAD_GAP - 11} 11`}
+                            />
+                          ) : null,
+                        )}
                       {family.versions.map((v, k) => {
                         // An order chain, not a date axis: the bead says only
                         // whether its date is confirmed (filled), rests on one
                         // source or is disputed (hollow), or is missing (grey
                         // ring); no C-17 data-mark, as in the Universe.
-                        const check = v.released?.date ? v.released.check : "undated";
-                        const mark = check === "confirmed" ? "confirmed-day" : check === "undated" ? "undated" : "hollow-day";
+                        const check = v.released?.date
+                          ? v.released.check
+                          : "undated";
+                        const mark =
+                          check === "confirmed"
+                            ? "confirmed-day"
+                            : check === "undated"
+                              ? "undated"
+                              : "hollow-day";
                         return (
                           <circle
                             key={v.id}
-                            data-series={mark === "undated" ? undefined : family.domain}
+                            data-series={
+                              mark === "undated" ? undefined : family.domain
+                            }
                             className={`lg-row-bead is-${mark}`}
                             cx={8 + k * BEAD_GAP}
                             cy="8"

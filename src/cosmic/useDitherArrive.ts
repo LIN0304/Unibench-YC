@@ -17,7 +17,11 @@ export function useDitherArrive(
 ): void {
   useEffect(() => {
     const el = ref.current;
-    if (!el || prefersReducedMotion() || typeof IntersectionObserver !== "function")
+    if (
+      !el ||
+      prefersReducedMotion() ||
+      typeof IntersectionObserver !== "function"
+    )
       return;
     el.classList.remove("cs-dither-arrive");
     const observer = new IntersectionObserver(

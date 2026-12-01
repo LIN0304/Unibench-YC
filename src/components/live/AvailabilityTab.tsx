@@ -152,10 +152,7 @@ export interface AvailabilityTabProps {
   connection: "online" | "lost" | "unknown";
 }
 
-export function AvailabilityTab({
-  shown,
-  connection,
-}: AvailabilityTabProps) {
+export function AvailabilityTab({ shown, connection }: AvailabilityTabProps) {
   const rows = availabilityRows();
   const checks = AVAILABILITY_CHECKS;
   const { today, asOf } = useMemo(() => countdownToday(), []);
@@ -272,7 +269,10 @@ export function AvailabilityTab({
   // mounted with it: the first set of sections,
   // then those that come with the record. A hidden panel waits for its show.
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
-  useScrollReveal(shown ? root : null, settled ? "availability-details" : "availability-snapshot");
+  useScrollReveal(
+    shown ? root : null,
+    settled ? "availability-details" : "availability-snapshot",
+  );
   // New headings mounted late: the scroll engine reads its targets again.
   useEffect(() => {
     if (shown) kickScroll();

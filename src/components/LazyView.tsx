@@ -76,8 +76,8 @@ class LoadFailure extends Component<
         </span>
         <h3>This view couldn’t load.</h3>
         <p>
-          Check your connection and try again, or reload to get the latest
-          site files.
+          Check your connection and try again, or reload to get the latest site
+          files.
         </p>
         <div>
           <button type="button" onClick={this.props.onRetry}>

@@ -115,7 +115,9 @@ test("switched in the studio, the story goes still at once and names the switch"
   expect(await storyReduced(frame)).toBe(true);
   // The story's motion menu gives the switch, not the system, as the reason.
   await frame.evaluate(() => (window as any).__CONTINUUM__.open("motion"));
-  await expect(frame.locator("#tool-content .motion-row small").first()).toHaveText(
+  await expect(
+    frame.locator("#tool-content .motion-row small").first(),
+  ).toHaveText(
     "The dashboard’s Reduce motion switch is on; that preference takes priority.",
   );
   await expect(frame.locator("#motion-toggle")).toHaveAttribute(

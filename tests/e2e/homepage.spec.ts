@@ -20,7 +20,9 @@ async function expectHome(page: Page): Promise<Frame> {
 }
 
 for (const width of [375, 818]) {
-  test(`static reading keeps provider controls clear of the release list at ${width}px`, async ({ page }) => {
+  test(`static reading keeps provider controls clear of the release list at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/");
     const frame = await expectHome(page);
@@ -32,7 +34,12 @@ for (const width of [375, 818]) {
         const r = hero.querySelector(selector)!.getBoundingClientRect();
         return { top: r.top, bottom: r.bottom, right: r.right };
       };
-      return { rail: rect(".frontier-rail"), providers: rect(".provider-orbit"), width: innerWidth, scrollWidth: document.documentElement.scrollWidth };
+      return {
+        rail: rect(".frontier-rail"),
+        providers: rect(".provider-orbit"),
+        width: innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+      };
     });
     expect(layout.providers.top).toBeGreaterThanOrEqual(layout.rail.bottom);
     expect(layout.rail.right).toBeLessThanOrEqual(layout.width);

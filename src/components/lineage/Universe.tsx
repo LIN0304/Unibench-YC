@@ -75,7 +75,12 @@ export interface Filters {
   onlyVersions: boolean;
 }
 type Arrival = "waiting" | "playing" | "done";
-type Move = "enter-forward" | "enter-back" | "leave-forward" | "leave-back" | undefined;
+type Move =
+  | "enter-forward"
+  | "enter-back"
+  | "leave-forward"
+  | "leave-back"
+  | undefined;
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 /** The sector arc, at the arcs' radius, from its start angle to its end. */
@@ -125,10 +130,21 @@ const UniverseMarks = memo(function UniverseMarks({
 }) {
   // Points arrive in four batches by the Bayer threshold of their 4 px cell.
   const batchOf = (x: number, y: number) =>
-    Math.min(3, Math.floor(bayerAt(Math.floor((x - VIEW_MIN) / 4), Math.floor((y - VIEW_MIN) / 4)) * 4));
+    Math.min(
+      3,
+      Math.floor(
+        bayerAt(
+          Math.floor((x - VIEW_MIN) / 4),
+          Math.floor((y - VIEW_MIN) / 4),
+        ) * 4,
+      ),
+    );
   const beadsByFamily = new Map<string, Bead[]>();
   for (const bead of layout.beads)
-    beadsByFamily.set(bead.familyId, [...(beadsByFamily.get(bead.familyId) ?? []), bead]);
+    beadsByFamily.set(bead.familyId, [
+      ...(beadsByFamily.get(bead.familyId) ?? []),
+      bead,
+    ]);
   const domainOf = new Map(layout.families.map((f) => [f.id, f.domain]));
   return (
     <>
@@ -156,7 +172,12 @@ const UniverseMarks = memo(function UniverseMarks({
             key={`${chord.from}>${chord.to}`}
             className="lg-chord"
             d={`M${chord.x1} ${chord.y1}Q${CENTER} ${CENTER} ${chord.x2} ${chord.y2}`}
-            style={{ opacity: Math.min(opacity.get(chord.from) ?? 1, opacity.get(chord.to) ?? 1) }}
+            style={{
+              opacity: Math.min(
+                opacity.get(chord.from) ?? 1,
+                opacity.get(chord.to) ?? 1,
+              ),
+            }}
           />
         ))}
       </g>
@@ -184,7 +205,9 @@ const UniverseMarks = memo(function UniverseMarks({
         {[...beadsByFamily.entries()].map(([familyId, beads]) => {
           const domain = domainOf.get(familyId) ?? "";
           const ink = colors.get(domain);
-          const links = layout.links.filter((l) => beads.some((b) => b.nodeId === l.from));
+          const links = layout.links.filter((l) =>
+            beads.some((b) => b.nodeId === l.from),
+          );
           return (
             <g
               key={familyId}
@@ -196,7 +219,11 @@ const UniverseMarks = memo(function UniverseMarks({
               {links.map((link, i) => {
                 const path = linkPaths(link.x1, link.y1, link.x2, link.y2);
                 return (
-                  <g key={`${link.from}>${link.to}`} className="lg-link" style={{ "--d": `${600 + i * 60}ms` } as CSSProperties}>
+                  <g
+                    key={`${link.from}>${link.to}`}
+                    className="lg-link"
+                    style={{ "--d": `${600 + i * 60}ms` } as CSSProperties}
+                  >
                     <path className="lg-link-line" d={path.line} />
                     <path className="lg-link-head" d={path.head} />
                   </g>
@@ -213,7 +240,13 @@ const UniverseMarks = memo(function UniverseMarks({
                     data-version={bead.nodeId}
                   />
                   {bead.sourcedOnly && (
-                    <circle className="lg-bead-ring" cx={bead.x} cy={bead.y} r={BEAD_R + 3.5} data-status="sourced-only" />
+                    <circle
+                      className="lg-bead-ring"
+                      cx={bead.x}
+                      cy={bead.y}
+                      r={BEAD_R + 3.5}
+                      data-status="sourced-only"
+                    />
                   )}
                 </g>
               ))}
@@ -221,21 +254,35 @@ const UniverseMarks = memo(function UniverseMarks({
           );
         })}
       </g>
-      <g className="lg-labels" aria-hidden="true" style={{ fontSize: `${labels.fontSize}px` }}>
+      <g
+        className="lg-labels"
+        aria-hidden="true"
+        style={{ fontSize: `${labels.fontSize}px` }}
+      >
         {labels.plates.map((plate) => (
           <text
             key={plate.id}
             className="lg-plate"
             x={plate.x}
             y={plate.y}
-            transform={plate.rotate ? `rotate(${plate.rotate} ${plate.x} ${plate.y})` : undefined}
+            transform={
+              plate.rotate
+                ? `rotate(${plate.rotate} ${plate.x} ${plate.y})`
+                : undefined
+            }
             style={{ fill: colors.get(plate.id.slice("domain:".length)) }}
           >
             {plate.text}
           </text>
         ))}
         {labels.labels.map((label) => (
-          <text key={label.id} className="lg-label" x={label.x} y={label.y} opacity={opacity.get(label.id) ?? 1}>
+          <text
+            key={label.id}
+            className="lg-label"
+            x={label.x}
+            y={label.y}
+            opacity={opacity.get(label.id) ?? 1}
+          >
             {label.text}
           </text>
         ))}
@@ -324,12 +371,19 @@ export const UniverseChapter = memo(function UniverseChapter({
   deepLinked: boolean;
   releaseWords: Map<string, string>;
   onOpenRecord: (recordId: string, event?: { preventDefault(): void }) => void;
-  onOpenReview: (researchRecord: string, event?: { preventDefault(): void }) => void;
+  onOpenReview: (
+    researchRecord: string,
+    event?: { preventDefault(): void },
+  ) => void;
   outlineCount: number;
   onOutlineSettled: () => void;
 }) {
   const reduced = useReducedMotion();
-  const [filters, setFilters] = useState<Filters>({ domains: [], singles: true, onlyVersions: false });
+  const [filters, setFilters] = useState<Filters>({
+    domains: [],
+    singles: true,
+    onlyVersions: false,
+  });
   const frameRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [frameWidth, setFrameWidth] = useState(0);
@@ -341,7 +395,12 @@ export const UniverseChapter = memo(function UniverseChapter({
   const [status, setStatus] = useState("");
   // How each layer moves while a level opens or closes: the Universe, the
   // level coming in, and the level going out (kept 200 ms, inert).
-  const [move, setMove] = useState<{ universe?: Move; entering?: Move; leaving?: Move; origin?: string }>({});
+  const [move, setMove] = useState<{
+    universe?: Move;
+    entering?: Move;
+    leaving?: Move;
+    origin?: string;
+  }>({});
   const [leaving, setLeaving] = useState<Level | null>(null);
   const [chipIndex, setChipIndex] = useState(0);
   const targetsRef = useRef<RingTarget[]>([]);
@@ -353,7 +412,10 @@ export const UniverseChapter = memo(function UniverseChapter({
     () => new Map(summary.domains.map((d) => [d.id, d.label])),
     [summary],
   );
-  const chips = useMemo(() => summary.domains.filter((d) => d.families > 0), [summary]);
+  const chips = useMemo(
+    () => summary.domains.filter((d) => d.families > 0),
+    [summary],
+  );
   const largest = Math.max(...chips.map((d) => d.families), 1);
 
   // The frame's width: the drawn scale of the view box, and the label bucket.
@@ -376,7 +438,11 @@ export const UniverseChapter = memo(function UniverseChapter({
   // (a real load), then what to do with it once drawn.
   useEffect(() => {
     if (narrow !== false) return;
-    setStatus(universe ? drawnWords(summary.families) : preparingWords(summary.families));
+    setStatus(
+      universe
+        ? drawnWords(summary.families)
+        : preparingWords(summary.families),
+    );
   }, [narrow, universe, summary.families]);
 
   // The arrival plays once, the first time half the graph is in view after
@@ -416,7 +482,9 @@ export const UniverseChapter = memo(function UniverseChapter({
       showSingles: filters.singles,
       onlyVersions: filters.onlyVersions,
     });
-    return new Map([...ink.entries()].map(([id, value]) => [id, value.opacity]));
+    return new Map(
+      [...ink.entries()].map(([id, value]) => [id, value.opacity]),
+    );
   }, [universe, filters]);
   const lit = useMemo(() => {
     const picked = new Set(filters.domains);
@@ -485,13 +553,21 @@ export const UniverseChapter = memo(function UniverseChapter({
         id: t.id,
         kind: "family" as const,
         group: t.group,
-        name: familyName(family, domainLabel.get(family.domain) ?? family.domain, releaseWords.get(id) ?? ""),
+        name: familyName(
+          family,
+          domainLabel.get(family.domain) ?? family.domain,
+          releaseWords.get(id) ?? "",
+        ),
         box: { x: p.x - HIT / 2, y: p.y - HIT / 2, width: HIT, height: HIT },
       };
     });
   }, [universe, graph, familyById, domainLabel, releaseWords]);
-  const targetById = useMemo(() => new Map(targets.map((t) => [t.id, t])), [targets]);
-  const activeId = active && targetById.has(active) ? active : (targets[0]?.id ?? "");
+  const targetById = useMemo(
+    () => new Map(targets.map((t) => [t.id, t])),
+    [targets],
+  );
+  const activeId =
+    active && targetById.has(active) ? active : (targets[0]?.id ?? "");
   // Key handlers read the targets of the commit on screen.
   useLayoutEffect(() => {
     targetsRef.current = targets.map((t) => ({
@@ -504,7 +580,9 @@ export const UniverseChapter = memo(function UniverseChapter({
   }, [targets]);
 
   const focusTarget = useCallback((id: string) => {
-    const el = svgRef.current?.querySelector<SVGGElement>(`[data-target="${CSS.escape(id)}"]`);
+    const el = svgRef.current?.querySelector<SVGGElement>(
+      `[data-target="${CSS.escape(id)}"]`,
+    );
     el?.focus();
   }, []);
 
@@ -514,7 +592,9 @@ export const UniverseChapter = memo(function UniverseChapter({
     const scale = frameWidth / VIEW_SPAN;
     if (t.kind === "domain") {
       // Zoom toward the sector's centroid, not its plate.
-      const sector = universe?.layout.sectors.find((s) => `domain:${s.domain}` === id);
+      const sector = universe?.layout.sectors.find(
+        (s) => `domain:${s.domain}` === id,
+      );
       if (sector) {
         const mid = rad((sector.start + sector.end) / 2);
         return `${((CENTER + 330 * Math.cos(mid) - VIEW_MIN) * scale).toFixed(0)}px ${((CENTER + 330 * Math.sin(mid) - VIEW_MIN) * scale).toFixed(0)}px`;
@@ -532,9 +612,24 @@ export const UniverseChapter = memo(function UniverseChapter({
         const depth = { universe: 0, domain: 1, family: 2 };
         const forward = depth[next.kind] > depth[level.kind];
         setMove({
-          universe: level.kind === "universe" ? "leave-forward" : next.kind === "universe" ? "enter-back" : undefined,
-          entering: next.kind === "universe" ? undefined : forward ? "enter-forward" : "enter-back",
-          leaving: level.kind === "universe" ? undefined : forward ? "leave-forward" : "leave-back",
+          universe:
+            level.kind === "universe"
+              ? "leave-forward"
+              : next.kind === "universe"
+                ? "enter-back"
+                : undefined,
+          entering:
+            next.kind === "universe"
+              ? undefined
+              : forward
+                ? "enter-forward"
+                : "enter-back",
+          leaving:
+            level.kind === "universe"
+              ? undefined
+              : forward
+                ? "leave-forward"
+                : "leave-back",
           origin,
         });
         if (level.kind !== "universe") setLeaving(level);
@@ -553,15 +648,24 @@ export const UniverseChapter = memo(function UniverseChapter({
   }, [move, leaving]);
 
   const open = (id: string) => {
-    if (id.startsWith("domain:")) go({ kind: "domain", domain: id.slice("domain:".length) }, frameOrigin(id));
-    else go({ kind: "family", family: id.slice("family:".length) }, frameOrigin(id));
+    if (id.startsWith("domain:"))
+      go(
+        { kind: "domain", domain: id.slice("domain:".length) },
+        frameOrigin(id),
+      );
+    else
+      go(
+        { kind: "family", family: id.slice("family:".length) },
+        frameOrigin(id),
+      );
   };
 
   // Back to the Universe: focus the sector the board was opened from, once
   // per return (a later re-render never takes focus back).
   const returned = useRef<Level | null>(null);
   useLayoutEffect(() => {
-    if (level.kind !== "universe" || !level.focus || returned.current === level) return;
+    if (level.kind !== "universe" || !level.focus || returned.current === level)
+      return;
     if (!targetById.has(level.focus)) return;
     returned.current = level;
     setActive(level.focus);
@@ -573,10 +677,12 @@ export const UniverseChapter = memo(function UniverseChapter({
   useEffect(() => {
     if (lastLevel.current === level) return;
     lastLevel.current = level;
-    if (level.kind === "universe") setAnnounce(universeName(summary.domains.length, summary.families));
+    if (level.kind === "universe")
+      setAnnounce(universeName(summary.domains.length, summary.families));
     else if (level.kind === "domain") {
       const d = summary.domains.find((x) => x.id === level.domain);
-      if (d) setAnnounce(`${d.label}: ${domainCountWords(d.families, d.records)}`);
+      if (d)
+        setAnnounce(`${d.label}: ${domainCountWords(d.families, d.records)}`);
     } else {
       const row = summary.rows.find((r) => r.id === level.family);
       if (row) setAnnounce(`${row.family}: family dossier`);
@@ -584,7 +690,9 @@ export const UniverseChapter = memo(function UniverseChapter({
   }, [level, summary]);
 
   const onSvgKey = (event: KeyboardEvent<SVGSVGElement>) => {
-    const id = (event.target as Element).closest("[data-target]")?.getAttribute("data-target");
+    const id = (event.target as Element)
+      .closest("[data-target]")
+      ?.getAttribute("data-target");
     if (!id) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -599,14 +707,18 @@ export const UniverseChapter = memo(function UniverseChapter({
     focusTarget(next.id);
   };
   const targetOf = (event: { target: EventTarget }) =>
-    (event.target as Element).closest?.("[data-target]")?.getAttribute("data-target") ?? null;
+    (event.target as Element)
+      .closest?.("[data-target]")
+      ?.getAttribute("data-target") ?? null;
 
   const onFrameKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Escape") return;
     if (level.kind === "family") {
       event.preventDefault();
       const family = familyById.get(level.family);
-      const domain = family?.domain ?? summary.rows.find((r) => r.id === level.family)?.domain;
+      const domain =
+        family?.domain ??
+        summary.rows.find((r) => r.id === level.family)?.domain;
       if (domain) go({ kind: "domain", domain, focus: level.family });
     } else if (level.kind === "domain") {
       event.preventDefault();
@@ -629,18 +741,28 @@ export const UniverseChapter = memo(function UniverseChapter({
       : null;
 
   const onChipKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    const keys: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowDown: 1,
+      ArrowLeft: -1,
+      ArrowUp: -1,
+    };
     let next = chipIndex;
-    if (event.key in keys) next = (chipIndex + keys[event.key] + chips.length) % chips.length;
+    if (event.key in keys)
+      next = (chipIndex + keys[event.key] + chips.length) % chips.length;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = chips.length - 1;
     else return;
     event.preventDefault();
     setChipIndex(next);
-    (event.currentTarget.querySelectorAll<HTMLButtonElement>("button")[next])?.focus();
+    event.currentTarget
+      .querySelectorAll<HTMLButtonElement>("button")
+      [next]?.focus();
   };
 
-  const emptyDomains = summary.domains.filter((d) => !d.families).map((d) => d.id);
+  const emptyDomains = summary.domains
+    .filter((d) => !d.families)
+    .map((d) => d.id);
   const deck = universeDeck({
     families: summary.families,
     records: summary.records,
@@ -649,15 +771,39 @@ export const UniverseChapter = memo(function UniverseChapter({
     unplaced: summary.domains.find((d) => d.id === "unresolved")?.families ?? 0,
   });
   const graphReady = !!universe && !!graph;
-  const boardLevel = level.kind === "domain" ? level : leaving?.kind === "domain" ? leaving : null;
-  const dossierLevel = level.kind === "family" ? level : leaving?.kind === "family" ? leaving : null;
+  const boardLevel =
+    level.kind === "domain"
+      ? level
+      : leaving?.kind === "domain"
+        ? leaving
+        : null;
+  const dossierLevel =
+    level.kind === "family"
+      ? level
+      : leaving?.kind === "family"
+        ? leaving
+        : null;
 
   return (
-    <section className="lg-chapter lg-chapter-universe" id="lg-ch-universe" aria-labelledby="lg-universe-title">
+    <section
+      className="lg-chapter lg-chapter-universe"
+      id="lg-ch-universe"
+      aria-labelledby="lg-universe-title"
+    >
       <header className="lg-chapter-head">
-        <FrameLine className="lg-frame-long" label={frames.universe(summary.families, summary.records)} />
-        <FrameLine className="lg-frame-short" label={frames.universeShort(summary.families)} />
-        <h2 id="lg-universe-title" className="cs-display cs-h2" data-cs-heading="">
+        <FrameLine
+          className="lg-frame-long"
+          label={frames.universe(summary.families, summary.records)}
+        />
+        <FrameLine
+          className="lg-frame-short"
+          label={frames.universeShort(summary.families)}
+        />
+        <h2
+          id="lg-universe-title"
+          className="cs-display cs-h2"
+          data-cs-heading=""
+        >
           Universe
         </h2>
         <p className="lg-deck">{deck}</p>
@@ -723,7 +869,9 @@ export const UniverseChapter = memo(function UniverseChapter({
                     onClick={() =>
                       setFilter({
                         ...filters,
-                        domains: pressed ? filters.domains.filter((x) => x !== d.id) : [...filters.domains, d.id],
+                        domains: pressed
+                          ? filters.domains.filter((x) => x !== d.id)
+                          : [...filters.domains, d.id],
                       })
                     }
                     style={
@@ -734,13 +882,19 @@ export const UniverseChapter = memo(function UniverseChapter({
                     }
                   >
                     <span className="lg-chip-name">
-                      <i className="lg-chip-ink" data-series={d.id} aria-hidden="true" />
+                      <i
+                        className="lg-chip-ink"
+                        data-series={d.id}
+                        aria-hidden="true"
+                      />
                       {d.label}
                     </span>
                     <span className="lg-chip-bar" aria-hidden="true">
                       <i data-series={d.id} />
                     </span>
-                    <span className="lg-chip-words">{domainCountWords(d.families, d.records)}</span>
+                    <span className="lg-chip-words">
+                      {domainCountWords(d.families, d.records)}
+                    </span>
                   </button>
                 );
               })}
@@ -750,7 +904,9 @@ export const UniverseChapter = memo(function UniverseChapter({
                 type="button"
                 className="lg-toggle"
                 aria-pressed={filters.singles}
-                onClick={() => setFilter({ ...filters, singles: !filters.singles })}
+                onClick={() =>
+                  setFilter({ ...filters, singles: !filters.singles })
+                }
               >
                 Show single-record families
               </button>
@@ -758,20 +914,31 @@ export const UniverseChapter = memo(function UniverseChapter({
                 type="button"
                 className="lg-toggle"
                 aria-pressed={filters.onlyVersions}
-                onClick={() => setFilter({ ...filters, onlyVersions: !filters.onlyVersions })}
+                onClick={() =>
+                  setFilter({ ...filters, onlyVersions: !filters.onlyVersions })
+                }
               >
                 Only families with versions
               </button>
             </div>
             <p className="lg-filter-words">{words}</p>
           </div>
-          <div className="lg-frame" ref={frameRef} data-level={level.kind} onKeyDown={onFrameKey}>
+          <div
+            className="lg-frame"
+            ref={frameRef}
+            data-level={level.kind}
+            onKeyDown={onFrameKey}
+          >
             <div
               className="lg-level lg-level-universe"
-              hidden={level.kind !== "universe" && move.universe !== "leave-forward"}
+              hidden={
+                level.kind !== "universe" && move.universe !== "leave-forward"
+              }
               inert={level.kind !== "universe" || undefined}
               data-move={move.universe}
-              style={{ "--lg-origin": move.origin ?? "50% 50%" } as CSSProperties}
+              style={
+                { "--lg-origin": move.origin ?? "50% 50%" } as CSSProperties
+              }
             >
               {graphReady && (
                 <svg
@@ -779,7 +946,10 @@ export const UniverseChapter = memo(function UniverseChapter({
                   className="lg-universe-svg"
                   viewBox={`${VIEW_MIN} ${VIEW_MIN} ${VIEW_SPAN} ${VIEW_SPAN}`}
                   role="group"
-                  aria-label={universeName(graph.domains.length, graph.families.length)}
+                  aria-label={universeName(
+                    graph.domains.length,
+                    graph.families.length,
+                  )}
                   data-graph-ready=""
                   data-arrival={arrival}
                   onKeyDown={onSvgKey}
@@ -787,7 +957,9 @@ export const UniverseChapter = memo(function UniverseChapter({
                     const id = targetOf(event);
                     if (id) open(id);
                   }}
-                  onPointerOver={(event: PointerEvent<SVGSVGElement>) => setHover(targetOf(event))}
+                  onPointerOver={(event: PointerEvent<SVGSVGElement>) =>
+                    setHover(targetOf(event))
+                  }
                   onPointerLeave={() => setHover(null)}
                   onFocus={(event) => {
                     const id = targetOf(event);
@@ -798,17 +970,33 @@ export const UniverseChapter = memo(function UniverseChapter({
                   }}
                   onBlur={() => setFocused(null)}
                 >
-                  <UniverseMarks layout={universe.layout} labels={universe.labels} opacity={opacity} colors={colors} />
+                  <UniverseMarks
+                    layout={universe.layout}
+                    labels={universe.labels}
+                    opacity={opacity}
+                    colors={colors}
+                  />
                   <UniverseTargets targets={targets} active={activeId} />
                 </svg>
               )}
-              <p className={`lg-graph-status${graphReady ? " is-drawn" : ""}`} role="status">
-                {!graphReady && status && <span className="cs-spinner" aria-hidden="true" />}
+              <p
+                className={`lg-graph-status${graphReady ? " is-drawn" : ""}`}
+                role="status"
+              >
+                {!graphReady && status && (
+                  <span className="cs-spinner" aria-hidden="true" />
+                )}
                 {status}
               </p>
               {lockBox && <TargetLock box={lockBox} />}
               {shownTarget && lockBox && (
-                <UniverseTip target={shownTarget} family={familyById.get(shownTarget.id.slice(7))} box={lockBox} frame={frameWidth} releaseWords={releaseWords} />
+                <UniverseTip
+                  target={shownTarget}
+                  family={familyById.get(shownTarget.id.slice(7))}
+                  box={lockBox}
+                  frame={frameWidth}
+                  releaseWords={releaseWords}
+                />
               )}
             </div>
             {boardLevel && graph && (
@@ -822,8 +1010,12 @@ export const UniverseChapter = memo(function UniverseChapter({
                 leaving={level.kind !== "domain"}
                 move={level.kind === "domain" ? move.entering : move.leaving}
                 origin={move.origin}
-                onOpenFamily={(id, origin) => go({ kind: "family", family: id }, origin)}
-                onBack={() => go({ kind: "universe", focus: `domain:${boardLevel.domain}` })}
+                onOpenFamily={(id, origin) =>
+                  go({ kind: "family", family: id }, origin)
+                }
+                onBack={() =>
+                  go({ kind: "universe", focus: `domain:${boardLevel.domain}` })
+                }
               />
             )}
             {dossierLevel && graph && familyById.get(dossierLevel.family) && (
@@ -849,7 +1041,9 @@ export const UniverseChapter = memo(function UniverseChapter({
             )}
           </div>
           {/* At L2 the dossier carries its own key, with only the lines it draws. */}
-          {level.kind !== "family" && <Key id="lg-key" level={level.kind} keys={KEYS_WORDS[level.kind]} />}
+          {level.kind !== "family" && (
+            <Key id="lg-key" level={level.kind} keys={KEYS_WORDS[level.kind]} />
+          )}
         </div>
       )}
     </section>
@@ -878,7 +1072,10 @@ function UniverseTip({
   releaseWords: Map<string, string>;
 }) {
   const below = box.y + box.height / 2 < frame / 2;
-  const left = Math.min(Math.max(box.x + box.width / 2 - 150, 4), Math.max(frame - 304, 4));
+  const left = Math.min(
+    Math.max(box.x + box.width / 2 - 150, 4),
+    Math.max(frame - 304, 4),
+  );
   const style: CSSProperties = below
     ? { left, top: box.y + box.height + 8 }
     : { left, bottom: frame - box.y + 8 };
@@ -889,7 +1086,11 @@ function UniverseTip({
       ) : (
         <>
           <p className="lg-tip-title">{family.label}</p>
-          <p>{family.records.length === 1 ? "1 catalog record" : `${family.records.length} catalog records`}</p>
+          <p>
+            {family.records.length === 1
+              ? "1 catalog record"
+              : `${family.records.length} catalog records`}
+          </p>
           {family.versions.length > 0 && (
             <ul>
               {family.versions.map((v) => (
@@ -897,7 +1098,11 @@ function UniverseTip({
               ))}
             </ul>
           )}
-          <p>{family.released?.date ? `Release date: ${dateName(family.released)}` : releaseWords.get(family.id)}</p>
+          <p>
+            {family.released?.date
+              ? `Release date: ${dateName(family.released)}`
+              : releaseWords.get(family.id)}
+          </p>
           <p>Enter opens its dossier.</p>
         </>
       )}

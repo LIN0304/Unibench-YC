@@ -138,16 +138,23 @@ export function expandStatus(file: StatusFile): AvailabilityRow[] {
     const platform = raw.platform as string;
     const modelId =
       (raw.modelId as string | null) ??
-      (platform === FIRST_PARTY && !raw.catalogModelId ? `ledger:${key}` : null);
+      (platform === FIRST_PARTY && !raw.catalogModelId
+        ? `ledger:${key}`
+        : null);
     return {
       ...(raw as unknown as AvailabilityRow),
       modelId,
       catalogModelId:
-        raw.catalogModelId === true ? modelId : ((raw.catalogModelId as string | null) ?? null),
-      apiIds: (raw.apiIds as string[] | null) ?? [key.slice(key.indexOf(":") + 1)],
+        raw.catalogModelId === true
+          ? modelId
+          : ((raw.catalogModelId as string | null) ?? null),
+      apiIds: (raw.apiIds as string[] | null) ?? [
+        key.slice(key.indexOf(":") + 1),
+      ],
       skuKind: ((raw.skuKind as SkuKind | null) ?? "api") as SkuKind,
-      retirementDateKind: ((raw.retirementDateKind as RetirementDateKind | null) ??
-        "none") as RetirementDateKind,
+      retirementDateKind:
+        ((raw.retirementDateKind as RetirementDateKind | null) ??
+          "none") as RetirementDateKind,
     };
   });
 }
@@ -200,7 +207,9 @@ export function availabilityFor(
   platform: string = FIRST_PARTY,
 ): AvailabilityRow | null {
   return (
-    BY_MODEL.get(`${platform}|${id}`) ?? BY_API.get(`${platform}|${fold(id)}`) ?? null
+    BY_MODEL.get(`${platform}|${id}`) ??
+    BY_API.get(`${platform}|${fold(id)}`) ??
+    null
   );
 }
 
@@ -218,7 +227,9 @@ export function lifecycleForLedger(
 }
 
 /** Retired or no longer listed: the only two states the site calls Unavailable. */
-export function isUnavailable(row: Pick<AvailabilityRow, "status"> | null | undefined): boolean {
+export function isUnavailable(
+  row: Pick<AvailabilityRow, "status"> | null | undefined,
+): boolean {
   return row?.status === "retired" || row?.status === "unlisted";
 }
 
@@ -238,17 +249,36 @@ export function glyphFor(status: AvailabilityStatus): string {
 /** The overlay glyph for stale and conflicting rows (SPEC §6.2). */
 export const OVERLAY_GLYPH = "▲";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 const dayNumber = (date: string): number | null => {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
   if (!match) return null;
-  const value = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const value = Date.UTC(
+    Number(match[1]),
+    Number(match[2]) - 1,
+    Number(match[3]),
+  );
   return Number.isNaN(value) ? null : value / 86_400_000;
 };
 
 /** "20 Apr 2026" from "2026-04-20" or an ISO time. The provider's calendar date, no zone shift. */
-export function formatAvailabilityDate(date: string | null | undefined): string {
+export function formatAvailabilityDate(
+  date: string | null | undefined,
+): string {
   if (!date) return "";
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
   if (!match) return date;
@@ -273,7 +303,8 @@ export function countdownToday(clientNow: Date = new Date()): {
   asOf: string | null;
 } {
   const client = clientNow.toISOString().slice(0, 10);
-  const build = (import.meta.env?.VITE_BUILD_DATE as string | undefined) ?? null;
+  const build =
+    (import.meta.env?.VITE_BUILD_DATE as string | undefined) ?? null;
   if (!build || import.meta.env?.DEV) return { today: client, asOf: null };
   return { today: build, asOf: daysUntil(client, build) < -7 ? build : null };
 }
@@ -297,7 +328,8 @@ export function staleFor(
   now: Date = new Date(),
 ): StaleInfo | null {
   for (const entry of Object.values(checks.sources ?? {})) {
-    if (entry.provider !== row.provider || entry.platform !== row.platform) continue;
+    if (entry.provider !== row.provider || entry.platform !== row.platform)
+      continue;
     if (!entry.enabled || entry.status !== "error") continue;
     const reference = entry.lastSuccessAt ?? entry.failingSince;
     if (!reference) continue;
@@ -310,7 +342,12 @@ export function staleFor(
 export interface AvailabilityWords {
   status: AvailabilityStatus;
   glyph: string;
-  headline: "Available" | "Deprecated" | "Unavailable" | "Not checked" | "Not an API model";
+  headline:
+    | "Available"
+    | "Deprecated"
+    | "Unavailable"
+    | "Not checked"
+    | "Not an API model";
   /** The tag's words, e.g. "Unavailable · retired 20 Apr 2026". */
   label: string;
   /** Further facts in order: Legacy, a countdown, Last supported, routing. */
@@ -331,7 +368,8 @@ export interface WordOptions {
 }
 
 const PLATFORM_NOTES: Record<string, string> = {
-  tinker: "On Tinker, Thinking Machines Lab's platform. The model maker's own API is not covered.",
+  tinker:
+    "On Tinker, Thinking Machines Lab's platform. The model maker's own API is not covered.",
   vertex: "On Google Cloud Vertex AI. The Gemini API sets its own dates.",
 };
 
@@ -341,13 +379,17 @@ export function platformNote(
   scopes: Record<string, string> = STATUS.platformScopes ?? {},
 ): string {
   if (row.platform !== FIRST_PARTY)
-    return PLATFORM_NOTES[row.platform] ?? `On ${row.platform}. The model maker's own API is not covered.`;
+    return (
+      PLATFORM_NOTES[row.platform] ??
+      `On ${row.platform}. The model maker's own API is not covered.`
+    );
   const scope = scopes[`${row.provider}|${row.platform}`];
   if (scope) return `On ${scope}.`;
   return "On the first-party API. Partner clouds set their own dates.";
 }
 
-const legacy = (row: AvailabilityRow) => /^legacy\b/i.test(row.providerState ?? "");
+const legacy = (row: AvailabilityRow) =>
+  /^legacy\b/i.test(row.providerState ?? "");
 
 /**
  * The words for one row on one day (SPEC §6.2). Pure: `today` is passed in.
@@ -377,13 +419,22 @@ export function availabilityWords(
     if (row.retirementDateKind === "exact" && row.retirementDate) {
       detail = `retires ${date(row.retirementDate)}`;
       const days = daysUntil(row.retirementDate, today);
-      if (days < 0) qualifiers.push("retirement date passed · not confirmed by a docs check");
+      if (days < 0)
+        qualifiers.push(
+          "retirement date passed · not confirmed by a docs check",
+        );
       else if (days < 30) {
         soon = true;
-        const count = days === 0 ? "today" : `in ${days} ${days === 1 ? "day" : "days"}`;
-        qualifiers.push(options.asOf ? `${count} as of ${date(options.asOf)}` : count);
+        const count =
+          days === 0 ? "today" : `in ${days} ${days === 1 ? "day" : "days"}`;
+        qualifiers.push(
+          options.asOf ? `${count} as of ${date(options.asOf)}` : count,
+        );
       }
-    } else if (row.retirementDateKind === "not-before" && row.retirementNotBefore) {
+    } else if (
+      row.retirementDateKind === "not-before" &&
+      row.retirementNotBefore
+    ) {
       // A passed not-before date changes nothing: it was never a retirement date.
       detail = `retirement not before ${date(row.retirementNotBefore)}`;
     } else {
@@ -396,7 +447,9 @@ export function availabilityWords(
     else {
       detail = "retirement date not published";
       if (row.retirementDateKind === "not-before" && row.retirementNotBefore)
-        qualifiers.push(`shutdown announced for no earlier than ${date(row.retirementNotBefore)}`);
+        qualifiers.push(
+          `shutdown announced for no earlier than ${date(row.retirementNotBefore)}`,
+        );
     }
   } else {
     headline = "Unavailable";
@@ -404,14 +457,21 @@ export function availabilityWords(
       ? `no longer listed since ${date(row.statusSince)}`
       : "no longer listed";
   }
-  if (row && (status === "retired" || status === "unlisted") && row.lastSupportedDate)
+  if (
+    row &&
+    (status === "retired" || status === "unlisted") &&
+    row.lastSupportedDate
+  )
     qualifiers.push(`Last supported ${date(row.lastSupportedDate)}`);
   if (row?.routesTo && status === "retired")
-    qualifiers.push(`the provider's notice said requests to this id would be routed to ${row.routesTo}`);
+    qualifiers.push(
+      `the provider's notice said requests to this id would be routed to ${row.routesTo}`,
+    );
   if (row && options.stale) {
     const parts = [];
     if (options.stale.asOf) parts.push(`as of ${date(options.stale.asOf)}`);
-    if (options.stale.since) parts.push(`docs unreachable since ${date(options.stale.since)}`);
+    if (options.stale.since)
+      parts.push(`docs unreachable since ${date(options.stale.since)}`);
     if (parts.length) overlays.push(parts.join(" · "));
   }
   if (row?.conflict?.length) overlays.push("sources disagree");
@@ -443,14 +503,19 @@ export interface Freshness {
  * evidence that the schedule ran; only lastScheduledRunAt is. Before the first
  * scheduled run it says so (SPEC §6.5).
  */
-export function freshness(checks: ChecksFile = AVAILABILITY_CHECKS, now: Date = new Date()): Freshness {
+export function freshness(
+  checks: ChecksFile = AVAILABILITY_CHECKS,
+  now: Date = new Date(),
+): Freshness {
   const upper = (date: string) => formatAvailabilityDate(date).toUpperCase();
   const lastRun = checks.lastScheduledRunAt ?? null;
   if (!lastRun) {
     const seeded = checks.seededAt ?? STATUS.seededAt;
     return {
       state: "seeded",
-      frame: seeded ? `API DOCS MONITOR :: SEEDED ${upper(seeded)}` : "API DOCS MONITOR :: NOT RUN",
+      frame: seeded
+        ? `API DOCS MONITOR :: SEEDED ${upper(seeded)}`
+        : "API DOCS MONITOR :: NOT RUN",
       words: seeded
         ? `Seeded from sourced history on ${formatAvailabilityDate(seeded)}; the scheduled monitor has not run yet.`
         : "The scheduled monitor has not run yet.",
@@ -539,7 +604,10 @@ function countRows(rows: readonly AvailabilityRow[]): AvailabilityCounts {
 
 function sourceHealth(checks: ChecksFile, provider: string, platform: string) {
   const entries = Object.values(checks.sources ?? {}).filter(
-    (entry) => entry.provider === provider && entry.platform === platform && entry.enabled,
+    (entry) =>
+      entry.provider === provider &&
+      entry.platform === platform &&
+      entry.enabled,
   );
   const successes = entries
     .map((entry) => entry.lastSuccessAt)
@@ -600,8 +668,18 @@ export interface AvailabilityDetailRow {
   providerState?: string | null;
   origin: AvailabilityOrigin;
   evidence: AvailabilityEvidence[];
-  history: { at: string; from: AvailabilityStatus; to: AvailabilityStatus; sourceId: string; runIds: string[] }[];
-  replacement?: { apiId: string | null; modelId: string | null; name?: string } | null;
+  history: {
+    at: string;
+    from: AvailabilityStatus;
+    to: AvailabilityStatus;
+    sourceId: string;
+    runIds: string[];
+  }[];
+  replacement?: {
+    apiId: string | null;
+    modelId: string | null;
+    name?: string;
+  } | null;
   conflict?: { sources: string[]; note?: string } | null;
   unverifiedClaim?: {
     providerState: string | null;
@@ -648,21 +726,26 @@ export function loadAvailabilityDetail(): Promise<AvailabilityDetail> {
  * The Why? disclosure line for a row the sourced history describes but no
  * independent check confirmed. The claimed date appears only here, marked.
  */
-export function unverifiedNote(row: AvailabilityDetailRow | null | undefined): string | null {
-  if (!row || row.origin !== "history-unverified" || !row.unverifiedClaim) return null;
+export function unverifiedNote(
+  row: AvailabilityDetailRow | null | undefined,
+): string | null {
+  if (!row || row.origin !== "history-unverified" || !row.unverifiedClaim)
+    return null;
   const claim = row.unverifiedClaim;
   const state = (claim.providerState ?? "").toLowerCase();
-  const verb = state.startsWith("retired") || state.startsWith("shut")
-    ? "retired"
-    : state.startsWith("deprecat")
-      ? "deprecated"
-      : state.startsWith("discontinu")
-        ? "discontinued"
-        : state
-          ? `"${claim.providerState}"`
-          : "a lifecycle change";
+  const verb =
+    state.startsWith("retired") || state.startsWith("shut")
+      ? "retired"
+      : state.startsWith("deprecat")
+        ? "deprecated"
+        : state.startsWith("discontinu")
+          ? "discontinued"
+          : state
+            ? `"${claim.providerState}"`
+            : "a lifecycle change";
   const when =
-    claim.retirementDate && (claim.retirementDateKind === "exact" || !claim.retirementDateKind)
+    claim.retirementDate &&
+    (claim.retirementDateKind === "exact" || !claim.retirementDateKind)
       ? ` (Unverified: ${formatAvailabilityDate(claim.retirementDate)})`
       : claim.retirementNotBefore
         ? ` (Unverified: not before ${formatAvailabilityDate(claim.retirementNotBefore)})`

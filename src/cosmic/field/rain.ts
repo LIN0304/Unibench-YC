@@ -47,12 +47,17 @@ export function createRain(): Rain {
   let cols = 0;
 
   const seed = (w: number) => {
-    cols = w < COMPACT_WIDTH ? 20 : Math.min(COLS_MAX, 22 + Math.floor(Math.max(0, w - 860) / 130));
+    cols =
+      w < COMPACT_WIDTH
+        ? 20
+        : Math.min(COLS_MAX, 22 + Math.floor(Math.max(0, w - 860) / 130));
     const lanes = Math.max(1, Math.floor(w / LANE));
     cols = Math.min(cols, lanes);
     for (let i = 0; i < cols; i += 1) {
       const n = i + 1;
-      laneX[i] = (Math.floor(((i + hash01(n * 91.7)) / cols) * lanes) % lanes) * LANE + 10;
+      laneX[i] =
+        (Math.floor(((i + hash01(n * 91.7)) / cols) * lanes) % lanes) * LANE +
+        10;
       speed[i] = 24 + hash01(n * 53.3) * 36;
       seedY[i] = hash01(n * 191.3);
       tail[i] = 5 + Math.floor(hash01(n * 17.9) * 3.999);
@@ -97,7 +102,10 @@ export function createRain(): Rain {
         const head = ((raw % span) + span) % span;
         const headRow = Math.floor(head / ROW);
         const headA = bright[i]
-          ? Math.min(HEAD_PEAK, 0.6 + 0.26 * (0.5 + 0.5 * Math.sin(s.flow * 0.9 + phase[i])))
+          ? Math.min(
+              HEAD_PEAK,
+              0.6 + 0.26 * (0.5 + 0.5 * Math.sin(s.flow * 0.9 + phase[i])),
+            )
           : 0.56 + 0.14 * (0.5 + 0.5 * Math.sin(s.flow * 1.3 + phase[i]));
         const gx = laneX[i];
         for (let k = 0; k <= t; k += 1) {

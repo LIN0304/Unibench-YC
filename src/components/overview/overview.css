@@ -250,7 +250,10 @@
 /* A flare bevel, not the kit's white-hot one: white over ember mixes to
    the cream of the cursor at the block's edge, and the cursor is LOCK's
    alone (the cursor scan counts those pixels). */
-.ov-kpi .ov-kpi-numeral .cs-pixel-numeral > i:not([data-off], [data-ghost], [data-scan]) {
+.ov-kpi
+  .ov-kpi-numeral
+  .cs-pixel-numeral
+  > i:not([data-off], [data-ghost], [data-scan]) {
   box-shadow: inset 1px 1px 0 var(--flare);
 }
 .ov-kpi .ov-kpi-numeral .cs-pixel-numeral > i[data-scan] {

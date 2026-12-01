@@ -86,12 +86,14 @@ export type PixelTrail = {
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 function coolingBand(age: number): number {
-  for (let b = 0; b < BAND_EDGE.length; b += 1) if (age < BAND_EDGE[b]) return b;
+  for (let b = 0; b < BAND_EDGE.length; b += 1)
+    if (age < BAND_EDGE[b]) return b;
   return BANDS - 1;
 }
 
 /** Bands a feather strength (INSIDE..1) cools a block by. */
-export const featherCooling = (mult: number) => Math.round((1 - mult) * (BANDS - 1));
+export const featherCooling = (mult: number) =>
+  Math.round((1 - mult) * (BANDS - 1));
 
 export function createPixelTrail(): PixelTrail {
   const cellX = new Int32Array(TRAIL_CAPACITY);
@@ -114,14 +116,22 @@ export function createPixelTrail(): PixelTrail {
   let sCount = 0;
   let bursts = 0;
   // Per-frame scratch: visible blocks resolved once, drawn twice.
-  const fx = new Float32Array(TRAIL_CAPACITY + SHARD_CAPACITY * (1 + STREAK_CELLS));
+  const fx = new Float32Array(
+    TRAIL_CAPACITY + SHARD_CAPACITY * (1 + STREAK_CELLS),
+  );
   const fy = new Float32Array(fx.length);
   const fs = new Uint8Array(fx.length);
   const fb = new Uint8Array(fx.length);
   const fa = new Float32Array(fx.length);
   const fi = new Float32Array(fx.length);
-  const walk = { x: new Int32Array(TRAIL_CAPACITY), y: new Int32Array(TRAIL_CAPACITY) };
-  const streak = { x: new Int32Array(STREAK_CELLS), y: new Int32Array(STREAK_CELLS) };
+  const walk = {
+    x: new Int32Array(TRAIL_CAPACITY),
+    y: new Int32Array(TRAIL_CAPACITY),
+  };
+  const streak = {
+    x: new Int32Array(STREAK_CELLS),
+    y: new Int32Array(STREAK_CELLS),
+  };
   let cols = 1;
   let rows = 1;
   let lastX = Number.NaN;
@@ -146,19 +156,38 @@ export function createPixelTrail(): PixelTrail {
     if (t + TRAIL_LIFE > liveUntil) liveUntil = t + TRAIL_LIFE;
   };
 
-  const segment = (x0: number, y0: number, x1: number, y1: number, t0: number, t1: number, first: boolean) => {
+  const segment = (
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    t0: number,
+    t1: number,
+    first: boolean,
+  ) => {
     const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
     const ring = steps + 1 > TRAIL_CAPACITY ? steps + 1 - TRAIL_CAPACITY : 0;
     const skip = first || ring > 0 ? ring : 1;
     const cells = pxWalk(x0, y0, x1, y1, walk, skip);
     for (let j = 0; j < cells; j += 1) {
       const i = skip + j;
-      stamp(walk.x[j], walk.y[j], steps === 0 ? t1 : t0 + ((t1 - t0) * i) / steps);
+      stamp(
+        walk.x[j],
+        walk.y[j],
+        steps === 0 ? t1 : t0 + ((t1 - t0) * i) / steps,
+      );
     }
   };
 
   let visible = 0;
-  const put = (x: number, y: number, size: number, band: number, alpha: number, ink: number) => {
+  const put = (
+    x: number,
+    y: number,
+    size: number,
+    band: number,
+    alpha: number,
+    ink: number,
+  ) => {
     if (visible >= fx.length) return;
     fx[visible] = x;
     fy[visible] = y;
@@ -186,7 +215,8 @@ export function createPixelTrail(): PixelTrail {
       lastY = y;
       const gx = Math.max(0, Math.min(cols - 1, Math.floor(x / PX)));
       const gy = Math.max(0, Math.min(rows - 1, Math.floor(y / PX)));
-      if (stroking && t - lastAt <= STROKE_GAP) segment(lastCellX, lastCellY, gx, gy, lastAt, t, false);
+      if (stroking && t - lastAt <= STROKE_GAP)
+        segment(lastCellX, lastCellY, gx, gy, lastAt, t, false);
       else segment(gx, gy, gx, gy, t, t, true);
       stroking = true;
       lastCellX = gx;
@@ -200,7 +230,9 @@ export function createPixelTrail(): PixelTrail {
     },
     burst(x, y, t, compact) {
       const key = t * 13.37 + x * 0.071 + y * 0.113;
-      const n = compact ? COMPACT_SHARDS : SHARD_MIN + Math.floor(hash01(key) * (SHARD_MAX - SHARD_MIN + 1));
+      const n = compact
+        ? COMPACT_SHARDS
+        : SHARD_MIN + Math.floor(hash01(key) * (SHARD_MAX - SHARD_MIN + 1));
       const turn = hash01(key + 1.9) * TAU;
       const power = compact ? COMPACT_THROW : 1;
       for (let j = 0; j < n; j += 1) {
@@ -217,11 +249,14 @@ export function createPixelTrail(): PixelTrail {
         svx[slot] = Math.cos(angle) * speed;
         svy[slot] = Math.sin(angle) * speed - speed * 0.18;
         sBirth[slot] = t;
-        sLife[slot] = compact ? COMPACT_SHARD_LIFE : SHARD_LIFE_MIN + SHARD_LIFE_SPAN * h3;
+        sLife[slot] = compact
+          ? COMPACT_SHARD_LIFE
+          : SHARD_LIFE_MIN + SHARD_LIFE_SPAN * h3;
         sSlot[slot] = j & 15;
       }
       bursts += 1;
-      const end = t + (compact ? COMPACT_SHARD_LIFE : SHARD_LIFE_MIN + SHARD_LIFE_SPAN);
+      const end =
+        t + (compact ? COMPACT_SHARD_LIFE : SHARD_LIFE_MIN + SHARD_LIFE_SPAN);
       if (end > liveUntil) liveUntil = end;
       return n;
     },
@@ -250,7 +285,7 @@ export function createPixelTrail(): PixelTrail {
         let x: number;
         let y: number;
         let size: number;
-        if (band === 0 && ((serial - s) >>> 0) <= HEAD_STAMPS) {
+        if (band === 0 && (serial - s) >>> 0 <= HEAD_STAMPS) {
           const hx = cellX[i] >> 1;
           const hy = cellY[i] >> 1;
           if (hx === headX && hy === headY) continue;
@@ -266,7 +301,14 @@ export function createPixelTrail(): PixelTrail {
           size = PX;
         }
         const mult = feather(x + size / 2, y + size / 2, INSIDE);
-        put(x, y, size, Math.min(BANDS - 1, band + featherCooling(mult)), BAND_ALPHA[band] * mult, BAND_ALPHA[band] * INK_ALPHA * mult * mult);
+        put(
+          x,
+          y,
+          size,
+          Math.min(BANDS - 1, band + featherCooling(mult)),
+          BAND_ALPHA[band] * mult,
+          BAND_ALPHA[band] * INK_ALPHA * mult * mult,
+        );
       }
       while (sCount > 0) {
         const tail = (sHead - sCount + SHARD_CAPACITY) % SHARD_CAPACITY;
@@ -285,21 +327,40 @@ export function createPixelTrail(): PixelTrail {
         const band = coolingBand(a01);
         const f = (1 - Math.exp(-DRAG * age)) / DRAG;
         const hx = Math.floor((sx0[i] + svx[i] * f) / PX);
-        const hy = Math.floor((sy0[i] + svy[i] * f + (GRAVITY * (age - f)) / DRAG) / PX);
+        const hy = Math.floor(
+          (sy0[i] + svy[i] * f + (GRAVITY * (age - f)) / DRAG) / PX,
+        );
         const size = band <= 1 ? 2 : 1;
         const x = Math.floor(hx / size) * size * PX;
         const y = Math.floor(hy / size) * size * PX;
         const mult = feather(x + PX, y + PX, INSIDE);
         const shown = Math.min(BANDS - 1, band + featherCooling(mult));
-        put(x, y, size * PX, shown, BAND_ALPHA[band] * mult, BAND_ALPHA[band] * INK_ALPHA * mult * mult);
+        put(
+          x,
+          y,
+          size * PX,
+          shown,
+          BAND_ALPHA[band] * mult,
+          BAND_ALPHA[band] * INK_ALPHA * mult * mult,
+        );
         if (age > STREAK_LAG) {
           const g = (1 - Math.exp(-DRAG * (age - STREAK_LAG))) / DRAG;
           const tx = Math.floor((sx0[i] + svx[i] * g) / PX);
-          const ty = Math.floor((sy0[i] + svy[i] * g + (GRAVITY * (age - STREAK_LAG - g)) / DRAG) / PX);
+          const ty = Math.floor(
+            (sy0[i] + svy[i] * g + (GRAVITY * (age - STREAK_LAG - g)) / DRAG) /
+              PX,
+          );
           const cells = pxWalk(hx, hy, tx, ty, streak, 1);
           const tailBand = Math.min(BANDS - 1, shown + 1);
           for (let c = 0; c < cells; c += 1)
-            put(streak.x[c] * PX, streak.y[c] * PX, PX, tailBand, BAND_ALPHA[band] * 0.72 * mult, 0);
+            put(
+              streak.x[c] * PX,
+              streak.y[c] * PX,
+              PX,
+              tailBand,
+              BAND_ALPHA[band] * 0.72 * mult,
+              0,
+            );
         }
       }
       // Ink drop shadows one PX down-right lift hot pixels off bright matter.

@@ -28,8 +28,19 @@ function seeded(seed: number): () => number {
   };
 }
 
-const SAMPLES = ["Cosmic Scale", "Boot Sequence", "PROFILE BOOT SEQUENCE", "Hugging Face", "HSU-JUI (Ray) LIN", "X", "2023.11", ""];
-const TIMES = [-0.5, 0, 0.05, 0.13, 0.27, 0.4, 0.5, 0.66, 0.8, 0.93, 0.99, 1, 1.4];
+const SAMPLES = [
+  "Cosmic Scale",
+  "Boot Sequence",
+  "PROFILE BOOT SEQUENCE",
+  "Hugging Face",
+  "HSU-JUI (Ray) LIN",
+  "X",
+  "2023.11",
+  "",
+];
+const TIMES = [
+  -0.5, 0, 0.05, 0.13, 0.27, 0.4, 0.5, 0.66, 0.8, 0.93, 0.99, 1, 1.4,
+];
 const ALNUM = /[A-Za-z0-9]/;
 
 function isAlnum(char: string): boolean {
@@ -64,7 +75,11 @@ describe("glyph frames", () => {
 
   it("scramble starts as pure noise at t = 0", () => {
     // No flicker window may be open at t = 0 ...
-    expect(SCRAMBLE_PROFILE.lockStart - SCRAMBLE_PROFILE.jitter / 2 - SCRAMBLE_PROFILE.flicker).toBeGreaterThan(0);
+    expect(
+      SCRAMBLE_PROFILE.lockStart -
+        SCRAMBLE_PROFILE.jitter / 2 -
+        SCRAMBLE_PROFILE.flicker,
+    ).toBeGreaterThan(0);
     // ... so rng() === 0 always lands on glyph "A" (case-matched to "a"),
     // which no source glyph below equals.
     expect(scrambleFrame("Boot Sequence", 0, () => 0)).toBe("Aaaa Aaaaaaaa");
@@ -97,8 +112,14 @@ describe("glyph frames", () => {
       const scrambled = scrambleFrame("Harness Orbit 2027", step / 40, rng);
       const decoded = decodeFrame("Harness Orbit 2027", step / 40, rng);
       for (let i = 0; i < scrambled.length; i += 1) {
-        expect(SCRAMBLE_GLYPHS.includes(scrambled[i].toUpperCase()) || scrambled[i] === " ").toBe(true);
-        expect(DECODE_GLYPHS.includes(decoded[i].toUpperCase()) || decoded[i] === " ").toBe(true);
+        expect(
+          SCRAMBLE_GLYPHS.includes(scrambled[i].toUpperCase()) ||
+            scrambled[i] === " ",
+        ).toBe(true);
+        expect(
+          DECODE_GLYPHS.includes(decoded[i].toUpperCase()) ||
+            decoded[i] === " ",
+        ).toBe(true);
       }
       // "arness" is lowercase: its noise stays lowercase (symbols have no case).
       expect(scrambled.slice(1, 7)).toBe(scrambled.slice(1, 7).toLowerCase());
@@ -106,20 +127,27 @@ describe("glyph frames", () => {
   });
 
   it("keeps line-break-sensitive glyphs out of the decode alphabet", () => {
-    for (const glyph of ["%", "+", ":", "/"]) expect(DECODE_GLYPHS).not.toContain(glyph);
-    for (const glyph of ["%", "+", ":", "/"]) expect(SCRAMBLE_GLYPHS).toContain(glyph);
+    for (const glyph of ["%", "+", ":", "/"])
+      expect(DECODE_GLYPHS).not.toContain(glyph);
+    for (const glyph of ["%", "+", ":", "/"])
+      expect(SCRAMBLE_GLYPHS).toContain(glyph);
     expect(/^[\x21-\x7e]+$/.test(SCRAMBLE_GLYPHS + DECODE_GLYPHS)).toBe(true);
   });
 
   it("resolves left to right", () => {
     // Without flicker or jitter the resolved glyphs always form a prefix.
-    const strict: GlyphProfile = { ...SCRAMBLE_PROFILE, flicker: 0.0001, jitter: 0 };
+    const strict: GlyphProfile = {
+      ...SCRAMBLE_PROFILE,
+      flicker: 0.0001,
+      jitter: 0,
+    };
     const text = "PRIMARY SATELLITE LOCK";
     let lastResolved = 0;
     for (let step = 0; step <= 100; step += 1) {
       const frame = glyphFrame(text, step / 100, () => 0.999, strict);
       let resolved = 0;
-      while (resolved < text.length && frame[resolved] === text[resolved]) resolved += 1;
+      while (resolved < text.length && frame[resolved] === text[resolved])
+        resolved += 1;
       for (let i = resolved; i < text.length; i += 1) {
         if (text[i] !== " ") expect(frame[i]).not.toBe(text[i]);
       }
@@ -131,15 +159,21 @@ describe("glyph frames", () => {
 
   it("locks every glyph before t = 1 in both profiles", () => {
     for (const profile of [SCRAMBLE_PROFILE, DECODE_PROFILE]) {
-      expect(profile.lockStart + profile.lockSpan + profile.jitter / 2).toBeLessThan(1);
+      expect(
+        profile.lockStart + profile.lockSpan + profile.jitter / 2,
+      ).toBeLessThan(1);
       const text = "UniBench Vector";
       expect(glyphFrame(text, 0.97, () => 0.5, profile)).toBe(text);
     }
   });
 
   it("is deterministic for a given rng sequence", () => {
-    expect(scrambleFrame("Dashboard", 0.4, seeded(5))).toBe(scrambleFrame("Dashboard", 0.4, seeded(5)));
-    expect(decodeFrame("Cosmic Scale", 0.5, seeded(9))).toBe(decodeFrame("Cosmic Scale", 0.5, seeded(9)));
+    expect(scrambleFrame("Dashboard", 0.4, seeded(5))).toBe(
+      scrambleFrame("Dashboard", 0.4, seeded(5)),
+    );
+    expect(decodeFrame("Cosmic Scale", 0.5, seeded(9))).toBe(
+      decodeFrame("Cosmic Scale", 0.5, seeded(9)),
+    );
   });
 
   it("leaves non-ASCII characters untouched", () => {
@@ -160,7 +194,9 @@ describe("readoutToken", () => {
   });
 
   it("treats every non-alphanumeric run as a separator", () => {
-    expect(readoutToken("+-- RAY_OS :: OPERATOR_TERMINAL v2.7 --+")).toBe("RAY_OS");
+    expect(readoutToken("+-- RAY_OS :: OPERATOR_TERMINAL v2.7 --+")).toBe(
+      "RAY_OS",
+    );
     expect(readoutToken("#dashboard", 1)).toBe("DASHBOARD");
     expect(readoutToken("caf\u00e9 \u2192 bar")).toBe("CAF_BAR");
   });

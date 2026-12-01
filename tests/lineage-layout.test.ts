@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { committedInputs, deriveGraph, lineageGraph } from "../src/lib/benchmarkGraph";
+import {
+  committedInputs,
+  deriveGraph,
+  lineageGraph,
+} from "../src/lib/benchmarkGraph";
 import { domains } from "../src/data/ontology";
 import { SliceQueue } from "../src/components/lineage/lineageState";
 import {
@@ -40,9 +44,13 @@ const angleIn = (angle: number, start: number, end: number) => {
   while (a > start + 180) a -= 360;
   return a >= start - 1e-6 && a <= end + 1e-6;
 };
-const reach = (f: UniverseLayout["families"][number]) => (f.focusable ? Math.max(f.r, HIT / 2) : f.r);
+const reach = (f: UniverseLayout["families"][number]) =>
+  f.focusable ? Math.max(f.r, HIT / 2) : f.r;
 const names = new Map(graph.families.map((f) => [f.id, f.label]));
-const shortNames = new Map([...domains.map((d) => [d.id, d.shortLabel] as const), ["unresolved", "Not yet placed"]]);
+const shortNames = new Map([
+  ...domains.map((d) => [d.id, d.shortLabel] as const),
+  ["unresolved", "Not yet placed"],
+]);
 
 describe("layoutUniverse", () => {
   it("is deterministic (same digest from a fresh derivation), and records the digest", () => {
@@ -58,7 +66,9 @@ describe("layoutUniverse", () => {
     const fresh = deriveGraph(committedInputs());
     const build = universeBuild(fresh);
     const sectors = build.steps.map((s) => s.sector);
-    expect(sectors.filter((s) => s !== null)).toEqual(fresh.domains.map((d) => d.id));
+    expect(sectors.filter((s) => s !== null)).toEqual(
+      fresh.domains.map((d) => d.id),
+    );
     expect(new Set(sectors.filter(Boolean)).size).toBe(fresh.domains.length);
     expect(sectors.at(-1)).toBeNull();
     expect(sectors.filter((s) => s === null)).toHaveLength(1);
@@ -72,10 +82,13 @@ describe("layoutUniverse", () => {
   it("lays out sectors from −90° in ontology order, 2° apart, 6° for an empty domain", () => {
     const sectors = sectorsOf(graph);
     expect(sectors[0].start).toBe(-90);
-    expect(sectors.map((s) => s.domain)).toEqual(graph.domains.map((d) => d.id));
+    expect(sectors.map((s) => s.domain)).toEqual(
+      graph.domains.map((d) => d.id),
+    );
     for (let i = 1; i < sectors.length; i += 1)
       expect(sectors[i].start - sectors[i - 1].end).toBeCloseTo(2, 1);
-    for (const sector of sectors.filter((s) => s.empty)) expect(sector.end - sector.start).toBeCloseTo(6, 1);
+    for (const sector of sectors.filter((s) => s.empty))
+      expect(sector.end - sector.start).toBeCloseTo(6, 1);
     const last = sectors.at(-1)!;
     expect(last.end + 2).toBeCloseTo(270, 0);
   });
@@ -89,7 +102,8 @@ describe("layoutUniverse", () => {
       const radius = Math.hypot(family.x - CENTER, family.y - CENTER);
       expect(radius, family.id).toBeGreaterThanOrEqual(169.9);
       expect(radius, family.id).toBeLessThanOrEqual(490.1);
-      const angle = (Math.atan2(family.y - CENTER, family.x - CENTER) * 180) / Math.PI;
+      const angle =
+        (Math.atan2(family.y - CENTER, family.x - CENTER) * 180) / Math.PI;
       expect(angleIn(angle, sector.start, sector.end), family.id).toBe(true);
     }
   });
@@ -110,7 +124,8 @@ describe("layoutUniverse", () => {
       for (let j = i + 1; j < focusable.length; j += 1) {
         const a = focusable[i],
           b = focusable[j];
-        if (Math.hypot(a.x - b.x, a.y - b.y) < HIT) crowded.push(`${a.id} / ${b.id}`);
+        if (Math.hypot(a.x - b.x, a.y - b.y) < HIT)
+          crowded.push(`${a.id} / ${b.id}`);
       }
     expect(crowded).toEqual([]);
     // No two family discs touch.
@@ -119,7 +134,8 @@ describe("layoutUniverse", () => {
       for (let j = i + 1; j < layout.families.length; j += 1) {
         const a = layout.families[i],
           b = layout.families[j];
-        if (!(Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r)) touching.push(`${a.id} / ${b.id}`);
+        if (!(Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r))
+          touching.push(`${a.id} / ${b.id}`);
       }
     expect(touching).toEqual([]);
   });
@@ -131,18 +147,30 @@ describe("layoutUniverse", () => {
     expect(layout.links.map((l) => `${l.from}>${l.to}`).sort()).toEqual(
       precedes.map((e) => `${e.source}>${e.target}`).sort(),
     );
-    expect(layout.links.some((l) => l.from === "version:cyberseceval@4" && l.to === "version:cyberseceval@1")).toBe(
-      false,
-    );
+    expect(
+      layout.links.some(
+        (l) =>
+          l.from === "version:cyberseceval@4" &&
+          l.to === "version:cyberseceval@1",
+      ),
+    ).toBe(false);
     const cyber = layout.beads.filter((b) => b.familyId === "cyberseceval");
-    expect(cyber.find((b) => b.versionId === "1")).toMatchObject({ onChain: false, sourcedOnly: true, fill: "filled" });
+    expect(cyber.find((b) => b.versionId === "1")).toMatchObject({
+      onChain: false,
+      sourcedOnly: true,
+      fill: "filled",
+    });
   });
 
   it("runs each chain inward along the radius, HIT apart, clear of every other family and chain", () => {
     const layout = layoutUniverse(graph);
     expect(layout.beads).toHaveLength(23);
     const byFamily = new Map<string, typeof layout.beads>();
-    for (const bead of layout.beads) byFamily.set(bead.familyId, [...(byFamily.get(bead.familyId) ?? []), bead]);
+    for (const bead of layout.beads)
+      byFamily.set(bead.familyId, [
+        ...(byFamily.get(bead.familyId) ?? []),
+        bead,
+      ]);
     expect(byFamily.size).toBe(8);
     for (const [id, beads] of byFamily) {
       const point = layout.families.find((f) => f.id === id)!;
@@ -162,13 +190,17 @@ describe("layoutUniverse", () => {
         expect(Math.abs(turn), bead.nodeId).toBeLessThanOrEqual(4.01);
         if (i > 0) {
           const prev = beads[i - 1];
-          expect(Math.hypot(bead.x - prev.x, bead.y - prev.y), bead.nodeId).toBeCloseTo(HIT, 0);
+          expect(
+            Math.hypot(bead.x - prev.x, bead.y - prev.y),
+            bead.nodeId,
+          ).toBeCloseTo(HIT, 0);
         }
         // None inside a family disc (its own included).
         for (const family of layout.families)
-          expect(Math.hypot(bead.x - family.x, bead.y - family.y), `${bead.nodeId} in ${family.id}`).toBeGreaterThan(
-            family.r + BEAD_R,
-          );
+          expect(
+            Math.hypot(bead.x - family.x, bead.y - family.y),
+            `${bead.nodeId} in ${family.id}`,
+          ).toBeGreaterThan(family.r + BEAD_R);
         // No bead's hit circle over another family's reach or another chain's bead.
         for (const family of layout.families)
           if (family.id !== id)
@@ -178,20 +210,31 @@ describe("layoutUniverse", () => {
             ).toBeGreaterThanOrEqual(HIT / 2 + reach(family));
         for (const other of layout.beads)
           if (other.familyId !== id)
-            expect(Math.hypot(bead.x - other.x, bead.y - other.y), `${bead.nodeId} near ${other.nodeId}`).toBeGreaterThanOrEqual(
-              HIT,
-            );
+            expect(
+              Math.hypot(bead.x - other.x, bead.y - other.y),
+              `${bead.nodeId} near ${other.nodeId}`,
+            ).toBeGreaterThanOrEqual(HIT);
       });
     }
     // Each link is at least 24 px long at the narrowest graph.
     for (const link of layout.links)
-      expect((Math.hypot(link.x2 - link.x1, link.y2 - link.y1) * MIN_GRAPH_PX) / VIEW_SPAN).toBeGreaterThanOrEqual(24);
+      expect(
+        (Math.hypot(link.x2 - link.x1, link.y2 - link.y1) * MIN_GRAPH_PX) /
+          VIEW_SPAN,
+      ).toBeGreaterThanOrEqual(24);
     // Terminal-Bench: 2.0, 3.0 and 4.0 confirmed (filled); 2.1 rests on one source (hollow).
     const tb = byFamily.get("terminal-bench")!;
     expect(tb.map((b) => b.versionId)).toEqual(["2.0", "2.1", "3.0", "4.0"]);
-    expect(tb.map((b) => b.fill)).toEqual(["filled", "hollow", "filled", "filled"]);
+    expect(tb.map((b) => b.fill)).toEqual([
+      "filled",
+      "hollow",
+      "filled",
+      "filled",
+    ]);
     // The chains reach into the empty centre and stop short of it.
-    const innermost = Math.min(...layout.beads.map((b) => Math.hypot(b.x - CENTER, b.y - CENTER)));
+    const innermost = Math.min(
+      ...layout.beads.map((b) => Math.hypot(b.x - CENTER, b.y - CENTER)),
+    );
     expect(innermost).toBeGreaterThan(40);
   });
 
@@ -209,10 +252,22 @@ describe("layoutUniverse", () => {
           .sort(),
       );
       for (const box of [...labels.plates, ...labels.labels]) {
-        expect(box.x - box.width / 2, `${box.id} @${bucket}`).toBeGreaterThanOrEqual(VIEW_MIN);
-        expect(box.y - box.height / 2, `${box.id} @${bucket}`).toBeGreaterThanOrEqual(VIEW_MIN);
-        expect(box.x + box.width / 2, `${box.id} @${bucket}`).toBeLessThanOrEqual(VIEW_MIN + VIEW_SPAN);
-        expect(box.y + box.height / 2, `${box.id} @${bucket}`).toBeLessThanOrEqual(VIEW_MIN + VIEW_SPAN);
+        expect(
+          box.x - box.width / 2,
+          `${box.id} @${bucket}`,
+        ).toBeGreaterThanOrEqual(VIEW_MIN);
+        expect(
+          box.y - box.height / 2,
+          `${box.id} @${bucket}`,
+        ).toBeGreaterThanOrEqual(VIEW_MIN);
+        expect(
+          box.x + box.width / 2,
+          `${box.id} @${bucket}`,
+        ).toBeLessThanOrEqual(VIEW_MIN + VIEW_SPAN);
+        expect(
+          box.y + box.height / 2,
+          `${box.id} @${bucket}`,
+        ).toBeLessThanOrEqual(VIEW_MIN + VIEW_SPAN);
       }
     }
   });
@@ -222,7 +277,12 @@ describe("layoutUniverse", () => {
     for (const px of [700, 840, 1000]) {
       const bucket = labelBucket(px);
       expect(bucket).toBe(px);
-      const { labels, plates, fontSize } = placeLabels(layout, names, bucket, shortNames);
+      const { labels, plates, fontSize } = placeLabels(
+        layout,
+        names,
+        bucket,
+        shortNames,
+      );
       // 12 px rendered at the bucket's width.
       expect((fontSize * px) / VIEW_SPAN).toBeCloseTo(12, 1);
       // Every pair is checked; the ones that fail are named.
@@ -233,20 +293,33 @@ describe("layoutUniverse", () => {
           const a = boxes[i],
             b = boxes[j];
           const apart =
-            Math.abs(a.x - b.x) * 2 >= a.width + b.width || Math.abs(a.y - b.y) * 2 >= a.height + b.height;
+            Math.abs(a.x - b.x) * 2 >= a.width + b.width ||
+            Math.abs(a.y - b.y) * 2 >= a.height + b.height;
           if (!apart) overlapping.push(`${a.id} × ${b.id} @${px}`);
         }
       expect(overlapping).toEqual([]);
       const marks = [
         ...layout.families.map((f) => ({ id: f.id, x: f.x, y: f.y, r: f.r })),
-        ...layout.beads.map((b) => ({ id: b.nodeId, x: b.x, y: b.y, r: BEAD_R })),
+        ...layout.beads.map((b) => ({
+          id: b.nodeId,
+          x: b.x,
+          y: b.y,
+          r: BEAD_R,
+        })),
       ];
       const covering: string[] = [];
       for (const label of labels)
         for (const mark of marks) {
-          const nx = Math.min(Math.max(mark.x, label.x - label.width / 2), label.x + label.width / 2);
-          const ny = Math.min(Math.max(mark.y, label.y - label.height / 2), label.y + label.height / 2);
-          if (!(Math.hypot(nx - mark.x, ny - mark.y) >= mark.r)) covering.push(`${label.id} × ${mark.id} @${px}`);
+          const nx = Math.min(
+            Math.max(mark.x, label.x - label.width / 2),
+            label.x + label.width / 2,
+          );
+          const ny = Math.min(
+            Math.max(mark.y, label.y - label.height / 2),
+            label.y + label.height / 2,
+          );
+          if (!(Math.hypot(nx - mark.x, ny - mark.y) >= mark.r))
+            covering.push(`${label.id} × ${mark.id} @${px}`);
         }
       expect(covering).toEqual([]);
       // The multi-version families come first, so most of them get a label.
@@ -279,9 +352,15 @@ describe("layoutUniverse", () => {
     const ink = universeVisibility(layout, { domains: ["agents"] });
     expect(ink.get("terminal-bench")?.opacity).toBe(1);
     expect(ink.get("hle")?.opacity).toBe(DIM);
-    expect(universeVisibility(layout, { showSingles: false }).get("drugdiscoverybench")?.opacity).toBe(DIM);
+    expect(
+      universeVisibility(layout, { showSingles: false }).get(
+        "drugdiscoverybench",
+      )?.opacity,
+    ).toBe(DIM);
     const versionsOnly = universeVisibility(layout, { onlyVersions: true });
-    expect(layout.families.filter((f) => versionsOnly.get(f.id)?.opacity === 1)).toHaveLength(8);
+    expect(
+      layout.families.filter((f) => versionsOnly.get(f.id)?.opacity === 1),
+    ).toHaveLength(8);
     // A bead follows its family.
     expect(versionsOnly.get("version:terminal-bench@2.1")?.opacity).toBe(1);
   });
@@ -308,10 +387,19 @@ describe("boards, family diagrams and keys", () => {
     const tb = graph.families.find((f) => f.id === "terminal-bench")!;
     const layout = layoutFamily(tb, graph);
     const kind = (k: string) => layout.nodes.filter((n) => n.kind === k);
-    expect(kind("version").map((n) => n.label)).toEqual(["2.0", "2.1", "3.0", "4.0"]);
+    expect(kind("version").map((n) => n.label)).toEqual([
+      "2.0",
+      "2.1",
+      "3.0",
+      "4.0",
+    ]);
     expect(kind("implementation")).toHaveLength(tb.implementations.length);
-    expect(layout.links.filter((l) => l.relation === "precedes")).toHaveLength(3);
-    expect(layout.links.find((l) => l.relation === "derived-from")?.stroke).toBe("dash-dot");
+    expect(layout.links.filter((l) => l.relation === "precedes")).toHaveLength(
+      3,
+    );
+    expect(
+      layout.links.find((l) => l.relation === "derived-from")?.stroke,
+    ).toBe("dash-dot");
     expect(kind("related")).toHaveLength(1);
     // The hub record hangs on the family itself: a member record, never "version of".
     expect(kind("members")[0].records).toEqual(["B0126"]);
@@ -323,24 +411,36 @@ describe("boards, family diagrams and keys", () => {
     const cyber = graph.families.find((f) => f.id === "cyberseceval")!;
     const layout = layoutFamily(cyber, graph);
     expect(
-      layout.links.filter((l) => l.relation === "precedes").map((l) => `${l.from.split("@")[1]}>${l.to.split("@")[1]}`),
+      layout.links
+        .filter((l) => l.relation === "precedes")
+        .map((l) => `${l.from.split("@")[1]}>${l.to.split("@")[1]}`),
     ).toEqual(["2>3", "3>4"]);
   });
 
   it("wraps loose ports into rows of at most 6 and words every edge", () => {
     const widest = [...graph.families].sort(
-      (a, b) => b.implementations.length + b.tracks.length - (a.implementations.length + a.tracks.length),
+      (a, b) =>
+        b.implementations.length +
+        b.tracks.length -
+        (a.implementations.length + a.tracks.length),
     )[0];
     const layout = layoutFamily(widest, graph);
     const rows = new Map<number, number>();
-    for (const node of layout.nodes.filter((n) => n.kind === "implementation" || n.kind === "track"))
+    for (const node of layout.nodes.filter(
+      (n) => n.kind === "implementation" || n.kind === "track",
+    ))
       rows.set(node.y, (rows.get(node.y) ?? 0) + 1);
     for (const count of rows.values()) expect(count).toBeLessThanOrEqual(6);
     expect(layout.width).toBeLessThan(1400);
-    for (const link of layout.links) expect(RELATION_WORDS[link.relation], link.relation).toBeTruthy();
+    for (const link of layout.links)
+      expect(RELATION_WORDS[link.relation], link.relation).toBeTruthy();
     // A variant-of track has its own word, not the track-of stroke.
-    const withVariant = graph.families.find((f) => f.tracks.some((t) => t.relation === "variant-of"))!;
-    const variant = layoutFamily(withVariant, graph).links.find((l) => l.relation === "variant-of");
+    const withVariant = graph.families.find((f) =>
+      f.tracks.some((t) => t.relation === "variant-of"),
+    )!;
+    const variant = layoutFamily(withVariant, graph).links.find(
+      (l) => l.relation === "variant-of",
+    );
     expect(variant?.stroke).toBe("dashed-6-3");
     expect(RELATION_WORDS["variant-of"]).toBe("variant of");
   });
@@ -364,8 +464,12 @@ describe("boards, family diagrams and keys", () => {
     // Right from the first sector is the next sector clockwise (Software
     // engineering, then Agentic execution), and Left wraps to the last.
     expect(sectors[0].id).toBe("domain:coding");
-    expect(ringTarget("ArrowRight", sectors[0].id, targets)?.id).toBe("domain:agents");
-    expect(ringTarget("ArrowLeft", sectors[0].id, targets)?.id).toBe(sectors.at(-1)!.id);
+    expect(ringTarget("ArrowRight", sectors[0].id, targets)?.id).toBe(
+      "domain:agents",
+    );
+    expect(ringTarget("ArrowLeft", sectors[0].id, targets)?.id).toBe(
+      sectors.at(-1)!.id,
+    );
     // Down enters the sector's families; Up comes back out to the sector.
     const inside = ringTarget("ArrowDown", "domain:agents", targets)!;
     expect(inside.sector).toBe(false);
@@ -374,8 +478,12 @@ describe("boards, family diagrams and keys", () => {
     // Along the families, Right stays inside the domain and wraps there.
     const agents = targets.filter((t) => !t.sector && t.group === "agents");
     expect(agents.length).toBeGreaterThan(1);
-    expect(ringTarget("ArrowRight", agents.at(-1)!.id, targets)?.id).toBe(agents[0].id);
-    expect(ringTarget("End", agents[0].id, targets)?.id).toBe(agents.at(-1)!.id);
+    expect(ringTarget("ArrowRight", agents.at(-1)!.id, targets)?.id).toBe(
+      agents[0].id,
+    );
+    expect(ringTarget("End", agents[0].id, targets)?.id).toBe(
+      agents.at(-1)!.id,
+    );
     expect(ringTarget("Home", sectors[4].id, targets)?.id).toBe(sectors[0].id);
     expect(ringTarget("ArrowUp", sectors[0].id, targets)).toBeNull();
     expect(ringTarget("a", sectors[0].id, targets)).toBeUndefined();
@@ -399,7 +507,8 @@ describe("the staged arrival's slice queue", () => {
   // The view spreads its work over short background slices (lineageState.ts).
   // Order and completion only: no wall-clock assertion here (SPEC R-19).
   const settle = async (done: () => boolean) => {
-    for (let i = 0; i < 500 && !done(); i += 1) await new Promise((r) => setTimeout(r, 2));
+    for (let i = 0; i < 500 && !done(); i += 1)
+      await new Promise((r) => setTimeout(r, 2));
   };
 
   it("runs jobs in order, resumes a job with more to do, and finishes one at once on demand", async () => {
@@ -424,7 +533,16 @@ describe("the staged arrival's slice queue", () => {
       expect(log).toEqual([]); // nothing runs before start()
       q.start();
       await settle(() => log.includes("drained"));
-      expect(log).toEqual(["a", "long", "long", "long", "long", "long", "b", "drained"]);
+      expect(log).toEqual([
+        "a",
+        "long",
+        "long",
+        "long",
+        "long",
+        "long",
+        "b",
+        "drained",
+      ]);
       expect(q.has("long")).toBe(true);
 
       // runNow takes a queued job off the queue and runs it to its end.

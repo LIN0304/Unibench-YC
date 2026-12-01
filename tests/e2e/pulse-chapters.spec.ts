@@ -277,7 +277,9 @@ test("the field's release radar names the rail's releases in full, in the rail's
     expect(node.status).toBe(JSON.stringify(` · ${node.rowStatus}`));
     expect(node.evidence).toBe(node.rowEvidence);
   }
-  expect(rest.nodes.filter((node) => node.evidence === "cells").length).toBeGreaterThan(0);
+  expect(
+    rest.nodes.filter((node) => node.evidence === "cells").length,
+  ).toBeGreaterThan(0);
   // One ring, clockwise from the top in the rail's order, around a centred
   // core (which the reference's reduced-motion rule used to displace).
   const radius = Math.hypot(rest.nodes[0].x, rest.nodes[0].y);
@@ -311,7 +313,9 @@ test("the field's release radar names the rail's releases in full, in the rail's
   // Selecting on the radar selects the same release in the rail.
   await frame.locator(".reactor-node").nth(7).click();
   await frame.locator(".hero-title").hover();
-  await expect(frame.locator("#frontier-rail > button").nth(7)).toHaveClass(/selected/);
+  await expect(frame.locator("#frontier-rail > button").nth(7)).toHaveClass(
+    /selected/,
+  );
   expect(turn((await read()).beam)).toBe(315);
 });
 
@@ -323,7 +327,9 @@ test("the radar's sweep pings each release as it passes, and the rail's highligh
   const timing = () =>
     frame.evaluate(async () => {
       const radar = document.querySelector("#frontier-reactor")!;
-      await Promise.all(radar.getAnimations({ subtree: true }).map((run) => run.ready));
+      await Promise.all(
+        radar.getAnimations({ subtree: true }).map((run) => run.ready),
+      );
       const named = (run: Animation, name: string) =>
         (run as CSSAnimation).animationName === name;
       const sweep = radar
@@ -349,7 +355,9 @@ test("the radar's sweep pings each release as it passes, and the rail's highligh
   // flashes 1/8 of a period after the sweep sets out, and so on round.
   const first = await timing();
   expect(first.iterations).toBe(Infinity);
-  expect(first.pings.map((ping) => ping.at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 8));
+  expect(first.pings.map((ping) => ping.at)).toEqual(
+    [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 8),
+  );
   for (const ping of first.pings) expect(ping.lag).toBeLessThan(1);
   // The story redraws the nodes on a new selection; their pings keep time.
   await frame.locator(".reactor-node").nth(3).click();
@@ -360,10 +368,14 @@ test("the radar's sweep pings each release as it passes, and the rail's highligh
     .poll(() =>
       frame.evaluate(() => {
         const rail = document.querySelector<HTMLElement>("#frontier-rail")!;
-        const row = rail.querySelector<HTMLElement>(":scope > button.selected")!;
+        const row = rail.querySelector<HTMLElement>(
+          ":scope > button.selected",
+        )!;
         const mark = getComputedStyle(rail, "::before");
-        return [mark.translate, mark.width, mark.height].join(" / ") ===
-          `${row.offsetLeft}px ${row.offsetTop}px / ${row.offsetWidth}px / ${row.offsetHeight}px`;
+        return (
+          [mark.translate, mark.width, mark.height].join(" / ") ===
+          `${row.offsetLeft}px ${row.offsetTop}px / ${row.offsetWidth}px / ${row.offsetHeight}px`
+        );
       }),
     )
     .toBe(true);

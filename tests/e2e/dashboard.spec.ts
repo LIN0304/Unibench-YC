@@ -11,15 +11,22 @@ async function openAtlas(page: Page, query = "?view=explore") {
 
 async function chooseView(page: Page, name: string) {
   if ((page.viewportSize()?.width || 1440) <= 1100) {
-    const toggle = page.getByRole("button", { name: "Toggle navigation", exact: true });
+    const toggle = page.getByRole("button", {
+      name: "Toggle navigation",
+      exact: true,
+    });
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await page.getByRole("navigation", { name: "Mobile workspaces", exact: true })
-      .getByRole("button", { name, exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "Mobile workspaces", exact: true })
+      .getByRole("button", { name, exact: true })
+      .click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   } else {
-    await page.getByRole("navigation", { name: "Workspace navigation", exact: true })
-      .getByRole("button", { name, exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "Workspace navigation", exact: true })
+      .getByRole("button", { name, exact: true })
+      .click();
   }
 }
 
@@ -446,7 +453,9 @@ test("source and evidence views preserve catalog provenance", async ({
     "separate collection of primary publisher reports",
   );
   await expect(page.locator(".limitation").first()).toBeVisible();
-  const limitationSummaries = await page.locator(".limitation summary").allTextContents();
+  const limitationSummaries = await page
+    .locator(".limitation summary")
+    .allTextContents();
   expect(limitationSummaries.join(" ")).toContain("Claude Fable/Mythos 5.1");
   expect(limitationSummaries.join(" ")).toContain("Gemini 3.8");
   await page.locator(".limitation summary").first().click();

@@ -158,11 +158,15 @@ test("all release cards, provider filters, empty recovery and registry export pr
     await expect(card).toHaveAttribute("aria-pressed", "true");
     const dossier = page.getByTestId("frontier-release-dossier");
     // The separate provider mark has its own accessible label and may show initials.
-    expect(await dossier.locator("h4").evaluate((heading) =>
-      [...heading.childNodes]
-        .filter((node) => node.nodeType === Node.TEXT_NODE)
-        .map((node) => node.textContent).join("").trim(),
-    )).toBe(release.name);
+    expect(
+      await dossier.locator("h4").evaluate((heading) =>
+        [...heading.childNodes]
+          .filter((node) => node.nodeType === Node.TEXT_NODE)
+          .map((node) => node.textContent)
+          .join("")
+          .trim(),
+      ),
+    ).toBe(release.name);
     const source = dossier.getByRole("link", {
       name: "Official release source",
       exact: true,

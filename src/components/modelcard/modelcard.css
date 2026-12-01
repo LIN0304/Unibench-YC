@@ -70,7 +70,18 @@
     .mc-pager,
     .mc-alert
   ),
-.mc-sheet :is(.mc-sheet-title, .mc-chain-name, .mc-facts dd, .mc-report-line, .mc-conditions, .mc-plane-note, .mc-claim-note, .mc-scope-note, .mc-also-note) {
+.mc-sheet
+  :is(
+    .mc-sheet-title,
+    .mc-chain-name,
+    .mc-facts dd,
+    .mc-report-line,
+    .mc-conditions,
+    .mc-plane-note,
+    .mc-claim-note,
+    .mc-scope-note,
+    .mc-also-note
+  ) {
   font-variant-numeric: normal;
 }
 /* Nothing on the card scrolls in under the sticky top bar: jump targets,
@@ -246,10 +257,9 @@ a.mc-ref:hover {
       2.75rem,
       min(3.5rem, calc(164cqi / var(--mc-chars, 12)))
     );
-    grid-template-columns: [hang-start] var(--hang-lane) [text-start num-start] minmax(
-        0,
-        1fr
-      ) [text-end];
+    grid-template-columns:
+      [hang-start] var(--hang-lane) [text-start num-start] minmax(0, 1fr)
+      [text-end];
   }
 }
 
@@ -365,8 +375,8 @@ a.mc-ref:hover {
   position: relative;
   z-index: var(--z-claim);
   max-width: none;
-  margin: clamp(12px, 1.6cqi, 24px) 0 calc(-1 * (var(--mc-cross) + 0.1em))
-    -0.06em;
+  margin: clamp(12px, 1.6cqi, 24px) 0
+    calc(-1 * (var(--mc-cross) + 0.1em)) -0.06em;
   padding: 0;
   color: var(--text-strong);
   font-family: var(--sans);
@@ -823,8 +833,8 @@ a.mc-ref:hover {
         var(--mc-type-figure),
         calc(var(--mc-fig-measure) / var(--mc-figure-ems, 3))
       )
-    )
-    / 1 var(--sans);
+    ) /
+    1 var(--sans);
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -1452,8 +1462,7 @@ a.mc-ref:hover {
 .mc-caveat {
   margin-inline: calc(-1 * (var(--page-gutter) + var(--hang-lane)))
     calc(-1 * var(--page-gutter));
-  padding: 20px var(--page-gutter) 0
-    calc(var(--page-gutter) + var(--hang-lane));
+  padding: 20px var(--page-gutter) 0 calc(var(--page-gutter) + var(--hang-lane));
   border-top: 4px solid color-mix(in srgb, var(--text-strong) 82%, transparent);
 }
 .mc-caveat p {

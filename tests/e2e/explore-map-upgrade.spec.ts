@@ -829,9 +829,7 @@ test("dots, counts and domain dots meet contrast floors in both themes without h
     .click();
   await expect(page.locator(".mini-domain-bars .mini-row")).toHaveCount(13);
   const bars = await dotContrast(".mini-domain-bars .mini-bar-track > span");
-  expect(Math.min(...bars), "distribution bars").toBeGreaterThanOrEqual(
-    3,
-  );
+  expect(Math.min(...bars), "distribution bars").toBeGreaterThanOrEqual(3);
 });
 
 test("a record keeps its place when a capability filter changes the view", async ({

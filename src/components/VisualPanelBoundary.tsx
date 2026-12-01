@@ -120,12 +120,19 @@ export class VisualPanelBoundary extends Component<Props, { failed: boolean }> {
     if (this.state.failed)
       return (
         <section className="visual-panel-recovery" role="alert">
-          <span className="visual-recovery-mark" aria-hidden="true">↗</span>
+          <span className="visual-recovery-mark" aria-hidden="true">
+            ↗
+          </span>
           <h3>This view couldn’t load.</h3>
-          <p>Your evidence is still available. Open the alternate view, or reload to get the latest site files.</p>
+          <p>
+            Your evidence is still available. Open the alternate view, or reload
+            to get the latest site files.
+          </p>
           <div>
             <button onClick={onFallback}>{fallbackLabel}</button>
-            <button onClick={() => window.location.reload()}>Reload page</button>
+            <button onClick={() => window.location.reload()}>
+              Reload page
+            </button>
           </div>
         </section>
       );

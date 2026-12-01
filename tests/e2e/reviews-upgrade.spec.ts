@@ -74,7 +74,9 @@ const setTheme = (page: Page, theme: "dark" | "light") =>
 
 const inspector = (page: Page) => page.getByTestId("research-inspector");
 
-test("the review workspace uses the shared surface tokens", async ({ page }) => {
+test("the review workspace uses the shared surface tokens", async ({
+  page,
+}) => {
   const errors = await open(page);
   for (const theme of ["dark"] as const) {
     await setTheme(page, theme);

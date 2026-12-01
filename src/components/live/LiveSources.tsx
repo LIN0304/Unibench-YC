@@ -486,29 +486,43 @@ const AvailabilityHost = memo(function AvailabilityHost({
   shown,
   connection,
 }: AvailabilityTabProps) {
-  const [Panel, setPanel] = useState<ComponentType<AvailabilityTabProps> | null>(null);
+  const [Panel, setPanel] =
+    useState<ComponentType<AvailabilityTabProps> | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     import("./AvailabilityTab").then(
-      module => { if (mounted) setPanel(() => module.AvailabilityTab); },
-      () => { if (mounted) setFailed(true); },
+      (module) => {
+        if (mounted) setPanel(() => module.AvailabilityTab);
+      },
+      () => {
+        if (mounted) setFailed(true);
+      },
     );
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [attempt]);
 
   if (Panel) return <Panel shown={shown} connection={connection} />;
-  if (failed) return (
-    <div role="alert">
-      <p>The API availability tab could not be loaded.</p>
-      <button type="button" className="live-button" onClick={() => {
-        setFailed(false);
-        setAttempt(value => value + 1);
-      }}>Try again</button>
-    </div>
-  );
+  if (failed)
+    return (
+      <div role="alert">
+        <p>The API availability tab could not be loaded.</p>
+        <button
+          type="button"
+          className="live-button"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((value) => value + 1);
+          }}
+        >
+          Try again
+        </button>
+      </div>
+    );
   return <p role="status">Loading the API availability tab…</p>;
 });
 
@@ -587,7 +601,9 @@ export function LiveSources() {
       ? "sources"
       : "pricing";
   });
-  const [availabilityOpened, setAvailabilityOpened] = useState(tab === "availability");
+  const [availabilityOpened, setAvailabilityOpened] = useState(
+    tab === "availability",
+  );
   useEffect(() => {
     if (tab === "availability") setAvailabilityOpened(true);
   }, [tab]);
@@ -1864,7 +1880,12 @@ export function LiveSources() {
         tabIndex={0}
         hidden={tab !== "availability"}
       >
-        {availabilityOpened && <AvailabilityHost shown={tab === "availability"} connection={connection} />}
+        {availabilityOpened && (
+          <AvailabilityHost
+            shown={tab === "availability"}
+            connection={connection}
+          />
+        )}
       </section>
 
       <details className="live-events">

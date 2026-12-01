@@ -6,5 +6,7 @@
  * heading's text and name are unchanged. Reduced motion shows it lit.
  */
 export function TitleCursor() {
-  return <span className="cs-title-cursor" data-ambient="" aria-hidden="true" />;
+  return (
+    <span className="cs-title-cursor" data-ambient="" aria-hidden="true" />
+  );
 }

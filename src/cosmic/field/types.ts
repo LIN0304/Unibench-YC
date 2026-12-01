@@ -65,7 +65,11 @@ export type Feather = (x: number, y: number, inside: number) => number;
  * to CSS pixels; returns false when it drew nothing.
  */
 export type CompositeLayer = {
-  draw(ctx: CanvasRenderingContext2D, state: FrameState, feather: Feather): boolean;
+  draw(
+    ctx: CanvasRenderingContext2D,
+    state: FrameState,
+    feather: Feather,
+  ): boolean;
   /** Repaints on the next draw: the copy rects moved (they are passed in). */
   invalidate?(rects?: readonly Rect[]): void;
 };

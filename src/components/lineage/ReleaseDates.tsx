@@ -60,11 +60,18 @@ const MIN_WIDTH = 900;
 type Mode = "kind" | "domain";
 
 const DAY = 86_400_000;
-const days = (iso: string) => Date.UTC(+iso.slice(0, 4), +(iso.slice(5, 7) || 1) - 1, +(iso.slice(8, 10) || 1)) / DAY;
+const days = (iso: string) =>
+  Date.UTC(
+    +iso.slice(0, 4),
+    +(iso.slice(5, 7) || 1) - 1,
+    +(iso.slice(8, 10) || 1),
+  ) / DAY;
 const monthAfter = (iso: string) => {
   const y = +iso.slice(0, 4),
     m = +iso.slice(5, 7);
-  return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
+  return m === 12
+    ? `${y + 1}-01-01`
+    : `${y}-${String(m + 1).padStart(2, "0")}-01`;
 };
 const host = (url: string | null) => {
   if (!url) return "no source recorded";
@@ -86,12 +93,24 @@ interface Placed3 {
 }
 
 /** First-fit stacking: each mark takes the first sub-lane its extent fits in. */
-function place(entries: DatedEntry[], rowOf: (e: DatedEntry) => number, rows: number, xOf: (iso: string) => number) {
+function place(
+  entries: DatedEntry[],
+  rowOf: (e: DatedEntry) => number,
+  rows: number,
+  xOf: (iso: string) => number,
+) {
   const extent = (e: DatedEntry) => {
     const r = e.released;
     if (r.dateStatus === "disputed" || r.check === "rejected") {
-      const xs = candidateDates(r).map((d) => (d.length === 7 ? (xOf(`${d}-01`) + xOf(monthAfter(d))) / 2 : xOf(d)));
-      return { x0: Math.min(...xs) - 6, x1: Math.max(...xs) + 6, cx: (Math.min(...xs) + Math.max(...xs)) / 2, xs };
+      const xs = candidateDates(r).map((d) =>
+        d.length === 7 ? (xOf(`${d}-01`) + xOf(monthAfter(d))) / 2 : xOf(d),
+      );
+      return {
+        x0: Math.min(...xs) - 6,
+        x1: Math.max(...xs) + 6,
+        cx: (Math.min(...xs) + Math.max(...xs)) / 2,
+        xs,
+      };
     }
     if (r.precision === "month" || r.date.length === 7) {
       const month = r.date.slice(0, 7);
@@ -104,7 +123,9 @@ function place(entries: DatedEntry[], rowOf: (e: DatedEntry) => number, rows: nu
   };
   const lanes: number[][] = Array.from({ length: rows }, () => []);
   const placed: (Placed3 & { lane: number })[] = [];
-  const sorted = [...entries].map((e) => ({ e, ...extent(e) })).sort((a, b) => a.x0 - b.x0 || (a.e.id < b.e.id ? -1 : 1));
+  const sorted = [...entries]
+    .map((e) => ({ e, ...extent(e) }))
+    .sort((a, b) => a.x0 - b.x0 || (a.e.id < b.e.id ? -1 : 1));
   for (const item of sorted) {
     const row = rowOf(item.e);
     const ends = lanes[row];
@@ -113,9 +134,20 @@ function place(entries: DatedEntry[], rowOf: (e: DatedEntry) => number, rows: nu
       lane = ends.length;
       ends.push(item.x1);
     } else ends[lane] = item.x1;
-    placed.push({ entry: item.e, x0: item.x0, x1: item.x1, cx: item.cx, xs: item.xs, row, y: 0, lane });
+    placed.push({
+      entry: item.e,
+      x0: item.x0,
+      x1: item.x1,
+      cx: item.cx,
+      xs: item.xs,
+      row,
+      y: 0,
+      lane,
+    });
   }
-  const heights = lanes.map((ends) => HEAD + Math.max(1, ends.length) * LANE + 6);
+  const heights = lanes.map(
+    (ends) => HEAD + Math.max(1, ends.length) * LANE + 6,
+  );
   const tops: number[] = [];
   heights.reduce((top, h, i) => {
     tops[i] = top;
@@ -160,7 +192,8 @@ export const ReleaseDates = memo(function ReleaseDates({
     const ids = new Set<string>();
     if (!ready) return ids;
     for (const f of familiesDocument().families)
-      for (const v of f.versions ?? []) if (v.sourcedOnly) ids.add(`${f.id}@${v.id}`);
+      for (const v of f.versions ?? [])
+        if (v.sourcedOnly) ids.add(`${f.id}@${v.id}`);
     return ids;
   }, [ready]);
   const [mode, setMode] = useState<Mode>("kind");
@@ -192,21 +225,28 @@ export const ReleaseDates = memo(function ReleaseDates({
   // The axis spans the years the dates fall in; with no date at all there is
   // no axis, and no years are made up for one.
   const years = useMemo((): [number, number] | null => {
-    const ys = entries.flatMap((e) => candidateDates(e.released).map((d) => +d.slice(0, 4)));
+    const ys = entries.flatMap((e) =>
+      candidateDates(e.released).map((d) => +d.slice(0, 4)),
+    );
     return ys.length ? [Math.min(...ys), Math.max(...ys) + 1] : null;
   }, [entries]);
   const xOf = useMemo(() => {
     if (!years) return () => PAD;
     const from = days(`${years[0]}-01-01`),
       to = days(`${years[1]}-01-01`);
-    return (iso: string) => PAD + ((days(iso) - from) / (to - from)) * (width - 2 * PAD);
+    return (iso: string) =>
+      PAD + ((days(iso) - from) / (to - from)) * (width - 2 * PAD);
   }, [years, width]);
-  const yearTicks = years ? Array.from({ length: years[1] - years[0] + 1 }, (_, i) => years[0] + i) : [];
+  const yearTicks = years
+    ? Array.from({ length: years[1] - years[0] + 1 }, (_, i) => years[0] + i)
+    : [];
   const axisEnd = years ? days(`${years[1]}-01-01`) : null;
   const rows = useMemo(
     () =>
       mode === "kind"
-        ? (["family", "family-port", "version", "track", "port"] as const).map((k) => ({ id: k, label: KIND_ROW_WORDS[k] }))
+        ? (["family", "family-port", "version", "track", "port"] as const).map(
+            (k) => ({ id: k, label: KIND_ROW_WORDS[k] }),
+          )
         : summary.domains
             .filter((d) => entries.some((e) => e.domain === d.id))
             .map((d) => ({ id: d.id, label: d.label })),
@@ -214,18 +254,32 @@ export const ReleaseDates = memo(function ReleaseDates({
   );
   const layout = useMemo(() => {
     const index = new Map(rows.map((r, i) => [r.id, i]));
-    return place(entries, (e) => index.get(mode === "kind" ? e.kind : e.domain) ?? 0, rows.length, xOf);
+    return place(
+      entries,
+      (e) => index.get(mode === "kind" ? e.kind : e.domain) ?? 0,
+      rows.length,
+      xOf,
+    );
   }, [entries, rows, mode, xOf]);
   // A regroup tweens marks in data space, or swaps at once past 100 marks.
   const previous = useRef<Map<string, Placed> | null>(null);
   const [plan, setPlan] = useState<TweenPlan | null>(null);
   useLayoutEffect(() => {
-    const now = new Map(layout.placed.map((p) => [p.entry.id, { x: p.cx, y: p.y }]));
-    if (previous.current && previous.current.size) setPlan(planTween(previous.current, now));
+    const now = new Map(
+      layout.placed.map((p) => [p.entry.id, { x: p.cx, y: p.y }]),
+    );
+    if (previous.current && previous.current.size)
+      setPlan(planTween(previous.current, now));
     previous.current = now;
   }, [layout]);
   const targets: (Target & { words: string })[] = useMemo(
-    () => layout.placed.map((p) => ({ id: p.entry.id, x: p.cx, y: p.y, words: entryWords(p.entry) })),
+    () =>
+      layout.placed.map((p) => ({
+        id: p.entry.id,
+        x: p.cx,
+        y: p.y,
+        words: entryWords(p.entry),
+      })),
     [layout],
   );
   const targetsRef = useRef(targets);
@@ -234,10 +288,14 @@ export const ReleaseDates = memo(function ReleaseDates({
   }, [targets]);
   const [active, setActive] = useState("");
   const [shown, setShown] = useState<string | null>(null);
-  const activeId = targets.some((t) => t.id === active) ? active : (targets[0]?.id ?? "");
+  const activeId = targets.some((t) => t.id === active)
+    ? active
+    : (targets[0]?.id ?? "");
   const svg = useRef<SVGSVGElement>(null);
   const onKey = (event: KeyboardEvent<SVGSVGElement>) => {
-    const id = (event.target as Element).closest("[data-entry]")?.getAttribute("data-entry");
+    const id = (event.target as Element)
+      .closest("[data-entry]")
+      ?.getAttribute("data-entry");
     if (!id) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -250,14 +308,24 @@ export const ReleaseDates = memo(function ReleaseDates({
     event.preventDefault();
     if (!next) return;
     setActive(next.id);
-    svg.current?.querySelector<SVGGElement>(`[data-entry="${CSS.escape(next.id)}"]`)?.focus();
+    svg.current
+      ?.querySelector<SVGGElement>(`[data-entry="${CSS.escape(next.id)}"]`)
+      ?.focus();
   };
-  const byYear = useMemo(() => familiesByFirstYear(entries, summary.families), [entries, summary.families]);
+  const byYear = useMemo(
+    () => familiesByFirstYear(entries, summary.families),
+    [entries, summary.families],
+  );
   const table = useMemo(() => datedByKindYear(entries), [entries]);
-  const tallest = Math.max(1, ...byYear.years.map((y) => y.families), byYear.undated);
+  const tallest = Math.max(
+    1,
+    ...byYear.years.map((y) => y.families),
+    byYear.undated,
+  );
   const imported = summary.historyImportedAt;
   const lastYear = byYear.years.at(-1)?.year;
-  const partial = imported && lastYear === imported.slice(0, 4) ? imported : null;
+  const partial =
+    imported && lastYear === imported.slice(0, 4) ? imported : null;
   // The kinds of the port-only families' own dates, the commonest first.
   const portKinds = useMemo(() => {
     const counts = new Map<string, number>();
@@ -266,7 +334,9 @@ export const ReleaseDates = memo(function ReleaseDates({
         const words = dateKindWords(e.released.dateKind);
         counts.set(words, (counts.get(words) ?? 0) + 1);
       }
-    return [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([words]) => words);
+    return [...counts]
+      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+      .map(([words]) => words);
   }, [entries]);
   const undatedFamilies = useMemo(() => {
     if (!showUndated) return [];
@@ -279,15 +349,29 @@ export const ReleaseDates = memo(function ReleaseDates({
     const listed = new Set(summary.rows.map((r) => r.id));
     return familiesDocument()
       .families.filter((f) => listed.has(f.id))
-      .flatMap((f) => orderVersions(f).order.filter((v) => !v.released?.date).map((v) => `${f.label} ${v.label}`));
+      .flatMap((f) =>
+        orderVersions(f)
+          .order.filter((v) => !v.released?.date)
+          .map((v) => `${f.label} ${v.label}`),
+      );
   }, [showUndated, summary.rows]);
   const shownPlace = layout.placed.find((p) => p.entry.id === shown);
   const d = summary.dated;
   return (
-    <section className="lg-chapter cs-dither" id="lg-ch-dates" aria-labelledby="lg-dates-title">
+    <section
+      className="lg-chapter cs-dither"
+      id="lg-ch-dates"
+      aria-labelledby="lg-dates-title"
+    >
       <header className="lg-chapter-head">
-        <FrameLine className="lg-frame-long" label={frames.dates(d.entries, d.undatedFamilies)} />
-        <FrameLine className="lg-frame-short" label={frames.datesShort(d.entries)} />
+        <FrameLine
+          className="lg-frame-long"
+          label={frames.dates(d.entries, d.undatedFamilies)}
+        />
+        <FrameLine
+          className="lg-frame-short"
+          label={frames.datesShort(d.entries)}
+        />
         <h2 id="lg-dates-title" className="cs-display cs-h2" data-cs-heading="">
           Release dates
         </h2>
@@ -314,7 +398,11 @@ export const ReleaseDates = memo(function ReleaseDates({
           })}
         </p>
       </header>
-      <div className="lg-dates-controls" role="group" aria-label="Rows of the release-date timeline">
+      <div
+        className="lg-dates-controls"
+        role="group"
+        aria-label="Rows of the release-date timeline"
+      >
         {(["kind", "domain"] as const).map((m) => (
           <button
             key={m}
@@ -350,30 +438,63 @@ export const ReleaseDates = memo(function ReleaseDates({
             <g aria-hidden="true">
               {yearTicks.map((y) => (
                 <g key={y}>
-                  <line className="lg-grid" x1={xOf(`${y}-01-01`)} x2={xOf(`${y}-01-01`)} y1="4" y2={layout.total - 22} />
+                  <line
+                    className="lg-grid"
+                    x1={xOf(`${y}-01-01`)}
+                    x2={xOf(`${y}-01-01`)}
+                    y1="4"
+                    y2={layout.total - 22}
+                  />
                   {y < yearTicks[yearTicks.length - 1] && (
-                    <text className="lg-axis-label" x={xOf(`${y}-07-01`)} y={layout.total - 6}>
+                    <text
+                      className="lg-axis-label"
+                      x={xOf(`${y}-07-01`)}
+                      y={layout.total - 6}
+                    >
                       {y}
                     </text>
                   )}
                 </g>
               ))}
-              <line className="lg-axis-base" x1={PAD} x2={width - PAD} y1={layout.total - 22} y2={layout.total - 22} />
+              <line
+                className="lg-axis-base"
+                x1={PAD}
+                x2={width - PAD}
+                y1={layout.total - 22}
+                y2={layout.total - 22}
+              />
               {imported && axisEnd !== null && days(imported) < axisEnd && (
                 <g className="lg-rule">
-                  <line x1={xOf(imported)} x2={xOf(imported)} y1="4" y2={layout.total - 22} />
-                  <text className="lg-axis-label is-end" x={xOf(imported) - 4} y="14">
+                  <line
+                    x1={xOf(imported)}
+                    x2={xOf(imported)}
+                    y1="4"
+                    y2={layout.total - 22}
+                  />
+                  <text
+                    className="lg-axis-label is-end"
+                    x={xOf(imported) - 4}
+                    y="14"
+                  >
                     history import, {dayWords(imported)}
                   </text>
                 </g>
               )}
               {rows.map((row, i) => (
-                <text key={row.id} className="lg-row-label" x={PAD} y={layout.tops[i] + 13}>
+                <text
+                  key={row.id}
+                  className="lg-row-label"
+                  x={PAD}
+                  y={layout.tops[i] + 13}
+                >
                   {row.label}
                 </text>
               ))}
             </g>
-            <g className={`lg-dates-marks${plan && !plan.swap ? " is-tween" : ""}`} aria-hidden="true">
+            <g
+              className={`lg-dates-marks${plan && !plan.swap ? " is-tween" : ""}`}
+              aria-hidden="true"
+            >
               {layout.placed.map((p) => {
                 const e = p.entry;
                 const mark = markOf(e);
@@ -385,23 +506,65 @@ export const ReleaseDates = memo(function ReleaseDates({
                     key={e.id}
                     className="lg-entry"
                     data-series={e.domain}
-                    style={{ color: ink, ...tweenStyle(plan, e.id) } as CSSProperties}
+                    style={
+                      { color: ink, ...tweenStyle(plan, e.id) } as CSSProperties
+                    }
                   >
                     {mark === "disputed" ? (
                       <>
-                        <path className="lg-bracket" d={`M${Math.min(...p.xs)} ${y + 5}H${Math.max(...p.xs)}`} data-mark="disputed-bracket" />
+                        <path
+                          className="lg-bracket"
+                          d={`M${Math.min(...p.xs)} ${y + 5}H${Math.max(...p.xs)}`}
+                          data-mark="disputed-bracket"
+                        />
                         {p.xs.map((x, k) => (
-                          <path key={k} className="lg-tick" d={`M${x} ${y - 5}V${y + 5}`} data-mark="disputed" />
+                          <path
+                            key={k}
+                            className="lg-tick"
+                            d={`M${x} ${y - 5}V${y + 5}`}
+                            data-mark="disputed"
+                          />
                         ))}
                       </>
                     ) : mark.endsWith("month") ? (
-                      <rect className={`lg-mark is-${mark}`} x={p.x0 + 1.75} y={y - 3} width={Math.max(2, p.x1 - p.x0 - 3.5)} height="6" data-mark={mark} />
+                      <rect
+                        className={`lg-mark is-${mark}`}
+                        x={p.x0 + 1.75}
+                        y={y - 3}
+                        width={Math.max(2, p.x1 - p.x0 - 3.5)}
+                        height="6"
+                        data-mark={mark}
+                      />
                     ) : (
-                      <circle className={`lg-mark is-${mark}`} cx={p.cx} cy={y} r="4" data-mark={mark} />
+                      <circle
+                        className={`lg-mark is-${mark}`}
+                        cx={p.cx}
+                        cy={y}
+                        r="4"
+                        data-mark={mark}
+                      />
                     )}
-                    {sourcedOnly.has(e.id) && <circle className="lg-mark-ring" cx={p.cx} cy={y} r="7.5" data-mark="sourced-only" />}
-                    {kind === "announcement" && <path className="lg-kind-tick" d={`M${p.cx} ${y - 6}V${y - 9}`} />}
-                    {kind === "leaderboard-launch" && <path className="lg-kind-tick" d={`M${p.cx} ${y + 6}V${y + 9}`} />}
+                    {sourcedOnly.has(e.id) && (
+                      <circle
+                        className="lg-mark-ring"
+                        cx={p.cx}
+                        cy={y}
+                        r="7.5"
+                        data-mark="sourced-only"
+                      />
+                    )}
+                    {kind === "announcement" && (
+                      <path
+                        className="lg-kind-tick"
+                        d={`M${p.cx} ${y - 6}V${y - 9}`}
+                      />
+                    )}
+                    {kind === "leaderboard-launch" && (
+                      <path
+                        className="lg-kind-tick"
+                        d={`M${p.cx} ${y + 6}V${y + 9}`}
+                      />
+                    )}
                   </g>
                 );
               })}
@@ -426,7 +589,13 @@ export const ReleaseDates = memo(function ReleaseDates({
                     onPointerLeave={() => setShown(null)}
                     onClick={() => onOpenFamily(p.entry.familyId)}
                   >
-                    <rect className="lg-hit" x={p.cx - w / 2} y={p.y - 12} width={w} height="24" />
+                    <rect
+                      className="lg-hit"
+                      x={p.cx - w / 2}
+                      y={p.y - 12}
+                      width={w}
+                      height="24"
+                    />
                   </g>
                 );
               })}
@@ -437,7 +606,10 @@ export const ReleaseDates = memo(function ReleaseDates({
           <p
             className="cs-tip lg-tip"
             aria-hidden="true"
-            style={{ left: Math.max(0, Math.min(shownPlace.cx - 150, width - 310)), top: shownPlace.y + 16 }}
+            style={{
+              left: Math.max(0, Math.min(shownPlace.cx - 150, width - 310)),
+              top: shownPlace.y + 16,
+            }}
           >
             {entryWords(shownPlace.entry)}
           </p>
@@ -447,7 +619,10 @@ export const ReleaseDates = memo(function ReleaseDates({
         <li>A stroke above a mark: an announcement</li>
         <li>A stroke below: a leaderboard launch</li>
         <li>No stroke: a paper</li>
-        <li>Filled: confirmed · hollow: one source · a bar: month only · ticks joined by a bracket: sources disagree</li>
+        <li>
+          Filled: confirmed · hollow: one source · a bar: month only · ticks
+          joined by a bracket: sources disagree
+        </li>
       </ul>
       {ready && (
         <figure className="lg-years" aria-labelledby="lg-years-title">
@@ -455,8 +630,18 @@ export const ReleaseDates = memo(function ReleaseDates({
             Benchmark families by first dated appearance, per year
           </figcaption>
           <div className="lg-years-body">
-            <div className="lg-years-cols table-scroll" role="region" aria-label="Families by first dated appearance, per year (the same counts are listed below)" tabIndex={0}>
-              <div className="lg-cols" data-single-series="" data-count="" aria-hidden="true">
+            <div
+              className="lg-years-cols table-scroll"
+              role="region"
+              aria-label="Families by first dated appearance, per year (the same counts are listed below)"
+              tabIndex={0}
+            >
+              <div
+                className="lg-cols"
+                data-single-series=""
+                data-count=""
+                aria-hidden="true"
+              >
                 {byYear.years.map((y) => (
                   <div
                     key={y.year}
@@ -480,12 +665,17 @@ export const ReleaseDates = memo(function ReleaseDates({
                     </span>
                     <span className="lg-col-label">{y.year}</span>
                     {y.year === partial?.slice(0, 4) && (
-                      <span className="lg-col-note">to the {dayWords(partial).replace(/ \d{4}$/, "")} import</span>
+                      <span className="lg-col-note">
+                        to the {dayWords(partial).replace(/ \d{4}$/, "")} import
+                      </span>
                     )}
                   </div>
                 ))}
                 <span className="lg-col-divider" />
-                <div className="lg-col is-undated" style={{ "--h": byYear.undated / tallest } as CSSProperties}>
+                <div
+                  className="lg-col is-undated"
+                  style={{ "--h": byYear.undated / tallest } as CSSProperties}
+                >
                   <span className="lg-col-stack">
                     <i className="lg-col-missing" />
                   </span>
@@ -495,7 +685,10 @@ export const ReleaseDates = memo(function ReleaseDates({
             </div>
             <div className="lg-years-disagree">
               <p className="lg-figure-subtitle">Years disagree</p>
-              <p>{familiesWord(byYear.disagree.length)} whose first date is disputed across years:</p>
+              <p>
+                {familiesWord(byYear.disagree.length)} whose first date is
+                disputed across years:
+              </p>
               <ul>
                 {byYear.disagree.map((item) => (
                   <li key={item.familyId}>
@@ -511,27 +704,44 @@ export const ReleaseDates = memo(function ReleaseDates({
                 <dt>{y.year}</dt>
                 <dd>
                   {firstYearWords(y.families, y.year)}
-                  {y.families ? ` (${y.confirmed} confirmed, ${y.unconfirmed} from one source or disputed within the year)` : ""}
-                  {y.year === partial?.slice(0, 4) ? `, to the ${dayWords(partial)} import` : ""}
+                  {y.families
+                    ? ` (${y.confirmed} confirmed, ${y.unconfirmed} from one source or disputed within the year)`
+                    : ""}
+                  {y.year === partial?.slice(0, 4)
+                    ? `, to the ${dayWords(partial)} import`
+                    : ""}
                 </dd>
               </div>
             ))}
             <div>
               <dt>Years disagree</dt>
-              <dd>{familiesWord(byYear.disagree.length)}: {byYear.disagree.map((x) => x.label).join(", ")}</dd>
+              <dd>
+                {familiesWord(byYear.disagree.length)}:{" "}
+                {byYear.disagree.map((x) => x.label).join(", ")}
+              </dd>
             </div>
             <div>
               <dt>Undated</dt>
-              <dd className="cs-missing">{familiesWord(byYear.undated)} undated</dd>
+              <dd className="cs-missing">
+                {familiesWord(byYear.undated)} undated
+              </dd>
             </div>
           </dl>
           <p className="lg-chart-note">{chartNote(SNAPSHOT)}</p>
         </figure>
       )}
       {ready && (
-        <div className="table-scroll lg-table-frame" role="region" aria-label="Dated entries per year, by kind" tabIndex={0}>
+        <div
+          className="table-scroll lg-table-frame"
+          role="region"
+          aria-label="Dated entries per year, by kind"
+          tabIndex={0}
+        >
           <table className="cs-table lg-kind-table">
-            <caption>Dated entries per year, by kind (a disputed date counts in a year only when all its candidates fall in that year)</caption>
+            <caption>
+              Dated entries per year, by kind (a disputed date counts in a year
+              only when all its candidates fall in that year)
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Kind</th>
@@ -581,7 +791,12 @@ export const ReleaseDates = memo(function ReleaseDates({
         >
           <summary>Every dated entry: {d.entries} dated entries</summary>
           {showEvery && (
-            <div className="table-scroll lg-table-frame lg-table-tall" role="region" aria-label="Every dated entry" tabIndex={0}>
+            <div
+              className="table-scroll lg-table-frame lg-table-tall"
+              role="region"
+              aria-label="Every dated entry"
+              tabIndex={0}
+            >
               <table className="cs-table lg-every-dated">
                 <thead>
                   <tr>
@@ -622,10 +837,14 @@ export const ReleaseDates = memo(function ReleaseDates({
             setOpened((o) => ({ ...o, undated: open }));
           }}
         >
-          <summary>{undatedShelfWords(d.undatedFamilies, summary.undatedVersions)}</summary>
+          <summary>
+            {undatedShelfWords(d.undatedFamilies, summary.undatedVersions)}
+          </summary>
           {showUndated && (
             <div className="lg-undated">
-              <p className="lg-figure-subtitle">Families with no date ({undatedFamilies.length})</p>
+              <p className="lg-figure-subtitle">
+                Families with no date ({undatedFamilies.length})
+              </p>
               <ul className="lg-undated-list">
                 {undatedFamilies.map((row) => (
                   <li key={row.id}>
@@ -633,7 +852,9 @@ export const ReleaseDates = memo(function ReleaseDates({
                   </li>
                 ))}
               </ul>
-              <p className="lg-figure-subtitle">Drawn versions with no date ({undatedVersions.length})</p>
+              <p className="lg-figure-subtitle">
+                Drawn versions with no date ({undatedVersions.length})
+              </p>
               <ul className="lg-undated-list">
                 {undatedVersions.map((label) => (
                   <li key={label}>{label}</li>

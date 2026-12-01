@@ -5,6 +5,9 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/dashboard", "destination": "/index.html" },
-    { "source": "/api/advisory/contracts", "destination": "/advisory-contract.json" }
+    {
+      "source": "/api/advisory/contracts",
+      "destination": "/advisory-contract.json"
+    }
   ]
 }

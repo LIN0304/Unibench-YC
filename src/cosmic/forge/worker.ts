@@ -51,7 +51,10 @@ function init(atom: Parameters<typeof buildForgeScene>[0]) {
   };
   let context: WebGL2RenderingContext | null = null;
   try {
-    context = canvas.getContext("webgl2", attributes) as WebGL2RenderingContext | null;
+    context = canvas.getContext(
+      "webgl2",
+      attributes,
+    ) as WebGL2RenderingContext | null;
   } catch {
     context = null;
   }
@@ -115,7 +118,10 @@ function render(
   const bytes = view.cols * view.rows * 4;
   // The main thread hands its spent buffer back, so a steady loop
   // allocates nothing.
-  const out = buffer && buffer.byteLength === bytes ? new Uint8Array(buffer) : new Uint8Array(bytes);
+  const out =
+    buffer && buffer.byteLength === bytes
+      ? new Uint8Array(buffer)
+      : new Uint8Array(bytes);
   renderer.readRenderTargetPixels(target, 0, 0, view.cols, view.rows, out);
   renderer.setRenderTarget(null);
   scope.postMessage(
@@ -149,6 +155,12 @@ scope.onmessage = (event) => {
   const message = event.data;
   if (message.type === "init") init(message.atom);
   else if (message.type === "render")
-    render(message.id, message.step, message.progress, message.view, message.buffer);
+    render(
+      message.id,
+      message.step,
+      message.progress,
+      message.view,
+      message.buffer,
+    );
   else if (message.type === "dispose") dispose();
 };

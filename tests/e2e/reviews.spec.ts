@@ -433,9 +433,9 @@ test("mobile research selection reveals and focuses the selected evidence", asyn
   const heading = await page.locator("#rv-record-title").boundingBox();
   expect(heading!.y).toBeGreaterThanOrEqual(62);
   expect(heading!.y + heading!.height).toBeLessThan(900);
-  await expect(inspector.locator('[data-applicability="related"]')).toContainText(
-    "WeirdML v2",
-  );
+  await expect(
+    inspector.locator('[data-applicability="related"]'),
+  ).toContainText("WeirdML v2");
 });
 
 test("local advice proposes only eligible constraints and exports an honest no-execution record", async ({

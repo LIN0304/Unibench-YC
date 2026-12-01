@@ -96,9 +96,7 @@ function StepLamp({
           key={stepping && i === lit - 1 ? `tick-${state.ticks}` : i}
           data-on={i < lit || undefined}
           data-step={(stepping && i === lit - 1) || undefined}
-          data-head={
-            (state.status === "running" && i === lit - 1) || undefined
-          }
+          data-head={(state.status === "running" && i === lit - 1) || undefined}
         />
       ))}
     </span>

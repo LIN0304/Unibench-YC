@@ -30,14 +30,18 @@ const en = (value: number) => numbers.format(value);
 /** "1 family" / "363 families". */
 export const plural = (count: number, one: string, many: string) =>
   `${en(count)} ${count === 1 ? one : many}`;
-export const familiesWord = (count: number) => plural(count, "family", "families");
-export const recordsWord = (count: number) => plural(count, "record", "records");
+export const familiesWord = (count: number) =>
+  plural(count, "family", "families");
+export const recordsWord = (count: number) =>
+  plural(count, "record", "records");
 export const catalogRecordsWord = (count: number) =>
   plural(count, "catalog record", "catalog records");
 
 /** "A, B and C" with every name after the first in lower case when asked. */
 export function listWords(names: string[], lowerTail = false): string {
-  const items = names.map((name, i) => (lowerTail && i > 0 ? name.toLowerCase() : name));
+  const items = names.map((name, i) =>
+    lowerTail && i > 0 ? name.toLowerCase() : name,
+  );
   if (items.length < 2) return items[0] ?? "";
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
@@ -52,10 +56,17 @@ export const dayWords = (iso: string | null | undefined) =>
  * "Catalog snapshot 6 Sep 2026 · version history imported 21 Oct 2026 — an
  * import date, not a check date." Never "checked", "as of" or "now".
  */
-export function statusLine(snapshot: string | null, imported: string | null): string {
+export function statusLine(
+  snapshot: string | null,
+  imported: string | null,
+): string {
   const parts = [
-    snapshot ? `Catalog snapshot ${dayWords(snapshot)}` : "Catalog snapshot date not recorded",
-    imported ? `version history imported ${dayWords(imported)}` : "version history import date not recorded",
+    snapshot
+      ? `Catalog snapshot ${dayWords(snapshot)}`
+      : "Catalog snapshot date not recorded",
+    imported
+      ? `version history imported ${dayWords(imported)}`
+      : "version history import date not recorded",
   ];
   return `${parts.join(" · ")}${imported ? " — an import date, not a check date." : "."}`;
 }
@@ -64,20 +75,30 @@ const upper = (text: string) => text.toUpperCase();
 
 export const frames = {
   universe: (families: number, records: number) =>
-    upper(`01 :: Universe :: ${familiesWord(families)} :: ${recordsWord(records)}`),
+    upper(
+      `01 :: Universe :: ${familiesWord(families)} :: ${recordsWord(records)}`,
+    ),
   universeShort: (families: number) => upper(`01 :: ${familiesWord(families)}`),
   versions: (families: number, versions: number) =>
-    upper(`02 :: Version families :: ${familiesWord(families)} :: ${plural(versions, "version", "versions")}`),
+    upper(
+      `02 :: Version families :: ${familiesWord(families)} :: ${plural(versions, "version", "versions")}`,
+    ),
   versionsShort: (families: number) => upper(`02 :: ${familiesWord(families)}`),
   dates: (dated: number, undated: number) =>
-    upper(`03 :: Release dates :: ${en(dated)} dated :: ${familiesWord(undated)} undated`),
+    upper(
+      `03 :: Release dates :: ${en(dated)} dated :: ${familiesWord(undated)} undated`,
+    ),
   datesShort: (dated: number) => upper(`03 :: ${en(dated)} dated`),
   reports: (records: number | null) =>
-    upper(`04 :: First named in a report${records === null ? "" : ` :: ${recordsWord(records)}`}`),
+    upper(
+      `04 :: First named in a report${records === null ? "" : ` :: ${recordsWord(records)}`}`,
+    ),
   reportsShort: (records: number | null) =>
     upper(`04 :: ${records === null ? "First named" : recordsWord(records)}`),
   every: (families: number, records: number) =>
-    upper(`05 :: Every family :: ${familiesWord(families)} :: ${recordsWord(records)}`),
+    upper(
+      `05 :: Every family :: ${familiesWord(families)} :: ${recordsWord(records)}`,
+    ),
   everyShort: (families: number) => upper(`05 :: ${familiesWord(families)}`),
 };
 
@@ -104,7 +125,9 @@ export function universeDeck(input: {
 
 /** "45 families · 69 records", or "No families yet". */
 export const domainCountWords = (families: number, records: number) =>
-  families ? `${familiesWord(families)} · ${recordsWord(records)}` : "No families yet";
+  families
+    ? `${familiesWord(families)} · ${recordsWord(records)}`
+    : "No families yet";
 
 /** The words line under the filters: what is lit, and that the rest is dimmed in place. */
 export function filterWords(input: {
@@ -124,12 +147,14 @@ export function filterWords(input: {
   return `Showing ${en(input.lit)} of ${familiesWord(input.total)}: those ${parts.join(" and ")}. The other ${en(rest)} ${rest === 1 ? "is" : "are"} dimmed, in place.`;
 }
 
-export const preparingWords = (families: number) => `Preparing the graph of ${familiesWord(families)}`;
+export const preparingWords = (families: number) =>
+  `Preparing the graph of ${familiesWord(families)}`;
 export const drawnWords = (families: number) =>
   `The graph of ${familiesWord(families)} is drawn: Tab into it, then use the arrow keys.`;
 export const universeName = (domains: number, families: number) =>
   `Universe: ${en(domains)} domains, ${familiesWord(families)}`;
-export const exportedWords = (families: number) => `Exported ${familiesWord(families)} as CSV`;
+export const exportedWords = (families: number) =>
+  `Exported ${familiesWord(families)} as CSV`;
 
 /* ---- dates in words --------------------------------------------------------- */
 
@@ -143,7 +168,10 @@ export function dateWhy(released: Released): string {
         : ""
     }`;
   }
-  if (released.dateStatus === "single-source" || released.check === "unverified")
+  if (
+    released.dateStatus === "single-source" ||
+    released.check === "unverified"
+  )
     return released.dateBasis === "verifier-found"
       ? "found by the checker alone, one source"
       : "one source, no independent check";
@@ -165,8 +193,10 @@ export function dateName(released: Released | null | undefined): string {
 }
 
 /** A version for a name or a tip: "2.1 (6 May 2026, Unverified date (one source))". */
-export const versionName = (version: { label: string; released: Released | null }) =>
-  `${version.label} (${dateName(version.released)})`;
+export const versionName = (version: {
+  label: string;
+  released: Released | null;
+}) => `${version.label} (${dateName(version.released)})`;
 
 /** The words for a family's versions: in order (→ for a precedes link), then any outside the order. */
 export function versionsName(family: FamilyView): string {
@@ -175,7 +205,8 @@ export function versionsName(family: FamilyView): string {
   const linked = family.versions.filter((v) => chain.has(v.id));
   const loose = family.versions.filter((v) => !chain.has(v.id));
   const parts: string[] = [];
-  if (linked.length) parts.push(`versions ${linked.map(versionName).join(" → ")}`);
+  if (linked.length)
+    parts.push(`versions ${linked.map(versionName).join(" → ")}`);
   if (loose.length)
     parts.push(
       `${linked.length ? "outside the order" : "versions, order not established"}: ${loose.map(versionName).join(", ")}`,
@@ -192,13 +223,20 @@ export const KIND_WORDS: Record<FamilyKind, string> = {
 };
 
 /** A family's own date, in words for a name: "release date May 2025 (confirmed)". */
-export function familyDateName(family: FamilyView, releaseWords: string): string {
+export function familyDateName(
+  family: FamilyView,
+  releaseWords: string,
+): string {
   if (family.released?.date) return `release date ${releaseWords}`;
   return releaseWords === "Undated" ? "no date in this snapshot" : releaseWords;
 }
 
 /** A focusable family's accessible name: family, domain, records, versions and dates with status. */
-export function familyName(family: FamilyView, domainLabel: string, releaseWords: string): string {
+export function familyName(
+  family: FamilyView,
+  domainLabel: string,
+  releaseWords: string,
+): string {
   return `${family.label} · ${domainLabel} · ${catalogRecordsWord(family.records.length)} · ${versionsName(family)} · ${familyDateName(family, releaseWords)}`;
 }
 
@@ -210,7 +248,10 @@ export const domainName = (label: string, families: number, records: number) =>
 
 /** The deck, with whether date order and number order agree in every dated chain. */
 export function versionsDeck(lanes: VersionLane[]): string {
-  const dated = lanes.filter((lane) => lane.versions.filter((v) => v.onChain && v.released?.date).length >= 2);
+  const dated = lanes.filter(
+    (lane) =>
+      lane.versions.filter((v) => v.onChain && v.released?.date).length >= 2,
+  );
   const agree = dated.filter((lane) => {
     const dates = lane.versions
       .filter((v) => v.onChain && v.released?.date)
@@ -225,13 +266,17 @@ export function versionsDeck(lanes: VersionLane[]): string {
 }
 
 /** "Order not established for: 1". */
-export const outsideOrderWords = (labels: string[]) => `Order not established for: ${labels.join(", ")}`;
+export const outsideOrderWords = (labels: string[]) =>
+  `Order not established for: ${labels.join(", ")}`;
 
 /** "FrontierMath v3 and v4", "FrontierMath v1 (original) and Terminal-Bench 1.0": versions grouped by family. */
 function versionsByFamily(items: OpenVersionItem[]): string {
   const groups = new Map<string, string[]>();
-  for (const item of items) groups.set(item.family, [...(groups.get(item.family) ?? []), item.version]);
-  return listWords([...groups].map(([family, versions]) => `${family} ${listWords(versions)}`));
+  for (const item of items)
+    groups.set(item.family, [...(groups.get(item.family) ?? []), item.version]);
+  return listWords(
+    [...groups].map(([family, versions]) => `${family} ${listWords(versions)}`),
+  );
 }
 
 /**
@@ -243,11 +288,14 @@ function versionsByFamily(items: OpenVersionItem[]): string {
  * Terminal-Bench 2.1's date has one source."
  */
 export function openItemsWords(items: OpenVersionItem[]): string | null {
-  const of = (kind: OpenVersionItem["kind"]) => items.filter((item) => item.kind === kind);
+  const of = (kind: OpenVersionItem["kind"]) =>
+    items.filter((item) => item.kind === kind);
   const clauses: string[] = [];
   const unchecked = of("existence-unchecked");
   if (unchecked.length)
-    clauses.push(`whether ${versionsByFamily(unchecked)} ${unchecked.length === 1 ? "exists" : "exist"} is not checked`);
+    clauses.push(
+      `whether ${versionsByFamily(unchecked)} ${unchecked.length === 1 ? "exists" : "exist"} is not checked`,
+    );
   const unconfirmed = of("existence-unconfirmed");
   if (unconfirmed.length)
     clauses.push(
@@ -262,9 +310,12 @@ export function openItemsWords(items: OpenVersionItem[]): string | null {
     );
   const disputed = of("date-disputed");
   if (disputed.length)
-    clauses.push(`sources disagree on the ${disputed.length === 1 ? "date" : "dates"} of ${versionsByFamily(disputed)}`);
+    clauses.push(
+      `sources disagree on the ${disputed.length === 1 ? "date" : "dates"} of ${versionsByFamily(disputed)}`,
+    );
   const missing = of("date-missing");
-  if (missing.length) clauses.push(`no date was found for ${versionsByFamily(missing)}`);
+  if (missing.length)
+    clauses.push(`no date was found for ${versionsByFamily(missing)}`);
   return clauses.length ? `Open items: ${clauses.join("; ")}.` : null;
 }
 
@@ -291,7 +342,10 @@ export function datesDeck(input: {
   first: string | null;
   last: string | null;
 }): string {
-  const span = input.first && input.last ? `, ${dayWords(input.first.slice(0, 7))} to ${dayWords(input.last.slice(0, 7))}` : "";
+  const span =
+    input.first && input.last
+      ? `, ${dayWords(input.first.slice(0, 7))} to ${dayWords(input.last.slice(0, 7))}`
+      : "";
   return [
     `${en(input.entries)} dates across families, versions, tracks and ports${span}: ${en(input.confirmed)} confirmed, ${plural(input.unverified, "unverified date", "unverified dates")} (one source), ${plural(input.disputed, "date where sources disagree", "dates where sources disagree")}.`,
     `${plural(input.month, "date is", "dates are")} known only to the month.`,
@@ -320,7 +374,10 @@ export function entryName(entry: DatedEntry): string {
 
 /** A timeline mark's full words: entry, kind, date with status, date kind. */
 export function entryWords(entry: DatedEntry): string {
-  const kind = entry.kind === "family-port" ? "" : ` · ${dateKindWords(entry.released.dateKind)}`;
+  const kind =
+    entry.kind === "family-port"
+      ? ""
+      : ` · ${dateKindWords(entry.released.dateKind)}`;
   return `${entryName(entry)} · ${KIND_ROW_WORDS[entry.kind].toLowerCase()} · ${dateName(entry.released)}${kind}`;
 }
 
@@ -339,7 +396,11 @@ export const undatedShelfWords = (families: number, versions: number) =>
 
 /* ---- chapter 04: first named in a report ---------------------------------- */
 
-export const monthRecordsWords = (records: number, month: string, through: string | null) =>
+export const monthRecordsWords = (
+  records: number,
+  month: string,
+  through: string | null,
+) =>
   `${catalogRecordsWord(records)} first named in ${dayWords(month)}${through ? ` (through ${through})` : ""}`;
 
 /**
@@ -382,9 +443,17 @@ export function dossierCounts(family: FamilyView): string {
 }
 
 /** "First named 4 Jun 2026 · last named 10 Sep 2026", or why there is no date. */
-export function namedWords(first: string | null, last: string | null, onlyUndated: boolean): [string, string] {
+export function namedWords(
+  first: string | null,
+  last: string | null,
+  onlyUndated: boolean,
+): [string, string] {
   if (first && last) return [dayWords(first), dayWords(last)];
-  if (onlyUndated) return ["Named only in an undated report", "Named only in an undated report"];
+  if (onlyUndated)
+    return [
+      "Named only in an undated report",
+      "Named only in an undated report",
+    ];
   return ["Not named", "Not named"];
 }
 
@@ -393,7 +462,8 @@ export const unplacedHead = "Mentioned, not confirmed";
 /** A disputed date's candidate list for the dossier, each with its source or "no source recorded". */
 export function candidateWords(released: Released): string[] {
   return (released.candidates ?? []).map(
-    (c) => `${isoWords(c.date, c.precision ?? (c.date.length > 7 ? "day" : "month"))}${c.sourceUrl ? "" : " — no source recorded"}`,
+    (c) =>
+      `${isoWords(c.date, c.precision ?? (c.date.length > 7 ? "day" : "month"))}${c.sourceUrl ? "" : " — no source recorded"}`,
   );
 }
 

@@ -270,10 +270,7 @@ export function ModelDepthChart({
           it is a sibling, never nested, so both stay one control each. */}
       <ol className="ov-depth-list">
         {top.map((d, i) => (
-          <li
-            key={d.model.id}
-            style={{ "--lag": rowLag(i) } as CSSProperties}
-          >
+          <li key={d.model.id} style={{ "--lag": rowLag(i) } as CSSProperties}>
             <button
               className="ov-depth-item"
               onClick={() => onOpenModel(d.model.id)}
@@ -316,9 +313,8 @@ export function ModelDepthChart({
         ))}
       </ol>
       <p className="ov-card-note">
-        Counts of numbers publishers printed for each model, across every
-        report and unit. More results means more evidence, not a better
-        model.
+        Counts of numbers publishers printed for each model, across every report
+        and unit. More results means more evidence, not a better model.
       </p>
     </section>
   );

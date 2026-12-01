@@ -157,8 +157,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
     const fade = 28; // the row's right-edge mask
     const start = chip.offsetLeft - 2;
     // offsetWidth rounds; one spare pixel keeps a sub-pixel cap off the fade.
-    const end =
-      chip.offsetLeft + chip.offsetWidth + fade + 1 - row.clientWidth;
+    const end = chip.offsetLeft + chip.offsetWidth + fade + 1 - row.clientWidth;
     const left =
       start < row.scrollLeft
         ? start

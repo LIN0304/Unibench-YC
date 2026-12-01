@@ -1,0 +1,6 @@
+# Section 1 must stay byte-identical to 71f1918: Pulse mirrors it
+# (tests/cosmic-tokens.test.ts).
+src/polish.css
+# Captured source documents and verified outputs; tests read and hash their
+# exact bytes.
+tests/fixtures/

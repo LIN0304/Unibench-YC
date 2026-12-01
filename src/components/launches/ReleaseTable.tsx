@@ -6,7 +6,13 @@ import { keyedChildren, useFlip, type FlipOptions } from "../../lib/flip";
 import type { ReleaseRow, Unit } from "../../lib/releases";
 import { ApiStatus } from "./ApiStatus";
 import { useScrollFocus } from "./hooks";
-import { originalCitationStatus, rowWord, typeWords, type TableRow, type Toggles } from "./ledgerModel";
+import {
+  originalCitationStatus,
+  rowWord,
+  typeWords,
+  type TableRow,
+  type Toggles,
+} from "./ledgerModel";
 
 export type SortKey = "default" | "provider" | "model" | "date";
 export interface Sort {
@@ -284,13 +290,16 @@ const Row = memo(function Row({
                 </a>{" "}
                 <span className="rl-src-type">
                   {typeWords(link.type)}
-                  {row.citation?.originalUrl === link.url && ` · ${originalCitationStatus(row.citation)}`}
+                  {row.citation?.originalUrl === link.url &&
+                    ` · ${originalCitationStatus(row.citation)}`}
                 </span>
               </li>
             ))}
             {row.citation?.links.map((link) => (
               <li key={link.url}>
-                <a href={link.url} target="_blank" rel="noreferrer">{link.label}</a>
+                <a href={link.url} target="_blank" rel="noreferrer">
+                  {link.label}
+                </a>
               </li>
             ))}
           </ul>

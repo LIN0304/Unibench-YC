@@ -31,20 +31,20 @@ body {
     linear-gradient(90deg, rgba(255, 122, 26, 0.06) 1px, transparent 1px),
     linear-gradient(180deg, rgba(255, 138, 34, 0.042) 1px, transparent 1px),
     /* CRT raster: one 1px scan line every 4px. */
-    linear-gradient(180deg, rgba(255, 138, 34, 0.04) 0 1px, transparent 1px),
+      linear-gradient(180deg, rgba(255, 138, 34, 0.04) 0 1px, transparent 1px),
     /* The reference's fallback glows, at 60%. */
-    radial-gradient(
-      circle at 84% 110px,
-      rgba(255, 138, 34, 0.23),
-      transparent 28rem
-    ),
+      radial-gradient(
+        circle at 84% 110px,
+        rgba(255, 138, 34, 0.23),
+        transparent 28rem
+      ),
     radial-gradient(
       circle at 12% 80vh,
       rgba(255, 122, 26, 0.17),
       transparent 30rem
     ),
     /* Molten base: a touch warmer at the top of the page. */
-    linear-gradient(180deg, #140b06, #0e0804 100vh);
+      linear-gradient(180deg, #140b06, #0e0804 100vh);
   background-size:
     calc(100vw / 6) calc(100vh / 8),
     calc(100vw / 6) calc(100vh / 8),

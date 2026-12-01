@@ -35,7 +35,13 @@ import {
 } from "three";
 import { BACKDROP_GLYPH } from "../../lib/inks";
 import { hash01 } from "../pixelGrammar";
-import { ATOM_RADIUS, ELECTRONS_MAX, RINGS_MAX, WORLD_STEPS, drawnAtom } from "./shared";
+import {
+  ATOM_RADIUS,
+  ELECTRONS_MAX,
+  RINGS_MAX,
+  WORLD_STEPS,
+  drawnAtom,
+} from "./shared";
 import type { AtomCounts, ForgeView } from "./shared";
 
 const NEBULA = 2400;
@@ -47,7 +53,8 @@ const FOV = 38;
 const TUNED_DISTANCE = 13.5;
 
 /** Ring radius for ring i of n, in world units (always < ATOM_RADIUS). */
-export const ringRadius = (i: number, n: number) => 2.1 + (1.9 * (i + 1)) / (n + 1);
+export const ringRadius = (i: number, n: number) =>
+  2.1 + (1.9 * (i + 1)) / (n + 1);
 
 export type ForgeScene = {
   scene: Scene;
@@ -77,7 +84,9 @@ export function buildForgeScene(atom: AtomCounts): ForgeScene {
   const nebulaGeo = track(new BufferGeometry());
   const nebulaPos = new Float32Array(NEBULA * 3);
   const nebulaCol = new Float32Array(NEBULA * 3);
-  const tone = [EMBER_HEX, FLARE_HEX, GOLD_HEX, HOT_HEX].map((hex) => new Color(hex));
+  const tone = [EMBER_HEX, FLARE_HEX, GOLD_HEX, HOT_HEX].map(
+    (hex) => new Color(hex),
+  );
   for (let i = 0; i < NEBULA; i += 1) {
     const n = i + 1;
     const shell = i % 5 === 0;
@@ -160,7 +169,11 @@ export function buildForgeScene(atom: AtomCounts): ForgeScene {
   world.add(atomGroup);
   const nucleus = new Mesh(
     track(new IcosahedronGeometry(1.05, 1)),
-    track(new MeshBasicMaterial({ color: new Color(FLARE_HEX).multiplyScalar(0.2) })),
+    track(
+      new MeshBasicMaterial({
+        color: new Color(FLARE_HEX).multiplyScalar(0.2),
+      }),
+    ),
   );
   atomGroup.add(nucleus);
   const edges = new LineSegments(
@@ -217,7 +230,11 @@ export function buildForgeScene(atom: AtomCounts): ForgeScene {
   const electronGeo = track(new BufferGeometry());
   const electronPos = new Float32Array(Math.max(1, ELECTRONS_MAX * GHOSTS) * 3);
   const electronCol = new Float32Array(electronPos.length);
-  const ghostTone = [new Color(HOT_HEX), new Color(GOLD_HEX), new Color(FLARE_HEX)];
+  const ghostTone = [
+    new Color(HOT_HEX),
+    new Color(GOLD_HEX),
+    new Color(FLARE_HEX),
+  ];
   for (let j = 0; j < electrons; j += 1)
     for (let g = 0; g < GHOSTS; g += 1) {
       const c = ghostTone[g];

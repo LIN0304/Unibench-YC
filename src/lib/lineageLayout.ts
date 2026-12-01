@@ -142,12 +142,16 @@ export interface UniverseLayout {
 export function sectorsOf(graph: Pick<LineageGraph, "domains">): Sector[] {
   const domains = graph.domains;
   const empty = domains.filter((d) => d.families.length === 0).length;
-  const weights = domains.map((d) => (d.families.length ? Math.max(d.families.length, 4) : 0));
+  const weights = domains.map((d) =>
+    d.families.length ? Math.max(d.families.length, 4) : 0,
+  );
   const total = weights.reduce((a, b) => a + b, 0) || 1;
   const free = 360 - GAP_DEG * domains.length - EMPTY_DEG * empty;
   let cursor = -90;
   return domains.map((domain, index) => {
-    const width = domain.families.length ? (free * weights[index]) / total : EMPTY_DEG;
+    const width = domain.families.length
+      ? (free * weights[index]) / total
+      : EMPTY_DEG;
     const start = cursor;
     const end = cursor + width;
     cursor = end + GAP_DEG;
@@ -178,7 +182,8 @@ export function sectorOrder(families: FamilyView[]): FamilyView[] {
   );
 }
 
-export const nodeRadius = (members: number) => 3 + 2.2 * Math.sqrt(Math.max(members, 1));
+export const nodeRadius = (members: number) =>
+  3 + 2.2 * Math.sqrt(Math.max(members, 1));
 
 /** How far a family's mark (or its hit target, when focusable) reaches. */
 const reach = (p: FamilyPoint) => (p.focusable ? Math.max(p.r, HIT / 2) : p.r);
@@ -212,19 +217,28 @@ export function universeBuild(graph: LineageGraph): UniverseBuild {
   const sectors = sectorsOf(graph);
   const byId = new Map(graph.families.map((f) => [f.id, f]));
   const placed = new Map<string, PlacedSector>();
-  let chains: { beads: Bead[]; links: Segment[]; related: Segment[] } | null = null;
+  let chains: { beads: Bead[]; links: Segment[]; related: Segment[] } | null =
+    null;
   const steps: UniverseBuild["steps"] = sectors.map((sector) => ({
     sector: sector.domain,
     run: () => {
       const domain = graph.domains.find((d) => d.id === sector.domain)!;
-      placed.set(sector.domain, placeSector(sector, domain.families.map((id) => byId.get(id)!)));
+      placed.set(
+        sector.domain,
+        placeSector(
+          sector,
+          domain.families.map((id) => byId.get(id)!),
+        ),
+      );
     },
   }));
   steps.push({
     sector: null,
     run: () => {
       const points = sectors.flatMap((s) => placed.get(s.domain)?.points ?? []);
-      const turns = new Map(sectors.flatMap((s) => [...(placed.get(s.domain)?.turns ?? [])]));
+      const turns = new Map(
+        sectors.flatMap((s) => [...(placed.get(s.domain)?.turns ?? [])]),
+      );
       chains = layChains(graph, points, turns, sectors, byId);
     },
   });
@@ -233,9 +247,14 @@ export function universeBuild(graph: LineageGraph): UniverseBuild {
     steps,
     result: () => {
       if (done) return done;
-      if (!chains || placed.size !== sectors.length) throw new Error("universeBuild: run every step first");
+      if (!chains || placed.size !== sectors.length)
+        throw new Error("universeBuild: run every step first");
       const points = sectors.flatMap((s) => placed.get(s.domain)?.points ?? []);
-      const built = chains as { beads: Bead[]; links: Segment[]; related: Segment[] };
+      const built = chains as {
+        beads: Bead[];
+        links: Segment[];
+        related: Segment[];
+      };
       for (const point of points) {
         point.x = round(point.x);
         point.y = round(point.y);
@@ -281,10 +300,17 @@ const at = (angle: number, radius: number) => ({
   x: CENTER + radius * Math.cos(rad(angle)),
   y: CENTER + radius * Math.sin(rad(angle)),
 });
-const near = (a: { x: number; y: number }, b: { x: number; y: number }, d: number) =>
-  (a.x - b.x) ** 2 + (a.y - b.y) ** 2 < d * d;
+const near = (
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  d: number,
+) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 < d * d;
 /** Bead centres of a chain of `count` hanging inward from `spot`, turned `turn` degrees. */
-function chainSpokes(spot: Spot, count: number, turn: number): { x: number; y: number }[] {
+function chainSpokes(
+  spot: Spot,
+  count: number,
+  turn: number,
+): { x: number; y: number }[] {
   const a = rad(spot.angle + 180 + turn);
   const ux = Math.cos(a),
     uy = Math.sin(a);
@@ -304,7 +330,10 @@ const TURNS = (() => {
 const angleBand = (sector: Sector, radius: number, reachUnits: number) => {
   const margin = deg((reachUnits + GAP_DEG) / radius);
   const half = (sector.end - sector.start) / 2;
-  return [sector.start + Math.min(margin, half), sector.end - Math.min(margin, half)];
+  return [
+    sector.start + Math.min(margin, half),
+    sector.end - Math.min(margin, half),
+  ];
 };
 
 /**
@@ -342,24 +371,39 @@ function placeSector(sector: Sector, families: FamilyView[]): PlacedSector {
   // apart as their reach allows, each at the inner radius it would have had.
   const chained = points.filter((p) => p.versions >= 2);
   chained.forEach((point, j) => {
-    const order = [0, chainCount - 1, ...Array.from({ length: Math.max(chainCount - 2, 0) }, (_, k) => k + 1)];
+    const order = [
+      0,
+      chainCount - 1,
+      ...Array.from({ length: Math.max(chainCount - 2, 0) }, (_, k) => k + 1),
+    ];
     const [low, high] = angleBand(sector, point.radius, reach(point));
-    const wanted = chainCount < 2 ? (low + high) / 2 : low + (order[j] / (chainCount - 1)) * (high - low);
+    const wanted =
+      chainCount < 2
+        ? (low + high) / 2
+        : low + (order[j] / (chainCount - 1)) * (high - low);
     const settled = chained.slice(0, j);
     const fits = (angle: number, radius: number, turn: number) => {
       const spot = { ...at(angle, radius), angle, radius, r: point.r };
       const own = chainSpokes(spot, point.versions, turn);
       if (own.some((b) => beads.some((o) => near(b, o, HIT)))) return null;
       if (settled.some((o) => near(o, spot, spacing(o, point)))) return null;
-      if (settled.some((o) => own.some((b) => near(b, o, HIT / 2 + reach(o))))) return null;
+      if (settled.some((o) => own.some((b) => near(b, o, HIT / 2 + reach(o)))))
+        return null;
       if (beads.some((b) => near(b, spot, HIT / 2 + reach(point)))) return null;
       return { spot, own, turn };
     };
     // The wanted spot first (a sector's first chain always fits there);
     // else the nearest spot and smallest turn that fit, by displacement.
-    let found = TURNS.map((turn) => fits(wanted, point.radius, turn)).find(Boolean) ?? null;
+    let found =
+      TURNS.map((turn) => fits(wanted, point.radius, turn)).find(Boolean) ??
+      null;
     if (!found) {
-      const options: { angle: number; radius: number; turn: number; cost: number }[] = [];
+      const options: {
+        angle: number;
+        radius: number;
+        turn: number;
+        cost: number;
+      }[] = [];
       for (let radius = R_MIN; radius <= 320; radius += 6) {
         const [lo, hi] = angleBand(sector, radius, reach(point));
         for (let angle = lo; angle <= hi + 1e-9; angle += 0.5)
@@ -368,10 +412,20 @@ function placeSector(sector: Sector, families: FamilyView[]): PlacedSector {
               angle,
               radius,
               turn,
-              cost: Math.hypot(radius - point.radius, rad(angle - wanted) * radius) + Math.abs(turn),
+              cost:
+                Math.hypot(
+                  radius - point.radius,
+                  rad(angle - wanted) * radius,
+                ) + Math.abs(turn),
             });
       }
-      options.sort((a, b) => a.cost - b.cost || a.radius - b.radius || a.angle - b.angle || a.turn - b.turn);
+      options.sort(
+        (a, b) =>
+          a.cost - b.cost ||
+          a.radius - b.radius ||
+          a.angle - b.angle ||
+          a.turn - b.turn,
+      );
       for (const option of options) {
         found = fits(option.angle, option.radius, option.turn);
         if (found) break;
@@ -519,8 +573,15 @@ function layChains(
     .sort((a, b) => b.versions - a.versions || byText(a.id, b.id));
   const isChained = new Set(chained.map((p) => p.id));
   const placed = new Map<string, { x: number; y: number }[]>();
-  const others = (id: string) => [...placed.entries()].filter(([k]) => k !== id).flatMap(([, beads]) => beads);
-  const clashes = (point: FamilyPoint, spot: Spot, beads: { x: number; y: number }[]) => {
+  const others = (id: string) =>
+    [...placed.entries()]
+      .filter(([k]) => k !== id)
+      .flatMap(([, beads]) => beads);
+  const clashes = (
+    point: FamilyPoint,
+    spot: Spot,
+    beads: { x: number; y: number }[],
+  ) => {
     const theirs = others(point.id);
     let n = 0;
     for (const bead of beads) {
@@ -531,22 +592,29 @@ function layChains(
         if (near(bead, q, HIT / 2 + reach(q))) n += 1;
       }
     }
-    for (const other of theirs) if (near(spot, other, HIT / 2 + reach(point))) n += 1;
+    for (const other of theirs)
+      if (near(spot, other, HIT / 2 + reach(point))) n += 1;
     return n;
   };
   // Candidate spots near a point, nearest first; each clamped to its sector.
   const spotsNear = (point: FamilyPoint) => {
     const sector = sectorOf.get(point.domain)!;
     const offsets: [number, number][] = [];
-    for (let dr = -60; dr <= 120; dr += 4) for (let dt = -10; dt <= 10; dt += 0.5) offsets.push([dr, dt]);
+    for (let dr = -60; dr <= 120; dr += 4)
+      for (let dt = -10; dt <= 10; dt += 0.5) offsets.push([dr, dt]);
     offsets.sort(
       (a, b) =>
-        Math.hypot(a[0], point.radius * rad(a[1])) - Math.hypot(b[0], point.radius * rad(b[1])) ||
+        Math.hypot(a[0], point.radius * rad(a[1])) -
+          Math.hypot(b[0], point.radius * rad(b[1])) ||
         a[0] - b[0] ||
         a[1] - b[1],
     );
     return offsets.map(([dr, dt]) => {
-      const spot = { ...point, radius: point.radius + dr, angle: point.angle + dt };
+      const spot = {
+        ...point,
+        radius: point.radius + dr,
+        angle: point.angle + dt,
+      };
       Object.assign(spot, at(spot.angle, spot.radius));
       clamp(spot, sector);
       return spot;
@@ -574,7 +642,9 @@ function layChains(
     if (!chosen)
       for (const spot of spotsNear(point)) {
         if (!spaced(spot, point)) continue;
-        const turn = TURNS.find((t) => !clashes(point, spot, chainSpokes(spot, point.versions, t)));
+        const turn = TURNS.find(
+          (t) => !clashes(point, spot, chainSpokes(spot, point.versions, t)),
+        );
         if (turn !== undefined) {
           moveTo(point, spot);
           chosen = chainSpokes(point, point.versions, turn);
@@ -583,9 +653,13 @@ function layChains(
       }
     placed.set(point.id, chosen ?? chainSpokes(point, point.versions, own));
   }
-  const allBeads = [...placed.entries()].flatMap(([id, beads]) => beads.map((b) => ({ id, ...b })));
+  const allBeads = [...placed.entries()].flatMap(([id, beads]) =>
+    beads.map((b) => ({ id, ...b })),
+  );
   const touches = (spot: { x: number; y: number }, q: FamilyPoint) =>
-    allBeads.some((bead) => bead.id !== q.id && near(bead, spot, HIT / 2 + reach(q)));
+    allBeads.some(
+      (bead) => bead.id !== q.id && near(bead, spot, HIT / 2 + reach(q)),
+    );
   for (const q of [...points].sort((a, b) => byText(a.id, b.id))) {
     if (isChained.has(q.id) || !touches(q, q)) continue;
     for (const spot of spotsNear(q))
@@ -608,7 +682,12 @@ function layChains(
         nodeId: version.nodeId,
         x: round(chain[i].x),
         y: round(chain[i].y),
-        fill: status === "confirmed" ? "filled" : status === "undated" ? "undated" : "hollow",
+        fill:
+          status === "confirmed"
+            ? "filled"
+            : status === "undated"
+              ? "undated"
+              : "hollow",
         status,
         sourcedOnly: version.sourcedOnly,
         onChain: linked.has(version.nodeId),
@@ -619,7 +698,15 @@ function layChains(
   for (const edge of precedes) {
     const a = beadAt.get(edge.source),
       b = beadAt.get(edge.target);
-    if (a && b) links.push({ from: edge.source, to: edge.target, x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+    if (a && b)
+      links.push({
+        from: edge.source,
+        to: edge.target,
+        x1: a.x,
+        y1: a.y,
+        x2: b.x,
+        y2: b.y,
+      });
   }
   const related: Segment[] = [];
   for (const edge of graph.edges.filter((e) => e.type === "related")) {
@@ -692,15 +779,22 @@ const boxOf = (cx: number, cy: number, w: number, h: number): Box => ({
   x1: cx + w / 2,
   y1: cy + h / 2,
 });
-const boxesTouch = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+const boxesTouch = (a: Box, b: Box) =>
+  a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 const boxTouchesCircle = (b: Box, cx: number, cy: number, r: number) => {
   const nx = Math.min(Math.max(cx, b.x0), b.x1),
     ny = Math.min(Math.max(cy, b.y0), b.y1);
   return (nx - cx) ** 2 + (ny - cy) ** 2 < r * r;
 };
 const segmentsCross = (
-  ax: number, ay: number, bx: number, by: number,
-  cx: number, cy: number, dx: number, dy: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
 ) => {
   const d1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
   const d2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
@@ -708,8 +802,12 @@ const segmentsCross = (
   const d4 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
   return d1 * d2 < 0 && d3 * d4 < 0;
 };
-const boxTouchesSegment = (b: Box, s: { x1: number; y1: number; x2: number; y2: number }) => {
-  const inside = (x: number, y: number) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1;
+const boxTouchesSegment = (
+  b: Box,
+  s: { x1: number; y1: number; x2: number; y2: number },
+) => {
+  const inside = (x: number, y: number) =>
+    x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1;
   if (inside(s.x1, s.y1) || inside(s.x2, s.y2)) return true;
   const edges: [number, number, number, number][] = [
     [b.x0, b.y0, b.x1, b.y0],
@@ -717,7 +815,9 @@ const boxTouchesSegment = (b: Box, s: { x1: number; y1: number; x2: number; y2: 
     [b.x1, b.y1, b.x0, b.y1],
     [b.x0, b.y1, b.x0, b.y0],
   ];
-  return edges.some(([x1, y1, x2, y2]) => segmentsCross(s.x1, s.y1, s.x2, s.y2, x1, y1, x2, y2));
+  return edges.some(([x1, y1, x2, y2]) =>
+    segmentsCross(s.x1, s.y1, s.x2, s.y2, x1, y1, x2, y2),
+  );
 };
 /** Whether a box crosses the sector arcs' ring (a label sits wholly inside or outside it). */
 const boxCrossesRing = (b: Box) => {
@@ -763,7 +863,11 @@ export function labelBuild(
   const placedBoxes: Box[] = [];
   const plates: PlacedLabel[] = [];
   const labels: PlacedLabel[] = [];
-  const inView = (b: Box) => b.x0 >= VIEW_MIN && b.y0 >= VIEW_MIN && b.x1 <= VIEW_MAX && b.y1 <= VIEW_MAX;
+  const inView = (b: Box) =>
+    b.x0 >= VIEW_MIN &&
+    b.y0 >= VIEW_MIN &&
+    b.x1 <= VIEW_MAX &&
+    b.y1 <= VIEW_MAX;
   const discs = [
     ...layout.families.map((f) => ({ x: f.x, y: f.y, r: f.r + 1.5 })),
     ...layout.beads.map((b) => ({ x: b.x, y: b.y, r: BEAD_R + 1.5 })),
@@ -856,7 +960,15 @@ export function labelBuild(
           if (discs.some((c) => boxTouchesCircle(box, c.x, c.y, c.r))) continue;
           if (segments.some((s) => boxTouchesSegment(box, s))) continue;
           placedBoxes.push(box);
-          labels.push({ id: point.id, text, x: round(cx), y: round(cy), width: round(w), height: round(height), rotate: 0 });
+          labels.push({
+            id: point.id,
+            text,
+            x: round(cx),
+            y: round(cy),
+            width: round(w),
+            height: round(height),
+            rotate: 0,
+          });
           break;
         }
       }
@@ -929,13 +1041,21 @@ export function universeVisibility(
       (!filters.focus || filters.focus === family.id);
     ink.set(family.id, { visible: true, opacity: lit ? 1 : DIM });
   }
-  for (const bead of layout.beads) ink.set(bead.nodeId, ink.get(bead.familyId)!);
+  for (const bead of layout.beads)
+    ink.set(bead.nodeId, ink.get(bead.familyId)!);
   return ink;
 }
 
 /* ---- L1: the domain board ------------------------------------------------- */
 
-export const BOARD = { labelWidth: 200, slot: 64, rowHeight: 40, satellite: 16, countsWidth: 140, top: 8 };
+export const BOARD = {
+  labelWidth: 200,
+  slot: 64,
+  rowHeight: 40,
+  satellite: 16,
+  countsWidth: 140,
+  top: 8,
+};
 
 export interface BoardRow {
   familyId: string;
@@ -943,7 +1063,13 @@ export interface BoardRow {
   y: number;
   height: number;
   chain: { versionId: string; nodeId: string; x: number; y: number }[];
-  satellites: { label: string; records: string[]; kind: "track" | "implementation"; x: number; y: number }[];
+  satellites: {
+    label: string;
+    records: string[];
+    kind: "track" | "implementation";
+    x: number;
+    y: number;
+  }[];
   countsX: number;
   /** Members whose primary domain differs: a ghost square in that domain's ink. */
   crossDomain: { recordId: string; domain: string }[];
@@ -972,8 +1098,12 @@ export function layoutDomainBoard(
   let y = BOARD.top;
   let widest = 0;
   const rows: BoardRow[] = families.map((family) => {
-    const satellitesBelow = family.tracks.length + family.implementations.length > 0;
-    const height = Math.max(BOARD.rowHeight, satellitesBelow ? BOARD.rowHeight + BOARD.satellite : BOARD.rowHeight);
+    const satellitesBelow =
+      family.tracks.length + family.implementations.length > 0;
+    const height = Math.max(
+      BOARD.rowHeight,
+      satellitesBelow ? BOARD.rowHeight + BOARD.satellite : BOARD.rowHeight,
+    );
     const middle = y + BOARD.rowHeight / 2;
     const chain = family.versions.map((version, i) => ({
       versionId: version.id,
@@ -987,16 +1117,34 @@ export function layoutDomainBoard(
     };
     const satellites: BoardRow["satellites"] = [];
     const perColumn = new Map<number, number>();
-    const place = (label: string, records: string[], kind: "track" | "implementation", version: string | null | undefined) => {
+    const place = (
+      label: string,
+      records: string[],
+      kind: "track" | "implementation",
+      version: string | null | undefined,
+    ) => {
       const x = column(version);
       const k = perColumn.get(x) ?? 0;
       perColumn.set(x, k + 1);
-      satellites.push({ label, records, kind, x: x + k * 12, y: middle + BOARD.satellite });
+      satellites.push({
+        label,
+        records,
+        kind,
+        x: x + k * 12,
+        y: middle + BOARD.satellite,
+      });
     };
-    for (const track of family.tracks) place(track.label, track.records, "track", track.version);
-    for (const impl of family.implementations) place(impl.label, impl.records, "implementation", impl.version);
-    const countsX = BOARD.labelWidth + 40 + Math.max(family.versions.length, 1) * BOARD.slot;
-    widest = Math.max(widest, countsX + BOARD.countsWidth, ...satellites.map((s) => s.x + 12));
+    for (const track of family.tracks)
+      place(track.label, track.records, "track", track.version);
+    for (const impl of family.implementations)
+      place(impl.label, impl.records, "implementation", impl.version);
+    const countsX =
+      BOARD.labelWidth + 40 + Math.max(family.versions.length, 1) * BOARD.slot;
+    widest = Math.max(
+      widest,
+      countsX + BOARD.countsWidth,
+      ...satellites.map((s) => s.x + 12),
+    );
     const row = {
       familyId: family.id,
       label: family.label,
@@ -1012,12 +1160,25 @@ export function layoutDomainBoard(
     y += height;
     return row;
   });
-  return { domain: domainId, width: Math.max(widest, 600), height: y + BOARD.top, rows };
+  return {
+    domain: domainId,
+    width: Math.max(widest, 600),
+    height: y + BOARD.top,
+    rows,
+  };
 }
 
 /* ---- L2: the family's layered lineage ------------------------------------- */
 
-export type RelationStroke = "solid-arrow" | "dashed-4-3" | "double" | "dotted-1-3" | "dashed-2-4" | "dash-dot" | "dashed-6-3" | "thin";
+export type RelationStroke =
+  | "solid-arrow"
+  | "dashed-4-3"
+  | "double"
+  | "dotted-1-3"
+  | "dashed-2-4"
+  | "dash-dot"
+  | "dashed-6-3"
+  | "thin";
 export const RELATION_STROKE: Record<string, RelationStroke> = {
   precedes: "solid-arrow",
   "track-of": "dashed-4-3",
@@ -1045,7 +1206,14 @@ export interface FamilyLayoutNode {
   label: string;
   /** -1 the family, 0 versions, 1 tracks, 2+ ports (wrapped), 3 side column. */
   row: number;
-  kind: "family" | "version" | "track" | "implementation" | "related" | "formerly" | "members";
+  kind:
+    | "family"
+    | "version"
+    | "track"
+    | "implementation"
+    | "related"
+    | "formerly"
+    | "members";
   x: number;
   y: number;
   records: string[];
@@ -1054,11 +1222,23 @@ export interface FamilyLayout {
   width: number;
   height: number;
   nodes: FamilyLayoutNode[];
-  links: { from: string; to: string; relation: string; stroke: RelationStroke }[];
+  links: {
+    from: string;
+    to: string;
+    relation: string;
+    stroke: RelationStroke;
+  }[];
 }
 
 /** L2 geometry in px (drawn 1:1, so its 12 px words stay 12 px). */
-export const L2 = { left: 24, top: 28, slot: 150, row: 76, side: 230, perRow: 6 };
+export const L2 = {
+  left: 24,
+  top: 28,
+  slot: 150,
+  row: 76,
+  side: 230,
+  perRow: 6,
+};
 
 /**
  * The family's diagram: the family at the top left, then its versions in a
@@ -1076,26 +1256,55 @@ export function layoutFamily(
   const nodes: FamilyLayoutNode[] = [];
   const links: FamilyLayout["links"] = [];
   const familyNode = family.nodeId;
-  nodes.push({ id: familyNode, label: family.label, row: -1, kind: "family", x: L2.left, y: L2.top, records: [] });
+  nodes.push({
+    id: familyNode,
+    label: family.label,
+    row: -1,
+    kind: "family",
+    x: L2.left,
+    y: L2.top,
+    records: [],
+  });
   const versionX = new Map<string, number>();
   const versionsY = L2.top + L2.row;
   family.versions.forEach((version, i) => {
     const x = L2.left + i * L2.slot;
     versionX.set(version.id, x);
-    nodes.push({ id: version.nodeId, label: version.label, row: 0, kind: "version", x, y: versionsY, records: version.records });
+    nodes.push({
+      id: version.nodeId,
+      label: version.label,
+      row: 0,
+      kind: "version",
+      x,
+      y: versionsY,
+      records: version.records,
+    });
   });
   const ids = new Set(family.versions.map((v) => v.nodeId));
   for (const edge of graph.edges)
-    if (edge.type === "precedes" && ids.has(edge.source) && ids.has(edge.target))
-      links.push({ from: edge.source, to: edge.target, relation: "precedes", stroke: RELATION_STROKE.precedes });
+    if (
+      edge.type === "precedes" &&
+      ids.has(edge.source) &&
+      ids.has(edge.target)
+    )
+      links.push({
+        from: edge.source,
+        to: edge.target,
+        relation: "precedes",
+        stroke: RELATION_STROKE.precedes,
+      });
   // Children in version order (those under no version last), wrapped.
   const column = (version: string | null | undefined) =>
-    version && versionX.has(version) ? family.versions.findIndex((v) => v.id === version) : Number.MAX_SAFE_INTEGER;
+    version && versionX.has(version)
+      ? family.versions.findIndex((v) => v.id === version)
+      : Number.MAX_SAFE_INTEGER;
   let bandY = versionsY + (family.versions.length ? L2.row : 0);
   const band = <T extends { version?: string | null }>(items: T[]) => {
     const sorted = items
       .map((item, k) => ({ item, k }))
-      .sort((a, b) => column(a.item.version) - column(b.item.version) || a.k - b.k);
+      .sort(
+        (a, b) => column(a.item.version) - column(b.item.version) || a.k - b.k,
+      );
     const at = sorted.map(({ item, k }, n) => ({
       item,
       k,
@@ -1108,21 +1317,56 @@ export function layoutFamily(
   };
   for (const { item: track, x, y, line } of band(family.tracks)) {
     const id = `track:${family.id}:${track.id}`;
-    nodes.push({ id, label: track.label, row: 1 + line, kind: "track", x, y, records: track.records });
-    const relation = track.relation === "subset-of" ? "subset-of" : track.relation === "variant-of" ? "variant-of" : "track-of";
-    const to = track.version && versionX.has(track.version) ? `version:${family.id}@${track.version}` : familyNode;
+    nodes.push({
+      id,
+      label: track.label,
+      row: 1 + line,
+      kind: "track",
+      x,
+      y,
+      records: track.records,
+    });
+    const relation =
+      track.relation === "subset-of"
+        ? "subset-of"
+        : track.relation === "variant-of"
+          ? "variant-of"
+          : "track-of";
+    const to =
+      track.version && versionX.has(track.version)
+        ? `version:${family.id}@${track.version}`
+        : familyNode;
     links.push({ from: id, to, relation, stroke: RELATION_STROKE[relation] });
   }
   for (const { item: impl, k, x, y, line } of band(family.implementations)) {
     const id = `impl:${family.id}:${k}`;
-    nodes.push({ id, label: impl.label, row: 2 + line, kind: "implementation", x, y, records: impl.records });
-    const to = impl.version && versionX.has(impl.version) ? `version:${family.id}@${impl.version}` : familyNode;
-    links.push({ from: id, to, relation: "implements", stroke: RELATION_STROKE.implements });
+    nodes.push({
+      id,
+      label: impl.label,
+      row: 2 + line,
+      kind: "implementation",
+      x,
+      y,
+      records: impl.records,
+    });
+    const to =
+      impl.version && versionX.has(impl.version)
+        ? `version:${family.id}@${impl.version}`
+        : familyNode;
+    links.push({
+      from: id,
+      to,
+      relation: "implements",
+      stroke: RELATION_STROKE.implements,
+    });
   }
   const columns = Math.max(
     1,
     family.versions.length,
-    Math.min(L2.perRow, Math.max(family.tracks.length, family.implementations.length)),
+    Math.min(
+      L2.perRow,
+      Math.max(family.tracks.length, family.implementations.length),
+    ),
   );
   const width = L2.left + columns * L2.slot;
   // Side column: former names, related families and the member records.
@@ -1134,13 +1378,28 @@ export function layoutFamily(
   for (const version of family.versions)
     if (version.formerly) {
       const id = `formerly:${family.id}@${version.id}`;
-      side({ id, label: `formerly ${version.formerly}`, kind: "formerly", records: [] });
-      links.push({ from: version.nodeId, to: id, relation: "derived-from", stroke: RELATION_STROKE["derived-from"] });
+      side({
+        id,
+        label: `formerly ${version.formerly}`,
+        kind: "formerly",
+        records: [],
+      });
+      links.push({
+        from: version.nodeId,
+        to: id,
+        relation: "derived-from",
+        stroke: RELATION_STROKE["derived-from"],
+      });
     }
   for (const related of family.related) {
     const id = `family:${related.family}`;
     side({ id, label: related.family, kind: "related", records: [] });
-    links.push({ from: familyNode, to: id, relation: "related", stroke: RELATION_STROKE.related });
+    links.push({
+      from: familyNode,
+      to: id,
+      relation: "related",
+      stroke: RELATION_STROKE.related,
+    });
   }
   const placedRecords = new Set([
     ...family.versions.flatMap((v) => v.records),
@@ -1150,8 +1409,18 @@ export function layoutFamily(
   const members = family.records.filter((id) => !placedRecords.has(id));
   if (members.length) {
     const id = `members:${family.id}`;
-    side({ id, label: `${members.length} member ${members.length === 1 ? "record" : "records"}`, kind: "members", records: members });
-    links.push({ from: id, to: familyNode, relation: "member", stroke: RELATION_STROKE.member });
+    side({
+      id,
+      label: `${members.length} member ${members.length === 1 ? "record" : "records"}`,
+      kind: "members",
+      records: members,
+    });
+    links.push({
+      from: id,
+      to: familyNode,
+      relation: "member",
+      stroke: RELATION_STROKE.member,
+    });
   }
   const bottom = Math.max(bandY, versionsY, sideY);
   return { width: width + L2.side, height: bottom + L2.top, nodes, links };
@@ -1169,12 +1438,17 @@ export interface Target {
  * Arrow keys move by position, Home and End by order (as in CapabilityMap):
  * the nearest target in the pressed direction, ties broken by id.
  */
-export function nextTarget(key: string, id: string, targets: Target[]): Target | null | undefined {
+export function nextTarget(
+  key: string,
+  id: string,
+  targets: Target[],
+): Target | null | undefined {
   const current = targets.find((target) => target.id === id);
   if (!current) return undefined;
   if (key === "Home") return targets[0];
   if (key === "End") return targets[targets.length - 1];
-  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(key)) return undefined;
+  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(key))
+    return undefined;
   const horizontal = key === "ArrowLeft" || key === "ArrowRight";
   const sign = key === "ArrowLeft" || key === "ArrowUp" ? -1 : 1;
   return (
@@ -1182,15 +1456,19 @@ export function nextTarget(key: string, id: string, targets: Target[]): Target |
       .filter(
         (target) =>
           target.id !== id &&
-          (horizontal ? target.x - current.x : target.y - current.y) * sign > 0.01,
+          (horizontal ? target.x - current.x : target.y - current.y) * sign >
+            0.01,
       )
       .map((target) => ({
         target,
         distance:
           Math.hypot(target.x - current.x, target.y - current.y) +
-          Math.abs(horizontal ? target.y - current.y : target.x - current.x) * 0.6,
+          Math.abs(horizontal ? target.y - current.y : target.x - current.x) *
+            0.6,
       }))
-      .sort((a, b) => a.distance - b.distance || byText(a.target.id, b.target.id))[0]?.target ?? null
+      .sort(
+        (a, b) => a.distance - b.distance || byText(a.target.id, b.target.id),
+      )[0]?.target ?? null
   );
 }
 
@@ -1202,18 +1480,33 @@ export interface RingTarget extends Target {
 }
 
 /** The L0 focus order: domain sectors, then focusable families, clockwise. */
-export function universeTargets(layout: UniverseLayout, plates?: PlacedLabel[]): RingTarget[] {
+export function universeTargets(
+  layout: UniverseLayout,
+  plates?: PlacedLabel[],
+): RingTarget[] {
   const plateAt = new Map((plates ?? []).map((p) => [p.id, p]));
   const sectors = layout.sectors
     .filter((s) => !s.empty)
     .map((s) => {
       const plate = plateAt.get(`domain:${s.domain}`);
-      return { id: `domain:${s.domain}`, x: plate?.x ?? s.label_x, y: plate?.y ?? s.label_y, group: s.domain, sector: true };
+      return {
+        id: `domain:${s.domain}`,
+        x: plate?.x ?? s.label_x,
+        y: plate?.y ?? s.label_y,
+        group: s.domain,
+        sector: true,
+      };
     });
   const families = layout.families
     .filter((f) => f.focusable)
     .sort((a, b) => a.angle - b.angle || a.radius - b.radius)
-    .map((f) => ({ id: `family:${f.id}`, x: f.x, y: f.y, group: f.domain, sector: false }));
+    .map((f) => ({
+      id: `family:${f.id}`,
+      x: f.x,
+      y: f.y,
+      group: f.domain,
+      sector: false,
+    }));
   return [...sectors, ...families];
 }
 
@@ -1226,11 +1519,19 @@ export function universeTargets(layout: UniverseLayout, plates?: PlacedLabel[]):
  * and Up comes back out to its sector; Home and End go to the first and last
  * of the same tier.
  */
-export function ringTarget(key: string, id: string, targets: RingTarget[]): RingTarget | null | undefined {
+export function ringTarget(
+  key: string,
+  id: string,
+  targets: RingTarget[],
+): RingTarget | null | undefined {
   const current = targets.find((target) => target.id === id);
   if (!current) return undefined;
-  const members = targets.filter((target) => !target.sector && target.group === current.group);
-  const tier = current.sector ? targets.filter((target) => target.sector) : members;
+  const members = targets.filter(
+    (target) => !target.sector && target.group === current.group,
+  );
+  const tier = current.sector
+    ? targets.filter((target) => target.sector)
+    : members;
   const at = tier.indexOf(current);
   switch (key) {
     case "Home":
@@ -1239,16 +1540,29 @@ export function ringTarget(key: string, id: string, targets: RingTarget[]): Ring
       return tier[tier.length - 1];
     case "ArrowRight":
     case "ArrowLeft":
-      return tier.length < 2 ? null : tier[(at + (key === "ArrowRight" ? 1 : -1) + tier.length) % tier.length];
+      return tier.length < 2
+        ? null
+        : tier[
+            (at + (key === "ArrowRight" ? 1 : -1) + tier.length) % tier.length
+          ];
     case "ArrowDown":
       return current.sector ? (members[0] ?? null) : null;
     case "ArrowUp":
-      return current.sector ? null : (targets.find((target) => target.sector && target.group === current.group) ?? null);
+      return current.sector
+        ? null
+        : (targets.find(
+            (target) => target.sector && target.group === current.group,
+          ) ?? null);
     default:
       return undefined;
   }
 }
 
 /** Precedes edges of one family, for callers holding only the graph. */
-export const familyPrecedes = (graph: Pick<LineageGraph, "edges">, familyId: string): GraphEdge[] =>
-  graph.edges.filter((e) => e.type === "precedes" && e.source.startsWith(`version:${familyId}@`));
+export const familyPrecedes = (
+  graph: Pick<LineageGraph, "edges">,
+  familyId: string,
+): GraphEdge[] =>
+  graph.edges.filter(
+    (e) => e.type === "precedes" && e.source.startsWith(`version:${familyId}@`),
+  );

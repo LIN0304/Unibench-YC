@@ -13,11 +13,19 @@ export type KeyLevel = "universe" | "domain" | "family" | "dates";
 const MARKS: { mark: string; words: string }[] = [
   { mark: "confirmed-day", words: "Filled: a confirmed date" },
   { mark: "hollow-day", words: "Hollow: unverified, a date from one source" },
-  { mark: "confirmed-month", words: "A bar: a date known only to the month (outlined when from one source)" },
-  { mark: "disputed", words: "Ticks joined by a bracket: sources disagree, every candidate kept" },
+  {
+    mark: "confirmed-month",
+    words:
+      "A bar: a date known only to the month (outlined when from one source)",
+  },
+  {
+    mark: "disputed",
+    words: "Ticks joined by a bracket: sources disagree, every candidate kept",
+  },
   {
     mark: "sourced-only",
-    words: "Dashed outline: known only from a sourced check, no catalog record of its own (its date keeps its own mark)",
+    words:
+      "Dashed outline: known only from a sourced check, no catalog record of its own (its date keeps its own mark)",
   },
   { mark: "undated", words: "Grey ring: no date found" },
 ];
@@ -25,7 +33,16 @@ const MARKS: { mark: string; words: string }[] = [
 const LINES: Record<KeyLevel, string[]> = {
   universe: ["precedes", "related"],
   domain: ["precedes", "track-of", "implements"],
-  family: ["precedes", "track-of", "variant-of", "subset-of", "implements", "related", "derived-from", "member"],
+  family: [
+    "precedes",
+    "track-of",
+    "variant-of",
+    "subset-of",
+    "implements",
+    "related",
+    "derived-from",
+    "member",
+  ],
   dates: [],
 };
 
@@ -36,10 +53,22 @@ const LINE_NOTES: Record<string, string> = {
 
 function Swatch({ mark }: { mark: string }) {
   return (
-    <svg className="lg-key-swatch" width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
-      {mark === "confirmed-day" && <circle cx="12" cy="8" r="4" className="lg-sw-fill" />}
-      {mark === "hollow-day" && <circle cx="12" cy="8" r="4" className="lg-sw-hollow" />}
-      {mark === "confirmed-month" && <rect x="3" y="5" width="18" height="6" className="lg-sw-fill" />}
+    <svg
+      className="lg-key-swatch"
+      width="24"
+      height="16"
+      viewBox="0 0 24 16"
+      aria-hidden="true"
+    >
+      {mark === "confirmed-day" && (
+        <circle cx="12" cy="8" r="4" className="lg-sw-fill" />
+      )}
+      {mark === "hollow-day" && (
+        <circle cx="12" cy="8" r="4" className="lg-sw-hollow" />
+      )}
+      {mark === "confirmed-month" && (
+        <rect x="3" y="5" width="18" height="6" className="lg-sw-fill" />
+      )}
       {mark === "disputed" && (
         <>
           <path d="M5 3v10M19 3v10" className="lg-sw-line" />
@@ -52,12 +81,11 @@ function Swatch({ mark }: { mark: string }) {
           <circle cx="12" cy="8" r="6.5" className="lg-sw-dashed" />
         </>
       )}
-      {mark === "undated" && <circle cx="12" cy="8" r="4" className="lg-sw-missing" />}
+      {mark === "undated" && (
+        <circle cx="12" cy="8" r="4" className="lg-sw-missing" />
+      )}
       {mark.startsWith("line:") && (
-        <path
-          d="M2 8h20"
-          className={`lg-sw-line lg-sw-${mark.slice(5)}`}
-        />
+        <path d="M2 8h20" className={`lg-sw-line lg-sw-${mark.slice(5)}`} />
       )}
     </svg>
   );
@@ -78,7 +106,10 @@ export function Key({
   /** The level's keys in words, read with the key by every mark that names it. */
   keys?: string;
 }) {
-  const lines = level === "family" && relations ? LINES.family.filter((r) => relations.includes(r)) : LINES[level];
+  const lines =
+    level === "family" && relations
+      ? LINES.family.filter((r) => relations.includes(r))
+      : LINES[level];
   return (
     <div className="lg-key" id={id}>
       <p className="lg-key-title">{title}</p>

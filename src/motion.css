@@ -316,7 +316,10 @@
   opacity: 0;
   pointer-events: none;
 }
-.has-sliding-indicator:is([data-indicator="placed"], [data-indicator="ready"])::after {
+.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )::after {
   opacity: 1;
 }
 .has-sliding-indicator[data-indicator="ready"]::after {

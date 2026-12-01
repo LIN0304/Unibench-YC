@@ -35,9 +35,9 @@ describe("missing kinds stay apart and are never zero", () => {
       "unlabeled-chart-point": 60,
       "not-applicable": 2,
     });
-    expect(
-      Object.values(counts).reduce((sum, count) => sum + count, 0),
-    ).toBe(scoreObservations.length);
+    expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(
+      scoreObservations.length,
+    );
     expect(missingKinds(counts).map((kind) => kind.words)).toEqual([
       "296 not reported",
       "60 plotted without a number",
@@ -56,7 +56,10 @@ describe("missing kinds stay apart and are never zero", () => {
   });
   it("says what a missing cell is, in the report's terms", () => {
     const [notReported] = scoreObservations.filter(
-      (o) => o.value === null && o.displayValue !== "Not numerically labeled" && !o.displayValue.startsWith("N/A"),
+      (o) =>
+        o.value === null &&
+        o.displayValue !== "Not numerically labeled" &&
+        !o.displayValue.startsWith("N/A"),
     );
     expect(missingNote(notReported)).toBe(
       "Not reported by this report. Not zero.",
@@ -108,10 +111,9 @@ describe("identities never inherit a release's counts", () => {
             (o) => o.modelId === identity.id && o.value !== null,
           ).length,
         );
-      expect(
-        split.numeric,
-        release.id,
-      ).toBe((split.primary?.numeric ?? 0) + split.others.numeric);
+      expect(split.numeric, release.id).toBe(
+        (split.primary?.numeric ?? 0) + split.others.numeric,
+      );
     }
   });
 });
@@ -127,7 +129,9 @@ describe("one language for numbers", () => {
       o.benchmarkId.includes("terminal-bench-2-1-pass-1-scaffolds"),
     );
     const codex = cells.find((o) => o.modelId.endsWith("-harness-codex"))!;
-    const claude = cells.find((o) => o.modelId.endsWith("-harness-claude-code"))!;
+    const claude = cells.find((o) =>
+      o.modelId.endsWith("-harness-claude-code"),
+    )!;
     expect(formatDelta(rawScoreDelta(codex, claude, scoreBenchmarks)!)).toBe(
       "+3.9 score",
     );

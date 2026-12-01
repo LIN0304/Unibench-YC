@@ -322,7 +322,9 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
     // A new query starts at its first result, so the list returns to its top.
     listScroll.current = root.scrollTop;
     root.scrollTop = 0;
-    for (const row of root.querySelectorAll<HTMLElement>(":scope > [data-row]")) {
+    for (const row of root.querySelectorAll<HTMLElement>(
+      ":scope > [data-row]",
+    )) {
       const moving = row
         .getAnimations({ subtree: true })
         .filter((animation) => animation.id === "palette-move");
@@ -347,7 +349,9 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
       return;
     // Where that row was on screen, in the list's (now unscrolled) frame.
     const y =
-      before - listScroll.current + (rowDrift.current.get(row.dataset.row!) ?? 0);
+      before -
+      listScroll.current +
+      (rowDrift.current.get(row.dataset.row!) ?? 0);
     if (Math.abs(y - option.offsetTop) < 0.5) return;
     root.style.setProperty("--indicator-y", `${y.toFixed(1)}px`);
     // Commit that start point before gliding from it.
@@ -371,8 +375,11 @@ export function CommandPalette({ open, views, onClose, onAction }: Props) {
     if (!root) return;
     const rows = [...root.querySelectorAll<HTMLElement>(":scope > [data-row]")];
     const previous = rowTops.current;
-    rowTops.current = new Map(rows.map((row) => [row.dataset.row!, optionTop(row)]));
-    const play = typed.current && !reduced && typeof root.animate === "function";
+    rowTops.current = new Map(
+      rows.map((row) => [row.dataset.row!, optionTop(row)]),
+    );
+    const play =
+      typed.current && !reduced && typeof root.animate === "function";
     typed.current = false;
     if (!play) return;
     // The list was just scrolled to its top; rows past this line are unseen.

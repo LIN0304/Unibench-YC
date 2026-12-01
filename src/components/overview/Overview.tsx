@@ -335,7 +335,13 @@ function tiltTo(event: ReactPointerEvent<HTMLElement>) {
 }
 function untilt(event: ReactPointerEvent<HTMLElement>) {
   const card = event.currentTarget;
-  for (const name of ["--tilt-x", "--tilt-y", "--pull-x", "--pull-y", "--spot-a"])
+  for (const name of [
+    "--tilt-x",
+    "--tilt-y",
+    "--pull-x",
+    "--pull-y",
+    "--spot-a",
+  ])
     card.style.removeProperty(name);
 }
 
@@ -347,7 +353,9 @@ function Shortcuts({ onNavigate }: Pick<Props, "onNavigate">) {
       aria-labelledby="ov-explore-title"
     >
       <header className="ov-section-head">
-        <FrameLine label={`06 :: EXPLORE FURTHER :: ${shortcuts.length} WORKSPACES`} />
+        <FrameLine
+          label={`06 :: EXPLORE FURTHER :: ${shortcuts.length} WORKSPACES`}
+        />
         <h2
           id="ov-explore-title"
           className="cs-display cs-h2"
@@ -450,9 +458,7 @@ export function Overview({
   const openDigest = (sourceId: string) => onOpenPost(digestSlug(sourceId));
   return (
     <div className="ov">
-      {!fixturePage && (
-        <SectionRail sections={SECTIONS} className="ov-rail" />
-      )}
+      {!fixturePage && <SectionRail sections={SECTIONS} className="ov-rail" />}
       <Hero />
       <ResumeStrip
         onOpenSource={(id) => onOpenSource(id)}

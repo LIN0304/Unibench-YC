@@ -71,9 +71,13 @@ test("navigation focuses the destination without initial autofocus or stealing s
   await page
     .getByRole("button", { name: "Search everything", exact: true })
     .click();
-  await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+  await expect(
+    page.getByRole("dialog", { name: "Command palette" }),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "Command palette" })).toBeHidden();
+  await expect(
+    page.getByRole("dialog", { name: "Command palette" }),
+  ).toBeHidden();
   await expect(search).toHaveValue("SWE-bench/");
 });
 

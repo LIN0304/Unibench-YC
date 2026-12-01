@@ -2,7 +2,13 @@ import { memo, useEffect, useMemo } from "react";
 import type { CSSProperties } from "react";
 import { FrameLine } from "../../cosmic";
 import { reportFirsts, type LineageGraph } from "../../lib/benchmarkGraph";
-import { dayWords, frames, monthRecordsWords, reportNote, reportTally } from "./words";
+import {
+  dayWords,
+  frames,
+  monthRecordsWords,
+  reportNote,
+  reportTally,
+} from "./words";
 
 /*
  * Chapter 04, first named in a report (rebuilt SPEC §3.2 item 4): when an
@@ -35,11 +41,25 @@ export const ReportFirsts = memo(function ReportFirsts({
     return d < end ? dayWords(last).replace(/ \d{4}$/, "") : null;
   };
   return (
-    <section className="lg-chapter cs-dither" id="lg-ch-reports" aria-labelledby="lg-reports-title">
+    <section
+      className="lg-chapter cs-dither"
+      id="lg-ch-reports"
+      aria-labelledby="lg-reports-title"
+    >
       <header className="lg-chapter-head">
-        <FrameLine className="lg-frame-long" label={frames.reports(firsts ? firsts.named : null)} />
-        <FrameLine className="lg-frame-short" label={frames.reportsShort(firsts ? firsts.named : null)} />
-        <h2 id="lg-reports-title" className="cs-display cs-h2" data-cs-heading="">
+        <FrameLine
+          className="lg-frame-long"
+          label={frames.reports(firsts ? firsts.named : null)}
+        />
+        <FrameLine
+          className="lg-frame-short"
+          label={frames.reportsShort(firsts ? firsts.named : null)}
+        />
+        <h2
+          id="lg-reports-title"
+          className="cs-display cs-h2"
+          data-cs-heading=""
+        >
           First named in a report
         </h2>
       </header>
@@ -63,10 +83,16 @@ export const ReportFirsts = memo(function ReportFirsts({
                   className={`lg-col${partial ? " is-partial" : ""}`}
                   role="img"
                   aria-label={monthRecordsWords(m.records, m.month, partial)}
-                  style={{ "--h": m.records / tallest, "--c": 1 } as CSSProperties}
+                  style={
+                    { "--h": m.records / tallest, "--c": 1 } as CSSProperties
+                  }
                 >
                   <span className="lg-col-stack" aria-hidden="true">
-                    {m.records === 0 ? <i className="lg-col-zero" /> : <i className="lg-col-lit" />}
+                    {m.records === 0 ? (
+                      <i className="lg-col-zero" />
+                    ) : (
+                      <i className="lg-col-lit" />
+                    )}
                   </span>
                   <span className="lg-col-label" aria-hidden="true">
                     {dayWords(m.month)}
@@ -86,7 +112,9 @@ export const ReportFirsts = memo(function ReportFirsts({
           </p>
           <ol className="lg-month-list">
             {firsts.months.map((m) => (
-              <li key={m.month}>{monthRecordsWords(m.records, m.month, through(m.month))}</li>
+              <li key={m.month}>
+                {monthRecordsWords(m.records, m.month, through(m.month))}
+              </li>
             ))}
           </ol>
         </figure>

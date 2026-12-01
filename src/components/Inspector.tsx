@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type {
   CSSProperties,
   KeyboardEvent as ReactKeyboardEvent,
@@ -155,7 +161,11 @@ function canTakeFocus(el: Element | null | undefined): el is Focusable {
   if (!(el instanceof HTMLElement || el instanceof SVGElement)) return false;
   if (el.closest("[inert], dialog:not([open])")) return false;
   if ((el as HTMLButtonElement).disabled) return false;
-  if (el instanceof HTMLElement && el.tabIndex < 0 && !el.hasAttribute("tabindex"))
+  if (
+    el instanceof HTMLElement &&
+    el.tabIndex < 0 &&
+    !el.hasAttribute("tabindex")
+  )
     return false;
   if (el instanceof SVGElement && !el.hasAttribute("tabindex")) return false;
   return typeof el.checkVisibility === "function"
@@ -184,7 +194,11 @@ function returnFocus(invoker: Focusable | null, aside: HTMLElement | null) {
     const bar = document.querySelector(".topbar")?.getBoundingClientRect();
     const box = el.getBoundingClientRect();
     if (box.top < (bar?.bottom ?? 0) + 8 || box.bottom > window.innerHeight - 8)
-      el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      el.scrollIntoView({
+        block: "center",
+        inline: "nearest",
+        behavior: "instant",
+      });
     return;
   }
 }
@@ -293,17 +307,15 @@ function cohortCounts(cohort: CatalogScoreCohort) {
  * on the <time>. split() with a capturing group puts the days at odd places.
  */
 function withDays(text: string) {
-  return text
-    .split(/\b(20\d\d-\d\d-\d\d)\b/)
-    .map((part, i) =>
-      i % 2 ? (
-        <time key={i} dateTime={part}>
-          {formatDay(part)}
-        </time>
-      ) : (
-        part
-      ),
-    );
+  return text.split(/\b(20\d\d-\d\d-\d\d)\b/).map((part, i) =>
+    i % 2 ? (
+      <time key={i} dateTime={part}>
+        {formatDay(part)}
+      </time>
+    ) : (
+      part
+    ),
+  );
 }
 
 /*
@@ -441,7 +453,9 @@ export function Inspector(props: Props) {
         const { id, name } = current.current;
         const el = gesture.element;
         const label = el.getAttribute("aria-label") ?? "";
-        const row = el.closest("[data-record-id]")?.getAttribute("data-record-id");
+        const row = el
+          .closest("[data-record-id]")
+          ?.getAttribute("data-record-id");
         const names =
           label === `Inspect ${name}` ||
           label === `Inspect details for ${name}` ||
@@ -851,7 +865,10 @@ function RecordSheet({
         </details>
       </section>
 
-      <section className="inspector-section" aria-labelledby="inspector-h-identity">
+      <section
+        className="inspector-section"
+        aria-labelledby="inspector-h-identity"
+      >
         <h3 className="inspector-h3" id="inspector-h-identity">
           Evidence and identity
         </h3>
@@ -892,8 +909,8 @@ function RecordSheet({
         {cohorts.length ? (
           <>
             <p className="inspector-caption">
-              Linked through the score dataset's catalog mapping; results
-              belong to each report.
+              Linked through the score dataset's catalog mapping; results belong
+              to each report.
             </p>
             {/* One row per report and evaluation. Each is its own cohort:
                 its counts are its own cells, and nothing adds them up. */}
@@ -926,7 +943,10 @@ function RecordSheet({
                     </span>
                     <span className="inspector-cohort-counts">
                       {cohortCounts(c).map((part, i, parts) => (
-                        <span className="inspector-cohort-count" key={part.state}>
+                        <span
+                          className="inspector-cohort-count"
+                          key={part.state}
+                        >
                           <EvidenceMark state={part.state} size={12} />
                           {`${part.n} ${part.words}`}
                           {i < parts.length - 1 && (
@@ -954,7 +974,10 @@ function RecordSheet({
         )}
       </section>
 
-      <section className="inspector-section" aria-labelledby="inspector-h-review">
+      <section
+        className="inspector-section"
+        aria-labelledby="inspector-h-review"
+      >
         <h3 className="inspector-h3" id="inspector-h-review">
           Benchmark review
         </h3>
@@ -987,7 +1010,10 @@ function RecordSheet({
       </section>
 
       {Object.keys(b.classification.facets).length > 0 && (
-        <section className="inspector-section" aria-labelledby="inspector-h-facets">
+        <section
+          className="inspector-section"
+          aria-labelledby="inspector-h-facets"
+        >
           <h3 className="inspector-h3" id="inspector-h-facets">
             Evaluation facets
           </h3>
@@ -1036,7 +1062,10 @@ function RecordSheet({
       </section>
 
       {b.notes && (
-        <section className="inspector-section" aria-labelledby="inspector-h-notes">
+        <section
+          className="inspector-section"
+          aria-labelledby="inspector-h-notes"
+        >
           <h3 className="inspector-h3" id="inspector-h-notes">
             Source qualifications
           </h3>
@@ -1047,7 +1076,10 @@ function RecordSheet({
         </section>
       )}
 
-      <section className="inspector-section" aria-labelledby="inspector-h-mentions">
+      <section
+        className="inspector-section"
+        aria-labelledby="inspector-h-mentions"
+      >
         <div className="inspector-section-head">
           <h3 className="inspector-h3" id="inspector-h-mentions">
             Report mentions
@@ -1064,7 +1096,10 @@ function RecordSheet({
               <p>{c.reported_benchmark}</p>
               <p className="small-note">{c.link_relation}</p>
               <p className="small-note">{withDays(c.conditions_or_notes)}</p>
-              <button className="text-button" onClick={() => onRelease(c.release)}>
+              <button
+                className="text-button"
+                onClick={() => onRelease(c.release)}
+              >
                 Explore report <ArrowUpRight size={12} aria-hidden="true" />
               </button>
             </details>
@@ -1096,7 +1131,12 @@ function RecordSheet({
           close button stay still under the pointer. */}
       {arrival === "sheet" ? (
         <div className="inspector-sheet-body">
-          <div className="inspector-record" key={b.id} data-arrival="sheet" ref={record}>
+          <div
+            className="inspector-record"
+            key={b.id}
+            data-arrival="sheet"
+            ref={record}
+          >
             {body}
           </div>
         </div>

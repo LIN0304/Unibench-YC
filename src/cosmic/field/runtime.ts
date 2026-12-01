@@ -78,9 +78,10 @@ export const prepareField = (): boolean => initGlyphAtlas();
 /** Waits for the Plex Mono face the atlas is drawn in (at most 1.5 s). */
 export async function fontsReady(): Promise<void> {
   if (typeof document === "undefined" || !document.fonts) return;
-  const load = document.fonts
-    .load('400 13px "IBM Plex Mono"')
-    .then(() => undefined, () => undefined);
+  const load = document.fonts.load('400 13px "IBM Plex Mono"').then(
+    () => undefined,
+    () => undefined,
+  );
   await Promise.race([load, new Promise<void>((r) => setTimeout(r, 1500))]);
 }
 

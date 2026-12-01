@@ -99,7 +99,12 @@ function hash01(index: number): number {
 const scratch: string[] = [];
 
 /** One frame of a glyph effect. Pure given `rng`; see the module contract. */
-export function glyphFrame(original: string, t: number, rng: () => number, profile: GlyphProfile): string {
+export function glyphFrame(
+  original: string,
+  t: number,
+  rng: () => number,
+  profile: GlyphProfile,
+): string {
   if (t >= 1) return original;
   const length = original.length;
   if (length === 0) return original;
@@ -117,7 +122,10 @@ export function glyphFrame(original: string, t: number, rng: () => number, profi
       continue;
     }
     const u = i / last;
-    const lockAt = profile.lockStart + u * profile.lockSpan + (hash01(i) - 0.5) * profile.jitter;
+    const lockAt =
+      profile.lockStart +
+      u * profile.lockSpan +
+      (hash01(i) - 0.5) * profile.jitter;
     const corrupted = profile.corrupt <= 0 || time > u * profile.corrupt;
     if (time >= lockAt || !corrupted) {
       scratch[i] = source;
@@ -139,12 +147,20 @@ export function glyphFrame(original: string, t: number, rng: () => number, profi
 }
 
 /** Hover / focus label scramble (~450ms at the call site). */
-export function scrambleFrame(original: string, t: number, rng: () => number): string {
+export function scrambleFrame(
+  original: string,
+  t: number,
+  rng: () => number,
+): string {
   return glyphFrame(original, t, rng, SCRAMBLE_PROFILE);
 }
 
 /** Cinematic heading decode (~800ms at the call site). */
-export function decodeFrame(original: string, t: number, rng: () => number): string {
+export function decodeFrame(
+  original: string,
+  t: number,
+  rng: () => number,
+): string {
   return glyphFrame(original, t, rng, DECODE_PROFILE);
 }
 
@@ -154,7 +170,11 @@ export function decodeFrame(original: string, t: number, rng: () => number): str
  * over-long word is cut). Everything outside [A-Z0-9] is a separator, so
  * the result is always plain ASCII whatever the source text holds.
  */
-export function readoutToken(text: string, maxWords = 2, maxLength = 18): string {
+export function readoutToken(
+  text: string,
+  maxWords = 2,
+  maxLength = 18,
+): string {
   const words = text.toUpperCase().split(/[^A-Z0-9]+/);
   let out = "";
   let taken = 0;

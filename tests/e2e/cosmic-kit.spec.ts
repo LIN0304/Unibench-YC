@@ -42,7 +42,9 @@ test("a frame line never wraps at 320px and never reaches text or the accessibil
   expect(tree).not.toMatch(/KIT|\+--\[|Kit ::/);
   expect(tree).toContain("Frame lines: 527 records.");
   expect(
-    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
   ).toBe(true);
 });
 
@@ -87,8 +89,12 @@ test("a pixel numeral is decoration with an exact twin; a number too wide for it
   await expect(numerals.locator(".cs-sr")).toHaveText(["7", "42"]);
   // 07: two 5 x 7 digits and a blank column, 11 x 7 cells, the zero ghosted.
   expect(await grids.nth(0).locator("i").count()).toBe(77);
-  expect(await grids.nth(0).locator("i[data-ghost]").count()).toBeGreaterThan(0);
-  await expect(numerals.locator(".cs-pixel-numeral-text")).toHaveText("123,456");
+  expect(await grids.nth(0).locator("i[data-ghost]").count()).toBeGreaterThan(
+    0,
+  );
+  await expect(numerals.locator(".cs-pixel-numeral-text")).toHaveText(
+    "123,456",
+  );
 });
 
 test("the target-lock reticle is the cursor: it closes on a hovered or focused mark and leaves with it", async ({
@@ -159,7 +165,9 @@ test("a section rail fills with real progress and moves focus to the section's h
     .poll(() =>
       cells
         .nth(0)
-        .evaluate((a) => Number(getComputedStyle(a).getPropertyValue("--fill"))),
+        .evaluate((a) =>
+          Number(getComputedStyle(a).getPropertyValue("--fill")),
+        ),
     )
     .toBe(1);
   expect(await cursorShape(page, '[data-testid="kit-sections"]')).toEqual([]);
@@ -173,7 +181,9 @@ test("a section heading's progress underline follows the scroll both ways", asyn
   await open(page);
   const heading = page.getByRole("heading", { name: "Kit two" });
   const progress = () =>
-    heading.evaluate((h) => Number(getComputedStyle(h).getPropertyValue("--p")));
+    heading.evaluate((h) =>
+      Number(getComputedStyle(h).getPropertyValue("--p")),
+    );
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.mouse.wheel(0, 1);
   await expect.poll(progress).toBeLessThan(1);

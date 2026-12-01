@@ -34,7 +34,14 @@ import {
 } from "../../lib/lineageLayout";
 import { ChapterRail } from "./ChapterRail";
 import { FamilyTable } from "./FamilyTable";
-import { afterFirstFrame, clearLevel, readLevel, SliceQueue, writeLevel, type Level } from "./lineageState";
+import {
+  afterFirstFrame,
+  clearLevel,
+  readLevel,
+  SliceQueue,
+  writeLevel,
+  type Level,
+} from "./lineageState";
 import { ReleaseDates } from "./ReleaseDates";
 import { ReportFirsts } from "./ReportFirsts";
 import { UniverseChapter, type UniverseState } from "./Universe";
@@ -98,7 +105,10 @@ function estimateNarrow(): boolean | null {
   const main = document.getElementById("main-content");
   if (!main) return null;
   const style = getComputedStyle(main);
-  const content = main.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const content =
+    main.clientWidth -
+    parseFloat(style.paddingLeft) -
+    parseFloat(style.paddingRight);
   const gutter = window.matchMedia("(min-width: 1240px)").matches ? 40 : 0;
   return content - gutter - 48 < MIN_GRAPH_PX;
 }
@@ -120,14 +130,20 @@ export default function BenchmarkGraphView({
     const domainOf = new Map(summary.rows.map((r) => [r.id, r.domain]));
     return {
       families: new Set(summary.rows.map((r) => r.id)),
-      domains: new Set(summary.domains.filter((d) => d.families > 0).map((d) => d.id)),
+      domains: new Set(
+        summary.domains.filter((d) => d.families > 0).map((d) => d.id),
+      ),
       domainOf: (family: string) => domainOf.get(family) ?? null,
     };
   }, [summary]);
   const reduced = useReducedMotion();
-  const [level, setLevel] = useState<Level>(() => readLevel(location.search, known));
+  const [level, setLevel] = useState<Level>(() =>
+    readLevel(location.search, known),
+  );
   const [deepLinked] = useState(() => level.kind !== "universe");
-  const [graph, setGraph] = useState<LineageGraph | null>(() => (lineageGraphReady() ? lineageGraph() : null));
+  const [graph, setGraph] = useState<LineageGraph | null>(() =>
+    lineageGraphReady() ? lineageGraph() : null,
+  );
   const [universe, setUniverse] = useState<UniverseState | null>(null);
   const [narrow, setNarrow] = useState<boolean | null>(estimateNarrow);
   const [rows, setRows] = useState(FIRST_ROWS);
@@ -189,10 +205,14 @@ export default function BenchmarkGraphView({
       window.requestAnimationFrame(() => setExported(words));
     };
     window.addEventListener("unibench:export", onExport);
-    window.dispatchEvent(new CustomEvent("unibench:export-ready", { detail: "lineage" }));
+    window.dispatchEvent(
+      new CustomEvent("unibench:export-ready", { detail: "lineage" }),
+    );
     return () => {
       window.removeEventListener("unibench:export", onExport);
-      window.dispatchEvent(new CustomEvent("unibench:export-gone", { detail: "lineage" }));
+      window.dispatchEvent(
+        new CustomEvent("unibench:export-gone", { detail: "lineage" }),
+      );
     };
   }, []);
 
@@ -214,7 +234,10 @@ export default function BenchmarkGraphView({
       },
       true,
     );
-    const cancelStart = afterFirstFrame(() => q.start(), deepLinked ? 0 : START_DELAY_MS);
+    const cancelStart = afterFirstFrame(
+      () => q.start(),
+      deepLinked ? 0 : START_DELAY_MS,
+    );
     return () => {
       cancelStart();
       q.stop();
@@ -254,7 +277,9 @@ export default function BenchmarkGraphView({
         },
         true,
       );
-      [...build.steps].reverse().forEach((step, i) => q.addFront(keys[keys.length - 1 - i], step));
+      [...build.steps]
+        .reverse()
+        .forEach((step, i) => q.addFront(keys[keys.length - 1 - i], step));
     });
   }, [graph, narrow, bucket, universe]);
   useEffect(() => {
@@ -265,27 +290,42 @@ export default function BenchmarkGraphView({
   // chapters 02-04 in page order, a chapter coming within 1.5 viewports
   // first, then the family table's other rows in chunks, then the release
   // timeline's own table and undated lists (closed disclosures).
-  const below = !!graph && (narrow === true || (narrow === false && !!universe));
+  const below =
+    !!graph && (narrow === true || (narrow === false && !!universe));
   useEffect(() => {
     const q = queue.current;
     if (!q || !below) return;
     for (const key of Object.keys(CHAPTER_IDS) as ChapterKey[])
       q.add(
         `chapter:${key}`,
-        () => startTransition(() => setChapters((c) => (c[key] ? c : { ...c, [key]: true }))),
+        () =>
+          startTransition(() =>
+            setChapters((c) => (c[key] ? c : { ...c, [key]: true })),
+          ),
         true,
       );
     if (narrow === false)
-      for (let n = FIRST_ROWS + ROW_CHUNK; n - ROW_CHUNK < summary.rows.length; n += ROW_CHUNK) {
+      for (
+        let n = FIRST_ROWS + ROW_CHUNK;
+        n - ROW_CHUNK < summary.rows.length;
+        n += ROW_CHUNK
+      ) {
         const target = Math.min(n, summary.rows.length);
-        q.add(`rows:${target}`, () => startTransition(() => setRows((count) => Math.max(count, target))), true);
+        q.add(
+          `rows:${target}`,
+          () =>
+            startTransition(() => setRows((count) => Math.max(count, target))),
+          true,
+        );
       }
     q.add("dates:lists", () => startTransition(() => setDateLists(true)), true);
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries)
           if (entry.isIntersecting) {
-            const key = (Object.keys(CHAPTER_IDS) as ChapterKey[]).find((k) => CHAPTER_IDS[k] === entry.target.id);
+            const key = (Object.keys(CHAPTER_IDS) as ChapterKey[]).find(
+              (k) => CHAPTER_IDS[k] === entry.target.id,
+            );
             if (key) q.first(`chapter:${key}`);
           }
       },
@@ -299,21 +339,18 @@ export default function BenchmarkGraphView({
   }, [below, narrow, summary.rows.length]);
 
   // A rail jump prepares its chapter (and those above it) before it scrolls.
-  const onJump = useCallback(
-    (id: string) => {
-      const q = queue.current;
-      if (!q) return;
-      q.runNow("graph");
-      const order: ChapterKey[] = ["versions", "dates", "reports"];
-      const upTo = order.findIndex((k) => CHAPTER_IDS[k] === id);
-      for (const key of order.slice(0, upTo < 0 ? order.length : upTo + 1)) {
-        q.runNow(`chapter:${key}`);
-        // Not queued yet (the Universe is still being laid out): now anyway.
-        setChapters((c) => (c[key] ? c : { ...c, [key]: true }));
-      }
-    },
-    [],
-  );
+  const onJump = useCallback((id: string) => {
+    const q = queue.current;
+    if (!q) return;
+    q.runNow("graph");
+    const order: ChapterKey[] = ["versions", "dates", "reports"];
+    const upTo = order.findIndex((k) => CHAPTER_IDS[k] === id);
+    for (const key of order.slice(0, upTo < 0 ? order.length : upTo + 1)) {
+      q.runNow(`chapter:${key}`);
+      // Not queued yet (the Universe is still being laid out): now anyway.
+      setChapters((c) => (c[key] ? c : { ...c, [key]: true }));
+    }
+  }, []);
 
   // The level lives in the URL; leaving the view removes it.
   useEffect(() => () => clearLevel(), []);
@@ -334,7 +371,11 @@ export default function BenchmarkGraphView({
     scrollToFrame.current = false;
     const chapter = document.getElementById("lg-ch-universe");
     const target = chapter?.querySelector(".lg-frame") ?? chapter;
-    if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 76, behavior: "auto" });
+    if (target)
+      window.scrollTo({
+        top: target.getBoundingClientRect().top + window.scrollY - 76,
+        behavior: "auto",
+      });
   }, [level]);
   const onFrameWidth = useCallback((px: number) => {
     setBucket(labelBucket(Math.max(px, MIN_GRAPH_PX)));
@@ -347,19 +388,38 @@ export default function BenchmarkGraphView({
     },
     [onInspect],
   );
-  const onOpenReview = useCallback((record: string, event?: { preventDefault(): void }) => {
-    event?.preventDefault();
-    window.dispatchEvent(
-      new CustomEvent("unibench:open-destination", {
-        detail: { view: "reviews", label: "Benchmark intelligence", params: { review: record } },
-      }),
-    );
-  }, []);
+  const onOpenReview = useCallback(
+    (record: string, event?: { preventDefault(): void }) => {
+      event?.preventDefault();
+      window.dispatchEvent(
+        new CustomEvent("unibench:open-destination", {
+          detail: {
+            view: "reviews",
+            label: "Benchmark intelligence",
+            params: { review: record },
+          },
+        }),
+      );
+    },
+    [],
+  );
 
-  const releaseWords = useMemo(() => new Map(summary.rows.map((r) => [r.id, r.release.words])), [summary]);
-  const colors = useMemo(() => new Map(summary.domains.map((d) => [d.id, d.color])), [summary]);
-  const domainLabel = useMemo(() => new Map(summary.domains.map((d) => [d.id, d.label])), [summary]);
-  const required = narrow === false ? ["universe", "every", "versions", "dates", "reports"] : ["outline", "versions", "dates", "reports"];
+  const releaseWords = useMemo(
+    () => new Map(summary.rows.map((r) => [r.id, r.release.words])),
+    [summary],
+  );
+  const colors = useMemo(
+    () => new Map(summary.domains.map((d) => [d.id, d.color])),
+    [summary],
+  );
+  const domainLabel = useMemo(
+    () => new Map(summary.domains.map((d) => [d.id, d.label])),
+    [summary],
+  );
+  const required =
+    narrow === false
+      ? ["universe", "every", "versions", "dates", "reports"]
+      : ["outline", "versions", "dates", "reports"];
   const complete = narrow !== null && required.every((key) => settled.has(key));
   const snapshot = String(atlas.stats.snapshot_date ?? "") || null;
 
@@ -403,7 +463,10 @@ export default function BenchmarkGraphView({
         onOpenFamily={openFamily}
         onSettled={settleDates}
       />
-      <ReportFirsts graph={chapters.reports ? graph : null} onSettled={settleReports} />
+      <ReportFirsts
+        graph={chapters.reports ? graph : null}
+        onSettled={settleReports}
+      />
       <FamilyTable
         summary={summary}
         graph={graph}

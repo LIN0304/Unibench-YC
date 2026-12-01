@@ -1,6 +1,11 @@
 import { memo, startTransition, useEffect, useMemo, useState } from "react";
 import { FrameLine } from "../../cosmic";
-import type { FamilySummary, FamilyView, LineageGraph, SummaryRow } from "../../lib/benchmarkGraph";
+import type {
+  FamilySummary,
+  FamilyView,
+  LineageGraph,
+  SummaryRow,
+} from "../../lib/benchmarkGraph";
 import { KIND_WORDS, frames, namedWords, tableCaption } from "./words";
 
 /*
@@ -14,7 +19,17 @@ import { KIND_WORDS, frames, namedWords, tableCaption } from "./words";
  * and this table is not in the DOM (never both trees at one width).
  */
 
-type SortKey = "domain" | "family" | "kind" | "versions" | "release" | "records" | "cohorts" | "reports" | "first" | "last";
+type SortKey =
+  | "domain"
+  | "family"
+  | "kind"
+  | "versions"
+  | "release"
+  | "records"
+  | "cohorts"
+  | "reports"
+  | "first"
+  | "last";
 const COLUMNS: { key: SortKey | null; label: string; num?: boolean }[] = [
   { key: "domain", label: "Domain" },
   { key: "family", label: "Family" },
@@ -44,20 +59,35 @@ const FamilyRowView = memo(function FamilyRowView({
   onOpenFamily: (familyId: string) => void;
 }) {
   const [first, last] = family
-    ? namedWords(family.dates.firstReported, family.dates.lastReported, family.namedOnlyUndated)
+    ? namedWords(
+        family.dates.firstReported,
+        family.dates.lastReported,
+        family.namedOnlyUndated,
+      )
     : ["", ""];
-  const named = (text: string) => (text === "Not named" ? <span className="cs-missing">{text}</span> : text);
+  const named = (text: string) =>
+    text === "Not named" ? <span className="cs-missing">{text}</span> : text;
   return (
     <tr data-family={row.id}>
       <td>{row.domainLabel}</td>
       <td>
-        <button type="button" className="lg-family-link" onClick={() => onOpenFamily(row.id)}>
+        <button
+          type="button"
+          className="lg-family-link"
+          onClick={() => onOpenFamily(row.id)}
+        >
           {row.family}
         </button>
       </td>
       <td>{KIND_WORDS[row.kind]}</td>
       <td>{row.versions || <span className="lg-none">none</span>}</td>
-      <td className={row.release.kind === "undated" ? "cs-missing lg-missing" : undefined}>{row.release.words}</td>
+      <td
+        className={
+          row.release.kind === "undated" ? "cs-missing lg-missing" : undefined
+        }
+      >
+        {row.release.words}
+      </td>
       <td>{row.tracks || <span className="lg-none">none</span>}</td>
       <td>{row.implementations || <span className="lg-none">none</span>}</td>
       <td data-num="">{row.records}</td>
@@ -89,12 +119,24 @@ export const FamilyTable = memo(function FamilyTable({
   onOpenFamily: (familyId: string) => void;
   onSettled: () => void;
 }) {
-  const [sort, setSort] = useState<{ key: SortKey; dir: "ascending" | "descending" } | null>(null);
-  const view = useMemo(() => new Map((graph?.families ?? []).map((f) => [f.id, f])), [graph]);
-  const domainRank = useMemo(() => new Map(summary.domains.map((d, i) => [d.id, i])), [summary]);
+  const [sort, setSort] = useState<{
+    key: SortKey;
+    dir: "ascending" | "descending";
+  } | null>(null);
+  const view = useMemo(
+    () => new Map((graph?.families ?? []).map((f) => [f.id, f])),
+    [graph],
+  );
+  const domainRank = useMemo(
+    () => new Map(summary.domains.map((d, i) => [d.id, i])),
+    [summary],
+  );
   const rows = useMemo(() => {
     if (!sort) return summary.rows;
-    const value = (row: SummaryRow, family: FamilyView | undefined): number | string | null => {
+    const value = (
+      row: SummaryRow,
+      family: FamilyView | undefined,
+    ): number | string | null => {
       switch (sort.key) {
         case "domain":
           return domainRank.get(row.domain) ?? 99;
@@ -105,7 +147,9 @@ export const FamilyTable = memo(function FamilyTable({
         case "versions":
           return row.versionCount;
         case "release":
-          return row.release.date || row.release.earliest.split(" · ")[1] || null;
+          return (
+            row.release.date || row.release.earliest.split(" · ")[1] || null
+          );
         case "records":
           return row.records;
         case "cohorts":
@@ -136,34 +180,59 @@ export const FamilyTable = memo(function FamilyTable({
     if (complete || narrow === true) onSettled();
   }, [complete, narrow, onSettled]);
   return (
-    <section className="lg-chapter cs-dither" id="lg-ch-every" aria-labelledby="lg-every-title">
+    <section
+      className="lg-chapter cs-dither"
+      id="lg-ch-every"
+      aria-labelledby="lg-every-title"
+    >
       <header className="lg-chapter-head">
-        <FrameLine className="lg-frame-long" label={frames.every(summary.families, summary.records)} />
-        <FrameLine className="lg-frame-short" label={frames.everyShort(summary.families)} />
+        <FrameLine
+          className="lg-frame-long"
+          label={frames.every(summary.families, summary.records)}
+        />
+        <FrameLine
+          className="lg-frame-short"
+          label={frames.everyShort(summary.families)}
+        />
         <h2 id="lg-every-title" className="cs-display cs-h2" data-cs-heading="">
           Every family
         </h2>
         {narrow === true && (
           <p className="lg-deck">
-            At this width every family is listed under its domain in chapter 01, with the same words; the table returns on
-            a wider screen, and Export families (CSV) carries every column.
+            At this width every family is listed under its domain in chapter 01,
+            with the same words; the table returns on a wider screen, and Export
+            families (CSV) carries every column.
           </p>
         )}
       </header>
       {narrow === false && (
-        <div className="table-scroll lg-table-frame lg-table-tall" role="region" aria-labelledby="lg-every-caption" tabIndex={0}>
+        <div
+          className="table-scroll lg-table-frame lg-table-tall"
+          role="region"
+          aria-labelledby="lg-every-caption"
+          tabIndex={0}
+        >
           <table id="lg-every" className="cs-table">
-            <caption id="lg-every-caption">{tableCaption(summary.families, summary.records)}</caption>
+            <caption id="lg-every-caption">
+              {tableCaption(summary.families, summary.records)}
+            </caption>
             <thead>
               <tr>
                 {COLUMNS.map((column) => {
                   const active = column.key && sort?.key === column.key;
-                  const waits = !graph && (column.key === "cohorts" || column.key === "reports" || column.key === "first" || column.key === "last");
+                  const waits =
+                    !graph &&
+                    (column.key === "cohorts" ||
+                      column.key === "reports" ||
+                      column.key === "first" ||
+                      column.key === "last");
                   return (
                     <th
                       key={column.label}
                       scope="col"
-                      aria-sort={active ? sort!.dir : column.key ? "none" : undefined}
+                      aria-sort={
+                        active ? sort!.dir : column.key ? "none" : undefined
+                      }
                     >
                       {column.key ? (
                         <button
@@ -176,14 +245,26 @@ export const FamilyTable = memo(function FamilyTable({
                             startTransition(() =>
                               setSort((current) =>
                                 current?.key === column.key
-                                  ? { key: column.key!, dir: current.dir === "ascending" ? "descending" : "ascending" }
+                                  ? {
+                                      key: column.key!,
+                                      dir:
+                                        current.dir === "ascending"
+                                          ? "descending"
+                                          : "ascending",
+                                    }
                                   : { key: column.key!, dir: "ascending" },
                               ),
                             );
                           }}
                         >
                           {column.label}
-                          <span aria-hidden="true">{active ? (sort!.dir === "ascending" ? " ▲" : " ▼") : ""}</span>
+                          <span aria-hidden="true">
+                            {active
+                              ? sort!.dir === "ascending"
+                                ? " ▲"
+                                : " ▼"
+                              : ""}
+                          </span>
                         </button>
                       ) : (
                         column.label
@@ -195,7 +276,12 @@ export const FamilyTable = memo(function FamilyTable({
             </thead>
             <tbody>
               {rows.slice(0, count).map((row) => (
-                <FamilyRowView key={row.id} row={row} family={view.get(row.id)} onOpenFamily={onOpenFamily} />
+                <FamilyRowView
+                  key={row.id}
+                  row={row}
+                  family={view.get(row.id)}
+                  onOpenFamily={onOpenFamily}
+                />
               ))}
             </tbody>
           </table>

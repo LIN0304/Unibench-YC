@@ -65,7 +65,9 @@ export function createConstellation(): Constellation {
       const speed = 0.4 + hash01(n * 2.39) * 0.6;
       vx[i] = Math.cos(angle) * speed;
       vy[i] = Math.sin(angle) * speed * 0.6;
-      glyph[i] = glyphIndex(GLYPHS.charCodeAt((hash01(n * 1.93) * GLYPHS.length) | 0));
+      glyph[i] = glyphIndex(
+        GLYPHS.charCodeAt((hash01(n * 1.93) * GLYPHS.length) | 0),
+      );
       const tone = hash01(n * 4.41);
       color[i] = tone < 0.62 ? EMBER : tone < 0.86 ? GOLD : HOT;
     }

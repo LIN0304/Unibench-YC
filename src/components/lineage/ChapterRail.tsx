@@ -47,13 +47,18 @@ export const ChapterRail = memo(function ChapterRail({
     const update = () => {
       const mid = window.innerHeight / 2;
       // Reads: every chapter's box …
-      const boxes = sections.map((s) => document.getElementById(s.id)?.getBoundingClientRect() ?? null);
+      const boxes = sections.map(
+        (s) => document.getElementById(s.id)?.getBoundingClientRect() ?? null,
+      );
       // … then writes: every cell's fill.
       let here = "";
       boxes.forEach((box, i) => {
         const cell = cells[i];
         if (!box || !cell) return;
-        const fill = Math.min(1, Math.max(0, (mid - box.top) / Math.max(1, box.height)));
+        const fill = Math.min(
+          1,
+          Math.max(0, (mid - box.top) / Math.max(1, box.height)),
+        );
         if (box.top <= mid) here = sections[i].id;
         const value = fill.toFixed(2);
         if (written.get(sections[i].id) !== value) {
@@ -85,7 +90,8 @@ export const ChapterRail = memo(function ChapterRail({
     const section = document.getElementById(id);
     if (!section) return;
     const heading = section.querySelector<HTMLElement>("h2, h3") ?? section;
-    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    if (!heading.hasAttribute("tabindex"))
+      heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: true });
     window.scrollTo({
       top: section.getBoundingClientRect().top + window.scrollY - LANDING,

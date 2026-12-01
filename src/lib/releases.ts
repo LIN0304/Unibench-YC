@@ -40,7 +40,12 @@ export type Check = "confirmed" | "unverified" | "rejected" | "undated";
  * previews are off, a listing on another company's platform): it has a date,
  * only not a release date, so it never reads "No date found".
  */
-export type DateState = "confirmed" | "unverified" | "rejected" | "unplaced" | "undated";
+export type DateState =
+  | "confirmed"
+  | "unverified"
+  | "rejected"
+  | "unplaced"
+  | "undated";
 export type Unit = "model" | "preview" | "snapshot" | "variant";
 export type Period = "month" | "quarter" | "year";
 
@@ -130,9 +135,14 @@ export function decodeLedger(raw: Ledger): Ledger {
     models: raw.models.map((model) => {
       const events = model.events.map((event) => ({
         ...event,
-        sources: event.sources.map((source) => ({ ...source, origin: source.origin ?? "history" })),
+        sources: event.sources.map((source) => ({
+          ...source,
+          origin: source.origin ?? "history",
+        })),
       }));
-      const placed = model.placement ? events[model.placement.eventIndex] : null;
+      const placed = model.placement
+        ? events[model.placement.eventIndex]
+        : null;
       return {
         ...model,
         events,
@@ -216,12 +226,21 @@ export function decodeLedgerIndex(raw: RawLedgerIndex): LedgerIndex {
         id: fullId,
         name: row[name] as string,
         provider: raw.providers[providerIndex],
-        apiIds: row[apiIds] === 1 ? [shortId.slice(1)] : (row[apiIds] as string[]),
+        apiIds:
+          row[apiIds] === 1 ? [shortId.slice(1)] : (row[apiIds] as string[]),
         placementDate: (row[date] as string | null) ?? null,
         placementCheck:
-          row[check] === 1 ? "confirmed" : row[check] === 0 ? "unverified" : null,
+          row[check] === 1
+            ? "confirmed"
+            : row[check] === 0
+              ? "unverified"
+              : null,
         modelCard:
-          cardCode === 1 ? fullId : cardCode === 0 ? null : (cardCode as string),
+          cardCode === 1
+            ? fullId
+            : cardCode === 0
+              ? null
+              : (cardCode as string),
       };
     }),
   };
@@ -230,7 +249,9 @@ export function decodeLedgerIndex(raw: RawLedgerIndex): LedgerIndex {
 /** The small index for the Overview hero and Search everything. */
 export async function loadLedgerIndex(): Promise<LedgerIndex> {
   const module = await import("../../data/releases/ledger-index.json");
-  return decodeLedgerIndex((module.default ?? module) as unknown as RawLedgerIndex);
+  return decodeLedgerIndex(
+    (module.default ?? module) as unknown as RawLedgerIndex,
+  );
 }
 
 /* ---- dates and periods ---------------------------------------------------- */
@@ -249,7 +270,12 @@ const MONTH_NAMES = [
   "Nov",
   "Dec",
 ];
-const GRAIN: Record<Precision, number> = { year: 0, quarter: 1, month: 2, day: 3 };
+const GRAIN: Record<Precision, number> = {
+  year: 0,
+  quarter: 1,
+  month: 2,
+  day: 3,
+};
 const PERIOD_GRAIN: Record<Period, number> = { year: 0, quarter: 1, month: 2 };
 
 /**
@@ -312,26 +338,47 @@ export function shiftPeriod(key: string, steps: number): string {
   const year = Number(key.slice(0, 4));
   if (period === "year") return String(year - steps);
   const per = period === "quarter" ? 4 : 12;
-  const index = period === "quarter" ? Number(key.slice(-1)) - 1 : Number(key.slice(5, 7)) - 1;
+  const index =
+    period === "quarter"
+      ? Number(key.slice(-1)) - 1
+      : Number(key.slice(5, 7)) - 1;
   const total = year * per + index - steps;
   const y = Math.floor(total / per);
   const i = total - y * per;
-  return period === "quarter" ? `${y}-Q${i + 1}` : `${y}-${String(i + 1).padStart(2, "0")}`;
+  return period === "quarter"
+    ? `${y}-Q${i + 1}`
+    : `${y}-${String(i + 1).padStart(2, "0")}`;
 }
 
 /** The period one year earlier: P−4 quarters, P−12 months, P−1 year. */
 export function sameTimeLastYear(key: string): string {
   const period = periodOf(key);
-  return shiftPeriod(key, period === "year" ? 1 : period === "quarter" ? 4 : 12);
+  return shiftPeriod(
+    key,
+    period === "year" ? 1 : period === "quarter" ? 4 : 12,
+  );
 }
 
 /** Every period from the one holding `from` to the one holding `through`. */
-export function periodRange(from: string, through: string, period: Period): string[] {
-  const first = periodKey(from, "day", period) ?? periodKey(`${from}-01-01`.slice(0, 10), "day", period);
-  const last = periodKey(through, "day", period) ?? periodKey(`${through}-12-31`.slice(0, 10), "day", period);
+export function periodRange(
+  from: string,
+  through: string,
+  period: Period,
+): string[] {
+  const first =
+    periodKey(from, "day", period) ??
+    periodKey(`${from}-01-01`.slice(0, 10), "day", period);
+  const last =
+    periodKey(through, "day", period) ??
+    periodKey(`${through}-12-31`.slice(0, 10), "day", period);
   if (!first || !last || first > last) return [];
   const keys: string[] = [];
-  for (let key = first; key <= last && keys.length < 1200; key = shiftPeriod(key, -1)) keys.push(key);
+  for (
+    let key = first;
+    key <= last && keys.length < 1200;
+    key = shiftPeriod(key, -1)
+  )
+    keys.push(key);
   return keys;
 }
 
@@ -351,7 +398,12 @@ export interface CountOptions {
   providers?: string[];
 }
 
-const PLACING: EventKind[] = ["announcement", "ga", "api-availability", "open-weights"];
+const PLACING: EventKind[] = [
+  "announcement",
+  "ga",
+  "api-availability",
+  "open-weights",
+];
 
 /**
  * A model's placement under the reader's toggles: the earliest confirmed
@@ -362,13 +414,18 @@ export function placementOf(
   model: LedgerModel,
   options: Pick<CountOptions, "previews"> = {},
 ): { event: ReleaseEvent; check: "confirmed" | "unverified" } | null {
-  const kinds = options.previews ? [...PLACING, "preview" as EventKind] : PLACING;
+  const kinds = options.previews
+    ? [...PLACING, "preview" as EventKind]
+    : PLACING;
   for (const check of ["confirmed", "unverified"] as const) {
     const candidates = model.events.filter(
-      (event) => event.check === check && event.date && kinds.includes(event.kind),
+      (event) =>
+        event.check === check && event.date && kinds.includes(event.kind),
     );
     if (candidates.length) {
-      const event = candidates.reduce((a, b) => ((b.date as string) < (a.date as string) ? b : a));
+      const event = candidates.reduce((a, b) =>
+        (b.date as string) < (a.date as string) ? b : a,
+      );
       return { event, check };
     }
   }
@@ -382,9 +439,13 @@ export function placementOf(
  */
 export function unplacedEvent(model: LedgerModel): ReleaseEvent | null {
   for (const check of ["confirmed", "unverified"] as const) {
-    const dated = model.events.filter((event) => event.check === check && event.date);
+    const dated = model.events.filter(
+      (event) => event.check === check && event.date,
+    );
     if (dated.length)
-      return dated.reduce((a, b) => ((b.date as string) < (a.date as string) ? b : a));
+      return dated.reduce((a, b) =>
+        (b.date as string) < (a.date as string) ? b : a,
+      );
   }
   return null;
 }
@@ -400,13 +461,15 @@ export function dateStateOf(
 ): DateState {
   const placed = placementOf(model, options);
   if (placed) return placed.check;
-  if (model.events.some((event) => event.check === "rejected")) return "rejected";
+  if (model.events.some((event) => event.check === "rejected"))
+    return "rejected";
   return unplacedEvent(model) ? "unplaced" : "undated";
 }
 
 function unitIncluded(model: LedgerModel, options: CountOptions) {
   if (model.unit === "preview") return !!options.previews;
-  if (model.unit === "snapshot" || model.unit === "variant") return !!options.snapshots;
+  if (model.unit === "snapshot" || model.unit === "variant")
+    return !!options.snapshots;
   return true;
 }
 
@@ -428,8 +491,13 @@ export interface CountedRelease {
  * announcement (the announcement of each model's placement). Undated models
  * are kept with `date: null` so a view can tally them apart.
  */
-export function countedReleases(ledger: Ledger, options: CountOptions = {}): CountedRelease[] {
-  const providers = options.providers?.length ? new Set(options.providers) : null;
+export function countedReleases(
+  ledger: Ledger,
+  options: CountOptions = {},
+): CountedRelease[] {
+  const providers = options.providers?.length
+    ? new Set(options.providers)
+    : null;
   const rows: CountedRelease[] = [];
   for (const model of ledger.models) {
     if (providers && !providers.has(model.provider)) continue;
@@ -486,7 +554,10 @@ export interface PeriodCounts {
   /** provider -> period -> cell. A cell outside the survey is never 0. */
   cells: Record<string, Record<string, PeriodCell>>;
   /** Per period, summed over providers whose cell was counted. */
-  totals: Record<string, { confirmed: number; unverified: number; notSurveyed: string[] }>;
+  totals: Record<
+    string,
+    { confirmed: number; unverified: number; notSurveyed: string[] }
+  >;
   /** Placed releases whose precision is coarser than the period. */
   coarser: number;
   /** Not on the axis, each with its reason (never a column, never a 0):
@@ -505,7 +576,11 @@ export interface PeriodCounts {
  */
 export function countsBy(
   ledger: Ledger,
-  options: CountOptions & { period?: Period; from?: string; through?: string } = {},
+  options: CountOptions & {
+    period?: Period;
+    from?: string;
+    through?: string;
+  } = {},
 ): PeriodCounts {
   const period = options.period ?? "month";
   const from = options.from ?? "2023-01-01";
@@ -514,7 +589,10 @@ export function countsBy(
   const rows = countedReleases(ledger, options);
   const providers = [
     ...new Set(
-      (options.providers?.length ? options.providers : Object.keys(ledger.coverage)).filter(Boolean),
+      (options.providers?.length
+        ? options.providers
+        : Object.keys(ledger.coverage)
+      ).filter(Boolean),
     ),
   ].sort((a, b) => a.localeCompare(b));
   const cells: PeriodCounts["cells"] = {};
@@ -559,11 +637,24 @@ export function countsBy(
       } else totals[key].notSurveyed.push(provider);
     }
   }
-  return { period, periods, providers, cells, totals, coarser, rejected, unplaced, undated };
+  return {
+    period,
+    periods,
+    providers,
+    cells,
+    totals,
+    coarser,
+    rejected,
+    unplaced,
+    undated,
+  };
 }
 
 /** "3", or "3 verified + 2 unverified" when unverified dates are included. */
-export function countWords(cell: PeriodCell, includeUnverified = false): string {
+export function countWords(
+  cell: PeriodCell,
+  includeUnverified = false,
+): string {
   if (cell.state === "not-surveyed") return "Not surveyed";
   if (!includeUnverified) return String(cell.confirmed);
   return `${cell.confirmed} verified + ${cell.unverified} unverified`;
@@ -582,7 +673,9 @@ export interface SamePeriodRow {
 }
 
 const cellCount = (cell: PeriodCell, unverified: boolean) =>
-  cell.state === "counted" ? cell.confirmed + (unverified ? cell.unverified : 0) : null;
+  cell.state === "counted"
+    ? cell.confirmed + (unverified ? cell.unverified : 0)
+    : null;
 
 /** The words for one provider's P against an earlier period. */
 export function differenceWords(
@@ -593,7 +686,8 @@ export function differenceWords(
 ): string {
   const label = periodLabel(previousKey);
   if (previous == null) return `Not surveyed in ${label}`;
-  if (current == null) return `Not surveyed in ${periodLabel(currentKey ?? previousKey)}`;
+  if (current == null)
+    return `Not surveyed in ${periodLabel(currentKey ?? previousKey)}`;
   const delta = current - previous;
   if (delta === 0) return `No change vs ${label}`;
   return `${delta > 0 ? "+" : "−"}${Math.abs(delta)} vs ${label}`;
@@ -610,7 +704,10 @@ export function samePeriod(
   options: CountOptions & { against?: "previous" | "last-year" } = {},
 ): SamePeriodRow[] {
   const period = periodOf(key);
-  const previousKey = options.against === "last-year" ? sameTimeLastYear(key) : shiftPeriod(key, 1);
+  const previousKey =
+    options.against === "last-year"
+      ? sameTimeLastYear(key)
+      : shiftPeriod(key, 1);
   const counts = countsBy(ledger, {
     ...options,
     period,
@@ -656,7 +753,12 @@ function stepSeries(
   includeUnverified: boolean,
 ): Omit<CumulativeSeries, "provider"> {
   const dated = rows
-    .filter((row) => row.date && row.check && (row.check === "confirmed" || includeUnverified))
+    .filter(
+      (row) =>
+        row.date &&
+        row.check &&
+        (row.check === "confirmed" || includeUnverified),
+    )
     .sort((a, b) => (a.date as string).localeCompare(b.date as string));
   const points: CumulativeSeries["points"] = [];
   let confirmed = 0,
@@ -674,14 +776,17 @@ function stepSeries(
     if (last && last.date === row.date) {
       last.confirmed = confirmed;
       last.withUnverified = all;
-    } else points.push({ date: row.date as string, confirmed, withUnverified: all });
+    } else
+      points.push({ date: row.date as string, confirmed, withUnverified: all });
   }
   return {
     start,
     points,
     undated: rows.filter((row) => !row.date && row.state === "undated").length,
-    rejected: rows.filter((row) => !row.date && row.state === "rejected").length,
-    unplaced: rows.filter((row) => !row.date && row.state === "unplaced").length,
+    rejected: rows.filter((row) => !row.date && row.state === "rejected")
+      .length,
+    unplaced: rows.filter((row) => !row.date && row.state === "unplaced")
+      .length,
     beforeStart,
   };
 }
@@ -690,9 +795,14 @@ function stepSeries(
  * Step curves of placements per provider, each starting at its own
  * surveyedFrom; undated models are a count after the end, never a jump.
  */
-export function cumulative(ledger: Ledger, options: CountOptions = {}): CumulativeSeries[] {
+export function cumulative(
+  ledger: Ledger,
+  options: CountOptions = {},
+): CumulativeSeries[] {
   const rows = countedReleases(ledger, options);
-  const providers = [...new Set(rows.map((row) => row.provider))].sort((a, b) => a.localeCompare(b));
+  const providers = [...new Set(rows.map((row) => row.provider))].sort((a, b) =>
+    a.localeCompare(b),
+  );
   return providers.map((provider) => ({
     provider,
     ...stepSeries(
@@ -715,13 +825,20 @@ export function cumulativeTotal(
   const rows = countedReleases(ledger, options);
   const providers = [...new Set(rows.map((row) => row.provider))];
   const starts = providers
-    .map((provider) => ({ provider, from: ledger.coverage[provider]?.surveyedFrom ?? null }))
-    .filter((entry): entry is { provider: string; from: string } => !!entry.from);
+    .map((provider) => ({
+      provider,
+      from: ledger.coverage[provider]?.surveyedFrom ?? null,
+    }))
+    .filter(
+      (entry): entry is { provider: string; from: string } => !!entry.from,
+    );
   const start = starts.length ? starts.map((s) => s.from).sort()[0] : null;
   return {
     provider: "All providers",
     ...stepSeries(rows, start, !!options.unverified),
-    surveyedLater: starts.filter((s) => s.from !== start).sort((a, b) => a.from.localeCompare(b.from)),
+    surveyedLater: starts
+      .filter((s) => s.from !== start)
+      .sort((a, b) => a.from.localeCompare(b.from)),
   };
 }
 
@@ -744,21 +861,41 @@ export interface ProviderCadence {
 
 const DAY_MS = 86_400_000;
 const dayNumber = (date: string) =>
-  Math.round(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / DAY_MS);
+  Math.round(
+    Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) /
+      DAY_MS,
+  );
 
 /**
  * Days between consecutive confirmed, day-precision placements of one
  * provider. Each gap is a mark of its own; there is no aggregate statistic.
  */
-export function cadence(ledger: Ledger, options: CountOptions = {}): ProviderCadence[] {
-  const rows = countedReleases(ledger, { ...options, unit: "models", unverified: false });
-  const providers = [...new Set(rows.map((row) => row.provider))].sort((a, b) => a.localeCompare(b));
+export function cadence(
+  ledger: Ledger,
+  options: CountOptions = {},
+): ProviderCadence[] {
+  const rows = countedReleases(ledger, {
+    ...options,
+    unit: "models",
+    unverified: false,
+  });
+  const providers = [...new Set(rows.map((row) => row.provider))].sort((a, b) =>
+    a.localeCompare(b),
+  );
   return providers.map((provider) => {
     const placed = rows
       .filter(
-        (row) => row.provider === provider && row.check === "confirmed" && row.precision === "day" && row.date,
+        (row) =>
+          row.provider === provider &&
+          row.check === "confirmed" &&
+          row.precision === "day" &&
+          row.date,
       )
-      .sort((a, b) => (a.date as string).localeCompare(b.date as string) || a.name.localeCompare(b.name));
+      .sort(
+        (a, b) =>
+          (a.date as string).localeCompare(b.date as string) ||
+          a.name.localeCompare(b.name),
+      );
     const gaps: CadenceGap[] = [];
     for (let i = 1; i < placed.length; i += 1) {
       const a = placed[i - 1],
@@ -785,7 +922,12 @@ export function cadence(ledger: Ledger, options: CountOptions = {}): ProviderCad
 /** Providers whose placed releases are all unverified (for the coverage strip). */
 export function providersWithoutConfirmedDates(ledger: Ledger): string[] {
   return Object.entries(ledger.coverage)
-    .filter(([, coverage]) => coverage.models > 0 && coverage.confirmed === 0 && coverage.unverified > 0)
+    .filter(
+      ([, coverage]) =>
+        coverage.models > 0 &&
+        coverage.confirmed === 0 &&
+        coverage.unverified > 0,
+    )
     .map(([provider]) => provider)
     .sort((a, b) => a.localeCompare(b));
 }
@@ -836,7 +978,10 @@ const OTHER_EVENT_WORDS: Partial<Record<EventKind, string>> = {
  * model, pass the dated event it has: "No release date found; paper
  * published 24 Aug 2023", with "(unverified)" when that date is unverified.
  */
-export function checkWords(check: DateState, event?: ReleaseEvent | null): string {
+export function checkWords(
+  check: DateState,
+  event?: ReleaseEvent | null,
+): string {
   if (check === "confirmed") {
     // The 21 reviewed registry days are confirmed by review, not by a
     // second web check; a corrected date rests on the checker's source.
@@ -850,7 +995,10 @@ export function checkWords(check: DateState, event?: ReleaseEvent | null): strin
       : "Confirmed by an independent second check";
   }
   if (check === "unverified") {
-    if (event?.dateBasis === "verifier-found" || event?.verification?.status === "single-source")
+    if (
+      event?.dateBasis === "verifier-found" ||
+      event?.verification?.status === "single-source"
+    )
       return "Unverified: one source, no independent check yet";
     return "Unverified: no independent check yet";
   }
@@ -865,13 +1013,17 @@ export function checkWords(check: DateState, event?: ReleaseEvent | null): strin
 }
 
 /** "24 Jul 2026", "Jul 2026" or "2026" by precision. */
-export function formatDate(date: string | null, precision: Precision | null): string {
+export function formatDate(
+  date: string | null,
+  precision: Precision | null,
+): string {
   if (!date) return "No date found";
   const year = date.slice(0, 4);
   const month = Number(date.slice(5, 7));
   if (precision === "year" || !month) return year;
   if (precision === "quarter") return `Q${Math.ceil(month / 3)} ${year}`;
-  if (precision === "month" || date.length < 10) return `${MONTH_NAMES[month - 1]} ${year}`;
+  if (precision === "month" || date.length < 10)
+    return `${MONTH_NAMES[month - 1]} ${year}`;
   return `${Number(date.slice(8, 10))} ${MONTH_NAMES[month - 1]} ${year}`;
 }
 
@@ -888,8 +1040,13 @@ const ORDER: Record<DateState, number> = {
  * undated rows last (SPEC §5.7). Rows with a date that is not a release
  * date (unplaced) come just before them, newest of those dates first.
  */
-export function releaseRows(ledger: Ledger, options: CountOptions = {}): ReleaseRow[] {
-  const providers = options.providers?.length ? new Set(options.providers) : null;
+export function releaseRows(
+  ledger: Ledger,
+  options: CountOptions = {},
+): ReleaseRow[] {
+  const providers = options.providers?.length
+    ? new Set(options.providers)
+    : null;
   const rows: ReleaseRow[] = [];
   for (const model of ledger.models) {
     if (providers && !providers.has(model.provider)) continue;
@@ -907,15 +1064,22 @@ export function releaseRows(ledger: Ledger, options: CountOptions = {}): Release
       dateKind: placed?.event.kind ?? null,
       check,
       otherEvent: check === "unplaced" ? unplacedEvent(model) : null,
-      event: placed?.event ?? (check === "unplaced" ? unplacedEvent(model) : null),
-      sources: [...new Set(model.events.flatMap((event) => event.sources.map((s) => s.url)))],
+      event:
+        placed?.event ?? (check === "unplaced" ? unplacedEvent(model) : null),
+      sources: [
+        ...new Set(
+          model.events.flatMap((event) => event.sources.map((s) => s.url)),
+        ),
+      ],
       modelCard: model.catalog.modelCard,
     });
   }
   return rows.sort(
     (a, b) =>
       ORDER[a.check] - ORDER[b.check] ||
-      (b.date ?? b.otherEvent?.date ?? "").localeCompare(a.date ?? a.otherEvent?.date ?? "") ||
+      (b.date ?? b.otherEvent?.date ?? "").localeCompare(
+        a.date ?? a.otherEvent?.date ?? "",
+      ) ||
       a.provider.localeCompare(b.provider) ||
       a.name.localeCompare(b.name),
   );
@@ -928,7 +1092,9 @@ const csvCell = (value: unknown) =>
     .replace(/"/g, '""')}"`;
 
 /** `unibench-model-releases.csv`, with the check column. */
-export function releasesCsv(rows: readonly (ReleaseRow & { citationCheck?: string })[]): string {
+export function releasesCsv(
+  rows: readonly (ReleaseRow & { citationCheck?: string })[],
+): string {
   const head = [
     "Provider",
     "Model",

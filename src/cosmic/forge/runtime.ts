@@ -35,11 +35,25 @@ import {
   glyphIndex,
   settleCache,
 } from "../field/glyphAtlas";
-import type { AtomCounts, CompositeLayer, Feather, FrameState, Rect } from "../field/types";
+import type {
+  AtomCounts,
+  CompositeLayer,
+  Feather,
+  FrameState,
+  Rect,
+} from "../field/types";
 import { CELL_H, CELL_W, RAMP, WORLD_STEPS, drawnAtom } from "./shared";
 import type { ForgeView, FromWorker, ToWorker } from "./shared";
 
-export { CELL_H, CELL_W, ELECTRONS_MAX, RAMP, RINGS_MAX, WORLD_STEPS, drawnAtom } from "./shared";
+export {
+  CELL_H,
+  CELL_W,
+  ELECTRONS_MAX,
+  RAMP,
+  RINGS_MAX,
+  WORLD_STEPS,
+  drawnAtom,
+} from "./shared";
 
 const COMPACT_WIDTH = 860;
 const INSIDE = 0.1;
@@ -86,13 +100,15 @@ export function atomPlacement(
   copy: readonly Rect[],
 ): { centerY: number; radius: number } {
   const { width, height } = slot;
-  if (!compact) return { centerY: 0.5, radius: Math.min(height * 0.43, width * 0.45) };
+  if (!compact)
+    return { centerY: 0.5, radius: Math.min(height * 0.43, width * 0.45) };
   let copyBottom = 0;
   for (const r of copy)
     if (r.y < height && r.width > 0 && r.height > 0)
       copyBottom = Math.max(copyBottom, r.y + r.height + RECT_PAD);
   const free = height - Math.min(height, copyBottom);
-  if (copyBottom === 0) return { centerY: 0.5, radius: Math.min(width, height) * 0.4 };
+  if (copyBottom === 0)
+    return { centerY: 0.5, radius: Math.min(width, height) * 0.4 };
   if (free >= height * 0.26)
     return {
       centerY: (height - free / 2) / height,
@@ -107,7 +123,9 @@ export function atomPlacement(
 }
 
 /** Gamma-encodes a linear 0..255 channel (the target holds linear light). */
-const GAMMA = Float32Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, 1 / 2.2));
+const GAMMA = Float32Array.from({ length: 256 }, (_, i) =>
+  Math.pow(i / 255, 1 / 2.2),
+);
 
 /**
  * The ink a cell is drawn in, from its own colour: the green-to-red ratio
@@ -117,7 +135,13 @@ const GAMMA = Float32Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, 1 /
 export function cellInk(red: number, green: number, level: number): number {
   if (level > 0.96) return HOT;
   const ratio = red > 0 ? green / red : 0;
-  return ratio > 0.82 ? HOT : ratio > 0.62 ? GOLD : ratio > 0.51 ? FLARE : EMBER;
+  return ratio > 0.82
+    ? HOT
+    : ratio > 0.62
+      ? GOLD
+      : ratio > 0.51
+        ? FLARE
+        : EMBER;
 }
 
 /** Smoothstep 0→1 as x goes from a to b. */
@@ -173,7 +197,9 @@ export async function createForge(
   if (await pause()) return null;
   let worker: Worker;
   try {
-    worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./worker.ts", import.meta.url), {
+      type: "module",
+    });
   } catch {
     return null;
   }
@@ -191,7 +217,10 @@ export async function createForge(
       clearTimeout(timer);
       resolve(null);
     };
-    send({ type: "init", atom: { rings: drawn.rings, electrons: drawn.electrons } });
+    send({
+      type: "init",
+      atom: { rings: drawn.rings, electrons: drawn.electrons },
+    });
   });
   if (!ready || ready.type !== "ready" || (await pause())) {
     worker.terminate();
@@ -204,7 +233,13 @@ export async function createForge(
   let rows = 1;
   let compact = false;
   let copy: readonly Rect[] = [];
-  const view: ForgeView = { cols: 1, rows: 1, compact: false, centerY: 0.5, atomRows: 4 };
+  const view: ForgeView = {
+    cols: 1,
+    rows: 1,
+    compact: false,
+    centerY: 0.5,
+    atomRows: 4,
+  };
   let viewKey = "";
   /** The atom's centre and radius in slot px (the bloom). */
   let bloomY = 0;
@@ -330,7 +365,14 @@ export async function createForge(
     const buffer = spare;
     spare = null;
     send(
-      { type: "render", id: requestId, step, progress, view: { ...view }, buffer },
+      {
+        type: "render",
+        id: requestId,
+        step,
+        progress,
+        view: { ...view },
+        buffer,
+      },
       buffer ? [buffer] : [],
     );
   };
@@ -355,7 +397,9 @@ export async function createForge(
       const worldStep = Math.floor(s.flow * WORLD_STEPS);
       if (
         !inFlight &&
-        (worldStep !== renderedStep || s.progress !== renderedProgress || viewKey !== renderedKey)
+        (worldStep !== renderedStep ||
+          s.progress !== renderedProgress ||
+          viewKey !== renderedKey)
       )
         request(worldStep, s.progress);
       if (pixelCols !== cols || pixelRows !== rows || !fctx || !bctx) {
@@ -365,8 +409,10 @@ export async function createForge(
       }
       const storm = s.reduced
         ? 0
-        : Math.round(Math.min(1, Math.max(0, Math.abs(s.vel) * 1.6 - 0.15)) * STORM_LEVELS) /
-          STORM_LEVELS;
+        : Math.round(
+            Math.min(1, Math.max(0, Math.abs(s.vel) * 1.6 - 0.15)) *
+              STORM_LEVELS,
+          ) / STORM_LEVELS;
       const key = `${version} ${storm}`;
       const w = Math.max(1, Math.round(rect.width * s.dpr));
       const h = Math.max(1, Math.round(rect.height * s.dpr));
@@ -382,7 +428,8 @@ export async function createForge(
         // The still frame (reduced motion) is painted whole at once: no
         // later frame would finish a pass.
         beginPass(bctx, w, h, s.dpr);
-        for (let r = 0; r < rows; r += 1) paintRow(bctx, r, pixels, pixelStep, storm, feather);
+        for (let r = 0; r < rows; r += 1)
+          paintRow(bctx, r, pixels, pixelStep, storm, feather);
         [front, back] = [back, front];
         [fctx, bctx] = [bctx, fctx];
         frontKey = key;
@@ -396,7 +443,8 @@ export async function createForge(
           passRow = 0;
           passStorm = storm;
           passShimmer = pixelStep;
-          if (passPixels.length !== pixels.length) passPixels = new Uint8Array(pixels.length);
+          if (passPixels.length !== pixels.length)
+            passPixels = new Uint8Array(pixels.length);
           passPixels.set(pixels);
           beginPass(bctx, w, h, s.dpr);
           settleCache(bctx);
@@ -458,7 +506,12 @@ export async function createForge(
   // Clears a glyph canvas and lays the warm bloom the matter sits in: a
   // soft flare glow round the atom (the reference's hero core), so the
   // slot has no hard edge and the hottest cells read gold, not grey.
-  function beginPass(c: CanvasRenderingContext2D, w: number, h: number, dpr: number) {
+  function beginPass(
+    c: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    dpr: number,
+  ) {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, w, h);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -466,7 +519,10 @@ export async function createForge(
     // glow never shows the slot's rectangle.
     const cx = rect.width / 2;
     const rx = Math.max(8, Math.min(bloomR * 1.9, cx - 2));
-    const ry = Math.max(8, Math.min(bloomR * 1.6, bloomY - 2, rect.height - bloomY - 2));
+    const ry = Math.max(
+      8,
+      Math.min(bloomR * 1.6, bloomY - 2, rect.height - bloomY - 2),
+    );
     const strength = compact ? 0.14 : 0.2;
     const glow = c.createRadialGradient(0, 0, 0, 0, 0, rx);
     glow.addColorStop(0, `rgba(255,138,34,${strength})`);
@@ -503,7 +559,8 @@ export async function createForge(
         const red = GAMMA[cells[o]];
         const green = GAMMA[cells[o + 1]];
         const blue = GAMMA[cells[o + 2]];
-        let level = (0.2126 * red + 0.7152 * green + 0.0722 * blue - FLOOR) * LEVEL_GAIN;
+        let level =
+          (0.2126 * red + 0.7152 * green + 0.0722 * blue - FLOOR) * LEVEL_GAIN;
         if (level <= 0) continue;
         const shimmer = hash01(c * 12.9898 + r * 78.233 + shimmerStep * 1.7);
         level = Math.min(1, level * (1 + (shimmer - 0.5) * 0.12));
@@ -512,7 +569,11 @@ export async function createForge(
         // Every ramp ink is full red, so the cell's red is its strength.
         let reach = gain * edge[canvasRow * cols + c];
         if (reach < 0.02) continue;
-        reach *= feather(rect.x + x + CELL_W / 2, rect.y + y + CELL_H / 2, INSIDE);
+        reach *= feather(
+          rect.x + x + CELL_W / 2,
+          rect.y + y + CELL_H / 2,
+          INSIDE,
+        );
         const alpha = Math.min(1, STROKE * red) * reach;
         if (alpha < 0.02) continue;
         let ink = cellInk(red, green, level);
@@ -530,7 +591,10 @@ export async function createForge(
             c2d.fillRect(x, y, CELL_W, CELL_H);
           }
           c2d.globalAlpha = alpha;
-          const idx = Math.min(RAMP.length - 1, Math.round(level * (RAMP.length - 1)));
+          const idx = Math.min(
+            RAMP.length - 1,
+            Math.round(level * (RAMP.length - 1)),
+          );
           blitGlyph(c2d, ramp[idx], x, y, 0, ink);
         } else {
           c2d.globalAlpha = alpha;

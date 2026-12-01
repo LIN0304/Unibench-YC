@@ -47,14 +47,25 @@ export function AvailabilityTag({
   className,
 }: AvailabilityTagProps) {
   const words = availabilityWords(row, today, { asOf, stale });
-  if (dense && words.status === "available" && words.qualifiers.length === 0 && words.overlays.length === 0)
+  if (
+    dense &&
+    words.status === "available" &&
+    words.qualifiers.length === 0 &&
+    words.overlays.length === 0
+  )
     return null;
   const marked = words.overlays.length > 0;
   // Under 30 days to an exact retirement, a strip of 4px cells shows the days
   // left in threes (the countdown words say the same, so it is aria-hidden).
   // A whole-day count, like the words: it never ticks.
-  const days = words.soon && row?.retirementDate ? daysUntil(row.retirementDate, today) : null;
-  const fuel = days === null ? null : Math.max(0, Math.min(FUEL_CELLS, Math.ceil(days / 3)));
+  const days =
+    words.soon && row?.retirementDate
+      ? daysUntil(row.retirementDate, today)
+      : null;
+  const fuel =
+    days === null
+      ? null
+      : Math.max(0, Math.min(FUEL_CELLS, Math.ceil(days / 3)));
   return (
     <span
       className={["cs-availability", className].filter(Boolean).join(" ")}
@@ -68,7 +79,10 @@ export function AvailabilityTag({
       <span className="cs-availability__words">
         {words.label}
         {extras && words.qualifiers.length ? (
-          <span className="cs-availability__aside"> · {words.qualifiers.join(" · ")}</span>
+          <span className="cs-availability__aside">
+            {" "}
+            · {words.qualifiers.join(" · ")}
+          </span>
         ) : null}
         {extras && marked ? (
           <span className="cs-availability__overlay">
@@ -82,7 +96,9 @@ export function AvailabilityTag({
         <span
           className="cs-availability__fuel"
           aria-hidden="true"
-          style={{ "--fuel": fuel, "--fuel-cells": FUEL_CELLS } as CSSProperties}
+          style={
+            { "--fuel": fuel, "--fuel-cells": FUEL_CELLS } as CSSProperties
+          }
         />
       ) : null}
     </span>

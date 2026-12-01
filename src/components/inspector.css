@@ -188,7 +188,10 @@
   gap: 8px;
   margin-bottom: 12px;
 }
-.design-v2 :is(.inspector, .inspector-sheet) .inspector-section-head .inspector-h3 {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-section-head
+  .inspector-h3 {
   margin: 0;
 }
 /* Confidence and mention count: words in muted ink on a decorative outline. */
@@ -249,12 +252,17 @@
 }
 /* The branch, and the stretch of the root's line that leads to it, are
    dashed: the map's dashed-edge language for a secondary assignment. */
-.design-v2 :is(.inspector, .inspector-sheet) li[data-branch] > .inspector-path-elbow {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  li[data-branch]
+  > .inspector-path-elbow {
   border-left-style: dashed;
   border-bottom-style: dashed;
   border-bottom-left-radius: 0;
 }
-.design-v2 :is(.inspector, .inspector-sheet) .inspector-path-rail[data-to="branch"] {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-path-rail[data-to="branch"] {
   border-left-style: dashed;
 }
 .design-v2 :is(.inspector, .inspector-sheet) .inspector-path-node {
@@ -266,11 +274,18 @@
   font-size: 14px;
   line-height: 1.35;
 }
-.design-v2 :is(.inspector, .inspector-sheet) .inspector-path > li > .inspector-path-node {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-path
+  > li
+  > .inspector-path-node {
   color: var(--muted);
   font-size: 13px;
 }
-.design-v2 :is(.inspector, .inspector-sheet) li[data-level="2"] > .inspector-path-node {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  li[data-level="2"]
+  > .inspector-path-node {
   color: var(--text-strong);
   font-weight: 600;
 }
@@ -355,7 +370,10 @@
   gap: 2px;
   padding-bottom: 4px;
 }
-.design-v2 :is(.inspector, .inspector-sheet) .inspector-also > .inspector-leaves {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-also
+  > .inspector-leaves {
   padding-left: 16px;
 }
 
@@ -379,7 +397,10 @@
   list-style: none;
   cursor: pointer;
 }
-.design-v2 :is(.inspector, .inspector-sheet) .inspector-why > summary::-webkit-details-marker {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-why
+  > summary::-webkit-details-marker {
   display: none;
 }
 .design-v2 :is(.inspector, .inspector-sheet) .inspector-why > summary::before {
@@ -388,7 +409,10 @@
   color: var(--muted);
   text-align: center;
 }
-.design-v2 :is(.inspector, .inspector-sheet) .inspector-why[open] > summary::before {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-why[open]
+  > summary::before {
   content: "\2212";
 }
 .design-v2 :is(.inspector, .inspector-sheet) .inspector-why > summary:hover {
@@ -450,12 +474,18 @@
 /* The date takes the second column level with the report's first line, so
    a long report name wraps beside it and every row's date lines up; the
    arrow sits under it, centred on the rest of the row. */
-.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort > .inspector-cohort-date {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-cohort
+  > .inspector-cohort-date {
   grid-column: 2;
   grid-row: 1;
   justify-self: end;
 }
-.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort > .inspector-cohort-go {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-cohort
+  > .inspector-cohort-go {
   grid-column: 2;
   grid-row: 2 / span 3;
   align-self: center;
@@ -465,7 +495,10 @@
 .design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort:hover {
   background: var(--surface-hover);
 }
-.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort:hover .inspector-cohort-go {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-cohort:hover
+  .inspector-cohort-go {
   color: var(--text);
 }
 .design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort-report {
@@ -573,7 +606,10 @@
   background: var(--surface-muted);
   color: var(--text);
 }
-.design-v2 :is(.inspector, .inspector-sheet) .inspector-scope-note .text-button {
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-scope-note
+  .text-button {
   align-self: flex-start;
   font-size: 14px;
 }

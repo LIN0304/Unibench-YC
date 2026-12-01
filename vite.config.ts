@@ -15,10 +15,20 @@ export default defineConfig({
   server: {
     watch: {
       // Browser traces contain HTML; they must not reload the app under test.
-      ignored: ["**/artifacts/**", "**/test-results*/**", "**/playwright-report/**", "**/research/**", "**/data/**/raw/**", "**/.cache/**"],
+      ignored: [
+        "**/artifacts/**",
+        "**/test-results*/**",
+        "**/playwright-report/**",
+        "**/research/**",
+        "**/data/**/raw/**",
+        "**/.cache/**",
+      ],
     },
     proxy: {
-      "/api": { target: `http://127.0.0.1:${backendPort}`, changeOrigin: false },
+      "/api": {
+        target: `http://127.0.0.1:${backendPort}`,
+        changeOrigin: false,
+      },
     },
   },
   build: {
@@ -40,7 +50,8 @@ export default defineConfig({
             return "scores-frontier";
           // Cosmic data and views load only where they are used, each in a
           // chunk of its own name so the budgets can find it.
-          if (id.includes("/data/releases/ledger.json")) return "release-ledger";
+          if (id.includes("/data/releases/ledger.json"))
+            return "release-ledger";
           if (id.includes("/data/releases/ledger-index.json"))
             return "release-index";
           if (id.includes("/data/benchmarks/families.json")) return "families";

@@ -75,14 +75,18 @@ function parseCsv(csv: string): string[][] {
 describe("complete original source integrity", () => {
   it("opens the maintained FRAMES implementation while exporting the captured URL", () => {
     const frames = record("B0322");
-    const original = "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames/index.html";
-    const maintained = "https://github.com/sahil350/frames-eval/blob/2fbb1a123431d559180547e325f0765d97ab2a39/src/frames_eval/frames.py";
+    const original =
+      "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames/index.html";
+    const maintained =
+      "https://github.com/sahil350/frames-eval/blob/2fbb1a123431d559180547e325f0765d97ab2a39/src/frames_eval/frames.py";
     expect(primarySourceHref(frames)).toBe(maintained);
     expect(references(frames)).toEqual([
       ["Reference", maintained],
       ["Source evidence", maintained],
     ]);
-    expect(JSON.parse(exportJson([frames])).benchmarks[0].canonical_url).toBe(original);
+    expect(JSON.parse(exportJson([frames])).benchmarks[0].canonical_url).toBe(
+      original,
+    );
     expect(exportCsv([frames])).toContain(original);
   });
 

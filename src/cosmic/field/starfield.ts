@@ -140,11 +140,21 @@ export function createStarfield(): Starfield {
       tone[i] = hash01(n * 419.2) < 0.3 ? 1 : 0;
       hot[i] = hash01(n * 7.77 + 0.31) < 1 / HOT_EVERY ? 1 : 0;
       // A big ember burns gold (flat hot at low alpha would read grey).
-      bandOf[i] = hot[i] ? 1 : tone[i] ? BANDS - 1 : 1 + Math.floor(hash01(n * 3.91 + 0.7) * 2);
+      bandOf[i] = hot[i]
+        ? 1
+        : tone[i]
+          ? BANDS - 1
+          : 1 + Math.floor(hash01(n * 3.91 + 0.7) * 2);
     }
   };
 
-  const push = (x: number, y: number, size: number, band: number, alpha: number) => {
+  const push = (
+    x: number,
+    y: number,
+    size: number,
+    band: number,
+    alpha: number,
+  ) => {
     if (blocks >= MAX || alpha < MIN_ALPHA) return;
     bx[blocks] = x;
     by[blocks] = y;
@@ -190,13 +200,20 @@ export function createStarfield(): Starfield {
 
   // Re-levels far plane `plane` for twinkle `tw`: each point's alpha level,
   // then the lit points ordered by (tone, level) with a counting sort.
-  const levelPlane = (plane: number, count: number, tw: number, reduced: boolean) => {
+  const levelPlane = (
+    plane: number,
+    count: number,
+    tw: number,
+    reduced: boolean,
+  ) => {
     const start = START[plane];
     const order = farOrder[plane];
     farCount.fill(0);
     for (let k = 0; k < count; k += 1) {
       const i = start + k;
-      const t = reduced ? REDUCED_TWINKLE : 0.5 + 0.5 * Math.sin(tw * rate[i] + phase[i]);
+      const t = reduced
+        ? REDUCED_TWINKLE
+        : 0.5 + 0.5 * Math.sin(tw * rate[i] + phase[i]);
       let a = ALPHA_MIN[plane] + ALPHA_RANGE[plane] * t;
       if (a > PEAK) a = PEAK;
       const level = Math.round((a / PEAK) * FAR_LEVELS);
@@ -215,7 +232,13 @@ export function createStarfield(): Starfield {
   };
 
   // Draws far plane `plane` at dolly offset `off` (whole px, 0..spanX).
-  const drawPlane = (ctx: CanvasRenderingContext2D, plane: number, off: number, spanX: number, spanY: number) => {
+  const drawPlane = (
+    ctx: CanvasRenderingContext2D,
+    plane: number,
+    off: number,
+    spanX: number,
+    spanY: number,
+  ) => {
     const order = farOrder[plane];
     let tone_ = -1;
     let level = -1;
@@ -231,7 +254,12 @@ export function createStarfield(): Starfield {
       }
       let x = (baseX[i] | 0) + off;
       if (x >= spanX) x -= spanX;
-      ctx.fillRect(x - WRAP_X * 0.5, ((baseY[i] % spanY) | 0) - WRAP_Y * 0.5, 1, 1);
+      ctx.fillRect(
+        x - WRAP_X * 0.5,
+        (baseY[i] % spanY | 0) - WRAP_Y * 0.5,
+        1,
+        1,
+      );
     }
   };
 
@@ -273,7 +301,8 @@ export function createStarfield(): Starfield {
         const near = plane === 2;
         if (!near) {
           // A far plane: re-levelled on its twinkle step, slid by the dolly.
-          if ((twinkleStep & 3) === plane * 2 || Number.isNaN(planeKey[plane])) planeTw[plane] = tw;
+          if ((twinkleStep & 3) === plane * 2 || Number.isNaN(planeKey[plane]))
+            planeTw[plane] = tw;
           const ptw = planeTw[plane];
           const key = reduced ? -1 - count : ptw * 1000 + count;
           if (planeKey[plane] !== key) {
@@ -291,7 +320,9 @@ export function createStarfield(): Starfield {
           if (px < 0) px += spanX;
           px -= WRAP_X * 0.5;
           const py = (baseY[i] % spanY) - WRAP_Y * 0.5;
-          const t = reduced ? REDUCED_TWINKLE : 0.5 + 0.5 * Math.sin(tw * rate[i] + phase[i]);
+          const t = reduced
+            ? REDUCED_TWINKLE
+            : 0.5 + 0.5 * Math.sin(tw * rate[i] + phase[i]);
           const base = ALPHA_MIN[plane] + ALPHA_RANGE[plane] * t;
           const x = snap(px);
           const y = snap(py);
@@ -306,12 +337,22 @@ export function createStarfield(): Starfield {
           const cx = x / PX;
           const cy = y / PX;
           const lean = Math.round(((x - w * 0.5) / w) * streakLen);
-          const cells = pxWalk(cx, cy, cx + lean, cy + dir * streakLen, walk, 1);
+          const cells = pxWalk(
+            cx,
+            cy,
+            cx + lean,
+            cy + dir * streakLen,
+            walk,
+            1,
+          );
           for (let c = 0; c < cells; c += 1) {
             const sx = walk.x[c];
             const sy = walk.y[c];
             if (bayerAt(sx, sy) >= 1 - c / streakLen) continue;
-            const band = Math.min(BANDS - 1, Math.floor(((c + 1) * BANDS) / (streakLen + 1)));
+            const band = Math.min(
+              BANDS - 1,
+              Math.floor(((c + 1) * BANDS) / (streakLen + 1)),
+            );
             let sa = base * ex.sample(sx * PX, sy * PX, INSIDE);
             if (sa > STREAK_PEAK) sa = STREAK_PEAK;
             push(sx * PX, sy * PX, PX, band, sa);
@@ -328,7 +369,13 @@ export function createStarfield(): Starfield {
         const a = BEACON_PEAK * ex.sample(x, y, INSIDE);
         if (a < MIN_ALPHA) continue;
         for (let c = 0; c < BEACON_DX.length; c += 1)
-          push(x + BEACON_DX[c] * PX, y + BEACON_DY[c] * PX, PX, BEACON_BAND[c], a * BEACON_SHARE[c]);
+          push(
+            x + BEACON_DX[c] * PX,
+            y + BEACON_DY[c] * PX,
+            PX,
+            BEACON_BAND[c],
+            a * BEACON_SHARE[c],
+          );
         stats.beacons += 1;
       }
       flush(ctx);

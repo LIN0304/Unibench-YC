@@ -10,14 +10,25 @@
  */
 
 export type Level =
-  | { kind: "universe"; /** The target to focus on arrival ("domain:agents"). */ focus?: string }
-  | { kind: "domain"; domain: string; /** The family row to focus. */ focus?: string }
+  | {
+      kind: "universe";
+      /** The target to focus on arrival ("domain:agents"). */ focus?: string;
+    }
+  | {
+      kind: "domain";
+      domain: string;
+      /** The family row to focus. */ focus?: string;
+    }
   | { kind: "family"; family: string };
 
 /** The level a URL asks for; unknown ids fall back to the Universe. */
 export function readLevel(
   search: string,
-  known: { families: Set<string>; domains: Set<string>; domainOf: (family: string) => string | null },
+  known: {
+    families: Set<string>;
+    domains: Set<string>;
+    domainOf: (family: string) => string | null;
+  },
 ): Level {
   const params = new URLSearchParams(search);
   const family = params.get("family");
@@ -26,7 +37,12 @@ export function readLevel(
     return {
       kind: "domain",
       domain,
-      focus: family && known.families.has(family) && known.domainOf(family) === domain ? family : undefined,
+      focus:
+        family &&
+        known.families.has(family) &&
+        known.domainOf(family) === domain
+          ? family
+          : undefined,
     };
   if (family && known.families.has(family)) return { kind: "family", family };
   return { kind: "universe" };
@@ -44,7 +60,8 @@ export function writeLevel(level: Level): void {
   }
   if (level.kind === "family") params.set("family", level.family);
   const next = `${location.pathname}?${params}${location.hash}`;
-  if (next !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(history.state, "", next);
+  if (next !== `${location.pathname}${location.search}${location.hash}`)
+    history.replaceState(history.state, "", next);
 }
 
 /** Removes the view's own parameters (on leaving the view). */
@@ -53,12 +70,19 @@ export function clearLevel(): void {
   if (!params.has("family") && !params.has("domain")) return;
   params.delete("family");
   params.delete("domain");
-  history.replaceState(history.state, "", `${location.pathname}?${params}${location.hash}`);
+  history.replaceState(
+    history.state,
+    "",
+    `${location.pathname}?${params}${location.hash}`,
+  );
 }
 
 type SchedulerWindow = Window & {
   scheduler?: {
-    postTask?: (cb: () => void, options: { priority: "background"; signal: AbortSignal }) => Promise<unknown>;
+    postTask?: (
+      cb: () => void,
+      options: { priority: "background"; signal: AbortSignal },
+    ) => Promise<unknown>;
   };
   requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
   cancelIdleCallback?: (id: number) => void;
@@ -76,7 +100,9 @@ export function idle(fn: () => void, timeout = 80): () => void {
   const w = window as SchedulerWindow;
   if (w.scheduler?.postTask) {
     const controller = new AbortController();
-    w.scheduler.postTask(fn, { priority: "background", signal: controller.signal }).catch(() => undefined);
+    w.scheduler
+      .postTask(fn, { priority: "background", signal: controller.signal })
+      .catch(() => undefined);
     return () => controller.abort();
   }
   if (w.requestIdleCallback) {
@@ -93,7 +119,11 @@ export function idle(fn: () => void, timeout = 80): () => void {
  * the reader's first action on the page (and App's own updates) goes before
  * the first slice. Returns a cancel function.
  */
-export function afterFirstFrame(fn: () => void, delay = 0, timeout = 120): () => void {
+export function afterFirstFrame(
+  fn: () => void,
+  delay = 0,
+  timeout = 120,
+): () => void {
   const w = window as SchedulerWindow;
   let cancelLater: (() => void) | null = null;
   const whenIdle = () => {

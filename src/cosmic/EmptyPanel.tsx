@@ -48,7 +48,11 @@ export function EmptyPanel({
  */
 export function LoadingPanel({ words }: { words: string }) {
   return (
-    <div className="cs-empty cs-bracketed cs-loading" data-run="empty" role="status">
+    <div
+      className="cs-empty cs-bracketed cs-loading"
+      data-run="empty"
+      role="status"
+    >
       <FrameLine label="LOADING" />
       <p>
         <span className="cs-spinner" aria-hidden="true" /> {words}

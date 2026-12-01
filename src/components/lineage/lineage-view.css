@@ -126,7 +126,10 @@
   .lg-universe-body {
     grid-template-columns: minmax(300px, 1fr) auto;
     align-items: start;
-    --lg-side: max(700px, min(calc(100cqi - 340px), calc(100svh - var(--topbar-h) - 96px)));
+    --lg-side: max(
+      700px,
+      min(calc(100cqi - 340px), calc(100svh - var(--topbar-h) - 96px))
+    );
   }
   .lg-universe-body > .lg-key {
     grid-column: 1;
@@ -203,7 +206,11 @@
   right: 0;
   bottom: 0;
   height: 2px;
-  background: repeating-linear-gradient(90deg, var(--lock) 0 5px, transparent 5px 11px);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lock) 0 5px,
+    transparent 5px 11px
+  );
 }
 .lg-toggles,
 .lg-dates-controls {
@@ -989,21 +996,51 @@
   vertical-align: top;
   font-size: 14px;
 }
-#lg-every th:nth-child(1) { width: 130px; }
-#lg-every th:nth-child(2) { width: 170px; }
-#lg-every th:nth-child(3) { width: 170px; }
-#lg-every th:nth-child(4) { width: 250px; }
-#lg-every th:nth-child(5) { width: 240px; }
-#lg-every th:nth-child(6) { width: 210px; }
-#lg-every th:nth-child(7) { width: 150px; }
-#lg-every th:is(:nth-child(8), :nth-child(9), :nth-child(10)) { width: 80px; }
-#lg-every th:is(:nth-child(11), :nth-child(12)) { width: 150px; }
-.lg-every-dated th:nth-child(1) { width: 300px; }
-.lg-every-dated th:nth-child(2) { width: 140px; }
-.lg-every-dated th:nth-child(3) { width: 170px; }
-.lg-every-dated th:nth-child(4) { width: 230px; }
-.lg-every-dated th:is(:nth-child(5), :nth-child(6), :nth-child(7)) { width: 120px; }
-.lg-every-dated th:nth-child(8) { width: 170px; }
+#lg-every th:nth-child(1) {
+  width: 130px;
+}
+#lg-every th:nth-child(2) {
+  width: 170px;
+}
+#lg-every th:nth-child(3) {
+  width: 170px;
+}
+#lg-every th:nth-child(4) {
+  width: 250px;
+}
+#lg-every th:nth-child(5) {
+  width: 240px;
+}
+#lg-every th:nth-child(6) {
+  width: 210px;
+}
+#lg-every th:nth-child(7) {
+  width: 150px;
+}
+#lg-every th:is(:nth-child(8), :nth-child(9), :nth-child(10)) {
+  width: 80px;
+}
+#lg-every th:is(:nth-child(11), :nth-child(12)) {
+  width: 150px;
+}
+.lg-every-dated th:nth-child(1) {
+  width: 300px;
+}
+.lg-every-dated th:nth-child(2) {
+  width: 140px;
+}
+.lg-every-dated th:nth-child(3) {
+  width: 170px;
+}
+.lg-every-dated th:nth-child(4) {
+  width: 230px;
+}
+.lg-every-dated th:is(:nth-child(5), :nth-child(6), :nth-child(7)) {
+  width: 120px;
+}
+.lg-every-dated th:nth-child(8) {
+  width: 170px;
+}
 .lg-sort {
   display: inline-flex;
   align-items: flex-end;
@@ -1139,20 +1176,30 @@
 
 /* ---- Motion (off under both reduced-motion triggers) --------------------- */
 @media (prefers-reduced-motion: no-preference) {
-  :root:not(.motion-reduced) .lg-universe-svg[data-arrival="waiting"] :is(.lg-arcs, .lg-related, .lg-points, .lg-chains, .lg-labels) {
+  :root:not(.motion-reduced)
+    .lg-universe-svg[data-arrival="waiting"]
+    :is(.lg-arcs, .lg-related, .lg-points, .lg-chains, .lg-labels) {
     opacity: 0;
   }
-  :root:not(.motion-reduced) .lg-universe-svg[data-arrival="playing"] .lg-arc:not(.is-empty) {
+  :root:not(.motion-reduced)
+    .lg-universe-svg[data-arrival="playing"]
+    .lg-arc:not(.is-empty) {
     stroke-dasharray: var(--len);
     animation: lg-arc-draw 120ms steps(8, end) var(--d) backwards;
   }
-  :root:not(.motion-reduced) .lg-universe-svg[data-arrival="playing"] :is(.lg-point, .lg-link) {
+  :root:not(.motion-reduced)
+    .lg-universe-svg[data-arrival="playing"]
+    :is(.lg-point, .lg-link) {
     animation: lg-in 1ms steps(1, end) var(--d) backwards;
   }
-  :root:not(.motion-reduced) .lg-universe-svg[data-arrival="playing"] :is(.lg-bead-group, .lg-related) {
+  :root:not(.motion-reduced)
+    .lg-universe-svg[data-arrival="playing"]
+    :is(.lg-bead-group, .lg-related) {
     animation: lg-in 1ms steps(1, end) 600ms backwards;
   }
-  :root:not(.motion-reduced) .lg-universe-svg[data-arrival="playing"] .lg-labels {
+  :root:not(.motion-reduced)
+    .lg-universe-svg[data-arrival="playing"]
+    .lg-labels {
     animation: lg-in 120ms steps(3, end) 780ms backwards;
   }
   :root:not(.motion-reduced) .lg-level[data-move="leave-forward"] {
@@ -1172,10 +1219,14 @@
   :root:not(.motion-reduced) .lg-board[data-move="enter-forward"] .lg-row {
     animation: lg-in 100ms steps(4, end) calc(var(--i) * 30ms) backwards;
   }
-  :root:not(.motion-reduced) .lg-chapter.reveal-in:not([data-grown]) :is(.lg-lane-track, .lg-dates-svg) {
+  :root:not(.motion-reduced)
+    .lg-chapter.reveal-in:not([data-grown])
+    :is(.lg-lane-track, .lg-dates-svg) {
     animation: lg-sweep 320ms steps(12, end) 120ms backwards;
   }
-  :root:not(.motion-reduced) .lg-chapter.reveal-in:not([data-grown]) .lg-col-stack {
+  :root:not(.motion-reduced)
+    .lg-chapter.reveal-in:not([data-grown])
+    .lg-col-stack {
     transform-origin: 50% 100%;
     animation: lg-grow 320ms steps(12, end) 160ms backwards;
   }

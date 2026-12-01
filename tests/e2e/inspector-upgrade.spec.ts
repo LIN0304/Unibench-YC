@@ -132,7 +132,9 @@ test("the inspector stays under the top bar and keeps its heading while its body
   expect(await hitClose()).toBe(true);
   const layout = await page.evaluate(() => {
     const bar = document.querySelector(".topbar")!.getBoundingClientRect();
-    const a = document.querySelector("aside.inspector")!.getBoundingClientRect();
+    const a = document
+      .querySelector("aside.inspector")!
+      .getBoundingClientRect();
     const title = document
       .querySelector(".inspector-title")!
       .getBoundingClientRect();
@@ -147,9 +149,13 @@ test("the inspector stays under the top bar and keeps its heading while its body
   await aside.evaluate((el) => {
     el.scrollTop = 700;
   });
-  await expect.poll(() => aside.evaluate((el) => el.scrollTop)).toBeGreaterThan(300);
+  await expect
+    .poll(() => aside.evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(300);
   const heading = await page.evaluate(() => {
-    const a = document.querySelector("aside.inspector")!.getBoundingClientRect();
+    const a = document
+      .querySelector("aside.inspector")!
+      .getBoundingClientRect();
     const h = document
       .querySelector("aside.inspector .inspector-heading")!
       .getBoundingClientRect();
@@ -208,7 +214,8 @@ test("the inspector stays under the top bar and keeps its heading while its body
       ].filter(
         (el) =>
           !aside.contains(el) &&
-          el.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING &&
+          el.compareDocumentPosition(aside) &
+            Node.DOCUMENT_POSITION_FOLLOWING &&
           el.checkVisibility() &&
           !(el as HTMLButtonElement).disabled,
       );
@@ -219,7 +226,10 @@ test("the inspector stays under the top bar and keeps its heading while its body
       const el = document.activeElement as HTMLElement;
       const r = el.getBoundingClientRect();
       const bar = document.querySelector(".topbar")!.getBoundingClientRect();
-      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const top = document.elementFromPoint(
+        r.left + r.width / 2,
+        r.top + r.height / 2,
+      );
       return {
         name: el.getAttribute("aria-label"),
         clear: r.top >= bar.bottom,
@@ -242,7 +252,9 @@ const rail = (page: Page) =>
   page.evaluate(() => {
     const aside = document.querySelector("aside.inspector")!;
     const box = aside.getBoundingClientRect();
-    const close = aside.querySelector(".inspector-close")!.getBoundingClientRect();
+    const close = aside
+      .querySelector(".inspector-close")!
+      .getBoundingClientRect();
     const hit = document.elementFromPoint(
       close.left + close.width / 2,
       close.top + close.height / 2,
@@ -270,7 +282,9 @@ test("the rail ends 12px above the compare tray, whose offset its height leaves 
   await page.setViewportSize({ width: 1440, height: 900 });
   const errors = await openExplore(page);
   const aside = page.locator(ASIDE);
-  await expect(page.locator(".inspector-title")).toHaveText("Terminal-Bench 4.0");
+  await expect(page.locator(".inspector-title")).toHaveText(
+    "Terminal-Bench 4.0",
+  );
   // Three records collected: the tray docks at the foot of the viewport.
   await aside.getByRole("button", { name: "Compare", exact: true }).click();
   for (const id of ["B0007", "B0010"]) {
@@ -279,7 +293,9 @@ test("the rail ends 12px above the compare tray, whose offset its height leaves 
     await expect(aside.locator(".inspector-id-number")).toHaveText(id);
     await aside.getByRole("button", { name: "Compare", exact: true }).click();
   }
-  await page.getByRole("textbox", { name: "Search benchmark catalog" }).fill("");
+  await page
+    .getByRole("textbox", { name: "Search benchmark catalog" })
+    .fill("");
   const tray = page.locator(".compare-tray");
   await expect(tray).toBeVisible();
   await expect
@@ -287,7 +303,8 @@ test("the rail ends 12px above the compare tray, whose offset its height leaves 
     .toBe(0);
   for (const y of [1500, Number.MAX_SAFE_INTEGER]) {
     await page.evaluate(
-      (y) => window.scrollTo(0, Math.min(y, document.documentElement.scrollHeight)),
+      (y) =>
+        window.scrollTo(0, Math.min(y, document.documentElement.scrollHeight)),
       y,
     );
     await expect
@@ -308,7 +325,10 @@ test("closing or pressing Escape returns focus to the record that opened it, or 
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const errors = await openExplore(page);
-  const close = page.getByRole("button", { name: "Close inspector", exact: true });
+  const close = page.getByRole("button", {
+    name: "Close inspector",
+    exact: true,
+  });
 
   // Close returns to the row that selected the record.
   let row = await showRow(page, "B0007");
@@ -317,7 +337,9 @@ test("closing or pressing Escape returns focus to the record that opened it, or 
     "SWE-bench Pro — Public",
   );
   await close.click();
-  await expect(page.locator(ASIDE + ":not(.overview-inspector)")).toHaveCount(0);
+  await expect(page.locator(ASIDE + ":not(.overview-inspector)")).toHaveCount(
+    0,
+  );
   expect(await focusIs(page, rowButton("B0007"))).toBe(true);
 
   // Escape inside the aside does the same.
@@ -330,16 +352,18 @@ test("closing or pressing Escape returns focus to the record that opened it, or 
   expect(await focusIs(page, rowButton("B0010"))).toBe(true);
 
   // A dot on the map is an invoker too: Escape returns to it.
-  await page.getByRole("textbox", { name: "Search benchmark catalog" }).fill("");
+  await page
+    .getByRole("textbox", { name: "Search benchmark catalog" })
+    .fill("");
   const dot = page.locator('.map-node[aria-label="Inspect GDPval-AA v2"]');
   await dot.click({ force: true });
   await expect(page.locator(".inspector-title")).toHaveText("GDPval-AA v2");
   await page.locator(".inspector-title").focus();
   await page.keyboard.press("Escape");
   await expect(page.locator(".inspector-title")).toHaveCount(0);
-  expect(await focusIs(page, '.map-node[aria-label="Inspect GDPval-AA v2"]')).toBe(
-    true,
-  );
+  expect(
+    await focusIs(page, '.map-node[aria-label="Inspect GDPval-AA v2"]'),
+  ).toBe(true);
 
   // The row that opened it is filtered out: focus falls back, never to body.
   row = await showRow(page, "B0007");
@@ -506,7 +530,9 @@ test("closing the sheet keeps the selection and the next tap opens it again", as
   await expect(sheet).toHaveCount(1);
 
   // The sheet's Close hides it and keeps the record selected.
-  await sheet.getByRole("button", { name: "Close inspector", exact: true }).click();
+  await sheet
+    .getByRole("button", { name: "Close inspector", exact: true })
+    .click();
   await expect(page.locator(SHEET)).toHaveCount(0);
   await expect(page).toHaveURL(/selected=B0007/);
   await expect(page.locator(`${ASIDE} .inspector-title`)).toHaveText(
@@ -581,8 +607,8 @@ test("the sheet slides in, and reduced motion opens and closes it at once with f
     v === "none"
       ? 0
       : Math.max(
-          ...[...v.matchAll(/(-?[\d.]+)(px|%)/g)].map(([, n, unit]) =>
-            Math.abs(Number(n)) * (unit === "%" ? 4.2 : 1),
+          ...[...v.matchAll(/(-?[\d.]+)(px|%)/g)].map(
+            ([, n, unit]) => Math.abs(Number(n)) * (unit === "%" ? 4.2 : 1),
           ),
         );
   const shown = samples.filter((s) => s.value !== null);
@@ -606,7 +632,9 @@ test("the sheet slides in, and reduced motion opens and closes it at once with f
   const slide = await page.evaluate(async (selector) => {
     document.querySelector<HTMLElement>(selector)!.click();
     await new Promise((r) => requestAnimationFrame(() => r(null)));
-    const d = document.querySelector<HTMLDialogElement>("dialog.inspector-sheet")!;
+    const d = document.querySelector<HTMLDialogElement>(
+      "dialog.inspector-sheet",
+    )!;
     const a = d
       .getAnimations()
       .find((a) =>
@@ -659,9 +687,9 @@ test("the sheet slides in, and reduced motion opens and closes it at once with f
     return { leaving };
   });
   expect(reopened).toEqual({ leaving: true });
-  await expect(
-    page.locator(`${SHEET}[open]:not([data-leaving])`),
-  ).toHaveCount(1);
+  await expect(page.locator(`${SHEET}[open]:not([data-leaving])`)).toHaveCount(
+    1,
+  );
   await page.waitForTimeout(400);
   await expect(page.locator(`${SHEET}[open]`)).toHaveCount(1);
   await page.keyboard.press("Escape");
@@ -683,7 +711,9 @@ test("the sheet slides in, and reduced motion opens and closes it at once with f
         let d: HTMLDialogElement | null = null;
         for (let i = 0; i < 120 && !d?.open; i++) {
           await new Promise((r) => requestAnimationFrame(() => r(null)));
-          d = document.querySelector<HTMLDialogElement>("dialog.inspector-sheet");
+          d = document.querySelector<HTMLDialogElement>(
+            "dialog.inspector-sheet",
+          );
         }
         return {
           open: d?.open ?? false,
@@ -729,7 +759,9 @@ test("the sheet slides in, and reduced motion opens and closes it at once with f
 async function traceScan(page: Page, root = "aside.inspector") {
   return page.evaluate(async (root) => {
     const served = "/src/data/ontology.ts";
-    const ontology = (await import(served)) as typeof import("../../src/data/ontology");
+    const ontology = (await import(
+      served
+    )) as typeof import("../../src/data/ontology");
     const labels = new Set<string>([
       ...ontology.domains.flatMap((d) => [
         d.label,
@@ -772,9 +804,7 @@ test("reported results list one row per report and evaluation with no pooled tot
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const errors = await openExplore(page);
-  const expected = (await page.evaluate(
-    cohortsIn("B0125"),
-  )) as CohortRow[];
+  const expected = (await page.evaluate(cohortsIn("B0125"))) as CohortRow[];
   expect(expected).toHaveLength(4);
   const rows = page.locator(`${ASIDE} .inspector-cohort`);
   await expect(rows).toHaveCount(4);
@@ -805,7 +835,10 @@ test("reported results list one row per report and evaluation with no pooled tot
     expect(box!.height).toBeGreaterThanOrEqual(44);
   }
   // Four cohorts, never pooled into one figure.
-  const inspector = (await page.locator(ASIDE).innerText()).replace(/\s+/g, " ");
+  const inspector = (await page.locator(ASIDE).innerText()).replace(
+    /\s+/g,
+    " ",
+  );
   expect(inspector).not.toContain("24 numeric");
   expect(inspector).not.toMatch(/\b(\d+) report cohorts\b/);
   expect(await traceScan(page)).toEqual({ pooled: [], dates: [] });
@@ -832,7 +865,12 @@ test("reported results list one row per report and evaluation with no pooled tot
   );
   expect(dates).toHaveLength(4);
   for (const d of dates)
-    expect(d).toEqual({ beside: true, level: true, oneLine: true, separator: false });
+    expect(d).toEqual({
+      beside: true,
+      level: true,
+      oneLine: true,
+      separator: false,
+    });
 
   // Counts are values that never move: the rows' counts hold still, frame
   // by frame, while another record swaps in.
@@ -879,9 +917,9 @@ test("reported results list one row per report and evaluation with no pooled tot
       `${c.counts.numeric} numeric`,
     ])
       expect(name).toContain(part);
-    const accessible = await named.nth(i).evaluate(
-      (el) => el.getAttribute("aria-label") ?? el.textContent ?? "",
-    );
+    const accessible = await named
+      .nth(i)
+      .evaluate((el) => el.getAttribute("aria-label") ?? el.textContent ?? "");
     expect(accessible.replace(/\s+/g, " ")).toBe(name);
     await expect(named.nth(i)).toHaveAccessibleName(
       /^Open in Model scores: .+ is better/,
@@ -918,7 +956,9 @@ test("an unmapped record states the mapping's reach instead of claiming no resul
   await expect(results).toContainText("165 of 316 evaluations");
   await expect(results.locator(".inspector-cohort")).toHaveCount(0);
   const text = await page.locator(ASIDE).innerText();
-  expect(text).not.toMatch(/no reported results|no results|none imported|not in the snapshot/i);
+  expect(text).not.toMatch(
+    /no reported results|no results|none imported|not in the snapshot/i,
+  );
   await expect(page.locator(ASIDE)).toContainText(
     "Not in the source catalog; see Reported results below",
   );
@@ -926,7 +966,9 @@ test("an unmapped record states the mapping's reach instead of claiming no resul
   await page.setViewportSize({ width: 390, height: 900 });
   const row = await showRow(page, "B0435");
   await row.click();
-  await expect(page.locator(`${SHEET}[open] .inspector-mapping-note`)).toContainText(
+  await expect(
+    page.locator(`${SHEET}[open] .inspector-mapping-note`),
+  ).toContainText(
     "The catalog mapping links 165 of 316 evaluations in the Model scores snapshot.",
   );
   expect(errors).toEqual([]);
@@ -942,9 +984,16 @@ test("every mapped record lists its own cohorts, prints its dates the page's way
   // Every record the score mapping reaches, every record whose own words
   // or mentions carry a pooled word or an ISO day, and the unmapped B0435.
   const ids = await page.evaluate(async () => {
-    const [catalogPath, scoresPath] = ["/src/lib/catalog.ts", "/src/lib/catalogScores.ts"];
-    const { atlas } = (await import(catalogPath)) as typeof import("../../src/lib/catalog");
-    const lib = (await import(scoresPath)) as typeof import("../../src/lib/catalogScores");
+    const [catalogPath, scoresPath] = [
+      "/src/lib/catalog.ts",
+      "/src/lib/catalogScores.ts",
+    ];
+    const { atlas } = (await import(
+      catalogPath
+    )) as typeof import("../../src/lib/catalog");
+    const lib = (await import(
+      scoresPath
+    )) as typeof import("../../src/lib/catalogScores");
     const words =
       /\b(average|avg|mean|median|percentile|composite|overall score|combined score|total score|index score)\b/i;
     const iso = /\b20\d\d-\d\d-\d\d\b/;
@@ -978,10 +1027,12 @@ test("every mapped record lists its own cohorts, prints its dates the page's way
       set.call(input, id);
       input.dispatchEvent(new Event("input", { bubbles: true }));
       const row = `.benchmark-table tr[data-record-id="${id}"] button.benchmark-name`;
-      for (let i = 0; i < 600 && !document.querySelector(row); i++) await frame();
+      for (let i = 0; i < 600 && !document.querySelector(row); i++)
+        await frame();
       document.querySelector<HTMLElement>(row)?.click();
       const current = () =>
-        document.querySelector("aside.inspector .inspector-id-number")?.textContent;
+        document.querySelector("aside.inspector .inspector-id-number")
+          ?.textContent;
       for (let i = 0; i < 600 && current() !== id; i++) await frame();
       await frame();
       return current() === id;
@@ -998,7 +1049,9 @@ test("every mapped record lists its own cohorts, prints its dates the page's way
         "/src/lib/catalogScores.ts",
         "/src/lib/modelCardLayout.ts",
       ];
-      const lib = (await import(scoresPath)) as typeof import("../../src/lib/catalogScores");
+      const lib = (await import(
+        scoresPath
+      )) as typeof import("../../src/lib/catalogScores");
       const { formatDay } = (await import(
         layoutPath
       )) as typeof import("../../src/lib/modelCardLayout");
@@ -1018,9 +1071,12 @@ test("every mapped record lists its own cohorts, prints its dates the page's way
           `${c.direction} is better`,
           `${c.counts.numeric} numeric`,
         ];
-        if (c.counts.notReported) parts.push(`${c.counts.notReported} not reported`);
+        if (c.counts.notReported)
+          parts.push(`${c.counts.notReported} not reported`);
         if (c.counts.plottedWithoutNumber)
-          parts.push(`${c.counts.plottedWithoutNumber} plotted without a number`);
+          parts.push(
+            `${c.counts.plottedWithoutNumber} plotted without a number`,
+          );
         if (c.counts.notApplicable)
           parts.push(`${c.counts.notApplicable} not applicable`);
         for (const part of parts)
@@ -1081,7 +1137,11 @@ test("the ontology path is a three-level list with other assignments as a branch
         .borderLeftStyle,
     };
   });
-  expect(styles).toEqual({ branch: "dashed", rail: "dashed", primary: "solid" });
+  expect(styles).toEqual({
+    branch: "dashed",
+    rail: "dashed",
+    primary: "solid",
+  });
 
   // Nothing on the path animates, at open or at a swap.
   const pathAnimations = () =>
@@ -1103,15 +1163,21 @@ test("the ontology path is a three-level list with other assignments as a branch
     {
       for: 300,
       trigger: () =>
-        document.querySelector<HTMLElement>(".benchmark-table button.benchmark-name")!.click(),
+        document
+          .querySelector<HTMLElement>(".benchmark-table button.benchmark-name")!
+          .click(),
     },
   );
   expect(swap.every((s) => s.value === 0)).toBe(true);
 
   // A record with no other assignment has no branch.
   await page.goto("/?view=explore&selected=B0007");
-  await expect(page.locator(`${ASIDE} ol.inspector-path [data-level]`)).toHaveCount(3);
-  await expect(page.locator(`${ASIDE} ol.inspector-path [data-branch]`)).toHaveCount(0);
+  await expect(
+    page.locator(`${ASIDE} ol.inspector-path [data-level]`),
+  ).toHaveCount(3);
+  await expect(
+    page.locator(`${ASIDE} ol.inspector-path [data-branch]`),
+  ).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -1215,14 +1281,21 @@ for (const theme of ["dark"] as const) {
       await page
         .getByRole("textbox", { name: "Search benchmark catalog" })
         .fill("B0007");
-      await expect(page.locator(`${ASIDE} .inspector-scope-note`)).toBeVisible();
-      expect(await amberScan(page, ASIDE), `${theme} ${width} note`).toEqual([]);
+      await expect(
+        page.locator(`${ASIDE} .inspector-scope-note`),
+      ).toBeVisible();
+      expect(await amberScan(page, ASIDE), `${theme} ${width} note`).toEqual(
+        [],
+      );
       expect(await targets(page, ASIDE), `${theme} ${width} note`).toEqual([]);
       await page
         .getByRole("textbox", { name: "Search benchmark catalog" })
         .fill("");
       // Undo the pressed states so the next width starts clean.
-      await page.locator(ASIDE).getByRole("button", { name: "In comparison" }).click();
+      await page
+        .locator(ASIDE)
+        .getByRole("button", { name: "In comparison" })
+        .click();
       await page
         .locator(ASIDE)
         .getByRole("button", { name: "Remove from watchlist" })
@@ -1276,7 +1349,9 @@ for (const theme of ["dark"] as const) {
       expect(box!.y + box!.height).toBeLessThanOrEqual(900 + 0.5);
       // Undo the pressed states so the next width starts clean.
       await sheet.getByRole("button", { name: "In comparison" }).click();
-      await sheet.getByRole("button", { name: "Remove from watchlist" }).click();
+      await sheet
+        .getByRole("button", { name: "Remove from watchlist" })
+        .click();
       await page.keyboard.press("Escape");
       await expect(page.locator(SHEET)).toHaveCount(0);
       expect(errors).toEqual([]);

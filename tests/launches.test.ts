@@ -949,7 +949,9 @@ describe("the timeline layout", () => {
 describe("later reviews of two archived release citations", () => {
   const allRows = tableRows(ledger, ALL);
   const weights = allRows.find((row) => row.id === "ledger:minimax:music-3.0")!;
-  const voice = allRows.find((row) => row.id === "ledger:spacexai:grok-voice-transcribe-2.0")!;
+  const voice = allRows.find(
+    (row) => row.id === "ledger:spacexai:grok-voice-transcribe-2.0",
+  )!;
 
   it("distinguishes the weight announcement from earlier hosted API access", () => {
     expect(weights.date).toBe("2026-08-13");
@@ -970,20 +972,33 @@ describe("later reviews of two archived release citations", () => {
   });
 
   it("keeps both archived links and the evidence already recorded in UniBench", () => {
-    const history = JSON.parse(readFileSync("data/history/releases.json", "utf8")) as {
-      releases: { ref: string; sourceUrl: string; verification: {url: string}; extra?: {altSources?: string[]} }[];
+    const history = JSON.parse(
+      readFileSync("data/history/releases.json", "utf8"),
+    ) as {
+      releases: {
+        ref: string;
+        sourceUrl: string;
+        verification: { url: string };
+        extra?: { altSources?: string[] };
+      }[];
     };
     for (const row of [weights, voice]) {
       const review = row.citation!;
-      const original = history.releases.find((r) => r.ref === review.historyRef)!;
+      const original = history.releases.find(
+        (r) => r.ref === review.historyRef,
+      )!;
       expect(row.sources).toContain(original.sourceUrl);
       expect(review.originalUrl).toBe(original.sourceUrl);
       const links = review.links.map((entry) => entry.url);
       if (row === weights) expect(links).toEqual([original.verification.url]);
       else {
         expect(links).toContain(original.extra!.altSources![0]);
-        expect(links).toContain("https://docs.x.ai/developers/release-notes#grok-voice-transcribe-20");
-        expect(readFileSync("data/history/lifecycle.json", "utf8")).toContain("https://docs.x.ai/developers/release-notes");
+        expect(links).toContain(
+          "https://docs.x.ai/developers/release-notes#grok-voice-transcribe-20",
+        );
+        expect(readFileSync("data/history/lifecycle.json", "utf8")).toContain(
+          "https://docs.x.ai/developers/release-notes",
+        );
       }
     }
   });
@@ -992,7 +1007,9 @@ describe("later reviews of two archived release citations", () => {
     const source = releaseRows(ledger, model.countOptions(ALL));
     const projected = source.map(model.releaseExportRow);
     const changed = source.filter((row, index) => row !== projected[index]);
-    expect(changed.map((row) => row.id).sort()).toEqual([weights.id, voice.id].sort());
+    expect(changed.map((row) => row.id).sort()).toEqual(
+      [weights.id, voice.id].sort(),
+    );
     for (const row of [weights, voice]) {
       const review = row.citation!;
       const updated = model.releaseExportRow(row);
@@ -1000,9 +1017,15 @@ describe("later reviews of two archived release citations", () => {
       expect(csv.split("\n")[0].split(",")).toHaveLength(10);
       expect(csv).toContain(review.summary);
       expect(csv).toContain(model.originalCitationStatus(review));
-      expect(updated.sources).toEqual([...row.sources, ...review.links.map((link) => link.url)]);
+      expect(updated.sources).toEqual([
+        ...row.sources,
+        ...review.links.map((link) => link.url),
+      ]);
       expect(updated.date).toBe(row.date);
-      const differentEvent = {...row, event: {...row.event!, date: "2026-11-20"}};
+      const differentEvent = {
+        ...row,
+        event: { ...row.event!, date: "2026-11-20" },
+      };
       expect(model.releaseExportRow(differentEvent)).toBe(differentEvent);
     }
   });

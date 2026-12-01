@@ -23,7 +23,9 @@
 export const PX = 4;
 
 // Classic 4x4 Bayer matrix, row-major, values 0..15.
-export const BAYER4: readonly number[] = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+export const BAYER4: readonly number[] = [
+  0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5,
+];
 
 /** Ordered-dither threshold for grid cell (x, y), in [0, 1). */
 export function bayerAt(x: number, y: number): number {
@@ -51,13 +53,24 @@ export const PIXEL_RGB = {
 } as const;
 
 /** Cooling ramp for decaying pixels: index 0 is hottest. */
-export const PIXEL_COOLING: readonly string[] = [PIXEL_RGB.hot, PIXEL_RGB.cream, PIXEL_RGB.gold, PIXEL_RGB.flare, PIXEL_RGB.ember];
+export const PIXEL_COOLING: readonly string[] = [
+  PIXEL_RGB.hot,
+  PIXEL_RGB.cream,
+  PIXEL_RGB.gold,
+  PIXEL_RGB.flare,
+  PIXEL_RGB.ember,
+];
 
 /** Caller-owned cell buffers a grid walk writes into (allocate once). */
 export type PxWalkCells = { x: Int32Array; y: Int32Array };
 
 /** Cells on the walk from (x0, y0) to (x1, y1), both ends included. */
-export function pxWalkLength(x0: number, y0: number, x1: number, y1: number): number {
+export function pxWalkLength(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+): number {
   const dx = Math.abs(x1 - x0);
   const dy = Math.abs(y1 - y0);
   return (dx > dy ? dx : dy) + 1;
@@ -70,7 +83,14 @@ export function pxWalkLength(x0: number, y0: number, x1: number, y1: number): nu
  * into `out` (as many as it holds); returns how many were written. Integer
  * cells in, integer cells out; no allocation.
  */
-export function pxWalk(x0: number, y0: number, x1: number, y1: number, out: PxWalkCells, skip = 0): number {
+export function pxWalk(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  out: PxWalkCells,
+  skip = 0,
+): number {
   const dx = Math.abs(x1 - x0);
   const dy = Math.abs(y1 - y0);
   const sx = x0 < x1 ? 1 : -1;

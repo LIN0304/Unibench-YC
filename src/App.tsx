@@ -1825,11 +1825,17 @@ function ProductApp() {
                       <button className="button" onClick={() => go("explore")}>
                         <Network size={16} /> Benchmark catalog
                       </button>
-                      <ExportAction view="lineage" name="Export families (CSV)" />
+                      <ExportAction
+                        view="lineage"
+                        name="Export families (CSV)"
+                      />
                     </>
                   ) : view === "launches" ? (
                     <>
-                      <ExportAction view="launches" name="Export ledger (CSV)" />
+                      <ExportAction
+                        view="launches"
+                        name="Export ledger (CSV)"
+                      />
                       <button
                         className="button"
                         onClick={() =>

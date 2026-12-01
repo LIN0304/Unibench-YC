@@ -83,7 +83,8 @@ export function createNebula(): Nebula {
     blobP[k] = hash01(n * 2.9) * Math.PI * 2;
   }
   const ringTilt = new Float32Array(RINGS_MAX);
-  for (let i = 0; i < RINGS_MAX; i += 1) ringTilt[i] = (hash01((i + 1) * 4.7) - 0.5) * 1.6;
+  for (let i = 0; i < RINGS_MAX; i += 1)
+    ringTilt[i] = (hash01((i + 1) * 4.7) - 0.5) * 1.6;
   let rings = 0;
   let electrons = 0;
   let level = new Float32Array(0);
@@ -127,15 +128,20 @@ export function createNebula(): Nebula {
         const by = blobY[k] + 0.04 * Math.cos(flow * 0.17 + blobP[k]);
         const dx = (u - bx) * aspect;
         const dy = v - by;
-        sum += blobW[k] * Math.exp(-(dx * dx + dy * dy) / (blobR[k] * blobR[k]));
+        sum +=
+          blobW[k] * Math.exp(-(dx * dx + dy * dy) / (blobR[k] * blobR[k]));
       }
       // Two spiral arms round the atom at the centre.
       const dx = (u - 0.5) * aspect;
       const dy = v - 0.5;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      const arm = 0.5 + 0.5 * Math.cos(2 * Math.atan2(dy, dx) - dist * 9 + flow * 0.3);
+      const arm =
+        0.5 + 0.5 * Math.cos(2 * Math.atan2(dy, dx) - dist * 9 + flow * 0.3);
       const grain = hash01(r * 131.7 + c * 17.3) * 0.16;
-      level[r * cols + c] = Math.min(0.62, sum * (0.45 + 0.55 * arm) * 0.56 + grain * sum);
+      level[r * cols + c] = Math.min(
+        0.62,
+        sum * (0.45 + 0.55 * arm) * 0.56 + grain * sum,
+      );
     }
   };
 
@@ -171,7 +177,11 @@ export function createNebula(): Nebula {
         const t = (k / steps) * Math.PI * 2;
         const ex = Math.cos(t) * a;
         const ey = Math.sin(t) * b;
-        stamp(ccx + ex * ct - ey * st, ccy + (ex * st + ey * ct) * (CELL_W / CELL_H), 0.8);
+        stamp(
+          ccx + ex * ct - ey * st,
+          ccy + (ex * st + ey * ct) * (CELL_W / CELL_H),
+          0.8,
+        );
       }
     }
     for (let j = 0; j < electrons && rings > 0; j += 1) {
@@ -185,22 +195,38 @@ export function createNebula(): Nebula {
       const st = Math.sin(tilt);
       for (let g = 0; g < 3; g += 1) {
         // The electron, then two cooling ghosts behind it.
-        const t = (slot / onRing) * Math.PI * 2 + flow * orbitSpeed * (1 + ring * 0.12) - g * 0.07;
+        const t =
+          (slot / onRing) * Math.PI * 2 +
+          flow * orbitSpeed * (1 + ring * 0.12) -
+          g * 0.07;
         const ex = Math.cos(t) * a;
         const ey = Math.sin(t) * b;
-        stamp(ccx + ex * ct - ey * st, ccy + (ex * st + ey * ct) * (CELL_W / CELL_H), 1 - g * 0.18);
+        stamp(
+          ccx + ex * ct - ey * st,
+          ccy + (ex * st + ey * ct) * (CELL_W / CELL_H),
+          1 - g * 0.18,
+        );
       }
     }
   };
 
-  const clear = (target: HTMLCanvasElement, tctx: CanvasRenderingContext2D, dpr: number) => {
+  const clear = (
+    target: HTMLCanvasElement,
+    tctx: CanvasRenderingContext2D,
+    dpr: number,
+  ) => {
     tctx.setTransform(1, 0, 0, 1, 0, 0);
     tctx.clearRect(0, 0, target.width, target.height);
     tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
   // Paints cell row r of `level` into tctx (already cleared and scaled).
-  const paintRow = (tctx: CanvasRenderingContext2D, r: number, s: FrameState, ex: Exclusion) => {
+  const paintRow = (
+    tctx: CanvasRenderingContext2D,
+    r: number,
+    s: FrameState,
+    ex: Exclusion,
+  ) => {
     // Fade in from the left edge of the region on desktops, so the matter
     // has no hard boundary toward the reading column.
     const fadeCols = s.compact ? 0 : Math.max(1, Math.round(cols * 0.3));
@@ -208,7 +234,10 @@ export function createNebula(): Nebula {
     for (let c = 0; c < cols; c += 1) {
       const value = level[r * cols + c];
       if (value < 0.14) continue;
-      const idx = Math.min(RAMP.length - 1, Math.round(value * (RAMP.length - 1)));
+      const idx = Math.min(
+        RAMP.length - 1,
+        Math.round(value * (RAMP.length - 1)),
+      );
       if (idx <= 0) continue;
       const x = c * CELL_W;
       const y = r * CELL_H;
@@ -218,7 +247,8 @@ export function createNebula(): Nebula {
       if (c < fadeCols) alpha *= (c + 0.5) / fadeCols;
       alpha *= ex.sample(rect.x + x + 4, rect.y + y + 7, INSIDE);
       if (alpha < 0.02) continue;
-      const color = value > 0.92 ? HOT : value > 0.7 ? GOLD : value > 0.4 ? FLARE : EMBER;
+      const color =
+        value > 0.92 ? HOT : value > 0.7 ? GOLD : value > 0.4 ? FLARE : EMBER;
       if (value > 0.3) {
         tctx.globalAlpha = 0.1 * value * (alpha / Math.min(1, 1.5 * value));
         tctx.fillStyle = BACKDROP_GLYPH[color];

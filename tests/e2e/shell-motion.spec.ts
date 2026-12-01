@@ -15,7 +15,10 @@ const highlight = (page: Page) =>
     const drawn = new DOMMatrixReadOnly(
       getComputedStyle(list, "::after").transform,
     ).m42;
-    return { gap: Math.abs(top - drawn), state: list.getAttribute("data-indicator") };
+    return {
+      gap: Math.abs(top - drawn),
+      state: list.getAttribute("data-indicator"),
+    };
   });
 
 test("one highlight follows the palette's selection and stays on its row", async ({
@@ -23,7 +26,9 @@ test("one highlight follows the palette's selection and stays on its row", async
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/dashboard?view=dashboard");
-  const trigger = page.locator(".topbar").getByRole("button", { name: "Search everything", exact: true });
+  const trigger = page
+    .locator(".topbar")
+    .getByRole("button", { name: "Search everything", exact: true });
   await trigger.click();
   const palette = page.getByRole("dialog", { name: "Command palette" });
   const input = palette.getByRole("combobox");
@@ -36,7 +41,10 @@ test("one highlight follows the palette's selection and stays on its row", async
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   // The option itself is selected at once; the highlight glides after it.
-  await expect(palette.getByRole("option").nth(2)).toHaveAttribute("aria-selected", "true");
+  await expect(palette.getByRole("option").nth(2)).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect.poll(async () => (await highlight(page)).gap).toBeLessThan(1);
   // Only one selection is drawn: the option hands its own fill over.
   await expect(palette.getByRole("option").nth(2)).toHaveCSS(
@@ -46,7 +54,10 @@ test("one highlight follows the palette's selection and stays on its row", async
 
   // A new query selects its first result; the highlight lands on it.
   await input.pressSequentially("op");
-  await expect(palette.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
+  await expect(palette.getByRole("option").first()).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect.poll(async () => (await highlight(page)).gap).toBeLessThan(1);
 
   // Closing hands focus back without waiting for any exit.
@@ -60,12 +71,18 @@ test("a new query keeps rows by identity and arrives top-down within a capped st
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/dashboard?view=dashboard");
-  await page.locator(".topbar").getByRole("button", { name: "Search everything", exact: true }).click();
+  await page
+    .locator(".topbar")
+    .getByRole("button", { name: "Search everything", exact: true })
+    .click();
   const palette = page.getByRole("dialog", { name: "Command palette" });
   const input = palette.getByRole("combobox");
   await expect(input).toBeFocused();
   await input.fill("o");
-  await expect(page.locator(".palette-results")).toHaveAttribute("data-indicator", "ready");
+  await expect(page.locator(".palette-results")).toHaveAttribute(
+    "data-indicator",
+    "ready",
+  );
   // Let the first query's rows settle, so this frame shows only the next one.
   await expect
     .poll(() =>
@@ -80,17 +97,23 @@ test("a new query keeps rows by identity and arrives top-down within a capped st
   // are staggered top-down, capped, and only while they can be seen.
   const frame = await page.evaluate(async () => {
     const list = document.querySelector<HTMLElement>(".palette-results")!;
-    const field = document.querySelector<HTMLInputElement>(".palette-search input")!;
+    const field = document.querySelector<HTMLInputElement>(
+      ".palette-search input",
+    )!;
     const top = list.getBoundingClientRect().top;
     const onScreen = () =>
       new Map(
         [...list.querySelectorAll<HTMLElement>("[data-row]")].map((row) => [
           row.dataset.row!,
-          row.querySelector(".palette-item-body")!.getBoundingClientRect().top - top,
+          row.querySelector(".palette-item-body")!.getBoundingClientRect().top -
+            top,
         ]),
       );
     const before = onScreen();
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "op");
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )!.set!.call(field, "op");
     field.dispatchEvent(new Event("input", { bubbles: true }));
     await Promise.resolve();
     const animations = list.getAnimations({ subtree: true });
@@ -106,19 +129,30 @@ test("a new query keeps rows by identity and arrives top-down within a capped st
         Math.abs(before.get(key)! - y) > 1,
     ).length;
     // In reading order, row by row.
-    const delays = [...list.querySelectorAll<HTMLElement>("[data-row]")].flatMap((row) =>
+    const delays = [
+      ...list.querySelectorAll<HTMLElement>("[data-row]"),
+    ].flatMap((row) =>
       row
         .getAnimations()
         .filter((animation) => animation.id === "palette-enter")
         .map((animation) => Number(animation.effect!.getTiming().delay)),
     );
-    const belowFold = [...list.querySelectorAll<HTMLElement>("[data-row]")].filter(
+    const belowFold = [
+      ...list.querySelectorAll<HTMLElement>("[data-row]"),
+    ].filter(
       (row) =>
         row.offsetTop >= list.clientHeight &&
-        row.getAnimations().some((animation) => animation.id === "palette-enter"),
+        row
+          .getAnimations()
+          .some((animation) => animation.id === "palette-enter"),
     ).length;
     animations.forEach((animation) => animation.finish());
-    return { jumps, delays, belowFold, kept: [...after.keys()].filter((key) => before.has(key)).length };
+    return {
+      jumps,
+      delays,
+      belowFold,
+      kept: [...after.keys()].filter((key) => before.has(key)).length,
+    };
   });
   expect(frame.kept).toBeGreaterThan(0);
   expect(frame.jumps).toBe(0);
@@ -126,7 +160,10 @@ test("a new query keeps rows by identity and arrives top-down within a capped st
   expect(frame.delays).toEqual([...frame.delays].sort((a, b) => a - b));
   expect(Math.max(...frame.delays)).toBeLessThanOrEqual(7 * 18);
   expect(frame.belowFold).toBe(0);
-  await expect(palette.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
+  await expect(palette.getByRole("option").first()).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect.poll(async () => (await highlight(page)).gap).toBeLessThan(1);
 });
 
@@ -146,21 +183,30 @@ test("a closing dialog never blocks the page behind it", async ({ page }) => {
       .locator("dialog.native-dialog")
       .evaluate((node) => getComputedStyle(node, "::backdrop").visibility),
   ).toBe("visible");
-  await page.locator(".topbar").getByRole("button", { name: "Search everything", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+  await page
+    .locator(".topbar")
+    .getByRole("button", { name: "Search everything", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Command palette" }),
+  ).toBeVisible();
 });
 
 for (const source of ["system", "switch"] as const) {
   test(`with reduced motion (${source}) overlays open, select and close still`, async ({
     page,
   }) => {
-    if (source === "system") await page.emulateMedia({ reducedMotion: "reduce" });
+    if (source === "system")
+      await page.emulateMedia({ reducedMotion: "reduce" });
     else
       await page.addInitScript(() =>
         localStorage.setItem("unibench-motion", "reduced"),
       );
     await page.goto("/dashboard?view=dashboard");
-    await page.locator(".topbar").getByRole("button", { name: "Search everything", exact: true }).click();
+    await page
+      .locator(".topbar")
+      .getByRole("button", { name: "Search everything", exact: true })
+      .click();
     const palette = page.getByRole("dialog", { name: "Command palette" });
     await expect(palette).toHaveCSS("opacity", "1");
     await page.keyboard.press("ArrowDown");

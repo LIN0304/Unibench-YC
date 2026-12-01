@@ -61,7 +61,12 @@ export interface DateCandidate {
 export interface Released {
   date: string | null;
   precision: "day" | "month" | "quarter" | "year" | null;
-  dateKind: "release" | "announcement" | "paper" | "leaderboard-launch" | "other";
+  dateKind:
+    | "release"
+    | "announcement"
+    | "paper"
+    | "leaderboard-launch"
+    | "other";
   check: DateCheck;
   dateStatus?: DateStatus;
   /** "verifier-found": the checker found the date; the source record had none. */
@@ -163,14 +168,31 @@ export const familiesDocument = (): FamiliesDocument =>
 // Mirrors derive() in scripts/build-benchmark-families.py; a test runs both
 // over every catalog name. The alias table is data (families.json).
 
-const IMPL_SUFFIX = /\s*(?:—\s*(Inspect|Vals|AA|Perplexity search_evals|author)|-(AA))$/;
+const IMPL_SUFFIX =
+  /\s*(?:—\s*(Inspect|Vals|AA|Perplexity search_evals|author)|-(AA))$/;
 const REPORT_PREFIX = /^OpenAI Astra\s*—\s*/;
 const INTERNAL = /\s*\((?:Internal)\)\s*$|\s+internal port$|^Internal\b/i;
 const TRACK_HUBS = new Set([
-  "swe-atlas", "prbench", "audiomultichallenge", "arena-image-edit", "arena-text",
-  "arena-vision", "arena-agent", "designarena", "humanity-s-last-exam", "swe-bench-pro",
-  "swe-bench", "monitorbench", "vals-rsi", "frontiermath", "aa-text-to-speech",
-  "aa-speech-to-text", "hle", "kernelbench", "patcheval", "narcbench",
+  "swe-atlas",
+  "prbench",
+  "audiomultichallenge",
+  "arena-image-edit",
+  "arena-text",
+  "arena-vision",
+  "arena-agent",
+  "designarena",
+  "humanity-s-last-exam",
+  "swe-bench-pro",
+  "swe-bench",
+  "monitorbench",
+  "vals-rsi",
+  "frontiermath",
+  "aa-text-to-speech",
+  "aa-speech-to-text",
+  "hle",
+  "kernelbench",
+  "patcheval",
+  "narcbench",
 ]);
 const PREFIX_FAMILIES: [RegExp, string][] = [
   [/^Arena (?!Image Edit)/, "lmarena"],
@@ -195,7 +217,8 @@ const VERSION_RES: [RegExp, string][] = [
   [/^(?<base>.+?)\s+(?<v>\d{1,2})$/, "version-of"],
   [/^(?<base>Intelligence Index) (?<v>v[\d.]+)$/, "version-of"],
 ];
-const VERSION_GUARD = /^(MATH|SycoBench|OR-Bench Hard|Safe Completions for Users Under)/;
+const VERSION_GUARD =
+  /^(MATH|SycoBench|OR-Bench Hard|Safe Completions for Users Under)/;
 
 const norm = (text: string) =>
   text.normalize("NFKC").replace(/’/g, "'").replace(/–/g, "-").trim();
@@ -213,7 +236,10 @@ export function familySlug(text: string): string {
 }
 
 /** The family key the name rule gives a benchmark name (step 1–8). */
-export function familyKeyOf(name: string, aliases: Record<string, string>): string {
+export function familyKeyOf(
+  name: string,
+  aliases: Record<string, string>,
+): string {
   let n = norm(name);
   n = n.replace(REPORT_PREFIX, "");
   const impl = IMPL_SUFFIX.exec(n);
@@ -221,7 +247,8 @@ export function familyKeyOf(name: string, aliases: Record<string, string>): stri
   if (INTERNAL.test(n)) n = n.replace(/\s*\(Internal\)\s*$/i, "").trim();
   if (n.includes(" — ")) {
     const [left] = n.split(" — ");
-    if (TRACK_HUBS.has(familySlug(left)) || familySlug(left) in aliases) n = left.trim();
+    if (TRACK_HUBS.has(familySlug(left)) || familySlug(left) in aliases)
+      n = left.trim();
   }
   let base = n;
   for (const [pattern] of VERSION_RES) {
@@ -233,7 +260,8 @@ export function familyKeyOf(name: string, aliases: Record<string, string>): stri
   }
   const key = familySlug(base);
   if (key in aliases) return aliases[key];
-  for (const [pattern, family] of PREFIX_FAMILIES) if (pattern.test(norm(name))) return family;
+  for (const [pattern, family] of PREFIX_FAMILIES)
+    if (pattern.test(norm(name))) return family;
   return key;
 }
 
@@ -245,7 +273,10 @@ export function stripProtocol(name: string): string {
     /\s*\((?:Pass@\d|EM|F1|Score|Rating|LLM-Judge|Elo-score|f1-score|Resolved|Almost@1|Almost Solved|score|pass@5|ALE-CLI|v[\d.]+)\)/gi,
     "",
   );
-  n = n.replace(/\s+(w\/|with|without|no)\s+(tools?|python|context management).*$/i, "");
+  n = n.replace(
+    /\s+(w\/|with|without|no)\s+(tools?|python|context management).*$/i,
+    "",
+  );
   n = n.replace(
     /\s+(Pass@\d+.*|all pass rate|average cost per rollout|attack success rate.*|best harness|partial.*|strict|binary.*|Main.*|Extended.*|public v\d|public|all|original|Reasoning.*|RQ.*|text only|Standard 10|adversarial|benign|ForceAnswer|Human (Difficult|Solvable)|no search.*|with search.*|Brier.*|final submission|agentic|static|rubrics|Search|Hard|1M|Gold v1|v13|8-needle.*|\(lower is better\).*|\(no tools\)|\(with tools\)|\(w\/ tools\)|\(python tool\)|\(with tools;.*\)|\(length-adjusted\)|\(v[\d.]+.*\)|\(1 - OMR-NED\)|2h|6h|\(June-Aug 2026\))$/i,
     "",
@@ -402,12 +433,22 @@ export interface LineageGraph {
     nameMatched: number;
     scoreOnly: number;
     unmatched: number;
-    rows: { linked: number; nameMatched: number; scoreOnly: number; unmatched: number };
+    rows: {
+      linked: number;
+      nameMatched: number;
+      scoreOnly: number;
+      unmatched: number;
+    };
   };
   /** "Not in any family": score rows the rule cannot place. */
   notInAnyFamily: { scoreRows: number; observations: number; names: string[] };
   /** Families known only from score rows (LongBench, GraphWalks): never nodes. */
-  scoreOnly: { id: string; label: string; scoreRows: number; observations: number }[];
+  scoreOnly: {
+    id: string;
+    label: string;
+    scoreRows: number;
+    observations: number;
+  }[];
   reports: ReportInputs;
   builtAt: string | null;
   /** The day the sourced version history was imported: an import date, not a check date. */
@@ -424,7 +465,11 @@ export interface GraphInputs {
   crosswalk: { catalogId: string; release: string }[];
   reportDates: Record<string, string | null>;
   reviews: { id: string; reviewedAt: string }[];
-  reviewMappings: { benchmarkId: string; reviewId: string; appliesToRecord: boolean }[];
+  reviewMappings: {
+    benchmarkId: string;
+    reviewId: string;
+    appliesToRecord: boolean;
+  }[];
 }
 
 const DOMAIN_IDS = new Set<string>(domains.map((d) => d.id));
@@ -478,14 +523,17 @@ class Tally {
   }
 }
 
-const versionNodeId = (familyId: string, versionId: string) => `version:${familyId}@${versionId}`;
+const versionNodeId = (familyId: string, versionId: string) =>
+  `version:${familyId}@${versionId}`;
 const familyNodeId = (familyId: string) => `family:${familyId}`;
 const domainNodeId = (domainId: string) => `domain:${domainId}`;
 
 /** Whether a sourced-only version may be drawn: only with a confirmed existence check. */
 function drawable(version: FamilyVersionData) {
   if (!version.sourcedOnly) return true;
-  return version.existence?.check === "confirmed" && !!version.existence.sourceUrl;
+  return (
+    version.existence?.check === "confirmed" && !!version.existence.sourceUrl
+  );
 }
 
 /**
@@ -505,13 +553,17 @@ export function orderVersions(family: FamilyData): {
   let ordered = false;
   let orderBasis: string | null = null;
   let order = [...versions].sort((a, b) => a.label.localeCompare(b.label));
-  const curatedOrder = (family.versionOrder ?? []).filter((id) => versions.some((v) => v.id === id));
+  const curatedOrder = (family.versionOrder ?? []).filter((id) =>
+    versions.some((v) => v.id === id),
+  );
   if (curatedOrder.length >= 2) {
     const rank = (v: FamilyVersionData) => {
       const i = curatedOrder.indexOf(v.id);
       return i < 0 ? Number.MAX_SAFE_INTEGER : i;
     };
-    order = [...versions].sort((a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label));
+    order = [...versions].sort(
+      (a, b) => rank(a) - rank(b) || a.label.localeCompare(b.label),
+    );
     ordered = true;
     orderBasis = family.provenance?.orderBasis ?? "curated order";
   } else if (
@@ -526,7 +578,10 @@ export function orderVersions(family: FamilyData): {
   }
   // A curated order links only the versions it names; the rest wait.
   const chain = ordered
-    ? (curatedOrder.length >= 2 ? order.filter((v) => curatedOrder.includes(v.id)) : order).map((v) => v.id)
+    ? (curatedOrder.length >= 2
+        ? order.filter((v) => curatedOrder.includes(v.id))
+        : order
+      ).map((v) => v.id)
     : [];
   return { order, chain, ordered, orderBasis };
 }
@@ -550,7 +605,9 @@ const STEP_ITEMS = 32;
  * the graph. Stepping changes no result: `deriveGraph` runs every step at
  * once.
  */
-export function* deriveGraphSteps(inputs: GraphInputs): Generator<void, LineageGraph, void> {
+export function* deriveGraphSteps(
+  inputs: GraphInputs,
+): Generator<void, LineageGraph, void> {
   const doc = inputs.families;
   const aliases = doc.aliases ?? {};
   const overrides = doc.records ?? {};
@@ -558,7 +615,10 @@ export function* deriveGraphSteps(inputs: GraphInputs): Generator<void, LineageG
   const recordById = new Map(inputs.records.map((r) => [r.id, r]));
 
   // 1. Each record's family: override, then curator membership, then the rule.
-  const home = new Map<string, { family: string; method: "curator" | "rule" }>();
+  const home = new Map<
+    string,
+    { family: string; method: "curator" | "rule" }
+  >();
   const curated = new Map<string, FamilyData>();
   for (const family of doc.families) {
     curated.set(family.id, family);
@@ -609,7 +669,12 @@ export function* deriveGraphSteps(inputs: GraphInputs): Generator<void, LineageG
     else tally.undatedNames.add(source?.name ?? o.sourceId);
   };
   const attachment = { linked: 0, nameMatched: 0, scoreOnly: 0, unmatched: 0 };
-  const attachedRows = { linked: 0, nameMatched: 0, scoreOnly: 0, unmatched: 0 };
+  const attachedRows = {
+    linked: 0,
+    nameMatched: 0,
+    scoreOnly: 0,
+    unmatched: 0,
+  };
   const scoreOnly = new Map<string, { rows: number; observations: number }>();
   const unmatchedNames: string[] = [];
   let unmatchedRows = 0;
@@ -673,7 +738,11 @@ export function* deriveGraphSteps(inputs: GraphInputs): Generator<void, LineageG
     ...doc.families,
     ...[...ruleFamilies.entries()]
       .filter(([id]) => !curated.has(id))
-      .map(([id, records]) => ({ id, label: recordById.get(records[0])?.name ?? id, members: records })),
+      .map(([id, records]) => ({
+        id,
+        label: recordById.get(records[0])?.name ?? id,
+        members: records,
+      })),
   ];
   const nodes: GraphNode[] = [];
   const edges: GraphEdge[] = [];
@@ -688,7 +757,9 @@ export function* deriveGraphSteps(inputs: GraphInputs): Generator<void, LineageG
   let familiesSeen = 0;
   for (const family of allFamilies) {
     if (++familiesSeen % STEP_ITEMS === 0) yield;
-    const records = (membersOf.get(family.id) ?? []).filter((id) => recordById.has(id)).sort();
+    const records = (membersOf.get(family.id) ?? [])
+      .filter((id) => recordById.has(id))
+      .sort();
     if (!records.length && family.kind !== "history-only") continue;
     const domain = familyDomain(family, records, recordById);
     const versions = (family.versions ?? []).filter(drawable);
@@ -727,7 +798,9 @@ export function* deriveGraphSteps(inputs: GraphInputs): Generator<void, LineageG
         target: familyNodeId(family.id),
         type: "version-of",
         method: version.sourcedOnly ? "source-explicit" : "curator",
-        rationale: version.sourcedOnly ? "confirmed to exist by a sourced, checked record" : "curated version",
+        rationale: version.sourcedOnly
+          ? "confirmed to exist by a sourced, checked record"
+          : "curated version",
       });
       if (version.formerly)
         edges.push({
@@ -783,23 +856,30 @@ export function* deriveGraphSteps(inputs: GraphInputs): Generator<void, LineageG
       target: domainNodeId(domain),
       type: "broader",
       method: family.domain ? "curator" : "rule",
-      rationale: family.domain ? "curated domain" : "majority primary domain of its records",
+      rationale: family.domain
+        ? "curated domain"
+        : "majority primary domain of its records",
     });
 
     // Records: which node each one hangs from, and how.
     const versionOfRecord = new Map<string, string>();
-    for (const v of versionViews) for (const id of v.records) versionOfRecord.set(id, v.nodeId);
+    for (const v of versionViews)
+      for (const id of v.records) versionOfRecord.set(id, v.nodeId);
     const trackOf = new Map<string, FamilyTrackData>();
     for (const t of tracks) for (const id of t.records) trackOf.set(id, t);
     const portOf = new Map<string, FamilyImplementationData>();
-    for (const i of implementations) for (const id of i.records) portOf.set(id, i);
+    for (const i of implementations)
+      for (const id of i.records) portOf.set(id, i);
     for (const id of records) {
       const record = recordById.get(id)!;
       const port = portOf.get(id);
       const track = trackOf.get(id);
-      const method: EdgeMethod = home.get(id)?.method === "rule" ? "rule" : "curator";
+      const method: EdgeMethod =
+        home.get(id)?.method === "rule" ? "rule" : "curator";
       const tally = recordTally.get(id) as Tally;
-      const dates = tally.nodeDates((track?.released ?? port?.released ?? null) as Released | null);
+      const dates = tally.nodeDates(
+        (track?.released ?? port?.released ?? null) as Released | null,
+      );
       const undatedReports = [...tally.undatedNames].sort();
       nodes.push({
         id,
@@ -815,23 +895,56 @@ export function* deriveGraphSteps(inputs: GraphInputs): Generator<void, LineageG
         namedUndated: !dates.firstReported && undatedReports.length > 0,
       });
       if (versionOfRecord.has(id)) {
-        edges.push({ source: id, target: versionOfRecord.get(id)!, type: "version-of", method, rationale: "catalog record of this version" });
+        edges.push({
+          source: id,
+          target: versionOfRecord.get(id)!,
+          type: "version-of",
+          method,
+          rationale: "catalog record of this version",
+        });
       } else if (port) {
-        const target = port.version && versionViews.some((v) => v.id === port.version)
-          ? versionNodeId(family.id, port.version)
-          : nodeId;
-        edges.push({ source: id, target, type: "implements", method, rationale: `${port.label} port` });
+        const target =
+          port.version && versionViews.some((v) => v.id === port.version)
+            ? versionNodeId(family.id, port.version)
+            : nodeId;
+        edges.push({
+          source: id,
+          target,
+          type: "implements",
+          method,
+          rationale: `${port.label} port`,
+        });
       } else if (track) {
-        const target = track.version && versionViews.some((v) => v.id === track.version)
-          ? versionNodeId(family.id, track.version)
-          : nodeId;
-        const type: EdgeType = track.relation === "subset-of" ? "subset-of" : "track-of";
-        edges.push({ source: id, target, type, method, rationale: track.relation === "variant-of" ? `variant: ${track.label}` : `track: ${track.label}` });
+        const target =
+          track.version && versionViews.some((v) => v.id === track.version)
+            ? versionNodeId(family.id, track.version)
+            : nodeId;
+        const type: EdgeType =
+          track.relation === "subset-of" ? "subset-of" : "track-of";
+        edges.push({
+          source: id,
+          target,
+          type,
+          method,
+          rationale:
+            track.relation === "variant-of"
+              ? `variant: ${track.label}`
+              : `track: ${track.label}`,
+        });
       } else {
         // A member or the hub record: it hangs on the family itself. The
         // edge type stays "version-of" for the data model, but the page
         // calls it a "member record", never "version of".
-        edges.push({ source: id, target: nodeId, type: "version-of", method, rationale: id === family.hubRecord ? "family hub record" : "the benchmark itself" });
+        edges.push({
+          source: id,
+          target: nodeId,
+          type: "version-of",
+          method,
+          rationale:
+            id === family.hubRecord
+              ? "family hub record"
+              : "the benchmark itself",
+        });
       }
     }
 
@@ -856,15 +969,21 @@ export function* deriveGraphSteps(inputs: GraphInputs): Generator<void, LineageG
       related: family.related ?? [],
       unresolved: [
         ...(family.unresolved ?? []),
-        ...(!ordered && versionViews.length >= 2 ? ["Order not established"] : []),
+        ...(!ordered && versionViews.length >= 2
+          ? ["Order not established"]
+          : []),
       ],
       unplacedVersions: family.unplacedVersions ?? [],
       seedIds: family.seedIds ?? [],
       released: family.released ?? null,
-      unlinked: { scoreRows: unlinked?.rows ?? 0, observations: unlinked?.observations ?? 0 },
+      unlinked: {
+        scoreRows: unlinked?.rows ?? 0,
+        observations: unlinked?.observations ?? 0,
+      },
       counts: familyTally.counts(),
       dates: familyDates,
-      namedOnlyUndated: !familyDates.firstReported && familyTally.undatedNames.size > 0,
+      namedOnlyUndated:
+        !familyDates.firstReported && familyTally.undatedNames.size > 0,
       method: curated.has(family.id) ? "curator" : "rule",
     });
   }
@@ -919,7 +1038,11 @@ export function* deriveGraphSteps(inputs: GraphInputs): Generator<void, LineageG
     edges,
     families: views,
     domains: domainViews,
-    recordFamily: new Map([...home.entries()].filter(([id]) => recordById.has(id)).map(([id, e]) => [id, e.family])),
+    recordFamily: new Map(
+      [...home.entries()]
+        .filter(([id]) => recordById.has(id))
+        .map(([id, e]) => [id, e.family]),
+    ),
     scoreAttachment: { ...attachment, rows: attachedRows },
     notInAnyFamily: {
       scoreRows: unmatchedRows,
@@ -934,7 +1057,9 @@ export function* deriveGraphSteps(inputs: GraphInputs): Generator<void, LineageG
     })),
     reports: {
       scoreReports: inputs.scoreSources.length,
-      undatedScoreReports: inputs.scoreSources.filter((s) => !s.publishedAt).map((s) => s.name),
+      undatedScoreReports: inputs.scoreSources
+        .filter((s) => !s.publishedAt)
+        .map((s) => s.name),
       reportGroups: Object.keys(inputs.reportDates).length,
       undatedReportGroups: Object.entries(inputs.reportDates)
         .filter(([, date]) => !date)
@@ -961,7 +1086,11 @@ function familyDomain(
   records: string[],
   recordById: Map<string, { primaryDomain: string }>,
 ): string {
-  if (family.domain && (DOMAIN_IDS.has(family.domain) || family.domain === UNRESOLVED)) return family.domain;
+  if (
+    family.domain &&
+    (DOMAIN_IDS.has(family.domain) || family.domain === UNRESOLVED)
+  )
+    return family.domain;
   const counts = new Map<string, number>();
   for (const id of records) {
     const domain = recordById.get(id)?.primaryDomain || UNRESOLVED;
@@ -983,7 +1112,9 @@ let memo: LineageGraph | null = null;
 
 /** The committed inputs, gathered only when the graph is first asked for. */
 export function committedInputs(): GraphInputs {
-  const releases = Object.fromEntries(atlas.releases.map((r) => [r.name, r.date || null]));
+  const releases = Object.fromEntries(
+    atlas.releases.map((r) => [r.name, r.date || null]),
+  );
   return {
     families: familiesDocument(),
     records: catalogBenchmarks.map((b) => ({
@@ -995,9 +1126,15 @@ export function committedInputs(): GraphInputs {
     scoreBenchmarks,
     scoreObservations,
     scoreSources,
-    crosswalk: atlas.crosswalk.map((c) => ({ catalogId: c.catalog_id, release: c.release })),
+    crosswalk: atlas.crosswalk.map((c) => ({
+      catalogId: c.catalog_id,
+      release: c.release,
+    })),
     reportDates: releases,
-    reviews: benchmarkReviewDataset.reviews.map((r) => ({ id: r.id, reviewedAt: r.reviewedAt })),
+    reviews: benchmarkReviewDataset.reviews.map((r) => ({
+      id: r.id,
+      reviewedAt: r.reviewedAt,
+    })),
     reviewMappings: benchmarkReviewDataset.catalogMappings,
   };
 }
@@ -1061,7 +1198,9 @@ export function familiesByDomain(graph: LineageGraph = lineageGraph()) {
 }
 
 /** Families with two or more versions or editions. */
-export function versionFamilies(graph: LineageGraph = lineageGraph()): FamilyView[] {
+export function versionFamilies(
+  graph: LineageGraph = lineageGraph(),
+): FamilyView[] {
   return graph.families.filter((f) => f.versions.length >= 2);
 }
 
@@ -1081,12 +1220,15 @@ export interface LineageCoverage {
 }
 
 /** "Release dates confirmed for <n> of <m> versions …", as counts. */
-export function lineageCoverage(graph: LineageGraph = lineageGraph()): LineageCoverage {
+export function lineageCoverage(
+  graph: LineageGraph = lineageGraph(),
+): LineageCoverage {
   const versions = graph.families.flatMap((f) => f.versions);
   const check = (v: VersionView): DateCheck => v.released?.check ?? "undated";
   return {
     families: graph.families.length,
-    versionFamilies: graph.families.filter((f) => f.versions.length >= 2).length,
+    versionFamilies: graph.families.filter((f) => f.versions.length >= 2)
+      .length,
     versions: versions.length,
     confirmed: versions.filter((v) => check(v) === "confirmed").length,
     unverified: versions.filter((v) => check(v) === "unverified").length,
@@ -1098,13 +1240,28 @@ export function lineageCoverage(graph: LineageGraph = lineageGraph()): LineageCo
 }
 
 /** The D-17 note when FrontierMath has no confirmed later version. */
-export function frontierMathNote(graph: LineageGraph = lineageGraph()): string | null {
+export function frontierMathNote(
+  graph: LineageGraph = lineageGraph(),
+): string | null {
   const family = graph.families.find((f) => f.id === "frontiermath");
   if (!family || family.versions.length > 1) return null;
   return "v2 is the only version in this snapshot. Later versions: not confirmed by a sourced check.";
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 /** "12 Feb 2025", "Mar 2026" or "2025" for an ISO day, month or year. */
 export function isoWords(iso: string, precision?: string | null): string {
@@ -1122,7 +1279,8 @@ export function releasedDate(released: Released | null): string | null {
 
 /** Every date a released object could be: its candidates when disputed, else its one date. */
 export function candidateDates(released: Released): string[] {
-  if (released.candidates?.length) return released.candidates.map((c) => c.date);
+  if (released.candidates?.length)
+    return released.candidates.map((c) => c.date);
   return released.date ? [released.date] : [];
 }
 
@@ -1131,10 +1289,20 @@ export function disputedWords(released: Released): string {
   const candidates = released.candidates?.length
     ? released.candidates
     : released.date
-      ? [{ date: released.date, precision: released.precision as "day" | "month" | null, sourceUrl: released.sourceUrl }]
+      ? [
+          {
+            date: released.date,
+            precision: released.precision as "day" | "month" | null,
+            sourceUrl: released.sourceUrl,
+          },
+        ]
       : [];
-  const words = candidates.map((c) => isoWords(c.date, c.precision ?? (c.date.length > 7 ? "day" : "month")));
-  return words.length > 1 ? `${words.slice(0, -1).join(", ")} or ${words.at(-1)}` : (words[0] ?? "");
+  const words = candidates.map((c) =>
+    isoWords(c.date, c.precision ?? (c.date.length > 7 ? "day" : "month")),
+  );
+  return words.length > 1
+    ? `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`
+    : (words[0] ?? "");
 }
 
 /** The status of a date in the words the page uses. */
@@ -1168,7 +1336,9 @@ export function versionWords(version: VersionView): string {
   const formerly = version.formerly ? ` · formerly ${version.formerly}` : "";
   if (!released || released.check === "undated" || !released.date)
     return `${version.label} · no date found${formerly}`;
-  const kind = released.dateKind ? ` · ${dateKindWords(released.dateKind)}` : "";
+  const kind = released.dateKind
+    ? ` · ${dateKindWords(released.dateKind)}`
+    : "";
   if (released.check === "rejected")
     return `${version.label} · sources disagree: ${disputedWords(released)}${kind}${formerly}`;
   const when = releasedDate(released);
@@ -1186,7 +1356,13 @@ export function versionWords(version: VersionView): string {
  * dated ports, drawn as ports.
  */
 export type DatedKind = "family" | "family-port" | "version" | "track" | "port";
-export const DATED_KINDS: DatedKind[] = ["family", "family-port", "version", "track", "port"];
+export const DATED_KINDS: DatedKind[] = [
+  "family",
+  "family-port",
+  "version",
+  "track",
+  "port",
+];
 export interface DatedEntry {
   /** Stable id: the family, `family@version`, `family:track:<id>` or `family:port:<n>`. */
   id: string;
@@ -1200,23 +1376,50 @@ export interface DatedEntry {
 }
 
 const validDomain = (domain: string | null | undefined) =>
-  domain && (DOMAIN_IDS.has(domain) || domain === UNRESOLVED) ? domain : UNRESOLVED;
+  domain && (DOMAIN_IDS.has(domain) || domain === UNRESOLVED)
+    ? domain
+    : UNRESOLVED;
 
 /** Every dated family, version, track and port in families.json (268 at the 28 Oct snapshot). */
-export function datedEntries(doc: FamiliesDocument = familiesDocument()): DatedEntry[] {
+export function datedEntries(
+  doc: FamiliesDocument = familiesDocument(),
+): DatedEntry[] {
   const entries: DatedEntry[] = [];
   for (const family of doc.families) {
-    const base = { familyId: family.id, familyLabel: family.label, domain: validDomain(family.domain) };
-    const dated = (released: Released | null | undefined): released is Released & { date: string } =>
-      !!released?.date;
+    const base = {
+      familyId: family.id,
+      familyLabel: family.label,
+      domain: validDomain(family.domain),
+    };
+    const dated = (
+      released: Released | null | undefined,
+    ): released is Released & { date: string } => !!released?.date;
     if (dated(family.released))
-      entries.push({ ...base, id: family.id, kind: "family", part: family.label, released: family.released });
+      entries.push({
+        ...base,
+        id: family.id,
+        kind: "family",
+        part: family.label,
+        released: family.released,
+      });
     for (const version of (family.versions ?? []).filter(drawable))
       if (dated(version.released))
-        entries.push({ ...base, id: `${family.id}@${version.id}`, kind: "version", part: version.label, released: version.released });
+        entries.push({
+          ...base,
+          id: `${family.id}@${version.id}`,
+          kind: "version",
+          part: version.label,
+          released: version.released,
+        });
     for (const track of family.tracks ?? [])
       if (dated(track.released))
-        entries.push({ ...base, id: `${family.id}:track:${track.id}`, kind: "track", part: track.label, released: track.released });
+        entries.push({
+          ...base,
+          id: `${family.id}:track:${track.id}`,
+          kind: "track",
+          part: track.label,
+          released: track.released,
+        });
     (family.implementations ?? []).forEach((port, n) => {
       if (dated(port.released))
         entries.push({
@@ -1233,7 +1436,9 @@ export function datedEntries(doc: FamiliesDocument = familiesDocument()): DatedE
 
 /** The years a date could fall in: one for a settled date, each candidate's for a dispute. */
 export function yearsOf(released: Released): string[] {
-  return [...new Set(candidateDates(released).map((d) => d.slice(0, 4)))].sort();
+  return [
+    ...new Set(candidateDates(released).map((d) => d.slice(0, 4))),
+  ].sort();
 }
 
 /**
@@ -1246,9 +1451,20 @@ export function settledYear(released: Released): string | null {
 }
 
 /** The earliest date a released object could be (its earliest candidate). */
-const earliestOf = (released: Released) => [...candidateDates(released)].sort()[0] ?? "";
-const STATUS_RANK: Record<string, number> = { confirmed: 0, "single-source": 1, disputed: 2 };
-const KIND_RANK: Record<DatedKind, number> = { family: 0, "family-port": 1, version: 2, track: 3, port: 4 };
+const earliestOf = (released: Released) =>
+  [...candidateDates(released)].sort()[0] ?? "";
+const STATUS_RANK: Record<string, number> = {
+  confirmed: 0,
+  "single-source": 1,
+  disputed: 2,
+};
+const KIND_RANK: Record<DatedKind, number> = {
+  family: 0,
+  "family-port": 1,
+  version: 2,
+  track: 3,
+  port: 4,
+};
 
 /**
  * Each family's first dated appearance: the entry with the earliest date (a
@@ -1268,7 +1484,8 @@ export function firstDated(entries: DatedEntry[]): Map<string, DatedEntry> {
     const better =
       a < b ||
       (a === b &&
-        ((STATUS_RANK[entry.released.dateStatus ?? ""] ?? 3) - (STATUS_RANK[held.released.dateStatus ?? ""] ?? 3) ||
+        ((STATUS_RANK[entry.released.dateStatus ?? ""] ?? 3) -
+          (STATUS_RANK[held.released.dateStatus ?? ""] ?? 3) ||
           KIND_RANK[entry.kind] - KIND_RANK[held.kind] ||
           (entry.id < held.id ? -1 : 1)) < 0);
     if (better) first.set(entry.familyId, entry);
@@ -1303,10 +1520,19 @@ export function familiesByFirstYear(
   for (const entry of first.values()) {
     const year = settledYear(entry.released);
     if (!year) {
-      disagree.push({ familyId: entry.familyId, label: entry.familyLabel, released: entry.released });
+      disagree.push({
+        familyId: entry.familyId,
+        label: entry.familyLabel,
+        released: entry.released,
+      });
       continue;
     }
-    const row = byYear.get(year) ?? { year, families: 0, confirmed: 0, unconfirmed: 0 };
+    const row = byYear.get(year) ?? {
+      year,
+      families: 0,
+      confirmed: 0,
+      unconfirmed: 0,
+    };
     row.families += 1;
     if (entry.released.dateStatus === "confirmed") row.confirmed += 1;
     else row.unconfirmed += 1;
@@ -1318,10 +1544,19 @@ export function familiesByFirstYear(
   const filled: FirstYear[] = [];
   if (years.length)
     for (let y = Number(years[0]); y <= Number(years.at(-1)); y += 1)
-      filled.push(byYear.get(String(y)) ?? { year: String(y), families: 0, confirmed: 0, unconfirmed: 0 });
+      filled.push(
+        byYear.get(String(y)) ?? {
+          year: String(y),
+          families: 0,
+          confirmed: 0,
+          unconfirmed: 0,
+        },
+      );
   return {
     years: filled,
-    disagree: disagree.sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0)),
+    disagree: disagree.sort((a, b) =>
+      a.label < b.label ? -1 : a.label > b.label ? 1 : 0,
+    ),
     dated: first.size,
     undated: familyCount - first.size,
   };
@@ -1329,7 +1564,12 @@ export function familiesByFirstYear(
 
 export interface KindYearTable {
   years: string[];
-  rows: { kind: DatedKind; byYear: Record<string, number>; disagree: number; total: number }[];
+  rows: {
+    kind: DatedKind;
+    byYear: Record<string, number>;
+    disagree: number;
+    total: number;
+  }[];
   totals: { byYear: Record<string, number>; disagree: number; total: number };
 }
 
@@ -1338,9 +1578,17 @@ export function datedByKindYear(entries: DatedEntry[]): KindYearTable {
   const settled = entries.map((e) => settledYear(e.released));
   const known = settled.filter((y): y is string => !!y).sort();
   const years: string[] = [];
-  if (known.length) for (let y = Number(known[0]); y <= Number(known.at(-1)); y += 1) years.push(String(y));
-  const zero = () => Object.fromEntries(years.map((y) => [y, 0])) as Record<string, number>;
-  const rows = DATED_KINDS.map((kind) => ({ kind, byYear: zero(), disagree: 0, total: 0 }));
+  if (known.length)
+    for (let y = Number(known[0]); y <= Number(known.at(-1)); y += 1)
+      years.push(String(y));
+  const zero = () =>
+    Object.fromEntries(years.map((y) => [y, 0])) as Record<string, number>;
+  const rows = DATED_KINDS.map((kind) => ({
+    kind,
+    byYear: zero(),
+    disagree: 0,
+    total: 0,
+  }));
   const totals = { byYear: zero(), disagree: 0, total: 0 };
   entries.forEach((entry, i) => {
     const row = rows.find((r) => r.kind === entry.kind)!;
@@ -1376,7 +1624,8 @@ export interface ReleaseCell {
 export function partWords(entry: DatedEntry): string {
   if (entry.kind === "version") return `version ${entry.part}`;
   if (entry.kind === "track") return `track ${entry.part}`;
-  if (entry.kind === "family-port") return `benchmark date, known through its ${entry.part} port`;
+  if (entry.kind === "family-port")
+    return `benchmark date, known through its ${entry.part} port`;
   if (entry.kind === "port") return `${entry.part} port`;
   return "family";
 }
@@ -1395,7 +1644,10 @@ const dateInWords = (released: Released) =>
  * The family's own date with its status (95 families at the 28 Oct
  * snapshot); else its earliest dated part (119); else "Undated" (149).
  */
-export function releaseCell(family: FamilyData, entries: DatedEntry[]): ReleaseCell {
+export function releaseCell(
+  family: FamilyData,
+  entries: DatedEntry[],
+): ReleaseCell {
   if (family.released?.date) {
     const r = family.released;
     return {
@@ -1416,10 +1668,21 @@ export function releaseCell(family: FamilyData, entries: DatedEntry[]): ReleaseC
       words: `No family date · ${n} dated ${n === 1 ? "part" : "parts"}, earliest ${dateInWords(r)} (${partWords(first)}, ${dateKindWords(r.dateKind)}, ${statusWords(r)})`,
       date: "",
       status: "",
-      earliest: [partWords(first), csvDate(r), dateKindWords(r.dateKind), r.dateStatus ?? dateStatusOf(r.check) ?? ""].join(" · "),
+      earliest: [
+        partWords(first),
+        csvDate(r),
+        dateKindWords(r.dateKind),
+        r.dateStatus ?? dateStatusOf(r.check) ?? "",
+      ].join(" · "),
     };
   }
-  return { kind: "undated", words: "Undated", date: "", status: "", earliest: "" };
+  return {
+    kind: "undated",
+    words: "Undated",
+    date: "",
+    status: "",
+    earliest: "",
+  };
 }
 
 /* ---- the summary: families.json alone, for the first paint ---------------- */
@@ -1463,7 +1726,10 @@ export interface DatedTotals {
  * (FrontierMath v2/v3/v4 together; Terminal-Bench 2.1/4.0 together). What
  * the history leaves open about them is printed until the data closes it.
  */
-export const NAMED_VERSION_FAMILIES = ["frontiermath", "terminal-bench"] as const;
+export const NAMED_VERSION_FAMILIES = [
+  "frontiermath",
+  "terminal-bench",
+] as const;
 /**
  * One open item of a named family: a version nobody checked exists, a
  * version dated but not confirmed as a version of its own, or a drawn
@@ -1472,7 +1738,12 @@ export const NAMED_VERSION_FAMILIES = ["frontiermath", "terminal-bench"] as cons
 export interface OpenVersionItem {
   family: string;
   version: string;
-  kind: "existence-unchecked" | "existence-unconfirmed" | "date-one-source" | "date-disputed" | "date-missing";
+  kind:
+    | "existence-unchecked"
+    | "existence-unconfirmed"
+    | "date-one-source"
+    | "date-disputed"
+    | "date-missing";
 }
 export interface FamilySummary {
   families: number;
@@ -1504,23 +1775,37 @@ const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
  * (curator lists, then the build's overrides); the graph's counts equal
  * these on the committed data (tests/benchmark-graph.test.ts).
  */
-export function familySummary(doc: FamiliesDocument = familiesDocument()): FamilySummary {
+export function familySummary(
+  doc: FamiliesDocument = familiesDocument(),
+): FamilySummary {
   if (doc === familiesDocument() && summaryMemo) return summaryMemo;
   const home = new Map<string, string>();
   for (const family of doc.families)
-    for (const id of listedRecords(family)) if (!home.has(id)) home.set(id, family.id);
-  for (const [id, override] of Object.entries(doc.records ?? {})) home.set(id, override.family);
+    for (const id of listedRecords(family))
+      if (!home.has(id)) home.set(id, family.id);
+  for (const [id, override] of Object.entries(doc.records ?? {}))
+    home.set(id, override.family);
   const recordCount = new Map<string, number>();
-  for (const family of home.values()) recordCount.set(family, (recordCount.get(family) ?? 0) + 1);
-  const families = doc.families.filter((f) => (recordCount.get(f.id) ?? 0) > 0 || f.kind === "history-only");
+  for (const family of home.values())
+    recordCount.set(family, (recordCount.get(family) ?? 0) + 1);
+  const families = doc.families.filter(
+    (f) => (recordCount.get(f.id) ?? 0) > 0 || f.kind === "history-only",
+  );
   const entries = datedEntries(doc);
   // Each family's dated entries and drawn versions, found once: this runs in
   // the view's first paint.
   const entriesOf = new Map<string, DatedEntry[]>();
-  for (const entry of entries) entriesOf.set(entry.familyId, [...(entriesOf.get(entry.familyId) ?? []), entry]);
-  const drawnVersions = new Map(families.map((f) => [f.id, orderVersions(f).order]));
+  for (const entry of entries)
+    entriesOf.set(entry.familyId, [
+      ...(entriesOf.get(entry.familyId) ?? []),
+      entry,
+    ]);
+  const drawnVersions = new Map(
+    families.map((f) => [f.id, orderVersions(f).order]),
+  );
   // Every listed family is in the map: it was built from the same list.
-  const versionsOf = (f: FamilyData) => drawnVersions.get(f.id) as FamilyVersionData[];
+  const versionsOf = (f: FamilyData) =>
+    drawnVersions.get(f.id) as FamilyVersionData[];
   const domainOf = (f: FamilyData) => validDomain(f.domain);
   const order = [...domains.map((d) => d.id as string), UNRESOLVED];
   const domainList: SummaryDomain[] = [];
@@ -1533,7 +1818,10 @@ export function familySummary(doc: FamiliesDocument = familiesDocument()): Famil
       label: meta?.label ?? UNPLACED_DOMAIN_LABEL,
       color: meta?.color ?? UNRESOLVED_INK,
       families: inDomain.length,
-      records: inDomain.reduce((sum, f) => sum + (recordCount.get(f.id) ?? 0), 0),
+      records: inDomain.reduce(
+        (sum, f) => sum + (recordCount.get(f.id) ?? 0),
+        0,
+      ),
     });
   }
   const labelOf = new Map(domainList.map((d) => [d.id, d.label]));
@@ -1557,23 +1845,32 @@ export function familySummary(doc: FamiliesDocument = familiesDocument()): Famil
         versions: views.map(versionWords).join("; "),
         versionCount: views.length,
         tracks: (family.tracks ?? []).map((t) => t.label).join("; "),
-        implementations: [...new Set((family.implementations ?? []).map((i) => i.label))].join("; "),
+        implementations: [
+          ...new Set((family.implementations ?? []).map((i) => i.label)),
+        ].join("; "),
         records: recordCount.get(family.id) ?? 0,
         release: releaseCell(family, entriesOf.get(family.id) ?? []),
       };
     })
     .sort(
       (a, b) =>
-        (rank.get(a.domain) ?? 99) - (rank.get(b.domain) ?? 99) || byText(a.family, b.family) || byText(a.id, b.id),
+        (rank.get(a.domain) ?? 99) - (rank.get(b.domain) ?? 99) ||
+        byText(a.family, b.family) ||
+        byText(a.id, b.id),
     );
   const multi = families.filter((f) => versionsOf(f).length >= 2);
   const allVersions = families.flatMap(versionsOf);
   const datedFamilies = new Set(entries.map((e) => e.familyId));
   const confirmedFamilies = new Set(
-    entries.filter((e) => e.released.dateStatus === "confirmed").map((e) => e.familyId),
+    entries
+      .filter((e) => e.released.dateStatus === "confirmed")
+      .map((e) => e.familyId),
   );
   const sortedDates = entries.map((e) => e.released.date).sort();
-  const byKind = Object.fromEntries(DATED_KINDS.map((k) => [k, 0])) as Record<DatedKind, number>;
+  const byKind = Object.fromEntries(DATED_KINDS.map((k) => [k, 0])) as Record<
+    DatedKind,
+    number
+  >;
   for (const entry of entries) byKind[entry.kind] += 1;
   const openVersions: OpenVersionItem[] = [];
   for (const id of NAMED_VERSION_FAMILIES) {
@@ -1582,12 +1879,19 @@ export function familySummary(doc: FamiliesDocument = familiesDocument()): Famil
     const item = (version: string, kind: OpenVersionItem["kind"]) =>
       openVersions.push({ family: family.label, version, kind });
     for (const v of family.unplacedVersions ?? [])
-      item(v.label, v.existence === "unknown" ? "existence-unchecked" : "existence-unconfirmed");
+      item(
+        v.label,
+        v.existence === "unknown"
+          ? "existence-unchecked"
+          : "existence-unconfirmed",
+      );
     for (const v of versionsOf(family)) {
       const r = v.released;
       if (!r?.date) item(v.label, "date-missing");
-      else if (r.dateStatus === "disputed" || r.check === "rejected") item(v.label, "date-disputed");
-      else if (r.dateStatus === "single-source" || r.check !== "confirmed") item(v.label, "date-one-source");
+      else if (r.dateStatus === "disputed" || r.check === "rejected")
+        item(v.label, "date-disputed");
+      else if (r.dateStatus === "single-source" || r.check !== "confirmed")
+        item(v.label, "date-one-source");
     }
   }
   const summary: FamilySummary = {
@@ -1600,9 +1904,13 @@ export function familySummary(doc: FamiliesDocument = familiesDocument()): Famil
     undatedVersions: allVersions.filter((v) => !v.released?.date).length,
     dated: {
       entries: entries.length,
-      confirmed: entries.filter((e) => e.released.dateStatus === "confirmed").length,
-      unverified: entries.filter((e) => e.released.dateStatus === "single-source").length,
-      disputed: entries.filter((e) => e.released.dateStatus === "disputed").length,
+      confirmed: entries.filter((e) => e.released.dateStatus === "confirmed")
+        .length,
+      unverified: entries.filter(
+        (e) => e.released.dateStatus === "single-source",
+      ).length,
+      disputed: entries.filter((e) => e.released.dateStatus === "disputed")
+        .length,
       day: entries.filter((e) => e.released.precision === "day").length,
       month: entries.filter((e) => e.released.precision === "month").length,
       families: datedFamilies.size,
@@ -1649,7 +1957,9 @@ export interface VersionLane {
  * order the chapter shows them: confirmed dates on the chain (most first),
  * then dated chain versions (most first), then name.
  */
-export function versionLanes(graph: LineageGraph = lineageGraph()): VersionLane[] {
+export function versionLanes(
+  graph: LineageGraph = lineageGraph(),
+): VersionLane[] {
   const precedes = graph.edges.filter((e) => e.type === "precedes");
   return graph.families
     .filter((f) => f.versions.length >= 2)
@@ -1658,7 +1968,9 @@ export function versionLanes(graph: LineageGraph = lineageGraph()): VersionLane[
         .filter((e) => e.source.startsWith(`version:${family.id}@`))
         .map((e) => [e.source, e.target] as [string, string]);
       const onChain = new Set(links.flat());
-      const chainVersions = family.versions.filter((v) => onChain.has(v.nodeId));
+      const chainVersions = family.versions.filter((v) =>
+        onChain.has(v.nodeId),
+      );
       const versions: LaneVersion[] = [
         ...chainVersions,
         ...family.versions.filter((v) => !onChain.has(v.nodeId)),
@@ -1675,13 +1987,17 @@ export function versionLanes(graph: LineageGraph = lineageGraph()): VersionLane[
         family,
         versions,
         links,
-        confirmed: chainVersions.filter((v) => v.released?.check === "confirmed" && v.released.date).length,
+        confirmed: chainVersions.filter(
+          (v) => v.released?.check === "confirmed" && v.released.date,
+        ).length,
         dated: chainVersions.filter((v) => !!v.released?.date).length,
       };
     })
     .sort(
       (a, b) =>
-        b.confirmed - a.confirmed || b.dated - a.dated || byText(a.family.label, b.family.label),
+        b.confirmed - a.confirmed ||
+        b.dated - a.dated ||
+        byText(a.family.label, b.family.label),
     );
 }
 
@@ -1692,7 +2008,9 @@ export function versionLanes(graph: LineageGraph = lineageGraph()): VersionLane[
  */
 export function shelfWords(version: UnplacedVersion): string {
   const existence =
-    version.existence === "unknown" ? "not checked" : "not confirmed as a separate version";
+    version.existence === "unknown"
+      ? "not checked"
+      : "not confirmed as a separate version";
   const released = version.released;
   if (!released?.date) return `${version.label} — ${existence}; no date`;
   const when =
@@ -1713,8 +2031,9 @@ export function tierNotes(family: { tracks: FamilyTrackData[] }): string[] {
 /** The Benchmark intelligence record a review belongs to (a research record id), if any. */
 export function reviewRecordFor(reviewId: string): string | null {
   return (
-    benchmarkReviewDataset.researchMappings.find((m) => m.reviewId === reviewId && m.appliesToRecord)
-      ?.researchRecordId ?? null
+    benchmarkReviewDataset.researchMappings.find(
+      (m) => m.reviewId === reviewId && m.appliesToRecord,
+    )?.researchRecordId ?? null
   );
 }
 
@@ -1737,17 +2056,27 @@ export interface ReportFirsts {
 }
 
 /** "Catalog records first named in a model report, by month": a count, not a ranking. */
-export function reportFirsts(graph: LineageGraph = lineageGraph()): ReportFirsts {
+export function reportFirsts(
+  graph: LineageGraph = lineageGraph(),
+): ReportFirsts {
   const records = graph.nodes.filter((n) => n.kind === "record");
-  const firsts = records.map((n) => n.dates.firstReported).filter((d): d is string => !!d);
-  const lasts = records.map((n) => n.dates.lastReported).filter((d): d is string => !!d);
+  const firsts = records
+    .map((n) => n.dates.firstReported)
+    .filter((d): d is string => !!d);
+  const lasts = records
+    .map((n) => n.dates.lastReported)
+    .filter((d): d is string => !!d);
   const byMonth = new Map<string, number>();
-  for (const date of firsts) byMonth.set(date.slice(0, 7), (byMonth.get(date.slice(0, 7)) ?? 0) + 1);
+  for (const date of firsts)
+    byMonth.set(date.slice(0, 7), (byMonth.get(date.slice(0, 7)) ?? 0) + 1);
   const months: ReportFirsts["months"] = [];
   const sorted = [...byMonth.keys()].sort();
   if (sorted.length) {
     let [y, m] = sorted[0].split("-").map(Number);
-    const [ly, lm] = (lasts.sort().at(-1) ?? sorted.at(-1)!).slice(0, 7).split("-").map(Number);
+    const [ly, lm] = (lasts.sort().at(-1) ?? sorted.at(-1)!)
+      .slice(0, 7)
+      .split("-")
+      .map(Number);
     while (y < ly || (y === ly && m <= lm)) {
       const key = `${y}-${String(m).padStart(2, "0")}`;
       months.push({ month: key, records: byMonth.get(key) ?? 0 });
@@ -1764,7 +2093,9 @@ export function reportFirsts(graph: LineageGraph = lineageGraph()): ReportFirsts
     named: firsts.length,
     namedUndated: {
       records: undated.map((n) => n.id),
-      reports: [...new Set(undated.flatMap((n) => n.undatedReports ?? []))].sort(),
+      reports: [
+        ...new Set(undated.flatMap((n) => n.undatedReports ?? [])),
+      ].sort(),
     },
     never: records.length - firsts.length - undated.length,
     total: records.length,
@@ -1803,7 +2134,9 @@ export function familyRows(graph: LineageGraph = lineageGraph()): FamilyRow[] {
   const domainLabel = new Map(graph.domains.map((d) => [d.id, d.label]));
   const known = new Set(summary.rows.map((r) => r.id));
   const ordered = [
-    ...summary.rows.map((r) => byId.get(r.id)).filter((f): f is FamilyView => !!f),
+    ...summary.rows
+      .map((r) => byId.get(r.id))
+      .filter((f): f is FamilyView => !!f),
     // Families only the name rule knows (none at the committed snapshot).
     ...graph.families.filter((f) => !known.has(f.id)),
   ];
@@ -1817,9 +2150,14 @@ export function familyRows(graph: LineageGraph = lineageGraph()): FamilyRow[] {
     family: family.label,
     kind: family.kind,
     versions: family.versions.map(versionWords).join("; "),
-    release: releaseCell(dataById.get(family.id) ?? { id: family.id, label: family.label }, entries),
+    release: releaseCell(
+      dataById.get(family.id) ?? { id: family.id, label: family.label },
+      entries,
+    ),
     tracks: family.tracks.map((t) => t.label).join("; "),
-    implementations: [...new Set(family.implementations.map((i) => i.label))].join("; "),
+    implementations: [
+      ...new Set(family.implementations.map((i) => i.label)),
+    ].join("; "),
     records: family.records.length,
     cohorts: family.counts.cohorts,
     reports: family.counts.reports,
@@ -1840,8 +2178,12 @@ export interface FamilySearchEntry {
 }
 
 /** Entries for Search everything (U19). */
-export function familySearchEntries(graph: LineageGraph = lineageGraph()): FamilySearchEntry[] {
-  const nodeLabel = new Map(graph.nodes.filter((n) => n.kind === "record").map((n) => [n.id, n.label]));
+export function familySearchEntries(
+  graph: LineageGraph = lineageGraph(),
+): FamilySearchEntry[] {
+  const nodeLabel = new Map(
+    graph.nodes.filter((n) => n.kind === "record").map((n) => [n.id, n.label]),
+  );
   return graph.families.map((family) => ({
     id: family.id,
     label: family.label,

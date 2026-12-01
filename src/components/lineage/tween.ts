@@ -48,7 +48,10 @@ export function planTween(
 }
 
 /** The inline style that starts a moved mark at its old place (the CSS plays it to zero). */
-export function tweenStyle(plan: TweenPlan | null, id: string): Record<string, string> | undefined {
+export function tweenStyle(
+  plan: TweenPlan | null,
+  id: string,
+): Record<string, string> | undefined {
   if (!plan || plan.swap) return undefined;
   const delta = plan.moved.get(id);
   if (!delta) return undefined;

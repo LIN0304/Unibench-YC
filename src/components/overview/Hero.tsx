@@ -142,7 +142,11 @@ export function Hero() {
             }
           >
             Search everything
-            <span className="ov-prompt-cursor" aria-hidden="true" data-ambient="" />
+            <span
+              className="ov-prompt-cursor"
+              aria-hidden="true"
+              data-ambient=""
+            />
           </button>
           <p className="ov-terminal-hint">
             {`The atom beside this terminal has one ring per score dataset file (${scoreDatasetFiles}) and one electron per source report (${scoreSources.length}).`}

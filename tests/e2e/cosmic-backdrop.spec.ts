@@ -57,7 +57,9 @@ async function openHarness(page: Page, mode: Mode, options: Options = {}) {
     ({ cores, noWebgl, motionSwitch }) => {
       if (motionSwitch) localStorage.setItem("unibench-motion", "reduced");
       if (cores)
-        Object.defineProperty(navigator, "hardwareConcurrency", { get: () => cores });
+        Object.defineProperty(navigator, "hardwareConcurrency", {
+          get: () => cores,
+        });
       // Count WebGL contexts (one per canvas that ever got one) and every
       // requestAnimationFrame the page schedules.
       const state = { webgl: 0, raf: 0, long: [] as number[], workers: 0 };
@@ -83,10 +85,13 @@ async function openHarness(page: Page, mode: Mode, options: Options = {}) {
               }
               return get.call(this, type, ...rest);
             };`;
-          super(URL.createObjectURL(new Blob([shim], { type: "text/javascript" })), {
-            ...options,
-            type: "module",
-          });
+          super(
+            URL.createObjectURL(new Blob([shim], { type: "text/javascript" })),
+            {
+              ...options,
+              type: "module",
+            },
+          );
           state.workers += 1;
         }
       };
@@ -99,14 +104,22 @@ async function openHarness(page: Page, mode: Mode, options: Options = {}) {
       ) {
         if (/webgl/.test(type)) {
           if (noWebgl) return null;
-          const context = (getContext as (...a: unknown[]) => unknown).call(this, type, ...rest);
+          const context = (getContext as (...a: unknown[]) => unknown).call(
+            this,
+            type,
+            ...rest,
+          );
           if (context && !seen.has(this)) {
             seen.add(this);
             state.webgl += 1;
           }
           return context;
         }
-        return (getContext as (...a: unknown[]) => unknown).call(this, type, ...rest);
+        return (getContext as (...a: unknown[]) => unknown).call(
+          this,
+          type,
+          ...rest,
+        );
       } as typeof HTMLCanvasElement.prototype.getContext;
       const raf = window.requestAnimationFrame.bind(window);
       window.requestAnimationFrame = (cb) => {
@@ -114,14 +127,20 @@ async function openHarness(page: Page, mode: Mode, options: Options = {}) {
         return raf(cb);
       };
     },
-    { cores: options.cores ?? 0, noWebgl: Boolean(options.noWebgl), motionSwitch: Boolean(options.motionSwitch) },
+    {
+      cores: options.cores ?? 0,
+      noWebgl: Boolean(options.noWebgl),
+      motionSwitch: Boolean(options.motionSwitch),
+    },
   );
   await page.goto(`/dashboard?view=dashboard&csHarness=${mode}`);
   await expect(page.locator("main")).toBeVisible();
   const quiet = Boolean(options.quiet);
   if (quiet) {
     await page.evaluate(async () => {
-      const harness = await import(/* @vite-ignore */ "/src/cosmic/field/harness.tsx");
+      const harness = await import(
+        /* @vite-ignore */ "/src/cosmic/field/harness.tsx"
+      );
       harness.mountHarness(undefined, { backdrop: false });
     });
     await page.waitForTimeout(3000);
@@ -129,9 +148,12 @@ async function openHarness(page: Page, mode: Mode, options: Options = {}) {
   // Long tasks are observed from the moment the backdrop is asked for.
   await page.evaluate(async (quiet) => {
     new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) window.__bd.long.push(Math.round(entry.duration));
+      for (const entry of list.getEntries())
+        window.__bd.long.push(Math.round(entry.duration));
     }).observe({ type: "longtask" });
-    const harness = await import(/* @vite-ignore */ "/src/cosmic/field/harness.tsx");
+    const harness = await import(
+      /* @vite-ignore */ "/src/cosmic/field/harness.tsx"
+    );
     if (quiet) harness.showBackdrop();
     else harness.mountHarness();
   }, quiet);
@@ -145,7 +167,9 @@ const counters = async (page: Page) => {
   let inWorkers = 0;
   for (const worker of page.workers())
     inWorkers += await worker
-      .evaluate(() => (self as unknown as { __bdWebgl?: number }).__bdWebgl ?? 0)
+      .evaluate(
+        () => (self as unknown as { __bdWebgl?: number }).__bdWebgl ?? 0,
+      )
       .catch(() => 0);
   return { ...state, webgl: state.webgl + inWorkers };
 };
@@ -153,8 +177,12 @@ const counters = async (page: Page) => {
 /** A hash of the canvas's pixels (FNV-1a over RGBA). */
 const canvasHash = (page: Page) =>
   page.evaluate(() => {
-    const canvas = document.querySelector<HTMLCanvasElement>(".cs-backdrop canvas")!;
-    const data = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+    const canvas = document.querySelector<HTMLCanvasElement>(
+      ".cs-backdrop canvas",
+    )!;
+    const data = canvas
+      .getContext("2d")!
+      .getImageData(0, 0, canvas.width, canvas.height).data;
     let h = 0x811c9dc5;
     let lit = 0;
     for (let i = 0; i < data.length; i += 1) {
@@ -172,15 +200,25 @@ const alphaUnderCopy = (page: Page) =>
     const canvas = wrap.querySelector("canvas")!;
     const box = wrap.getBoundingClientRect();
     const scale = canvas.width / box.width;
-    const data = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+    const data = canvas
+      .getContext("2d")!
+      .getImageData(0, 0, canvas.width, canvas.height).data;
     let max = 0;
     let sampled = 0;
-    for (const el of wrap.parentElement!.querySelectorAll("[data-fx-exclude]")) {
+    for (const el of wrap.parentElement!.querySelectorAll(
+      "[data-fx-exclude]",
+    )) {
       const r = el.getBoundingClientRect();
       const x0 = Math.max(0, Math.floor((r.left - box.left) * scale));
       const y0 = Math.max(0, Math.floor((r.top - box.top) * scale));
-      const x1 = Math.min(canvas.width, Math.ceil((r.right - box.left) * scale));
-      const y1 = Math.min(canvas.height, Math.ceil((r.bottom - box.top) * scale));
+      const x1 = Math.min(
+        canvas.width,
+        Math.ceil((r.right - box.left) * scale),
+      );
+      const y1 = Math.min(
+        canvas.height,
+        Math.ceil((r.bottom - box.top) * scale),
+      );
       for (let y = y0; y < y1; y += 1)
         for (let x = x0; x < x1; x += 1) {
           const a = data[(y * canvas.width + x) * 4 + 3];
@@ -193,26 +231,44 @@ const alphaUnderCopy = (page: Page) =>
 
 test.describe.configure({ mode: "parallel" });
 
-test("1 · under reduced motion the same inputs give a byte-identical still frame", async ({ page, browser }) => {
+test("1 · under reduced motion the same inputs give a byte-identical still frame", async ({
+  page,
+  browser,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openHarness(page, "field");
-  await expect(page.locator(".cs-backdrop")).toHaveAttribute("data-settled", "");
+  await expect(page.locator(".cs-backdrop")).toHaveAttribute(
+    "data-settled",
+    "",
+  );
   const first = await canvasHash(page);
   expect(first.lit).toBeGreaterThan(200); // a drawn field, not a blank
   await page.waitForTimeout(1000);
   expect(await canvasHash(page)).toEqual(first);
 
   // A second page with the same size, scroll and data draws the same bytes.
-  const other = await browser.newPage({ viewport: page.viewportSize()!, reducedMotion: "reduce" });
+  const other = await browser.newPage({
+    viewport: page.viewportSize()!,
+    reducedMotion: "reduce",
+  });
   await openHarness(other, "field");
-  await expect(other.locator(".cs-backdrop")).toHaveAttribute("data-settled", "");
+  await expect(other.locator(".cs-backdrop")).toHaveAttribute(
+    "data-settled",
+    "",
+  );
   expect(await canvasHash(other)).toEqual(first);
   await other.close();
 });
 
-test("2 · one canvas and at most one WebGL context, forge or field", async ({ page }) => {
+test("2 · one canvas and at most one WebGL context, forge or field", async ({
+  page,
+}) => {
   await openHarness(page, "forge", { cores: 8 });
-  await expect(page.locator(".cs-backdrop")).toHaveAttribute("data-cs-backdrop", "forge", { timeout: 15_000 });
+  await expect(page.locator(".cs-backdrop")).toHaveAttribute(
+    "data-cs-backdrop",
+    "forge",
+    { timeout: 15_000 },
+  );
   await page.waitForTimeout(1500);
   expect(await page.locator("canvas").count()).toBe(1);
   const forge = await counters(page);
@@ -222,14 +278,19 @@ test("2 · one canvas and at most one WebGL context, forge or field", async ({ p
 
   const field = await page.context().newPage();
   await openHarness(field, "field");
-  await expect(field.locator(".cs-backdrop")).toHaveAttribute("data-cs-backdrop", "field");
+  await expect(field.locator(".cs-backdrop")).toHaveAttribute(
+    "data-cs-backdrop",
+    "field",
+  );
   expect(await field.locator("canvas").count()).toBe(1);
   expect((await counters(field)).webgl).toBe(0);
   expect((await counters(field)).workers).toBe(0);
   await field.close();
 });
 
-test("3 · nothing is drawn while the tab is hidden or the band is off screen", async ({ page }) => {
+test("3 · nothing is drawn while the tab is hidden or the band is off screen", async ({
+  page,
+}) => {
   await openHarness(page, "field");
   await expect.poll(async () => (await probe(page)).frames).toBeGreaterThan(5);
   // Let the page's own arrival motion (count-ups, reveals) finish.
@@ -237,41 +298,67 @@ test("3 · nothing is drawn while the tab is hidden or the band is off screen", 
   expect((await probe(page)).active).toBe(true);
 
   await page.evaluate(() => {
-    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => true,
+    });
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await expect.poll(async () => (await probe(page)).active).toBe(false);
   await page.waitForTimeout(200);
-  const hidden0 = { ...(await counters(page)), frames: (await probe(page)).frames };
+  const hidden0 = {
+    ...(await counters(page)),
+    frames: (await probe(page)).frames,
+  };
   await page.waitForTimeout(1000);
-  const hidden1 = { ...(await counters(page)), frames: (await probe(page)).frames };
+  const hidden1 = {
+    ...(await counters(page)),
+    frames: (await probe(page)).frames,
+  };
   expect(hidden1.frames).toBe(hidden0.frames);
   expect(hidden1.raf).toBe(hidden0.raf);
 
   // Visible again, then scrolled away: the band is off screen.
   await page.evaluate(() => {
-    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => false,
+    });
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await expect.poll(async () => (await probe(page)).active).toBe(true);
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
   await expect.poll(async () => (await probe(page)).active).toBe(false);
   await page.waitForTimeout(400); // the scroll engine stops 200ms after the scroll
-  const off0 = { ...(await counters(page)), frames: (await probe(page)).frames };
+  const off0 = {
+    ...(await counters(page)),
+    frames: (await probe(page)).frames,
+  };
   await page.waitForTimeout(1000);
-  const off1 = { ...(await counters(page)), frames: (await probe(page)).frames };
+  const off1 = {
+    ...(await counters(page)),
+    frames: (await probe(page)).frames,
+  };
   expect(off1.frames).toBe(off0.frames);
   expect(off1.raf).toBe(off0.raf);
 });
 
-test("4 · it settles 8 s after the last input: identical frames 1 s apart, no frames scheduled", async ({ page }) => {
+test("4 · it settles 8 s after the last input: identical frames 1 s apart, no frames scheduled", async ({
+  page,
+}) => {
   test.setTimeout(45_000);
   await openHarness(page, "field");
   await expect.poll(async () => (await probe(page)).frames).toBeGreaterThan(5);
   // The last input: a pointer move over the band.
   await page.mouse.move(900, 300);
   const inputAt = Date.now();
-  await expect(page.locator(".cs-backdrop")).toHaveAttribute("data-settled", "", { timeout: 15_000 });
+  await expect(page.locator(".cs-backdrop")).toHaveAttribute(
+    "data-settled",
+    "",
+    { timeout: 15_000 },
+  );
   const settledAfter = Date.now() - inputAt;
   expect(settledAfter).toBeGreaterThanOrEqual(7500);
   await page.waitForTimeout(Math.max(0, 9000 - (Date.now() - inputAt)));
@@ -280,10 +367,15 @@ test("4 · it settles 8 s after the last input: identical frames 1 s apart, no f
   const samples = await sampleFrames(
     page,
     () => {
-      const canvas = document.querySelector<HTMLCanvasElement>(".cs-backdrop canvas")!;
-      const data = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+      const canvas = document.querySelector<HTMLCanvasElement>(
+        ".cs-backdrop canvas",
+      )!;
+      const data = canvas
+        .getContext("2d")!
+        .getImageData(0, 0, canvas.width, canvas.height).data;
       let h = 0x811c9dc5;
-      for (let i = 0; i < data.length; i += 1) h = Math.imul(h ^ data[i], 0x01000193);
+      for (let i = 0; i < data.length; i += 1)
+        h = Math.imul(h ^ data[i], 0x01000193);
       return { hash: h >>> 0, frames: window.__cosmicBackdrop!().frames };
     },
     { every: 1000, for: 1000 },
@@ -298,15 +390,30 @@ test("4 · it settles 8 s after the last input: identical frames 1 s apart, no f
   // Input wakes it again.
   await page.mouse.move(700, 260);
   await expect.poll(async () => (await probe(page)).running).toBe(true);
-  await expect.poll(async () => (await probe(page)).frames).toBeGreaterThan(samples[0].value.frames);
+  await expect
+    .poll(async () => (await probe(page)).frames)
+    .toBeGreaterThan(samples[0].value.frames);
 });
 
 for (const how of ["system setting", "dashboard switch"] as const)
-  test(`5 · reduced motion (${how}) draws one still frame and starts nothing`, async ({ page }) => {
-    if (how === "system setting") await page.emulateMedia({ reducedMotion: "reduce" });
-    await openHarness(page, "forge", { cores: 8, motionSwitch: how === "dashboard switch" });
-    await expect(page.locator(".cs-backdrop")).toHaveAttribute("data-cs-backdrop", "forge", { timeout: 15_000 });
-    await expect(page.locator(".cs-backdrop")).toHaveAttribute("data-settled", "");
+  test(`5 · reduced motion (${how}) draws one still frame and starts nothing`, async ({
+    page,
+  }) => {
+    if (how === "system setting")
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    await openHarness(page, "forge", {
+      cores: 8,
+      motionSwitch: how === "dashboard switch",
+    });
+    await expect(page.locator(".cs-backdrop")).toHaveAttribute(
+      "data-cs-backdrop",
+      "forge",
+      { timeout: 15_000 },
+    );
+    await expect(page.locator(".cs-backdrop")).toHaveAttribute(
+      "data-settled",
+      "",
+    );
     await page.waitForTimeout(800);
     const one = await probe(page);
     const hash = await canvasHash(page);
@@ -324,19 +431,26 @@ for (const how of ["system setting", "dashboard switch"] as const)
     expect(await canvasHash(page)).toEqual(hash);
   });
 
-test("6 · without WebGL the forge falls back to the 2D field", async ({ page }) => {
+test("6 · without WebGL the forge falls back to the 2D field", async ({
+  page,
+}) => {
   await openHarness(page, "forge", { cores: 8, noWebgl: true });
   const wrap = page.locator(".cs-backdrop");
   await expect(wrap).toHaveAttribute("data-cs-backdrop", "field");
   await expect(wrap).toHaveAttribute("data-forge-veto", "webgl");
-  await expect.poll(async () => (await canvasHash(page)).lit).toBeGreaterThan(500);
+  await expect
+    .poll(async () => (await canvasHash(page)).lit)
+    .toBeGreaterThan(500);
   expect((await probe(page)).layers).toContain("nebula");
   expect((await counters(page)).webgl).toBe(0);
 
   // On four cores (this policy's floor) the forge is not even tried.
   const four = await page.context().newPage();
   await openHarness(four, "forge", { cores: 4 });
-  await expect(four.locator(".cs-backdrop")).toHaveAttribute("data-forge-veto", "cores");
+  await expect(four.locator(".cs-backdrop")).toHaveAttribute(
+    "data-forge-veto",
+    "cores",
+  );
   expect((await counters(four)).webgl).toBe(0);
   expect((await counters(four)).workers).toBe(0);
   await four.close();
@@ -357,9 +471,15 @@ test.describe("7 · long tasks", () => {
     ["forge", 4, "field"],
     ["field", 8, "field"],
   ] as const)
-    test(`7 · no long task over 50ms in 5 s after the ${mode} is asked for (${cores} cores)`, async ({ page }) => {
+    test(`7 · no long task over 50ms in 5 s after the ${mode} is asked for (${cores} cores)`, async ({
+      page,
+    }) => {
       await openHarness(page, mode, { cores, quiet: true });
-      await expect(page.locator(".cs-backdrop")).toHaveAttribute("data-cs-backdrop", shows, { timeout: 15_000 });
+      await expect(page.locator(".cs-backdrop")).toHaveAttribute(
+        "data-cs-backdrop",
+        shows,
+        { timeout: 15_000 },
+      );
       await page.waitForTimeout(5000);
       const { long } = await counters(page);
       expect(long.filter((ms) => ms > 50)).toEqual([]);
@@ -371,10 +491,16 @@ for (const [mode, width, height] of [
   ["field", 1440, 900],
   ["forge", 390, 844],
 ] as const)
-  test(`8 · matter under copy stays at or below .12 alpha (${mode}, ${width}px)`, async ({ page }) => {
+  test(`8 · matter under copy stays at or below .12 alpha (${mode}, ${width}px)`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height });
     await openHarness(page, mode, { cores: 8 });
-    await expect(page.locator(".cs-backdrop")).toHaveAttribute("data-cs-backdrop", mode, { timeout: 15_000 });
+    await expect(page.locator(".cs-backdrop")).toHaveAttribute(
+      "data-cs-backdrop",
+      mode,
+      { timeout: 15_000 },
+    );
     expect((await probe(page)).exclusions).toBe(3);
     // Drive the field (pointer over the copy, a scroll) and sample a few frames.
     await page.mouse.move(300, 300);
@@ -385,22 +511,37 @@ for (const [mode, width, height] of [
       expect(max).toBeLessThanOrEqual(0.12 + 1e-9);
       await page.waitForTimeout(300);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
   });
 
-test("the hero trail follows a fine pointer inside the band; clicks throw shards", async ({ page }) => {
+test("the hero trail follows a fine pointer inside the band; clicks throw shards", async ({
+  page,
+}) => {
   await openHarness(page, "forge", { cores: 8 });
-  await expect(page.locator(".cs-backdrop")).toHaveAttribute("data-cs-backdrop", "forge", { timeout: 15_000 });
+  await expect(page.locator(".cs-backdrop")).toHaveAttribute(
+    "data-cs-backdrop",
+    "forge",
+    { timeout: 15_000 },
+  );
   const box = (await page.locator(".cs-backdrop").boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.7, box.y + 120);
   await page.mouse.move(box.x + box.width * 0.9, box.y + 260, { steps: 12 });
-  await expect.poll(async () => (await probe(page)).trail.stamped).toBeGreaterThan(20);
+  await expect
+    .poll(async () => (await probe(page)).trail.stamped)
+    .toBeGreaterThan(20);
   await page.mouse.down();
   await page.mouse.up();
   await expect.poll(async () => (await probe(page)).trail.bursts).toBe(1);
   // Outside the band the pointer stamps nothing: one jump out of the band
   // (a stepped move would pass through it), then a stroke below it.
-  const below = Math.min(page.viewportSize()!.height - 8, box.y + box.height + 60);
+  const below = Math.min(
+    page.viewportSize()!.height - 8,
+    box.y + box.height + 60,
+  );
   expect(below).toBeGreaterThan(box.y + box.height);
   await page.mouse.move(box.x + 40, below);
   await page.waitForTimeout(100);
@@ -410,7 +551,9 @@ test("the hero trail follows a fine pointer inside the band; clicks throw shards
   expect((await probe(page)).trail.stamped).toBe(stamped);
 });
 
-test("the field variant has no trail, and phones get none either", async ({ page }) => {
+test("the field variant has no trail, and phones get none either", async ({
+  page,
+}) => {
   await openHarness(page, "field");
   await page.mouse.move(900, 200);
   await page.mouse.move(1100, 300, { steps: 10 });
@@ -424,12 +567,16 @@ test("the field variant has no trail, and phones get none either", async ({ page
   expect((await probe(page)).trail.stamped).toBe(0);
 });
 
-test("copy that arrives after the backdrop is measured and capped too", async ({ page }) => {
+test("copy that arrives after the backdrop is measured and capped too", async ({
+  page,
+}) => {
   await openHarness(page, "field");
   await expect.poll(async () => (await probe(page)).exclusions).toBe(3);
   // Async words land in the band later, in the open field (no resize).
   await page.evaluate(() => {
-    const band = document.querySelector<HTMLElement>("[data-testid=cs-harness]")!;
+    const band = document.querySelector<HTMLElement>(
+      "[data-testid=cs-harness]",
+    )!;
     const late = document.createElement("p");
     late.dataset.fxExclude = "";
     late.textContent = "Late copy: this line arrived after the backdrop.";
@@ -453,22 +600,30 @@ test("copy that arrives after the backdrop is measured and capped too", async ({
   }
 });
 
-test("a releasable band gives up its canvas off screen and rebuilds it on return", async ({ page }) => {
+test("a releasable band gives up its canvas off screen and rebuilds it on return", async ({
+  page,
+}) => {
   await page.goto("/dashboard?view=dashboard&csHarness=field");
   await expect(page.locator("main")).toBeVisible();
   await page.evaluate(async () => {
-    const harness = await import(/* @vite-ignore */ "/src/cosmic/field/harness.tsx");
+    const harness = await import(
+      /* @vite-ignore */ "/src/cosmic/field/harness.tsx"
+    );
     harness.mountHarness("field", { release: true });
   });
   const wrap = page.locator(".cs-backdrop");
   await expect(wrap).toHaveAttribute("data-cs-backdrop", "field");
   await expect(page.locator(".cs-backdrop canvas")).toHaveCount(1);
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
   await expect(wrap).toHaveAttribute("data-released", "");
   await expect(page.locator(".cs-backdrop canvas")).toHaveCount(0);
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(wrap).not.toHaveAttribute("data-released", "");
   await expect(page.locator(".cs-backdrop canvas")).toHaveCount(1);
   await expect.poll(async () => (await probe(page)).frames).toBeGreaterThan(0);
-  await expect.poll(async () => (await canvasHash(page)).lit).toBeGreaterThan(200);
+  await expect
+    .poll(async () => (await canvasHash(page)).lit)
+    .toBeGreaterThan(200);
 });

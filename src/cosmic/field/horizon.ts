@@ -14,7 +14,14 @@
 // one path per colour and alpha step.
 
 import type { Exclusion } from "./exclusion";
-import { EMBER, FLARE, GOLD, HOT, createGlyphBatch, glyphIndex } from "./glyphAtlas";
+import {
+  EMBER,
+  FLARE,
+  GOLD,
+  HOT,
+  createGlyphBatch,
+  glyphIndex,
+} from "./glyphAtlas";
 import type { FrameState } from "./types";
 import { COMPACT_WIDTH } from "./types";
 import { hash01 } from "../pixelGrammar";
@@ -67,7 +74,8 @@ export function createHorizon(): Horizon {
   // by the row's identity, in a table that repeats every G_BANDS rows.
   const grain = new Float32Array(G_BANDS * COLS);
   for (let b = 0; b < G_BANDS; b += 1)
-    for (let c = 0; c < COLS; c += 1) grain[b * COLS + c] = hash01((c + 1) * 13.1 + b * 7.7);
+    for (let c = 0; c < COLS; c += 1)
+      grain[b * COLS + c] = hash01((c + 1) * 13.1 + b * 7.7);
   const ramp = Int16Array.from(RAMP, (c) => glyphIndex(c.charCodeAt(0)));
   const batch = createGlyphBatch(ROWS * COLS);
   let rows = 0;
@@ -76,8 +84,14 @@ export function createHorizon(): Horizon {
 
   const build = (w: number, h: number) => {
     const compact = w < COMPACT_WIDTH;
-    rows = Math.max(5, Math.min(compact ? COMPACT_ROWS : ROWS, Math.round(h / ROW_PITCH)));
-    cols = Math.max(8, Math.min(compact ? COMPACT_COLS : COLS, Math.round(w / COL_PITCH)));
+    rows = Math.max(
+      5,
+      Math.min(compact ? COMPACT_ROWS : ROWS, Math.round(h / ROW_PITCH)),
+    );
+    cols = Math.max(
+      8,
+      Math.min(compact ? COMPACT_COLS : COLS, Math.round(w / COL_PITCH)),
+    );
     horizonY = h * HORIZON;
     const ratio = NEAR / FAR;
     for (let i = 0; i <= LUT; i += 1) {
@@ -147,7 +161,8 @@ export function createHorizon(): Horizon {
           const ri = Math.min(RAMP.length - 1, (rampBase + g * 2.6) | 0);
           // Hot sparkle rides the crests; ember carries the floor with a
           // thin seam of flare and gold.
-          const color = wave > 0.74 ? HOT : g < 0.16 ? FLARE : g < 0.24 ? GOLD : EMBER;
+          const color =
+            wave > 0.74 ? HOT : g < 0.16 ? FLARE : g < 0.24 ? GOLD : EMBER;
           batch.add(ramp[ri], gx, gy, size, color, a);
         }
       }

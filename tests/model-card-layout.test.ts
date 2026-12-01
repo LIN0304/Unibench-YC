@@ -180,7 +180,9 @@ describe("datelineLayout", () => {
       if (layout.compact) continue;
       expect(holding[0].numbers, `at ${width}px`).not.toContain(2);
       const ticks = layout.ruler!.ticks;
-      const sep = ticks.filter((t) => [3, 4, 5].some((n) => t.numbers.includes(n)));
+      const sep = ticks.filter((t) =>
+        [3, 4, 5].some((n) => t.numbers.includes(n)),
+      );
       const tenth = ticks.find((t) => t.date === "2026-09-10")!;
       const centre = (sep[0].x + sep[sep.length - 1].x) / 2;
       const apart = tenth.x - centre >= DATELINE.mergeDistance;
@@ -417,9 +419,7 @@ describe("familyLayout", () => {
     expect(pair.railColumn).toBe(pair.currentColumn);
     for (const [id, c] of cards) {
       const l = familyLayout(c.family.nodes, c.family.edges);
-      expect(l.railColumn, id).toBe(
-        l.isolated ? null : l.columns.length - 1,
-      );
+      expect(l.railColumn, id).toBe(l.isolated ? null : l.columns.length - 1);
     }
   });
 

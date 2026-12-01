@@ -25,10 +25,16 @@ import { KIND_WORDS, dateWhy, dossierCounts, unplacedHead } from "./words";
  * ("track of", "variant of", "port", "formerly", "member record").
  */
 
-type Move = "enter-forward" | "enter-back" | "leave-forward" | "leave-back" | undefined;
+type Move =
+  | "enter-forward"
+  | "enter-back"
+  | "leave-forward"
+  | "leave-back"
+  | undefined;
 
 /** A node's plate width: its label at 12 px mono, inside its column. */
-const plateWidth = (label: string) => Math.min(L2.slot - 18, label.length * 7.2 + 16);
+const plateWidth = (label: string) =>
+  Math.min(L2.slot - 18, label.length * 7.2 + 16);
 const clip = (label: string) => {
   const room = Math.floor((L2.slot - 34) / 7.2);
   return label.length > room ? `${label.slice(0, room - 1)}…` : label;
@@ -58,17 +64,25 @@ export function FamilyDossier({
   origin?: string;
   onBack: (level: Level) => void;
   onOpenRecord: (recordId: string, event?: { preventDefault(): void }) => void;
-  onOpenReview: (researchRecord: string, event?: { preventDefault(): void }) => void;
+  onOpenReview: (
+    researchRecord: string,
+    event?: { preventDefault(): void },
+  ) => void;
   narrow?: boolean;
 }) {
   const title = useRef<HTMLHeadingElement>(null);
   const layout = useMemo(() => layoutFamily(family, graph), [family, graph]);
   const records = useMemo(
-    () => graph.nodes.filter((n) => n.kind === "record" && n.familyId === family.id),
+    () =>
+      graph.nodes.filter(
+        (n) => n.kind === "record" && n.familyId === family.id,
+      ),
     [graph, family.id],
   );
   const relationOf = useMemo(() => {
-    const versionLabel = new Map(family.versions.map((v) => [v.nodeId, v.label]));
+    const versionLabel = new Map(
+      family.versions.map((v) => [v.nodeId, v.label]),
+    );
     const words = new Map<string, string>();
     for (const edge of graph.edges) {
       if (!records.some((r) => r.id === edge.source)) continue;
@@ -81,9 +95,15 @@ export function FamilyDossier({
               ? "member record (the family's hub)"
               : "member record",
         );
-      else if (edge.type === "implements") words.set(edge.source, edge.rationale);
+      else if (edge.type === "implements")
+        words.set(edge.source, edge.rationale);
       else if (edge.type === "track-of" || edge.type === "subset-of")
-        words.set(edge.source, edge.rationale.replace(/^track: /, "track ").replace(/^variant: /, "variant "));
+        words.set(
+          edge.source,
+          edge.rationale
+            .replace(/^track: /, "track ")
+            .replace(/^variant: /, "variant "),
+        );
     }
     return words;
   }, [graph, records, family]);
@@ -98,7 +118,9 @@ export function FamilyDossier({
   const relations = [...new Set(layout.links.map((l) => l.relation))];
   const node = new Map(layout.nodes.map((n) => [n.id, n]));
   const ink = colors.get(family.domain);
-  const openNotes = family.unresolved.filter((u) => !/^Unverified version:/.test(u));
+  const openNotes = family.unresolved.filter(
+    (u) => !/^Unverified version:/.test(u),
+  );
   return (
     <section
       className="lg-level lg-dossier"
@@ -114,7 +136,13 @@ export function FamilyDossier({
           <button
             type="button"
             className="lg-back"
-            onClick={() => onBack({ kind: "domain", domain: family.domain, focus: family.id })}
+            onClick={() =>
+              onBack({
+                kind: "domain",
+                domain: family.domain,
+                focus: family.id,
+              })
+            }
           >
             Back to {domain}
           </button>
@@ -122,20 +150,37 @@ export function FamilyDossier({
         <button
           type="button"
           className="lg-back"
-          onClick={() => onBack({ kind: "universe", focus: `domain:${family.domain}` })}
+          onClick={() =>
+            onBack({ kind: "universe", focus: `domain:${family.domain}` })
+          }
         >
           Back to Universe
         </button>
       </div>
-      <div className="lg-level-scroll" role="region" aria-label={`${family.label}: family dossier`} tabIndex={0}>
-        <h3 id="lg-dossier-title" className="lg-level-title" tabIndex={-1} ref={title}>
+      <div
+        className="lg-level-scroll"
+        role="region"
+        aria-label={`${family.label}: family dossier`}
+        tabIndex={0}
+      >
+        <h3
+          id="lg-dossier-title"
+          className="lg-level-title"
+          tabIndex={-1}
+          ref={title}
+        >
           {family.label}
         </h3>
         <dl className="lg-facts">
           <div>
             <dt>Domain</dt>
             <dd>
-              <i className="lg-ink-square" data-series={family.domain} style={{ background: ink }} aria-hidden="true" />
+              <i
+                className="lg-ink-square"
+                data-series={family.domain}
+                style={{ background: ink }}
+                aria-hidden="true"
+              />
               {domain}
             </dd>
           </div>
@@ -163,7 +208,10 @@ export function FamilyDossier({
             <dt>Release date</dt>
             <dd>
               {releaseWords}
-              {family.released?.date && family.released.check !== "confirmed" && <> — {dateWhy(family.released)}</>}
+              {family.released?.date &&
+                family.released.check !== "confirmed" && (
+                  <> — {dateWhy(family.released)}</>
+                )}
             </dd>
           </div>
           <div>
@@ -178,7 +226,10 @@ export function FamilyDossier({
           )}
         </dl>
         {(family.unplacedVersions.length > 0 || note) && (
-          <section className="lg-shelf" aria-labelledby={`lg-shelf-${family.id}`}>
+          <section
+            className="lg-shelf"
+            aria-labelledby={`lg-shelf-${family.id}`}
+          >
             <h4 id={`lg-shelf-${family.id}`}>{unplacedHead}</h4>
             {note && <p className="lg-shelf-note">{note}</p>}
             <ul className="lg-plates">
@@ -195,7 +246,12 @@ export function FamilyDossier({
             ))}
           </section>
         )}
-        <div className="lg-diagram table-scroll" role="region" aria-label={`${family.label}: diagram (the same in the lists below)`} tabIndex={0}>
+        <div
+          className="lg-diagram table-scroll"
+          role="region"
+          aria-label={`${family.label}: diagram (the same in the lists below)`}
+          tabIndex={0}
+        >
           <svg
             className="lg-family-svg"
             width={layout.width}
@@ -214,23 +270,45 @@ export function FamilyDossier({
               const path = horizontal
                 ? `M${a.x + plateWidth(a.label)} ${a.y}H${b.x - 2}`
                 : `M${ax} ${a.y - 13}L${bx} ${b.y + 13}`;
-              const wx = horizontal ? (a.x + plateWidth(a.label) + b.x) / 2 : ax + 8;
+              const wx = horizontal
+                ? (a.x + plateWidth(a.label) + b.x) / 2
+                : ax + 8;
               const wy = horizontal ? a.y - 6 : a.y - 22;
               return (
-                <g key={`${link.from}>${link.to}`} className={`lg-edge lg-edge-${link.stroke}`}>
+                <g
+                  key={`${link.from}>${link.to}`}
+                  className={`lg-edge lg-edge-${link.stroke}`}
+                >
                   <path className="lg-edge-line" d={path} />
                   {horizontal && (
-                    <path className="lg-edge-head" d={`M${b.x - 9} ${b.y - 4}L${b.x - 2} ${b.y}L${b.x - 9} ${b.y + 4}`} />
+                    <path
+                      className="lg-edge-head"
+                      d={`M${b.x - 9} ${b.y - 4}L${b.x - 2} ${b.y}L${b.x - 9} ${b.y + 4}`}
+                    />
                   )}
-                  <text className="lg-edge-word" x={wx} y={wy} textAnchor={horizontal ? "middle" : "start"}>
+                  <text
+                    className="lg-edge-word"
+                    x={wx}
+                    y={wy}
+                    textAnchor={horizontal ? "middle" : "start"}
+                  >
                     {RELATION_WORDS[link.relation]}
                   </text>
                 </g>
               );
             })}
             {layout.nodes.map((n) => (
-              <g key={n.id} className={`lg-node lg-node-${n.kind}`} data-series={family.domain}>
-                <rect x={n.x} y={n.y - 13} width={plateWidth(n.label)} height="26" />
+              <g
+                key={n.id}
+                className={`lg-node lg-node-${n.kind}`}
+                data-series={family.domain}
+              >
+                <rect
+                  x={n.x}
+                  y={n.y - 13}
+                  width={plateWidth(n.label)}
+                  height="26"
+                />
                 <text x={n.x + 8} y={n.y + 1}>
                   {clip(n.label)}
                 </text>
@@ -245,10 +323,16 @@ export function FamilyDossier({
               {family.versions.map((version) => (
                 <li key={version.id}>
                   <span>{versionWords(version)}</span>
-                  {version.released?.date && version.released.check !== "confirmed" && (
-                    <span className="lg-why"> — {dateWhy(version.released)}</span>
-                  )}
-                  {(version.released?.candidates ?? []).some((c) => !c.sourceUrl) && (
+                  {version.released?.date &&
+                    version.released.check !== "confirmed" && (
+                      <span className="lg-why">
+                        {" "}
+                        — {dateWhy(version.released)}
+                      </span>
+                    )}
+                  {(version.released?.candidates ?? []).some(
+                    (c) => !c.sourceUrl,
+                  ) && (
                     <span className="lg-why">
                       {" "}
                       (no source recorded for{" "}
@@ -260,7 +344,11 @@ export function FamilyDossier({
                     </span>
                   )}
                   {version.sourcedOnly && (
-                    <span className="lg-why"> — known only from a sourced check, no catalog record of its own</span>
+                    <span className="lg-why">
+                      {" "}
+                      — known only from a sourced check, no catalog record of
+                      its own
+                    </span>
                   )}
                   {!family.chain.includes(version.id) && family.ordered && (
                     <span className="lg-why"> — outside the curated order</span>
@@ -290,9 +378,20 @@ export function FamilyDossier({
             <ul className="lg-dossier-list">
               {family.tracks.map((track) => (
                 <li key={track.id}>
-                  {track.label} · {RELATION_WORDS[track.relation === "subset-of" ? "subset-of" : track.relation === "variant-of" ? "variant-of" : "track-of"]}{" "}
+                  {track.label} ·{" "}
+                  {
+                    RELATION_WORDS[
+                      track.relation === "subset-of"
+                        ? "subset-of"
+                        : track.relation === "variant-of"
+                          ? "variant-of"
+                          : "track-of"
+                    ]
+                  }{" "}
                   {track.version ? `version ${track.version}` : family.label}
-                  {track.released?.date ? ` · ${isoWords(track.released.date, track.released.precision)} — ${dateWhy(track.released)}` : ""}
+                  {track.released?.date
+                    ? ` · ${isoWords(track.released.date, track.released.precision)} — ${dateWhy(track.released)}`
+                    : ""}
                   {track.note ? ` · ${track.note}` : ""}
                 </li>
               ))}

@@ -104,10 +104,7 @@ function write(target: Target, name: string, value: string) {
 function refresh() {
   stale = false;
   viewHeight = window.innerHeight || 1;
-  maxScroll = Math.max(
-    0,
-    document.documentElement.scrollHeight - viewHeight,
-  );
+  maxScroll = Math.max(0, document.documentElement.scrollHeight - viewHeight);
   const y = window.scrollY;
   const previous = new Map(targets.map((t) => [t.el, t]));
   targets = [...document.querySelectorAll<HTMLElement>(TARGETS)].map((el) => {
@@ -147,7 +144,9 @@ function step(t: number) {
   lastT = t;
   // Velocity: px per ms against a full-scale speed, smoothed and held at 0
   // inside the dead zone. Pinned to 0 under reduced motion.
-  const raw = reduced ? 0 : Math.max(-1, Math.min(1, (y - lastY) / dt / VEL_FULL));
+  const raw = reduced
+    ? 0
+    : Math.max(-1, Math.min(1, (y - lastY) / dt / VEL_FULL));
   lastY = y;
   const settling = t - lastScrollAt > STOP_AFTER_MS;
   // 200ms without scroll is a stop: velocity settles to 0 at once.
@@ -158,7 +157,8 @@ function step(t: number) {
   sample.speed = Math.abs(vel);
   sample.progress = maxScroll > 8 ? clamp01(y / maxScroll) : 0;
   const shownVel = Math.abs(vel) < VEL_DEAD_ZONE ? "0" : vel.toFixed(2);
-  const shownSpeed = Math.abs(vel) < VEL_DEAD_ZONE ? "0" : sample.speed.toFixed(2);
+  const shownSpeed =
+    Math.abs(vel) < VEL_DEAD_ZONE ? "0" : sample.speed.toFixed(2);
 
   for (const target of targets) {
     if (target.kind === "fuse") {

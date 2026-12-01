@@ -12,7 +12,9 @@ const SEEN_KEY = "unibench-decoded";
 function seen(): Set<string> {
   try {
     const raw = JSON.parse(sessionStorage.getItem(SEEN_KEY) || "[]");
-    return new Set(Array.isArray(raw) ? raw.filter((v) => typeof v === "string") : []);
+    return new Set(
+      Array.isArray(raw) ? raw.filter((v) => typeof v === "string") : [],
+    );
   } catch {
     return new Set();
   }

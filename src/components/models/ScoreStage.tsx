@@ -394,7 +394,8 @@ export function ScoreStage({
         dirty = false;
         lastSelected = data.current.selected;
       }
-      if (activeAnimation || (orbitRef.current && !reducedRef.current)) schedule();
+      if (activeAnimation || (orbitRef.current && !reducedRef.current))
+        schedule();
     }
     let lastSelected = "";
     resize();

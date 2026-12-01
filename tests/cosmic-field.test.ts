@@ -16,7 +16,13 @@ import {
   forgeVeto,
   median,
 } from "../src/cosmic/CosmicBackdrop";
-import { CAP_ALPHA, FEATHER, MAX_RECTS, RECT_PAD, createExclusion } from "../src/cosmic/field/exclusion";
+import {
+  CAP_ALPHA,
+  FEATHER,
+  MAX_RECTS,
+  RECT_PAD,
+  createExclusion,
+} from "../src/cosmic/field/exclusion";
 import { matterRect } from "../src/cosmic/field/nebula";
 import { BEACONS_MAX, createStarfield } from "../src/cosmic/field/starfield";
 import type { FrameState } from "../src/cosmic/field/types";
@@ -24,7 +30,12 @@ import { atomPlacement, cellInk, forgeRect } from "../src/cosmic/forge/runtime";
 import { ELECTRONS_MAX, RINGS_MAX, drawnAtom } from "../src/cosmic/field/atom";
 import { BACKDROP_GLYPH, LOCK } from "../src/lib/inks";
 import { EMBER, FLARE, GOLD, HOT } from "../src/cosmic/field/glyphAtlas";
-import { SHARD_MAX, SHARD_MIN, TRAIL_CAPACITY, createPixelTrail } from "../src/cosmic/pixelTrail";
+import {
+  SHARD_MAX,
+  SHARD_MIN,
+  TRAIL_CAPACITY,
+  createPixelTrail,
+} from "../src/cosmic/pixelTrail";
 
 // The story backdrop (SPEC §2.5, §8 U2; docs/COSMIC.md § Backdrop, § Forge):
 // the rest rule, the forge's fallback rule, the reading contract and the
@@ -42,7 +53,9 @@ function recorder() {
     globalCompositeOperation: "source-over",
     lineWidth: 1,
     fillRect(x: number, y: number, w: number, h: number) {
-      calls.push(`rect ${String(this.fillStyle)} ${this.globalAlpha.toFixed(3)} ${x},${y},${w},${h}`);
+      calls.push(
+        `rect ${String(this.fillStyle)} ${this.globalAlpha.toFixed(3)} ${x},${y},${w},${h}`,
+      );
     },
     drawImage() {
       calls.push("image");
@@ -54,7 +67,9 @@ function recorder() {
       calls.push(`path ${x},${y},${w},${h}`);
     },
     fill() {
-      calls.push(`fill ${this.globalCompositeOperation} ${String(this.fillStyle)} ${this.globalAlpha.toFixed(3)}`);
+      calls.push(
+        `fill ${this.globalCompositeOperation} ${String(this.fillStyle)} ${this.globalAlpha.toFixed(3)}`,
+      );
     },
     clip() {
       calls.push(`clip ${this.globalCompositeOperation}`);
@@ -106,7 +121,10 @@ describe("the rest rule (D-4)", () => {
     expect(idle).toBeCloseTo(FLOW_IDLE / 30, 6);
     const scrolled = advanceFlow(0, 1 / 30, 0.5, 120);
     expect(scrolled).toBeGreaterThan(idle * 2.5);
-    expect(scrolled).toBeCloseTo((FLOW_IDLE + 2.5 * 0.5) / 30 + 120 * FLOW_DIST_GAIN, 6);
+    expect(scrolled).toBeCloseTo(
+      (FLOW_IDLE + 2.5 * 0.5) / 30 + 120 * FLOW_DIST_GAIN,
+      6,
+    );
     // A tab that slept is not one long frame, and a jump is not a fling.
     expect(advanceFlow(0, 30, 0, 0)).toBeCloseTo(0.1 * FLOW_IDLE, 6);
     expect(advanceFlow(0, 0, 0, 100000)).toBeCloseTo(400 * FLOW_DIST_GAIN, 6);
@@ -129,7 +147,9 @@ describe("the forge rule (D-30)", () => {
     expect(median([1, 2, 300])).toBe(2);
     expect(median([4, 1, 3, 2])).toBe(2.5);
     expect(median([])).toBe(0);
-    expect(median([1, 1, 1, 1, 1, 90, 90, 1, 1, 1, 1, 1])).toBeLessThanOrEqual(FORGE_BUDGET_MS);
+    expect(median([1, 1, 1, 1, 1, 90, 90, 1, 1, 1, 1, 1])).toBeLessThanOrEqual(
+      FORGE_BUDGET_MS,
+    );
     // The lag half: one slow pass among three does not fail it, two do.
     expect(median([3, 4, 200])).toBeLessThanOrEqual(FORGE_PASS_FRAMES_MAX);
     expect(median([3, 90, 200])).toBeGreaterThan(FORGE_PASS_FRAMES_MAX);
@@ -139,7 +159,11 @@ describe("the forge rule (D-30)", () => {
   it("draws the same atom in 2D when the forge cannot run", () => {
     expect(defaultLayers("forge", true, false)).toEqual(["stars", "trail"]);
     expect(defaultLayers("forge", false, false)).toContain("nebula");
-    expect(defaultLayers("field", false, false)).toEqual(["stars", "horizon", "constellation"]);
+    expect(defaultLayers("field", false, false)).toEqual([
+      "stars",
+      "horizon",
+      "constellation",
+    ]);
     expect(defaultLayers("field", false, true)).toEqual(["stars", "rain"]);
     // The trail is the Overview hero's alone.
     expect(defaultLayers("field", false, false)).not.toContain("trail");
@@ -172,11 +196,26 @@ describe("the forge rule (D-30)", () => {
 
 describe("the evidence atom", () => {
   it("draws one ring per dataset file and one electron per report, and says when it capped", () => {
-    expect(drawnAtom({ rings: 3, electrons: 18 })).toEqual({ rings: 3, electrons: 18, capped: false });
-    expect(drawnAtom({ rings: 0, electrons: 18 })).toEqual({ rings: 0, electrons: 0, capped: false });
+    expect(drawnAtom({ rings: 3, electrons: 18 })).toEqual({
+      rings: 3,
+      electrons: 18,
+      capped: false,
+    });
+    expect(drawnAtom({ rings: 0, electrons: 18 })).toEqual({
+      rings: 0,
+      electrons: 0,
+      capped: false,
+    });
     expect(drawnAtom(null)).toEqual({ rings: 0, electrons: 0, capped: false });
-    const big = drawnAtom({ rings: RINGS_MAX + 5, electrons: ELECTRONS_MAX + 1 });
-    expect(big).toEqual({ rings: RINGS_MAX, electrons: ELECTRONS_MAX, capped: true });
+    const big = drawnAtom({
+      rings: RINGS_MAX + 5,
+      electrons: ELECTRONS_MAX + 1,
+    });
+    expect(big).toEqual({
+      rings: RINGS_MAX,
+      electrons: ELECTRONS_MAX,
+      capped: true,
+    });
   });
 
   it("centres the atom on desktops and moves it under the copy on phones", () => {
@@ -214,7 +253,12 @@ describe("the reading contract", () => {
   it("caps every copy rect with one destination-out fill that keeps .12", () => {
     const ex = createExclusion();
     ex.set(
-      Array.from({ length: 12 }, (_, i) => ({ x: i * 10, y: 0, width: 5, height: 5 })),
+      Array.from({ length: 12 }, (_, i) => ({
+        x: i * 10,
+        y: 0,
+        width: 5,
+        height: 5,
+      })),
     );
     expect(ex.count()).toBe(MAX_RECTS);
     const { ctx, calls } = recorder();
@@ -228,9 +272,13 @@ describe("the reading contract", () => {
     expect(paths[0]).toBe("path -1,-1,7,7");
     const fills = calls.filter((c) => c.startsWith("fill"));
     expect(fills).toEqual(["fill destination-out rgba(0,0,0,0.884) 1.000"]);
-    expect(Math.round(0.884 * 255)).toBeGreaterThanOrEqual(255 - Math.floor(255 * CAP_ALPHA));
+    expect(Math.round(0.884 * 255)).toBeGreaterThanOrEqual(
+      255 - Math.floor(255 * CAP_ALPHA),
+    );
     expect(calls.filter((c) => c.startsWith("rect"))).toHaveLength(0);
-    expect(calls.indexOf(fills[0])).toBeGreaterThan(calls.indexOf(paths[MAX_RECTS - 1]));
+    expect(calls.indexOf(fills[0])).toBeGreaterThan(
+      calls.indexOf(paths[MAX_RECTS - 1]),
+    );
     expect(ctx.globalCompositeOperation).toBe("source-over");
   });
 });
@@ -238,7 +286,9 @@ describe("the reading contract", () => {
 describe("determinism (no Math.random; frames are functions of their inputs)", () => {
   it("has no Math.random under src/cosmic", () => {
     const code = (text: string) =>
-      text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+      text
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
     const hits = walk("src/cosmic")
       .filter((f) => /\.(ts|tsx)$/.test(f))
       .filter((f) => /Math\.random\s*\(/.test(code(readFileSync(f, "utf8"))));
@@ -295,7 +345,8 @@ describe("pixel trail", () => {
     trail.draw(ctx, 1.1, () => 1);
     expect(calls.length).toBeGreaterThan(0);
     const inks = new Set(calls.map((c) => c.split(" ")[1]));
-    for (const ink of inks) expect([...BACKDROP_GLYPH, "#0e0804"]).toContain(ink);
+    for (const ink of inks)
+      expect([...BACKDROP_GLYPH, "#0e0804"]).toContain(ink);
     expect(inks.has(LOCK)).toBe(false);
     expect(trail.live(1.1)).toBe(true);
     // It ends: nothing is alive a second later, and nothing is drawn.

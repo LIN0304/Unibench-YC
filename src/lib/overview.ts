@@ -90,9 +90,8 @@ export const sourceSummaryById = new Map(
  * tick and the last Evidence-over-time column). One id, so two reports that
  * share a date never both claim it.
  */
-export const newestSourceId = sourceSummaries.find(
-  (s) => s.source.publishedAt,
-)?.source.id;
+export const newestSourceId = sourceSummaries.find((s) => s.source.publishedAt)
+  ?.source.id;
 
 /** The newest dated report that contains numeric results. */
 export const latestSourceId =
@@ -315,8 +314,9 @@ export const scoreDatasetFiles = Object.values(
     eager: true,
     import: "default",
   }) as Record<string, { observations?: unknown[] }>,
-).filter((d) => Array.isArray(d.observations) && d.observations.length > 0)
-  .length;
+).filter(
+  (d) => Array.isArray(d.observations) && d.observations.length > 0,
+).length;
 
 /**
  * The day the newest score report was retrieved: the status pill's

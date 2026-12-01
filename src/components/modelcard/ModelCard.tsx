@@ -204,10 +204,9 @@ function besideRailTop(el: HTMLElement, root: HTMLElement | null) {
 /** Moves focus to a section's heading (or the section), then scrolls to it. */
 function focusSection(target: HTMLElement | null) {
   if (!target) return;
-  const heading =
-    target.matches("h1, h2, h3")
-      ? target
-      : target.querySelector<HTMLElement>("h2, h3");
+  const heading = target.matches("h1, h2, h3")
+    ? target
+    : target.querySelector<HTMLElement>("h2, h3");
   const focusable = heading ?? target;
   if (!focusable.hasAttribute("tabindex")) focusable.tabIndex = -1;
   focusable.focus({ preventScroll: true });
@@ -286,10 +285,12 @@ function CardView({
     // on this very card (the app keeps the card mounted for those).
     const fromHistory = () => setSelectedId(readObservation());
     const fromLink = (event: Event) => {
-      const detail = (event as CustomEvent<{
-        modelId?: string;
-        observationId?: string;
-      }>).detail;
+      const detail = (
+        event as CustomEvent<{
+          modelId?: string;
+          observationId?: string;
+        }>
+      ).detail;
       if (detail?.modelId !== id) return;
       if (document.activeElement instanceof HTMLElement)
         origin.current = document.activeElement;
@@ -336,7 +337,9 @@ function CardView({
       return;
     }
     const inSection = (selector: string) =>
-      section?.isConnected ? section.querySelector<HTMLElement>(selector) : null;
+      section?.isConnected
+        ? section.querySelector<HTMLElement>(selector)
+        : null;
     const fallback =
       inSection(".mc-more") ??
       resultElement(rootRef.current, observationId) ??
@@ -572,7 +575,10 @@ function CardView({
       label: "Results by capability",
     },
     d === "specimen" &&
-      hasChapters && { id: "mc-results", label: "Other cells in these reports" },
+      hasChapters && {
+        id: "mc-results",
+        label: "Other cells in these reports",
+      },
     showCoverage && {
       id: "mc-sec-coverage",
       label: "Where the evidence comes from",

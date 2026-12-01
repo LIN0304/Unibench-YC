@@ -82,15 +82,24 @@ describe("families", () => {
     expect(tb.versions.map((v) => v.id)).toEqual(["2.0", "2.1", "3.0", "4.0"]);
     expect(tb.ordered).toBe(true);
     const chain = graph.edges
-      .filter((e) => e.type === "precedes" && e.source.startsWith("version:terminal-bench@"))
+      .filter(
+        (e) =>
+          e.type === "precedes" &&
+          e.source.startsWith("version:terminal-bench@"),
+      )
       .map((e) => `${e.source.split("@")[1]}>${e.target.split("@")[1]}`);
     expect(chain).toEqual(["2.0>2.1", "2.1>3.0", "3.0>4.0"]);
     const formerly = graph.edges.find(
-      (e) => e.type === "derived-from" && e.source === "version:terminal-bench@3.0",
+      (e) =>
+        e.type === "derived-from" && e.source === "version:terminal-bench@3.0",
     );
     expect(formerly?.label).toBe("FrontierBench");
     // benchmarks-data §5.1: 129 cells, 21 cohorts, 16 reports.
-    expect(tb.counts).toMatchObject({ observations: 129, cohorts: 21, reports: 16 });
+    expect(tb.counts).toMatchObject({
+      observations: 129,
+      cohorts: 21,
+      reports: 16,
+    });
   });
 
   it("never links versions across families", () => {
@@ -101,37 +110,51 @@ describe("families", () => {
 
   it("reproduces 2,022 = 1,084 + 832 + 17 + 89 cells", () => {
     const a = graph.scoreAttachment;
-    expect([a.linked, a.nameMatched, a.scoreOnly, a.unmatched]).toEqual([1084, 832, 17, 89]);
+    expect([a.linked, a.nameMatched, a.scoreOnly, a.unmatched]).toEqual([
+      1084, 832, 17, 89,
+    ]);
     expect(a.linked + a.nameMatched + a.scoreOnly + a.unmatched).toBe(2022);
-    expect(graph.notInAnyFamily).toMatchObject({ scoreRows: 17, observations: 89 });
-    expect(graph.scoreOnly.map((s) => s.id).sort()).toEqual(["graphwalks", "longbench"]);
+    expect(graph.notInAnyFamily).toMatchObject({
+      scoreRows: 17,
+      observations: 89,
+    });
+    expect(graph.scoreOnly.map((s) => s.id).sort()).toEqual([
+      "graphwalks",
+      "longbench",
+    ]);
   });
 
   it("attaches unlinked score rows to the family, never to a version", () => {
     const tb = familyById("terminal-bench")!;
     expect(tb.unlinked.scoreRows).toBeGreaterThan(0);
-    const versionCells = tb.versions.reduce((sum, v) => sum + v.counts.observations, 0);
+    const versionCells = tb.versions.reduce(
+      (sum, v) => sum + v.counts.observations,
+      0,
+    );
     expect(versionCells).toBeLessThan(tb.counts.observations);
   });
 
   it("names its domains in ontology order, unresolved last, with empty ones kept", () => {
     expect(graph.domains.at(-1)?.id).toBe("unresolved");
-    const empty = graph.domains.filter((d) => d.families.length === 0).map((d) => d.id);
+    const empty = graph.domains
+      .filter((d) => d.families.length === 0)
+      .map((d) => d.id);
     expect(empty.sort()).toEqual(["efficiency", "robotics"]);
   });
 
   it("agrees with the build's name rule on every catalog name", () => {
     const doc = families as unknown as FamiliesDocument;
-    const records = JSON.parse(readFileSync("data/benchmarks/record-families.json", "utf8")) as Record<
-      string,
-      [string, string]
-    >;
+    const records = JSON.parse(
+      readFileSync("data/benchmarks/record-families.json", "utf8"),
+    ) as Record<string, [string, string]>;
     const atlas = JSON.parse(readFileSync("data/raw/atlas.json", "utf8")) as {
       benchmarks: { id: string; name: string }[];
     };
     for (const record of atlas.benchmarks) {
       if (doc.records?.[record.id]) continue;
-      expect(familyKeyOf(record.name, doc.aliases), record.id).toBe(records[record.id][0]);
+      expect(familyKeyOf(record.name, doc.aliases), record.id).toBe(
+        records[record.id][0],
+      );
     }
   });
 });
@@ -146,14 +169,19 @@ describe("dates", () => {
 
   it("counts version dates by check in lineageCoverage", () => {
     const coverage = lineageCoverage(graph);
-    expect(coverage.confirmed + coverage.unverified + coverage.rejected + coverage.undated).toBe(
-      coverage.versions,
-    );
+    expect(
+      coverage.confirmed +
+        coverage.unverified +
+        coverage.rejected +
+        coverage.undated,
+    ).toBe(coverage.versions);
     expect(coverage.versionFamilies).toBe(versionFamilies(graph).length);
     // The history import date, named as what it is: never a check date.
     expect(coverage.historyImportedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(coverage).not.toHaveProperty("checkedThrough");
-    expect(graph.historyImportedAt).toBe((families as { historyImportedAt: string }).historyImportedAt);
+    expect(graph.historyImportedAt).toBe(
+      (families as { historyImportedAt: string }).historyImportedAt,
+    );
   });
 
   it("words versions for the table", () => {
@@ -181,7 +209,9 @@ describe("FrontierMath (D-17)", () => {
   };
 
   it("shows only v2 today, with the note", () => {
-    expect(familyById("frontiermath")!.versions.map((v) => v.id)).toEqual(["v2"]);
+    expect(familyById("frontiermath")!.versions.map((v) => v.id)).toEqual([
+      "v2",
+    ]);
     expect(frontierMathNote(graph)).toBe(
       "v2 is the only version in this snapshot. Later versions: not confirmed by a sourced check.",
     );
@@ -195,7 +225,10 @@ describe("FrontierMath (D-17)", () => {
           label: "v3",
           records: [],
           sourcedOnly: true,
-          existence: { check: "confirmed", sourceUrl: "https://epoch.ai/frontiermath" },
+          existence: {
+            check: "confirmed",
+            sourceUrl: "https://epoch.ai/frontiermath",
+          },
           released: null,
         },
         {
@@ -211,12 +244,17 @@ describe("FrontierMath (D-17)", () => {
     const fm = fixture.families.find((f) => f.id === "frontiermath")!;
     expect(fm.versions.map((v) => v.id).sort()).toEqual(["v2", "v3"]);
     expect(fm.versions.find((v) => v.id === "v3")!.sourcedOnly).toBe(true);
-    expect(fixture.nodes.some((n) => n.id === "version:frontiermath@v4")).toBe(false);
-    expect(frontierMathNote(fixture)).toBeNull();
-    // No curated order and no confirmed dates: no precedes edge.
-    expect(fixture.edges.some((e) => e.type === "precedes" && e.source.startsWith("version:frontiermath"))).toBe(
+    expect(fixture.nodes.some((n) => n.id === "version:frontiermath@v4")).toBe(
       false,
     );
+    expect(frontierMathNote(fixture)).toBeNull();
+    // No curated order and no confirmed dates: no precedes edge.
+    expect(
+      fixture.edges.some(
+        (e) =>
+          e.type === "precedes" && e.source.startsWith("version:frontiermath"),
+      ),
+    ).toBe(false);
   });
 });
 
@@ -235,9 +273,7 @@ describe("rows, search and CSV", () => {
     const rows = familyRows(graph);
     const csv = familiesCsv(rows);
     const lines = csv.trimEnd().split("\n");
-    expect(lines[0]).toBe(
-      FAMILIES_CSV_HEADER.map((h) => `"${h}"`).join(","),
-    );
+    expect(lines[0]).toBe(FAMILIES_CSV_HEADER.map((h) => `"${h}"`).join(","));
     expect(FAMILIES_CSV_HEADER).toEqual([
       "Domain",
       "Family",
@@ -334,16 +370,25 @@ describe("bundling (SPEC §4.2)", () => {
       // Static imports and re-exports ("export { x } from", "export * from")
       // both pull the module into the importing chunk.
       const imports = [
-        ...text.matchAll(/^\s*(?:import|export)\s+(type\s+)?[^;]*?from\s+["']([^"']+)["']/gm),
+        ...text.matchAll(
+          /^\s*(?:import|export)\s+(type\s+)?[^;]*?from\s+["']([^"']+)["']/gm,
+        ),
         ...text.matchAll(/^\s*import\s+()["']([^"']+)["']/gm),
       ]
         .filter((m) => /benchmarkGraph|benchmarks\/families\.json/.test(m[2]))
         .filter((m) => !m[1]);
-      const dynamic = /import\(\s*["'][^"']*(benchmarkGraph|benchmarks\/families\.json)/.test(text);
+      const dynamic =
+        /import\(\s*["'][^"']*(benchmarkGraph|benchmarks\/families\.json)/.test(
+          text,
+        );
       const lineageView = file.startsWith(join("src", "components", "lineage"));
       if (imports.length) expect(lineageView, file).toBe(true);
       if (dynamic)
-        expect(lineageView || file === join("src", "components", "CommandPalette.tsx"), file).toBe(true);
+        expect(
+          lineageView ||
+            file === join("src", "components", "CommandPalette.tsx"),
+          file,
+        ).toBe(true);
     }
   });
 });
@@ -353,7 +398,9 @@ describe("the summary families.json alone gives (first paint)", () => {
 
   it("equals the graph's counts", () => {
     expect(summary.families).toBe(graph.families.length);
-    expect(summary.records).toBe(graph.nodes.filter((n) => n.kind === "record").length);
+    expect(summary.records).toBe(
+      graph.nodes.filter((n) => n.kind === "record").length,
+    );
     expect(summary.families).toBe(363);
     expect(summary.records).toBe(527);
     expect(summary.domains.map((d) => [d.id, d.families, d.records])).toEqual(
@@ -363,8 +410,14 @@ describe("the summary families.json alone gives (first paint)", () => {
     expect(summary.chainVersions).toBe(
       versionFamilies(graph).reduce((sum, f) => sum + f.versions.length, 0),
     );
-    expect(summary.versions).toBe(graph.families.flatMap((f) => f.versions).length);
-    expect([summary.versionFamilies, summary.chainVersions, summary.versions]).toEqual([8, 23, 54]);
+    expect(summary.versions).toBe(
+      graph.families.flatMap((f) => f.versions).length,
+    );
+    expect([
+      summary.versionFamilies,
+      summary.chainVersions,
+      summary.versions,
+    ]).toEqual([8, 23, 54]);
     expect(summary.undatedVersions).toBe(21);
     // Every row's version words match the graph's, so the table reads the
     // same before and after the derivation.
@@ -412,8 +465,12 @@ describe("the summary families.json alone gives (first paint)", () => {
       "v3 — not checked; no date",
       "v4 — not checked; no date",
     ]);
-    expect(tierNotes(fm)).toEqual(["Tier 4 is a difficulty tier, not version 4"]);
-    expect(familyById("terminal-bench")!.unplacedVersions.map(shelfWords)).toEqual([
+    expect(tierNotes(fm)).toEqual([
+      "Tier 4 is a difficulty tier, not version 4",
+    ]);
+    expect(
+      familyById("terminal-bench")!.unplacedVersions.map(shelfWords),
+    ).toEqual([
       "1.0 — dated May 2025 (confirmed); not confirmed as a separate version",
     ]);
     expect(
@@ -436,9 +493,16 @@ describe("release dates, by year and by kind", () => {
       candidates: candidates?.map((d) => ({ date: d, sourceUrl: null })),
     });
     expect(settledYear(one("2025-03-01"))).toBe("2025");
-    expect(settledYear(one("2026-01-27", ["2026-01-27", "2026-07"]))).toBe("2026");
-    expect(settledYear(one("2023-05-03", ["2023-05-03", "2024-12"]))).toBeNull();
-    expect(yearsOf(one("2023-05-03", ["2023-05-03", "2024-12"]))).toEqual(["2023", "2024"]);
+    expect(settledYear(one("2026-01-27", ["2026-01-27", "2026-07"]))).toBe(
+      "2026",
+    );
+    expect(
+      settledYear(one("2023-05-03", ["2023-05-03", "2024-12"])),
+    ).toBeNull();
+    expect(yearsOf(one("2023-05-03", ["2023-05-03", "2024-12"]))).toEqual([
+      "2023",
+      "2024",
+    ]);
   });
 
   it("counts families by first dated appearance, the years-disagree families named apart", () => {
@@ -454,15 +518,30 @@ describe("release dates, by year and by kind", () => {
       ["2025", 57],
       ["2026", 68],
     ]);
-    expect(byYear.disagree.map((d) => d.label)).toEqual(["KernelBench", "LMArena", "MCP Atlas"]);
+    expect(byYear.disagree.map((d) => d.label)).toEqual([
+      "KernelBench",
+      "LMArena",
+      "MCP Atlas",
+    ]);
     expect(byYear.dated).toBe(214);
     expect(byYear.undated).toBe(149);
-    for (const year of byYear.years) expect(year.confirmed + year.unconfirmed).toBe(year.families);
+    for (const year of byYear.years)
+      expect(year.confirmed + year.unconfirmed).toBe(year.families);
   });
 
   it("counts the 268 dated entries per year by kind, never summing kinds into one column", () => {
     const table = datedByKindYear(entries);
-    expect(table.years).toEqual(["2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"]);
+    expect(table.years).toEqual([
+      "2018",
+      "2019",
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024",
+      "2025",
+      "2026",
+    ]);
     const row = (kind: string) => {
       const r = table.rows.find((x) => x.kind === kind)!;
       return [...table.years.map((y) => r.byYear[y]), r.disagree];
@@ -472,27 +551,38 @@ describe("release dates, by year and by kind", () => {
     expect(row("version")).toEqual([0, 1, 0, 0, 0, 1, 4, 5, 22, 0]);
     expect(row("track")).toEqual([0, 0, 0, 0, 0, 3, 4, 9, 13, 1]);
     expect(row("port")).toEqual([0, 0, 0, 1, 0, 1, 4, 5, 2, 0]);
-    expect([...table.years.map((y) => table.totals.byYear[y]), table.totals.disagree]).toEqual([
-      3, 5, 3, 4, 4, 17, 62, 72, 95, 3,
-    ]);
+    expect([
+      ...table.years.map((y) => table.totals.byYear[y]),
+      table.totals.disagree,
+    ]).toEqual([3, 5, 3, 4, 4, 17, 62, 72, 95, 3]);
     expect(table.totals.total).toBe(268);
   });
 
   it("words the release-date cell: own date, earliest dated part, or Undated", () => {
     const doc = families as unknown as FamiliesDocument;
     const byId = new Map(doc.families.map((f) => [f.id, f]));
-    expect(releaseCell(byId.get("terminal-bench")!, entries).words).toBe("May 2025 (confirmed)");
+    expect(releaseCell(byId.get("terminal-bench")!, entries).words).toBe(
+      "May 2025 (confirmed)",
+    );
     const cyber = releaseCell(byId.get("cyberseceval")!, entries);
     expect(cyber.kind).toBe("part");
-    expect(cyber.words).toMatch(/^No family date · \d+ dated parts, earliest 7 Dec 2023 \(version 1, paper, confirmed\)$/);
+    expect(cyber.words).toMatch(
+      /^No family date · \d+ dated parts, earliest 7 Dec 2023 \(version 1, paper, confirmed\)$/,
+    );
     expect(cyber.earliest).toBe("version 1 · 2023-12-07 · paper · confirmed");
-    const undated = doc.families.find((f) => !entries.some((e) => e.familyId === f.id))!;
-    expect(releaseCell(undated, entries)).toMatchObject({ kind: "undated", words: "Undated" });
+    const undated = doc.families.find(
+      (f) => !entries.some((e) => e.familyId === f.id),
+    )!;
+    expect(releaseCell(undated, entries)).toMatchObject({
+      kind: "undated",
+      words: "Undated",
+    });
     // A family catalogued only through a port: the port carries the
     // benchmark's own date, never "the port's".
     const portOnly = entries.find((e) => e.kind === "family-port")!;
     const cell = releaseCell(byId.get(portOnly.familyId)!, entries);
-    if (cell.kind === "part") expect(cell.words).toContain("benchmark date, known through its");
+    if (cell.kind === "part")
+      expect(cell.words).toContain("benchmark date, known through its");
   });
 });
 
@@ -527,7 +617,9 @@ describe("version families and their lanes", () => {
       ["4", true],
       ["1", false],
     ]);
-    expect(cyber.links.map(([a, b]) => `${a.split("@")[1]}>${b.split("@")[1]}`)).toEqual(["2>3", "3>4"]);
+    expect(
+      cyber.links.map(([a, b]) => `${a.split("@")[1]}>${b.split("@")[1]}`),
+    ).toEqual(["2>3", "3>4"]);
     expect(graph.edges.filter((e) => e.type === "precedes")).toHaveLength(14);
   });
 
@@ -543,7 +635,9 @@ describe("version families and their lanes", () => {
 
   it("links the three reviewed versions to their Benchmark intelligence records", () => {
     const reviewed = graph.families.flatMap((f) =>
-      f.versions.flatMap((v) => v.reviewIds.map((id) => [f.id, v.id, reviewRecordFor(id)])),
+      f.versions.flatMap((v) =>
+        v.reviewIds.map((id) => [f.id, v.id, reviewRecordFor(id)]),
+      ),
     );
     expect(reviewed).toEqual([
       ["bfcl", "v4", "bfcl-v4"],
@@ -556,8 +650,14 @@ describe("version families and their lanes", () => {
 describe("first named in a report", () => {
   it("splits the 527 records: 173 first named in a dated report, 11 only in undated reports, 343 never", () => {
     const firsts = reportFirsts(graph);
-    expect([firsts.named, firsts.namedUndated.records.length, firsts.never]).toEqual([173, 11, 343]);
-    expect(firsts.named + firsts.namedUndated.records.length + firsts.never).toBe(firsts.total);
+    expect([
+      firsts.named,
+      firsts.namedUndated.records.length,
+      firsts.never,
+    ]).toEqual([173, 11, 343]);
+    expect(
+      firsts.named + firsts.namedUndated.records.length + firsts.never,
+    ).toBe(firsts.total);
     expect(firsts.total).toBe(527);
     expect(graph.nodes.filter((n) => n.namedUndated)).toHaveLength(11);
     expect(firsts.months).toEqual([
@@ -567,8 +667,15 @@ describe("first named in a report", () => {
       { month: "2026-09", records: 59 },
     ]);
     expect([firsts.first, firsts.last]).toEqual(["2026-06-01", "2026-09-10"]);
-    expect(firsts.namedUndated.reports).toEqual(["GLM-5.3", "Inkling-Small", "Kimi K3"]);
-    expect(firsts.reports.undatedReportGroups).toEqual(["Inkling-Small", "GLM-5.3"]);
+    expect(firsts.namedUndated.reports).toEqual([
+      "GLM-5.3",
+      "Inkling-Small",
+      "Kimi K3",
+    ]);
+    expect(firsts.reports.undatedReportGroups).toEqual([
+      "Inkling-Small",
+      "GLM-5.3",
+    ]);
     expect(firsts.reports.reportGroups).toBe(15);
     expect(firsts.reports.scoreReports).toBe(18);
     expect(firsts.reports.undatedScoreReports).toHaveLength(6);
@@ -576,7 +683,10 @@ describe("first named in a report", () => {
 
   it("documents Counts.models as model configurations, not models", () => {
     const source = readFileSync("src/lib/benchmarkGraph.ts", "utf8");
-    const doc = source.slice(source.indexOf("export interface Counts"), source.indexOf("export interface NodeDates"));
+    const doc = source.slice(
+      source.indexOf("export interface Counts"),
+      source.indexOf("export interface NodeDates"),
+    );
     expect(doc).toMatch(/model configurations/);
     expect(doc).toMatch(/not models/);
     // Terminal-Bench: 55 distinct model ids in its cells.

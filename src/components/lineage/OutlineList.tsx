@@ -1,6 +1,18 @@
-import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  startTransition,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { FamilySummary } from "../../lib/benchmarkGraph";
-import { KIND_WORDS, domainCountWords, familiesWord, recordsWord } from "./words";
+import {
+  KIND_WORDS,
+  domainCountWords,
+  familiesWord,
+  recordsWord,
+} from "./words";
 
 /*
  * Chapter 01 below a 700 px container (rebuilt SPEC §3.2): the Universe as
@@ -50,19 +62,31 @@ export function OutlineList({
   // soon as its row has rendered (its list opened first).
   const box = useRef<HTMLDivElement>(null);
   const restored = useRef(false);
-  const domainOf = useMemo(() => new Map(summary.rows.map((row) => [row.id, row.domain])), [summary]);
+  const domainOf = useMemo(
+    () => new Map(summary.rows.map((row) => [row.id, row.domain])),
+    [summary],
+  );
   const openDomain = focus?.family ? domainOf.get(focus.family) : focus?.domain;
   useLayoutEffect(() => {
     if (restored.current || !focus || !box.current) return;
     const target = focus.family
-      ? box.current.querySelector<HTMLElement>(`li[data-family="${CSS.escape(focus.family)}"] button`)
-      : box.current.querySelector<HTMLElement>(`[data-outline-domain="${CSS.escape(focus.domain ?? "")}"] summary`);
+      ? box.current.querySelector<HTMLElement>(
+          `li[data-family="${CSS.escape(focus.family)}"] button`,
+        )
+      : box.current.querySelector<HTMLElement>(
+          `[data-outline-domain="${CSS.escape(focus.domain ?? "")}"] summary`,
+        );
     if (!target) return;
     restored.current = true;
     target.focus();
   }, [focus, shown]);
   return (
-    <div className="lg-outline" role="region" aria-label="Every family, under its capability domain" ref={box}>
+    <div
+      className="lg-outline"
+      role="region"
+      aria-label="Every family, under its capability domain"
+      ref={box}
+    >
       {byDomain.map(({ domain, rows }) => (
         <section
           key={domain.id}
@@ -71,14 +95,24 @@ export function OutlineList({
           data-outline-domain={domain.id}
         >
           <h3 id={`lg-outline-${domain.id}`} className="lg-outline-head">
-            <i className="lg-ink-square" data-series={domain.families ? domain.id : undefined} style={{ background: domain.color }} aria-hidden="true" />
+            <i
+              className="lg-ink-square"
+              data-series={domain.families ? domain.id : undefined}
+              style={{ background: domain.color }}
+              aria-hidden="true"
+            />
             {domain.label}
           </h3>
-          <p className={`lg-outline-count${domain.families ? "" : " cs-missing"}`}>
+          <p
+            className={`lg-outline-count${domain.families ? "" : " cs-missing"}`}
+          >
             {domainCountWords(domain.families, domain.records)}
           </p>
           {domain.families > 0 && (
-            <details className="lg-outline-more" open={openDomain === domain.id || undefined}>
+            <details
+              className="lg-outline-more"
+              open={openDomain === domain.id || undefined}
+            >
               <summary>
                 List the {familiesWord(domain.families)}
                 <span className="cs-sr"> in {domain.label}</span>
@@ -86,14 +120,26 @@ export function OutlineList({
               <ol className="lg-outline-families">
                 {rows.map((row) => (
                   <li key={row.id} data-family={row.id}>
-                    <button type="button" className="lg-outline-family" onClick={() => onOpenFamily(row.id)}>
+                    <button
+                      type="button"
+                      className="lg-outline-family"
+                      onClick={() => onOpenFamily(row.id)}
+                    >
                       {row.family}
                     </button>
                     <p className="lg-outline-words">
-                      {[KIND_WORDS[row.kind], recordsWord(row.records), row.versions || "no versions"].join(" · ")}
+                      {[
+                        KIND_WORDS[row.kind],
+                        recordsWord(row.records),
+                        row.versions || "no versions",
+                      ].join(" · ")}
                     </p>
-                    <p className={`lg-outline-words${row.release.kind === "undated" ? " cs-missing" : ""}`}>
-                      {row.release.kind === "own" ? `Release date ${row.release.words}` : row.release.words}
+                    <p
+                      className={`lg-outline-words${row.release.kind === "undated" ? " cs-missing" : ""}`}
+                    >
+                      {row.release.kind === "own"
+                        ? `Release date ${row.release.words}`
+                        : row.release.words}
                     </p>
                   </li>
                 ))}

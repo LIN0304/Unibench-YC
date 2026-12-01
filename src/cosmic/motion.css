@@ -210,28 +210,28 @@
    so stopping motion hides nothing. */
 @media (prefers-reduced-motion: reduce) {
   :is(
-      [data-ambient],
-      [data-reveal],
-      [data-px],
-      [data-cs-scene] *,
-      .cs-dither,
-      .cs-type-on,
-      .cs-lock-flash,
-      .cs-power-on,
-      .cs-flicker-on,
-      .cs-title-cursor,
-      .cs-nav-scan,
-      .cs-spinner,
-      .cs-bracketed
-    ),
+    [data-ambient],
+    [data-reveal],
+    [data-px],
+    [data-cs-scene] *,
+    .cs-dither,
+    .cs-type-on,
+    .cs-lock-flash,
+    .cs-power-on,
+    .cs-flicker-on,
+    .cs-title-cursor,
+    .cs-nav-scan,
+    .cs-spinner,
+    .cs-bracketed
+  ),
   :is(
-      [data-ambient],
-      [data-reveal],
-      [data-cs-scene] *,
-      .cs-title-cursor,
-      .cs-nav-scan,
-      .cs-spinner
-    )::before,
+    [data-ambient],
+    [data-reveal],
+    [data-cs-scene] *,
+    .cs-title-cursor,
+    .cs-nav-scan,
+    .cs-spinner
+  )::before,
   :is([data-ambient], [data-reveal], [data-cs-scene] *, .cs-nav-scan)::after {
     animation: none !important;
     transition: none !important;

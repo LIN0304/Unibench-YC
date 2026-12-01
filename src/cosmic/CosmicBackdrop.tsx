@@ -111,7 +111,10 @@ export type CosmicBackdropProps = {
 };
 
 /** The forge's environment veto, before WebGL is even tried (D-30). */
-export function forgeVeto(env: { saveData?: boolean; cores?: number }): ForgeVeto {
+export function forgeVeto(env: {
+  saveData?: boolean;
+  cores?: number;
+}): ForgeVeto {
   if (env.saveData) return "save-data";
   if (typeof env.cores === "number" && env.cores <= 4) return "cores";
   return null;
@@ -320,10 +323,18 @@ export function CosmicBackdrop({
     parent?.querySelectorAll<HTMLElement>("[data-fx-exclude]").forEach((el) => {
       const r = el.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return;
-      rects.push({ x: r.left - box.left, y: r.top - box.top, width: r.width, height: r.height });
+      rects.push({
+        x: r.left - box.left,
+        y: r.top - box.top,
+        width: r.width,
+        height: r.height,
+      });
     });
     const key = rects
-      .map((r) => `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)},${Math.round(r.height)}`)
+      .map(
+        (r) =>
+          `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)},${Math.round(r.height)}`,
+      )
       .join(" ");
     if (changed || key !== e.rectsKey) {
       e.rectsKey = key;
@@ -389,14 +400,18 @@ export function CosmicBackdrop({
     }
     if (
       e.forge &&
-      ((e.probe.length === FORGE_PROBE_FRAMES && median(e.probe) > FORGE_BUDGET_MS) ||
-        (e.passProbe.length === FORGE_PASS_PROBE && median(e.passProbe) > FORGE_PASS_FRAMES_MAX))
+      ((e.probe.length === FORGE_PROBE_FRAMES &&
+        median(e.probe) > FORGE_BUDGET_MS) ||
+        (e.passProbe.length === FORGE_PASS_PROBE &&
+          median(e.passProbe) > FORGE_PASS_FRAMES_MAX))
     ) {
       // The forge is too slow here: the 2D field takes over (D-30).
       e.forge.dispose();
       e.forge = null;
       e.field.setComposite(null);
-      e.field.setLayers(layers ?? defaultLayers(variant, false, Boolean(rainTokens?.length)));
+      e.field.setLayers(
+        layers ?? defaultLayers(variant, false, Boolean(rainTokens?.length)),
+      );
       setVeto("budget");
       setShown("field");
     }
@@ -425,10 +440,15 @@ export function CosmicBackdrop({
     if (!canvas || released) return;
     let cancelled = false;
     const e = engine.current;
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    const nav = navigator as Navigator & {
+      connection?: { saveData?: boolean };
+    };
     const envVeto =
       variant === "forge"
-        ? forgeVeto({ saveData: nav.connection?.saveData, cores: nav.hardwareConcurrency })
+        ? forgeVeto({
+            saveData: nav.connection?.saveData,
+            cores: nav.hardwareConcurrency,
+          })
         : null;
     const wantForge = variant === "forge" && envVeto === null;
     (async () => {
@@ -454,7 +474,9 @@ export function CosmicBackdrop({
       if (!field) return;
       // Until the forge is built and its first glyph pass is whole, the 2D
       // field draws the same atom in its place.
-      field.setLayers(layers ?? defaultLayers(variant, false, Boolean(rainTokens?.length)));
+      field.setLayers(
+        layers ?? defaultLayers(variant, false, Boolean(rainTokens?.length)),
+      );
       e.field = field;
       e.forge = null;
       e.state = freshState();
@@ -464,9 +486,13 @@ export function CosmicBackdrop({
       e.lastInput = e.startedAt;
       e.lastFrameT = 0;
       e.lastScrollY = window.scrollY;
-      e.fine = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches ?? false;
+      e.fine =
+        window.matchMedia?.("(hover: hover) and (pointer: fine)").matches ??
+        false;
       const forgeMaybe = variant === "forge" && Boolean(forgeMod && atom);
-      setVeto(variant === "forge" ? (envVeto ?? (forgeMaybe ? null : "webgl")) : null);
+      setVeto(
+        variant === "forge" ? (envVeto ?? (forgeMaybe ? null : "webgl")) : null,
+      );
       setShown(forgeMaybe ? null : "field");
       // Sizing (a layout read, the canvas's backing store, the layers'
       // tables) and the first frame are tasks of their own too.
@@ -503,7 +529,9 @@ export function CosmicBackdrop({
       e.paintsSeen = 0;
       forge.resize(e.state.width, e.state.height);
       field.setComposite(forge);
-      field.setLayers(layers ?? defaultLayers(variant, true, Boolean(rainTokens?.length)));
+      field.setLayers(
+        layers ?? defaultLayers(variant, true, Boolean(rainTokens?.length)),
+      );
       // A read that lands while the loop is still (reduced motion, at
       // rest) is shown by drawing the same frame again.
       forge.onFresh = () => {
@@ -536,11 +564,13 @@ export function CosmicBackdrop({
     const observer = new ResizeObserver(remeasure);
     const watched = new WeakSet<Element>();
     const watch = () =>
-      wrap.parentElement?.querySelectorAll<HTMLElement>("[data-fx-exclude]").forEach((el) => {
-        if (watched.has(el)) return;
-        watched.add(el);
-        observer.observe(el);
-      });
+      wrap.parentElement
+        ?.querySelectorAll<HTMLElement>("[data-fx-exclude]")
+        .forEach((el) => {
+          if (watched.has(el)) return;
+          watched.add(el);
+          observer.observe(el);
+        });
     observer.observe(wrap);
     watch();
     // Copy that arrives after the backdrop (async words), moves without
@@ -617,7 +647,8 @@ export function CosmicBackdrop({
     };
     const onDown = (event: PointerEvent) => {
       wake();
-      if (!e.fine || reducedRef.current || event.pointerType !== "mouse") return;
+      if (!e.fine || reducedRef.current || event.pointerType !== "mouse")
+        return;
       const at = inside(event);
       if (at) e.field?.burst(at.x, at.y, clock(), e.state.compact);
     };
@@ -647,7 +678,8 @@ export function CosmicBackdrop({
         setOnScreen(entry.isIntersecting);
         window.clearTimeout(timer);
         if (entry.isIntersecting) setReleased(false);
-        else if (release) timer = window.setTimeout(() => setReleased(true), RELEASE_AFTER_MS);
+        else if (release)
+          timer = window.setTimeout(() => setReleased(true), RELEASE_AFTER_MS);
       }
     });
     io.observe(wrap);
@@ -750,7 +782,12 @@ export function CosmicBackdrop({
     left: 0,
     top: 0,
     width: "100%",
-    height: height === undefined ? "100%" : typeof height === "number" ? `${height}px` : height,
+    height:
+      height === undefined
+        ? "100%"
+        : typeof height === "number"
+          ? `${height}px`
+          : height,
     pointerEvents: "none",
     overflow: "hidden",
     zIndex: 0,
@@ -768,7 +805,10 @@ export function CosmicBackdrop({
       data-released={released ? "" : undefined}
     >
       {released ? null : (
-        <canvas ref={canvasRef} style={{ display: "block", width: "100%", height: "100%" }} />
+        <canvas
+          ref={canvasRef}
+          style={{ display: "block", width: "100%", height: "100%" }}
+        />
       )}
     </div>
   );
