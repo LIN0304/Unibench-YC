@@ -905,6 +905,11 @@ body {
   gap: 0;
   height: 100dvh;
   overflow: hidden;
+  /* The rail itself no longer scrolls (.rail-navigation does), so it must
+     not contain overscroll: on a scroller that cannot scroll, contain stops
+     every wheel over the brand and the rail's padding from reaching the
+     page. */
+  overscroll-behavior: auto;
 }
 .design-v2 .rail-brand {
   display: flex;
@@ -931,6 +936,8 @@ body {
   min-height: 0;
   flex: 1;
   overflow-y: auto;
+  /* Scrolling the list to its end does not carry on into the page. */
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   padding: 4px 0 14px;
 }
