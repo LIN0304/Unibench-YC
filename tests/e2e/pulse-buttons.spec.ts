@@ -1162,6 +1162,21 @@ test("share view and fullscreen controls retain the selected evidence and expose
   expect(params.get("report")).toBe(original.report);
   expect(params.has("notes")).toBe(false);
   await click(frame.locator("#fullscreen-toggle"), info);
+  // requestFullscreen settles asynchronously: wait for its outcome, either
+  // the page in fullscreen or the toast saying it is unavailable.
+  const unavailable = /Fullscreen is unavailable/;
+  await expect
+    .poll(() =>
+      frame.evaluate(
+        (pattern) =>
+          Boolean(document.fullscreenElement) ||
+          new RegExp(pattern).test(
+            document.querySelector("#toast")?.textContent ?? "",
+          ),
+        unavailable.source,
+      ),
+    )
+    .toBe(true);
   const full = await frame.evaluate(() => Boolean(document.fullscreenElement));
   await info.attach("fullscreen-outcome", {
     body: JSON.stringify({ entered: full }),

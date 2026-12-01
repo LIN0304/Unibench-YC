@@ -112,6 +112,13 @@ test("the inspector stays under the top bar and keeps its heading while its body
       });
   expect(await hitClose()).toBe(true);
   await expect(page.locator(".inspector-title")).toBeInViewport();
+  // The inspector starts below the fold and rises into place as it scrolls
+  // in (the scroll reveal); its geometry is read once it is at rest.
+  const atRest = () =>
+    expect
+      .poll(() => aside.evaluate((el) => el.getAnimations().length))
+      .toBe(0);
+  await atRest();
   // Further down the catalog the rail is stuck: 12px under the top bar,
   // Close still on top, the record's name in view at the rail's top.
   const stuckAt = await page.evaluate(() => {
@@ -130,6 +137,7 @@ test("the inspector stays under the top bar and keeps its heading while its body
     .poll(() => page.evaluate(() => Math.round(window.scrollY)))
     .toBe(stuckAt);
   expect(await hitClose()).toBe(true);
+  await atRest();
   const layout = await page.evaluate(() => {
     const bar = document.querySelector(".topbar")!.getBoundingClientRect();
     const a = document

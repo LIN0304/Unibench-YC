@@ -7,11 +7,20 @@ async function callbackCount(page: Page) {
 }
 
 async function expectIdle(page: Page) {
-  // Allow already queued observer notifications and the last requested frame.
-  await page.waitForTimeout(120);
-  const before = await callbackCount(page);
-  await page.waitForTimeout(220);
-  expect(await callbackCount(page)).toBe(before);
+  // Idle means frame callbacks stop: a 220ms window with none at all. The
+  // count is page-wide, and the shell's scroll engine eases for a few
+  // frames when motion is allowed again, so the page is given up to 3s to
+  // reach that window; a stage that keeps requesting frames never does.
+  await expect
+    .poll(
+      async () => {
+        const before = await callbackCount(page);
+        await page.waitForTimeout(220);
+        return (await callbackCount(page)) - before;
+      },
+      { timeout: 3_000, intervals: [120] },
+    )
+    .toBe(0);
 }
 
 test("the score stage stops frame callbacks when idle, hidden, offscreen and reduced, then wakes for interaction", async ({

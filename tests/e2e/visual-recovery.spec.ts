@@ -3,8 +3,14 @@ import { expect, test } from "@playwright/test";
 test("an unavailable galaxy bundle keeps the workspace usable with a 2D fallback", async ({
   page,
 }) => {
-  await page.route(/\/assets\/BenchmarkGalaxy-[^/]+\.js$/, (route) =>
-    route.abort(),
+  // The galaxy's own module, built (/assets/BenchmarkGalaxy-*.js) or
+  // served by the dev server (/src/components/galaxy/BenchmarkGalaxy.tsx).
+  await page.route(
+    (url) =>
+      /\/assets\/BenchmarkGalaxy-[^/]+\.js$|\/BenchmarkGalaxy\.tsx$/.test(
+        url.pathname,
+      ),
+    (route) => route.abort(),
   );
   await page.goto("/?view=explore");
   await expect(
@@ -22,7 +28,12 @@ test("an unavailable galaxy bundle keeps the workspace usable with a 2D fallback
 test("an unavailable score scene preserves exact values through the bars fallback", async ({
   page,
 }) => {
-  await page.route(/\/assets\/ScoreStage-[^/]+\.js$/, (route) => route.abort());
+  // The score scene's own module, built or served by the dev server.
+  await page.route(
+    (url) =>
+      /\/assets\/ScoreStage-[^/]+\.js$|\/ScoreStage\.tsx$/.test(url.pathname),
+    (route) => route.abort(),
+  );
   await page.goto("/?view=models");
   await page
     .locator(".segmented-control")

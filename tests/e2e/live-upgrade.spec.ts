@@ -1397,13 +1397,17 @@ test("every control is at least 24px and the tabs follow the arrow keys", async 
       "true",
     );
     expect(await targets(page, ".live-workspace")).toEqual([]);
-    for (const tab of ["API pricing", "Source ledger"]) {
+    for (const tab of ["API pricing", "Source ledger", "API availability"]) {
       await page.getByRole("tab", { name: new RegExp(tab) }).click();
+      // A tab whose code loads on first use is audited once it has arrived;
+      // while it loads, its focusable panel holds a one-line status.
+      await expect(page.getByText(/^Loading the .+ tab…$/)).toHaveCount(0);
       expect(await targets(page, ".live-workspace")).toEqual([]);
     }
   }
   const pricingTab = page.getByRole("tab", { name: /API pricing/ });
   const ledgerTab = page.getByRole("tab", { name: /Source ledger/ });
+  const availabilityTab = page.getByRole("tab", { name: /API availability/ });
   await pricingTab.click();
   await pricingTab.focus();
   await expect(ledgerTab).toHaveAttribute("tabindex", "-1");
@@ -1413,7 +1417,11 @@ test("every control is at least 24px and the tabs follow the arrow keys", async 
   await page.keyboard.press("Home");
   await expect(pricingTab).toBeFocused();
   await expect(pricingTab).toHaveAttribute("aria-selected", "true");
+  // End is the last of the three tabs; the arrows walk back through them.
   await page.keyboard.press("End");
+  await expect(availabilityTab).toBeFocused();
+  await expect(availabilityTab).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowLeft");
   await expect(ledgerTab).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowLeft");
   await expect(pricingTab).toHaveAttribute("aria-selected", "true");

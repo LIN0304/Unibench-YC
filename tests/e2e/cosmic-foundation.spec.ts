@@ -108,9 +108,9 @@ for (const view of VIEWS)
 test("Benchmark graph and Model releases are registered: titles, crumbs and their places in the rail", async ({
   page,
 }) => {
-  for (const [view, title, group] of [
-    ["lineage", "Benchmark graph", "Research"],
-    ["launches", "Model releases", "Discover"],
+  for (const [view, title, group, action] of [
+    ["lineage", "Benchmark graph", "Research", "Export families (CSV)"],
+    ["launches", "Model releases", "Discover", "Export ledger (CSV)"],
   ] as const) {
     await open(page, view);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
@@ -119,10 +119,9 @@ test("Benchmark graph and Model releases are registered: titles, crumbs and thei
     );
     await expect(page.locator(".brand-crumb-current")).toHaveText(title);
     await expect(page).toHaveTitle(`${title} — UniBench`);
-    // The stub says what is missing, in words, with one way onward.
-    await expect(
-      page.getByRole("heading", { level: 2, name: "Arriving in this build" }),
-    ).toBeVisible();
+    // The room itself is in place, not a stub: its header export action
+    // is enabled once the room's own export listener is installed.
+    await expect(page.getByRole("button", { name: action })).toBeEnabled();
   }
   const rail = page.getByRole("navigation", {
     name: "Workspace navigation",
@@ -174,12 +173,17 @@ test("the new views' header actions: export events and their destinations", asyn
         ),
       ),
   );
+  const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export families (CSV)" }).click();
   expect(await heard).toBe("lineage");
-  // Nothing to export yet, and the page says so rather than staying silent.
+  // The room exports, and the page says what it exported rather than
+  // staying silent.
+  expect((await download).suggestedFilename()).toBe(
+    "unibench-benchmark-families.csv",
+  );
   await expect(
-    page.getByRole("status").filter({ hasText: /export/ }),
-  ).toHaveText(/Nothing to export yet/);
+    page.getByRole("status").filter({ hasText: /^Exported / }),
+  ).toHaveText(/^Exported .+ as CSV$/);
   await page.getByRole("button", { name: "Benchmark catalog" }).first().click();
   await expect(page).toHaveURL(/view=explore/);
 
@@ -196,14 +200,17 @@ test("the new views' header actions: export events and their destinations", asyn
   );
   await page.getByRole("button", { name: "Export ledger (CSV)" }).click();
   expect(await ledger).toBe("launches");
-  // Fetch & pricing opens. Its third tab, API availability, arrives with
-  // U13, which pins liveTab=availability; until then the view keeps its
-  // own default tab.
+  // Fetch & pricing opens on its third tab, API availability (U13 pins
+  // liveTab=availability).
   await page.getByRole("button", { name: "API availability" }).click();
   await expect(page).toHaveURL(/view=live/);
+  await expect(page).toHaveURL(/liveTab=availability/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Fetch & pricing",
   );
+  await expect(
+    page.getByRole("tab", { name: /API availability/ }),
+  ).toHaveAttribute("aria-selected", "true");
 });
 
 test("an unknown view still falls back to Frontier Pulse", async ({ page }) => {
