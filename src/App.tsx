@@ -1,3 +1,5 @@
+// First, so component stylesheets keep their place in the cascade.
+import "./viewStyles";
 import {
   lazy,
   Suspense,
@@ -80,15 +82,10 @@ import {
   OntologyView,
   SourcesView,
 } from "./components/ReferenceViews";
-import { ComparisonView } from "./components/ComparisonView";
 import { ReleaseMatrix } from "./components/ReleaseMatrix";
 import { CompareTray } from "./components/CompareTray";
 import { formatDay } from "./lib/modelCardLayout";
-import { ModelWorkspace } from "./components/models/ModelWorkspace";
 import { Overview } from "./components/overview/Overview";
-import { Journal } from "./components/journal/Journal";
-import KineticObservatory from "./components/observatory/KineticObservatory";
-import { EvidenceStrata } from "./components/observatory/EvidenceStrata";
 import { CommandPalette } from "./components/CommandPalette";
 import type { PaletteAction } from "./components/CommandPalette";
 import {
@@ -105,8 +102,6 @@ import type { TransitionDirection } from "./lib/motion";
 import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
 import { chapterForHref, readPulsePlace } from "./lib/pulse";
-import AgentMonitor from "./components/monitor/AgentMonitor";
-import { FrontierLab } from "./components/frontier/FrontierLab";
 import { ContinuumFrame } from "./components/home/ContinuumFrame";
 import {
   frontierModelById,
@@ -116,11 +111,10 @@ import {
 import { postBySlug } from "./lib/journal";
 import type { FigureDestination } from "./lib/journalFigures";
 import releaseRegistry from "../data/frontier/registry.json";
-import { LiveSources } from "./components/live/LiveSources";
-import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
-import { ModelCard } from "./components/modelcard/ModelCard";
 import type { OpenModelCardDetail } from "./components/modelcard/ModelCardLink";
 import { identityName } from "./lib/modelCardData";
+import { lazyView } from "./components/LazyView";
+import { warmWhenIdle } from "./lib/viewLoader";
 import {
   CoverageStrip,
   EmptyPanel,
@@ -140,7 +134,57 @@ import {
   useScrollEngine,
 } from "./cosmic";
 
-// The two new views load on first visit only; their data never reaches the
+// Every workspace view but the two landing pages (Overview on /dashboard,
+// Pulse studio on /) loads on first use, and all of them warm at idle once
+// the dashboard has painted, so their code and data stay out of the entry
+// bundle without making the first visit to a view wait (docs/COSMIC.md,
+// budgets). Labels match the rail's.
+const ReviewWorkspace = lazyView("Benchmark intelligence", () =>
+  import("./components/reviews/ReviewWorkspace").then((m) => m.ReviewWorkspace),
+);
+const FrontierLab = lazyView("Frontier lab", () =>
+  import("./components/frontier/FrontierLab").then((m) => m.FrontierLab),
+);
+const LiveSources = lazyView("Fetch & pricing", () =>
+  import("./components/live/LiveSources").then((m) => m.LiveSources),
+);
+const KineticObservatory = lazyView("Observatory", () =>
+  import("./components/observatory/KineticObservatory").then((m) => m.default),
+);
+const EvidenceStrata = lazyView("Observatory", () =>
+  import("./components/observatory/EvidenceStrata").then(
+    (m) => m.EvidenceStrata,
+  ),
+);
+const ModelWorkspace = lazyView("Model scores", () =>
+  import("./components/models/ModelWorkspace").then((m) => m.ModelWorkspace),
+);
+const AgentMonitor = lazyView("Agent monitor", () =>
+  import("./components/monitor/AgentMonitor").then((m) => m.default),
+);
+const ComparisonView = lazyView("Comparison lab", () =>
+  import("./components/ComparisonView").then((m) => m.ComparisonView),
+);
+const Journal = lazyView("Journal", () =>
+  import("./components/journal/Journal").then((m) => m.Journal),
+);
+const ModelCard = lazyView("Model Card", () =>
+  import("./components/modelcard/ModelCard").then((m) => m.ModelCard),
+);
+const lazyViews = [
+  ModelCard,
+  ModelWorkspace,
+  Journal,
+  FrontierLab,
+  ComparisonView,
+  ReviewWorkspace,
+  LiveSources,
+  KineticObservatory,
+  EvidenceStrata,
+  AgentMonitor,
+];
+
+// The two graph views load on first visit only; their data never reaches the
 // entry bundle (docs/COSMIC.md, budgets).
 const BenchmarkGraphView = lazy(
   () => import("./components/lineage/BenchmarkGraphView"),
@@ -573,6 +617,20 @@ function App() {
 }
 
 function ProductApp() {
+  // Warm the lazy views one at a time once the dashboard is idle; a reader
+  // who asked to save data loads each view only when opening it.
+  useEffect(
+    () =>
+      warmWhenIdle(
+        lazyViews.map((view) => view.loader),
+        {
+          saveData: (
+            navigator as Navigator & { connection?: { saveData?: boolean } }
+          ).connection?.saveData,
+        },
+      ),
+    [],
+  );
   const [view, setView] = useState<View>(
     validViews.includes(initialParams.get("view") || "")
       ? (initialParams.get("view") as View)
