@@ -259,6 +259,14 @@ Nothing keys on `[data-motion]`, and nothing matches class substrings such as `[
 - the Plex Mono faces;
 - that no `Math.random` appears under `src/cosmic`.
 
+### Views that load on first use
+
+Besides Benchmark graph and Model releases, five workspace views load their code on first use (`lazyView` in `src/components/LazyView.tsx`, registered in `placeCode` in `src/App.tsx`): Model Card, Frontier lab, Comparison lab, Benchmark intelligence and Fetch & pricing. All of them warm one at a time once the dashboard is idle (`warmWhenIdle` in `src/lib/viewLoader.ts`), unless the reader asks to save data.
+
+- **Navigation commits only once the view's code is here.** `go` and Back/Forward record the request at once, so the latest request still wins, but apply it only when the place's code has loaded. App's scroll reveals, sliding indicators and edge fades scan the DOM on each new place, and they must find the view's blocks, not its wait. A link straight to a lazy view waits for its code before the first render (`firstPlaceReady` in `src/main.tsx`).
+- **Only views that open at the top on a reload are split.** That first render lands after the page's load event, where the browser no longer restores a reload's scroll position. Model scores, Journal, Observatory and Agent monitor keep the reader's place today, so they stay in the entry.
+- **Stylesheets do not move.** `src/viewStyles.ts`, imported first by `App.tsx`, holds every component stylesheet in its historical order, ahead of `styles.css` and the cosmic layers. Moving a lazy view's sheet into its chunk would append it after those layers and change the cascade (it hid the mission ticker and rewrapped the Comparison lab's introduction). A new sheet reached only through a lazy view loads with that view, after the global layers, so write it to win on specificity, not order.
+
 ## Forge
 
 The Overview hero ships the three.js ASCII forge only if it meets the U2 budgets:
