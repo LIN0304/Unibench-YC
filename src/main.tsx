@@ -5,15 +5,22 @@ import "@fontsource-variable/inter";
 // smears the instrument's strokes. 700 also warms at idle (App.tsx).
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/700.css";
-import App from "./App";
+import App, { firstPlaceReady } from "./App";
 import "./styles.css";
 import "./charts.css";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const render = () =>
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  );
+// A link straight to a lazy view waits for its code, so the view renders in
+// the first commit (App.tsx, placeCodeReady). A failed load renders anyway:
+// the view then offers a retry.
+const ready = firstPlaceReady();
+if (ready) void ready.then(render, render);
+else render();
 
 import "./readability.css";
 

@@ -113,8 +113,15 @@ import type { FigureDestination } from "./lib/journalFigures";
 import releaseRegistry from "../data/frontier/registry.json";
 import type { OpenModelCardDetail } from "./components/modelcard/ModelCardLink";
 import { identityName } from "./lib/modelCardData";
+// Static: a reload of these views keeps the reader's place, which needs the
+// view rendered before the page's load event (see the lazy views below).
+import KineticObservatory from "./components/observatory/KineticObservatory";
+import { EvidenceStrata } from "./components/observatory/EvidenceStrata";
+import { ModelWorkspace } from "./components/models/ModelWorkspace";
+import AgentMonitor from "./components/monitor/AgentMonitor";
+import { Journal } from "./components/journal/Journal";
 import { lazyView } from "./components/LazyView";
-import { warmWhenIdle } from "./lib/viewLoader";
+import { warmWhenIdle, type ViewLoader } from "./lib/viewLoader";
 import {
   CoverageStrip,
   EmptyPanel,
@@ -134,11 +141,13 @@ import {
   useScrollEngine,
 } from "./cosmic";
 
-// Every workspace view but the two landing pages (Overview on /dashboard,
-// Pulse studio on /) loads on first use, and all of them warm at idle once
-// the dashboard has painted, so their code and data stay out of the entry
-// bundle without making the first visit to a view wait (docs/COSMIC.md,
-// budgets). Labels match the rail's.
+// These views load on first use and warm at idle once the dashboard has
+// painted, so their code and data stay out of the entry bundle without
+// making the first visit to a view wait (docs/COSMIC.md, budgets). Opened
+// by a link straight to them, one renders after the page's load event,
+// where the browser no longer restores a reload's scroll position; each of
+// these already opens at the top on a reload, so only they are split.
+// Labels match the rail's.
 const ReviewWorkspace = lazyView("Benchmark intelligence", () =>
   import("./components/reviews/ReviewWorkspace").then((m) => m.ReviewWorkspace),
 );
@@ -148,41 +157,43 @@ const FrontierLab = lazyView("Frontier lab", () =>
 const LiveSources = lazyView("Fetch & pricing", () =>
   import("./components/live/LiveSources").then((m) => m.LiveSources),
 );
-const KineticObservatory = lazyView("Observatory", () =>
-  import("./components/observatory/KineticObservatory").then((m) => m.default),
-);
-const EvidenceStrata = lazyView("Observatory", () =>
-  import("./components/observatory/EvidenceStrata").then(
-    (m) => m.EvidenceStrata,
-  ),
-);
-const ModelWorkspace = lazyView("Model scores", () =>
-  import("./components/models/ModelWorkspace").then((m) => m.ModelWorkspace),
-);
-const AgentMonitor = lazyView("Agent monitor", () =>
-  import("./components/monitor/AgentMonitor").then((m) => m.default),
-);
 const ComparisonView = lazyView("Comparison lab", () =>
   import("./components/ComparisonView").then((m) => m.ComparisonView),
-);
-const Journal = lazyView("Journal", () =>
-  import("./components/journal/Journal").then((m) => m.Journal),
 );
 const ModelCard = lazyView("Model Card", () =>
   import("./components/modelcard/ModelCard").then((m) => m.ModelCard),
 );
-const lazyViews = [
-  ModelCard,
-  ModelWorkspace,
-  Journal,
-  FrontierLab,
-  ComparisonView,
-  ReviewWorkspace,
-  LiveSources,
-  KineticObservatory,
-  EvidenceStrata,
-  AgentMonitor,
-];
+// The lazy views each place renders, in the order they warm (the places the
+// Overview links to most come first).
+const placeCode: Partial<Record<View, { loader: ViewLoader<unknown> }[]>> = {
+  model: [ModelCard],
+  frontier: [FrontierLab],
+  compare: [ComparisonView],
+  reviews: [ReviewWorkspace],
+  live: [LiveSources],
+};
+/**
+ * Resolves once every lazy view a place renders has its code, or is
+ * undefined when it already has. A navigation commits only then, so the
+ * view arrives in the same commit as its place, exactly as with a static
+ * import: the scroll reveals, sliding indicators and edge fades that App
+ * runs on each new place find the view's blocks, not its wait.
+ */
+function placeCodeReady(view: View): Promise<unknown> | undefined {
+  const missing = (placeCode[view] ?? []).filter(
+    (part) => part.loader.current() === undefined,
+  );
+  return missing.length
+    ? Promise.all(missing.map((part) => part.loader.load()))
+    : undefined;
+}
+/** Runs `navigate` now when its place's code is here, else once it is. */
+function whenPlaceReady(view: View, navigate: () => void) {
+  const ready = placeCodeReady(view);
+  // A failed load still navigates: the view then offers a retry.
+  if (ready) void ready.then(navigate, navigate);
+  else navigate();
+}
 
 // The two graph views load on first visit only; their data never reaches the
 // entry bundle (docs/COSMIC.md, budgets).
@@ -616,13 +627,25 @@ function App() {
   return productRoute ? <ProductApp /> : <SiteHome />;
 }
 
+const initialView: View = validViews.includes(initialParams.get("view") || "")
+  ? (initialParams.get("view") as View)
+  : "dashboard";
+/**
+ * The code the first place needs, for main.tsx to wait on before the first
+ * render (undefined when it is all in the entry): a link straight to a lazy
+ * view renders it in the first commit, as before the views were split.
+ */
+export const firstPlaceReady = () => placeCodeReady(initialView);
+
 function ProductApp() {
   // Warm the lazy views one at a time once the dashboard is idle; a reader
   // who asked to save data loads each view only when opening it.
   useEffect(
     () =>
       warmWhenIdle(
-        lazyViews.map((view) => view.loader),
+        Object.values(placeCode).flatMap((parts) =>
+          parts!.map((part) => part.loader),
+        ),
         {
           saveData: (
             navigator as Navigator & { connection?: { saveData?: boolean } }
@@ -631,11 +654,7 @@ function ProductApp() {
       ),
     [],
   );
-  const [view, setView] = useState<View>(
-    validViews.includes(initialParams.get("view") || "")
-      ? (initialParams.get("view") as View)
-      : "dashboard",
-  );
+  const [view, setView] = useState<View>(initialView);
   const [post, setPost] = useState(initialParams.get("post") || "");
   // The identity a Model Card shows; `model=` is shared with Model scores.
   const [cardModel, setCardModel] = useState(
@@ -780,8 +799,6 @@ function ProductApp() {
     nextModel?: string,
     shared?: HTMLElement | null,
   ) => {
-    if (v === "frontier") setFrontierVisited(true);
-    if (v === "monitor") setMonitorVisited(true);
     setMobileNav(false);
     const from = requestedPlace.current.place;
     const targetModel = v === "model" ? (nextModel ?? from.model) : from.model;
@@ -806,19 +823,23 @@ function ProductApp() {
     const leavingCard =
       from.view === "model" && v === "models" ? from.model : "";
     const to = { view: v, post: nextPost, model: targetModel };
-    withViewTransition(
-      requestPlace(to, () => {
-        setView(v);
-        setPost(nextPost);
-        setCardModel(targetModel);
-        window.scrollTo({ top: 0, behavior: "instant" });
-      }),
-      travelDirection(from, to),
-      { shared },
-    );
-    // Model scores opens on the model whose card was showing.
-    if (leavingCard)
-      withParams((params) => modelEvidenceParams(leavingCard, params));
+    // Recorded now, so a newer request made while this one's code loads
+    // still wins (requestPlace).
+    const update = requestPlace(to, () => {
+      setView(v);
+      setPost(nextPost);
+      setCardModel(targetModel);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+    whenPlaceReady(v, () => {
+      // Kept views mount with their code, never through a wait.
+      if (v === "frontier") setFrontierVisited(true);
+      if (v === "monitor") setMonitorVisited(true);
+      withViewTransition(update, travelDirection(from, to), { shared });
+      // Model scores opens on the model whose card was showing.
+      if (leavingCard)
+        withParams((params) => modelEvidenceParams(leavingCard, params));
+    });
   };
   const withParams = (edit: (params: URLSearchParams) => void) => {
     const params = new URLSearchParams(location.search);
@@ -1077,15 +1098,15 @@ function ProductApp() {
       const restoredModel =
         restored === "model" ? params.get("model") || "" : from.model;
       const to = { view: restored, post: restoredPost, model: restoredModel };
-      withViewTransition(
-        requestPlace(to, () => {
-          if (restored === "monitor") setMonitorVisited(true);
-          if (restored === "frontier") setFrontierVisited(true);
-          setView(restored);
-          setPost(restoredPost);
-          setCardModel(restoredModel);
-        }),
-        travelDirection(from, to),
+      const update = requestPlace(to, () => {
+        if (restored === "monitor") setMonitorVisited(true);
+        if (restored === "frontier") setFrontierVisited(true);
+        setView(restored);
+        setPost(restoredPost);
+        setCardModel(restoredModel);
+      });
+      whenPlaceReady(restored, () =>
+        withViewTransition(update, travelDirection(from, to)),
       );
     };
     window.addEventListener("popstate", restore);
