@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "registryVersion": "2b32c333cfe491d8455b5550f1d9bae33a9395e6f69bacdb3596c91b2309809e",
+  "registryVersion": "970785bc69545af74fc4f64eac85e0c261d9fa65a252fa060a188a7286f3cf7e",
   "benchmarkCount": 527,
   "sources": [
     {
@@ -2315,13 +2315,25 @@
       "kind": "benchmark",
       "name": "FRAMES — Inspect",
       "title": "FRAMES — Inspect",
-      "url": "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames/index.html",
-      "host": "ukgovernmentbeis.github.io",
+      "url": "https://github.com/sahil350/frames-eval/blob/2fbb1a123431d559180547e325f0765d97ab2a39/src/frames_eval/frames.py",
+      "host": "github.com",
       "relatedIds": [
         "B0322"
       ],
       "referenceRole": "canonical",
-      "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification."
+      "notes": "Preserved catalog reference. Source authority and benchmark availability remain the original evidence classification. The captured FRAMES documentation returned HTTP 404. Inspect Evals now lists baseline and Socrates separately. Both entries identify these two tasks in the same implementation at the same commit. The catalog record did not specify a variant.",
+      "historicalUrl": "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames/index.html",
+      "migration": {
+        "url": "https://github.com/sahil350/frames-eval/blob/2fbb1a123431d559180547e325f0765d97ab2a39/src/frames_eval/frames.py",
+        "verifiedAt": "2026-11-21T04:32:49.367768+00:00",
+        "reason": "The captured FRAMES documentation returned HTTP 404. Inspect Evals now lists baseline and Socrates separately. Both entries identify these two tasks in the same implementation at the same commit. The catalog record did not specify a variant.",
+        "verificationUrl": "https://raw.githubusercontent.com/sahil350/frames-eval/2fbb1a123431d559180547e325f0765d97ab2a39/src/frames_eval/frames.py",
+        "sha256": "83991c97f868a575b61f2d799fe6fd8eb262e32c8dc9307dede36b1d5fd796c5",
+        "references": [
+          "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames_baseline/index.html",
+          "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames_socrates/index.html"
+        ]
+      }
     },
     {
       "id": "benchmark-2b5b4a102a4e32d952fb",
@@ -10953,7 +10965,7 @@
     {
       "benchmarkId": "B0322",
       "name": "FRAMES — Inspect",
-      "primaryUrl": "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames/index.html",
+      "primaryUrl": "https://github.com/sahil350/frames-eval/blob/2fbb1a123431d559180547e325f0765d97ab2a39/src/frames_eval/frames.py",
       "historicalPrimaryUrl": "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames/index.html",
       "verificationStatus": "page-retrieved",
       "references": {

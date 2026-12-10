@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FigureDestination } from "../../lib/journalFigures";
+import { useReducedMotion } from "../../lib/motion";
 import { pulseHashState } from "../../lib/pulse";
 import type { PulseAction } from "../../lib/pulseGuide";
 import { PulseGuide } from "./PulseGuide";
@@ -12,6 +13,14 @@ const GUIDE_KEY = "unibench.pulse.guide.v1";
  * it (the `pulse-host` container query in continuum.css).
  */
 const DOCKED = 1061;
+/**
+ * The longest a closed guide stays on screen while it leaves. The guide is
+ * closed from the first moment; its exit (continuum.css
+ * `.pg-dock[data-state="closing"]`, 200ms) removes it when it ends, and this
+ * timer removes it anyway if the exit never gets to run — a tab that stops
+ * painting, or a first frame held up by the story re-laying itself out.
+ */
+const GUIDE_EXIT_LIMIT_MS = 700;
 
 function initialGuide() {
   try {
@@ -76,7 +85,14 @@ export function ContinuumFrame({
       if (event.origin !== window.location.origin) return;
       if (event.source !== frameElement()?.contentWindow) return;
       if (event.data?.type === "unibench:pulse-ready") {
+        // The story is complete and hidden under the intro. The intro starts
+        // to leave now, and on the next frame the story lands underneath it
+        // (the frame never lifts before it is complete, and lifts on its own
+        // at most a second later if this message never reaches it).
         setReady(true);
+        window.requestAnimationFrame(() =>
+          tellFrame({ type: "unibench:intro-lift" }),
+        );
         return;
       }
       if (event.data?.type === "unibench:pulse-dialog") {
@@ -184,7 +200,38 @@ export function ContinuumFrame({
       window.removeEventListener("keydown", onKey);
     };
   }, [embedded, dialogOpen]);
-  const showGuide = guided && guideOpen && onOpenPost && onOpen;
+  const showGuide = Boolean(guided && guideOpen && onOpenPost && onOpen);
+  // The guide's presence on screen: "open", "closing" while it leaves, or
+  // "closed". Closing is presentation only — the story takes its room back at
+  // once and the leaving guide takes no input. Opened again mid-exit, the same
+  // guide turns back from where it is. The subscription also keeps this
+  // page's Motion switch live when another tab changes it, which the story
+  // follows.
+  const reduced = useReducedMotion();
+  const [dock, setDock] = useState<"open" | "closing" | "closed">(
+    showGuide ? "open" : "closed",
+  );
+  if (showGuide && dock !== "open") setDock("open");
+  else if (!showGuide && dock === "open")
+    setDock(reduced || document.hidden ? "closed" : "closing");
+  const dockRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (dock !== "closing") return;
+    // Only this exit may remove the guide: reopened mid-way, its transitions
+    // are replaced and its completion is ignored.
+    let current = true;
+    const leave = () => {
+      if (current) setDock("closed");
+    };
+    const exit = dockRef.current?.getAnimations?.() ?? [];
+    Promise.all(exit.map((run) => run.finished)).then(leave, () => undefined);
+    const limit = window.setTimeout(leave, GUIDE_EXIT_LIMIT_MS);
+    return () => {
+      current = false;
+      window.clearTimeout(limit);
+    };
+  }, [dock]);
+  const leaving = dock === "closing";
   return (
     <div
       className={`continuum-host ${embedded ? "continuum-embedded" : "continuum-home"}${showGuide ? " has-guide" : ""}`}
@@ -195,11 +242,19 @@ export function ContinuumFrame({
         src={src}
         allow="fullscreen"
       />
-      {showGuide && (
+      {dock !== "closed" && onOpenPost && onOpen && (
         <>
-          <div className="pg-scrim" aria-hidden="true" onClick={closeGuide} />
           <div
+            className="pg-scrim"
+            data-state={dock}
+            aria-hidden="true"
+            onClick={leaving ? undefined : closeGuide}
+          />
+          <div
+            ref={dockRef}
             className="pg-dock"
+            data-state={dock}
+            inert={leaving}
             onKeyDown={(event) => {
               if (event.key === "Escape" && !dialogOpen) closeGuide();
             }}

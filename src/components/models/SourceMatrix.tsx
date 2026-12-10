@@ -10,6 +10,7 @@ import {
   type ScoreObservation,
 } from "../../lib/modelScores";
 import { CompanyMark } from "../CompanyMark";
+import { prefersReducedMotion } from "../../lib/motion";
 
 interface Props {
   rows: ScoreObservation[];
@@ -64,9 +65,7 @@ export function SourceMatrix({
         0,
         targetLeft - labelWidth - (viewport.clientWidth - labelWidth) / 2,
       ),
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
+      behavior: prefersReducedMotion() ? "instant" : "smooth",
     });
   }, [active?.id]);
 

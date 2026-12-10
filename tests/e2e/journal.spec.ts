@@ -65,6 +65,78 @@ test("the front page shows every post once and filters by category and search", 
   expect(errors).toEqual([]);
 });
 
+test("the masthead counts every post, and its rain spells only category names", async ({
+  page,
+}) => {
+  await page.goto("/dashboard?view=journal");
+  // The frame line is pseudo-content; the same count prints in words below.
+  await expect(page.locator(".jr-masthead-frame")).toHaveAttribute(
+    "data-frame",
+    `UNIBENCH JOURNAL :: ${posts} POSTS`,
+  );
+  await expect(
+    page.locator(".jr-issue > div").filter({ hasText: /^Posts/ }),
+  ).toContainText(String(posts));
+  // Where the story backdrop is part of the build, the masthead's matter is
+  // the cipher rain (its words are the category names: journal.test.ts).
+  if (await page.locator(".jr-masthead .cs-backdrop").count()) {
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (
+              window as unknown as {
+                __cosmicBackdrop?: () => { layers: string };
+              }
+            ).__cosmicBackdrop?.().layers ?? "",
+        ),
+      )
+      .toContain("rain");
+    await expect(page.locator("canvas")).toHaveCount(1);
+  }
+});
+
+test("article prose is Inter at 17px on a 68ch measure; headings are Plex Mono", async ({
+  page,
+}) => {
+  await page.goto("/dashboard?view=journal&post=when-a-model-leaves-the-api");
+  await expect(heading(page)).toHaveText("When a model leaves the API");
+  const prose = await page
+    .locator(".jr-prose.cs-prose > p")
+    .first()
+    .evaluate((p) => {
+      const cs = getComputedStyle(p);
+      // 68ch as CSS resolves it for the paragraph's own face and size.
+      const probe = document.createElement("span");
+      probe.style.cssText =
+        "position:absolute;visibility:hidden;display:block;width:68ch";
+      p.append(probe);
+      const measure = probe.getBoundingClientRect().width;
+      probe.remove();
+      return {
+        family: cs.fontFamily,
+        size: cs.fontSize,
+        width: p.getBoundingClientRect().width,
+        measure,
+      };
+    });
+  expect(prose.family).toMatch(/^"Inter Variable"/);
+  expect(prose.size).toBe("17px");
+  expect(prose.width).toBeLessThanOrEqual(prose.measure + 1);
+  for (const selector of [".jr-title-ink", ".jr-prose h2"]) {
+    const family = await page
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(family, selector).toMatch(/^"IBM Plex Mono"/);
+  }
+  // Six sections, one fuel cell each, named by their headings.
+  await expect(page.locator(".jr-prose h2")).toHaveCount(6);
+  await expect(
+    page.getByRole("navigation", { name: "Sections" }).getByRole("link"),
+  ).toHaveCount(6);
+});
+
 test("articles render repository documents with contents, cross-links and history", async ({
   page,
 }) => {
@@ -76,7 +148,7 @@ test("articles render repository documents with contents, cross-links and histor
   await expect(page).toHaveURL(/post=where-the-scores-come-from/);
   await expect(heading(page)).toHaveText("Where the scores come from");
   await expect(heading(page)).toBeFocused();
-  await expect(page.locator(".jr-updated")).toContainText("Sep 26, 2026");
+  await expect(page.locator(".jr-updated")).toContainText("26 Sep 2026");
 
   const contents = page.getByRole("complementary", { name: "On this page" });
   await expect(contents.getByRole("link")).toHaveCount(2);
@@ -211,6 +283,8 @@ test("help explains both searches and opens the five-minute guide", async ({
   page,
 }) => {
   await page.goto("/dashboard?view=dashboard");
+  // The page renders just after load; its shortcuts work once it is there.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("?");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Help & shortcuts");
@@ -235,7 +309,7 @@ test("posts can be cited and linked", async ({ page, context }) => {
     page.getByRole("button", { name: "Citation copied" }),
   ).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
-    /^UniBench Journal\. “A review has a version\.” Methodology, Sep 26, 2026\. http/,
+    /^UniBench Journal\. “A review has a version\.” Methodology, 26 Sep 2026\. http/,
   );
 });
 

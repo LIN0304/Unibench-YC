@@ -1,11 +1,19 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowDown,
   ArrowDownToLine,
   ArrowUpRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CircleDot,
   Grid2X2,
   Layers3,
   Focus,
@@ -21,7 +29,6 @@ import {
   X,
 } from "lucide-react";
 import {
-  atlas,
   benchmarks,
   byId,
   domainFor,
@@ -31,18 +38,27 @@ import {
   exportJson,
   leafLabel,
   references,
+  primarySourceHref,
   safeUrl,
+  atlas,
 } from "../../lib/catalog";
 import {
+  emptyCountWord,
+  exactCountLabel,
   filterObservatoryRecords,
   nextObservatorySelection,
   observatoryModes,
 } from "../../lib/observatory";
 import type { ObservatoryMode } from "../../lib/observatory";
+import type { Benchmark } from "../../lib/catalog";
+import { useReducedMotion, useSlidingIndicator } from "../../lib/motion";
+import { dayOf, dayRangeLabel, formatDay } from "../../lib/modelCardLayout";
 import ObservatoryCanvas, { observatoryLayout } from "./ObservatoryCanvas";
+import type { ProjectedFrame } from "./ObservatoryCanvas";
 import "./observatory.css";
 
 interface Props {
+  /** Inside the dashboard the shell's page header is the h1. */
   embedded?: boolean;
   onNavigate?: (view: "catalog" | "sources") => void;
   onInspect?: (id: string) => void;
@@ -60,6 +76,83 @@ const initialRecord =
 const checkedDates = [
   ...new Set(benchmarks.map((record) => record.checked_on).filter(Boolean)),
 ].sort();
+const checkedRange = (() => {
+  const first = dayOf(checkedDates[0]);
+  const last = dayOf(checkedDates.at(-1));
+  return first == null || last == null ? "Undated" : dayRangeLabel(first, last);
+})();
+/** "Coding · 91" with the count kept whole, so a label that must wrap in its
+    lane breaks before the count, never after the dot. An empty count says
+    which absence it is (`empty`: "none", or "none in view"). */
+function CountText({
+  label,
+  count,
+  empty,
+}: {
+  label: string;
+  count: number;
+  empty?: string;
+}) {
+  const [name, value] = exactCountLabel(label, count, empty).split(" · ");
+  return (
+    <>
+      {name} <span className="obs-count">· {value}</span>
+    </>
+  );
+}
+/** Each evidence category's records in the whole catalog: a plane empty under
+    a filter is "none in view", not "none". */
+const catalogByEvidence = new Map<string, number>();
+for (const record of benchmarks)
+  catalogByEvidence.set(
+    record.verification_status,
+    (catalogByEvidence.get(record.verification_status) ?? 0) + 1,
+  );
+const planeEmpty = (id: string) =>
+  emptyCountWord(catalogByEvidence.get(id) ?? 0);
+const plural = (count: number, word: string) =>
+  count === 1 ? word : `${word}s`;
+/** A domain choice's empty count: every capability the band and the select
+    offer has records in the catalog, so a choice that would show none under
+    the search has "none in view" (its records are background), as its row
+    and its lane say. */
+const CHOICE_EMPTY = "none in view";
+/** A domain button's name: its count in words ("Coding, 91 records" rather
+    than "Coding91"), the visible name first. */
+const bandName = (label: string, count: number) =>
+  `${label}, ${count > 0 ? `${count.toLocaleString("en")} ${plural(count, "record")}` : CHOICE_EMPTY}`;
+function BandText({ label, count }: { label: string; count: number }) {
+  return (
+    <>
+      <span>{label}</span>
+      <b>{count > 0 ? count.toLocaleString("en") : CHOICE_EMPTY}</b>
+    </>
+  );
+}
+/** An evidence plane's name, with its count on a line of its own: the lane
+    is 132px, and "Page retrieved · 375" would break after the name anyway. */
+function PlaneText({
+  id,
+  label,
+  count,
+}: {
+  id: string;
+  label: string;
+  count: number;
+}) {
+  return (
+    <span className="obs-plane-text">
+      <span>{label}</span>
+      <span className="obs-count">
+        {count > 0
+          ? `${count.toLocaleString("en")} ${plural(count, "record")}`
+          : planeEmpty(id)}
+      </span>
+    </span>
+  );
+}
+const evidenceLabel = (status: string) =>
+  evidenceLabels[status] || status || "Unknown";
 
 export default function KineticObservatory({
   embedded = false,
@@ -73,14 +166,46 @@ export default function KineticObservatory({
   const [hovered, setHovered] = useState("");
   const [paused, setPaused] = useState(false);
   const [zoom, setZoom] = useState(1);
+  // The least zoom the layout reads at: the matrix keeps its rows' names
+  // apart, so on a short stage its zoom-out stops above 70%.
+  const [zoomFloor, setZoomFloor] = useState(0.7);
+  useEffect(() => {
+    if (zoom < zoomFloor) setZoom(zoomFloor);
+  }, [zoom, zoomFloor]);
   const [showLedger, setShowLedger] = useState(false);
+  // The canvas holds the turn while the reader points at or works the stage.
+  const [held, setHeld] = useState(false);
   const [inspectorExpanded, setInspectorExpanded] = useState(false);
   const [cameraAction, setCameraAction] = useState<{
     id: number;
     type: "reset" | "focus";
   }>({ id: 0, type: "reset" });
-  const [reducedMotion, setReducedMotion] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  // Either the system preference or the dashboard's Motion switch stops the
+  // atlas rotation and layout morphs, live, through the canvas props.
+  const reducedMotion = useReducedMotion();
+  const layoutTabs = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const labelsRef = useRef<HTMLDivElement>(null);
+  // The instrument arrives with a brief zoom (the page's scroll
+  // choreography), and the indicator's first placement can be measured
+  // inside that scale. Placing it again when the arrival ends keeps the
+  // fill exactly on its tab; nothing else waits for this event.
+  const [instrumentArrived, setInstrumentArrived] = useState(0);
+  useEffect(() => {
+    const instrument =
+      layoutTabs.current?.closest<HTMLElement>(".obs-instrument");
+    if (!instrument) return;
+    const settle = (event: AnimationEvent) => {
+      if (event.target === instrument)
+        setInstrumentArrived((count) => count + 1);
+    };
+    instrument.addEventListener("animationend", settle);
+    return () => instrument.removeEventListener("animationend", settle);
+  }, []);
+  useSlidingIndicator(
+    layoutTabs,
+    'button[aria-pressed="true"]',
+    `${mode}:${instrumentArrived}`,
   );
   const descriptionId = useId();
   const tableId = useId();
@@ -93,32 +218,56 @@ export default function KineticObservatory({
     () => new Set(items.map((record) => record.id)),
     [items],
   );
+  // Every count on the stage counts records in view, never the catalog.
+  const inView = useMemo(() => {
+    const byDomain = new Map<string, number>();
+    const byEvidence = new Map<string, number>();
+    for (const item of items) {
+      const id = item.classification.primaryDomain;
+      byDomain.set(id, (byDomain.get(id) ?? 0) + 1);
+      byEvidence.set(
+        item.verification_status,
+        (byEvidence.get(item.verification_status) ?? 0) + 1,
+      );
+    }
+    return { byDomain, byEvidence };
+  }, [items]);
+  // The domain band and the select are the capability filter: each choice
+  // counts the records it would show, that is the records matching the
+  // search in that capability. With no capability chosen these are exactly
+  // the records in view, so the band agrees with the lanes and the header.
+  const byChoice = useMemo(() => {
+    const matching = query.trim()
+      ? filterObservatoryRecords(benchmarks, query, "")
+      : benchmarks;
+    const byDomain = new Map<string, number>();
+    for (const item of matching) {
+      const id = item.classification.primaryDomain;
+      byDomain.set(id, (byDomain.get(id) ?? 0) + 1);
+    }
+    return { all: matching.length, byDomain };
+  }, [query]);
   const record = byId.get(selected)!;
   const hoveredRecord = hovered ? byId.get(hovered) : undefined;
   const selectedGroup = observatoryLayout.groups.find(
     (group) => group.id === record.classification.primaryDomain,
   );
-  const reportOnly = items.filter(
-    (item) => item.verification_status === "report-only",
-  ).length;
+  const reportOnly = inView.byEvidence.get("report-only") ?? 0;
+  const outside = benchmarks.length - items.length;
   const memberships = atlas.crosswalk.filter(
     (row) => row.catalog_id === selected,
   );
   const isOutsideFilter = !visibleIds.has(selected);
   const selectedPosition = items.findIndex((item) => item.id === selected);
 
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-
-  const select = (id: string) => {
+  // Stable, so the memoised ledger rows do not re-render on every hover.
+  const focusedRef = useRef(false);
+  focusedRef.current = cameraAction.type === "focus";
+  const select = useCallback((id: string) => {
     setSelected(id);
-    if (cameraAction.type === "focus")
+    if (focusedRef.current)
       setCameraAction((value) => ({ id: value.id + 1, type: "focus" }));
-  };
+  }, []);
   const recenter = () => {
     setZoom(1);
     setCameraAction((value) => ({ id: value.id + 1, type: "reset" }));
@@ -137,90 +286,71 @@ export default function KineticObservatory({
       document.getElementById(tableHeadingId)?.focus(),
     );
   };
+  // The canvas reports which label set is showing, and under automation
+  // where every label went this frame: the stage keeps it as data-centroids
+  // (z below 0 means behind the sphere's centre) for the tests.
+  const onProjectedCentroids = useCallback((frame: ProjectedFrame) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const mode = frame.mode ?? "none";
+    if (stage.dataset.labelMode !== mode) stage.dataset.labelMode = mode;
+    if (frame.centroids)
+      stage.dataset.centroids = JSON.stringify(frame.centroids);
+  }, []);
+
+  const domainLabels = observatoryLayout.groups
+    .filter((group) => (inView.byDomain.get(group.id) ?? 0) > 0)
+    .map((group) => ({
+      key: `domain:${group.id}`,
+      group,
+      count: inView.byDomain.get(group.id) ?? 0,
+    }));
+  // A row with no records in view says which absence it is: the catalog
+  // has none ("none"), or the filter leaves them as background ("none in
+  // view").
+  const rowLabels = observatoryLayout.groups.map((group) => ({
+    key: `row:${group.id}`,
+    group,
+    count: inView.byDomain.get(group.id) ?? 0,
+    empty: emptyCountWord(group.count),
+  }));
+  const laneLabel = (
+    key: string,
+    group: (typeof observatoryLayout.groups)[number],
+    count: number,
+  ) => (
+    <span
+      key={key}
+      className="obs-lane-label"
+      data-key={key}
+      data-kind="domain"
+      data-domain={group.id}
+      data-domain-color={group.color}
+    >
+      <i style={{ background: group.color }} />
+      <span>
+        <CountText label={group.label} count={count} />
+      </span>
+    </span>
+  );
 
   return (
     <section
       className={`kinetic-observatory ${showLedger ? "is-ledger-open" : ""}`}
       aria-labelledby="observatory-title"
     >
-      {embedded && (
+      {embedded ? (
         <h2 id="observatory-title" className="obs-sr-only">
           Interactive benchmark evidence observatory
         </h2>
-      )}
-      {!embedded && (
-        <>
-          <div className="obs-intro">
-            <div>
-              <p className="obs-eyebrow">
-                <span /> THE EVIDENCE OBSERVATORY{" "}
-                <span className="obs-edition">/ 01</span>
-              </p>
-              <h1 id="observatory-title">
-                Intelligence, <em>in perspective.</em>
-              </h1>
-              <p className="obs-deck">
-                Explore the shape of AI evaluation. Every point is a real
-                benchmark.
-                <br className="obs-desktop-break" /> Follow a signal from its
-                domain to its original evidence.
-              </p>
-            </div>
-            <div className="obs-intro-actions">
-              <button
-                type="button"
-                className="obs-primary-button"
-                onClick={() =>
-                  onNavigate ? onNavigate("catalog") : revealLedger()
-                }
-              >
-                Explore the catalog <ArrowUpRight size={17} />
-              </button>
-              <span className="obs-snapshot">
-                CATALOG CHECKED {checkedDates.at(-1) || "UNKNOWN"}
-              </span>
-            </div>
-          </div>
-
-          <div className="obs-stat-strip" aria-label="Catalog coverage">
-            <div>
-              <strong>{benchmarks.length}</strong>
-              <span>BENCHMARK RECORDS</span>
-              <small>Every record plotted</small>
-            </div>
-            <div>
-              <strong>
-                {
-                  observatoryLayout.groups.filter(
-                    (group) => group.count && group.id !== "unresolved",
-                  ).length
-                }
-                <i>
-                  {" "}
-                  +{" "}
-                  {observatoryLayout.groups.find(
-                    (group) => group.id === "unresolved",
-                  )?.count || 0}
-                </i>
-              </strong>
-              <span>DOMAINS + UNRESOLVED RECORDS</span>
-              <small>Primary taxonomy assignments</small>
-            </div>
-            <div>
-              <strong>{atlas.releases.length}</strong>
-              <span>RELEASE REFERENCES</span>
-              <small>Linked catalog appearances</small>
-            </div>
-            <div className="obs-stat-note">
-              <span className="obs-mini-cross">+</span>
-              <p>
-                Move through the evidence.
-                <br />
-                <em>Keep the context intact.</em>
-              </p>
-            </div>
-          </div>
-        </>
+      ) : (
+        <div className="obs-intro">
+          <h1 id="observatory-title">Observatory</h1>
+          <p className="obs-deck">
+            Every point is a real catalog record, placed by its primary
+            capability. Positions are layout, not scores.
+          </p>
+        </div>
       )}
 
       <div className="obs-ledger-tools">
@@ -231,7 +361,9 @@ export default function KineticObservatory({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Find a benchmark, family, or source…"
+            // Whole at 320px (a phone's search sets 15px): a hint cut
+            // mid-word would read as a different word.
+            placeholder="Find a benchmark, family, source…"
           />
           {query && (
             <button
@@ -250,15 +382,25 @@ export default function KineticObservatory({
             value={domain}
             onChange={(event) => setDomain(event.target.value)}
           >
-            <option value="">All domains</option>
+            <option value="">
+              {exactCountLabel("All domains", byChoice.all, CHOICE_EMPTY)}
+            </option>
             {observatoryLayout.groups
               .filter((group) => group.count > 0)
               .map((group) => (
                 <option key={group.id} value={group.id}>
-                  {group.label} · {group.count}
+                  {exactCountLabel(
+                    group.label,
+                    byChoice.byDomain.get(group.id) ?? 0,
+                    CHOICE_EMPTY,
+                  )}
                 </option>
               ))}
           </select>
+          {/* The select draws no arrow of its own (a native arrow sits
+              inside its text box and can cut a count): this one sits in
+              its padding. */}
+          <ChevronDown size={15} aria-hidden="true" />
         </label>
         <div className="obs-ledger-actions">
           <button
@@ -269,7 +411,7 @@ export default function KineticObservatory({
           >
             <List size={16} />
             {showLedger ? "Hide" : "Open"} data ledger{" "}
-            <span>{items.length}</span>
+            <span className="obs-ledger-count">{items.length}</span>
             <ArrowDown
               size={13}
               className={showLedger ? "obs-arrow-open" : ""}
@@ -302,7 +444,8 @@ export default function KineticObservatory({
       <div className="obs-instrument">
         <div className="obs-toolbar">
           <div
-            className="obs-layout-tabs"
+            className="obs-layout-tabs has-sliding-indicator"
+            ref={layoutTabs}
             role="group"
             aria-label="Visualization layout"
           >
@@ -326,8 +469,9 @@ export default function KineticObservatory({
           </div>
           <div className="obs-toolbar-right">
             <span className="obs-point-key">
-              <i /> ONE POINT = ONE RECORD
+              <i /> One point = one record
             </span>
+            {/* A command, not a toggle: its name says what it will do. */}
             <button
               type="button"
               className="obs-pause"
@@ -342,12 +486,6 @@ export default function KineticObservatory({
                 paused || cameraAction.type === "focus"
                   ? "Resume atlas rotation"
                   : "Pause atlas rotation"
-              }
-              aria-pressed={
-                paused ||
-                cameraAction.type === "focus" ||
-                reducedMotion ||
-                mode === "matrix"
               }
             >
               {paused ||
@@ -367,7 +505,9 @@ export default function KineticObservatory({
                       ? "Focused"
                       : paused
                         ? "Paused"
-                        : "Motion on"}
+                        : held
+                          ? "Held"
+                          : "Motion on"}
               </span>
             </button>
           </div>
@@ -375,32 +515,53 @@ export default function KineticObservatory({
         {mode === "evidence" && (
           <div
             className="obs-evidence-key"
+            role="group"
             aria-label="Evidence category counts"
           >
-            <span>CATEGORIES, NOT CONFIDENCE</span>
-            {observatoryLayout.evidenceLayers.map((layer) => (
-              <span key={layer.id}>
-                <i className={layer.id === "report-only" ? "obs-hollow" : ""} />
-                {layer.label}
-                <b>
-                  {
-                    items.filter(
-                      (item) => item.verification_status === layer.id,
-                    ).length
-                  }
-                </b>
-              </span>
-            ))}
+            {/* Set in sentence case by the sheet (the words are pinned in
+                this form by an existing test). */}
+            <span className="obs-evidence-note">
+              CATEGORIES, NOT CONFIDENCE
+            </span>
+            {/* From a 700px stage the plane labels carry these names and
+                counts and the header the note, so the whole key is kept for
+                assistive technology only. */}
+            {observatoryLayout.evidenceLayers.map((layer) => {
+              const count = inView.byEvidence.get(layer.id) ?? 0;
+              return (
+                <span key={layer.id} className="obs-key-item">
+                  <i
+                    className={layer.id === "report-only" ? "obs-hollow" : ""}
+                  />
+                  {layer.label}
+                  {count > 0 ? (
+                    <b>{count.toLocaleString("en")}</b>
+                  ) : (
+                    <span className="obs-key-none">{planeEmpty(layer.id)}</span>
+                  )}
+                </span>
+              );
+            })}
           </div>
         )}
 
         <div className="obs-stage-layout">
-          <div className="obs-stage" data-layout={mode}>
+          <div className="obs-stage" data-layout={mode} ref={stageRef}>
             <div className="obs-stage-header">
-              <span>FIG. 01 / {mode.toUpperCase()} PROJECTION</span>
               <span>
-                {String(items.length).padStart(3, "0")} / {benchmarks.length}{" "}
-                RECORDS
+                {observatoryModes[mode].label} layout
+                {/* From a 700px stage the evidence key's note reads here,
+                    in the header, instead of in a band of its own (the key
+                    keeps it, and its counts, for assistive technology). */}
+                {mode === "evidence" && (
+                  <span className="obs-header-note" aria-hidden="true">
+                    {" "}
+                    · categories, not confidence
+                  </span>
+                )}
+              </span>
+              <span>
+                {items.length} / {benchmarks.length} records
               </span>
             </div>
             <ObservatoryCanvas
@@ -414,20 +575,121 @@ export default function KineticObservatory({
               onHover={setHovered}
               descriptionId={descriptionId}
               cameraAction={cameraAction}
+              labels={labelsRef}
+              onProjectedCentroids={onProjectedCentroids}
+              onHeldChange={setHeld}
+              onZoomFloor={setZoomFloor}
             />
+            {/* Labels live outside the point field: in a lane each side from
+                700px, joined to their clusters by leaders the canvas paints
+                beneath the points; the matrix's rows are named beside their
+                first column at every width. The domain band below is the
+                list and the control, so the labels are presentation only. */}
+            <div className="obs-labels" ref={labelsRef} aria-hidden="true">
+              <div className="obs-lane obs-lane-left">
+                {domainLabels.map(({ key, group, count }) =>
+                  laneLabel(key, group, count),
+                )}
+                {observatoryLayout.evidenceLayers.map((layer) => (
+                  <span
+                    key={layer.id}
+                    className="obs-lane-label"
+                    data-key={`plane:${layer.id}`}
+                    data-kind="plane"
+                  >
+                    <i
+                      className={
+                        layer.id === "report-only" ? "obs-plane-hollow" : ""
+                      }
+                    />
+                    <PlaneText
+                      id={layer.id}
+                      label={layer.label}
+                      count={inView.byEvidence.get(layer.id) ?? 0}
+                    />
+                  </span>
+                ))}
+              </div>
+              <div className="obs-lane obs-lane-right">
+                {domainLabels.map(({ key, group, count }) =>
+                  laneLabel(key, group, count),
+                )}
+              </div>
+              <div className="obs-rows">
+                {rowLabels.map(({ key, group, count, empty }) => (
+                  <span
+                    key={key}
+                    className="obs-row-label"
+                    data-key={key}
+                    data-kind="row"
+                    data-domain={group.id}
+                    data-domain-color={group.color}
+                  >
+                    {/* One inline run, so the space either side of the
+                        middle dot is the same. */}
+                    <span>
+                      <CountText
+                        label={group.label}
+                        count={count}
+                        empty={empty}
+                      />
+                    </span>
+                  </span>
+                ))}
+              </div>
+              {/* Below 700px each evidence plane is named in a narrow lane
+                  of its own; the key above the stage gives the counts. */}
+              <div className="obs-planes">
+                {observatoryLayout.evidenceLayers.map((layer) => (
+                  <span
+                    key={layer.id}
+                    className="obs-plane-label"
+                    data-key={`plane:${layer.id}`}
+                    data-kind="plane"
+                  >
+                    <i
+                      className={
+                        layer.id === "report-only" ? "obs-plane-hollow" : ""
+                      }
+                    />
+                    <span>{layer.label}</span>
+                  </span>
+                ))}
+              </div>
+              <span
+                key={record.id}
+                className="obs-selected-label"
+                data-id={record.id}
+              >
+                {record.name}
+              </span>
+            </div>
             <div className="obs-stage-bottom">
               <span>
-                <span className="obs-axis-label">
-                  {mode === "matrix"
-                    ? "TAXONOMY / RECORD ORDER"
-                    : "X · Y · Z / SCHEMATIC SPACE"}
-                </span>
-                <br />
-                {hoveredRecord
-                  ? hoveredRecord.name
-                  : mode === "matrix"
-                    ? "Scroll to explore · Select a point"
-                    : "Drag to orbit · Select a point"}
+                {hoveredRecord ? (
+                  hoveredRecord.name
+                ) : (
+                  <>
+                    <span className="obs-axis-label">
+                      {mode === "matrix"
+                        ? "Capability rows · record order"
+                        : "Schematic space · positions are not scores"}
+                    </span>
+                    <br />
+                    {/* "Scroll sideways" only where the matrix scrolls (the
+                        canvas marks the stage with data-scrolls). */}
+                    {mode === "matrix" ? (
+                      <>
+                        <span className="obs-hint-scroll">
+                          Scroll sideways ·{" "}
+                        </span>
+                        Select a point
+                      </>
+                    ) : (
+                      "Drag to orbit · Select a point"
+                    )}
+                  </>
+                )}
               </span>
               <div className="obs-camera-controls">
                 <button
@@ -466,37 +728,40 @@ export default function KineticObservatory({
                 >
                   <button
                     type="button"
-                    disabled={zoom <= 0.7}
+                    disabled={zoom <= zoomFloor}
                     aria-label="Zoom out"
                     onClick={() =>
                       setZoom((value) =>
-                        Math.max(0.7, Math.round((value - 0.1) * 10) / 10),
+                        Math.max(
+                          zoomFloor,
+                          Math.round((value - 0.1) * 10) / 10,
+                        ),
                       )
                     }
                   >
                     <Minus size={15} />
                   </button>
+                  <button
+                    type="button"
+                    className="obs-zoom-reset"
+                    onClick={() => setZoom(1)}
+                    aria-label="Reset zoom"
+                  >
+                    {Math.round(zoom * 100)}%
+                  </button>
+                  <button
+                    type="button"
+                    disabled={zoom >= 1.5}
+                    aria-label="Zoom in"
+                    onClick={() =>
+                      setZoom((value) =>
+                        Math.min(1.5, Math.round((value + 0.1) * 10) / 10),
+                      )
+                    }
+                  >
+                    <Plus size={15} />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="obs-zoom-reset"
-                  onClick={() => setZoom(1)}
-                  aria-label="Reset zoom"
-                >
-                  {Math.round(zoom * 100)}%
-                </button>
-                <button
-                  type="button"
-                  disabled={zoom >= 1.5}
-                  aria-label="Zoom in"
-                  onClick={() =>
-                    setZoom((value) =>
-                      Math.min(1.5, Math.round((value + 0.1) * 10) / 10),
-                    )
-                  }
-                >
-                  <Plus size={15} />
-                </button>
               </div>
             </div>
             {!items.length && (
@@ -524,7 +789,7 @@ export default function KineticObservatory({
             aria-label="Selected benchmark evidence"
           >
             <div className="obs-inspector-top">
-              <span>SELECTED RECORD</span>
+              <span>Selected record</span>
               <button
                 type="button"
                 className="obs-inspector-expand"
@@ -535,27 +800,32 @@ export default function KineticObservatory({
                 <Plus size={14} />
               </button>
             </div>
+            {/* The record's own text is keyed by its id, so a new selection
+                crossfades in (unrelated records never morph into each other)
+                while the controls around it keep their focus and state. */}
             <div
-              className="obs-selected-domain"
+              key={`domain-${record.id}`}
+              className="obs-selected-domain obs-record-swap"
               style={{ color: selectedGroup?.color }}
             >
-              <CircleDot size={14} />
+              <i style={{ background: selectedGroup?.color }} />
               {selectedGroup?.label || "Unresolved"}
               <span className="obs-compact-evidence">
-                /{" "}
-                {evidenceLabels[record.verification_status] ||
-                  record.verification_status ||
-                  "Unknown"}
+                / {evidenceLabel(record.verification_status)}
               </span>
             </div>
-            <h2>{record.name}</h2>
-            <span className="obs-record-id">{record.id}</span>
+            <h3 key={`name-${record.id}`} className="obs-record-swap">
+              {record.name}
+            </h3>
+            <span
+              key={`id-${record.id}`}
+              className="obs-record-id obs-record-swap"
+            >
+              {record.id}
+            </span>
             <p className="obs-sr-only" aria-live="polite" aria-atomic="true">
               Selected {record.name}. Evidence:{" "}
-              {evidenceLabels[record.verification_status] ||
-                record.verification_status ||
-                "Unknown"}
-              .
+              {evidenceLabel(record.verification_status)}.
             </p>
             {isOutsideFilter && (
               <p className="obs-outside" role="status">
@@ -572,7 +842,10 @@ export default function KineticObservatory({
               </p>
             )}
             <div className="obs-inspector-rule" />
-            <dl className="obs-record-facts">
+            <dl
+              key={`facts-${record.id}`}
+              className="obs-record-facts obs-record-swap"
+            >
               <div>
                 <dt>Evidence</dt>
                 <dd>
@@ -580,12 +853,10 @@ export default function KineticObservatory({
                     className={
                       record.verification_status === "report-only"
                         ? "obs-hollow"
-                        : ""
+                        : "obs-filled"
                     }
                   />
-                  {evidenceLabels[record.verification_status] ||
-                    record.verification_status ||
-                    "Unknown"}
+                  {evidenceLabel(record.verification_status)}
                 </dd>
               </div>
               <div>
@@ -594,14 +865,19 @@ export default function KineticObservatory({
               </div>
               <div>
                 <dt>Last checked</dt>
-                <dd>{record.checked_on || "Unknown"}</dd>
+                <dd>
+                  {record.checked_on ? formatDay(record.checked_on) : "Undated"}
+                </dd>
               </div>
               <div>
                 <dt>Classification</dt>
                 <dd>{record.classification.confidence}</dd>
               </div>
             </dl>
-            <p className="obs-record-note">
+            <p
+              key={`note-${record.id}`}
+              className="obs-record-note obs-record-swap"
+            >
               {record.notes ||
                 record.classification.rationale[0] ||
                 "Inspect the source links for the original benchmark definition and evaluation conditions."}
@@ -674,7 +950,7 @@ export default function KineticObservatory({
               )}
               {memberships.length > 0 && (
                 <div>
-                  <h3>Release appearances</h3>
+                  <h4>Release appearances</h4>
                   {memberships.map((row, index) => (
                     <p key={`${row.release}-${index}`}>
                       <strong>
@@ -711,8 +987,8 @@ export default function KineticObservatory({
             <div className="obs-selection-nav">
               <span aria-live="polite">
                 {selectedPosition < 0
-                  ? "OUTSIDE FILTER"
-                  : `${String(selectedPosition + 1).padStart(3, "0")} / ${items.length}`}
+                  ? "Outside the filter"
+                  : `${selectedPosition + 1} / ${items.length}`}
               </span>
               <div>
                 <button
@@ -736,15 +1012,23 @@ export default function KineticObservatory({
           </aside>
         </div>
 
-        <div className="obs-domain-band" aria-label="Filter by primary domain">
+        <div
+          className="obs-domain-band"
+          role="group"
+          aria-label={
+            query.trim()
+              ? "Filter by primary domain, counting the records that match the search"
+              : "Filter by primary domain"
+          }
+        >
           <button
             type="button"
             className={!domain ? "is-active" : ""}
             aria-pressed={!domain}
+            aria-label={bandName("All domains", byChoice.all)}
             onClick={() => setDomain("")}
           >
-            <span>All domains</span>
-            <b>{benchmarks.length}</b>
+            <BandText label="All domains" count={byChoice.all} />
           </button>
           {observatoryLayout.groups
             .filter((group) => group.count > 0)
@@ -754,23 +1038,48 @@ export default function KineticObservatory({
                 key={group.id}
                 className={domain === group.id ? "is-active" : ""}
                 aria-pressed={domain === group.id}
+                aria-label={bandName(
+                  group.label,
+                  byChoice.byDomain.get(group.id) ?? 0,
+                )}
                 onClick={() => setDomain(domain === group.id ? "" : group.id)}
               >
-                <i style={{ background: group.color }} />
-                <span>{group.label}</span>
-                <b>{group.count}</b>
+                <i
+                  style={{ background: group.color }}
+                  data-domain-color={group.color}
+                />
+                <BandText
+                  label={group.label}
+                  count={byChoice.byDomain.get(group.id) ?? 0}
+                />
               </button>
             ))}
         </div>
         <div className="obs-caption" id={descriptionId}>
           <span>
-            <b>READING THE MAP</b> {observatoryModes[mode].caption} Dashed links
-            show the selected record's supplied domain memberships.
+            <b>Reading the map</b> {observatoryModes[mode].caption}{" "}
+            {mode === "atlas" &&
+              "Dashed links show the selected record's supplied domain memberships. "}
             Classification is inferred metadata.
+            {outside > 0 && (
+              <>
+                {" "}
+                <span className="obs-ghost-note">
+                  {outside} {plural(outside, "record")} outside the current
+                  filter {outside === 1 ? "is" : "are"} drawn faint as
+                  background;{" "}
+                  {domain
+                    ? "the counts on the stage are the records in view, and each domain button counts the records it would show."
+                    : "the counts above are the records in view."}
+                </span>
+              </>
+            )}
           </span>
           <span>
             <i className="obs-hollow" />
-            {reportOnly} report-only records in this view
+            {reportOnly
+              ? `${reportOnly} report-only ${plural(reportOnly, "record")} in this view`
+              : "No report-only records in this view"}
           </span>
         </div>
       </div>
@@ -778,7 +1087,7 @@ export default function KineticObservatory({
       <div id={tableId} hidden={!showLedger} className="obs-ledger">
         <div className="obs-ledger-heading">
           <div>
-            <span className="obs-eyebrow">THE COMPLETE VIEW</span>
+            <span className="obs-eyebrow">The complete view</span>
             <h2 id={tableHeadingId} tabIndex={-1}>
               Every record. Exact evidence.
             </h2>
@@ -801,8 +1110,8 @@ export default function KineticObservatory({
           <table>
             <caption className="obs-sr-only">
               All {items.length} filtered benchmark records, from the bundled
-              catalog, checked {checkedDates.at(-1)}. No numeric performance is
-              encoded in this map.
+              catalog, checked {checkedRange}. No numeric performance is encoded
+              in this map.
             </caption>
             <thead>
               <tr>
@@ -815,44 +1124,7 @@ export default function KineticObservatory({
                 <th scope="col">Reference</th>
               </tr>
             </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={item.id} aria-selected={item.id === selected}>
-                  <th scope="row">
-                    <button type="button" onClick={() => select(item.id)}>
-                      {item.name}
-                      <span>{item.id}</span>
-                    </button>
-                  </th>
-                  <td>
-                    {domainFor(item.classification.primaryDomain)?.label ||
-                      "Unresolved"}
-                  </td>
-                  <td>{item.kind || "Unknown"}</td>
-                  <td>
-                    {evidenceLabels[item.verification_status] ||
-                      item.verification_status ||
-                      "Unknown"}
-                  </td>
-                  <td>{item.checked_on || "Unknown"}</td>
-                  <td>{item.source}</td>
-                  <td>
-                    {safeUrl(item.canonical_url || item.evidence_url) ? (
-                      <a
-                        href={safeUrl(item.canonical_url || item.evidence_url)!}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Open source for ${item.name}`}
-                      >
-                        Source <ArrowUpRight size={12} />
-                      </a>
-                    ) : (
-                      "Not supplied"
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+            <LedgerRows items={items} selected={selected} onSelect={select} />
           </table>
         </div>
         {!items.length && <p>No records match these filters.</p>}
@@ -860,11 +1132,8 @@ export default function KineticObservatory({
       <div className="obs-footnote">
         <span>
           <span className="obs-footnote-symbol">↳</span> Source: recovered
-          UniBench benchmark catalog ·{" "}
-          {checkedDates.length > 1
-            ? `${checkedDates[0]} to ${checkedDates.at(-1)}`
-            : checkedDates[0]}{" "}
-          · These are catalog entries, not model-performance observations.
+          UniBench benchmark catalog · checked {checkedRange} · These are
+          catalog entries, not model-performance observations.
         </span>
         {onNavigate && (
           <button type="button" onClick={() => onNavigate("sources")}>
@@ -875,3 +1144,59 @@ export default function KineticObservatory({
     </section>
   );
 }
+
+/** The ledger's rows change only with the filter and the selection, never
+    with a hover over the field. */
+const LedgerRows = memo(function LedgerRows({
+  items,
+  selected,
+  onSelect,
+}: {
+  items: Benchmark[];
+  selected: string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <tbody>
+      {items.map((item) => (
+        <tr
+          key={item.id}
+          className={item.id === selected ? "is-current" : undefined}
+        >
+          <th scope="row">
+            <button
+              type="button"
+              aria-current={item.id === selected ? "true" : undefined}
+              onClick={() => onSelect(item.id)}
+            >
+              {item.name}
+              <span>{item.id}</span>
+            </button>
+          </th>
+          <td>
+            {domainFor(item.classification.primaryDomain)?.label ||
+              "Unresolved"}
+          </td>
+          <td>{item.kind || "Unknown"}</td>
+          <td>{evidenceLabel(item.verification_status)}</td>
+          <td>{item.checked_on ? formatDay(item.checked_on) : "Undated"}</td>
+          <td>{item.source}</td>
+          <td>
+            {primarySourceHref(item) ? (
+              <a
+                href={primarySourceHref(item)!}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open source for ${item.name} (opens in a new tab)`}
+              >
+                Source <ArrowUpRight size={12} />
+              </a>
+            ) : (
+              "Not supplied"
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  );
+});

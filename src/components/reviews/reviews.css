@@ -1,12 +1,28 @@
+/* Benchmark intelligence ---------------------------------------------------
+   A reading desk for version-scoped reviews, in the Model Card's language:
+   a cover plate whose verdict ledger rides its bottom border (B5), a
+   directory that keeps the current place, and a dossier whose name crosses
+   its plate's seam (A9) above a scope ladder that hangs every review from
+   its own version (B1). Amber marks only the current place, the current
+   selection, the primary command and focus. */
+
+/* ---- 1. Tokens: one mapping for both themes ------------------------------ */
 .review-workspace {
-  --rv-bg: #111216;
-  --rv-surface: #181a20;
-  --rv-raised: #20232a;
-  --rv-text: #e8e9ed;
-  --rv-muted: #aaaeb9;
-  --rv-accent: #ffa24c;
-  --rv-line: #353a46;
-  --rv-warning: #edc597;
+  container: rv / inline-size;
+  --rv-bg: var(--surface);
+  --rv-surface: var(--surface-muted);
+  --rv-raised: var(--surface-hover);
+  --rv-line: var(--line);
+  --rv-text: var(--text);
+  --rv-muted: var(--muted);
+  /* Cautions are words in the strongest text ink, never near-amber. */
+  --rv-warning: var(--text-strong);
+  /* Plates (the cover, the dossier head) are sunken ground. */
+  --rv-plate: var(--surface-muted);
+  /* The cover's side padding; the ledger's seam row bleeds through it. */
+  --rv-cover-pad: 28px;
+  /* Reviewer source numbers [n] outdent into this lane (A5). */
+  --rv-lane: 32px;
   color: var(--rv-text);
   background: var(--rv-bg);
   border: 1px solid var(--rv-line);
@@ -14,31 +30,46 @@
   font-size: 14px;
   line-height: 1.6;
 }
-[data-theme="light"] .review-workspace {
-  --rv-bg: #e2e4e9;
-  --rv-surface: #f1f2f5;
-  --rv-raised: #d8dbe2;
-  --rv-text: #1c1f26;
-  --rv-muted: #4c5261;
-  --rv-accent: #9a4800;
-  --rv-line: #abb1bf;
-  --rv-warning: #835220;
-}
 .review-workspace *,
 .review-workspace *::before,
 .review-workspace *::after {
   box-sizing: border-box;
 }
-.review-workspace :where(h2, h3, h4, p, dl, dd, ol, blockquote) {
+.review-workspace
+  :where(h2, h3, h4, h5, p, dl, dd, ol, ul, blockquote, figure) {
   margin: 0;
 }
-.review-workspace :where(p, dd, a, h2, h3, h4, strong, code) {
+.review-workspace :where(p, dd, a, h2, h3, h4, h5, strong, th, td) {
   overflow-wrap: anywhere;
 }
+/* Verbatim recorded values (version scopes, paths, digests, timestamps).
+   A scope breaks only between its words ("2026-09-03" stays whole); only
+   the long single tokens (paths, digests, stamps) may break anywhere. */
+.review-workspace code {
+  font-family: var(--code-font);
+  font-size: 12px;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+.review-workspace :is(.rv-capture, .rv-primary-proof, pre) code,
+.review-workspace .rv-stamp {
+  overflow-wrap: anywhere;
+}
+/* A recorded day ("3 Sep 2026") is one token: it never breaks. */
+.rv-day {
+  white-space: nowrap;
+}
+
+/* ---- 2. Controls ---------------------------------------------------------- */
+/* A row, a control or a proof the page scrolls up into view stops 8px
+   above the viewport's bottom edge, never a fraction of a pixel past it. */
+:root:has(.review-workspace) {
+  scroll-padding-bottom: 8px;
+}
+/* Every focus target clears the sticky top bar when it scrolls into view. */
 .review-workspace
-  :where(button, a, input, select, textarea, summary):focus-visible {
-  outline: 3px solid var(--rv-accent);
-  outline-offset: 3px;
+  :where(button, a, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-top: calc(var(--topbar-h, 62px) + 8px);
 }
 .review-workspace :where(button, input, select, textarea) {
   font: inherit;
@@ -46,8 +77,9 @@
 }
 .review-workspace button {
   min-height: 40px;
-  border: 1px solid var(--rv-line);
-  padding: 9px 12px;
+  border: 1px solid var(--line-mark);
+  border-radius: var(--control-radius, 10px);
+  padding: 8px 12px;
   background: transparent;
   display: inline-flex;
   align-items: center;
@@ -57,35 +89,41 @@
   text-align: left;
   line-height: 1.4;
   transition:
-    background 140ms ease,
-    border-color 140ms ease;
+    background-color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-ack) var(--ease-standard),
+    color var(--motion-ack) var(--ease-standard);
 }
-.review-workspace button:hover {
-  border-color: var(--rv-accent);
+.review-workspace button:hover:not(:disabled) {
+  border-color: var(--rv-text);
   background: var(--rv-raised);
 }
 .review-workspace button:disabled {
-  opacity: 0.45;
+  opacity: 1;
+  color: var(--subtle);
+  border-color: var(--rv-line);
   cursor: not-allowed;
 }
+/* Links read as text ink with an underline; amber is not a link colour. */
 .review-workspace a {
-  color: var(--rv-accent);
-  text-decoration: none;
+  color: var(--rv-text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 4px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
+  min-height: 28px;
 }
 .review-workspace a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration-color: currentColor;
 }
 .review-workspace svg {
   flex-shrink: 0;
 }
+/* Form-control boundaries are informative: --line-mark, at least 3:1. */
 .review-workspace :where(input, select, textarea) {
-  border: 1px solid var(--rv-line);
-  border-radius: 0;
+  border: 1px solid var(--line-mark);
+  border-radius: var(--control-radius, 10px);
   background: var(--rv-bg);
   min-height: 42px;
   padding: 9px 10px;
@@ -95,6 +133,32 @@
 .review-workspace select {
   padding-right: 28px;
   cursor: pointer;
+  text-overflow: ellipsis;
+}
+/* A chosen option is never cut off (I-7, RV-4). Where a select may style
+   its own button (appearance: base-select), the chosen words wrap onto as
+   many lines as they need; the option list stays the system's own. The
+   chevron is drawn in muted ink and never turns, so nothing moves. */
+@supports (appearance: base-select) {
+  .review-workspace select {
+    appearance: base-select;
+    align-items: center;
+    gap: 10px;
+    padding-right: 12px;
+    text-overflow: clip;
+    white-space: normal;
+  }
+  .review-workspace select::picker-icon {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: -4px 2px 0 auto;
+    border: solid var(--rv-muted);
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    transition: none;
+  }
 }
 .review-workspace textarea {
   min-height: 104px;
@@ -102,177 +166,420 @@
 }
 .review-workspace input::placeholder {
   color: var(--rv-muted);
-  opacity: 0.85;
+  opacity: 1;
 }
+.review-workspace summary {
+  cursor: pointer;
+  min-height: 32px;
+  padding: 5px 0;
+  font-size: 13px;
+  color: var(--rv-text);
+}
+.review-workspace summary:hover {
+  color: var(--text-strong);
+}
+/* Kickers and labels: sentence case, neutral ink. */
 .rv-section-label {
-  font: 12px/1.5 var(--mono);
-  letter-spacing: 0.08em;
-  color: var(--rv-accent);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 560;
+  letter-spacing: 0;
+  color: var(--rv-muted);
 }
+/* A verdict is a glyph and its word in the strongest text ink. */
+.rv-verdict-mark {
+  display: inline;
+  color: var(--text-strong);
+  font-weight: 560;
+}
+.rv-glyph {
+  display: inline-block;
+  min-width: 1.05em;
+  margin-right: 0.2em;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* ---- 3. The cover plate and its verdict ledger ---------------------------- */
+/* The cover has no bottom border of its own: its seam is drawn by the
+   ledger's row, through the middle of the ledger plate (see below). */
 .rv-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(220px, 1fr);
-  gap: 42px;
-  padding: clamp(22px, 3vw, 42px);
-  border-bottom: 1px solid var(--rv-line);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  grid-template-areas:
+    "copy inventory"
+    "ledger ledger";
+  gap: 12px 40px;
+  padding: 22px var(--rv-cover-pad) 0;
+  background: var(--rv-plate);
 }
-.rv-intro h2 {
-  font-size: clamp(34px, 4.6vw, 64px);
-  font-weight: 520;
-  letter-spacing: -0.055em;
-  line-height: 1.04;
-  margin: 16px 0 20px;
+.rv-intro-copy {
+  grid-area: copy;
+  min-width: 0;
 }
-.rv-intro > div > p {
+.review-workspace .rv-intro h2 {
+  margin: 6px 0 8px;
+  font-size: var(--type-section);
+  font-weight: 620;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+}
+.rv-intro-copy > p {
   color: var(--rv-muted);
-  max-width: 650px;
-  font-size: 15px;
+  max-width: 60ch;
+  font-size: 14px;
 }
 .rv-inventory {
+  grid-area: inventory;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: max-content minmax(0, 1fr);
   align-content: end;
-  gap: 20px 12px;
-  border-left: 1px solid var(--rv-line);
-  padding-left: 28px;
+  gap: 2px 32px;
+  min-width: 0;
 }
 .rv-inventory strong {
   display: block;
-  font-size: clamp(38px, 4vw, 58px);
-  font-weight: 450;
-  letter-spacing: -0.06em;
+  font-size: var(--type-figure);
+  font-weight: 560;
   line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
 }
 .rv-inventory div > span {
   display: block;
-  font: 12px/1.5 var(--mono);
-  letter-spacing: 0.07em;
-  color: var(--rv-accent);
-  margin-top: 12px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--rv-muted);
 }
-.rv-intro .rv-inventory p {
-  grid-column: 1/-1;
+.rv-inventory > p {
+  grid-column: 1 / -1;
+  /* The note wraps inside the counts' width; it never widens the column. */
+  contain: inline-size;
+  margin-top: 10px;
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.55;
+  color: var(--rv-muted);
 }
-.rv-legend {
+/* The ledger is the cover's last row. */
+.rv-ledger {
+  grid-area: ledger;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.rv-ledger-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  align-items: baseline;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--rv-muted);
+}
+.rv-ledger-caption > span:first-child {
+  font-weight: 600;
+  color: var(--rv-text);
+}
+/* The readout reserves the one line its longest text needs here (two on
+   phones, below), so hovering a square never moves the plate. */
+.rv-ledger-readout {
+  min-height: 1.5em;
+}
+.rv-ledger-readout .rv-verdict-mark {
+  font-weight: 600;
+}
+/* The seam row (B5): two equal halves with the plate spanning both, so
+   the cover's edge meets the plate's middle at any height. The lower
+   half is page ground, and its top rule is the cover's seam; the row
+   bleeds through the cover's padding so the seam runs edge to edge. The
+   plate overlaps only that rule and the two grounds. */
+.rv-ledger-seam {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: calc(-1 * var(--rv-cover-pad));
+  padding-inline: var(--rv-cover-pad);
+}
+.rv-ledger-seam::before {
+  content: "";
+  grid-row: 2;
+  grid-column: 1;
+  margin-inline: calc(-1 * var(--rv-cover-pad));
+  border-top: 1px solid var(--line-strong);
+  background: var(--rv-bg);
+}
+/* One plate. On a wide cover its three groups share a row; where they
+   wrap, each row fills the plate, its words on the left and its squares
+   on the right, so the plate still reads as one ledger. */
+.rv-ledger-strip {
+  grid-row: 1 / 3;
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  max-width: 100%;
+  border: 1px solid var(--rv-line);
+  border-radius: 6px;
+  background: var(--rv-bg);
+}
+.rv-ledger-group {
+  position: relative;
+  flex: 1 1 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 26px;
-  padding: 18px 28px;
+  gap: 4px 10px;
+  min-height: 34px;
+  padding: 5px 5px 5px 10px;
+}
+/* Hairlines between groups, inset so they never reach the plate's
+   rounded edge. A group that starts a row draws its divider on the
+   plate's own border, where it vanishes; one in the first row draws its
+   top rule there too. */
+.rv-ledger-group::before,
+.rv-ledger-group::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.rv-ledger-group::before {
+  left: -1px;
+  top: 8px;
+  bottom: 8px;
+  border-left: 1px solid var(--rv-line);
+}
+.rv-ledger-group::after {
+  top: -1px;
+  left: 8px;
+  right: 8px;
+  border-top: 1px solid var(--rv-line);
+}
+.rv-ledger-head {
+  font-size: 13px;
+  font-weight: 560;
+  white-space: nowrap;
+  color: var(--text-strong);
+}
+/* The squares keep to the right edge of their group, also on a line of
+   their own, so every group's squares end on one edge. */
+.rv-ledger-cells {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-left: auto;
+}
+/* One square per review (the evidence-cell motif): 24px, a --line-mark
+   boundary, the verdict glyph in text ink; the pressed square is the
+   current selection. */
+.review-workspace .rv-ledger-cell {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: 5px;
+  border-color: var(--line-mark);
+  background: var(--rv-bg);
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  justify-content: center;
+}
+.review-workspace .rv-ledger-cell:hover:not(:disabled) {
+  border-color: var(--text-strong);
+  background: var(--rv-raised);
+}
+.review-workspace .rv-ledger-cell[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ---- 4. Method, trails, notices ------------------------------------------ */
+/* Below the seam row (whose lower half is already page ground), the bar
+   holds the labels' meaning (it opens in place) and the trails. */
+.rv-desk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 28px;
+  margin-top: 8px;
+  padding: 0 28px 12px;
   border-bottom: 1px solid var(--rv-line);
-  background: var(--rv-surface);
 }
-.rv-legend > strong {
-  font: 12px/1.5 var(--mono);
-  color: var(--rv-muted);
+.rv-method {
+  flex: 1 1 340px;
+  min-width: 0;
+  padding-top: 2px;
 }
-.rv-legend > span {
-  display: grid;
-  grid-template-columns: 8px 1fr;
+.rv-method > summary {
+  font-size: 13px;
+  min-height: 36px;
+  display: flex;
   align-items: center;
-  gap: 1px 8px;
-  font-weight: 550;
+  gap: 8px;
+}
+.rv-method > summary::marker {
+  content: "";
+}
+.rv-method > summary::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-block: 4px solid transparent;
+  border-left: 6px solid currentColor;
+  transition: rotate var(--motion-ack) var(--ease-standard);
+}
+.rv-method[open] > summary::before {
+  rotate: 90deg;
+}
+.rv-method > p,
+.rv-method > ul,
+.rv-method > dl {
+  max-width: 920px;
+  margin: 12px 0;
+  color: var(--rv-muted);
   font-size: 13px;
 }
-.rv-legend small {
-  grid-column: 2;
-  color: var(--rv-muted);
-  font-size: 12px;
-  font-weight: 400;
+.rv-method dl > div {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 18px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rv-line);
 }
-.rv-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--rv-accent);
-}
-.rv-dot.is-flawed {
-  background: var(--rv-warning);
-}
-.rv-dot.is-not-enough-information {
-  background: var(--rv-muted);
+.rv-method dt {
+  color: var(--rv-text);
 }
 .rv-featured {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 16px 28px;
-  border-bottom: 1px solid var(--rv-line);
-}
-.rv-featured button {
-  font-size: 13px;
-}
-.rv-featured button[aria-pressed="true"] {
-  color: var(--rv-bg);
-  border-color: var(--rv-accent);
-  background: var(--rv-accent);
+  gap: 8px 10px;
+  flex: 0 1 auto;
 }
 .rv-featured > span {
+  margin-right: 6px;
+  font-size: 12px;
   color: var(--rv-muted);
-  margin-left: auto;
+}
+.review-workspace .rv-featured button {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* The pressed trail keeps its own fill until the sliding slab is placed. */
+.review-workspace .rv-featured button[aria-pressed="true"] {
+  color: var(--on-accent);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.rv-error {
+  margin: 16px 28px 0;
+  padding: 12px 16px;
+  border-left: 2px solid var(--line-mark);
+  background: var(--rv-surface);
+  color: var(--rv-text);
+  font-size: 13px;
+}
+.rv-plan .rv-error {
+  margin: 18px 0;
+}
+.rv-unavailable {
+  color: var(--rv-muted);
+}
+.rv-export-notice {
+  margin-top: 18px;
+  color: var(--rv-text);
   font-size: 12px;
 }
+.rv-export-notice:empty {
+  margin: 0;
+}
+
+/* ---- 5. The directory ----------------------------------------------------- */
 .rv-layout {
   display: grid;
-  grid-template-columns: minmax(275px, 0.8fr) minmax(0, 1.45fr);
+  grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.55fr);
   align-items: start;
 }
+/* Beside the dossier the directory is a sticky column; only its record
+   list scrolls, with a visible scrollbar. */
 .rv-browser {
   position: sticky;
-  top: 78px;
+  /* The sticky column is its own compositor layer. Stacked above the
+     dossier (they never overlap), it keeps their shared, sub-pixel edge
+     from promoting the whole dossier to a second layer, which every
+     selection would re-raster and every frame re-composite. */
+  z-index: 1;
+  top: calc(var(--topbar-h, 62px) + 16px);
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 100px);
+  max-height: calc(100dvh - var(--topbar-h, 62px) - 32px);
   overflow-y: auto;
   min-width: 0;
-  padding: 22px;
+  padding: 18px 20px 20px;
   border-right: 1px solid var(--rv-line);
 }
 .rv-browser > * {
   flex-shrink: 0;
 }
-.rv-browser .rv-records {
-  flex-shrink: 1;
-  min-height: 160px;
-}
 .rv-browser-head {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
-.rv-browser-head > span:last-child {
+.review-workspace .rv-browser-head h3 {
+  font-size: 13px;
+  font-weight: 620;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--rv-text);
+}
+.rv-browser-head > span {
   color: var(--rv-muted);
-  font: 12px/1.5 var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .rv-search {
   display: flex;
   align-items: center;
-  border: 1px solid var(--rv-line);
+  border: 1px solid var(--line-mark);
+  border-radius: var(--control-radius, 10px);
   padding-left: 11px;
   color: var(--rv-muted);
 }
-.rv-search input {
+.review-workspace .rv-search input {
   border: 0;
+  min-height: 40px;
   background: transparent;
 }
+/* Each filter takes a full row at every width, and a chosen option wraps
+   onto a second line rather than being cut off (the select rule above):
+   "Generalization, mathematics and reasoning" is read whole at 320px. */
 .rv-filters {
   display: grid;
-  gap: 10px;
-  margin-top: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 10px;
 }
 .rv-filters label,
 .rv-field {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   font-size: 12px;
   color: var(--rv-muted);
 }
-.rv-filters select {
+.review-workspace .rv-filters select {
+  min-height: 36px;
+  padding-block: 5px;
   font-size: 13px;
 }
 .rv-filter-summary {
@@ -280,333 +587,784 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 14px 0 8px;
+  margin: 10px 0 8px;
   color: var(--rv-muted);
-  font: 12px/1.5 var(--mono);
-}
-.rv-filter-summary button {
   font-size: 12px;
-  padding: 6px;
-  min-height: 32px;
+}
+.review-workspace .rv-filter-summary button {
+  min-height: 28px;
+  padding: 2px 8px;
   border-color: transparent;
-  color: var(--rv-accent);
+  font-size: 12px;
+  color: var(--rv-text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 3px;
+}
+.review-workspace .rv-filter-summary button:disabled {
+  color: var(--subtle);
+  text-decoration: none;
+  border-color: transparent;
+}
+/* The current place: which page holds the selected record, or which
+   filter hides it. It is a line, not a row, so it never counts as one. */
+.rv-selected-pin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 8px;
+  padding: 6px 6px 6px 12px;
+  border-left: 2px solid var(--line-mark);
+  background: var(--rv-surface);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.rv-selected-pin strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.rv-pin-kicker {
+  color: var(--rv-muted);
+}
+.review-workspace .rv-selected-pin button {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
 }
 .rv-records {
+  position: relative;
   display: grid;
   grid-auto-rows: max-content;
   align-content: start;
-  gap: 1px;
-  max-height: 570px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rv-line) transparent;
+  min-height: 0;
   border-top: 1px solid var(--rv-line);
   border-bottom: 1px solid var(--rv-line);
 }
+.rv-browser .rv-records {
+  --rv-fade: 32px;
+  flex: 1 1 auto;
+  /* The list takes what the column leaves; on a short screen it keeps at
+     least about one row, so the column itself does not scroll as well. */
+  min-height: 120px;
+  /* The last row ends 8px short of the list's end. Other rows are
+     revealed flush with the list's edge (no scroll margin): the row after
+     one revealed at the edge is then wholly out of view, so the next
+     reveal centres it and brings the rows after it along, instead of
+     nudging the list one row at a time. */
+  padding-bottom: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-mark) transparent;
+}
+/* The cut edges fade (I-7): only the edge that has rows beyond it. */
+.rv-browser .rv-records[data-more-below] {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--rv-fade)),
+    transparent
+  );
+}
+.rv-browser .rv-records[data-more-above] {
+  mask-image: linear-gradient(
+    to top,
+    #000 calc(100% - var(--rv-fade)),
+    transparent
+  );
+}
+.rv-browser .rv-records[data-more-above][data-more-below] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--rv-fade),
+    #000 calc(100% - var(--rv-fade)),
+    transparent
+  );
+}
+/* While a row has focus (keyboard, a click, "Show it") nothing fades, so
+   a focused row at the edge keeps its ring and words whole; the words
+   below still count what lies beyond. */
+.rv-browser .rv-records:has(.rv-record:focus) {
+  mask-image: none;
+}
+/* ...and the words under the list say what the fade hides. */
+.rv-records-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  /* The line keeps the height of its "Show it" either way, so the button
+     arriving never moves the list or the pages under it. */
+  min-height: 28px;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--rv-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rv-records-more[data-selected-cut] p {
+  color: var(--rv-text);
+}
+.review-workspace .rv-records-more button {
+  flex-shrink: 0;
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
 .review-workspace .rv-record {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   width: 100%;
   justify-content: stretch;
   text-align: left;
-  padding: 15px 14px;
+  padding: 12px 13px 12px 12px;
   border: 0;
+  border-radius: 0;
   border-bottom: 1px solid var(--rv-line);
   border-left: 2px solid transparent;
 }
-.review-workspace .rv-record.is-selected {
-  border-left-color: var(--rv-accent);
-  background: var(--rv-raised);
+.review-workspace .rv-record:last-child {
+  border-bottom: 0;
+}
+.review-workspace .rv-record:hover:not(:disabled) {
+  border-color: var(--rv-line);
+  border-left-color: transparent;
+}
+/* The selected row: an amber rule and a faint amber ground (selection). */
+.review-workspace .rv-record.is-selected,
+.review-workspace .rv-record.is-selected:hover {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--rv-bg));
+}
+/* Rows sit inside a scroller, so their focus ring is drawn inside them. */
+.design-v2 .review-workspace .rv-record:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  border-radius: 0;
 }
 .rv-record-kind {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font: 12px/1.5 var(--mono);
+  display: block;
+  font-size: 12px;
+  line-height: 1.45;
   color: var(--rv-muted);
-  text-transform: uppercase;
 }
-.rv-record-kind span {
-  max-width: 50%;
-  text-align: right;
-  overflow-wrap: anywhere;
+.rv-record-kind > code {
+  color: var(--rv-muted);
+  overflow-wrap: break-word;
 }
 .rv-record > strong {
-  font-size: 17px;
-  font-weight: 550;
+  font-size: 16px;
+  font-weight: 560;
   line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
 }
 .rv-record-category {
   font-size: 12px;
   color: var(--rv-muted);
 }
 .rv-record-review {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  color: var(--rv-muted);
   font-size: 12px;
+  color: var(--rv-muted);
 }
-.rv-record-review.is-reviewed {
-  color: var(--rv-accent);
-}
-.rv-record-review.is-related-review {
-  color: var(--rv-warning);
+.rv-state-related {
+  color: var(--rv-text);
 }
 .rv-pagination {
   display: flex;
   gap: 10px;
   align-items: center;
   justify-content: space-between;
-  margin-top: 16px;
+  margin-top: 14px;
 }
 .rv-pagination > span {
-  font: 12px/1.5 var(--mono);
-  color: var(--rv-muted);
-}
-.rv-pagination button {
   font-size: 12px;
-  padding: 8px;
+  color: var(--rv-muted);
+  font-variant-numeric: tabular-nums;
+}
+.review-workspace .rv-pagination button {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 12px;
 }
 .rv-empty {
-  padding: 26px 4px;
+  padding: 24px 4px;
 }
-.rv-empty h3 {
-  font-size: 18px;
+.review-workspace .rv-empty h4 {
+  font-size: 17px;
+  font-weight: 560;
   line-height: 1.3;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .rv-empty p {
   color: var(--rv-muted);
   margin-bottom: 14px;
 }
+
+/* ---- 6. The dossier ------------------------------------------------------- */
+/* The dossier is not a size container: its display sizes (the name at
+   --type-kicker, the crossing --cross, proof kickers at --type-section)
+   are measured against the whole view, as the cover's are, so the name is
+   a poster head on the view's scale rather than the column's. */
 .rv-inspector {
-  scroll-margin-top: 78px;
+  /* The name is set at --type-kicker, and a long name comes down so it
+     takes about two lines of the column (the Model Card sizes its poster
+     name by its length the same way); --rv-chars is the name's length. */
+  --rv-name-size: max(
+    2rem,
+    min(var(--type-kicker), calc(240cqi / var(--rv-chars, 12)))
+  );
+  /* It crosses the seam by --cross, never deeper than a third of its own
+     size, so the seam runs through the letters' lower part as a crossing
+     and not through their middle as a strikethrough. */
+  --rv-name-cross: max(
+    18px,
+    min(var(--cross), calc(0.33 * var(--rv-name-size)))
+  );
+  position: relative;
   min-width: 0;
-  padding: 28px;
+  padding: 0 28px 32px var(--rv-lane);
+  scroll-margin-top: calc(var(--topbar-h, 62px) + 16px);
 }
+.rv-inspector:focus {
+  outline: none;
+}
+/* A9: the plate is sunken ground from the dossier's top edge to its seam.
+   The name is the plate's last line, at kicker size, and its line box
+   continues --cross past the seam; the next block reserves that crossing
+   plus 8px, so the name overlaps only the rule and padding. */
 .rv-dossier-head {
+  margin: 0 -28px 0 calc(-1 * var(--rv-lane));
+  padding: 20px 28px 0 var(--rv-lane);
+  background: var(--rv-plate);
+  border-bottom: 1px solid var(--line-strong);
+}
+.rv-dossier-kicker {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  align-items: start;
+  gap: 8px 16px;
 }
-.rv-dossier-head h3 {
-  font-size: clamp(28px, 3.5vw, 46px);
-  letter-spacing: -0.045em;
-  line-height: 1.12;
-  font-weight: 500;
-  margin: 12px 0 9px;
-}
-.rv-dossier-head p {
-  color: var(--rv-muted);
-  font: 12px/1.6 var(--mono);
-}
-.rv-dossier-head > button {
-  flex-shrink: 0;
+.review-workspace .rv-dossier-kicker > button {
+  min-height: 34px;
+  padding: 5px 11px;
   font-size: 12px;
+}
+.review-workspace .rv-dossier-head h3 {
+  position: relative;
+  z-index: var(--z-claim, 2);
+  margin: 10px 0 calc(-1 * var(--rv-name-cross));
+  font-size: var(--rv-name-size);
+  font-weight: 580;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  color: var(--text-strong);
+  text-wrap: balance;
 }
 .rv-dossier-status {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  font: 12px/1.7 var(--mono);
-  margin: 21px 0;
-  padding-top: 18px;
-  border-top: 1px solid var(--rv-line);
-}
-.rv-dossier-status > span:first-child {
-  color: var(--rv-accent);
-}
-.rv-dossier-status > span:last-child {
+  gap: 4px 18px;
+  margin: calc(var(--rv-name-cross) + 8px) 0 12px;
+  font-size: 12px;
+  line-height: 1.6;
   color: var(--rv-muted);
+}
+.rv-dossier-state {
+  color: var(--rv-text);
+}
+.rv-dossier-status code {
+  color: var(--rv-text);
 }
 .rv-record-notes {
   color: var(--rv-text);
-  line-height: 1.75;
+  line-height: 1.65;
 }
 .rv-source-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 22px;
-  margin-top: 17px;
+  gap: 4px 22px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.rv-reference-role {
+  margin-top: 6px;
+  color: var(--rv-muted);
   font-size: 12px;
 }
-.rv-siblings {
+
+/* ---- 7. The scope ladder (B1) --------------------------------------------- */
+.rv-ladder {
+  container: rv-ladder / inline-size;
+  margin: 22px 0 4px;
+  display: grid;
+  gap: 8px;
+}
+/* The head is a dimension-line caption printed above the ruler. */
+.rv-ladder-head {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--rv-muted);
+}
+.rv-ladder-head code,
+.rv-ladder-family code {
+  color: var(--rv-text);
+}
+/* Wide: a horizontal ruler. Tick labels stand above it, reviews hang
+   below it, each from its own tick; the ruler is the tick buttons' shared
+   bottom rule, so it is one continuous --line-mark line. */
+.rv-ladder-rail {
+  display: grid;
+  grid-template-columns: repeat(var(--rv-steps, 2), minmax(0, 1fr));
+  grid-template-rows: auto auto;
+}
+.rv-ladder-step {
+  grid-row: span 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+.review-workspace .rv-ladder-tick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 10px 9px 9px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line-mark);
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.review-workspace .rv-ladder-tick:hover:not(:disabled) {
+  background: var(--rv-raised);
+  border-color: var(--line-mark);
+}
+/* The tick: a --line-mark stroke through the ruler at the version's x. */
+.rv-ladder-mark {
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0;
+  height: 14px;
+  border-left: 1px solid var(--line-mark);
+  pointer-events: none;
+}
+.rv-ladder-name {
+  color: var(--rv-text);
+  font-weight: 540;
+}
+.rv-ladder-tick[aria-pressed="true"] .rv-ladder-name {
+  color: var(--text-strong);
+  font-weight: 620;
+}
+.rv-ladder-version {
+  color: var(--rv-muted);
+  line-height: 1.4;
+}
+.rv-ladder-version.is-unstated {
+  font-size: 12px;
+}
+/* The ladder cursor: an amber stretch of the ruler under the selected
+   version, gliding along it when another version is chosen. */
+.rv-ladder-rail.has-sliding-indicator::after {
+  z-index: 1;
+  width: 3px;
+  height: 20px;
+  border-radius: 0;
+  background: var(--accent);
+  transform: translate(
+    calc(var(--indicator-x, 0px) - 1px),
+    calc(var(--indicator-y, 0px) + var(--indicator-h, 0px) - 11px)
+  );
+}
+.rv-ladder-hangs {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 10px 0 0;
+  list-style: none;
+  /* A join is drawn tall and clipped here, at the ruler, so it always
+     starts exactly at its own tick. */
+  overflow: clip;
+  min-width: 0;
+}
+.rv-ladder-hang,
+.rv-ladder-break {
+  position: relative;
+  padding-left: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--rv-muted);
+}
+/* The join: continuous from the tick down to its review, then a short hook
+   into the words. aria-hidden ground. */
+.rv-ladder-join {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 0.8em);
+  width: 9px;
+  height: 480px;
+  border-left: 1px solid var(--line-mark);
+  border-bottom: 1px solid var(--line-mark);
+  pointer-events: none;
+}
+.rv-ladder-proof .rv-verdict-mark {
+  font-size: 13px;
+}
+.rv-ladder-n {
+  font-family: var(--code-font);
+  color: var(--rv-muted);
+}
+/* A break draws no line: the ≈ stands where a join would start. */
+.rv-ladder-break {
+  padding-left: 0;
+  color: var(--rv-text);
+}
+.rv-ladder-break-mark {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.rv-ladder-break.is-outside {
+  padding: 8px 0 0;
+  border-top: 1px dashed var(--line-mark);
+}
+.rv-ladder-none {
+  font-size: 12px;
+  color: var(--rv-muted);
+}
+.rv-ladder.is-single {
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rv-line);
+}
+.rv-ladder-single {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  align-items: center;
-  border-top: 1px solid var(--rv-line);
-  margin-top: 20px;
-  padding-top: 16px;
+  gap: 2px 14px;
+  font-size: 13px;
+  color: var(--rv-text);
 }
-.rv-siblings > span {
-  font: 12px/1.6 var(--mono);
+.rv-ladder-family {
+  font-size: 12px;
   color: var(--rv-muted);
 }
-.rv-siblings button {
-  min-height: 32px;
-  padding: 5px 8px;
+.rv-ladder-table > summary {
   font-size: 12px;
+  min-height: 28px;
+  padding: 3px 0;
 }
+.rv-ladder-table table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.rv-ladder-table :is(th, td) {
+  padding: 7px 8px 7px 0;
+  border-bottom: 1px solid var(--rv-line);
+  text-align: left;
+  vertical-align: top;
+}
+.rv-ladder-table thead th {
+  font-weight: 560;
+  color: var(--rv-muted);
+}
+.rv-ladder-table tbody th {
+  font-weight: 560;
+  color: var(--rv-text);
+}
+.rv-ladder-cell {
+  display: block;
+}
+.rv-ladder-current {
+  color: var(--rv-muted);
+  font-weight: 400;
+}
+/* Narrow: the same ladder stands upright. The ruler is the rail's left
+   rule, each tick a short stroke from it, and each review hooks onto the
+   ruler under its own version, before the next tick. */
+@container rv-ladder (max-width: 479px) {
+  .rv-ladder-rail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    border-left: 1px solid var(--line-mark);
+  }
+  .rv-ladder-step {
+    grid-row: auto;
+    display: block;
+  }
+  .review-workspace .rv-ladder-tick {
+    min-height: 40px;
+    padding: 6px 8px 6px 16px;
+    border-bottom: 0;
+  }
+  .rv-ladder-mark {
+    left: -1px;
+    top: 50%;
+    bottom: auto;
+    width: 11px;
+    height: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line-mark);
+  }
+  .rv-ladder-rail.has-sliding-indicator::after {
+    width: 3px;
+    height: var(--indicator-h, 0);
+    transform: translate(-2px, var(--indicator-y, 0));
+  }
+  .rv-ladder-hangs {
+    padding: 0 0 8px 16px;
+  }
+  .rv-ladder-hangs:empty {
+    display: none;
+  }
+  .rv-ladder-hang {
+    padding-left: 0;
+  }
+  .rv-ladder-join {
+    left: -17px;
+    top: 0.75em;
+    bottom: auto;
+    width: 15px;
+    height: 0;
+    border-left: 0;
+    border-bottom: 0;
+    border-top: 1px solid var(--line-mark);
+  }
+  /* Four columns in a phone's width break words mid-letter, so each
+     version stacks instead: its record name, then each cell under its
+     column name. The column heads stay for assistive technology. */
+  .rv-ladder-table table,
+  .rv-ladder-table tbody {
+    display: block;
+  }
+  .rv-ladder-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rv-ladder-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--rv-line);
+  }
+  .rv-ladder-table tbody :is(th, td) {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .rv-ladder-table tbody th {
+    order: -1;
+    font-size: 13px;
+  }
+  .rv-ladder-table tbody td::before {
+    /* Seen, not read twice: the column head already names the cell. */
+    content: attr(data-label) / "";
+    display: block;
+    color: var(--rv-muted);
+  }
+}
+
+/* ---- 8. Tabs and panels --------------------------------------------------- */
 .rv-tabs {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 22px;
   border-bottom: 1px solid var(--rv-line);
-  margin-top: 26px;
 }
-.rv-tabs button {
+.review-workspace .rv-tabs button {
   border: 0;
+  border-radius: 0;
   border-bottom: 2px solid transparent;
-  padding: 12px 10px;
+  padding: 11px 8px;
   font-size: 13px;
   color: var(--rv-muted);
+  background: transparent;
 }
-.rv-tabs button[aria-selected="true"] {
-  color: var(--rv-accent);
-  border-bottom-color: var(--rv-accent);
+.review-workspace .rv-tabs button:hover {
+  color: var(--text-strong);
+  background: transparent;
+}
+.review-workspace .rv-tabs button[aria-selected="true"] {
+  color: var(--text-strong);
+  border-bottom-color: var(--accent);
   background: var(--rv-surface);
 }
 .rv-tab-panel {
-  padding-top: 24px;
+  padding-top: 22px;
   min-height: 250px;
 }
-.rv-scope-heading h4,
-.rv-subtitle {
-  font-size: 21px;
-  font-weight: 500;
+.review-workspace :is(.rv-scope-heading h4, .rv-subtitle) {
+  font-size: 20px;
+  font-weight: 560;
   line-height: 1.3;
   letter-spacing: -0.02em;
+  color: var(--text-strong);
 }
 .rv-scope-heading > p {
   font-size: 13px;
   color: var(--rv-muted);
-  margin-top: 10px;
+  margin-top: 8px;
 }
+
+/* ---- 9. Review proofs ----------------------------------------------------- */
+/* The card's rule is informative: solid for a review that applies to this
+   record, dashed for related context, --line-mark either way; the words
+   say it too. */
 .rv-proof {
-  margin-top: 23px;
-  padding: 22px;
+  position: relative;
+  margin-top: 22px;
+  padding: 20px 22px 20px 24px;
   border: 1px solid var(--rv-line);
-  border-top: 2px solid var(--rv-accent);
   background: var(--rv-surface);
 }
-.rv-proof.is-related {
-  border-top-color: var(--rv-warning);
+.rv-proof-rule {
+  position: absolute;
+  inset: -1px auto -1px -1px;
+  border-left: 2px solid var(--line-mark);
+  pointer-events: none;
+}
+.rv-proof.is-related .rv-proof-rule {
+  border-left-style: dashed;
+}
+/* A5: the reviewer source number outdents into the dossier's hang lane. */
+.rv-proof-n {
+  position: absolute;
+  top: 22px;
+  right: calc(100% + 6px);
+  font: 12px/1.5 var(--code-font);
+  color: var(--rv-muted);
+  white-space: nowrap;
 }
 .rv-proof-top {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 15px;
+  gap: 4px 16px;
   justify-content: space-between;
-  align-items: center;
-  font: 12px/1.5 var(--mono);
+  align-items: baseline;
+  font-size: 12px;
   color: var(--rv-muted);
 }
-.rv-verdict {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 7px;
-  color: var(--rv-accent);
-  border: 1px solid var(--rv-line);
-  font: 12px/1.5 var(--mono);
+/* Only a review that applies here leads with its verdict at kicker size. */
+.review-workspace .rv-proof-kicker {
+  font-size: var(--type-section);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
-.rv-verdict.is-flawed {
-  color: var(--rv-warning);
+.rv-proof-relation {
+  color: var(--rv-text);
+  font-size: 12px;
 }
-.rv-verdict.is-not-enough-information {
-  color: var(--rv-muted);
+.rv-proof-byline {
+  white-space: nowrap;
 }
-.rv-proof h4 {
-  margin-top: 18px;
-  font-size: 24px;
-  font-weight: 500;
+.review-workspace .rv-proof h4 {
+  margin-top: 12px;
+  font-size: 20px;
+  font-weight: 560;
   line-height: 1.25;
-  letter-spacing: -0.025em;
-}
-.rv-proof h4 > span {
-  color: var(--rv-muted);
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
 }
 .rv-proof > p {
-  margin-top: 12px;
+  margin-top: 10px;
   color: var(--rv-muted);
   font-size: 13px;
 }
 .rv-proof > .rv-scope-note {
-  color: var(--rv-accent);
-}
-.rv-proof.is-related > .rv-scope-note {
-  color: var(--rv-warning);
+  color: var(--rv-text);
 }
 .rv-facts {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px 24px;
-  padding-top: 20px;
-  margin-top: 20px;
+  gap: 14px 24px;
+  padding-top: 18px;
+  margin-top: 18px;
   border-top: 1px solid var(--rv-line);
 }
 .rv-facts dt,
 .rv-plan-limits dt {
   color: var(--rv-muted);
-  font: 12px/1.6 var(--mono);
-  text-transform: uppercase;
+  font-size: 12px;
+  line-height: 1.6;
 }
 .rv-facts dd {
-  margin-top: 4px;
+  margin-top: 2px;
   font-size: 13px;
 }
+.rv-stamp {
+  display: block;
+  margin-top: 2px;
+  color: var(--rv-muted);
+}
 .rv-caveats {
-  margin: 20px 0 0;
+  margin: 18px 0 0;
   padding-left: 17px;
   color: var(--rv-muted);
   font-size: 13px;
 }
 .rv-caveats li + li {
-  margin-top: 9px;
+  margin-top: 8px;
 }
-.rv-capture {
-  margin-top: 20px;
-  padding-top: 16px;
+.rv-proof .rv-source-actions {
+  margin-top: 14px;
+}
+:is(.rv-capture, .rv-primary-proof) {
+  margin-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid var(--rv-line);
 }
-.review-workspace summary {
-  cursor: pointer;
-  min-height: 36px;
-  padding: 6px 0;
-  font-size: 13px;
-  color: var(--rv-accent);
-}
-.rv-capture blockquote {
-  border-left: 1px solid var(--rv-accent);
+:is(.rv-capture, .rv-primary-proof) blockquote {
+  border-left: 2px solid var(--line-strong);
   padding-left: 14px;
-  margin: 15px 0;
+  margin: 12px 0;
   line-height: 1.7;
   color: var(--rv-text);
 }
-.rv-capture dl {
-  margin-top: 14px;
-  font: 12px/1.7 var(--mono);
-}
-.rv-capture dt {
+:is(.rv-capture, .rv-primary-proof) dl {
   margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+:is(.rv-capture, .rv-primary-proof) dt {
+  margin-top: 10px;
   color: var(--rv-muted);
 }
-.rv-capture dd {
+:is(.rv-capture, .rv-primary-proof) dd {
   word-break: break-word;
 }
 .rv-no-verdict {
-  margin-top: 24px;
-  border: 1px dashed var(--rv-line);
-  padding: 25px 22px;
+  margin-top: 22px;
+  border: 1px dashed var(--line-mark);
+  padding: 20px 22px;
 }
 .rv-no-verdict > span {
-  font: 12px/1.6 var(--mono);
+  font-size: 12px;
+  font-weight: 560;
   color: var(--rv-muted);
 }
 .rv-no-verdict p {
-  margin-top: 10px;
+  margin-top: 8px;
   font-size: 14px;
 }
 .rv-boundary-note {
@@ -614,52 +1372,75 @@
   color: var(--rv-muted);
   font-size: 12px;
 }
+
+/* ---- 10. Identity & sources ---------------------------------------------- */
+.rv-primary-capture {
+  border: 1px solid var(--rv-line);
+  padding: 20px 22px;
+  margin-bottom: 28px;
+  background: var(--rv-surface);
+}
+.review-workspace .rv-primary-capture h4 {
+  font-size: 20px;
+  font-weight: 560;
+  margin: 10px 0;
+  color: var(--text-strong);
+}
+.rv-primary-capture > p {
+  color: var(--rv-muted);
+  font-size: 13px;
+  margin-top: 12px;
+}
 .rv-lineage {
   padding: 0;
   list-style: none;
-  margin: 22px 0 30px;
-  border-left: 1px solid var(--rv-line);
+  margin: 20px 0 28px;
+  border-left: 1px solid var(--line-mark);
 }
 .rv-lineage li {
   position: relative;
-  padding: 0 0 25px 24px;
+  padding: 0 0 22px 22px;
 }
 .rv-lineage li::before {
   position: absolute;
   content: "";
   left: -4px;
-  top: 6px;
+  top: 7px;
   width: 7px;
   height: 7px;
-  background: var(--rv-accent);
+  background: var(--line-mark);
 }
 .rv-lineage li > span {
   display: block;
   color: var(--rv-muted);
-  font: 12px/1.7 var(--mono);
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  line-height: 1.7;
 }
 .rv-lineage li > strong {
   display: block;
-  font-size: 19px;
-  font-weight: 500;
-  margin-top: 5px;
+  font-size: 17px;
+  font-weight: 540;
+  margin-top: 3px;
+  color: var(--text-strong);
+}
+.rv-lineage li > strong code {
+  font-size: 14px;
 }
 .rv-lineage li > small {
   display: block;
   color: var(--rv-muted);
   font-size: 12px;
-  margin-top: 7px;
+  margin-top: 5px;
 }
 .rv-status-ledger {
-  margin: 20px 0;
+  margin: 18px 0;
 }
 .rv-status-ledger > div {
   display: grid;
   grid-template-columns: 1fr 1.4fr;
   gap: 14px;
   border-bottom: 1px solid var(--rv-line);
-  padding: 12px 0;
+  padding: 11px 0;
 }
 .rv-status-ledger dt {
   color: var(--rv-muted);
@@ -671,7 +1452,8 @@
 .rv-announcements {
   margin: 22px 0;
   display: grid;
-  gap: 8px;
+  justify-items: start;
+  gap: 6px;
 }
 .rv-announcements > p {
   font-size: 12px;
@@ -679,9 +1461,9 @@
 }
 .rv-original-record,
 .rv-plan-result details {
-  margin-top: 20px;
+  margin-top: 18px;
   border-top: 1px solid var(--rv-line);
-  padding-top: 12px;
+  padding-top: 10px;
 }
 .review-workspace pre {
   max-width: 100%;
@@ -689,23 +1471,27 @@
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  padding: 15px;
+  padding: 14px;
   border: 1px solid var(--rv-line);
   background: var(--rv-bg);
   color: var(--rv-muted);
-  font: 12px/1.7 var(--mono);
+  font: 12px/1.7 var(--code-font);
 }
-.rv-plan h3 {
-  margin: 10px 0 14px;
-  font-size: 29px;
-  font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.04em;
+
+/* ---- 11. Local review plan and record check ------------------------------ */
+.review-workspace .rv-plan h4,
+.review-workspace .rv-structured-check h4 {
+  margin: 8px 0 12px;
+  font-size: 24px;
+  font-weight: 560;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
 }
 .rv-plan > p {
   color: var(--rv-muted);
   font-size: 13px;
-  margin-bottom: 23px;
+  margin-bottom: 20px;
 }
 .rv-form-pair {
   display: grid;
@@ -717,29 +1503,29 @@
   display: flex;
   gap: 10px;
   align-items: start;
-  margin: 20px 0;
+  margin: 18px 0;
   font-size: 13px;
   cursor: pointer;
 }
 .review-workspace .rv-check input {
-  width: 17px;
-  height: 17px;
-  min-height: 17px;
-  margin: 3px 0 0;
-  accent-color: var(--rv-accent);
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  margin: -1px 0 0;
+  accent-color: var(--accent);
   flex-shrink: 0;
 }
 .rv-plan-limits {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 14px;
   border-top: 1px solid var(--rv-line);
   border-bottom: 1px solid var(--rv-line);
-  padding: 18px 0;
-  margin-bottom: 20px;
+  padding: 16px 0;
+  margin-bottom: 18px;
 }
 .rv-plan-limits dd {
-  margin-top: 4px;
+  margin-top: 2px;
   font-size: 14px;
 }
 .rv-plan-actions {
@@ -749,98 +1535,157 @@
   align-items: center;
 }
 .rv-plan-actions > a {
-  font-size: 12px;
+  font-size: 13px;
 }
-.review-workspace .rv-primary {
-  background: var(--rv-accent);
-  color: var(--rv-bg);
-  border-color: var(--rv-accent);
+/* The primary command, in amber: the one action this panel asks for. */
+.review-workspace .rv-primary,
+.review-workspace .rv-primary:hover:not(:disabled) {
   min-height: 44px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
 }
-.review-workspace .rv-primary:hover {
-  filter: brightness(0.93);
+.review-workspace .rv-primary:disabled {
+  border-color: var(--line-mark);
+  background: transparent;
+  color: var(--subtle);
+}
+/* A command's two labels share one cell: the button keeps one width while
+   it flips, and only the visible label names it. */
+.rv-command-labels {
+  display: inline-grid;
+}
+.rv-command-labels > span {
+  grid-area: 1 / 1;
+}
+.rv-command-labels > span:not([data-active]) {
+  visibility: hidden;
 }
 .rv-plan-result {
-  margin-top: 24px;
-  padding: 21px;
-  border: 1px solid var(--rv-accent);
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid var(--line-strong);
   background: var(--rv-surface);
 }
 .rv-plan-result.is-abstained {
-  border-color: var(--rv-warning);
+  border-style: dashed;
 }
-.rv-plan-result h4 {
-  font-size: 22px;
-  font-weight: 500;
-  margin: 12px 0;
+.review-workspace .rv-plan-result h5 {
+  font-size: 20px;
+  font-weight: 560;
+  margin: 10px 0;
   line-height: 1.3;
+  color: var(--text-strong);
 }
 .rv-plan-result > p {
   font-size: 13px;
   color: var(--rv-muted);
-  margin-top: 12px;
+  margin-top: 10px;
 }
-.rv-plan-result > button {
-  margin-top: 18px;
+.review-workspace .rv-plan-result > button {
+  margin-top: 16px;
   font-size: 12px;
 }
-.rv-error {
-  margin: 18px;
-  padding: 14px 16px;
-  border-left: 2px solid var(--rv-warning);
-  background: var(--rv-surface);
-  color: var(--rv-warning);
-  font-size: 13px;
+.rv-structured-check {
+  margin-top: 28px;
+  padding-top: 26px;
+  border-top: 1px solid var(--rv-line);
 }
-.rv-plan .rv-error {
-  margin: 18px 0;
+.rv-structured-check > p {
+  color: var(--rv-muted);
+  margin-bottom: 18px;
 }
-.rv-unavailable {
+.rv-structured-check .rv-field {
+  margin-bottom: 14px;
+}
+
+/* ---- 12. No record selected (catalog context) ---------------------------- */
+.rv-context-inspector {
+  padding-top: 24px;
+}
+.review-workspace .rv-context-inspector > h3 {
+  font-size: var(--type-section);
+  font-weight: 580;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 10px 0;
+  color: var(--text-strong);
+}
+.rv-context-inspector > p {
+  margin-bottom: 16px;
   color: var(--rv-muted);
 }
-.rv-export-notice {
-  margin-top: 18px;
-  color: var(--rv-accent);
-  font: 12px/1.6 var(--mono);
-}
-@media (max-width: 1150px) {
+
+/* ---- 13. Widths ----------------------------------------------------------- */
+@container rv (max-width: 760px) {
   .rv-intro {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "copy"
+      "inventory"
+      "ledger";
+    gap: 16px;
   }
-  .rv-inventory {
-    border-left: 0;
-    border-top: 1px solid var(--rv-line);
-    padding: 22px 0 0;
-    grid-template-columns: 1fr 1fr 2fr;
-    align-items: start;
+  .rv-inventory > p {
+    max-width: none;
   }
-  .rv-intro .rv-inventory p {
-    grid-column: 3;
+  /* The readout takes its own line under the ledger's name. */
+  .rv-ledger-readout {
+    display: block;
+    width: 100%;
   }
+}
+/* Phones: the longest readout ("! Flawed · Berkeley Function Calling
+   Leaderboard (BFCL) v4 · reviewed 10 Sep 2026", about 480px) takes two
+   lines, so two are reserved, and the hint fills both with its two
+   clauses: no empty band, and hovering never moves the plate. */
+@container rv (max-width: 600px) {
+  .rv-ledger-readout {
+    min-height: 3em;
+  }
+  .rv-ledger-hint-sep {
+    display: none;
+  }
+  .rv-ledger-hint-next {
+    display: block;
+  }
+  .rv-ledger-hint-next::first-letter {
+    text-transform: uppercase;
+  }
+}
+@media (max-width: 1250px) {
   .rv-layout {
-    grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.4fr);
-  }
-  .rv-browser {
-    padding: 18px;
+    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.35fr);
   }
   .rv-inspector {
-    padding: 22px;
+    padding-right: 22px;
   }
   .rv-dossier-head {
-    flex-wrap: wrap;
+    margin-right: -22px;
+    padding-right: 22px;
   }
-  .rv-dossier-head > button {
-    padding: 6px 10px;
-    min-height: 34px;
+}
+/* One column: the directory flows in the page (no nested scroller; the
+   pagination already bounds it to 16 rows) and the dossier follows it. */
+/* A short screen beside the dossier: a sticky column would leave its list a
+   row or two and scroll as well, two scrollers one inside the other. The
+   column flows with the page instead, and the list alone scrolls, sized to
+   the screen so it is whole in view once scrolled to. */
+@media (min-width: 981px) and (max-height: 860px) {
+  .rv-browser {
+    position: static;
+    max-height: none;
+    overflow: visible;
   }
-  .rv-tabs {
-    flex-wrap: wrap;
+  .rv-browser .rv-records {
+    flex: none;
+    max-height: max(240px, calc(100dvh - var(--topbar-h, 62px) - 120px));
   }
 }
 @media (max-width: 980px) {
   .rv-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .rv-browser {
     position: static;
@@ -849,494 +1694,190 @@
     border-right: 0;
     border-bottom: 1px solid var(--rv-line);
   }
-  .rv-filters {
-    grid-template-columns: 1fr 1fr 1fr;
+  .rv-browser .rv-records {
+    max-height: none;
+    min-height: 0;
+    padding-bottom: 0;
+    overflow: visible;
   }
   .rv-records {
-    grid-template-columns: 1fr 1fr;
-    max-height: 390px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   }
-  .rv-legend {
-    gap: 14px 20px;
-  }
-  .rv-legend > strong {
-    width: 100%;
+  .review-workspace .rv-record:last-child {
+    border-bottom: 1px solid var(--rv-line);
   }
 }
-@media (max-width: 600px) {
-  .rv-intro,
-  .rv-inspector {
-    padding: 22px 18px;
+/* On one column the shared choreography's paired-column slides would
+   zigzag, and the dossier, stacked under the directory, first arrives when
+   a row click carries the reader to it. So the directory rises, and the
+   dossier only fades in, holding its place while it waits: a selection
+   never moves the dossier, on its first arrival or after (RV-6). */
+@media screen and (max-width: 980px) {
+  .rv-layout > .rv-browser.reveal-pending[data-reveal] {
+    transform: translateY(18px);
   }
-  .rv-intro h2 {
-    font-size: clamp(34px, 8vw, 46px);
-  }
-  .rv-inventory {
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-  .rv-intro .rv-inventory p {
-    grid-column: 1/-1;
-  }
-  .rv-legend,
-  .rv-featured {
-    padding: 17px 18px;
-  }
-  .rv-featured > span {
-    width: 100%;
-    margin: 6px 0 0;
-  }
-  .rv-featured button {
-    flex: 1 1 auto;
-  }
-  .rv-filters {
-    grid-template-columns: 1fr;
-  }
-  .rv-records {
-    grid-template-columns: 1fr;
-    max-height: 370px;
-  }
-  .rv-record-kind {
-    font-size: 12px;
-  }
-  .rv-proof {
-    padding: 18px 15px;
-  }
-  .rv-facts,
-  .rv-form-pair {
-    grid-template-columns: 1fr;
-  }
-  .rv-proof-top {
-    gap: 8px;
-  }
-  .rv-status-ledger > div {
-    grid-template-columns: 1fr;
-    gap: 5px;
-  }
-  .rv-dossier-head {
-    gap: 14px;
-  }
-  .rv-tabs {
-    gap: 2px;
-  }
-  .rv-tabs button {
-    flex: 1 1 33%;
-    padding: 10px 5px;
-    font-size: 12px;
-  }
-  .rv-plan-result {
-    padding: 18px 14px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .review-workspace * {
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
-.rv-method {
-  border-bottom: 1px solid var(--rv-line);
-  padding: 9px 28px;
-  background: var(--rv-surface);
-}
-.rv-method > p,
-.rv-method > ul,
-.rv-method > dl {
-  max-width: 920px;
-  margin: 14px 0;
-  color: var(--rv-muted);
-  font-size: 13px;
-}
-.rv-method dl > div {
-  display: grid;
-  grid-template-columns: 190px 1fr;
-  gap: 18px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--rv-line);
-}
-.rv-method dt {
-  color: var(--rv-text);
-}
-.rv-primary-capture {
-  border: 1px solid var(--rv-line);
-  padding: 22px;
-  margin-bottom: 30px;
-  background: var(--rv-surface);
-}
-.rv-primary-capture h4 {
-  font-size: 22px;
-  font-weight: 500;
-  margin: 12px 0;
-}
-.rv-primary-capture > p {
-  color: var(--rv-muted);
-  font-size: 13px;
-  margin-top: 14px;
-}
-@media (max-width: 600px) {
-  .rv-method {
-    padding: 9px 18px;
-  }
-  .rv-method dl > div {
-    grid-template-columns: 1fr;
-    gap: 5px;
-  }
-  .rv-primary-capture {
-    padding: 18px 15px;
-  }
-}
-
-.rv-structured-check {
-  margin-top: 28px;
-  padding-top: 28px;
-  border-top: 1px solid var(--rv-line);
-}
-.rv-structured-check h3 {
-  font-size: 24px;
-  margin: 10px 0;
-}
-.rv-structured-check > p {
-  color: var(--rv-muted);
-  margin-bottom: 20px;
-}
-.rv-structured-check .rv-field {
-  margin-bottom: 16px;
-}
-.rv-context-inspector {
-  padding: 26px;
-}
-.rv-context-inspector > h3 {
-  font-size: 28px;
-  margin: 12px 0;
-}
-.rv-context-inspector > p {
-  margin-bottom: 18px;
-  color: var(--rv-muted);
-}
-.rv-reference-role {
-  color: var(--rv-muted);
-  font-size: 12px;
-  margin: 0 0 20px !important;
-}
-
-.review-workspace .rv-primary:hover {
-  background: var(--rv-accent);
-  color: var(--rv-bg);
-}
-
-/* A reading desk: context first, directory and evidence on the same fold. */
-.review-workspace {
-  --rv-bg: var(--surface, #15181c);
-  --rv-surface: var(--surface-muted, #1a1c22);
-  --rv-raised: var(--surface-hover, #22252d);
-  --rv-text: var(--text, #dfe1e6);
-  --rv-muted: var(--muted, #a4a9b5);
-  --rv-accent: var(--accent-dark, var(--accent));
-  --rv-line: var(--line, #353a46);
-  border-color: var(--rv-line);
-}
-.rv-intro {
-  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.75fr);
-  gap: 32px;
-  padding: 26px 28px;
-}
-.rv-intro h2 {
-  font-size: clamp(30px, 3vw, 44px);
-  margin: 9px 0 12px;
-  letter-spacing: -0.045em;
-}
-.rv-intro > div > p {
-  font-size: 14px;
-  max-width: 560px;
-}
-.rv-inventory {
-  gap: 12px;
-  padding-left: 28px;
-  align-content: center;
-}
-.rv-inventory strong {
-  font-size: 34px;
-  letter-spacing: -0.045em;
-}
-.rv-inventory div > span {
-  margin-top: 5px;
-  font-size: 12px;
-  letter-spacing: 0;
-}
-.rv-intro .rv-inventory p {
-  font-size: 12px;
-  line-height: 1.55;
-}
-.rv-legend {
-  gap: 16px 30px;
-  padding: 14px 28px;
-  background: transparent;
-}
-.rv-legend > strong {
-  font-size: 12px;
-}
-.rv-legend > span {
-  grid-template-columns: 7px auto auto;
-  font-size: 13px;
-  gap: 2px 7px;
-}
-.rv-legend b {
-  font: 500 13px var(--mono);
-  color: var(--rv-accent);
-  margin-left: 5px;
-}
-.rv-legend small {
-  font-size: 12px;
-  grid-column: 2 / -1;
-}
-.rv-method {
-  padding: 0 28px;
-  background: transparent;
-}
-.rv-method > summary {
-  min-height: 38px;
-  display: list-item;
-  align-content: center;
-  font-size: 12px;
-  color: var(--rv-muted);
-}
-.rv-method[open] {
-  padding-bottom: 18px;
-}
-.rv-featured {
-  padding: 12px 28px;
-  gap: 10px;
-  background: var(--rv-surface);
-}
-.rv-featured button {
-  min-height: 38px;
-  padding: 7px 12px;
-}
-.rv-featured > span {
-  font: 12px/1.5 var(--mono);
-  letter-spacing: 0.035em;
-}
-.rv-layout {
-  grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.55fr);
-}
-.rv-browser {
-  padding: 20px;
-  top: 78px;
-  background: color-mix(in srgb, var(--rv-bg) 80%, var(--rv-surface));
-}
-.rv-browser-head {
-  margin-bottom: 13px;
-}
-.rv-filters {
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 12px;
-}
-.rv-filters > label:first-child {
-  grid-column: 1 / -1;
-}
-.rv-filter-summary {
-  font-size: 12px;
-  margin-top: 10px;
-}
-.rv-record-kind {
-  font-size: 12px;
-  text-transform: none;
-  line-height: 1.4;
-}
-.rv-record-kind > span {
-  max-width: 56%;
-}
-.review-workspace .rv-record {
-  padding: 15px 13px;
-  gap: 5px;
-}
-.review-workspace .rv-record.is-selected {
-  background: color-mix(in srgb, var(--rv-accent) 9%, var(--rv-bg));
-}
-.rv-record > strong {
-  font-size: 17px;
-  letter-spacing: -0.025em;
-}
-.rv-record-review {
-  font-size: 12px;
-}
-.rv-pagination > span,
-.rv-dossier-status,
-.rv-siblings > span {
-  font-size: 12px;
-}
-.rv-inspector {
-  padding: 25px 28px 32px;
-}
-.rv-dossier-head h3 {
-  font-size: clamp(28px, 3vw, 38px);
-  margin: 10px 0 8px;
-}
-.rv-dossier-status {
-  margin: 17px 0 14px;
-  padding-top: 13px;
-}
-.rv-record-notes {
-  line-height: 1.65;
-}
-.rv-source-actions {
-  margin-top: 12px;
-  font-size: 13px;
-}
-.rv-tabs {
-  margin-top: 20px;
-  gap: 10px;
-}
-.rv-tabs button {
-  padding: 12px 6px;
-  font-size: 13px;
-}
-.rv-proof {
-  border-left: 3px solid var(--rv-accent);
-  background: var(--rv-surface);
-}
-.rv-proof.is-related {
-  border-left-color: var(--rv-warning);
-}
-.rv-proof h4 {
-  font-size: 24px;
-}
-.rv-capture > summary,
-.rv-source-status,
-.rv-proof-top,
-.rv-facts dt {
-  font-size: 12px;
-}
-@media (min-width: 981px) and (max-width: 1250px) {
-  .rv-intro {
-    gap: 20px;
-  }
-  .rv-layout {
-    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.35fr);
-  }
-  .rv-legend {
-    gap: 13px 20px;
-  }
-  .rv-inspector {
-    padding: 22px;
+  .rv-layout > .rv-inspector.reveal-pending[data-reveal] {
+    transform: none;
   }
 }
 @media (max-width: 980px) {
-  .rv-intro {
-    grid-template-columns: minmax(0, 1.3fr) minmax(180px, 0.7fr);
-    padding: 22px;
-    gap: 22px;
+  .rv-layout > .rv-browser.reveal-in[data-reveal] {
+    animation-name: mo-rise;
   }
-  .rv-legend {
-    padding-inline: 22px;
-    gap: 12px 22px;
-  }
-  .rv-legend > strong {
-    width: auto;
-  }
-  .rv-layout {
-    grid-template-columns: 1fr;
-  }
-  .rv-browser {
-    position: static;
-    max-height: none;
-    overflow: visible;
-    border-right: 0;
-  }
-  .rv-filters {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-  .rv-filters > label:first-child {
-    grid-column: auto;
-  }
-  .rv-records {
-    grid-template-columns: 1fr 1fr;
-    max-height: 315px;
-  }
-  .rv-featured,
-  .rv-method {
-    padding-inline: 22px;
-  }
-  .rv-featured > span {
-    display: none;
+  .rv-layout > .rv-inspector.reveal-in[data-reveal] {
+    animation-name: mo-fade;
+    animation-duration: 520ms;
   }
 }
 @media (max-width: 600px) {
+  .review-workspace {
+    --rv-lane: 16px;
+    --rv-cover-pad: 16px;
+  }
   .rv-intro {
-    grid-template-columns: 1fr;
-    gap: 18px;
-    padding: 20px 16px;
+    padding-top: 20px;
   }
-  .rv-intro h2 {
-    font-size: 32px;
-  }
-  .rv-inventory {
-    border-left: 0;
-    border-top: 1px solid var(--rv-line);
-    padding: 14px 0 0;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .rv-inventory strong {
-    font-size: 28px;
-  }
-  .rv-intro .rv-inventory p {
-    grid-column: 1 / -1;
-  }
-  .rv-legend {
-    padding: 13px 16px;
-    gap: 12px 16px;
-  }
-  .rv-legend > strong {
-    width: 100%;
-  }
-  .rv-legend small {
-    max-width: 180px;
-  }
-  .rv-method,
-  .rv-featured {
+  .rv-desk-bar {
     padding-inline: 16px;
   }
-  .rv-featured {
-    gap: 7px;
+  .rv-featured > span {
+    width: 100%;
   }
-  .rv-featured button {
-    flex: 1 1 90px;
-    padding-inline: 8px;
-    font-size: 12px;
+  .rv-error {
+    margin-inline: 16px;
   }
-  .rv-browser,
+  .rv-browser {
+    padding: 18px 16px;
+  }
   .rv-inspector {
-    padding: 20px 16px;
-  }
-  .rv-filters {
-    grid-template-columns: 1fr 1fr;
-  }
-  .rv-filters > label:first-child {
-    grid-column: 1 / -1;
-  }
-  .rv-records {
-    grid-template-columns: 1fr;
-    max-height: 300px;
+    padding: 0 16px 28px;
   }
   .rv-dossier-head {
-    display: grid;
+    margin: 0 -16px;
+    padding: 18px 16px 0;
   }
-  .rv-dossier-head > button {
-    justify-self: start;
-    min-height: 40px;
+  /* No room for a hang lane: the number leads the card's first line. */
+  .rv-proof-n {
+    position: static;
+    display: block;
+    margin-bottom: 4px;
   }
+  .rv-proof {
+    padding: 16px 14px;
+  }
+  .rv-facts,
+  .rv-form-pair,
+  .rv-plan-limits {
+    grid-template-columns: 1fr;
+  }
+  .rv-status-ledger > div,
+  .rv-method dl > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  /* Three equal segments on one row, bled through the dossier's side
+     padding (ground) so each has room; a long name wraps inside its own
+     segment instead of pushing a tab onto a second row. */
   .rv-tabs {
-    gap: 3px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin-inline: -16px;
   }
-  .rv-tabs button {
-    padding-inline: 5px;
-    font-size: 12px;
+  .review-workspace .rv-tabs button {
+    padding: 9px 4px;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
   }
-}
-@media (max-width: 600px) {
+  .rv-plan-result {
+    padding: 16px 14px;
+  }
   .review-workspace :is(input, select, textarea) {
     font-size: 16px;
+  }
+}
+
+/* ---- 14. Motion ----------------------------------------------------------- */
+/* readability.css removes every animation and transition under either
+   reduced-motion path (the system preference or the Motion switch), and
+   each state below reads the same without them. */
+
+/* Dossier tabs: one slab slides to the selected tab (useSlidingIndicator)
+   instead of each tab lighting up. Until it is placed, the selected tab
+   keeps its own fill and underline. */
+.rv-tabs.has-sliding-indicator::after {
+  border-radius: 0;
+  background: var(--rv-surface);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.review-workspace
+  .rv-tabs.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  button[aria-selected="true"] {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+/* Featured trails: the amber fill slides from one trail to the next. The
+   chosen trail's label changes ink only when the fill has arrived under it
+   (a 0ms colour change delayed by the slide), so dark ink never stands on
+   dark ground; a trail the fill leaves changes back at once. */
+.rv-featured.has-sliding-indicator::after {
+  border-radius: var(--control-radius, 10px);
+  background: var(--accent);
+}
+.review-workspace
+  .rv-featured.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  button[aria-pressed="true"] {
+  background: transparent;
+}
+.review-workspace
+  .rv-featured.has-sliding-indicator[data-indicator="ready"]
+  button {
+  transition:
+    background-color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-ack) var(--ease-standard),
+    color 0ms linear;
+}
+.review-workspace
+  .rv-featured.has-sliding-indicator[data-indicator="ready"]
+  button[aria-pressed="true"] {
+  transition:
+    background-color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-ack) var(--ease-standard),
+    color 0ms linear var(--motion-continuity);
+}
+
+/* One dominant moving region (§3.2): an indicator glides only in the
+   control the reader used (data-glide="on"); a selection made elsewhere
+   moves it at once, and a trail's ink then changes with it, not after. */
+.review-workspace .has-sliding-indicator[data-glide="off"]::after {
+  transition: none;
+}
+.review-workspace
+  .rv-featured.has-sliding-indicator[data-indicator="ready"][data-glide="off"]
+  button[aria-pressed="true"] {
+  transition-delay: 0ms;
+}
+
+/* Disclosures open from their own seam (clip from the summary down). */
+.review-workspace details[open] > :not(summary) {
+  animation: rv-disclose var(--motion-disclose) var(--ease-enter) backwards;
+}
+/* A new advisory result or check arrives below the action that asked for
+   it; it is complete and announced at once, only its arrival moves. */
+.rv-plan-result {
+  animation: rv-disclose var(--motion-disclose) var(--ease-enter) backwards;
+}
+@keyframes rv-disclose {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
   }
 }

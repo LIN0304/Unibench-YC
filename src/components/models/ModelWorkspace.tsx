@@ -1,12 +1,12 @@
 import {
   lazy,
-  Suspense,
   useDeferredValue,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+import type { CSSProperties, FocusEvent } from "react";
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -16,10 +16,10 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  CircleHelp,
   Columns3,
   Database,
   Fingerprint,
+  IdCard,
   ListFilter,
   Orbit,
   Search,
@@ -27,6 +27,9 @@ import {
   X,
 } from "lucide-react";
 import { byId, downloadFile, safeUrl } from "../../lib/catalog";
+import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
+import { useFlip } from "../../lib/flip";
+import type { FlipOptions } from "../../lib/flip";
 import {
   frontierModels,
   frontierModelById,
@@ -44,24 +47,173 @@ import {
   timelineMin,
 } from "../../lib/modelScores";
 import type { ScoreObservation } from "../../lib/modelScores";
+import type { CellState, RankEntry } from "../../lib/modelCard.types";
+import {
+  cellState,
+  cellStateLabel,
+  cohortIndex,
+  cohortKey,
+  competitionRank,
+  positionOn,
+  scaleFor,
+} from "../../lib/cohort";
+import { cohortPeers, identitySummaries } from "../../lib/modelCardData";
+import { splitIdentityName } from "../../lib/identityName";
 import { Timeline } from "./Timeline";
 import { SourceProfiles } from "./SourceProfiles";
 import { CompanyMark } from "../CompanyMark";
 import { VisualPanelBoundary } from "../VisualPanelBoundary";
+import { DimensionHead } from "../evidence/DimensionHead";
+import { EvidenceMark } from "../evidence/EvidenceMark";
+import { ScaleTrack } from "../evidence/ScaleTrack";
+import { ModelCardLink } from "../modelcard/ModelCardLink";
 import "./models.css";
 import "./profiles.css";
 const ScoreStage = lazy(() =>
   import("./ScoreStage").then((m) => ({ default: m.ScoreStage })),
 );
+/*
+ * Score rows keep their model's identity when the ranking changes: a row
+ * glides from where it is drawn to its new rank on the page's continuity
+ * pace and curve, and never overshoots it; a new row fades in on the same
+ * curve and a row that left is simply gone. Rows only travel vertically.
+ * Above 40 rows the new order simply appears (Taste: bounded work). A new
+ * order cancels all the motion of the last one.
+ */
+const RANK_GLIDE: FlipOptions = {
+  axis: "y",
+  maxItems: 40,
+  enter: { easing: "--ease-standard" },
+  holdChange: true,
+};
 const compact = (n: number) => new Intl.NumberFormat("en").format(n);
-const reportedLabel = (score: ScoreObservation) =>
-  score.value !== null
+const count = (n: number, one: string, many = `${one}s`) =>
+  `${compact(n)} ${n === 1 ? one : many}`;
+/** The verbatim value, or the words for the kind of missing the report printed. */
+const reportedLabel = (score: ScoreObservation) => {
+  const state = cellState(score);
+  return state === "numeric"
     ? score.displayValue
-    : score.displayValue === "Not numerically labeled"
-      ? "Unlabeled in chart"
-      : score.displayValue.startsWith("N/A")
-        ? score.displayValue
-        : "Not reported";
+    : cellStateLabel(state, score.displayValue);
+};
+const modelName = (id: string) => frontierModelById.get(id)?.name ?? id;
+/**
+ * The ruler's unit and direction in words, for a value's accessible name:
+ * the printed ruler is aria-hidden, so every value says it again. A value
+ * that already prints its unit ("94.6%") is not read the unit twice.
+ */
+const valueWords = (
+  displayValue: string,
+  unit: string | undefined,
+  direction: string | undefined,
+) => {
+  const better = direction === "lower" ? "lower is better" : "higher is better";
+  const printed =
+    !unit || displayValue.toLowerCase().includes(unit.toLowerCase());
+  return printed ? better : `${unit === "%" ? "percent" : unit}, ${better}`;
+};
+/**
+ * On a phone the ledger's model column is sticky, and a control that focus
+ * scrolls only partly into view (or one wider than the room beside the
+ * column) can start underneath it. Scroll the ledger back until the focused
+ * control, ring included, starts clear of the column. Only keyboard focus
+ * moves the table: a click or tap already lands where the reader aimed, and
+ * scrolling on its mousedown would slide the control out from under the
+ * pointer before the click completes.
+ */
+const keepFocusClearOfStickyColumn = (event: FocusEvent<HTMLElement>) => {
+  const target = event.target as HTMLElement;
+  if (!target.matches(":focus-visible")) return;
+  const cell = target.closest("td, th");
+  const column = cell?.parentElement?.firstElementChild;
+  if (!cell || !column || cell === column) return;
+  if (getComputedStyle(column).position !== "sticky") return;
+  const clear = column.getBoundingClientRect().right + 4;
+  const covered = clear - target.getBoundingClientRect().left;
+  if (covered > 0) event.currentTarget.scrollLeft -= covered;
+};
+/**
+ * A conditions note as its first sentence and the rest, so a ledger row
+ * can show the first and keep the rest one click away, whole.
+ */
+const splitConditions = (text: string) => {
+  const note = text.trim();
+  const end = note.search(/[.;]\s/);
+  return end < 0
+    ? { first: note, rest: "" }
+    : { first: note.slice(0, end + 1), rest: note.slice(end + 2).trim() };
+};
+
+/*
+ * Every exact report + evaluation cohort in the snapshot, grouped once. A
+ * row's rank is read against its whole cohort, so narrowing the comparison
+ * or the date window never renumbers anyone.
+ */
+const cohorts = cohortIndex(scoreObservations);
+const rankOf = (o: ScoreObservation): RankEntry | null => {
+  const benchmark = scoreBenchmarkById.get(o.benchmarkId);
+  return benchmark
+    ? competitionRank(
+        o,
+        cohorts.get(cohortKey(o.sourceId, o.benchmarkId)) ?? [o],
+        benchmark,
+        modelName,
+      )
+    : null;
+};
+
+// Reports in the order a card numbers them: dated first, oldest to newest,
+// then undated by name.
+const sourceOrder = new Map(
+  [...scoreSources]
+    .sort(
+      (a, b) =>
+        Number(!a.publishedAt) - Number(!b.publishedAt) ||
+        (a.publishedAt || "").localeCompare(b.publishedAt || "") ||
+        a.name.localeCompare(b.name),
+    )
+    .map((source, index) => [source.id, index]),
+);
+
+/*
+ * One report's cells for one model, drawn as one evidence mark: filled when
+ * the report printed at least one number for it; otherwise the kind of
+ * missing it printed, so "plotted without a number" and "not applicable"
+ * never read as "not reported".
+ */
+const reportState = (rows: ScoreObservation[]): CellState => {
+  const states = rows.map(cellState);
+  if (states.includes("numeric")) return "numeric";
+  if (states.includes("unlabeled-chart-point")) return "unlabeled-chart-point";
+  if (states.every((state) => state === "not-applicable"))
+    return "not-applicable";
+  return "not-reported";
+};
+
+/** A card link that reads "Open model card" and is named "<Model> model card". */
+function OpenModelCard({
+  modelId,
+  className,
+  observationId,
+}: {
+  modelId: string;
+  className: string;
+  observationId?: string;
+}) {
+  return (
+    <ModelCardLink
+      modelId={modelId}
+      variant="button"
+      className={className}
+      observationId={observationId}
+    >
+      <IdCard size={15} aria-hidden="true" />
+      <span aria-hidden="true">Open model card</span>
+      <span className="sr-only">{modelName(modelId)}</span>
+    </ModelCardLink>
+  );
+}
+
 export function ModelWorkspace() {
   const params = new URLSearchParams(location.search);
   const [requestedObservationId, setRequestedObservationId] = useState(
@@ -204,14 +356,40 @@ export function ModelWorkspace() {
       ),
     [sourceRows, compared],
   );
+  // The ruler for the rows on show, from the shared scale rules: nice ticks,
+  // % from 0 to 100, Elo and ratings on their own range. A lone value is
+  // scaled as a degenerate pair so it still sits on a ruler.
+  const shownValues = numericRows.map((o) => o.value);
+  const scale = scaleFor(
+    metric?.unit || "",
+    metric?.direction || "higher",
+    shownValues.length === 1 ? [shownValues[0], shownValues[0]] : shownValues,
+  );
+  const signed = scale.kind === "signed";
+  const range = scale.kind === "range";
+  const at = (value: number) => positionOn(scale, value) * 100;
+  // Bars start at zero (or at the ruler's edge when zero lies outside it).
+  const baseline = at(Math.min(scale.max, Math.max(scale.min, 0)));
+  // The 3D stage measures heights from zero; it shares the nice top when
+  // the ruler starts at zero.
   const maximum =
-    metric?.unit === "%"
-      ? Math.max(100, ...numericRows.map((o) => o.value))
-      : Math.max(1, ...numericRows.map((o) => o.value));
-  const minimum = Math.min(0, ...numericRows.map((o) => o.value));
-  const signed = minimum < 0;
-  const scorePosition = (value: number) =>
-    ((value - minimum) / (maximum - minimum)) * 100;
+    scale.kind === "percent" || scale.kind === "zero"
+      ? scale.max
+      : Math.max(1, ...shownValues);
+  // Ranks come from each row's full cohort, never from the rows on show.
+  const ranks = new Map(numericRows.map((o) => [o.id, rankOf(o)]));
+  const cohortSize = ranks.values().next().value?.cohortSize ?? 0;
+  const anyTie = [...ranks.values()].some((rank) => rank?.tied);
+  // Rows without a number, grouped by what the report printed instead.
+  const missing = new Map<string, { state: CellState; names: string[] }>();
+  for (const o of comparisonRows) {
+    const state = cellState(o);
+    if (state === "numeric") continue;
+    const label = cellStateLabel(state, o.displayValue);
+    const group = missing.get(label) ?? { state, names: [] };
+    group.names.push(modelName(o.modelId));
+    missing.set(label, group);
+  }
   const points = numericRows.map((o) => ({
     id: o.modelId,
     name: frontierModelById.get(o.modelId)?.name || o.modelId,
@@ -231,12 +409,48 @@ export function ModelWorkspace() {
       ),
     [provider, deferredQuery],
   );
+  // Each model's evidence in the window, grouped once per window so a tile
+  // reads a lookup rather than filtering every cell: its numeric count, its
+  // reports, and one strip mark per report in the order a card numbers them.
+  const windowEvidence = useMemo(() => {
+    const byModel = new Map<string, Map<string, ScoreObservation[]>>();
+    for (const o of windowRows) {
+      const reports = byModel.get(o.modelId) ?? new Map();
+      reports.set(o.sourceId, [...(reports.get(o.sourceId) ?? []), o]);
+      byModel.set(o.modelId, reports);
+    }
+    return new Map(
+      [...byModel].map(([modelId, reports]) => {
+        const strip = [...reports]
+          .sort(
+            ([a], [b]) => (sourceOrder.get(a) ?? 0) - (sourceOrder.get(b) ?? 0),
+          )
+          .map(([sourceId, cells]) => ({
+            sourceId,
+            state: reportState(cells),
+            numeric: cells.filter((o) => cellState(o) === "numeric").length,
+            cells: cells.length,
+          }));
+        return [
+          modelId,
+          {
+            numeric: strip.reduce((sum, report) => sum + report.numeric, 0),
+            reports: reports.size,
+            strip,
+          },
+        ];
+      }),
+    );
+  }, [windowRows]);
   const modelPages = Math.max(1, Math.ceil(modelRows.length / 16));
   const shownModels = modelRows.slice(
     Math.min(modelPage, modelPages - 1) * 16,
     (Math.min(modelPage, modelPages - 1) + 1) * 16,
   );
   const selectedModel = frontierModelById.get(selected);
+  const selectedName = splitIdentityName(selectedModel?.name || "");
+  // The whole snapshot's evidence for this identity, as its card counts it.
+  const selectedSummary = identitySummaries.get(selected);
   const selectedScores = useMemo(
     () =>
       windowRows
@@ -312,6 +526,36 @@ export function ModelWorkspace() {
     requestedObservationId,
     initialObservation,
   ]);
+  // Once the reader has switched views, a view that arrives fades in; the
+  // first one is left to the page's scroll choreography.
+  const [shownTab, setShownTab] = useState(tab);
+  const [tabSwitched, setTabSwitched] = useState(false);
+  if (shownTab !== tab) {
+    setShownTab(tab);
+    setTabSwitched(true);
+  }
+  // One underline and one pill travel between the choices instead of
+  // each button lighting up on its own.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const presentationRef = useRef<HTMLDivElement>(null);
+  useSlidingIndicator(tabsRef, "button.active", tab);
+  useSlidingIndicator(
+    presentationRef,
+    'button[aria-pressed="true"]',
+    `${tab}:${mode}`,
+  );
+  // What the bars measure. When it changes, every bar is a new mark that
+  // grows from the zero baseline (the old length says nothing about the
+  // new evaluation), while its row keeps the model's identity and glides
+  // to its new rank. Selecting a model changes neither.
+  const measureKey = `${source?.id || ""}:${metric?.id || ""}`;
+  const rulerKey = `${measureKey}:${scale.min}:${scale.max}`;
+  const barsRef = useRef<HTMLDivElement>(null);
+  useFlip(
+    barsRef,
+    `${tab}:${mode}:${measureKey}:${numericRows.map((o) => o.modelId).join()}`,
+    RANK_GLIDE,
+  );
   const ledgerPages = Math.max(1, Math.ceil(ledgerRows.length / 24));
   const shownLedger = ledgerRows.slice(
     Math.min(ledgerPage, ledgerPages - 1) * 24,
@@ -348,9 +592,7 @@ export function ModelWorkspace() {
     setSelected(o.modelId);
     setTab("observatory");
     document.getElementById("model-observatory")?.scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
+      behavior: prefersReducedMotion() ? "instant" : "smooth",
       block: "start",
     });
   };
@@ -394,32 +636,44 @@ export function ModelWorkspace() {
           <span>source reports</span>
         </div>
       </div>
-      <div className="model-workspace-tabs" aria-label="Model score views">
-        <button
-          className={tab === "observatory" ? "active" : ""}
-          onClick={() => setTab("observatory")}
+      {/* The three views are one strip that never wraps (it scrolls on a
+          narrow phone); the undated switch is a setting, not a view, so it
+          sits beside the strip rather than inside it. */}
+      <div className="model-workspace-bar">
+        <div
+          className="model-workspace-tabs has-sliding-indicator"
+          data-indicator-style="underline"
+          role="group"
+          aria-label="Model score views"
+          ref={tabsRef}
         >
-          <BarChart3 size={17} /> Compare
-        </button>
-        <button
-          className={tab === "models" ? "active" : ""}
-          onClick={() => setTab("models")}
-        >
-          <Columns3 size={17} /> All models <span>{frontierModels.length}</span>
-        </button>
-        <button
-          className={tab === "ledger" ? "active" : ""}
-          onClick={() => {
-            setTab("ledger");
-            setLedgerModelId("");
-            setLedgerQuery("");
-            setLedgerPage(0);
-          }}
-        >
-          <Database size={17} /> Every score{" "}
-          <span>{scoreObservations.length}</span>
-        </button>
-        <label>
+          <button
+            className={tab === "observatory" ? "active" : ""}
+            onClick={() => setTab("observatory")}
+          >
+            <BarChart3 size={17} /> Compare
+          </button>
+          <button
+            className={tab === "models" ? "active" : ""}
+            onClick={() => setTab("models")}
+          >
+            <Columns3 size={17} /> All models{" "}
+            <span>{frontierModels.length}</span>
+          </button>
+          <button
+            className={tab === "ledger" ? "active" : ""}
+            onClick={() => {
+              setTab("ledger");
+              setLedgerModelId("");
+              setLedgerQuery("");
+              setLedgerPage(0);
+            }}
+          >
+            <Database size={17} /> Every score{" "}
+            <span>{scoreObservations.length}</span>
+          </button>
+        </div>
+        <label className="model-undated-toggle">
           <input
             type="checkbox"
             checked={includeUndated}
@@ -431,29 +685,27 @@ export function ModelWorkspace() {
       {tab === "observatory" && (
         <>
           <div
-            className={`observatory-layout ${mode === "profiles" ? "with-profiles" : ""}`}
+            className={`observatory-layout ${mode === "profiles" ? "with-profiles" : ""} ${tabSwitched ? "tab-arrived" : ""}`}
+            data-timeline-reserve=""
           >
             <section className="score-theater panel">
               <div className="score-theater-heading">
+                {/* The evaluation's name is the panel's kicker: it rides the
+                    top edge, half outside the frame, over nothing but the
+                    rule and the reserved gap above. */}
                 <div>
-                  <span className="model-eyebrow">
-                    <i className="signal-mark" /> PERFORMANCE COMPARISON
-                  </span>
-                  <h2>
+                  <h2 className="score-kicker">
                     {mode === "profiles"
                       ? "Source profiles"
                       : metric?.name || "Score evidence"}
                   </h2>
-                  <p>
-                    {numericRows.length} configurations ·{" "}
-                    {metric?.direction === "lower"
-                      ? "Lower is better"
-                      : "Higher is better"}
-                  </p>
                 </div>
                 <div
-                  className="segmented-control"
+                  className="segmented-control has-sliding-indicator"
+                  data-indicator-style="pill"
+                  role="group"
                   aria-label="Comparison presentation"
+                  ref={presentationRef}
                 >
                   <button
                     aria-pressed={mode === "bars"}
@@ -518,11 +770,21 @@ export function ModelWorkspace() {
                   <i className="status-dot" />{" "}
                   {source?.publishedAt || "Publication date unknown"}
                 </span>
+                {/* Bars print the unit and direction on their own ruler,
+                    which is aria-hidden, so here they stay for screen
+                    readers only; the 3D stage has no ruler and shows them. */}
                 {mode !== "profiles" && (
-                  <span>
+                  <span
+                    className={
+                      mode === "spatial" && !signed ? undefined : "sr-only"
+                    }
+                  >
+                    <span aria-hidden="true">
+                      {metric?.direction === "lower" ? "↓ " : "↑ "}
+                    </span>
                     {metric?.direction === "lower"
-                      ? "↓ Lower is better"
-                      : "↑ Higher is better"}{" "}
+                      ? "Lower is better"
+                      : "Higher is better"}{" "}
                     · {metric?.unit || "Reported unit"}
                   </span>
                 )}
@@ -546,85 +808,159 @@ export function ModelWorkspace() {
                     onInspect={inspectScore}
                   />
                 ) : mode === "spatial" && !signed ? (
-                  <VisualPanelBoundary fallbackLabel="Use score bars" onFallback={() => setMode("bars")}>
-                  <Suspense
-                    fallback={
-                      <div className="score-stage-loading">
-                        <Orbit size={30} />
-                        <p>Opening the score stage…</p>
-                      </div>
-                    }
-                  >
-                    <ScoreStage
-                      points={points}
-                      maximum={maximum}
-                      selected={selected}
-                      onSelect={(id) => {
-                        const row = comparisonRows.find(
-                          (o) => o.modelId === id,
-                        );
-                        if (row) inspectScore(row);
-                      }}
-                      unit={metric?.unit || ""}
-                    />
-                  </Suspense>
-                  </VisualPanelBoundary>
+                  // Only the 3D stage needs clipping; the frame around it
+                  // stays open so the kicker can cross its edge.
+                  <div className="score-theater-field">
+                    <VisualPanelBoundary
+                      fallbackLabel="Use score bars"
+                      onFallback={() => setMode("bars")}
+                      loading={{ label: "Opening the score stage" }}
+                    >
+                      <ScoreStage
+                        points={points}
+                        maximum={maximum}
+                        selected={selected}
+                        onSelect={(id) => {
+                          const row = comparisonRows.find(
+                            (o) => o.modelId === id,
+                          );
+                          if (row) inspectScore(row);
+                        }}
+                        unit={metric?.unit || ""}
+                      />
+                    </VisualPanelBoundary>
+                  </div>
                 ) : (
-                  <div className="exact-score-bars">
+                  <div
+                    className="exact-score-bars"
+                    data-kind={scale.kind}
+                    ref={barsRef}
+                  >
                     {signed && (
                       <p className="signed-score-note">
                         This index includes negative scores. Bars extend from
                         the zero baseline in both directions.
                       </p>
                     )}
-                    <div className="score-bar-axis">
-                      <span>{minimum}</span>
-                      <span>{signed ? "Signed index" : maximum / 2}</span>
-                      <span>
-                        {maximum}
-                        {metric?.unit === "%" ? "%" : ""}
-                      </span>
+                    {/* The ruler is printed outside the plot's frame, with
+                        its unit and direction in words; its extension
+                        lines run down through the rows as their spine. A
+                        new domain's ticks settle with the new bars. */}
+                    <div className="score-plot-head">
+                      <p className="score-rank-caption">
+                        {cohortSize >= 2
+                          ? `Rank among ${cohortSize} models in this report`
+                          : "Only result in this report"}
+                        {numericRows.length < cohortSize &&
+                          ` · ${numericRows.length} shown`}
+                        {anyTie && " · = marks a tie"}
+                      </p>
+                      <DimensionHead
+                        key={rulerKey}
+                        scale={scale}
+                        className="score-bar-axis"
+                      />
                     </div>
-                    {numericRows.map((o, rank) => {
+                    {numericRows.map((o, index) => {
                       const m = frontierModelById.get(o.modelId);
+                      const rank = ranks.get(o.id);
+                      const name = splitIdentityName(m?.name || o.modelId);
+                      const end = at(o.value);
                       return (
                         <button
-                          key={o.id}
+                          key={o.modelId}
+                          data-flip={o.modelId}
                           onClick={() => inspectScore(o)}
                           className={selected === o.modelId ? "selected" : ""}
                         >
                           <span className="score-row-identity">
-                            <span className="score-rank">
-                              {String(rank + 1).padStart(2, "0")}
+                            <span className="score-rank-lane">
+                              {rank?.tied && (
+                                <span
+                                  className="score-rank-tie"
+                                  aria-hidden="true"
+                                >
+                                  =
+                                </span>
+                              )}
+                              <span className="score-rank">
+                                {String(rank?.position ?? index + 1).padStart(
+                                  2,
+                                  "0",
+                                )}
+                              </span>
+                              <span className="sr-only">
+                                {rank?.rankable
+                                  ? ` of ${rank.cohortSize} in this report${rank.tied ? ", tied" : ""}, `
+                                  : ", only result in this report, "}
+                              </span>
                             </span>
                             <CompanyMark
                               className="score-provider-mark"
                               provider={m?.provider || "Unknown"}
                               size={22}
                             />
-                            <span className="score-model-name">{m?.name}</span>
+                            {/* The exact full name is this span's text; the
+                                configuration takes a second line. */}
+                            <span className="score-model-name">
+                              <span className="score-name-base">
+                                {name.base}
+                              </span>
+                              {name.config !== null && (
+                                <span className="score-name-config">
+                                  {name.separator + name.config}
+                                </span>
+                              )}
+                            </span>
                             <small>{m?.provider}</small>
                           </span>
-                          <div className="exact-score-track">
+                          <span className="exact-score-track">
+                            {/* Keyed by the domain too: a rescaled axis is a
+                                new ruler, so bars regrow on it rather than
+                                gliding through lengths that belong to
+                                neither scale. Elo and ratings have no true
+                                zero, so they are a dot on the range. */}
+                            <i
+                              key={rulerKey}
+                              className={`ev-ink${range ? " score-dot" : ""}`}
+                              data-sign={
+                                !range && end < baseline
+                                  ? "negative"
+                                  : undefined
+                              }
+                              style={
+                                {
+                                  "--ev-ink": providerColor(m?.provider || ""),
+                                  left: `${range ? end : Math.min(baseline, end)}%`,
+                                  width: range
+                                    ? undefined
+                                    : `${Math.abs(end - baseline)}%`,
+                                  transformOrigin:
+                                    end < baseline ? "right" : "left",
+                                  animationDelay: `${90 + Math.min(index, 8) * 24}ms`,
+                                } as CSSProperties
+                              }
+                            />
                             {signed && (
                               <span
                                 className="score-zero-line"
-                                style={{ left: `${scorePosition(0)}%` }}
+                                style={{ left: `${baseline}%` }}
                               />
                             )}
-                            <i
-                              style={{
-                                left: `${scorePosition(Math.min(0, o.value))}%`,
-                                width: `${(Math.abs(o.value) / (maximum - minimum)) * 100}%`,
-                                background: providerColor(m?.provider || ""),
-                                transformOrigin: o.value < 0 ? "right" : "left",
-                                animationDelay: `${rank * 45}ms`,
-                              }}
-                            />
-                          </div>
+                            <span className="score-spine" aria-hidden="true">
+                              {scale.ticks.map((tick) => (
+                                <span
+                                  key={tick}
+                                  style={{ left: `${at(tick)}%` }}
+                                />
+                              ))}
+                            </span>
+                          </span>
                           <strong className="exact-score-value">
                             {o.displayValue}
-                            <ArrowUpRight size={13} />
+                            <span className="sr-only">
+                              {`, ${valueWords(o.displayValue, metric?.unit, metric?.direction)}`}
+                            </span>
                           </strong>
                         </button>
                       );
@@ -660,16 +996,19 @@ export function ModelWorkspace() {
                   )}
                 </div>
               )}
-              {comparisonRows.some((o) => o.value === null) && (
+              {missing.size > 0 && (
                 <div className="missing-score-note">
-                  <CircleHelp size={15} />
-                  <span>
-                    No numeric value available in this source:{" "}
-                    {comparisonRows
-                      .filter((o) => o.value === null)
-                      .map((o) => frontierModelById.get(o.modelId)?.name)
-                      .join(" · ")}
-                  </span>
+                  <p>No number in this report, so no bar (never zero):</p>
+                  <ul>
+                    {[...missing].map(([label, group]) => (
+                      <li key={label}>
+                        <EvidenceMark state={group.state} />
+                        <span>
+                          <strong>{label}:</strong> {group.names.join(" · ")}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
               {metric && (
@@ -697,31 +1036,60 @@ export function ModelWorkspace() {
             </section>
             <aside className="model-focus panel">
               <div className="model-focus-top">
-                <span className="model-eyebrow">MODEL DOSSIER</span>
+                <span className="model-eyebrow">Model dossier</span>
                 <Fingerprint size={17} />
               </div>
-              <div className="model-focus-identity">
-                <span
-                  className="model-provider-badge"
-                  style={
-                    {
-                      "--provider-color": providerColor(
-                        selectedModel?.provider || "",
-                      ),
-                    } as React.CSSProperties
-                  }
-                >
-                  <CompanyMark
-                    provider={selectedModel?.provider || "Unknown"}
-                    size={29}
-                  />
-                </span>
-                <div>
-                  <span className="model-provider-label">
-                    {selectedModel?.provider || "MODEL DIRECTORY"}
+              {/* Cover strip: the identity as its card opens it, with the
+                  whole snapshot's evidence count and the way in. */}
+              <div className="model-focus-cover" key={selected}>
+                <div className="model-focus-identity">
+                  <span
+                    className="model-provider-badge"
+                    style={
+                      {
+                        "--provider-color": providerColor(
+                          selectedModel?.provider || "",
+                        ),
+                      } as CSSProperties
+                    }
+                  >
+                    <CompanyMark
+                      provider={selectedModel?.provider || "Unknown"}
+                      size={29}
+                    />
                   </span>
-                  <h2>{selectedModel?.name || "Choose a model"}</h2>
+                  <span className="model-provider-label">
+                    {selectedModel?.provider || "Model directory"}
+                  </span>
                 </div>
+                <h2 className="model-focus-name">
+                  {selectedModel ? (
+                    <>
+                      {selectedName.base}
+                      {selectedName.config !== null && (
+                        <span className="model-focus-config">
+                          {selectedName.separator + selectedName.config}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    "Choose a model"
+                  )}
+                </h2>
+                {selectedSummary && (
+                  <p className="model-focus-tally">
+                    {selectedSummary.numeric
+                      ? count(selectedSummary.numeric, "numeric result")
+                      : "No numeric results"}{" "}
+                    · {count(selectedSummary.reports, "report")}
+                  </p>
+                )}
+                {selectedModel && (
+                  <OpenModelCard
+                    modelId={selected}
+                    className="model-focus-cardlink"
+                  />
+                )}
               </div>
               <dl className="model-release-facts">
                 <div>
@@ -745,7 +1113,16 @@ export function ModelWorkspace() {
                 }
               >
                 <span>{metric?.name || "Selected evaluation"}</span>
-                <strong>
+                {/* A measurement swaps; it never counts through values that
+                    were not reported. */}
+                <strong
+                  key={selectedActiveScore?.id || "none"}
+                  data-missing={
+                    !selectedActiveScore ||
+                    cellState(selectedActiveScore) !== "numeric" ||
+                    undefined
+                  }
+                >
                   {selectedActiveScore
                     ? reportedLabel(selectedActiveScore)
                     : "—"}
@@ -779,7 +1156,7 @@ export function ModelWorkspace() {
               </div>
               {selectedReportScores.length > 0 && (
                 <div className="focus-evaluations">
-                  <span className="model-eyebrow">ALSO IN THIS REPORT</span>
+                  <span className="model-eyebrow">Also in this report</span>
                   {selectedReportScores.map((row) => (
                     <button key={row.id} onClick={() => inspectScore(row)}>
                       <span>
@@ -819,7 +1196,19 @@ export function ModelWorkspace() {
           </div>
         </>
       )}
-      <Timeline start={start} end={end} onChange={changeWindow} />
+      <Timeline
+        start={start}
+        end={end}
+        onChange={changeWindow}
+        includeUndated={includeUndated}
+        sourceId={source?.id || ""}
+        onReplayReport={(id) => {
+          setSourceId(id);
+          setScoreDetail(null);
+        }}
+        comparing={compared}
+        metricId={metricId}
+      />
       {compared.length > 0 && (
         <div className="model-compare-tray">
           <Columns3 size={18} />
@@ -851,7 +1240,7 @@ export function ModelWorkspace() {
         >
           <div className="model-directory-heading">
             <div>
-              <span className="model-eyebrow">MODEL REGISTRY</span>
+              <span className="model-eyebrow">Model registry</span>
               <h2>All model configurations</h2>
               <p>
                 Browse the source index. Select a model or build a comparison.
@@ -912,11 +1301,18 @@ export function ModelWorkspace() {
           </div>
           <div className="model-directory-grid">
             {shownModels.map((m) => {
-              const rows = windowRows.filter((o) => o.modelId === m.id),
-                numeric = rows.filter((o) => o.value !== null).length;
+              const { numeric, reports, strip } = windowEvidence.get(m.id) ?? {
+                numeric: 0,
+                reports: 0,
+                strip: [],
+              };
+              const withNumbers = strip.filter((r) => r.numeric).length;
+              // Numbers exist for this identity, only outside the window.
+              const elsewhere =
+                !numeric && (identitySummaries.get(m.id)?.numeric ?? 0) > 0;
               return (
                 <article
-                  className={`model-directory-card ${selected === m.id ? "selected" : ""}`}
+                  className={`model-directory-card ${selected === m.id ? "selected" : ""} ${numeric ? "" : "is-empty"}`}
                   key={m.id}
                 >
                   <button
@@ -933,35 +1329,53 @@ export function ModelWorkspace() {
                       style={
                         {
                           "--provider-color": providerColor(m.provider),
-                        } as React.CSSProperties
+                        } as CSSProperties
                       }
                     >
                       <CompanyMark provider={m.provider} size={24} />
                     </span>
                     <span className="model-card-name">
-                      <h3>{m.name}</h3>
-                      <span className="model-card-provider">
-                        <i style={{ background: providerColor(m.provider) }} />
-                        {m.provider}
-                      </span>
-                      <span
-                        className={`model-card-release ${m.releasedAt ? "" : "is-undated"}`}
-                      >
-                        {m.releasedAt ? `Released ${m.releasedAt}` : "Undated"}
+                      <span className="model-card-name-block">
+                        <h3>{m.name}</h3>
+                        <span className="model-card-provider">
+                          <i
+                            style={{ background: providerColor(m.provider) }}
+                          />
+                          {m.provider}
+                        </span>
+                        <span
+                          className={`model-card-release ${m.releasedAt ? "" : "is-undated"}`}
+                        >
+                          {m.releasedAt
+                            ? `Released ${m.releasedAt}`
+                            : "Undated"}
+                        </span>
                       </span>
                     </span>
                     <span className="model-card-count">
-                      <strong>{numeric}</strong>
-                      <span>published scores</span>
+                      {numeric ? (
+                        <>
+                          <strong>{numeric}</strong>
+                          <span>published scores</span>
+                        </>
+                      ) : (
+                        <span className="model-card-none">
+                          No numeric results
+                          {elsewhere ? " in this window" : ""}
+                        </span>
+                      )}
                     </span>
                     <span className="model-card-reports">
-                      <strong>
-                        {new Set(rows.map((o) => o.sourceId)).size}
-                      </strong>
+                      <strong>{reports}</strong>
                       <span>reports</span>
                     </span>
                     <ArrowUpRight className="model-card-open" size={17} />
                   </button>
+                  <ModelCardLink
+                    modelId={m.id}
+                    variant="icon"
+                    className="model-directory-cardlink"
+                  />
                   <button
                     className={`model-card-compare ${compared.includes(m.id) ? "active" : ""}`}
                     aria-label={`Compare model ${m.name}`}
@@ -975,6 +1389,28 @@ export function ModelWorkspace() {
                       <Columns3 size={15} />
                     )}
                   </button>
+                  {/* One mark per report, riding the tile's bottom edge:
+                      filled where the report printed a number for this
+                      model, otherwise the kind of missing it printed. */}
+                  {strip.length > 0 && (
+                    <span className="model-directory-strip">
+                      {strip.map((report) => (
+                        <EvidenceMark
+                          key={report.sourceId}
+                          state={report.state}
+                          ink={providerColor(m.provider)}
+                          title={`${scoreSourceById.get(report.sourceId)?.name}: ${
+                            report.numeric
+                              ? `${report.numeric} of ${count(report.cells, "cell")} numeric`
+                              : `no number in ${count(report.cells, "cell")}`
+                          }`}
+                        />
+                      ))}
+                      <span className="sr-only">
+                        {`${count(strip.length, "report")}: ${withNumbers} with numbers, ${strip.length - withNumbers} without.`}
+                      </span>
+                    </span>
+                  )}
                 </article>
               );
             })}
@@ -1018,12 +1454,12 @@ export function ModelWorkspace() {
       )}
       {tab === "ledger" && (
         <section
-          className="panel score-ledger"
+          className={`panel score-ledger ${tabSwitched ? "tab-arrived" : ""}`}
           aria-label="Every published model score"
         >
           <div className="model-directory-heading">
             <div>
-              <span className="model-eyebrow">SOURCE LEDGER</span>
+              <span className="model-eyebrow">Source ledger</span>
               <h2>Published score evidence</h2>
               <p>
                 {compact(ledgerRows.length)} table cells in this window,
@@ -1088,82 +1524,138 @@ export function ModelWorkspace() {
               </button>
             </div>
           )}
-          <div
-            className="score-ledger-scroll"
-            tabIndex={0}
-            aria-label="Scrollable score ledger"
-          >
-            <table>
-              <caption className="sr-only">
-                Published scores with source, publication date, units and model
-                identity. Missing results are not zero.
-              </caption>
-              <thead>
-                <tr>
-                  <th>Model</th>
-                  <th>Evaluation / protocol</th>
-                  <th>Score</th>
-                  <th>Published</th>
-                  <th>Source / conditions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shownLedger.map((o) => {
-                  const m = frontierModelById.get(o.modelId),
-                    b = scoreBenchmarkById.get(o.benchmarkId),
-                    s = scoreSourceById.get(o.sourceId);
-                  return (
-                    <tr key={o.id}>
-                      <td>
-                        <button
-                          onClick={() => {
-                            setSelected(o.modelId);
-                            setTab("observatory");
-                          }}
-                        >
-                          <CompanyMark
-                            provider={m?.provider || "Unknown"}
-                            size={18}
+          {/* The ledger's running head hangs in the page margin beside the
+              header row, like a label on a drawer's edge. */}
+          <div className="score-ledger-frame">
+            <span className="score-ledger-hang" aria-hidden="true">
+              Every score · {compact(ledgerRows.length)} cells
+            </span>
+            <div
+              className="score-ledger-scroll"
+              tabIndex={0}
+              aria-label="Scrollable score ledger"
+              onFocus={keepFocusClearOfStickyColumn}
+            >
+              <table>
+                <caption className="sr-only">
+                  Published scores with source, publication date, units and
+                  model identity. Missing results are not zero.
+                </caption>
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Score</th>
+                    <th>Evaluation</th>
+                    <th>Report</th>
+                    <th>Date</th>
+                    <th>Conditions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {shownLedger.map((o) => {
+                    const m = frontierModelById.get(o.modelId),
+                      b = scoreBenchmarkById.get(o.benchmarkId),
+                      s = scoreSourceById.get(o.sourceId),
+                      state = cellState(o),
+                      // The magnitude is drawn on the whole cohort's ruler, so
+                      // two cells from one comparison line up.
+                      ruler =
+                        state === "numeric"
+                          ? cohortPeers(o.sourceId, o.benchmarkId)?.scale
+                          : undefined,
+                      conditions = splitConditions(o.conditions);
+                    return (
+                      <tr key={o.id}>
+                        <td>
+                          <button
+                            onClick={() => {
+                              setSelected(o.modelId);
+                              setTab("observatory");
+                            }}
+                          >
+                            <CompanyMark
+                              provider={m?.provider || "Unknown"}
+                              size={18}
+                            />
+                            {m?.name}
+                          </button>
+                          <ModelCardLink
+                            modelId={o.modelId}
+                            variant="icon"
+                            className="ledger-cardlink"
                           />
-                          {m?.name}
-                        </button>
-                        <small>{m?.provider}</small>
-                      </td>
-                      <td>
-                        <button onClick={() => navigateToScore(o)}>
-                          {b?.name}
-                        </button>
-                        <small>
-                          {b?.direction === "lower"
-                            ? "Lower is better"
-                            : "Higher is better"}{" "}
-                          · {b?.unit}
-                        </small>
-                      </td>
-                      <td>
-                        <button
-                          className={`score-value-cell ${o.value === null ? "not-reported" : ""}`}
-                          onClick={() => inspectScore(o)}
-                        >
-                          {reportedLabel(o)}
-                          <ArrowUpRight size={12} />
-                        </button>
-                      </td>
-                      <td>{o.date || "Undated"}</td>
-                      <td>
-                        <button
-                          className="score-source-button"
-                          onClick={() => inspectScore(o)}
-                        >
-                          {s?.name}
-                          <ArrowUpRight size={13} />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                          <small>{m?.provider}</small>
+                        </td>
+                        <td className="ledger-score">
+                          <button
+                            className={`score-value-cell ${state === "numeric" ? "" : "not-reported"}`}
+                            onClick={() => inspectScore(o)}
+                          >
+                            {state === "numeric" ? (
+                              <>
+                                <span className="score-value-text">
+                                  {o.displayValue}
+                                </span>
+                                <span className="sr-only">
+                                  {`, ${valueWords(o.displayValue, b?.unit, b?.direction)}`}
+                                </span>
+                                {ruler && ruler.kind !== "none" && (
+                                  <span className="score-value-track">
+                                    <ScaleTrack
+                                      scale={ruler}
+                                      value={o.value}
+                                      ink="var(--muted)"
+                                    />
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <>
+                                <EvidenceMark state={state} />
+                                <span className="score-value-text">
+                                  {cellStateLabel(state, o.displayValue)}
+                                </span>
+                              </>
+                            )}
+                          </button>
+                        </td>
+                        <td>
+                          <button onClick={() => navigateToScore(o)}>
+                            {b?.name}
+                          </button>
+                          <small>
+                            {b?.direction === "lower"
+                              ? "Lower is better"
+                              : "Higher is better"}{" "}
+                            · {b?.unit}
+                          </small>
+                        </td>
+                        <td>
+                          <button
+                            className="score-source-button"
+                            onClick={() => inspectScore(o)}
+                          >
+                            {s?.name}
+                            <ArrowUpRight size={13} />
+                          </button>
+                        </td>
+                        <td className="ledger-date">{o.date || "Undated"}</td>
+                        <td className="ledger-conditions">
+                          {conditions.rest ? (
+                            <details>
+                              <summary>{conditions.first}</summary>
+                              <p>{conditions.rest}</p>
+                            </details>
+                          ) : (
+                            conditions.first
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
           {!ledgerRows.length && (
             <div className="score-empty">
@@ -1232,7 +1724,7 @@ export function ModelWorkspace() {
             data-observation-id={scoreDetail.id}
           >
             <div>
-              <span className="model-eyebrow">SOURCE EVIDENCE</span>
+              <span className="model-eyebrow">Source evidence</span>
               <button
                 className="icon-button"
                 aria-label="Close score evidence"
@@ -1277,6 +1769,11 @@ export function ModelWorkspace() {
               <span>
                 Published {scoreDetail.date || "date not established"}
               </span>
+              <OpenModelCard
+                modelId={scoreDetail.modelId}
+                observationId={scoreDetail.id}
+                className="score-evidence-cardlink"
+              />
               {safeUrl(
                 scoreSourceById.get(scoreDetail.sourceId)?.url || "",
               ) && (

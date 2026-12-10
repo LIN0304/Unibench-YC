@@ -11,15 +11,22 @@ async function openAtlas(page: Page, query = "?view=explore") {
 
 async function chooseView(page: Page, name: string) {
   if ((page.viewportSize()?.width || 1440) <= 1100) {
-    const toggle = page.getByRole("button", { name: "Toggle navigation", exact: true });
+    const toggle = page.getByRole("button", {
+      name: "Toggle navigation",
+      exact: true,
+    });
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await page.getByRole("navigation", { name: "Mobile workspaces", exact: true })
-      .getByRole("button", { name, exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "Mobile workspaces", exact: true })
+      .getByRole("button", { name, exact: true })
+      .click();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   } else {
-    await page.getByRole("navigation", { name: "Workspace navigation", exact: true })
-      .getByRole("button", { name, exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "Workspace navigation", exact: true })
+      .getByRole("button", { name, exact: true })
+      .click();
   }
 }
 
@@ -393,15 +400,11 @@ test("dark theme persists and reduced motion stops nonessential animation", asyn
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openAtlas(page, "?view=explore&map=network");
-  await page
-    .getByRole("button", { name: "Switch to dark theme", exact: true })
-    .click();
+  // Dark only: a stored "light" is ignored and there is no switch.
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(
-    page.getByRole("button", { name: "Switch to light theme", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /theme/i })).toHaveCount(0);
   const durations = await page
     .locator(".map-node")
     .first()
@@ -450,7 +453,9 @@ test("source and evidence views preserve catalog provenance", async ({
     "separate collection of primary publisher reports",
   );
   await expect(page.locator(".limitation").first()).toBeVisible();
-  const limitationSummaries = await page.locator(".limitation summary").allTextContents();
+  const limitationSummaries = await page
+    .locator(".limitation summary")
+    .allTextContents();
   expect(limitationSummaries.join(" ")).toContain("Claude Fable/Mythos 5.1");
   expect(limitationSummaries.join(" ")).toContain("Gemini 3.8");
   await page.locator(".limitation summary").first().click();

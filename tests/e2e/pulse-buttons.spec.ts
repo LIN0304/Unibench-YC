@@ -291,7 +291,9 @@ test("all source cards and source selector options preserve exact report identit
 test("matrix paging and exact cells, all bar rows and all five distribution bins retain source evidence", async ({
   page,
 }, info) => {
-  test.setTimeout(120_000);
+  // It walks every matrix page, bar row and distribution bin: 108-114s on a
+  // quiet 4-CPU runner, so a 120s budget failed whenever the runner was busy.
+  test.setTimeout(180_000);
   const frame = await boot(page);
   await chapter(frame, 3, info);
   await choose(frame.locator("#report-select"), originalReport, info);
@@ -1160,6 +1162,21 @@ test("share view and fullscreen controls retain the selected evidence and expose
   expect(params.get("report")).toBe(original.report);
   expect(params.has("notes")).toBe(false);
   await click(frame.locator("#fullscreen-toggle"), info);
+  // requestFullscreen settles asynchronously: wait for its outcome, either
+  // the page in fullscreen or the toast saying it is unavailable.
+  const unavailable = /Fullscreen is unavailable/;
+  await expect
+    .poll(() =>
+      frame.evaluate(
+        (pattern) =>
+          Boolean(document.fullscreenElement) ||
+          new RegExp(pattern).test(
+            document.querySelector("#toast")?.textContent ?? "",
+          ),
+        unavailable.source,
+      ),
+    )
+    .toBe(true);
   const full = await frame.evaluate(() => Boolean(document.fullscreenElement));
   await info.attach("fullscreen-outcome", {
     body: JSON.stringify({ entered: full }),

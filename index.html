@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b0d12" />
+    <meta name="theme-color" content="#0e0804" />
+    <meta name="color-scheme" content="dark" />
     <meta
       name="description"
       content="Discover verified frontier releases, inspect source-reported model scores, compare evaluation conditions, and explore an interactive atlas of benchmark evidence."
@@ -19,6 +20,17 @@
     <title>Frontier Pulse — UniBench</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // The dashboard's Motion switch applies before the first frame, as
+      // the attribute lib/motion.ts reads and the root class the
+      // reduced-motion nets key on.
+      try {
+        if (localStorage.getItem("unibench-motion") === "reduced") {
+          document.documentElement.dataset.motion = "reduced";
+          document.documentElement.classList.add("motion-reduced");
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

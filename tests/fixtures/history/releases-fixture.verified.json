@@ -1,0 +1,1106 @@
+{
+ "provider_batch": "fixture",
+ "generatedAt": "2026-10-21",
+ "releases": [
+  {
+   "provider": "Anthropic",
+   "model": "Claude 3 Haiku",
+   "family": "Claude 3",
+   "apiIds": [
+    "claude-3-haiku-20240307"
+   ],
+   "kind": "announcement",
+   "date": "2024-03-04",
+   "precision": "day",
+   "sourceUrl": "https://www.anthropic.com/news/claude-3-family",
+   "sourceTitle": "Introducing the next generation of Claude \\ Anthropic",
+   "evidence": "Today, we're announcing the Claude 3 model family ... Claude 3 Haiku, Claude 3 Sonnet, and Claude 3 Opus. ... Haiku will be available soon.",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": true,
+   "notes": "Announced, not yet available; see the 2024-03-13 api-availability event.",
+   "verification": {
+    "status": "confirmed",
+    "url": "https://www.anthropic.com/news/claude-3-family",
+    "evidence": "datePublished \"2024-03-04T00:00:00.000Z\"; all 3 quote fragments present",
+    "date": null,
+    "method": "refetch-primary-same-source",
+    "checkedOn": "2026-10-21"
+   },
+   "_fixture": "confirmed day"
+  },
+  {
+   "provider": "Anthropic",
+   "model": "Claude Opus 4.7",
+   "family": "Claude 4.7",
+   "apiIds": [
+    "claude-opus-4-7"
+   ],
+   "kind": "ga",
+   "date": "2026-04-16",
+   "precision": "day",
+   "sourceUrl": "https://www.anthropic.com/news/claude-opus-4-7",
+   "sourceTitle": "Introducing Claude Opus 4.7 \\ Anthropic",
+   "evidence": "Opus 4.7 is available today across all Claude products and our API, Amazon Bedrock, Google Cloud's Vertex AI, and Microsoft Foundry. ... Developers can use claude-opus-4-7 via the",
+   "sourceType": "primary",
+   "inUniBench": true,
+   "verified": true,
+   "corroboration": [
+    {
+     "sourceUrl": "https://platform.claude.com/docs/en/release-notes/overview",
+     "sourceTitle": "Claude Platform release notes",
+     "date": "2026-04-16",
+     "kind": "api-availability",
+     "evidence": "April 16, 2026: We've launched Claude Opus 4.7, our most capable model for complex reasoning and agentic coding, at the same $5 / $25 per MTok pricing as Opus 4.6."
+    }
+   ],
+   "verification": {
+    "status": "confirmed",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview",
+    "evidence": "\"April 16, 2026: We've launched Claude Opus 4.7\" + news datePublished \"2026-04-16T00:00:00.000Z\"",
+    "date": null,
+    "method": "refetch-primary-cross-source",
+    "checkedOn": "2026-10-21"
+   },
+   "_fixture": "confirmed day, in UniBench"
+  },
+  {
+   "provider": "SpaceXAI",
+   "model": "Grok 4.5",
+   "family": "Grok 4.5",
+   "apiIds": [],
+   "kind": "announcement",
+   "date": "2026-07-16",
+   "precision": "day",
+   "sourceUrl": "https://x.ai/news",
+   "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+   "evidence": "Introducing Grok 4.5 | Grok 4.5 is SpaceXAI's smartest model built for coding, agentic tasks, and knowledge work. | Jul 16, 2026",
+   "sourceType": "primary",
+   "inUniBench": true,
+   "verified": true,
+   "articleUrl": "https://x.ai/news/grok-4-5",
+   "notes": "Matches releases-data.md DOM-anchored candidate. EU API availability 2026-07-17 per release-notes summary. API id not seen.",
+   "verification": {
+    "status": "corrected",
+    "method": "search",
+    "url": "https://x.ai/news/grok-4-5",
+    "date": "2026-07-08",
+    "evidence": "WebSearch '\"Grok 4.5\" SpaceXAI \"July 16\" ...': 'SpaceXAI's own post is dated Jul 8, 2026' (x.ai/news/grok-4-5); The Star 2026/07/09 (Reuters) says SpaceXAI launched Grok 4.5 'on Wednesday' (= 2026-07-08); gigazine 20260709; llm-stats and techjacksolutions give July 8. EU rollout was expected mid-July, which may explain the source's Jul 16 (source notes EU API availability 2026-07-17)."
+   },
+   "_fixture": "corrected with a source date"
+  },
+  {
+   "provider": "MiniMax",
+   "model": "abab6.5s / abab6.5g",
+   "family": "abab",
+   "apiIds": [
+    "abab6.5s",
+    "abab6.5g"
+   ],
+   "kind": "announcement",
+   "date": null,
+   "precision": null,
+   "sourceUrl": "https://ir.minimax.io/news-events/new-releases",
+   "sourceTitle": "MiniMax site i18n strings (embedded in IR page)",
+   "evidence": "official_website_tech_card1: abab 6.5s — 'Fast inference and high performance\\nTrillion-parameter MoE language model'; platform_pricing_text_model_name_3: abab6.5g",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": false,
+   "seenVia": "repo-snapshot:data/frontier/raw/2026-09-12/minimax-release-index.html",
+   "modality": "text",
+   "notes": "DATE NOT ESTABLISHED: no dated source was read (web search unavailable). Evidence is a key/value from the i18n JSON embedded in the raw HTML, quoted as key: value. abab6 and abab6.5 release dates are not established.",
+   "verification": {
+    "status": "corrected",
+    "method": "search",
+    "url": "https://www.minimax.io/news/abab65-series",
+    "date": "2024-04-17",
+    "evidence": "Search: MiniMax's own news page 'abab65-series' is dated 2024.04.17 and announces abab6.5 and abab6.5s (trillion-parameter MoE, 200k context); PingWest (pingwest.com/w/294146) reported the same on April 17, 2024. abab6.5g did not appear in any result, so the date is established for abab6.5/abab6.5s only.",
+    "pass": 4
+   },
+   "_fixture": "corrected, source had no date"
+  },
+  {
+   "provider": "MiniMax",
+   "model": "abab7-preview",
+   "family": "abab",
+   "apiIds": [
+    "abab7-preview"
+   ],
+   "kind": "announcement",
+   "date": null,
+   "precision": null,
+   "sourceUrl": "https://ir.minimax.io/news-events/new-releases",
+   "sourceTitle": "MiniMax site i18n strings (embedded in IR page)",
+   "evidence": "official_website_footer_update_4: abab7-preview",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": false,
+   "seenVia": "repo-snapshot:data/frontier/raw/2026-09-12/minimax-release-index.html",
+   "modality": "text",
+   "notes": "DATE NOT ESTABLISHED: no dated source was read (web search unavailable). Evidence is a key/value from the i18n JSON embedded in the raw HTML, quoted as key: value. ",
+   "verification": {
+    "status": "single-source",
+    "method": "search",
+    "url": "https://www.minimax.io/news/abab7-preview-release",
+    "date": "2024-11-06",
+    "evidence": "Search (two queries): MiniMax's official news page 'The General Large Language Model abab7-preview' is marked 2024.11.06. No second independent source agreed (CometAPI pages carry an unrelated 2025-02-24 page date).",
+    "pass": 4
+   },
+   "_fixture": "single-source, source had no date"
+  },
+  {
+   "provider": "Anthropic",
+   "model": "Claude 3.5 Sonnet",
+   "family": "Claude 3.5",
+   "apiIds": [
+    "claude-3-5-sonnet-20240620"
+   ],
+   "kind": "api-availability",
+   "date": "2024-06-20",
+   "precision": "day",
+   "sourceUrl": "https://platform.claude.com/docs/en/release-notes/overview",
+   "sourceTitle": "Claude Platform release notes",
+   "evidence": "June 20th, 2024: Claude Sonnet 3.5, our most intelligent model yet, is now available across the Claude API, Amazon Bedrock, and Vertex AI.",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": true,
+   "corroboration": [
+    {
+     "sourceUrl": "https://www.anthropic.com/news/claude-3-5-sonnet",
+     "sourceTitle": "Introducing Claude 3.5 Sonnet \\ Anthropic",
+     "date": "2024-06-21",
+     "kind": "announcement",
+     "evidence": "Published Jun 21, 2024 ... Today, we're launching Claude 3.5 Sonnet—our first release in the forthcoming Claude 3.5 model family."
+    }
+   ],
+   "notes": "Date conflict between two primary sources: release notes say June 20, 2024; the news page's datePublished is 2024-06-21 (likely a time-zone artefact). Use 2024-06-20 for API availability.",
+   "verification": {
+    "status": "disputed",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview",
+    "evidence": "Release notes: \"June 20th, 2024: Claude Sonnet 3.5, our most intelligent model yet, is now available across the Claude API, Amazon Bedrock, and Vertex AI.\" vs news page datePublished \"2024-06-21T00:00:00.000Z\" / visible \"Jun 21, 2024\"",
+    "date": "2024-06-20",
+    "method": "refetch-primary-cross-source",
+    "checkedOn": "2026-10-21",
+    "alternateDate": "2024-06-21",
+    "alternateUrl": "https://www.anthropic.com/news/claude-3-5-sonnet",
+    "note": "Both primary. Release notes (API record) say 2024-06-20; the news page metadata says 2024-06-21. The source file already records this in gaps; 2024-06-20 is the better value for kind api-availability."
+   },
+   "_fixture": "disputed with alternateDate"
+  },
+  {
+   "provider": "Alibaba",
+   "model": "Qwen-Audio-3.0-Realtime (Plus / Flash)",
+   "family": "Qwen-Audio 3.0",
+   "apiIds": [
+    "qwen-audio-3.0-realtime-plus",
+    "qwen-audio-3.0-realtime-flash"
+   ],
+   "kind": "api-availability",
+   "date": "2026-07-14",
+   "precision": "day",
+   "sourceUrl": "https://platform.qianwenai.com/docs/changelog/models",
+   "sourceTitle": "模型发布记录 - 千问AI平台 (Qwen AI platform model release changelog; repo snapshots data/frontier/raw/2026-09-12/qwen-release-index.html and 2026-09-20/qwen-model-changelog.html)",
+   "evidence": "2026年7月14日 qwen-audio-3.0-realtime-plus、qwen-audio-3.0-realtime-flash Qwen-Audio端到端实时语音大模型",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": true,
+   "notes": "Date is the day the model appeared on Alibaba's Qwen AI platform (platform.qianwenai.com, which itself launched 2026-05-15). It is an api-availability date on that platform, read from the repo's retained snapshot, not a separately confirmed model announcement date.",
+   "verification": {
+    "note": "Not invented: entry present verbatim in the 2026-09-20 snapshot.",
+    "status": "disputed",
+    "method": "search",
+    "url": "https://stock.10jqka.com.cn/20260715/c678190504.shtml",
+    "evidence": "Independent news reports (10jqka/人民财讯 2026-07-15, IT之家, 量子位, eastmoney 202607153807184550, KuCoin) all say Alibaba released Qwen-Audio-3.0-Realtime (Plus/Flash) on 7月15日 with both versions available on Bailian; no source gives 7月14日. Changelog row says 2026-07-14. The platform log may record a pre-announcement listing one day early, so treat 2026-07-15 as the public release day; the 07-14 listing day is not independently supported.",
+    "pass": 4
+   },
+   "_fixture": "disputed"
+  },
+  {
+   "provider": "Alibaba",
+   "model": "Qwen3.5-LiveTranslate-Flash-Realtime",
+   "family": "Qwen3.5",
+   "apiIds": [
+    "qwen3.5-livetranslate-flash-realtime"
+   ],
+   "kind": "api-availability",
+   "date": "2026-05-22",
+   "precision": "day",
+   "sourceUrl": "https://platform.qianwenai.com/docs/changelog/models",
+   "sourceTitle": "模型发布记录 - 千问AI平台 (Qwen AI platform model release changelog; repo snapshots data/frontier/raw/2026-09-12/qwen-release-index.html and 2026-09-20/qwen-model-changelog.html)",
+   "evidence": "2026年5月22日 qwen3.5-livetranslate-flash-realtime Qwen3.5-LiveTranslate-Flash 的实时版本",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": true,
+   "notes": "Date is the day the model appeared on Alibaba's Qwen AI platform (platform.qianwenai.com, which itself launched 2026-05-15). It is an api-availability date on that platform, read from the repo's retained snapshot, not a separately confirmed model announcement date.",
+   "verification": {
+    "note": "Not invented: entry present verbatim in the 2026-09-20 snapshot.",
+    "status": "unverified",
+    "method": "search",
+    "url": "https://help.aliyun.com/en/model-studio/qwen3-5-livetranslate-flash-realtime",
+    "evidence": "Model Studio doc page for qwen3.5-livetranslate-flash-realtime exists (60 languages, 2.8 s latency, recommended over legacy qwen3-livetranslate-flash-realtime); Japanese doc last updated 2026-06-13.",
+    "reason": "No source dates the 2026-05-22 API listing.",
+    "pass": 4,
+    "previousReason": "Searched: a Reddit archive captured 2026-05-20 of a MarkTechPost write-up already covers Qwen3.5-LiveTranslate-Flash, so the model predates the 2026-05-22 platform row; no source dates the realtime API listing on the Qwen AI platform itself. Not contradicted (platform listing is a separate event)."
+   },
+   "_fixture": "unverified"
+  },
+  {
+   "provider": "Moonshot AI",
+   "model": "Kimi K3 (open weights)",
+   "family": "Kimi K3",
+   "apiIds": [],
+   "kind": "open-weights",
+   "date": "2026-07-27",
+   "precision": "day",
+   "sourceUrl": "https://www.kimi.ai/blog/kimi-k3",
+   "sourceTitle": "Kimi K3 (Kimi blog)",
+   "evidence": "The full model weights will be released by July 27, 2026.",
+   "sourceType": "primary",
+   "inUniBench": true,
+   "uniBenchIds": [
+    "kimi-k3"
+   ],
+   "verified": false,
+   "seenVia": "repo-snapshot:data/frontier/raw/2026-09-12/kimi-k3.html",
+   "dateMeaning": "planned-deadline",
+   "notes": "A promised 'by' date, not an observed release. The repo registry links https://github.com/MoonshotAI/Kimi-K3, but the actual weights publication date was not confirmed. Treat as unverified until checked.",
+   "verification": {
+    "status": "confirmed",
+    "method": "search",
+    "url": "https://codersera.com/blog/kimi-k3-complete-guide-2026/",
+    "evidence": "One guide: 'Kimi K3 ... released July 16, 2026, with open weights published July 27, 2026.' Hugging Face connector confirms moonshotai/Kimi-K3 exists (last updated 2026-09-02).",
+    "notes": "Weak confirmation: single secondary source; a July 17 article said no HF repo existed yet. HF createdAt not readable here. The item's dateMeaning stays 'planned-deadline' until a dated primary record is read.",
+    "localSnapshot": "data/frontier/raw/2026-09-12/kimi-k3.html",
+    "flag": "Planned date. Do not plot as an actual open-weights release until the Kimi-K3 repo or HF creation date is confirmed."
+   },
+   "_fixture": "flagged do not plot"
+  },
+  {
+   "provider": "Z.ai",
+   "model": "GLM-5 / GLM-5.1",
+   "family": "GLM-5",
+   "apiIds": [
+    "ZHIPU/GLM-5",
+    "ZHIPU/GLM-5.1"
+   ],
+   "kind": "api-availability",
+   "date": "2026-05-19",
+   "precision": "day",
+   "sourceUrl": "https://platform.qianwenai.com/docs/changelog/models",
+   "sourceTitle": "模型发布记录 - 千问AI平台 (Qwen AI platform model release changelog; repo snapshots data/frontier/raw/2026-09-12/qwen-release-index.html and 2026-09-20/qwen-model-changelog.html)",
+   "evidence": "2026年5月19日 ZHIPU/GLM-5.1、ZHIPU/GLM-5 智谱直供的 GLM-5、GLM-5.1 推理模型",
+   "sourceType": "secondary",
+   "inUniBench": true,
+   "verified": true,
+   "notes": "Availability of a Zhipu model on Alibaba's Qwen AI platform (third-party host). It shows the model existed by this day; it is not Z.ai's own release date (UniBench releases-data.md: 'Do not use as release'). Four days after the platform itself launched (2026-05-15), so this is a migration date, not an upper bound of interest.",
+   "surface": "third-party: platform.qianwenai.com",
+   "useAsRelease": false,
+   "verification": {
+    "note": "Not invented: entry present verbatim in the 2026-09-20 snapshot. Third-party availability only: zai-org/GLM-5.1-FP8 on Hugging Face was last modified 2026-04-16 and the GLM-5 paper is 2026-02-17, so both models existed well before 2026-05-19. Do not use as Z.ai release day.",
+    "status": "unverified",
+    "method": "search",
+    "url": "https://help.aliyun.com/zh/model-studio/glm-zhipu",
+    "evidence": "Bailian docs describe '智谱直供' ZHIPU/GLM models (Beijing region only) but give no date; no result dates the GLM-5/5.1 listing.",
+    "reason": "No source for 2026-05-19 Qwen-platform listing of ZHIPU/GLM-5 and GLM-5.1.",
+    "pass": 4,
+    "previousReason": "Searched (Chinese query on 千问AI平台 + GLM-5/5.1): no source mentions GLM-5/GLM-5.1 joining the Qwen AI platform on 2026-05-19. Results only give Z.ai GLM-5.1 dates (2026-03-27 Coding Plan, 2026-04-08 formal release)."
+   },
+   "_fixture": "third-party surface"
+  },
+  {
+   "provider": "MiniMax",
+   "model": "abab5.5",
+   "family": "abab",
+   "apiIds": [
+    "abab5.5-chat-240123",
+    "abab5.5s-chat-240119"
+   ],
+   "kind": "announcement",
+   "date": null,
+   "precision": null,
+   "sourceUrl": "https://ir.minimax.io/news-events/new-releases",
+   "sourceTitle": "MiniMax site i18n strings (embedded in IR page)",
+   "evidence": "platform_price_finetune_model_1: abab5.5-chat-240123; platform_price_finetune_model_2: abab5.5s-chat-240119",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": false,
+   "seenVia": "repo-snapshot:data/frontier/raw/2026-09-12/minimax-release-index.html",
+   "modality": "text",
+   "notes": "DATE NOT ESTABLISHED: no dated source was read (web search unavailable). Evidence is a key/value from the i18n JSON embedded in the raw HTML, quoted as key: value. Ids seen only as fine-tune price-table strings embedded in the site bundle. The 2401xx suffixes look like snapshot dates (Jan 2024) but that is an inference, not a release date; first abab5.5 release (2023) is not dated here.",
+   "verification": {
+    "status": "unverified",
+    "method": "search",
+    "url": "https://ai-tldr.dev/models/abab-5-5/",
+    "evidence": "Two searches found only secondary model-directory pages: abab5.5/abab5.5s described as 2023 API-only models; one directory gives an Abab 5 Chat month of 2023-08; SuperCLUE Oct 2023 ranking implies it was public by October 2023. No official MiniMax announcement or day-level date found.",
+    "reason": "no dated primary or two agreeing secondary sources; row has no date",
+    "pass": 4
+   },
+   "_fixture": "null precision"
+  },
+  {
+   "provider": "Z.ai",
+   "model": "GLM-5-Turbo",
+   "family": "GLM-5",
+   "apiIds": [],
+   "kind": "announcement",
+   "date": "2026-03",
+   "precision": "month",
+   "sourceUrl": "https://autoclaw.z.ai/models/",
+   "sourceTitle": "AutoClaw Models | GLM Model Support (Z.ai; repo snapshot data/frontier/raw/2026-09-12/zai-model-index.html)",
+   "evidence": "2026.03 GLM-5-Turbo Optimized for continuous agent workflows",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": true,
+   "notes": "Month label from the 'Model Updates' list on Z.ai's AutoClaw models page. It marks availability in AutoClaw (Z.ai's agent product), not necessarily the API launch. The UniBench registry notes AutoClaw page dates can reflect a request date, so do not treat these as release days.",
+   "verification": {
+    "status": "confirmed",
+    "method": "search",
+    "url": "https://venturebeat.com/technology/z-ai-debuts-faster-cheaper-glm-5-turbo-model-for-agents-and-claws-but-its",
+    "evidence": "WebSearch 'GLM-5-Turbo Z.ai launch March 2026': Z.ai announcement 'Introducing GLM-5-Turbo' posted 2026-03-15; Product Hunt listing 2026-03-16; Gigazine article dated 2026-03-17 (gigazine.net/gsc_news/en/20260317-z-ai-glm-5-turbo); VentureBeat and TrendingTopics cover the launch. Month 2026-03 agrees.",
+    "note": "Month precision agrees. Launch day appears to be 2026-03-15 (Z.ai post); AutoClaw label is month only."
+   },
+   "_fixture": "confirmed month"
+  },
+  {
+   "provider": "xAI",
+   "model": "Grok-1 (early access on X)",
+   "family": "Grok 1",
+   "apiIds": [],
+   "kind": "announcement",
+   "date": "2023-11-03",
+   "precision": "day",
+   "sourceUrl": "https://x.ai/news",
+   "sourceTitle": "xAI / SpaceXAI News index (repo snapshot data/frontier/raw/2026-09-12/spacexai-release-index.html, retrieved 2026-09-12)",
+   "evidence": "Announcing Grok | Grok is an AI modeled after the Hitchhiker's Guide to the Galaxy. ... | Nov 3, 2023",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": true,
+   "articleUrl": "https://x.ai/news/grok",
+   "verification": {
+    "status": "confirmed",
+    "method": "search",
+    "url": "https://systems-analysis.ru/eng/Grok_(xAI)",
+    "evidence": "WebSearch Grok release history: 'The first Grok announcement was published on 3 November 2023' (very early beta for X Premium+)."
+   },
+   "_fixture": "provider alias xAI"
+  },
+  {
+   "provider": "Anthropic",
+   "model": "Claude 3 Haiku",
+   "family": "Claude 3",
+   "apiIds": [
+    "claude-3-haiku-20240307"
+   ],
+   "kind": "announcement",
+   "date": "2022-11-30",
+   "precision": "day",
+   "sourceUrl": "https://www.anthropic.com/news/claude-3-family",
+   "sourceTitle": "Introducing the next generation of Claude \\ Anthropic",
+   "evidence": "Today, we're announcing the Claude 3 model family ... Claude 3 Haiku, Claude 3 Sonnet, and Claude 3 Opus. ... Haiku will be available soon.",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": true,
+   "notes": "Announced, not yet available; see the 2024-03-13 api-availability event.",
+   "verification": {
+    "status": "confirmed",
+    "url": "https://www.anthropic.com/news/claude-3-family",
+    "evidence": "datePublished \"2024-03-04T00:00:00.000Z\"; all 3 quote fragments present",
+    "date": null,
+    "method": "refetch-primary-same-source",
+    "checkedOn": "2026-10-21"
+   },
+   "_fixture": "SYNTHETIC: confirmed before 2023"
+  },
+  {
+   "provider": "Anthropic",
+   "model": "Claude Opus 4.7",
+   "family": "Claude 4.7",
+   "apiIds": [
+    "claude-opus-4-7"
+   ],
+   "kind": "livestream",
+   "date": "2026-04-16",
+   "precision": "day",
+   "sourceUrl": "https://www.anthropic.com/news/claude-opus-4-7",
+   "sourceTitle": "Introducing Claude Opus 4.7 \\ Anthropic",
+   "evidence": "Opus 4.7 is available today across all Claude products and our API, Amazon Bedrock, Google Cloud's Vertex AI, and Microsoft Foundry. ... Developers can use claude-opus-4-7 via the",
+   "sourceType": "primary",
+   "inUniBench": true,
+   "verified": true,
+   "corroboration": [
+    {
+     "sourceUrl": "https://platform.claude.com/docs/en/release-notes/overview",
+     "sourceTitle": "Claude Platform release notes",
+     "date": "2026-04-16",
+     "kind": "api-availability",
+     "evidence": "April 16, 2026: We've launched Claude Opus 4.7, our most capable model for complex reasoning and agentic coding, at the same $5 / $25 per MTok pricing as Opus 4.6."
+    }
+   ],
+   "verification": {
+    "status": "confirmed",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview",
+    "evidence": "\"April 16, 2026: We've launched Claude Opus 4.7\" + news datePublished \"2026-04-16T00:00:00.000Z\"",
+    "date": null,
+    "method": "refetch-primary-cross-source",
+    "checkedOn": "2026-10-21"
+   },
+   "_fixture": "SYNTHETIC: unknown kind"
+  },
+  {
+   "provider": "Anthropic",
+   "model": "Claude Opus 4.7",
+   "family": "Claude 4.7",
+   "apiIds": [
+    "claude-opus-4-7"
+   ],
+   "kind": "ga",
+   "date": "2026-04-16",
+   "precision": "day",
+   "sourceUrl": "https://www.anthropic.com/news/claude-opus-4-7",
+   "sourceTitle": "Introducing Claude Opus 4.7 \\ Anthropic",
+   "evidence": "Opus 4.7 is available today across all Claude products and our API, Amazon Bedrock, Google Cloud's Vertex AI, and Microsoft Foundry. ... Developers can use claude-opus-4-7 via the",
+   "sourceType": "primary",
+   "inUniBench": true,
+   "verified": true,
+   "corroboration": [
+    {
+     "sourceUrl": "https://platform.claude.com/docs/en/release-notes/overview",
+     "sourceTitle": "Claude Platform release notes",
+     "date": "2026-04-16",
+     "kind": "api-availability",
+     "evidence": "April 16, 2026: We've launched Claude Opus 4.7, our most capable model for complex reasoning and agentic coding, at the same $5 / $25 per MTok pricing as Opus 4.6."
+    }
+   ],
+   "verification": {
+    "status": "confirmed",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview",
+    "evidence": "\"April 16, 2026: We've launched Claude Opus 4.7\" + news datePublished \"2026-04-16T00:00:00.000Z\"",
+    "date": null,
+    "method": "refetch-primary-cross-source",
+    "checkedOn": "2026-10-21"
+   },
+   "_fixture": "confirmed day, in UniBench"
+  },
+  {
+   "provider": "Anthropic",
+   "model": "Conflict Model",
+   "family": "Claude 3",
+   "apiIds": [
+    "conflict-model"
+   ],
+   "kind": "announcement",
+   "date": "2024-05-01",
+   "precision": "day",
+   "sourceUrl": "https://www.anthropic.com/news/claude-3-family",
+   "sourceTitle": "Introducing the next generation of Claude \\ Anthropic",
+   "evidence": "Today, we're announcing the Claude 3 model family ... Claude 3 Haiku, Claude 3 Sonnet, and Claude 3 Opus. ... Haiku will be available soon.",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": true,
+   "notes": "Announced, not yet available; see the 2024-03-13 api-availability event.",
+   "verification": {
+    "status": "confirmed",
+    "url": "https://www.anthropic.com/news/claude-3-family",
+    "evidence": "datePublished \"2024-03-04T00:00:00.000Z\"; all 3 quote fragments present",
+    "date": null,
+    "method": "refetch-primary-same-source",
+    "checkedOn": "2026-10-21"
+   },
+   "_fixture": "SYNTHETIC: confirmed conflict A"
+  },
+  {
+   "provider": "Anthropic",
+   "model": "Conflict Model",
+   "family": "Claude 3",
+   "apiIds": [
+    "conflict-model"
+   ],
+   "kind": "announcement",
+   "date": "2024-05-09",
+   "precision": "day",
+   "sourceUrl": "https://example.org/other",
+   "sourceTitle": "Introducing the next generation of Claude \\ Anthropic",
+   "evidence": "Today, we're announcing the Claude 3 model family ... Claude 3 Haiku, Claude 3 Sonnet, and Claude 3 Opus. ... Haiku will be available soon.",
+   "sourceType": "primary",
+   "inUniBench": false,
+   "verified": true,
+   "notes": "Announced, not yet available; see the 2024-03-13 api-availability event.",
+   "verification": {
+    "status": "confirmed",
+    "url": "https://www.anthropic.com/news/claude-3-family",
+    "evidence": "datePublished \"2024-03-04T00:00:00.000Z\"; all 3 quote fragments present",
+    "date": null,
+    "method": "refetch-primary-same-source",
+    "checkedOn": "2026-10-21"
+   },
+   "_fixture": "SYNTHETIC: confirmed conflict B"
+  },
+  {
+   "provider": "Anthropic",
+   "model": "No Source Model",
+   "family": "Claude 4.7",
+   "apiIds": [
+    "no-source"
+   ],
+   "kind": "ga",
+   "date": "2026-04-16",
+   "precision": "day",
+   "sourceUrl": null,
+   "sourceTitle": "Introducing Claude Opus 4.7 \\ Anthropic",
+   "evidence": "Opus 4.7 is available today across all Claude products and our API, Amazon Bedrock, Google Cloud's Vertex AI, and Microsoft Foundry. ... Developers can use claude-opus-4-7 via the",
+   "sourceType": "primary",
+   "inUniBench": true,
+   "verified": true,
+   "corroboration": [
+    {
+     "sourceUrl": "https://platform.claude.com/docs/en/release-notes/overview",
+     "sourceTitle": "Claude Platform release notes",
+     "date": "2026-04-16",
+     "kind": "api-availability",
+     "evidence": "April 16, 2026: We've launched Claude Opus 4.7, our most capable model for complex reasoning and agentic coding, at the same $5 / $25 per MTok pricing as Opus 4.6."
+    }
+   ],
+   "verification": {
+    "status": "confirmed",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview",
+    "evidence": "\"April 16, 2026: We've launched Claude Opus 4.7\" + news datePublished \"2026-04-16T00:00:00.000Z\"",
+    "date": null,
+    "method": "refetch-primary-cross-source",
+    "checkedOn": "2026-10-21"
+   },
+   "_fixture": "SYNTHETIC: confirmed without sourceUrl"
+  },
+  {
+   "provider": "Anthropic",
+   "model": "Single Source Dated",
+   "family": "Claude 4.7",
+   "apiIds": [
+    "single-dated"
+   ],
+   "kind": "ga",
+   "date": "2026-04-16",
+   "precision": "day",
+   "sourceUrl": "https://www.anthropic.com/news/claude-opus-4-7",
+   "sourceTitle": "Introducing Claude Opus 4.7 \\ Anthropic",
+   "evidence": "Opus 4.7 is available today across all Claude products and our API, Amazon Bedrock, Google Cloud's Vertex AI, and Microsoft Foundry. ... Developers can use claude-opus-4-7 via the",
+   "sourceType": "primary",
+   "inUniBench": true,
+   "verified": true,
+   "corroboration": [
+    {
+     "sourceUrl": "https://platform.claude.com/docs/en/release-notes/overview",
+     "sourceTitle": "Claude Platform release notes",
+     "date": "2026-04-16",
+     "kind": "api-availability",
+     "evidence": "April 16, 2026: We've launched Claude Opus 4.7, our most capable model for complex reasoning and agentic coding, at the same $5 / $25 per MTok pricing as Opus 4.6."
+    }
+   ],
+   "verification": {
+    "status": "single-source",
+    "url": "https://platform.claude.com/docs/en/release-notes/overview",
+    "evidence": "\"April 16, 2026: We've launched Claude Opus 4.7\" + news datePublished \"2026-04-16T00:00:00.000Z\"",
+    "date": null,
+    "method": "refetch-primary-cross-source",
+    "checkedOn": "2026-10-21"
+   },
+   "_fixture": "SYNTHETIC: single-source with a source date"
+  }
+ ],
+ "lifecycle": [
+  {
+   "provider": "Anthropic",
+   "apiId": "claude-3-haiku-20240307",
+   "model": "Claude 3 Haiku",
+   "providerState": "Retired",
+   "deprecationDate": "2026-02-19",
+   "retirementDate": "2026-04-20",
+   "retirementDateKind": "exact",
+   "replacement": "claude-haiku-4-5-20251001",
+   "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+   "sourceTitle": "Model deprecations (Claude Platform docs)",
+   "evidence": "| claude-3-haiku-20240307 | Retired | February 19, 2026 | April 20, 2026 |",
+   "sourceType": "primary",
+   "platformScope": "Anthropic-operated platforms (Claude API, Claude Platform on AWS, Microsoft Foundry); Bedrock and Google Cloud set their own dates",
+   "inUniBench": false,
+   "noticeSection": "2026-02-19",
+   "corroboration": [
+    {
+     "sourceUrl": "https://platform.claude.com/docs/en/release-notes/overview",
+     "sourceTitle": "Claude Platform release notes",
+     "date": "2026-04-20",
+     "kind": "retirement",
+     "evidence": "April 20, 2026: We've retired the Claude Haiku 3 model (claude-3-haiku-20240307). All requests to this model will now return an error."
+    }
+   ],
+   "verification": {
+    "status": "confirmed",
+    "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+    "evidence": "Deprecations page re-read: notice section 2026-02-19, retirement 2026-04-20 for `claude-3-haiku-20240307`. Release notes: February 19, 2026: \"We announced the deprecation of the Claude Haiku 3 model (claude-3-haiku-20240307), with retirement scheduled for April 20, 2026.\" | April 20, 2026: \"We've retired the Claude Haiku 3 model (claude-3-haiku-20240307).\"",
+    "date": null,
+    "method": "refetch-primary-cross-source",
+    "checkedOn": "2026-10-21",
+    "crossUrl": "https://platform.claude.com/docs/en/release-notes/overview"
+   },
+   "_fixture": "confirmed exact"
+  },
+  {
+   "provider": "OpenAI",
+   "apiId": "GPT-4o (ChatGPT)",
+   "model": "GPT-4o, GPT-4.1 and other ChatGPT models",
+   "providerState": "Retired (ChatGPT only)",
+   "deprecationDate": null,
+   "retirementDate": "2026-02-13",
+   "retirementDateKind": "exact",
+   "replacement": null,
+   "sourceUrl": "https://help.openai.com/en/articles/20001051-retiring-gpt-4o-and-other-chatgpt-models",
+   "sourceTitle": "Retiring GPT-4o and other ChatGPT models (OpenAI Help Center)",
+   "evidence": "GPT-4o and additional models were deprecated in ChatGPT on February 13, 2026. These models will continue to be available in the API.",
+   "sourceType": "primary",
+   "surface": "chatgpt",
+   "inUniBench": false,
+   "verified": true,
+   "notes": "ChatGPT Business/Enterprise/Edu kept GPT-4o in Custom GPTs until 2026-04-03.",
+   "verification": {
+    "status": "confirmed",
+    "method": "search",
+    "url": "https://yourstory.com/ai-story/openai-retiring-gpt-4o-older-models-chatgpt",
+    "evidence": "YourStory: 'OpenAI to retire GPT-4o and older ChatGPT models on 13 February 2026'; help center agrees.",
+    "pass": 3,
+    "priorKnowledge": "consistent",
+    "priorKnowledgeNote": "Date agrees with the verifier model's training knowledge; this is not a source and does not count as confirmation."
+   },
+   "_fixture": "chatgpt surface"
+  },
+  {
+   "provider": "Thinking Machines Lab",
+   "apiId": "Kimi-K2.5",
+   "model": "Kimi K2.5",
+   "modelMaker": "Moonshot AI",
+   "providerState": "Retired",
+   "deprecationDate": null,
+   "retirementDate": "2026-07-12",
+   "retirementDateKind": "retired-on",
+   "replacement": null,
+   "sourceUrl": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+   "sourceTitle": "Models & Pricing (Tinker docs) - Retired Models",
+   "evidence": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. ... July 12, 2026 Kimi: Kimi-K2.5",
+   "sourceType": "primary",
+   "surface": "api:tinker",
+   "inUniBench": false,
+   "verified": true,
+   "seenVia": "repo-snapshot:data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+   "notes": "Also recorded in releases-deepseek-moonshot.json lifecycle. Retired from Tinker only; Kimi-K2.6 (moonshotai/Kimi-K2.6) is listed as an active Tinker model in the same snapshot. Replacement on the 'Model deprecations' page, not read.",
+   "verification": {
+    "status": "confirmed",
+    "method": "search",
+    "url": "https://tinker-docs.thinkingmachines.ai/tinker/model-deprecations/",
+    "evidence": "WebSearch (site tinker-docs) 'Tinker model deprecations Kimi-K2.5 retirement \"July 12, 2026\" Qwen3.5-27B Qwen3.5-35B-A3B': Model Deprecations page lists Kimi-K2.5 retirement July 12, 2026 (replacement Kimi-K2.6); Models & Pricing page groups Kimi-K2.5 under July 12, 2026 retired.",
+    "notes": "Provider's own Tinker docs (deprecation page / models page) as returned by search; independent of the retained snapshot. Retirement from Tinker API only. Tinker changelog also notes tutorials migrated off models retired June 12, 2026.",
+    "invented": false,
+    "localSnapshot": "data/pricing/raw/2026-09-12/tinker-api-pricing.html (retrieved 2026-09-12)"
+   },
+   "_fixture": "tinker platform"
+  },
+  {
+   "provider": "Google",
+   "apiId": "gemini-2.5-pro-preview-03-25",
+   "model": "Gemini 2.5 Pro Preview 03-25",
+   "providerState": "Retired",
+   "deprecationDate": null,
+   "retirementDate": "2025-12-02",
+   "retirementDateKind": "earliest-possible",
+   "replacement": "gemini-3.1-pro-preview",
+   "platform": "gemini-api",
+   "sourceUrl": "https://ai.google.dev/gemini-api/docs/deprecations?hl=en",
+   "sourceTitle": "Gemini deprecations | Gemini API (Google AI for Developers)",
+   "evidence": "gemini-2.5-pro-preview-03-25 / March 3, 2025 / December 2, 2025 / gemini-3.1-pro-preview",
+   "sourceType": "primary",
+   "verified": true,
+   "inUniBench": false,
+   "notes": "Release column reads 'March 3, 2025' on the page (the model launched March 25, 2025). The shutdown dates listed in the table indicate the earliest possible dates on which a model might be retired. The exact shutdown date will be communicated to users with advance notice.",
+   "verification": {
+    "status": "confirmed",
+    "method": "search",
+    "url": "https://ai.google.dev/gemini-api/docs/deprecations?hl=en",
+    "evidence": "Deprecations-page row: \"gemini-2.5-pro-preview-03-25 March 3, 2025 December 2, 2025 gemini-3.1-pro-preview\".",
+    "pass": 3
+   },
+   "_fixture": "not-before kind"
+  },
+  {
+   "provider": "Google",
+   "apiId": "gemini-3.5-flash",
+   "model": "Gemini 3.5 Flash",
+   "providerState": "Deprecated (auto-routed)",
+   "deprecationDate": "2026-10-08",
+   "retirementDate": null,
+   "retirementDateKind": "none-announced",
+   "replacement": "gemini-3.6-flash",
+   "platform": "gemini-api",
+   "sourceUrl": "https://ai.google.dev/gemini-api/docs/changelog?authuser=6",
+   "sourceTitle": "Gemini API release notes (changelog)",
+   "evidence": "gemini-3.5-flash is deprecated and has been replaced by gemini-3.6-flash, and API requests are automatically routed there. Update your model string to gemini-3.6-flash (or gemini-3.8-flash).",
+   "sourceType": "primary",
+   "verified": true,
+   "inUniBench": true,
+   "notes": "Changelog entry dated October 8, 2026 (per search summary). No shutdown date; requests are served by gemini-3.6-flash, so the id no longer reaches 3.5 Flash.",
+   "verification": {
+    "status": "confirmed",
+    "method": "search",
+    "url": "https://sessionwatcher.com/news/gemini-api-3-7-3-5-flash-deprecated-auto-routing",
+    "evidence": "SessionWatcher: Google's October 8, 2026 release notes deprecate Gemini 3.5 Flash; requests to gemini-3.5-flash are automatically routed to gemini-3.6-flash (3.6 or 3.8 Flash recommended)."
+   },
+   "_fixture": "tba kind"
+  },
+  {
+   "provider": "DeepSeek",
+   "apiId": "deepseek-v4-pro",
+   "model": "DeepSeek V4 Pro Preview (checkpoint behind the alias)",
+   "providerState": "Superseded behind a stable alias",
+   "deprecationDate": null,
+   "retirementDate": "2026-08-13",
+   "retirementDateKind": "alias-repointed",
+   "replacement": "DeepSeek-V4-Pro-0813 (same API id)",
+   "sourceUrl": "https://api-docs.deepseek.com/zh-cn/news/news260813",
+   "sourceTitle": "DeepSeek-V4-Pro 正式版上线 | DeepSeek API Docs",
+   "evidence": "当前，DeepSeek V4 Pro 正式版已同步在 APP、网页端和 API 更新上线。…API 模型名不变",
+   "sourceType": "primary",
+   "surface": "api",
+   "inUniBench": true,
+   "uniBenchIds": [
+    "deepseek-v4-pro-preview"
+   ],
+   "verified": false,
+   "notes": "Inference, not a stated retirement: the GA checkpoint replaced the preview under the unchanged name deepseek-v4-pro on 2026-08-13, so the preview checkpoint is no longer served under that id. DeepSeek did not publish a separate retirement notice for it. The same likely happened to the V4-Flash preview when the 0731 checkpoint appeared, but no source for a V4-Flash 0731 date was found.",
+   "verification": {
+    "status": "confirmed",
+    "method": "search",
+    "url": "https://api-docs.deepseek.com/zh-cn/news/news260813",
+    "evidence": "Search: V4 Pro GA (DeepSeek-V4-Pro-0813) went live on APP/web/API on 2026-08-13 with the API name unchanged (official page; 10jqka, ifanr).",
+    "notes": "The GA day is confirmed; the preview checkpoint's 'retirement' on that day is still an inference (alias repointed), not a published notice.",
+    "localSnapshot": "data/frontier/raw/2026-09-12/deepseek-v4-pro-0813.html",
+    "flag": "Inferred retirement (alias repointed). There is no published retirement notice."
+   },
+   "_fixture": "alias repointed"
+  },
+  {
+   "provider": "Google",
+   "apiId": "gemini-2.5-flash",
+   "model": "Gemini 2.5 Flash",
+   "providerState": "Active (date in dispute)",
+   "deprecationDate": null,
+   "retirementDate": null,
+   "retirementDateKind": "conflicting",
+   "replacement": "gemini-3.5-flash",
+   "platform": "gemini-api",
+   "sourceUrl": "https://ai.google.dev/gemini-api/docs/deprecations?hl=en",
+   "sourceTitle": "Gemini deprecations | Gemini API (Google AI for Developers)",
+   "evidence": "Some cached copies list gemini-2.5-flash and gemini-2.5-flash-lite with a shutdown date of October 16, 2026 ... other snapshots: No shutdown date announced",
+   "sourceType": "primary",
+   "verified": false,
+   "inUniBench": false,
+   "notes": "Cached copies conflict (older: 2026-10-16 with replacements gemini-3.5-flash / gemini-3.1-flash-lite; newer: no date, models 'not deprecated'). Both appear on the 2026-09-12 pricing snapshot. Re-check live.",
+   "verification": {
+    "status": "confirmed",
+    "method": "search",
+    "url": "https://discuss.ai.google.dev/t/gemini-2-5-flash-deprecated-without-warning-earlier-than-shutdown-date/174217",
+    "evidence": "Conflict confirmed: page snapshots show \"No shutdown date announced\" for gemini-2.5-flash while developer posts say the page earlier showed October 16, 2026.",
+    "pass": 3
+   },
+   "_fixture": "conflicting"
+  },
+  {
+   "provider": "xAI",
+   "apiId": "grok-2-1212",
+   "model": "Grok-2 (1212)",
+   "providerState": "Retired (per third-party tracker)",
+   "deprecationDate": "2025-08-08",
+   "retirementDate": "2025-09-15",
+   "retirementDateKind": "tracker-reported",
+   "replacement": null,
+   "sourceUrl": "https://llmgateway.io/models/grok-2-1212/xai",
+   "sourceTitle": "Grok-2 (1212) (LLM Gateway)",
+   "evidence": "Deprecated since Aug 8, 2025 Deactivated since Sep 15, 2025",
+   "sourceType": "secondary",
+   "surface": "api (as tracked by a gateway)",
+   "inUniBench": false,
+   "verified": false,
+   "notes": "Conflicts: getmaxim.ai/futureagi give 'scheduled for deprecation on 2026-02-28' for grok-2-vision-1212; bazaarlink says retired 2026-05-01 on its relay. No xAI page seen. Dates may be the gateway's, not xAI's.",
+   "verification": {
+    "status": "unverified",
+    "method": "search",
+    "url": "https://llmgateway.io/models/grok-2-1212/xai",
+    "evidence": "WebSearch 'grok-2-1212 grok-2-vision-1212 deprecated retired date xAI API': only LLM Gateway (the source) gives deprecated 2025-08-08 / deactivated 2025-09-15; Future AGI says xAI scheduled deprecation for 2026-02-28; BazaarLink says retired 2026-05-01 on its relay. No xAI page surfaced.",
+    "reason": "dates come only from the source tracker and conflict with other aggregators; no xAI notice found",
+    "pass": 4
+   },
+   "_fixture": "tracker reported"
+  },
+  {
+   "sourceType": "primary",
+   "surface": "api",
+   "verified": true,
+   "provider": "MiniMax",
+   "apiId": "MiniMax-M2.5",
+   "model": "MiniMax M2.5",
+   "providerState": "Legacy (still listed and priced; not deprecated)",
+   "deprecationDate": null,
+   "retirementDate": null,
+   "replacement": null,
+   "sourceUrl": "https://platform.minimax.io/docs/guides/pricing-paygo",
+   "sourceTitle": "Pay as You Go pricing (MiniMax API docs)",
+   "evidence": "Legacy Models ... MiniMax-M2.5 $",
+   "inUniBench": false,
+   "seenVia": "repo-snapshot:data/pricing/raw/2026-09-12/minimax-api-pricing.html",
+   "notes": "Listed under the LLM 'Legacy Models' table with prices as of 2026-09-12. Legacy is not unavailable; show as available-legacy.",
+   "verification": {
+    "status": "corrected",
+    "method": "search",
+    "url": "https://www.developersdigest.tech/blog/minimax-m2-5-m2-7-retirement-m3-migration",
+    "date": "2026-11-18",
+    "correctedDeprecationDate": "2026-10-19",
+    "correctedRetirementDate": "2026-11-18",
+    "correctedProviderState": "Deprecated: closed to new users 2026-10-19, retires 2026-11-18 (secondary sources)",
+    "evidence": "Search (2 queries): developersdigest.tech ('MiniMax M2.5 and M2.7 Retirement: How to Move to M3 Before November 18') lists MiniMax-M2.5 and MiniMax-M2.5-highspeed among retiring ids; orcarouter.ai migration post agrees: MiniMax closes M2.5 and M2.7 to new users on 2026-10-19 and retires them on 2026-11-18 (pay-as-you-go calls fail after retirement; M Plan/Token Plan requests rerouted to M3.1 Flash Preview from 2026-10-19). Both are third-party posts quoting MiniMax's model-list notice; the primary page (platform.minimax.io) was blocked (403). The row's 'Legacy, not deprecated' was the 2026-09-12 state and is now outdated.",
+    "pass": 4
+   },
+   "_fixture": "corrected with named fields"
+  },
+  {
+   "sourceType": "primary",
+   "surface": "api",
+   "verified": true,
+   "provider": "Mistral AI",
+   "apiId": "labs-leanstral-1-5",
+   "model": "Leanstral 1.5",
+   "providerState": "Scheduled retirement (date now passed; not confirmed retired)",
+   "deprecationDate": "2026-06-30",
+   "retirementDate": "2026-09-30",
+   "retirementDateKind": "scheduled-at-release",
+   "replacement": null,
+   "sourceUrl": "https://docs.mistral.ai/resources/changelogs",
+   "sourceTitle": "Changelog | Mistral Docs",
+   "evidence": "We released Leanstral 1.5 (labs-leanstral-1-5) ... This model will be retired on September 30, 2026.",
+   "inUniBench": false,
+   "seenVia": "repo-snapshot:data/frontier/raw/2026-09-12/mistral-model-index.html",
+   "notes": "Retirement was announced in the release entry itself (Labs model). Today (2026-10-21) is past the date, but no snapshot after 2026-09-12 confirms the shutdown.",
+   "verification": {
+    "status": "corrected",
+    "method": "fetch",
+    "url": "https://github.com/mistralai/platform-docs-public/blob/main/src/schema/models/models/leanstral-1-5.ts",
+    "evidence": "changelog/en/2026-06-30.mdx: \"This model will be **retired on September 30, 2026**.\"; changelog/en/2026-09-29.mdx: \"Leanstral 1.5 (`labs-leanstral-1-5`), an experimental Labs model, is deprecated and retires on September 30, 2026.\"; model card: deprecationDate 2026-09-29, retirementDate 2026-09-30, status Deprecated.",
+    "date": "2026-09-29",
+    "note": "Retirement date 2026-09-30 confirmed. The formal deprecation date is 2026-09-29 (the 2026-06-30 value is when retirement was first announced). Retirement date has now passed."
+   },
+   "_fixture": "corrected bare date"
+  },
+  {
+   "provider": "SpaceXAI",
+   "apiId": "grok-voice-2.0",
+   "model": "Grok Voice 2.0",
+   "providerState": "Deprecated",
+   "deprecationDate": null,
+   "retirementDate": null,
+   "retirementDateKind": null,
+   "replacement": "grok-voice-3.0",
+   "sourceUrl": "https://www.developersdigest.tech/deprecations/xai",
+   "sourceTitle": "xAI deprecations tracker (DevelopersDigest, as of 2026-10-17)",
+   "evidence": "grok-voice-2.0 as deprecated with no shutdown date, pointing to grok-voice-3.0 ... xAI lists 11 deprecated or retired models on its official pages as of Oct 17, 2026: 1 scheduled, 1 deprecated, 9 retired.",
+   "sourceType": "secondary",
+   "surface": "api",
+   "inUniBench": false,
+   "verified": false,
+   "notes": "docs.x.ai release notes also say 'grok-voice-2.0 is deprecated' (search summary). grok-voice-3.0 release date not found.",
+   "verification": {
+    "status": "single-source",
+    "method": "search",
+    "url": "https://www.developersdigest.tech/deprecations/xai",
+    "evidence": "WebSearch 'grok-voice-2.0 deprecated grok-voice-3.0 xAI': deprecated with no shutdown date and replacement grok-voice-3.0 are supported (DevelopersDigest tracker; rohitai/devx/enter.co: grok-voice-latest alias moved to Grok Voice 3.0 on October 14, 2026 at the same $0.08/min). New: the tracker says release notes mark grok-voice-2.0 deprecated on October 14, 2026; only that tracker states the deprecation date (others date the alias switch).",
+    "date": "2026-10-14",
+    "pass": 4
+   },
+   "_fixture": "single-source"
+  },
+  {
+   "provider": "DeepSeek",
+   "apiId": "deepseek-v4-pro",
+   "model": "DeepSeek V4 Pro (DeepSeek-V4-Pro-0813)",
+   "providerState": "Available (scheduled reroute withdrawn)",
+   "deprecationDate": "2026-09-10",
+   "retirementDate": null,
+   "scheduledRetirementDate": "2026-09-14",
+   "retirementDateKind": "scheduled-then-withdrawn",
+   "replacement": "deepseek-flash (until V4.1-Pro launches)",
+   "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+   "sourceTitle": "Models & Pricing | DeepSeek API Docs",
+   "evidence": "In response to user demand, we have decided to continue providing API services for DeepSeek V4 Pro after September 14, 2026, with the billing method remaining unchanged. We will provide further notice should there be any changes.",
+   "sourceType": "primary",
+   "surface": "api",
+   "inUniBench": true,
+   "uniBenchIds": [
+    "deepseek-v4-pro",
+    "deepseek-v4-pro-0813"
+   ],
+   "verified": true,
+   "conflict": {
+    "sources": [
+     "https://www.deepseek.com/en/news/deepseek-v4-1-flash/",
+     "https://api-docs.deepseek.com/quick_start/pricing/"
+    ],
+    "note": "2026-09-10 post: 'We're phasing out V4-Pro. Starting at 04:00 UTC on Sept 14, 2026, all deepseek-v4-pro requests will route to V4.1-Flash at V4.1-Flash rates. This will continue until V4.1-Pro launches.' The pricing page snapshot of 2026-09-12 withdrew the reroute (quote above); the 2026-09-20 snapshot drops that footnote but still lists deepseek-v4-pro with MODEL VERSION DeepSeek-V4-Pro-0813 at its own price."
+   },
+   "notes": "Status after 2026-09-20 is unknown: no later snapshot and no web search was possible. Watch for a V4.1-Pro launch, which the 2026-09-10 post ties to the end of V4-Pro.",
+   "verification": {
+    "status": "disputed",
+    "method": "search",
+    "url": "https://thenextweb.com/news/deepseek-v4-1-flash-launch-v4-pro-retired-price-cut",
+    "evidence": "Search confirms the 2026-09-10 phase-out notice (after noon Sept 14 all V4 Pro requests go to V4.1 Flash until V4.1 Pro). It found nothing on the withdrawal that the 2026-09-12 pricing page states, so the two primary sources still conflict.",
+    "notes": "Do NOT show deepseek-v4-pro as unavailable on the strength of the 2026-09-10 notice; status after 2026-09-20 unknown.",
+    "localSnapshot": "data/frontier/raw/2026-09-12/deepseek-v4-1-flash-release.html vs data/pricing/raw/2026-09-12/deepseek-api-pricing.html and 2026-09-20",
+    "disputedDates": {
+     "phaseOutNotice": "2026-09-10",
+     "scheduledReroute": "2026-09-14",
+     "withdrawnBy": "pricing page snapshot 2026-09-12"
+    }
+   },
+   "_fixture": "disputed"
+  },
+  {
+   "provider": "Google",
+   "apiId": null,
+   "model": "Gemini 1.0 Pro Vision",
+   "providerState": "Retired",
+   "deprecationDate": "2024-06-12",
+   "retirementDate": "2024-07-12",
+   "retirementDateKind": "exact",
+   "replacement": null,
+   "platform": "gemini-api",
+   "sourceUrl": "https://notifications.google.com/g/vib/ANiao5qYRVz7JLd7K7YkAj8UKnIRIJeDuLi42iqWNwLLrvad8LKk_--3cRaWSaP0tUlDPi7YiZpvcddmlj_J9V8sqQtOGOPQ6hnob7sVal7Vh0lNtm9T6DzHl4yW953jEDnf6h09ojwMr5DsumAijXA9",
+   "sourceTitle": "Google notification: Gemini 1.0 Pro Vision deprecation",
+   "evidence": "will be deprecated from Google AI services and tools as of June 12, 2024 ... after that API calls that specify Gemini 1.0 Pro Vision will fail ... usage of the model in Vertex AI is not affected by this notice",
+   "sourceType": "primary",
+   "verified": true,
+   "inUniBench": false,
+   "notes": "Notice says developers could keep using it until July 12, 2024. The exact API id string was not shown in the snippet, so apiId is null.",
+   "verification": {
+    "status": "confirmed",
+    "method": "search",
+    "url": "https://notifications.google.com/g/vib/ANiao5qYRVz7JLd7K7YkAj8UKnIRIJeDuLi42iqWNwLLrvad8LKk_--3cRaWSaP0tUlDPi7YiZpvcddmlj_J9V8sqQtOGOPQ6hnob7sVal7Vh0lNtm9T6DzHl4yW953jEDnf6h09ojwMr5DsumAijXA9",
+    "evidence": "Google notice: Gemini 1.0 Pro Vision removed from Google AI services as of June 12, 2024; access through July 12, 2024, after which API calls fail; Vertex AI not affected.",
+    "pass": 3
+   },
+   "_fixture": "null apiId"
+  },
+  {
+   "provider": "Google",
+   "apiId": "code-bison@002",
+   "model": "Codey code-bison",
+   "providerState": "Retired",
+   "deprecationDate": null,
+   "retirementDate": "2025-04-09",
+   "retirementDateKind": "exact",
+   "replacement": "gemini-2.0-flash",
+   "platform": "vertex-ai",
+   "sourceUrl": "https://cloud.google.com/vertex-ai/generative-ai/docs/legacy/legacy-models?hl=it",
+   "sourceTitle": "Legacy models | Generative AI on Vertex AI",
+   "evidence": "The @002 versions of code-bison and codechat-bison were released on December 6, 2023, and retirement date was April 9, 2025. Google recommends upgrading to gemini-2.0-flash.",
+   "sourceType": "primary",
+   "verified": true,
+   "inUniBench": false,
+   "notes": "Evidence is the search summary of the legacy-models page. Earlier @001 versions and text-bison/chat-bison PaLM 2 models: dates not found.",
+   "verification": {
+    "status": "confirmed",
+    "method": "search",
+    "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/legacy/legacy-models?hl=pt-br",
+    "evidence": "Vertex legacy-models page: code-bison@002 and codechat-bison@002 released December 6, 2023, retirement April 9, 2025, upgrade gemini-2.0-flash.",
+    "pass": 3
+   },
+   "_fixture": "vertex platform"
+  },
+  {
+   "provider": "Moonshot AI",
+   "apiId": "Kimi-K2.5",
+   "model": "Kimi K2.5 (on Thinking Machines Tinker)",
+   "providerState": "Retired on a third-party platform",
+   "deprecationDate": null,
+   "retirementDate": "2026-07-12",
+   "retirementDateKind": "third-party-platform",
+   "replacement": null,
+   "sourceUrl": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+   "sourceTitle": "Models & Pricing (Tinker docs)",
+   "evidence": "These models have been retired and can no longer be used for training or inference, grouped by retirement date. ... July 12, 2026 Kimi: Kimi-K2.5",
+   "sourceType": "secondary",
+   "surface": "third-party:tinker",
+   "inUniBench": false,
+   "verified": true,
+   "seenVia": "repo-snapshot:data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+   "notes": "This is Tinker's catalog, not Moonshot's own API. Do not mark Kimi K2.5 unavailable on the Kimi API from this row. Tinker's 'Model deprecations' page names the replacement but was not read.",
+   "verification": {
+    "status": "unverified",
+    "method": "search",
+    "url": "https://docs.cloudbase.net/en/ai/announcement/kimi-k2.5-offline",
+    "evidence": "Search found Kimi-K2.5 retirements on other platforms (CloudBase AI offline 2026-08-31, replaced by Kimi-K2.6) but nothing about Tinker. Pass 4 search ('Tinker Thinking Machines retired models \"Kimi-K2.5\" July 2026') returned Tinker and Kimi-K2.5 coverage, but nothing about a Tinker retirement.",
+    "reason": "pass 4: there is still no independent source for Tinker retiring Kimi-K2.5 on 2026-07-12, and tinker-docs is blocked (403). Only the repo snapshot supports the date.",
+    "pass": 4,
+    "localSnapshot": "data/pricing/raw/2026-09-12/tinker-api-pricing.html",
+    "flag": "Third-party platform retirement (Tinker). This is not a Moonshot API lifecycle event, so do not mark Kimi K2.5 unavailable on the Kimi API."
+   },
+   "_fixture": "unverified"
+  },
+  {
+   "provider": "Anthropic",
+   "apiId": "claude-unknown-kind",
+   "model": "Claude 3 Haiku",
+   "providerState": "Retired",
+   "deprecationDate": "2026-02-19",
+   "retirementDate": "2026-04-20",
+   "retirementDateKind": "sunset-pending",
+   "replacement": "claude-haiku-4-5-20251001",
+   "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+   "sourceTitle": "Model deprecations (Claude Platform docs)",
+   "evidence": "| claude-3-haiku-20240307 | Retired | February 19, 2026 | April 20, 2026 |",
+   "sourceType": "primary",
+   "platformScope": "Anthropic-operated platforms (Claude API, Claude Platform on AWS, Microsoft Foundry); Bedrock and Google Cloud set their own dates",
+   "inUniBench": false,
+   "noticeSection": "2026-02-19",
+   "corroboration": [
+    {
+     "sourceUrl": "https://platform.claude.com/docs/en/release-notes/overview",
+     "sourceTitle": "Claude Platform release notes",
+     "date": "2026-04-20",
+     "kind": "retirement",
+     "evidence": "April 20, 2026: We've retired the Claude Haiku 3 model (claude-3-haiku-20240307). All requests to this model will now return an error."
+    }
+   ],
+   "verification": {
+    "status": "confirmed",
+    "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+    "evidence": "Deprecations page re-read: notice section 2026-02-19, retirement 2026-04-20 for `claude-3-haiku-20240307`. Release notes: February 19, 2026: \"We announced the deprecation of the Claude Haiku 3 model (claude-3-haiku-20240307), with retirement scheduled for April 20, 2026.\" | April 20, 2026: \"We've retired the Claude Haiku 3 model (claude-3-haiku-20240307).\"",
+    "date": null,
+    "method": "refetch-primary-cross-source",
+    "checkedOn": "2026-10-21",
+    "crossUrl": "https://platform.claude.com/docs/en/release-notes/overview"
+   },
+   "_fixture": "SYNTHETIC: unknown retirementDateKind"
+  }
+ ],
+ "sources": [
+  {
+   "id": "anthropic-models-overview",
+   "role": "model-list",
+   "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+   "markdownUrl": "https://platform.claude.com/docs/en/models/overview.md",
+   "needsApiKey": false,
+   "format": "markdown table",
+   "fetchedLive": "2026-10-21",
+   "sha256prefix": "e45c1c8a21ca036c",
+   "notes": "Redirects to /docs/en/models/overview. Current lineup table with Claude API ids, aliases, Bedrock/Google Cloud/Foundry/Claude Platform on AWS ids, retirement not-before dates, plus a 'Legacy models (still available)' line."
+  }
+ ],
+ "gaps": [
+  "Fixture gap: copied from real batches."
+ ],
+ "verification": {
+  "note": "fixture summary kept verbatim"
+ }
+}

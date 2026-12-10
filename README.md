@@ -26,6 +26,16 @@ npm run serve
 
 `serve` hosts both the built `dist/` directory and `/api` on [localhost:4317](http://127.0.0.1:4317). Keep that process running while using Fetch or monitoring. To run development components separately, use `npm run backend` and `npm run dev:ui` in two terminals. `npm run preview` previews static assets only; use `npm run serve` to validate the production API as well.
 
+### Support link (Stripe)
+
+The dashboard can offer a "Buy us a coffee" link in the rail, the Help guide and the phone menu. It is a [Stripe Payment Link](https://docs.stripe.com/payment-links): Stripe hosts the checkout, so the site holds no Stripe key, never sees card details and loads no Stripe script. The link is a plain link until a reader follows it.
+
+1. In the Stripe Dashboard, create a Payment Link for a product such as "Buy UniBench a coffee". For a tip jar, choose **Customers choose what to pay** and set a suggested amount.
+2. Copy the link (`https://buy.stripe.com/…`). A test-mode link (`https://buy.stripe.com/test_…`) works for trying it out.
+3. Set it as `VITE_SUPPORT_URL` where the site is built: in the Vercel project's environment variables (Production, and Preview if wanted), or in `.env.local` for `npm run dev`. Then redeploy.
+
+Until `VITE_SUPPORT_URL` is set, the site shows no support link. Anything other than an `https://buy.stripe.com/` link is ignored (`src/lib/support.ts`). The browser tests run with a test-mode link (`playwright.config.ts`).
+
 ## Site pages
 
 | Page | URL | Purpose |
@@ -36,6 +46,7 @@ npm run serve
 | **Dashboard product** | [`/dashboard?view=dashboard`](http://127.0.0.1:4317/dashboard?view=dashboard) | Opens the **Overview**: the newest results, every report, coverage charts, most-reported models, the Journal and a resume strip; ⌘K searches everything. |
 | **Journal** | [`/dashboard?view=journal`](http://127.0.0.1:4317/dashboard?view=journal) | Essays with live figures, a release roundup regenerated from the registry, methodology articles from `docs/` and a generated digest for every imported report, each with its own URL. Start with [`post=start-here`](http://127.0.0.1:4317/dashboard?view=journal&post=start-here). |
 | **Fetch & pricing** | [`/dashboard?view=live`](http://127.0.0.1:4317/dashboard?view=live) | Opens the product's source monitoring and official API pricing workspace directly. |
+| **Model Card** | [`/dashboard?view=model&model=gpt-5-6-sol`](http://127.0.0.1:4317/dashboard?view=model&model=gpt-5-6-sol) | One page per model identity: 81 in all, the 75 score identities and 6 registry-only releases. The name over a dateline of its reports, results by capability in their original units with every missing value in words, where the evidence comes from, family, official price and sources. Add `&mcObs=<observation id>` to open it on one result. Every surface that names a model links here as “&lt;Model&gt; model card”; an unknown id shows an alert and no other model. |
 
 The blog runs the recovered **Frontier Pulse / 06** HTML, retaining its eight scroll chapters, semantic layers, scanner and scenarios. It is presented in the dashboard's Midnight Pro design system: Inter, graphite and amber, and the same light/dark theme switch. Its background canvas draws with the same colour tokens.
 
@@ -103,6 +114,8 @@ The model workspace uses a dark instrument theme with readable score labels, per
 Scores use their original units and improvement direction. Percentages, Elo ratings, indices, Brier scores and task counts are not averaged into a universal rank. Indices containing negative values use bars extending from a visible zero baseline in both directions. Source rows may still compare different agent harnesses; inspect their conditions before drawing a conclusion.
 
 The Three.js score stage is loaded only when the 3D view is needed. It supports pointer orbit and selection, a camera reset, and a parallel list of keyboard-accessible exact values. The value list remains available when WebGL is unavailable. Reduced-motion preferences suppress the stage's animated transitions, and the 2D bars and ledger provide additional ways to inspect the same values.
+
+Each model also has its own **Model Card** at `/dashboard?view=model&model=<id>`: the dossier's *Open model card*, the directory and ledger card icons and the evidence dialog all open it, and the card's *Open in Model scores* returns here on the same model. See [the design system](docs/DESIGN.md#model-cards).
 
 Publication window, selected model, source, evaluation and undated-source preference are reflected in the URL. Saved scores are retrieved source snapshots. Fetch & pricing can detect source-page changes, but it does not automatically extract benchmark scores from arbitrary changed pages or synchronize every leaderboard.
 

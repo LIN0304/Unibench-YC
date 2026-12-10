@@ -258,8 +258,11 @@ test("old snapshot rates remain visible as stale until an actual recent verifica
     `/dashboard?view=live&priceModel=${encodeURIComponent(entry.modelId)}`,
   );
   const row = page.locator(".live-price-row");
-  await expect(row.locator(".live-state")).toHaveText(
-    "STALE · LAST VERIFIED RATES",
+  // Staleness caused only by age is one page line; each row keeps a
+  // neutral "Verified {day}".
+  await expect(row.locator(".live-state")).toHaveText("Verified 12 Sep 2026");
+  await expect(page.locator(".live-stale-line")).toHaveText(
+    "Rates last verified 12 Sep 2026 · a current check is needed",
   );
   const conditions = row.locator("summary");
   await beforeClick(conditions);
@@ -283,9 +286,10 @@ test("old snapshot rates remain visible as stale until an actual recent verifica
       }),
     }),
   );
-  await expect(row.locator(".live-state")).toHaveText("VERIFIED", {
+  await expect(row.locator(".live-state")).toHaveText("Verified 20 Sep 2026", {
     timeout: 8000,
   });
+  await expect(page.locator(".live-stale-line")).toHaveCount(0);
   await expect(row).not.toContainText("Verification expires after 24 hours");
 });
 

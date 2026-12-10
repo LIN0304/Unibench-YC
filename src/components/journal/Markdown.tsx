@@ -4,6 +4,7 @@ import { ArrowUpRight, Info } from "lucide-react";
 import type { Block, Inline } from "../../lib/markdown";
 import { destinationForHref, postBySlug, postForFile } from "../../lib/journal";
 import { safeUrl } from "../../lib/catalog";
+import { FrameLine } from "../../cosmic";
 import { FigureChip, hrefFor, inApp } from "./FigureChip";
 import type { OpenDestination } from "./FigureChip";
 
@@ -120,7 +121,20 @@ export function Markdown({ blocks, ...nav }: Navigation & { blocks: Block[] }) {
         switch (block.type) {
           case "heading": {
             const Tag = `h${block.level}` as "h2" | "h3" | "h4";
-            return (
+            // Section headings are set in display ink, with the scroll-led
+            // underline the cosmic chapters carry; smaller heads stay plain
+            // mono so the article's outline reads at a glance.
+            return block.level === 2 ? (
+              <Tag
+                key={i}
+                id={block.id}
+                tabIndex={-1}
+                className="cs-display cs-h2"
+                data-cs-heading=""
+              >
+                {renderInline(block.children, nav)}
+              </Tag>
+            ) : (
               <Tag key={i} id={block.id} tabIndex={-1}>
                 {renderInline(block.children, nav)}
               </Tag>
@@ -152,6 +166,11 @@ export function Markdown({ blocks, ...nav }: Navigation & { blocks: Block[] }) {
           case "code":
             return (
               <figure key={i} className="jr-code">
+                {/* The frame names the language the caption names in words. */}
+                <FrameLine
+                  className="jr-code-frame"
+                  label={block.lang ? `CODE :: ${block.lang}` : "CODE"}
+                />
                 {block.lang && <figcaption>{block.lang}</figcaption>}
                 <pre tabIndex={0}>
                   <code>{block.text}</code>

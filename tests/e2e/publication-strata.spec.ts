@@ -58,7 +58,9 @@ test("all imported publications reveal only their horizontal chart column, inclu
   await page
     .getByRole("button", { name: "Previous publication", exact: true })
     .click();
-  await expect(page.locator(".strata-publication-index")).toHaveText(`${String(fixtureSources.length - 1).padStart(2, "0")} / ${fixtureSources.length}`);
+  await expect(page.locator(".strata-publication-index")).toHaveText(
+    `${String(fixtureSources.length - 1).padStart(2, "0")} / ${fixtureSources.length}`,
+  );
   await expectSelectedColumnVisible(page);
   await reports.first().click();
   await expect(
@@ -67,7 +69,9 @@ test("all imported publications reveal only their horizontal chart column, inclu
   await page
     .getByRole("button", { name: "Next publication", exact: true })
     .click();
-  await expect(page.locator(".strata-publication-index")).toHaveText(`02 / ${fixtureSources.length}`);
+  await expect(page.locator(".strata-publication-index")).toHaveText(
+    `02 / ${fixtureSources.length}`,
+  );
   await expectSelectedColumnVisible(page);
 });
 
@@ -120,7 +124,9 @@ for (const reduced of [false, true]) {
       page.locator(".strata-column.is-selected .strata-voxel"),
     ).toHaveCount(0);
     await expect(reports).toHaveCount(fixtureSources.length);
-    await expect(page.locator(".strata-voxel")).toHaveCount(fixtureObservations.length);
+    await expect(page.locator(".strata-voxel")).toHaveCount(
+      fixtureObservations.length,
+    );
     await page.setViewportSize({ width: 375, height: 1100 });
     await expectSelectedColumnVisible(page);
   });

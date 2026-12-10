@@ -144,10 +144,20 @@ export const timelineMax = Math.max(
   ...validDates.map(dateNumber),
   dateNumber("2026-09-07"),
 );
+// Identity inks on the ember ground (docs/COSMIC.md, data palettes). Each
+// is ΔE 15 or 30° of hue from every chrome stop (ember, flare, gold,
+// ember text) and from the cream cursor, which marks only the current
+// place, selection and primary action; each clears 4.5:1 on every surface;
+// and every chart that colours by provider also prints the name. Mistral
+// (was #f0d368, ΔE 4.7 from the cursor) and Xiaomi (was #c6a93b, ΔE 9.9
+// from gold) were retuned, and Tencent gained a key of its own.
+// tests/domain-colours.test.ts checks all of it. Frontier Pulse keeps its
+// own copy of this map in public/continuum/integration.js until its
+// restyle (U18).
 export const providerColor = (provider: string) =>
   ({
     OpenAI: "#99eab5",
-    Anthropic: "#e9b19b",
+    Anthropic: "#fec7ba",
     Google: "#8ebaf3",
     DeepSeek: "#9aa8f5",
     "Moonshot AI": "#c2b0f2",
@@ -157,13 +167,14 @@ export const providerColor = (provider: string) =>
     Zhipu: "#c1d394",
     "Z.ai": "#c1d394",
     NVIDIA: "#b1d788",
-    Mistral: "#e8bf79",
-    "Mistral AI": "#e8bf79",
+    Mistral: "#f5a3c7",
+    "Mistral AI": "#f5a3c7",
     xAI: "#b4c0cd",
     SpaceXAI: "#b4c0cd",
     MiniMax: "#dfaaaa",
     "Thinking Machines Lab": "#abcfdb",
-    Xiaomi: "#e6b78c",
+    Xiaomi: "#6fd4d4",
+    Tencent: "#6aa5e0",
   })[provider] ||
   ["#a3b5d9", "#c3afd7", "#bdd09d", "#d5b7a0"][
     [...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4

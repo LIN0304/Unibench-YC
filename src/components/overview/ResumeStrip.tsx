@@ -3,10 +3,13 @@ import {
   ArrowRight,
   BookOpenText,
   FileText,
+  IdCard,
   Newspaper,
   Orbit,
   Sparkles,
 } from "lucide-react";
+import { ModelCardLink } from "../modelcard/ModelCardLink";
+import { identityName } from "../../lib/modelCardData";
 import { readPulsePlace } from "../../lib/pulse";
 import { markSeenLatest, readResume, readSeenLatest } from "../../lib/resume";
 import type { ResumeItem } from "../../lib/resume";
@@ -74,6 +77,21 @@ export function ResumeStrip({ onOpenSource, onOpenModel, onOpenPost }: Props) {
         </a>
       )}
       {recent.map((item) => {
+        // A model you opened comes back as its Model Card, a real link
+        // named "<Model> model card". Reports and posts stay buttons.
+        const name = item.kind === "model" ? identityName(item.id) : null;
+        if (name)
+          return (
+            <ModelCardLink
+              key={`${item.kind}:${item.id}`}
+              modelId={item.id}
+              variant="button"
+              className="ov-resume-item ov-resume-model"
+            >
+              <IdCard size={14} aria-hidden="true" />
+              <span className="ov-resume-label">{name}</span>
+            </ModelCardLink>
+          );
         const Icon = icons[item.kind];
         return (
           <button
@@ -82,7 +100,7 @@ export function ResumeStrip({ onOpenSource, onOpenModel, onOpenPost }: Props) {
             onClick={() => open(item)}
           >
             <Icon size={14} aria-hidden="true" />
-            <span>{item.label}</span>
+            <span className="ov-resume-label">{item.label}</span>
           </button>
         );
       })}

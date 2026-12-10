@@ -3,5 +3,11 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/dashboard", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/dashboard", "destination": "/index.html" },
+    {
+      "source": "/api/advisory/contracts",
+      "destination": "/advisory-contract.json"
+    }
+  ]
 }

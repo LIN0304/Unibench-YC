@@ -1,6 +1,6 @@
 ---
 title: Missing is a value
-dek: {{fig:missing}} of the snapshot’s {{fig:observations}} score cells have no number. Why UniBench keeps every one of them, and draws them as hollow squares instead of zeros.
+dek: {{fig:missing}} of the snapshot’s {{fig:observations}} score cells have no number. Why UniBench keeps every one of them, and draws each by what its report printed instead of as a zero.
 date: 2026-09-26
 category: data
 series: start-here
@@ -34,7 +34,7 @@ The opposite mistake matters as much. When a report prints a real zero, it stays
 ## How missing values look
 
 - **In charts**, a missing cell is listed as *Not reported* and is never drawn as a zero-length bar.
-- **In covers and strata**, every cell is a square: filled for a number, hollow for a gap. The Observatory’s publication strata give each of the {{fig:observations}} observations one voxel, and the missing ones are hollow.
+- **In covers, matrices and strata**, every cell is a square drawn by what its report printed: filled for a number, hollow when not reported, dashed for a point plotted without a number, slashed when not applicable. The Observatory’s publication strata give each of the {{fig:observations}} observations one voxel, drawn the same way.
 - **In exports**, a missing value leaves its value column empty, with the report’s original display kept beside it.
 
 ## The same rule for prices

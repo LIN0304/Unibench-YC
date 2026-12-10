@@ -1,0 +1,66 @@
+/* Frontier Pulse · system tokens. Mirrors src/polish.css §1 (motion, breaking
+   the frame, planes) and the dashboard's token names, so the evidence
+   primitives and the motion grammar apply here unchanged. Orchestrator-owned. */
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-display: swap; font-weight: 400;
+  src: url("/continuum/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-display: swap; font-weight: 500;
+  src: url("/continuum/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+:root, body {
+  --text: var(--fg);
+  --text-strong: var(--mp-strong);
+  --subtle: var(--mp-subtle);
+  --line-strong: var(--mp-line-strong);
+  --surface-strong: var(--mp-surface-strong);
+  --surface-muted: var(--mp-surface-muted);
+  --accent-soft: var(--mp-accent-soft);
+  --accent-dark: #ffb46b;
+  --positive: var(--mp-positive);
+  --negative: var(--mp-negative);
+  --warning: #f2c35b;
+  --warning-soft: #2c2415;
+  --code-font: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --motion-ack: 110ms;
+  --motion-disclose: 200ms;
+  --motion-continuity: 340ms;
+  --motion-settle: 560ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --hang-lane: 64px;
+  --ev-ghost: color-mix(in srgb, var(--muted) 60%, transparent);
+  --ev-spine: color-mix(in srgb, var(--text) 14%, transparent);
+  --ev-spine-strong: color-mix(in srgb, var(--text) 30%, transparent);
+  --ev-splice-gap: 6px;
+  --ev-zero: var(--text-strong);
+  --z-ground: 0; --z-evidence: 1; --z-claim: 2; --z-rail: 3; --z-sheet: 40;
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  --accent-glow: color-mix(in srgb, var(--accent) 22%, transparent);
+  --accent-hairline: color-mix(in srgb, var(--accent) 38%, var(--line));
+  /* Pulse's scale. A chapter is the viewport, so vw and svh play cqi's role. */
+  --pj-type-poster: clamp(3rem, min(9vw, 15svh), 9rem);
+  --pj-type-kicker: clamp(2.25rem, min(5.2vw, 7.2svh), 5.5rem);
+  --pj-type-numeral: calc(var(--pj-type-kicker) * 0.9);
+  --pj-type-figure: clamp(2rem, min(3.6vw, 6svh), 3.5rem);
+  --pj-type-eval: clamp(1.75rem, 1.2rem + 1.25vw, 2.5rem);
+  --pj-type-deck: clamp(1.0625rem, 1.1vw + 0.75rem, 1.375rem);
+  --pj-type-label: 13px;
+  --pj-type-meta: 12px;
+  --pj-cross: clamp(18px, 2.4vw, 40px);
+  --pj-lane: clamp(232px, 26vw, 380px);
+  --pj-edge: max(calc(6vw + 40px), 126px);
+  --pj-edge-end: 6vw;
+  --pj-radius-sheet: 16px;
+  --pj-radius-control: 10px;
+}
+@media (max-width: 1100px) { :root, body { --hang-lane: 48px; --pj-edge: 110px; } }
+@media (max-width: 760px) { :root, body { --hang-lane: 0px; --pj-edge: 16px; --pj-edge-end: 16px; } }
+html[data-theme="light"], html[data-theme="light"] body {
+  --accent-dark: #9a4800;
+  --warning: #8a5a00;
+  --warning-soft: #fbf1dc;
+  --ev-ghost: color-mix(in srgb, var(--muted) 72%, transparent);
+  --ev-spine: color-mix(in srgb, var(--text) 18%, transparent);
+  --ev-spine-strong: color-mix(in srgb, var(--text) 38%, transparent);
+}

@@ -1,0 +1,24 @@
+/* The dashboard's Motion switch. integration.js mirrors it on this document's
+   <html data-motion="reduced">, and it asks for the same stillness as a system
+   reduced-motion request. These repeat the story's own reduced-motion rules
+   for it, first in the cascade and at the same specificity (:where adds
+   none), so the switch lands exactly where a system request does. The story's
+   scripts already count the switch; this layer's own rules follow it through
+   data-pj-motion, or repeat their media query below. */
+:where(:root[data-motion="reduced"]) * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+:where(:root[data-motion="reduced"]) .kinetic-letter { transform: none !important; }
+:where(:root[data-motion="reduced"]) .trace-path { stroke-dashoffset: 0 !important; }
+/* The hero's breathing glow loops forever, so a near-zero duration would still
+   leave it running; the switch stops it outright, as a system request does. */
+:where(:root[data-motion="reduced"]) .hero::before { animation: none !important; }
+:where(:root[data-motion="reduced"]) :is(.source-card, .workflow-node, .trace-node) { transform: none !important; opacity: 1 !important; }
+:where(:root[data-motion="reduced"]) .word { color: var(--fg) !important; }
+:where(:root[data-motion="reduced"]) .scan-row { animation: none !important; }
+:where(:root[data-motion="reduced"]) .provider-orbit *,
+:where(:root[data-motion="reduced"]) .policy-flow * { transition: none !important; }
+:where(:root[data-motion="reduced"]) .frontier-reactor,
+:where(:root[data-motion="reduced"]) .frontier-reactor *,
+:where(:root[data-motion="reduced"]) .frontier-rail > button { transition: none !important; transform: none !important; }
+:where(:root[data-motion="reduced"]) .frontier-reactor .reactor-node { position: relative; left: auto; top: auto; display: none; }
+:where(:root[data-motion="reduced"]) .frontier-reactor .reactor-ring { transform: rotateX(67deg) !important; }
+

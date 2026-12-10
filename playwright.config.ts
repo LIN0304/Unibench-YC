@@ -1,6 +1,12 @@
 import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 
+// The support link (src/lib/support.ts) shows only once a Stripe Payment Link
+// is configured. The dev server the tests start gets a test-mode one, and
+// tests/e2e/support.spec.ts reads the same value; a real one set beforehand
+// is kept. Nothing in the suite follows it.
+process.env.VITE_SUPPORT_URL ??= "https://buy.stripe.com/test_unibench_coffee";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,

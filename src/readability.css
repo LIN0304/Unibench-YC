@@ -1028,12 +1028,6 @@ input[type="checkbox"] {
 .release-bar-track strong {
   font-size: 12px;
 }
-.release-matrix {
-  min-width: 740px;
-}
-.release-matrix th:first-child {
-  width: 210px;
-}
 .release-matrix thead th {
   padding: 16px 18px;
   font-size: 14px;
@@ -2191,15 +2185,9 @@ input[type="checkbox"] {
   }
 }
 
+/* Workspaces have no arrival of their own: the view transition carries the
+   page and the scroll choreography carries its sections. */
 @media (prefers-reduced-motion: no-preference) {
-  .main-content > .workspace-grid,
-  .comparison-view,
-  .release-view,
-  .ontology-workspace,
-  .source-workspace,
-  .evidence-workspace {
-    animation: workspace-arrive var(--motion-enter) var(--ease) both;
-  }
   .nav-item:hover {
     box-shadow: inset 3px 0 color-mix(in srgb, var(--accent) 70%, transparent);
   }
@@ -2215,17 +2203,6 @@ input[type="checkbox"] {
   }
 }
 
-@keyframes workspace-arrive {
-  from {
-    opacity: 0.25;
-    transform: translateY(9px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2234,6 +2211,18 @@ input[type="checkbox"] {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+/* The dashboard's Motion switch asks for the same stillness. This keys on
+   the root's motion-reduced class (lib/motion.ts), not on [data-motion]:
+   style is invalidated by attribute name alone, so a catch-all on
+   data-motion restyled the whole subtree of every component that flips its
+   own data-motion, such as the strata replay's ~13,000 voxel nodes. */
+:root.motion-reduced *,
+:root.motion-reduced *::before,
+:root.motion-reduced *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
 }
 
 @media print {

@@ -1,0 +1,1619 @@
+/* Frontier Pulse · chapter 07, scenario and the close. Owner: U7 scenario-closing. Spec: .cache/pulse-design/PULSE-SPEC.md §6.7.
+
+   07 Scenario: the studio's controls on a flat sheet; the outputs in an
+   open frame whose first figure is the gate drawn on its one real cohort
+   (PB7). Every value is neutral ink. Amber appears only while a slider is in
+   hand: the gate's rule and the slider's ring.
+
+   The close: flat rows on the text edge, their numbers and glyphs hung in
+   the lane (PA4); the sources staircase; the pager's rule running into the
+   gutter (PA6). The one amber there is the current place: the Journal part
+   for the chapter just read, while the series is being read.
+
+   Motion is written under [data-pj-motion="on"]; with motion off every
+   element rests on its final frame. */
+
+.pulse-enhanced {
+  --pj-sc-row: 20px; /* one row of the gate's name lane */
+  --pj-sc-reach: 22px; /* the gate's rule runs past the lane, across the figures' top rule, and stops 5 px above their labels */
+  /* A control's own boundary (a slider's track, the switch's outline): at
+     least 3:1 on the sheet in both themes, where --line-strong is 1.6:1. */
+  --pj-sc-track: color-mix(in srgb, var(--muted) 72%, transparent);
+}
+
+/* ==== The chapter's scroll region ========================================== */
+/* The chapter scrolls inside itself. Its blocks sit on the text edge, and its
+   end stops the transport's height plus 16 px above the bottom
+   (--pj-sc-clear is measured by scenario-closing.js), so the last control is
+   never under the transport. One more pixel absorbs the fraction by which
+   the last row's box ends past the content box (the scroll height is a
+   whole number; the rows are not). What focus or a find brings into view
+   lands between the masthead (--pj-sc-ceil, with the phone's chapter strip)
+   and the transport, never under either. */
+.pulse-enhanced.cinematic:not(.read-mode) .panel.horizon.scenario-scene {
+  padding-left: var(--pj-edge) !important;
+  padding-right: var(--pj-edge-end) !important;
+  padding-bottom: calc(var(--pj-sc-clear, 88px) + 17px) !important;
+  scroll-padding-top: calc(var(--pj-sc-ceil, 64px) + 12px);
+  scroll-padding-bottom: calc(var(--pj-sc-clear, 88px) + 16px);
+}
+/* While more of the chapter lies below, its lower edge fades out where it
+   meets the transport. The legacy fade began 150 px above the bottom, so it
+   dimmed the figures resting above the transport on arrival (1024x768); it
+   now runs only over the 24 px just above the transport's top. */
+@media (min-width: 761px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.horizon.scenario-scene:is([data-pj-more="end"], [data-pj-more="both"]) {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--pj-sc-clear, 88px) - 24px), transparent calc(100% - var(--pj-sc-clear, 88px)));
+    mask-image: linear-gradient(180deg, #000 calc(100% - var(--pj-sc-clear, 88px) - 24px), transparent calc(100% - var(--pj-sc-clear, 88px)));
+  }
+}
+/* The field is ground here: the outputs are the evidence (legacy .32). */
+.pulse-enhanced .panel.horizon .final-word {
+  display: none !important;
+}
+
+/* ==== The heading's label: a neutral chip ================================== */
+.pulse-enhanced .panel.horizon .lab-title > span.pj-sc-chip {
+  justify-self: start;
+  align-self: start;
+  width: fit-content;
+  min-height: 26px;
+  padding: 3px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 520 13px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+/* Where the deck's column is narrower than the chip's one line (761-900 px,
+   a 27vw column), the chip breaks at its middle dot into two even lines and
+   squares off, rather than stretching a pill around two ragged ones. */
+@media (min-width: 761px) and (max-width: 900px) {
+  .pulse-enhanced .panel.horizon .lab-title > span.pj-sc-chip {
+    border-radius: 10px;
+    text-wrap: balance;
+  }
+}
+/* Up to 1000 px the legacy studio layout gives the heading block a 22 px
+   row gap. Under the chapter frame it put 30 px between the chip and the
+   deck there (8 px at every other width) and pushed the outputs' figures
+   under the transport in the dashboard's studio. The frame's columns and
+   column gap are chrome's and stay as set. */
+@media (min-width: 761px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.horizon .lab-title {
+    row-gap: 0;
+  }
+}
+/* The deck is the chapter's lead, at the deck size every chapter's lead
+   takes (spec §3.1): the token at full width, its floor on tablets and
+   short screens, 15 px on a phone, as chrome sets for chapters 01-06. */
+.pulse-enhanced .panel.horizon .lab-title > p {
+  color: var(--muted);
+  font-size: var(--pj-type-deck);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+}
+@media (min-width: 761px) and (max-height: 740px), (min-width: 761px) and (max-width: 1100px) {
+  .pulse-enhanced .panel.horizon .lab-title > p {
+    font-size: 1.0625rem;
+  }
+}
+@media (max-width: 760px) {
+  .pulse-enhanced .panel.horizon .lab-title > p {
+    font-size: min(var(--pj-type-deck), 15px);
+  }
+}
+
+/* ==== The controls: one flat sheet ========================================== */
+.pulse-enhanced .panel.horizon .scenario-layout {
+  align-items: start;
+}
+.pulse-enhanced .panel.horizon .policy-panel {
+  container: pj-sc-panel / inline-size;
+  padding: 20px 22px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pj-radius-sheet, 16px);
+  background: var(--surface);
+  box-shadow: none;
+}
+/* The two-column studio up to 1000 px gives the sheet a 240 px column; a
+   slimmer inset gives its segmented presets room to breathe. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .pulse-enhanced .panel.horizon .policy-panel {
+    padding-inline: 16px;
+  }
+}
+/* Three equal presets while they fit; on a sheet too narrow for three (the
+   two-column studio at 761-900 px) they stack as one column of equal rows,
+   rather than leaving one alone under the other two. */
+.pulse-enhanced .panel.horizon .policy-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.pulse-enhanced .panel.horizon :is(.policy-presets button, .lab-actions button, .scenario-adjust) {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pj-radius-control, 10px);
+  background: var(--surface);
+  color: var(--text);
+  font: 560 14px/1.2 var(--sans);
+  letter-spacing: -0.005em;
+  box-shadow: none;
+}
+body[data-pj-motion="on"] .panel.horizon :is(.policy-presets button, .lab-actions button, .scenario-adjust) {
+  transition:
+    border-color var(--motion-ack) var(--ease-standard),
+    background-color var(--motion-ack) var(--ease-standard),
+    color var(--motion-ack) var(--ease-standard),
+    scale var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .panel.horizon .policy-presets button {
+  flex: 1 1 0;
+  min-width: max-content;
+  padding: 0 10px;
+}
+.pulse-enhanced .panel.horizon :is(.policy-presets button, .lab-actions button, .scenario-adjust):hover {
+  border-color: var(--accent-hairline);
+  background: var(--surface-strong);
+  color: var(--text-strong);
+}
+.pulse-enhanced .panel.horizon :is(.policy-presets button, .lab-actions button, .scenario-adjust):active:not(:disabled) {
+  scale: 0.986;
+}
+/* The export is the studio's main action, drawn as the raised neutral pill:
+   amber is kept for what the reader has in hand. */
+.pulse-enhanced .panel.horizon .lab-actions .primary {
+  border-color: color-mix(in srgb, var(--text) 42%, transparent);
+  background: var(--surface-strong);
+  color: var(--text-strong);
+  font-weight: 620;
+}
+.pulse-enhanced .panel.horizon :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sliders: a 24 px hit box, a 2 px --pj-sc-track line with a 4 px --text
+   fill at 55 %, a --text-strong thumb, and an amber ring only while the
+   slider is in hand (:active) or has keyboard focus. */
+.pulse-enhanced .panel.horizon .policy-control {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+}
+.pulse-enhanced .panel.horizon .policy-control > span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text);
+  font: 500 14px/1.35 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced .panel.horizon .policy-control output {
+  margin-left: auto;
+  color: var(--text-strong);
+  font: 500 14px/1.35 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.horizon .pj-sc-out-unit {
+  color: var(--muted);
+  font: 500 12px/1.35 var(--code-font);
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.horizon .pj-sc-out-unit:empty {
+  display: none;
+}
+.pulse-enhanced .panel.horizon .policy-control input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--text-strong);
+  cursor: pointer;
+}
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]:focus-visible {
+  outline: 0;
+}
+/* The rest of the track is a 2 px line strong enough to see (at least 3:1
+   on the sheet, in both themes); the filled part is the full 4 px, so the
+   value reads from the track's weight as well as from the thumb. */
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--text) 55%, transparent), color-mix(in srgb, var(--text) 55%, transparent)) 0 50% / var(--pj-sc-fill, 0%) 4px no-repeat,
+    linear-gradient(var(--pj-sc-track), var(--pj-sc-track)) 0 50% / 100% 2px no-repeat;
+}
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]::-moz-range-track {
+  height: 2px;
+  border-radius: 999px;
+  background: var(--pj-sc-track);
+}
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 55%, transparent);
+}
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--text-strong);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--text-strong);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]:is(:active, :focus-visible)::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]:is(:active, :focus-visible)::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+body[data-pj-motion="on"] .panel.horizon .policy-control input[type="range"]::-webkit-slider-thumb {
+  transition: box-shadow var(--motion-ack) var(--ease-standard);
+}
+
+/* The gate's count under its slider, on a phone only (see
+   scenario-closing.js): there the head that draws it is above the outputs. */
+.pulse-enhanced .panel.horizon .policy-control > .pj-sc-echo {
+  display: none;
+}
+@media (max-width: 760px) {
+  .pulse-enhanced .panel.horizon .policy-control > .pj-sc-echo {
+    display: block;
+    color: var(--muted);
+    font: 500 12px/1.4 var(--code-font);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* The unit inputs: the value in the code face, its unit inside the field. */
+.pulse-enhanced .panel.horizon .unit-assumptions {
+  gap: 12px;
+  margin-top: 16px;
+}
+.pulse-enhanced .panel.horizon .unit-assumptions label {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  color: var(--text);
+  font: 500 14px/1.35 var(--sans);
+}
+.pulse-enhanced .panel.horizon .unit-assumptions input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pj-radius-control, 10px);
+  background: var(--bg);
+  color: var(--text-strong);
+  font: 500 14px/1 var(--code-font);
+  font-variant-numeric: tabular-nums;
+}
+.pulse-enhanced .panel.horizon .unit-assumptions label.pj-sc-field input {
+  padding-right: 88px;
+}
+/* A narrow sheet stacks the two fields, so each value keeps its room, and
+   tightens the presets so the three still share one row where they can. */
+@container pj-sc-panel (max-width: 330px) {
+  .pulse-enhanced .panel.horizon .unit-assumptions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* A narrow sheet (the two-column studio at 761-1100 px and the dashboard's
+   studio, 196-270 px of room) joins the three presets into one segmented
+   row, the dashboard's grammar for a small set of choices: one 40 px row
+   instead of three stacked ones above the first slider. Each segment keeps
+   its whole word; only a sheet too narrow even for that stacks them. */
+@container pj-sc-panel (max-width: 280px) {
+  .pulse-enhanced .panel.horizon .policy-presets {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .pulse-enhanced .panel.horizon .policy-presets button {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: max-content;
+    padding: 0 4px;
+    border-radius: 0;
+  }
+  .pulse-enhanced .panel.horizon .policy-presets button + button {
+    margin-left: -1px;
+  }
+  .pulse-enhanced .panel.horizon .policy-presets button:first-child {
+    border-radius: var(--pj-radius-control, 10px) 0 0 var(--pj-radius-control, 10px);
+  }
+  .pulse-enhanced .panel.horizon .policy-presets button:last-child {
+    border-radius: 0 var(--pj-radius-control, 10px) var(--pj-radius-control, 10px) 0;
+  }
+  /* A hovered or focused segment's edge is drawn over its neighbour's. */
+  .pulse-enhanced .panel.horizon .policy-presets button:is(:hover, :focus-visible) {
+    z-index: 1;
+  }
+}
+@container pj-sc-panel (max-width: 190px) {
+  .pulse-enhanced .panel.horizon .policy-presets {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .pulse-enhanced .panel.horizon .policy-presets button {
+    min-width: 0;
+    margin-left: 0;
+    border-radius: var(--pj-radius-control, 10px);
+  }
+}
+.pulse-enhanced .panel.horizon .pj-sc-unit {
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  color: var(--muted);
+  font: 500 12px/1 var(--code-font);
+  pointer-events: none;
+}
+.pulse-enhanced .panel.horizon .unit-assumptions input:hover {
+  border-color: var(--accent-hairline);
+}
+.pulse-enhanced .panel.horizon .policy-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin-top: 10px;
+  color: var(--text);
+  font: 500 14px/1.3 var(--sans);
+  cursor: pointer;
+}
+/* "Require recorded conditions" is a boolean: a switch, like the
+   dashboard's, 40 x 24, its knob in ink when on (never amber). */
+.pulse-enhanced .panel.horizon .policy-check input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--pj-sc-track);
+  border-radius: 999px;
+  background: var(--bg);
+  cursor: pointer;
+}
+.pulse-enhanced .panel.horizon .policy-check input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.pulse-enhanced .panel.horizon .policy-check input:checked {
+  border-color: var(--text-strong);
+  background: color-mix(in srgb, var(--text) 18%, var(--surface));
+}
+.pulse-enhanced .panel.horizon .policy-check input:checked::before {
+  translate: 16px 0;
+  background: var(--text-strong);
+}
+body[data-pj-motion="on"] .panel.horizon .policy-check input::before {
+  transition: translate var(--motion-ack) var(--ease-standard), background-color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .panel.horizon .policy-check:hover input {
+  border-color: var(--accent-hairline);
+}
+.pulse-enhanced .panel.horizon .policy-panel .lab-note {
+  margin-top: 6px;
+  color: var(--muted);
+  font: 400 13px/1.5 var(--sans);
+}
+
+/* ==== The outputs: an open frame ============================================ */
+/* Flat and square, on the page's own ground (opaque, so a name in the gate's
+   lane can knock the rule out behind it). */
+.pulse-enhanced .panel.horizon .scenario-output {
+  --pj-sc-ground: var(--bg);
+  container: pj-sc-out / inline-size;
+  padding: 2px 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: var(--pj-sc-ground);
+  box-shadow: none;
+}
+.pulse-enhanced .panel.horizon .scenario-context {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+/* Where the outputs have the room (460 px and wider), the cohort's header
+   is two rows instead of four: the evaluation with its scope chip at the
+   open edge, then the report with its two links at the same edge. That
+   gives the gate and the figures under it the first view at 1024x768 and
+   on short laptop screens, where the chapter's deck takes five or six lines
+   beside the heading. Narrower, the chip leads and each part has its row. */
+@container pj-sc-out (min-width: 460px) {
+  .pulse-enhanced .panel.horizon .scenario-context {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title chip" "meta links";
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 4px;
+  }
+  .pulse-enhanced .panel.horizon .scenario-context > span.pj-sc-chip {
+    grid-area: chip;
+    justify-self: end;
+  }
+  .pulse-enhanced .panel.horizon .scenario-context > b {
+    grid-area: title;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .pulse-enhanced .panel.horizon .scenario-context > small {
+    grid-area: meta;
+    min-width: 0;
+  }
+  .pulse-enhanced .panel.horizon .scenario-context > div {
+    grid-area: links;
+    justify-self: end;
+    column-gap: 18px;
+  }
+}
+.pulse-enhanced .panel.horizon :is(.scenario-context, .scenario-gate) > span.pj-sc-chip {
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font: 520 12px/1.3 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced .panel.horizon .scenario-context > b {
+  color: var(--text-strong);
+  font: 620 clamp(20px, 1.2vw + 8px, 26px)/1.2 var(--sans);
+  letter-spacing: -0.025em;
+}
+.pulse-enhanced .panel.horizon .scenario-context > small {
+  color: var(--muted);
+  font: 500 12px/1.45 var(--code-font);
+}
+.pulse-enhanced .panel.horizon .scenario-context .pj-sc-n {
+  margin-right: 8px;
+  color: var(--text-strong);
+}
+.pulse-enhanced .panel.horizon .scenario-context > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+  margin-top: 0;
+}
+/* Text links: --text on a --line-strong underline, warming on hover. */
+.pulse-enhanced .panel.horizon :is(.scenario-context button.pj-sc-link, .scenario-exit button, .scenario-exit a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font: 500 14px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  box-shadow: none;
+}
+body[data-pj-motion="on"] .panel.horizon :is(.scenario-context button.pj-sc-link, .scenario-exit button, .scenario-exit a) {
+  transition: text-decoration-color var(--motion-ack) var(--ease-standard), color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .panel.horizon :is(.scenario-context button.pj-sc-link, .scenario-exit button, .scenario-exit a):hover {
+  background: none;
+  color: var(--text-strong);
+  text-decoration-color: var(--accent-hairline);
+}
+
+/* ---- The gate on its cohort (PB7) ---------------------------------------- */
+.pulse-enhanced .panel.horizon .pj-sc-head {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  --ev-ext-reach: 5px;
+}
+.pulse-enhanced .panel.horizon .pj-sc-head-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+}
+/* The words sit at the better end: right when higher is better, left when
+   lower is, on the gate's line or, on a narrow column, on a line of their
+   own (an auto margin holds them there either way). The head is a drawing
+   hidden from assistive technology, so this visual order reads nothing out
+   of order. */
+.pulse-enhanced .panel.horizon .pj-sc-head .pj-sc-words {
+  margin-left: auto;
+}
+.pulse-enhanced .panel.horizon .pj-sc-head[data-direction="lower"] .pj-sc-words {
+  order: -1;
+  margin-left: 0;
+  margin-right: auto;
+}
+/* Without a scale there is no better end: the words lead, on their own line. */
+.pulse-enhanced .panel.horizon .pj-sc-head[data-kind="none"] .pj-sc-words {
+  order: -1;
+  flex-basis: 100%;
+  margin: 0;
+  text-align: start;
+}
+.pulse-enhanced .panel.horizon .pj-sc-state {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  color: var(--text);
+}
+.pulse-enhanced .panel.horizon .pj-sc-gate-value {
+  color: var(--text-strong);
+}
+/* The separator after the gate ends the gate's own item, so a wrapped head
+   never starts a line with it. */
+.pulse-enhanced .panel.horizon .pj-sc-gate-value::after {
+  content: "·";
+  margin-left: 10px;
+  color: var(--muted);
+}
+/* The eligible count figure swaps exactly; the 110 ms underline that marks
+   a change is drawn from here (scenario-closing.js animates its colour). */
+.pulse-enhanced .panel.horizon .policy-stat:first-child > b {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.pulse-enhanced .panel.horizon .pj-sc-conditions:empty {
+  display: none;
+}
+.pulse-enhanced .panel.horizon .pj-sc-conditions {
+  color: var(--text);
+}
+.pulse-enhanced .panel.horizon .pj-sc-missing {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.pulse-enhanced .panel.horizon .pj-sc-missing:empty {
+  display: none;
+}
+.pulse-enhanced .panel.horizon .pj-sc-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+}
+.pulse-enhanced .panel.horizon .pj-sc-kind .ev-mark {
+  color: var(--muted);
+}
+.pulse-enhanced .panel.horizon .pj-sc-words {
+  color: var(--text);
+  text-align: end;
+}
+.pulse-enhanced .panel.horizon .pj-sc-head[data-direction="lower"] .pj-sc-words {
+  text-align: start;
+}
+.pulse-enhanced .panel.horizon .pj-sc-words-unit {
+  color: var(--muted);
+}
+.pulse-enhanced .panel.horizon .pj-sc-plot {
+  position: relative;
+}
+/* The lane: one row per stack of names, each dot on its row at its value. */
+.pulse-enhanced .panel.horizon .pj-sc-lane {
+  position: relative;
+  height: calc(var(--pj-rows, 1) * var(--pj-sc-row));
+  margin-top: 8px;
+}
+.pulse-enhanced .panel.horizon .pj-sc-dot {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--pj-row, 0) * var(--pj-sc-row) + (var(--pj-sc-row) - 10px) / 2);
+  left: clamp(0px, calc(var(--at) - 5px), calc(100% - 10px));
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ev-ink-drawn, var(--text-strong));
+}
+/* In light, a passing cell's ink takes the cohort chart's darker step
+   (evidence.css, CohortChart), so it stands clear of the ghosts. */
+[data-theme="light"] .pulse-enhanced .panel.horizon .pj-sc-dot.ev-ink {
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 45%, #1c2029);
+}
+/* Mixing toward the text colour takes most of the hue with it: Anthropic's
+   peach and MiniMax's rose, side by side in the pinned rows, both came out
+   the same brown. Where relative colour is supported the light ink keeps
+   the provider's hue, darkened to one lightness and given back the chroma
+   the pastel lacked (about 4.6:1 on the light ground for every provider). */
+@supports (color: oklch(from red l c h)) {
+  [data-theme="light"] .pulse-enhanced .panel.horizon :is(.pj-sc-dot, .pj-sc-track).ev-ink {
+    --ev-ink-drawn: oklch(from var(--ev-ink) 0.55 min(0.16, calc(c * 1.6)) h);
+  }
+}
+/* Short of the gate: a ghost, never removed. */
+.pulse-enhanced .panel.horizon .pj-sc-dot[data-pj-ghost] {
+  background: var(--ev-ghost);
+  scale: 0.8;
+}
+.pulse-enhanced .panel.horizon .pj-sc-name {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--pj-row, 0) * var(--pj-sc-row));
+  left: var(--pj-x, 0px);
+  padding: 0 3px;
+  background: var(--pj-sc-ground, var(--bg));
+  color: var(--text-strong);
+  font: 560 13px/var(--pj-sc-row) var(--sans);
+  font-variant-numeric: normal;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.horizon .pj-sc-name[data-pj-ghost] {
+  color: var(--muted);
+  font-weight: 460;
+}
+/* A name too long for its side of the rule is set on two or three lines,
+   broken at its spaces, at the width scenario-closing.js measured; beside
+   the dot's left it hugs the dot. */
+.pulse-enhanced .panel.horizon .pj-sc-name[data-lines] {
+  box-sizing: border-box;
+  width: var(--pj-w);
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.pulse-enhanced .panel.horizon .pj-sc-name[data-lines][data-side="start"] {
+  text-align: end;
+}
+/* The list form (scenario-closing.js plans it for narrow lanes and dense
+   cohorts): a ranked dot plot, best first. The names stand in a column of
+   their own, right-aligned against the scale, which starts after them
+   (--pj-sc-x0); the rule, the dots and a signed scale's zero are placed on
+   that scale. A dotted guide (ground) runs across the scale on each dot's
+   row, under the rule, the dot and the name. */
+.pulse-enhanced .panel.horizon .pj-sc-head[data-pj-form="list"] .pj-sc-scale {
+  margin-left: var(--pj-sc-x0, 0px);
+}
+.pulse-enhanced .panel.horizon .pj-sc-head[data-pj-form="list"] .pj-sc-rule {
+  left: calc(var(--pj-sc-x0, 0px) + var(--pj-gate-at, 0) * (100% - var(--pj-sc-x0, 0px)) - 1px);
+}
+.pulse-enhanced .panel.horizon .pj-sc-head[data-pj-form="list"] .pj-sc-dot {
+  left: var(--pj-dx, 0px);
+}
+.pulse-enhanced .panel.horizon .pj-sc-head[data-pj-form="list"] .pj-sc-zero {
+  left: var(--pj-zx, 0px);
+}
+.pulse-enhanced .panel.horizon .pj-sc-head[data-pj-form="list"] .pj-sc-name {
+  left: 0;
+  box-sizing: border-box;
+  width: var(--pj-sc-label, auto);
+  background: none;
+  text-align: end;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pulse-enhanced .panel.horizon .pj-sc-guide {
+  display: none;
+}
+.pulse-enhanced .panel.horizon .pj-sc-head[data-pj-form="list"] .pj-sc-guide {
+  display: block;
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--pj-row, 0) * var(--pj-sc-row) + var(--pj-sc-row) / 2 - 0.5px);
+  left: var(--pj-sc-x0, 0px);
+  right: 0;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+/* The names' widths are measured here, once per cohort and width, in the
+   same face; nothing in it is ever painted or animated. */
+.pulse-enhanced .panel.horizon .pj-sc-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Measured at their natural width on one line, whatever form the lane is
+   in (the list form sets its names' width). */
+.pulse-enhanced .panel.horizon .pj-sc-measure > .pj-sc-name {
+  position: absolute;
+  left: 0 !important;
+  width: auto !important;
+  white-space: nowrap !important;
+  animation: none !important;
+  transition: none !important;
+}
+.pulse-enhanced .panel.horizon .pj-sc-zero {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+/* The rule: from the scale's rule down through the lane and across the
+   figures' top rule. Neutral at rest; amber only while the gate slider is
+   in hand. It lies under the names (they knock it out) and the dots. */
+.pulse-enhanced .panel.horizon .pj-sc-rule {
+  position: absolute;
+  z-index: 0;
+  top: calc(1.3em + 7px - 1px);
+  bottom: calc(-1 * var(--pj-sc-reach));
+  left: calc(var(--pj-gate-at, 0) * 100% - 1px);
+  width: 2px;
+  background: var(--text-strong);
+  pointer-events: none;
+}
+.pulse-enhanced .panel.horizon .pj-sc-rule::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -4px;
+  width: 10px;
+  height: 3px;
+  background: inherit;
+}
+.pulse-enhanced .panel.horizon .pj-sc-rule[hidden] {
+  display: none;
+}
+/* In hand: a drag, or a key held on the slider (scenario-closing.js sets the
+   flag). Focus alone is not a hand: a slider left focused rests neutral. */
+#scenario-studio[data-pj-hand="gate"] .pj-sc-rule {
+  background: var(--accent);
+}
+/* No scale to cross (kind none): the words, and the cell with its value. */
+.pulse-enhanced .panel.horizon .pj-sc-head[data-kind="none"] .pj-sc-plot {
+  display: none;
+}
+.pulse-enhanced .panel.horizon .pj-sc-single {
+  display: none;
+  margin: 2px 0 0;
+}
+.pulse-enhanced .panel.horizon .pj-sc-head[data-kind="none"] .pj-sc-single {
+  display: grid;
+  gap: 4px;
+}
+.pulse-enhanced .panel.horizon .pj-sc-single-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.pulse-enhanced .panel.horizon .pj-sc-single-name {
+  color: var(--text-strong);
+  font: 560 13px/1.4 var(--sans);
+}
+.pulse-enhanced .panel.horizon .pj-sc-single-value {
+  color: var(--text-strong);
+  font: 600 13px/1.4 var(--code-font);
+}
+
+/* ---- Figures ---------------------------------------------------------------- */
+.pulse-enhanced .panel.horizon .policy-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 14px 0 0;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 0;
+}
+.pulse-enhanced .panel.horizon .policy-stat {
+  gap: 6px;
+  align-content: start;
+}
+.pulse-enhanced .panel.horizon .policy-stat > span {
+  color: var(--muted);
+  font: 500 13px/1.3 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced .panel.horizon .policy-stat > b {
+  color: var(--text-strong);
+  font: 600 var(--pj-type-figure)/1 var(--sans);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.horizon .scenario-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--line);
+  font: 500 12px/1.4 var(--sans);
+}
+.pulse-enhanced .panel.horizon .scenario-gate > strong {
+  color: var(--text-strong);
+  font: 600 20px/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.horizon .scenario-gate small {
+  max-width: 34ch;
+  margin-left: auto;
+  color: var(--muted);
+  font: 500 12px/1.45 var(--sans);
+}
+.pulse-enhanced .panel.horizon .scenario-gate.blocked > span.pj-sc-chip {
+  border-style: dashed;
+  color: var(--text-strong);
+}
+
+/* ---- The allocation diagram: still paths, captioned ------------------------ */
+.pulse-enhanced .policy-flow path,
+.pulse-enhanced[data-pj-motion="on"] .panel.horizon .policy-flow.pj-flowing path {
+  animation: none !important;
+}
+.pulse-enhanced .panel.horizon .policy-flow {
+  height: auto;
+  min-height: 112px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  overflow: visible;
+}
+.pulse-enhanced .panel.horizon .policy-flow path {
+  stroke: var(--ev-spine-strong);
+  stroke-opacity: 1;
+  stroke-width: 1;
+  stroke-dasharray: 4 7;
+  transition: none;
+}
+.pulse-enhanced .panel.horizon .policy-flow .retry-path {
+  stroke: var(--ev-spine-strong);
+  stroke-dasharray: 1.5 5;
+}
+.pulse-enhanced .panel.horizon .policy-flow > div {
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--pj-sc-ground, var(--bg));
+  box-shadow: none;
+}
+.pulse-enhanced .panel.horizon .policy-flow span {
+  color: var(--muted);
+  font: 500 12px/1.3 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced .panel.horizon .policy-flow b {
+  color: var(--text-strong);
+  font: 600 22px/1.1 var(--sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.pulse-enhanced .panel.horizon .policy-flow small {
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+}
+.pulse-enhanced .panel.horizon .pj-sc-flow-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font: 500 12px/1.4 var(--code-font);
+}
+
+/* ---- Estimates: exact, never rolled ---------------------------------------- */
+.pulse-enhanced .panel.horizon .scenario-estimates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.pulse-enhanced .panel.horizon .scenario-estimates span {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font: 500 13px/1.3 var(--sans);
+}
+.pulse-enhanced .panel.horizon .scenario-estimates b {
+  color: var(--text-strong);
+  font: 600 clamp(20px, 0.9vw + 11px, 26px)/1.1 var(--sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- The eligible cells: the cohort-row grammar ---------------------------- */
+.pulse-enhanced .panel.horizon .scenario-candidates {
+  display: block;
+  max-height: none;
+  margin-top: 14px;
+  overflow: visible;
+}
+.pulse-enhanced .panel.horizon .scenario-candidates > button {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, min(13rem, 34%)) minmax(0, 1fr) 4.5rem;
+  column-gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 4px 8px 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  box-shadow: none;
+}
+body[data-pj-motion="on"] .panel.horizon .scenario-candidates > button {
+  transition: background-color var(--motion-ack) var(--ease-standard), outline-color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .panel.horizon .scenario-candidates > button:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.pulse-enhanced .panel.horizon .scenario-candidates > button:hover {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--text-strong);
+  outline: 1px solid var(--accent-hairline);
+  outline-offset: -1px;
+}
+.pulse-enhanced .panel.horizon .scenario-candidates > button > span:not(.pj-sc-track) {
+  grid-column: 1;
+  min-width: 0;
+  color: var(--text);
+  font: 540 13px/1.3 var(--sans);
+  overflow-wrap: anywhere;
+}
+.pulse-enhanced .panel.horizon .scenario-candidates > button > .pj-sc-track {
+  grid-column: 2;
+  align-self: stretch;
+  min-height: 20px;
+}
+.pulse-enhanced .panel.horizon .scenario-candidates > button > b {
+  grid-column: 3;
+  justify-self: end;
+  color: var(--text-strong);
+  font: 600 13px/1.3 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.horizon .scenario-candidates > button:hover > b {
+  color: var(--text-strong);
+}
+.pulse-enhanced .panel.horizon .scenario-candidates > :is(small, p) {
+  display: block;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font: 500 13px/1.45 var(--sans);
+}
+.pulse-enhanced .panel.horizon .scenario-output > .lab-note {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  font: 400 13px/1.5 var(--sans);
+}
+.pulse-enhanced .panel.horizon .policy-delta {
+  gap: 4px;
+  margin: 14px 0 0;
+  padding: 6px 0 6px 12px;
+  border-left: 2px solid var(--line-strong);
+}
+.pulse-enhanced .panel.horizon .policy-delta > span {
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  letter-spacing: 0.04em;
+}
+.pulse-enhanced .panel.horizon .policy-delta > b {
+  color: var(--text-strong);
+  font: 560 14px/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Actions and exits ------------------------------------------------------- */
+.pulse-enhanced .panel.horizon .lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.pulse-enhanced .panel.horizon .scenario-adjust {
+  margin: 14px 0 0;
+}
+.pulse-enhanced .panel.horizon .scenario-exit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  margin-top: 20px;
+  padding-bottom: 0;
+}
+
+/* ==== The close ================================================================ */
+.pulse-enhanced .panel.horizon :is(.pj-sources, .pj-dock, .pj-series) {
+  margin-top: clamp(56px, 8svh, 96px);
+  padding: 0;
+  border-top: 0;
+}
+.pulse-enhanced .panel.horizon .pj-dock-head h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font: 620 clamp(22px, 1.1vw + 12px, 30px)/1.15 var(--sans);
+  letter-spacing: -0.03em;
+}
+.pulse-enhanced .panel.horizon .pj-dock-head p {
+  max-width: 68ch;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font: 400 15px/1.55 var(--sans);
+}
+
+/* ---- 1. Where every number comes from: the staircase ---------------------- */
+.pulse-enhanced .panel.horizon .pj-src-dateline {
+  position: relative;
+  height: 40px;
+  margin-top: 22px;
+}
+.pulse-enhanced .panel.horizon .pj-src-dl-rule {
+  position: absolute;
+  top: 26px;
+  height: 1px;
+  background: var(--ev-spine-strong);
+}
+.pulse-enhanced .panel.horizon .pj-src-dl-tick {
+  position: absolute;
+  top: 22px;
+  width: 1px;
+  height: 9px;
+  margin-left: -0.5px;
+  background: var(--ev-spine-strong);
+}
+.pulse-enhanced .panel.horizon .pj-src-dl-break {
+  position: absolute;
+  top: 18px;
+  display: grid;
+  place-items: center;
+  height: 18px;
+}
+.pulse-enhanced .panel.horizon .pj-src-dl-mark {
+  color: var(--muted);
+  font: 500 14px/1 var(--code-font);
+  font-style: normal;
+}
+.pulse-enhanced .panel.horizon .pj-src-dl-label {
+  position: absolute;
+  top: 0;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.horizon :is(.pj-src-list, .pj-series-list) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pulse-enhanced .panel.horizon .pj-src-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) 7.5rem minmax(0, 1.65fr) auto;
+  column-gap: 20px;
+  align-items: baseline;
+  min-height: 48px;
+  padding: 16px 0 10px;
+  border-top: 1px solid var(--line-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+.pulse-enhanced .panel.horizon .pj-src-list > li:last-child > .pj-src-row {
+  border-bottom: 1px solid var(--line-strong);
+}
+/* Each report's tick hangs from its row's top rule at its dateline slot:
+   read down, the ticks step right. An undated report's tick is dotted, as
+   its slot sits in the "≈" run. */
+.pulse-enhanced .panel.horizon .pj-src-tick {
+  position: absolute;
+  top: 0;
+  left: calc((var(--pj-slot, 0) + 0.5) / var(--pj-slots, 18) * 100% - 0.75px);
+  width: 1.5px;
+  height: 10px;
+  background: var(--muted);
+  pointer-events: none;
+}
+.pulse-enhanced .panel.horizon .pj-src-row:not([data-dated]) .pj-src-tick {
+  background: repeating-linear-gradient(180deg, var(--muted) 0 2px, transparent 2px 4px);
+}
+.pulse-enhanced .panel.horizon .pj-src-n {
+  position: absolute;
+  top: 18px;
+  right: calc(100% + 12px);
+  color: var(--text-strong);
+  font: 500 12px/1.35 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.horizon .pj-src-name {
+  min-width: 0;
+  color: var(--text-strong);
+  font: 580 15px/1.35 var(--sans);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+/* The date and the counts are the row's own grid items here; on a phone
+   their wrapper becomes one run of metadata under the name (below). */
+.pulse-enhanced .panel.horizon .pj-src-meta {
+  display: contents;
+}
+.pulse-enhanced .panel.horizon .pj-src-date {
+  color: var(--muted);
+  font: 500 12px/1.35 var(--code-font);
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.horizon .pj-src-row:not([data-dated]) .pj-src-date {
+  color: var(--text);
+}
+.pulse-enhanced .panel.horizon .pj-src-cells {
+  min-width: 0;
+  color: var(--muted);
+  font: 500 12px/1.45 var(--code-font);
+}
+/* Each count keeps its words together: a narrow row breaks between counts.
+   A count longer than the whole column ("60 plotted without a number" in a
+   320 px row) breaks inside itself rather than running off the screen. */
+.pulse-enhanced .panel.horizon .pj-src-count {
+  display: inline-block;
+  max-width: 100%;
+}
+.pulse-enhanced .panel.horizon .pj-src-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  font: 540 13px/1.3 var(--sans);
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.horizon .pj-close-go {
+  display: inline-flex;
+  color: var(--muted);
+}
+
+/* ---- 2 and 3. The dock and the series: flat rows ------------------------- */
+.pulse-enhanced .panel.horizon .pj-dock-grid {
+  display: block;
+  margin-top: 20px;
+}
+.pulse-enhanced .panel.horizon .pj-dock-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(9rem, 15rem) minmax(0, 1fr) auto;
+  column-gap: 24px;
+  align-items: baseline;
+  min-height: 52px;
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+  translate: none;
+}
+.pulse-enhanced .panel.horizon .pj-dock-card:last-child {
+  border-bottom: 1px solid var(--line-strong);
+}
+/* The workspace glyph hangs in the lane, neutral, without a plate. */
+.pulse-enhanced .panel.horizon .pj-dock-icon {
+  position: absolute;
+  grid-area: auto;
+  top: 15px;
+  right: calc(100% + 14px);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+}
+.pulse-enhanced .panel.horizon .pj-dock-card b {
+  color: var(--text-strong);
+  font: 620 17px/1.3 var(--sans);
+  letter-spacing: -0.015em;
+}
+.pulse-enhanced .panel.horizon .pj-dock-text {
+  min-width: 0;
+  color: var(--muted);
+  font: 400 14px/1.45 var(--sans);
+}
+.pulse-enhanced .panel.horizon .pj-dock-go {
+  position: static;
+  align-self: center;
+  color: var(--muted);
+  translate: none;
+}
+.pulse-enhanced .panel.horizon .pj-series-list {
+  display: block;
+  margin-top: 20px;
+}
+.pulse-enhanced .panel.horizon .pj-series-list > li {
+  margin: 0;
+}
+.pulse-enhanced .panel.horizon .pj-series-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  height: auto;
+  min-height: 48px;
+  padding: 12px 0;
+  overflow: visible;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+  translate: none;
+}
+.pulse-enhanced .panel.horizon .pj-series-list > li:last-child > .pj-series-card {
+  border-bottom: 1px solid var(--line-strong);
+}
+/* "Part n of 9", in the code face, opens the row in a column of its own,
+   the way the reports' dates sit in theirs. It does not hang in the lane:
+   there, set on two lines, it ran as a second column of mono numbers 12 px
+   from the chapter rail's 00-07 at another pitch. On a phone it sits over
+   the title. */
+.pulse-enhanced .panel.horizon .pj-series-part {
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (min-width: 761px) {
+  .pulse-enhanced .panel.horizon .pj-series-card {
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  }
+}
+@media (max-width: 760px) {
+  .pulse-enhanced .panel.horizon .pj-series-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+  .pulse-enhanced .panel.horizon .pj-series-part {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .pulse-enhanced .panel.horizon .pj-series-card b {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .pulse-enhanced .panel.horizon .pj-series-card .pj-dock-go {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+.pulse-enhanced .panel.horizon .pj-series-card b {
+  color: var(--text-strong);
+  font: 580 16px/1.35 var(--sans);
+  letter-spacing: -0.012em;
+}
+/* The current place: a 2 px rule between the part's number and its title
+   (in the column gap; in the lane on a phone), on the part for the chapter
+   just read, while the series is being read. Every other part is neutral. */
+.pulse-enhanced .panel.horizon .pj-series-card::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: calc(7.5rem + 9px);
+  right: auto;
+  width: 2px;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  animation: none;
+  clip-path: none;
+}
+@media (max-width: 760px) {
+  .pulse-enhanced .panel.horizon .pj-series-card::before {
+    left: -8px;
+  }
+}
+.pulse-enhanced .panel.horizon .pj-series[data-pj-here] .pj-series-card[data-pj-current]::before {
+  background: var(--accent);
+}
+.pulse-enhanced .panel.horizon .pj-series-card[data-pj-current] .pj-series-part {
+  color: var(--text-strong);
+}
+.pulse-enhanced .panel.horizon .pj-series-card .pj-dock-go {
+  position: static;
+}
+
+/* Hover warms a row's rule toward --accent-hairline; nothing lifts. */
+body[data-pj-motion="on"] .panel.horizon :is(.pj-src-row, .pj-dock-card, .pj-series-card) {
+  transition: box-shadow var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .panel.horizon :is(.pj-src-row, .pj-dock-card, .pj-series-card):hover {
+  translate: none;
+  border-color: var(--line-strong);
+  background: transparent;
+  box-shadow: inset 0 1px 0 var(--accent-hairline);
+}
+.pulse-enhanced .panel.horizon :is(.pj-src-row, .pj-dock-card, .pj-series-card):hover :is(.pj-close-go, .pj-dock-go) {
+  color: var(--text-strong);
+  translate: none;
+}
+.pulse-enhanced .panel.horizon :is(.pj-src-row, .pj-dock-card, .pj-series-card, .pj-pager-link):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- 4. The pager (PA6): its rule runs into the gutter -------------------- */
+.pulse-enhanced .panel.horizon .pj-pager {
+  margin-top: clamp(56px, 9svh, 104px);
+}
+.pulse-enhanced .panel.horizon .pj-pager-link {
+  display: grid;
+  grid-template-columns: auto minmax(40px, 1fr);
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 6px;
+  min-height: 44px;
+  margin-right: calc(12px - var(--pj-edge-end));
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.pulse-enhanced .panel.horizon .pj-pager-dir {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+}
+.pulse-enhanced .panel.horizon .pj-pager-name {
+  min-width: 0;
+  font: 620 var(--pj-type-eval)/1.12 var(--sans);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.pulse-enhanced .panel.horizon .pj-pager-rule {
+  position: relative;
+  height: 1px;
+  background: var(--ev-spine-strong);
+}
+body[data-pj-motion="on"] .panel.horizon .pj-pager-rule {
+  transition: background-color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .panel.horizon .pj-pager-rule::after {
+  content: "";
+  position: absolute;
+  top: -4.5px;
+  right: 0.5px;
+  width: 8px;
+  height: 8px;
+  border-top: 1.5px solid var(--muted);
+  border-right: 1.5px solid var(--muted);
+  rotate: 45deg;
+}
+.pulse-enhanced .panel.horizon .pj-pager-link:hover .pj-pager-rule {
+  background: var(--accent-hairline);
+}
+.pulse-enhanced .panel.horizon .pj-pager-link:hover .pj-pager-rule::after {
+  border-top-color: var(--accent-hairline);
+  border-right-color: var(--accent-hairline);
+}
+
+/* ==== Phones =================================================================== */
+@media (min-width: 761px) and (max-width: 1100px) {
+  /* The dock's name over its description, so the description keeps to one
+     line across the column (beside the name it wrapped to two). */
+  .pulse-enhanced .panel.horizon .pj-dock-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+  .pulse-enhanced .panel.horizon .pj-dock-card b {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .pulse-enhanced .panel.horizon .pj-dock-text {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .pulse-enhanced .panel.horizon .pj-dock-card .pj-dock-go {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .pulse-enhanced .panel.horizon .pj-src-row {
+    grid-template-columns: minmax(0, 1fr) 7rem auto;
+    row-gap: 4px;
+  }
+  .pulse-enhanced .panel.horizon .pj-src-cells {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 760px) {
+  /* No hang lane: numbers and glyphs lead their rows. A report reads
+     [nn] name ↗, then its date and cells. */
+  .pulse-enhanced .panel.horizon .pj-src-n {
+    position: static;
+  }
+  .pulse-enhanced .panel.horizon .pj-src-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 4px;
+  }
+  .pulse-enhanced .panel.horizon .pj-src-n {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .pulse-enhanced .panel.horizon .pj-src-name {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .pulse-enhanced .panel.horizon .pj-src-go {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  /* Eighteen repeats of "Model scores" took a third of each row and pushed
+     the names onto two lines: here the arrow alone marks where a row goes,
+     and the words stay in its accessible name (and the section's deck). */
+  .pulse-enhanced .panel.horizon .pj-src-go-words {
+    display: none;
+  }
+  /* The date and the counts run as one line of metadata under the name,
+     wrapping between counts, so the counts get the row's whole width. */
+  .pulse-enhanced .panel.horizon .pj-src-meta {
+    display: block;
+    grid-column: 2 / -1;
+    grid-row: 2;
+    min-width: 0;
+    font: 500 12px/1.45 var(--code-font);
+  }
+  .pulse-enhanced .panel.horizon .pj-src-date {
+    margin-right: 10px;
+  }
+  .pulse-enhanced .panel.horizon .pj-dock-card {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 2px;
+  }
+  .pulse-enhanced .panel.horizon .pj-dock-icon {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .pulse-enhanced .panel.horizon .pj-dock-card b {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .pulse-enhanced .panel.horizon .pj-dock-text {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .pulse-enhanced .panel.horizon .pj-dock-go {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .pulse-enhanced .panel.horizon .policy-stats {
+    gap: 10px;
+  }
+  .pulse-enhanced .panel.horizon .policy-stat > span {
+    font-size: 12px;
+  }
+  .pulse-enhanced .panel.horizon .scenario-gate small {
+    max-width: none;
+    margin-left: 0;
+  }
+  .pulse-enhanced .panel.horizon .scenario-estimates {
+    gap: 12px;
+  }
+  .pulse-enhanced .panel.horizon .scenario-candidates > button {
+    grid-template-columns: minmax(6rem, 38%) minmax(0, 1fr) 4.25rem;
+    column-gap: 8px;
+  }
+  .pulse-enhanced .panel.horizon .policy-flow > div {
+    padding: 8px 8px;
+  }
+  .pulse-enhanced .panel.horizon .policy-flow b {
+    font-size: 18px;
+  }
+}
+
+/* ==== Motion =================================================================== */
+/* Arrival (spec §4.4): the gate head prints at +120, the marks (dots, the
+   rule, the bars) grow all together at +160, captions at +300. Only on the
+   chapter's arrival (data-pj-sc-arrive), never on the redraws that follow
+   every input: a drag must move the rule 1:1, with nothing replaying. */
+.pulse-enhanced .panel.horizon.pulse-enter:not([data-pj-sc-arrive]) .policy-stat {
+  animation: none;
+}
+/* The closing rows have one entrance, their group's reveal below; the
+   chapter's arrival (far above them) never lifts them as well. */
+.pulse-enhanced .panel.horizon.pulse-enter :is(.pj-dock-card, .pj-series-card) {
+  animation: none;
+}
+body[data-pj-motion="on"] .panel.horizon.pulse-enter[data-pj-sc-arrive] .pj-sc-head-line {
+  animation: pj-sc-print var(--motion-disclose) var(--ease-enter) 120ms backwards;
+}
+body[data-pj-motion="on"] .panel.horizon.pulse-enter[data-pj-sc-arrive] .ev-head-tick {
+  animation: pj-sc-print var(--motion-disclose) var(--ease-enter) 120ms backwards;
+}
+body[data-pj-motion="on"] .panel.horizon.pulse-enter[data-pj-sc-arrive] :is(.pj-sc-dot, .pj-sc-name, .pj-sc-guide) {
+  animation: pj-sc-print var(--motion-continuity) var(--ease-standard) 160ms backwards;
+}
+body[data-pj-motion="on"] .panel.horizon.pulse-enter[data-pj-sc-arrive] .pj-sc-rule {
+  transform-origin: top;
+  animation: pj-sc-drop var(--motion-continuity) var(--ease-standard) 160ms backwards;
+}
+body[data-pj-motion="on"] .panel.horizon.pulse-enter[data-pj-sc-arrive] .pj-sc-track .ev-bar {
+  animation: pj-sc-grow var(--motion-continuity) var(--ease-standard) 160ms backwards;
+}
+body[data-pj-motion="on"] .panel.horizon.pulse-enter[data-pj-sc-arrive] :is(.pj-sc-flow-note, .scenario-output > .lab-note) {
+  animation: pj-sc-print var(--motion-disclose) var(--ease-enter) 300ms backwards;
+}
+@keyframes pj-sc-print {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pj-sc-drop {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes pj-sc-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The close: each group of rows arrives together the first time it scrolls
+   into view (pj-await, then is-in), with the disclose token. Rows never
+   lift on hover, and without motion they are simply there. */
+.pulse-enhanced .panel.horizon :is(.pj-src-row, .pj-dock-card, .pj-series-card, .pj-pager-link).pj-await {
+  opacity: 0;
+  translate: 0 8px;
+  transition: none;
+}
+.pulse-enhanced .panel.horizon :is(.pj-src-row, .pj-dock-card, .pj-series-card, .pj-pager-link).pj-await.is-in,
+.pulse-enhanced .panel.horizon :is(.pj-src-row, .pj-dock-card, .pj-series-card, .pj-pager-link).pj-await.is-in:hover {
+  opacity: 1;
+  translate: 0 0;
+}
+body[data-pj-motion="on"] .panel.horizon :is(.pj-src-row, .pj-dock-card, .pj-series-card, .pj-pager-link).pj-await.is-in {
+  transition:
+    opacity var(--motion-disclose) var(--ease-enter),
+    translate var(--motion-disclose) var(--ease-enter),
+    box-shadow var(--motion-ack) var(--ease-standard);
+  transition-delay: 0ms;
+}
+.pulse-enhanced[data-pj-motion="off"] .panel.horizon :is(.pj-src-row, .pj-dock-card, .pj-series-card, .pj-pager-link).pj-await,
+.pulse-enhanced.read-mode .panel.horizon :is(.pj-src-row, .pj-dock-card, .pj-series-card, .pj-pager-link).pj-await {
+  opacity: 1;
+  translate: none;
+  transition: none;
+}

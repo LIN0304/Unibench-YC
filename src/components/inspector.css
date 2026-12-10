@@ -1,0 +1,782 @@
+/*
+ * The record inspector: a sheet of facts about one catalog record.
+ *
+ * Component sheets load before the global sheets (main.tsx), so every rule
+ * that overrides a global one is prefixed to at least 0,3,0:
+ * `.design-v2 :is(.inspector, .inspector-sheet) .x`. Amber appears only on
+ * the selected Compare button, a pressed Save, and focus rings; kickers,
+ * tags, counts, links and the path are neutral.
+ */
+
+/* ---- The rail (from 1,251px, the grid's two-column width) ---------------
+   The aside sticks 12px under the top bar and ends 12px above whichever
+   comes first: the viewport's foot, the compare tray or the end of its
+   grid. The component measures that foot (--inspector-foot, the tray's
+   offset and the grid's end included; see useRailLane), so at the foot of
+   the page the rail's body shortens instead of the whole rail riding up
+   under the top bar with its grid. Without the measure the rail still
+   leaves the tray's own height (--tray-h) clear. Its heading sticks while
+   its own body scrolls, and focused controls scroll clear of it. Below
+   1,251px the aside is in the page (readability.css) and a gesture opens
+   the record as a sheet instead. */
+@property --inspector-foot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 12px;
+}
+@media (min-width: 1251px) {
+  .design-v2 .workspace-grid > .inspector {
+    top: calc(var(--topbar-h) + 12px);
+    max-height: calc(
+      100dvh - var(--topbar-h) - 12px -
+        max(var(--inspector-foot), 12px + var(--tray-h, 0px))
+    );
+    scroll-margin-top: calc(var(--topbar-h) + 12px);
+    scroll-padding-top: 64px;
+    overscroll-behavior: contain;
+  }
+  .design-v2 .inspector .inspector-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+}
+
+/* Below it the aside is in the page, and a control focused while it sits
+   behind the sticky top bar (Shift+Tab up the record) scrolls clear of it.
+   The browser's focus scrolling reads the page's scroll padding, not the
+   control's scroll margin, so the padding is set while focus is inside. */
+@media (max-width: 1250px) {
+  :root:has(.workspace-grid > .inspector :focus) {
+    scroll-padding-top: calc(var(--topbar-h) + 8px);
+  }
+}
+
+/* ---- Heading: kicker and Close ------------------------------------------ */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 10px 12px 10px 20px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-kicker {
+  display: block;
+  margin: 0;
+  color: var(--muted);
+  font: 600 12px/1.4 var(--sans);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius, 10px);
+  background: var(--surface);
+  color: var(--text);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-close:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+.design-v2 .inspector .inspector-placeholder {
+  margin: 0;
+  padding: 16px 20px 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---- Identity ------------------------------------------------------------
+   The record id is a mono kicker hung into the left padding (A5): it sits
+   --cross-label left of the text column, inside the panel, over padding
+   only. The glyph is the record's primary capability, drawn in the same
+   ink as every other mark of that domain. */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-identity {
+  padding: 20px 20px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  margin: 0 0 8px calc(-1 * var(--cross-label));
+  color: var(--muted);
+  font: 500 12px/1.4 var(--mono);
+  letter-spacing: 0;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-id-number {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-id-kind {
+  font-family: var(--sans);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-id .entity-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 0 0 auto;
+  border: 0;
+  background: none;
+  color: var(--ev-ink-drawn);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-title {
+  margin: 0 0 6px;
+  color: var(--text-strong);
+  scroll-margin-top: calc(var(--topbar-h) + 72px);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-title:focus {
+  outline: none;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-title:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-subtitle {
+  margin: 0;
+  color: var(--muted);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-save {
+  width: 34px;
+  height: 34px;
+}
+
+/* ---- Sections ----------------------------------------------------------- */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-section {
+  padding: 18px 20px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-section:last-child {
+  border-bottom: 0;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-h3 {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font: 600 13px/1.4 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-section-head
+  .inspector-h3 {
+  margin: 0;
+}
+/* Confidence and mention count: words in muted ink on a decorative outline. */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 1px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 12px/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Ontology path: a list diagram --------------------------------------
+   Each level is a list item; its elbow is drawn from the parent's node to
+   its own, in the informative hairline (--line-mark, >= 3:1). Other
+   assignments hang off the root on a dashed branch, the map's dashed-edge
+   language. Every node's centre sits 16px down its row and every marker is
+   8px wide, so a child list 4px in lines up with its parent's marker. The
+   connectors are static: nothing here animates. */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-path,
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-path ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-path ol {
+  margin-left: 4px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-path ol > li {
+  position: relative;
+  padding-left: 18px;
+}
+/* The connectors are real, aria-hidden elements (ground: they take no
+   pointer and cover only the row's left gutter), so their ink is measured
+   like any other mark. */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-path-elbow {
+  position: absolute;
+  left: 0;
+  top: -12px;
+  width: 12px;
+  height: 28px;
+  border-left: 1px solid var(--line-mark);
+  border-bottom: 1px solid var(--line-mark);
+  border-bottom-left-radius: 3px;
+  pointer-events: none;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-path-rail {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 0;
+  border-left: 1px solid var(--line-mark);
+  pointer-events: none;
+}
+/* The branch, and the stretch of the root's line that leads to it, are
+   dashed: the map's dashed-edge language for a secondary assignment. */
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  li[data-branch]
+  > .inspector-path-elbow {
+  border-left-style: dashed;
+  border-bottom-style: dashed;
+  border-bottom-left-radius: 0;
+}
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-path-rail[data-to="branch"] {
+  border-left-style: dashed;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-path-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-path
+  > li
+  > .inspector-path-node {
+  color: var(--muted);
+  font-size: 13px;
+}
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  li[data-level="2"]
+  > .inspector-path-node {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-path-root {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--line-mark);
+  border-radius: 50%;
+}
+/* The domain's square: its ink is a border, so contrast checks read it. */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-path-square {
+  flex: none;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 4px solid var(--ev-ink-drawn);
+  border-radius: 1px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) li[data-level="3"] {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-path-none {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-leaves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-leaf {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 500 13px/1.3 var(--sans);
+  text-align: start;
+  white-space: normal;
+  cursor: pointer;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-leaf svg {
+  flex: none;
+  color: var(--muted);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-leaf:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+/* The branch: "Also assigned:" on the elbow's line, each other domain on
+   its own line below it, and that domain's leaves under the domain, set in
+   past its square. */
+.design-v2 :is(.inspector, .inspector-sheet) li[data-branch] {
+  display: grid;
+  margin-top: 4px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-path-also {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-also-list {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-also {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding-bottom: 4px;
+}
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-also
+  > .inspector-leaves {
+  padding-left: 16px;
+}
+
+/* "Why this classification?": a disclosure in muted words on a decorative
+   outline, never an amber link. */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-why {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-why > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 12px 2px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  list-style: none;
+  cursor: pointer;
+}
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-why
+  > summary::-webkit-details-marker {
+  display: none;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-why > summary::before {
+  content: "+";
+  width: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-why[open]
+  > summary::before {
+  content: "\2212";
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-why > summary:hover {
+  color: var(--text);
+}
+
+/* ---- Details ------------------------------------------------------------- */
+.design-v2 .inspector-sheet .detail-pair {
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 11px;
+  line-height: 1.7;
+}
+.design-v2 .inspector-sheet .detail-pair dd {
+  font-size: 14px;
+}
+
+/* ---- Reported results: one row per report and evaluation ----------------
+   Each row is its own cohort and a button into Model scores. Its hover
+   plate runs 8px into the section's padding on both sides (ground only);
+   the words stay on the text column. Counts are the cohort's own cells,
+   in words with their evidence marks; nothing adds rows together. */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-caption {
+  margin: -4px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohorts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohorts > li {
+  border-bottom: 1px solid var(--line);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 2px;
+  width: calc(100% + 16px);
+  min-height: 44px;
+  margin: 0 -8px;
+  padding: 10px 8px 11px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  white-space: normal;
+  cursor: pointer;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort > * {
+  grid-column: 1;
+  min-width: 0;
+}
+/* The date takes the second column level with the report's first line, so
+   a long report name wraps beside it and every row's date lines up; the
+   arrow sits under it, centred on the rest of the row. */
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-cohort
+  > .inspector-cohort-date {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-cohort
+  > .inspector-cohort-go {
+  grid-column: 2;
+  grid-row: 2 / span 3;
+  align-self: center;
+  justify-self: end;
+  color: var(--muted);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort:hover {
+  background: var(--surface-hover);
+}
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-cohort:hover
+  .inspector-cohort-go {
+  color: var(--text);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort-report {
+  align-self: baseline;
+  color: var(--text-strong);
+  font: 600 14px/1.35 var(--sans);
+  overflow-wrap: anywhere;
+}
+/* A date is one word: "3 Sep 2026" never breaks after its day. */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort-date {
+  align-self: baseline;
+  color: var(--muted);
+  font: 500 13px/1.35 var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort-evaluation {
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort-unit {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-cohort-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* The mapping's reach, when no evaluation is linked: a fact, set as a note. */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-mapping-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 2px solid var(--line-mark);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* ---- Review, references, notes, mentions ------------------------------- */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-review strong {
+  color: var(--text-strong);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-review-link {
+  margin-top: 12px;
+  min-height: 32px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .source-link {
+  min-height: 44px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .source-link:hover {
+  color: var(--text-strong);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .source-link:hover svg {
+  color: var(--text);
+}
+.design-v2 :is(.inspector, .inspector-sheet) .text-button {
+  min-height: 28px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .text-button:hover {
+  color: var(--text-strong);
+  text-decoration-color: currentColor;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .mention-detail summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  cursor: pointer;
+}
+.design-v2 :is(.inspector, .inspector-sheet) .mention-detail summary svg {
+  flex: none;
+  color: var(--muted);
+}
+/* An open mention is not a selection: its summary stays in text ink (the
+   global sheet paints it amber). The chevron turns by the global rule. */
+.design-v2 :is(.inspector, .inspector-sheet) .mention-detail[open] summary {
+  color: var(--text-strong);
+}
+/* Outside the current filters: a note in neutral ink, not an amber wash. */
+.design-v2 :is(.inspector, .inspector-sheet) .inspector-scope-note {
+  gap: 6px;
+  padding: 12px 20px;
+  border-left: 2px solid var(--line-mark);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-muted);
+  color: var(--text);
+}
+.design-v2
+  :is(.inspector, .inspector-sheet)
+  .inspector-scope-note
+  .text-button {
+  align-self: flex-start;
+  font-size: 14px;
+}
+
+/* ---- The sheet (below 1,251px, on a gesture) ----------------------------
+   The Model Card's sheet grammar: a side sheet from the right between 700
+   and 1,250px, a bottom sheet under 700px, the same backdrop. Its heading
+   stays put and its body scrolls. */
+.design-v2 .inspector-sheet {
+  position: fixed;
+  z-index: var(--z-sheet);
+  inset: 0 0 0 auto;
+  width: min(420px, 44vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  border-radius: 16px 0 0 16px;
+  background: var(--bg);
+  color: var(--text);
+  flex-direction: column;
+}
+.design-v2 .inspector-sheet[data-side="bottom"] {
+  inset: auto 0 0 0;
+  width: 100%;
+  height: auto;
+  max-height: 72dvh;
+  border-left: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 16px 16px 0 0;
+}
+/* A narrow tablet gives the side sheet more of its width, as the Model
+   Card's does. */
+@media (max-width: 760px) {
+  .design-v2 .inspector-sheet[data-side="side"] {
+    width: min(420px, 60vw);
+  }
+}
+.design-v2 .inspector-sheet[open] {
+  display: flex;
+}
+.inspector-sheet::backdrop {
+  background: rgb(4 6 10 / 0.5);
+}
+[data-theme="light"] .inspector-sheet::backdrop {
+  background: rgb(13 16 23 / 0.32);
+}
+.design-v2 .inspector-sheet .inspector-heading {
+  flex: none;
+  background: var(--bg);
+}
+.design-v2 .inspector-sheet .inspector-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* ---- Motion ---------------------------------------------------------------
+   Open: the record the inspector opens with discloses from the heading, its
+   owning seam, downward. Swap: any later record is a different entity, so it
+   crossfades in place (opacity only, the same verb the observatory, strata
+   and galaxy readouts use); nothing morphs from one record into another.
+   The heading and its Close never move. In a sheet the sheet's slide is the
+   arrival, and a record the sheet showed is at rest in the aside after it.
+   Under reduced motion (either source) readability.css removes both. */
+.inspector-record[data-arrival="open"] {
+  animation: inspector-disclose var(--motion-disclose) var(--ease-enter)
+    backwards;
+}
+.inspector-record[data-arrival="swap"] {
+  animation: inspector-swap var(--motion-disclose) var(--ease-standard)
+    backwards;
+}
+/* When the page's scroll choreography is already bringing the panel in,
+   the record does not disclose a second time inside it. */
+.inspector[data-reveal] > .inspector-record[data-arrival="open"] {
+  animation: none;
+}
+@keyframes inspector-disclose {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes inspector-swap {
+  from {
+    opacity: 0.25;
+  }
+}
+
+/* The sheet slides in from its own side over --motion-continuity and leaves
+   the same way over --motion-disclose; the component closes the dialog on a
+   timer of the same length (0 under reduced motion). The hidden positions
+   live only in these keyframes, so without animation the sheet is simply
+   there. The backdrop is a ::backdrop, which the global kill rules do not
+   reach, so its fade is gated on both reduced-motion paths here. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-reduced) .inspector-sheet[open] {
+    animation: inspector-sheet-side var(--motion-continuity) var(--ease-enter)
+      backwards;
+  }
+  :root:not(.motion-reduced) .inspector-sheet[open][data-side="bottom"] {
+    animation-name: inspector-sheet-bottom;
+  }
+  :root:not(.motion-reduced) .inspector-sheet[open][data-leaving] {
+    animation: inspector-sheet-side-out var(--motion-disclose) var(--ease-exit)
+      both;
+  }
+  :root:not(.motion-reduced)
+    .inspector-sheet[open][data-side="bottom"][data-leaving] {
+    animation-name: inspector-sheet-bottom-out;
+  }
+  :root:not(.motion-reduced) .inspector-sheet[open]::backdrop {
+    animation: inspector-backdrop var(--motion-disclose) var(--ease-standard)
+      backwards;
+  }
+  :root:not(.motion-reduced) .inspector-sheet[open][data-leaving]::backdrop {
+    animation: inspector-backdrop-out var(--motion-disclose) var(--ease-exit)
+      both;
+  }
+}
+@keyframes inspector-sheet-side {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes inspector-sheet-bottom {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes inspector-sheet-side-out {
+  to {
+    translate: 100% 0;
+  }
+}
+@keyframes inspector-sheet-bottom-out {
+  to {
+    translate: 0 100%;
+  }
+}
+@keyframes inspector-backdrop {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes inspector-backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Compare / Save: the new icon lands with a small spring. Icons carry no
+   value, so an overshoot cannot misstate anything. */
+.inspector-ack {
+  display: inline-flex;
+}
+.inspector-ack[data-ack] {
+  animation: inspector-ack var(--motion-disclose) var(--ease-spring) backwards;
+}
+@keyframes inspector-ack {
+  from {
+    opacity: 0.4;
+    scale: 0.55;
+  }
+}

@@ -1,0 +1,69 @@
+/*
+ * Cosmic restyle: Overview. Owner: U5 (docs/COSMIC.md, SPEC §8).
+ * Loads after every global layer, so a rule here wins at equal specificity;
+ * no !important (the reduced-motion net and the plain-case rule are the
+ * only exceptions, and they live elsewhere). The Overview's own panels are
+ * styled in src/components/overview/overview.css; this file holds what the
+ * view changes in the shell's page header.
+ */
+
+/* Mono is the view's voice (D-3 staging: U19 moves this to :root). */
+.design-v2 .main-content[data-workspace="dashboard"] {
+  --sans: var(--font-mono);
+  --mono: var(--font-mono);
+  font-family: var(--font-mono);
+}
+
+/* The Overview is a story surface: its title is set at the story scale
+   (the long-word guard in midnight.css still fits it to its column), with
+   the reference's 2px chromatic pair, which only story h1s at 56px and up
+   carry (SPEC §2.2). */
+.design-v2
+  .main-content[data-workspace="dashboard"]
+  .page-header
+  .page-title.cs-display {
+  --title-size: var(--type-display-xl);
+  text-shadow:
+    0 0 30px rgba(255, 122, 26, 0.28),
+    2px 0 0 rgba(255, 138, 34, 0.22),
+    -2px 0 0 rgba(255, 246, 232, 0.12);
+}
+
+/* Two glitch bursts on arrival (SPEC §2.4.3, hero h1 only): a ghost of the
+   title, painted only by dim 2px ember and white-hot offsets, shows in two
+   horizontal slices per burst, then never again. It is drawn from the
+   title's own aria-label, so no text changes; the decode overlay keeps
+   ::after. Two bursts, two slices each: under 3 flashes a second. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-reduced)
+    .main-content[data-workspace="dashboard"]
+    .page-header
+    .page-title.cs-display::before {
+    content: attr(aria-label) / "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-text-fill-color: transparent;
+    background: none;
+    text-shadow:
+      3px 0 0 rgba(255, 138, 34, 0.45),
+      -3px 0 0 rgba(255, 246, 232, 0.3);
+    clip-path: inset(0 0 100% 0);
+    animation: ov-glitch-burst 1.4s steps(1, end) 760ms 2;
+  }
+}
+@keyframes ov-glitch-burst {
+  0% {
+    clip-path: inset(18% 0 58% 0);
+    translate: 4px 0;
+  }
+  12% {
+    clip-path: inset(62% 0 14% 0);
+    translate: -4px 0;
+  }
+  27%,
+  100% {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0;
+  }
+}

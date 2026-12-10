@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "curatedOn": "2026-10-22",
+  "notes": [
+    "Curated matches between history release records and ledger models (SPEC §5.1 merge rule 3). Never fuzzy: every entry was read against the record it names.",
+    "catalogApiIds: the API ids of catalog identities, taken from history records that name the model alone (inUniBench rows). A record naming several models (GPT-5.5 and GPT-5.5 Pro) never gives its ids to one catalog model; only these curated lists do.",
+    "names: 'Provider|record model name' -> ledger ids, for records whose names the normalised-name rule cannot match, and for records with no API ids that name several models ('OpenAI o3 and o3-mini'). An entry is an id, or {id, name} for a ledger model the record itself introduces.",
+    "thirdPartyRecords: 'Provider|record model name|date' for availability on another company's platform that the batch did not mark with a surface; the ledger keeps the date as kind 'other', never a placement.",
+    "units: unit and parent for history models whose record calls them a snapshot, or whose dated API id is a stable version of a model already listed (gemini-1.5-pro-002, qwen3.7-max-2026-06-08); Gemini 1.5 Pro is a released model whose general-availability date the history has not found, so it is a model, not a preview.",
+    "registryConflicts: registry entries whose release day is withheld because the sources disagree; the ledger keeps one rejected event with the sources' labels."
+  ],
+  "catalogApiIds": {
+    "claude-fable-5": [
+      "claude-fable-5"
+    ],
+    "claude-fable-5-1": [
+      "claude-fable-5-1"
+    ],
+    "claude-haiku-4-5": [
+      "claude-haiku-4-5-20251001",
+      "claude-haiku-4-5"
+    ],
+    "claude-mythos-5": [
+      "claude-mythos-5"
+    ],
+    "claude-mythos-5-1": [
+      "claude-mythos-5-1"
+    ],
+    "claude-mythos-preview": [
+      "claude-mythos-preview"
+    ],
+    "claude-opus-4-7": [
+      "claude-opus-4-7"
+    ],
+    "claude-opus-4-8": [
+      "claude-opus-4-8"
+    ],
+    "claude-opus-5": [
+      "claude-opus-5"
+    ],
+    "claude-sonnet-5": [
+      "claude-sonnet-5"
+    ],
+    "deepseek-v4-1-flash": [
+      "deepseek-flash"
+    ],
+    "deepseek-v4-flash": [
+      "deepseek-v4-flash"
+    ],
+    "deepseek-v4-flash-vision-exp": [
+      "deepseek-v4-flash-vision-exp"
+    ],
+    "deepseek-v4-pro": [
+      "deepseek-v4-pro"
+    ],
+    "gemini-3-1-pro-preview": [
+      "gemini-3.1-pro-preview"
+    ],
+    "gemini-3-5-flash": [
+      "gemini-3.5-flash"
+    ],
+    "gemini-3-5-flash-lite": [
+      "gemini-3.5-flash-lite"
+    ],
+    "gemini-3-7-flash": [
+      "gemini-3.7-flash"
+    ],
+    "gemini-3-8-flash": [
+      "gemini-3.8-flash"
+    ],
+    "gpt-5-5": [
+      "gpt-5.5"
+    ],
+    "gpt-5-6-luna": [
+      "gpt-5.6-luna"
+    ],
+    "gpt-5-6-sol": [
+      "gpt-5.6-sol"
+    ],
+    "gpt-5-6-terra": [
+      "gpt-5.6-terra"
+    ],
+    "gpt-6-astra": [
+      "gpt-6-astra"
+    ],
+    "grok-4-3": [
+      "grok-4.3"
+    ],
+    "grok-4-6": [
+      "grok-4.6"
+    ],
+    "happyoyster-1-0-adventure": [
+      "happyoyster-1.0-adventure"
+    ],
+    "inkling-small": [
+      "thinkingmachines/Inkling-Small"
+    ],
+    "kimi-k3": [
+      "kimi-k3"
+    ],
+    "minimax-m2-7": [
+      "MiniMax-M2.7"
+    ],
+    "minimax-m3": [
+      "MiniMax-M3"
+    ],
+    "mistral-medium-3-5": [
+      "mistral-medium-3-5"
+    ],
+    "muse-spark-1-2": [
+      "muse-spark-1.2"
+    ],
+    "muse-spark-1-3": [
+      "muse-spark-1.3"
+    ],
+    "nvidia-nemotron-3-5-lightning": [
+      "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+    ],
+    "nvidia-nemotron-3-ultra": [
+      "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16"
+    ],
+    "qwen-mt-uni": [
+      "qwen-mt-uni"
+    ],
+    "qwen3-8-flash": [
+      "qwen3.8-flash"
+    ],
+    "qwen3-8-livetranslate-flash-realtime": [
+      "qwen3.8-livetranslate-flash-realtime"
+    ],
+    "qwen3-8-max": [
+      "qwen3.8-max"
+    ],
+    "qwen3-8-max-0902": [
+      "qwen3.8-max-0902",
+      "qwen3.8-max-2026-09-02"
+    ],
+    "qwen3-8-omni-flash": [
+      "qwen3.8-omni-flash"
+    ]
+  },
+  "names": {
+    "Meta|Muse Image and Muse Video": [
+      {
+        "id": "ledger:meta:muse-image",
+        "name": "Muse Image"
+      },
+      {
+        "id": "ledger:meta:muse-video",
+        "name": "Muse Video"
+      }
+    ],
+    "Meta|Muse Wonder and Muse Wonder Full": [
+      {
+        "id": "ledger:meta:muse-wonder",
+        "name": "Muse Wonder"
+      },
+      {
+        "id": "ledger:meta:muse-wonder-full",
+        "name": "Muse Wonder Full"
+      }
+    ],
+    "OpenAI|GPT-5.5 and GPT-5.5 Pro": [
+      "gpt-5-5"
+    ],
+    "OpenAI|GPT-5.5 and GPT-5.5 Pro (API)": [
+      "gpt-5-5"
+    ],
+    "OpenAI|GPT-5.6 Sol, Terra, Luna (limited preview)": [
+      "gpt-5-6-sol",
+      "gpt-5-6-terra",
+      "gpt-5-6-luna"
+    ],
+    "OpenAI|OpenAI o1 and o1 pro mode (ChatGPT)": [
+      {
+        "id": "ledger:openai:o1",
+        "name": "OpenAI o1"
+      }
+    ],
+    "OpenAI|OpenAI o3 and o3-mini (preview announcement)": [
+      {
+        "id": "ledger:openai:o3",
+        "name": "OpenAI o3"
+      },
+      {
+        "id": "ledger:openai:o3-mini",
+        "name": "OpenAI o3-mini"
+      }
+    ],
+    "SpaceXAI|Grok 3 (Beta) and Grok 3 mini": [
+      {
+        "id": "ledger:spacexai:grok-3",
+        "name": "Grok 3"
+      },
+      {
+        "id": "ledger:spacexai:grok-3-mini",
+        "name": "Grok 3 mini"
+      }
+    ],
+    "SpaceXAI|Grok Speech to Text and Text to Speech APIs": [
+      {
+        "id": "ledger:spacexai:grok-speech-to-text",
+        "name": "Grok Speech to Text"
+      },
+      {
+        "id": "ledger:spacexai:grok-text-to-speech",
+        "name": "Grok Text to Speech"
+      }
+    ],
+    "SpaceXAI|Grok-2 and Grok-2 mini (beta)": [
+      {
+        "id": "ledger:spacexai:grok-2",
+        "name": "Grok-2"
+      },
+      {
+        "id": "ledger:spacexai:grok-2-mini",
+        "name": "Grok-2 mini"
+      }
+    ]
+  },
+  "thirdPartyRecords": [
+    "Xiaomi|MiMo V2.5 Pro (on Alibaba Qwen AI platform)|2026-05-19"
+  ],
+  "units": {
+    "ledger:openai:gpt-4o-2024-08-06": {
+      "unit": "snapshot",
+      "parentId": "ledger:openai:gpt-4o"
+    },
+    "ledger:google:gemini-1.5-flash-002": {
+      "unit": "snapshot",
+      "parentId": "ledger:google:gemini-1.5-flash"
+    },
+    "ledger:google:gemini-1.5-pro-002": {
+      "unit": "snapshot",
+      "parentId": "ledger:google:gemini-1.5-pro"
+    },
+    "ledger:google:gemini-1.5-pro": {
+      "unit": "model"
+    },
+    "ledger:alibaba:qwen3.7-max-2026-06-08": {
+      "unit": "snapshot",
+      "parentId": "ledger:alibaba:qwen3.7-max"
+    }
+  },
+  "registryConflicts": {
+    "mistral-medium-3-5": {
+      "labels": "Official documentation says April 28, legal model lifecycle April 29, and product announcement May 22; no release day is assigned.",
+      "labelList": [
+        "28 Apr 2026 · documentation",
+        "29 Apr 2026 · legal model lifecycle",
+        "22 May 2026 · product announcement"
+      ]
+    }
+  }
+}

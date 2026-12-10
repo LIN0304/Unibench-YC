@@ -433,9 +433,9 @@ test("mobile research selection reveals and focuses the selected evidence", asyn
   const heading = await page.locator("#rv-record-title").boundingBox();
   expect(heading!.y).toBeGreaterThanOrEqual(62);
   expect(heading!.y + heading!.height).toBeLessThan(900);
-  await expect(inspector.locator('[data-applicability="related"]')).toContainText(
-    "WeirdML v2",
-  );
+  await expect(
+    inspector.locator('[data-applicability="related"]'),
+  ).toContainText("WeirdML v2");
 });
 
 test("local advice proposes only eligible constraints and exports an honest no-execution record", async ({
@@ -667,5 +667,31 @@ test("discovery references keep their source role and are never labeled primary 
   ).toHaveCount(0);
   await expect(inspector.locator(".rv-reference-role")).toContainText(
     /Discovery|Announcement/i,
+  );
+});
+
+test("the review contract opens from the published snapshot while the advisory service is offline", async ({
+  page,
+  context,
+}) => {
+  await context.route("**/api/advisory/**", (route) =>
+    route.fulfill({ status: 503, body: "Local service offline" }),
+  );
+  await boot(page, "review=weirdml-v2");
+  await page.getByRole("tab", { name: "Local review plan" }).click();
+  const [tab] = await Promise.all([
+    context.waitForEvent("page"),
+    page.getByRole("link", { name: "Inspect the contract" }).click(),
+  ]);
+  await tab.waitForLoadState("domcontentloaded");
+  const document = JSON.parse(await tab.locator("body").innerText());
+  expect(document).toMatchObject({
+    schemaVersion: 1,
+    mode: "local-rules",
+    authorityGranted: false,
+    executionPerformed: false,
+  });
+  expect(document.routers).toContainEqual(
+    expect.objectContaining({ id: "evidence-review" }),
   );
 });

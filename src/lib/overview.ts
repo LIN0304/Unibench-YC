@@ -14,6 +14,8 @@ import type {
   ScoreObservation,
   ScoreSource,
 } from "./modelScores";
+import { cellState, competitionRank, scaleFor } from "./cohort";
+import type { CellState, RankEntry, ScaleSpec } from "./modelCard.types";
 
 /** The evaluation the Model scores workspace opens with; preferred on ties. */
 export const PREFERRED_EVALUATION = "terminal-bench-4-0";
@@ -26,6 +28,13 @@ export interface SourceSummary {
   modelIds: string[];
   providers: string[];
   evaluations: number;
+  /**
+   * Cells by what the report printed (cellState): numeric, not reported,
+   * plotted without a number, not applicable. `missing` is the last three
+   * together; these keep them apart, so no surface calls a plotted point or
+   * an N/A "missing".
+   */
+  kinds: Record<CellState, number>;
 }
 
 const summarize = (source: ScoreSource): SourceSummary => {
@@ -37,11 +46,19 @@ const summarize = (source: ScoreSource): SourceSummary => {
     providerCounts.set(provider, (providerCounts.get(provider) || 0) + 1);
   }
   const numeric = rows.filter((o) => o.value !== null).length;
+  const kinds: Record<CellState, number> = {
+    numeric: 0,
+    "not-reported": 0,
+    "unlabeled-chart-point": 0,
+    "not-applicable": 0,
+  };
+  for (const o of rows) kinds[cellState(o)] += 1;
   return {
     source,
     cells: rows.length,
     numeric,
     missing: rows.length - numeric,
+    kinds,
     modelIds,
     providers: [...providerCounts.entries()]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
@@ -66,6 +83,15 @@ export const sourceSummaries: SourceSummary[] = scoreSources
 export const sourceSummaryById = new Map(
   sourceSummaries.map((s) => [s.source.id, s]),
 );
+
+/**
+ * The newest dated report, whatever it holds: the one report the Overview's
+ * bulk marks point at in amber (the feed's first row, the last publication
+ * tick and the last Evidence-over-time column). One id, so two reports that
+ * share a date never both claim it.
+ */
+export const newestSourceId = sourceSummaries.find((s) => s.source.publishedAt)
+  ?.source.id;
 
 /** The newest dated report that contains numeric results. */
 export const latestSourceId =
@@ -161,6 +187,45 @@ export function resultsFor(sourceId: string, benchmarkId: string): ResultSet {
   };
 }
 
+const modelName = (modelId: string) =>
+  frontierModelById.get(modelId)?.name || modelId;
+
+/**
+ * Competition ranks for one result set, keyed by observation id. A result's
+ * place is 1 + the results strictly better than it within this report and
+ * evaluation only, so tied values share a place ("=2 of 9") and a row's
+ * place never depends on where it happens to sit in the list. The `ranked`
+ * order itself is left as it is; this only labels it.
+ */
+export function rankLabels(set: ResultSet): Map<string, RankEntry> {
+  const labels = new Map<string, RankEntry>();
+  const benchmark = set.benchmark;
+  if (!benchmark) return labels;
+  const cohort = [...set.ranked.map((r) => r.observation), ...set.missing];
+  for (const row of set.ranked) {
+    const rank = competitionRank(row.observation, cohort, benchmark, modelName);
+    if (rank) labels.set(row.observation.id, rank);
+  }
+  return labels;
+}
+
+/** The numeral printed beside a row: "=2" for a tie, "" for a lone result. */
+export const rankNumeral = (rank: RankEntry | undefined) =>
+  rank?.rankable ? `${rank.tied ? "=" : ""}${rank.position}` : "";
+
+/**
+ * The scale a result set is drawn on: the shared cohort scale (nice ticks,
+ * percentages on 0–100, Elo on this report's range), the same one the Model
+ * Card uses for this report and evaluation.
+ */
+export function resultScale(set: ResultSet): ScaleSpec {
+  return scaleFor(
+    set.benchmark?.unit || "",
+    set.benchmark?.direction ?? "higher",
+    set.ranked.map((r) => r.value),
+  );
+}
+
 export interface DomainCoverage {
   id: string;
   label: string;
@@ -239,6 +304,46 @@ export const collectionTotals = {
   ].sort(),
 };
 
+/**
+ * Score dataset files that hold at least one observation: the evidence
+ * atom's rings in the Overview hero (one ring per file). The same eager
+ * modules modelScores already loads, so this adds nothing to the bundle.
+ */
+export const scoreDatasetFiles = Object.values(
+  import.meta.glob("../../data/scores/*.json", {
+    eager: true,
+    import: "default",
+  }) as Record<string, { observations?: unknown[] }>,
+).filter(
+  (d) => Array.isArray(d.observations) && d.observations.length > 0,
+).length;
+
+/**
+ * The day the newest score report was retrieved: the status pill's
+ * "Through" date on the Overview (App reads the same field), so the hero's
+ * snapshot line and the ticker always agree.
+ */
+export const snapshotThrough =
+  [...scoreSources]
+    .map((s) => s.retrievedAt.slice(0, 10))
+    .sort()
+    .at(-1) || "";
+
+/**
+ * The shares the four collection modules meter. Each is a count of a
+ * count (T-3), with the words printed beside it.
+ */
+export const collectionShares = {
+  /** Catalog records whose source page was retrieved. */
+  recordsRetrieved: benchmarks.filter(
+    (b) => b.verification_status === "page-retrieved",
+  ).length,
+  /** Model configurations with at least one numeric result. */
+  modelsWithNumeric: new Set(
+    scoreObservations.filter((o) => o.value !== null).map((o) => o.modelId),
+  ).size,
+};
+
 const MONTHS = [
   "Jan",
   "Feb",
@@ -260,4 +365,20 @@ export function shortDate(date: string | null | undefined, withYear = false) {
   const [year, month, day] = date.slice(0, 10).split("-").map(Number);
   if (!year || !month || !day) return date;
   return `${MONTHS[month - 1]} ${day}${withYear ? `, ${year}` : ""}`;
+}
+
+/** "2026-09-12" → "12 Sep 2026", the visible date style (SPEC §2.2). */
+export function dayDate(date: string | null | undefined) {
+  if (!date) return "Undated";
+  const [year, month, day] = date.slice(0, 10).split("-").map(Number);
+  if (!year || !month || !day) return date;
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
+/** "2026-09-02" → "02 SEP 2026": the chrome style of frame lines and the terminal. */
+export function frameDay(date: string | null | undefined) {
+  const text = dayDate(date);
+  return text === "Undated"
+    ? "UNDATED"
+    : text.replace(/^(\d) /, "0$1 ").toUpperCase();
 }

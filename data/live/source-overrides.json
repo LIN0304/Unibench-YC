@@ -28,6 +28,17 @@
       "reason": "The official page exceeds the default 4 MiB response budget. Its Content-Length was reviewed during the September 12 complete source sweep; only this exact source has an 8 MiB cap. The aggregate cache quota and all network safeguards remain unchanged.",
       "verificationUrl": "https://mls-bench.com/",
       "verifiedContentLength": 6819090
+    },
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames/index.html": {
+      "url": "https://github.com/sahil350/frames-eval/blob/2fbb1a123431d559180547e325f0765d97ab2a39/src/frames_eval/frames.py",
+      "verifiedAt": "2026-11-21T04:32:49.367768+00:00",
+      "reason": "The captured FRAMES documentation returned HTTP 404. Inspect Evals now lists baseline and Socrates separately. Both entries identify these two tasks in the same implementation at the same commit. The catalog record did not specify a variant.",
+      "verificationUrl": "https://raw.githubusercontent.com/sahil350/frames-eval/2fbb1a123431d559180547e325f0765d97ab2a39/src/frames_eval/frames.py",
+      "sha256": "83991c97f868a575b61f2d799fe6fd8eb262e32c8dc9307dede36b1d5fd796c5",
+      "references": [
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames_baseline/index.html",
+        "https://ukgovernmentbeis.github.io/inspect_evals/evals/frames_socrates/index.html"
+      ]
     }
   }
 }

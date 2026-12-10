@@ -1,0 +1,209 @@
+/*
+ * Cosmic tokens (docs/COSMIC.md). Loaded after midnight.css, so every
+ * legacy name declared here wins over design-v2.css, styles.css and
+ * charts.css at equal specificity. Dark only: there is no light theme.
+ *
+ * Shared names stay where they are. src/polish.css §1 is mirrored into
+ * Pulse and pinned byte for byte, so this sheet never re-declares a name
+ * matching --motion-*, --ease-*, --ev-*, --z-*, --hang-lane or
+ * --focus-ring (tests/cosmic-tokens.test.ts). --focus-ring is
+ * "0 0 0 2px var(--bg), 0 0 0 4px var(--accent)" there, so pointing
+ * --accent at --lock below turns every focus ring into the cursor without
+ * an edit. New motion tokens use the --cs- prefix.
+ */
+
+/* Plex Mono is self-hosted and loads after first paint. Until it does, a
+   local monospace face scaled to Plex Mono's metrics stands in, so table
+   heads and labels keep their height and line breaks when the real face
+   arrives (report-coverage-upgrade's cold-font check). Measured from the
+   bundled woff (unitsPerEm 1000, advance 600, ascent 1025, descent 275,
+   line gap 0) against DejaVu Sans Mono and Menlo (advance 1233/2048) and
+   Liberation Mono and Courier New (1229/2048): size-adjust is Plex's
+   advance over the fallback's, and ascent and descent are Plex's divided
+   by size-adjust. */
+@font-face {
+  font-family: "IBM Plex Mono fallback";
+  font-weight: 400;
+  src:
+    local("Menlo"), local("DejaVu Sans Mono"), local("Liberation Mono"),
+    local("Courier New");
+  size-adjust: 99.7%;
+  ascent-override: 102.8%;
+  descent-override: 27.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "IBM Plex Mono fallback";
+  font-weight: 700;
+  src:
+    local("Menlo Bold"), local("DejaVu Sans Mono Bold"),
+    local("Liberation Mono Bold"), local("Courier New Bold");
+  size-adjust: 99.7%;
+  ascent-override: 102.8%;
+  descent-override: 27.6%;
+  line-gap-override: 0%;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 2.1.1 Ground and surfaces: opaque, warm black. */
+  --bg: #0e0804;
+  --surface: #140b06;
+  --surface-raised: #1c1008;
+  --surface-sunken: #0a0502;
+  --plate: #21130a;
+  --glass: rgba(13, 7, 3, 0.9);
+  --scrim: rgba(10, 5, 2, 0.72);
+
+  /* 2.1.2 Text tiers. Every tier clears 4.5:1 on all five surfaces. */
+  --text-strong: #fbf5ee;
+  --text: #f3e9dc;
+  --muted: #b8a690;
+  --subtle: #a08f7b;
+  --missing: #928474;
+  /* Ember for type (kickers, frame labels, group heads): ΔE 15 from the
+     cursor, where the reference's #ffa14f sat at 11, inside the scan. */
+  --ember-text: #ff8f3a;
+
+  /* 2.1.3 Chrome (the ember ramp) and the cursor. */
+  --ember: #ff7a1a;
+  --flare: #ff8a22;
+  /* Restricted: only a stop in background-clip:text ink and in backdrop
+     canvas glyphs. It is ΔE 7.9 from the cursor, so as a fill, border or
+     text colour it would read as a selection. */
+  --gold: #ffb057;
+  --hot: #fff6e8;
+  /* LOCK: the cursor. The current place, the selection, the primary
+     action, focus and the hover reticle, always with a shape as well. */
+  --lock: #ffd08a;
+  --lock-ink: #140b06;
+  --lock-soft: rgba(255, 208, 138, 0.14);
+  --lock-glow:
+    0 0 0 3px rgba(255, 208, 138, 0.18), 0 0 22px rgba(255, 208, 138, 0.22);
+
+  --ink-display: linear-gradient(168deg, #fffdf9 30%, #ffdca6 62%, #ff9a45 98%);
+  --raster-glyph: repeating-linear-gradient(
+    180deg,
+    transparent 0 2px,
+    rgba(20, 11, 6, 0.55) 2px 3px
+  );
+  --lcd: repeating-linear-gradient(
+    90deg,
+    transparent 0 3px,
+    rgba(14, 8, 4, 0.9) 3px 4px
+  );
+  --lcd-ramp: linear-gradient(
+    270deg,
+    var(--hot) 0 4px,
+    var(--flare) 4px 16px,
+    var(--ember) 16px
+  );
+  --bar-fill: linear-gradient(90deg, var(--ember), var(--flare));
+  --underline-progress: linear-gradient(
+    90deg,
+    var(--ember),
+    var(--flare),
+    rgba(255, 138, 34, 0)
+  );
+
+  /* 2.1.4 Lines. Ember below .55 alpha is decoration; anything a reader
+     must see to read data uses --line-mark (3.5:1 or more on every
+     surface) or a data ink. */
+  --rule-hi: rgba(255, 122, 26, 0.5);
+  --rule-lo: rgba(255, 138, 34, 0.3);
+  --bracket: rgba(255, 122, 26, 0.46);
+  --bracket-hot: rgba(255, 138, 34, 0.78);
+  --line-mark: #a35a22;
+
+  /* Legacy names, so every existing var() follows without an edit. */
+  --surface-strong: var(--surface-raised);
+  --surface-muted: var(--surface-sunken);
+  --surface-hover: var(--surface-raised);
+  --line: var(--rule-lo);
+  --line-strong: var(--rule-hi);
+  --accent: var(--lock);
+  --accent-dark: var(--lock);
+  --accent-button: var(--lock);
+  --on-accent: var(--lock-ink);
+  --accent-soft: var(--lock-soft);
+  /* States are words and glyphs, never ember or cream (D-10). */
+  --positive: var(--hot);
+  --positive-soft: rgba(255, 246, 232, 0.08);
+  --warning: var(--text-strong);
+  --warning-soft: rgba(251, 245, 238, 0.08);
+  --negative: var(--text-strong);
+  --map-label-bg: var(--plate);
+  --shadow:
+    0 1px 0 rgba(255, 138, 34, 0.06) inset, 0 18px 48px -18px rgba(0, 0, 0, 0.8);
+  --panel-radius: 0px;
+  --control-radius: 0px;
+
+  /* 2.2 Type. The legacy --sans / --mono / --code-font stay Inter until a
+     page unit points them at --font-mono on its own view root (D-3). */
+  --font-mono:
+    "IBM Plex Mono", "IBM Plex Mono fallback", ui-monospace, SFMono-Regular,
+    Menlo, Consolas, "Liberation Mono", monospace;
+  --font-prose:
+    "Inter Variable", "Inter", "Inter fallback", system-ui, sans-serif;
+  --type-display-xl: clamp(56px, 10vw, 152px);
+  --type-display-lg: clamp(34px, 5vw, 72px);
+  --type-display-md: clamp(24px, 3.2vw, 44px);
+  --type-sub: clamp(18px, 2.1vw, 28px);
+  --type-deck: clamp(15px, 1.5vw, 19px);
+  --type-value: clamp(22px, 2.8vw, 36px);
+  --type-body: 15px;
+  --type-prose: 17px;
+  --type-data: 14px;
+  --type-control: 14px;
+  --type-label: 12px;
+  --type-glyph-art: 8px;
+  --lh-display: 0.88;
+  --lh-display-2: 0.94;
+  --lh-sub: 1.14;
+  --lh-deck: 1.32;
+  --lh-body: 1.6;
+  --lh-prose: 1.7;
+  --lh-data: 1.45;
+  --track-display: -0.02em;
+  --track-data: 0.04em;
+  --track-label: 0.06em;
+  --track-caps: 0.08em;
+  --track-group: 0.18em;
+
+  /* 2.3 Space and shape. */
+  --px: 4px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --gutter: clamp(16px, 4vw, 56px);
+  --measure: 66ch;
+  --measure-prose: 68ch;
+  --panel-max: 760px;
+  --nav-height: 62px;
+
+  /* 2.4.2 Motion. The shared --motion-* durations are polish §1's. */
+  --cs-dither: 480ms;
+  --cs-decode: 640ms;
+  --cs-scramble: 360ms;
+  --cs-type-on: 600ms;
+  --cs-lock-flash: 420ms;
+  --cs-power: 200ms;
+  --cs-ease-cp: cubic-bezier(0.16, 0.84, 0.3, 1);
+
+  background: var(--bg);
+  color: var(--text);
+}
+
+@media (max-width: 700px) {
+  :root {
+    --type-display-xl: clamp(44px, 15vw, 80px);
+  }
+}

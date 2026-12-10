@@ -1,8 +1,153 @@
+import { cellState } from "./cohort";
+import { splitIdentityName } from "./identityName";
+import type { CellState } from "./modelCard.types";
 import type {
   ScoreBenchmark,
   ScoreDataset,
   ScoreObservation,
 } from "./modelScores";
+
+/** "1 report", "18 reports": every count in the lab says its own noun. */
+export const plural = (n: number, one: string, many = `${one}s`) =>
+  `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
+
+/**
+ * What a report printed in a cell, in the order the lab lists it: numbers
+ * first, then each kind of missing on its own. The three missing kinds are
+ * never merged into one "nonnumeric" figure, and none of them is a zero.
+ */
+export const KIND_ORDER: CellState[] = [
+  "numeric",
+  "not-reported",
+  "unlabeled-chart-point",
+  "not-applicable",
+];
+export const KIND_WORDS: Record<CellState, string> = {
+  numeric: "numeric",
+  "not-reported": "not reported",
+  "unlabeled-chart-point": "plotted without a number",
+  "not-applicable": "not applicable",
+};
+
+/** Cells by kind (cellState), counted from the rows alone. */
+export function kindCounts(
+  rows: ScoreObservation[],
+): Record<CellState, number> {
+  const counts: Record<CellState, number> = {
+    numeric: 0,
+    "not-reported": 0,
+    "unlabeled-chart-point": 0,
+    "not-applicable": 0,
+  };
+  for (const row of rows) counts[cellState(row)] += 1;
+  return counts;
+}
+
+/** The missing kinds that are present, each with its own count and words. */
+export function missingKinds(counts: Record<CellState, number>) {
+  return KIND_ORDER.filter(
+    (state) => state !== "numeric" && counts[state] > 0,
+  ).map((state) => ({
+    state,
+    count: counts[state],
+    words: `${counts[state].toLocaleString("en")} ${KIND_WORDS[state]}`,
+  }));
+}
+
+/**
+ * The fine print under a cell with no number, in the report's terms. N/A
+ * keeps the report's own text; none of the kinds is ever read as zero.
+ */
+export function missingNote(row: ScoreObservation): string {
+  const state = cellState(row);
+  if (state === "numeric") return "";
+  if (state === "not-reported") return "Not reported by this report. Not zero.";
+  if (state === "unlabeled-chart-point")
+    return "Plotted without a number in this report. Not zero.";
+  return `Not applicable in this report (printed “${row.displayValue}”). Not zero.`;
+}
+
+/**
+ * A value with its unit, appended only when the report's display value does
+ * not already carry it: "84.1 score", "71.2%", "3471 Elo".
+ */
+export function valueWithUnit(displayValue: string, unit: string) {
+  if (!unit) return displayValue;
+  if (unit === "%")
+    return /%\s*$/.test(displayValue) ? displayValue : `${displayValue}%`;
+  return displayValue.toLowerCase().includes(unit.toLowerCase())
+    ? displayValue
+    : `${displayValue} ${unit}`;
+}
+
+/**
+ * A raw difference as text: "+3.9 score", "−2.5 percentage points". The
+ * minus is U+2212 so it reads as a sign, and the number is exactly the
+ * difference rawScoreDelta computed, never rounded to look tidier.
+ */
+export function formatDelta(delta: { value: number; unit: string }) {
+  const magnitude = Math.abs(delta.value).toLocaleString("en", {
+    maximumFractionDigits: 6,
+  });
+  const sign = delta.value > 0 ? "+" : delta.value < 0 ? "−" : "";
+  return `${sign}${magnitude} ${delta.unit}`;
+}
+
+/**
+ * A configuration's short name: "Codex" from "DeepSeek V4.1 Flash · Codex".
+ * Only a " · " configuration is shortened. A parenthesised one ("Claude
+ * Mythos (Fable 5.1, fewer safeguards)") keeps its whole name: its model is
+ * part of what the parenthesis qualifies, so dropping it would name a
+ * different identity.
+ */
+export function configurationLabel(name: string) {
+  const parts = splitIdentityName(name);
+  return parts.config && parts.separator === " · " ? parts.config : name;
+}
+
+/**
+ * The words for an A/B pair in one sentence. Two configurations of the same
+ * model are named by their configurations, "A 84.1 (Codex) and B 88.0
+ * (Claude Code)"; any other pair is named in full, "A 30.4% for Claude
+ * Mythos (Fable 5.1, fewer safeguards) and B …", so no identity loses its
+ * model and no name gains a stray bracket.
+ */
+export function pairWords(
+  a: { name: string; displayValue: string },
+  b: { name: string; displayValue: string },
+) {
+  const pa = splitIdentityName(a.name);
+  const pb = splitIdentityName(b.name);
+  if (
+    pa.config &&
+    pb.config &&
+    pa.separator === " · " &&
+    pb.separator === " · " &&
+    pa.base === pb.base
+  )
+    return `A ${a.displayValue} (${pa.config}) and B ${b.displayValue} (${pb.config})`;
+  return `A ${a.displayValue} for ${a.name} and B ${b.displayValue} for ${b.name}`;
+}
+
+/**
+ * Identifiers inside a report's own notes ("qwen3.8-max-2026-09-02") as
+ * separate pieces, so a view can set them as code: they are names, not
+ * dates, and never reformatted.
+ */
+const IDENTIFIER = /\b[a-z][a-z0-9.]*(?:-[a-z0-9.]+)*-20\d\d-\d\d-\d\d\b/g;
+export function noteParts(text: string) {
+  const parts: { text: string; code: boolean }[] = [];
+  let last = 0;
+  for (const match of text.matchAll(IDENTIFIER)) {
+    const start = match.index ?? 0;
+    if (start > last)
+      parts.push({ text: text.slice(last, start), code: false });
+    parts.push({ text: match[0], code: true });
+    last = start + match[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last), code: false });
+  return parts;
+}
 
 export interface ReleaseRegistryEntry {
   id: string;
@@ -41,6 +186,74 @@ export function releaseCoverage(
     reports: new Set(rows.map((row) => row.sourceId)).size,
     configurations: new Set(rows.map((row) => row.modelId)).size,
   };
+}
+
+/** One identity of a release with its own counts, never its group's. */
+export interface IdentityCount {
+  id: string;
+  numeric: number;
+  cells: number;
+  reports: number;
+}
+
+/**
+ * A release's identities split apart (docs/DESIGN.md: identities never
+ * inherit). The primary identity is the registry's first; the others are
+ * its separately identified configurations. When the release's own id is
+ * one of its identities, the others are harness configurations of it: the
+ * same rule the Model Card's family diagram draws from the registry.
+ * Counts are of cells, so summing them across identities is a count of
+ * cells, never a pooled value.
+ */
+export function releaseIdentities(
+  release: ReleaseRegistryEntry,
+  observations: ScoreObservation[],
+) {
+  const identities: IdentityCount[] = release.scoreModelIds.map((id) => {
+    const rows = observations.filter((row) => row.modelId === id);
+    return {
+      id,
+      numeric: rows.filter(
+        (row) => row.value !== null && Number.isFinite(row.value),
+      ).length,
+      cells: rows.length,
+      reports: new Set(rows.map((row) => row.sourceId)).size,
+    };
+  });
+  const [primary = null, ...others] = identities;
+  return {
+    identities,
+    primary,
+    others: {
+      configurations: others.length,
+      numeric: others.reduce((sum, identity) => sum + identity.numeric, 0),
+      harness: others.length > 0 && release.scoreModelIds.includes(release.id),
+    },
+    numeric: identities.reduce((sum, identity) => sum + identity.numeric, 0),
+  };
+}
+
+/**
+ * The per-identity split beside a release total, only when the release
+ * groups several identities: "36 numeric across 9 configurations: 20 for
+ * DeepSeek V4.1 Flash, 16 across 8 harness configurations".
+ */
+export function identitySplitWords(
+  release: ReleaseRegistryEntry,
+  observations: ScoreObservation[],
+  nameOf: (id: string) => string,
+): string | null {
+  const split = releaseIdentities(release, observations);
+  if (!split.primary || split.others.configurations === 0) return null;
+  const kind = split.others.harness
+    ? plural(split.others.configurations, "harness configuration")
+    : plural(split.others.configurations, "other configuration");
+  return `${split.numeric.toLocaleString("en")} numeric across ${plural(
+    split.identities.length,
+    "configuration",
+  )}: ${split.primary.numeric.toLocaleString("en")} for ${nameOf(
+    split.primary.id,
+  )}, ${split.others.numeric.toLocaleString("en")} across ${kind}`;
 }
 
 export type ProtocolStatus = "SAME" | "DIFF" | "UNKNOWN";
@@ -281,6 +494,40 @@ export function calculateScenario(
       maximumCalls * assumptions.costPerCall,
     ] as [number, number],
   };
+}
+
+/**
+ * The threshold in words, for the ruler's range input and its summary:
+ * "at least 88.1 score, 7 of 9 numeric cells qualify". The count is of the
+ * report's own numeric cells in this evaluation; cells without a number are
+ * never counted as failing the threshold, because they were never measured.
+ */
+export function thresholdWords(
+  direction: "higher" | "lower",
+  threshold: number,
+  unit: string,
+  qualified: number,
+  numeric: number,
+) {
+  const magnitude = Math.abs(threshold).toLocaleString("en", {
+    maximumFractionDigits: 6,
+  });
+  const value = valueWithUnit(`${threshold < 0 ? "−" : ""}${magnitude}`, unit);
+  return `${direction === "lower" ? "at most" : "at least"} ${value}, ${qualified.toLocaleString("en")} of ${plural(numeric, "numeric cell")} ${qualified === 1 ? "qualifies" : "qualify"}`;
+}
+
+/**
+ * The step a threshold slider moves by: one unit of the finest decimal the
+ * report printed (0.1 for "84.1"), so every printed value can be reached.
+ */
+export function thresholdStep(values: number[]) {
+  let decimals = 0;
+  for (const value of values) {
+    const text = String(value);
+    const dot = text.indexOf(".");
+    if (dot >= 0) decimals = Math.max(decimals, text.length - dot - 1);
+  }
+  return 10 ** -Math.min(decimals, 3);
 }
 
 export const scenarioFormulas = {

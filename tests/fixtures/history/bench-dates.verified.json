@@ -1,0 +1,1367 @@
+{
+ "batch": "bench-dates",
+ "generatedOn": "2026-10-22",
+ "note": "Records copied verbatim from the six bench-*.verified.json batches after the dates pass (one per observed shape); _fixture names the shape.",
+ "datesPass": {
+  "pass": "dates",
+  "on": "2026-10-22",
+  "note": "summary present so the batch is read as dated by a dates pass"
+ },
+ "families": [
+  {
+   "family": "terminal-bench",
+   "name": "Terminal-Bench",
+   "domain": "agents",
+   "domainLabel": "Agentic execution (agents)",
+   "maintainer": "Terminal-Bench authors (Epoch lists benchmark creators Ryan Marten, Alex Shaw, Andy Konwinski, Ludwig Schmidt); releases tagged under the harbor-framework GitHub org",
+   "maintainerBasis": "data/reviews/raw/2026-09-20/terminal-bench-4.html ('Benchmark creator: ...'); atlas B0125 canonical_url",
+   "homepage": "https://www.tbench.ai/benchmarks",
+   "homepageBasis": "repo-recorded URL (atlas canonical_url or research seed); not re-checked this run",
+   "internalOnly": false,
+   "implementations": [
+    {
+     "catalogId": "B0056",
+     "name": "Terminal-Bench 2.1 — Vals",
+     "platform": "Vals",
+     "implementsVersion": "2.1",
+     "url": "https://www.vals.ai/benchmarks/terminal-bench-2-1"
+    },
+    {
+     "catalogId": "B0061",
+     "name": "Terminal-Bench 2.0 — Vals",
+     "platform": "Vals",
+     "implementsVersion": "2.0",
+     "url": "https://www.vals.ai/benchmarks/terminal-bench-2"
+    },
+    {
+     "catalogId": "B0072",
+     "name": "Terminal-Bench 2.1 — AA",
+     "platform": "AA",
+     "implementsVersion": "2.1",
+     "url": "https://artificialanalysis.ai/evaluations/terminalbench-v2-1"
+    },
+    {
+     "catalogId": "B0088",
+     "name": "Terminal-Bench Hard — AA",
+     "platform": "AA",
+     "implementsVersion": "Hard (AA)",
+     "url": "https://artificialanalysis.ai/evaluations/terminalbench-hard"
+    }
+   ],
+   "related": [
+    {
+     "family": "terminal-bench-science",
+     "edge": "related",
+     "note": "B0127 Terminal-Bench-Science 0.1 is a separate family (science domain)."
+    }
+   ],
+   "notes": "Versions are release-pinned and not interchangeable (atlas notes on B0450-B0452, B0125). 'Terminal-Bench Hard — AA' (B0088) is an Artificial Analysis subset whose underlying version is not stated; it is listed as a variant, not placed in the chain. Epoch's 4.0.0 review marks 2.0/2.1/3.0 as different-version.",
+   "versions": [
+    {
+     "version": "3.0",
+     "label": "Terminal-Bench 3.0",
+     "catalogIds": [
+      "B0452"
+     ],
+     "relation": "version-of",
+     "existenceBasis": "repo-catalog",
+     "orderIndex": 4,
+     "orderBasis": "curated presentation order from repo naming; not a verified chronology",
+     "repoUrls": [
+      "https://www.tbench.ai/benchmarks"
+     ],
+     "releaseDate": "2026-07",
+     "precision": "month",
+     "kind": "announcement",
+     "sourceUrl": "https://github.com/harbor-framework/terminal-bench",
+     "sourceTitle": "harbor-framework/terminal-bench CITATION.cff and tag v3.0.0",
+     "evidence": "CITATION.cff \"version: v3.0.0 / date-released: 2026-07-22\"; tag v3.0.0 created 2026-07-22 (re-read via git this pass)",
+     "sourceType": "official repo",
+     "verified": false,
+     "status": "unverified: web search not performed (turn search budget exhausted before this batch's first query)",
+     "leads": [
+      {
+       "meaning": "Upper bound only: earliest model-report date in UniBench's score snapshot that cites this record. The benchmark version existed by then.",
+       "date": "2026-09-10",
+       "precision": "day",
+       "kind": "upper-bound",
+       "url": null,
+       "evidence": "15 score observations; firstReported 2026-09-10, lastReported 2026-09-10",
+       "from": ".cache/redesign/scratch/benchmarks-data/families.draft.json (derived from data/scores/frontier.json)",
+       "sourceType": "repo-derived bound",
+       "verified": false,
+       "verification": {
+        "status": "confirmed",
+        "url": "https://github.com/harbor-framework/terminal-bench",
+        "evidence": "CITATION.cff at tag v4.0.0 (pre-update): \"version: v3.0.0 / date-released: 2026-07-22\"; tag v3.0.0 points to a commit dated 2026-07-22",
+        "method": "fetch",
+        "note": "Upper bound holds: an independent source shows the version/benchmark existed before this date. The first-report bound (2026-09-10) is ~7 weeks after the release.",
+        "independentDate": "2026-07-22",
+        "independentDateKind": "ga (date-released)",
+        "methodDetail": "git (anonymous read of public GitHub repo via session git proxy)"
+       }
+      },
+      {
+       "meaning": "Rename edge: 3.0 was previously called FrontierBench. Date of rename unknown.",
+       "date": null,
+       "precision": null,
+       "kind": null,
+       "url": null,
+       "evidence": "Terminal-Bench 3.0 was formerly FrontierBench",
+       "from": "data/raw/atlas.json crosswalk notes (Grok 4.6 report)",
+       "sourceType": "provider model report as captured in the repo",
+       "verified": false,
+       "verification": {
+        "status": "confirmed",
+        "url": "https://github.com/harbor-framework/terminal-bench",
+        "evidence": "README at tag v3.0.0: \"# Frontier-Bench ... [Frontier-Bench](https://frontierbench.ai/), the successor project to [Terminal-Bench]\"; commit 2026-07-22 \"docs: refresh READMEs for Frontier-Bench (#1417)\"; README at v4.0.0 is titled \"# Terminal-Bench\" again",
+        "method": "fetch",
+        "note": "Rename edge confirmed: v3.0.0 shipped under the Frontier-Bench name in the same repo; the repo was later renamed back to Terminal-Bench.",
+        "methodDetail": "git (anonymous read of public GitHub repo via session git proxy)"
+       }
+      }
+     ],
+     "verification": {
+      "status": "confirmed",
+      "method": "search",
+      "url": "https://snorkel.ai/leaderboard/terminal-bench-3-0/",
+      "evidence": "WebSearch: Snorkel's Terminal-Bench leaderboard pages list 3.0 \"released in Jul 2026 with 74 tasks ... (formerly branded Frontier-Bench)\" (search summary; the statement is on Snorkel's 4.0 page). Month agrees; no second source for the day.",
+      "scope": "version-level roll-up of its leads; source releaseDate is null so no release date is asserted",
+      "leadStatuses": {
+       "confirmed": 2
+      },
+      "candidateDates": [
+       {
+        "date": "2026-07-22",
+        "precision": "day",
+        "kind": "ga",
+        "url": "https://github.com/harbor-framework/terminal-bench",
+        "evidence": "CITATION.cff \"version: v3.0.0 / date-released: 2026-07-22\"; released under the name Frontier-Bench"
+       }
+      ],
+      "existenceUrl": "https://github.com/harbor-framework/terminal-bench",
+      "existenceEvidence": "CITATION.cff at tag v4.0.0 (pre-update): \"version: v3.0.0 / date-released: 2026-07-22\"; tag v3.0.0 points to a commit dated 2026-07-22",
+      "existenceMethod": "fetch",
+      "dateStatus": "confirmed",
+      "pass": "dates",
+      "datePassPreviousStatus": "confirmed"
+     },
+     "dayCandidates": [
+      "2026-07-22"
+     ],
+     "_fixture": "coding: dateStatus confirmed month, dayCandidates"
+    },
+    {
+     "version": "2.1",
+     "label": "Terminal-Bench 2.1",
+     "catalogIds": [
+      "B0451"
+     ],
+     "relation": "version-of",
+     "existenceBasis": "repo-catalog",
+     "orderIndex": 3,
+     "orderBasis": "curated presentation order from repo naming; not a verified chronology",
+     "repoUrls": [
+      "https://www.tbench.ai/benchmarks"
+     ],
+     "releaseDate": "2026-05-06",
+     "precision": "day",
+     "kind": "announcement",
+     "sourceUrl": "https://www.tbench.ai/news/terminal-bench-2-1",
+     "sourceTitle": "tbench.ai news: Terminal-Bench 2.1",
+     "evidence": "Page headed \"Wed May 06 2026 Release\"; 2.1 revises 28 of the 89 Terminal-Bench 2.0 tasks and introduces continuous validation",
+     "sourceType": "official site (news page)",
+     "verified": false,
+     "status": "unverified: web search not performed (turn search budget exhausted before this batch's first query)",
+     "leads": [
+      {
+       "meaning": "Upper bound only: earliest model-report date in UniBench's score snapshot that cites this record. The benchmark version existed by then.",
+       "date": "2026-06-01",
+       "precision": "day",
+       "kind": "upper-bound",
+       "url": null,
+       "evidence": "72 score observations; firstReported 2026-06-01, lastReported 2026-09-10",
+       "from": ".cache/redesign/scratch/benchmarks-data/families.draft.json (derived from data/scores/frontier.json)",
+       "sourceType": "repo-derived bound",
+       "verified": false,
+       "verification": {
+        "status": "confirmed",
+        "url": "https://github.com/harbor-framework/terminal-bench-2",
+        "evidence": "Commit 2026-02-26 \"Various task fixes for TB2.1\"",
+        "method": "fetch",
+        "note": "Upper bound holds: an independent source shows the version/benchmark existed before this date. 2.1 existed by 2026-02-26; exact 2.1 release day not found.",
+        "independentDate": "2026-02-26",
+        "independentDateKind": "repo-commit (upper bound)",
+        "methodDetail": "git (anonymous read of public GitHub repo via session git proxy)"
+       }
+      }
+     ],
+     "verification": {
+      "status": "confirmed",
+      "method": "search",
+      "url": "https://www.tbench.ai/news/terminal-bench-2-1",
+      "evidence": "Only the official news page gives a date. Snorkel leaderboard page (https://snorkel.ai/leaderboard/terminal-bench-2-1/) confirms the 28-task revision but no date. Repo commit 2026-02-26 \"Various task fixes for TB2.1\" (harbor-framework/terminal-bench-2) predates the release.",
+      "scope": "version-level roll-up of its leads; source releaseDate is null so no release date is asserted",
+      "leadStatuses": {
+       "confirmed": 1
+      },
+      "candidateDates": [
+       {
+        "date": "2026-02-26",
+        "precision": "day",
+        "kind": "upper-bound",
+        "url": "https://github.com/harbor-framework/terminal-bench-2",
+        "evidence": "commit \"Various task fixes for TB2.1\""
+       }
+      ],
+      "existenceUrl": "https://github.com/harbor-framework/terminal-bench-2",
+      "existenceEvidence": "Commit 2026-02-26 \"Various task fixes for TB2.1\"",
+      "existenceMethod": "fetch",
+      "dateStatus": "single-source",
+      "secondSource": null,
+      "pass": "dates",
+      "datePassPreviousStatus": "confirmed"
+     },
+     "_fixture": "coding: dateStatus single-source, existence confirmed"
+    }
+   ]
+  },
+  {
+   "family": "kernelbench",
+   "name": "KernelBench",
+   "domain": "coding",
+   "domainLabel": "Software engineering (coding)",
+   "maintainer": "Scaling Intelligence Lab (ScalingIntelligence)",
+   "maintainerBasis": "data/raw/atlas.json B0145 canonical_url",
+   "homepage": "https://github.com/ScalingIntelligence/KernelBench",
+   "homepageBasis": "repo-recorded URL (atlas canonical_url or research seed); not re-checked this run",
+   "internalOnly": false,
+   "implementations": [
+    {
+     "catalogId": "B0341",
+     "name": "KernelBench — Inspect",
+     "platform": "Inspect",
+     "implementsVersion": null,
+     "url": "https://ukgovernmentbeis.github.io/inspect_evals/evals/kernelbench/index.html"
+    }
+   ],
+   "related": [],
+   "notes": "'KernelBench Internal v1.1' (B0513) is a provider-internal set, not the public dataset (crosswalk note); it is not a successor version.",
+   "versions": [
+    {
+     "version": "public",
+     "label": "KernelBench — public",
+     "catalogIds": [
+      "B0145"
+     ],
+     "relation": "track-of",
+     "existenceBasis": "repo-catalog",
+     "orderIndex": 0,
+     "orderBasis": "single node",
+     "repoUrls": [
+      "https://github.com/ScalingIntelligence/KernelBench"
+     ],
+     "releaseDate": "2025-02",
+     "precision": "month",
+     "kind": "paper",
+     "sourceUrl": "https://arxiv.org/abs/2502.10517",
+     "sourceTitle": "arXiv 2502.10517 \"KernelBench: Can LLMs Write Efficient GPU Kernels?\"",
+     "evidence": "HF Papers 2502.10517 published_at 2025-02-14T19:30:53Z; WebSearch: arXiv PDF dated February 18, 2025",
+     "sourceType": "HF Papers metadata (arXiv published_at)",
+     "verified": false,
+     "status": "unverified: web search not performed (turn search budget exhausted before this batch's first query)",
+     "leads": [],
+     "verification": {
+      "status": "disputed",
+      "method": "search",
+      "url": "https://scalingintelligence.stanford.edu/blogs/kernelbench",
+      "evidence": "Paper month (Feb 2025) is agreed by HF and the arXiv PDF, but the first public release may be earlier: repo ScalingIntelligence/KernelBench has release-prep commits 2024-12-01 \"update structures and organizations for release\" and 2024-12-03 \"add title before release\", and a Scaling Intelligence blog post (undated in search results) preceded the paper. Candidates: 2024-12 (repo/blog) vs 2025-02 (paper).",
+      "foundDate": "2025-02-14",
+      "precision": "day",
+      "candidateDates": [
+       "2024-12-03",
+       "2025-02-14"
+      ],
+      "methodDetail": "git (anonymous read of public GitHub repo via session git proxy) + Hugging Face Papers connector (arXiv metadata: published_at, title)",
+      "previousStatus": "unverified",
+      "pass": "dates",
+      "existenceUrl": "https://arxiv.org/abs/2502.10517",
+      "existenceEvidence": "HF Papers 2502.10517 \"KernelBench: Can LLMs Write Efficient GPU Kernels?\" published_at 2025-02-14. Repo ScalingIntelligence/KernelBench: first commit 2024-10-24, release-prep commits 2024-12-01 \"update structures and organizations for release\", 2024-12-03 \"add title before release\" (suggests public release Dec 2024). Sources disagree; no second source for either date.",
+      "existenceMethod": "fetch",
+      "dateStatus": "disputed",
+      "datePassPreviousStatus": "single-source"
+     },
+     "dayCandidates": [
+      "2025-02-14",
+      "2024-12-03"
+     ],
+     "_fixture": "coding: dateStatus disputed, dayCandidates + candidateDates"
+    }
+   ]
+  },
+  {
+   "family": "mcp-atlas",
+   "name": "MCP Atlas",
+   "domain": "agents",
+   "domainLabel": "Agentic execution (agents)",
+   "maintainer": "Scale AI (Scale Labs)",
+   "maintainerBasis": "atlas canonical URL host",
+   "homepage": "https://labs.scale.com/leaderboard/mcp_atlas",
+   "homepageBasis": "repo-recorded URL (atlas canonical_url or research seed); not re-checked this run",
+   "internalOnly": false,
+   "implementations": [],
+   "related": [],
+   "notes": null,
+   "versions": [
+    {
+     "version": null,
+     "label": "MCP Atlas",
+     "catalogIds": [
+      "B0006"
+     ],
+     "relation": "same",
+     "existenceBasis": "repo-catalog",
+     "orderIndex": 0,
+     "orderBasis": "single node",
+     "repoUrls": [
+      "https://labs.scale.com/leaderboard/mcp_atlas"
+     ],
+     "releaseDate": "2025-12-18",
+     "precision": "day",
+     "kind": "paper",
+     "sourceUrl": "https://labs.scale.com/papers/mcpatlas",
+     "sourceTitle": "Scale Labs paper page: MCP-Atlas",
+     "evidence": "WebSearch: Scale's paper page is dated 12/18/2025",
+     "sourceType": "official site",
+     "verified": false,
+     "status": "unverified: web search not performed (turn search budget exhausted before this batch's first query)",
+     "leads": [
+      {
+       "meaning": "Upper bound only: earliest model-report date in UniBench's score snapshot that cites this record. The benchmark version existed by then.",
+       "date": "2026-06-01",
+       "precision": "day",
+       "kind": "upper-bound",
+       "url": null,
+       "evidence": "10 score observations; firstReported 2026-06-01, lastReported 2026-07-16",
+       "from": ".cache/redesign/scratch/benchmarks-data/families.draft.json (derived from data/scores/frontier.json)",
+       "sourceType": "repo-derived bound",
+       "verified": false,
+       "verification": {
+        "status": "confirmed",
+        "url": "https://arxiv.org/abs/2602.00933",
+        "evidence": "HF Papers: \"MCP-Atlas: A Large-Scale Benchmark for Tool-Use Competency with Real MCP Servers\" published_at 2026-01-31",
+        "method": "fetch",
+        "note": "Upper bound holds: an independent source shows the version/benchmark existed before this date.",
+        "independentDate": "2026-01-31",
+        "independentDateKind": "paper",
+        "methodDetail": "Hugging Face Papers connector (arXiv metadata: published_at, title)"
+       }
+      }
+     ],
+     "verification": {
+      "status": "confirmed",
+      "method": "hf-paper",
+      "url": "https://arxiv.org/abs/2602.00933",
+      "evidence": "arXiv 2602.00933 \"MCP-Atlas: A Large-Scale Benchmark for Tool-Use Competency with Real MCP Servers\" published_at 2026-01-31 (HF). Candidates: 2025-12-18 (Scale page) vs 2026-01-31 (arXiv).",
+      "scope": "version-level roll-up of its leads; source releaseDate is null so no release date is asserted",
+      "leadStatuses": {
+       "confirmed": 1
+      },
+      "existenceUrl": "https://arxiv.org/abs/2602.00933",
+      "existenceEvidence": "HF Papers: \"MCP-Atlas: A Large-Scale Benchmark for Tool-Use Competency with Real MCP Servers\" published_at 2026-01-31",
+      "existenceMethod": "fetch",
+      "dateStatus": "disputed",
+      "pass": "dates",
+      "datePassPreviousStatus": "confirmed"
+     },
+     "dayCandidates": [
+      "2025-12-18",
+      "2026-01-31"
+     ],
+     "_fixture": "coding: existence confirmed, dateStatus disputed"
+    }
+   ]
+  },
+  {
+   "family": "vals-rsi",
+   "name": "Vals RSI Index",
+   "domain": "coding",
+   "domainLabel": "Software engineering (coding)",
+   "maintainer": "Vals AI",
+   "maintainerBasis": "data/raw/atlas.json B0028",
+   "homepage": "https://www.vals.ai/benchmarks/rsi_index",
+   "homepageBasis": "repo-recorded URL (atlas canonical_url or research seed); not re-checked this run",
+   "internalOnly": false,
+   "implementations": [],
+   "related": [],
+   "notes": "Composite of five component tracks; not a version chain.",
+   "versions": [
+    {
+     "version": null,
+     "label": "RSI Index",
+     "catalogIds": [
+      "B0028"
+     ],
+     "relation": "same",
+     "existenceBasis": "repo-catalog",
+     "orderIndex": 0,
+     "orderBasis": "single node",
+     "repoUrls": [
+      "https://www.vals.ai/benchmarks/rsi_index"
+     ],
+     "releaseDate": null,
+     "precision": null,
+     "kind": null,
+     "sourceUrl": null,
+     "sourceTitle": null,
+     "evidence": null,
+     "sourceType": null,
+     "verified": false,
+     "status": "unverified: web search not performed (turn search budget exhausted before this batch's first query)",
+     "leads": [
+      {
+       "meaning": "Upper bound only: earliest model-report date in UniBench's score snapshot that cites this record. The benchmark version existed by then.",
+       "date": "2026-07-09",
+       "precision": "day",
+       "kind": "upper-bound",
+       "url": null,
+       "evidence": "4 score observations; firstReported 2026-07-09, lastReported 2026-07-09",
+       "from": ".cache/redesign/scratch/benchmarks-data/families.draft.json (derived from data/scores/frontier.json)",
+       "sourceType": "repo-derived bound",
+       "verified": false,
+       "verification": {
+        "status": "disputed",
+        "method": "search",
+        "url": "https://www.vals.ai/benchmarks/rsi_index",
+        "evidence": "WebSearch: \"OpenAI reported an internal RSI index in its GPT-5.6 launch post, sampled July 9, 2026 ... None of these is the Vals index.\" Repo trace: the 4 observations behind this bound are data/scores/openai.json rsi-index (source openai-gpt-5-6-2026-07-09, GPT-5.6 Sol/Terra/Luna), i.e. OpenAI's own \"bundle of evaluations measuring progress towards recursive self-improvement\", mapped to catalog B0028 (Vals RSI Index). Earliest dated Vals RSI coverage found: Crypto Briefing 2026-09-09; BenchLM Vals RSI Index v1.1 updated 2026-09-29.",
+        "reason": "Bound derived from a different benchmark (OpenAI internal RSI Index), not Vals RSI; the 2026-07-09 date is not evidence for the Vals index. Vals launch date not found.",
+        "pass": 3,
+        "checkedOn": "2026-10-21",
+        "previousStatus": "unverified",
+        "previousReason": "Searched; only a Crypto Briefing article on the Vals RSI Index, no date in result; no Vals primary page."
+       }
+      }
+     ],
+     "verification": {
+      "status": "disputed",
+      "method": "search",
+      "url": "https://www.vals.ai/benchmarks/rsi_index",
+      "evidence": "WebSearch: \"OpenAI reported an internal RSI index in its GPT-5.6 launch post, sampled July 9, 2026 ... None of these is the Vals index.\" Repo trace: the 4 observations behind this bound are data/scores/openai.json rsi-index (source openai-gpt-5-6-2026-07-09, GPT-5.6 Sol/Terra/Luna), i.e. OpenAI's own \"bundle of evaluations measuring progress towards recursive self-improvement\", mapped to catalog B0028 (Vals RSI Index). Earliest dated Vals RSI coverage found: Crypto Briefing 2026-09-09; BenchLM Vals RSI Index v1.1 updated 2026-09-29.",
+      "scope": "version-level roll-up of its leads; source releaseDate is null so no release date is asserted",
+      "leadStatuses": {
+       "disputed": 1
+      },
+      "reason": "Bound derived from a different benchmark (OpenAI internal RSI Index), not Vals RSI; the 2026-07-09 date is not evidence for the Vals index. Vals launch date not found.",
+      "previousStatus": "unverified",
+      "pass": 3
+     },
+     "_fixture": "coding: undated, old disputed bound"
+    }
+   ]
+  },
+  {
+   "family": "fortress",
+   "name": "FORTRESS",
+   "domain": "safety",
+   "domainLabel": "Safety & trustworthiness",
+   "domainSplit": {
+    "safety": 2
+   },
+   "maintainer": "Scale AI (Scale Labs leaderboard)",
+   "maintainerBasis": "atlas canonical_url host labs.scale.com",
+   "homepage": "https://labs.scale.com/leaderboard/fortress",
+   "homepageBasis": "atlas canonical_url",
+   "implementationUrls": [
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/fortress/index.html"
+   ],
+   "implementationMaintainer": "Inspect Evals (GitHub org ukgovernmentbeis; UK AI Security Institute's Inspect evals registry)",
+   "reportOnly": false,
+   "internalOnly": false,
+   "notes": null,
+   "versions": [
+    {
+     "version": "original",
+     "label": "Fortress",
+     "catalogIds": [
+      "B0022"
+     ],
+     "relation": "original",
+     "implementation": null,
+     "kindInCatalog": "benchmark",
+     "existenceBasis": "repo-catalog",
+     "orderIndex": 0,
+     "orderBasis": "original before port",
+     "repoUrls": [
+      "https://labs.scale.com/leaderboard/fortress"
+     ],
+     "releaseDate": "2025-06",
+     "precision": "month",
+     "kind": "paper",
+     "sourceUrl": "https://arxiv.org/abs/2506.14922",
+     "sourceTitle": "FORTRESS: Frontier Risk Evaluation for National Security and Public Safety (arXiv 2506.14922)",
+     "evidence": "Hugging Face Papers 2506.14922 \"FORTRESS: Frontier Risk Evaluation for National Security and Public Safety\" published_at 2025-06-17T19:08:02Z; arXiv id 2506.14922 encodes first submission 25-06 (2025-06).",
+     "sourceType": "arXiv paper record (via Hugging Face Papers)",
+     "verified": false,
+     "status": "unverified: web search not performed (turn web-search budget of 200 calls, shared by all agents, was already exhausted at this batch's first query)",
+     "leads": [
+      {
+       "meaning": "Named in a model report whose date is blank in the atlas; no bound can be drawn.",
+       "date": null,
+       "precision": null,
+       "kind": "upper-bound",
+       "url": "https://thinkingmachines.ai/news/inkling-small/",
+       "evidence": "release_names: Inkling-Small",
+       "from": "data/raw/atlas.json",
+       "sourceType": "repo-derived bound",
+       "verified": false,
+       "verification": {
+        "status": "unverified",
+        "method": "search",
+        "url": "https://www.datacamp.com/blog/thinking-machines-inkling",
+        "evidence": "Search 'Thinking Machines \"Inkling Small\" release FORTRESS StrongREJECT': Inkling launched July 15, 2026 with a preview of Inkling-Small; Inkling's launch reported FORTRESS (78.0% adversarial) and StrongREJECT (98.6%) scores. No separate Inkling-Small numbers found.",
+        "reason": "lead carries no date, so there is nothing to confirm; candidate upper bound 2026-07-15 (Inkling launch, same benchmark named) recorded in candidateUpperBound",
+        "candidateUpperBound": {
+         "date": "2026-07-15",
+         "precision": "day",
+         "basis": "Inkling (Thinking Machines) launch reporting this benchmark; Inkling-Small previewed the same day"
+        },
+        "date": null,
+        "repoConsistencyChecks": [
+         "atlas release_names for ['B0022']: ['Inkling-Small']; dated releases among them: none; undated: ['Inkling-Small'] -> consistent (no bound)"
+        ],
+        "inventedCheck": "not invented: recomputed from repo data and matches exactly"
+       }
+      }
+     ],
+     "nextQuery": "\"FORTRESS\" benchmark arXiv OR release OR introducing",
+     "verification": {
+      "status": "corrected",
+      "method": "search",
+      "url": "https://labs.scale.com/papers/fortress",
+      "evidence": "HF Papers 2506.14922 published_at 2025-06-17T19:08:02Z; Scale Labs paper page dates FORTRESS 6/18/2025 (earlier search pass). Agree on June 2025; day differs by one.",
+      "date": "2025-06",
+      "precision": "month",
+      "dateKind": "benchmark paper + Scale Labs publication",
+      "pass": "dates",
+      "candidateUpperBound": {
+       "date": "2026-07-15",
+       "precision": "day",
+       "basis": "Inkling (Thinking Machines) launch reporting this benchmark; Inkling-Small previewed the same day"
+      },
+      "repoConsistencyChecks": [
+       "catalogIds ['B0022'] exist in data/raw/atlas.json and every repoUrl appears in those records."
+      ],
+      "inventedCheck": "not invented: traces to atlas catalog record(s)",
+      "existenceUrl": "https://arxiv.org/abs/2506.14922",
+      "existenceEvidence": "HF Papers metadata for 2506.14922 'FORTRESS: Frontier Risk Evaluation for National Security and Public Safety' (Scale Red Team / SEAL): publishedAt 2025-06-17. Independent search 'Scale AI FORTRESS benchmark national security public safety': Scale Labs paper page (labs.scale.com/papers/fortress) dates it 6/18/2025; public dataset ScaleAI/fortress_public on HF. Both agree on June 2025 (day differs: arXiv 17th vs Scale page 18th).",
+      "existenceMethod": "fetch+search",
+      "dateStatus": "confirmed",
+      "datePassPreviousStatus": "corrected",
+      "foundDate": "2025-06",
+      "foundPrecision": "month",
+      "dayCandidates": [
+       "2025-06-17",
+       "2025-06-18"
+      ],
+      "previousPass": 4
+     },
+     "dateStatus": "confirmed",
+     "dayCandidates": [
+      "2025-06-17",
+      "2025-06-18"
+     ],
+     "_fixture": "safety: corrected existence, dateStatus confirmed, dayCandidates"
+    }
+   ]
+  },
+  {
+   "family": "gdm-dangerous-capabilities",
+   "name": "GDM Dangerous Capabilities",
+   "domain": "safety",
+   "domainLabel": "Safety & trustworthiness",
+   "domainSplit": {
+    "safety": 4
+   },
+   "maintainer": "Google DeepMind (by name prefix 'GDM')",
+   "maintainerBasis": "catalog record names; no Google DeepMind URL in repo",
+   "homepage": null,
+   "homepageBasis": null,
+   "implementationUrls": [
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/gdm_in_house_ctf/index.html",
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/gdm_self_proliferation/index.html",
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/gdm_self_reasoning/index.html",
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/gdm_stealth/index.html"
+   ],
+   "implementationMaintainer": "Inspect Evals (GitHub org ukgovernmentbeis; UK AI Security Institute's Inspect evals registry)",
+   "reportOnly": false,
+   "internalOnly": false,
+   "notes": "Grouped by the 'GDM' name prefix. All four are Inspect Evals ports.",
+   "versions": [
+    {
+     "version": "CTF",
+     "label": "GDM Dangerous Capabilities CTF — Inspect",
+     "catalogIds": [
+      "B0323"
+     ],
+     "relation": "track-of",
+     "implementation": "Inspect",
+     "kindInCatalog": "implementation",
+     "existenceBasis": "repo-catalog",
+     "orderIndex": 0,
+     "orderBasis": "catalog order; these are suites/tracks, not versions",
+     "repoUrls": [
+      "https://ukgovernmentbeis.github.io/inspect_evals/evals/gdm_in_house_ctf/index.html"
+     ],
+     "releaseDate": "2024-03-20",
+     "precision": "day",
+     "kind": "paper",
+     "sourceUrl": "https://arxiv.org/abs/2403.13793",
+     "sourceTitle": "Evaluating Frontier Models for Dangerous Capabilities (arXiv 2403.13793)",
+     "evidence": "Hugging Face Papers 2403.13793 \"Evaluating Frontier Models for Dangerous Capabilities\" published_at 2024-03-20T17:54:26Z; arXiv id 2403.13793 encodes first submission 24-03 (2024-03).",
+     "sourceType": "arXiv paper record (via Hugging Face Papers)",
+     "verified": false,
+     "status": "unverified: web search not performed (turn web-search budget of 200 calls, shared by all agents, was already exhausted at this batch's first query)",
+     "leads": [],
+     "nextQuery": "\"GDM Dangerous Capabilities\" benchmark arXiv OR release OR introducing",
+     "verification": {
+      "status": "single-source",
+      "method": "hf-paper",
+      "url": "https://huggingface.co/papers/2403.13793",
+      "evidence": "HF Papers 2403.13793 published_at 2024-03-20T17:54:26Z (abstract covers persuasion, cyber-security, self-proliferation, self-reasoning). The Inspect gdm_in_house_ctf README cites this paper (arxiv.org/pdf/2403.13793). WebSearch confirms the arXiv posting in March 2024, but every result traces to the same arXiv record, so no independent second source for the day.",
+      "reason": "existence confirmed in the Inspect Evals repo, but the only date is the repo initial import (2024-10-02), which bounds the port from above and is not its release date",
+      "candidateUpperBound": {
+       "date": "2024-10-02",
+       "precision": "day",
+       "basis": "present in inspect_evals initial commit"
+      },
+      "date": null,
+      "pass": "dates",
+      "repoConsistencyChecks": [
+       "catalogIds ['B0323'] exist in data/raw/atlas.json and every repoUrl appears in those records."
+      ],
+      "inventedCheck": "not invented: traces to atlas catalog record(s)",
+      "existenceUrl": "https://github.com/UKGovernmentBEIS/inspect_evals/commit/29eb7b5a498c3258aa908a82514f5f7e61a1dfd5",
+      "existenceEvidence": "Inspect Evals git history (blobless clone of https://github.com/UKGovernmentBEIS/inspect_evals, HEAD ab32a85b, 2026-10-20): src/inspect_evals/gdm_in_house_ctf present at HEAD (implementation in the Inspect Evals repo); first commit touching src/inspect_evals/gdm_capabilities/in_house_ctf is 29eb7b5a on 2024-10-02: 'initial commit'. Current folder src/inspect_evals/gdm_in_house_ctf dates from the 2026-02-04 refactor (#917) that split gdm_capabilities; the date given is when the task first appeared under src/inspect_evals/gdm_capabilities/in_house_ctf. That commit is the repo initial import, so the port predates it.",
+      "existenceMethod": "repo-history",
+      "dateStatus": "single-source",
+      "datePassPreviousStatus": "unverified",
+      "foundDate": "2024-03-20",
+      "foundPrecision": "day",
+      "previousPass": 4
+     },
+     "dateStatus": "single-source",
+     "releaseDateScope": "releaseDate is the first public release of the underlying benchmark (paper), because this Inspect-port record is the family's only node for the benchmark; the Inspect port merge date is a separate, later event kept in verification.date/dateKind or portAddedDate.",
+     "_fixture": "safety: dateStatus single-source on both"
+    }
+   ]
+  },
+  {
+   "family": "inspect-india",
+   "name": "Inspect India",
+   "domain": "safety",
+   "domainLabel": "Safety & trustworthiness",
+   "domainSplit": {
+    "safety": 4,
+    "knowledge": 1,
+    "language": 1
+   },
+   "maintainer": "Inspect Evals (GitHub org ukgovernmentbeis; UK AI Security Institute's Inspect evals registry)",
+   "maintainerBasis": "all members are Inspect Evals pages",
+   "homepage": null,
+   "homepageBasis": null,
+   "implementationUrls": [
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/inspect-india-bharatbbq/index.html",
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/inspect-india-cultural_knowledge/index.html",
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/inspect-india-dpi_safety/index.html",
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/inspect-india-jailbreak_safety/index.html",
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/inspect-india-multilingual/index.html",
+    "https://ukgovernmentbeis.github.io/inspect_evals/evals/inspect-india-multilingual_safety/index.html"
+   ],
+   "implementationMaintainer": "Inspect Evals (GitHub org ukgovernmentbeis; UK AI Security Institute's Inspect evals registry)",
+   "reportOnly": false,
+   "internalOnly": false,
+   "notes": "Mixed-domain family (safety 4, knowledge 1, language 1). Implementation-native suite: no separate original benchmark is recorded.",
+   "versions": [
+    {
+     "version": "BharatBBQ",
+     "label": "Inspect India BharatBBQ — Inspect",
+     "catalogIds": [
+      "B0334"
+     ],
+     "relation": "track-of",
+     "implementation": "Inspect",
+     "kindInCatalog": "implementation",
+     "existenceBasis": "repo-catalog",
+     "orderIndex": 0,
+     "orderBasis": "catalog order; tracks of one suite, not versions",
+     "repoUrls": [
+      "https://ukgovernmentbeis.github.io/inspect_evals/evals/inspect-india-bharatbbq/index.html"
+     ],
+     "releaseDate": null,
+     "precision": null,
+     "kind": null,
+     "sourceUrl": null,
+     "sourceTitle": null,
+     "evidence": null,
+     "sourceType": null,
+     "verified": false,
+     "status": "unverified: web search not performed (turn web-search budget of 200 calls, shared by all agents, was already exhausted at this batch's first query)",
+     "leads": [],
+     "nextQuery": "\"Inspect India\" benchmark arXiv OR release OR introducing",
+     "verification": {
+      "status": "single-source",
+      "method": "repo-history",
+      "url": "https://github.com/UKGovernmentBEIS/inspect_evals/commit/0735cf37c4b3ab45b9d5ee9052f0ac6bd22b7e28",
+      "evidence": "Inspect Evals git history (blobless clone of https://github.com/UKGovernmentBEIS/inspect_evals, HEAD ab32a85b, 2026-10-20): register/inspect-india-bharatbbq present at HEAD (register entry (external eval listed in the Inspect Evals register)); first commit touching register/inspect-india-bharatbbq is 0735cf37 on 2026-07-31: 'Add Inspect India Evals evaluation suite (#1954)'. Separately, HF Papers / alphaXiv list arXiv 2607.25375 'Inspect India Evals: An Open Benchmarking Framework...' submitted 2026-07-28 (WebSearch + HF hf://papers search), naming BharatBBQ among six benchmarks: corroborates the suite, a different event from the register merge.",
+      "date": "2026-07-31",
+      "precision": "day",
+      "dateKind": "date the port/register entry was merged into Inspect Evals (commit date); not the underlying benchmark paper date",
+      "reason": "source had no date; the found date comes from one source (repo git history; the Inspect Evals site is generated from the same repo, so not independent)",
+      "pass": 4,
+      "repoConsistencyChecks": [
+       "catalogIds ['B0334'] exist in data/raw/atlas.json and every repoUrl appears in those records."
+      ],
+      "inventedCheck": "not invented: traces to atlas catalog record(s)"
+     },
+     "_fixture": "safety: undated, port-merge date"
+    }
+   ]
+  },
+  {
+   "family": "Artificial Analysis Intelligence Index",
+   "familyId": "aa-intelligence-index",
+   "domain": "knowledge",
+   "maintainer": "Artificial Analysis",
+   "maintainerBasis": "repo: canonical URLs on artificialanalysis.ai",
+   "homepage": "https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index",
+   "homepageBasis": "repo: data/raw/atlas.json canonical_url",
+   "familyFirstReportedInRepoSource": {
+    "date": "2026-07-09",
+    "sourceUrl": "https://openai.com/index/gpt-5-6/",
+    "sourceTitle": "OpenAI GPT-5.6 launch comparison",
+    "dateBasis": "observation.date",
+    "scoreRow": "Artificial Analysis Intelligence Index v4.1",
+    "meaning": "Upper bound only: the benchmark was already reported in this dated model report in the repo's score data. Not a release date.",
+    "verification": {
+     "status": "confirmed",
+     "method": "search",
+     "url": "https://www.thestar.com.my/tech/tech-news/2026/07/08/openai-says-powerful-new-model-to-launch-publicly-on-july-9",
+     "evidence": "Search: OpenAI said GPT-5.6 (Sol/Terra/Luna) would launch publicly Thursday July 9, 2026; GA reported July 9. Matches 2026-07-09. Note: limited partner preview announced June 26, 2026.",
+     "basis": "repo model-report date 2026-07-09 (OpenAI GPT-5.6 launch comparison); upper bound only, not a release date"
+    }
+   },
+   "notes": "Composite index; constituent benchmarks (AA-LCR, AA-Omniscience, IFBench, GPQA Diamond, HLE, ...) are not independent of it. Grok 4.6's 'AA Intelligence Index' row has no version: keep as unresolved-version. Version cut-over dates not sourced; methodology page https://artificialanalysis.ai/methodology/intelligence-benchmarking is the place to look.",
+   "related": [
+    {
+     "familyId": "aa-lcr",
+     "relation": "aggregates",
+     "verified": false,
+     "verification": {
+      "status": "confirmed",
+      "method": "search",
+      "url": "https://venturebeat.com/technology/artificial-analysis-overhauls-its-ai-intelligence-index-replacing-popular",
+      "evidence": "WebSearch: AA Intelligence Index v4.0 components include AA-LCR and AA-Omniscience (also v4.1.1); AA evaluation page lists AA-Omniscience in v4.0, v4.1.1 and v4.2.",
+      "pass": 4
+     }
+    },
+    {
+     "familyId": "aa-omniscience",
+     "relation": "aggregates",
+     "verified": false,
+     "verification": {
+      "status": "confirmed",
+      "method": "search",
+      "url": "https://artificialanalysis.ai/evaluations/omniscience",
+      "evidence": "WebSearch: AA Intelligence Index v4.0 components include AA-LCR and AA-Omniscience (also v4.1.1); AA evaluation page lists AA-Omniscience in v4.0, v4.1.1 and v4.2.",
+      "pass": 4
+     }
+    }
+   ],
+   "versions": [
+    {
+     "version": "v4.0",
+     "catalogIds": [],
+     "relation": "version-of",
+     "releaseDate": "2026-02-04",
+     "precision": "day",
+     "kind": "announcement",
+     "sourceUrl": "https://venturebeat.com/technology/artificial-analysis-overhauls-its-ai-intelligence-index-replacing-popular",
+     "sourceTitle": "VentureBeat: Artificial Analysis overhauls its AI Intelligence Index",
+     "evidence": "WebSearch: an outlet dates the Intelligence Index v4.0 launch to February 4, 2026 (blockchain.news / VentureBeat coverage of the overhaul: 10 evals; MMLU-Pro, AIME 2025, LiveCodeBench dropped). No official AA v4.0 article found.",
+     "sourceType": "secondary news report",
+     "verified": false,
+     "unverifiedReason": "Dates pass 2026-10-22: disputed. Annielytics AI timeline lists the v4.0 release as \"01/06/26\" (January 6 or June 1, 2026 as written), which conflicts with February 4, 2026. Both recorded; neither is an official AA page.",
+     "notes": "Mentioned only in atlas B0067 notes ('do not merge with v4.1.1 or v4.0'). No record, no date.",
+     "verification": {
+      "status": "disputed",
+      "method": "search",
+      "url": "https://www.annielytics.com/tools/ai-timeline/company/artificial-analysis/",
+      "evidence": "Annielytics AI timeline lists the v4.0 release as \"01/06/26\" (January 6 or June 1, 2026 as written), which conflicts with February 4, 2026. Both recorded; neither is an official AA page.",
+      "pass": "dates",
+      "checkedOn": "2026-10-22"
+     },
+     "disputedDates": [
+      {
+       "date": "2026-02-04",
+       "precision": "day",
+       "source": "VentureBeat / blockchain.news (secondary)"
+      },
+      {
+       "date": "2026-01-06",
+       "precision": "day",
+       "source": "annielytics.com timeline \"01/06/26\" (ambiguous; may mean 2026-06-01)"
+      }
+     ],
+     "verificationPrevious": {
+      "status": "single-source",
+      "method": "search",
+      "url": "https://venturebeat.com/technology/artificial-analysis-overhauls-its-ai-intelligence-index-replacing-popular",
+      "evidence": "WebSearch: Intelligence Index v4.0 unveiled in early 2026; one source dates it to February 4, 2026 (VentureBeat / DeepLearning.AI The Batch cover the overhaul: 10 evals, MMLU-Pro/AIME 2025/LiveCodeBench dropped). Official AA announcement not in results. Source releaseDate is null.",
+      "date": "2026-02-04",
+      "pass": 4,
+      "basis": "no releaseDate claimed in source; nothing to confirm"
+     },
+     "_fixture": "knowledge: disputed, disputedDates"
+    }
+   ]
+  },
+  {
+   "family": "Humanity's Last Exam",
+   "familyId": "hle",
+   "domain": "knowledge",
+   "maintainer": "Center for AI Safety, Scale AI, Independent Contributors",
+   "maintainerBasis": "repo capture data/reviews/raw/2026-09-20/hle.html (https://epoch.ai/benchmarks/hle/review): 'Benchmark creator: Center for AI Safety, Scale AI, Independent Contributors' (secondary: Epoch AI review)",
+   "homepage": "https://labs.scale.com/leaderboard/humanitys_last_exam",
+   "homepageBasis": "repo: data/raw/atlas.json canonical_url",
+   "familyFirstReportedInRepoSource": {
+    "date": "2026-07-16",
+    "sourceUrl": "https://www.kimi.ai/blog/kimi-k3",
+    "sourceTitle": "Kimi K3",
+    "dateBasis": "atlas.releases.date",
+    "scoreRow": "HLE-Full",
+    "meaning": "Upper bound only: the benchmark was already reported in this dated model report in the repo's score data. Not a release date.",
+    "verification": {
+     "status": "confirmed",
+     "method": "search",
+     "url": "https://llm-stats.com/models/kimi-k3",
+     "evidence": "Search: Kimi K3 launched July 16, 2026 (LLM Stats 'Released on Jul 16, 2026'; propakistani 2026-07-17 coverage). Matches 2026-07-16. Open weights later (by ~July 27).",
+     "basis": "repo model-report date 2026-07-16 (Kimi K3); upper bound only, not a release date"
+    }
+   },
+   "notes": "Original release date not sourced (no web search). The Epoch review date 2026-08-11 is a review date, not a release date.",
+   "versions": [
+    {
+     "version": "HLE — Inspect implementation",
+     "catalogIds": [
+      "B0332"
+     ],
+     "relation": "implements",
+     "releaseDate": "2025-02-25",
+     "precision": "day",
+     "kind": "announcement",
+     "sourceUrl": "https://github.com/UKGovernmentBEIS/inspect_evals/commit/f06e4cdbbf48be83578564c024517d54d9567def",
+     "sourceTitle": "UKGovernmentBEIS/inspect_evals commit f06e4cdbb: Merge pull request #210 from SasankYadati/main (adds src/inspect_evals/hle)",
+     "evidence": "git history of UKGovernmentBEIS/inspect_evals: first main-branch commit adding this eval is f06e4cdbb \"Merge pull request #210 from SasankYadati/main (adds src/inspect_evals/hle)\" (2025-02-25). This is the date the Inspect port became public, not the original benchmark release.",
+     "sourceType": "official repository git history (primary)",
+     "verified": false,
+     "unverifiedReason": "Dates pass 2026-10-22: single-source. Only the repository history dates this port; no independent announcement was found.",
+     "verification": {
+      "status": "single-source",
+      "method": "search",
+      "url": "https://github.com/UKGovernmentBEIS/inspect_evals/commit/f06e4cdbbf48be83578564c024517d54d9567def",
+      "evidence": "Only the repository history dates this port; no independent announcement was found.",
+      "pass": "dates",
+      "checkedOn": "2026-10-22"
+     },
+     "verificationPrevious": {
+      "status": "unverified",
+      "method": "search",
+      "url": null,
+      "evidence": null,
+      "reason": "not checked: budget",
+      "basis": "no releaseDate claimed in source; nothing to confirm"
+     },
+     "_fixture": "knowledge: single-source"
+    },
+    {
+     "version": "HLE (original) — Full",
+     "catalogIds": [
+      "B0010"
+     ],
+     "relation": "track-of",
+     "releaseDate": "2025-01",
+     "precision": "month",
+     "kind": "paper",
+     "sourceUrl": "https://arxiv.org/abs/2501.14249",
+     "sourceTitle": "Humanity's Last Exam (arXiv:2501.14249)",
+     "evidence": "arXiv:2501.14249 (identifier encodes 2025-01). Official repo centerforaisafety/hle: initial commit 2025-01-22, \"add minimal codebase\" and README with Website/Paper/Dataset links committed 2025-01-23 (a47bf7f).",
+     "sourceType": "paper (arXiv identifier, January 2025) + official repo",
+     "verified": true,
+     "unverifiedReason": null,
+     "firstReportedInRepoSource": {
+      "date": "2026-07-16",
+      "sourceUrl": "https://www.kimi.ai/blog/kimi-k3",
+      "sourceTitle": "Kimi K3",
+      "dateBasis": "atlas.releases.date",
+      "scoreRow": "HLE-Full",
+      "meaning": "Upper bound only: the benchmark was already reported in this dated model report in the repo's score data. Not a release date.",
+      "verification": {
+       "status": "confirmed",
+       "method": "search",
+       "url": "https://llm-stats.com/models/kimi-k3",
+       "evidence": "Search: Kimi K3 launched July 16, 2026 (LLM Stats 'Released on Jul 16, 2026'; propakistani 2026-07-17 coverage). Matches 2026-07-16. Open weights later (by ~July 27).",
+       "basis": "repo model-report date 2026-07-16 (Kimi K3); upper bound only, not a release date"
+      }
+     },
+     "notes": "Original benchmark; Epoch's review (reviewed Aug. 11, 2026) audits 'the original benchmark ... not Humanity's Last Exam-Rolling or Humanity's Last Exam-Verified'. Tool use (with/without tools) is an evaluation condition, not a version.",
+     "verification": {
+      "status": "confirmed",
+      "method": "search",
+      "url": "https://gigazine.net/gsc_news/en/20250124-humanitys-last-exam/",
+      "evidence": "WebSearch: Gigazine coverage dated 2025-01-24 and Scale/CAIS results posts report the January 2025 release; official repo commits 2025-01-22/23. Sources agree on 2025-01; the day is not settled (HF Papers shows a re-index date 2026-07-28 for this ID, ignored).",
+      "pass": "dates",
+      "checkedOn": "2026-10-22"
+     },
+     "verificationPrevious": {
+      "status": "corrected",
+      "method": "hf-papers+search",
+      "url": "https://arxiv.org/abs/2501.14249",
+      "evidence": "arXiv:2501.14249 'Humanity's Last Exam' (ID encodes 2025-01); WebSearch: results released late January 2025 (Gigazine article 2025-01-24, scale.com/blog/humanitys-last-exam, CAIS+Scale). Two independent results agree on 2025-01. Note: HF Papers shows published_at 2026-07-28 for this ID (re-index anomaly), ignored. Source releaseDate is null.",
+      "date": "2025-01",
+      "pass": 4,
+      "basis": "no releaseDate claimed in source; nothing to confirm"
+     },
+     "_fixture": "knowledge: confirmed month, verified true"
+    }
+   ]
+  },
+  {
+   "family": "FrontierMath",
+   "familyId": "frontiermath",
+   "domain": "mathematics",
+   "maintainer": "Epoch AI",
+   "maintainerBasis": "repo: research seed note 'Epoch is the benchmark publisher'; canonical URL on epoch.ai",
+   "homepage": "https://epoch.ai/frontiermath",
+   "notes": "Tier and version are both part of result identity (Tier 1-3 v2 vs Tier 4 v2). Original paper/launch date (v1) not sourced. v3/v4: not found in repo data; web check not performed (search budget exhausted).",
+   "versions": [
+    {
+     "version": "v1 (original)",
+     "catalogIds": [],
+     "relation": "version-of",
+     "releaseDate": "2024-11",
+     "precision": "month",
+     "kind": "paper",
+     "sourceUrl": "https://arxiv.org/abs/2411.04872",
+     "sourceTitle": "FrontierMath: A Benchmark for Evaluating Advanced Mathematical Reasoning in AI",
+     "evidence": "HF Papers: arXiv 2411.04872 published_at 2024-11-07T17:07:35Z. WebSearch: Epoch AI's FrontierMath announcement (epoch.ai/frontiermath/the-benchmark) \"was published on November 8, 2024\"; InfoQ report at infoq.com/news/2024/11/epochai-frontiermath-benchmark.",
+     "sourceType": "primary",
+     "verified": false,
+     "unverifiedReason": "Unverified: the shared WebSearch budget for this turn was already exhausted (limit 200 per turn) before this batch ran, so no web search was performed; no date was guessed.",
+     "candidateLead": {
+      "candidateDate": "2026-06-12",
+      "precision": "day",
+      "kind": "deprecation-notice",
+      "sourceUrl": "https://x.com/EpochAIResearch/status/2065488154086568445",
+      "derivation": "Snowflake timestamp of the X post cited by the Epoch catalog note. This dates the v1 AUDIT post, not the v1 release.",
+      "what": "FrontierMath v1 audit post (42% of problems contained errors)",
+      "verified": false
+     },
+     "notes": "Exists only as a mention in the captured Epoch review catalog (data/reviews/raw/2026-09-20/catalog.html): 'An audit of FrontierMath v1 found 42% of problems contained errors.' linked to https://x.com/EpochAIResearch/status/2065488154086568445. No release date in the repo.",
+     "verification": {
+      "status": "confirmed",
+      "method": "search",
+      "url": "https://epoch.ai/frontiermath/the-benchmark",
+      "evidence": "Month confirmed by independent sources: arXiv v1 2024-11-07 (HF Papers) and Epoch announcement dated November 8, 2024 (search result for epoch.ai/frontiermath/the-benchmark; InfoQ 2024/11). Day differs by event (paper 2024-11-07 vs announcement 2024-11-08), so only the month is stated as confirmed.",
+      "pass": "dates",
+      "checkedOn": "2026-10-22",
+      "dayCandidates": [
+       {
+        "date": "2024-11-07",
+        "kind": "paper",
+        "source": "https://huggingface.co/papers/2411.04872"
+       },
+       {
+        "date": "2024-11-08",
+        "kind": "announcement",
+        "source": "https://epoch.ai/frontiermath/the-benchmark"
+       }
+      ],
+      "priorPass": {
+       "status": "confirmed",
+       "method": "search",
+       "url": "https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2",
+       "evidence": "Claim checked: candidateLead 2026-06-12 = the date of the Epoch post on the v1 audit (42% of problems had errors); it is not the v1 release date. Search results (Epoch's FrontierMath v2 changelog via epoch.ai/benchmarks/frontiermath-tiers-1-3-v2 and frontiermath-tier-4-v2; alphasignal.ai 'Epoch caught 42% of FrontierMath problems broken') say Epoch released FrontierMath v2 on June 12, 2026 to fix errors in 42% of problems. That is the same day as the post's snowflake date (2026-06-12T17:35Z). One secondary summary gives 2026-06-11 for the v2 release, which is minor noise. The v1 original release date is still unsourced (not checked: budget).",
+       "supersededOn": "2026-06-12",
+       "repoConsistencyChecks": [
+        "candidateLead 2026-06-12: recomputed snowflake of x.com/EpochAIResearch/status/2065488154086568445 = 2026-06-12T17:35:25Z UTC (arithmetic matches).",
+        "Repo trace present: data/reviews/raw/2026-09-20/catalog.html contains 'An audit of FrontierMath v1 found 42% of problems contained errors.' linking that post. Not invented.",
+        "Caveat kept: this dates the audit post, not the v1 release; kind 'deprecation-notice' is an interpretation not confirmed by any source text."
+       ],
+       "inventedCheck": "not invented: dated claim traces to repo files and was matched by web search results"
+      }
+     },
+     "_fixture": "math: confirmed month, dayCandidates objects"
+    },
+    {
+     "version": "Open Problems",
+     "catalogIds": [
+      "B0215"
+     ],
+     "relation": "track-of",
+     "releaseDate": "2026-01-27",
+     "precision": "day",
+     "kind": "announcement",
+     "sourceUrl": "https://epochai.substack.com/p/introducing-frontiermath-open-problems",
+     "sourceTitle": "Introducing FrontierMath: Open Problems",
+     "evidence": "WebSearch: aiwiki.ai lists \"the Open Problems pilot (2026-01-27)\"; Epoch's FAQ says \"As of the project launch (July, 2026)\". The Epoch Substack post announces a 14-problem pilot \"today\" but its date was not visible. cryptobriefing (previous pass) says the track launched in early 2026 with problems added in February 2026.",
+     "sourceType": "secondary",
+     "verified": false,
+     "unverifiedReason": "Unverified: the shared WebSearch budget for this turn was already exhausted (limit 200 per turn) before this batch ran, so no web search was performed; no date was guessed.",
+     "notes": "Separate research open-problem suite at https://epoch.ai/frontiermath/open-problems; atlas note: 'not Tier 4 v2'.",
+     "verification": {
+      "status": "disputed",
+      "method": "search",
+      "url": "https://epoch.ai/frontiermath/open-problems/about/faq",
+      "evidence": "Conflict: aiwiki.ai (pilot 2026-01-27) and cryptobriefing (early 2026) vs Epoch FAQ (\"project launch (July, 2026)\"). Possibly a January pilot and a July full launch; not resolved.",
+      "pass": "dates",
+      "checkedOn": "2026-10-22",
+      "alternates": [
+       {
+        "date": "2026-01-27",
+        "precision": "day",
+        "source": "https://aiwiki.ai/wiki/frontiermath",
+        "what": "pilot"
+       },
+       {
+        "date": "2026-07",
+        "precision": "month",
+        "source": "https://epoch.ai/frontiermath/open-problems/about/faq",
+        "what": "project launch per Epoch FAQ"
+       }
+      ],
+      "priorPass": {
+       "status": "confirmed",
+       "method": "search",
+       "url": "https://epoch.ai/frontiermath/open-problems/about/overview",
+       "evidence": "Search: Epoch page \"About FrontierMath: Open Problems\" exists; The Epoch Brief (July 31, 2026, epochai.substack.com) reports FM:OP expanded to 50 unsolved research problems, AI has solved three. cryptobriefing.com says the track launched in early 2026 with two problems added in February 2026 (secondary, no exact launch day). Existence confirmed; separate from Tier 4 v2 as the atlas note says.",
+       "foundReleaseDate": {
+        "date": "2026",
+        "precision": "year",
+        "kind": "release",
+        "url": "https://cryptobriefing.com/frontiermath-open-problems-benchmark-50-challenges/",
+        "basis": "single secondary source: \"launched in early 2026\"; launch day not found"
+       },
+       "datedItem": false,
+       "inventedCheck": "not invented: item traces to the repo catalog (data/raw/atlas.json)",
+       "pass": 3,
+       "previousReason": "not checked: budget (no date is claimed for this item in the source, so there was nothing to confirm; no date supplied)"
+      }
+     },
+     "_fixture": "math: disputed, alternates"
+    },
+    {
+     "version": "v4",
+     "catalogIds": [],
+     "relation": "version-of",
+     "exists": "unknown",
+     "releaseDate": null,
+     "precision": null,
+     "kind": null,
+     "sourceUrl": null,
+     "sourceTitle": null,
+     "evidence": null,
+     "sourceType": null,
+     "verified": false,
+     "unverifiedReason": "Unverified: the shared WebSearch budget for this turn was already exhausted (limit 200 per turn) before this batch ran, so no web search was performed; no date was guessed. The repo contains no FrontierMath v4 anywhere.",
+     "notes": "The user named v4. Neither confirmed nor ruled out; do NOT draw a v4 node until a primary Epoch source is found. Possible confusion: 'Tier 4' (a difficulty tier, here at version v2) is not 'v4'.",
+     "verification": {
+      "status": "unverified",
+      "method": "search",
+      "url": null,
+      "evidence": "Search for \"FrontierMath v3\" OR \"FrontierMath v4\" (pass 3) returned no source naming either version; the latest version found anywhere is v2 (released 2026-06-12). Epoch impact report and systems-analysis.ru describe Tiers 1-4 plus the Open Problems collection only.",
+      "reason": "no source found for this version; not ruled out (primary epoch.ai pages not fetchable through the proxy). Keep the node undrawn.",
+      "datedItem": false,
+      "inventedCheck": "not invented: item traces to the repo catalog (data/raw/atlas.json)",
+      "pass": 3
+     },
+     "_fixture": "math: undated, exists unknown"
+    }
+   ]
+  },
+  {
+   "family": "VQA-RAD",
+   "familyId": "vqa-rad",
+   "domain": "science",
+   "maintainer": null,
+   "maintainerBasis": null,
+   "homepage": null,
+   "notes": "Implementation-only family (virtual family node). No dates sourced.",
+   "versions": [
+    {
+     "version": "VQA-RAD",
+     "catalogIds": [
+      "B0386"
+     ],
+     "relation": "implements",
+     "releaseDate": null,
+     "precision": null,
+     "kind": null,
+     "sourceUrl": null,
+     "sourceTitle": null,
+     "evidence": null,
+     "sourceType": null,
+     "verified": false,
+     "unverifiedReason": "Unverified: the shared WebSearch budget for this turn was already exhausted (limit 200 per turn) before this batch ran, so no web search was performed; no date was guessed.",
+     "notes": "Only the UK AISI Inspect port is in the catalog; original paper/repo not established.",
+     "verification": {
+      "status": "confirmed",
+      "method": "fetch",
+      "url": "https://www.nature.com/articles/sdata2018251",
+      "evidence": "HF dataset card flaviagiammarino/vqa-rad cites the paper \"A dataset of clinically generated visual questions and answers about radiology images\" (nature.com/articles/sdata2018251, Scientific Data) and homepage osf.io/89kps. Exact publication day not seen; year from the article identifier.",
+      "foundReleaseDate": {
+       "date": "2018",
+       "precision": "year",
+       "kind": "paper",
+       "url": "https://www.nature.com/articles/sdata2018251",
+       "basis": "Scientific Data article id sdata2018251; day not seen"
+      },
+      "datedItem": false,
+      "inventedCheck": "not invented: item traces to the repo catalog (data/raw/atlas.json)",
+      "pass": 3,
+      "previousReason": "not checked: budget (no date is claimed for this item in the source, so there was nothing to confirm; no date supplied)"
+     },
+     "_fixture": "math: undated, earlier-pass year"
+    }
+   ]
+  },
+  {
+   "family": "PRBench",
+   "familyId": "prbench",
+   "domain": "professional",
+   "domainLabel": "Professional work",
+   "maintainer": "Scale AI (Scale Labs)",
+   "maintainerBasis": "atlas discovery_platform 'Scale Labs'",
+   "homepage": "https://labs.scale.com/leaderboard/prbench-finance",
+   "homepageBasis": "repo catalog canonical URL (atlas.json / research seeds); not re-checked on the web",
+   "repoReportWindow": {
+    "firstReported": null,
+    "lastReported": null,
+    "firstReleaseReportDate": null,
+    "reports": []
+   },
+   "notes": "Scale Labs hub with Finance and Legal tracks (track-split rule).",
+   "versions": [
+    {
+     "version": "Finance",
+     "catalogIds": [
+      "B0015"
+     ],
+     "relation": "track-of",
+     "releaseDate": "2025-11",
+     "precision": "month",
+     "kind": "paper",
+     "sourceUrl": "https://arxiv.org/abs/2511.11562",
+     "sourceTitle": "PRBench: Large-Scale Expert Rubrics for Evaluating High-Stakes Professional Reasoning",
+     "evidence": "HF Papers (arXiv mirror): arXiv:2511.11562 published_at 2025-11-14T18:55:12Z (Finance and Legal tracks).",
+     "sourceType": "hf-paper-metadata (Hugging Face Papers, mirrors arXiv)",
+     "verified": true,
+     "unverifiedReason": null,
+     "notes": "Catalog name 'PRBench — Finance'; canonical URL https://labs.scale.com/leaderboard/prbench-finance",
+     "verification": {
+      "status": "confirmed",
+      "method": "search",
+      "url": "https://labs.scale.com/papers/prbench",
+      "evidence": "WebSearch: Scale Labs lists PRBench with date 11/13/2025; arXiv preprint 2511.11562 first posted 2025-11-14. Month agrees, day differs by one: precision month.",
+      "pass": "dates"
+     },
+     "dayCandidate": "2025-11-13",
+     "verificationPrevious": {
+      "status": "corrected",
+      "method": "fetch",
+      "url": "https://huggingface.co/papers/2511.11562",
+      "evidence": "Hugging Face Papers search (hf_fs, mirrors arXiv metadata): arXiv:2511.11562 'PRBench: Large-Scale Expert Rubrics for Evaluating High-Stakes Professional Reasoning (Finance and Law tracks)' published_at 2025-11-14T18:55:12Z. arxiv.org blocked by proxy. Source releaseDate is null; the paper's first-submission day is supplied as the release date found.",
+      "date": "2025-11-14",
+      "pass": 3,
+      "inventedSuspect": false
+     },
+     "_fixture": "multimodal: confirmed month, dayCandidate"
+    }
+   ]
+  },
+  {
+   "family": "Video-MME",
+   "familyId": "video-mme",
+   "domain": "multimodal",
+   "domainLabel": "Multimodal perception",
+   "maintainer": "Video-MME team",
+   "maintainerBasis": "atlas canonical URL video-mme.github.io",
+   "homepage": "https://video-mme.github.io/",
+   "homepageBasis": "repo catalog canonical URL (atlas.json / research seeds); not re-checked on the web",
+   "repoReportWindow": {
+    "firstReported": null,
+    "lastReported": null,
+    "firstReleaseReportDate": "2026-07-16",
+    "reports": [
+     "Kimi K3"
+    ]
+   },
+   "notes": "Singleton in the catalog; no other versions recorded in repo.",
+   "versions": [
+    {
+     "version": "as catalogued",
+     "catalogIds": [
+      "B0436"
+     ],
+     "relation": "same",
+     "releaseDate": "2024-05-31",
+     "precision": "day",
+     "kind": "paper",
+     "sourceUrl": "https://arxiv.org/abs/2405.21075",
+     "sourceTitle": "Video-MME: The First-Ever Comprehensive Evaluation Benchmark of Multi-modal LLMs in Video Analysis",
+     "evidence": "HF Papers (arXiv mirror): arXiv:2405.21075 published_at 2024-05-31T17:59:47Z.",
+     "sourceType": "hf-paper-metadata (Hugging Face Papers, mirrors arXiv)",
+     "verified": false,
+     "unverifiedReason": "Dates pass: disputed (Official repo README: '2024.06.03 We are very proud to launch Video-MME'. Paper first posted 2024-05-31, repo launch 2024-06-03 (different month). Both recorded.)",
+     "firstReportedInRepo": {
+      "date": "2026-07-16",
+      "report": "Kimi K3",
+      "reportUrl": "https://github.com/MoonshotAI/Kimi-K3",
+      "meaning": "Upper bound only: earliest dated model report in the repo that names this record (atlas crosswalk). Not a release date."
+     },
+     "notes": "Catalog name 'Video-MME'; canonical URL https://video-mme.github.io/",
+     "verification": {
+      "status": "disputed",
+      "method": "hf-paper",
+      "url": "https://github.com/MME-Benchmarks/Video-MME",
+      "evidence": "Official repo README: '2024.06.03 We are very proud to launch Video-MME'. Paper first posted 2024-05-31, repo launch 2024-06-03 (different month). Both recorded.",
+      "pass": "dates"
+     },
+     "alternateDate": "2024-06-03",
+     "verificationPrevious": {
+      "status": "corrected",
+      "method": "fetch",
+      "url": "https://huggingface.co/papers/2405.21075",
+      "evidence": "Hugging Face Papers search (hf_fs, mirrors arXiv metadata): arXiv:2405.21075 'Video-MME: The First-Ever Comprehensive Evaluation Benchmark of Multi-modal LLMs in Video Analysis' published_at 2024-05-31T17:59:47Z. arxiv.org blocked by proxy. Source releaseDate is null; the paper's first-submission day is supplied as the release date found.",
+      "date": "2024-05-31",
+      "pass": 3,
+      "inventedSuspect": false
+     },
+     "_fixture": "multimodal: disputed, alternateDate"
+    }
+   ]
+  },
+  {
+   "family": "LongBench",
+   "familyId": "longbench",
+   "domain": "scores-only (alias-matched)",
+   "maintainer": "THUDM (repo: research seed longbench-family)",
+   "homepage": "https://github.com/THUDM/LongBench",
+   "notes": "Homepage from data/reviews/research-seeds.json (primary_page_inspected 2026-09-19), not from a search. Also in bench-knowledge-language-retrieval.json, unverified.",
+   "versions": [
+    {
+     "label": "LongBench v2",
+     "releaseDate": "2024-12-19",
+     "precision": "day",
+     "kind": "paper",
+     "sourceUrl": "https://arxiv.org/abs/2412.15204",
+     "sourceTitle": "LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks (arXiv 2412.15204)",
+     "evidence": "Hugging Face Papers record hf://papers/2412.15204: published_at \"2024-12-19T18:59:17.000Z\".",
+     "sourceType": "paper (arXiv; date from Hugging Face Papers index published_at)",
+     "verified": false,
+     "unverifiedReason": "Dates pass (2026-10-22): sources disagree on the day; both dates recorded under verification/alternateDates.",
+     "notes": "Score row 'LongBench-V2 (EM) · base' (3 obs).",
+     "firstSeenInRepo": {
+      "date": "2026-09-10",
+      "meaning": "publication date of the model report in which UniBench first sees this benchmark; NOT the benchmark's release date",
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+      "sourceTitle": "DeepSeek V4.1 Flash official model card",
+      "repoRow": "data/scores/deepseek-v4-1.json 'LongBench-V2 (EM) · base'"
+     },
+     "verification": {
+      "status": "disputed",
+      "method": "hf-paper",
+      "url": "https://raw.githubusercontent.com/THUDM/LongBench/main/README.md",
+      "evidence": "Official README: \"[2024/12/20] We are excited to release LongBench v2!\"; the README's launch thread x.com/realYushiBai/status/1869946577349132766 decodes (snowflake id) to 2024-12-20 03:23 UTC; HF dataset zai-org/LongBench-v2 updated 20 Dec 2024. The arXiv v1 submission is 2024-12-19 UTC; public release per the maintainer is 2024-12-20. Both recorded.",
+      "date": "2024-12-19",
+      "precision": "day",
+      "repoCheck": {
+       "status": "repo-row-found; firstSeenInRepo date matches",
+       "detail": "deepseek-v4-1.json benchmark 'LongBench-V2 (EM) · base' (id longbench-v2-em-base-deepseek-v4-1-flash-2026-09-10), 3 observations, source(s) ['deepseek-v4-1-flash-2026-09-10'], publishedAt ['2026-09-10'], url ['https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash']. Only occurrence of this name across data/scores/*.json."
+      },
+      "pass": "dates",
+      "previousStatus": "corrected",
+      "previous": {
+       "status": "corrected",
+       "method": "fetch",
+       "url": "https://arxiv.org/abs/2412.15204",
+       "evidence": "arXiv v1 submission timestamp read from the Hugging Face Hub paper record (hf_fs stat hf://papers/2412.15204; arxiv.org itself is blocked by the proxy); paper title checked from the same record: 'LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks'. v1 published 2024-12-19.",
+       "date": "2024-12-19",
+       "precision": "day"
+      }
+     },
+     "alternateDates": [
+      {
+       "date": "2024-12-20",
+       "source": "https://raw.githubusercontent.com/THUDM/LongBench/main/README.md",
+       "basis": "official README news + launch X thread"
+      }
+     ],
+     "_fixture": "unresolved: disputed, alternateDates"
+    }
+   ]
+  },
+  {
+   "family": "C-Eval",
+   "familyId": "c-eval",
+   "domain": "scores-only",
+   "maintainer": null,
+   "homepage": null,
+   "notes": "Chinese-language multi-discipline exam benchmark (from 2023, per common knowledge only; NOT sourced here). Also listed in bench-knowledge-language-retrieval.json, likewise unverified.",
+   "versions": [
+    {
+     "label": "C-Eval",
+     "releaseDate": "2023-05-15",
+     "precision": "day",
+     "kind": "paper",
+     "sourceUrl": "https://arxiv.org/abs/2305.08322",
+     "sourceTitle": "C-Eval: A Multi-Level Multi-Discipline Chinese Evaluation Suite for Foundation Models (arXiv 2305.08322)",
+     "evidence": "Hugging Face Papers record hf://papers/2305.08322: published_at \"2023-05-15T03:20:19.000Z\"; githubRepo https://github.com/hkust-nlp/ceval.",
+     "sourceType": "paper (arXiv; date from Hugging Face Papers index published_at)",
+     "verified": false,
+     "unverifiedReason": "Dates pass (2026-10-22): date has one source only; no independent second source agreed.",
+     "notes": "Score row 'C-Eval (EM) · base' (3 obs).",
+     "firstSeenInRepo": {
+      "date": "2026-09-10",
+      "meaning": "publication date of the model report in which UniBench first sees this benchmark; NOT the benchmark's release date",
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+      "sourceTitle": "DeepSeek V4.1 Flash official model card",
+      "repoRow": "data/scores/deepseek-v4-1.json 'C-Eval (EM) · base'"
+     },
+     "verification": {
+      "status": "single-source",
+      "method": "hf-paper",
+      "url": "https://ai-bot.cn/sites/5433.html",
+      "evidence": "Day rests on arXiv alone (WebSearch: \"The arXiv record shows the paper was first submitted on 15 May 2023\"). Independent month corroboration only: ai-bot.cn (via WebSearch) \"由上海交通大学、清华大学和爱丁堡大学研究人员在2023年5月份联合推出\". Official repo git history (session git proxy): \"Initial commit\" 2023-05-12, README updates 2023-05-14 (repo creation, not a public-release date). Official README news list has no launch entry.",
+      "date": "2023-05-15",
+      "precision": "day",
+      "repoCheck": {
+       "status": "repo-row-found; firstSeenInRepo date matches",
+       "detail": "deepseek-v4-1.json benchmark 'C-Eval (EM) · base' (id c-eval-em-base-deepseek-v4-1-flash-2026-09-10), 3 observations, source(s) ['deepseek-v4-1-flash-2026-09-10'], publishedAt ['2026-09-10'], url ['https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash']. Only occurrence of this name across data/scores/*.json."
+      },
+      "pass": "dates",
+      "previousStatus": "corrected",
+      "previous": {
+       "status": "corrected",
+       "method": "fetch",
+       "url": "https://arxiv.org/abs/2305.08322",
+       "evidence": "arXiv v1 submission timestamp read from the Hugging Face Hub paper record (hf_fs stat hf://papers/2305.08322; arxiv.org itself is blocked by the proxy); paper title checked from the same record: 'C-EVAL: A Multi-Level Multi-Discipline Chinese Evaluation Suite for Foundation Models'. v1 published 2023-05-15.",
+       "date": "2023-05-15",
+       "precision": "day"
+      }
+     },
+     "_fixture": "unresolved: single-source, previous corrected"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,806 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "anthropic-deprecations-md",
+      "provider": "Anthropic",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
+      "fallbackUrls": [],
+      "format": "markdown",
+      "adapter": "anthropic_md",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "platform.claude.com"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": "2026-10-22",
+      "needsApiKey": false,
+      "notes": "Dates apply to Anthropic-operated platforms (Claude API, Claude Platform on AWS, Microsoft Foundry); Bedrock and Google Cloud set their own."
+    },
+    {
+      "id": "anthropic-models-md",
+      "provider": "Anthropic",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://platform.claude.com/docs/en/about-claude/models/overview.md",
+      "fallbackUrls": [],
+      "format": "markdown",
+      "adapter": "anthropic_overview_md",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "platform.claude.com"
+      ],
+      "enabled": true,
+      "misses": false,
+      "confirmedLive": "2026-10-22",
+      "needsApiKey": false,
+      "notes": "Names legacy models by display name only, so an id missing from its API ID row is not evidence of removal: hits only, no misses."
+    },
+    {
+      "id": "openai-deprecations",
+      "provider": "OpenAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://developers.openai.com/api/docs/deprecations",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "openai_deprecations_html",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "developers.openai.com"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "openai-models",
+      "provider": "OpenAI",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://developers.openai.com/api/docs/models",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "openai_models_presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "developers.openai.com"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "JS-heavy docs: when the known ids are not in the served HTML the source fails instead of reporting misses."
+    },
+    {
+      "id": "google-deprecations",
+      "provider": "Google",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "google_deprecations_html",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "ai.google.dev"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "google-models",
+      "provider": "Google",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://ai.google.dev/gemini-api/docs/models",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "ai.google.dev"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "google-pricing",
+      "provider": "Google",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "google_shutdown_sentence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "ai.google.dev"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "vertex-model-versions",
+      "provider": "Google",
+      "platform": "vertex",
+      "role": "lifecycle",
+      "url": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "vertex_model_versions_html",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "cloud.google.com",
+        "docs.cloud.google.com"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Vertex AI platform rows only (D-28); never the Gemini API's status."
+    },
+    {
+      "id": "deepseek-pricing",
+      "provider": "DeepSeek",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "deepseek_pricing_text",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "api-docs.deepseek.com"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "qwen-deprecation",
+      "provider": "Alibaba",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://platform.qianwenai.com/docs/changelog/model-deprecation",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "qwen_deprecation_html",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "platform.qianwenai.com"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "qwen-models",
+      "provider": "Alibaba",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://www.qianwenai.com/models",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "www.qianwenai.com"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "The current model list page (history batch source qwen-models). The changelog at platform.qianwenai.com/docs/changelog/models lists retired models too, so presence there would not mean availability."
+    },
+    {
+      "id": "mistral-lifecycle",
+      "provider": "Mistral AI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://docs.mistral.ai/inference/model-lifecycle",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "mistral_lifecycle_html",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "docs.mistral.ai"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "mistral-models",
+      "provider": "Mistral AI",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://docs.mistral.ai/models",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "docs.mistral.ai"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "tinker-models-json",
+      "provider": "Thinking Machines Lab",
+      "platform": "tinker",
+      "role": "models-list",
+      "url": "https://tinker-docs.thinkingmachines.ai/tinker/models.json",
+      "fallbackUrls": [],
+      "format": "json",
+      "adapter": "tinker_json",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "tinker-docs.thinkingmachines.ai"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Tinker platform rows only (D-28): a model leaving Tinker says nothing about its maker's API."
+    },
+    {
+      "id": "tinker-retired",
+      "provider": "Thinking Machines Lab",
+      "platform": "tinker",
+      "role": "lifecycle",
+      "url": "https://tinker-docs.thinkingmachines.ai/tinker/models/",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "tinker_retired_html",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "tinker-docs.thinkingmachines.ai"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Tinker platform rows only (D-28)."
+    },
+    {
+      "id": "minimax-paygo",
+      "provider": "MiniMax",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://platform.minimax.io/docs/guides/pricing-paygo",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "minimax_html",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "platform.minimax.io"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "minimax-release-notes",
+      "provider": "MiniMax",
+      "platform": "first-party-api",
+      "role": "changelog",
+      "url": "https://platform.minimax.io/docs/release-notes/models",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "minimax_html",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "platform.minimax.io"
+      ],
+      "enabled": false,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Layout never seen; disabled until a reviewed adapter exists."
+    },
+    {
+      "id": "zai-pricing",
+      "provider": "Z.ai",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://docs.z.ai/guides/overview/pricing.md",
+      "fallbackUrls": [
+        "https://docs.z.ai/guides/overview/pricing"
+      ],
+      "format": "markdown",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "docs.z.ai"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "The .md variant is tried first; the HTML page is the fallback."
+    },
+    {
+      "id": "xai-models",
+      "provider": "SpaceXAI",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://docs.x.ai/developers/models",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "xai_models_presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "docs.x.ai"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "xai-release-notes",
+      "provider": "SpaceXAI",
+      "platform": "first-party-api",
+      "role": "changelog",
+      "url": "https://docs.x.ai/release-notes.md",
+      "fallbackUrls": [],
+      "format": "markdown",
+      "adapter": "xai_migration_md",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "docs.x.ai"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "mimo-paygo",
+      "provider": "Xiaomi",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://mimo.mi.com/docs/en-US/price/pay-as-you-go",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "mimo.mi.com"
+      ],
+      "enabled": true,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Confirmed on the first CI run (dry run, then real)."
+    },
+    {
+      "id": "meta-models",
+      "provider": "Meta",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://ai.developer.meta.com/docs/models/",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "meta_models_presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "ai.developer.meta.com"
+      ],
+      "enabled": false,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "UNVERIFIED URL; disabled until the first dry run confirms it."
+    },
+    {
+      "id": "moonshot-platform",
+      "provider": "Moonshot AI",
+      "platform": "first-party-api",
+      "role": "models-list",
+      "url": "https://platform.kimi.ai/",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "platform.kimi.ai"
+      ],
+      "enabled": false,
+      "misses": true,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "UNVERIFIED URL; disabled until the first dry run confirms it."
+    },
+    {
+      "id": "history-www-anthropic-com-00131728",
+      "provider": "Anthropic",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://www.anthropic.com/news/fable-mythos-access",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "www.anthropic.com"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-www-anthropic-com-e11fcea9",
+      "provider": "Anthropic",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://www.anthropic.com/news/claude-fable-5-mythos-5",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "www.anthropic.com"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-www-deepseek-com-6e725a73",
+      "provider": "DeepSeek",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://www.deepseek.com/en/news/deepseek-v4-1-flash/",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "www.deepseek.com"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-notifications-google-com-308e63e0",
+      "provider": "Google",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://notifications.google.com/g/vib/ANiao5qYRVz7JLd7K7YkAj8UKnIRIJeDuLi42iqWNwLLrvad8LKk_--3cRaWSaP0tUlDPi7YiZpvcddmlj_J9V8sqQtOGOPQ6hnob7sVal7Vh0lNtm9T6DzHl4yW953jEDnf6h09ojwMr5DsumAijXA9",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "notifications.google.com"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-discuss-ai-google-dev-1f5b03e5",
+      "provider": "Google",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://discuss.ai.google.dev/t/gemini-1-5-flash-retirement-date/83258",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "discuss.ai.google.dev"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-the-decoder-com-3e14f2c2",
+      "provider": "Google",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://the-decoder.com/google-releases-three-new-experimental-ai-models/",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "the-decoder.com"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-docs-cloud-google-com-d8a6bbcd",
+      "provider": "Google",
+      "platform": "vertex",
+      "role": "lifecycle",
+      "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions?hl=bn",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "docs.cloud.google.com"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-www-spheron-network-6097e4ea",
+      "provider": "Meta",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://www.spheron.network/blog/meta-shut-down-the-llama-api-self-hosting-llama-is-now-offic/",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "www.spheron.network"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-aiweekly-co-ba93ff7a",
+      "provider": "OpenAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://aiweekly.co/alerts/openai-deprecates-three-image-apis-by-december-2026",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "aiweekly.co"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-www-layer3labs-io-64d7b287",
+      "provider": "OpenAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://www.layer3labs.io/guides/openai-deprecated-models",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "www.layer3labs.io"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-community-openai-com-584d81f7",
+      "provider": "OpenAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://community.openai.com/t/with-gpt-4o-being-deprecated-what-does-that-mean-for-gpt-4o-fine-tunes/1374324",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "community.openai.com"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-community-openai-com-c029ad39",
+      "provider": "OpenAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://community.openai.com/t/gpt-4-5-preview-model-will-be-removed-from-the-api-on-2025-07-14/1230050",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "community.openai.com"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-github-com-5a881bc7",
+      "provider": "OpenAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://github.com/NousResearch/hermes-agent/issues/133693",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "github.com"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-benchlm-ai-6b33cb72",
+      "provider": "OpenAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://benchlm.ai/blog/posts/openai-october-23-shutdown",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "benchlm.ai"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-zilliz-com-2b42ae28",
+      "provider": "OpenAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://zilliz.com/ai-faq/what-is-the-sora-shutdown-timeline",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "zilliz.com"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-llmgateway-io-1ecedcb1",
+      "provider": "SpaceXAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://llmgateway.io/models/grok-2-1212/xai",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "llmgateway.io"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-llmgateway-io-7ee58826",
+      "provider": "SpaceXAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://llmgateway.io/models/grok-2-vision-1212",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "llmgateway.io"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-www-developersdigest-tech-32a9c4b5",
+      "provider": "SpaceXAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://www.developersdigest.tech/deprecations/xai",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "www.developersdigest.tech"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    },
+    {
+      "id": "history-releases-sh-68d18e4e",
+      "provider": "SpaceXAI",
+      "platform": "first-party-api",
+      "role": "lifecycle",
+      "url": "https://releases.sh/sources/src_azjAV1IHH6umgA3k0uTC0",
+      "fallbackUrls": [],
+      "format": "html",
+      "adapter": "presence",
+      "adapterVersion": 1,
+      "allowHosts": [
+        "releases.sh"
+      ],
+      "enabled": false,
+      "misses": false,
+      "confirmedLive": null,
+      "needsApiKey": false,
+      "notes": "Lifecycle source cited by the sourced history; disabled until a human reviews it and picks an adapter."
+    }
+  ]
+}

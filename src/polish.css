@@ -4,20 +4,119 @@
  * 2. One application shell for every workspace
  * 3. Component fixes (clipping, overflow affordances, noise)
  * 4. Interaction states (hover, press, focus)
- * 5. Motion (view enter, scroll reveal, view transitions, ambient)
+ * 5. Motion (scroll reveal, view transitions)
  * 6. Reduced motion
  */
 
 /* 1. Motion tokens ------------------------------------------------------ */
 :root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Overshoots. Only for marks that carry no value (icons, dots, badges):
+     a bar or meter that overshoots shows a value that never existed. */
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --dur-fast: 140ms;
   --dur-base: 240ms;
   --dur-slow: 560ms;
+  /* Motion grammar, by what the motion means (Taste motion playbook §4):
+     acknowledge an input, disclose something local, keep continuity across
+     a larger change, settle decoration. Durations are this product's chosen
+     values, not measurements of any reference. */
+  --motion-ack: 110ms;
+  --motion-disclose: 200ms;
+  --motion-continuity: 340ms;
+  --motion-settle: 560ms;
+  /* Standard: no overshoot, for anything that moves a value or a selection.
+     Enter decelerates into place; exit accelerates away. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  /* Breaking the frame (docs/DESIGN.md, "Two break families"): the page
+     gutter a bleed may reach, the hang lane that claims (names, unit and
+     currency glyphs, [n] numbers) hang into, and how far a claim crosses a
+     seam. Evidence tokens draw scales: ghost ticks for the rest of a
+     cohort, spines between rows and the zero tick of a true zero. */
+  --page-gutter: 32px;
+  --hang-lane: 64px;
+  /* How far a claim crosses a seam: kickers and poster names by --cross (the
+     Model Card's --mc-cross), figure numerals and section-size names by
+     --cross-figure (0.34em of the crossing text's own size), label-size
+     kickers, legend chips and 15px plate names by --cross-label. Display
+     sizes carry the Model Card's --mc-type-* values. No view writes a
+     literal crossing depth or display size. */
+  --cross: clamp(18px, 2.4cqi, 40px);
+  --cross-figure: 0.34em;
+  --cross-label: 10px;
+  --type-poster: clamp(2.75rem, 9cqi, 9rem);
+  --type-kicker: clamp(2rem, 5.2cqi, 5.5rem);
+  --type-figure: clamp(2rem, 3.6cqi, 3.5rem);
+  --type-section: clamp(1.375rem, 2.2cqi, 2rem);
+  /* An informative hairline (a dash that means something, a ring, a
+     lineage mark): at least 3.73:1 on #12151c, #0e1016 and #0b0d12.
+     --line-strong stays decoration only. */
+  --line-mark: #6a7180;
+  --topbar-h: 62px;
+  --ev-ghost: color-mix(in srgb, var(--muted) 60%, transparent);
+  --ev-spine: color-mix(in srgb, var(--text) 14%, transparent);
+  --ev-spine-strong: color-mix(in srgb, var(--text) 30%, transparent);
+  --ev-splice-gap: 6px;
+  --ev-zero: var(--text-strong);
+  /* Planes: ground < evidence < claim < rail < sheet. */
+  --z-ground: 0;
+  --z-evidence: 1;
+  --z-claim: 2;
+  --z-rail: 3;
+  --z-sheet: 40;
   --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
   --accent-glow: color-mix(in srgb, var(--accent) 22%, transparent);
   --accent-hairline: color-mix(in srgb, var(--accent) 38%, var(--line));
+}
+
+@media (max-width: 1000px) {
+  :root {
+    --page-gutter: 20px;
+    --hang-lane: 48px;
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --page-gutter: 16px;
+    --hang-lane: 0px;
+  }
+}
+[data-theme="light"] {
+  /* At least 3.66:1 on #fff, 3.21:1 on #eef0f4 and 3.36:1 on #f4f5f8. */
+  --line-mark: #7f8694;
+  --ev-ghost: color-mix(in srgb, var(--muted) 72%, transparent);
+  --ev-spine: color-mix(in srgb, var(--text) 18%, transparent);
+  --ev-spine-strong: color-mix(in srgb, var(--text) 38%, transparent);
+}
+/* Bleeds reach the page gutter but never scroll the page sideways. clip,
+   not hidden, so sticky descendants keep working. */
+.design-v2 .main-content {
+  overflow-x: clip;
+}
+.design-v2.model-shell .models-page[data-workspace="model"] {
+  max-width: none;
+}
+/* Model names are words, not figures: tabular spacing turned "GPT-6" into
+   "GPT - 6". */
+:where(
+    h1,
+    h2,
+    h3,
+    .score-model-name,
+    .ov-result-name,
+    .model-directory-card h3,
+    .ov-depth-name,
+    .jr-best,
+    .mc-name,
+    .palette-label
+  ) {
+  font-variant-numeric: normal;
+}
+/* The Model scores rail entry stays lit while one of its cards is open. */
+.rail-button[aria-current="true"] {
+  color: var(--text-strong);
 }
 
 html {
@@ -75,27 +174,10 @@ html {
   backdrop-filter: saturate(1.4) blur(10px);
   -webkit-backdrop-filter: saturate(1.4) blur(10px);
 }
+/* The status dot is still: the catalog is a dated snapshot, and a view that
+   is live says so in words. */
 .design-v2 .status-dot {
   position: relative;
-}
-.status-pill .status-dot::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  border: 1px solid var(--accent);
-  animation: status-ping 2.6s var(--ease-out) infinite;
-}
-@keyframes status-ping {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.8;
-  }
-  70%,
-  100% {
-    transform: scale(1.9);
-    opacity: 0;
-  }
 }
 
 /* 3. Component fixes ---------------------------------------------------- */
@@ -117,6 +199,32 @@ html {
 .view-tabs.is-scrolled-end {
   mask-image: none;
 }
+/* The shared edge fade for any other horizontal scroller: the right edge
+   fades while there is more to see, the left edge once the reader has
+   scrolled past the start (useScrollEdgeFades keeps both classes current). */
+.edge-fade-x {
+  --fade: 24px;
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+.edge-fade-x.is-scrolled-start {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+.edge-fade-x.is-scrolled-end {
+  mask-image: none;
+}
+.edge-fade-x.is-scrolled-start.is-scrolled-end {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+}
 .provider-filter-rail {
   scrollbar-width: none;
   scroll-snap-type: x proximity;
@@ -124,10 +232,6 @@ html {
 }
 .provider-filter-rail > button {
   scroll-snap-align: start;
-}
-/* The voxel chart can scale down a little before it needs to scroll. */
-.strata-svg {
-  min-width: 940px;
 }
 /* Publication notes were clamped in a hidden 110px scroll box and appeared
    to stop mid-sentence. Let them flow. */
@@ -184,11 +288,15 @@ html {
 }
 
 /* 4. Interaction states ------------------------------------------------- */
+/* Focus is the cursor (docs/COSMIC.md): the shared ring (a ground gap,
+   then cream) on square corners. No soft halo here: a 22px glow from a
+   focused field spilled cream onto the canvases beside it (the galaxy's
+   amber-pixel count). */
 .design-v2
   :is(button, a, [role="button"], select, input, summary):focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
-  border-radius: 4px;
+  border-radius: 0;
 }
 .design-v2 .obs-canvas:focus-visible,
 .design-v2 .strata-scroll:focus-visible {
@@ -197,6 +305,9 @@ html {
   box-shadow: none;
 }
 
+/* box-shadow is not eased here: it also draws the focus ring, which must
+   appear and leave at once (eased, a button kept its amber ring after
+   blur). Only the primary hover glow eases in, below. */
 .design-v2 .button,
 .design-v2 .command-button,
 .design-v2 .icon-button {
@@ -204,7 +315,6 @@ html {
     background-color var(--dur-fast) ease,
     border-color var(--dur-fast) ease,
     color var(--dur-fast) ease,
-    box-shadow var(--dur-base) ease,
     transform var(--dur-fast) var(--ease-out);
 }
 .design-v2 .button:active:not(:disabled),
@@ -213,6 +323,12 @@ html {
 }
 .design-v2 .button.primary:hover:not(:disabled),
 .strata-inspector .button.primary:hover {
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out);
   box-shadow: 0 6px 22px -6px var(--accent-glow);
 }
 .design-v2 .button svg {
@@ -226,8 +342,10 @@ html {
 .design-v2 .panel {
   transition: border-color var(--dur-base) ease;
 }
+/* A panel holding focus is neither the focused control nor a selection,
+   so it firms its rule in neutral ink rather than amber. */
 .design-v2 .panel:focus-within {
-  border-color: var(--accent-hairline);
+  border-color: var(--line-strong);
 }
 
 /* Table rows and list rows: a clear hover band. */
@@ -238,17 +356,6 @@ html {
   background: var(--surface-hover);
 }
 
-/* Strata columns rise slightly on hover. */
-.strata-column {
-  transition:
-    transform var(--dur-base) var(--ease-spring),
-    opacity var(--dur-base) ease;
-  transform-box: fill-box;
-}
-.strata-column:hover {
-  transform: translateY(-4px);
-}
-
 /* Segmented controls / tabs: a smooth active state. */
 .design-v2 [aria-pressed="true"],
 .design-v2 [aria-selected="true"] {
@@ -257,28 +364,10 @@ html {
     color var(--dur-base) var(--ease-out);
 }
 
-/* Dialog + toast entrances. */
-.design-v2 dialog[open] {
-  animation: dialog-in var(--dur-base) var(--ease-out);
-}
+/* Dialog and toast entrances live in midnight.css and the cosmic shell
+   sheet (a CRT power-on and a dither-in); the backdrop keeps its blur. */
 .design-v2 dialog[open]::backdrop {
-  animation: fade-in var(--dur-base) ease;
-  backdrop-filter: blur(3px);
-}
-.toast {
-  animation: toast-in var(--dur-slow) var(--ease-spring);
-}
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-}
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.96);
-  }
+  backdrop-filter: blur(3px) saturate(0.85);
 }
 @keyframes fade-in {
   from {
@@ -288,27 +377,15 @@ html {
 
 /* 5. Motion ------------------------------------------------------------- */
 
-/* Entering a workspace: header, then sections, cascade in. */
-.main-content.view-enter > * {
-  animation: section-in var(--dur-slow) var(--ease-out) backwards;
-}
-.main-content.view-enter > :nth-child(1) {
-  animation-delay: 0ms;
-}
-.main-content.view-enter > :nth-child(2) {
-  animation-delay: 60ms;
-}
-.main-content.view-enter > :nth-child(3) {
-  animation-delay: 120ms;
-}
-.main-content.view-enter > :nth-child(4) {
-  animation-delay: 180ms;
-}
-.main-content.view-enter > :nth-child(n + 5) {
-  animation-delay: 240ms;
-}
-.main-content.view-enter .page-title {
-  animation: title-in 700ms var(--ease-out) backwards;
+/* The view transition below is the page's one arrival; blocks below the
+   fold and blocks nested in a page's sections arrive through the scroll
+   choreography (motion.css). section-in stays for .reveal-in's fallback. */
+/* Model scores' workspace carries a fade-in of its own (models.css) that the
+   shell's old section cascade used to override. Left alone it would be a
+   second page arrival under the view transition, and its "both" fill would
+   hold a transform on the workspace for as long as the page is open. */
+.design-v2.app-shell .main-content > .model-workspace {
+  animation: none;
 }
 @keyframes section-in {
   from {
@@ -316,35 +393,20 @@ html {
     transform: translateY(12px);
   }
 }
-@keyframes title-in {
-  from {
+
+/* A scope count that changes after its first arrival swaps in place
+   (CountValue changes="swap") instead of counting again. */
+.count-swap {
+  animation: mo-fade var(--motion-disclose) var(--ease-standard) backwards;
+}
+
+/* Scroll reveal (classes set by useScrollReveal). Waiting to scroll in is
+   a screen state: on paper every block prints as it rests (motion.css). */
+@media screen {
+  .reveal-pending {
     opacity: 0;
-    letter-spacing: 0.01em;
-    filter: blur(6px);
+    transform: translateY(14px);
   }
-}
-
-/* Stat tiles stagger on first paint. */
-.stats-strip > * {
-  animation: section-in var(--dur-slow) var(--ease-out) backwards;
-}
-.stats-strip > :nth-child(2) {
-  animation-delay: 70ms;
-}
-.stats-strip > :nth-child(3) {
-  animation-delay: 140ms;
-}
-.stats-strip > :nth-child(4) {
-  animation-delay: 210ms;
-}
-.stats-strip > :nth-child(5) {
-  animation-delay: 280ms;
-}
-
-/* Scroll reveal (classes set by useScrollReveal). */
-.reveal-pending {
-  opacity: 0;
-  transform: translateY(14px);
 }
 .reveal-in {
   animation: section-in 460ms var(--ease-out) backwards;
@@ -354,12 +416,28 @@ html {
   animation-play-state: paused !important;
 }
 
-/* Cross-workspace view transition. */
+/* Cross-workspace view transition. Unrelated pages crossfade in place;
+   the travel direction (withViewTransition sets <html data-vt>) follows
+   the navigation's order, so moving further down the rail lifts the old
+   page away and raises the new one from below, and returning reverses it.
+   Displacement stays small (16px): direction, not a slide show. */
 ::view-transition-old(root) {
   animation: vt-out 180ms ease both;
 }
 ::view-transition-new(root) {
   animation: vt-in 320ms var(--ease-out) both;
+}
+:root[data-vt="forward"]::view-transition-old(root) {
+  animation: vt-out-up 200ms var(--ease-exit) both;
+}
+:root[data-vt="forward"]::view-transition-new(root) {
+  animation: vt-in-up var(--motion-continuity) var(--ease-enter) 60ms both;
+}
+:root[data-vt="back"]::view-transition-old(root) {
+  animation: vt-out-down 200ms var(--ease-exit) both;
+}
+:root[data-vt="back"]::view-transition-new(root) {
+  animation: vt-in-down var(--motion-continuity) var(--ease-enter) 60ms both;
 }
 @keyframes vt-out {
   to {
@@ -369,6 +447,52 @@ html {
 @keyframes vt-in {
   from {
     opacity: 0;
+  }
+}
+@keyframes vt-out-up {
+  to {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes vt-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes vt-out-down {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes vt-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+/* The page title is the one element that persists as "where am I"; it
+   travels with the page rather than fading with everything else. */
+.page-title {
+  view-transition-name: page-title;
+}
+::view-transition-group(page-title) {
+  animation-duration: var(--motion-continuity);
+  animation-timing-function: var(--ease-standard);
+}
+::view-transition-old(page-title) {
+  animation: vt-out 140ms ease both;
+}
+::view-transition-new(page-title) {
+  animation: vt-title-in var(--motion-continuity) var(--ease-enter) both;
+}
+@keyframes vt-title-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(8px);
   }
 }
 /* Keep the shell chrome still while the page swaps. */
@@ -383,47 +507,34 @@ html {
   animation: none;
 }
 
-/* Strata voxels: the selected column shimmers once. */
-.strata-column.is-selected .strata-voxels {
-  animation: voxel-pulse 900ms var(--ease-out);
-}
-@keyframes voxel-pulse {
-  30% {
-    filter: brightness(1.45);
-  }
-}
-
-/* Mission graph running step: a soft travelling glow. */
-.dag-node.running {
-  animation: node-glow 1.6s ease-in-out infinite;
-}
-@keyframes node-glow {
-  50% {
-    box-shadow: 0 0 0 4px var(--accent-glow);
-  }
-}
-
-/* 6. Reduced motion ----------------------------------------------------- */
+/* 6. Reduced motion -----------------------------------------------------
+   The system preference and the dashboard's Motion switch
+   (<html data-motion="reduced">) are equivalent. Switching mid-page must
+   not strand anything waiting to arrive. */
 @media (prefers-reduced-motion: reduce) {
-  .reveal-pending {
+  /* :root lifts this over motion.css's per-kind offsets (0,2,0), which
+     load later; otherwise a block still waiting when the setting turns on
+     mid-page stays invisible. */
+  .reveal-pending,
+  :root .reveal-pending[data-reveal] {
     opacity: 1;
     transform: none;
+    clip-path: none;
   }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
   }
 }
-
-/* Mission graph: dependencies carrying work show flowing dashes. */
-.dag-edge.running > path {
-  stroke-dasharray: 5 5;
-  animation: dash-flow 700ms linear infinite;
+:root[data-motion="reduced"] .reveal-pending {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
 }
-@keyframes dash-flow {
-  to {
-    stroke-dashoffset: -10;
-  }
+:root[data-motion="reduced"]::view-transition-old(*),
+:root[data-motion="reduced"]::view-transition-new(*),
+:root[data-motion="reduced"]::view-transition-group(*) {
+  animation: none !important;
 }
 
 /* Mobile drawer: slides in over its backdrop. */
@@ -442,22 +553,21 @@ html {
   }
 }
 
-/* Light theme: the observatory stage stays dark, but its search/filter row
-   and data ledger sit on the page and must use page colours. */
-[data-theme="light"] .kinetic-observatory .obs-ledger-tools,
-[data-theme="light"] .kinetic-observatory .obs-ledger {
-  --obs-panel: var(--surface);
-  --obs-line: var(--line);
-  --obs-text: var(--text);
-  --obs-muted: var(--muted);
-  --obs-acid: var(--accent);
-  color: var(--text);
+/* Model Card breadcrumb: Discover / Model scores / <name>. */
+.brand-crumb-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--motion-ack) var(--ease-standard);
 }
-[data-theme="light"] .obs-ledger-actions button:hover {
-  background: var(--surface-hover);
-  color: var(--accent-dark);
-}
-[data-theme="light"] .obs-ledger-actions button > span {
-  color: var(--accent-dark);
-  background: var(--accent-soft);
+.brand-crumb-link:hover,
+.brand-crumb-link:focus-visible {
+  color: var(--text-strong);
+  text-decoration-color: var(--accent);
 }

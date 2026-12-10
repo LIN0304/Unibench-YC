@@ -1,0 +1,1762 @@
+/* ==========================================================================
+   Model Card shell (.mc-*): the page root, its lanes and the claim plane
+   (docs/DESIGN.md, "Model Cards").
+   1. Root, tokens and the flow/rail grid
+   2. Cover: plate, registration plate, kicker, poster name, numeral, rule
+   3. Cover notes: deck, actions, aliases, configuration switcher
+   4. At a glance: equal figures, specimens, hollow figures
+   5. Inspector: "In this card", the exploded provenance chain, sheets
+   6. Endmatter: caveat rule, numbered sources and their staircase, pager
+   7. Unknown id, skip link, motion
+   The three laws of the break hold throughout: only ground (the plate, band
+   tints, rules) is cut by the clip edge; claims cross seams but never cover
+   a mark, value, label or control; every mark is one exact cohort.
+   ========================================================================== */
+
+/* ---- 1. Root, tokens and grid ----------------------------------------- */
+/* The root spans the page gutters (its padding restores them), so ground
+   can bleed to both page edges. clip, not hidden: the rail is sticky. */
+.mc {
+  container: mc / inline-size;
+  position: relative;
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding-inline: var(--page-gutter);
+  overflow-x: clip;
+  isolation: isolate;
+  --mc-type-poster: clamp(2.75rem, 9cqi, 9rem);
+  --mc-type-kicker: clamp(2rem, 5.2cqi, 5.5rem);
+  --mc-type-figure: clamp(2rem, 3.6cqi, 3.5rem);
+  --mc-type-deck: clamp(1.0625rem, 1.1cqi + 0.75rem, 1.375rem);
+  --mc-type-section: clamp(1.375rem, 2.2cqi, 2rem);
+  --mc-cross: clamp(18px, 2.4cqi, 40px);
+  --mc-rail-w: clamp(300px, 26cqi, 380px);
+  --mc-plate: color-mix(in srgb, var(--surface) 72%, var(--bg));
+  --mc-band-a: #0e1118;
+  --mc-band-b: var(--surface);
+  --mc-section-gap: clamp(40px, 5cqi, 72px);
+}
+[data-theme="light"] .mc {
+  --mc-plate: #eceff4;
+  --mc-band-a: #ffffff;
+  --mc-band-b: #eef0f4;
+}
+/* Names and prose are words, not figures: the body's tabular figures would
+   set "GPT-5.6" as "GPT - 5.6". Values, counts and [n] keep them. */
+.mc
+  :is(
+    .mc-cover-kicker,
+    .mc-deck,
+    .mc-meta,
+    .mc-switcher,
+    .mc-facts-line,
+    .mc-words-caption,
+    .mc-numeral-caption,
+    .mc-glance-caption,
+    .mc-figure-eval,
+    .mc-toc-name,
+    .mc-chain-name,
+    .mc-facts dd,
+    .mc-report-line,
+    .mc-conditions,
+    .mc-plane-note,
+    .mc-claim-note,
+    .mc-scope-note,
+    .mc-also-note,
+    .mc-caveat,
+    .mc-sources-deck,
+    .mc-source-title,
+    .mc-source-cells,
+    .mc-source-reported,
+    .mc-pager,
+    .mc-alert
+  ),
+.mc-sheet
+  :is(
+    .mc-sheet-title,
+    .mc-chain-name,
+    .mc-facts dd,
+    .mc-report-line,
+    .mc-conditions,
+    .mc-plane-note,
+    .mc-claim-note,
+    .mc-scope-note,
+    .mc-also-note
+  ) {
+  font-variant-numeric: normal;
+}
+/* Nothing on the card scrolls in under the sticky top bar: jump targets,
+   and every control the browser brings into view as focus moves, which
+   Shift+Tab otherwise leaves at the viewport's top edge, behind the bar
+   (WCAG 2.4.11). scroll-margin on the controls would not change focus
+   scrolling; the scrollport's padding does, and it also stands for the
+   jump targets' own margin, which would now count twice. */
+:root:has(.mc) {
+  scroll-padding-top: calc(var(--topbar-h, 62px) + 16px);
+}
+
+/* Headline figures ("At a glance" on instrument and compact cards) span the
+   whole measure; below them the flow column holds every other section and
+   the rail lane (card ≥ 1180px, set by the shell as data-rail) holds only
+   the sticky rail, which begins beside the flow. Band tints may run under
+   the rail: --mc-rail-span says how far past the flow they reach. */
+.mc-body {
+  --mc-rail-span: 0px;
+  display: grid;
+  grid-template-columns: [flow] minmax(0, 1fr);
+  gap: var(--mc-section-gap) 24px;
+  margin-top: var(--mc-section-gap);
+}
+.mc-body[data-rail] {
+  --mc-rail-span: calc(var(--mc-rail-w) + 24px);
+  grid-template-columns: [flow] minmax(0, 1fr) [rail] var(--mc-rail-w);
+}
+.mc-flow {
+  grid-column: flow;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mc-section-gap);
+  min-width: 0;
+}
+/* A flow whose sections all draw nothing would still take a grid row and
+   its gap. */
+.mc-flow:empty {
+  display: none;
+}
+.mc-slot {
+  min-width: 0;
+}
+/* A section with nothing to show leaves no gap behind. */
+.mc-slot:empty {
+  display: none;
+}
+.mc-rail {
+  grid-column: rail;
+  position: relative;
+  z-index: var(--z-rail);
+  min-width: 0;
+}
+.mc-rail-inner {
+  position: sticky;
+  top: calc(var(--topbar-h, 62px) + 16px);
+  max-height: calc(100dvh - var(--topbar-h, 62px) - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 16px 2px;
+  /* Focus that moves down the rail (Tab through a nine-report list) scrolls
+     each control only as far as the top of the faded foot below, so the
+     focused link and its ring are never in the fade. */
+  scroll-padding-bottom: 48px;
+  /* Focus that moves up the rail (Shift+Tab) stops short of the box's top
+     edge, which would clip the top of its ring. */
+  scroll-padding-top: 8px;
+  scrollbar-width: thin;
+}
+/* With a result selected, the chain scrolls under its sticky "Selected
+   result" bar (43px: a 36px Close, 6px below it and the hairline, stuck
+   2px down at the rail's padding edge). Focus moving up the chain stops
+   below the bar, ring and all, never behind it (WCAG 2.4.11). Close,
+   in the bar, is always in view: with focus on it the padding goes, since
+   a Close the browser found outside the padded view would scroll the chain
+   but not the page, leaving a rail that rides up past the end of its lane
+   (and Close with it) under the top bar. */
+.mc-rail-inner:has(> .mc-inspector > .mc-inspector-bar) {
+  scroll-padding-top: calc(2px + 43px + 8px);
+}
+.mc-rail-inner:has(> .mc-inspector > .mc-inspector-bar :focus) {
+  scroll-padding-top: 0;
+}
+/* While more of the rail lies below its edge (the shell sets data-overflow
+   until it is scrolled to the end), its foot fades out: the line the edge
+   cuts reads as "more below", even where scrollbars overlay and show
+   nothing. The fade is on the box, not the content, so it stays at the
+   edge as the rail scrolls. */
+.mc-rail-inner[data-overflow] {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
+}
+
+/* Section heads the shell owns (At a glance, Sources). */
+.mc-section-head {
+  margin: 0 0 18px;
+  color: var(--text-strong);
+  font: 620 var(--mc-type-section) / 1.12 var(--sans);
+  letter-spacing: -0.03em;
+  font-variant-numeric: normal;
+}
+.mc-ref {
+  color: var(--text);
+  font: 560 12px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.mc-ref {
+  padding-inline: 1px;
+  border-radius: 3px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+a.mc-ref:hover {
+  color: var(--text-strong);
+  text-decoration-color: var(--accent);
+}
+/* A run of report numbers ("GPT-5.6 Sol" [1][3][5][6]) sets them edge to
+   edge at 19px each: each takes a 24px target instead, so neighbours no
+   longer share their spacing circle. */
+.mc-meta a.mc-ref {
+  justify-content: center;
+  min-width: 24px;
+}
+.mc :is(a, button, summary):focus-visible,
+.mc [tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mc-code {
+  font-family: var(--code-font);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+/* ---- 2. Cover ---------------------------------------------------------- */
+/* Lanes: the hang lane (registration plate, the name's optical hang), the
+   text column, and the numeral column. Rows: kicker, name (ends at the
+   plate's seam), the numeral row used on phones, the base row (the rule and
+   what hangs from it), the dateline row used without a numeral, notes. */
+.mc-cover {
+  --mc-name-size: max(
+    2.75rem,
+    min(var(--mc-type-poster), calc(112cqi / var(--mc-chars, 12)))
+  );
+  /* Never more than 0.72 × the name, at any width or zoom. */
+  --mc-type-numeral: min(
+    calc(var(--mc-name-size) * 0.72),
+    clamp(3.5rem, 7cqi, 7rem)
+  );
+  /* The rule sits under the name's descenders: the baseline is --mc-cross
+     below the seam, and Inter's descenders reach 0.24em below that. */
+  --mc-rule-drop: calc(var(--mc-cross) + 0.26 * var(--mc-name-size));
+  --mc-plate-pad: clamp(20px, 3cqi, 44px);
+  /* The plate rises through the page's top padding to the top bar. */
+  --mc-plate-lift: 30px;
+  --mc-lane-gap: clamp(16px, 2cqi, 32px);
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    [hang-start] var(--hang-lane) [text-start] minmax(0, 1fr)
+    [num-start] minmax(12rem, 26%) [text-end];
+  grid-template-rows:
+    [kicker-start] auto [name-start] auto [seam num-start] auto
+    [base-start] auto [line-start] auto [notes-start] auto [notes-end];
+}
+@container mc (max-width: 667px) {
+  .mc-cover {
+    --mc-name-size: max(
+      2.75rem,
+      min(3.5rem, calc(164cqi / var(--mc-chars, 12)))
+    );
+    grid-template-columns:
+      [hang-start] var(--hang-lane) [text-start num-start] minmax(0, 1fr)
+      [text-end];
+  }
+}
+
+/* The plate is ground: it bleeds to both page edges and ends at the seam
+   the name crosses. */
+.mc-plate {
+  position: absolute;
+  grid-column: hang-start / text-end;
+  grid-row: kicker-start / seam;
+  inset: calc(-1 * var(--mc-plate-lift)) calc(-1 * var(--page-gutter)) 0;
+  z-index: var(--z-ground);
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--mc-plate);
+  pointer-events: none;
+}
+/* The registration plate hangs in the hang lane beside the kicker line;
+   the logo is never cropped. Phones have no hang lane: it leads the line. */
+.mc-regplate {
+  grid-column: hang-start;
+  grid-row: kicker-start / seam;
+  align-self: start;
+  justify-self: start;
+  display: grid;
+  place-items: center;
+  width: calc(var(--hang-lane) - 16px);
+  aspect-ratio: 1;
+  margin-top: calc(var(--mc-plate-pad) - 4px);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  position: relative;
+  z-index: var(--z-evidence);
+}
+.mc-regplate-inline {
+  display: none;
+}
+@media (max-width: 700px) {
+  .mc-regplate {
+    display: none;
+  }
+  .mc-regplate-inline {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+  }
+}
+
+.mc-cover-kicker {
+  grid-column: text-start / text-end;
+  grid-row: kicker-start;
+  position: relative;
+  z-index: var(--z-evidence);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0;
+  padding-top: var(--mc-plate-pad);
+  color: var(--muted);
+  font: 520 13px/1.45 var(--sans);
+}
+.mc-provider {
+  color: var(--text-strong);
+  font-weight: 620;
+}
+.mc-role {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.mc-lifecycle,
+.mc-release {
+  color: var(--text);
+}
+.mc-release[data-state="recorded-unverified"],
+.mc-release[data-state="not-established"] {
+  color: var(--muted);
+}
+.mc-cover-kicker a,
+.mc-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.mc-cover-kicker a:hover,
+.mc-meta a:hover {
+  color: var(--text-strong);
+  text-decoration-color: var(--accent);
+}
+
+/* The poster name (A1). 0,6,0 so the shell's .page-title rules (0,4,0)
+   never resize or reflow it. It crosses the plate's seam: its box reaches
+   --mc-cross + 0.1em past the row, which puts its baseline --mc-cross below
+   the seam; the base row reserves that and the descenders. */
+.design-v2.model-shell .models-page .mc .mc-title.page-title {
+  grid-column: text-start / text-end;
+  grid-row: name-start;
+  align-self: end;
+  position: relative;
+  z-index: var(--z-claim);
+  max-width: none;
+  margin: clamp(12px, 1.6cqi, 24px) 0
+    calc(-1 * (var(--mc-cross) + 0.1em)) -0.06em;
+  padding: 0;
+  color: var(--text-strong);
+  font-family: var(--sans);
+  font-size: var(--mc-name-size);
+  font-weight: 620;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  font-variant-numeric: normal;
+}
+.design-v2.model-shell
+  .models-page
+  .mc
+  .mc-cover[data-numeral]
+  .mc-title.page-title {
+  grid-column: text-start / num-start;
+  margin-inline-end: var(--mc-lane-gap);
+}
+.design-v2.model-shell .models-page .mc .mc-title.page-title:focus {
+  outline: none;
+}
+.design-v2.model-shell .models-page .mc .mc-title.page-title:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.mc-title > .mc-name,
+.mc-title > .mc-config {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+/* The configuration is the name's second line: muted, display weight,
+   never truncated. */
+.mc-title > .mc-config {
+  color: var(--muted);
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+
+/* The numeral shares the name's baseline and crosses the seam with it. */
+.mc-numeral-block {
+  grid-column: num-start / text-end;
+  grid-row: name-start;
+  align-self: end;
+  justify-self: start;
+  position: relative;
+  z-index: var(--z-claim);
+  margin: 0 0 calc(-1 * (var(--mc-cross) + 0.1 * var(--mc-type-numeral)));
+  font-size: var(--mc-type-numeral);
+  line-height: 0.92;
+}
+.mc-numeral {
+  display: block;
+  color: var(--text-strong);
+  font: 600 var(--mc-type-numeral) / 0.92 var(--sans);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The rule under name and numeral runs to the page edge. The caption hangs
+   from it under the numeral; the dateline hangs from it beside. */
+.mc-rule {
+  grid-column: text-start / text-end;
+  grid-row: base-start;
+  align-self: start;
+  height: 0;
+  margin-top: var(--mc-rule-drop);
+  margin-inline-end: calc(-1 * var(--page-gutter));
+  border-top: 1px solid var(--line-strong);
+  pointer-events: none;
+}
+.mc-numeral-caption {
+  grid-column: num-start / text-end;
+  grid-row: base-start;
+  align-self: start;
+  margin: calc(var(--mc-rule-drop) + 10px) 0 0;
+  color: var(--muted);
+  font: 500 13px/1.55 var(--sans);
+  text-wrap: pretty;
+}
+.mc-numeral-label {
+  color: var(--text-strong);
+  font-weight: 620;
+}
+.mc-dateline-slot {
+  grid-column: text-start / num-start;
+  grid-row: base-start;
+  align-self: start;
+  min-width: 0;
+  margin: var(--mc-rule-drop) var(--mc-lane-gap) 0 0;
+}
+.mc-dateline-slot:empty {
+  display: none;
+}
+/* Without a numeral the count is in words, and the words sit on the rule
+   instead: the rule moves under them and the dateline still hangs from it. */
+.mc-cover:not([data-numeral]) .mc-rule {
+  grid-row: line-start;
+  margin-top: 20px;
+}
+.mc-cover:not([data-numeral]) .mc-dateline-slot {
+  grid-column: text-start / text-end;
+  grid-row: line-start;
+  margin: 20px 0 0;
+}
+
+/* Fewer than 10 numeric results: the count in words, never a figure. */
+.mc-coverage-words {
+  grid-column: text-start / text-end;
+  grid-row: base-start;
+  min-width: 0;
+  margin-top: var(--mc-rule-drop);
+}
+.mc-facts-line {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--mc-type-deck);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.mc-facts-lead {
+  color: var(--text-strong);
+  font-weight: 620;
+}
+/* A zero is said in words at figure size: never a lone "0". */
+.mc-words-figure {
+  margin: 0;
+  color: var(--text-strong);
+  font: 620 var(--mc-type-figure) / 1.05 var(--sans);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.mc-words-caption {
+  max-width: 72ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@container mc (max-width: 667px) {
+  /* On phones most names wrap, and at 0.92 one line's descenders meet the
+     next line's ascenders ("5.1," into "fewer"). The leading opens where
+     names wrap; the half-leading it adds under the last line is taken back
+     from the margin, so the baseline still crosses the seam by --mc-cross. */
+  .design-v2.model-shell .models-page .mc .mc-title.page-title {
+    line-height: 1.02;
+    margin-bottom: calc(-1 * (var(--mc-cross) + 0.15em));
+  }
+  .design-v2.model-shell
+    .models-page
+    .mc
+    .mc-cover[data-numeral]
+    .mc-title.page-title {
+    grid-column: text-start / text-end;
+    margin-inline-end: 0;
+  }
+  /* C1 on phones: the numeral moves under the name, clear of its
+     descenders, with its caption beneath it. The one rule then runs under
+     both, and the dateline hangs from it, its axis on the rule, as on cards
+     without a numeral. */
+  .mc-cover[data-numeral] .mc-numeral-block {
+    grid-column: text-start / text-end;
+    grid-row: num-start;
+    align-self: start;
+    margin: calc(var(--mc-rule-drop) + 6px) 0 0;
+  }
+  .mc-cover[data-numeral] .mc-numeral-caption {
+    grid-column: text-start / text-end;
+    grid-row: base-start;
+    margin-top: 18px;
+  }
+  .mc-cover[data-numeral] .mc-rule {
+    grid-row: line-start;
+    margin-top: 20px;
+  }
+  .mc-cover[data-numeral] .mc-dateline-slot {
+    grid-column: text-start / text-end;
+    grid-row: line-start;
+    margin: 20px 0 0;
+  }
+}
+
+/* ---- 3. Cover notes ---------------------------------------------------- */
+.mc-cover-notes {
+  grid-column: text-start / text-end;
+  grid-row: notes-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding-top: clamp(28px, 3.4cqi, 48px);
+}
+@container mc (min-width: 900px) {
+  .mc-cover-notes {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 4cqi, 72px);
+  }
+}
+.mc-deck {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--mc-type-deck);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.mc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.mc-actions .button {
+  min-height: 40px;
+  font-size: 14px;
+}
+.mc-cover-aside {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  min-width: 0;
+}
+.mc-meta {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.mc-meta-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 4px 14px;
+}
+.mc-meta dt {
+  padding-top: 2px;
+  color: var(--muted);
+  font: 520 12px/1.5 var(--mono);
+}
+.mc-meta dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.mc-alias {
+  white-space: normal;
+}
+@container mc (max-width: 480px) {
+  .mc-meta-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The configurations released together. Each link shows its own count; the
+   current one carries the sliding underline. It persists from card to card
+   (view-transition-name) while the rest of the page crossfades. */
+.mc-switcher {
+  display: grid;
+  gap: 10px;
+  view-transition-name: mc-switcher;
+}
+.mc-switcher-title {
+  margin: 0;
+  color: var(--muted);
+  font: 520 12px/1.45 var(--mono);
+}
+.mc-switch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+}
+.mc-switch-item {
+  display: flex;
+}
+.mc .mc-switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius, 10px);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.mc .mc-switch .mc-link-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.mc .mc-switch:hover {
+  border-color: var(--subtle);
+  color: var(--text-strong);
+}
+.mc .mc-switch[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line-strong));
+  color: var(--text-strong);
+  font-weight: 620;
+  cursor: default;
+}
+.mc-switch-count {
+  color: var(--muted);
+  font: 520 12px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+/* Until the indicator is placed, the current link keeps its own underline. */
+.mc-switch-list:not([data-indicator="placed"], [data-indicator="ready"])
+  .mc-switch[aria-current="page"] {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.mc-switcher-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+.mc-switcher-more > summary::-webkit-details-marker {
+  display: none;
+}
+.mc-switcher-more > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+}
+.mc-switcher-more[open] > summary::before {
+  rotate: 45deg;
+}
+.mc-switcher-more > .mc-switch-list {
+  margin-top: 6px;
+}
+
+/* ---- 4. At a glance ---------------------------------------------------- */
+/* Figures are equal: same width, same height, same type size, whatever
+   they say. Five columns on a card of 1180px or more, three from 700px,
+   one below; the card's container is its content box, inside the gutters
+   (32px from there up, 16px on phones), hence 1116 and 668. */
+.mc-body > .mc-glance {
+  grid-column: 1 / -1;
+}
+.mc-glance {
+  container: mc-glance / inline-size;
+  min-width: 0;
+}
+.mc-glance > .mc-section-head,
+.mc-glance-caption {
+  padding-inline-start: var(--hang-lane);
+}
+.mc-figures {
+  --mc-fig-cols: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Every row as tall as the tallest, so a figure that wraps to a second
+   row is still the same size as the ones above it. */
+.mc-figures:not([data-variant="specimen"]) {
+  grid-auto-rows: 1fr;
+}
+@container mc (min-width: 668px) {
+  .mc-figures {
+    --mc-fig-cols: 3;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container mc (min-width: 1116px) {
+  .mc-figures {
+    --mc-fig-cols: 5;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* Every figure has its own hang lane, left of its frame, for the unit
+   glyph (A4): it never reaches into the figure before it. */
+.mc-figures > li {
+  /* Holds the selected figure's "Details of this result" link. */
+  position: relative;
+  display: flex;
+  min-width: 0;
+  padding-inline-start: var(--hang-lane);
+}
+.mc .mc-figure {
+  --mc-fig-pad: 14px;
+  /* The text measure of one figure, in the glance's own width: its column,
+     less its hang lane and padding. The value type fits its widest run
+     (--mc-figure-ems, set per card) into it. */
+  --mc-fig-measure: calc(
+    (100cqi - (var(--mc-fig-cols) - 1) * 16px) / var(--mc-fig-cols) -
+      var(--hang-lane) - 2 * var(--mc-fig-pad)
+  );
+  --ev-hang-width: calc(var(--hang-lane) + var(--mc-fig-pad));
+  --ev-hang-gap: calc(var(--mc-fig-pad) + 8px);
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 12px var(--mc-fig-pad) 14px;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  box-shadow: none;
+}
+.mc .mc-figure:hover {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+/* The selected figure is the cursor: amber, like the selected row. */
+.mc .mc-figure[data-selected] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* At least two lines; McHeadline reserves the tallest block on the card
+   (--mc-fig-eval-h), so every value starts on the same line. */
+.mc-figure-eval {
+  display: block;
+  min-height: var(--mc-fig-eval-h, calc(2 * 1.35em));
+  color: var(--text-strong);
+  font: 580 13.5px/1.35 var(--sans);
+  overflow-wrap: anywhere;
+  font-variant-numeric: normal;
+}
+.mc-figure-value {
+  display: block;
+  color: var(--text-strong);
+  font: 620
+    max(
+      1.5rem,
+      min(
+        var(--mc-type-figure),
+        calc(var(--mc-fig-measure) / var(--mc-figure-ems, 3))
+      )
+    ) /
+    1 var(--sans);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.mc-figure-missing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.mc-figure-missing-words {
+  display: grid;
+  gap: 2px;
+  color: var(--text);
+  font: 580 15px/1.3 var(--sans);
+}
+.mc-figure-missing-note {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.mc-figure-rank {
+  display: block;
+  min-height: 20px;
+}
+/* A publisher chip ("Report by Thinking Machines Lab") can be wider than a
+   figure's measure: it wraps inside the figure rather than running past
+   its frame into the next figure, or off the page where the clip would cut
+   the publisher's name. A 9px radius is the pill on one line and a rounded
+   box on two. */
+.mc .mc-figure .ev-chip {
+  max-width: 100%;
+  border-radius: 9px;
+  text-align: start;
+  white-space: normal;
+}
+.mc-figure-plot {
+  display: grid;
+  height: 28px;
+  margin-top: auto;
+}
+.mc-figure-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: -4px;
+  color: var(--muted);
+  font: 500 12px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.mc-figure-scale-note {
+  text-align: center;
+}
+.mc-figure-source {
+  display: block;
+  color: var(--muted);
+  font: 500 12px/1.35 var(--mono);
+}
+/* The figures arrive with the "lift" reveal, but on the standard curve:
+   each carries a value and its strip, and --ease-spring would carry them
+   past their resting size and place before settling (a value mark never
+   overshoots, SPEC §11). */
+.mc-figures > .reveal-in[data-reveal="lift"] {
+  animation-timing-function: var(--ease-standard);
+}
+.mc-glance-caption {
+  max-width: 88ch;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* Specimens: one to three results, each already grown into its cohort. */
+.mc-figures[data-variant="specimen"] {
+  --mc-fig-cols: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+.mc-figures > li.mc-specimen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+/* Specimens stand one to a row, so no grid row makes them equal: each
+   takes the height of the tallest (--mc-fig-h, measured by McHeadline),
+   and, as in the five-figure glance, what follows the rank (the strip, or
+   the report line) sits at the figure's foot. */
+.mc-specimen > .mc-figure {
+  align-self: start;
+  min-height: var(--mc-fig-h, 0px);
+}
+.mc-specimen > .mc-figure .mc-figure-rank {
+  padding-bottom: 6px;
+}
+.mc-specimen > .mc-figure .mc-figure-rank + * {
+  margin-top: auto;
+}
+@container mc-glance (min-width: 760px) {
+  /* Beside its chart a specimen's figure is 13–17rem wide. */
+  .mc-specimen > .mc-figure {
+    --mc-fig-measure: calc(13rem - 2 * var(--mc-fig-pad));
+  }
+  .mc-figures > li.mc-specimen {
+    grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: clamp(20px, 3cqi, 40px);
+  }
+}
+.mc-specimen-chart {
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.mc-specimen-none {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* "Details of this result" follows the selected figure in the rail layout
+   (McHeadline): the keyboard's short way to the inspector, which comes
+   after every result in the page's order. Hidden until it has focus; then
+   it stands just under the figure, in the gap between specimens or in room
+   the list makes below its one row of figures, so it never covers a mark,
+   a value or a label. */
+.mc-to-details {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius, 10px);
+  background: var(--bg);
+  color: var(--text-strong);
+  font: 540 14px/20px var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mc-to-details:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.mc-figures > li > .mc-to-details:focus {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: var(--hang-lane);
+  z-index: 1;
+}
+/* The rail layout always sets the five-figure glance in one row, and the
+   last specimen has only the caption's margin below it: room for the link. */
+.mc-figures:not([data-variant="specimen"]):has(> li > .mc-to-details:focus),
+.mc-figures[data-variant="specimen"]:has(
+    > li:last-child > .mc-to-details:focus
+  ) {
+  padding-bottom: 34px;
+}
+
+/* ---- 5. Inspector ------------------------------------------------------ */
+/* "In this card": what the card holds, with nothing selected. */
+.mc-toc {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.mc-toc-title {
+  margin: 14px 0 4px;
+  color: var(--muted);
+  font: 620 12px/1.3 var(--mono);
+  letter-spacing: 0.02em;
+}
+.mc-toc-title:first-child {
+  margin-top: 0;
+}
+.mc-toc ul,
+.mc-toc ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-toc a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+.mc-toc a:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+.mc-toc .mc-toc-chapters {
+  margin: 2px 0 6px 8px;
+}
+.mc-toc-chapters a {
+  border-left: 3px solid var(--mc-domain, var(--line-strong));
+  border-radius: 0 6px 6px 0;
+}
+.mc-toc-count {
+  flex: none;
+  color: var(--muted);
+  font: 520 12px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.mc-toc-sources a {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 4px;
+}
+.mc-toc-sources .mc-ref {
+  grid-row: 1 / span 2;
+}
+.mc-toc-sources .mc-toc-name {
+  overflow-wrap: anywhere;
+}
+.mc-toc-date {
+  grid-column: 2;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--mono);
+}
+.mc-toc-hint {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* The selected result: an exploded provenance chain. */
+.mc-inspector {
+  display: grid;
+  gap: 14px;
+  font-size: 13px;
+}
+/* The aside takes focus from "Details of this result". Its ring sits on
+   the aside's own edge, in the rail's padding (2px at the top and left,
+   4px at the right): inside the scroll box, which would clip a ring set
+   further out, and outside the aside, so it never runs over the chain's
+   heading or under the sticky bar and the planes. */
+.mc .mc-inspector[data-mode="rail"]:focus-visible {
+  outline-offset: 0;
+}
+.mc-inspector-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.mc-inspector-kicker {
+  margin: 0;
+  color: var(--muted);
+  font: 620 12px/1.3 var(--mono);
+  letter-spacing: 0.02em;
+}
+.mc .mc-inspector-close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius, 10px);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.mc .mc-inspector-close:hover {
+  color: var(--text-strong);
+  background: var(--surface-hover);
+}
+.mc-inspector-empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--line-strong);
+  color: var(--text);
+  line-height: 1.5;
+}
+.mc-chain {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.mc-chain-name {
+  margin: 0;
+  color: var(--text-strong);
+  font: 620 18px/1.25 var(--sans);
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  font-variant-numeric: normal;
+}
+/* Four offset planes, 12px apart, hairline frames and no shadows; a hairline
+   chains each plane to the next. */
+.mc-planes {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-planes > li {
+  position: relative;
+  min-width: 0;
+}
+.mc-planes > li:nth-child(2) {
+  margin-inline-start: 12px;
+}
+.mc-planes > li:nth-child(3) {
+  margin-inline-start: 24px;
+}
+.mc-planes > li:nth-child(4) {
+  margin-inline-start: 36px;
+}
+.mc-planes > li + li::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: -6px;
+  width: 12px;
+  height: 10px;
+  border-left: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  pointer-events: none;
+}
+.mc-plane {
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+.mc-plane-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font: 620 12px/1.3 var(--mono);
+  letter-spacing: 0.02em;
+}
+.mc-plane-step {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--text);
+  font-size: 12px;
+}
+.mc-claim-value {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text-strong);
+  font: 620 30px/1.1 var(--sans);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.mc-chain:not([data-state="numeric"]) .mc-claim-value {
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.mc-claim-unit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 8px 0 0;
+  color: var(--text);
+}
+.mc-claim-rank,
+.mc-claim-note {
+  margin: 8px 0 0;
+}
+.mc-claim-note,
+.mc-plane-note {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.mc-plane-note {
+  margin: 8px 0 0;
+}
+.mc-facts {
+  display: grid;
+  grid-template-columns: 6.75rem minmax(0, 1fr);
+  gap: 5px 10px;
+  margin: 0;
+  line-height: 1.45;
+}
+.mc-facts dt {
+  color: var(--muted);
+}
+.mc-facts dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.mc-leaves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mc-leaf {
+  padding: 1px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 12px;
+}
+/* A scope note in the inspector's chain (rail or sheet) is a caution about
+   the benchmark: neutral outline, warning text, never red. Scoped to the
+   chain, so markup elsewhere that shares the class keeps its own look. */
+.mc-chain .mc-scope-note {
+  margin-top: 10px;
+  padding-left: 10px;
+  border-left: 2px solid color-mix(in srgb, var(--warning) 70%, transparent);
+}
+.mc-chain .mc-scope-note p {
+  margin: 0 0 6px;
+  line-height: 1.5;
+}
+.mc-chain .mc-scope-verdict {
+  color: var(--warning);
+  font-weight: 620;
+}
+.mc-chain .mc-scope-note a,
+.mc-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.mc-out {
+  margin-top: 6px;
+}
+.mc-report-line {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0 0 8px;
+  color: var(--text-strong);
+  font-weight: 620;
+  line-height: 1.35;
+}
+.mc-conditions {
+  margin: 0 0 10px;
+  color: var(--text);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mc-inspector-cohort,
+.mc-inspector-also {
+  min-width: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.mc-inspector-sub {
+  margin: 0 0 10px;
+  color: var(--text-strong);
+  font: 620 13.5px/1.3 var(--sans);
+}
+.mc-inspector-also ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mc .mc-also {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-strong);
+  font: 560 13px/1.35 var(--sans);
+  text-align: start;
+  cursor: pointer;
+}
+.mc .mc-also:hover {
+  background: var(--surface-hover);
+}
+.mc-also-note {
+  color: var(--muted);
+  font-weight: 500;
+}
+.mc-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.mc-inspector-actions .button {
+  min-height: 38px;
+  font-size: 14px;
+}
+
+/* Sheets: below 1180px the chain is a modal dialog, a side sheet to 700px
+   and a bottom sheet under that. */
+.mc-sheet {
+  --mc-sheet-from: 100% 0;
+  position: fixed;
+  z-index: var(--z-sheet);
+  inset: 0 0 0 auto;
+  width: min(420px, 44vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  border-radius: 16px 0 0 16px;
+  background: var(--bg);
+  color: var(--text);
+  flex-direction: column;
+}
+.mc-sheet[data-side="bottom"] {
+  --mc-sheet-from: 0 100%;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: auto;
+  max-height: 72dvh;
+  border-left: 0;
+  border-top: 1px solid var(--line-strong);
+  border-radius: 16px 16px 0 0;
+}
+@media (max-width: 760px) {
+  .mc-sheet[data-side="side"] {
+    width: min(420px, 60vw);
+  }
+}
+.mc-sheet[open] {
+  display: flex;
+}
+.mc-sheet::backdrop {
+  background: rgb(4 6 10 / 0.5);
+}
+[data-theme="light"] .mc-sheet::backdrop {
+  background: rgb(13 16 23 / 0.32);
+}
+.mc-sheet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.mc-sheet-title {
+  min-width: 0;
+  margin: 0;
+  color: var(--text-strong);
+  font: 620 16px/1.3 var(--sans);
+  overflow-wrap: anywhere;
+  font-variant-numeric: normal;
+}
+.mc-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 16px 24px;
+  font-size: 13px;
+}
+/* The sheet's own close button sits outside .mc (the dialog is in the top
+   layer but still in the card's DOM, so the card's rules apply). */
+.mc-sheet .mc-inspector-close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius, 10px);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* ---- 6. Endmatter ------------------------------------------------------ */
+.mc-endmatter {
+  display: grid;
+  gap: var(--mc-section-gap);
+  margin-top: calc(var(--mc-section-gap) + 16px);
+  padding-inline-start: var(--hang-lane);
+}
+/* A 4px rule across the whole page, then the caveat. */
+.mc-caveat {
+  margin-inline: calc(-1 * (var(--page-gutter) + var(--hang-lane)))
+    calc(-1 * var(--page-gutter));
+  padding: 20px var(--page-gutter) 0 calc(var(--page-gutter) + var(--hang-lane));
+  border-top: 4px solid color-mix(in srgb, var(--text-strong) 82%, transparent);
+}
+.mc-caveat p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--mc-type-deck);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.mc-caveat strong {
+  color: var(--text-strong);
+  font-weight: 680;
+}
+.mc-sources-section {
+  min-width: 0;
+}
+.mc-sources-deck {
+  max-width: 72ch;
+  margin: -8px 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.mc-sources-dateline {
+  min-width: 0;
+  margin-bottom: 8px;
+}
+.mc-sources-dateline:empty {
+  display: none;
+}
+.mc-sources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-source {
+  position: relative;
+  min-width: 0;
+  padding: 20px 0 16px;
+  border-top: 1px solid var(--line-strong);
+}
+.mc-source:last-child {
+  border-bottom: 1px solid var(--line-strong);
+}
+.mc-source:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* [n] hangs in the hang lane (A5); on phones it leads the title. */
+.mc-source-n {
+  position: absolute;
+  top: 21px;
+  left: calc(-1 * var(--hang-lane));
+  width: calc(var(--hang-lane) - 12px);
+  color: var(--text-strong);
+  font: 620 13px/1.35 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+@media (max-width: 700px) {
+  .mc-source-n {
+    position: static;
+    display: block;
+    width: auto;
+    margin-bottom: 4px;
+    text-align: start;
+  }
+}
+.mc-source-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.mc-source-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  color: var(--text-strong);
+  font: 620 16px/1.35 var(--sans);
+  font-variant-numeric: normal;
+}
+.mc .mc-source-open {
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.mc .mc-source-open:hover {
+  text-decoration-color: var(--accent);
+}
+.mc-source-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+  margin: 0;
+  color: var(--muted);
+  font: 500 12.5px/1.5 var(--mono);
+}
+.mc-source-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.mc-source-date:not([data-dated]) {
+  color: var(--text);
+}
+.mc-source-cells,
+.mc-source-reported {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.mc-source-reported {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  color: var(--muted);
+}
+
+/* The pager, in kicker type (A6); the next link's rule runs into the page
+   gutter, its text stays inside. */
+.mc-pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+}
+@container mc (min-width: 640px) {
+  .mc-pager {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mc-pager-item[data-dir="next"] {
+    grid-column: 2;
+    justify-items: end;
+    text-align: end;
+  }
+}
+.mc-pager-item {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+.mc-pager-dir {
+  color: var(--muted);
+  font: 520 12.5px/1.3 var(--mono);
+}
+.mc .mc-pager-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-strong);
+  font: 620 clamp(1.375rem, 2.8cqi, 2.5rem) / 1.12 var(--sans);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  font-variant-numeric: normal;
+}
+.mc-pager-item[data-dir="next"]::after {
+  content: "";
+  justify-self: stretch;
+  height: 1px;
+  margin-inline-end: calc(-1 * var(--page-gutter));
+  background: linear-gradient(90deg, transparent, var(--line-strong) 24px);
+  pointer-events: none;
+}
+
+/* ---- 7. Unknown id, skip link, motion ---------------------------------- */
+.design-v2.model-shell
+  .models-page
+  .mc
+  .mc-cover[data-route="unknown"]
+  .mc-title.page-title {
+  margin-bottom: 0;
+}
+.mc-alert {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  max-width: 64ch;
+  margin-top: 28px;
+  margin-inline-start: var(--hang-lane);
+  padding: 16px 18px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--warning);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.mc-alert p {
+  margin: 0;
+}
+.mc-skip {
+  position: absolute;
+  top: 6px;
+  left: var(--page-gutter);
+  z-index: var(--z-sheet);
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--control-radius, 10px);
+  background: var(--bg);
+  color: var(--text-strong);
+  font-size: 14px;
+  text-decoration: none;
+  translate: 0 -200%;
+  opacity: 0;
+  pointer-events: none;
+}
+.mc-skip:focus {
+  translate: 0 0;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Arrival: the name is wiped in (it never reflows), the rail crossfades a
+   new selection and sheets slide. Only when both the system and the Motion
+   switch allow motion; otherwise everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .mc-title > :is(.mc-name, .mc-config) {
+    animation: mc-wipe var(--motion-settle) var(--ease-enter) backwards;
+  }
+  :root:not([data-motion="reduced"]) .mc-title > .mc-config {
+    animation-delay: 90ms;
+  }
+  :root:not([data-motion="reduced"]) .mc-inspector {
+    animation: mc-fade var(--motion-disclose) var(--ease-standard) backwards;
+  }
+  :root:not([data-motion="reduced"]) .mc-sheet {
+    translate: var(--mc-sheet-from);
+    transition:
+      translate var(--motion-continuity) var(--ease-exit),
+      display var(--motion-continuity) allow-discrete,
+      overlay var(--motion-continuity) allow-discrete;
+  }
+  :root:not([data-motion="reduced"]) .mc-sheet[open] {
+    translate: 0 0;
+    transition-timing-function: var(--ease-enter);
+  }
+  :root:not([data-motion="reduced"]) .mc-sheet::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--motion-disclose) ease,
+      display var(--motion-continuity) allow-discrete,
+      overlay var(--motion-continuity) allow-discrete;
+  }
+  :root:not([data-motion="reduced"]) .mc-sheet[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    :root:not([data-motion="reduced"]) .mc-sheet[open] {
+      translate: var(--mc-sheet-from);
+    }
+    :root:not([data-motion="reduced"]) .mc-sheet[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  :root:not([data-motion="reduced"]) .mc-skip {
+    transition:
+      translate var(--motion-ack) var(--ease-standard),
+      opacity var(--motion-ack) ease;
+  }
+}
+/* The clip reaches past the line box, so ascenders, descenders and the
+   optical hang are never cut while the wipe runs. */
+@keyframes mc-wipe {
+  from {
+    clip-path: inset(-0.3em 100% -0.35em -0.2em);
+  }
+  to {
+    clip-path: inset(-0.3em -0.2em -0.35em -0.2em);
+  }
+}
+@keyframes mc-fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -37,7 +37,7 @@ These counts describe what has been collected, not the whole field. A benchmark 
 
 1. **A score belongs to its report.** Every value is publisher-reported and keeps its source, publication date and conditions. UniBench did not rerun the benchmarks, and it says so wherever a score appears.
 2. **Units stay native.** Percentages, Elo ratings, Brier scores and indices are never blended into one rank. [Why we never average across benchmarks](never-average-across-benchmarks.md) explains the reasoning.
-3. **Missing stays missing.** A blank cell is drawn as a hollow square, never as a zero-length bar. [Missing is a value](missing-is-a-value.md) shows why that matters.
+3. **Missing stays missing.** A cell without a number is drawn by what its report printed (hollow when not reported, dashed when plotted without a number, slashed when not applicable), never as a zero-length bar. [Missing is a value](missing-is-a-value.md) shows why that matters.
 
 ## Where to go
 

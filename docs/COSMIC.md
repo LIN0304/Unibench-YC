@@ -1,0 +1,311 @@
+# Cosmic: UniBench's instrument design rules
+
+UniBench's dashboard uses the design language of the owner's *cosmic-scale* page: a warm black ground, ember chrome, monospace labels and controls, and instrument motion. Data keeps its own categorical hues. This file holds the rules every view follows. It is not a Journal post. After Frontier Pulse is restyled (unit U18), U19 merges these rules into `docs/DESIGN.md`.
+
+The full build spec is `.cache/redesign/SPEC.md`. This file states what lands in the code and which tests enforce it.
+
+## Where the code lives
+
+| Layer | File | What it holds |
+|---|---|---|
+| Tokens | `src/cosmic/tokens.css` | Colour, type, space, line and motion tokens; the legacy aliases; the metric-matched mono fallback face |
+| Base | `src/cosmic/base.css` | The ground (glows, grille and CRT raster as one tiled background on `.app-shell` that scrolls with the page: fixed or blended full-viewport layers cost a full repaint per scroll frame), selection, scrollbars (standard `scrollbar-color` only: `::-webkit-scrollbar` styling multiplied style-recalc time about fifteenfold on large views), display ink (`.cs-display`), prose (`.cs-prose`) |
+| Primitives | `src/cosmic/primitives.css` | Brackets, frame lines, traces, ASCII meters, LCD cells, pixel numerals, dither levels, the `cs-` control, table, tooltip, panel and empty-state skins, square corners, and the plain-case regions (last rule) |
+| Motion | `src/cosmic/motion.css` | Keyframes (dither arrival, type-on, lock flash, power-on, flicker, title cursor, nav scan, spinner) and the reduced-motion net |
+| Pages | `src/cosmic/pages/*.css` | One file per page unit. They load last, after `motion.css` |
+| Canvas inks | `src/lib/inks.ts` | `GROUND`, `PLATE`, `LOCK`, `LINE_MARK`, `MISSING`, `EMBER_RAMP`, `BACKDROP_GLYPH` |
+| Pure helpers | `src/cosmic/{pixelGrammar,pixelDither,scramble,hash01,asciiMeter}.ts` | Ported from ray-blog `app/cosmic-scale` at `42a3fb2` (same owner); each file says what it came from |
+
+Import order in `src/main.tsx`:
+
+`…midnight.css → cosmic/tokens → cosmic/base → cosmic/primitives → cosmic/motion → motion.css → cosmic/pages/*`
+
+**Shared names stay where they are.** `src/polish.css` §1 is mirrored into Pulse and pinned byte for byte. This means two things:
+- `tokens.css` never re-declares `--motion-*`, `--ease-*`, `--ev-*`, `--z-*`, `--hang-lane` or `--focus-ring`.
+- New motion tokens use the `--cs-` prefix.
+
+`tests/cosmic-tokens.test.ts` checks both rules, and also checks the §1 bytes against `71f1918`.
+
+## Dark only
+
+There is no light theme. `<html data-theme="dark">` is static, and the theme switch is gone.
+
+The dashboard neither reads nor writes the stored `unibench-theme-v2` key, because Frontier Pulse still honours it until its own restyle (U18). U18 then writes `"dark"` at boot, in the same commit that removes Pulse's light blocks.
+
+Light rules left in component sheets are dead code. Their page units delete them.
+
+## Colour
+
+### Ground and surfaces (opaque)
+
+| Token | Hex | Role |
+|---|---|---|
+| `--bg` | `#0e0804` | Page ground, `theme-color`, canvas clear |
+| `--surface` | `#140b06` | Panels and cards |
+| `--surface-raised` | `#1c1008` | Inspector, dialogs, hover row, tooltip body |
+| `--surface-sunken` | `#0a0502` | Rail, input wells, table head band |
+| `--plate` | `#21130a` | Label plates on charts and canvases |
+
+### Text (every tier ≥ 4.5:1 on all five surfaces)
+
+| Token | Hex | Lowest contrast |
+|---|---|---|
+| `--text-strong` | `#fbf5ee` | 16.7 |
+| `--text` | `#f3e9dc` | 15.1 |
+| `--muted` | `#b8a690` | 7.7 |
+| `--subtle` | `#a08f7b` | 5.8 |
+| `--missing` | `#928474` | 5.0 |
+| `--ember-text` | `#ff8f3a` | 7.95 |
+
+`--missing` is used for missing values, "—", "Undated", "Not surveyed" and the dashed under-rule of an unavailable row.
+
+`--ember-text` is chrome type only: kickers, frame-line labels and group heads.
+
+### Chrome and the cursor
+
+| Token | Hex | ΔE to LOCK | Role |
+|---|---|---|---|
+| `--ember` | `#ff7a1a` | 19.2 | Strokes, LCD body, rules (as alpha), single-series count meters |
+| `--flare` | `#ff8a22` | 16.1 | Prompt `>`, hot strokes, scrollbar, nav scan, bracket hover, count-ups while running |
+| `--gold` | `#ffb057` | **7.9** | **Restricted.** Only a stop in `background-clip:text` ink and in backdrop canvas glyphs |
+| `--hot` | `#fff6e8` | (grey) | LCD head cell, lock-flash peak, `--positive` |
+| `--lock` | `#ffd08a` | 0 | **The cursor (LOCK)** |
+
+**The LOCK rule.** Cream (`--lock`) together with a shape marks the cursor, and nothing else:
+- the current place;
+- the current selection;
+- the one primary action per view;
+- focus;
+- the hover reticle (`[data-cursor]`).
+
+The shape can be any of these:
+- bracket arms (2 px × 10 px, `.cs-lock`);
+- a 2 px left edge (rows);
+- a dashed 2 px underline (tabs, rail);
+- a solid cream fill with dark ink (primary, pressed segment, checked box);
+- a 2 px focus ring;
+- the reticle.
+
+**Aliases.** `--accent`, `--accent-dark` and `--accent-button` all resolve to `--lock`. So every existing `var(--accent)` cursor use, and polish's `--focus-ring` (`0 0 0 2px var(--bg), 0 0 0 4px var(--accent)`), become LOCK with no edit.
+
+**Ember, flare and hot may decorate:**
+- rules, brackets at rest and frame lines;
+- kickers and display ink;
+- the grille and raster;
+- glows up to .28 alpha;
+- the scrollbar, the fuse and chrome meters;
+- the backdrop;
+- single-series count meters (`[data-single-series]`).
+
+**Ember never paints:**
+- a categorical series;
+- "top" or "best";
+- a warning, stale, deprecated or unavailable.
+
+States are words plus glyphs: ● ok, ▲ caution, ⊘ failed or retired, ◌ unlisted, ◐ deprecated, ? not checked. `--warning` and `--negative` resolve to `--text-strong`, and `--positive` resolves to `--hot`.
+
+**How the rule is enforced.** Separation is by colour, not by a weaker scan. The cursor scan keeps its old window: ΔE ≤ 12 (OKLab × 100), hue < 30°, chroma ≥ .05. The palette keeps everything but LOCK outside that window:
+- kicker ink is `#ff8f3a`, not the reference's `#ffa14f` (ΔE 11.0);
+- gold never paints a box;
+- bracket hover uses flare;
+- the LCD ramp is hot → flare → ember.
+
+### Lines
+
+| Token | Value | Use |
+|---|---|---|
+| `--rule-hi` | `rgba(255,122,26,.50)` | Top rule of panels and grids (decorative) |
+| `--rule-lo` | `rgba(255,138,34,.30)` | Bottom rules and row separators (decorative) |
+| `--bracket` / `--bracket-hot` | ember .46 / flare .78 | Corner brackets at rest and on hover |
+| `--line-mark` | `#a35a22` | **Informative**: axes, ticks, graph edges, version links, baselines (≥ 3.48:1 on every surface) |
+
+`--line` maps to `--rule-lo` and `--line-strong` maps to `--rule-hi`. Anything a reader must see to read data uses `--line-mark` or a data ink.
+
+### Data palettes
+
+These rules are enforced by `tests/domain-colours.test.ts`:
+
+1. Against each of `--ember`, `--flare`, `--gold`, `--ember-text` and `--lock`, every ink is ΔE ≥ 15 away, **or** ≥ 30° of hue away, **or** has chroma < .05.
+2. Every ink is ≥ 4.5:1 on all five surfaces.
+3. Each new or retuned ink is ΔE ≥ 5 from its nearest provider neighbour.
+4. Every component that colours by provider also prints the provider's name or `CompanyMark`.
+
+The 14 domain inks and the Journal category inks are unchanged; all of them pass. Only three provider inks change:
+
+| Provider | Old | New | Why |
+|---|---|---|---|
+| Mistral AI | `#f0d368` | `#f5a3c7` | The old ink was ΔE 4.7 from the cursor and 8.4 from gold |
+| Xiaomi | `#c6a93b` | `#6fd4d4` | The old ink was ΔE 9.9 from gold |
+| Tencent (new key) | hash fallback | `#6aa5e0` | The release ledger needs an ink for every provider |
+
+Frontier Pulse keeps its own copy of the provider map in `public/continuum/integration.js` until U18.
+
+## Type
+
+Monospace is the instrument's voice. Inter is kept for running prose only.
+
+- **`--font-mono`:** `"IBM Plex Mono", "IBM Plex Mono fallback", ui-monospace, …`. Weights 400 and 700 only, which `weightAudit` enforces.
+  - The 400 face loads with the app. 700 loads at idle (the warm-up in `App.tsx`).
+  - The fallback face is a local monospace scaled to Plex Mono's metrics (advance .600, ascent 1.025, descent .275), so a cold load keeps every line height.
+- **`--font-prose`:** Inter Variable, used only inside `.cs-prose`. That covers Journal bodies and card decks, Evidence prose, the Model Card deck and scope notes, the Help dialog body, and inspector notes longer than one sentence.
+- **Staging.** The legacy `--sans`, `--mono` and `--code-font` stay Inter for now. Each page unit sets `--sans: var(--font-mono); --mono: var(--font-mono)` on its own view root in its page sheet. U19 then moves the alias to `:root`.
+- **Uppercase** comes from CSS only (`text-transform`). It applies to kickers, frame lines, table heads, chips, meta rows, the status pill, the ticker, rail and palette group heads, buttons, tabs and segmented controls. Source text and accessible names stay sentence case.
+- **Floors:** 12 px for any visible text (`--type-label`), 14 px for controls and data cells, 15 px for body text. The only exception is 8 px glyph art, which must be `[data-glyph-art][aria-hidden="true"]` and contain ramp characters only (no letters or digits). `textFloor` exempts exactly that case.
+
+| Token | Value | Use |
+|---|---|---|
+| `--type-display-xl` | `clamp(56px, 10vw, 152px)`; phones `clamp(44px, 15vw, 80px)` | Story heroes |
+| `--type-display-lg` | `clamp(34px, 5vw, 72px)` | `h1.page-title` |
+| `--type-display-md` | `clamp(24px, 3.2vw, 44px)` | Section h2 |
+| `--type-sub` | `clamp(18px, 2.1vw, 28px)` | Thesis lines |
+| `--type-deck` | `clamp(15px, 1.5vw, 19px)` | Page description |
+| `--type-value` | `clamp(22px, 2.8vw, 36px)` | KPI values |
+| `--type-body` | 15 px | Data-tier body |
+| `--type-prose` | 17 px, Inter, 68ch | `.cs-prose` |
+| `--type-data` | 14 px | Table cells, inspector values, legends |
+| `--type-control` | 14 px, uppercase, .08em | Buttons, tabs, inputs |
+| `--type-label` | 12 px, uppercase, .06em | Kickers, heads, chips, frame lines, axis labels |
+
+### Plain-case regions
+
+The specs below read these regions with `innerText`, which applies `text-transform`. The last rule in `primitives.css` therefore sets `text-transform: none` on each region and on everything inside it:
+
+| Region | Read by |
+|---|---|
+| `aside.inspector` | inspector-upgrade.spec.ts:790, :808, :920 |
+| `.comparison-view` | compare-lab-upgrade.spec.ts:788 |
+| `[data-testid^="frontier-observation"]` | button-contracts:321, frontier-quality:142, frontier:111, :170 |
+| `[data-testid="frontier-release-dossier"] h4` | frontier-upgrade.spec.ts:155 |
+| `.fl-harness-value` | frontier-upgrade.spec.ts:1132 |
+| `[data-price-model]` | live-upgrade.spec.ts:185, :203, :231 |
+| `.live-metric-figure` | live-upgrade.spec.ts:456 |
+| `.score-bar-axis` | model-motion.spec.ts:243 |
+| `.stage-key` (score-stage names) | score-stage-lifecycle.spec.ts:45 |
+| `.galaxy-field-tag`, `.galaxy-camera-place`, `.galaxy-hint`, `.galaxy-hover`, `.galaxy-selected-echo` | galaxy-upgrade.spec.ts:322 |
+| `.timeline-v2-month-label` | timeline-upgrade.spec.ts:745 |
+
+## Shape
+
+- **Radius 0 everywhere.** Panels, buttons, fields, chips, dialogs, tooltips and the compare tray are square. The exceptions are true circles in charts, the 7 px rail end cap and `CompanyMark`.
+- **Panels** have a top rule (`--rule-hi`), a bottom rule (`--rule-lo`) and corner brackets (`.cs-bracketed`), with no side borders.
+- **Frame lines** are written `<span class="cs-frame" data-frame="RESEARCH :: BENCHMARK GRAPH">`. They are drawn as pseudo-content with empty alternative text, so they never enter `textContent` or an accessible name. The label must also exist as real text nearby.
+- **ASCII meters** (`asciiMeter(count, total)`) show only a real ratio of two counts. They are always followed by visible words such as "36 of 81 dated". An unknown ratio draws nothing.
+
+## Motion
+
+Scroll is the clock for story surfaces and section headings. The engine is `src/cosmic/motion/scrollEngine.ts`, a U0 stub that U1 implements. New durations use the `--cs-` prefix: dither 480 ms, decode 640 ms, scramble 360 ms, type-on 600 ms, lock flash 420 ms, power-on 200 ms.
+
+**Steps law:**
+- Instrument state changes (meters, numerals, frame type-on, flashes) move in `steps()`.
+- Flashing stays under 3 per second.
+- Values never overshoot.
+
+**The dither arrival.** A block opts in with `.cs-dither`. `CHOREOGRAPHY` in `src/lib/motion.ts` then gives it `data-reveal="dither"`, and it arrives through the 16 ordered-dither levels. `tests/pixel-dither.test.ts` checks the masks against `levelMask()` byte for byte.
+
+### The ambient whitelist (no infinite animation in chrome)
+
+Finite effects are marked `[data-ambient]`:
+- the nav scan makes 2 passes per arrival;
+- the docked title cursor blinks 3 times, then holds lit (on story heroes it blinks while on screen, for at most 30 s);
+- the ticker sheen makes 1 pass;
+- the hero glitch makes 2 bursts on arrival.
+
+Story backdrops settle to a still frame 8 s after the last input.
+
+**The only infinite loops** are:
+- the Observatory rotation;
+- the Pulse radar;
+- progress during a real load, fetch or replay (the ASCII spinner, for example);
+- the Agent monitor lamp while a simulation the reader started is playing.
+
+At rest (14 s with no input) every page is still. `sampleFrames` hides a `[data-ambient]` element only while it has a running, finite animation that started less than 14 s ago. An endless loop, an effect still playing after the window, or a script that moves the element frame by frame is never hidden, so a stillness check sees it. Under reduced motion nothing is masked at all: `reducedMotionPass` compares its screenshots unmasked, because ambient decoration must be still there too. A block parked at dither level 0 (`[data-px="0"]`) is drawn at full opacity under both reduced-motion triggers.
+
+### Reduced motion
+
+The net in `src/cosmic/motion.css` is declared twice:
+- under `@media (prefers-reduced-motion: reduce)`;
+- under `:root.motion-reduced`, the dashboard switch.
+
+Nothing keys on `[data-motion]`, and nothing matches class substrings such as `[class*="cs-"]`, which would re-match on every class change. `readability.css` already stops every animation and transition on every element under both triggers. The cosmic net names the cosmic layers and also drops their dither masks. The defaults are the settled frame, so stopping motion hides nothing. Script motion checks `reducedMotionQuery()` from `src/lib/motion.ts`.
+
+## Truth rules for cosmic readouts (T-1..T-7)
+
+- **T-1.** Every frame-line label, trace, ticker, tape and telemetry line is built from real data, or it is glyph-only and `aria-hidden`. `SCENE_01`, `AGENT_STATE` and `T+00-07s` are forbidden.
+- **T-2.** No `LIVE`. The lamp is static and the word is `SNAPSHOT`.
+- **T-3.** ASCII meters and LCD bars show only counts or ratios of counts, always with words.
+- **T-4.** Count-ups apply only to counts and start from 10. Measured values never count, roll or decode.
+- **T-5.** Decode and scramble never change DOM text. They never run on values, on names in data cells, or on labels quoted in the Journal or `pulseGuide`.
+- **T-6.** The computed `content` of `.cs-frame, .cs-trace, .cs-ticker, .cs-tape` never matches `/LIVE|AGENT_STATE|SCENE_\d|T\+\d|LOREM|XXX/`.
+- **T-7.** Every date drawn solid is confirmed. Every hollow date has the word "Unverified" in its accessible name.
+
+## The audits (`tests/e2e/helpers/audit.ts`)
+
+| Check | What it proves |
+|---|---|
+| `amberScan` (the cursor scan) | No cursor colour outside a state. Display ink clipped to text is skipped. `[data-cursor]` counts as a state |
+| `chromeOnDataScan` | No ember family on `[data-series]`, `[data-ink]`, `.ev-mark`, `[data-state]` or availability words. Only `[data-single-series]` count meters are exempt, and states never are. The cream cursor sits inside gold's window (ΔE 7.9), so a colour nearer to `--lock` than to every chrome stop is left to the cursor scan: LOCK may mark a selected series, a ring or a primary fill, and gold on data still fails |
+| `cursorShape` | Every visible state carries a shape as well as a colour. A box shadow counts only when it is hard (no blur) and 2px or more: a soft drop shadow or a glow is depth, not a shape |
+| `weightAudit` | Plex Mono appears only at 400 and 700 |
+| `textFloor` | ≥ 12 px text; aria-hidden glyph art is exempt |
+
+`tests/e2e/audit-helpers.spec.ts` plants a regression for each of these checks.
+
+## Budgets
+
+`npm run check:budgets` (`scripts/check-budgets.mjs`) reads the Vite manifest of `npm run build` and checks the following against the baseline measured at `71f1918`:
+- the entry chunk and the initial JS;
+- the lazy view chunks and the data files;
+- the emitted CSS and the `src/cosmic` line count;
+- the Plex Mono faces;
+- that no `Math.random` appears under `src/cosmic`.
+
+### Views that load on first use
+
+Every workspace view but the two landing pages (Overview on `/dashboard`, Pulse studio on `/`) loads its code on first use. Besides Benchmark graph and Model releases, nine views do so through `lazyView` (`src/components/LazyView.tsx`, registered in `placeCode` in `src/App.tsx`): Model Card, Model scores, Journal, Frontier lab, Comparison lab, Benchmark intelligence, Fetch & pricing, Observatory and Agent monitor. All of them warm one at a time once the dashboard is idle (`warmWhenIdle` in `src/lib/viewLoader.ts`), unless the reader asks to save data. The main entry fell from 454.3 kB to 297.1 kB gzip.
+
+- **Navigation commits only once the view's code is here.** `go` and Back/Forward record the request at once, so the latest request still wins, but apply it only when the place's code has loaded. App's scroll reveals, sliding indicators and edge fades scan the DOM on each new place, and they must find the view's blocks, not its wait. A link straight to a lazy view waits for its code before the first render (`firstPlaceReady` in `src/main.tsx`).
+- **A link straight to a place fetches its code beside the entry.** Fetched only by the entry, a lazy place would render well after the page's load event, too late for the browser to restore a reload's scroll position. `src/firstPlace.ts` lists each place's modules; the `unibench:first-place` plugin in `vite.config.ts` writes an inline script into `index.html` that, for `?view=` naming one of them, writes the place's module scripts (and preloads for the chunks they import beyond the entry's) into the document while it is parsed. Parser-inserted, they run in order after the entry and the load event waits for them; `main.tsx` then renders the place at once (`flushSync`). A deep link to a lazy place renders as soon after load as it did when the view was in the entry, and a reload keeps the reader's place at least as often as before. The view id from the URL only selects one of the strings fixed at build time; nothing from the URL is written. `tests/first-place.test.ts` keeps the list and `placeCode` in step.
+- **Stylesheets do not move.** `src/viewStyles.ts`, imported first by `App.tsx`, holds every component stylesheet in its historical order, ahead of `styles.css` and the cosmic layers. Moving a lazy view's sheet into its chunk would append it after those layers and change the cascade (it hid the mission ticker and rewrapped the Comparison lab's introduction). A new sheet reached only through a lazy view loads with that view, after the global layers, so write it to win on specificity, not order.
+
+## Forge
+
+The Overview hero ships the three.js ASCII forge only if it meets the U2 budgets:
+- a chunk of ≤ 120 kB gz beyond `three`;
+- no long task over 50 ms;
+- a verified settle.
+
+Otherwise the hero ships the 2D field.
+
+**Outcome (U2, 22 Oct 2026; re-measured after review): the forge ships, with the 2D field as its runtime stand-in.** It meets the size and settle budgets outright. For long tasks it meets the budget on its own account: none of the forge's GL work runs on the main thread any more. The one caveat is a shared machine at two to six times its cores, where any animated canvas crosses 50 ms now and then (see *Known limit*). Measured in this repo's container (4 CPUs, Chromium with software WebGL, SwiftShader), on a clean copy:
+
+| Budget | Measured |
+|---|---|
+| `cosmic-forge` gz beyond `three` | 6.1 kB: the main-thread chunk `cosmic-forge` is 3.1 kB and the worker's own code is 3.0 kB (budget 120). `three` reaches the forge only inside its worker, whose emitted file (`assets/worker-*.js`, with its own tree-shaken `three`) is 130.5 kB gz; the page's main thread never loads `three` for the forge. `cosmic-field` is 10.9 kB (budget 14). `scripts/check-budgets.mjs` measures the chunks in the manifest, so the worker file is measured by hand (U19: add it). |
+| Long tasks after the backdrop is asked for (5 s) | The forge's GL work runs in a dedicated worker (`forge/worker.ts`) on an `OffscreenCanvas`: the context, `three`'s renderer, the shader compile and link, and every render and readback. That work once made 52–206 ms main-thread tasks. On the main thread the build runs as separate tasks (chunk, atlas, tables, sizing, first frame). The glyph pass is cut into slices of ≤ 2 ms a frame. Idle frames come at 15 fps (30 with a live trail, 60 while scrolling): fewer tasks for a busy machine to stretch. The field's canvas is `desynchronized`, so it does not ride the page's compositor commit: that cut the main thread's commit time from 400–600 ms to 25–33 ms per 5 s. Results are below the table. |
+| Frame cost | The world renders 12 times per second of flow (3 a second at rest), in the worker. Its ~3,500 glyphs repaint into a cache in ≤ 2 ms slices, and a still world costs one `drawImage` a frame. The 2D field draws about 950 `fillRect`s, 116 alpha changes and 60 line segments a frame, and no `drawImage` outside the forge and the nebula: the low ramp glyphs and `*` `#` are rect shapes, and the horizon and the constellation group their glyphs by colour and alpha (`createGlyphBatch`). Alone, at 1440×900 under a 4× CPU throttle over 8 s: median 1.9–2.1 ms, p90 3.1–3.9 ms at machine load 8–10, and p90 3.7–4.6 ms at load 14–15 (unthrottled: median 0.4 ms, p90 0.6–0.7 ms). A fixed control frame of the same primitives, interleaved with the field at the same throttle and load, has a p90 of 2.0–3.5 ms over a median of 0.3–0.9 ms: the spread above the median is the shared machine, not the field's work. The forge's 2D stand-in: median 1.9–3.0 ms, p90 3.6–6.8 ms, the higher figures at the higher loads. The forge itself: median 3.1–3.4 ms, p90 5–7 ms. |
+| Settle | Still 8 s after the last scroll or pointer input: two frames 1 s apart are byte-identical, and no frame or world render is scheduled (spec §4). |
+
+Long-task results, all on the clean copy:
+- **Dev server, two Playwright workers:** `tests/e2e/cosmic-backdrop.spec.ts`, all 17 tests, passed in every full run at machine load up to about 10 (four runs, both trees). With §7 repeated three times, 9/9 passed at loads 5–12. At loads 14–21, 2–5 of the §7 cases failed per run. A descheduled task does not repeat while a real long task in the backdrop fails every attempt, so the §7 cases (only those) retry twice; at load 20 and over they can still fail all three attempts.
+- **`vite preview` build, two browsers in parallel, load about 4:** forge (8 cores) 10/10, stand-in 10/10, field 10/10. The control (a bare canvas redrawn at 15 fps) was 10/10. An earlier run at load 2–5 with the controls also clean: 12/12, 12/12, 11/12.
+- **Machine load 17–25 (other runs sharing the 4 CPUs):** a bare canvas redrawn at 15 fps (the control) also shows 50–90 ms tasks in half its runs.
+
+How it works. The main thread asks the worker for a world at each flow step. The worker renders one texel per 8×14 px character cell (about 3,500 texels for a 690×600 slot) and reads them back. It posts them over as a transferable buffer, and the main thread hands the buffer back for reuse. The main thread then draws the glyphs on the band's one visible canvas:
+- brightness picks the glyph off the ramp;
+- the cell's own hue picks the ink;
+- ink strength follows brightness, over a flare base glow (gold never paints a box);
+- a hot cell below full strength cools to gold, since part-strength white reads grey;
+- the matter fades toward every edge of its slot and round the atom, over a soft elliptical flare bloom.
+
+The reference composited a full-screen ASCII post shader instead. Here the post pass is CPU glyph blits from a cell-sized readback, because copying a full-size GL frame to the page cost about 200 ms a frame under SwiftShader. On phones the atom moves into the open strip under the copy (a camera view offset), and its nebula is dimmed and finer, so the atom reads first.
+
+How the forge yields to the 2D field at run time (`CosmicBackdrop.tsx`, `forgeVeto`):
+- `navigator.connection.saveData`, or `hardwareConcurrency` ≤ 4: the forge is never loaded;
+- no worker, no `OffscreenCanvas` or no WebGL 2 there, or no world within 12 s: the field takes over (`data-forge-veto="webgl"`);
+- the budget fails (`"budget"`), in either of two ways:
+  - the median main-thread cost of the first 12 frames that showed the forge is over 16 ms;
+  - the median length of its first 3 glyph passes is over 30 frames. Slicing caps each frame's cost by design, so a slow machine shows as a world that lags.
+
+The stand-in is the same atom drawn in 2D (`field/nebula.ts`): one orbit per score dataset file and one electron per source report. Both halves read the counts from `field/atom.ts`, with the same matter rect and the same glyph ramp. The atom draws at most 24 rings and 256 electrons. `drawnAtom()` says when a count was capped, and the page must then say so in its words. The stand-in also fills the slot while the forge's worker builds, until the first glyph pass is whole.
+
+Known limit: on a machine running far over its core count, the operating system deschedules the page's main thread mid-frame, so even short frames, and the bare-canvas control, are sometimes stretched past 50 ms. Hardware GL was not measured here. Machines with 4 cores or fewer never start the worker.

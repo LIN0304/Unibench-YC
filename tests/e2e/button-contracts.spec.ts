@@ -158,11 +158,15 @@ test("all release cards, provider filters, empty recovery and registry export pr
     await expect(card).toHaveAttribute("aria-pressed", "true");
     const dossier = page.getByTestId("frontier-release-dossier");
     // The separate provider mark has its own accessible label and may show initials.
-    expect(await dossier.locator("h4").evaluate((heading) =>
-      [...heading.childNodes]
-        .filter((node) => node.nodeType === Node.TEXT_NODE)
-        .map((node) => node.textContent).join("").trim(),
-    )).toBe(release.name);
+    expect(
+      await dossier.locator("h4").evaluate((heading) =>
+        [...heading.childNodes]
+          .filter((node) => node.nodeType === Node.TEXT_NODE)
+          .map((node) => node.textContent)
+          .join("")
+          .trim(),
+      ),
+    ).toBe(release.name);
     const source = dossier.getByRole("link", {
       name: "Official release source",
       exact: true,
@@ -345,8 +349,8 @@ test("all harness and scanner actions expose their before-click state and exact 
     await expect(fields.nth(index).locator("div > p")).toHaveCount(2);
   }
   await capture(page, info, "scanner-after-pin-and-expanded-fields");
-  await act(byName(page, "Replay scan"), info);
-  await expect(page.locator(".fl-protocol-row[open]")).toHaveCount(0);
+  await expect(byName(page, "Replay scan")).toHaveCount(0);
+  await expect(page.locator(".fl-protocol-row[open]")).toHaveCount(7);
   const scan = await downloadJSON(
     page,
     info,

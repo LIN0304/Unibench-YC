@@ -13,15 +13,20 @@ import {
   articlePosts,
   citation,
   destinationForHref,
+  categoryLabels,
   digestSlug,
   journalFront,
   journalPosts,
+  journalRainTokens,
   postBySlug,
   postForFile,
+  RELEASE_DATELINE,
   relatedPosts,
+  releaseDatelineLayout,
   roundupSections,
   seriesParts,
 } from "../src/lib/journal";
+import { labelWidth } from "../src/lib/modelCardLayout";
 import {
   figureText,
   liveFigures,
@@ -299,6 +304,19 @@ describe("journal registry", () => {
       label: "models",
       params: { scoreTab: "ledger" },
     });
+    // A Model Card link keeps its identity and selected result.
+    expect(
+      destinationForHref("/dashboard?view=model&model=gpt-5-6-sol"),
+    ).toEqual({
+      view: "model",
+      label: "model",
+      params: { model: "gpt-5-6-sol" },
+    });
+    expect(
+      destinationForHref(
+        "/dashboard?view=model&model=deepseek-v4-1-flash&mcObs=obs-1",
+      )?.params,
+    ).toEqual({ model: "deepseek-v4-1-flash", mcObs: "obs-1" });
     expect(destinationForHref("/dashboard?view=nowhere")).toBeNull();
     expect(destinationForHref("https://example.com")).toBeNull();
   });
@@ -556,7 +574,7 @@ describe("journal registry", () => {
 
   it("formats a citation with the post's title, kind and date", () => {
     expect(citation(postBySlug.get("start-here")!, "https://x.test/p")).toBe(
-      "UniBench Journal. “Start here: UniBench in five minutes.” Guide, Sep 26, 2026. https://x.test/p",
+      "UniBench Journal. “Start here: UniBench in five minutes.” Guide, 26 Sep 2026. https://x.test/p",
     );
     expect(
       citation(postBySlug.get(digestSlug("qwen3-8-max-0902"))!, "u"),
@@ -683,5 +701,286 @@ describe("published documents agree with the snapshot", () => {
       `${known} known model release dates and ${frontierModels.length - known} unknown`,
     );
     expect(doc).toContain(`retain all ${collectionTotals.sources} reports`);
+  });
+});
+
+describe("release dateline layout", () => {
+  const roundup = postBySlug.get("frontier-release-roundup");
+  const releases = roundup?.kind === "roundup" ? roundup.releases : [];
+
+  it("places all 26 releases, the 5 undated apart, in date order", () => {
+    for (const width of [358, 768, 1238]) {
+      const layout = releaseDatelineLayout(releases, { width, band: 88 });
+      expect(layout.slots).toHaveLength(26);
+      const undated = layout.slots.filter((s) => s.day == null);
+      expect(undated).toHaveLength(5);
+      expect(layout.bin?.label).toBe("Undated · 5");
+      // Dated first, oldest to newest, then the bin after the break.
+      const dated = layout.slots.slice(0, 21);
+      for (let i = 1; i < dated.length; i++)
+        expect(dated[i].day!).toBeGreaterThanOrEqual(dated[i - 1].day!);
+      expect(layout.slots.slice(21).every((s) => s.day == null)).toBe(true);
+      expect(layout.breakX!).toBeGreaterThan(dated[20].x);
+      expect(layout.breakX!).toBeLessThan(undated[0].x);
+      // Slots never share a place, and each keeps its gap to the next.
+      for (let i = 1; i < 26; i++)
+        expect(
+          layout.slots[i].x - layout.slots[i - 1].x,
+        ).toBeGreaterThanOrEqual(
+          layout.barWidth + (width < RELEASE_DATELINE.compactBelow ? 2 : 6),
+        );
+      // Undated slots never touch the ruler.
+      expect(undated.every((s) => s.rulerX == null)).toBe(true);
+      expect(layout.slots.every((s) => s.x <= width)).toBe(true);
+    }
+  });
+
+  it("merges labels that would overprint and keeps every label inside its box", () => {
+    for (const width of [358, 768, 1238]) {
+      const layout = releaseDatelineLayout(releases, { width, band: 88 });
+      expect(layout.compact).toBe(width < 520);
+      const boxes = [
+        ...layout.labels.map((l) => ({
+          left: l.left,
+          right: l.left + l.width,
+        })),
+        {
+          left: layout.bin!.labelLeft,
+          right: layout.bin!.labelLeft + layout.bin!.labelWidth,
+        },
+      ];
+      for (const box of boxes) {
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(width + 0.5);
+      }
+      for (let i = 1; i < boxes.length; i++)
+        expect(boxes[i].left, `${width}: ${i}`).toBeGreaterThanOrEqual(
+          boxes[i - 1].right + RELEASE_DATELINE.labelGap - 0.5,
+        );
+      // Every dated release is named by exactly one label.
+      const named = layout.labels.flatMap((l) => l.numbers);
+      expect(named).toEqual(Array.from({ length: 21 }, (_, i) => i + 1));
+      for (const label of layout.labels)
+        expect(label.width).toBe(labelWidth(label.text));
+      if (layout.compact) {
+        // Below 520px labels are numbers and the dates are listed.
+        expect(
+          layout.labels.every((l) => /^\[\d+(–\d+)?\]$/.test(l.text)),
+        ).toBe(true);
+        expect(layout.dateList).toHaveLength(layout.labels.length);
+      } else {
+        expect(layout.labels[0].text).toMatch(/^1(–4)? Jun$/);
+        expect(layout.dateList).toEqual([]);
+      }
+    }
+  });
+
+  it("stands every bar on one count head that contains the largest count", () => {
+    const layout = releaseDatelineLayout(releases, { width: 1238, band: 100 });
+    const largest = Math.max(...releases.map((r) => r.numeric));
+    expect(largest).toBe(78);
+    expect(layout.scale.max).toBeGreaterThanOrEqual(largest);
+    expect(layout.scale.ticks.at(-1)).toBe(layout.scale.max);
+    expect(layout.ticks.at(-1)!.y).toBeCloseTo(layout.bandTop, 5);
+    expect(layout.ticks[0].y).toBeCloseTo(layout.baseline, 5);
+    for (const slot of layout.slots) {
+      if (slot.release.numeric === 0) expect(slot.height).toBe(0);
+      else
+        expect(
+          Math.abs(
+            slot.height - (slot.release.numeric / layout.scale.max) * 100,
+          ),
+        ).toBeLessThanOrEqual(1);
+    }
+    expect(layout.slots.filter((s) => s.height > 0)).toHaveLength(15);
+  });
+
+  it("gives each ruler label exactly the releases its days cover, so one leader serves them", () => {
+    for (const width of [358, 768, 1238]) {
+      const layout = releaseDatelineLayout(releases, { width, band: 88 });
+      for (const label of layout.labels) {
+        const covered = layout.slots.filter(
+          (s) =>
+            s.day != null && s.day >= label.firstDay && s.day <= label.lastDay,
+        );
+        expect(
+          covered.map((s) => s.number),
+          `${width}: ${label.text}`,
+        ).toEqual(label.numbers);
+        // The ruler span the leader meets lies under the label's ticks.
+        for (const slot of covered) {
+          expect(slot.rulerX!).toBeGreaterThanOrEqual(label.tickLeft - 0.01);
+          expect(slot.rulerX!).toBeLessThanOrEqual(label.tickRight + 0.01);
+        }
+      }
+    }
+  });
+});
+
+describe("release dateline months on phones", () => {
+  const roundup = postBySlug.get("frontier-release-roundup");
+  const releases = roundup?.kind === "roundup" ? roundup.releases : [];
+  const DAY = 86_400_000;
+
+  it("names each month at the true position of its first day, under the labels", () => {
+    for (const width of [288, 358]) {
+      const layout = releaseDatelineLayout(releases, { width, band: 64 });
+      expect(layout.compact).toBe(true);
+      const ruler = layout.ruler!;
+      const first = ruler.ticks[0];
+      const last = ruler.ticks.at(-1)!;
+      const at = (day: number) =>
+        ruler.left +
+        ((day - first.day) / (last.day - first.day)) *
+          (ruler.right - ruler.left);
+      // 1 Jun to 18 Sep 2026: June, July, August and September begin on it.
+      expect(layout.months.map((m) => m.text)).toEqual([
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+      ]);
+      const firstOf = { Jun: 5, Jul: 6, Aug: 7, Sep: 8 } as const;
+      for (const month of layout.months) {
+        const day =
+          Date.UTC(2026, firstOf[month.text as keyof typeof firstOf], 1) / DAY;
+        expect(month.x!).toBeCloseTo(at(day), 5);
+        // Centred on its tick: the head's lane is empty this far below
+        // the bars, so "Jun" may reach into it rather than slide off its
+        // tick; only the figure's own edges bound a name.
+        expect(month.left).toBeGreaterThanOrEqual(-0.01);
+        expect(month.left + month.width).toBeLessThanOrEqual(width + 0.5);
+        if (
+          month.x! - month.width / 2 >= 0 &&
+          month.x! + month.width / 2 <= width
+        )
+          expect(month.left + month.width / 2).toBeCloseTo(month.x!, 5);
+        expect(month.width).toBe(labelWidth(month.text));
+      }
+      for (let i = 1; i < layout.months.length; i++)
+        expect(layout.months[i].left).toBeGreaterThanOrEqual(
+          layout.months[i - 1].left +
+            layout.months[i - 1].width +
+            RELEASE_DATELINE.labelGap -
+            0.5,
+        );
+      // A row of their own: below the ruler's labels, inside the figure.
+      expect(layout.monthY).toBeGreaterThanOrEqual(
+        layout.labelY + RELEASE_DATELINE.labelHeight,
+      );
+      expect(layout.height).toBeGreaterThanOrEqual(
+        layout.monthY + RELEASE_DATELINE.labelHeight,
+      );
+    }
+  });
+
+  it("adds the month row on wider figures only where one label gathers over a fortnight", () => {
+    for (const width of [600, 768, 1000, 1238]) {
+      const layout = releaseDatelineLayout(releases, { width, band: 88 });
+      const widest = Math.max(
+        ...layout.labels.map((label) => label.lastDay - label.firstDay),
+      );
+      if (widest > 14) {
+        // "28 Aug – 18 Sep" gathers 15 releases: the months place them.
+        expect(layout.months.map((m) => m.text)).toEqual([
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+        ]);
+        expect(layout.height).toBe(
+          layout.monthY + RELEASE_DATELINE.labelHeight + 2,
+        );
+      } else {
+        expect(layout.months).toEqual([]);
+        expect(layout.height).toBe(
+          layout.labelY + RELEASE_DATELINE.labelHeight + 2,
+        );
+      }
+    }
+    // Both cases occur: a laptop-width lead gathers, the wide banner not.
+    expect(
+      releaseDatelineLayout(releases, { width: 768, band: 88 }).months,
+    ).toHaveLength(4);
+    expect(
+      releaseDatelineLayout(releases, { width: 1238, band: 88 }).months,
+    ).toEqual([]);
+  });
+});
+
+// The cosmic redesign's Journal contract (SPEC §8 U15, B16, D-2).
+describe("the cosmic Journal", () => {
+  const raw = (file: string) =>
+    readFileSync(resolve("content/journal", file), "utf8");
+
+  it("calls an unmatched price No listed rate, and keeps its figure (D-2)", () => {
+    const essay = raw("what-an-api-price-tells-you.md");
+    expect(essay).toContain(
+      "- **No listed rate** — {{fig:prices-unavailable}} entries.",
+    );
+    // "Unavailable" is the API-availability word now; the price essay no
+    // longer uses it, in its body or its dek.
+    expect(essay).not.toMatch(/unavailable”|\*\*Unavailable\*\*/i);
+    expect(resolveFigure("fig", "prices-unavailable")?.text).toMatch(/^\d+$/);
+    expect(postBySlug.get("what-an-api-price-tells-you")?.dek).toContain(
+      "“no listed rate”",
+    );
+  });
+
+  it("publishes the essay on leaving the API, every figure in it live", () => {
+    expect(essayFiles).toContain("when-a-model-leaves-the-api.md");
+    const post = postBySlug.get("when-a-model-leaves-the-api");
+    expect(post?.kind).toBe("article");
+    if (post?.kind !== "article") return;
+    const refs = references(post);
+    expect(refs.length).toBeGreaterThan(10);
+    for (const ref of refs) {
+      expect(ref.key, ref.key).toMatch(/^(availability-|prices-)/);
+      expect(resolveFigure(ref.kind, ref.key), ref.key).toBeDefined();
+    }
+    // The states add up: every model on its maker's own API is in one.
+    const n = (key: string) =>
+      Number(liveFigures.get(key)!.text.replace(/,/g, ""));
+    expect(
+      n("availability-available") +
+        n("availability-deprecated") +
+        n("availability-unavailable") +
+        n("availability-not-checked") +
+        n("availability-not-applicable"),
+    ).toBe(n("availability-models"));
+    expect(
+      n("availability-retired-dated") + n("availability-retired-undated"),
+    ).toBe(n("availability-unavailable"));
+    // Unverified history never reads as a status: it is counted under
+    // Not checked.
+    expect(n("availability-unverified")).toBeLessThanOrEqual(
+      n("availability-not-checked"),
+    );
+    // Its figures open the API availability tab.
+    expect(liveFigures.get("availability-unavailable")?.to).toEqual({
+      view: "live",
+      label: "Fetch & pricing",
+      params: { liveTab: "availability" },
+    });
+  });
+
+  it("logs the redesign as a new dated entry and leaves past entries alone", () => {
+    const log = raw("whats-new.md");
+    const entries = [...log.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+    expect(entries[0]).toMatch(/^October 22, 2026 — /);
+    expect(entries[1]).toMatch(/^September 26, 2026 — /);
+    // History is not rewritten.
+    expect(log).toContain("a single amber signal");
+    expect(postBySlug.get("whats-new")?.updated).toBe("2026-10-22");
+  });
+
+  it("rains only the names of categories that hold posts", () => {
+    const names = new Set(Object.values(categoryLabels));
+    expect(journalRainTokens.length).toBeGreaterThan(0);
+    for (const token of journalRainTokens) expect(names.has(token)).toBe(true);
+    for (const token of journalRainTokens)
+      expect(
+        journalPosts.some((p) => categoryLabels[p.category] === token),
+      ).toBe(true);
   });
 });

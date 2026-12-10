@@ -52,7 +52,12 @@
     border-color 180ms,
     background 180ms;
 }
-.provider-filter-rail > button:hover,
+/* Hover is neutral; amber marks only the filter that is on. */
+.provider-filter-rail > button:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
 .provider-filter-rail > button[aria-pressed="true"] {
   color: var(--text);
   background: var(--accent-soft);
@@ -405,18 +410,13 @@
 .profile-focus-axis {
   fill: var(--accent-soft);
   pointer-events: none;
-  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* The focused evaluation's band is a selection indicator: it travels at
+     the page's continuity pace and never overshoots the axis it marks. */
+  transition: transform var(--motion-continuity) var(--ease-standard);
 }
 .profile-matrix-title > span:last-child {
   font-size: 12px;
   color: var(--muted);
-}
-.observatory-layout.with-profiles {
-  align-items: start;
-}
-.observatory-layout.with-profiles .model-focus {
-  position: sticky;
-  top: 20px;
 }
 .stage-orbit-control {
   display: flex;
@@ -476,7 +476,9 @@
     stroke-width 220ms;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  animation: profile-unfold 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* A new page of axes is a new set of measures, so its threads draw
+     afresh; kept brief because readers page through them repeatedly. */
+  animation: profile-unfold 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--profile-delay, 0ms);
 }
 .profile-model.focused .profile-thread {
@@ -629,11 +631,6 @@
   }
   to {
     stroke-dashoffset: 0;
-  }
-}
-@media (max-width: 1050px) {
-  .observatory-layout.with-profiles .model-focus {
-    position: static;
   }
 }
 @media (max-width: 700px) {

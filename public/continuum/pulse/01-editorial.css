@@ -1,0 +1,197 @@
+/* Editorial adaptation; the immutable reference and its data renderer are retained. */
+.pulse-workspace-actions { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 18px; flex-wrap: wrap; }
+.pulse-price-date { display: block; margin-top: 12px; color: var(--muted); line-height: 1.6; }
+.pulse-release-pricing { white-space: normal; }
+.frontier-release-track { display: flex; gap: 4px; height: 134px; overflow-x: auto; overflow-y: hidden; padding-bottom: 20px; }
+.frontier-release-track > button { position: relative; left: auto; bottom: auto; transform: none; flex: 0 0 48px; width: 48px; height: 106px; min-height: 106px; }
+.frontier-release-track i, .frontier-release-track b, .frontier-release-track span { left: 50%; }
+.frontier-release-track::before { display: none; }
+.pulse-chronology-note { margin-top: 16px; font: 9px/1.5 var(--mono); color: var(--muted); }
+.transport .semantic-legend { position: static; flex-shrink: 0; margin: 0; max-width: 240px; }
+.transport .semantic-legend #semantic-label { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1100px) {
+  .transport .semantic-legend #semantic-label { display: none; }
+  .transport .semantic-legend { gap: 4px; padding: 4px; }
+  .transport .semantic-legend > span:last-child { padding-left: 4px; }
+}
+@media (max-width: 760px) {
+  .masthead { height: 98px; display: flex; flex-wrap: wrap; align-content: center; gap: 4px; }
+  .masthead .brand { flex-basis: 100%; }
+  .masthead nav { width: 100%; justify-content: space-between; gap: 6px; }
+  .masthead nav #legacy-link { display: inline-flex; align-items: center; min-height: 32px; font-size: 9px; }
+  .panel { padding-top: 120px; }
+  .viewport-frame { top: 105px; }
+  .cinematic .context { display: flex; flex-direction: column; padding-bottom: 132px; }
+  .context .compact-heading { margin-top: 18px; flex-shrink: 0; }
+  .context .compact-heading h2 { font-size: clamp(38px, 7.4vw, 62px); }
+  .context .compact-heading > div { margin-top: 12px; }
+  .context .context-tools { position: relative; top: auto; left: auto; right: auto; margin: 14px 0 8px; flex-shrink: 0; }
+  .context .matrix-shell { position: relative; top: auto; left: auto; right: auto; bottom: auto; flex: 1; min-height: 120px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .frontier-rail { top: 39vh; max-height: 21vh; overflow-y: auto; overscroll-behavior: contain; }
+  .frontier-rail-head { position: sticky; top: 0; background: var(--bg); z-index: 2; }
+}
+@media (min-width: 761px) and (min-height: 651px) {
+  .cinematic:not(.read-mode) .origins .source-guides { top: auto; bottom: 290px; }
+}
+
+/* Keep the moving evidence field behind the reading and control surfaces. */
+#semantic-canvas { opacity: .34; }
+#world::after { background: linear-gradient(180deg, var(--bg) 7%, transparent 52%, transparent 70%, var(--bg) 96%); }
+.masthead nav { gap: clamp(10px, 1.4vw, 24px); }
+.masthead nav > button, .masthead nav > a { min-height: 36px; display: inline-flex; align-items: center; }
+.masthead #legacy-link { padding: 9px 13px; border: 1px solid var(--line); text-decoration: none; }
+.masthead #legacy-link:hover { border-color: var(--accent); color: var(--accent); }
+.hero-title { font-size: clamp(64px, 9.5vw, 160px); line-height: .98; width: 66%; margin-top: 38px; }
+.hero-title .outline { margin-left: 0; }
+.hero-note { top: 51%; max-width: min(390px, 40vw); padding: 18px 22px 18px 0; background: linear-gradient(90deg, var(--bg) 75%, transparent); }
+.hero-note p { font-size: clamp(17px, 1.55vw, 23px); line-height: 1.5; }
+.hero-note .text-link { margin-top: 12px; font-size: 13px; color: var(--accent); }
+.hero-coordinate { top: 70%; right: 6vw; padding: 12px 0 12px 18px; background: linear-gradient(90deg, transparent, var(--bg) 20%); }
+.hero-coordinate > span, .hero-coordinate small { font-size: 11px; }
+.lens-switch button { font-size: 12px; min-height: 36px; }
+.hero-stats { bottom: 142px; gap: clamp(28px, 5vw, 80px); padding-top: 18px; background: linear-gradient(180deg, transparent, var(--bg) 35%); }
+.hero-stats b { font-size: clamp(34px, 3.2vw, 50px); letter-spacing: -.06em; }
+.hero-stats span { font-size: 10px; line-height: 1.5; max-width: 102px; }
+.provider-orbit { bottom: 84px; padding: 10px 0; background: var(--bg); border-top: 1px solid var(--line); }
+.provider-orbit button { min-height: 34px; font-size: 10px; }
+.frontier-rail { top: 182px; right: 6vw; width: clamp(240px, 26vw, 350px); gap: 0; background: color-mix(in srgb, var(--bg) 97%, transparent); padding: 16px 18px; border: 1px solid var(--line); max-height: 400px; overflow-y: auto; scrollbar-width: thin; }
+.frontier-rail-head { font-size: 10px; letter-spacing: .06em; padding-bottom: 12px; gap: 12px; }
+.frontier-rail-head button { font-size: 9px; min-height: 28px; white-space: nowrap; }
+.frontier-rail > button { min-height: 34px; padding: 8px 0; gap: 2px 10px; grid-template-columns: 40px minmax(0,1fr) auto; align-items: baseline; opacity: 1; transform: none; }
+.frontier-rail > button b { font-size: 12px; font-weight: 500; white-space: normal; overflow-wrap: break-word; }
+.frontier-rail > button span { font-size: 10px; }
+/* Each release says what the snapshot holds for it, in the story's own words
+   ("36 evidence cells", "registry only"): beside the name, or under it where
+   the rail is narrow. */
+.frontier-rail > button small { grid-column: 3; grid-row: 1; white-space: nowrap; text-align: right; letter-spacing: .02em; }
+/* Rows keep their own height: the studio's rail is size-contained, which
+   would otherwise hold every row to its minimum. */
+.frontier-rail { grid-auto-rows: max-content; }
+@media (max-width: 1100px) {
+  .frontier-rail > button { grid-template-columns: 36px minmax(0, 1fr); }
+  .frontier-rail > button small { grid-column: 2; grid-row: auto; text-align: left; }
+}
+.frontier-reactor { right: 35vw; bottom: 24vh; width: min(220px, 20vw); opacity: .58; }
+.eyebrow { font-size: 10px; letter-spacing: .08em; }
+.section-heading, .compact-heading { position: relative; z-index: 6; }
+.section-heading h2, .compact-heading h2 { font-size: clamp(44px, 5.4vw, 86px); line-height: 1; }
+.section-heading > p, .compact-heading > p, .compact-heading > div { padding: 12px 0 12px 20px; background: linear-gradient(90deg, transparent, var(--bg) 14%); }
+.context-tools button, .origin-modes button, .filter-row button { font-size: 11px; min-height: 36px; }
+.matrix-shell { background: color-mix(in srgb, var(--bg) 97%, transparent); }
+.source-card { background: var(--surface); }
+.section-baseline { gap: 16px; }
+.section-baseline > div { display: flex; gap: 20px; }
+.section-baseline button { font-size: 11px; min-height: 34px; }
+.scenario-output { background: color-mix(in srgb, var(--bg) 98%, transparent); }
+.transport { gap: 16px; font-size: 11px; }
+.transport button { min-height: 36px; font-size: 11px; }
+.transport > span:nth-child(2) { width: 145px; flex-shrink: 0; }
+.transport .semantic-legend { min-height: 36px; }
+.transport .semantic-legend #semantic-label { display: none; }
+.transport .semantic-legend > span:last-child { font-size: 10px; }
+dialog { box-shadow: 0 24px 100px #0008; }
+dialog::backdrop { background: #050805c9; backdrop-filter: blur(8px); }
+.dialog-actions { gap: 10px; }
+.dialog-actions > button, .dialog-actions > a { min-height: 38px; display: inline-flex; align-items: center; }
+.frontier-card h3 { line-height: 1.2; }
+.frontier-card-top, .frontier-card > p, .frontier-card > small, .frontier-card .dialog-actions a { font-size: 11px; line-height: 1.6; }
+.frontier-specs span { font-size: 10px; }
+.frontier-specs b { font-size: 12px; }
+.frontier-kpis span { font-size: 10px; }
+.pulse-price-date { font-size: 11px; }
+.lab-note, .scan-head, .scan-summary, .scan-choice, .scan-choice select { font-size: 11px; }
+
+@media (min-width: 761px) and (max-height: 800px) {
+  .hero-title { margin-top: 24px; font-size: 8.7vw; }
+  .hero-note { top: 50%; }
+  .frontier-rail { top: 137px; max-height: 255px; }
+  .hero-coordinate { top: 64%; }
+  .hero-stats { bottom: 119px; padding-top: 12px; }
+  .hero-stats b { font-size: 34px; }
+  .provider-orbit { bottom: 67px; }
+  .frontier-reactor { bottom: 27vh; width: 180px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .hero-title { font-size: 8.7vw; }
+  .frontier-rail { top: 180px; width: 245px; max-height: 300px; padding: 12px; }
+  .hero-note { top: 49%; max-width: 42vw; }
+  .hero-coordinate { top: 67%; }
+  .frontier-reactor { width: 160px; right: 37vw; bottom: 23vh; }
+  .hero-stats { gap: 24px; }
+  .hero-stats > div { display: grid; gap: 2px; }
+  .hero-stats span { max-width: 140px; }
+  .transport > span:nth-child(2) { width: 116px; }
+}
+@media (max-width: 760px) {
+  .masthead { height: 104px; gap: 6px; }
+  .masthead nav { gap: 8px; }
+  .masthead nav #notebook-open { display: inline-flex; font-size: 11px; gap: 3px; }
+  .masthead nav #legacy-link { min-height: 34px; font-size: 10px; padding: 6px 8px; }
+  .masthead nav > button[data-go="7"] { display: none; }
+  .hero-title { width: 100%; font-size: 13.2vw; margin-top: 30px; line-height: 1.07; }
+  .hero-title .outline { margin-left: 0; }
+  .hero-note { top: 34%; max-width: calc(100vw - 60px); padding: 12px 0; background: var(--bg); }
+  .hero-note p { font-size: 16px; }
+  .hero-note .text-link { margin-top: 3px; font-size: 11px; }
+  .frontier-reactor { top: 48%; right: 26px; bottom: auto; width: 132px; opacity: .5; }
+  .hero-coordinate { top: auto; bottom: 245px; left: 25px; right: 25px; padding: 7px 0; background: var(--bg); }
+  .hero-coordinate > span, .hero-coordinate small { font-size: 9px; }
+  .lens-switch button { min-height: 32px; font-size: 11px; padding: 6px 12px; }
+  .hero-stats { bottom: 156px; left: 25px; right: 25px; gap: 16px; }
+  .hero-stats b { font-size: 30px; }
+  .hero-stats span { font-size: 9px; max-width: 100px; }
+  .hero-stats > div { display: block; }
+  .provider-orbit { display: flex; top: 51%; bottom: auto; left: 25px; right: 170px; height: 44px; padding: 5px 0; overflow-x: auto; flex-wrap: nowrap; }
+  .frontier-rail { display: flex; top: auto; bottom: 76px; left: 25px; right: 25px; width: auto; max-height: 63px; padding: 0; border: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; }
+  .frontier-rail-head { min-width: 116px; padding: 8px; font-size: 9px; }
+  .frontier-rail > button { min-width: 175px; padding: 8px; }
+  .frontier-rail > button b { font-size: 11px; white-space: nowrap; }
+  .transport { left: 16px; right: 16px; gap: 7px; height: 61px; }
+  .transport > span:nth-child(2) { width: auto; max-width: 75px; font-size: 9px; }
+  .transport #inspect-button { min-width: 79px; max-width: 106px; font-size: 10px; margin-left: 0; padding: 6px; }
+  .transport button { min-height: 32px; padding: 5px 7px; }
+  .transport .semantic-legend > span:last-child { display: none; }
+  .transport > span:nth-of-type(2) { display: none; }
+  .section-heading h2, .compact-heading h2 { font-size: 10.5vw; }
+  .section-heading > p, .compact-heading > p, .compact-heading > div { padding: 0; background: var(--bg); }
+  .context-tools button, .origin-modes button, .filter-row button { font-size: 10px; }
+  .section-baseline > div { gap: 10px; }
+  .section-baseline button { font-size: 9px; }
+  .frontier-card h3 { font-size: 23px; }
+  .frontier-card .dialog-actions { display: grid; }
+  .frontier-specs b { font-size: 11px; }
+  .scenario-scene .lab-note { font-size: 11px; }
+}
+@media (max-width: 760px) and (max-height: 740px) {
+  .hero-title { font-size: 12vw; margin-top: 20px; }
+  .hero-note { top: 34%; }
+  .hero-note p { font-size: 14px; }
+  .hero-coordinate { bottom: 234px; }
+  .hero-coordinate > span, .hero-coordinate small { display: none; }
+  .hero-stats { bottom: 151px; }
+  .hero-stats b { font-size: 26px; }
+  .frontier-reactor { display: none; }
+}
+
+/* Reading mode uses document flow so the release list cannot cross other controls. */
+.read-mode .hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-areas: "eyebrow eyebrow" "title releases" "note releases" "lenses releases" "stats stats" "providers providers"; gap: 28px; align-content: start; min-height: 0 !important; padding-bottom: 100px; }
+.read-mode .hero > .eyebrow { grid-area: eyebrow; }
+.read-mode .hero-title { grid-area: title; width: auto; margin: 16px 0 0; font-size: clamp(48px, 7.2vw, 120px); }
+.read-mode .hero-note { grid-area: note; position: static; max-width: none; padding: 0; }
+.read-mode .hero-coordinate { grid-area: lenses; position: static; padding: 0; background: none; }
+.read-mode .hero-stats { grid-area: stats; position: static; padding: 18px 0; }
+.read-mode .hero .provider-orbit { grid-area: providers; position: static; margin: 0; width: auto; height: auto; overflow-x: auto; }
+.read-mode .frontier-rail { grid-area: releases; position: static; width: auto; max-height: 390px; align-self: start; }
+.read-mode .hero .frontier-reactor, .read-mode .hero .huge-outline { display: none; }
+@media (max-width: 760px) {
+  .read-mode .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "eyebrow" "title" "note" "lenses" "stats" "releases" "providers"; gap: 24px; }
+  .read-mode .hero-title { font-size: 12vw; }
+  .read-mode .frontier-rail { max-height: 70px; }
+  /* The absence totals line sits at 75% of the chapter, which on a phone is
+     where the filters of the footer above it end up; it moves to the foot of
+     the chapter, below the footer, where the chapter is otherwise empty. */
+  .read-mode .absence::after { top: auto; bottom: 112px; right: 6vw; line-height: 1.45; }
+}
+

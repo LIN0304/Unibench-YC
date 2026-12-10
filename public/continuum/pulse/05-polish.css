@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Shared polish: named dialogs, sliding segmented controls, calmer disabled
+   actions and a readable release timeline. Motion runs only while the
+   journal's motion is on (data-pj-motion), which already honours reduced
+   motion, the motion menu and reading mode.
+   ========================================================================== */
+.pulse-enhanced {
+  --pj-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+.pulse-enhanced #dialog-kind[data-kind] {
+  color: var(--muted);
+  font: 560 13px/1.2 var(--sans);
+  letter-spacing: -0.005em;
+  text-transform: none;
+}
+.pulse-enhanced[data-pj-motion="on"] dialog[open] {
+  animation: pj-dialog-in 420ms var(--pj-ease) both;
+}
+.pulse-enhanced[data-pj-motion="on"] dialog[open]::backdrop {
+  animation: pj-fade-in 320ms ease both;
+}
+.pulse-enhanced[data-pj-motion="on"] #toast:not([hidden]) {
+  animation: pj-toast-in 380ms var(--pj-ease) both;
+}
+@keyframes pj-dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.98;
+  }
+}
+@keyframes pj-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pj-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* Segmented controls share the lens switch's track; one thumb (the group's
+   ::before, placed by integration.js) slides to the pressed choice. */
+.pulse-enhanced :is(.segmented, .filter-row, .origin-modes).pj-seg {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--mp-surface-muted);
+}
+.pulse-enhanced :is(.filter-row, .origin-modes).pj-seg {
+  width: fit-content;
+  max-width: 100%;
+}
+.pulse-enhanced .origin-modes.pj-seg {
+  left: auto;
+}
+/* Inside a track the track is the outline. The contrast rule above reaches
+   these buttons with ID-level specificity (#sort-button in its :is()). */
+.pulse-enhanced :is(.segmented, .filter-row, .origin-modes).pj-seg > button {
+  border-color: transparent !important;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+}
+.pulse-enhanced .pj-seg > button {
+  position: relative;
+  z-index: 1;
+  transition: color 240ms ease, background-color 160ms ease, scale 120ms ease;
+}
+.pulse-enhanced .pj-seg.pj-seg > button:not([aria-pressed="true"]):hover {
+  background: var(--mp-hover);
+  color: var(--mp-strong);
+}
+.pulse-enhanced .pj-seg.pj-seg > button[aria-pressed="true"],
+.pulse-enhanced .pj-seg.pj-seg > button[aria-pressed="true"]:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--mp-on-accent);
+}
+.pj-seg::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: var(--pj-thumb-w, 0);
+  height: var(--pj-thumb-h, 0);
+  translate: var(--pj-thumb-x, 0) var(--pj-thumb-y, 0);
+  border-radius: 9px;
+  background: var(--accent);
+  box-shadow: 0 8px 22px -12px var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.lens-switch.pj-seg::before {
+  border-radius: 8px;
+}
+/* The thumb is measured from the pressed button's offsetParent. Reading mode
+   makes the hero's lens box static, which moved that parent to the whole
+   panel: the thumb kept its old offsets, painted as a stray block under the
+   masthead, and left the pressed lens dark on dark. The switch itself is the
+   reference box in every mode; relative with no offsets moves nothing. */
+.pulse-enhanced .lens-switch.pj-seg {
+  position: relative;
+}
+.pj-seg.pj-seg-on::before {
+  opacity: 1;
+}
+.pulse-enhanced[data-pj-motion="on"] .pj-seg.pj-seg-ready::before {
+  transition: translate 440ms var(--pj-spring), width 440ms var(--pj-spring), height 300ms var(--pj-ease), opacity 200ms ease;
+}
+
+/* The tour plays in place: a play glyph, not an arrow that reads as a link.
+   The journal rewrites the label ("Play tour ↗" / "Stop tour ■"). */
+.pulse-enhanced #tour-button span {
+  display: none;
+}
+.pulse-enhanced #tour-button:has(span)::before {
+  content: "";
+  width: 9px;
+  height: 10px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 10'%3E%3Cpath d='M.5 1.1v7.8a.6.6 0 0 0 .9.5l6.6-3.9a.6.6 0 0 0 0-1L1.4.6a.6.6 0 0 0-.9.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 10'%3E%3Cpath d='M.5 1.1v7.8a.6.6 0 0 0 .9.5l6.6-3.9a.6.6 0 0 0 0-1L1.4.6a.6.6 0 0 0-.9.5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* A disabled primary action reads as unavailable, not as a dimmed accent. */
+.pulse-enhanced :is(button.primary, .primary):disabled {
+  border-color: var(--line);
+  background: var(--mp-hover);
+  color: var(--mp-subtle);
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+}
+
+/* Frontier registry: labels without the reference's wide tracking, and
+   release names that stop short of their dates. */
+.pulse-enhanced :is(.frontier-kpis span, .frontier-card-top) {
+  letter-spacing: 0;
+}
+.pulse-enhanced .frontier-release-track span {
+  top: 2px;
+}
+.pulse-enhanced .frontier-release-track b {
+  height: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
