@@ -1388,9 +1388,14 @@ test("reduced motion leaves every figure drawn and no value moving", async ({
   // viewport first and the filtered grid is on screen when it changes
   // (cards off screen just appear).
   await page.goto(INDEX);
-  await page
-    .locator(".jr-toolbar")
-    .evaluate((bar) => bar.scrollIntoView({ block: "center" }));
+  const toolbar = page.locator(".jr-toolbar");
+  await toolbar.evaluate((bar) => bar.scrollIntoView({ block: "center" }));
+  // Scrolled in, the toolbar rises into place (the scroll reveal). A click
+  // on a moving button is retried by re-scrolling the page, which would
+  // take the grid off screen, so the click waits for the toolbar to rest.
+  await expect
+    .poll(() => toolbar.evaluate((bar) => bar.getAnimations().length))
+    .toBe(0);
   await page
     .getByRole("group", { name: "Filter posts by category" })
     .getByRole("button", { name: /^Report digests/ })
