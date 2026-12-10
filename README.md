@@ -26,6 +26,16 @@ npm run serve
 
 `serve` hosts both the built `dist/` directory and `/api` on [localhost:4317](http://127.0.0.1:4317). Keep that process running while using Fetch or monitoring. To run development components separately, use `npm run backend` and `npm run dev:ui` in two terminals. `npm run preview` previews static assets only; use `npm run serve` to validate the production API as well.
 
+### Support link (Stripe)
+
+The dashboard can offer a "Buy us a coffee" link in the rail, the Help guide and the phone menu. It is a [Stripe Payment Link](https://docs.stripe.com/payment-links): Stripe hosts the checkout, so the site holds no Stripe key, never sees card details and loads no Stripe script. The link is a plain link until a reader follows it.
+
+1. In the Stripe Dashboard, create a Payment Link for a product such as "Buy UniBench a coffee". For a tip jar, choose **Customers choose what to pay** and set a suggested amount.
+2. Copy the link (`https://buy.stripe.com/…`). A test-mode link (`https://buy.stripe.com/test_…`) works for trying it out.
+3. Set it as `VITE_SUPPORT_URL` where the site is built: in the Vercel project's environment variables (Production, and Preview if wanted), or in `.env.local` for `npm run dev`. Then redeploy.
+
+Until `VITE_SUPPORT_URL` is set, the site shows no support link. Anything other than an `https://buy.stripe.com/` link is ignored (`src/lib/support.ts`). The browser tests run with a test-mode link (`playwright.config.ts`).
+
 ## Site pages
 
 | Page | URL | Purpose |

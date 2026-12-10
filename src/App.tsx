@@ -25,6 +25,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleHelp,
+  Coffee,
   Database,
   Fingerprint,
   GitCompareArrows,
@@ -114,6 +115,7 @@ import releaseRegistry from "../data/frontier/registry.json";
 import type { OpenModelCardDetail } from "./components/modelcard/ModelCardLink";
 import { identityName } from "./lib/modelCardData";
 import { lazyView } from "./components/LazyView";
+import { supportNote, supportUrl } from "./lib/support";
 import { warmWhenIdle, type ViewLoader } from "./lib/viewLoader";
 import {
   CoverageStrip,
@@ -1392,6 +1394,22 @@ function ProductApp() {
           ))}
         </div>
         <div className="rail-footer">
+          {/* A Stripe Payment Link, shown only once one is configured
+              (lib/support.ts): a plain link, nothing loads until it is
+              followed. */}
+          {supportUrl && (
+            <a
+              className="rail-button"
+              href={supportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Buy us a coffee (${supportNote})`}
+              title="Support UniBench · Stripe"
+            >
+              <Coffee size={17} strokeWidth={1.6} aria-hidden="true" />
+              <span className="rail-label">Buy us a coffee</span>
+            </a>
+          )}
           <button
             className="rail-button"
             aria-label="Keyboard shortcuts and help"
@@ -1603,6 +1621,18 @@ function ProductApp() {
                 <CircleHelp size={18} />
                 <span>Help & shortcuts</span>
               </button>
+              {supportUrl && (
+                <a
+                  className="nav-item"
+                  href={supportUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Coffee size={18} aria-hidden="true" />
+                  <span>Buy us a coffee</span>
+                  <span className="sr-only"> ({supportNote})</span>
+                </a>
+              )}
             </nav>
             <div>
               <div className="sidebar-title">
@@ -2773,6 +2803,16 @@ function ProductApp() {
               benchmarks. Coverage counts measure captured report mentions; they
               do not rank model performance.
             </p>
+            {supportUrl && (
+              <p className="help-support">
+                UniBench is free to use. If it saves you time, you can{" "}
+                <a href={supportUrl} target="_blank" rel="noopener noreferrer">
+                  buy us a coffee
+                  <span className="sr-only"> ({supportNote})</span>
+                </a>
+                .
+              </p>
+            )}
             <div className="help-actions">
               <button
                 className="button"
