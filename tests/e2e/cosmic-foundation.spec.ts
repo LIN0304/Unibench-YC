@@ -202,7 +202,11 @@ test("the new views' header actions: export events and their destinations", asyn
   expect(await ledger).toBe("launches");
   // Fetch & pricing opens on its third tab, API availability (U13 pins
   // liveTab=availability).
-  await page.getByRole("button", { name: "API availability" }).click();
+  // Exact: once the release ledger has drawn, its chart marks' names also
+  // mention API availability.
+  await page
+    .getByRole("button", { name: "API availability", exact: true })
+    .click();
   await expect(page).toHaveURL(/view=live/);
   await expect(page).toHaveURL(/liveTab=availability/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
