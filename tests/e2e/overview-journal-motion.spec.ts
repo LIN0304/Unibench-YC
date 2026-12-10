@@ -221,6 +221,9 @@ test("the contents marker follows the reader and figure cards grow from their ch
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/dashboard?view=journal&post=how-to-read-a-benchmark-score");
   const contents = page.locator(".jr-toc ol");
+  // The post renders just after the load event; the reader scrolls it once
+  // it is there (scrolling an empty page would stay at the top).
+  await expect(contents).toBeAttached();
   await page.evaluate(() => window.scrollTo(0, 2600));
   await expect(contents).toHaveAttribute("data-indicator", /placed|ready/);
   await expect

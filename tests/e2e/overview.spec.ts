@@ -192,6 +192,11 @@ test("the overview remembers recent evidence and a Frontier Pulse chapter", asyn
     .getByRole("button", { name: /^Open Kimi K3 in Model scores/ })
     .click();
   await expect(page).toHaveURL(/view=models/);
+  // The URL is written as the request is made; Model scores itself is on
+  // screen once its code is in. Back goes back from the view.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Model intelligence",
+  );
   await page.evaluate(() =>
     sessionStorage.setItem(
       "unibench.pulse.workspace.v1",

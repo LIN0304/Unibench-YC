@@ -149,6 +149,12 @@ test.describe("every entry point opens a Model Card", () => {
       .textContent())!.trim();
     await depth.click();
     await expect(page).toHaveURL(/view=models/);
+    // The URL is written as the request is made; Model scores itself is on
+    // screen once its code is in. Back goes back from the view, not from a
+    // request still loading.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Model intelligence",
+    );
     await page.goBack();
     const resume = page.getByRole("navigation", {
       name: "Pick up where you left off",
