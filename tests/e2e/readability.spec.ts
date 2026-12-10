@@ -179,6 +179,8 @@ test("larger typography does not disable reduced-motion preferences or search", 
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/?view=explore");
+  // The page renders just after load; its shortcuts work once it is there.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("/");
   const search = page.getByRole("textbox", {
     name: "Search benchmark catalog",
