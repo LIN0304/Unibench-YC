@@ -162,14 +162,26 @@ test("page changes travel the rail's way and one indicator follows the selection
   ).toBeLessThan(1);
 
   // Transitions are feature-detected; the direction is only exposed while
-  // one runs, so read it synchronously after the click where supported.
+  // one runs. A view whose code is still loading starts its transition when
+  // the code arrives, not inside the click, so every direction the root
+  // takes is recorded from just before the click.
   const supported = await page.evaluate(
     () => "startViewTransition" in document,
   );
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { __vt: string[] }).__vt = seen;
+    new MutationObserver(() => {
+      const vt = document.documentElement.dataset.vt;
+      if (vt) seen.push(vt);
+    }).observe(document.documentElement, { attributeFilter: ["data-vt"] });
+  });
   await page.locator('.rail-button[aria-label="Model scores"]').click();
-  if (supported)
-    expect(await html.evaluate((node) => node.dataset.vt)).toBe("forward");
   await expect(page.locator(".page-title")).toHaveText("Model intelligence");
+  if (supported)
+    expect(
+      await page.evaluate(() => (window as unknown as { __vt: string[] }).__vt),
+    ).toEqual(["forward"]);
   await expect(html).not.toHaveAttribute("data-vt", /./);
   await expect
     .poll(async () =>

@@ -170,6 +170,8 @@ test("a new query keeps rows by identity and arrives top-down within a capped st
 test("a closing dialog never blocks the page behind it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/dashboard?view=dashboard");
+  // The page renders just after load; its shortcuts work once it is there.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("?");
   const help = page.getByRole("dialog", { name: "Help & shortcuts" });
   await expect(help).toBeVisible();
