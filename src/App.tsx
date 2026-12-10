@@ -202,6 +202,15 @@ function placeCodeReady(view: View): Promise<unknown> | undefined {
     ? Promise.all(missing.map((part) => part.loader.load()))
     : undefined;
 }
+/**
+ * Starts loading a place's code ahead of a navigation, when the reader
+ * reaches for it (a rail or menu button under the pointer or focus), so a
+ * click before the idle warm-up has fetched it waits less. A failure here is
+ * left for the navigation itself to meet and offer a retry.
+ */
+function preloadPlace(view: View) {
+  void placeCodeReady(view)?.catch(() => undefined);
+}
 /** Runs `navigate` now when its place's code is here, else once it is. */
 function whenPlaceReady(view: View, navigate: () => void) {
   const ready = placeCodeReady(view);
@@ -1356,6 +1365,8 @@ function ProductApp() {
                           ? "true"
                           : undefined
                     }
+                    onPointerEnter={() => preloadPlace(id)}
+                    onFocus={() => preloadPlace(id)}
                     onClick={() => go(id)}
                   >
                     <item.icon size={17} strokeWidth={1.6} />
@@ -1571,6 +1582,8 @@ function ProductApp() {
                               ? "true"
                               : undefined
                         }
+                        onPointerEnter={() => preloadPlace(id)}
+                        onFocus={() => preloadPlace(id)}
                         onClick={() => go(id)}
                       >
                         <item.icon size={18} />
