@@ -113,13 +113,6 @@ import type { FigureDestination } from "./lib/journalFigures";
 import releaseRegistry from "../data/frontier/registry.json";
 import type { OpenModelCardDetail } from "./components/modelcard/ModelCardLink";
 import { identityName } from "./lib/modelCardData";
-// Static: a reload of these views keeps the reader's place, which needs the
-// view rendered before the page's load event (see the lazy views below).
-import KineticObservatory from "./components/observatory/KineticObservatory";
-import { EvidenceStrata } from "./components/observatory/EvidenceStrata";
-import { ModelWorkspace } from "./components/models/ModelWorkspace";
-import AgentMonitor from "./components/monitor/AgentMonitor";
-import { Journal } from "./components/journal/Journal";
 import { lazyView } from "./components/LazyView";
 import { warmWhenIdle, type ViewLoader } from "./lib/viewLoader";
 import {
@@ -141,13 +134,13 @@ import {
   useScrollEngine,
 } from "./cosmic";
 
-// These views load on first use and warm at idle once the dashboard has
-// painted, so their code and data stay out of the entry bundle without
-// making the first visit to a view wait (docs/COSMIC.md, budgets). Opened
-// by a link straight to them, one renders after the page's load event,
-// where the browser no longer restores a reload's scroll position; each of
-// these already opens at the top on a reload, so only they are split.
-// Labels match the rail's.
+// Every workspace view but the two landing pages (Overview on /dashboard,
+// Pulse studio on /) loads on first use, and all of them warm at idle once
+// the dashboard has painted, so their code and data stay out of the entry
+// bundle without making the first visit to a view wait (docs/COSMIC.md,
+// budgets). A link straight to one fetches its code beside the entry and
+// renders it before the page's load event (src/firstPlace.ts, which lists
+// the same modules by place). Labels match the rail's.
 const ReviewWorkspace = lazyView("Benchmark intelligence", () =>
   import("./components/reviews/ReviewWorkspace").then((m) => m.ReviewWorkspace),
 );
@@ -163,14 +156,35 @@ const ComparisonView = lazyView("Comparison lab", () =>
 const ModelCard = lazyView("Model Card", () =>
   import("./components/modelcard/ModelCard").then((m) => m.ModelCard),
 );
+const ModelWorkspace = lazyView("Model scores", () =>
+  import("./components/models/ModelWorkspace").then((m) => m.ModelWorkspace),
+);
+const Journal = lazyView("Journal", () =>
+  import("./components/journal/Journal").then((m) => m.Journal),
+);
+const KineticObservatory = lazyView("Observatory", () =>
+  import("./components/observatory/KineticObservatory").then((m) => m.default),
+);
+const EvidenceStrata = lazyView("Observatory", () =>
+  import("./components/observatory/EvidenceStrata").then(
+    (m) => m.EvidenceStrata,
+  ),
+);
+const AgentMonitor = lazyView("Agent monitor", () =>
+  import("./components/monitor/AgentMonitor").then((m) => m.default),
+);
 // The lazy views each place renders, in the order they warm (the places the
 // Overview links to most come first).
 const placeCode: Partial<Record<View, { loader: ViewLoader<unknown> }[]>> = {
   model: [ModelCard],
+  models: [ModelWorkspace],
+  journal: [Journal],
   frontier: [FrontierLab],
   compare: [ComparisonView],
   reviews: [ReviewWorkspace],
   live: [LiveSources],
+  observatory: [KineticObservatory, EvidenceStrata],
+  monitor: [AgentMonitor],
 };
 /**
  * Resolves once every lazy view a place renders has its code, or is

@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { flushSync } from "react-dom";
 import "@fontsource-variable/inter";
 // Mono carries 400 and 700 only (docs/COSMIC.md, type): a faux 500 or 600
 // smears the instrument's strokes. 700 also warms at idle (App.tsx).
@@ -15,11 +16,14 @@ const render = () =>
       <App />
     </React.StrictMode>,
   );
-// A link straight to a lazy view waits for its code, so the view renders in
-// the first commit (App.tsx, placeCodeReady). A failed load renders anyway:
-// the view then offers a retry.
+// A link straight to a lazy view waits for its code, which index.html
+// already fetches beside the entry (src/firstPlace.ts), then renders at once
+// (flushSync), so the view is in the first commit and that commit lands
+// before the page's load event. A failed load renders anyway: the view then
+// offers a retry.
 const ready = firstPlaceReady();
-if (ready) void ready.then(render, render);
+const renderNow = () => flushSync(render);
+if (ready) void ready.then(renderNow, renderNow);
 else render();
 
 import "./readability.css";
