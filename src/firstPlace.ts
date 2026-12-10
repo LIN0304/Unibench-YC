@@ -8,8 +8,8 @@
  * instead (firstPlaceScript): the browser fetches the place's code beside the
  * entry, and the parser runs it after the entry and holds the load event
  * until it has run. main.tsx renders the place in the first commit as soon as
- * its code is in, so that commit lands before load, as it did when every view
- * was in the entry.
+ * its code is in, which is as soon after load as when every view was in the
+ * entry (React's first render always lands just after load).
  */
 export const firstPlaceModules: Readonly<Record<string, readonly string[]>> = {
   model: ["src/components/modelcard/ModelCard.tsx"],

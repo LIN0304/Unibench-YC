@@ -139,8 +139,9 @@ import {
 // the dashboard has painted, so their code and data stay out of the entry
 // bundle without making the first visit to a view wait (docs/COSMIC.md,
 // budgets). A link straight to one fetches its code beside the entry and
-// renders it before the page's load event (src/firstPlace.ts, which lists
-// the same modules by place). Labels match the rail's.
+// renders it as soon after the page's load event as a view in the entry
+// (src/firstPlace.ts lists the same modules by place). Labels match the
+// rail's.
 const ReviewWorkspace = lazyView("Benchmark intelligence", () =>
   import("./components/reviews/ReviewWorkspace").then((m) => m.ReviewWorkspace),
 );

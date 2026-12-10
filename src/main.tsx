@@ -18,9 +18,9 @@ const render = () =>
   );
 // A link straight to a lazy view waits for its code, which index.html
 // already fetches beside the entry (src/firstPlace.ts), then renders at once
-// (flushSync), so the view is in the first commit and that commit lands
-// before the page's load event. A failed load renders anyway: the view then
-// offers a retry.
+// (flushSync), so the view is in the first commit, as soon after the page's
+// load event as when it was in the entry. A failed load renders anyway: the
+// view then offers a retry.
 const ready = firstPlaceReady();
 const renderNow = () => flushSync(render);
 if (ready) void ready.then(renderNow, renderNow);

@@ -4,7 +4,8 @@ import { firstPlaceModules, firstPlaceScript } from "./src/firstPlace";
 
 /**
  * Writes the code of a place that loads on first use into index.html, so a
- * link straight to it renders before the page's load event (src/firstPlace.ts).
+ * link straight to it renders as soon after the page's load event as a view in
+ * the entry (src/firstPlace.ts).
  * The dev server serves each module at its own path; a build names the chunk
  * each module became and preloads the chunks it imports beyond the entry's.
  */
