@@ -365,6 +365,32 @@ test("text contrast is unchanged beside the background part", async ({
   ]);
 });
 
+test("ink and fills are read settled too: an ancestor still rising into view is waited out", async ({
+  page,
+}) => {
+  await fixture(
+    page,
+    `<style>
+      #panel.go { animation: rise 1500ms linear both; }
+      @keyframes rise { from { opacity: 0.1; } to { opacity: 1; } }
+    </style>
+    <div id="panel" style="background: #ffffff">
+      <span id="ink" style="color: #767676">ink</span>
+      <svg><rect id="fill" width="10" height="10" style="fill: #767676"/></svg>
+    </div>`,
+  );
+  await page.evaluate(() =>
+    document.getElementById("panel")!.classList.add("go"),
+  );
+  // Read during the rise, either would composite through ~0.1 opacity and
+  // come out near 1:1; settled, both are #767676 on white.
+  expect((await contrastOf(page, "#ink")).min).toBeCloseTo(4.54, 1);
+  expect((await contrastOf(page, "#fill", { part: "fill" })).min).toBeCloseTo(
+    4.54,
+    1,
+  );
+});
+
 test("a background mark is read settled: transitions and finite fades are waited out, an endless pulse is set aside and keeps running", async ({
   page,
 }) => {

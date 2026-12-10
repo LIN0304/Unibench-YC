@@ -10,10 +10,10 @@
  *   chromeOnDataScan      ember chrome painting a data mark or a state
  *   cursorShape           a state shown by colour alone, with no shape
  *   weightAudit           Plex Mono at a weight other than 400 or 700
- *   contrastOf            contrast against the background actually behind;
- *                         part "background" measures a mark drawn with its
- *                         own background (a legend dot, a bar) against what
- *                         its ancestors paint, settled
+ *   contrastOf            contrast against the background actually behind,
+ *                         settled; part "background" measures a mark drawn
+ *                         with its own background (a legend dot, a bar)
+ *                         against what its ancestors paint
  *   overlaps              rectangle intersections of marks and text (I-8)
  *   textFloor             rendered text below 12px (I-11); aria-hidden glyph
  *                         art ([data-glyph-art]) is exempt
@@ -35,9 +35,11 @@
  * judged at that element, so a child of a selected row is never excused by
  * its row. `tests/e2e/audit-helpers.spec.ts` plants each regression.
  *
- * Settled (contrastOf's "background" part): a transition or finite animation
- * on the mark or an ancestor that can change the reading is waited out (up
- * to 3 s), so a hover band or theme swap in flight is not read halfway. That
+ * Settled (every contrastOf read): a transition or finite animation on the
+ * mark or an ancestor that can change the reading is waited out (up to 3 s),
+ * so a hover band, a theme swap or a panel still rising into view is not read
+ * halfway; ink, fills and strokes are composited through their ancestors'
+ * opacity as background marks are. That
  * is one moving a background colour, opacity, visibility or display, the
  * colour a currentColor mark follows, color-scheme, or a custom property;
  * every CSS animation counts, because Chromium leaves custom properties out
@@ -840,8 +842,7 @@ function auditLib() {
         });
       }
     };
-    if (part === "background") withoutMotion(lineage(selector), measure);
-    else measure();
+    withoutMotion(lineage(selector), measure);
     return {
       min: items.length ? Math.min(...items.map((i) => i.ratio)) : NaN,
       items,
@@ -1407,9 +1408,10 @@ export async function amberPixels(
  * `part: "background"` is for marks drawn with background-color (legend
  * dots, distribution and count bars): the element's own background, through
  * its alpha and opacity, against what its ancestors paint behind it (a dot in
- * a tinted band is measured against the band). It reads the picture settled:
- * transitions and finite animations on the mark or its ancestors are waited
- * out, endless ones are set aside for the read (see the header). A mark with
+ * a tinted band is measured against the band). Every part reads the picture
+ * settled: transitions and finite animations on the mark or its ancestors
+ * are waited out, endless ones are set aside for the read (see the header).
+ * A mark with
  * no background colour of its own (a gradient) reads as 1:1, as a border
  * part with no drawn side does.
  */
@@ -1422,7 +1424,7 @@ export async function contrastOf(
   return page.evaluate(
     async ([selector, part]) => {
       const audit = (window as AuditWindow).__unibenchAudit!;
-      if (part === "background") await audit.settle(selector);
+      await audit.settle(selector);
       return audit.contrastOf(selector, part);
     },
     [selector, options.part ?? "text"] as [string, ContrastPart],
