@@ -247,6 +247,8 @@
   // Only a real change of viewport moves chapter offsets; re-measure requests
   // (fonts, this layer) keep the size and must never pull the reader back.
   let anchor = null, anchorTimer = 0, size = `${innerWidth}x${innerHeight}`;
+  const release = () => { clearTimeout(anchorTimer); anchor = null; };
+  const go = app.go;
   window.addEventListener("resize", () => {
     const next = `${innerWidth}x${innerHeight}`;
     if (next === size) return;
@@ -257,13 +259,19 @@
     anchorTimer = setTimeout(() => {
       const { act, local } = anchor;
       anchor = null;
-      app.go(act, local, false);
+      go(act, local, false);
     }, 180);
   });
-  // A reader who navigates during that moment keeps their own choice.
+  // A reader who navigates during that moment keeps their own choice, and so
+  // does a move asked for from outside the story: opening Pulse studio's guide
+  // narrows the story, and a chapter chosen there must not be pulled back.
   for (const type of ["pointerdown", "keydown", "wheel", "touchstart"]) {
-    window.addEventListener(type, () => { clearTimeout(anchorTimer); anchor = null; }, { capture: true, passive: true });
+    window.addEventListener(type, release, { capture: true, passive: true });
   }
+  app.go = (...args) => {
+    release();
+    return go(...args);
+  };
   for (const chapter of chapters) {
     chapter.button.append(make("span", "pulse-index-name", chapter.name));
   }
