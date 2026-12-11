@@ -85,7 +85,11 @@ import { recordResume } from "./lib/resume";
 import { chapterForHref, readPulsePlace } from "./lib/pulse";
 import AgentMonitor from "./components/monitor/AgentMonitor";
 import { FrontierLab } from "./components/frontier/FrontierLab";
+import { PulseGuide } from "./components/home/PulseGuide";
 import { ContinuumFrame } from "./components/home/ContinuumFrame";
+// The frame is shared with the home page's bundle, so its styles load here,
+// where they have always sat in the dashboard's cascade.
+import "./components/home/continuum.css";
 import {
   frontierModelById,
   scoreObservations,
@@ -96,23 +100,10 @@ import type { FigureDestination } from "./lib/journalFigures";
 import releaseRegistry from "../data/frontier/registry.json";
 import { LiveSources } from "./components/live/LiveSources";
 import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
+import { isView } from "./lib/routes";
+import type { View } from "./lib/routes";
+import { useSiteTheme } from "./lib/theme";
 
-type View =
-  | "reviews"
-  | "continuum"
-  | "live"
-  | "frontier"
-  | "dashboard"
-  | "observatory"
-  | "journal"
-  | "monitor"
-  | "models"
-  | "explore"
-  | "ontology"
-  | "releases"
-  | "sources"
-  | "evidence"
-  | "compare";
 type Sort = "name" | "mentions" | "source" | "evidence";
 const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Overview", icon: LayoutDashboard },
@@ -155,9 +146,10 @@ const instrumentViews: View[] = [
   "models",
   "monitor",
 ];
+/** A workspace's name: its navigation label, page heading and tab title. */
+const viewLabel = (v: View) => views.find((item) => item.id === v)!.label;
 const groupOf = (v: View) =>
   navigationGroups.find((g) => g.ids.includes(v))?.label || "Workspace";
-const validViews: string[] = views.map((v) => v.id);
 const readStored = (key: string): string[] => {
   try {
     const data = JSON.parse(localStorage.getItem(key) || "[]");
@@ -178,90 +170,33 @@ const initialFilters: Filters = {
   ),
   savedOnly: initialParams.get("savedOnly") === "true",
 };
-const viewTitles: Record<View, [string, string]> = {
-  reviews: [
-    "Benchmark intelligence",
-    "Versioned evidence. Scoped reviews. Inspectable decisions.",
-  ],
-  continuum: [
-    "Pulse studio",
+/** What each workspace is for, beneath its name (the navigation label). */
+const viewDescriptions: Record<View, string> = {
+  reviews: "Versioned evidence. Scoped reviews. Inspectable decisions.",
+  continuum:
     "Frontier Pulse inside the dashboard: the same story, scanner and notebook, next to your workspaces.",
-  ],
-  live: [
-    "Fetch & pricing",
-    "Fixed official sources. Transparent pricing. Observable updates.",
-  ],
-  frontier: [
-    "Frontier lab",
-    "Discover releases. Trace their evidence. Test your assumptions.",
-  ],
-  dashboard: [
-    "Overview",
+  live: "Fixed official sources. Transparent pricing. Observable updates.",
+  frontier: "Discover releases. Trace their evidence. Test your assumptions.",
+  dashboard:
     "The newest results, every source report and where the catalog's coverage sits — all from the local snapshot.",
-  ],
-  observatory: [
-    "Observatory",
+  observatory:
     "Every catalog record in motion, and every acquired score cell in publication order.",
-  ],
-  journal: [
-    "Journal",
-    "Essays, a release roundup and a digest for every imported report.",
-  ],
-  monitor: [
-    "Mission control",
-    "Plan the work. Inspect the route. Rehearse every dependency.",
-  ],
-  models: [
-    "Model intelligence",
-    "Track the frontier. Compare results. Inspect the evidence.",
-  ],
-  explore: [
-    "Frontier intelligence, mapped.",
+  journal: "Essays, a release roundup and a digest for every imported report.",
+  monitor: "Plan the work. Inspect the route. Rehearse every dependency.",
+  models: "Track the frontier. Compare results. Inspect the evidence.",
+  explore:
     "Navigate the benchmarks behind the models. Discover capabilities, trace the evidence, and compare what gets measured.",
-  ],
-  ontology: [
-    "A language for every capability.",
+  ontology:
     "Explore a detailed, faceted ontology. Follow a capability into the exact benchmark records that evaluate it.",
-  ],
-  releases: [
-    "What the frontier is measuring.",
+  releases:
     "Compare benchmark coverage across model reports. Keep the evaluation conditions attached to every mention.",
-  ],
-  sources: [
-    "Intelligence starts at the source.",
+  sources:
     "Explore the primary references, benchmark hubs, and evaluation frameworks behind the catalog.",
-  ],
-  evidence: [
-    "Built on evidence. Open to inspection.",
+  evidence:
     "Understand the source snapshot, classification methodology, and boundaries of every comparison.",
-  ],
-  compare: [
-    "A closer look, side by side.",
+  compare:
     "Compare selected benchmark records across capability, evidence, identity, and report coverage.",
-  ],
 };
-
-function useSiteTheme() {
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    try {
-      return localStorage.getItem("unibench-theme-v2") === "light"
-        ? "light"
-        : "dark";
-    } catch {
-      return "dark";
-    }
-  });
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("unibench-theme", theme);
-      localStorage.setItem("unibench-theme-v2", theme);
-    } catch {
-      /* Preferences remain available in memory. */
-    }
-  }, [theme]);
-  return [theme, setTheme] as const;
-}
 
 function modelEvidenceParams(modelId: string, params = new URLSearchParams()) {
   const rows = scoreObservations.filter((row) => row.modelId === modelId);
@@ -314,35 +249,11 @@ function sourceEvidenceParams(
   return params;
 }
 
-function SiteHome() {
-  const [, setTheme] = useSiteTheme();
-  useEffect(() => {
-    document.title = "Frontier Pulse — UniBench";
-    // The journal's own theme switch writes the shared preference.
-    const follow = (event: StorageEvent) => {
-      if (event.key !== "unibench-theme-v2") return;
-      if (event.newValue === "light" || event.newValue === "dark")
-        setTheme(event.newValue);
-    };
-    window.addEventListener("storage", follow);
-    return () => window.removeEventListener("storage", follow);
-  }, [setTheme]);
-  return <ContinuumFrame />;
-}
-
 function App() {
-  const productRoute =
-    window.location.pathname.replace(/\/$/, "") === "/dashboard" ||
-    validViews.includes(initialParams.get("view") || "");
-  return productRoute ? <ProductApp /> : <SiteHome />;
-}
-
-function ProductApp() {
-  const [view, setView] = useState<View>(
-    validViews.includes(initialParams.get("view") || "")
-      ? (initialParams.get("view") as View)
-      : "dashboard",
-  );
+  const [view, setView] = useState<View>(() => {
+    const requested = initialParams.get("view");
+    return isView(requested) ? requested : "dashboard";
+  });
   const [post, setPost] = useState(initialParams.get("post") || "");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
@@ -631,9 +542,7 @@ function ProductApp() {
       const params = new URLSearchParams(location.search);
       const next = params.get("view") || "dashboard";
       withViewTransition(() => {
-        const restored = validViews.includes(next)
-          ? (next as View)
-          : "dashboard";
+        const restored = isView(next) ? next : "dashboard";
         if (restored === "monitor") setMonitorVisited(true);
         if (restored === "frontier") setFrontierVisited(true);
         setView(restored);
@@ -649,7 +558,7 @@ function ProductApp() {
     const entry = view === "journal" && post ? postBySlug.get(post) : undefined;
     document.title = entry
       ? `${entry.title} — UniBench Journal`
-      : `${views.find((item) => item.id === view)?.label} — UniBench`;
+      : `${viewLabel(view)} — UniBench`;
   }, [view, post]);
   useEffect(() => {
     try {
@@ -763,9 +672,7 @@ function ProductApp() {
                   <button
                     className="rail-button"
                     key={id}
-                    aria-label={
-                      id === "compare" ? "Comparison workspace" : item.label
-                    }
+                    aria-label={item.label}
                     title={item.label}
                     aria-current={view === id ? "page" : undefined}
                     onClick={() => go(id)}
@@ -795,13 +702,14 @@ function ProductApp() {
         <div className="rail-footer">
           <button
             className="rail-button"
-            aria-label="Keyboard shortcuts and help"
+            aria-label="Help & shortcuts"
+            aria-keyshortcuts="?"
             title="Help · ?"
             onClick={() => setModal("help")}
           >
             <CircleHelp size={17} />
             <span className="rail-label">Help & shortcuts</span>
-            <kbd>?</kbd>
+            <kbd aria-hidden="true">?</kbd>
           </button>
           <span className="rail-local-note">
             <span className="status-dot" /> Local research workspace
@@ -838,9 +746,7 @@ function ProductApp() {
               <span className="brand-crumb-sep" aria-hidden="true">
                 /
               </span>
-              <span className="brand-crumb-current">
-                {views.find((item) => item.id === view)?.label}
-              </span>
+              <span className="brand-crumb-current">{viewLabel(view)}</span>
             </span>
           </div>
           <div className="topbar-actions">
@@ -903,11 +809,12 @@ function ProductApp() {
               className="command-button"
               aria-label="Search everything"
               aria-haspopup="dialog"
+              aria-keyshortcuts="Control+K Meta+K"
               onClick={() => setPaletteOpen(true)}
             >
               <Search size={14} />
               <span className="command-label">Search everything</span>
-              <kbd>⌘ K</kbd>
+              <kbd aria-hidden="true" data-keys="⌘ K" />
             </button>
           </div>
         </header>
@@ -969,9 +876,7 @@ function ProductApp() {
               </button>
             </nav>
             <div>
-              <div className="sidebar-title">
-                WORKSPACE <span>01</span>
-              </div>
+              <div className="sidebar-title">Workspace</div>
               <div className="sidebar-section">
                 <button
                   className="nav-item"
@@ -1017,15 +922,13 @@ function ProductApp() {
                     <GitCompareArrows size={15} />
                   </span>
                   <span className="nav-label">Comparison lab</span>
-                  <span className="nav-count">
-                    {compared.length.toString().padStart(2, "0")}
-                  </span>
+                  <span className="nav-count">{compared.length}</span>
                 </button>
               </div>
             </div>
             <div>
               <div className="sidebar-title">
-                CAPABILITY ONTOLOGY <Layers3 size={12} />
+                Capability ontology <Layers3 size={12} />
               </div>
               <div className="sidebar-section">
                 {allCounts.map((d) => (
@@ -1115,9 +1018,9 @@ function ProductApp() {
               </button>
             </div>
             <div className="sidebar-bottom">
-              <span>527 RECORDS · {capabilityCount} CAPABILITIES</span>
+              <span>527 records · {capabilityCount} capabilities</span>
               <span>
-                LOCAL WORKSPACE <span className="status-dot" />
+                Local workspace <span className="status-dot" />
               </span>
             </div>
           </aside>
@@ -1131,9 +1034,9 @@ function ProductApp() {
               <div className="page-header" ref={setPageHeader}>
                 <div>
                   <h1 className="page-title" ref={pageTitleRef} tabIndex={-1}>
-                    {viewTitles[view][0]}
+                    {viewLabel(view)}
                   </h1>
-                  <p className="page-description">{viewTitles[view][1]}</p>
+                  <p className="page-description">{viewDescriptions[view]}</p>
                 </div>
                 <div className="header-actions">
                   {view === "reviews" ? (
@@ -1257,7 +1160,7 @@ function ProductApp() {
                 </button>
               ))}
               <span className="tabs-end">
-                <span className="status-dot" /> SOURCE-LINKED CATALOG
+                <span className="status-dot" /> Source-linked catalog
               </span>
             </div>
             {view === "explore" && (
@@ -1303,7 +1206,7 @@ function ProductApp() {
                       <div className="panel-header">
                         <div>
                           <span className="panel-kicker">
-                            02 / BENCHMARK DIRECTORY
+                            Benchmark directory
                           </span>
                           <h2 className="panel-title">
                             Explore the catalog{" "}
@@ -1491,7 +1394,7 @@ function ProductApp() {
                               </th>
                               <th>
                                 <SortButton
-                                  label="BENCHMARK"
+                                  label="Benchmark"
                                   field="name"
                                   sort={sort}
                                   descending={descending}
@@ -1503,10 +1406,10 @@ function ProductApp() {
                                   }}
                                 />
                               </th>
-                              <th>CAPABILITY</th>
+                              <th>Capability</th>
                               <th>
                                 <SortButton
-                                  label="EVIDENCE"
+                                  label="Evidence"
                                   field="evidence"
                                   sort={sort}
                                   descending={descending}
@@ -1520,7 +1423,7 @@ function ProductApp() {
                               </th>
                               <th>
                                 <SortButton
-                                  label="MENTIONS"
+                                  label="Mentions"
                                   field="mentions"
                                   sort={sort}
                                   descending={descending}
@@ -1713,7 +1616,7 @@ function ProductApp() {
                     <aside className="inspector panel overview-inspector">
                       <div className="panel-header">
                         <div>
-                          <span className="panel-kicker">DISTRIBUTION</span>
+                          <span className="panel-kicker">Distribution</span>
                           <h2 className="panel-title">Capability coverage</h2>
                         </div>
                       </div>
@@ -1733,8 +1636,13 @@ function ProductApp() {
             {view === "continuum" && (
               <ContinuumFrame
                 embedded
-                onOpenPost={openPost}
-                onOpen={openDestination}
+                guide={(slot) => (
+                  <PulseGuide
+                    {...slot}
+                    onOpenPost={openPost}
+                    onOpen={openDestination}
+                  />
+                )}
               />
             )}
             {view === "reviews" && <ReviewWorkspace />}

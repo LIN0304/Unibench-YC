@@ -100,6 +100,8 @@ export function MissionGraph({
                 : state.status === "blocked"
                   ? CircleAlert
                   : Circle;
+          const number = String(index + 1).padStart(2, "0");
+          const routeName = route?.model.name || "No eligible route";
           return (
             <button
               key={step.id}
@@ -110,26 +112,29 @@ export function MissionGraph({
                 width: box.width,
                 height: box.height,
               }}
-              aria-label={`Step ${index + 1}: ${step.title}, ${state.status}`}
+              // The name reads the node in the order it is drawn.
+              aria-label={`Step ${number}, ${state.status}: ${shortStepTitle(step)}, ${routeName}`}
               aria-pressed={selected === step.id}
+              title={step.title}
               onClick={() => onSelect(step.id)}
             >
               <span className="dag-node-index">
-                <span>{String(index + 1).padStart(2, "0")}</span>
+                <span>{number}</span>{" "}
                 <span>
                   <Icon size={12} />
                   {state.status}
                 </span>
-              </span>
-              <strong>{shortStepTitle(step)}</strong>
-              <span
-                className="dag-node-model"
-                title={route?.model.name || "No eligible route"}
-              >
+              </span>{" "}
+              <strong>{shortStepTitle(step)}</strong>{" "}
+              <span className="dag-node-model" title={routeName}>
                 {route && (
-                  <CompanyMark provider={route.model.provider} size={16} />
+                  <CompanyMark
+                    provider={route.model.provider}
+                    size={16}
+                    decorative
+                  />
                 )}
-                <span>{route?.model.name || "No eligible route"}</span>
+                <span>{routeName}</span>
               </span>
               <span
                 className="dag-node-progress"

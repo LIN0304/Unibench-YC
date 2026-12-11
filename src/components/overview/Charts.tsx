@@ -10,6 +10,7 @@ import {
   shortDate,
   sourceSummaries,
 } from "../../lib/overview";
+import { countOf } from "../../lib/plural";
 
 const evidenceOrder = [
   "page-retrieved",
@@ -63,7 +64,7 @@ export function CoverageChart({
                 <span className="ov-hbar-label">
                   <i aria-hidden="true" />
                   {d.label}
-                </span>
+                </span>{" "}
                 <span className="ov-hbar-track" aria-hidden="true">
                   <i />
                 </span>
@@ -181,7 +182,7 @@ export function ModelDepthChart({
             <button
               className="ov-depth-item"
               onClick={() => onOpenModel(d.model.id)}
-              aria-label={`${d.model.name}: ${d.numeric} numeric results across ${d.reports} reports. Open model`}
+              aria-label={`${d.model.name}, ${countOf(d.reports, "report")}, ${d.numeric} numeric results. Open model`}
               style={
                 {
                   "--bar": providerColor(d.model.provider),
@@ -192,16 +193,15 @@ export function ModelDepthChart({
             >
               <span
                 className="ov-depth-mark"
+                aria-hidden="true"
                 style={{ color: providerColor(d.model.provider) }}
               >
                 <CompanyMark provider={d.model.provider} size={18} />
               </span>
               <span className="ov-depth-name">
-                <strong>{d.model.name}</strong>
-                <small>
-                  {d.reports} {d.reports === 1 ? "report" : "reports"}
-                </small>
-              </span>
+                <strong>{d.model.name}</strong>{" "}
+                <small>{countOf(d.reports, "report")}</small>
+              </span>{" "}
               <span className="ov-depth-track" aria-hidden="true">
                 <i />
               </span>

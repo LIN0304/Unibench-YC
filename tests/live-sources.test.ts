@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { priceLabel, sourceTime } from "../src/lib/liveSources";
+import { priceLabel, sortPrices, sourceTime } from "../src/lib/liveSources";
+import type { ModelPrice } from "../src/lib/liveSources";
 
 describe("official-price presentation", () => {
   it("keeps missing prices distinct from a published zero", () => {
@@ -18,5 +19,64 @@ describe("official-price presentation", () => {
     expect(priceLabel(Infinity, "USD")).toBe("Not verified");
     expect(sourceTime("not-a-date")).toBe("Not fetched");
     expect(sourceTime(null)).toBe("Not fetched");
+  });
+});
+
+const price = (
+  modelName: string,
+  provider: string,
+  currency: string,
+  input: number | null,
+  output: number | null = input,
+): ModelPrice => ({
+  modelId: modelName.toLowerCase(),
+  modelName,
+  provider,
+  currency,
+  unit: "per 1M tokens",
+  input,
+  cachedInput: null,
+  output,
+  priceStatus: input == null ? "unavailable" : "verified",
+  sourceUrl: "https://example.com/pricing",
+  verifiedAt: null,
+  conditions: "",
+  tiers: [],
+});
+
+describe("pricing ledger order", () => {
+  const rows = [
+    price("Zeta", "B Lab", "USD", 3),
+    price("Yuan", "C Lab", "CNY", 1),
+    price("Alpha", "B Lab", "USD", null),
+    price("Beta", "A Lab", "USD", 0.5, 4),
+    price("Gamma", "A Lab", "CNY", 8),
+  ];
+  const names = (sorted: ModelPrice[]) => sorted.map((row) => row.modelName);
+
+  it("defaults to provider, then model, without reordering the input", () => {
+    expect(names(sortPrices(rows, "provider"))).toEqual([
+      "Beta",
+      "Gamma",
+      "Alpha",
+      "Zeta",
+      "Yuan",
+    ]);
+    expect(rows[0].modelName).toBe("Zeta");
+  });
+  it("ranks rates only within a currency, USD first, and missing rates last", () => {
+    expect(names(sortPrices(rows, "input"))).toEqual([
+      "Beta",
+      "Zeta",
+      "Yuan",
+      "Gamma",
+      "Alpha",
+    ]);
+  });
+  it("sorts by the chosen rate", () => {
+    expect(names(sortPrices(rows, "output")).slice(0, 2)).toEqual([
+      "Zeta",
+      "Beta",
+    ]);
   });
 });

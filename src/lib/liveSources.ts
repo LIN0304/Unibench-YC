@@ -91,6 +91,29 @@ export interface PricingSnapshot {
   models: ModelPrice[];
 }
 
+export type PriceSort = "provider" | "input" | "output";
+
+/**
+ * Pricing ledger order: by provider and model, or by a listed rate, lowest
+ * first. Rates are ranked only within their currency (USD first), never
+ * against another currency, and rows without that rate come last.
+ */
+export function sortPrices(rows: ModelPrice[], sort: PriceSort) {
+  const byName = (a: ModelPrice, b: ModelPrice) =>
+    a.provider.localeCompare(b.provider) ||
+    a.modelName.localeCompare(b.modelName);
+  if (sort === "provider") return [...rows].sort(byName);
+  const currency = (row: ModelPrice) =>
+    row.currency === "USD" ? "" : row.currency;
+  return [...rows].sort((a, b) => {
+    const x = a[sort];
+    const y = b[sort];
+    if (x == null || y == null)
+      return x == null && y == null ? byName(a, b) : x == null ? 1 : -1;
+    return currency(a).localeCompare(currency(b)) || x - y || byName(a, b);
+  });
+}
+
 export function priceLabel(value: number | null | undefined, currency: string) {
   if (value == null || !Number.isFinite(value)) return "Not verified";
   return new Intl.NumberFormat("en", {

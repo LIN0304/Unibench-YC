@@ -1,19 +1,11 @@
 /*
  * Midnight Pro — the application shell and shared controls. Loaded last.
- * Tokens live in design-v2.css; this layer sets type, rail, top bar, page
+ * Tokens live in tokens.css; this layer sets type, rail, top bar, page
  * header, buttons, fields and panels so every workspace shares one voice.
  */
+@import "./page-transition.css";
 
 :root {
-  --sans:
-    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  /* Labels used to be set in a monospace face; Midnight Pro sets them in Inter
-     with tabular figures. Code keeps a true monospace. */
-  --mono: var(--sans);
-  --code-font:
-    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --code: var(--accent);
   --rail-expanded: 224px;
 }
 
@@ -198,6 +190,12 @@ samp {
   background: var(--surface-muted);
   font: 500 12px var(--sans);
   color: var(--muted);
+}
+/* The key hint is drawn, not written: the shortcut is announced through
+   aria-keyshortcuts, so the button's name stays its visible label. */
+.design-v2 .command-button kbd::before {
+  content: attr(data-keys);
+  content: attr(data-keys) / "";
 }
 @media (max-width: 1250px) {
   .design-v2 .command-button {
@@ -464,20 +462,52 @@ samp {
   font-weight: 600;
 }
 
+/* Catalog table. Beside the inspector it tightens its cells and drops
+   the mention bars, so every column, the inspect button included, fits at
+   desktop widths; narrower frames scroll, with an edge fade. */
+.design-v2 .table-scroll {
+  container: catalog-table / inline-size;
+}
+@container catalog-table (max-width: 760px) {
+  .design-v2 .benchmark-table {
+    min-width: 600px;
+  }
+  .design-v2 .benchmark-table :is(th, td) {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .design-v2 .benchmark-table :is(th, td):first-child {
+    padding-left: 16px;
+  }
+  /* The count stays; its bar is decoration the column cannot spare. */
+  .design-v2 .benchmark-table .report-count-bar {
+    display: none;
+  }
+  .design-v2 .benchmark-table td:nth-child(3) {
+    white-space: nowrap;
+  }
+}
+
+/* Kickers and eyebrows are written in sentence case; the wide tracking
+   suited capitals only. */
+.design-v2
+  :is(
+    .panel-kicker,
+    .live-kicker,
+    .model-eyebrow,
+    .sidebar-bottom,
+    .tabs-end,
+    .obs-point-key,
+    .obs-stage-header,
+    .obs-snapshot,
+    .workspace-footer
+  ) {
+  letter-spacing: 0.01em;
+}
+
 /* Links styled as navigation items (e.g. Frontier Pulse, a full page). */
 .design-v2 a.rail-button,
 .design-v2 .mobile-global-nav a.nav-item {
   color: var(--muted);
   text-decoration: none;
-}
-
-/* Moving between Frontier Pulse (/) and the workbench (/dashboard) is a full
-   page load; cross-document view transitions turn it into a cross-fade. */
-@view-transition {
-  navigation: auto;
-}
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
 }

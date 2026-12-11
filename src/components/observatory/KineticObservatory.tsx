@@ -177,7 +177,7 @@ export default function KineticObservatory({
                 Explore the catalog <ArrowUpRight size={17} />
               </button>
               <span className="obs-snapshot">
-                CATALOG CHECKED {checkedDates.at(-1) || "UNKNOWN"}
+                Catalog checked {checkedDates.at(-1) || "unknown"}
               </span>
             </div>
           </div>
@@ -326,7 +326,7 @@ export default function KineticObservatory({
           </div>
           <div className="obs-toolbar-right">
             <span className="obs-point-key">
-              <i /> ONE POINT = ONE RECORD
+              <i /> One point = one record
             </span>
             <button
               type="button"
@@ -339,15 +339,13 @@ export default function KineticObservatory({
               }}
               disabled={reducedMotion || mode === "matrix"}
               aria-label={
-                paused || cameraAction.type === "focus"
-                  ? "Resume atlas rotation"
-                  : "Pause atlas rotation"
-              }
-              aria-pressed={
-                paused ||
-                cameraAction.type === "focus" ||
-                reducedMotion ||
-                mode === "matrix"
+                reducedMotion
+                  ? "Reduced motion: atlas rotation off"
+                  : mode === "matrix"
+                    ? "Static layout: atlas rotation off"
+                    : paused || cameraAction.type === "focus"
+                      ? "Resume atlas rotation"
+                      : "Pause atlas rotation"
               }
             >
               {paused ||
@@ -363,11 +361,9 @@ export default function KineticObservatory({
                   ? "Reduced motion"
                   : mode === "matrix"
                     ? "Static layout"
-                    : cameraAction.type === "focus"
-                      ? "Focused"
-                      : paused
-                        ? "Paused"
-                        : "Motion on"}
+                    : paused || cameraAction.type === "focus"
+                      ? "Resume"
+                      : "Pause"}
               </span>
             </button>
           </div>
@@ -397,10 +393,11 @@ export default function KineticObservatory({
         <div className="obs-stage-layout">
           <div className="obs-stage" data-layout={mode}>
             <div className="obs-stage-header">
-              <span>FIG. 01 / {mode.toUpperCase()} PROJECTION</span>
               <span>
-                {String(items.length).padStart(3, "0")} / {benchmarks.length}{" "}
-                RECORDS
+                Fig. 1 · {mode[0].toUpperCase() + mode.slice(1)} projection
+              </span>
+              <span>
+                {items.length} of {benchmarks.length} records
               </span>
             </div>
             <ObservatoryCanvas
@@ -481,7 +478,7 @@ export default function KineticObservatory({
                   type="button"
                   className="obs-zoom-reset"
                   onClick={() => setZoom(1)}
-                  aria-label="Reset zoom"
+                  aria-label={`Reset zoom, ${Math.round(zoom * 100)}%`}
                 >
                   {Math.round(zoom * 100)}%
                 </button>

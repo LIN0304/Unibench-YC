@@ -25,10 +25,13 @@ export function CompanyMark({
   provider,
   size = 24,
   className = "",
+  decorative = false,
 }: {
   provider: string;
   size?: number;
   className?: string;
+  /** The provider name is visible next to the mark, so the mark is not announced. */
+  decorative?: boolean;
 }) {
   const mark = marks[provider];
   const label = mark
@@ -37,9 +40,9 @@ export function CompanyMark({
   return (
     <span
       className={`company-mark ${mark ? "has-artwork" : "text-identifier"} ${className}`}
-      role="img"
-      aria-label={label}
-      title={label}
+      {...(decorative
+        ? { "aria-hidden": true }
+        : { role: "img", "aria-label": label, title: label })}
       style={
         {
           "--mark-size": `${size}px`,

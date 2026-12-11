@@ -211,6 +211,8 @@ test("help explains both searches and opens the five-minute guide", async ({
   page,
 }) => {
   await page.goto("/dashboard?view=dashboard");
+  // The dashboard mounts after its bundle loads; shortcuts exist from then.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("?");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Help & shortcuts");

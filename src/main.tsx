@@ -3,21 +3,41 @@ import ReactDOM from "react-dom/client";
 import "@fontsource-variable/inter";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
-import App from "./App";
-import "./styles.css";
-import "./charts.css";
+import { isDashboardLocation } from "./lib/routes";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const root = document.getElementById("root")!;
 
-import "./readability.css";
+// A new deploy replaces the hashed bundles, so a page opened before it can
+// ask for a page bundle that no longer exists. It reloads once to pick up the
+// new build; a second failure soon after is reported instead.
+const RELOADED_AT = "unibench-reloaded-at";
+function reloadOnce() {
+  try {
+    const last = Number(sessionStorage.getItem(RELOADED_AT) || 0);
+    if (Date.now() - last < 30_000) return false;
+    sessionStorage.setItem(RELOADED_AT, String(Date.now()));
+  } catch {
+    return false;
+  }
+  window.location.reload();
+  return true;
+}
 
-import "./design-v2.css";
-
-import "./polish.css";
-import "./midnight.css";
-// Motion only; loaded last so its states win (see the file header).
-import "./motion.css";
+// `/` only frames Frontier Pulse, so it never downloads the dashboard. Views
+// inside the dashboard load their own bundles and show their own fallbacks.
+const page = isDashboardLocation(window.location)
+  ? import("./dashboard")
+  : import("./site-home");
+page
+  .then(({ default: Page }) => {
+    ReactDOM.createRoot(root).render(
+      <React.StrictMode>
+        <Page />
+      </React.StrictMode>,
+    );
+  })
+  .catch(() => {
+    if (reloadOnce()) return;
+    root.textContent =
+      "UniBench could not load. Check your connection, then reload the page.";
+  });

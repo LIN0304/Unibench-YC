@@ -232,9 +232,7 @@ test("real planet raycasting, orbit dragging, zoom and reset update the rendered
   const { scene, errors } = await openGalaxy(page, "&selected=B0125");
   const canvas = scene.locator("canvas");
   const beforeFocus = Number(await scene.getAttribute("data-render-count"));
-  await page
-    .getByRole("button", { name: "Focus selected planet", exact: true })
-    .click();
+  await page.getByRole("button", { name: /^Focus planet/ }).click();
   await expect(scene).toHaveAttribute("data-camera", "focus");
   await expect
     .poll(async () => Number(await scene.getAttribute("data-render-count")))
@@ -279,7 +277,7 @@ test("real planet raycasting, orbit dragging, zoom and reset update the rendered
   await expect(scene).toHaveAttribute("data-selected", "B0125");
   const beforeReset = Number(await scene.getAttribute("data-render-count"));
   await page
-    .getByRole("button", { name: "Reset galaxy view", exact: true })
+    .getByRole("button", { name: "Overview: reset galaxy view", exact: true })
     .click();
   await expect(scene).toHaveAttribute("data-camera", "overview");
   await expect
@@ -291,7 +289,7 @@ test("real planet raycasting, orbit dragging, zoom and reset update the rendered
     .click();
   await expect(scene).not.toHaveAttribute("data-camera-position", overview!);
   await page
-    .getByRole("button", { name: "Reset galaxy view", exact: true })
+    .getByRole("button", { name: "Overview: reset galaxy view", exact: true })
     .click();
   await expect(scene).toHaveAttribute("data-camera-position", overview!);
   expect(errors).toEqual([]);
@@ -409,7 +407,10 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
     expect(bounds.maxY).toBeLessThanOrEqual(canvas!.height);
     await expect(page.getByLabel("Choose a benchmark planet")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Reset galaxy view", exact: true }),
+      page.getByRole("button", {
+        name: "Overview: reset galaxy view",
+        exact: true,
+      }),
     ).toBeVisible();
     if (width === 375 || width === 1440)
       await page.screenshot({

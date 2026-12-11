@@ -210,7 +210,7 @@ test("Fetch sends a registered scope and receives progress, changed prices and e
   service.fail();
   await expect(
     page.locator('[data-price-model="fixture-model"]'),
-  ).toContainText("STALE · LAST VERIFIED RATES", { timeout: 8000 });
+  ).toContainText("Stale · last verified rates", { timeout: 8000 });
   await expect(
     page.locator('[data-price-model="fixture-model"]'),
   ).toContainText("$12.00");

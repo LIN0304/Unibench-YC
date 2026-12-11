@@ -238,7 +238,8 @@ export function useScrollProgress(
   }, [line, header, key]);
 }
 
-const EDGE_SELECTOR = ".strata-scroll, .provider-filter-rail, .view-tabs";
+const EDGE_SELECTOR =
+  ".strata-scroll, .provider-filter-rail, .view-tabs, .table-scroll";
 
 /** Removes the right-edge fade on horizontal scrollers once there is nothing more to see. */
 export function useScrollEdgeFades(root: HTMLElement | null, key: string) {

@@ -1125,7 +1125,7 @@ export function ReviewWorkspace() {
               </div>
               <button
                 type="button"
-                aria-label="Export selected research record"
+                aria-label={`Export record: ${selected.name}`}
                 onClick={exportRecord}
               >
                 <ArrowDownToLine size={16} />

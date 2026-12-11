@@ -10,7 +10,7 @@ const node = (page: Page, title: string) =>
   page.locator(".dag-node").and(
     page.getByRole("button", {
       name: new RegExp(
-        `^Step [0-9]+: ${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")},`,
+        `^Step [0-9]+, [a-z]+: ${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")},`,
       ),
     }),
   );
@@ -47,11 +47,11 @@ test("monitor generates a versioned plan in setup and inspects output and origin
   await expect(
     page.getByRole("dialog", { name: "Mission setup" }),
   ).not.toBeVisible();
-  await expect(node(page, "Run the analysis")).toBeVisible();
+  await expect(node(page, "Run analysis")).toBeVisible();
   await expect(
     page.getByRole("tabpanel", { name: "Step", exact: true }),
   ).toContainText("Compare reproducible research evidence");
-  await node(page, "Design the analysis").click();
+  await node(page, "Design analysis").click();
   await expect(
     page.getByRole("tabpanel", { name: "Step", exact: true }),
   ).toContainText("Analysis protocol");
@@ -116,12 +116,12 @@ test("simulation failure blocks descendants and retry preserves successful prede
   await startClock(page);
   await page.clock.runFor(2900);
   await expect(node(page, "Define the question")).toHaveClass(/succeeded/);
-  await expect(node(page, "Map the evidence")).toHaveClass(/running/);
-  await node(page, "Map the evidence").click();
+  await expect(node(page, "Map evidence")).toHaveClass(/running/);
+  await node(page, "Map evidence").click();
   await page.getByRole("button", { name: "Inject failure" }).click();
-  await expect(node(page, "Map the evidence")).toHaveClass(/failed/);
-  await expect(node(page, "Connect the evidence")).toHaveClass(/blocked/);
-  await expect(node(page, "Package the handoff")).toHaveClass(/blocked/);
+  await expect(node(page, "Map evidence")).toHaveClass(/failed/);
+  await expect(node(page, "Connect evidence")).toHaveClass(/blocked/);
+  await expect(node(page, "Package handoff")).toHaveClass(/blocked/);
   const bounds = await page.evaluate(() => ({
     viewport: innerWidth,
     document: document.documentElement.scrollWidth,
@@ -130,7 +130,7 @@ test("simulation failure blocks descendants and retry preserves successful prede
   expect(bounds.document).toBeLessThanOrEqual(bounds.viewport);
   expect(bounds.command).toBeLessThanOrEqual(bounds.viewport);
   await page.clock.runFor(3000);
-  await expect(node(page, "Connect the evidence")).toHaveClass(/blocked/);
+  await expect(node(page, "Connect evidence")).toHaveClass(/blocked/);
   await page.getByRole("button", { name: "Retry failed step" }).click();
   await page.clock.runFor(16000);
   await expect(page.locator(".dag-node.succeeded")).toHaveCount(8);
@@ -140,7 +140,7 @@ test("simulation failure blocks descendants and retry preserves successful prede
       .locator(".step-contract > div")
       .filter({ hasText: "Simulated attempts" }),
   ).toContainText("1");
-  await node(page, "Map the evidence").click();
+  await node(page, "Map evidence").click();
   await expect(
     page
       .locator(".step-contract > div")
@@ -206,16 +206,16 @@ test("follow execution is explicit and manual node selection stops automatic ins
     .getByRole("button", { name: "Follow execution", exact: true })
     .click();
   await page.clock.runFor(2900);
-  await expect(node(page, "Map the evidence")).toHaveAttribute(
+  await expect(node(page, "Map evidence")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  await node(page, "Package the handoff").click();
+  await node(page, "Package handoff").click();
   await expect(
     page.getByRole("button", { name: "Follow execution", exact: true }),
   ).toHaveAttribute("aria-pressed", "false");
   await page.clock.runFor(4000);
-  await expect(node(page, "Package the handoff")).toHaveAttribute(
+  await expect(node(page, "Package handoff")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
@@ -235,7 +235,7 @@ test("hidden tabs and an offscreen graph suspend ticks while reduced motion remo
       .first()
       .evaluate((el) => getComputedStyle(el).animationName),
   ).toBe("none");
-  const before = await node(page, "Map the evidence")
+  const before = await node(page, "Map evidence")
     .locator(".dag-node-progress")
     .getAttribute("style");
   await page.evaluate(() => {
@@ -247,7 +247,7 @@ test("hidden tabs and an offscreen graph suspend ticks while reduced motion remo
   });
   await page.clock.runFor(6000);
   await expect(
-    node(page, "Map the evidence").locator(".dag-node-progress"),
+    node(page, "Map evidence").locator(".dag-node-progress"),
   ).toHaveAttribute("style", before!);
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", {
@@ -266,12 +266,12 @@ test("hidden tabs and an offscreen graph suspend ticks while reduced motion remo
     "data-running",
     "false",
   );
-  const offscreen = await node(page, "Map the evidence")
+  const offscreen = await node(page, "Map evidence")
     .locator(".dag-node-progress")
     .getAttribute("style");
   await page.clock.runFor(6000);
   await expect(
-    node(page, "Map the evidence").locator(".dag-node-progress"),
+    node(page, "Map evidence").locator(".dag-node-progress"),
   ).toHaveAttribute("style", offscreen!);
 });
 
@@ -356,7 +356,7 @@ test("mobile node details and setup sheets preserve keyboard focus and inspector
 }) => {
   await page.setViewportSize({ width: 375, height: 1000 });
   await openMonitor(page);
-  const selected = node(page, "Map the evidence");
+  const selected = node(page, "Map evidence");
   await selected.click();
   await expect(
     page.getByRole("dialog", { name: "Step details" }),

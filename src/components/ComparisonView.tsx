@@ -20,6 +20,7 @@ import {
 } from "../lib/catalog";
 import { domains } from "../data/ontology";
 import { domainColor } from "./CapabilityMap";
+import { countOf } from "../lib/plural";
 import "./comparison.css";
 
 const reportColors = ["#536f8c", "#b96844", "#758955", "#94709f"];
@@ -136,7 +137,7 @@ export function ComparisonView({
     <section className="comparison-view" aria-label="Benchmark comparison">
       <div className="comparison-heading">
         <div>
-          <span className="panel-kicker">02 / BENCHMARK COMPARISON</span>
+          <span className="panel-kicker">Benchmark comparison</span>
           <h2 className="panel-title">
             Different evaluations. One clear view.
           </h2>
@@ -175,7 +176,7 @@ export function ComparisonView({
           <div>
             <h3 className="panel-title">Capability membership</h3>
             <p className="panel-kicker">
-              FILLED = ASSIGNED · DASH = NOT ASSIGNED · INFERRED CLASSIFICATION
+              Filled = assigned · dash = not assigned · inferred classification
             </p>
           </div>
           <label className="comparison-toggle">
@@ -324,8 +325,8 @@ export function ComparisonView({
           <div>
             <h3 className="panel-title">Presence in frontier reports</h3>
             <p className="panel-kicker">
-              CAPTURED MENTIONS AND DISTINCT REPORTS · COUNT · COMMON ZERO
-              BASELINE
+              Captured mentions and distinct reports · count · common zero
+              baseline
             </p>
           </div>
         </div>
@@ -446,7 +447,7 @@ export function ReleaseMatrix({
     <section className="release-view" aria-label="Frontier report coverage">
       <div className="comparison-heading">
         <div>
-          <span className="panel-kicker">03 / FRONTIER REPORT COVERAGE</span>
+          <span className="panel-kicker">Frontier report coverage</span>
           <h2 className="panel-title">
             What do frontier models get tested on?
           </h2>
@@ -509,8 +510,9 @@ export function ReleaseMatrix({
           <div>
             <h3 className="panel-title">Evaluation coverage by capability</h3>
             <p className="panel-kicker">
-              {items.length} FILTERED RECORDS · {selected.length} REPORTS
-              SELECTED · DISTINCT RECORD COUNT
+              {countOf(items.length, "filtered record")} ·{" "}
+              {countOf(selected.length, "report")} selected · distinct record
+              count
             </p>
           </div>
           <div

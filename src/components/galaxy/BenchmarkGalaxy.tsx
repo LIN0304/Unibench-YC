@@ -169,7 +169,7 @@ export default function BenchmarkGalaxy({
         <div className="galaxy-masthead-title">
           <Orbit size={22} strokeWidth={1.3} />
           <div>
-            <span>DEEP FIELD / ONTOLOGY ATLAS</span>
+            <span>Deep field / Ontology atlas</span>
             <strong>{items.length} benchmark planets</strong>
           </div>
         </div>
@@ -227,10 +227,10 @@ export default function BenchmarkGalaxy({
         <div className="galaxy-field-tag">
           <span className="galaxy-status-dot" />
           {state === "ready"
-            ? "SPATIAL EXPLORER"
+            ? "Spatial explorer"
             : state === "loading"
-              ? "MAPPING THE ATLAS"
-              : "CATALOG ACCESS"}
+              ? "Mapping the atlas"
+              : "Catalog access"}
         </div>
         <div className="galaxy-compass" aria-hidden="true">
           <Compass size={26} strokeWidth={1} />
@@ -289,7 +289,9 @@ export default function BenchmarkGalaxy({
             className="galaxy-action galaxy-focus-action"
             onClick={() => scene.current?.focus(selected)}
             disabled={state !== "ready" || !record}
-            aria-label="Focus selected planet"
+            aria-label={
+              record ? `Focus planet: ${record.name}` : "Focus planet"
+            }
           >
             <Crosshair size={16} />
             <span>Focus planet</span>
@@ -299,7 +301,7 @@ export default function BenchmarkGalaxy({
             className="galaxy-action"
             onClick={() => scene.current?.reset()}
             disabled={state !== "ready"}
-            aria-label="Reset galaxy view"
+            aria-label="Overview: reset galaxy view"
           >
             <RotateCcw size={15} />
             <span>Overview</span>

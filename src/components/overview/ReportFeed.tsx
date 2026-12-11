@@ -3,6 +3,7 @@ import { BookOpenText, ChevronDown } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
 import { providerColor } from "../../lib/modelScores";
 import { shortDate, sourceSummaries } from "../../lib/overview";
+import { countOf } from "../../lib/plural";
 
 interface Props {
   onOpenSource: (sourceId: string) => void;
@@ -28,6 +29,9 @@ export function ReportFeed({ onOpenSource, onOpenDigest }: Props) {
         <ol className="ov-feed-list">
           {sourceSummaries.map((s, index) => {
             const share = s.cells ? (s.numeric / s.cells) * 100 : 0;
+            const detail = s.cells
+              ? `${s.numeric.toLocaleString("en")} of ${s.cells.toLocaleString("en")} cells numeric · ${countOf(s.modelIds.length, "model")}`
+              : "Retrieved · no score table";
             return (
               <li
                 key={s.source.id}
@@ -37,7 +41,7 @@ export function ReportFeed({ onOpenSource, onOpenDigest }: Props) {
                 <button
                   className="ov-feed-item"
                   onClick={() => onOpenSource(s.source.id)}
-                  aria-label={`Open ${s.source.name} in Model scores: ${s.numeric} numeric of ${s.cells} cells, ${shortDate(s.source.publishedAt, true)}`}
+                  aria-label={`${s.source.name}, ${detail}, ${shortDate(s.source.publishedAt, true)}. Open in Model scores`}
                 >
                   <span className="ov-feed-marks" aria-hidden="true">
                     {s.providers.length ? (
@@ -51,16 +55,11 @@ export function ReportFeed({ onOpenSource, onOpenDigest }: Props) {
                     )}
                   </span>
                   <span className="ov-feed-text">
-                    <strong>{s.source.name}</strong>
-                    <small>
-                      {s.cells
-                        ? `${s.numeric.toLocaleString("en")} of ${s.cells.toLocaleString("en")} cells numeric · ${s.modelIds.length} models`
-                        : "Retrieved · no score table"}
-                    </small>
+                    <strong>{s.source.name}</strong> <small>{detail}</small>
                     <span className="ov-feed-meter" aria-hidden="true">
                       <i style={{ width: `${share}%` }} />
                     </span>
-                  </span>
+                  </span>{" "}
                   <time
                     className={s.source.publishedAt ? "" : "is-undated"}
                     dateTime={s.source.publishedAt || undefined}

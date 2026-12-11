@@ -56,7 +56,7 @@ export function Inspector({
     >
       <div className="inspector-heading">
         <span className="inspector-kicker">
-          <span className="status-dot" /> ENTITY INSPECTOR
+          <span className="status-dot" /> Benchmark inspector
         </span>
         <button
           className="icon-button"
@@ -89,7 +89,7 @@ export function Inspector({
           </svg>
         </div>
         <span className="entity-id">
-          {b.id} <span>/</span> {b.kind.toUpperCase()}
+          {b.id} <span>/</span> {b.kind.charAt(0).toUpperCase() + b.kind.slice(1)}
         </span>
         <h2 className="inspector-title">{b.name}</h2>
         <p className="inspector-subtitle">{b.source}</p>
@@ -113,7 +113,7 @@ export function Inspector({
       </div>
       <section className="inspector-section">
         <div className="section-label">
-          ONTOLOGY PATH{" "}
+          Ontology path{" "}
           <span className="tiny-tag">{b.classification.confidence}</span>
         </div>
         <div className="taxonomy-path">
@@ -154,7 +154,7 @@ export function Inspector({
         </details>
       </section>
       <section className="inspector-section">
-        <div className="section-label">EVIDENCE & IDENTITY</div>
+        <div className="section-label">Evidence & identity</div>
         <dl className="detail-grid">
           {[
             ["Family", b.family],
@@ -175,7 +175,7 @@ export function Inspector({
         </dl>
       </section>
       <section className="inspector-section">
-        <div className="section-label">BENCHMARK REVIEW</div>
+        <div className="section-label">Benchmark review</div>
         {reviewScope.applicable.length ? reviewScope.applicable.map((review) => (
           <p key={review.id} className="small-note">
             <strong>{review.reviewer} · {reviewVerdictLabels[review.verdict]}</strong><br />
@@ -191,7 +191,7 @@ export function Inspector({
       </section>
       {Object.keys(b.classification.facets).length > 0 && (
         <section className="inspector-section">
-          <div className="section-label">EVALUATION FACETS</div>
+          <div className="section-label">Evaluation facets</div>
           <div className="facet-list">
             {Object.entries(b.classification.facets).map(([key, values]) => {
               const f = ontologyFacets.find((f) => f.id === key);
@@ -215,7 +215,7 @@ export function Inspector({
       )}
       <section className="inspector-section">
         <div className="section-label">
-          <Link2 size={12} /> SOURCE REFERENCES
+          <Link2 size={12} /> Source references
         </div>
         {references(b).map(([label, url]) => (
           <a
@@ -235,13 +235,13 @@ export function Inspector({
       </section>
       {b.notes && (
         <section className="inspector-section">
-          <div className="section-label">SOURCE QUALIFICATIONS</div>
+          <div className="section-label">Source qualifications</div>
           <p className="inspector-note">{b.notes}</p>
         </section>
       )}
       <section className="inspector-section">
         <div className="section-label">
-          REPORT MENTIONS <span className="tiny-tag">{mentions.length}</span>
+          Report mentions <span className="tiny-tag">{mentions.length}</span>
         </div>
         {mentions.length ? (
           mentions.map((c, i) => (

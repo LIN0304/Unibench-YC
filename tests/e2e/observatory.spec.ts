@@ -148,7 +148,7 @@ test("camera focus and recenter animate meaningful changes without replacing sel
   await expect(canvas).toHaveAttribute("data-camera-focus", "all");
   await expect(canvas).toHaveAttribute("data-camera-moving", "false");
   await expect(
-    page.getByRole("button", { name: "Reset zoom", exact: true }),
+    page.getByRole("button", { name: /^Reset zoom, / }),
   ).toHaveText("100%");
   await expect(page.locator(".obs-record-id")).toHaveText(selected);
 });

@@ -85,7 +85,7 @@ test("overview summarises the snapshot and routes into every workspace", async (
   await page.getByRole("button", { name: "Plan a task", exact: true }).click();
   await expect(page).toHaveURL(/view=monitor/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Mission control",
+    "Agent monitor",
   );
   await page.goBack();
   await expect(page).toHaveURL(/view=dashboard/);
@@ -135,7 +135,7 @@ test("feed, coverage, model depth and journal drill into the exact slice and bac
 }) => {
   await page.goto("/dashboard?view=dashboard");
   await page
-    .getByRole("button", { name: /^Open Kimi K3 in Model scores/ })
+    .getByRole("button", { name: /^Kimi K3, .* cells numeric · / })
     .click();
   await expect(page).toHaveURL(/scoreSource=kimi-k3/);
   await expect(page.getByLabel("Score source report")).toHaveValue("kimi-k3");
@@ -174,7 +174,7 @@ test("the overview remembers recent evidence and a Frontier Pulse chapter", asyn
   await page.goto("/dashboard?view=dashboard");
   await expect(page.locator(".ov-resume")).toHaveCount(0);
   await page
-    .getByRole("button", { name: /^Open Kimi K3 in Model scores/ })
+    .getByRole("button", { name: /^Kimi K3, .* cells numeric · / })
     .click();
   await expect(page).toHaveURL(/view=models/);
   await page.evaluate(() =>

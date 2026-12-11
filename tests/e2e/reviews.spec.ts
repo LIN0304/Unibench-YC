@@ -161,7 +161,7 @@ test("all 190 original research records are browsable with their exact identity 
   );
   const exported = await exportJson(
     page,
-    page.getByRole("button", { name: "Export selected research record" }),
+    page.getByRole("button", { name: /^Export record: / }),
   );
   expect(exported.data.researchRecord.id).toBe(research.at(-1)!.id);
   expect(exported.data.boundary).toContain("No benchmark scores imported");
@@ -307,7 +307,7 @@ test("WeirdML version reviews remain attributed, source proof is retained and na
   ).toContainText("not inherited");
   const exported = await exportJson(
     page,
-    page.getByRole("button", { name: "Export selected research record" }),
+    page.getByRole("button", { name: /^Export record: / }),
   );
   expect(exported.data.applicableReviews).toEqual([]);
   expect(exported.data.relatedReviews).toHaveLength(1);
@@ -550,7 +550,7 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
     for (const control of [
       page.getByRole("textbox", { name: "Search research records" }),
       page.getByRole("combobox", { name: "Review applicability" }),
-      page.getByRole("button", { name: "Export selected research record" }),
+      page.getByRole("button", { name: /^Export record: / }),
     ])
       await before(control, page);
     for (const row of await page.locator(".rv-record").all())

@@ -243,7 +243,13 @@ export function Timeline({ start, end, onChange }: Props) {
         <div className="timeline-v2-transport">
           <button
             className="timeline-v2-play"
-            aria-label={playing ? "Pause timeline playback" : "Play timeline"}
+            aria-label={
+              playing
+                ? "Pause timeline playback"
+                : end === timelineMax
+                  ? "Replay timeline"
+                  : "Play timeline"
+            }
             onClick={() => {
               if (!playing && end === timelineMax) onChange(start, start);
               setPlaying(!playing);
@@ -254,7 +260,9 @@ export function Timeline({ start, end, onChange }: Props) {
             ) : (
               <Play size={15} fill="currentColor" aria-hidden="true" />
             )}
-            <span>{playing ? "Pause" : "Replay"}</span>
+            <span>
+              {playing ? "Pause" : end === timelineMax ? "Replay" : "Play"}
+            </span>
           </button>
           <button
             className="timeline-v2-step"

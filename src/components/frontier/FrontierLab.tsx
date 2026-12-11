@@ -20,6 +20,7 @@ import { releaseCoverage } from "../../lib/frontierLab";
 import type { ReleaseRegistry } from "../../lib/frontierLab";
 import type { ScoreDataset } from "../../lib/modelScores";
 import { CompanyMark } from "../CompanyMark";
+import { countOf, plural } from "../../lib/plural";
 import { EvidenceField } from "./EvidenceField";
 import { ProtocolWorkbench } from "./ProtocolWorkbench";
 import { ScenarioStudio } from "./ScenarioStudio";
@@ -37,6 +38,15 @@ const releaseEntries = [...registry.models].sort(
     (b.releasedAt || "").localeCompare(a.releasedAt || "") ||
     a.name.localeCompare(b.name),
 );
+/**
+ * The lab opens on the newest release with imported scores, so its scanner
+ * and scenario start from evidence instead of an empty state. Newer releases
+ * awaiting evidence stay first in the list.
+ */
+const openingRelease =
+  releaseEntries.find(
+    (entry) => releaseCoverage(entry, scoreObservations).numeric > 0,
+  ) || releaseEntries[0];
 const newestReports = [...scoreSources].sort((a, b) =>
   (b.publishedAt || "").localeCompare(a.publishedAt || ""),
 );
@@ -54,7 +64,7 @@ export function FrontierLab({
   const HeroHeading = presentation === "home" ? "h1" : "h2";
   const root = useRef<HTMLDivElement>(null);
   const requestRevision = useRef(0);
-  const [selectedId, setSelectedId] = useState(releaseEntries[0]?.id || "");
+  const [selectedId, setSelectedId] = useState(openingRelease?.id || "");
   const [query, setQuery] = useState("");
   const [provider, setProvider] = useState("");
   const [allReleases, setAllReleases] = useState(false);
@@ -67,7 +77,7 @@ export function FrontierLab({
     id: string;
     revision: number;
   } | null>(() => ({
-    id: releaseEntries[0]?.scoreModelIds[0] || "",
+    id: openingRelease?.scoreModelIds[0] || "",
     revision: 0,
   }));
   const [requestedSource, setRequestedSource] = useState<{
@@ -444,8 +454,9 @@ export function FrontierLab({
                 <span className="fl-release-evidence">
                   {entryCoverage.rows.length ? (
                     <>
-                      <b>{entryCoverage.numeric}</b> numeric observations{" "}
-                      <span>· {entryCoverage.reports} reports</span>
+                      <b>{entryCoverage.numeric}</b>{" "}
+                      {plural(entryCoverage.numeric, "numeric observation")}{" "}
+                      <span>· {countOf(entryCoverage.reports, "report")}</span>
                     </>
                   ) : (
                     "Release verified · scores not imported"

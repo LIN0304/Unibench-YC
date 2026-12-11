@@ -236,7 +236,7 @@ kbd {
   margin: 4px 0 14px;
 }
 .context-strip > span > span {
-  opacity: 0.8;
+  color: var(--subtle);
 }
 .context-strip b {
   color: var(--text);
