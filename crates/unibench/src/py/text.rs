@@ -53,6 +53,27 @@ pub fn split_ws(s: &str) -> Vec<&str> {
     s.split(is_space).filter(|part| !part.is_empty()).collect()
 }
 
+/// `s.split(None, maxsplit)`: at most `maxsplit` splits; the remainder keeps its trailing
+/// whitespace but not its leading whitespace.
+pub fn split_ws_max(s: &str, maxsplit: usize) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let mut rest = s;
+    for _ in 0..maxsplit {
+        rest = lstrip(rest);
+        if rest.is_empty() {
+            return parts;
+        }
+        let end = rest.find(is_space).unwrap_or(rest.len());
+        parts.push(&rest[..end]);
+        rest = &rest[end..];
+    }
+    let remainder = lstrip(rest);
+    if !remainder.is_empty() {
+        parts.push(remainder);
+    }
+    parts
+}
+
 /// `" ".join(s.split())`: collapse every whitespace run to one space and trim the ends.
 pub fn collapse_ws(s: &str) -> String {
     split_ws(s).join(" ")
@@ -222,6 +243,10 @@ mod tests {
     #[test]
     fn split_and_strip_follow_python() {
         assert_eq!(split_ws("\u{1f} a\u{a0}b \n"), vec!["a", "b"]);
+        assert_eq!(split_ws_max("HTTP/1.1 200 OK\r\n", 2), vec!["HTTP/1.1", "200", "OK\r\n"]);
+        assert_eq!(split_ws_max("HTTP/1.1 200\r\n", 2), vec!["HTTP/1.1", "200"]);
+        assert_eq!(split_ws_max(" a  b c ", 1), vec!["a", "b c "]);
+        assert!(split_ws_max("  ", 2).is_empty());
         assert_eq!(strip("\u{1c}x\u{3000}"), "x");
         assert_eq!(splitlines("a\r\nb\rc\u{2028}d\n"), vec!["a", "b", "c", "d"]);
         assert_eq!(splitlines("a\n\nb"), vec!["a", "", "b"]);

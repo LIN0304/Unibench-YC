@@ -8,10 +8,13 @@
 pub mod dt;
 pub mod entities;
 pub mod html;
+pub mod httpmsg;
 pub mod idna;
 mod idna_tables;
+pub mod int;
 pub mod ip;
 pub mod json;
+pub mod mimetypes;
 pub mod num;
 pub mod obj;
 pub mod re;
@@ -53,6 +56,11 @@ pub enum Exc {
     /// `backend.advisory.AdvisoryEvidenceUnavailable`, a `RuntimeError` subclass: repository
     /// evidence could not be loaded.
     AdvisoryEvidenceUnavailable,
+    /// `http.client.HTTPException` and its subclasses (`BadStatusLine`, `IncompleteRead`,
+    /// `LineTooLong`, `InvalidURL`): a malformed exchange with a source server.
+    HTTPException,
+    /// `ssl.SSLError`: the TLS handshake or record layer failed (an `OSError` subclass).
+    SSLError,
 }
 
 impl Exc {
@@ -67,7 +75,7 @@ impl Exc {
                         | Exc::JSONDecodeError
                         | Exc::AdvisoryValidationError,
                     Exc::ValueError
-                ) | (Exc::TimeoutError, Exc::OSError)
+                ) | (Exc::TimeoutError | Exc::SSLError, Exc::OSError)
                     | (
                         Exc::RecursionError | Exc::NotImplementedError | Exc::AdvisoryEvidenceUnavailable,
                         Exc::RuntimeError

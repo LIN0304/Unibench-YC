@@ -69,6 +69,8 @@ pub fn exception_name(error: &PyErr) -> &'static str {
         Exc::JSONDecodeError => "json.decoder.JSONDecodeError",
         Exc::AdvisoryValidationError => "backend.advisory.AdvisoryValidationError",
         Exc::AdvisoryEvidenceUnavailable => "backend.advisory.AdvisoryEvidenceUnavailable",
+        Exc::HTTPException => "http.client.HTTPException",
+        Exc::SSLError => "ssl.SSLError",
     }
 }
 

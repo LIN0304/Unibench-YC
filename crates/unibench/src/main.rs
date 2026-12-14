@@ -13,6 +13,7 @@ commands:
   build-pulse       Rebuild the Pulse experience in public/continuum from reviewed evidence
   audit-freshness   Reproduce the retained source-freshness audit without networking
   package-taste     Package the verified local Taste build as a ZIP archive
+  serve             Run the loopback HTTP service, fixed-source refresh jobs and monitoring
 ";
 
 fn main() -> ExitCode {
@@ -30,6 +31,7 @@ fn main() -> ExitCode {
         "build-pulse" => pipeline::build_pulse::main(&rest),
         "audit-freshness" => pipeline::audit_freshness::main(&rest),
         "package-taste" => pipeline::package_taste::main(&rest),
+        "serve" => unibench::backend::server::main(&rest),
         "-h" | "--help" | "help" => {
             print!("{USAGE}");
             ExitCode::SUCCESS

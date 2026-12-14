@@ -53,8 +53,12 @@ fn condition_docs(source: &Value) -> ConditionDocuments {
         .unwrap()
         .into_iter()
         .map(|d| {
-            let document =
-                ConditionDocument { body: body(d.id), content_type: "text/html".into(), checked_at: CHECKED.into() };
+            let document = ConditionDocument {
+                body: body(d.id),
+                content_type: "text/html".into(),
+                checked_at: CHECKED.into(),
+                final_url: d.url.clone(),
+            };
             (d.url, document)
         })
         .collect()

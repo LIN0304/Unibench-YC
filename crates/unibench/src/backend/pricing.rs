@@ -141,6 +141,8 @@ pub struct ConditionDocument {
     pub body: Vec<u8>,
     pub content_type: String,
     pub checked_at: String,
+    /// Where the fixed URL led after redirects; recorded, not used by the adapters.
+    pub final_url: String,
 }
 
 /// Billing-condition documents keyed by their fixed URL.

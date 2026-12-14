@@ -4,5 +4,8 @@
 //! the Python module it replaces.
 
 pub mod advisory;
+pub mod fetcher;
 pub mod pricing;
+pub mod server;
+pub mod service;
 pub mod sources;

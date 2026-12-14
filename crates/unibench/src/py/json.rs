@@ -671,8 +671,13 @@ pub fn raw_decode_within(s: &str, idx: usize, max_depth: usize) -> Result<(Value
 
 /// `json.loads(b)` for a `bytes` argument: detect UTF-8/16/32 like `json.detect_encoding`.
 pub fn loads_bytes(b: &[u8]) -> Result<Value, JsonError> {
+    loads_bytes_within(b, MAX_DEPTH)
+}
+
+/// [`loads_bytes`] on a call path where CPython decodes `max_depth` nested containers.
+pub fn loads_bytes_within(b: &[u8], max_depth: usize) -> Result<Value, JsonError> {
     let text = decode_json_bytes(b)?;
-    loads(&text)
+    loads_within(&text, max_depth)
 }
 
 fn decode_json_bytes(b: &[u8]) -> Result<String, JsonError> {
