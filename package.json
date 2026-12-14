@@ -17,7 +17,7 @@
     "verify": "npm test && npm run test:rust && npm run check:data && npm run build",
     "test:e2e": "playwright test",
     "typecheck": "tsc -b",
-    "format": "prettier --write src tests *.ts *.json",
+    "format": "oxfmt --write src tests *.ts *.json",
     "build:pulse": "cargo run --quiet --release -p unibench -- build-pulse",
     "predev": "node scripts/pulse.mjs",
     "predev:ui": "node scripts/pulse.mjs"
@@ -39,7 +39,7 @@
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.185.4",
     "@vitejs/plugin-react": "^6.3.1",
-    "prettier": "3.6.2",
+    "oxfmt": "0.83.0",
     "typescript": "~5.7.2",
     "vite": "^8.4.3",
     "vitest": "^4.1.11"

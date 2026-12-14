@@ -92,6 +92,13 @@ API on loopback, median of 40 sequential requests, each on a new connection:
 
 Process start and file reads dominate the shortest commands, and loopback overhead dominates most requests. The largest gains are in the importers that parse retained HTML.
 
+Frontend tooling, median of 7 runs after a warm-up:
+
+| Step | Before | Now |
+| --- | --- | --- |
+| `vite build` | 4.56 s, Vite 6.4.6 | 0.82 s, Vite 8.4.3 |
+| Checking the formatting of `src`, `tests` and the root files | 5.47 s, Prettier 3.6.2 | 0.14 s, oxfmt 0.83.0 |
+
 ## The Python-compatibility layer
 
 `crates/unibench/src/py/` reimplements the CPython behaviors whose output reaches committed files or HTTP responses:
@@ -115,8 +122,11 @@ It exists so that outputs stay byte-identical. It is not a general Python runtim
 | TypeScript and JSX transforms, React Fast Refresh, JavaScript minification | Oxc, through Vite 8 and `@vitejs/plugin-react` 6 | Rust |
 | CSS minification | Lightning CSS, through Vite 8 | Rust |
 | CSS `@import` and `url()` handling | PostCSS, Vite's default | JavaScript |
+| Formatting (`npm run format`) | oxfmt, with Prettier's defaults | Rust |
 | Type checking (`tsc -b`) | TypeScript | TypeScript |
 | Dev server, unit tests, browser tests | Vite, Vitest, Playwright | TypeScript |
+
+oxfmt replaced Prettier 3.6.2 with the configuration that `oxfmt --migrate=prettier` writes for Prettier's defaults. The tree was not reformatted, and 19 files are still unformatted, as they were under Prettier. The two formatters disagree on three files, and only on line breaks: `src/components/reviews/ReviewWorkspace.tsx`, `src/lib/taskPlan.ts` and `src/styles.css`. oxfmt does not format `package-lock.json`.
 
 ## What did not move, and why
 
