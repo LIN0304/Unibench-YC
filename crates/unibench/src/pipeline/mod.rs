@@ -67,6 +67,8 @@ pub fn exception_name(error: &PyErr) -> &'static str {
         Exc::BadZipFile => "zipfile.BadZipFile",
         // Tracebacks qualify classes defined outside the builtins with their module.
         Exc::JSONDecodeError => "json.decoder.JSONDecodeError",
+        Exc::AdvisoryValidationError => "backend.advisory.AdvisoryValidationError",
+        Exc::AdvisoryEvidenceUnavailable => "backend.advisory.AdvisoryEvidenceUnavailable",
     }
 }
 

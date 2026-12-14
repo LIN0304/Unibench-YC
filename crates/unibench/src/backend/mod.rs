@@ -3,5 +3,6 @@
 //! loopback HTTP server. Each module keeps the contracts, messages and data semantics of
 //! the Python module it replaces.
 
+pub mod advisory;
 pub mod pricing;
 pub mod sources;

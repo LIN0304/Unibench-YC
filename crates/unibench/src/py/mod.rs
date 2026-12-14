@@ -48,6 +48,11 @@ pub enum Exc {
     BadZipFile,
     /// `json.JSONDecodeError`, a `ValueError` subclass outside the builtins.
     JSONDecodeError,
+    /// `backend.advisory.AdvisoryValidationError`, a `ValueError` subclass: malformed input.
+    AdvisoryValidationError,
+    /// `backend.advisory.AdvisoryEvidenceUnavailable`, a `RuntimeError` subclass: repository
+    /// evidence could not be loaded.
+    AdvisoryEvidenceUnavailable,
 }
 
 impl Exc {
@@ -56,8 +61,17 @@ impl Exc {
         self == base
             || matches!(
                 (self, base),
-                (Exc::UnicodeDecodeError | Exc::UnicodeEncodeError | Exc::JSONDecodeError, Exc::ValueError)
-                    | (Exc::TimeoutError, Exc::OSError)
+                (
+                    Exc::UnicodeDecodeError
+                        | Exc::UnicodeEncodeError
+                        | Exc::JSONDecodeError
+                        | Exc::AdvisoryValidationError,
+                    Exc::ValueError
+                ) | (Exc::TimeoutError, Exc::OSError)
+                    | (
+                        Exc::RecursionError | Exc::NotImplementedError | Exc::AdvisoryEvidenceUnavailable,
+                        Exc::RuntimeError
+                    )
             )
     }
 }
