@@ -304,7 +304,7 @@ pub fn format_offset(offset: i64) -> String {
     let mut out = format!("{sign}{:02}:{:02}", seconds / 3_600, seconds % 3_600 / 60);
     if micros != 0 {
         out.push_str(&format!(":{:02}.{micros:06}", seconds % 60));
-    } else if seconds % 60 != 0 {
+    } else if !seconds.is_multiple_of(60) {
         out.push_str(&format!(":{:02}", seconds % 60));
     }
     out

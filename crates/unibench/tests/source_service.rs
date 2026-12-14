@@ -762,13 +762,12 @@ fn billing_dependencies_are_fetched_outside_lock_and_required_for_fresh_prices()
             if conditions.keys().collect::<Vec<_>>() != vec![dependency_url] {
                 noted.push(format!("condition documents {:?}", conditions.keys().collect::<Vec<_>>()));
             }
-            if let Some(document) = conditions.get(dependency_url) {
-                if document.body != expected_body
+            if let Some(document) = conditions.get(dependency_url)
+                && (document.body != expected_body
                     || document.checked_at.is_empty()
-                    || document.final_url != dependency_url
-                {
-                    noted.push("condition document contents".to_owned());
-                }
+                    || document.final_url != dependency_url)
+            {
+                noted.push("condition document contents".to_owned());
             }
             Ok(ledger.clone())
         },

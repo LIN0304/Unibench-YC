@@ -94,11 +94,11 @@ pub fn splitlines(s: &str) -> Vec<&str> {
         }
         lines.push(&s[start..i]);
         let mut next = i + c.len_utf8();
-        if c == '\r' {
-            if let Some(&(j, '\n')) = iter.peek() {
-                iter.next();
-                next = j + 1;
-            }
+        if c == '\r'
+            && let Some(&(j, '\n')) = iter.peek()
+        {
+            iter.next();
+            next = j + 1;
         }
         start = next;
     }
