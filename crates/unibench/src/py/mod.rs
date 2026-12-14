@@ -8,10 +8,13 @@
 pub mod dt;
 pub mod entities;
 pub mod html;
+pub mod idna;
+mod idna_tables;
 pub mod ip;
 pub mod json;
 pub mod num;
 pub mod obj;
+pub mod re;
 pub mod sort;
 pub mod text;
 pub mod textwrap;
@@ -35,6 +38,8 @@ pub enum Exc {
     TimeoutError,
     RecursionError,
     UnicodeDecodeError,
+    /// Raised by the `idna` codec for hostnames it cannot encode.
+    UnicodeEncodeError,
     AssertionError,
     StopIteration,
     NotImplementedError,
@@ -51,7 +56,8 @@ impl Exc {
         self == base
             || matches!(
                 (self, base),
-                (Exc::UnicodeDecodeError | Exc::JSONDecodeError, Exc::ValueError) | (Exc::TimeoutError, Exc::OSError)
+                (Exc::UnicodeDecodeError | Exc::UnicodeEncodeError | Exc::JSONDecodeError, Exc::ValueError)
+                    | (Exc::TimeoutError, Exc::OSError)
             )
     }
 }
@@ -80,7 +86,7 @@ impl PyErr {
     pub fn os(msg: impl Into<String>) -> Self {
         Self::new(Exc::OSError, msg)
     }
-    /// True for `ValueError` and its subclasses (`JSONDecodeError`, `UnicodeDecodeError`).
+    /// True for `ValueError` and its subclasses (`JSONDecodeError`, the Unicode errors).
     pub fn is_value_error(&self) -> bool {
         self.exc.is_a(Exc::ValueError)
     }

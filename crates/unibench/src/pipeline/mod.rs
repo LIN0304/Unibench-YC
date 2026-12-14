@@ -59,6 +59,7 @@ pub fn exception_name(error: &PyErr) -> &'static str {
         Exc::TimeoutError => "TimeoutError",
         Exc::RecursionError => "RecursionError",
         Exc::UnicodeDecodeError => "UnicodeDecodeError",
+        Exc::UnicodeEncodeError => "UnicodeEncodeError",
         Exc::AssertionError => "AssertionError",
         Exc::StopIteration => "StopIteration",
         Exc::NotImplementedError => "NotImplementedError",

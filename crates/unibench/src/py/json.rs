@@ -289,8 +289,10 @@ impl fmt::Display for JsonError {
 
 impl std::error::Error for JsonError {}
 
-/// CPython 3.13 raises `RecursionError` when the 9998th container opens.
-const MAX_DEPTH: usize = 9997;
+/// CPython 3.13 decodes nested containers until its C recursion budget (10000) runs out,
+/// so the limit depends on the C frames already on the caller's stack: the pipeline's call
+/// paths decode 9997 levels and raise `RecursionError` when the 9998th container opens.
+pub const MAX_DEPTH: usize = 9997;
 const INT_MAX_STR_DIGITS: usize = 4300;
 
 enum Fail {
@@ -304,6 +306,8 @@ enum Fail {
 struct Scanner<'a> {
     s: &'a str,
     b: &'a [u8],
+    /// The deepest nesting that decodes; one more container raises `RecursionError`.
+    max_depth: usize,
 }
 
 #[inline]
@@ -341,7 +345,7 @@ impl<'a> Scanner<'a> {
                     (Value::Str(s), e)
                 }
                 b'{' => {
-                    Self::enter(stack.len(), "object")?;
+                    Self::enter(stack.len(), self.max_depth, "object")?;
                     let i = self.skip_ws(idx + 1);
                     if i < n && b[i] == b'}' {
                         (Value::Dict(Dict::new()), i + 1)
@@ -353,7 +357,7 @@ impl<'a> Scanner<'a> {
                     }
                 }
                 b'[' => {
-                    Self::enter(stack.len(), "array")?;
+                    Self::enter(stack.len(), self.max_depth, "array")?;
                     let i = self.skip_ws(idx + 1);
                     if i < n && b[i] == b']' {
                         (Value::List(Vec::new()), i + 1)
@@ -436,8 +440,8 @@ impl<'a> Scanner<'a> {
         Ok((key, self.skip_ws(i + 1)))
     }
 
-    fn enter(open: usize, what: &str) -> Result<(), Fail> {
-        if open >= MAX_DEPTH {
+    fn enter(open: usize, max_depth: usize, what: &str) -> Result<(), Fail> {
+        if open >= max_depth {
             return Err(Fail::Plain(JsonError {
                 message: format!("maximum recursion depth exceeded while decoding a JSON {what} from a unicode string"),
                 kind: JsonErrorKind::Recursion,
@@ -636,10 +640,15 @@ fn fail_to_error(fail: Fail, doc: &str) -> JsonError {
 
 /// `json.loads(s)` for a `str` argument.
 pub fn loads(s: &str) -> Result<Value, JsonError> {
+    loads_within(s, MAX_DEPTH)
+}
+
+/// [`loads`] on a call path where CPython decodes `max_depth` nested containers.
+pub fn loads_within(s: &str, max_depth: usize) -> Result<Value, JsonError> {
     if s.starts_with('\u{feff}') {
         return Err(decode_error("Unexpected UTF-8 BOM (decode using utf-8-sig)", s, 0));
     }
-    let mut sc = Scanner { s, b: s.as_bytes() };
+    let mut sc = Scanner { s, b: s.as_bytes(), max_depth };
     let start = sc.skip_ws(0);
     let (value, end) = sc.scan_once(start).map_err(|f| fail_to_error(f, s))?;
     let end = sc.skip_ws(end);
@@ -651,7 +660,12 @@ pub fn loads(s: &str) -> Result<Value, JsonError> {
 
 /// `json.JSONDecoder().raw_decode(s, idx)` with byte offsets in and out.
 pub fn raw_decode(s: &str, idx: usize) -> Result<(Value, usize), JsonError> {
-    let mut sc = Scanner { s, b: s.as_bytes() };
+    raw_decode_within(s, idx, MAX_DEPTH)
+}
+
+/// [`raw_decode`] on a call path where CPython decodes `max_depth` nested containers.
+pub fn raw_decode_within(s: &str, idx: usize, max_depth: usize) -> Result<(Value, usize), JsonError> {
+    let mut sc = Scanner { s, b: s.as_bytes(), max_depth };
     sc.scan_once(idx).map_err(|f| fail_to_error(f, s))
 }
 

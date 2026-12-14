@@ -3,6 +3,8 @@
 
 use super::json::Value;
 use super::{Exc, PyErr, PyResult, num, text};
+use indexmap::IndexMap;
+use indexmap::map::Entry;
 use std::borrow::Cow;
 use std::cmp::Ordering;
 
@@ -197,5 +199,75 @@ pub fn contains(container: &Value, item: &Value) -> PyResult<bool> {
             ))),
         },
         other => Err(PyErr::type_error(format!("argument of type '{}' is not iterable", other.type_name()))),
+    }
+}
+
+/// A `dict` keyed by arbitrary hashable JSON values. The first key object stays; a later
+/// assignment to an equal key (`1`, `1.0` and `True` are equal) replaces only the value.
+#[derive(Clone, Debug, Default)]
+pub struct KeyedDict(pub IndexMap<HashKey, (Value, Value)>);
+
+impl KeyedDict {
+    pub fn insert(&mut self, key: Value, value: Value) -> PyResult<()> {
+        match self.0.entry(hash_key(&key)?) {
+            Entry::Occupied(mut slot) => slot.get_mut().1 = value,
+            Entry::Vacant(slot) => {
+                slot.insert((key, value));
+            }
+        }
+        Ok(())
+    }
+
+    pub fn get(&self, key: &Value) -> PyResult<Option<&Value>> {
+        Ok(self.0.get(&hash_key(key)?).map(|(_, value)| value))
+    }
+
+    /// `d[key]`: a missing key raises `KeyError(key)`, whose `str()` is the key's `repr()`.
+    pub fn subscript(&self, key: &Value) -> PyResult<&Value> {
+        self.get(key)?.ok_or_else(|| PyErr::new(Exc::KeyError, py_repr(key)))
+    }
+}
+
+/// `prefix + value`: only a `str` concatenates to a `str`.
+pub fn concat(prefix: &str, value: &Value) -> PyResult<String> {
+    match value {
+        Value::Str(s) => Ok(format!("{prefix}{s}")),
+        other => Err(PyErr::type_error(format!("can only concatenate str (not \"{}\") to str", other.type_name()))),
+    }
+}
+
+/// `value.get(key)`: dictionaries only.
+pub fn dict_get<'a>(value: &'a Value, key: &str) -> PyResult<Option<&'a Value>> {
+    match value {
+        Value::Dict(d) => Ok(d.get(key)),
+        other => Err(PyErr::new(Exc::AttributeError, format!("'{}' object has no attribute 'get'", other.type_name()))),
+    }
+}
+
+/// `value.get(key, default)`: dictionaries only.
+pub fn get_or(value: &Value, key: &str, default: Value) -> PyResult<Value> {
+    Ok(dict_get(value, key)?.cloned().unwrap_or(default))
+}
+
+/// Python's `a < b` for tuples: the first unequal pair (by `==`, identity first) decides
+/// with `<`; otherwise the shorter tuple is smaller.
+pub fn tuple_lt(a: &[Value], b: &[Value]) -> PyResult<bool> {
+    for (x, y) in a.iter().zip(b) {
+        if !x.item_eq(y) {
+            return py_lt(x, y);
+        }
+    }
+    Ok(a.len() < b.len())
+}
+
+/// `left + right` where `right` is a `str`: only a `str` concatenates; other types raise
+/// CPython's `TypeError`.
+pub fn add_str(left: &Value, right: &str) -> PyResult<String> {
+    match left {
+        Value::Str(s) => Ok(format!("{s}{right}")),
+        Value::List(_) => Err(PyErr::type_error("can only concatenate list (not \"str\") to list")),
+        other => {
+            Err(PyErr::type_error(format!("unsupported operand type(s) for +: '{}' and 'str'", other.type_name())))
+        }
     }
 }

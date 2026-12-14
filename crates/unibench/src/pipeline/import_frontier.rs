@@ -12,7 +12,7 @@ use crate::py::dt::Date;
 use crate::py::json::{self, Dump, JsonErrorKind, Value};
 use crate::py::obj::{item, iterate, list_item, py_repr, py_str, str_item, str_receiver};
 use crate::py::text::{self, RE_SPACE};
-use crate::py::{Exc, PyErr, PyResult, decimal_value, html, re_digit_class};
+use crate::py::{Exc, PyErr, PyResult, html, re_digit_class};
 use crate::pydict;
 use indexmap::IndexMap;
 use regex::Regex;
@@ -239,11 +239,7 @@ fn catalog_norm(s: &str) -> String {
         .collect()
 }
 
-/// `float()` of a numeric match: Unicode decimal digits count as their ASCII values.
-pub(super) fn py_float(number: &str) -> PyResult<f64> {
-    let ascii: String = number.chars().map(|c| decimal_value(c).map_or(c, |d| char::from(b'0' + d as u8))).collect();
-    ascii.parse().map_err(|_| PyErr::value(format!("could not convert string to float: {}", text::repr_str(number))))
-}
+pub(super) use crate::py::num::py_float;
 
 fn value_of(shown: &str) -> PyResult<Option<f64>> {
     let d = text::strip(shown);

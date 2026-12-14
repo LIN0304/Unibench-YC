@@ -1,4 +1,24 @@
-//! Python number formatting: `float.__repr__`, `format(x, ",")`, `format(x, "g")`.
+//! Python number formatting: `float.__repr__`, `format(x, ",")`, `format(x, "g")`; and
+//! `float()` of matched digits.
+
+use super::{Exc, PyErr, PyResult, decimal_value, text};
+
+/// `float(n)` for an integer held as its decimal digits: correctly rounded, and CPython's
+/// `OverflowError` when it rounds beyond the largest double.
+pub fn int_to_float(digits: &str) -> PyResult<f64> {
+    match digits.parse::<f64>() {
+        Ok(f) if f.is_finite() => Ok(f),
+        _ => Err(PyErr::new(Exc::OverflowError, "int too large to convert to float")),
+    }
+}
+
+/// `float(s)` for the text of a numeric regex match: Unicode decimal digits count as their
+/// ASCII values, as CPython maps them before parsing. A digit run too long for a finite
+/// double becomes infinity rather than an error, as in Python.
+pub fn py_float(number: &str) -> PyResult<f64> {
+    let ascii: String = number.chars().map(|c| decimal_value(c).map_or(c, |d| char::from(b'0' + d as u8))).collect();
+    ascii.parse().map_err(|_| PyErr::value(format!("could not convert string to float: {}", text::repr_str(number))))
+}
 
 /// `repr(x)` for a Python float (shortest round-trip digits, CPython's exponent rules).
 pub fn float_repr(x: f64) -> String {

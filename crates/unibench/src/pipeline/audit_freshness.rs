@@ -12,12 +12,11 @@ use crate::args::{Kind, Opt, Spec};
 use crate::fsio::{join, path_exists, project_root, read_bounded, read_bytes, read_text, write_atomic};
 use crate::py::html::{self, Handler};
 use crate::py::json::{self, Dump, Value};
-use crate::py::obj::{HashKey, contains, hash_key, item, iterate, py_lt, py_repr, str_receiver};
+use crate::py::obj::{HashKey, KeyedDict, concat, contains, dict_get, hash_key, item, iterate, py_lt, str_receiver};
 use crate::py::sort::sort_by_key;
 use crate::py::{Exc, PyErr, PyResult, text};
 use crate::pydict;
 use indexmap::IndexMap;
-use indexmap::map::Entry;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -138,54 +137,12 @@ impl Handler for VisibleText {
     }
 }
 
-/// A `dict` keyed by arbitrary hashable JSON values. The first key object stays; a later
-/// assignment to an equal key (`1`, `1.0` and `True` are equal) replaces only the value.
-#[derive(Default)]
-struct KeyedDict(IndexMap<HashKey, (Value, Value)>);
-
-impl KeyedDict {
-    fn insert(&mut self, key: Value, value: Value) -> PyResult<()> {
-        match self.0.entry(hash_key(&key)?) {
-            Entry::Occupied(mut slot) => slot.get_mut().1 = value,
-            Entry::Vacant(slot) => {
-                slot.insert((key, value));
-            }
-        }
-        Ok(())
-    }
-
-    fn get(&self, key: &Value) -> PyResult<Option<&Value>> {
-        Ok(self.0.get(&hash_key(key)?).map(|(_, value)| value))
-    }
-
-    /// `d[key]`: a missing key raises `KeyError(key)`, whose `str()` is the key's `repr()`.
-    fn subscript(&self, key: &Value) -> PyResult<&Value> {
-        self.get(key)?.ok_or_else(|| PyErr::new(Exc::KeyError, py_repr(key)))
-    }
-}
-
-/// `prefix + value`: only a `str` concatenates to a `str`.
-fn concat(prefix: &str, value: &Value) -> PyResult<String> {
-    match value {
-        Value::Str(s) => Ok(format!("{prefix}{s}")),
-        other => Err(PyErr::type_error(format!("can only concatenate str (not \"{}\") to str", other.type_name()))),
-    }
-}
-
 /// The right operand of `path / value`: pathlib joins only strings.
 /// `ROOT / part / ...` as pathlib builds it: an absolute part restarts the path, and the
 /// result is normalized like `str(Path(...))` (empty and `.` segments and trailing slashes
 /// dropped), so error messages name the same path Python's did.
 fn rooted(parts: &[&str]) -> PathBuf {
     parts.iter().fold(project_root().to_path_buf(), |path, part| join(&path, std::ffi::OsStr::new(part)))
-}
-
-/// `value.get(key)`: dictionaries only.
-fn dict_get<'a>(value: &'a Value, key: &str) -> PyResult<Option<&'a Value>> {
-    match value {
-        Value::Dict(d) => Ok(d.get(key)),
-        other => Err(PyErr::new(Exc::AttributeError, format!("'{}' object has no attribute 'get'", other.type_name()))),
-    }
 }
 
 /// `a > b`. Lists compare their first unequal items with `>` too, so a nested failure
