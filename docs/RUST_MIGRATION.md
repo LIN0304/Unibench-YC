@@ -40,6 +40,7 @@ Run any command from the repository root with `cargo run --release -p unibench -
 
 - A stable Rust toolchain, version 1.88 or later. The crate uses edition 2024 and let-chains. [rustup](https://rustup.rs) installs it.
 - Node.js 20 (20.19 or later), 22 (22.12 or later) or 24+. Vite 8 needs those minor versions; Vite 6 also ran on Node 18.
+- A Unix-like system. `unibench` calls POSIX functions (`poll`, `statvfs`, `localtime_r`, `ioctl`), so on Windows it runs under WSL. It was built and tested on Linux. macOS provides the same calls, but no macOS build was possible in that environment.
 - The first `npm run dev`, `npm run build` or `npm run serve` compiles `unibench` once in release mode. Later runs reuse that build.
 - `Cargo.lock` is committed. Dependencies are few and widely used:
   - `indexmap`, `regex`, `sha2`, `ryu`, `chrono`, `flate2`, `crc32fast`, `unicode-normalization` and `libc`;

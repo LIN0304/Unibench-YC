@@ -8,7 +8,7 @@ A separate **benchmark atlas** preserves the complete September 6, 2026 source c
 
 ## Run locally
 
-Install Node.js 20 (20.19 or later), 22 (22.12 or later) or 24+, npm, and a stable Rust toolchain, version 1.88 or later ([rustup](https://rustup.rs)). The local service and the data pipeline are one Rust command, `unibench`, in `crates/unibench`; the first `npm run dev` compiles it. From the project directory, run:
+Install Node.js 20 (20.19 or later), 22 (22.12 or later) or 24+, npm, and a stable Rust toolchain, version 1.88 or later ([rustup](https://rustup.rs)). The local service and the data pipeline are one Rust command, `unibench`, in `crates/unibench`; the first `npm run dev` compiles it. It uses POSIX calls, so on Windows run it under WSL. From the project directory, run:
 
 ```sh
 npm ci
