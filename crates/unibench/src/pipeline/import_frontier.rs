@@ -1244,7 +1244,7 @@ impl Importer {
 }
 
 /// Reject incomplete or inconsistent results before touching the artifact.
-fn validate_payload(payload: &Value) -> PyResult<()> {
+pub fn validate_payload(payload: &Value) -> PyResult<()> {
     let mut registries: IndexMap<&str, IndexMap<String, &Value>> = IndexMap::new();
     for collection in ["sources", "models", "benchmarks", "observations"] {
         let records = list_item(payload, collection)?;
@@ -1307,7 +1307,7 @@ fn validate_payload(payload: &Value) -> PyResult<()> {
     Ok(())
 }
 
-fn build_payload(mut importer: Importer) -> PyResult<Value> {
+fn build_payload(mut importer: Importer, after_import: Option<&ObservationChange<'_>>) -> PyResult<Value> {
     importer.validate_evidence()?;
     importer.import_inkling()?;
     importer.import_glm()?;
@@ -1317,28 +1317,54 @@ fn build_payload(mut importer: Importer) -> PyResult<Value> {
     importer.import_nvidia()?;
     importer.import_visuals()?;
     importer.import_supplemental()?;
+    if let Some(change) = after_import {
+        change(&mut importer.observations);
+    }
     importer.finalize()
 }
 
-fn run(importer: Importer, check: bool) -> PyResult<()> {
-    let target = project_root().join("data/scores/frontier.json");
-    let payload = build_payload(importer)?;
+/// A change to the imported observations, keyed by observation id.
+pub type ObservationChange<'a> = dyn Fn(&mut IndexMap<String, Value>) + 'a;
+
+/// Where an import writes, and a change made to the observations once every source is
+/// imported and before the payload is assembled and validated: what the Python tests
+/// reached with `main(args, output_path=...)` and by patching `import_supplemental`.
+pub struct Run<'a> {
+    pub target: PathBuf,
+    pub after_import: Option<&'a ObservationChange<'a>>,
+}
+
+impl Default for Run<'_> {
+    fn default() -> Self {
+        Run { target: project_root().join("data/scores/frontier.json"), after_import: None }
+    }
+}
+
+/// Rebuild the artifact, or with `check` compare it without writing; returns the summary
+/// the command prints.
+pub fn execute(check: bool, run: &Run) -> PyResult<Value> {
+    execute_with(Importer::new()?, check, run)
+}
+
+fn execute_with(importer: Importer, check: bool, run: &Run) -> PyResult<Value> {
+    let target = &run.target;
+    let payload = build_payload(importer, run.after_import)?;
     let generated = Dump::new().indent(2).ensure_ascii(false).dumps_strict(&payload)? + "\n";
     if check {
-        if !path_is_file(&target)? {
+        if !path_is_file(target)? {
             return Err(PyErr::value(format!("Score artifact is missing: {}", target.display())));
         }
-        if read_bytes(&target)? != generated.as_bytes() {
+        if read_bytes(target)? != generated.as_bytes() {
             return Err(PyErr::value(format!(
                 "Score artifact differs from deterministic reconstruction: {}",
                 target.display()
             )));
         }
     } else {
-        write_atomic(&target, generated.as_bytes())?;
+        write_atomic(target, generated.as_bytes())?;
     }
     let observations = list_item(&payload, "observations")?;
-    let summary = pydict! {
+    Ok(pydict! {
         "mode" => if check { "checked" } else { "rebuilt" },
         "sources" => list_item(&payload, "sources")?.len(),
         "models" => list_item(&payload, "models")?.len(),
@@ -1346,12 +1372,15 @@ fn run(importer: Importer, check: bool) -> PyResult<()> {
         "observations" => observations.len(),
         "numeric" => observations.iter().filter(|o| !o.get("value").is_none_or(Value::is_null)).count(),
         "bySource" => super::counter(observations.iter().map(|o| o.get_str("sourceId").unwrap_or_default().to_owned())),
-    };
-    println!("{}", Dump::new().indent(2).dumps(&summary));
-    Ok(())
+    })
 }
 
 pub fn main(argv: &[String]) -> ExitCode {
+    main_with(argv, &Run::default())
+}
+
+/// [`main`] for a chosen [`Run`].
+pub fn main_with(argv: &[String], run: &Run) -> ExitCode {
     // The Python module built its sources at import time, before argument parsing and
     // outside the handled-error block; failures there surface as uncaught exceptions.
     let importer = match Importer::new() {
@@ -1362,9 +1391,7 @@ pub fn main(argv: &[String]) -> ExitCode {
         Ok(p) => p,
         Err(code) => return code,
     };
-    super::finish(
-        run(importer, parsed.flag("--check")),
-        "Frontier score import failed: ",
-        &[Exc::AssertionError, Exc::OSError, Exc::ValueError],
-    )
+    let result = execute_with(importer, parsed.flag("--check"), run)
+        .map(|summary| println!("{}", Dump::new().indent(2).dumps(&summary)));
+    super::finish(result, "Frontier score import failed: ", &[Exc::AssertionError, Exc::OSError, Exc::ValueError])
 }

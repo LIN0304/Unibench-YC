@@ -16,6 +16,7 @@ use crate::pydict;
 use indexmap::IndexMap;
 use regex::Regex;
 use std::collections::HashSet;
+use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::LazyLock;
 
@@ -31,8 +32,10 @@ const CARD: &str = "deepseek-v4-1-flash-card";
 const OUT: &str = "data/scores/deepseek-v4-1.json";
 const SID: &str = "deepseek-v4-1-flash-2026-09-10";
 const RELEASED: &str = "2026-09-10";
-const MODEL: &str = "deepseek-v4-1-flash";
-const CARD_SHA256: &str = "e10cd593e102280c6d796619622510a53d3a8cb34de3059371870cc913561f1e";
+/// The released model whose card this imports.
+pub const MODEL: &str = "deepseek-v4-1-flash";
+/// The reviewed card's SHA-256; any other bytes stop the import.
+pub const CARD_SHA256: &str = "e10cd593e102280c6d796619622510a53d3a8cb34de3059371870cc913561f1e";
 const SCAFFOLDS: [&str; 8] =
     ["Claude Code", "Codex", "OpenCode", "Pi", "mini-SWE", "DSH Minimal", "DSH Standard", "DSH PTC"];
 const COMPARATORS: [&str; 7] =
@@ -318,11 +321,16 @@ fn numeric_count(observations: &[Value]) -> usize {
     observations.iter().filter(|o| !o.get("value").is_none_or(Value::is_null)).count()
 }
 
-fn build_payload(helpers: Importer) -> PyResult<Value> {
+/// The payload the importer writes, built from the retained card.
+pub fn payload() -> PyResult<Value> {
+    build_payload(Importer::new()?, CARD_SHA256)
+}
+
+fn build_payload(helpers: Importer, card_sha256: &str) -> PyResult<Value> {
     let card = project_root().join(SNAPSHOT).join(format!("{CARD}.html"));
     let raw = read_bounded(&card, 5 * 1024 * 1024)?;
     let meta = json::loads(&read_text(&card.with_extension("meta.json"))?)?;
-    if sha256_hex(&raw) != CARD_SHA256 || item(&meta, "sha256")?.as_str() != Some(CARD_SHA256) {
+    if sha256_hex(&raw) != card_sha256 || item(&meta, "sha256")?.as_str() != Some(card_sha256) {
         return Err(PyErr::value("Official model card changed; review its tables and pinned hash"));
     }
     let mut parser = TableParser::default();
@@ -358,7 +366,7 @@ fn build_payload(helpers: Importer) -> PyResult<Value> {
         "kind" => "official-model-card",
         "status" => "retrieved",
         "rawPath" => format!("{SNAPSHOT}/{CARD}.html"),
-        "sha256" => CARD_SHA256,
+        "sha256" => card_sha256,
         "releaseSourceUrl" => "https://www.deepseek.com/en/news/deepseek-v4-1-flash/",
         "notes" => SOURCE_NOTES,
         "observationCount" => observations.len(),
@@ -375,29 +383,51 @@ fn build_payload(helpers: Importer) -> PyResult<Value> {
     })
 }
 
-fn run(helpers: Importer, check: bool) -> PyResult<()> {
-    let target = project_root().join(OUT);
-    let payload = build_payload(helpers)?;
+/// Where an import writes and the card hash it trusts: what the Python tests replaced with
+/// `main(args, output_path=...)` and `mock.patch.object(importer, "CARD_SHA256", ...)`.
+pub struct Run<'a> {
+    pub target: PathBuf,
+    pub card_sha256: &'a str,
+}
+
+impl Default for Run<'_> {
+    fn default() -> Self {
+        Run { target: project_root().join(OUT), card_sha256: CARD_SHA256 }
+    }
+}
+
+/// Rebuild the artifact, or with `check` compare it without writing; returns the summary
+/// the command prints.
+pub fn execute(check: bool, run: &Run) -> PyResult<Value> {
+    execute_with(Importer::new()?, check, run)
+}
+
+fn execute_with(helpers: Importer, check: bool, run: &Run) -> PyResult<Value> {
+    let target = &run.target;
+    let payload = build_payload(helpers, run.card_sha256)?;
     let content = Dump::new().indent(2).ensure_ascii(false).dumps(&payload) + "\n";
     if check {
-        if !path_exists(&target)? || read_bytes(&target)? != content.as_bytes() {
+        if !path_exists(target)? || read_bytes(target)? != content.as_bytes() {
             return Err(PyErr::value("Score artifact differs from deterministic reconstruction"));
         }
     } else {
-        write_atomic(&target, content.as_bytes())?;
+        write_atomic(target, content.as_bytes())?;
     }
     let observations = list_item(&payload, "observations")?;
-    let summary = pydict! {
+    Ok(pydict! {
         "mode" => if check { "checked" } else { "rebuilt" },
         "observations" => observations.len(),
         "sourceCells" => 209,
         "numeric" => numeric_count(observations),
-    };
-    println!("{}", Dump::new().dumps(&summary));
-    Ok(())
+    })
 }
 
 pub fn main(argv: &[String]) -> ExitCode {
+    main_with(argv, &Run::default())
+}
+
+/// [`main`] for a chosen [`Run`].
+pub fn main_with(argv: &[String], run: &Run) -> ExitCode {
     // The Python script loaded the frontier importer as a helper module. Loading it read
     // the atlas and every frontier report's metadata before argument parsing, outside the
     // handled-error block, so those failures surface as uncaught exceptions.
@@ -409,9 +439,7 @@ pub fn main(argv: &[String]) -> ExitCode {
         Ok(p) => p,
         Err(code) => return code,
     };
-    super::finish(
-        run(helpers, parsed.flag("--check")),
-        "",
-        &[Exc::ValueError, Exc::OSError, Exc::AssertionError, Exc::KeyError],
-    )
+    let result =
+        execute_with(helpers, parsed.flag("--check"), run).map(|summary| println!("{}", Dump::new().dumps(&summary)));
+    super::finish(result, "", &[Exc::ValueError, Exc::OSError, Exc::AssertionError, Exc::KeyError])
 }

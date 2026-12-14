@@ -189,3 +189,39 @@ fn parse_response(raw: &[u8]) -> Response {
 pub fn at<'a>(value: &'a Value, key: &str) -> &'a Value {
     value.get(key).unwrap_or_else(|| panic!("missing key {key:?}"))
 }
+
+/// `os.utime(path, ns=(ns, ns))`.
+pub fn set_mtime(path: &Path, ns: u64) {
+    let time = std::time::UNIX_EPOCH + Duration::from_nanos(ns);
+    let times = std::fs::FileTimes::new().set_accessed(time).set_modified(time);
+    std::fs::File::options().write(true).open(path).unwrap().set_times(times).unwrap();
+}
+
+/// `path.stat().st_mtime_ns`.
+pub fn mtime_ns(path: &Path) -> i128 {
+    use std::os::unix::fs::MetadataExt;
+    let metadata = std::fs::metadata(path).unwrap();
+    i128::from(metadata.mtime()) * 1_000_000_000 + i128::from(metadata.mtime_nsec())
+}
+
+/// `sorted(directory.iterdir())`.
+pub fn entries(directory: &Path) -> Vec<PathBuf> {
+    let mut paths: Vec<PathBuf> = std::fs::read_dir(directory).unwrap().map(|entry| entry.unwrap().path()).collect();
+    paths.sort();
+    paths
+}
+
+/// The `unibench` command-line binary built with these tests.
+pub fn unibench() -> std::process::Command {
+    std::process::Command::new(env!("CARGO_BIN_EXE_unibench"))
+}
+
+/// An argument vector as `main` receives it.
+pub fn args(values: &[&str]) -> Vec<String> {
+    values.iter().map(|value| (*value).to_owned()).collect()
+}
+
+/// Read and parse a JSON file.
+pub fn read_json(path: &Path) -> Value {
+    json::loads(&std::fs::read_to_string(path).unwrap()).unwrap()
+}

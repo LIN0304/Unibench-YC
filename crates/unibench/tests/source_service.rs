@@ -10,7 +10,7 @@ use std::sync::{Arc, Barrier, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use common::{Running, Scratch, at, root};
+use common::{Running, Scratch, at, read_json, root};
 use unibench::backend::fetcher::Fetched;
 use unibench::backend::pricing::{self, ConditionDocuments};
 use unibench::backend::server::Server;
@@ -25,10 +25,6 @@ use unibench::py::dt::DateTime;
 use unibench::py::json::{self, Dict, Value};
 use unibench::py::{Exc, PyErr, PyResult};
 use unibench::{pydict, pylist};
-
-fn read_json(path: &std::path::Path) -> Value {
-    json::loads(&std::fs::read_to_string(path).unwrap()).unwrap()
-}
 
 fn strings(values: impl IntoIterator<Item = Value>) -> HashSet<String> {
     values.into_iter().map(|value| value.as_str().unwrap().to_owned()).collect()

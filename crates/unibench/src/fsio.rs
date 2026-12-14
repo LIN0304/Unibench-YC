@@ -283,7 +283,31 @@ pub fn write_bytes(path: &Path, content: &[u8]) -> PyResult<()> {
 
 /// `Path.replace(target)` (`os.replace`), reporting both paths as CPython does.
 pub fn replace(from: &Path, to: &Path) -> PyResult<()> {
+    if let Some(message) = REPLACE_FAILURE.with(|failure| failure.borrow().clone()) {
+        return Err(PyErr::os(message));
+    }
     fs::rename(from, to).map_err(|e| PyErr::os(rename_message(&e, from, to)))
+}
+
+thread_local! {
+    static REPLACE_FAILURE: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Make [`replace`] on this thread fail with `OSError(message)` until the returned guard
+/// drops: the seam tests use to show a failed publication keeps the previous artifact
+/// (`mock.patch("pipeline_io.os.replace", side_effect=OSError(...))` in the Python tests).
+pub fn fail_replace(message: &str) -> ReplaceFailure {
+    REPLACE_FAILURE.with(|failure| *failure.borrow_mut() = Some(message.to_owned()));
+    ReplaceFailure(std::marker::PhantomData)
+}
+
+/// Restores [`replace`] when dropped. Not `Send`: the failure belongs to one thread.
+pub struct ReplaceFailure(std::marker::PhantomData<*const ()>);
+
+impl Drop for ReplaceFailure {
+    fn drop(&mut self) {
+        REPLACE_FAILURE.with(|failure| failure.borrow_mut().take());
+    }
 }
 
 fn rename_message(error: &std::io::Error, from: &Path, to: &Path) -> String {

@@ -612,20 +612,35 @@ fn output_path() -> PathBuf {
     project_root().join("data/scores/openai.json")
 }
 
-fn run(check: bool) -> PyResult<()> {
-    let target = output_path();
-    let result = build()?;
+/// Where an import writes and how it builds its data: what the Python tests replaced with
+/// `main(args, output_path=...)` and `mock.patch.object(importer, "build")`.
+pub struct Run<'a> {
+    pub target: PathBuf,
+    pub build: &'a dyn Fn() -> PyResult<Value>,
+}
+
+impl Default for Run<'_> {
+    fn default() -> Self {
+        Run { target: output_path(), build: &build }
+    }
+}
+
+/// Rebuild the artifact, or with `check` compare it without writing; returns the summary
+/// the command prints.
+pub fn execute(check: bool, run: &Run) -> PyResult<Value> {
+    let target = &run.target;
+    let result = (run.build)()?;
     validate(&result)?;
     let encoded = Dump::new().indent(2).ensure_ascii(false).dumps_strict(&result)? + "\n";
     if check {
-        if !path_is_file(&target)? {
+        if !path_is_file(target)? {
             return Err(PyErr::value(format!("Score artifact is missing: {}", target.display())));
         }
-        if read_bytes(&target)? != encoded.as_bytes() {
+        if read_bytes(target)? != encoded.as_bytes() {
             return Err(PyErr::value("Committed OpenAI score data does not match source snapshots"));
         }
     } else {
-        write_atomic(&target, encoded.as_bytes())?;
+        write_atomic(target, encoded.as_bytes())?;
     }
     let mut counts = Dict::new();
     for (key, value) in result.as_dict().into_iter().flatten() {
@@ -639,14 +654,19 @@ fn run(check: bool) -> PyResult<()> {
         "bySource".into(),
         Value::from(super::counter(observations.iter().map(|o| o.get_str("sourceId").unwrap_or_default().to_owned()))),
     );
-    println!("{}", json::dumps(&Value::from(counts)));
-    Ok(())
+    Ok(Value::from(counts))
 }
 
 pub fn main(argv: &[String]) -> ExitCode {
+    main_with(argv, &Run::default())
+}
+
+/// [`main`] for a chosen [`Run`].
+pub fn main_with(argv: &[String], run: &Run) -> ExitCode {
     let parsed = match SPEC.parse(argv) {
         Ok(p) => p,
         Err(code) => return code,
     };
-    super::finish(run(parsed.flag("--check")), "OpenAI score import failed: ", &[Exc::OSError, Exc::ValueError])
+    let result = execute(parsed.flag("--check"), run).map(|summary| println!("{}", json::dumps(&summary)));
+    super::finish(result, "OpenAI score import failed: ", &[Exc::OSError, Exc::ValueError])
 }
