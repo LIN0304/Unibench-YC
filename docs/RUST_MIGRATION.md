@@ -120,7 +120,14 @@ It exists so that outputs stay byte-identical. It is not a general Python runtim
 
 ## What did not move, and why
 
-- **The React interface** runs in the browser as TypeScript. No interface code was moved to WebAssembly. That is worth doing only for a measured hot spot, and none has been measured; the JavaScript–Wasm boundary would otherwise add cost.
+- **The React interface** runs in the browser as TypeScript. None of it moved to WebAssembly, because a CPU profile found nothing there that WebAssembly would speed up. The profile loaded the home page and each of the 15 workspaces three times in Chromium, from an unminified production build, sampling every 0.1 ms.
+  - The largest costs in the app's own code are forced layouts, not computation:
+    - the command palette's `scrollIntoView`, up to 148 ms;
+    - the scroll reveal's `getBoundingClientRect`, up to 142 ms;
+    - the Pulse integration layer's `offsetLeft` and `offsetTop` reads, up to 100 ms on one line.
+  - Layout runs in the browser engine whatever language asks for it. Skipping the palette's layout while it is closed did not lower median main-thread time over seven loads of seven workspaces, because the page is laid out anyway.
+  - Computation is small and spread out. Classifying benchmarks takes 13–20 ms per workspace, validating scores 11–19 ms and indexing them 11–19 ms; `liveSources.ts` takes 37 ms on Live, mostly formatting dates. Each step works on JavaScript objects and strings, which would have to be copied into WebAssembly and back.
+  - The rest is React (37–112 ms per workspace), three.js on Explore (172 ms) and the Pulse story's own scripts on the home page (513 ms), mostly drawing and layout.
 - **`scripts/dev.mjs` and `scripts/pulse.mjs`** stay as small Node launchers.
   - Node is already required for Vite.
   - `pulse.mjs` must work where Rust is absent.
