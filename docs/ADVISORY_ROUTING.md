@@ -6,9 +6,9 @@ This slice adds six bounded proposal policies and two deterministic review pilot
 
 ## Architecture decision
 
-The current repository uses a Python standard-library loopback HTTP server, not the FastAPI/Pydantic infrastructure suggested as historical context in the research package. Keep the advisory implementation in one pure Python module, `backend/advisory.py`, behind the existing HTTP origin, body-size and error boundaries. The server owns HTTP; the module owns validation, evidence projection, deterministic eligibility and proposal construction. No database migration, SDK, credential lookup, network client, event loop, or provider dependency is introduced.
+The current repository uses a dependency-light Rust loopback HTTP server (`crates/unibench/src/backend/server.rs`), not the FastAPI/Pydantic infrastructure suggested as historical context in the research package. Keep the advisory implementation in one module, `crates/unibench/src/backend/advisory.rs`, behind the existing HTTP origin, body-size and error boundaries. The server owns HTTP; the module owns validation, evidence projection, deterministic eligibility and proposal construction. No database migration, SDK, credential lookup, network client, event loop, or provider dependency is introduced.
 
-A live provider may eventually implement the `DecisionProvider` interface, but provider output must pass an independent response validator. Providers cannot alter routing policy or execute the proposal. The current adapters are `LocalRulesDecisionProvider` and `DisabledDecisionProvider`; selecting `jev` uses the disabled adapter, even if unrelated environment credentials exist.
+A live provider may eventually be added as another adapter, but provider output must pass an independent response validator (`validate_provider_response`). Providers cannot alter routing policy or execute the proposal. The current adapters are the local-rules adapter (`local_rules`) and the disabled adapter (`disabled_response`); selecting `jev` uses the disabled adapter, even if unrelated environment credentials exist.
 
 This choice preserves working offline behavior and makes the distinction between source facts, metadata hints, resource estimates and execution authority testable. Its limitation is intentional: no calibrated semantic correctness, deployment success estimate, autonomous recovery, or real routing optimization is demonstrated.
 
@@ -34,17 +34,18 @@ A model-configuration proposal requires numeric observations for the **exact** s
 - `POST /api/advisory/propose`: validates the task, candidates and hypothetical policy; returns exclusions, evidence, alternatives and a review candidate or abstention.
 - `POST /api/advisory/review`: runs one deterministic metadata/field-comparison pilot, or returns a disabled-provider record.
 
-Use `application/json`. Unknown fields, duplicate identities, nonfinite numbers, negative budgets, boolean-as-number budgets, unbounded integers and malformed nested structures return input-validation errors. They are separate from a valid request with no eligible candidate. No sensitive page bodies or credentials are part of this contract. Missing, unreadable or malformed repository catalogs raise `AdvisoryEvidenceUnavailable` and must produce HTTP 503; they are not caller-validation errors or semantic negatives.
+Use `application/json`. Unknown fields, duplicate identities, nonfinite numbers, negative budgets, boolean-as-number budgets, unbounded integers and malformed nested structures return input-validation errors. They are separate from a valid request with no eligible candidate. No sensitive page bodies or credentials are part of this contract. Missing, unreadable or malformed repository catalogs return an `AdvisoryEvidenceUnavailable` error and must produce HTTP 503; they are not caller-validation errors or semantic negatives.
 
-Programmatic example:
+Programmatic example, from a crate that depends on `unibench`:
 
-```python
-from pathlib import Path
-from backend.advisory import example_request, load_evidence_catalog, propose
+```rust
+use std::path::Path;
+use unibench::backend::advisory::{example_request, load_evidence_catalog, propose};
+use unibench::py::json::Value;
 
-catalog = load_evidence_catalog(Path.cwd())
-proposal = propose(example_request("weirdml-v2"), catalog)
-assert proposal["executionPerformed"] is False
+let catalog = load_evidence_catalog(Path::new("."))?;
+let proposal = propose(&example_request("weirdml-v2"), Some(&catalog), None)?;
+assert_eq!(proposal.get("executionPerformed"), Some(&Value::Bool(false)));
 ```
 
 `example_request()` is the canonical complete input fixture also served in the contract endpoint. Inputs contain:
@@ -127,7 +128,7 @@ For a `verdict` assertion, `claim.targetRecordId` is required and must have a re
 Run:
 
 ```text
-python3 -m unittest discover -s tests -p 'test_advisory.py' -v
+cargo test -p unibench --test advisory
 ```
 
 The focused suite currently contains 24 tests and tests all six routers, malformed and 1,000-digit budgets, exact identity/missingness, policy and privacy denials, no-authority behavior, Pareto ambiguity, expiry, deterministic evidence hashing, prompt text as data, semantic provider failure distinctions and review-version non-inheritance. HTTP and browser integration are tested separately by the integrating workstream.

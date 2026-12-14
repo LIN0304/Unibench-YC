@@ -93,7 +93,7 @@ test("articles render repository documents with contents, cross-links and histor
   // The combined row matches the snapshot the dashboard reports.
   await expect(page.locator(".jr-prose table").first()).toContainText("2,022");
   await expect(page.locator(".jr-code pre").first()).toContainText(
-    "python3 scripts/import-frontier-scores.py",
+    "cargo run --release -p unibench -- import-frontier",
   );
 
   await page.getByRole("link", { name: "frontier source manifest" }).click();

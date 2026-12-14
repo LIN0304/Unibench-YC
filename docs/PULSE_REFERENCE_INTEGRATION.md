@@ -27,9 +27,11 @@ research/reference/
   UniBench-Frontier-Pulse.html       Immutable recovered source
   UniBench-Frontier-Pulse-Demo.mp4   Recovered reference recording
   source-manifest.json              Reference provenance
+crates/unibench/src/pipeline/
+  build_pulse.rs                    Deterministic data adaptation and generation
+  pulse_hooks.rs                    Checked integration seams in the original script
 scripts/
-  build-pulse-reference.py          Deterministic data adaptation and generation
-  pulse-session-hooks.py            Checked integration seams in the original script
+  pulse.mjs                         Build-time regeneration, or the input check without Rust
 public/continuum/
   reference.html                   Byte-identical baseline; never hand edit
   pulse.html                       Generated integrated journal; never hand edit
@@ -40,19 +42,19 @@ src/components/home/
   PulseGuide.tsx                    Pulse studio's chapter guide, beside the story
 src/lib/
   pulseGuide.ts                     The guide's notes, figures, actions, reading and workspaces
-tests/
-  test_pulse_reference.py           Preservation and generation contracts
+crates/unibench/tests/
+  pulse_reference.rs                Preservation and generation contracts
 ```
 
 Regenerate with:
 
 ```sh
-python3 scripts/build-pulse-reference.py
-python3 scripts/build-pulse-reference.py --check
-python3 -m unittest discover -s tests -p 'test_pulse_reference.py' -v
+cargo run --release -p unibench -- build-pulse
+cargo run --release -p unibench -- build-pulse --check
+cargo test -p unibench --test pulse_reference
 ```
 
-`--check` is read-only and compares exact expected bytes. It fails on missing or changed artifacts without creating or rewriting them. The generator verifies the recovered HTML's SHA-256 before processing. It imports `scripts/pulse-session-hooks.py` when present and calls its `transform(html)` function; integration anchors fail closed when the original code changes. External integration files are never overwritten by generation. NPM's Pulse generation hooks keep regular development and production builds in sync.
+`--check` is read-only and compares exact expected bytes. It fails on missing or changed artifacts without creating or rewriting them. The generator verifies the recovered HTML's SHA-256 before processing. It applies the session hooks in `pulse_hooks.rs` (`transform(html)`); integration anchors fail closed when the original code changes. External integration files are never overwritten by generation. `npm run dev` and `npm run build` regenerate the page first when Rust is installed. Without Rust, as in the Vercel build image, they use the committed page only if the input hashes it records match the data files now present, and fail otherwise.
 
 ## Intentional differences from the recovered baseline
 
@@ -85,7 +87,7 @@ python3 -m unittest discover -s tests -p 'test_pulse_reference.py' -v
 
 10. **One design system with the dashboard (September 26).** Pulse now wears Midnight Pro. It no longer keeps the dark-green and lime reference identity, and `pulse-parity.spec.ts` now checks that it matches the dashboard's tokens in both themes.
    - *Tokens and type.* The last section of `integration.css` remaps the reference's own variables (`--bg`, `--fg`, `--accent`, `--line`, `--surface`, `--sans`, `--mono`, …) to the dashboard's dark, light and paper-chapter values. Inter (OFL) is served from `public/continuum/fonts/` so the page makes no remote requests. Labels are set in sentence case: static labels once, and re-rendered regions again on change. Status tags that the journal and its tests read back (`#run-status`, scan states) keep their text and are styled as tags. Dialog headers are named for their place and tool instead (item 11).
-   - *Canvas ink (owned hooks).* Three checked replacements in `scripts/pulse-session-hooks.py` let the world and semantic canvases read their colours and label face from `globalThis.__PULSE_INK__` (provided by `integration.js`). The reference palette remains the fallback. A fourth hook sets the site theme from `unibench-theme-v2` before first paint.
+   - *Canvas ink (owned hooks).* Three checked replacements in `pulse_hooks.rs` let the world and semantic canvases read their colours and label face from `globalThis.__PULSE_INK__` (provided by `integration.js`). The reference palette remains the fallback. A fourth hook sets the site theme from `unibench-theme-v2` before first paint.
    - *Theme.* The journal follows the dashboard's stored light/dark choice. It follows a change live when embedded (storage events) and offers the same switch in its own top bar on the home page, with a cross-fade where view transitions are supported.
    - *Chrome.* The masthead is the dashboard's top bar: bar-glyph brand with a *Frontier Pulse* crumb, theme switch, **Search everything**, the journal's tools and an amber **Open dashboard**. The transport is a floating player bar with the chapter's name, an amber scrubber and grouped tools. In Pulse studio the bar becomes the studio bar described in item 11.
    - *Deep links.* Every chapter's folio carries a pill that opens its evidence in the matching workspace, with the current report, metric and cell (for example `/dashboard?view=models&observation=<cell>`). The field adds **Explore the dashboard**, and the scenario studio ends with six **Continue in the dashboard** cards. The dashboard's rail link returns to the saved chapter.

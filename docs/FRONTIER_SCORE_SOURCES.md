@@ -57,10 +57,10 @@ The generated JSON source counts are authoritative; the importer validates every
 
 The `data/scores/raw/` directory contains bounded original HTML, the original chart images/SVGs, direct methodology PDFs, extracted text, embedded Kimi chart JSON, and URL/hash metadata. This is research evidence, not executable application code. The 14 original HTML responses were capped at 5 MiB each, images at 8 MiB each, with bounded request timeouts. Most raw assets are much smaller.
 
-The importer uses Python's standard library. It never calls a model, executes source-page JavaScript, requests API credentials, or infers a score from prose such as “better than.” Visual transcriptions in the importer record values that were read directly from the retained images. Source chart hashes are pinned in `visual-transcription-hashes.json` so changed evidence cannot silently reuse an old transcription.
+The importer is the `unibench import-frontier` command. It never calls a model, executes source-page JavaScript, requests API credentials, or infers a score from prose such as “better than.” Visual transcriptions in the importer record values that were read directly from the retained images. Source chart hashes are pinned in `visual-transcription-hashes.json` so changed evidence cannot silently reuse an old transcription.
 
 ```sh
-python3 scripts/import-frontier-scores.py
+cargo run --release -p unibench -- import-frontier
 ```
 
 Rebuilding reads only the retained local snapshot. To refresh, fetch into a new snapshot directory, retain response metadata, inspect changed tables and images, update transcriptions/conditions deliberately, and rerun the importer plus the aggregate score tests. Do not replace images and retain an old transcription without review.
