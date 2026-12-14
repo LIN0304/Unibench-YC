@@ -1,9 +1,10 @@
 //! Bounded public source retrieval with validated and pinned network addresses.
 //!
-//! The request, the response framing and every refusal follow `backend/fetcher.py`, whose
-//! HTTP layer was CPython's `http.client`: the same headers in the same order, the same
-//! status-line, header-block and chunk rules, the same byte, time and redirect limits and
-//! the same messages. TLS is rustls with the platform trust store in place of OpenSSL.
+//! The request, the response framing and every refusal follow the Python
+//! `backend/fetcher.py` this module replaced, whose HTTP layer was CPython's `http.client`:
+//! the same headers in the same order, the same status-line, header-block and chunk rules,
+//! the same byte, time and redirect limits and the same messages. TLS is rustls with the
+//! platform trust store in place of OpenSSL.
 
 use crate::backend::sources::normalized_url;
 use crate::fsio;

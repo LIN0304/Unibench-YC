@@ -8,7 +8,7 @@ A separate **benchmark atlas** preserves the complete September 6, 2026 source c
 
 ## Run locally
 
-Install Node.js 20, 22, or 24+, npm, and a stable Rust toolchain ([rustup](https://rustup.rs)). The local service and the data pipeline are one Rust command, `unibench`, in `crates/unibench`; the first `npm run dev` compiles it. From the project directory, run:
+Install Node.js 20, 22, or 24+, npm, and a stable Rust toolchain, version 1.88 or later ([rustup](https://rustup.rs)). The local service and the data pipeline are one Rust command, `unibench`, in `crates/unibench`; the first `npm run dev` compiles it. From the project directory, run:
 
 ```sh
 npm ci
@@ -219,6 +219,7 @@ The original visual direction combined the user's research-workbench brief with 
 - [Frontier report coverage and methodology](docs/FRONTIER_SCORE_SOURCES.md)
 - [Frontier / Continuum integration](docs/FRONTIER_INTEGRATION.md)
 - [Backend and source-service audit](docs/BACKEND-AUDIT.md)
+- [Rust migration: what moved, parity evidence and rollback](docs/RUST_MIGRATION.md)
 - [Original data contract and provenance](docs/DATA.md)
 - [Ontology and comparison design](docs/ONTOLOGY.md)
 - [Visual system](docs/DESIGN.md)
