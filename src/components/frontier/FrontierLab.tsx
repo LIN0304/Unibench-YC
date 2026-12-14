@@ -8,7 +8,7 @@ import {
   Search,
 } from "lucide-react";
 import registryData from "../../../data/frontier/registry.json";
-import fixedSources from "../../../data/live/source-registry.json";
+import { sources as fixedSources } from "../../../data/live/source-registry.json";
 import { downloadFile, safeUrl } from "../../lib/catalog";
 import {
   frontierModels,
@@ -91,7 +91,7 @@ export function FrontierLab({
   const selected =
     releaseEntries.find((entry) => entry.id === selectedId) ||
     releaseEntries[0];
-  const releaseSource = fixedSources.sources.find(
+  const releaseSource = fixedSources.find(
     (source) =>
       source.kind === "release" &&
       source.relatedIds.includes(selected?.id || ""),

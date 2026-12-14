@@ -27,10 +27,10 @@ import type {
   PricingSnapshot,
 } from "../../lib/liveSources";
 import "./live.css";
-import sourceRegistry from "../../../data/live/source-registry.json";
+import { sources as fixedSources } from "../../../data/live/source-registry.json";
 
 const fixedSourceById = new Map(
-  sourceRegistry.sources.map((source) => [source.id, source]),
+  fixedSources.map((source) => [source.id, source]),
 );
 
 const snapshots = import.meta.glob("../../../data/pricing/models.json", {

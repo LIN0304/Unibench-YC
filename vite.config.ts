@@ -1,12 +1,11 @@
-import { defineConfig, type Plugin } from "vite";
-import type { OutputBundle, OutputChunk } from "rollup";
+import { defineConfig, type Plugin, type Rolldown } from "vite";
 import react from "@vitejs/plugin-react";
-import { dashboardViews } from "./src/lib/routes";
+import { dashboardViews } from "./src/lib/routes.ts";
 
 /** The files a page bundle needs: its chunk, the chunks it imports, their CSS. */
-function pageFiles(bundle: OutputBundle, entry: string) {
+function pageFiles(bundle: Rolldown.OutputBundle, entry: string) {
   const chunks = Object.values(bundle).filter(
-    (file): file is OutputChunk => file.type === "chunk",
+    (file): file is Rolldown.OutputChunk => file.type === "chunk",
   );
   // The chunk that holds the page module (it need not be the chunk's facade).
   const start = chunks.find((chunk) =>
@@ -15,7 +14,7 @@ function pageFiles(bundle: OutputBundle, entry: string) {
   if (!start) throw new Error(`No bundle was built for ${entry}`);
   const js = new Set<string>();
   const css = new Set<string>();
-  const visit = (chunk: OutputChunk) => {
+  const visit = (chunk: Rolldown.OutputChunk) => {
     if (js.has(chunk.fileName)) return;
     js.add(chunk.fileName);
     chunk.viteMetadata?.importedCss.forEach((file) => css.add(file));
@@ -80,19 +79,28 @@ export default defineConfig({
   },
   build: {
     chunkSizeWarningLimit: 800,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes("/data/raw/atlas.json")) return "catalog";
-          if (id.includes("/data/scores/openai.json")) return "scores-openai";
-          if (id.includes("/data/scores/frontier.json"))
-            return "scores-frontier";
-          if (id.includes("/node_modules/three/")) return "three";
-          // Font faces stay with the entry; React is all the home page needs.
-          if (id.endsWith(".css")) return;
-          if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id))
-            return "react";
-          if (id.includes("/node_modules/")) return "vendor";
+        codeSplitting: {
+          groups: [
+            {
+              debugName: "data and vendor chunks",
+              name(id) {
+                if (id.includes("/data/raw/atlas.json")) return "catalog";
+                if (id.includes("/data/scores/openai.json"))
+                  return "scores-openai";
+                if (id.includes("/data/scores/frontier.json"))
+                  return "scores-frontier";
+                if (id.includes("/node_modules/three/")) return "three";
+                // Font faces stay with the entry; React is all the home page needs.
+                if (id.endsWith(".css")) return null;
+                if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id))
+                  return "react";
+                if (id.includes("/node_modules/")) return "vendor";
+                return null;
+              },
+            },
+          ],
         },
       },
     },

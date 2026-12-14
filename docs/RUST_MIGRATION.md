@@ -2,7 +2,7 @@
 
 Everything that used to run on Python is now one Rust command, `unibench`, in `crates/unibench`. That covers the local HTTP service, the data importers, the Pulse generator, the audits and the tests. The API contracts, the data semantics and every generated file are unchanged, byte for byte.
 
-The React interface stays TypeScript because it runs in the browser. The build stays on Vite.
+The React interface stays TypeScript because it runs in the browser. The frontend build moved to Vite 8, whose bundler (Rolldown), transformer and minifier (Oxc) and CSS minifier (Lightning CSS) are written in Rust.
 
 ## What moved
 
@@ -39,6 +39,7 @@ Run any command from the repository root with `cargo run --release -p unibench -
 ## Requirements
 
 - A stable Rust toolchain, version 1.88 or later. The crate uses edition 2024 and let-chains. [rustup](https://rustup.rs) installs it.
+- Node.js 20 (20.19 or later), 22 (22.12 or later) or 24+. Vite 8 needs those minor versions; Vite 6 also ran on Node 18.
 - The first `npm run dev`, `npm run build` or `npm run serve` compiles `unibench` once in release mode. Later runs reuse that build.
 - `Cargo.lock` is committed. Dependencies are few and widely used:
   - `indexmap`, `regex`, `sha2`, `ryu`, `chrono`, `flate2`, `crc32fast`, `unicode-normalization` and `libc`;
@@ -106,13 +107,26 @@ Process start and file reads dominate the shortest commands, and loopback overhe
 
 It exists so that outputs stay byte-identical. It is not a general Python runtime. Its unit tests compare these behaviors with CPython 3.13 output.
 
+## Frontend tooling
+
+| Step | Tool | Written in |
+| --- | --- | --- |
+| Bundling, and pre-bundling dependencies for the dev server | Rolldown, through Vite 8 | Rust |
+| TypeScript and JSX transforms, React Fast Refresh, JavaScript minification | Oxc, through Vite 8 and `@vitejs/plugin-react` 6 | Rust |
+| CSS minification | Lightning CSS, through Vite 8 | Rust |
+| CSS `@import` and `url()` handling | PostCSS, Vite's default | JavaScript |
+| Type checking (`tsc -b`) | TypeScript | TypeScript |
+| Dev server, unit tests, browser tests | Vite, Vitest, Playwright | TypeScript |
+
 ## What did not move, and why
 
 - **The React interface** runs in the browser as TypeScript. No interface code was moved to WebAssembly. That is worth doing only for a measured hot spot, and none has been measured; the JavaScript–Wasm boundary would otherwise add cost.
 - **`scripts/dev.mjs` and `scripts/pulse.mjs`** stay as small Node launchers.
   - Node is already required for Vite.
   - `pulse.mjs` must work where Rust is absent.
-- **The frontend toolchain** is still Vite with its current bundler. Moving to Vite's Rust-based Rolldown, Oxc and Lightning CSS pipeline is a separate change.
+- **CSS `@import` and `url()` handling** stays on PostCSS, Vite's default, and Lightning CSS then minifies the result. Vite 8 still marks Lightning CSS as an experimental CSS transformer. Switching would also change the shipped CSS. It removes nothing, but adds 19 declarations across three stylesheets: seven `-webkit-` prefixes and twelve of Lightning CSS's light/dark variables.
+- **Type checking** stays on `tsc`. Rolldown and Oxc strip types without checking them.
+- **Vite, Vitest and Playwright** are Node programs. Vitest compiles tests through Vite 8, so its transforms also run on Oxc.
 
 ## Rolling back
 

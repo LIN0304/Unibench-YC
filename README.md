@@ -8,7 +8,7 @@ A separate **benchmark atlas** preserves the complete September 6, 2026 source c
 
 ## Run locally
 
-Install Node.js 20, 22, or 24+, npm, and a stable Rust toolchain, version 1.88 or later ([rustup](https://rustup.rs)). The local service and the data pipeline are one Rust command, `unibench`, in `crates/unibench`; the first `npm run dev` compiles it. From the project directory, run:
+Install Node.js 20 (20.19 or later), 22 (22.12 or later) or 24+, npm, and a stable Rust toolchain, version 1.88 or later ([rustup](https://rustup.rs)). The local service and the data pipeline are one Rust command, `unibench`, in `crates/unibench`; the first `npm run dev` compiles it. From the project directory, run:
 
 ```sh
 npm ci
@@ -205,7 +205,7 @@ Catalog/report/release/pricing source mappings → backend/sources.rs
                      Fetch & pricing UI
 ```
 
-Original catalog fields remain separate from inferred ontology assignments, newly collected score observations, release metadata, and official API pricing. The stack is React, TypeScript, Vite, SVG/D3 hierarchy, a lazy Three.js stage, a Rust HTTP service and data pipeline (`crates/unibench`), local font packages, Vitest, and Playwright.
+Original catalog fields remain separate from inferred ontology assignments, newly collected score observations, release metadata, and official API pricing. The stack is React, TypeScript, Vite 8 (Rolldown, Oxc and Lightning CSS), SVG/D3 hierarchy, a lazy Three.js stage, a Rust HTTP service and data pipeline (`crates/unibench`), local font packages, Vitest, and Playwright.
 
 ## Evidence and design references
 

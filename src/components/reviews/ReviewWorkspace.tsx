@@ -23,7 +23,7 @@ import {
   type BenchmarkReview,
   type ResearchRecord,
 } from "../../lib/benchmarkReviews";
-import sourceRegistry from "../../../data/live/source-registry.json";
+import { sources as fixedSources } from "../../../data/live/source-registry.json";
 import "./reviews.css";
 
 const label = (value: string) => {
@@ -730,7 +730,7 @@ export function ReviewWorkspace() {
     (source) => source.researchRecordId === selected.id,
   );
   const liveSource = primaryCapture
-    ? sourceRegistry.sources.find((source) => source.url === primaryCapture.url)
+    ? fixedSources.find((source) => source.url === primaryCapture.url)
     : undefined;
   const filtered = useMemo(
     () =>

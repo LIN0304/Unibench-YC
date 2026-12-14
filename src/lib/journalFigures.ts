@@ -6,7 +6,7 @@
  */
 import releaseRegistry from "../../data/frontier/registry.json";
 import pricingSnapshot from "../../data/pricing/models.json";
-import sourceRegistry from "../../data/live/source-registry.json";
+import { sources as fixedSources } from "../../data/live/source-registry.json";
 import { capabilityCount, domains } from "../data/ontology";
 import { benchmarks } from "./catalog";
 import { benchmarkReviews, researchRecords } from "./benchmarkReviews";
@@ -304,14 +304,14 @@ const numeric: [string, number, string, string, FigureDestination][] = [
   ],
   [
     "source-entries",
-    sourceRegistry.sources.length,
+    fixedSources.length,
     "fixed source entries",
     `${snapshot}: the registered source list.`,
     workspace.sources,
   ],
   [
     "source-urls",
-    new Set(sourceRegistry.sources.map((s) => s.url)).size,
+    new Set(fixedSources.map((s) => s.url)).size,
     "distinct registered URLs",
     `${snapshot}: several entries can share one URL.`,
     workspace.sources,
