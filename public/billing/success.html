@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>UniBench Pro · Your API key</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1.25rem; line-height: 1.5; color: #111; }
+      code { display: block; padding: 0.75rem; background: #f3f3f3; border-radius: 6px; word-break: break-all; font-size: 0.95rem; }
+      .muted { color: #555; }
+    </style>
+  </head>
+  <body>
+    <h1>Thanks for subscribing to UniBench Pro</h1>
+    <p id="status" class="muted">Getting your API key…</p>
+    <div id="key" hidden>
+      <p><strong>Copy this key now.</strong> We store only a fingerprint of it, so we can't show it again.</p>
+      <code id="value"></code>
+      <p class="muted">Send it as <code style="display:inline;padding:0 .3rem">Authorization: Bearer &lt;key&gt;</code>. Manage your plan or card from the billing portal.</p>
+    </div>
+    <p><a href="/">Back to UniBench</a></p>
+    <script type="module">
+      const status = document.getElementById("status");
+      const sessionId = new URLSearchParams(location.search).get("session_id");
+      if (!sessionId) {
+        status.textContent = "This page needs a checkout session. If you were charged, write to us and we'll send your key.";
+      } else {
+        try {
+          const res = await fetch("/api/billing/claim-key", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ session_id: sessionId }),
+          });
+          const body = await res.json();
+          if (res.ok) {
+            document.getElementById("value").textContent = body.api_key;
+            document.getElementById("key").hidden = false;
+            status.textContent = `Plan: ${body.tier}.`;
+            history.replaceState(null, "", location.pathname);
+          } else if (body.error === "already_claimed") {
+            status.textContent = "A key was already issued for this purchase. If you lost it, write to us and we'll rotate it.";
+          } else {
+            status.textContent = "We couldn't issue your key yet. Refresh in a minute, or write to us.";
+          }
+        } catch {
+          status.textContent = "We couldn't reach the billing service. Refresh in a minute.";
+        }
+      }
+    </script>
+  </body>
+</html>
