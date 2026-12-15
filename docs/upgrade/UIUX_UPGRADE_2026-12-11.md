@@ -54,7 +54,7 @@ Each test that changed checks the same behaviour, written against the new names 
 
 ## Remaining scope
 
-- **Dashboard bundle.** Workspaces inside the dashboard still load as one bundle (3,132 KiB of JavaScript, decoded). Lazy-loading them needs each workspace's CSS to keep its place in the cascade, so it is left for a separate change.
-- **Known failure.** `pulse-buttons.spec.ts` *share view and fullscreen controls…* expects the toast *Fullscreen is unavailable*, but headless Chromium grants fullscreen. It fails the same way on the build before this pass, and it belongs to the generated story page, which this pass does not change.
+- **Dashboard bundle.** Workspaces inside the dashboard still load as one bundle (3,132 KiB of JavaScript, decoded). Lazy-loading them needs each workspace's CSS to keep its place in the cascade, so it is left for a separate change. Since done on this branch: each workspace's code loads on its own, and `dashboard.tsx` imports every stylesheet in cascade order (see `docs/DESIGN.md`).
+- **Known failure.** `pulse-buttons.spec.ts` *share view and fullscreen controls…* expects the toast *Fullscreen is unavailable*, but headless Chromium grants fullscreen. It fails the same way on the build before this pass, and it belongs to the generated story page, which this pass does not change. Since fixed on this branch, in the test: it judged the outcome straight after the click, but headless Chromium enters fullscreen about 170 ms later. It now waits for either outcome; the page is unchanged.
 - **Journal changelog.** *What's new in UniBench* has no entry for this pass. Adding one would make it the newest post and move it to the top of the Journal, which is an editorial decision.
 - **Unused files.** Nothing imported `src/components/home/BlogHome.tsx` or its `home.css` before this pass either. They are left in place, because deleting them is a separate decision.

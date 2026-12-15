@@ -134,7 +134,7 @@ oxfmt replaced Prettier 3.6.2 with the configuration that `oxfmt --migrate=prett
 - **The React interface** runs in the browser as TypeScript. None of it moved to WebAssembly, because a CPU profile found nothing there that WebAssembly would speed up. The profile loaded the home page and each of the 15 workspaces three times in Chromium, from an unminified production build, sampling every 0.1 ms.
   - The largest costs in the app's own code are forced layouts, not computation:
     - the command palette's `scrollIntoView`, up to 148 ms;
-    - the scroll reveal's `getBoundingClientRect`, up to 142 ms;
+    - the scroll reveal's `getBoundingClientRect`, up to 142 ms (since fixed: it reads every block before marking any, which cuts forced layouts on Live and Journal by 43–45%);
     - the Pulse integration layer's `offsetLeft` and `offsetTop` reads, up to 100 ms on one line.
   - Layout runs in the browser engine whatever language asks for it. Skipping the palette's layout while it is closed did not lower median main-thread time over seven loads of seven workspaces, because the page is laid out anyway.
   - Computation is small and spread out. Classifying benchmarks takes 13–20 ms per workspace, validating scores 11–19 ms and indexing them 11–19 ms; `liveSources.ts` takes 37 ms on Live, mostly formatting dates. Each step works on JavaScript objects and strings, which would have to be copied into WebAssembly and back.
