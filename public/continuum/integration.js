@@ -943,12 +943,13 @@
     finale.append(series);
   }
 
-  // Provider colours shared with the dashboard's charts.
+  // Provider colours shared with the dashboard's charts: src/lib/providers.ts,
+  // which tests/providers.test.ts keeps this table equal to.
   const PROVIDER = {
     OpenAI: "#99eab5", Anthropic: "#e9b19b", Google: "#8ebaf3", DeepSeek: "#9aa8f5", "Moonshot AI": "#c2b0f2",
     Moonshot: "#c2b0f2", Meta: "#80bcd3", Alibaba: "#d5abd8", Zhipu: "#c1d394", "Z.ai": "#c1d394", NVIDIA: "#b1d788",
     Mistral: "#e8bf79", "Mistral AI": "#e8bf79", xAI: "#b4c0cd", SpaceXAI: "#b4c0cd", MiniMax: "#dfaaaa",
-    "Thinking Machines Lab": "#abcfdb", Xiaomi: "#e6b78c",
+    "Thinking Machines Lab": "#abcfdb", Xiaomi: "#e6b78c", Tencent: "#c3afd7",
   };
   const providerColor = (provider = "") =>
     PROVIDER[provider] || ["#a3b5d9", "#c3afd7", "#bdd09d", "#d5b7a0"][[...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
