@@ -205,6 +205,18 @@ Catalog/report/release/pricing source mappings → backend/sources.py
 
 Original catalog fields remain separate from inferred ontology assignments, newly collected score observations, release metadata, and official API pricing. The stack is React, TypeScript, Vite, SVG/D3 hierarchy, a lazy Three.js stage, a Python standard-library HTTP service, local font packages, Vitest, and Playwright.
 
+## Billing (test mode)
+
+Pro API subscriptions, Partner and Watch links, and study invoices run through Stripe from
+`billing/` and the Vercel functions in `api/billing/`. Everything is test mode until the
+go-live steps in [docs/BILLING.md](docs/BILLING.md) are done; prices are the business
+plan's proposals and are not confirmed.
+
+```bash
+npm run typecheck:billing
+npm run test:billing
+```
+
 ## Evidence and design references
 
 The 527 catalog rows include versions, tracks, implementations, suites, indices and provider-only evaluations; they are not 527 independent benchmark families. There are **66 report-only records** whose independent public benchmark reference remains unresolved. Original catalog checks are dated September 6, 2026 and are not promoted to current verification. The score layer uses separately retrieved primary reports with its own provenance. Benchmark tasks were not executed and reported scores were not independently reproduced during this build.
