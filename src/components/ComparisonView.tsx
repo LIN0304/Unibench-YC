@@ -21,7 +21,7 @@ import {
 import { domains } from "../data/ontology";
 import { domainColor } from "./CapabilityMap";
 import { countOf } from "../lib/plural";
-import "./comparison.css";
+// Styles: comparison.css, which dashboard.tsx loads in cascade order.
 
 const reportColors = ["#536f8c", "#b96844", "#758955", "#94709f"];
 const snapshot = "Source catalog · 06 Sep 2026";

@@ -15,7 +15,7 @@ import {
   timelineMax,
   timelineMin,
 } from "../../lib/modelScores";
-import "./timeline.css";
+// Styles: timeline.css, which dashboard.tsx loads in cascade order.
 
 const longDate = new Intl.DateTimeFormat("en", {
   month: "short",

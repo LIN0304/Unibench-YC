@@ -13,7 +13,7 @@ import { Maximize2, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Benchmark } from "../lib/catalog";
 import { domainCounts, domainFor } from "../lib/catalog";
 import { domains } from "../data/ontology";
-import "./capability-map.css";
+// Styles: capability-map.css, which dashboard.tsx loads in cascade order.
 import { VisualPanelBoundary } from "./VisualPanelBoundary";
 
 const BenchmarkGalaxy = lazy(() => import("./galaxy/BenchmarkGalaxy"));

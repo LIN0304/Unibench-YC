@@ -24,7 +24,7 @@ import {
   type ResearchRecord,
 } from "../../lib/benchmarkReviews";
 import { sources as fixedSources } from "../../../data/live/source-registry.json";
-import "./reviews.css";
+// Styles: reviews.css, which dashboard.tsx loads in cascade order.
 
 const label = (value: string) => {
   if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value;

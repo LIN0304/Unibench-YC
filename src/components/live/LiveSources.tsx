@@ -26,7 +26,7 @@ import type {
   PriceSort,
   PricingSnapshot,
 } from "../../lib/liveSources";
-import "./live.css";
+// Styles: live.css, which dashboard.tsx loads in cascade order.
 import { sources as fixedSources } from "../../../data/live/source-registry.json";
 
 const fixedSourceById = new Map(

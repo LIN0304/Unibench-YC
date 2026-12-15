@@ -38,7 +38,7 @@ import { MissionInspector, formatScenarioCost } from "./MissionInspector";
 import type { InspectorTab } from "./MissionInspector";
 import { MissionSetup } from "./MissionSetup";
 import { MonitorDialog } from "./MonitorDialog";
-import "./monitor.css";
+// Styles: monitor.css, which dashboard.tsx loads in cascade order.
 
 const routingData = {
   models: frontierModels,

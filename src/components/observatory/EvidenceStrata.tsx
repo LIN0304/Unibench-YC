@@ -19,7 +19,7 @@ import {
   scoreSources,
 } from "../../lib/modelScores";
 import { CompanyMark } from "../CompanyMark";
-import "./strata.css";
+// Styles: strata.css, which dashboard.tsx loads in cascade order.
 
 const orderedSources = [...scoreSources].sort(
   (a, b) =>

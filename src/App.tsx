@@ -60,18 +60,6 @@ import {
   MiniDomainBars,
 } from "./components/CapabilityMap";
 import { Inspector } from "./components/Inspector";
-import {
-  EvidenceView,
-  OntologyView,
-  SourcesView,
-} from "./components/ReferenceViews";
-import { ComparisonView, ReleaseMatrix } from "./components/ComparisonView";
-
-import { ModelWorkspace } from "./components/models/ModelWorkspace";
-import { Overview } from "./components/overview/Overview";
-import { Journal } from "./components/journal/Journal";
-import KineticObservatory from "./components/observatory/KineticObservatory";
-import { EvidenceStrata } from "./components/observatory/EvidenceStrata";
 import { CommandPalette } from "./components/CommandPalette";
 import type { PaletteAction } from "./components/CommandPalette";
 import {
@@ -83,13 +71,7 @@ import {
 import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
 import { chapterForHref, readPulsePlace } from "./lib/pulse";
-import AgentMonitor from "./components/monitor/AgentMonitor";
-import { FrontierLab } from "./components/frontier/FrontierLab";
-import { PulseGuide } from "./components/home/PulseGuide";
 import { ContinuumFrame } from "./components/home/ContinuumFrame";
-// The frame is shared with the home page's bundle, so its styles load here,
-// where they have always sat in the dashboard's cascade.
-import "./components/home/continuum.css";
 import {
   frontierModelById,
   scoreObservations,
@@ -98,11 +80,14 @@ import {
 import { postBySlug } from "./lib/journal";
 import type { FigureDestination } from "./lib/journalFigures";
 import releaseRegistry from "../data/frontier/registry.json";
-import { LiveSources } from "./components/live/LiveSources";
-import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
 import { isView } from "./lib/routes";
 import type { View } from "./lib/routes";
 import { useSiteTheme } from "./lib/theme";
+import {
+  loadWorkspace,
+  prefetchWorkspaces,
+  workspaces,
+} from "./lib/workspaces";
 
 type Sort = "name" | "mentions" | "source" | "evidence";
 const views: { id: View; label: string; icon: LucideIcon }[] = [
@@ -295,6 +280,7 @@ function App() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
   const pendingNavigationFocus = useRef<"heading" | "search" | null>(null);
+  const navigation = useRef(0);
   const modalRef = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const filtered = useMemo(
@@ -340,15 +326,45 @@ function App() {
     setFilters({ ...emptyFilters });
     setPage(0);
   };
+  /**
+   * Runs `arrive` once the code `v` renders has loaded: at once when it is
+   * already here, as it is once the page has loaded (lib/workspaces). Only
+   * the latest navigation arrives; one it overtook is dropped, and one whose
+   * code cannot load leaves the page as it was.
+   */
+  const navigate = (v: View, arrive: () => void) => {
+    const id = ++navigation.current;
+    const loading = loadWorkspace(v);
+    if (!loading) return arrive();
+    loading.then(
+      () => {
+        if (id === navigation.current) arrive();
+      },
+      () => {
+        if (id === navigation.current)
+          setToast(
+            `${viewLabel(v)} could not load. Check your connection, then try again or reload the page.`,
+          );
+      },
+    );
+  };
+  /**
+   * Opens `v` (or Journal post `nextPost`) as a new history entry once its
+   * code is here. `entry` then writes that entry's parameters or hash, for
+   * links that open an exact workspace state; on the view already open it
+   * writes the current entry.
+   */
   const go = (
     v: View,
     focus: "heading" | "search" = "heading",
     nextPost = "",
+    entry?: () => void,
   ) => {
-    if (v === "frontier") setFrontierVisited(true);
-    if (v === "monitor") setMonitorVisited(true);
     setMobileNav(false);
     if (v === view && nextPost === post) {
+      // Staying also drops a navigation still waiting for its code.
+      navigation.current += 1;
+      entry?.();
       if (focus === "search") {
         searchRef.current?.scrollIntoView({
           block: "center",
@@ -358,14 +374,19 @@ function App() {
       }
       return;
     }
-    pendingNavigationFocus.current = focus;
-    // Each workspace and journal post is its own history entry, so Back
-    // returns to where the reader came from.
-    history.pushState(null, "", location.href);
-    withViewTransition(() => {
-      setView(v);
-      setPost(nextPost);
-      window.scrollTo({ top: 0, behavior: "instant" });
+    navigate(v, () => {
+      pendingNavigationFocus.current = focus;
+      // Each workspace and journal post is its own history entry, so Back
+      // returns to where the reader came from.
+      history.pushState(null, "", location.href);
+      entry?.();
+      if (v === "frontier") setFrontierVisited(true);
+      if (v === "monitor") setMonitorVisited(true);
+      withViewTransition(() => {
+        setView(v);
+        setPost(nextPost);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
     });
   };
   const withParams = (edit: (params: URLSearchParams) => void) => {
@@ -374,31 +395,33 @@ function App() {
     history.replaceState(null, "", `${location.pathname}?${params}`);
   };
   const openScoreSource = (sourceId: string, metricId?: string) => {
-    go("models");
-    withParams((params) => {
-      sourceEvidenceParams(sourceId, params);
-      params.set("view", "models");
-      if (metricId) {
-        params.set("scoreMetric", metricId);
-        const first = scoreObservations.find(
-          (row) =>
-            row.sourceId === sourceId &&
-            row.benchmarkId === metricId &&
-            row.value !== null,
-        );
-        if (first) params.set("model", first.modelId);
-      }
-    });
+    go("models", "heading", "", () =>
+      withParams((params) => {
+        sourceEvidenceParams(sourceId, params);
+        params.set("view", "models");
+        if (metricId) {
+          params.set("scoreMetric", metricId);
+          const first = scoreObservations.find(
+            (row) =>
+              row.sourceId === sourceId &&
+              row.benchmarkId === metricId &&
+              row.value !== null,
+          );
+          if (first) params.set("model", first.modelId);
+        }
+      }),
+    );
     const source = scoreSources.find((s) => s.id === sourceId);
     if (source)
       recordResume({ kind: "report", id: sourceId, label: source.name });
   };
   const openScoreModel = (modelId: string) => {
-    go("models");
-    withParams((params) => {
-      modelEvidenceParams(modelId, params);
-      params.set("view", "models");
-    });
+    go("models", "heading", "", () =>
+      withParams((params) => {
+        modelEvidenceParams(modelId, params);
+        params.set("view", "models");
+      }),
+    );
     const model = frontierModelById.get(modelId);
     if (model) recordResume({ kind: "model", id: modelId, label: model.name });
   };
@@ -408,22 +431,22 @@ function App() {
     if (entry) recordResume({ kind: "post", id: slug, label: entry.title });
   };
   // Journal figures and links open the exact workspace state they cite.
-  const openDestination = (to: FigureDestination) => {
-    go(to.view);
-    if (to.params)
-      withParams((params) => {
-        for (const [key, value] of Object.entries(to.params!))
-          params.set(key, value);
-      });
-    // A Pulse studio chapter: the frame opens at the URL's hash. Set last,
-    // since writing the params replaces the whole URL.
-    if (to.hash)
-      history.replaceState(
-        null,
-        "",
-        `${location.pathname}${location.search}${to.hash}`,
-      );
-  };
+  const openDestination = (to: FigureDestination) =>
+    go(to.view, "heading", "", () => {
+      if (to.params)
+        withParams((params) => {
+          for (const [key, value] of Object.entries(to.params!))
+            params.set(key, value);
+        });
+      // A Pulse studio chapter: the frame opens at the URL's hash. Set last,
+      // since writing the params replaces the whole URL.
+      if (to.hash)
+        history.replaceState(
+          null,
+          "",
+          `${location.pathname}${location.search}${to.hash}`,
+        );
+    });
   const runPaletteAction = (action: PaletteAction) => {
     if (action.kind === "view") go(action.view as View);
     else if (action.kind === "report") openScoreSource(action.sourceId);
@@ -541,17 +564,34 @@ function App() {
     const restore = () => {
       const params = new URLSearchParams(location.search);
       const next = params.get("view") || "dashboard";
-      withViewTransition(() => {
-        const restored = isView(next) ? next : "dashboard";
-        if (restored === "monitor") setMonitorVisited(true);
-        if (restored === "frontier") setFrontierVisited(true);
-        setView(restored);
-        setPost(params.get("post") || "");
-      });
+      const restored = isView(next) ? next : "dashboard";
+      navigate(restored, () =>
+        withViewTransition(() => {
+          if (restored === "monitor") setMonitorVisited(true);
+          if (restored === "frontier") setFrontierVisited(true);
+          setView(restored);
+          setPost(params.get("post") || "");
+        }),
+      );
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, []);
+  // Every path that changes the view loads its code first; this catches one
+  // that does not, so a workspace is never left blank.
+  const [, setWorkspacesLoaded] = useState(0);
+  useEffect(() => {
+    let current = true;
+    loadWorkspace(view)?.then(
+      () => current && setWorkspacesLoaded((n) => n + 1),
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [view]);
+  // Then every other workspace, while the browser is idle.
+  useEffect(() => prefetchWorkspaces(), []);
   useEffect(() => {
     // Tabs name the page first: workspaces by their navigation label,
     // Journal posts by their title.
@@ -634,6 +674,36 @@ function App() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [modal, view, post]);
+
+  // Each view's code has loaded before the view renders (see navigate).
+  const overview = workspaces["components/overview/Overview.tsx"];
+  const pulseGuide = workspaces["components/home/PulseGuide.tsx"];
+  const reviews = workspaces["components/reviews/ReviewWorkspace.tsx"];
+  const live = workspaces["components/live/LiveSources.tsx"];
+  const frontier = workspaces["components/frontier/FrontierLab.tsx"];
+  const observatory =
+    workspaces["components/observatory/KineticObservatory.tsx"];
+  const strata = workspaces["components/observatory/EvidenceStrata.tsx"];
+  const journal = workspaces["components/journal/Journal.tsx"];
+  const monitor = workspaces["components/monitor/AgentMonitor.tsx"];
+  const models = workspaces["components/models/ModelWorkspace.tsx"];
+  const reference = workspaces["components/ReferenceViews.tsx"];
+  const comparison = workspaces["components/ComparisonView.tsx"];
+  const Overview = overview?.Overview;
+  const PulseGuide = pulseGuide?.PulseGuide;
+  const ReviewWorkspace = reviews?.ReviewWorkspace;
+  const LiveSources = live?.LiveSources;
+  const FrontierLab = frontier?.FrontierLab;
+  const KineticObservatory = observatory?.default;
+  const EvidenceStrata = strata?.EvidenceStrata;
+  const Journal = journal?.Journal;
+  const AgentMonitor = monitor?.default;
+  const ModelWorkspace = models?.ModelWorkspace;
+  const OntologyView = reference?.OntologyView;
+  const SourcesView = reference?.SourcesView;
+  const EvidenceView = reference?.EvidenceView;
+  const ComparisonView = comparison?.ComparisonView;
+  const ReleaseMatrix = comparison?.ReleaseMatrix;
 
   return (
     <div
@@ -1633,7 +1703,7 @@ function App() {
                 </div>
               </>
             )}
-            {view === "continuum" && (
+            {view === "continuum" && PulseGuide && (
               <ContinuumFrame
                 embedded
                 guide={(slot) => (
@@ -1645,9 +1715,9 @@ function App() {
                 )}
               />
             )}
-            {view === "reviews" && <ReviewWorkspace />}
-            {view === "live" && <LiveSources />}
-            {frontierVisited && (
+            {view === "reviews" && ReviewWorkspace && <ReviewWorkspace />}
+            {view === "live" && LiveSources && <LiveSources />}
+            {frontierVisited && FrontierLab && (
               <div hidden={view !== "frontier"}>
                 <FrontierLab
                   onOpenModel={openScoreModel}
@@ -1655,7 +1725,7 @@ function App() {
                 />
               </div>
             )}
-            {view === "dashboard" && (
+            {view === "dashboard" && Overview && (
               <Overview
                 onNavigate={(target) => go(target)}
                 onOpenSource={openScoreSource}
@@ -1664,7 +1734,7 @@ function App() {
                 onOpenPost={openPost}
               />
             )}
-            {view === "observatory" && (
+            {view === "observatory" && KineticObservatory && EvidenceStrata && (
               <div className="observatory-page">
                 <KineticObservatory
                   embedded
@@ -1680,7 +1750,7 @@ function App() {
                 <EvidenceStrata onSource={openScoreSource} />
               </div>
             )}
-            {view === "journal" && (
+            {view === "journal" && Journal && (
               <Journal
                 slug={post}
                 titleRef={pageTitleRef}
@@ -1691,16 +1761,16 @@ function App() {
                 onOpen={openDestination}
               />
             )}
-            {monitorVisited && (
+            {monitorVisited && AgentMonitor && (
               <div hidden={view !== "monitor"}>
                 <AgentMonitor />
               </div>
             )}
-            {view === "models" && <ModelWorkspace />}
-            {view === "ontology" && (
+            {view === "models" && ModelWorkspace && <ModelWorkspace />}
+            {view === "ontology" && OntologyView && (
               <OntologyView items={benchmarks} onLeaf={chooseLeaf} />
             )}
-            {view === "releases" && (
+            {view === "releases" && ReleaseMatrix && (
               <>
                 <div className="context-strip">
                   <span>
@@ -1743,7 +1813,7 @@ function App() {
                 />
               </>
             )}
-            {view === "sources" && (
+            {view === "sources" && SourcesView && (
               <SourcesView
                 onSource={(source) => {
                   reset();
@@ -1752,8 +1822,8 @@ function App() {
                 }}
               />
             )}
-            {view === "evidence" && <EvidenceView />}
-            {view === "compare" && (
+            {view === "evidence" && EvidenceView && <EvidenceView />}
+            {view === "compare" && ComparisonView && (
               <ComparisonView
                 items={compared
                   .map((id) => byId.get(id))

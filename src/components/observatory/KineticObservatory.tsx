@@ -40,7 +40,7 @@ import {
 } from "../../lib/observatory";
 import type { ObservatoryMode } from "../../lib/observatory";
 import ObservatoryCanvas, { observatoryLayout } from "./ObservatoryCanvas";
-import "./observatory.css";
+// Styles: observatory.css, which dashboard.tsx loads in cascade order.
 
 interface Props {
   embedded?: boolean;

@@ -49,8 +49,8 @@ import { SourceProfiles } from "./SourceProfiles";
 import { CompanyMark } from "../CompanyMark";
 import { countOf, plural } from "../../lib/plural";
 import { VisualPanelBoundary } from "../VisualPanelBoundary";
-import "./models.css";
-import "./profiles.css";
+// Styles: models.css and profiles.css, which dashboard.tsx loads in cascade
+// order.
 const ScoreStage = lazy(() =>
   import("./ScoreStage").then((m) => ({ default: m.ScoreStage })),
 );

@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { defineConfig, type Plugin, type Rolldown } from "vite";
 import react from "@vitejs/plugin-react";
-import { dashboardViews } from "./src/lib/routes.ts";
+import { dashboardViews, viewModules } from "./src/lib/routes.ts";
 
 /** The files a page bundle needs: its chunk, the chunks it imports, their CSS. */
 function pageFiles(bundle: Rolldown.OutputBundle, entry: string) {
@@ -31,8 +32,10 @@ function pageFiles(bundle: Rolldown.OutputBundle, entry: string) {
  * main.tsx chooses the page bundle only once it runs, a round trip after the
  * HTML. This inline script starts the same downloads while the HTML parses,
  * with the same route rule, so neither page waits and `/` never fetches the
- * dashboard. CSS is preloaded, not applied: main.tsx's import still applies it
- * before the page renders. The script goes ahead of the entry's tags: an
+ * dashboard. On the dashboard it also fetches the first view's own code
+ * (lib/workspaces), which would otherwise wait for the dashboard bundle to
+ * ask for it. CSS is preloaded, not applied: main.tsx's import still applies
+ * it before the page renders. The script goes ahead of the entry's tags: an
  * inline script after a stylesheet waits for that stylesheet to load.
  */
 function preloadPageBundle(): Plugin {
@@ -45,10 +48,20 @@ function preloadPageBundle(): Plugin {
         if (!bundle) return html;
         const files = (entry: string) =>
           pageFiles(bundle, entry).filter((file) => !html.includes(file));
+        const dashboard = files("src/dashboard.tsx");
+        const views = Object.fromEntries(
+          Object.entries(viewModules).map(([view, modules]) => [
+            view,
+            [
+              ...new Set(modules.flatMap((module) => files(`src/${module}`))),
+            ].filter((file) => !dashboard.includes(file)),
+          ]),
+        );
         const script = `(() => {
   const view = new URLSearchParams(location.search).get("view");
+  const views = ${JSON.stringify(views)};
   const dashboard = location.pathname.replace(/\\/$/, "") === "/dashboard" || ${JSON.stringify(dashboardViews)}.includes(view);
-  const files = dashboard ? ${JSON.stringify(files("src/dashboard.tsx"))} : ${JSON.stringify(files("src/site-home.tsx"))};
+  const files = dashboard ? ${JSON.stringify(dashboard)}.concat(views[view] || views.dashboard) : ${JSON.stringify(files("src/site-home.tsx"))};
   for (const file of files) {
     const link = document.createElement("link");
     if (file.endsWith(".css")) Object.assign(link, { rel: "preload", as: "style" });
@@ -66,8 +79,39 @@ function preloadPageBundle(): Plugin {
   };
 }
 
+/**
+ * The dashboard's cascade is the order of dashboard.tsx's stylesheet imports.
+ * A sheet that on-demand code also imports takes the bundler's order instead,
+ * so the build stops if the emitted order is not dashboard.tsx's.
+ */
+function checkDashboardCascade(): Plugin {
+  let root = "";
+  return {
+    name: "unibench-dashboard-cascade",
+    apply: "build",
+    configResolved(config) {
+      root = config.root;
+    },
+    generateBundle(_, bundle) {
+      const entry = `${root}/src/dashboard.tsx`;
+      const expected = [
+        ...readFileSync(entry, "utf8").matchAll(/^import "\.\/(.+\.css)";$/gm),
+      ].map(([, sheet]) => `${root}/src/${sheet}`);
+      const chunk = Object.values(bundle).find(
+        (file): file is Rolldown.OutputChunk =>
+          file.type === "chunk" && file.moduleIds.includes(entry),
+      );
+      const built = chunk?.moduleIds.filter((id) => id.endsWith(".css")) ?? [];
+      if (built.join("\n") !== expected.join("\n"))
+        this.error(
+          `The dashboard's stylesheets are not in dashboard.tsx's order; import each only there.\nExpected:\n${expected.join("\n")}\nBuilt:\n${built.join("\n")}`,
+        );
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), preloadPageBundle()],
+  plugins: [react(), preloadPageBundle(), checkDashboardCascade()],
   server: {
     watch: {
       // Browser traces contain HTML; they must not reload the app under test.

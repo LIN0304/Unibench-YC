@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from "react";
-import "./visual-panel-boundary.css";
+// Styles: visual-panel-boundary.css, which dashboard.tsx loads in cascade
+// order.
 
 type Props = { children: ReactNode; fallbackLabel: string; onFallback: () => void };
 

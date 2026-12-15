@@ -23,10 +23,13 @@ function reloadOnce() {
   return true;
 }
 
-// `/` only frames Frontier Pulse, so it never downloads the dashboard. Views
-// inside the dashboard load their own bundles and show their own fallbacks.
+// `/` only frames Frontier Pulse, so it never downloads the dashboard. The
+// dashboard renders once its first view's own code is here as well.
 const page = isDashboardLocation(window.location)
-  ? import("./dashboard")
+  ? import("./dashboard").then(async (dashboard) => {
+      await dashboard.ready;
+      return dashboard;
+    })
   : import("./site-home");
 page
   .then(({ default: Page }) => {

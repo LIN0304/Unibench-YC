@@ -151,13 +151,13 @@ Accessibility, overflow, keyboard behaviour and rendering are verified in the br
 
 ## Implementation map
 
-The home page and the dashboard are separate bundles. `main.tsx` mounts one page: `/` loads Frontier Pulse and React only, while `/dashboard` and any `?view=` workspace load the dashboard. A small script that the build writes into `index.html` starts the chosen page's downloads while the HTML is parsed, so neither page waits a round trip for `main.tsx` to decide. A deploy that replaces the bundles makes an open page reload once to pick up the new page bundle; views inside the dashboard keep their own fallbacks when their own bundle fails to load.
+The home page and the dashboard are separate bundles. `main.tsx` mounts one page: `/` loads Frontier Pulse and React only, while `/dashboard` and any `?view=` workspace load the dashboard. Each workspace's own code is a bundle too (`lib/workspaces.ts`): the dashboard renders once the first view's code is here, and the rest loads while the browser is idle after the page has loaded, unless the reader asked to save data. A view switches only once its code is here, so it still renders whole; if the code cannot load, a notice says so and the current view stays. Every dashboard stylesheet still loads up front from `dashboard.tsx`, in cascade order, and the build stops if any other module imports one. A small script that the build writes into `index.html` starts the chosen page's downloads, with the first view's code, while the HTML is parsed, so neither page waits a round trip for `main.tsx` to decide. A deploy that replaces the bundles makes an open page reload once to pick up the new page bundle; the 3D stages inside views keep their own fallbacks when their bundle fails to load.
 
 ```text
 src/
   main.tsx                        Entry: fonts, then mounts the home page or the dashboard
   site-home.tsx / site-home.css   Frontier Pulse at `/`: the host frame and the document base it needs
-  dashboard.tsx                   The dashboard: App and its style layers, in cascade order
+  dashboard.tsx                   The dashboard: App, the first view's code and every style layer, in cascade order
   App.tsx                         Grouped rail, history, palette and every workspace view
   tokens.css                      Midnight Pro colour, type and motion tokens (dark and light), shared by both pages
   brand-glyph.css                 The three-bar UniBench mark and its rise on load
@@ -175,7 +175,8 @@ src/
     frontier/ live/ reviews/      Frontier lab, Fetch & pricing, Benchmark intelligence
     models/ monitor/ galaxy/      Task-specific workspaces
   lib/
-    routes.ts                     Workspace names (`?view=`) and which URLs open the dashboard
+    routes.ts                     Workspace names (`?view=`), each one's own code, and which URLs open the dashboard
+    workspaces.ts                 Loads a workspace's code before its view opens; the rest while the browser is idle
     theme.ts                      The shared light/dark preference
     plural.ts                     Counted nouns: "1 report", "1,664 reports"
     overview.ts                   Report summaries, rankings, coverage and model depth

@@ -24,7 +24,7 @@ import { countOf, plural } from "../../lib/plural";
 import { EvidenceField } from "./EvidenceField";
 import { ProtocolWorkbench } from "./ProtocolWorkbench";
 import { ScenarioStudio } from "./ScenarioStudio";
-import "./frontier.css";
+// Styles: frontier.css, which dashboard.tsx loads in cascade order.
 
 const registry: ReleaseRegistry = registryData;
 const dataset: ScoreDataset = {

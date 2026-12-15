@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import "./company-mark.css";
+// Styles: company-mark.css, which dashboard.tsx loads in cascade order.
 
 const marks: Record<string, string> = {
   OpenAI: "openai",
