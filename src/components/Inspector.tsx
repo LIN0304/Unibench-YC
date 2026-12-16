@@ -89,7 +89,8 @@ export function Inspector({
           </svg>
         </div>
         <span className="entity-id">
-          {b.id} <span>/</span> {b.kind.charAt(0).toUpperCase() + b.kind.slice(1)}
+          {b.id} <span>/</span>{" "}
+          {b.kind.charAt(0).toUpperCase() + b.kind.slice(1)}
         </span>
         <h2 className="inspector-title">{b.name}</h2>
         <p className="inspector-subtitle">{b.source}</p>
