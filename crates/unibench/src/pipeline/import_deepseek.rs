@@ -52,7 +52,7 @@ const SOURCE_NOTES: &str = "Complete 19-row instruct comparison and 2-row eight-
 
 /// Python's `re.sub(r"\s*\([^)]*\)$", "", label)`. Its `$` also matches before a final
 /// newline, which the capture puts back.
-static TRAILING_PARENTHETICAL: LazyLock<Regex> =
+pub(super) static TRAILING_PARENTHETICAL: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r"[{RE_SPACE}]*\([^)]*\)(\n?)\z")).unwrap());
 /// Python's `re.fullmatch(r"\d+(?:\.\d+)?†?", display)`.
 static SCORE: LazyLock<Regex> =

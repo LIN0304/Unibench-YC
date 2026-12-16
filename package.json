@@ -13,7 +13,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 4317 --strictPort",
     "test": "vitest run",
     "test:rust": "cargo test --quiet",
-    "check:data": "cargo run --quiet --release -p unibench -- recover-catalog --check && cargo run --quiet --release -p unibench -- import-openai --check && cargo run --quiet --release -p unibench -- import-frontier --check && cargo run --quiet --release -p unibench -- import-deepseek --check && cargo run --quiet --release -p unibench -- build-pulse --check",
+    "check:data": "cargo run --quiet --release -p unibench -- recover-catalog --check && cargo run --quiet --release -p unibench -- import-openai --check && cargo run --quiet --release -p unibench -- import-frontier --check && cargo run --quiet --release -p unibench -- import-deepseek --check && cargo run --quiet --release -p unibench -- import-release --check && cargo run --quiet --release -p unibench -- build-pulse --check",
     "verify": "npm test && npm run test:rust && npm run check:data && npm run build",
     "test:e2e": "playwright test",
     "typecheck": "tsc -b",

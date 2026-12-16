@@ -151,12 +151,14 @@ cargo run --release -p unibench -- import-frontier
 cargo run --release -p unibench -- import-frontier --check
 cargo run --release -p unibench -- import-deepseek
 cargo run --release -p unibench -- import-deepseek --check
+cargo run --release -p unibench -- import-release
+cargo run --release -p unibench -- import-release --check
 npm run registry
 ```
 
 `cargo run --release -p unibench -- --help` lists every command, and each takes `--help`. The page in `public/continuum` is regenerated from the same data with `npm run build:pulse`.
 
-The score importers preserve original display values and conditions, reject ambiguous numeric parsing, and validate source/model/benchmark relationships. The frontier importer also checks retained HTML and chart hashes before rebuilding. These import commands read frozen local evidence; they do not fetch current leaderboards. `npm run registry` regenerates `data/live/source-registry.json` from current local mappings without fetching public websites. Follow the source documentation when creating a new snapshot rather than overwriting evidence and reusing an old chart transcription.
+The score importers preserve original display values and conditions, reject ambiguous numeric parsing, and validate source/model/benchmark relationships. `import-release` adds a report without new code: it builds a score dataset from each reviewed spec in `data/releases`, described in [its README](data/releases/README.md). The frontier importer also checks retained HTML and chart hashes before rebuilding. These import commands read frozen local evidence; they do not fetch current leaderboards. `npm run registry` regenerates `data/live/source-registry.json` from current local mappings without fetching public websites. Follow the source documentation when creating a new snapshot rather than overwriting evidence and reusing an old chart transcription.
 
 Run the application checks:
 
@@ -165,7 +167,7 @@ npm run verify
 npm run test:e2e
 ```
 
-`verify` runs TypeScript tests, all Rust tests, five read-only reconstruction checks (the catalog, the three score importers and the Pulse page), TypeScript compilation, and the production build. It does not run browser tests. Unit/integration tests cover source parity, all original catalog IDs, ontology identities, representative classifications, composed filtering, coverage semantics, score units and directions, missing values, safe links, identity conflicts, pricing parsers, source-service boundaries, and export behavior. Playwright uses the local application at port 4317; its configuration uses installed Google Chrome on macOS when available. Otherwise install its Chromium runtime with `npx playwright install chromium`.
+`verify` runs TypeScript tests, all Rust tests, six read-only reconstruction checks (the catalog, the three score importers, the release specs and the Pulse page), TypeScript compilation, and the production build. It does not run browser tests. Unit/integration tests cover source parity, all original catalog IDs, ontology identities, representative classifications, composed filtering, coverage semantics, score units and directions, missing values, safe links, identity conflicts, pricing parsers, source-service boundaries, and export behavior. Playwright uses the local application at port 4317; its configuration uses installed Google Chrome on macOS when available. Otherwise install its Chromium runtime with `npx playwright install chromium`.
 
 See [the validation record](docs/VALIDATION.md) and the dated reports linked below for checks actually executed and their results. Earlier Kinetic/Taste test counts describe their respective historical builds. Current Frontier and backend checks are documented separately; no aggregate historical total implies a current full-suite pass. Data validation does not by itself establish browser behavior or visual quality.
 
@@ -182,7 +184,7 @@ Preserved atlas HTML → unibench recover-catalog → data/raw/atlas.json
 
 Primary report snapshots + chart evidence
                    ↓
-OpenAI + frontier + DeepSeek report importers
+OpenAI + frontier + DeepSeek report importers, release specs (data/releases)
                    ↓
 data/scores/*.json (including metadata-only identity additions)
                    ↓

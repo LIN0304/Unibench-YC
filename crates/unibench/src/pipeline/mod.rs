@@ -7,6 +7,7 @@ pub mod build_pulse;
 pub mod import_deepseek;
 pub mod import_frontier;
 pub mod import_openai;
+pub mod import_release;
 pub mod package_taste;
 mod pulse_hooks;
 pub mod recover_catalog;
