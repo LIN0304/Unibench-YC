@@ -41,9 +41,27 @@ The importer never infers, converts or combines values. Each published cell beco
    cargo run --release -p unibench -- import-release --spec data/releases/<name>.json
    ```
 
-   Read the new `data/scores/<name>.json` against the source: model identities, units, directions, domains and conditions. Then run `npm run verify`. Among its checks, the dashboard's tests require every provider to be registered in `src/lib/providers.ts` with a colour and, optionally, a mark (`tests/providers.test.ts`), and require every dataset to agree with the others.
+   Read the new `data/scores/<name>.json` against the source: model identities, units, directions, domains and conditions.
 
-5. **Commit the snapshot, its metadata, the spec and the dataset together.**
+5. **Regenerate what is derived from the score data.** Every dataset's source joins the fixed source registry, and the Pulse page embeds the scores. `npm run check:data` fails until both are rebuilt:
+
+   ```sh
+   npm run registry
+   npm run build:pulse
+   ```
+
+6. **Update the pinned totals.** Several tests pin the total number of score observations on purpose, so no observation can disappear unnoticed. Raise each total by the new dataset's `observationCount` and `numericObservationCount` (recorded in its source). They are in:
+   - `crates/unibench/tests/advisory.rs`;
+   - `crates/unibench/tests/pulse_reference.rs`;
+   - `tests/e2e/pulse-chapters.spec.ts`;
+   - `tests/e2e/pulse-motion.spec.ts`;
+   - `tests/e2e/journal.spec.ts`.
+
+7. **Verify** with `npm run verify` and `npm run test:e2e`. Among other checks, the dashboard's tests require:
+   - every provider to be registered in `src/lib/providers.ts` with a colour and, optionally, a mark (`tests/providers.test.ts`);
+   - every dataset to agree with the others.
+
+8. **Commit together:** the snapshot, its metadata, the spec, the dataset and the regenerated files.
 
 ## What stops an import
 
