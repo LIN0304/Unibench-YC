@@ -140,28 +140,13 @@ kbd,
 .pulse-enhanced .masthead .brand-mark {
   display: none;
 }
-.pj-glyph {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  width: 24px;
-  height: 24px;
+.pj-glyph,
+.pj-glyph svg {
+  display: block;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
-}
-.pj-glyph i {
-  width: 5px;
-  height: 18px;
-  border-radius: 2px;
-  background: var(--accent);
-  transform: skewY(-18deg);
-}
-.pj-glyph i:nth-child(2) {
-  height: 11px;
-  opacity: 0.6;
-}
-.pj-glyph i:nth-child(3) {
-  height: 23px;
-  opacity: 0.85;
+  shape-rendering: crispEdges;
 }
 .pulse-enhanced .masthead .brand b {
   font: 680 16px/1 var(--sans);

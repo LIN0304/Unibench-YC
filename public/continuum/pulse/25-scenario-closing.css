@@ -275,20 +275,6 @@ body[data-pj-motion="on"] .panel.horizon .policy-control input[type="range"]::-w
   transition: box-shadow var(--motion-ack) var(--ease-standard);
 }
 
-/* The gate's count under its slider, on a phone only (see
-   scenario-closing.js): there the head that draws it is above the outputs. */
-.pulse-enhanced .panel.horizon .policy-control > .pj-sc-echo {
-  display: none;
-}
-@media (max-width: 760px) {
-  .pulse-enhanced .panel.horizon .policy-control > .pj-sc-echo {
-    display: block;
-    color: var(--muted);
-    font: 500 12px/1.4 var(--code-font);
-    font-variant-numeric: tabular-nums;
-  }
-}
-
 /* The unit inputs: the value in the code face, its unit inside the field. */
 .pulse-enhanced .panel.horizon .unit-assumptions {
   gap: 12px;

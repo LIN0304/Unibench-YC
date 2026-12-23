@@ -74,34 +74,32 @@
   transform: translateY(-8px);
   opacity: 0;
 }
+.continuum-intro.is-done .continuum-intro-mark rect {
+  animation: none !important;
+}
 .continuum-intro.is-done .continuum-intro-bar i {
   width: 100%;
   animation: none;
   transform: none;
   transition: width var(--motion-ack) var(--ease-standard);
 }
+/* While the story loads the mark keeps spelling itself, one tile at a time. */
 .continuum-intro-mark.brand-glyph {
-  width: 44px;
-  height: 44px;
-  gap: 5px;
-  animation: continuum-rise var(--motion-settle) var(--ease-enter) backwards;
+  width: 56px;
+  height: 56px;
 }
-.continuum-intro-mark.brand-glyph i {
-  width: 9px;
-  height: 32px;
-  border-radius: 0;
-  transform: none;
-  opacity: 1;
-  background:
-    linear-gradient(var(--hot), var(--hot)) top / 100% 4px no-repeat,
-    repeating-linear-gradient(180deg, transparent 0 3px, rgba(14, 8, 4, 0.9) 3px 4px),
-    linear-gradient(180deg, var(--flare), var(--ember));
+.continuum-intro-mark.brand-glyph rect {
+  animation: tile-spell 1400ms steps(1) calc(var(--i) * 90ms) infinite backwards;
 }
-.continuum-intro-mark.brand-glyph i:nth-child(2) {
-  height: 20px;
-}
-.continuum-intro-mark.brand-glyph i:nth-child(3) {
-  height: 42px;
+@keyframes tile-spell {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  6%,
+  72% {
+    opacity: 1;
+  }
 }
 .continuum-intro-word {
   font: 700 22px var(--font-mono);

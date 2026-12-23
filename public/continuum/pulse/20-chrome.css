@@ -65,15 +65,13 @@ body[data-pj-chrome="home"] .masthead .brand {
   flex: none;
   flex-basis: auto;
   gap: 10px;
+  /* The mark stands alone where the name steps aside: still a whole
+     square to tap. */
+  min-width: var(--pj-chrome-ctl);
   min-height: var(--pj-chrome-ctl);
   margin: 0;
   padding: 0;
   border-radius: var(--pj-radius-control);
-}
-/* The brand glyph speaks in the chrome's neutral ink: amber is reserved for
-   the place and the primary action. */
-body[data-pj-chrome="home"] .masthead .pj-glyph i {
-  background: var(--text-strong);
 }
 body[data-pj-chrome="home"] .masthead .brand b {
   font: 680 16px/1 var(--sans);

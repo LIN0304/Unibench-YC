@@ -22,6 +22,15 @@ def transform(html: str) -> str:
     # Compare opens ranked by value, so its rank column reads 1, 2, 3. The
     # sort button puts the report's own order back; a saved session keeps its.
     replace("chart:'bars',sort:false", "chart:'bars',sort:true")
+    # The most calls a plan can take reaches four digits: "2,800".
+    replace("${step('MAX WITH RETRIES',String(r.maxCalls),2)}", "${step('MAX WITH RETRIES',r.maxCalls.toLocaleString('en'),2)}")
+    # A preset is a level of care: models, checks and retries per item. The
+    # reference also reset the cutoff, the item count, the reader's own time
+    # and cost, and the conditions switch, without saying so.
+    replace(
+        "api.setPolicy(L.POLICY_PRESETS[b.dataset.policyPreset],true)",
+        "const {fanout,checks,retries}=L.POLICY_PRESETS[b.dataset.policyPreset];api.setPolicy({...policy(),fanout,checks,retries},true)",
+    )
     # Canvas ink and label type follow the site's design tokens when the
     # integration layer provides them; the reference palette is the fallback.
     replace(

@@ -169,6 +169,28 @@
     label.classList.add("ev-chip", "pj-sc-chip");
     setText(label, "Local what-if · not a prediction");
   }
+  const deck = $(".lab-title > p", studio);
+  if (deck) setText(deck, "Set a score cutoff and see which published results pass. Then size the job: calls, time and cost, from numbers you enter.");
+  // Each control says what it sets; the visible words lead its accessible
+  // name.
+  for (const [key, text, name = text] of [
+    ["gate", "Score cutoff"],
+    ["items", "Work items"],
+    ["fanout", "Models per item"],
+    ["checks", "Checks per item"],
+    ["retries", "Retries per item"],
+    ["seconds", "Time per call", "Time per call, in seconds, your estimate"],
+    ["usd", "Cost per call", "Cost per call, in US dollars, your estimate"],
+    ["conditions", " Only results with recorded conditions"],
+  ]) {
+    const control = $(`.policy-panel input[data-policy="${key}"]`, studio);
+    const holder = control?.closest("label");
+    const words = [...((holder && $(":scope > span", holder)) || holder)?.childNodes || []].find((node) => node.nodeType === Node.TEXT_NODE && node.data.trim());
+    if (words) words.data = text;
+    if (control?.hasAttribute("aria-label")) control.setAttribute("aria-label", name);
+  }
+  const unitNote = $(".policy-panel > .lab-note", studio);
+  if (unitNote) setText(unitNote, "The time and cost are yours to set. They are not measured speeds or provider prices.");
   // Text blocks and the evidence frame keep the field's small labels out
   // from behind them; the chapter is a surface, so a click on its text never
   // picks a mark in the field underneath.
@@ -196,7 +218,7 @@
   });
   // The seconds and dollars are illustrations per call: their units sit in
   // the field beside the value, in the code face.
-  for (const [key, unit] of [["seconds", "s / call"], ["usd", "USD / call"]]) {
+  for (const [key, unit] of [["seconds", "sec"], ["usd", "USD"]]) {
     const input = $(`.unit-assumptions input[data-policy="${key}"]`, studio);
     if (!input || input.nextElementSibling?.classList.contains("pj-sc-unit")) continue;
     const tag = own(make("span", "pj-sc-unit", unit));
@@ -273,11 +295,11 @@
   head.setAttribute("aria-hidden", "true");
   const headLine = make("div", "pj-sc-head-line");
   const state = make("span", "pj-sc-state");
-  const gateWord = make("span", "pj-sc-gate-word", "Gate");
+  const gateWord = make("span", "pj-sc-gate-word", "Cutoff");
   const gateValue = make("span", "pj-sc-gate-value");
   const pass = make("span", "pj-sc-pass");
   const missingNote = make("span", "pj-sc-missing");
-  // Cells past the gate that "Require recorded conditions" leaves out: they
+  // Cells past the gate that "Only results with recorded conditions" leaves out: they
   // stay ghosts although the rule is behind them, so the head says why.
   const conditionsNote = make("span", "pj-sc-conditions");
   // The "·" after the gate is drawn by CSS at the end of the gate's value,
@@ -314,13 +336,38 @@
     if (!ids.includes(described.id)) gateInput.setAttribute("aria-describedby", [...ids, described.id].join(" "));
   }
   // On a phone the outputs come first and the controls below them, so the
-  // head is out of view while the gate slider is in hand: the slider says
-  // under itself how many cells its gate lets through (CSS shows it only
-  // there; the description above already carries the words).
-  const gateEcho = own(make("span", "pj-sc-echo"));
-  gateEcho.setAttribute("aria-hidden", "true");
-  gateEcho.dataset.pjMeta = "";
-  gateInput?.after(gateEcho);
+  // figures are out of view while a slider is in hand: the sheet carries
+  // them in a strip that stays under the chrome (CSS shows it only there).
+  // It has room for three, so it shows the most a plan can take, in full, at
+  // any amount: a number is never cut short.
+  const live = own(make("p", "pj-sc-live"));
+  live.setAttribute("aria-hidden", "true");
+  const liveValues = ["Passing", "Max calls", "Max cost"].map((text) => {
+    const item = make("span", "", text), value = make("b");
+    item.append(value);
+    live.append(item);
+    return value;
+  });
+  // The presets differ in how careful the plan is. The one that matches is
+  // marked, and the line under them says the mix, whichever way it was set.
+  const presets = $(".policy-presets", studio);
+  const mix = own(make("p", "pj-sc-mix"));
+  // The story opens on one of them; it wears the lock's cream only once the
+  // reader has picked (docs/COSMIC.md: cream is the reader's own).
+  studio.addEventListener("click", (e) => {
+    if (e.target.closest?.("[data-policy-preset]")) studio.dataset.pjPicked = "";
+  });
+  presets?.before(live);
+  presets?.after(mix);
+  // Models, checks and retries per item in the story's presets.
+  const PRESET_MIX = { lean: "1/0/0", verified: "2/1/1", redundant: "3/2/2" };
+  function updateSheet(r, output) {
+    const p = r.policy, now = `${p.fanout}/${p.checks}/${p.retries}`;
+    for (const button of $$("[data-policy-preset]", studio))
+      button.setAttribute("aria-pressed", String(PRESET_MIX[button.dataset.policyPreset] === now));
+    setText(mix, `${plural(p.fanout, "model")} per item, ${p.checks ? plural(p.checks, "check") : "no checks"}, ${p.retries ? retriesText(p.retries) : "no retries"}.`);
+    [`${r.eligible.length} / ${r.cohort.length}`, count(r.maxCalls), money(r.maxUSD)].forEach((text, i) => setText(liveValues[i], text));
+  }
   function describe(r, scale) {
     const sentence = (text) => (text ? `${text.trim().replace(/[.:]$/, "")}.` : "");
     const listed = [...single.children].map((row) => [...row.children].map((part) => part.textContent.trim()).join(" ")).join("; ");
@@ -329,7 +376,7 @@
       ...(scale.kind === "none"
         ? [sentence(`${scale.caption}${listed ? `: ${listed}` : ""}`), sentence([scale.unit, better(scale.direction)].filter(Boolean).join(", "))]
         : [sentence(`Drawn on ${r.evaluation?.name || "its evaluation"}: ${words.textContent}`)]),
-      sentence(r.cutoff === null ? gateValue.textContent : `Gate ${gateValue.textContent}`),
+      sentence(r.cutoff === null ? gateValue.textContent : `Cutoff ${gateValue.textContent}`),
       sentence(pass.textContent),
       sentence(conditionsNote.textContent),
       sentence(missing),
@@ -807,8 +854,11 @@
   function updateGate(r, scale, output) {
     const eligible = new Set(r.eligible.map((o) => o.id));
     const n = r.eligible.length, of = r.cohort.length;
-    setText(pass, `${n} of ${plural(of, "cell")} ${n === 1 && of === 1 ? "passes" : "pass"}`);
-    setText(gateEcho, `${pass.textContent} this gate`);
+    const none = unscored(r);
+    setText(gateWord, none ? "" : "Cutoff");
+    setText(pass, none ? `${plural(of, "result")}, none with a score` : `${n} of ${plural(of, "result")} ${of === 1 ? "passes" : "pass"}`);
+    // Nothing to cut off, so nothing to drag.
+    if (gateInput && gateInput.disabled !== none) gateInput.disabled = none;
     // The eligible count figure swaps exactly, with a 110 ms underline
     // (spec §6.7); the story draws a new figure on every redraw.
     const figure = $(":scope > .policy-stats > .policy-stat:first-child > b", output);
@@ -817,7 +867,7 @@
     lastPass = n;
     const b = r.evaluation;
     const printed = gateText(r);
-    setText(gateValue, printed === null ? "No numeric gate" : `${printed} ${b.unit || ""}`.trim());
+    setText(gateValue, printed === null ? "No cutoff" : `${printed} ${b.unit || ""}`.trim());
     setText(gateUnit, printed === null ? "" : b.unit || "");
     // The slider's own value is a position (0-100), not a score: it is
     // announced as the gate it sets, in the cohort's unit.
@@ -834,12 +884,16 @@
     const unconditioned = r.policy?.conditions && r.cutoff !== null
       ? r.cohort.filter((o) => numeric(o) && !eligible.has(o.id) && (b.direction === "lower" ? o.value <= r.cutoff + 1e-10 : o.value >= r.cutoff - 1e-10)).length
       : 0;
-    setText(conditionsNote, unconditioned ? `${unconditioned} past the gate without recorded conditions` : "");
+    setText(conditionsNote, unconditioned ? `${unconditioned} past the cutoff without recorded conditions` : "");
     for (const cell of laneCells) {
       const out = !eligible.has(cell.o.id);
       if (cell.dot.hasAttribute("data-pj-ghost") !== out) {
         cell.dot.toggleAttribute("data-pj-ghost", out);
         cell.label.toggleAttribute("data-pj-ghost", out);
+        // A result that starts to pass lights in the cursor's cream, once,
+        // and settles to its own ink.
+        if (!out && isActive())
+          animate(cell.dot, [{ background: "var(--lock)", scale: 1.6 }, {}], { id: "pj-sc-light", duration: 200, easing: "steps(3)" });
       }
     }
     // The rule is placed exactly where the cutoff sits on the cohort's
@@ -873,6 +927,51 @@
     el.classList.add("ev-chip", "pj-sc-chip");
     setText(el, text);
   }
+  // The sum behind the figures, in one line.
+  const retriesText = (n) => (n === 1 ? "1 retry" : `${n} retries`);
+  const timesText = (n) => ["", "once", "twice"][n] || `${n} times`;
+  const count = (n) => n.toLocaleString("en");
+  const money = (n) => `$${n.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  // From the plan to its most, or one value where the two are the same.
+  const span = (from, to, say) => (say(from) === say(to) ? say(to) : `${say(from)}–${say(to)}`);
+  function duration(from, to) {
+    const [by, unit, places] = to >= 7200 ? [3600, "h", 1] : to >= 600 ? [60, "min", 1] : [1, "s", 2];
+    return `${span(from, to, (n) => (n / by).toLocaleString("en", { maximumFractionDigits: places }))} ${unit}`;
+  }
+  // A report that prints only words or charts here has nothing to cut off.
+  const unscored = (r) => r.cutoff === null;
+  function arithmetic(r) {
+    if (unscored(r)) return "No scores to plan from, so no calls are planned.";
+    if (r.blocked) return "Nothing passes the cutoff, so no calls are planned.";
+    const p = r.policy, checks = p.items * p.checks;
+    const calls = `${plural(p.items, "item")} × ${plural(r.fanout, "model")}${r.fanout < p.fanout ? ` (only ${r.fanout} ${r.fanout === 1 ? "passes" : "pass"})` : ""}${checks ? ` + ${plural(checks, "check")}` : ""} = ${plural(r.baseCalls, "call")}.`;
+    return p.retries ? `${calls} Each item can be retried ${timesText(p.retries)}, so ${count(r.maxCalls)} at most.` : `${calls} No retries.`;
+  }
+  // The story names its own parts ("base call slots", "fan-out"); a reader
+  // needs to know what each number counts. The values are the story's own;
+  // only how a long one is written changes ("2,800", "23.3–93.3 h").
+  function plainWords(output, r) {
+    const label = (selector, text) => {
+      const node = [...($(`:scope > ${selector}`, output)?.childNodes || [])].find((child) => child.nodeType === Node.TEXT_NODE);
+      if (node && node.data !== text) node.data = text;
+    };
+    ["Passing", "Planned calls", "Calls at most"].forEach((text, i) => label(`.policy-stats > :nth-child(${i + 1}) > span`, text));
+    ["Work items", "Model calls", "Tries each"].forEach((text, i) => label(`.policy-flow > div:nth-of-type(${i + 1}) > span`, text));
+    if (r) label(".policy-flow small", `+ ${plural(r.blocked ? 0 : r.policy.items * r.policy.checks, "check")}`);
+    label(".scenario-estimates > :first-child", "Time, one call after another");
+    label(".scenario-estimates > :last-child", "Cost, at your price per call");
+    label(".scenario-candidates > p", "No result passes, so there is no model to list.");
+    if (r) label(".scenario-candidates > small", `${r.eligible.length - 8} more in the export.`);
+    label(".lab-note", "A plan on paper: no model was called, and nothing here measures reliability. A retry repeats the whole item.");
+    if (r) {
+      const [time, cost] = $$(":scope > .scenario-estimates > span > b", output);
+      if (time) setText(time, duration(r.baseSeconds, r.maxSeconds));
+      if (cost) setText(cost, span(r.baseUSD, r.maxUSD, money));
+    }
+    const delta = $(":scope > .policy-delta > b", output);
+    if (delta)
+      setText(delta, delta.textContent.replace("base slots", "planned calls").replace("cost cap", "at most").replace("Different evidence cohort; no like-for-like delta.", "Different results, so the two cannot be compared."));
+  }
   function decorate(output) {
     const context = $(":scope > .scenario-context", output);
     if (!context || decorated.has(context)) return;
@@ -882,11 +981,18 @@
     // Bracketed capitals become sentence-case chips.
     chip($(":scope > span", context), "One report · one evaluation");
     const gate = $(":scope > .scenario-gate", output);
-    chip($(":scope > span", gate), gate?.classList.contains("blocked") ? "Blocked" : "Gate");
-    // The story prints "1 candidates per item" for a fan-out of one.
-    const fanout = $(":scope > small", gate);
-    if (fanout && /^1 candidates per item\b/.test(fanout.textContent.trim()))
-      fanout.textContent = fanout.textContent.replace("1 candidates per item", "1 candidate per item");
+    // The cutoff is drawn once, on its scale; the row under the figures keeps
+    // what the scale cannot say, or why nothing passes.
+    const blocked = !!gate?.classList.contains("blocked");
+    const wordless = !!r && unscored(r);
+    chip($(":scope > span", gate), wordless ? "No scores" : blocked ? "Nothing passes" : "Cutoff");
+    $(":scope > span", gate)?.classList.toggle("sr-only", !blocked);
+    $(":scope > strong", gate)?.classList.toggle("sr-only", !blocked || wordless);
+    const caveat = $(":scope > small", gate);
+    if (caveat)
+      setText(caveat, wordless ? "This report prints no scores here, so there is nothing to cut off."
+        : blocked ? "No result meets this cutoff." : "A score cutoff, not a chance of success.");
+    plainWords(output, r);
     // The report keeps its number and date, as everywhere in Pulse.
     const src = r && index.maps.sources.get(r.report);
     const small = $(":scope > small", context);
@@ -897,10 +1003,8 @@
       small.append(own(make("span", "pj-sc-date", ` · ${fullDate(src.publishedAt)}`)));
     }
     for (const button of $$(":scope > div > button", context)) button.classList.add("pj-sc-link");
-    // The story prints "1 original cells": one cell reads in the singular.
     const cohortButton = $(':scope > div > button[data-open="lab-cohort"]', context);
-    if (cohortButton && /^1 original cells\b/.test(cohortButton.textContent.trim()))
-      cohortButton.textContent = cohortButton.textContent.replace("1 original cells", "1 original cell");
+    if (cohortButton && r) setText(cohortButton, `${plural(r.cohort.length, "result")} ↗`);
     if (!r || !b) {
       head.remove();
       setText(described, "");
@@ -919,10 +1023,9 @@
 
     // Still paths, and the words for what they are.
     const flow = $(":scope > .policy-flow", output);
-    if (flow && !flow.nextElementSibling?.classList.contains("pj-sc-flow-note")) {
-      const note = own(make("p", "pj-sc-flow-note", "Illustrative allocation, not measured throughput"));
-      flow.after(note);
-    }
+    if (flow && !flow.nextElementSibling?.classList.contains("pj-sc-flow-note"))
+      flow.after(own(make("p", "pj-sc-flow-note", arithmetic(r))));
+    updateSheet(r, output);
 
     // The eligible cells in the cohort-row grammar: the name, a bar on the
     // head's scale (a dot on a range scale, nothing without one) and the
@@ -1002,6 +1105,7 @@
     if (band && band.width > innerWidth / 2 && band.top < innerHeight / 2) ceiling = Math.max(ceiling, band.bottom);
     ceiling = Math.max(0, Math.ceil(ceiling));
     setVar(panel, "--pj-sc-ceil", `${ceiling}px`);
+    setVar(panel, "--pj-sc-pad", getComputedStyle(panel).paddingTop);
     return ceiling;
   }
   clearTransport();

@@ -266,7 +266,7 @@
   if (key) {
     key.classList.add("pj-cx-key");
     key.innerHTML =
-      `<span class="pj-cx-key-line"><i class="pj-cx-key-track" aria-hidden="true"></i>Line under a value = its place on its own row’s scale (one report, one evaluation)</span>` +
+      `<span class="pj-cx-key-line"><i class="pj-cx-key-track" aria-hidden="true"></i>Line under a value = its place on its own row’s scale<span class="pj-cx-key-more"> (one report, one evaluation)</span></span>` +
       `<span class="pj-cx-key-marks">` +
       `<span>${evidenceMark("numeric")}number</span>` +
       `<span>${evidenceMark("not-reported")}not reported</span>` +

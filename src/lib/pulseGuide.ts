@@ -240,9 +240,9 @@ export const chapterGuides: ChapterGuide[] = [
   {
     act: 7,
     summary:
-      "A what-if over one report’s recorded scores: an evidence gate, call slots, and illustrative time and cost.",
+      "A what-if over one report’s recorded scores: a score cutoff, the calls a plan needs, and its time and cost at your numbers.",
     read: [
-      "The gate is a position within one cohort’s range, not a success probability.",
+      "The cutoff is a position within one cohort’s range, not a success probability.",
       "Calls, seconds and dollars are your assumptions multiplied out.",
       "Pin a baseline, change one input, and compare.",
     ],

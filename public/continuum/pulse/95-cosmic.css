@@ -53,7 +53,7 @@
   --mp-code: var(--font-mono);
   --ink-hot: linear-gradient(168deg, #fffdf9 30%, #ffdca6 62%, #ff9a45 98%);
   --ink-ember: linear-gradient(168deg, #ffb057, #ff8a22 48%, #ff7a1a);
-  --raster: repeating-linear-gradient(180deg, transparent 0 2px, rgba(20, 11, 6, 0.55) 2px 3px);
+  --raster: repeating-linear-gradient(180deg, transparent 0 2px, rgba(20, 11, 6, 0.4) 2px 3px);
   --lcd: repeating-linear-gradient(90deg, transparent 0 3px, rgba(14, 8, 4, 0.9) 3px 4px);
   --brackets:
     linear-gradient(var(--bracket-hot), var(--bracket-hot)) 0 0 / 14px 1px no-repeat, linear-gradient(var(--bracket-hot), var(--bracket-hot)) 0 0 / 1px 14px no-repeat,
@@ -120,12 +120,14 @@ html {
   text-transform: uppercase;
 }
 
-/* Display ink: molten type with a raster in the glyph, painted per letter
-   (each kinetic letter is its own box, so a parent's clip would miss it).
-   A chapter's second line runs in ember, and a solid cursor ends it. */
+/* Display ink: molten type, painted per letter (each kinetic letter is its
+   own box, so a parent's clip would miss it). Headlines from 40px up carry
+   the dashboard's raster in the glyph; under that, and on every figure, the
+   scan gaps would eat the strokes, so the ink is whole. A chapter's second
+   line runs in ember, and a solid cursor ends it. */
 .pulse-enhanced :is(.hero-title, .pj-kicker) .kinetic-letter,
 .pulse-enhanced :is(.hero-stats b, .coverage-big strong, [id="lineage-value"], .policy-stat > b, .pj-kicker-first, .pj-kicker > em) {
-  background-image: var(--raster), var(--ink-hot);
+  background-image: var(--ink-hot);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -157,7 +159,17 @@ html {
 }
 .pulse-enhanced :is(.hero-title .type-line + .type-line, .pj-kicker > span[data-kinetic]:nth-of-type(2)) .kinetic-letter,
 .pulse-enhanced .pj-kicker > em {
-  background-image: var(--raster), var(--ink-ember);
+  background-image: var(--ink-ember);
+}
+@media (min-width: 761px) {
+  .pulse-enhanced :is(.hero-title, .pj-kicker) .kinetic-letter,
+  .pulse-enhanced .pj-kicker-first {
+    background-image: var(--raster), var(--ink-hot);
+  }
+  .pulse-enhanced :is(.hero-title .type-line + .type-line, .pj-kicker > span[data-kinetic]:nth-of-type(2)) .kinetic-letter,
+  .pulse-enhanced .pj-kicker > em {
+    background-image: var(--raster), var(--ink-ember);
+  }
 }
 .pulse-enhanced .hero-title .type-line:last-of-type::after,
 .pulse-enhanced .pj-kicker > span[data-kinetic]:nth-of-type(2)::after,
@@ -178,12 +190,13 @@ html {
   background: var(--surface);
   backdrop-filter: none;
 }
-/* The brand mark is the dashboard's: three meter bars with a hot head. */
-body.pulse-enhanced[data-pj-chrome] .masthead .pj-glyph i {
-  background:
-    linear-gradient(var(--hot), var(--hot)) top / 100% 3px no-repeat,
-    repeating-linear-gradient(180deg, transparent 0 3px, rgba(14, 8, 4, 0.9) 3px 4px),
-    linear-gradient(180deg, var(--flare), var(--ember));
+/* The company mark, as the dashboard draws it: result tiles spelling a U,
+   the picked one in the lock's cream. */
+.pulse-enhanced .pj-glyph rect {
+  fill: var(--ember);
+}
+.pulse-enhanced .pj-glyph rect:last-child {
+  fill: var(--hot);
 }
 body.pulse-enhanced[data-pj-chrome="home"] .masthead .brand b {
   letter-spacing: 0;
@@ -353,18 +366,22 @@ body.pulse-enhanced[data-pj-chrome="studio"] { --pj-line-top: -22px; }
 .pulse-enhanced .panel.pj-frame > .eyebrow > span:first-child::after {
   content: " ]" / "";
 }
-/* The narrowest phones have no room for the brackets and dashes beside the link. */
+/* Phones have no room for the brackets beside the link: the label starts on
+   the text edge, and the dashes take what is left. */
+@media (max-width: 430px) {
+  .pulse-enhanced .panel.pj-frame > .eyebrow { column-gap: 10px; justify-content: space-between; }
+  .pulse-enhanced .panel.pj-frame > .eyebrow::after { flex: 1 1 0; }
+  .pulse-enhanced .panel.pj-frame > .eyebrow > span:first-child::before,
+  .pulse-enhanced .panel.pj-frame > .eyebrow > span:first-child::after {
+    content: none;
+  }
+}
 @media (max-width: 359px) {
-  .pulse-enhanced .panel.pj-frame > .eyebrow { column-gap: 8px; justify-content: space-between; }
   .pulse-enhanced .panel.pj-frame > .eyebrow::after { content: none; }
   .pulse-enhanced .panel.pj-frame > .eyebrow .pj-open { padding-inline: 5px; }
   .pulse-enhanced .panel.pj-frame > .eyebrow > span:first-child {
     font-size: 12px;
     letter-spacing: -0.02em;
-  }
-  .pulse-enhanced .panel.pj-frame > .eyebrow > span:first-child::before,
-  .pulse-enhanced .panel.pj-frame > .eyebrow > span:first-child::after {
-    content: none;
   }
 }
 /* The leads stand on the ground itself: no plate, now that the marks sink. */

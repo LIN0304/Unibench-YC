@@ -1468,7 +1468,11 @@
     const glyph = document.createElement("span");
     glyph.className = "pj-glyph";
     glyph.setAttribute("aria-hidden", "true");
-    glyph.innerHTML = "<i></i><i></i><i></i>";
+    // The company mark: result tiles spelling a U, the picked one last
+    // (scripts/build-brand.mjs draws the same tiles as files).
+    glyph.innerHTML = `<svg viewBox="0 0 14 14">${[[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0]]
+      .map(([x, y], i) => `<rect x="${x * 5}" y="${y * 5}" width="4" height="4" style="--i:${i}"/>`)
+      .join("")}</svg>`;
     brand.prepend(glyph);
     const edition = $(".edition", brand);
     if (edition) edition.textContent = "Frontier Pulse";
@@ -1717,7 +1721,7 @@
     if (!element.matches(ROLLS)) return (flights[i] = null);
     const a = from.match(NUMBER), b = to.match(NUMBER);
     if (!a || !b || a.length !== b.length || from === to || from.replace(NUMBER, "#") !== to.replace(NUMBER, "#")) return (flights[i] = null);
-    const flight = { from, to, start, written: from };
+    const flight = { element, from, to, start, written: from };
     flights[i] = flight;
     const value = (text) => Number(text.replace(/,/g, ""));
     const shape = b.map((text) => ({ places: (text.split(".")[1] || "").length, grouped: text.includes(",") }));
@@ -1771,12 +1775,18 @@
       // The rolls' own writes are not the story's.
       if (mutations.every((mutation) => mutation.target.matches?.(FIGURES))) return;
       const figures = figuresOf();
-      const now = figures.map((figure) => figure.textContent);
+      // A figure on its way shows the roll's own value, not the story's: other
+      // words can change in the same task, and must not make it a destination.
+      const now = figures.map((figure, i) => {
+        const text = figure.textContent, flight = flights[i];
+        return flight?.element === figure && flight.written === text ? flight.to : text;
+      });
       if (!motionOff()) {
         figures.forEach((figure, i) => {
           const flight = flights[i];
-          if (flight && flight.to === now[i]) roll(flights, i, figure, flight.from, now[i], flight.start);
-          else if (shown[i] !== undefined && shown[i] !== now[i]) roll(flights, i, figure, flight?.written ?? shown[i], now[i], performance.now());
+          if (flight && flight.to === now[i]) {
+            if (flight.element !== figure) roll(flights, i, figure, flight.from, now[i], flight.start);
+          } else if (shown[i] !== undefined && shown[i] !== now[i]) roll(flights, i, figure, flight?.written ?? shown[i], now[i], performance.now());
         });
         if (now.join("|") !== shown.join("|")) {
           $("[data-scenario-output] .policy-flow", studio)?.classList.add("pj-flowing");

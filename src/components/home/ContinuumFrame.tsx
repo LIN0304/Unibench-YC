@@ -3,6 +3,7 @@ import type { FigureDestination } from "../../lib/journalFigures";
 import { useReducedMotion } from "../../lib/motion";
 import { pulseHashState } from "../../lib/pulse";
 import type { PulseAction } from "../../lib/pulseGuide";
+import { BrandMark } from "../BrandMark";
 import { PulseGuide } from "./PulseGuide";
 import "./continuum.css";
 
@@ -278,11 +279,7 @@ export function ContinuumFrame({
         className={`continuum-intro ${ready ? "is-done" : ""}`}
         aria-hidden="true"
       >
-        <span className="continuum-intro-mark brand-glyph">
-          <i />
-          <i />
-          <i />
-        </span>
+        <BrandMark className="continuum-intro-mark" />
         <span className="continuum-intro-word">UniBench</span>
         <span className="continuum-intro-edition">Frontier Pulse</span>
         <span className="continuum-intro-bar">
