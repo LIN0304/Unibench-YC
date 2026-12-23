@@ -160,6 +160,8 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
         "scrollTo(0,offsets[k]+(offsets[1]||innerHeight*1.9)*(v-k));",
         "scrollTo(0,globalThis.__PULSE_SPOT__?.(k,v-k,offsets,true)??offsets[k]+(offsets[1]||innerHeight*1.9)*(v-k));",
     )
+    # The tour gives a longer page more time: five seconds a screen.
+    replace("duration:64000}", "duration:globalThis.__PULSE_SCENES__?.state().live?Math.max(64000,offsets[7]/innerHeight*5000):64000}")
     # Behind a scene the field rests: its last frame is kept, not redrawn.
     replace("if(!state.read&&world){let sceneLayouts", "if(!state.read&&world&&!(position.scene>=0&&position.p>.12&&position.p<.88)){let sceneLayouts")
     # Seams for the per-area modules (/continuum/pulse/). S1-S7 behave exactly

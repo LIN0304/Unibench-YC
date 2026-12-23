@@ -3,17 +3,24 @@
    plays. Sizes follow the viewport's shorter side; phones get the words on
    top and the picture under them. */
 .scene { display: none; }
-.has-scenes:not(.read-mode) .scene { display: block; position: relative; height: 270vh; }
-.has-scenes.cinematic .act:not([data-act="7"]) { height: 125vh; }
+@media screen {
+  .has-scenes:not(.read-mode) .scene { display: block; position: relative; height: 270vh; }
+  .has-scenes:not(.read-mode) .scene[data-scene="0"] { height: 300vh; }
+  .has-scenes:not(.read-mode) .scene[data-scene="5"] { height: 380vh; }
+  .has-scenes.cinematic .act:not([data-act="7"]) { height: 125vh; }
+}
+@media print { .scene-canvas { display: none; } }
 .scene-canvas { position: fixed; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .scene-stage { position: fixed; z-index: 3; inset: 0; pointer-events: none; display: none; }
 .scene.on .scene-stage { display: block; }
 
-/* The chapter leaves a little smaller, as the picture comes forward. */
+/* The chapter fades and keeps its size: its modules measure the page while it arrives. */
 .has-scenes #world > * { opacity: calc(1 - var(--away, 0)); }
-.has-scenes .panel { scale: calc(1 - var(--away, 0) * 0.05); }
 body.pulse-enhanced :is(.transport, .side-index, .viewport-frame, .axis-label) { transition: opacity 240ms var(--ease-standard, ease), visibility 240ms; }
-body.pulse-enhanced.in-scene :is(.transport, .side-index, .semantic-legend, .viewport-frame, .axis-label, .pj-horizon, #hover-card) { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+body.pulse-enhanced.in-scene :is(.transport:not(:active, :has(:focus-visible)), .semantic-legend, .viewport-frame, .axis-label, .pj-horizon, #hover-card) { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+/* A scrubber in use stays under the hand; it stands where the button does. */
+.in-scene:has(.transport:active, .transport :focus-visible) .scene-skip { opacity: 0; pointer-events: none; }
+@media (min-width: 761px) { body.pulse-enhanced.in-scene .side-index { opacity: 0 !important; visibility: hidden; pointer-events: none; } }
 
 /* What a scene covers cannot be clicked or tabbed to. */
 .in-scene .panel { visibility: hidden; }
@@ -27,29 +34,31 @@ body.pulse-enhanced.in-scene :is(.transport, .side-index, .semantic-legend, .vie
 .sc-read, .sc-note { position: absolute; left: 6vw; right: 6vw; max-width: 44ch; font: 400 clamp(1.05rem, min(1.7vw, 2.7vh), 1.6rem)/1.5 var(--font-sans, "Inter Variable", Inter, sans-serif); color: var(--fg); text-wrap: balance; }
 .scene-stage .mid { top: 50%; text-align: center; translate: 0 -62%; }
 .scene-stage .mid.under { top: 50%; margin: 0 auto; translate: 0 clamp(48px, 9vh, 120px); }
-.sc-big.mid + .mid.under { translate: 0 clamp(64px, 15vh, 170px); }
+.sc-big.mid + .mid.under { translate: 0 clamp(88px, 15.5vh, 170px); }
 .scene-stage .top { top: clamp(92px, 13vh, 150px); }
 .scene-stage .top.small { font-size: clamp(1.5rem, min(3vw, 5vh), 3rem); }
+.panel :is(h1, h2)[tabindex="-1"]:focus { outline: none; }
 .scene-stage .foot { top: auto; bottom: clamp(26px, 4.5vh, 48px); max-width: 60%; font-size: 1rem; color: var(--muted); }
-.scene-stage .corner { left: auto; right: 6vw; top: clamp(92px, 13vh, 150px); font-size: clamp(1.7rem, min(4vw, 7vh), 4rem); font-variant-numeric: tabular-nums; }
+.scene-stage .corner { left: auto; right: 6vw; top: clamp(92px, 13vh, 150px); font-size: clamp(1.4rem, min(2.7vw, 5vh), 3rem); line-height: 1.6; font-variant-numeric: tabular-nums; }
 .sc-title, .sc-big, .sc-read, .sc-note, .sc-tag { visibility: hidden; }
 
 /* The parts of one cell, each beside its layer. */
 .sc-tag { position: absolute; left: 0; top: 0; width: 41vw; max-width: 600px; color: var(--fg); font: 400 clamp(0.95rem, min(1.7vw, 2.7vh), 1.6rem)/1.3 var(--font-sans, "Inter Variable", Inter, sans-serif); translate: 0 -18%; }
 .sc-tag b { display: block; font: 700 0.875rem/1.5 var(--font-mono); color: var(--ember-text); }
 .sc-tag span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (max-height: 620px) { .sc-tag span { -webkit-line-clamp: 1; } }
 
 /* The stops of the thread. */
 .sc-stop { position: absolute; left: 0; top: 0; width: 68vw; }
 .sc-stop b { font: 700 clamp(1rem, 1.3vw, 1.2rem)/1.5 var(--font-mono); color: var(--ember-text); }
-.sc-stop strong { display: block; margin-block: 0.12em 0.22em; font: 700 max(1.5rem, min(clamp(2.6rem, 11vw, 9rem), calc(104vw / var(--n))))/1.04 var(--font-mono); letter-spacing: -0.05em; color: transparent; background: var(--ink-hot); -webkit-background-clip: text; background-clip: text; overflow-wrap: anywhere; }
+.sc-stop strong { display: block; margin-block: 0.12em 0.22em; font: 700 max(1.5rem, min(clamp(2.6rem, 11vw, 9rem), 19vh, calc(104vw / var(--n))))/1.04 var(--font-mono); letter-spacing: -0.05em; color: transparent; background: var(--ink-hot); -webkit-background-clip: text; background-clip: text; overflow-wrap: anywhere; }
 .sc-stop p { max-width: 40ch; font: 400 clamp(1.05rem, 1.7vw, 1.6rem)/1.5 var(--font-sans, "Inter Variable", Inter, sans-serif); }
 
 .scene-skip { position: absolute; right: 6vw; bottom: clamp(20px, 4vh, 40px); min-height: 44px; padding: 0 16px; font: 400 0.875rem var(--font-mono); color: var(--muted); background: rgb(14 8 4 / 0.72); border: 1px solid var(--rule-lo); pointer-events: auto; cursor: pointer; }
 .scene-skip:is(:hover, :focus-visible) { color: var(--hot); border-color: var(--lock); }
 
 @media (max-width: 760px) {
-  .has-scenes:not(.read-mode) .scene { height: 240vh; }
+  .has-scenes:not(.read-mode) .scene:not([data-scene="0"], [data-scene="5"]) { height: 240vh; }
   .sc-title, .sc-big, .sc-read, .sc-note { left: 22px; right: 22px; }
   .sc-title { font-size: calc(clamp(1.9rem, 9.6vw, 3rem) * max(var(--fit, 1), 0.56)); }
   .scene-stage .corner { top: auto; bottom: 74px; left: 22px; right: auto; font-size: 1.9rem; }
@@ -57,5 +66,5 @@ body.pulse-enhanced.in-scene :is(.transport, .side-index, .semantic-legend, .vie
   .sc-stop { width: 84vw; }
   .sc-stop strong { font-size: max(1.35rem, min(4.2rem, calc(140vw / var(--n)))); }
   .scene-skip { right: 22px; bottom: 18px; }
-  .scene-stage .foot { bottom: 30px; max-width: 46%; font-size: 0.875rem; }
+  .scene-stage .foot { bottom: 72px; max-width: none; font-size: 0.875rem; }
 }

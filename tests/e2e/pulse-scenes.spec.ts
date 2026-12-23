@@ -16,6 +16,46 @@ async function open(
 ) {
   await page.setViewportSize(size);
   await page.emulateMedia({ reducedMotion: motion });
+  // What the picture writes is part of what a reader reads: the labels of
+  // its last frame, each with the box it takes on screen.
+  await page.addInitScript(() => {
+    const { fillText, clearRect } = CanvasRenderingContext2D.prototype;
+    const ours = (c: CanvasRenderingContext2D) =>
+      (c.canvas as HTMLCanvasElement).className === "scene-canvas";
+    const w = window as any;
+    w.__LABELS__ = [];
+    CanvasRenderingContext2D.prototype.clearRect = function (...a) {
+      if (ours(this)) w.__LABELS__ = [];
+      return clearRect.apply(this, a);
+    };
+    CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...rest) {
+      if (ours(this) && this.globalAlpha > 0.3) {
+        const m = this.measureText(t);
+        const { a, b, c, d, e, f } = this.getTransform();
+        const xs: number[] = [];
+        const ys: number[] = [];
+        for (const px of [
+          x - m.actualBoundingBoxLeft,
+          x + m.actualBoundingBoxRight,
+        ])
+          for (const py of [
+            y - m.actualBoundingBoxAscent,
+            y + m.actualBoundingBoxDescent,
+          ]) {
+            xs.push((a * px + c * py + e) / Math.min(2, devicePixelRatio));
+            ys.push((b * px + d * py + f) / Math.min(2, devicePixelRatio));
+          }
+        w.__LABELS__.push({
+          text: t,
+          left: Math.min(...xs),
+          right: Math.max(...xs),
+          top: Math.min(...ys),
+          bottom: Math.max(...ys),
+        });
+      }
+      return fillText.call(this, t, x, y, ...rest);
+    };
+  });
   await page.goto(path);
   const element = page.locator('iframe[title="Frontier Pulse"]');
   await expect(element).toBeVisible();
@@ -46,6 +86,60 @@ const words = (frame: Frame) =>
       .filter((n) => getComputedStyle(n).visibility === "visible")
       .map((n) => n.textContent!.trim()),
   );
+
+const labels = (frame: Frame): Promise<string[]> =>
+  frame.evaluate(() => (window as any).__LABELS__.map((l: any) => l.text));
+// Everything readable in the scene, words, labels and the button: what
+// leaves the window, and what runs into something else.
+const clashes = (frame: Frame) =>
+  frame.evaluate(() => {
+    const seen = (n: HTMLElement) =>
+      getComputedStyle(n).visibility === "visible" &&
+      Number(getComputedStyle(n).opacity) > 0.5 &&
+      n.textContent!.trim() !== "";
+    const boxes: any[] = [];
+    for (const n of document.querySelectorAll<HTMLElement>(
+      ".scene.on .scene-stage > *",
+    )) {
+      if (!seen(n)) continue;
+      const whole = n.matches("button");
+      for (const part of n.matches(".sc-tag, .sc-stop") ? n.children : [n]) {
+        const range = document.createRange();
+        range.selectNodeContents(part);
+        const box = (
+          whole || n.matches(".sc-tag") ? part : range
+        ).getBoundingClientRect();
+        boxes.push({
+          text: part.textContent!.trim().slice(0, 40),
+          left: box.left,
+          right: box.right,
+          top: box.top,
+          bottom: box.bottom,
+          stop: n.matches(".sc-stop"),
+        });
+      }
+    }
+    const { scene, p } = (window as any).__PULSE_SCENES__.state();
+    // On the way into one square the wall of numbers runs on behind it all.
+    if (scene !== 2 || p > 0.42) boxes.push(...(window as any).__LABELS__);
+    const out: string[] = [];
+    boxes.forEach((a, i) => {
+      // A stop of the thread that passes by is not read at the edge.
+      if (
+        !a.stop &&
+        (a.left < -1 || a.right > innerWidth + 1 || a.bottom > innerHeight + 1)
+      )
+        out.push(`${a.text} leaves the window`);
+      for (const b of boxes.slice(i + 1))
+        if (
+          !(a.stop && b.stop) &&
+          Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3
+        )
+          out.push(`${a.text} / ${b.text}`);
+    });
+    return out;
+  });
 
 test("each chapter is followed by its scene, then by the next chapter", async ({
   page,
@@ -242,8 +336,13 @@ test("without motion, and in the article, there are no scenes", async ({
   await expect(frame.locator("body")).toHaveAttribute("data-act", "3");
 });
 
-for (const size of [DESK, PHONE, { width: 320, height: 640 }])
-  test(`no scene loses a word off the page at ${size.width}px`, async ({
+for (const size of [
+  DESK,
+  PHONE,
+  { width: 320, height: 640 },
+  { width: 1024, height: 600 },
+])
+  test(`every word has room at ${size.width}×${size.height}`, async ({
     page,
   }) => {
     const frame = await open(
@@ -253,32 +352,9 @@ for (const size of [DESK, PHONE, { width: 320, height: 640 }])
       "/dashboard?view=continuum",
     );
     for (let k = 0; k < 7; k++)
-      for (const share of [0.3, 0.68, 0.94]) {
+      for (const share of [0.14, 0.62, 0.36, 0.86, 0.96]) {
         await scene(frame, k, share);
-        const lost = await frame.evaluate(() => {
-          const out: string[] = [];
-          for (const n of document.querySelectorAll<HTMLElement>(
-            ".scene.on .scene-stage > *",
-          )) {
-            const style = getComputedStyle(n);
-            // A stop of the thread that is still on its way is not read yet.
-            if (style.visibility !== "visible" || Number(style.opacity) < 0.6)
-              continue;
-            const range = document.createRange();
-            range.selectNodeContents(n);
-            for (const b of range.getClientRects())
-              if (
-                b.left < 0 ||
-                b.right > innerWidth + 1 ||
-                b.bottom > innerHeight + 1
-              )
-                out.push(
-                  `${n.textContent!.trim().slice(0, 40)} ${Math.round(b.left)}–${Math.round(b.right)}`,
-                );
-          }
-          return out;
-        });
-        expect(lost, `scene ${k} at ${share}`).toEqual([]);
+        expect(await clashes(frame), `scene ${k} at ${share}`).toEqual([]);
       }
   });
 
@@ -298,6 +374,7 @@ test("the longest names and the oddest values fit, whatever cell is selected", a
       longest((o) => maps.benchmarks.get(o.benchmarkId).name),
       longest((o) => maps.sources.get(o.sourceId).name),
       longest((o) => String(o.displayValue)),
+      numbers.find((o: any) => o.value < 0).id,
     ];
   });
   for (const cell of cells) {
@@ -306,45 +383,206 @@ test("the longest names and the oddest values fit, whatever cell is selected", a
       cell,
     );
     for (const [k, share] of [
-      [2, 0.86],
+      [2, 0.84],
       [3, 0.3],
       [3, 0.8],
       [4, 0.85],
     ]) {
       await scene(frame, k, share);
-      const hits = await frame.evaluate(() => {
-        const boxes = [
-          ...document.querySelectorAll<HTMLElement>(
-            ".scene.on .scene-stage > *",
-          ),
-        ]
-          .filter(
-            (n) =>
-              getComputedStyle(n).visibility === "visible" &&
-              Number(getComputedStyle(n).opacity) > 0.6,
-          )
-          .map((n) => ({
-            text: n.textContent!.trim().slice(0, 40),
-            box: n.getBoundingClientRect(),
-          }));
-        return boxes.flatMap((a, i) =>
-          boxes
-            .slice(i + 1)
-            .filter(
-              (b) =>
-                Math.min(a.box.right, b.box.right) -
-                  Math.max(a.box.left, b.box.left) >
-                  4 &&
-                Math.min(a.box.bottom, b.box.bottom) -
-                  Math.max(a.box.top, b.box.top) >
-                  4,
-            )
-            .map((b) => `${a.text} / ${b.text}`),
-        );
-      });
-      expect(hits, `${cell}, scene ${k} at ${share}`).toEqual([]);
+      expect(await clashes(frame), `${cell}, scene ${k} at ${share}`).toEqual(
+        [],
+      );
     }
   }
+});
+
+test("a score is the printed one from the moment it appears", async ({
+  page,
+}) => {
+  const frame = await open(page);
+  const printed: string[] = await frame.evaluate(() => {
+    const { index, getState } = (window as any).__CONTINUUM__;
+    const cell = index.maps.observations.get(getState().cell);
+    return index.data.observations
+      .filter(
+        (o: any) =>
+          o.sourceId === cell.sourceId && o.benchmarkId === cell.benchmarkId,
+      )
+      .flatMap((o: any) => [
+        String(o.displayValue ?? o.value),
+        index.maps.models.get(o.modelId).name,
+      ]);
+  });
+  // While the bars grow, nothing on screen is a number of its own.
+  for (const share of [0.43, 0.46, 0.5, 0.55, 0.6, 0.7]) {
+    await scene(frame, 3, share);
+    for (const text of await labels(frame))
+      expect(
+        printed.includes(text) || /^(0|100)%?$/.test(text),
+        `“${text}” at ${share}`,
+      ).toBe(true);
+  }
+  await scene(frame, 0, 0.07);
+  expect(await words(frame)).toContain("2,022");
+});
+
+test("a cell without a number is told as one, and Elo is not drawn from zero", async ({
+  page,
+}) => {
+  const frame = await open(page);
+  const [empty, elo] = await frame.evaluate(() => {
+    const { data, maps } = (window as any).__CONTINUUM__.index;
+    const has = (o: any) => o.value !== null && Number.isFinite(o.value);
+    const beside = (o: any) =>
+      data.observations.filter(
+        (x: any) =>
+          x.sourceId === o.sourceId &&
+          x.benchmarkId === o.benchmarkId &&
+          has(x),
+      ).length;
+    return [
+      data.observations.find((o: any) => o.value === null && beside(o) > 1).id,
+      data.observations.find(
+        (o: any) =>
+          has(o) &&
+          beside(o) > 1 &&
+          maps.benchmarks.get(o.benchmarkId).unit === "Elo",
+      ).id,
+    ];
+  });
+  const select = (id: string) =>
+    frame.evaluate(
+      (id) => (window as any).__CONTINUUM__.selectCell(id, false),
+      id,
+    );
+  await select(empty);
+  await scene(frame, 2, 0.84);
+  const parts = (await words(frame)).join("\n");
+  expect(parts).toContain("An empty cell, taken apart.");
+  expect(parts).toMatch(/Not reported|Plotted without|Not applicable/);
+  await scene(frame, 3, 0.8);
+  expect((await words(frame)).join("\n")).toContain(
+    "The selected cell has no number.",
+  );
+  await scene(frame, 4, 0.05);
+  await expect(frame.locator(".sc-stop").first()).toContainText("No number");
+  await select(elo);
+  await scene(frame, 3, 0.8);
+  expect(await labels(frame)).toContain("not from zero");
+});
+
+test("the scrubber stays under the hand, by mouse and by keyboard", async ({
+  page,
+}) => {
+  const frame = await open(page);
+  const scrub = frame.locator("#story-scrub");
+  const state = () =>
+    frame.evaluate(() => {
+      const skip = document.querySelector(".scene.on .scene-skip");
+      return {
+        scene: (window as any).__PULSE_SCENES__.state().scene >= 0,
+        shown: getComputedStyle(document.querySelector(".transport")!)
+          .visibility,
+        skip: skip ? Number(getComputedStyle(skip).opacity) : null,
+      };
+    });
+  const box = (await scrub.boundingBox())!;
+  await page.mouse.move(box.x + 6, box.y + box.height / 2);
+  await page.mouse.down();
+  for (const share of [0.05, 0.08, 0.11])
+    await page.mouse.move(box.x + box.width * share, box.y + box.height / 2, {
+      steps: 3,
+    });
+  await expect.poll(state).toEqual({ scene: true, shown: "visible", skip: 0 });
+  await page.mouse.up();
+  await expect.poll(state).toEqual({ scene: true, shown: "hidden", skip: 1 });
+
+  // Seven tenths of a chapter further, by keyboard: still in a scene.
+  await frame.evaluate(() => (window as any).__CONTINUUM__.go(1, 0));
+  await expect(scrub).toBeVisible();
+  await page.keyboard.press("Tab");
+  await scrub.focus();
+  await page.keyboard.press("PageUp");
+  await expect.poll(state).toEqual({ scene: true, shown: "visible", skip: 0 });
+});
+
+test("“Skip to …” by keyboard takes the reader to the next headline", async ({
+  page,
+}) => {
+  const frame = await open(page);
+  await scene(frame, 3, 0.5);
+  await frame.locator(".scene.on .scene-skip").focus();
+  await page.keyboard.press("Enter");
+  await expect(frame.locator("body")).toHaveAttribute("data-act", "4");
+  await expect
+    .poll(() =>
+      frame.evaluate(() => {
+        const at = document.activeElement!;
+        return at.matches("h1, h2") && at.closest(".panel.active") !== null;
+      }),
+    )
+    .toBe(true);
+});
+
+test("a tool reached by scrolling is the tool reached by its link", async ({
+  page,
+}) => {
+  const frame = await open(page);
+  const boxes = (k: number) =>
+    frame.evaluate(async (k) => {
+      await new Promise((r) => setTimeout(r, 1200));
+      return [
+        ...document.querySelectorAll(
+          `.panel.active :is(button, h2, [role="row"], tr)`,
+        ),
+      ]
+        .map((n) => n.getBoundingClientRect())
+        .map((b) => [k, b.x, b.y, b.width, b.height].map(Math.round).join(" "));
+    }, k);
+  for (const k of [4, 5]) {
+    await scene(frame, k - 1, 0.98);
+    await frame.evaluate((k) => {
+      const { getOffsets } = (window as any).__CONTINUUM__;
+      const to = getOffsets()[k] + innerHeight * 0.3;
+      const from = scrollY;
+      for (let i = 1; i <= 24; i++)
+        setTimeout(() => scrollTo(0, from + ((to - from) * i) / 24), i * 25);
+    }, k);
+    await expect(frame.locator("body")).toHaveAttribute("data-act", String(k));
+    const scrolled = await boxes(k);
+    await frame.evaluate(() => (window as any).__CONTINUUM__.go(0));
+    await page.waitForTimeout(300);
+    await frame.evaluate((k) => (window as any).__CONTINUUM__.go(k, 0.24), k);
+    expect(scrolled.length).toBeGreaterThan(4);
+    expect(scrolled).toEqual(await boxes(k));
+  }
+});
+
+test("a low window keeps the plain chapters, and the tour gives the scenes time", async ({
+  page,
+}) => {
+  const frame = await open(page, { width: 844, height: 390 });
+  const tall = () =>
+    frame.evaluate(
+      () =>
+        [...document.querySelectorAll<HTMLElement>(".scene")].filter(
+          (s) => s.offsetHeight > 0,
+        ).length,
+    );
+  expect(await tall()).toBe(0);
+  await page.setViewportSize(DESK);
+  await expect.poll(tall).toBe(7);
+  await frame.locator("#tour-button").click();
+  await page.waitForTimeout(1500);
+  // About a fifth of a screen a second, so that a line can be read.
+  const speed = await frame.evaluate(async () => {
+    const [y, t] = [scrollY, performance.now()];
+    await new Promise((r) => setTimeout(r, 2000));
+    return (scrollY - y) / innerHeight / ((performance.now() - t) / 1000);
+  });
+  await frame.locator("#tour-button").click();
+  expect(speed).toBeGreaterThan(0.1);
+  expect(speed).toBeLessThan(0.26);
 });
 
 test("a scene covers the tools: they take no click and no focus, and a press selects nothing", async ({
