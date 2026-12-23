@@ -19,13 +19,28 @@ async function open(
   // What the picture writes is part of what a reader reads: the labels of
   // its last frame, each with the box it takes on screen.
   await page.addInitScript(() => {
-    const { fillText, clearRect } = CanvasRenderingContext2D.prototype;
+    const { fillText, fillRect, clearRect } =
+      CanvasRenderingContext2D.prototype;
     const ours = (c: CanvasRenderingContext2D) =>
       (c.canvas as HTMLCanvasElement).className === "scene-canvas";
     const w = window as any;
     w.__LABELS__ = [];
+    w.__LINES__ = []; // the cream upright line of the cutoff scene
+    CanvasRenderingContext2D.prototype.fillRect = function (x, y, wide, high) {
+      if (ours(this) && this.fillStyle === "#ffd08a" && wide === 3) {
+        const { a, d, e, f } = this.getTransform();
+        const s = Math.min(2, devicePixelRatio);
+        w.__LINES__.push({
+          left: (a * x + e) / s,
+          right: (a * (x + wide) + e) / s,
+          top: (d * y + f) / s,
+          bottom: (d * (y + high) + f) / s,
+        });
+      }
+      return fillRect.call(this, x, y, wide, high);
+    };
     CanvasRenderingContext2D.prototype.clearRect = function (...a) {
-      if (ours(this)) w.__LABELS__ = [];
+      if (ours(this)) [w.__LABELS__, w.__LINES__] = [[], []];
       return clearRect.apply(this, a);
     };
     CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...rest) {
@@ -345,6 +360,7 @@ for (const size of [
   test(`every word has room at ${size.width}×${size.height}`, async ({
     page,
   }) => {
+    test.setTimeout(90_000); // 35 places, and the picture glides to each
     const frame = await open(
       page,
       size,
@@ -352,11 +368,40 @@ for (const size of [
       "/dashboard?view=continuum",
     );
     for (let k = 0; k < 7; k++)
-      for (const share of [0.14, 0.62, 0.36, 0.86, 0.96]) {
+      for (const share of [0.14, 0.36, 0.62, 0.86, 0.96]) {
         await scene(frame, k, share);
         expect(await clashes(frame), `scene ${k} at ${share}`).toEqual([]);
       }
   });
+
+test("on a phone the cutoff line opens around the names", async ({ page }) => {
+  const frame = await open(page, PHONE);
+  let met = 0;
+  for (const share of [0.24, 0.3, 0.36, 0.42, 0.48, 0.9]) {
+    await scene(frame, 6, share);
+    const { lines, cut } = await frame.evaluate(() => {
+      const { __LINES__: lines, __LABELS__: labels } = window as any;
+      return {
+        lines: lines.length,
+        cut: labels
+          .filter((l: any) =>
+            lines.some(
+              (r: any) =>
+                r.left < l.right &&
+                r.right > l.left &&
+                r.top < l.bottom &&
+                r.bottom > l.top,
+            ),
+          )
+          .map((l: any) => l.text),
+      };
+    });
+    expect(lines, `the line at ${share}`).toBeGreaterThan(0);
+    expect(cut, `names the line runs through at ${share}`).toEqual([]);
+    met = Math.max(met, lines);
+  }
+  expect(met, "the line meets names on its way").toBeGreaterThan(5);
+});
 
 test("the longest names and the oddest values fit, whatever cell is selected", async ({
   page,

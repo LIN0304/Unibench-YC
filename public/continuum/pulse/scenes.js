@@ -224,16 +224,18 @@
       draw(p, w, h, say, area) {
         const tall = w < 760, rows = cutRows, lo = Math.floor(rows.at(-1).value - 5), hi = Math.ceil(rows[0].value + 1), x0 = tall ? w * 0.08 : w * 0.3, x1 = tall ? w * 0.92 : w * 0.72, X = (v) => mix(x0, x1, (v - lo) / (hi - lo)), top = Math.max(h * 0.42, area.top + 56), step = Math.min((area.foot - (tall ? 82 : 38) - top) / rows.length, 46 * ui), s = tall ? clamp(step - 17, 5, 18) : Math.min(22 * ui, step * 0.52);
         // The line says one decimal, and one decimal is what it decides by.
-        const mid = (rows[4].value + rows[5].value) / 2, line0 = p < 0.62 ? mix(lo, hi - 0.4, soft(part(p, 0.2, 0.62))) : mix(hi - 0.4, mid, soft(part(p, 0.64, 0.84))), rule = Math.round(line0 * 10) / 10, pass = rows.filter((r) => r.value >= rule).length, foot = top + rows.length * step + 14, show = part(p, 0.09, 0.15);
+        const mid = (rows[4].value + rows[5].value) / 2, line0 = p < 0.62 ? mix(lo, hi - 0.4, soft(part(p, 0.2, 0.62))) : mix(hi - 0.4, mid, soft(part(p, 0.64, 0.84))), rule = Math.round(line0 * 10) / 10, pass = rows.filter((r) => r.value >= rule).length, foot = top + rows.length * step + 14, show = part(p, 0.09, 0.15), names = [];
         for (let v = Math.ceil(lo / 5) * 5; v <= hi; v += 5) { ctx.globalAlpha = show * 0.5; ctx.fillStyle = "#7a5232"; ctx.fillRect(X(v), top - 6, 1, foot - top + 8); label(`${v}%`, X(v), foot + 14, { size: 12 * ui, align: "center", color: "#b8a690", alpha: show }); }
         rows.forEach((r, n) => {
           const k = out(part(p, n * 0.008, 0.11 + n * 0.01)), y = top + (n + 0.5) * step + (tall ? 6 : 0), on = r.value >= rule, x = mix(w * hash(n, 11), X(r.value), k), late = clamp(1 - Math.abs(r.value - line0) / 0.9) * (p > 0.2 && p < 0.84), alpha = k * show, ink = on ? "#f3e9dc" : "#8d7a66";
           ctx.globalAlpha = k * 0.4; ctx.fillStyle = on ? "#a35a22" : "#3a2414"; if (k >= 1) for (let q = x0; q < X(r.value) - s; q += 8) ctx.fillRect(q, y, 4, 1);
           square(x, mix(h * 1.03, y, k), s * (1 + late * 0.6), on ? (late > 0.3 ? HOT : EMBER) : null, 1, 1);
-          if (tall) label(`${name(r)}  ${shown(r)}`, x0, y - s / 2 - 8, { size: 12, color: ink, alpha }); // a phone has one line for both
+          if (tall) { const text = `${name(r)}  ${shown(r)}`; label(text, x0, y - s / 2 - 8, { size: 12, color: ink, alpha }); names.push([y - s / 2 - 15, x0 + text.length * 7.2 + 5]); } // a phone has one line for both
           else { label(name(r), x0 - 22, y, { size: Math.min(15 * ui, step * 0.72), align: "right", color: ink, alpha }); label(shown(r), X(r.value) + (on ? s : -s), y, { align: on ? "left" : "right", size: Math.min(14 * ui, step * 0.72), weight: 700, color: on ? HOT : "#8d7a66", alpha }); }
         });
-        const lx = X(line0); ctx.globalAlpha = show; const g = ctx.createLinearGradient(lx - 90, 0, lx, 0); g.addColorStop(0, "rgb(255 208 138 / 0)"); g.addColorStop(1, "rgb(255 208 138 / .14)"); ctx.fillStyle = g; ctx.fillRect(lx - 90, top - 20, 90, foot - top + 20); ctx.fillStyle = LOCK; ctx.fillRect(lx - 1, top - 20, 3, foot - top + 24); label(`${rule.toFixed(1)}%`, clamp(lx, 34, w - 34), top - 34, { size: tall ? 16 : 20 * ui, weight: 700, align: "center", color: LOCK, alpha: show });
+        const lx = X(line0); ctx.globalAlpha = show; const g = ctx.createLinearGradient(lx - 90, 0, lx, 0); g.addColorStop(0, "rgb(255 208 138 / 0)"); g.addColorStop(1, "rgb(255 208 138 / .14)"); ctx.fillStyle = g; ctx.fillRect(lx - 90, top - 20, 90, foot - top + 20); ctx.fillStyle = LOCK;
+        let from = top - 20; for (const [y, end] of names) if (lx > x0 - 5 && lx < end) { ctx.fillRect(lx - 1, from, 3, y - from); from = y + 14; } // the line opens around a name, never runs through it
+        ctx.fillRect(lx - 1, from, 3, foot + 4 - from); label(`${rule.toFixed(1)}%`, clamp(lx, 34, w - 34), top - 34, { size: tall ? 16 : 20 * ui, weight: 700, align: "center", color: LOCK, alpha: show });
         say(3, `${pass} of ${rows.length} pass`);
       },
     },
