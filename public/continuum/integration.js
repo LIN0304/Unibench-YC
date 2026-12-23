@@ -1164,6 +1164,8 @@
   const place = () => {
     const offsets = app.getOffsets?.() || [0];
     const y = window.scrollY;
+    const staged = globalThis.__PULSE_PLACE__?.(y, offsets); // scroll scenes (pulse/scenes.js)
+    if (staged) return staged;
     let act = 0;
     while (act < offsets.length - 1 && y >= offsets[act + 1]) act++;
     const span = act === offsets.length - 1 ? offsets[1] - offsets[0] : offsets[act + 1] - offsets[act];
@@ -2204,6 +2206,8 @@
   function position() {
     const offsets = app.getOffsets?.() || [0];
     const y = window.scrollY;
+    const staged = globalThis.__PULSE_PLACE__?.(y, offsets);
+    if (staged) return { at: staged.act, local: staged.local };
     let at = 0;
     while (at < offsets.length - 1 && y >= offsets[at + 1]) at++;
     const span = (offsets[at + 1] ?? offsets[at] + innerHeight) - offsets[at];
@@ -2681,7 +2685,7 @@
     // H17); its own re-measure waits 80 ms after a resize.
     window.__CONTINUUM__?.measureType?.();
   }, { once: true });
-  const names = ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing"];
+  const names = ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing", "scenes"];
   // When the last of them has run (or failed to load), the time is noted for
   // the early script's fail-safe: from then on only load itself is awaited,
   // and a load held up by something else does not keep the page hidden.

@@ -147,6 +147,21 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
     html = html[:a] + """function legacyLinks(){const p=new URLSearchParams({view:'models',observation:state.cell||'',scoreSource:state.report});$('#legacy-link').href='/dashboard?view=continuum'+X.encode(state);$('#legacy-link').target='_top';$('#legacy-link').textContent='Open dashboard ↗';$('#theatre-link').href='/dashboard?'+p;$('#theatre-link').target='_top';$('#theatre-link').textContent='Exact evidence ↗';}
 """.rstrip() + html[b:]
 
+    # Scroll scenes between the chapters (pulse/scenes.js). Without them each
+    # seam answers nothing and the reference's own numbers stand.
+    replace("position=X.timeline(scrollY,offsets);", "position=globalThis.__PULSE_PLACE__?.(scrollY,offsets)||X.timeline(scrollY,offsets);")
+    replace("const progress=Math.min(1,(act+local)/7);", "const progress=position.progress??Math.min(1,(act+local)/7);")
+    replace("$('#story-scrub').value=String((act+local)*1000);", "$('#story-scrub').value=String((position.progress===undefined?act+local:progress*7)*1000);")
+    replace(
+        "scrollTo({top:(offsets[act]||0)+(offsets[1]||innerHeight*1.9)*X.clamp(local),behavior:'instant'})",
+        "scrollTo({top:globalThis.__PULSE_SPOT__?.(act,X.clamp(local),offsets)??(offsets[act]||0)+(offsets[1]||innerHeight*1.9)*X.clamp(local),behavior:'instant'})",
+    )
+    replace(
+        "scrollTo(0,offsets[k]+(offsets[1]||innerHeight*1.9)*(v-k));",
+        "scrollTo(0,globalThis.__PULSE_SPOT__?.(k,v-k,offsets,true)??offsets[k]+(offsets[1]||innerHeight*1.9)*(v-k));",
+    )
+    # Behind a scene the field rests: its last frame is kept, not redrawn.
+    replace("if(!state.read&&world){let sceneLayouts", "if(!state.read&&world&&!(position.scene>=0&&position.p>.12&&position.p<.88)){let sceneLayouts")
     # Seams for the per-area modules (/continuum/pulse/). S1-S7 behave exactly
     # as before until a module opts in through the kit; S8-S9 hold every
     # readiness signal until the page is complete (upgrade spec §2.4 and §2.7).
@@ -368,7 +383,7 @@ setTimeout(safe,4000);})();</script>""",
     # type while the page is still held would leave the letters at their old
     # widths, spread or overlapping. The kit measures them again in the load
     # task, after every module has run and before anything is painted.
-    replace("project:id=>world?.project(id),", "project:id=>world?.project(id),measureType:sizeLetters,")
+    replace("project:id=>world?.project(id),", "project:id=>world?.project(id),measure,measureType:sizeLetters,")
     # H19 (stillness, spec §4.5): the story types each chapter's headline in
     # letter by letter over 900 ms after every chapter change, and asks for
     # a frame of the whole field every frame until it is done. With Pulse's

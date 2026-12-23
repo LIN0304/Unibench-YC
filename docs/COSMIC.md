@@ -142,7 +142,7 @@ Frontier Pulse keeps its own copy of the provider map in `public/continuum/integ
 
 ### Frontier Pulse
 
-The story wears the same system in two sheets, loaded last. `public/continuum/pulse/95-cosmic.css` sets the ground, inks, type, corners and controls. `public/continuum/pulse/96-compose.css` places and paces them: margins, the Scenario card, and the marks that light. The sheets before them keep each chapter's own layout.
+The story wears the same system in two sheets, loaded after the older ones. `public/continuum/pulse/95-cosmic.css` sets the ground, inks, type, corners and controls. `public/continuum/pulse/96-compose.css` places and paces them: margins, the Scenario card, and the marks that light. The sheets before them keep each chapter's own layout, and `97-scenes.css`, the last, belongs to the scroll scenes (`docs/DESIGN.md`).
 
 - Its colours equal `src/cosmic/tokens.css` (`tests/pulse-upgrade.test.ts` lists them), except `--missing`, which is one step lighter because the field draws it as a 1px outline, and `tests/e2e/pulse-parity.spec.ts` holds the drawn page to the dashboard's own computed values.
 - `--accent` is the LOCK: cream marks the reader's place, choice, focus and the primary action. The canvas draws neutral marks in ember through `__PULSE_INK__`.
