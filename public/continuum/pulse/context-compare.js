@@ -186,12 +186,6 @@
   const shown = (panel) =>
     panel.classList.contains("active") || panel.hasAttribute("data-pj-live") || document.body.classList.contains("read-mode");
 
-  // Undo the story's own handoff travel, so an anchor is where the rule rests.
-  const restY = (panel, y) => {
-    const moved = /translateY\((-?[\d.]+)px\)/.exec(panel.style.transform || "");
-    return y - (moved ? parseFloat(moved[1]) : 0);
-  };
-
   /* ---- The frame kicker (PA5) -------------------------------------------------
      The report or evaluation is set into its frame's top rule like a legend,
      and a text-only chip rides the top-right border. Neither holds a control,
@@ -1033,7 +1027,7 @@
   // it has passed under the masthead there is no horizon to show.
   kit.anchor(3, () => {
     if (!shell || !shell.getClientRects().length) return null;
-    const y = restY(context, shell.getBoundingClientRect().top);
+    const y = shell.getBoundingClientRect().top - kit.paceY(context);
     const masthead = $(".masthead")?.getBoundingClientRect().bottom || 0;
     return y < masthead ? null : y;
   });
@@ -2338,7 +2332,7 @@
   kit.anchor(4, () => {
     const head = $(":scope > .pj-ev-head", chart);
     if (!head || !head.getClientRects().length) return null;
-    return restY(compare, head.getBoundingClientRect().bottom - 1);
+    return head.getBoundingClientRect().bottom - 1 - kit.paceY(compare);
   });
 
   /* ---- Arrivals ---------------------------------------------------------------

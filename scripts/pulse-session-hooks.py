@@ -12,14 +12,16 @@ def transform(html: str) -> str:
             raise ValueError(f"Pulse integration anchor changed: {old[:90]}")
         html = html.replace(old, new)
 
-    # The site theme is applied before first paint, so a light-theme reader never
-    # sees a dark frame. The integration layer owns every colour after that.
+    # The site is dark only (docs/COSMIC.md), said before first paint. The
+    # integration layer owns every colour after that.
     replace(
         '<meta name="theme-color" content="#111612">',
-        '<meta name="theme-color" content="#0b0d12">'
-        "<script>try{document.documentElement.dataset.theme=localStorage.getItem('unibench-theme-v2')==='light'?'light':'dark'}"
-        "catch(e){document.documentElement.dataset.theme='dark'}</script>",
+        '<meta name="theme-color" content="#0e0804">'
+        "<script>document.documentElement.dataset.theme='dark'</script>",
     )
+    # Compare opens ranked by value, so its rank column reads 1, 2, 3. The
+    # sort button puts the report's own order back; a saved session keeps its.
+    replace("chart:'bars',sort:false", "chart:'bars',sort:true")
     # Canvas ink and label type follow the site's design tokens when the
     # integration layer provides them; the reference palette is the fallback.
     replace(
@@ -169,10 +171,13 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
     # the zone holds.
     replace(
         "for(const p of points)if((p.selected||p.hover)&&p.a>.04){ctx.strokeStyle=`rgba(${fg},.9)`",
-        "for(const p of points)if((p.selected||p.hover)&&p.a>.04){"
+        "for(const p of points)if((p.selected||p.hover)&&(p.lit??p.a)>.04){"
         "if(p.selected&&!p.hover&&!pulseInk?.cursor&&pulseInk?.quiet&&[-13,0,13].some(dx=>[-13,0,13].some(dy=>pulseInk.quiet(p.x+dx,p.y+dy))))continue;"
         "ctx.strokeStyle=`rgba(${p.selected&&pulseInk?.cursor||fg},.9)`",
     )
+    # A mark the integration layer sinks under a word (hook H22) keeps the
+    # alpha it had in `lit`: it can still be picked and still be marked.
+    replace("if(p.a<.1)continue;const d=", "if((p.lit??p.a)<.1)continue;const d=")
     # S4: canvas labels are not drawn under a module's quiet zones, nor
     # across the field's marks where they stand as the chapter's chart
     # (__PULSE_ON_MARKS__, hook H22). A label is tested over its whole drawn

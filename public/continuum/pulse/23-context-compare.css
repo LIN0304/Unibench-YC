@@ -1485,9 +1485,6 @@ body[data-pj-chosen~="cell"] .panel:is(.context, .compare) {
   outline: 1px solid transparent;
   outline-offset: -1px;
 }
-html[data-theme="light"] .pulse-enhanced .panel.compare #comparison-chart .bar-row {
-  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 58%, #1c2029);
-}
 .pulse-enhanced .panel.compare #comparison-chart .bar-row:hover {
   background: color-mix(in srgb, var(--text) 3%, transparent);
   outline-color: var(--accent-hairline);
@@ -1788,9 +1785,6 @@ html[data-theme="light"] .pulse-enhanced .panel.compare #comparison-chart .bar-r
   outline: 0;
   transform: none;
   translate: -50% -50%;
-}
-html[data-theme="light"] .pulse-enhanced .panel.compare #comparison-chart .spectrum-dot {
-  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 58%, #1c2029);
 }
 .pulse-enhanced .panel.compare #comparison-chart .spectrum-dot::before {
   content: "";
@@ -2351,9 +2345,6 @@ body[data-pj-chosen~="bin"] .panel.compare #comparison-chart .hist-column.select
   height: 24px;
   min-height: 24px;
   border-radius: 50%;
-}
-html[data-theme="light"] .pulse-enhanced #tool-content .paired-point {
-  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 58%, #1c2029);
 }
 .pulse-enhanced #tool-content .paired-point::before {
   inset: 7px;

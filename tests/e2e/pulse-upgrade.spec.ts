@@ -9,10 +9,11 @@ import * as audits from "./pulse-audits";
  * behaviour it checks. The shared audits are in ./pulse-audits.ts.
  *
  * Harness: the container's Chromium with SwiftShader, one page per width,
- * 180 s a test. The light theme comes from localStorage "unibench-theme-v2"
- * and the dashboard's Reduce motion switch from "unibench-motion", both
- * written before the page's first script. "system" emulates the reduced
- * motion setting.
+ * 180 s a test. The dashboard's Reduce motion switch comes from
+ * localStorage "unibench-motion", written before the page's first script.
+ * "system" emulates the reduced motion setting. Pulse has one theme, the
+ * dashboard's dark one (docs/COSMIC.md); a "light" left in localStorage by
+ * an earlier version must not change it.
  */
 
 const CHROMIUM = "/opt/pw-browsers/chromium";
@@ -23,7 +24,6 @@ test.use({
   },
 });
 
-type Theme = "dark" | "light";
 type Motion = "on" | "system" | "switch";
 type Where = "standalone" | "workspace" | "home" | "studio";
 const URLS: Record<Where, string> = {
@@ -46,7 +46,7 @@ function applySettings() {
   if (!match) return;
   try {
     const s = JSON.parse(decodeURIComponent(match[1]));
-    localStorage.setItem("unibench-theme-v2", s.theme);
+    localStorage.setItem("unibench-theme-v2", "light");
     if (s.motion === "switch")
       localStorage.setItem("unibench-motion", "reduced");
     else localStorage.removeItem("unibench-motion");
@@ -71,7 +71,6 @@ async function pulseFrame(page: Page): Promise<Frame> {
 
 type Open = {
   where?: Where;
-  theme?: Theme;
   motion?: Motion;
   hash?: string;
   width?: number;
@@ -80,13 +79,13 @@ type Open = {
 
 /** Loads the story with the given settings and waits for the complete page. */
 async function open(page: Page, o: Open = {}): Promise<Frame> {
-  const { where = "standalone", theme = "dark", motion = "on", hash = "" } = o;
+  const { where = "standalone", motion = "on", hash = "" } = o;
   if (o.width)
     await page.setViewportSize({ width: o.width, height: o.height ?? 900 });
   await page.context().addCookies([
     {
       name: "pj-upgrade",
-      value: encodeURIComponent(JSON.stringify({ theme, motion })),
+      value: encodeURIComponent(JSON.stringify({ motion })),
       url: base,
     },
   ]);
@@ -422,7 +421,7 @@ test.describe("T0 readiness", { tag: "@setup" }, () => {
     // fires; every module has run. The fail-safe lifts at 4 s, or a second
     // after the last module ran if that is later (its 250 ms look included).
     await page.route(
-      "**/continuum/fonts/ibm-plex-mono-latin-500-normal.woff2",
+      "**/continuum/fonts/ibm-plex-mono-latin-700-normal.woff2",
       () => undefined,
     );
     await page.addInitScript(readinessSampler);
@@ -799,95 +798,84 @@ test.describe("T1 boot", { tag: ["@setup", "@core-motion"] }, () => {
       [1440, 900],
       [390, 844],
     ] as const)
-      test(`T1 boot ${where} ${width}x${height}: painted once, figures never step back, CLS < 0.05 in every motion mode and theme`, async ({
+      test(`T1 boot ${where} ${width}x${height}: painted once, figures never step back, CLS < 0.05 in every motion mode`, async ({
         page,
       }) => {
         await page.addInitScript(bootSampler);
-        for (const motion of ["on", "system", "switch"] as const)
-          for (const theme of ["dark", "light"] as const) {
-            const label = `${motion} ${theme}`;
-            const frame = await openBooted(
-              page,
-              { where, theme, motion, width, height },
-              label,
-            );
-            await sleep(frame, motion === "on" ? 2200 : 900);
-            const r = await frame.evaluate(bootReport);
+        for (const motion of ["on", "system", "switch"] as const) {
+          const label: string = motion;
+          const frame = await openBooted(
+            page,
+            { where, motion, width, height },
+            label,
+          );
+          await sleep(frame, motion === "on" ? 2200 : 900);
+          const r = await frame.evaluate(bootReport);
+          expect(
+            r.enhMissing,
+            `${label}: the title painted without .pulse-enhanced`,
+          ).toBe(0);
+          expect(r.titleDrops, `${label}: the title's opacity dropped`).toBe(0);
+          expect(r.mono, `${label}: figures ${JSON.stringify(r.seqs)}`).toEqual(
+            [true, true, true],
+          );
+          const [eighteen, seventyFive, total] = r.seqs;
+          expect(["10", "18"], `${label}: first 18`).toContain(eighteen[0]);
+          expect(["10", "75"], `${label}: first 75`).toContain(seventyFive[0]);
+          expect(total, `${label}: the 2,022 numeral`).toEqual(["2,022"]);
+          // The radar core's count of releases (from 761 px) never steps
+          // back either: whole numbers that only rise. §8.2 names no first
+          // value for it: it counts while the radar fades in from +340 ms.
+          expect(
+            r.coreMono,
+            `${label}: the radar core ${r.core.join(" > ")}`,
+          ).toBe(true);
+          if (width > 760)
             expect(
-              r.enhMissing,
-              `${label}: the title painted without .pulse-enhanced`,
-            ).toBe(0);
-            expect(r.titleDrops, `${label}: the title's opacity dropped`).toBe(
-              0,
-            );
-            expect(
-              r.mono,
-              `${label}: figures ${JSON.stringify(r.seqs)}`,
-            ).toEqual([true, true, true]);
-            const [eighteen, seventyFive, total] = r.seqs;
-            expect(["10", "18"], `${label}: first 18`).toContain(eighteen[0]);
-            expect(["10", "75"], `${label}: first 75`).toContain(
-              seventyFive[0],
-            );
-            expect(total, `${label}: the 2,022 numeral`).toEqual(["2,022"]);
-            // The radar core's count of releases (from 761 px) never steps
-            // back either: whole numbers that only rise. §8.2 names no first
-            // value for it: it counts while the radar fades in from +340 ms.
-            expect(
-              r.coreMono,
-              `${label}: the radar core ${r.core.join(" > ")}`,
-            ).toBe(true);
-            if (width > 760)
-              expect(
-                r.core.length,
-                `${label}: the radar core painted`,
-              ).toBeGreaterThan(0);
-            expect(r.cls, `${label}: CLS (${r.timeline})`).toBeLessThan(0.05);
-            if (
-              where === "standalone" &&
-              width === 1440 &&
-              motion === "on" &&
-              theme === "dark"
+              r.core.length,
+              `${label}: the radar core painted`,
+            ).toBeGreaterThan(0);
+          expect(r.cls, `${label}: CLS (${r.timeline})`).toBeLessThan(0.05);
+          if (where === "standalone" && width === 1440 && motion === "on") {
+            // Reached by scrolling, Absence's numerals never step back.
+            await go(frame, 0);
+            for (
+              let i = 0;
+              i < 60 &&
+              (await frame.evaluate(() => document.body.dataset.act)) !== "2";
+              i++
             ) {
-              // Reached by scrolling, Absence's numerals never step back.
-              await go(frame, 0);
-              for (
-                let i = 0;
-                i < 60 &&
-                (await frame.evaluate(() => document.body.dataset.act)) !== "2";
-                i++
-              ) {
-                await page.mouse.move(720, 450);
-                await page.mouse.wheel(0, 240);
-                await sleep(frame, 60);
-              }
-              await expect(frame.locator("body")).toHaveAttribute(
-                "data-act",
-                "2",
-              );
-              await sleep(frame, 1600);
-              const cov = await frame.evaluate(() => {
-                const seqs: string[][] = [[], []];
-                for (const x of (window as any).__boot.samples)
-                  x.cov.forEach((v: string | null, i: number) => {
-                    if (v !== null && seqs[i] && seqs[i].at(-1) !== v)
-                      seqs[i].push(v);
-                  });
-                return seqs;
-              });
-              for (const q of cov) {
-                expect(
-                  q.length,
-                  "Absence's numerals were painted",
-                ).toBeGreaterThan(0);
-                const n = q.map((v) => Number(v.replace(/,/g, "")));
-                expect(
-                  n.every((v, i) => i === 0 || v >= n[i - 1]),
-                  `coverage ${q.join(" > ")}`,
-                ).toBe(true);
-              }
+              await page.mouse.move(720, 450);
+              await page.mouse.wheel(0, 240);
+              await sleep(frame, 60);
+            }
+            await expect(frame.locator("body")).toHaveAttribute(
+              "data-act",
+              "2",
+            );
+            await sleep(frame, 1600);
+            const cov = await frame.evaluate(() => {
+              const seqs: string[][] = [[], []];
+              for (const x of (window as any).__boot.samples)
+                x.cov.forEach((v: string | null, i: number) => {
+                  if (v !== null && seqs[i] && seqs[i].at(-1) !== v)
+                    seqs[i].push(v);
+                });
+              return seqs;
+            });
+            for (const q of cov) {
+              expect(
+                q.length,
+                "Absence's numerals were painted",
+              ).toBeGreaterThan(0);
+              const n = q.map((v) => Number(v.replace(/,/g, "")));
+              expect(
+                n.every((v, i) => i === 0 || v >= n[i - 1]),
+                `coverage ${q.join(" > ")}`,
+              ).toBe(true);
             }
           }
+        }
       });
 });
 
@@ -2506,27 +2494,20 @@ test.describe("T10 layout audits", { tag: "@all-units" }, () => {
     [1440, 900],
     [1920, 1080],
   ] as const)
-    test(`T10 A1-A5 at ${width}x${height}, dark and light, every chapter (reduced)`, async ({
+    test(`T10 A1-A5 at ${width}x${height}, every chapter (reduced)`, async ({
       page,
     }) => {
       const found: string[] = [];
-      for (const theme of ["dark", "light"] as const) {
-        const frame = await open(page, {
-          theme,
-          motion: "switch",
-          width,
-          height,
-        });
-        for (const act of ACTS) {
-          await go(frame, act);
-          const f = await audits.layout(frame, audits.VIEW);
-          const at = `${theme} ${act}`;
-          if (f.overflow > 1) found.push(`${at} A1 overflow ${f.overflow}px`);
-          for (const x of f.overlap) found.push(`${at} A2 ${x}`);
-          for (const x of f.crop) found.push(`${at} A3 ${x}`);
-          for (const x of f.floor) found.push(`${at} A4 ${x}`);
-          for (const x of f.targets) found.push(`${at} A5 ${x}`);
-        }
+      const frame = await open(page, { motion: "switch", width, height });
+      for (const act of ACTS) {
+        await go(frame, act);
+        const f = await audits.layout(frame, audits.VIEW);
+        const at = `${act}`;
+        if (f.overflow > 1) found.push(`${at} A1 overflow ${f.overflow}px`);
+        for (const x of f.overlap) found.push(`${at} A2 ${x}`);
+        for (const x of f.crop) found.push(`${at} A3 ${x}`);
+        for (const x of f.floor) found.push(`${at} A4 ${x}`);
+        for (const x of f.targets) found.push(`${at} A5 ${x}`);
       }
       expect(found, found.join("\n")).toEqual([]);
     });
@@ -2534,6 +2515,12 @@ test.describe("T10 layout audits", { tag: "@all-units" }, () => {
 
 /* ---- T11 amber ------------------------------------------------------------------ */
 
+// The accent is the LOCK, cream with a shape (docs/COSMIC.md): the reader's
+// place, choice, focus and the primary action. Two marks stand before any
+// choice and in every state: the field's primary action, and the one pressed
+// tab of a chapter that has tabs. The budgets count what comes on top.
+const STANDING: Record<number, number> = { 0: 2, 1: 1, 2: 1, 4: 1 };
+const PLACED = /\.pj-cta$|\.primary$|\.pj-seg\b.*::before$/;
 const BEFORE: Record<number, number> = {
   0: 0,
   1: 0,
@@ -2556,153 +2543,157 @@ const AFTER: Record<number, number> = {
 };
 
 test.describe("T11 amber", { tag: "@all-units" }, () => {
-  for (const theme of ["dark", "light"] as const)
-    test(`T11 amber marks what the reader did (${theme}): none for the story's defaults, within budget after each kind of choice`, async ({
-      page,
-    }) => {
-      const frame = await open(page, {
-        theme,
-        motion: "switch",
-        width: 1440,
-        height: 900,
-      });
-      const census = async () => {
-        await page.mouse.move(1, 1);
-        const panel = await audits.amber(frame, ".panel.active");
-        const closing = await audits.amber(
-          frame,
-          ".panel.active :is(.pj-sources, .pj-dock, .pj-series)",
-        );
-        await page.mouse.move(720, 450);
-        const chrome = await audits.amber(
-          frame,
-          ".masthead, .transport, .side-index",
-        );
-        return { panel, closing, chrome };
-      };
-      const accent = await frame.evaluate(() => {
-        const i = document.createElement("i");
-        i.style.color = "var(--accent)";
-        document.body.append(i);
-        const rgb = (getComputedStyle(i).color.match(/[\d.]+/g) || [])
-          .slice(0, 3)
-          .map((c) => String(Math.round(Number(c))))
-          .join(",");
-        i.remove();
-        return rgb;
-      });
-      const ink = () =>
-        frame.evaluate(() => ({
-          cursor: (window as any).__PULSE_INK__().cursor ?? null,
-          mark: (window as any).__PULSE_INK__().mark,
-        }));
-      // Before any input.
-      expect(
-        await frame.evaluate(() => document.body.dataset.pjChosen ?? null),
-      ).toBeNull();
-      expect((await ink()).cursor).toBeNull();
-      for (const act of ACTS) {
-        await go(frame, act);
-        const c = await census();
-        expect(
-          c.panel.length,
-          `chapter ${act} before input: ${c.panel.join(", ")}`,
-        ).toBeLessThanOrEqual(BEFORE[act]);
-        if (act === 7)
-          expect(
-            c.panel.length - c.closing.length,
-            `Scenario before input: ${c.panel}`,
-          ).toBe(0);
-        if (act === 5)
-          expect(c.panel.join(" ")).toMatch(
-            c.panel.length ? /#follow-trace/ : /^$/,
-          );
-        if (act === 6)
-          expect(c.panel.join(" ")).toMatch(
-            c.panel.length ? /#run-play/ : /^$/,
-          );
-        expect(
-          c.chrome.length,
-          `chrome on chapter ${act}: ${c.chrome.join(", ")}`,
-        ).toBeLessThanOrEqual(4);
-        expect((await ink()).mark).not.toBe(accent);
-      }
-      // One choice of each kind, by the reader's own hand.
-      await go(frame, 0);
-      await frame
-        .locator("#frontier-rail > button:not(.selected)")
-        .first()
-        .click();
-      await go(frame, 1);
-      const card = frame
-        .locator(
-          ".source-card[data-source]:not(.selected):not([aria-pressed='true'])",
-        )
-        .first();
-      await card.scrollIntoViewIfNeeded();
-      await card.click();
-      await go(frame, 4);
-      await frame
-        .locator(".panel.active .bar-row[data-ob]:not(.pj-selected)")
-        .first()
-        .click();
-      await page.keyboard.press("Escape");
-      await frame.locator('.panel.active [data-chart="distribution"]').click();
-      await settle(frame);
-      await frame.locator(".panel.active [data-bin]").first().click();
-      await page.keyboard.press("Escape");
-      await frame.locator('.panel.active [data-chart="bars"]').click();
-      await expect(frame.locator("body")).toHaveAttribute(
-        "data-pj-chosen",
-        /cell/,
-      );
-      const chosen = (
-        await frame.evaluate(() => document.body.dataset.pjChosen ?? "")
-      )
-        .split(" ")
-        .sort();
-      expect(chosen).toEqual(["bin", "cell", "release", "report"]);
-      expect(
-        (await ink()).cursor,
-        "the field's cursor turns amber once a cell is chosen",
-      ).toBe(accent);
-      for (const act of ACTS) {
-        await go(frame, act);
-        const c = await census();
-        expect(
-          c.panel.length,
-          `chapter ${act} after the choices: ${c.panel.join(", ")}`,
-        ).toBeLessThanOrEqual(AFTER[act]);
-        // The census sees a choice: the chosen release in the field and the
-        // chosen row in Compare are now amber.
-        if (act === 0 || act === 4)
-          expect(
-            c.panel.length,
-            `chapter ${act} shows the reader's choice`,
-          ).toBeGreaterThan(0);
-        if (act === 7)
-          expect(
-            c.panel.length - c.closing.length,
-            `Scenario at rest: ${c.panel}`,
-          ).toBe(0);
-        expect(
-          c.chrome.length,
-          `chrome on chapter ${act}: ${c.chrome.join(", ")}`,
-        ).toBeLessThanOrEqual(4);
-        expect((await ink()).mark).not.toBe(accent);
-      }
-      // Hovering a release draws a neutral tether (hover is not a choice).
-      await go(frame, 0);
-      const row = frame
-        .locator("#frontier-rail > button:not(.selected)")
-        .nth(1);
-      await row.hover();
-      await expect(frame.locator(".pj-tether")).toHaveAttribute(
-        "data-state",
-        /on|reset/,
-      );
-      expect(await audits.amber(frame, ".pj-tether, .pj-tether *")).toEqual([]);
+  test(`T11 amber marks what the reader did: none for the story's defaults, within budget after each kind of choice`, async ({
+    page,
+  }) => {
+    const frame = await open(page, {
+      motion: "switch",
+      width: 1440,
+      height: 900,
     });
+    const census = async () => {
+      await page.mouse.move(1, 1);
+      const panel = await audits.amber(frame, ".panel.active");
+      const closing = await audits.amber(
+        frame,
+        ".panel.active :is(.pj-sources, .pj-dock, .pj-series)",
+      );
+      await page.mouse.move(720, 450);
+      const chrome = await audits.amber(
+        frame,
+        ".masthead, .transport, .side-index",
+      );
+      return { panel, closing, chrome };
+    };
+    const accent = await frame.evaluate(() => {
+      const i = document.createElement("i");
+      i.style.color = "var(--accent)";
+      document.body.append(i);
+      const rgb = (getComputedStyle(i).color.match(/[\d.]+/g) || [])
+        .slice(0, 3)
+        .map((c) => String(Math.round(Number(c))))
+        .join(",");
+      i.remove();
+      return rgb;
+    });
+    const ink = () =>
+      frame.evaluate(() => ({
+        cursor: (window as any).__PULSE_INK__().cursor ?? null,
+        mark: (window as any).__PULSE_INK__().mark,
+      }));
+    // Before any input.
+    expect(
+      await frame.evaluate(() => document.body.dataset.pjChosen ?? null),
+    ).toBeNull();
+    expect((await ink()).cursor).toBeNull();
+    for (const act of ACTS) {
+      await go(frame, act);
+      const c = await census();
+      expect(
+        c.panel.length,
+        `chapter ${act} before input: ${c.panel.join(", ")}`,
+      ).toBeLessThanOrEqual(BEFORE[act] + (STANDING[act] ?? 0));
+      expect(
+        c.panel.filter((x) => !PLACED.test(x) && !c.closing.includes(x)),
+        `chapter ${act} before input: only a primary action or a pressed tab`,
+      ).toEqual([]);
+      if (act === 7)
+        expect(
+          c.panel.length - c.closing.length,
+          `Scenario before input: ${c.panel}`,
+        ).toBe(0);
+      if (act === 5)
+        expect(c.panel.join(" ")).toMatch(
+          c.panel.length ? /#follow-trace/ : /^$/,
+        );
+      if (act === 6)
+        expect(c.panel.join(" ")).toMatch(c.panel.length ? /#run-play/ : /^$/);
+      expect(
+        c.chrome.length,
+        `chrome on chapter ${act}: ${c.chrome.join(", ")}`,
+      ).toBeLessThanOrEqual(4);
+      expect((await ink()).mark).not.toBe(accent);
+    }
+    // One choice of each kind, by the reader's own hand.
+    await go(frame, 0);
+    await frame
+      .locator("#frontier-rail > button:not(.selected)")
+      .first()
+      .click();
+    await go(frame, 1);
+    const card = frame
+      .locator(
+        ".source-card[data-source]:not(.selected):not([aria-pressed='true'])",
+      )
+      .first();
+    await card.scrollIntoViewIfNeeded();
+    await card.click();
+    await go(frame, 4);
+    await frame
+      .locator(".panel.active .bar-row[data-ob]:not(.pj-selected)")
+      .first()
+      .click();
+    await page.keyboard.press("Escape");
+    await frame.locator('.panel.active [data-chart="distribution"]').click();
+    await settle(frame);
+    await frame.locator(".panel.active [data-bin]").first().click();
+    await page.keyboard.press("Escape");
+    await frame.locator('.panel.active [data-chart="bars"]').click();
+    await expect(frame.locator("body")).toHaveAttribute(
+      "data-pj-chosen",
+      /cell/,
+    );
+    const chosen = (
+      await frame.evaluate(() => document.body.dataset.pjChosen ?? "")
+    )
+      .split(" ")
+      .sort();
+    expect(chosen).toEqual(["bin", "cell", "release", "report"]);
+    expect(
+      (await ink()).cursor,
+      "the field's cursor turns amber once a cell is chosen",
+    ).toBe(accent);
+    for (const act of ACTS) {
+      await go(frame, act);
+      const c = await census();
+      expect(
+        c.panel.length,
+        `chapter ${act} after the choices: ${c.panel.join(", ")}`,
+      ).toBeLessThanOrEqual(AFTER[act] + (STANDING[act] ?? 0));
+      // What stands is counted apart, so nothing else hides in its allowance.
+      const chosenHere = c.panel.filter((x) => !PLACED.test(x));
+      expect(
+        chosenHere.length,
+        `chapter ${act} after the choices, on top: ${chosenHere.join(", ")}`,
+      ).toBeLessThanOrEqual(AFTER[act]);
+      // The census sees a choice: the chosen release in the field and the
+      // chosen row in Compare are now amber.
+      if (act === 0 || act === 4)
+        expect(
+          chosenHere.length,
+          `chapter ${act} shows the reader's choice`,
+        ).toBeGreaterThan(0);
+      if (act === 7)
+        expect(
+          c.panel.length - c.closing.length,
+          `Scenario at rest: ${c.panel}`,
+        ).toBe(0);
+      expect(
+        c.chrome.length,
+        `chrome on chapter ${act}: ${c.chrome.join(", ")}`,
+      ).toBeLessThanOrEqual(4);
+      expect((await ink()).mark).not.toBe(accent);
+    }
+    // Hovering a release draws a neutral tether (hover is not a choice).
+    await go(frame, 0);
+    const row = frame.locator("#frontier-rail > button:not(.selected)").nth(1);
+    await row.hover();
+    await expect(frame.locator(".pj-tether")).toHaveAttribute(
+      "data-state",
+      /on|reset/,
+    );
+    expect(await audits.amber(frame, ".pj-tether, .pj-tether *")).toEqual([]);
+  });
 
   test("T11 an entry URL that names a cell other than its report's first starts with that cell chosen", async ({
     page,
@@ -3287,6 +3278,65 @@ test.describe("T15 identities and units", { tag: "@field" }, () => {
   });
 });
 
+/* ---- T15b marks under words ----------------------------------------------------- */
+
+test.describe("T15b marks under words", { tag: "@field" }, () => {
+  test("T15b a mark under a word sinks to a glimmer, and every mark keeps its cell for the pointer", async ({
+    page,
+  }) => {
+    const frame = await open(page, { width: 1440, height: 900 });
+    await settle(frame);
+    const marks = () =>
+      frame.evaluate(async () => {
+        const w = window as any,
+          drawn = w.__PULSE_MARKS_DRAWN__;
+        let points: any[] = [];
+        w.__PULSE_MARKS_DRAWN__ = (list: any[], s: unknown) => {
+          drawn(list, s);
+          points = list.map(({ x, y, a, lit, id }) => ({ x, y, a, lit, id }));
+        };
+        await w.__PULSE_KIT__.measureQuiet();
+        window.dispatchEvent(new Event("scroll"));
+        await new Promise((done) => setTimeout(done, 400));
+        w.__PULSE_MARKS_DRAWN__ = drawn;
+        const words = [
+          ...document.querySelectorAll(
+            ".panel.active :is(.type-line, .hero-note p, .pj-hero-actions > *, .hero-stats > *, h2)",
+          ),
+        ].map((el) => el.getBoundingClientRect());
+        const FREE =
+          "button,a,select,input,textarea,label,output,summary,details,h1,h2,p,table,.policy-panel,.scenario-output,.scan-selects,.pj-surface";
+        const open = (x: number, y: number) => {
+          const top = document.elementFromPoint(x, y);
+          return top !== null && !top.closest(FREE);
+        };
+        return points.map((p) => ({
+          ...p,
+          under: words.some(
+            (r) =>
+              p.x > r.left && p.x < r.right && p.y > r.top && p.y < r.bottom,
+          ),
+          free: open(p.x, p.y),
+        }));
+      });
+    const field = await marks();
+    const under = field.filter((p) => p.under);
+    expect(under.length, "the field has marks behind words").toBeGreaterThan(0);
+    for (const p of under)
+      expect(p.a, `${p.id} under a word`).toBeLessThanOrEqual(p.lit * 0.081);
+    expect(
+      field.filter((p) => p.a === p.lit).length,
+      "marks clear of the words keep their light",
+    ).toBeGreaterThan(field.length / 4);
+    // In a chapter where the field is only ground, a mark still opens its cell.
+    await go(frame, 5);
+    const mark = (await marks()).find((p) => p.free && p.lit >= 0.15);
+    expect(mark, "a mark in Lineage's open ground").toBeTruthy();
+    await page.mouse.move(mark!.x, mark!.y);
+    await expect(frame.locator("#hover-card")).toBeVisible();
+  });
+});
+
 /* ---- T16 the horizon ----------------------------------------------------------- */
 
 test.describe("T16 horizon", { tag: ["@chrome", "@all-units"] }, () => {
@@ -3327,6 +3377,11 @@ test.describe("T16 horizon", { tag: ["@chrome", "@all-units"] }, () => {
         events: getComputedStyle(h).pointerEvents,
         parent: h.parentElement!.tagName,
         next: h.nextElementSibling?.id ?? null,
+        // The canvas paints over the line: a ground of its own would hide it.
+        over: [
+          getComputedStyle(document.querySelector("#world")!).backgroundColor,
+          getComputedStyle(document.querySelector("#world")!).backgroundImage,
+        ],
       };
     });
     expect(base).toEqual({
@@ -3334,6 +3389,7 @@ test.describe("T16 horizon", { tag: ["@chrome", "@all-units"] }, () => {
       events: "none",
       parent: "BODY",
       next: "world",
+      over: ["rgba(0, 0, 0, 0)", "none"],
     });
     for (const act of ACTS) {
       await go(frame, act);
@@ -4286,9 +4342,20 @@ test.describe("§1.3 quoted labels", { tag: "@all-units" }, () => {
           ];
           return labels
             .filter(({ source, text }) => {
+              // Chrome is set in capitals by CSS alone (docs/COSMIC.md): there
+              // the label is judged in capitals on screen, and its own text
+              // must still say it as written.
+              const drawn = (el: Element) => {
+                const t = (el as HTMLElement).innerText || "";
+                return !t.includes(text) && el.textContent!.includes(text)
+                  ? text.toUpperCase()
+                  : text;
+              };
               const has = (el: Element) => {
                 const t = (el as HTMLElement).innerText || "";
-                return source ? new RegExp(source).test(t) : t.includes(text);
+                return source
+                  ? new RegExp(source).test(t)
+                  : t.includes(drawn(el));
               };
               // The holder's own words once its permitted decorations are
               // taken off: a leading kind glyph ("[::]", "[!=]") and a
@@ -4303,7 +4370,7 @@ test.describe("§1.3 quoted labels", { tag: "@all-units" }, () => {
               const exact = (el: Element) =>
                 source
                   ? new RegExp(`^(?:${source})$`).test(bare(el))
-                  : bare(el) === text;
+                  : bare(el) === drawn(el);
               // Judged where the words are drawn: the deepest element that
               // holds the whole label (no child holds it too). An ancestor's
               // innerText still carries the words of a child at opacity 0,

@@ -1,8 +1,8 @@
 /* ==========================================================================
-   Frontier Pulse × Midnight Pro — the journal in the dashboard's design
-   system: Inter, graphite surfaces, one amber signal, rounded controls and
-   cards, sentence-case labels, and the same light/dark theme. The world
-   canvas draws with the same tokens through __PULSE_INK__ (integration.js).
+   Frontier Pulse × Midnight Pro: the journal's layout and component rules in
+   the dashboard's earlier graphite look. 95-cosmic.css, the last sheet, sets
+   the look the page wears now (docs/COSMIC.md); these rules keep the shapes
+   and the variables it fills.
    ========================================================================== */
 @font-face {
   font-family: "Inter Variable";
@@ -65,39 +65,6 @@ body[data-tone="paper"] {
   --accent: #ffa24c;
   --missing: #8e9ab8;
 }
-html[data-theme="light"],
-html[data-theme="light"] body {
-  color-scheme: light;
-  --bg: #f4f5f8;
-  --surface: #ffffff;
-  --paper: #ffffff;
-  --fg: #1c2029;
-  --muted: #555c6b;
-  --line: #e1e4ea;
-  --accent: #ad5000;
-  --missing: #5b6680;
-  --lab-blue: #2f6fb8;
-  --lab-amber: #ad5000;
-  --mp-strong: #0d1017;
-  --mp-subtle: #646b7a;
-  --mp-line-strong: #c9ced8;
-  --mp-surface-strong: #ffffff;
-  --mp-surface-muted: #eef0f4;
-  --mp-hover: #eceff4;
-  --mp-accent-soft: #fff1e2;
-  --mp-on-accent: #ffffff;
-  --mp-positive: #16794a;
-  --mp-negative: #b42318;
-  --mp-negative-soft: #fdecea;
-  --mp-shadow: 0 1px 2px #0d101712, 0 16px 40px -20px #0d101729;
-  --mp-glow: #ff9b3d;
-}
-html[data-theme="light"] body[data-tone="paper"] {
-  --bg: #eceef3;
-  --surface: #ffffff;
-  --line: #dde1e8;
-}
-
 /* ---- Type ---------------------------------------------------------------- */
 body {
   font-family: var(--sans);
@@ -219,7 +186,7 @@ kbd,
   .pulse-enhanced .masthead nav > #legacy-link {
     order: 8;
   }
-  .pulse-enhanced .masthead nav > :where(#search-open, #notebook-open, #frontier-open, .nav-scenario, #tour-button, #motion-open, #legacy-link, .pj-theme-toggle) {
+  .pulse-enhanced .masthead nav > :where(#search-open, #notebook-open, #frontier-open, .nav-scenario, #tour-button, #motion-open, #legacy-link) {
     height: var(--pj-ctl);
     min-height: var(--pj-ctl);
     padding: 0 12px;
@@ -230,7 +197,7 @@ kbd,
     font: 500 14px/1 var(--sans);
     letter-spacing: -0.005em;
   }
-  .pulse-enhanced .masthead nav > :where(#search-open, #notebook-open, #frontier-open, .nav-scenario, #tour-button, #motion-open, .pj-theme-toggle):hover {
+  .pulse-enhanced .masthead nav > :where(#search-open, #notebook-open, #frontier-open, .nav-scenario, #tour-button, #motion-open):hover {
     background: var(--mp-hover);
     border-color: transparent;
     color: var(--mp-strong);
@@ -292,7 +259,7 @@ kbd,
     background: var(--surface);
     color: var(--fg);
   }
-  .pulse-enhanced .masthead nav > :is(#motion-open, .pj-theme-toggle) {
+  .pulse-enhanced .masthead nav > #motion-open {
     display: inline-grid;
     place-items: center;
     width: var(--pj-ctl);
@@ -318,21 +285,6 @@ kbd,
     filter: brightness(1.08);
     color: var(--mp-on-accent);
   }
-}
-.pj-theme-toggle {
-  display: inline-grid;
-  place-items: center;
-  min-height: 38px;
-  width: 38px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--mp-radius-sm);
-  background: var(--surface);
-  color: var(--muted);
-}
-.pj-theme-toggle:hover {
-  background: var(--mp-hover);
-  color: var(--mp-strong);
 }
 
 /* ---- Controls: the dashboard's buttons, fields and toggles. -------------- */
@@ -1465,10 +1417,6 @@ body.cinematic:not(.read-mode) .section-heading h2 {
     background: var(--surface);
     font: 540 13px var(--sans);
   }
-  .pulse-enhanced .masthead .pj-theme-toggle {
-    min-height: 34px;
-    width: 34px;
-  }
   .pulse-enhanced .masthead :is(#pin-count, #frontier-count) {
     border-radius: 999px;
     background: var(--mp-hover);
@@ -1542,11 +1490,6 @@ body.cinematic:not(.read-mode) .section-heading h2 {
 @media (max-width: 760px) {
   /* The theme switch joins the brand row; the actions row scrolls sideways
      instead of spilling off the screen. */
-  .pulse-enhanced .masthead .pj-theme-toggle {
-    position: absolute;
-    top: 12px;
-    right: 16px;
-  }
   .pulse-enhanced .masthead nav {
     flex-wrap: nowrap;
     justify-content: flex-start;
@@ -1571,11 +1514,6 @@ body.cinematic:not(.read-mode) .section-heading h2 {
   .pulse-enhanced .masthead .brand {
     margin-right: auto;
   }
-  .pulse-enhanced .masthead .pj-theme-toggle {
-    width: var(--pj-ctl);
-    min-height: var(--pj-ctl);
-    margin-right: 8px;
-  }
 }
 /* Tablets: search collapses to its icon so the whole bar fits on one row. */
 @media (min-width: 761px) and (max-width: 1100px) {
@@ -1589,9 +1527,6 @@ body.cinematic:not(.read-mode) .section-heading h2 {
   .pulse-enhanced .masthead nav > #search-open::after,
   .pulse-enhanced .masthead nav > #search-open kbd {
     display: none;
-  }
-  .pulse-enhanced .masthead .pj-theme-toggle {
-    margin-right: 4px;
   }
   .pulse-enhanced .masthead nav > :where(#notebook-open, #frontier-open, #tour-button) {
     padding: 0 10px;
@@ -1701,11 +1636,6 @@ body:not([data-pulse-chapter="0"]) .hero .reactor-node::after {
   from {
     clip-path: inset(0 100% 0 0);
   }
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 .pulse-enhanced[data-pj-motion="off"] :is(.hero-note .text-link span, .pj-chapter span) {
   animation: none;

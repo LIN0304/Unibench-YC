@@ -103,7 +103,7 @@
    panel: the thumb kept its old offsets, painted as a stray block under the
    masthead, and left the pressed lens dark on dark. The switch itself is the
    reference box in every mode; relative with no offsets moves nothing. */
-.pulse-enhanced .lens-switch.pj-seg {
+.pulse-enhanced :is(.lens-switch, .segmented, .filter-row).pj-seg {
   position: relative;
 }
 .pj-seg.pj-seg-on::before {

@@ -75,18 +75,20 @@
   .pulse-enhanced .panel.hero {
     /* "Not a score." fits beside the lane, and a slightly narrower lane
        leaves the figures and the ledger one row. */
-    --pj-poster-base: clamp(2.5rem, min(var(--pj-type-poster), 8vw), 9rem);
     --pj-field-lane: clamp(232px, 24vw, 380px);
+    /* What is left beside the rail, over the title's 12 mono letters. */
+    --pj-poster-room: calc((100vw - var(--pj-field-lane) - 184px) / 6.6);
+    --pj-poster-base: clamp(2.5rem, min(var(--pj-type-poster), 8vw, var(--pj-poster-room)), 9rem);
   }
 }
 @media (min-width: 761px) and (max-width: 1100px) and (max-height: 680px) {
   .pulse-enhanced .panel.hero {
-    --pj-poster-base: clamp(2.5rem, min(8vw, 11.5svh), 9rem);
+    --pj-poster-base: clamp(2.5rem, min(8vw, 11.5svh, var(--pj-poster-room)), 9rem);
   }
 }
 @media (min-width: 761px) and (max-width: 1100px) and (max-height: 600px) {
   .pulse-enhanced .panel.hero {
-    --pj-poster-base: clamp(2.5rem, min(8vw, 10.5svh), 9rem);
+    --pj-poster-base: clamp(2.5rem, min(8vw, 10.5svh, var(--pj-poster-room)), 9rem);
   }
 }
 /* The deck is one size per viewport in every chapter: on tablets and on
@@ -124,67 +126,6 @@
   }
 }
 
-/* ---- Local ground for the words over the field. Quiet zones keep the
-   canvas's labels off the chapter's words, but its arcs of marks still run
-   through the figures, the ledger and the rail. Each word gets a halo of
-   the page's own colour that hugs its glyphs, as a map sets its labels:
-   the field stays open around and between the words (no card, no edge),
-   and no mark runs through a letter. ------------------------------------ */
-.pulse-enhanced.cinematic:not(.read-mode) .panel.hero {
-  --pj-field-halo: 0 0 1px var(--bg), 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 10px var(--bg);
-  /* The small words (13-14px labels and actions, and the rail's count)
-     sit where the field's densest bands run (the figures' row, the
-     ledger, the caption, the lane's foot): their
-     halo reaches further, a soft patch of the page's own ground around
-     the words, so a band of marks fades out before it reaches them. */
-  --pj-field-halo-wide: var(--pj-field-halo), 0 0 14px var(--bg), 0 0 18px var(--bg), 0 0 18px var(--bg);
-  /* A blur fades within a pixel or two of a thin 12-14px stroke, so a
-     dense arc still showed along a letter's edge and inside its counters
-     (the 15 of a rail date, the ledger's underline). Each glyph is also
-     drawn over a solid knockout of the same ground, its own outline
-     widened by 2.5px a side and painted first (paint-order), so a mark
-     stops short of every letter. It is drawn under the letter: the letter's
-     shape and weight do not change. */
-  --pj-field-knock: 5px;
-}
-.pulse-enhanced.cinematic:not(.read-mode) .hero :is(.eyebrow, .hero-note p, .pj-hero-actions .text-link, .pj-lens-caption, .hero-stats b, .hero-stats > div > span, .hero-stats .round-action, .frontier-rail-head, .frontier-rail > button, .pj-rail-more, .pj-field-more, .pj-radar .reactor-node span) {
-  text-shadow: var(--pj-field-halo);
-  -webkit-text-stroke: var(--pj-field-knock, 0px) var(--bg);
-  paint-order: stroke fill;
-}
-/* (.panel.hero: the list above takes its most specific member's weight.) */
-.pulse-enhanced.cinematic:not(.read-mode) .panel.hero :is(.pj-hero-actions .text-link, .pj-lens-caption, .hero-stats > div > span, .hero-stats .round-action, .pj-rail-more) {
-  text-shadow: var(--pj-field-halo-wide);
-}
-/* The controls' own drawn parts take the same ground. A text action's
-   underline (5px under the baseline, about 10px over its 40px target's
-   foot) lies on a soft band of the page's ground, so an arc never runs
-   along it; the registry's pill is filled with the ground and ringed by
-   it, as its words are. */
-.pulse-enhanced.cinematic:not(.read-mode) .panel.hero :is(.pj-hero-actions .text-link, .hero-stats .round-action) {
-  background: linear-gradient(transparent, var(--bg) 3px, var(--bg) calc(100% - 3px), transparent) 0 calc(100% - 5px) / 100% 14px no-repeat;
-}
-.pulse-enhanced.cinematic:not(.read-mode) .panel.hero #frontier-rail .frontier-rail-head button {
-  background: var(--bg);
-  box-shadow: 0 0 0 calc(var(--pj-field-knock, 0px) / 2) var(--bg);
-}
-/* Under forced colours (a high-contrast theme) the browser paints every
-   stroke in the forced text colour, so the knockout would swell each glyph
-   into a blot; the halo is dropped there anyway. The words keep their plain
-   outline-free shapes on the forced ground. */
-@media (forced-colors: active) {
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.hero {
-    --pj-field-knock: 0px;
-  }
-}
-/* While the reader selects the chapter's words (to copy them), the
-   highlight is their ground: the knockout steps aside (field.js marks the
-   chapter), since the browser would paint each word's widened outline over
-   its neighbour's highlight as a sliver of the page colour. */
-.pulse-enhanced.cinematic:not(.read-mode) .panel.hero[data-pj-selecting] {
-  --pj-field-knock: 0px;
-}
-
 /* ---- Ground: the glow is neutral and still; the lone "01" goes. -------- */
 .pulse-enhanced .hero::before {
   background: radial-gradient(closest-side, color-mix(in srgb, var(--text) 4%, transparent), transparent 72%);
@@ -200,7 +141,7 @@
    colour over the upper half and the lower third of the field, and so
    leaves most of act 0's marks under 3:1 on screen however their ink is
    drawn. Here the masthead and the transport are frosted surfaces of their
-   own and every word over the field wears its halo (above), so the veil
+   own and marks sink where they pass under a word (integration.js), so the veil
    keeps only the chrome's bands: the page colour at the frame's very edges,
    gone by the masthead's foot (64px) and back only under the transport
    (72px above the foot). The field in between is drawn as it is.
@@ -535,12 +476,6 @@
     color: var(--muted);
     font: 500 12px/1.45 var(--sans);
     white-space: normal;
-    /* The same local ground as the figures' own words, at its wider reach
-       and with the knockout: always shown on a touch screen, these 12px
-       words lie where the field's densest arcs cross the column. */
-    text-shadow: var(--pj-field-halo-wide, none);
-    -webkit-text-stroke: var(--pj-field-knock, 0px) var(--bg);
-    paint-order: stroke fill;
   }
 }
 /* In the caption's place, the caption steps aside while the note shows. */
@@ -654,14 +589,6 @@
   height: 8px;
   border-radius: 2px;
   background: var(--pj-provider, var(--muted));
-}
-/* In light, the provider's own light ink as the field draws it: field.js
-   keeps the hue and lowers the lightness until a mark at half alpha reaches
-   3:1, and the field draws its marks at 52% to 91% alpha. The swatch shows
-   it at 72% on the page, as most marks read (well over 3:1), rather than
-   the solid ink, whose depth leaves the providers near-black and alike. */
-html[data-theme="light"] .pulse-enhanced .hero .provider-orbit > button::before {
-  background: color-mix(in srgb, var(--pj-provider-light, color-mix(in oklab, var(--pj-provider, var(--muted)) 48%, #1c2029)) 72%, var(--bg));
 }
 .pulse-enhanced .hero .provider-orbit > button > span {
   color: inherit;
@@ -875,13 +802,6 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
   background: color-mix(in srgb, var(--text) 4%, transparent);
   color: var(--text-strong);
 }
-/* The knockout under a lit row's words takes the row's own ground, so it
-   never draws an outline round them there. (The selected row keeps no
-   fill when lit, so its words keep the page's ground.) */
-.pulse-enhanced.cinematic:not(.read-mode) .hero .frontier-rail > button:not(.selected):is(:hover, .pj-hot) {
-  --pj-knock-ground: color-mix(in srgb, var(--text) 4%, var(--bg));
-  -webkit-text-stroke-color: var(--pj-knock-ground);
-}
 .pulse-enhanced .hero .frontier-rail > button > span:first-child {
   grid-column: 1;
   grid-row: 1;
@@ -928,12 +848,6 @@ body[data-pj-chosen~="cell"] .hero #provider-orbit > button[aria-pressed="true"]
   box-sizing: border-box;
   border: 1.25px solid currentColor;
   vertical-align: 0.02em;
-  /* The glyph is the one mark that tells the two kinds apart, so it sits
-     on the same knockout as the words beside it: a ring of the row's own
-     ground, and the hollow one filled with it, so no arc of the field runs
-     through or inside it. */
-  background: var(--pj-knock-ground, var(--bg));
-  box-shadow: 0 0 0 calc(var(--pj-field-knock, 0px) / 2) var(--pj-knock-ground, var(--bg));
 }
 .pulse-enhanced .hero .frontier-rail > button[data-evidence="cells"] > small {
   color: var(--text);
@@ -1758,19 +1672,6 @@ body[data-pj-morph][data-pj-motion="on"] .hero :is(.hero-title, .frontier-rail, 
   }
   .pulse-enhanced .hero .eyebrow > .pj-snapshot {
     display: none;
-  }
-  .pulse-enhanced .hero .hero-title .type-line.outline {
-    position: relative;
-  }
-  .pulse-enhanced.cinematic:not(.read-mode) .hero .hero-title .type-line.outline::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(100% + 0.074em);
-    height: 1px;
-    background: var(--ev-spine-strong);
-    pointer-events: none;
   }
   .pulse-enhanced.cinematic:not(.read-mode) .hero .hero-title {
     padding-bottom: 0.2em;

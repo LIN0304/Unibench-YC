@@ -378,8 +378,8 @@
   /* The horizon runs through the seam and the glyph sits on it; the line
      passes behind the glyph, as it does behind every text. */
   padding: 1px 0;
-  background: var(--bg);
-  box-shadow: 0 0 0 3px var(--bg);
+  background: var(--ground);
+  box-shadow: 0 0 0 3px var(--ground);
 }
 .pulse-enhanced .lineage .pj-lw-unit[data-lead] {
   margin-right: 2px;
@@ -1067,8 +1067,8 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   height: var(--pj-verifier-drop);
   border-left: 1px solid var(--pj-wf-rule);
   border-right: 1px solid var(--pj-wf-rule);
-  /* The page itself, over the contract lane between the two joints. */
-  background: linear-gradient(var(--bg), var(--bg)) left top / 100% 6px no-repeat;
+  /* The ground's tone, over the contract lane between the two joints. */
+  background: linear-gradient(var(--ground), var(--ground)) left top / 100% 3px no-repeat;
   pointer-events: none;
   transition: border-color var(--motion-continuity) var(--ease-standard);
 }
@@ -1092,7 +1092,7 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   background:
     linear-gradient(var(--negative), var(--negative)) right top / 1px calc(50% - 7px) no-repeat,
     linear-gradient(var(--negative), var(--negative)) right bottom / 1px calc(50% - 7px) no-repeat,
-    linear-gradient(var(--bg), var(--bg)) left top / 100% 6px no-repeat;
+    linear-gradient(var(--ground), var(--ground)) left top / 100% 3px no-repeat;
 }
 .pulse-enhanced .workflow #workflow-graph > .pj-lw-lane {
   position: absolute;
@@ -1593,9 +1593,9 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
     border: 0;
     border-top: 1px solid var(--pj-wf-rule);
     border-bottom: 1px solid var(--pj-wf-rule);
-    /* The page over the contract lane beside the verifier, as on the
-       horizontal track. */
-    background: linear-gradient(var(--bg), var(--bg)) left top / 5px 100% no-repeat;
+    /* The ground's tone over the contract lane beside the verifier, as on
+       the horizontal track. */
+    background: linear-gradient(var(--ground), var(--ground)) left top / 5px 100% no-repeat;
   }
   .pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"].done,
   .pulse-enhanced .workflow #workflow-graph > .workflow-node[data-step="4"].done:hover {
@@ -1610,7 +1610,7 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
     background:
       linear-gradient(var(--negative), var(--negative)) left bottom / calc(50% - 5px) 1px no-repeat,
       linear-gradient(var(--negative), var(--negative)) right bottom / calc(50% - 5px) 1px no-repeat,
-      linear-gradient(var(--bg), var(--bg)) left top / 5px 100% no-repeat;
+      linear-gradient(var(--ground), var(--ground)) left top / 5px 100% no-repeat;
   }
   .pulse-enhanced .workflow #workflow-graph .pj-lw-authority {
     display: inline;

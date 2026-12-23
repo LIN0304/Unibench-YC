@@ -38,7 +38,7 @@ npm run serve
 | **Fetch & pricing** | [`/dashboard?view=live`](http://127.0.0.1:4317/dashboard?view=live) | Opens the product's source monitoring and official API pricing workspace directly. |
 | **Model Card** | [`/dashboard?view=model&model=gpt-5-6-sol`](http://127.0.0.1:4317/dashboard?view=model&model=gpt-5-6-sol) | One page per model identity: 81 in all, the 75 score identities and 6 registry-only releases. The name over a dateline of its reports, results by capability in their original units with every missing value in words, where the evidence comes from, family, official price and sources. Add `&mcObs=<observation id>` to open it on one result. Every surface that names a model links here as “&lt;Model&gt; model card”; an unknown id shows an alert and no other model. |
 
-The blog runs the recovered **Frontier Pulse / 06** HTML, retaining its eight scroll chapters, semantic layers, scanner and scenarios. It is presented in the dashboard's Midnight Pro design system: Inter, graphite and amber, and the same light/dark theme switch. Its background canvas draws with the same colour tokens.
+The blog runs the recovered **Frontier Pulse / 06** HTML, retaining its eight scroll chapters, semantic layers, scanner and scenarios. It is presented in the dashboard's cosmic design system: a warm black ground, ember chrome and terminal type, in one dark theme (see [COSMIC.md](docs/COSMIC.md)). Its background canvas draws with the same colour tokens.
 
 A reader layer adds a named chapter navigator, scrubber chapter previews, reading mode, copy-link, keyboard help, chapter and dashboard jumps in search, count-up figures, staggered chapter arrivals and a branded loading intro.
 

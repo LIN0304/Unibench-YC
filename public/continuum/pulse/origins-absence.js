@@ -3728,7 +3728,6 @@
     morphUntil = Math.max(morphUntil, performance.now() + 700);
     setTimeout(() => { layout(true); layoutAbsence(true); }, 720);
   });
-  on("theme", () => { layout(true); layoutAbsence(true); });
   // A resize lays both chapters out on the next frame, and once more when
   // the resizing has settled (the field may still be settling its own
   // layout on that first frame).

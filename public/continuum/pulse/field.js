@@ -94,23 +94,16 @@
   }
   dialog?.addEventListener("close", flushWaiting);
 
-  /* ---- Field ink (§3.4, open question 5). Marks are neutral; on acts 0
-     and 1 each cell wears its provider's ink (the legend above names it).
-     The canvas fades a mark with its depth: at act 0 it draws them at 30% to
-     82% alpha, most of them at 50% or more. In light, each provider's pastel
-     keeps its hue and gains chroma, and only its lightness drops, until a
-     mark drawn at 50% alpha measures 3:1 on the page (the dark theme's
-     pastels on its near-black page already do), so the providers stay
-     tellable apart. Below about 43% alpha no ink reaches 3:1 on the light
-     page, not even black: the lift further down (alphaFor) raises the
-     farthest marks to 52% so that they reach it too. The legend's swatches
-     wear the same ink; missing cells keep their own slate, drawn hollow.
-     The cursor stays unset (the crosshair draws in the neutral fg) until
-     the reader chooses a cell. The solver runs before any decorator, so the
-     legend can ask for an ink as soon as it is drawn. -------------------- */
+  /* ---- Field ink (§3.4, open question 5). On acts 0 and 1 each cell wears
+     its provider's ink (the legend above names it); every other act draws
+     the story's lit ember. The canvas fades a mark with its depth: at act 0
+     it draws them at 30% to 82% alpha, most of them at 50% or more, where
+     each pastel measures 3:1 or more on the page. The legend's swatches wear
+     the same ink; missing cells keep their own ink, drawn hollow. The cursor
+     stays unset (the crosshair draws in the neutral fg) until the reader
+     chooses a cell. ------------------------------------------------------ */
   const INK_ALPHA = 0.5;
-  const NEUTRAL = { dark: "186,192,204", light: "92,99,114" };
-  const LIGHT_PAGE = [244, 245, 248]; // --bg in the light theme
+  const PAGE = [14, 8, 4]; // --bg
   const hex = (value) => {
     const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(String(value).trim());
     return m ? m.slice(1).map((part) => parseInt(part, 16)) : null;
@@ -139,42 +132,17 @@
     const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
   };
-  function lightInk(rgb) {
-    const [, a, b] = oklab(rgb);
-    const hue = Math.atan2(b, a), chroma = Math.hypot(a, b) * 1.6;
-    for (let L = 0.8; L > 0.1; L -= 0.005) {
-      let c = chroma, lin = linearOf([L, c * Math.cos(hue), c * Math.sin(hue)]);
-      while (c > 0 && lin.some((v) => v < -1e-4 || v > 1 + 1e-4)) {
-        c = Math.max(0, c - 0.002);
-        lin = linearOf([L, c * Math.cos(hue), c * Math.sin(hue)]);
-      }
-      const ink = lin.map(toGamma);
-      const drawn = ink.map((v, i) => v * INK_ALPHA + LIGHT_PAGE[i] * (1 - INK_ALPHA));
-      if (contrast(drawn, LIGHT_PAGE) >= 3) return ink.join(",");
-    }
-    return NEUTRAL.light;
-  }
-  // The dark page's missing slate is lifted the other way, in lightness
-  // alone, until its outline at half alpha reaches 3:1 there too.
-  const DARK_PAGE = [11, 13, 18]; // --bg in the dark theme
-  function darkInk(rgb) {
+  // The missing ink is lifted in lightness alone, until its outline at half
+  // alpha reaches 3:1 on the page.
+  function lifted3(rgb) {
     const [L0, a, b] = oklab(rgb);
     for (let L = L0; L < 1; L += 0.005) {
       const ink = linearOf([L, a, b]).map(toGamma);
-      const drawn = ink.map((v, i) => v * INK_ALPHA + DARK_PAGE[i] * (1 - INK_ALPHA));
-      if (contrast(drawn, DARK_PAGE) >= 3) return ink.join(",");
+      const drawn = ink.map((v, i) => v * INK_ALPHA + PAGE[i] * (1 - INK_ALPHA));
+      if (contrast(drawn, PAGE) >= 3) return ink.join(",");
     }
     return rgb.join(",");
   }
-  const lightInks = new Map();
-  function lightInkOf(provider) {
-    if (!lightInks.has(provider)) {
-      const rgb = hex(kit.providerColor?.(provider) || "");
-      lightInks.set(provider, rgb ? lightInk(rgb) : null);
-    }
-    return lightInks.get(provider);
-  }
-
   /* ---- Folio: the snapshot chip, as the dashboard's top bar states it
      ("Through" the latest retrieval date of the snapshot's reports, the day
      written as the bar writes it: "12 Sep 2026"). ---------------------- */
@@ -697,8 +665,6 @@
       const provider = chip.dataset.labProvider || "";
       const ink = kit.providerColor?.(provider);
       if (ink && chip.style.getPropertyValue("--pj-provider") !== ink) chip.style.setProperty("--pj-provider", ink);
-      const light = lightInkOf(provider);
-      if (light) setVar(chip, "--pj-provider-light", `rgb(${light})`);
       const initials = $(".provider-initial", chip);
       if (initials && !initials.hasAttribute("data-pj-meta")) {
         initials.setAttribute("data-pj-meta", "");
@@ -974,13 +940,6 @@
     });
   }
 
-  /* ---- While the reader selects words in the chapter, the knockout under
-     them steps aside (21-field.css): the highlight is their ground then. */
-  document.addEventListener("selectionchange", () => {
-    const selection = getSelection();
-    toggle(hero, "data-pj-selecting", Boolean(selection && !selection.isCollapsed && selection.containsNode(hero, true)));
-  });
-
   /* ---- Text surfaces over the field: a click on their words never picks
      a mark behind them (§1.4). ------------------------------------------- */
   for (const block of [folio, coordinate, stats, orbit, rail, $(".hero-note", hero)]) if (block) kit.surface(block);
@@ -1059,33 +1018,24 @@
     place(laneHalo, laneBoxes, [152, 0, 10, 10]);
   }
 
-  const ink = { dark: new Map(), light: new Map() };
+  const ink = new Map();
   const inkOfModel = new Map();
   for (const model of data.models) {
     const rgb = hex(kit.providerColor?.(model.provider || "") || "");
     if (!rgb) continue;
-    inkOfModel.set(model.id, { dark: rgb.join(","), light: lightInkOf(model.provider || "") });
+    inkOfModel.set(model.id, rgb.join(","));
   }
   for (const row of data.observations) {
     const drawn = inkOfModel.get(row.modelId);
     if (!drawn) continue;
-    ink.dark.set(row.id, drawn.dark);
-    ink.light.set(row.id, drawn.light);
+    ink.set(row.id, drawn);
   }
   let act = Number(app.getState().act) || 0;
   // Asked once per mark per frame by the canvas: one lookup, no allocation.
-  const markFor = (mode) => {
-    const inks = ink[mode];
-    return (id) => (act <= 1 ? inks.get(id) : undefined);
-  };
-  kit.ink({
-    dark: { mark: NEUTRAL.dark, hollow: true, markFor: markFor("dark") },
-    light: { mark: NEUTRAL.light, hollow: true, markFor: markFor("light") },
-  });
+  kit.ink({ hollow: true, markFor: (id) => (act <= 1 ? ink.get(id) : undefined) });
   // The depth fade, lifted. The canvas draws its farthest marks at 30%
   // alpha on the Orbit and at 12% to 20% on the far side of the Sphere and
-  // the Helix, where no ink reaches 3:1 on either page (not even black on
-  // the light one). On the acts that wear provider ink (0 and 1), this
+  // the Helix, where no ink reaches 3:1 on the page. On acts 0 to 2 this
   // curve maps a mark's drawn alpha so that every mark of the field lands
   // at 52% or more, still in depth order (12% → 52%, 30% → 57%, 50% → 69%,
   // 82% → 91%). What the story dims on purpose stays as faint as it was:
@@ -1106,31 +1056,35 @@
   };
   // In the canvas's own terms: it multiplies what this returns by 0.82 for
   // a fill and by 0.95 for a missing cell's hollow outline.
-  const alphaFor = (a) => (act <= 1 && a > 0 ? lifted(a * DRAWN) / DRAWN : a);
+  // The lift leaves with the marks: over Absence's last third, while they
+  // travel to Context (the story's own ease), so no mark steps in one frame.
+  let lift = 1;
+  const alphaFor = (a) => (lift && a > 0 ? a + (lifted(a * DRAWN) / DRAWN - a) * lift : a);
+  const marksDrawn = globalThis.__PULSE_MARKS_DRAWN__;
+  globalThis.__PULSE_MARKS_DRAWN__ = (points, s) => {
+    const t = s.reduced ? 0 : Math.max(0, (s.phase - 2.64) / 0.36);
+    lift = s.act < 2 ? 1 : s.act > 2 ? 0 : 1 - t * t * (3 - 2 * t);
+    marksDrawn?.(points, s);
+  };
   // A missing cell's outline is 1px wide and lands between pixels, so it
-  // shows at about half its alpha: on acts 0 and 1 the slate keeps its hue
-  // and only its lightness moves (down in light, as the providers' inks do;
-  // up in dark) until it reaches 3:1 there too. It stays the hollow slate
-  // glyph, and every other act draws the story's own slate. The canvas asks
-  // once per missing mark per frame: one lookup, computed once per theme.
+  // shows at about half its alpha: on acts 0 to 2 the ink keeps its hue
+  // and only its lightness rises until it reaches 3:1 there too. Every
+  // other act draws the story's own missing ink.
   // (Several hundred asks a frame: the last answer is kept, and a new one is
   // worked out only when the story's slate itself changes.)
-  const missingFor = (mode) => {
-    let seen = null, slate;
-    return () => {
-      if (act > 1) return undefined;
-      const base = globalThis.__PULSE_INK__?.()?.missing;
-      if (!base) return undefined;
-      if (base !== seen) {
-        const rgb = base.split(",").map(Number);
-        slate = rgb.length !== 3 || rgb.some((v) => !Number.isFinite(v)) ? base : mode === "light" ? lightInk(rgb) : darkInk(rgb);
-        seen = base;
-      }
-      return slate;
-    };
+  let seen = null, slate;
+  const missingFor = () => {
+    if (act > 2) return undefined;
+    const base = globalThis.__PULSE_INK__?.()?.missing;
+    if (!base) return undefined;
+    if (base !== seen) {
+      const rgb = base.split(",").map(Number);
+      slate = rgb.length !== 3 || rgb.some((v) => !Number.isFinite(v)) ? base : lifted3(rgb);
+      seen = base;
+    }
+    return slate;
   };
-  kit.ink({ both: { alphaFor }, dark: { missingFor: missingFor("dark") }, light: { missingFor: missingFor("light") } });
-  const theme = () => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  kit.ink({ alphaFor, missingFor });
   function accentRgb() {
     const swatch = make("i");
     swatch.style.cssText = "position:absolute;visibility:hidden;color:var(--accent)";
@@ -1142,11 +1096,10 @@
   function placeCursor() {
     if (!kit.chosen("cell")) return;
     const rgb = accentRgb();
-    if (rgb && globalThis.__PULSE_INK__?.().cursor !== rgb) kit.ink({ [theme()]: { cursor: rgb } });
+    if (rgb && globalThis.__PULSE_INK__?.().cursor !== rgb) kit.ink({ cursor: rgb });
   }
   placeCursor();
   on("chosen", ({ kind }) => { if (kind === "cell") placeCursor(); });
-  on("theme", placeCursor);
 
   /* ---- The tether: one neutral 1px connector from a release's rail row
      to its radar node while it is pointed at, or once the reader has

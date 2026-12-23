@@ -30,7 +30,7 @@ Import order in `src/main.tsx`:
 
 There is no light theme. `<html data-theme="dark">` is static, and the theme switch is gone.
 
-The dashboard neither reads nor writes the stored `unibench-theme-v2` key, because Frontier Pulse still honours it until its own restyle (U18). U18 then writes `"dark"` at boot, in the same commit that removes Pulse's light blocks.
+Nothing reads or writes the stored `unibench-theme-v2` key any more. Frontier Pulse sets `data-theme="dark"` at boot (a hook in `scripts/pulse-session-hooks.py`), whatever an earlier version left in storage; its light blocks and its theme switch went in the same change (U18).
 
 Light rules left in component sheets are dead code. Their page units delete them.
 
@@ -138,7 +138,16 @@ The 14 domain inks and the Journal category inks are unchanged; all of them pass
 | Xiaomi | `#c6a93b` | `#6fd4d4` | The old ink was ΔE 9.9 from gold |
 | Tencent (new key) | hash fallback | `#6aa5e0` | The release ledger needs an ink for every provider |
 
-Frontier Pulse keeps its own copy of the provider map in `public/continuum/integration.js` until U18.
+Frontier Pulse keeps its own copy of the provider map in `public/continuum/integration.js`, with the same inks.
+
+### Frontier Pulse
+
+The story wears the same system in one sheet, `public/continuum/pulse/95-cosmic.css`, loaded last. The sheets before it keep the layout; this one sets the ground, inks, type, corners and controls.
+
+- Its colours equal `src/cosmic/tokens.css` (`tests/pulse-upgrade.test.ts` lists them), except `--missing`, which is one step lighter because the field draws it as a 1px outline, and `tests/e2e/pulse-parity.spec.ts` holds the drawn page to the dashboard's own computed values.
+- `--accent` is the LOCK: cream marks the reader's place, choice, focus and the primary action. The canvas draws neutral marks in ember through `__PULSE_INK__`.
+- A chapter opens with a frame line (`+--[ 04 / THE COMPARISON ]---`), a two-ink title and a still cursor.
+- Marks sink under words: `integration.js` measures the text of the chapter and dims any dot that would run beneath it.
 
 ## Type
 

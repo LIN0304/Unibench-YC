@@ -541,10 +541,10 @@
       const sx = Math.max(0, b.r - b.l - 2);
       const sy = Math.max(0, b.b - b.t - 2);
       // The place read once the planes have landed differs from the one read
-      // on their way by under a pixel: on the same plane, that is placed, not
-      // glided. It is no move a reader can follow, and a glide would end past
+      // on their way by a pixel at most (an offset is rounded, a frame is
+      // snapped): on the same plane, that is placed, not glided. It is no move a reader can follow, and a glide would end past
       // the arrival's 800 ms. A glide under way runs on.
-      const near = (name, v) => Math.abs((parseFloat(ring.style.getPropertyValue(name)) || 0) - v) < 1;
+      const near = (name, v) => Math.abs((parseFloat(ring.style.getPropertyValue(name)) || 0) - v) <= 1;
       const gliding = ring.getAnimations().some((run) => run.playState === "running");
       const nudge =
         !gliding && ringAt === plane.dataset.trace && near("--x", x) && near("--y", y) && near("--sx", sx) && near("--sy", sy);
@@ -577,7 +577,7 @@
       if (document.body.classList.contains("read-mode") || innerWidth <= 760) return null;
       const y = bandY();
       // The horizon's owner removes the panel's handoff travel from this y.
-      return y === null ? null : chain.getBoundingClientRect().top + y;
+      return y === null ? null : chain.getBoundingClientRect().top + y - kit.paceY(lineage);
     };
     kit.anchor(5, anchorY);
 
@@ -1059,7 +1059,7 @@
       if (getComputedStyle(graph).getPropertyValue("--pj-wf-axis").trim() === "y") return null;
       const first = $(":scope > .workflow-node", graph);
       if (!first) return null;
-      return graph.getBoundingClientRect().top + first.offsetTop + readVar(first, "--pj-glyph-y");
+      return graph.getBoundingClientRect().top + first.offsetTop + readVar(first, "--pj-glyph-y") - kit.paceY(workflow);
     });
     on("arrive", ({ panel }) => {
       if (panel === workflow) fit();
