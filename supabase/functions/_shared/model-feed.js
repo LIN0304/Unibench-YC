@@ -15,7 +15,10 @@
  * - a price in a unit the source does not name (speech, transcription) is left
  *   out, and "0" is never read as "free" unless the listing says free;
  * - one model is one row: the :batch, :tee and :free variants, "-latest"
- *   aliases and the same model on the other list fold into it.
+ *   aliases and the same model on the other list fold into it;
+ * - a maker moves a plain name to its newest version: "deepseek-v4-pro" was
+ *   April's model and is now August's. So a dated version answers to its own
+ *   name, and to the plain one only for a release of the same days.
  */
 
 export const OPENROUTER_URL =
@@ -27,6 +30,8 @@ const MIN_OPENROUTER = 100;
 const MIN_MODELS_DEV = 40;
 const FETCH_TIMEOUT_MS = 12000;
 const DAY_MS = 86400000;
+/** Two lists that mean one release name days no further apart than this. */
+const SAME_RELEASE_MS = 3 * DAY_MS;
 
 /** OpenRouter's company slugs, in the names the rest of the site uses. */
 const COMPANIES = {
@@ -84,7 +89,11 @@ const MAKERS = {
   zai: ["Z.ai", /^(glm|cogview|cogvideo)/i],
 };
 
-const squash = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
+const squash = (text) =>
+  text
+    .toLowerCase()
+    .replaceAll("+", "plus") // "Command A+" is not "Command A"
+    .replace(/[^a-z0-9]/g, "");
 const DATED = /-(\d{8}|\d{4}-\d{2}-\d{2})$/;
 const undated = (id) => id.replace(DATED, "");
 
@@ -187,11 +196,18 @@ export function parseOpenRouter(json) {
     const split = listed.indexOf(": ");
     const company =
       COMPANIES[slug.toLowerCase()] ??
+      MAKERS[slug.toLowerCase()]?.[0] ??
       (split > 0 ? listed.slice(0, split) : clean(slug));
     const canonical =
       typeof item.canonical_slug === "string"
         ? (item.canonical_slug.split("/")[1] ?? "")
         : "";
+    // The undated name is another name for the model ("claude-4.5-opus" for
+    // "claude-opus-4.5"), the plain name of a version ("deepseek-v4-pro" for
+    // "deepseek-v4-pro-0813"), or a different model ("glm-4.6" for "glm-4.6v").
+    const plain = undated(canonical);
+    const rest = model.startsWith(plain) ? model.slice(plain.length) : null;
+    const version = /^-[\d-]+$/.test(rest ?? "");
     const kind = kindOf(item.architecture?.output_modalities);
     const at = Number(item.created) * 1000;
     const name = split > 0 ? listed.slice(split + 2) : listed || model;
@@ -212,11 +228,10 @@ export function parseOpenRouter(json) {
       keys: keysOf(company, [
         model,
         canonical,
-        // "gpt-4o-2024-08-06" is its own model; "hy4.1-flash" whose canonical
-        // name carries its date is not.
-        DATED.test(model) ? "" : undated(canonical),
-        DATED.test(model) ? "" : name,
+        rest === null ? plain : "",
+        version ? "" : name,
       ]),
+      ...(version ? { versionOf: keysOf(company, [plain])[0] } : {}),
     });
   }
   return [...rows.values()];
@@ -260,6 +275,8 @@ export function parseModelsDev(json) {
       const output = dollars(model.cost?.output);
       const since = isDay(model.release_date) ? model.release_date : null;
       const doc = clean(provider.doc, 300);
+      const plain = undated(slug);
+      const version = plain !== slug;
       rows.push({
         id: `${id}/${slug}`,
         name: clean(model.name) || slug,
@@ -280,7 +297,12 @@ export function parseModelsDev(json) {
             : null,
         url: /^https:\/\/[^\s"'<>]+$/.test(doc) ? doc : "https://models.dev",
         from: ["models.dev"],
-        keys: keysOf(company, [slug, undated(slug), clean(model.name)]),
+        keys: [
+          ...keysOf(company, [slug, version ? "" : clean(model.name)]),
+          // The name on that day, which stays this model's when it moves on.
+          ...(since ? [`${keysOf(company, [slug])[0]}@${since}`] : []),
+        ],
+        ...(version ? { versionOf: keysOf(company, [plain])[0] } : {}),
       });
     }
   }
@@ -295,20 +317,53 @@ export const sinceTime = (since) => (since ? Date.parse(since) : 0) || 0;
 /** The two lists as one, newest first. */
 export function mergeFeeds(openRouter = [], modelsDev = []) {
   const byKey = new Map();
+  const versions = new Map();
   const models = [];
-  const add = (row) => {
-    models.push(row);
-    for (const key of row.keys) if (!byKey.has(key)) byKey.set(key, row);
+  const add = ({ versionOf, ...row }) => {
+    const model = { ...row, keys: [...row.keys] };
+    models.push(model);
+    for (const key of row.keys) if (!byKey.has(key)) byKey.set(key, model);
+    if (versionOf)
+      versions.set(versionOf, [...(versions.get(versionOf) ?? []), model]);
   };
-  for (const row of openRouter) add({ ...row, keys: [...row.keys] });
+  for (const row of openRouter) add(row);
   for (const row of modelsDev) {
-    const known = row.keys.map((key) => byKey.get(key)).find(Boolean);
+    const apart = (model) =>
+      model.since && row.since
+        ? Math.abs(sinceTime(model.since) - sinceTime(row.since))
+        : Infinity;
+    const named = row.keys.map((key) => byKey.get(key)).find(Boolean);
+    const dated = [
+      byKey.get(row.versionOf),
+      ...[...row.keys, row.versionOf].flatMap((key) => versions.get(key)),
+    ].filter(Boolean);
+    const known =
+      [named, ...dated]
+        .filter((model) => model && apart(model) <= SAME_RELEASE_MS)
+        .sort((a, b) => apart(a) - apart(b))[0] ?? named;
     if (!known) {
-      add({ ...row, keys: [...row.keys] });
+      add(row);
       continue;
     }
+    if (apart(known) > SAME_RELEASE_MS) {
+      // The plain name now means some other version: not this one's price.
+      if (dated.length) continue;
+      // "fugu-max", three months later and called "Fugu Max v2": a new model
+      // under the old name.
+      if (
+        sinceTime(row.since) > sinceTime(known.since) &&
+        squash(row.name) !== squash(known.name)
+      ) {
+        add({
+          ...row,
+          id: `${row.id}@${row.since}`,
+          keys: row.keys.filter((key) => !byKey.has(key)),
+        });
+        continue;
+      }
+    }
     for (const key of row.keys)
-      if (!byKey.has(key)) {
+      if (!byKey.has(key) && (known === named || key.includes("@"))) {
         byKey.set(key, known);
         known.keys.push(key);
       }

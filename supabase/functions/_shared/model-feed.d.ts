@@ -37,6 +37,8 @@ export interface LiveModel {
 export interface FeedModel extends LiveModel {
   /** Every name the model goes by; never sent to the page. */
   keys: string[];
+  /** The plain name of a dated version, until the two lists are merged. */
+  versionOf?: string;
 }
 export interface FeedSource {
   name: FeedSourceName;

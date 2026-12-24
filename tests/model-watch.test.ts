@@ -13,13 +13,18 @@ import {
 } from "../supabase/functions/model-watch/watch.js";
 import { openRouterList, orModel, server } from "./model-lists";
 
-const migration = readFileSync(
-  new URL(
-    "../supabase/migrations/20261224000000_model_watch.sql",
-    import.meta.url,
-  ),
-  "utf8",
-);
+// The schedule's own file needs pg_cron and pg_net, which only Supabase has.
+const migration = [
+  "20261224000000_model_watch.sql",
+  "20261224000200_model_watch_where.sql",
+]
+  .map((file) =>
+    readFileSync(
+      new URL(`../supabase/migrations/${file}`, import.meta.url),
+      "utf8",
+    ),
+  )
+  .join("\n");
 const ARGUMENTS: Record<string, string[]> = {
   begin: ["p_run_key"],
   record: ["p_models::jsonb", "p_fingerprint", "p_etag"],
@@ -149,6 +154,38 @@ describe("finding new models", () => {
     expect(sent).toHaveLength(1);
   });
 
+  it("reports a new version of a known model, once, whichever list has it first", async () => {
+    const day = new Date().toISOString().slice(0, 10);
+    const plain = orModel("deepseek/deepseek-v4", {
+      canonical_slug: "deepseek/deepseek-v4-20260423",
+      name: "DeepSeek: DeepSeek V4",
+      created: Date.UTC(2026, 3, 23) / 1000,
+    });
+    const next = orModel("deepseek/deepseek-v4-0115", {
+      canonical_slug: `deepseek/deepseek-v4-${day.replaceAll("-", "")}`,
+      name: "DeepSeek: DeepSeek V4 0115",
+      created: today(),
+    });
+    lists.openRouter = openRouterList(plain);
+    await start();
+    lists.openRouter = openRouterList(plain, next);
+    expect(await check()).toMatchObject({ added: 1, sent: 1 });
+    expect(sent[0].text).toContain("DeepSeek V4 0115");
+
+    // The maker lists another first, under its plain name; the version follows.
+    const openai = { models: { a: { id: "gpt-7", release_date: day } } };
+    lists.modelsDev = { ...(lists.modelsDev as object), openai };
+    expect(await check()).toMatchObject({ added: 1, sent: 1 });
+    const dated = orModel(`openai/gpt-7-${day}`, { created: today() });
+    lists.openRouter = openRouterList(plain, next, dated);
+    expect(await check()).toMatchObject({ added: 0, sent: 0 });
+    // With either list gone, still nothing is taken for new.
+    lists.openRouter = 503;
+    memory = {};
+    expect(await check()).toMatchObject({ added: 0, sent: 0 });
+    expect(sent).toHaveLength(2);
+  });
+
   it("stays quiet about an old model that is only newly listed", async () => {
     await start();
     lists.openRouter = openRouterList(
@@ -244,6 +281,25 @@ describe("sending", () => {
 });
 
 describe("who may run it", () => {
+  it("gives every update a where clause: Supabase's API refuses one without", async () => {
+    const { rows } = await pg.query<{ name: string; body: string }>(
+      `select proname as name, regexp_replace(prosrc, '--[^\\n]*', '', 'g') as body
+         from pg_proc where proname like 'model\\_watch\\_%'`,
+    );
+    expect(rows).toHaveLength(5);
+    const bare = rows.flatMap(({ name, body }) =>
+      body
+        .split(";")
+        .filter(
+          (statement) =>
+            /\b(update\s+model_watch|delete\s+from)\b/i.test(statement) &&
+            !/\bwhere\b/i.test(statement),
+        )
+        .map(() => name),
+    );
+    expect(bare).toEqual([]);
+  });
+
   it("turns away a wrong key, a second check at once and a paused watcher", async () => {
     const key = await one("select run_key from model_watch.settings");
     expect(await check({ runKey: "0".repeat(64) })).toEqual({ ran: false });
