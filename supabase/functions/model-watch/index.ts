@@ -1,11 +1,28 @@
-// The Telegram watcher's front door (supabase/README.md). The database calls it
-// every minute with a key only it knows; anything else is turned away. It is
-// deployed without JWT checking because it checks that key itself.
+// The Telegram bot's front door (supabase/README.md). Two may come in: the
+// database, every minute, with a key only it knows, and Telegram, with each
+// message and pressed button and the secret it was given. Anything else is
+// turned away. It is deployed without JWT checking because it checks both
+// itself.
 import { loadFeed } from "../_shared/model-feed.js";
-import { telegramBot, watch } from "./watch.js";
+import { answer } from "./answer.js";
+import { telegramBot, website } from "./telegram.js";
+import { watch } from "./watch.js";
+
+declare const EdgeRuntime: { waitUntil(work: Promise<unknown>): void };
 
 // Kept while this instance lives, so an unchanged list is not parsed again.
 const memory = {};
+const spare = {};
+
+const token = () => Deno.env.get("TELEGRAM_BOT_TOKEN")?.trim();
+const chatId = () => Deno.env.get("TELEGRAM_CHAT_ID")?.trim() || null;
+
+const pages = website();
+const site = {
+  ...pages,
+  // The lists themselves, should the website not answer.
+  feed: () => pages.feed().catch(() => loadFeed({ memory: spare })),
+};
 
 /** The project's own server key; Supabase puts it here, nobody types it in. */
 function serverKey(): string {
@@ -41,20 +58,20 @@ async function db(name: string, args: Record<string, unknown>) {
   return text ? JSON.parse(text) : null;
 }
 
-Deno.serve(async (request: Request) => {
-  const runKey = request.headers.get("x-watch-key") ?? "";
-  if (request.method !== "POST" || !/^[0-9a-f]{64}$/.test(runKey))
-    return new Response("Not found", { status: 404 });
-  const token = Deno.env.get("TELEGRAM_BOT_TOKEN")?.trim();
-  const chatId = Deno.env.get("TELEGRAM_CHAT_ID")?.trim();
+/** The minute check. */
+async function check(runKey: string) {
   try {
-    const result = await watch({
+    const bot = token();
+    const result: { ran: boolean; error?: string } = await watch({
       db,
-      telegram: token ? telegramBot(token) : null,
+      telegram: bot ? telegramBot(bot) : null,
+      site,
       load: loadFeed,
       memory,
       runKey,
-      chatId: chatId || null,
+      hook: `${Deno.env.get("SUPABASE_URL")}/functions/v1/model-watch`,
+      tokenMark: bot ?? "",
+      chatId: chatId(),
     });
     if (result.error) console.error("model-watch:", result.error);
     return Response.json(result, { status: result.ran ? 200 : 404 });
@@ -62,4 +79,39 @@ Deno.serve(async (request: Request) => {
     console.error("model-watch:", (error as Error).message);
     return Response.json({ error: "The check failed" }, { status: 500 });
   }
+}
+
+/**
+ * A message or a pressed button. Telegram gets its 200 at once and brings the
+ * same one again for anything else, so the answer is made after that.
+ */
+async function hear(secret: string, request: Request) {
+  const run = await db("hook", { p_secret: secret }).catch(() => null);
+  const bot = token();
+  if (!run || !bot) return new Response("Not found", { status: 404 });
+  const update = await request.json().catch(() => null);
+  if (update)
+    EdgeRuntime.waitUntil(
+      answer({
+        update,
+        telegram: telegramBot(bot),
+        db,
+        site,
+        run,
+        chatId: chatId(),
+      }).catch((error: Error) =>
+        console.error("model-watch: answer:", error.message),
+      ),
+    );
+  return new Response("ok");
+}
+
+Deno.serve((request: Request) => {
+  const runKey = request.headers.get("x-watch-key") ?? "";
+  const secret = request.headers.get("x-telegram-bot-api-secret-token") ?? "";
+  if (request.method === "POST" && /^[0-9a-f]{64}$/.test(runKey))
+    return check(runKey);
+  if (request.method === "POST" && /^[0-9a-f]{64}$/.test(secret))
+    return hear(secret, request);
+  return new Response("Not found", { status: 404 });
 });

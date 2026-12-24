@@ -3,5 +3,10 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/dashboard", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/dashboard", "destination": "/index.html" }],
+  "functions": {
+    "api/card.js": {
+      "includeFiles": "{api/_lib/fonts,public/company-marks}/**"
+    }
+  }
 }
