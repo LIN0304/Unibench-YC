@@ -26,7 +26,7 @@
   for (const name of ["anchors", "arrive", "motion"]) on(name, () => { stale(); for (const ms of [150, 400, 950]) setTimeout(() => { stale(); scenes.kick(); }, ms); });
   addEventListener("resize", stale); document.addEventListener("scroll", (e) => { if (e.target !== document) stale(); }, { capture: true, passive: true });
   document.fonts?.ready.then(stale);
-  const floor = () => $(".transport").getBoundingClientRect().top || innerHeight; // nothing is drawn over the tools at the foot
+  const floor = () => { const bar = $(".transport"); return !bar.offsetHeight ? innerHeight : getComputedStyle(bar).position === "fixed" ? bar.offsetTop : bar.getBoundingClientRect().top; }; // nothing is drawn over the tools at the foot; from layout, so tools that are sliding in read at rest
   const ceiling = () => Math.max(0, ...$$(".masthead, .side-index").map((n) => n.getBoundingClientRect()).filter((r) => r.width > r.height).map((r) => r.bottom)); // on a phone the rail lies under the masthead
   // The part of a tool that its own frame and the window show: marks stay inside it.
   const pane = (node) => {
