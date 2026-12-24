@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "builtAt": "2025-12-31",
+  "inputs": [],
+  "coverage": {
+    "Anthropic": {"surveyedFrom": "2025-01-01", "surveyedThrough": "2025-12-31", "batch": "fixture", "gaps": [], "models": 6, "confirmed": 4, "unverified": 1, "rejected": 0, "undated": 1},
+    "OpenAI": {"surveyedFrom": "2025-07-01", "surveyedThrough": "2025-12-31", "batch": "fixture", "gaps": [], "models": 3, "confirmed": 2, "unverified": 0, "rejected": 1, "undated": 0}
+  },
+  "models": [
+    {"id": "a-one", "name": "Alpha One", "provider": "Anthropic", "family": null, "apiIds": ["alpha-1"], "unit": "model", "parentId": null,
+     "catalog": {"modelCard": "a-one", "scoreIdentities": ["a-one"]},
+     "events": [{"kind": "ga", "date": "2025-02-10", "precision": "day", "check": "confirmed", "sources": [{"url": "https://example.org/a1", "origin": "history"}]}],
+     "placement": {"eventIndex": 0, "check": "confirmed"}, "announcementId": "Anthropic|2025-02-10|https://example.org/a1", "notes": ""},
+    {"id": "a-two", "name": "Alpha Two", "provider": "Anthropic", "family": null, "apiIds": ["alpha-2"], "unit": "model", "parentId": null,
+     "catalog": {"modelCard": null, "scoreIdentities": []},
+     "events": [{"kind": "announcement", "date": "2025-03-24", "precision": "day", "check": "confirmed", "sources": [{"url": "https://example.org/a2", "origin": "history"}]}],
+     "placement": {"eventIndex": 0, "check": "confirmed"}, "announcementId": "Anthropic|2025-03-24|https://example.org/a2", "notes": ""},
+    {"id": "a-three", "name": "Alpha Three", "provider": "Anthropic", "family": null, "apiIds": ["alpha-3"], "unit": "model", "parentId": null,
+     "catalog": {"modelCard": null, "scoreIdentities": []},
+     "events": [
+       {"kind": "paper", "date": "2025-04-01", "precision": "day", "check": "confirmed", "sources": [{"url": "https://example.org/a3p", "origin": "history"}]},
+       {"kind": "announcement", "date": "2025-05", "precision": "month", "check": "confirmed", "sources": [{"url": "https://example.org/a3", "origin": "history"}]}
+     ],
+     "placement": {"eventIndex": 1, "check": "confirmed"}, "announcementId": "Anthropic|2025-05|https://example.org/a3", "notes": ""},
+    {"id": "a-preview", "name": "Alpha Preview", "provider": "Anthropic", "family": null, "apiIds": ["alpha-preview"], "unit": "preview", "parentId": null,
+     "catalog": {"modelCard": null, "scoreIdentities": []},
+     "events": [{"kind": "preview", "date": "2025-06-02", "precision": "day", "check": "confirmed", "sources": [{"url": "https://example.org/ap", "origin": "history"}]}],
+     "placement": null, "announcementId": null, "notes": ""},
+    {"id": "a-four", "name": "Alpha Four", "provider": "Anthropic", "family": null, "apiIds": ["alpha-4"], "unit": "model", "parentId": null,
+     "catalog": {"modelCard": null, "scoreIdentities": []},
+     "events": [
+       {"kind": "preview", "date": "2025-06-02", "precision": "day", "check": "confirmed", "sources": [{"url": "https://example.org/a4p", "origin": "history"}]},
+       {"kind": "ga", "date": "2025-08-20", "precision": "day", "check": "unverified", "sources": [{"url": "https://example.org/a4", "origin": "history"}]}
+     ],
+     "placement": {"eventIndex": 1, "check": "unverified"}, "announcementId": "Anthropic|2025-08-20|https://example.org/a4", "notes": ""},
+    {"id": "a-old", "name": "Alpha Old", "provider": "Anthropic", "family": null, "apiIds": ["alpha-old"], "unit": "model", "parentId": null,
+     "catalog": {"modelCard": null, "scoreIdentities": []},
+     "events": [], "placement": null, "announcementId": null, "notes": "Known from an API lifecycle notice; no release record found."},
+    {"id": "o-sol", "name": "Omega Sol", "provider": "OpenAI", "family": null, "apiIds": ["omega-sol"], "unit": "model", "parentId": null,
+     "catalog": {"modelCard": "o-sol", "scoreIdentities": ["o-sol"]},
+     "events": [{"kind": "ga", "date": "2025-09-09", "precision": "day", "check": "confirmed", "sources": [{"url": "https://example.org/omega", "origin": "history"}]}],
+     "placement": {"eventIndex": 0, "check": "confirmed"}, "announcementId": "OpenAI|2025-09-09|https://example.org/omega", "notes": ""},
+    {"id": "o-luna", "name": "Omega Luna", "provider": "OpenAI", "family": null, "apiIds": ["omega-luna"], "unit": "model", "parentId": null,
+     "catalog": {"modelCard": "o-luna", "scoreIdentities": ["o-luna"]},
+     "events": [{"kind": "ga", "date": "2025-09-09", "precision": "day", "check": "confirmed", "sources": [{"url": "https://example.org/omega", "origin": "history"}]}],
+     "placement": {"eventIndex": 0, "check": "confirmed"}, "announcementId": "OpenAI|2025-09-09|https://example.org/omega", "notes": ""},
+    {"id": "o-sol-0901", "name": "Omega Sol 0901", "provider": "OpenAI", "family": null, "apiIds": ["omega-sol-0901"], "unit": "snapshot", "parentId": "o-sol",
+     "catalog": {"modelCard": null, "scoreIdentities": []},
+     "events": [{"kind": "api-availability", "date": "2025-09-01", "precision": "day", "check": "confirmed", "sources": [{"url": "https://example.org/snap", "origin": "history"}]}],
+     "placement": {"eventIndex": 0, "check": "confirmed"}, "announcementId": "OpenAI|2025-09-01|https://example.org/snap", "notes": ""},
+    {"id": "o-disputed", "name": "Omega Disputed", "provider": "OpenAI", "family": null, "apiIds": [], "unit": "model", "parentId": null,
+     "catalog": {"modelCard": null, "scoreIdentities": []},
+     "events": [{"kind": "announcement", "date": "2025-10-01", "precision": "day", "check": "rejected", "sources": [{"url": "https://example.org/d", "origin": "history"}]}],
+     "placement": null, "announcementId": null, "notes": ""}
+  ]
+}

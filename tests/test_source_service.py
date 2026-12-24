@@ -14,6 +14,8 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
+from datetime import datetime, timezone
+
 from backend import fetcher
 from backend.service import LocalHTTPServer, SourceService, make_handler, now
 from backend.sources import DEFAULT_RESPONSE_BYTES, MAX_REVIEWED_RESPONSE_BYTES, load_model_coverage, load_sources, normalized_url, response_limit
@@ -498,6 +500,109 @@ class SourceHTTPTests(unittest.TestCase):
         self.assertEqual(target.read_bytes(), dependency_body)
         self.assertEqual(first["sha256"], second["sha256"])
 
+    def assert_partition(self, counts):
+        by_status = counts["byStatus"]
+        self.assertEqual(set(by_status), {"pending", "checking", "unchanged", "changed", "error"})
+        self.assertTrue(all(type(value) is int and value >= 0 for value in by_status.values()))
+        self.assertEqual(sum(by_status.values()), counts["total"])
+        return by_status
+
+    def test_status_partitions_every_source_by_its_current_state_at_rest_and_mid_refresh(self):
+        status, result = self.request("GET", "/api/status")
+        self.assertEqual(status, 200)
+        by_status = self.assert_partition(result["counts"])
+        self.assertEqual(by_status["pending"], len(self.service.sources))
+        ids = [row["id"] for row in self.service.sources if row["kind"] == "benchmark"][:3]
+        entered, release = threading.Semaphore(0), threading.Event()
+        original = self.service.fetch
+
+        def held(url, hosts, **limits):
+            entered.release()
+            release.wait(5)
+            return original(url, hosts)
+
+        self.service.fetch = held
+        self.addCleanup(release.set)
+        self.assertEqual(self.request("POST", "/api/refresh", {"sourceIds": ids})[0], 202)
+        # The pool runs two fetches at once; both are held, so two sources are checking now.
+        for _ in range(2):
+            self.assertTrue(entered.acquire(timeout=5))
+        _, result = self.request("GET", "/api/status")
+        self.assertTrue(result["refresh"]["running"])
+        by_status = self.assert_partition(result["counts"])
+        self.assertEqual(by_status["checking"], 2)
+        self.assertEqual(by_status["pending"], len(self.service.sources) - 2)
+        release.set()
+        deadline = time.monotonic() + 5
+        while self.service.status()["running"] and time.monotonic() < deadline:
+            time.sleep(0.01)
+        by_status = self.assert_partition(self.service.status()["counts"])
+        self.assertEqual(by_status["checking"], 0)
+        self.assertEqual(by_status["unchanged"], 3)
+        self.assertEqual(by_status["pending"], len(self.service.sources) - 3)
+
+    def test_status_partition_counts_the_last_result_not_the_ever_changed_counter(self):
+        self.refresh()
+        self.body = b"changed official body"
+        self.refresh()
+        counts = self.service.status()["counts"]
+        self.assertEqual(self.assert_partition(counts)["changed"], 1)
+        self.refresh()
+        counts = self.service.status()["counts"]
+        by_status = self.assert_partition(counts)
+        # Changed once since its baseline, but its current state is unchanged.
+        self.assertEqual(counts["changed"], 1)
+        self.assertEqual(by_status["changed"], 0)
+        self.assertEqual(by_status["unchanged"], 1)
+        self.failure = "Source returned HTTP 403"
+        self.refresh()
+        by_status = self.assert_partition(self.service.status()["counts"])
+        self.assertEqual(by_status["error"], 1)
+        self.assertEqual(by_status["unchanged"], 0)
+
+    def test_a_failed_source_check_is_never_reported_as_age_alone(self):
+        source = next(row for row in self.service.sources if row["kind"] == "pricing" and row.get("modelIds"))
+        self.source_id = source["id"]
+        model_id = source["modelIds"][0]
+        # Its billing conditions were checked by the current adapter, so age is its only problem here.
+        conditions = [{"url": dependency["url"], "modelIds": dependency["modelIds"]}
+                      for dependencies in self.service.pricing_dependencies.values()
+                      for dependency in dependencies if model_id in dependency["modelIds"]]
+        temporary_root = Path(self.directory.name) / "project"
+        target = temporary_root / "data/pricing/models.json"
+        target.parent.mkdir(parents=True)
+        self.service.root = temporary_root
+        model = {"modelId": model_id, "sourceUrl": source["url"], "provider": source["pricingSource"]["provider"],
+                 "priceStatus": "verified", "input": 5.0, "output": 25.0, "verifiedAt": "2026-09-12T09:44:45+00:00",
+                 "adapterVersion": 2, "conditionsSources": conditions}
+        target.write_text(json.dumps({"models": [model]}))
+        # Old and otherwise sound: stale for its age alone, and the service says so.
+        aged = self.service.prices()["models"][0]
+        self.assertEqual(aged["freshness"]["reason"], "verification-age")
+        # An earlier service wrote that age-only reason into the cache, and the source's own check
+        # then failed. The failure replaces the reason; it is never reported under it.
+        cache = Path(self.directory.name) / "prices.json"
+        cache.write_text(json.dumps({"models": [aged]}))
+        with self.service.lock:
+            self.service.states[source["id"]] = {"status": "error", "pricingStatus": "stale", "lastCheckedAt": "2026-09-30T05:15:03+00:00",
+                                                 "error": "Source returned HTTP 403", "pricingError": "Source returned HTTP 403"}
+        failed = self.service.prices()["models"][0]
+        self.assertTrue(failed["stale"])
+        self.assertNotIn("reason", failed["freshness"])
+        self.assertEqual(failed["freshness"]["error"], "Source returned HTTP 403")
+        self.assertEqual(failed["freshness"]["checkedAt"], "2026-09-30T05:15:03+00:00")
+        self.assertEqual((failed["input"], failed["output"]), (5.0, 25.0))
+        # A fetch of that source failing now writes the failure, not the age-only reason, to the cache.
+        with self.service.lock:
+            self.service.states.pop(source["id"], None)
+        cache.write_text(json.dumps({"models": [aged]}))
+        self.failure = "Source returned HTTP 403"
+        self.refresh()
+        written = json.loads(cache.read_text())["models"][0]
+        self.assertNotIn("reason", written["freshness"])
+        self.assertIn("403", written["freshness"]["error"])
+        self.assertEqual((written["input"], written["output"]), (5.0, 25.0))
+
     def test_unsupported_price_layout_does_not_invent_numeric_values(self):
         source = next(row for row in self.service.sources if row["kind"] == "pricing" and row.get("modelIds"))
         self.source_id = source["id"]
@@ -512,6 +617,82 @@ class SourceHTTPTests(unittest.TestCase):
         stale = next(model for model in self.service.prices()["models"] if model["modelId"] == model_id)
         self.assertIsNone(stale["input"])
         self.assertEqual(stale["freshness"]["status"], "stale")
+
+
+class AvailabilityServiceTests(unittest.TestCase):
+    """GET /api/availability and the availability source kind (SPEC §6.4, D-11). No network."""
+
+    # The same live service harness, without re-running the registry tests.
+    setUp, close, request, refresh = SourceHTTPTests.setUp, SourceHTTPTests.close, SourceHTTPTests.request, SourceHTTPTests.refresh
+
+    DOC = (ROOT / "tests/fixtures/availability/anthropic-model-deprecations-2026-10-22.md").read_bytes()
+
+    def test_availability_sources_stay_out_of_the_fixed_registry(self):
+        stored = json.loads((ROOT / "data/live/source-registry.json").read_text())
+        self.assertEqual(stored["registryVersion"], self.service.registry_version)
+        self.assertFalse(any(source["kind"] == "availability" for source in self.service.sources))
+        status, listed = self.request("GET", "/api/sources?kind=availability&limit=100")
+        self.assertEqual(status, 200)
+        self.assertGreater(listed["total"], 0)
+        self.assertTrue(all(source["kind"] == "availability" for source in listed["sources"]))
+        _, everything = self.request("GET", "/api/sources?limit=5000")
+        self.assertEqual(everything["total"], len(self.service.sources))
+
+    def test_baseline_is_served_with_every_committed_row(self):
+        status, payload = self.request("GET", "/api/availability")
+        self.assertEqual(status, 200)
+        committed = json.loads((ROOT / "data/availability/status.json").read_text())
+        self.assertEqual(len(payload["rows"]), len(committed["rows"]))
+        haiku = next(row for row in payload["rows"] if row["key"] == "anthropic:claude-3-haiku-20240307")
+        self.assertEqual((haiku["status"], haiku["retirementDate"]), ("retired", "2026-04-20"))
+        self.assertIsNone(haiku["localObservation"])
+
+    def test_a_local_check_overlays_without_changing_status_or_data(self):
+        data_before = {path.name: path.read_bytes() for path in (ROOT / "data/availability").iterdir() if path.is_file()}
+        self.body = self.DOC
+        self.source_id = "availability-anthropic-deprecations-md"
+        state = self.refresh()
+        self.assertEqual(state["status"], "unchanged", state)
+        _, payload = self.request("GET", "/api/availability")
+        haiku = next(row for row in payload["rows"] if row["key"] == "anthropic:claude-3-haiku-20240307")
+        self.assertEqual(haiku["status"], "retired")
+        self.assertEqual(haiku["localObservation"]["status"], "retired")
+        self.assertTrue(payload["checks"]["sources"]["anthropic-deprecations-md"]["checkedLocally"])
+        self.assertEqual({path.name: path.read_bytes() for path in (ROOT / "data/availability").iterdir() if path.is_file()}, data_before)
+
+    def test_a_changed_layout_is_a_local_source_error(self):
+        self.body = b"# Model deprecations\n\nNo table here."
+        self.source_id = "availability-anthropic-deprecations-md"
+        state = self.refresh()
+        self.assertEqual(state["status"], "error")
+        self.assertIn("layout", state["error"])
+
+    def test_a_local_fetch_failure_shows_in_the_checks(self):
+        self.body = self.DOC
+        self.source_id = "availability-anthropic-deprecations-md"
+        self.refresh()
+        self.failure = "Connection refused"
+        state = self.refresh()
+        self.assertEqual(state["status"], "error")
+        _, payload = self.request("GET", "/api/availability")
+        entry = payload["checks"]["sources"]["anthropic-deprecations-md"]
+        self.assertEqual((entry["status"], entry["checkedLocally"]), ("error", True))
+        self.assertIn("Connection refused", entry["error"])
+        # The last success this machine saw is kept, and no earlier observation is passed off as new.
+        self.assertTrue(entry["lastSuccessAt"])
+        self.assertTrue(entry["failingSince"])
+        haiku = next(row for row in payload["rows"] if row["key"] == "anthropic:claude-3-haiku-20240307")
+        self.assertIsNone(haiku["localObservation"])
+
+    def test_rows_go_stale_after_48_hours_of_source_failure(self):
+        from backend import availability as av
+        moment = datetime(2026, 11, 5, tzinfo=timezone.utc)
+        checks = {"sources": {"s": {"provider": "Anthropic", "platform": "first-party-api", "enabled": True, "status": "error",
+                                    "lastSuccessAt": "2026-11-02T00:00:00Z", "failingSince": "2026-11-03T00:00:00Z"}}}
+        self.assertEqual(av.stale_sources(checks, "Anthropic", "first-party-api", moment), ["s"])
+        checks["sources"]["s"]["lastSuccessAt"] = "2026-11-04T00:00:00Z"
+        self.assertEqual(av.stale_sources(checks, "Anthropic", "first-party-api", moment), [])
+        self.assertEqual(av.stale_sources(checks, "Anthropic", "vertex", moment), [])
 
 
 if __name__ == "__main__":

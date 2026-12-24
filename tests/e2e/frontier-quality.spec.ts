@@ -53,20 +53,35 @@ async function selectScoredEvidence(page: Page) {
 }
 
 for (const width of [1024, 1920]) {
-  test(`reading mode fills the hero at ${width}px after hiding the data field`, async ({
+  test(`the release evidence plate spans the hero at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/?view=frontier");
-    await page
-      .getByRole("checkbox", { name: "Data field", exact: true })
-      .uncheck();
+    await expect(
+      page.getByRole("checkbox", { name: "Data field", exact: true }),
+    ).toHaveCount(0);
     await expect(page.locator(".fl-evidence-field")).toHaveCount(0);
-    const widths = await page.locator(".fl-hero").evaluate((hero) => ({
-      hero: hero.getBoundingClientRect().width,
-      copy: hero.querySelector(".fl-hero-copy")!.getBoundingClientRect().width,
-    }));
-    expect(Math.abs(widths.hero - widths.copy)).toBeLessThan(1);
+    await selectScoredEvidence(page);
+    const plate = page.locator(".fl-dateline-plate");
+    await expect(plate).toBeVisible();
+    const layout = await page.evaluate(() => {
+      const hero = document.querySelector(".fl-hero")!.getBoundingClientRect();
+      const box = document
+        .querySelector(".fl-dateline-plate")!
+        .getBoundingClientRect();
+      return {
+        inside:
+          box.left >= hero.left - 1 &&
+          box.right <= hero.right + 1 &&
+          box.top >= hero.top - 1 &&
+          box.bottom <= hero.bottom + 1,
+        scroll: document.documentElement.scrollWidth,
+        viewport: innerWidth,
+      };
+    });
+    expect(layout.inside).toBe(true);
+    expect(layout.scroll).toBeLessThanOrEqual(layout.viewport + 1);
   });
 }
 
@@ -155,48 +170,29 @@ test("an unscored release clears B and blocks the workload while keeping pinned 
   ).toHaveCount(0);
 });
 
-test("reactor animation respects manual pause, offscreen state, hidden workspace and reduced motion", async ({
-  page,
-}) => {
+test("the lab is still at idle and under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/?view=frontier");
   await selectScoredEvidence(page);
-  await page.locator(".fl-hero").scrollIntoViewIfNeeded();
-  const field = page.locator(".fl-evidence-field");
-  const orbit = page.locator(".fl-reactor-orbit");
-  const motion = page.getByRole("checkbox", {
-    name: "Scroll motion",
-    exact: true,
-  });
-  await expect(field).toHaveAttribute("data-visible", "true");
-  await expect(orbit).toHaveCSS("animation-name", "fl-orbit");
-  await motion.uncheck();
-  await expect(orbit).toHaveCSS("animation-name", "none");
-  await motion.check();
-  await expect(orbit).toHaveCSS("animation-name", "fl-orbit");
-  await page
-    .getByRole("navigation", { name: "Frontier lab sections", exact: true })
-    .getByRole("button", { name: /Scenario studio/ })
-    .click();
-  await expect(field).toHaveAttribute("data-visible", "false");
-  await expect(orbit).toHaveCSS("animation-name", "none");
-  const nav = page.getByRole("navigation", {
-    name: "Workspace navigation",
-    exact: true,
-  });
-  await nav.getByRole("button", { name: "Model scores", exact: true }).click();
-  await expect(field).not.toBeVisible();
-  await expect(orbit).toHaveCSS("animation-name", "none");
-  await nav.getByRole("button", { name: "Frontier lab", exact: true }).click();
-  await page.locator(".fl-hero").scrollIntoViewIfNeeded();
-  await expect(field).toHaveAttribute("data-visible", "true");
+  await page.waitForTimeout(3000);
+  const running = await page.getByTestId("frontier-lab").evaluate((lab) =>
+    lab
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.playState === "running")
+      .map((animation) => String(animation.effect?.target)),
+  );
+  expect(running).toEqual([]);
+  await expect(page.locator(".fl-reactor-orbit")).toHaveCount(0);
+  await expect(
+    page.getByRole("checkbox", { name: "Scroll motion", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Replay scan", exact: true }),
+  ).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(motion).not.toBeChecked();
-  await expect(orbit).toHaveCSS("animation-name", "none");
-  await page.getByRole("button", { name: "Replay scan", exact: true }).click();
-  await expect(page.locator(".fl-protocol-row").first()).toHaveCSS(
-    "animation-name",
-    "none",
+  await expect(page.getByTestId("frontier-lab")).toHaveAttribute(
+    "data-motion",
+    "false",
   );
 });
 

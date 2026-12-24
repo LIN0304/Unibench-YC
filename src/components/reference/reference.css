@@ -1,0 +1,1295 @@
+/* ==========================================================================
+   Reference views: Ontology, Sources and Evidence.
+   1. Shared: the workspace container, kickers, section titles, disclosures
+   2. Evidence status field (.ev-status-*): 527 cells on the cover's baseline
+   3. Evidence chain (.ev-chain*): three objects, subsets with remainders
+   4. Ontology: the capability ruler, domain cards with leaf count bars,
+      unresolved records, facet coverage
+   5. Sources: the discovery partition on the header's bottom border, the
+      author row and the hub ledger
+   6. Evidence: the two reading panels and the limitations
+   The three laws hold throughout: only ground (rules, padding, the gap
+   below a panel) is crossed or overlapped; every count head contains its
+   largest count; amber appears only as the focus ring.
+   Component sheets load before the global ones (src/main.tsx), so every
+   rule that overrides a global rule starts with ".design-v2 .ref-workspace"
+   (0,2,0 before its target), which outranks the global single- and
+   double-class rules regardless of order.
+   ========================================================================== */
+
+/* ---- 1. Shared ---------------------------------------------------------- */
+/* The workspace is the container the display sizes (--type-section,
+   --type-figure) and the column counts follow, as the Model Card's cover is
+   for its own. */
+.design-v2 .ref-workspace {
+  container: ref / inline-size;
+  --ref-pad: 28px;
+  --grid-gap: 16px;
+}
+/* Domain cards, facets, hubs and the ruler's heads share one column
+   count, so each head stands over its column of cards. */
+.design-v2
+  .ref-workspace
+  :is(.ref-ruler, .ref-domain-grid, .ref-facet-grid, .ref-sources-grid) {
+  --grid-cols: 1;
+}
+@container ref (min-width: 620px) {
+  .design-v2
+    .ref-workspace
+    :is(.ref-ruler, .ref-domain-grid, .ref-facet-grid, .ref-sources-grid) {
+    --grid-cols: 2;
+  }
+}
+@container ref (min-width: 1000px) {
+  .design-v2
+    .ref-workspace
+    :is(.ref-ruler, .ref-domain-grid, .ref-facet-grid, .ref-sources-grid) {
+    --grid-cols: 3;
+  }
+}
+@container ref (max-width: 619.98px) {
+  .design-v2 .ref-workspace > * {
+    --ref-pad: 18px;
+  }
+}
+
+.design-v2 .ref-workspace .ref-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font: 560 13px / 1.4 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.design-v2 .ref-workspace .ref-kicker > svg {
+  flex: none;
+  color: var(--muted);
+}
+/* The page has one display title, its h1; the in-page h2s are section
+   titles. */
+.design-v2 .ref-workspace .ref-section-title {
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 var(--type-section) / 1.15 var(--sans);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.design-v2 .ref-workspace .ref-deck {
+  max-width: 68ch;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+.design-v2 .ref-workspace .ref-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin: 40px 0 14px;
+}
+.design-v2 .ref-workspace .ref-section-head > p {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Disclosures open from their seam (the "disclose" verb): the body fades
+   in under a wipe that starts at its top edge. Closing is instant. The
+   hidden state lives only in the keyframes, so without animation the body
+   is simply there. */
+.design-v2 .ref-workspace .ref-disclosure > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  padding: 4px 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text);
+  font: 500 14px / 1.4 var(--sans);
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+}
+.design-v2 .ref-workspace .ref-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.design-v2 .ref-workspace .ref-disclosure > summary::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-inline: 1px 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+  transition: rotate var(--motion-ack) var(--ease-standard);
+}
+.design-v2 .ref-workspace .ref-disclosure[open] > summary::before {
+  rotate: 45deg;
+}
+.design-v2 .ref-workspace .ref-disclosure > summary:hover {
+  color: var(--text-strong);
+}
+.design-v2 .ref-workspace .ref-disclosure[open] > .ref-disclosure-body {
+  animation: ref-disclose var(--motion-disclose) var(--ease-enter) backwards;
+}
+@keyframes ref-disclose {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+}
+.design-v2 .ref-workspace dl.ref-disclosure-body {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+.design-v2 .ref-workspace dl.ref-disclosure-body dt {
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 13px / 1.4 var(--sans);
+}
+.design-v2 .ref-workspace dl.ref-disclosure-body dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* ---- 2. Evidence status field ------------------------------------------ */
+/* The cover: its bottom border is the field's baseline (B5), so it is a
+   rule with square ends, and the figure is its last child. */
+.design-v2 .ref-workspace .ref-cover {
+  position: relative;
+  margin-top: 8px;
+  padding: var(--ref-pad) var(--ref-pad) 0;
+  border-color: var(--line);
+  border-bottom-color: var(--line-strong);
+  border-radius: 5px 5px 0 0;
+  background: var(--surface);
+}
+.design-v2 .ref-workspace .ref-cover .ref-section-title {
+  max-width: 24ch;
+}
+
+.design-v2 .ref-workspace .ev-status-field {
+  margin: 32px 0 0;
+}
+/* A8: the count of every record is a numeral whose baseline sits
+   --cross-figure under the frame's top rule, so the rule runs into it,
+   under its plate, and out the other side. It is the figure's lead: one
+   display step above the four group numerals (--type-kicker against their
+   --type-figure), as the Model Card's numeral leads its cover. The kicker's
+   own size is the numeral's, so every em here is the numeral's; the words
+   keep their 13px. With Inter at line-height 0.9 the baseline sits 0.09em
+   above the box's foot, hence the extra 0.09em. */
+.design-v2 .ref-workspace .ev-status-field {
+  --ev-total-size: var(--type-kicker);
+}
+.design-v2 .ref-workspace .ev-status-kicker {
+  position: relative;
+  z-index: var(--z-claim);
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--ev-total-size);
+  line-height: 0.9;
+}
+.design-v2 .ref-workspace .ev-status-total {
+  flex: none;
+  margin: 0 0 calc(-1 * (var(--cross-figure) + 0.09em)) -8px;
+  padding: 0 8px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font: 640 var(--ev-total-size) / 0.9 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.design-v2 .ref-workspace .ev-status-words {
+  min-width: 0;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font: 13px / 1.4 var(--sans);
+  letter-spacing: 0;
+}
+/* The frame: its top rule, then the band under it where the numeral
+   hangs (no mark or label there), then the groups standing on the
+   cover's bottom border. The frame's own size is the numeral's, so the
+   band is the numeral's crossing plus its text box's descent below the
+   baseline (Inter's 0.25em; digits draw none, but the box is what a
+   label must clear) plus 8px. The rule bleeds
+   through the cover's padding to its borders (ground only), so it is
+   seen entering the numeral's plate as well as leaving it. */
+.design-v2 .ref-workspace .ev-status-frame {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  justify-content: start;
+  column-gap: 28px;
+  padding-top: calc(var(--cross-figure) + 0.25em + 8px);
+  font-size: var(--ev-total-size);
+}
+.design-v2 .ref-workspace .ev-status-frame::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--ref-pad));
+  right: calc(-1 * var(--ref-pad));
+  height: 1px;
+  background: var(--line-strong);
+}
+/* Side by side, the heads share one row and the cells stand on the
+   baseline together, however many rows each group needs. */
+.design-v2 .ref-workspace .ev-status-group {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  min-width: 112px;
+}
+.design-v2
+  .ref-workspace
+  .ev-status-field[data-layout="stack"]
+  .ev-status-frame {
+  grid-auto-flow: row;
+  grid-template-rows: none;
+  row-gap: 22px;
+}
+.design-v2
+  .ref-workspace
+  .ev-status-field[data-layout="stack"]
+  .ev-status-group {
+  grid-row: auto;
+  grid-template-rows: auto auto;
+}
+/* Stacked, each head is one ledger line: the label, then its count at the
+   line's end, where every group's count lines up. */
+.design-v2
+  .ref-workspace
+  .ev-status-field[data-layout="stack"]
+  .ev-status-head {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.design-v2 .ref-workspace .ev-status-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.design-v2 .ref-workspace .ev-status-label {
+  color: var(--text);
+  font: 500 13px / 1.3 var(--sans);
+}
+.design-v2 .ref-workspace .ev-status-count {
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(var(--type-figure) * 0.9);
+  color: var(--text-strong);
+  font: 620 var(--type-figure) / 0.9 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+/* Under ten, the count is a word at section size on the numerals'
+   baseline, never a lone display digit. */
+.design-v2 .ref-workspace .ev-status-count[data-words] {
+  font: 560 var(--type-section) / 1 var(--sans);
+  letter-spacing: -0.01em;
+}
+.design-v2 .ref-workspace .ev-status-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 8px);
+  grid-auto-rows: 8px;
+  gap: 2px;
+  align-self: end;
+}
+/* A cell's ink is its text colour painted as an image, so the contrast
+   checks read the ink against what is behind it. Filled: a public
+   reference was established. */
+.design-v2 .ref-workspace :is(.ev-status-cells > i, .ev-status-swatch) {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  color: color-mix(in srgb, var(--text) 70%, transparent);
+  background-image: linear-gradient(currentColor, currentColor);
+}
+/* Hatched: named by a report, no public reference established. Never
+   hollow, dashed or slashed; those mean a score a report left missing. */
+.design-v2
+  .ref-workspace
+  :is(
+    .ev-status-group[data-report-only] .ev-status-cells > i,
+    .ev-status-swatch[data-report-only]
+  ) {
+  border: 1px solid var(--text);
+  color: var(--text);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--text) 0 1.5px,
+    transparent 1.5px 4px
+  );
+}
+
+.design-v2 .ref-workspace .ev-status-notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px 32px;
+  margin-top: 12px;
+}
+.design-v2 .ref-workspace .ev-status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.design-v2 .ref-workspace .ev-status-legend > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.design-v2 .ref-workspace .ev-status-legend .ev-status-swatch {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 0.45em;
+}
+.design-v2 .ref-workspace .ev-status-table table {
+  min-width: min(100%, 320px);
+  margin: 6px 0 4px;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.design-v2 .ref-workspace .ev-status-table :is(th, td) {
+  padding: 6px 16px 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.design-v2 .ref-workspace .ev-status-table thead th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.design-v2 .ref-workspace .ev-status-table td {
+  color: var(--text-strong);
+  text-align: right;
+}
+.design-v2 .ref-workspace .ev-status-table tfoot th {
+  font-weight: 600;
+}
+
+/* ---- 3. Evidence chain -------------------------------------------------- */
+/* Three nodes and two hairline connectors in --line-mark (informative, at
+   least 3:1). Vertical by default; from a 680px container the nodes stand
+   side by side and the connectors run between their marks. The marks sit
+   on --surface plates, so a connector ends at a plate, never under text. */
+.design-v2 .ref-workspace .ev-chain-figure {
+  container: ev-chain / inline-size;
+  margin: 24px 0 0;
+}
+.design-v2 .ref-workspace .ev-chain {
+  --mark: 30px;
+  --chain-gap: 22px;
+  display: grid;
+  gap: var(--chain-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.design-v2 .ref-workspace .ev-chain-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--mark) minmax(0, 1fr);
+  column-gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.design-v2 .ref-workspace .ev-chain-mark {
+  position: relative;
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  display: grid;
+  place-items: center;
+  width: var(--mark);
+  height: var(--mark);
+  border: 1px solid var(--line-mark);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+}
+.design-v2 .ref-workspace .ev-chain-node > :not(.ev-chain-mark) {
+  grid-column: 2;
+}
+.design-v2 .ref-workspace .ev-chain-name {
+  margin: 5px 0 6px;
+  color: var(--text-strong);
+  font: 600 15px / 1.3 var(--sans);
+  letter-spacing: 0;
+}
+.design-v2 .ref-workspace .ev-chain-lead {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.design-v2 .ref-workspace .ev-chain-lead strong {
+  color: var(--text-strong);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+.design-v2 .ref-workspace .ev-chain-note,
+.design-v2 .ref-workspace .ev-chain-note p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.design-v2 .ref-workspace .ev-chain-note p:first-child {
+  margin-top: 0;
+}
+.design-v2 .ref-workspace .ev-chain-reports {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.design-v2 .ref-workspace .ev-chain-reports > li {
+  position: relative;
+  padding-left: 14px;
+}
+.design-v2 .ref-workspace .ev-chain-reports > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.75em;
+  width: 7px;
+  height: 1px;
+  background: var(--line-mark);
+}
+.design-v2 .ref-workspace .ev-chain-report {
+  color: var(--text);
+  font-weight: 560;
+}
+/* Connectors: from below a mark to the next node's mark, with a chevron
+   tip at the far end. */
+.design-v2 .ref-workspace .ev-chain-node:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--mark) / 2 - 0.5px);
+  top: calc(var(--mark) + 4px);
+  bottom: calc(-1 * var(--chain-gap) + 4px);
+  width: 1px;
+  background: var(--line-mark);
+}
+.design-v2 .ref-workspace .ev-chain-node + .ev-chain-node::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--mark) / 2 - 3.5px);
+  top: -7px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--line-mark);
+  border-bottom: 1.5px solid var(--line-mark);
+  rotate: 45deg;
+}
+@container ev-chain (min-width: 680px) {
+  .design-v2 .ref-workspace .ev-chain {
+    --chain-gap: 44px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--chain-gap);
+  }
+  .design-v2 .ref-workspace .ev-chain-node {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .design-v2 .ref-workspace .ev-chain-mark {
+    grid-row: auto;
+    margin-bottom: 10px;
+  }
+  .design-v2 .ref-workspace .ev-chain-node > :not(.ev-chain-mark) {
+    grid-column: 1;
+  }
+  .design-v2 .ref-workspace .ev-chain-name {
+    margin-top: 0;
+  }
+  .design-v2 .ref-workspace .ev-chain-node:not(:last-child)::after {
+    left: calc(var(--mark) + 6px);
+    right: calc(-1 * var(--chain-gap) + 6px);
+    top: calc(var(--mark) / 2 - 0.5px);
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+  .design-v2 .ref-workspace .ev-chain-node + .ev-chain-node::before {
+    left: -10px;
+    top: calc(var(--mark) / 2 - 3.5px);
+    rotate: -45deg;
+  }
+}
+.design-v2 .ref-workspace .ev-chain-caption {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---- 4. Ontology -------------------------------------------------------- */
+.design-v2 .ref-workspace.ontology-workspace {
+  /* The leaf row: name, count lane, count. The lane sits at the same place
+     in every card, measured from the card's right edge, so the ruler's
+     heads can stand over it. */
+  --leaf-pad: 20px;
+  --leaf-inset: 8px;
+  --leaf-count: 22px;
+  --leaf-gap: 10px;
+  /* The name column keeps room for the longest capability name on one line
+     at 14px; the lane takes what is left, from 80px (one pixel per record
+     on a scale of 80) to 160px (two). */
+  --leaf-name-room: 252px;
+  --leaf-lane: 80px;
+}
+/* One lane width for every card and head: the column's width, less the
+   card's padding, the count, the gaps and the names' room. Declared where
+   the column count is known; cqi is the workspace's width. */
+.design-v2 .ref-workspace.ontology-workspace :is(.ref-ruler, .ref-domain-grid) {
+  --leaf-lane: clamp(
+    80px,
+    (100cqi - (var(--grid-cols) - 1) * var(--grid-gap)) / var(--grid-cols) - 2 *
+      var(--leaf-pad) - var(--leaf-count) - 2 * var(--leaf-gap) -
+      var(--leaf-name-room),
+    160px
+  );
+}
+.design-v2 .ref-workspace .ref-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: 8px;
+  padding: var(--ref-pad);
+}
+.design-v2 .ref-workspace .ref-intro-text {
+  max-width: 760px;
+}
+.design-v2 .ref-workspace .ref-export {
+  flex: none;
+  /* The focus ring comes and goes at once: the global button transition
+     fades box-shadow, which leaves an amber ring on the button for a beat
+     after focus has moved on. */
+  transition-property: background-color, border-color, color, transform;
+}
+.design-v2 .ref-workspace .ref-intro .ev-chain-figure {
+  flex: 1 0 100%;
+  margin-top: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+/* B8: the count head over each column's lane. Its words print once, over
+   the first column; its extension lines drop through the gap to the first
+   cards' top edge and stop there. */
+.design-v2 .ref-workspace .ref-ruler {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  margin: 0 0 12px;
+  padding-top: calc(1.3em * 2 + 8px);
+  font-size: 12px;
+}
+@container ref (min-width: 620px) {
+  .design-v2 .ref-workspace .ref-ruler {
+    padding-top: calc(1.3em + 8px);
+  }
+}
+.design-v2 .ref-workspace .ref-ruler-column {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  padding-right: calc(
+    1px + var(--leaf-pad) + var(--leaf-count) + var(--leaf-gap)
+  );
+}
+.design-v2 .ref-workspace .ref-ruler-head {
+  --ev-ext-reach: 13px;
+  flex: none;
+  width: var(--leaf-lane);
+}
+.design-v2 .ref-workspace .ref-ruler-head .ev-head-words {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 100%;
+  color: var(--text);
+  text-align: start;
+}
+.design-v2 .ref-workspace .ref-ruler-column:not(:first-child) .ev-head-words {
+  display: none;
+}
+@container ref (max-width: 999.98px) {
+  .design-v2 .ref-workspace .ref-ruler-column[data-column="2"] {
+    display: none;
+  }
+}
+@container ref (max-width: 619.98px) {
+  .design-v2 .ref-workspace .ref-ruler-column[data-column="1"] {
+    display: none;
+  }
+}
+
+.design-v2 .ref-workspace .ref-domain-grid {
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.design-v2 .ref-workspace .ontology-domain {
+  display: flex;
+  flex-direction: column;
+  padding: 18px var(--leaf-pad) 10px;
+  border-color: var(--line);
+  transition: border-color var(--motion-ack) var(--ease-standard);
+}
+/* The domain's name and its count share a line when they fit; the count
+   drops under the name when they do not. */
+.design-v2 .ref-workspace .ref-domain-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+/* The domain's colour, drawn through the same ink as every mark. */
+.design-v2 .ref-workspace .ontology-domain .domain-symbol {
+  flex: none;
+  align-self: center;
+  width: 3px;
+  height: 20px;
+  border-radius: 1px;
+  background: var(--ev-ink-drawn);
+}
+.design-v2 .ref-workspace .ontology-domain h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 17px / 1.3 var(--sans);
+  letter-spacing: -0.01em;
+}
+.design-v2 .ref-workspace .ref-domain-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.design-v2 .ref-workspace .ref-domain-desc {
+  margin: 8px 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+/* Each card below the first row carries the scale over its own lane: the
+   words in the name column, the ticks over the lane, their extension lines
+   crossing the list's rule into its top padding (ground). The zero line
+   continues as the lane's spine. */
+.design-v2 .ref-workspace .ref-card-head {
+  --ev-ext-reach: 4px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--leaf-lane) var(--leaf-count);
+  column-gap: var(--leaf-gap);
+  align-items: start;
+  margin: -2px 0 0;
+}
+.design-v2 .ref-workspace .ref-card-head .ev-head-words {
+  grid-column: 1;
+  min-width: 0;
+  color: var(--muted);
+  text-align: start;
+}
+.design-v2 .ref-workspace .ref-card-head .ev-head-scale {
+  grid-column: 2;
+  border-bottom: 0;
+}
+.design-v2 .ref-workspace .ref-domain-grid > :first-child .ref-card-head {
+  display: none;
+}
+@container ref (min-width: 620px) {
+  .design-v2
+    .ref-workspace
+    .ref-domain-grid
+    > :nth-child(-n + 2)
+    .ref-card-head {
+    display: none;
+  }
+}
+@container ref (min-width: 1000px) {
+  .design-v2
+    .ref-workspace
+    .ref-domain-grid
+    > :nth-child(-n + 3)
+    .ref-card-head {
+    display: none;
+  }
+}
+.design-v2 .ref-workspace .ontology-children {
+  display: block;
+  margin: 0;
+  padding: 4px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.design-v2 .ref-workspace .ontology-children > li {
+  margin: 0;
+}
+.design-v2 .ref-workspace .ontology-children button.ref-leaf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--leaf-lane) var(--leaf-count);
+  align-items: center;
+  column-gap: var(--leaf-gap);
+  width: calc(100% + 2 * var(--leaf-inset));
+  min-height: 32px;
+  margin: 0 calc(-1 * var(--leaf-inset));
+  padding: 3px var(--leaf-inset);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: 450 14px / 1.3 var(--sans);
+  text-align: left;
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+  transition:
+    background-color var(--motion-ack) var(--ease-standard),
+    color var(--motion-ack) var(--ease-standard);
+}
+.design-v2 .ref-workspace .ontology-children button.ref-leaf:hover {
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+.design-v2 .ref-workspace .ref-leaf-name {
+  min-width: 0;
+}
+/* The lane: its zero line runs through every row of the card as one
+   spine (ground); the bar is the count on the shared scale. */
+.design-v2 .ref-workspace .ref-leaf-lane {
+  position: relative;
+  align-self: stretch;
+  min-height: 26px;
+  margin-block: -3px;
+  background: linear-gradient(var(--ev-spine-strong), var(--ev-spine-strong)) 0
+    0 / 1px 100% no-repeat;
+}
+.design-v2 .ref-workspace .ref-leaf-bar {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: calc(var(--share) * 100%);
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 0 1px 1px 0;
+  color: var(--ev-ink-drawn);
+  background-image: linear-gradient(currentColor, currentColor);
+}
+.design-v2 .ref-workspace .ref-leaf-none {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  translate: 0 -50%;
+  color: var(--muted);
+  font: 12px / 1 var(--sans);
+  white-space: nowrap;
+}
+.design-v2 .ref-workspace .ref-leaf-count {
+  color: var(--text-strong);
+  font: 600 13px / 1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+/* grow: a card's bars arrive together from their zero line, once, as the
+   card arrives (its cascade); later remounts draw at rest. */
+.reveal-in:not([data-grown]) .ref-leaf-bar {
+  transform-origin: 0 50%;
+  animation: mo-grow-x var(--motion-continuity) var(--ease-standard) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+}
+.design-v2 .ref-workspace .ref-domain-notes {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* Everything no card counts, outside the domain cards. */
+.design-v2 .ref-workspace .ontology-unresolved {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px 40px;
+  margin-top: 24px;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+}
+.design-v2 .ref-workspace .ref-unresolved-block h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 16px / 1.35 var(--sans);
+}
+.design-v2 .ref-workspace .ref-unresolved-block > p {
+  margin: 4px 0 2px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.design-v2 .ref-workspace .ref-record-list ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.design-v2 .ref-workspace .ref-record-id {
+  color: var(--muted);
+  font: 12px / 1.45 var(--mono);
+}
+
+.design-v2 .ref-workspace .ref-facet-grid {
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.design-v2 .ref-workspace .facet-card {
+  display: flex;
+  flex-direction: column;
+  padding: 18px var(--leaf-pad) 10px;
+}
+.design-v2 .ref-workspace .facet-card h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 17px / 1.3 var(--sans);
+  letter-spacing: -0.01em;
+}
+.design-v2 .ref-workspace .ref-facet-desc {
+  margin: 6px 0 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.design-v2 .ref-workspace .ref-facet-coverage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin: 0 0 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.design-v2 .ref-workspace .ref-facet-coverage strong {
+  color: var(--text-strong);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+.design-v2 .ref-workspace .ref-facet-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 2px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.design-v2 .ref-workspace .ref-facet-values > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 0;
+  color: var(--text);
+}
+.design-v2 .ref-workspace .ref-facet-count {
+  flex: none;
+  color: var(--text-strong);
+  font: 600 12px / 1.45 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.design-v2 .ref-workspace .ref-facet-zero {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.design-v2 .ref-workspace .ref-facet-unspecified {
+  color: var(--muted);
+}
+.design-v2 .ref-workspace .ref-facet-notes {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* ---- 5. Sources --------------------------------------------------------- */
+.design-v2 .ref-workspace .ref-sources-head {
+  position: relative;
+  overflow: visible;
+  margin-top: 8px;
+  padding: var(--ref-pad) var(--ref-pad) 0;
+  border-bottom-color: var(--line-strong);
+  border-radius: 5px 5px 0 0;
+  background: var(--surface);
+}
+/* The strip's height is shared with the rows under the header, which
+   start below the strip's lower half. */
+.design-v2 .ref-workspace.source-workspace {
+  --strip-h: 14px;
+}
+.design-v2 .ref-workspace .discovery-partition {
+  margin: 32px 0 0;
+}
+.design-v2 .ref-workspace .discovery-head {
+  --ev-ext-reach: 10px;
+}
+/* B5: the strip rides the header's bottom border, its centre on the rule,
+   half in the gap below. Only the border and the gap are crossed. */
+.design-v2 .ref-workspace .discovery-lane {
+  position: relative;
+  z-index: 1;
+  height: var(--strip-h);
+  margin: 10px 0 calc(-1 * var(--strip-h) / 2 - 0.5px);
+}
+.design-v2 .ref-workspace .discovery-bar {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  display: flex;
+  width: calc(var(--share) * 100%);
+}
+/* Two neutral inks, alternating; a 1px transparent gap between segments
+   shows whatever lies behind (the cover or the page), so it never paints a
+   colour of its own. */
+.design-v2 .ref-workspace .discovery-segment {
+  flex: none;
+  width: calc(var(--part) * 100%);
+  height: 100%;
+  /* The spec's 70% and 50% text inks, made opaque against the cover, so
+     the half below the border is the same ink as the half above it. */
+  color: color-mix(in srgb, var(--text) 70%, var(--surface));
+  background-image: linear-gradient(
+    to right,
+    currentColor calc(100% - 1px),
+    transparent calc(100% - 1px)
+  );
+}
+.design-v2 .ref-workspace .discovery-segment[data-tone="b"],
+.design-v2 .ref-workspace .discovery-swatch[data-tone="b"] {
+  color: color-mix(in srgb, var(--text) 50%, var(--surface));
+}
+/* In light theme the half of the strip below the border lies on the page
+   ground, darkest in the cover's shadow just under the border (about
+   #e0e2e5): at 50% the lighter ink falls to 2.6:1 there. At 60% it holds
+   3.3:1 on that shadow and more on the cover; the darker ink moves to 78%
+   so the two stay as far apart as before. */
+[data-theme="light"]
+  .design-v2
+  .ref-workspace
+  :is(.discovery-segment, .discovery-swatch) {
+  color: color-mix(in srgb, var(--text) 78%, var(--surface));
+}
+[data-theme="light"]
+  .design-v2
+  .ref-workspace
+  :is(.discovery-segment, .discovery-swatch)[data-tone="b"] {
+  color: color-mix(in srgb, var(--text) 60%, var(--surface));
+}
+.design-v2 .ref-workspace .discovery-segment:first-child {
+  border-radius: 2px 0 0 2px;
+}
+.design-v2 .ref-workspace .discovery-segment:last-child {
+  border-radius: 0 2px 2px 0;
+  background-image: linear-gradient(currentColor, currentColor);
+}
+.reveal-in:not([data-grown]) .discovery-bar {
+  transform-origin: 0 50%;
+  animation: mo-grow-x var(--motion-continuity) var(--ease-standard) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+}
+/* In-place labels: the row stands under the strip's lower half, inset by
+   the header's border and padding so its track is the lane; each column is
+   its segment's share of the bar. A label's boundary line drops from the
+   strip's foot beside its name (ground only: the gap below the header). */
+.design-v2 .ref-workspace .discovery-labels {
+  margin: calc(var(--strip-h) / 2) calc(var(--ref-pad) + 1px) 0;
+}
+.design-v2 .ref-workspace .discovery-labels[data-empty] {
+  display: none;
+}
+/* The rows under the header arrive with it: the legend fades in as the
+   header rises, and the in-place labels once the bar has grown to them,
+   so no boundary line hangs from a strip that is not drawn yet. The
+   header is the view's first block, so its arrival starts at once. */
+.ref-sources-head.reveal-in:not([data-grown]) ~ .discovery-legend {
+  animation: mo-fade 520ms var(--ease-out) backwards;
+}
+.ref-sources-head.reveal-in:not([data-grown]) ~ .discovery-labels {
+  animation: mo-fade var(--motion-disclose) var(--ease-standard) backwards;
+  animation-delay: calc(200ms + var(--motion-continuity));
+}
+.design-v2 .ref-workspace .discovery-labels-track {
+  display: grid;
+  width: calc(var(--share) * 100%);
+}
+.design-v2 .ref-workspace .discovery-label {
+  min-width: 0;
+  padding: 6px 0 0 7px;
+  border-left: 1px solid var(--line-mark);
+  color: var(--text);
+  font: 500 12px / 1.4 var(--sans);
+  white-space: nowrap;
+}
+.design-v2 .ref-workspace .discovery-label:not([data-fit]) {
+  visibility: hidden;
+}
+.design-v2 .ref-workspace .discovery-label-text {
+  display: inline-block;
+}
+.design-v2
+  .ref-workspace
+  .discovery-labels:not([data-empty])
+  + .discovery-legend {
+  margin-top: 14px;
+}
+.design-v2 .ref-workspace .discovery-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: calc(var(--strip-h) / 2 + 16px) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.design-v2 .ref-workspace .discovery-legend > li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.design-v2 .ref-workspace .discovery-swatch {
+  flex: none;
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  color: color-mix(in srgb, var(--text) 70%, var(--surface));
+  background-image: linear-gradient(currentColor, currentColor);
+}
+.design-v2 .ref-workspace .discovery-legend > .discovery-order {
+  color: var(--muted);
+}
+.design-v2 .ref-workspace .discovery-count {
+  color: var(--text-strong);
+  font: 600 12px / 1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.design-v2
+  .ref-workspace
+  .discovery-legend
+  > li:not([data-hub])
+  .discovery-name {
+  font-weight: 600;
+}
+
+.design-v2 .ref-workspace .source-author-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 24px;
+  margin-top: 24px;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.design-v2 .ref-workspace .source-author-row > p {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.design-v2 .ref-workspace .source-author-row strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.design-v2 .ref-workspace .ref-records {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 0;
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 4px;
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+  transition:
+    color var(--motion-ack) var(--ease-standard),
+    text-decoration-color var(--motion-ack) var(--ease-standard);
+}
+.design-v2 .ref-workspace .ref-records:hover {
+  color: var(--text-strong);
+  text-decoration-color: currentColor;
+}
+
+.design-v2 .ref-workspace .ref-sources-grid {
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+/* A hub card is not a link: only its name and its records button are, so
+   it neither lifts nor shadows; its hairline strengthens on hover. */
+.design-v2 .ref-workspace .source-card {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 10px;
+  border-color: var(--line);
+  transition: border-color var(--motion-ack) var(--ease-standard);
+}
+.design-v2 .ref-workspace .source-card:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--line-strong);
+}
+.design-v2 .ref-workspace .source-card .ref-source-name {
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 18px / 1.3 var(--sans);
+  letter-spacing: -0.01em;
+}
+.design-v2 .ref-workspace .ref-source-name > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: inherit;
+  text-decoration: none;
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+}
+.design-v2 .ref-workspace .ref-source-name > a:hover {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 4px;
+}
+.design-v2 .ref-workspace .ref-source-name > a > svg {
+  flex: none;
+  color: var(--muted);
+}
+.design-v2 .ref-workspace .source-card .source-host {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font: 12px / 1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.design-v2 .ref-workspace .source-card > p.ref-source-scope {
+  margin: 10px 0 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.design-v2 .ref-workspace .source-card > p.small-note {
+  flex: 1;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.design-v2 .ref-workspace .source-card > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 42px;
+  margin-top: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.design-v2 .ref-workspace :is(.ref-source-none, .ref-source-checked) {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---- 6. Evidence -------------------------------------------------------- */
+.design-v2 .ref-workspace .ref-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--grid-gap);
+  margin-top: 32px;
+}
+.design-v2 .ref-workspace .prose-panel {
+  padding: var(--ref-pad);
+}
+.design-v2 .ref-workspace .prose-panel > h3 {
+  margin: 0 0 14px;
+  color: var(--text-strong);
+  font: 600 22px / 1.3 var(--sans);
+  letter-spacing: -0.015em;
+}
+.design-v2 .ref-workspace .prose-panel .small-note {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.design-v2 .ref-workspace .ref-limitations {
+  margin-top: var(--grid-gap);
+}
+.design-v2 .ref-workspace .ref-limitations > .small-note {
+  margin: 0 0 8px;
+}
+.design-v2 .ref-workspace .limitation summary {
+  gap: 14px;
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+}
+/* Endnote numbers are neutral: they locate a note, they select nothing. */
+.design-v2 .ref-workspace .limitation summary > .ref-limit-number {
+  flex: none;
+  min-width: 2ch;
+  color: var(--muted);
+  font: 500 13px / 1.75 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.design-v2 .ref-workspace .limitation summary > .ref-limit-text {
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.design-v2 .ref-workspace .limitation summary > svg {
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--motion-ack) var(--ease-standard);
+}
+.design-v2 .ref-workspace .limitation summary:hover > .ref-limit-text {
+  color: var(--text-strong);
+}

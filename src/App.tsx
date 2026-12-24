@@ -1,4 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { CSSProperties } from "react";
 import {
   Activity,
   ArrowDownToLine,
@@ -8,6 +17,7 @@ import {
   Bookmark,
   BookOpenText,
   Braces,
+  CalendarRange,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -21,7 +31,6 @@ import {
   Layers3,
   LayoutDashboard,
   Menu,
-  Moon,
   Newspaper,
   Orbit,
   Network,
@@ -29,9 +38,10 @@ import {
   Workflow,
   Scan,
   Search,
+  Share2,
   ShieldCheck,
   SlidersHorizontal,
-  Sun,
+  Waves,
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -53,7 +63,12 @@ import {
   sourceNames,
 } from "./lib/catalog";
 import type { Filters, Benchmark } from "./lib/catalog";
-import { capabilityCount, domains, ontologyFacets } from "./data/ontology";
+import {
+  capabilityCount,
+  domains,
+  ontologyFacets,
+  ontologyVersion,
+} from "./data/ontology";
 import {
   CapabilityMap,
   domainColor,
@@ -65,8 +80,10 @@ import {
   OntologyView,
   SourcesView,
 } from "./components/ReferenceViews";
-import { ComparisonView, ReleaseMatrix } from "./components/ComparisonView";
-
+import { ComparisonView } from "./components/ComparisonView";
+import { ReleaseMatrix } from "./components/ReleaseMatrix";
+import { CompareTray } from "./components/CompareTray";
+import { formatDay } from "./lib/modelCardLayout";
 import { ModelWorkspace } from "./components/models/ModelWorkspace";
 import { Overview } from "./components/overview/Overview";
 import { Journal } from "./components/journal/Journal";
@@ -75,13 +92,20 @@ import { EvidenceStrata } from "./components/observatory/EvidenceStrata";
 import { CommandPalette } from "./components/CommandPalette";
 import type { PaletteAction } from "./components/CommandPalette";
 import {
+  motionMs,
+  setMotionSetting,
+  useMotionSetting,
   useScrollEdgeFades,
   useScrollProgress,
   useScrollReveal,
+  useSlidingIndicator,
   withViewTransition,
 } from "./lib/motion";
+import type { TransitionDirection } from "./lib/motion";
 import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
+import { keepDepth, readDepth } from "./lib/depth";
+import type { Depth } from "./lib/depth";
 import { chapterForHref, readPulsePlace } from "./lib/pulse";
 import AgentMonitor from "./components/monitor/AgentMonitor";
 import { FrontierLab } from "./components/frontier/FrontierLab";
@@ -96,6 +120,38 @@ import type { FigureDestination } from "./lib/journalFigures";
 import releaseRegistry from "../data/frontier/registry.json";
 import { LiveSources } from "./components/live/LiveSources";
 import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
+import { ModelCard } from "./components/modelcard/ModelCard";
+import { BrandMark } from "./components/BrandMark";
+import type { OpenModelCardDetail } from "./components/modelcard/ModelCardLink";
+import { identityName } from "./lib/modelCardData";
+import {
+  CoverageStrip,
+  EmptyPanel,
+  FrameLine,
+  LcdMeter,
+  LoadingPanel,
+  PixelNumeral,
+  SectionRail,
+  TargetLock,
+  Ticker,
+  TitleCursor,
+  TraceRow,
+  kickScroll,
+  useDecode,
+  useLongWordGuard,
+  useScramble,
+  useScrollEngine,
+} from "./cosmic";
+
+// The two new views load on first visit only; their data never reaches the
+// entry bundle (docs/COSMIC.md, budgets).
+const BenchmarkGraphView = lazy(
+  () => import("./components/lineage/BenchmarkGraphView"),
+);
+const ModelReleasesView = lazy(
+  () => import("./components/launches/ModelReleasesView"),
+);
+const StoryPage = lazy(() => import("./story/StoryPage"));
 
 type View =
   | "reviews"
@@ -112,18 +168,23 @@ type View =
   | "releases"
   | "sources"
   | "evidence"
-  | "compare";
+  | "compare"
+  | "lineage"
+  | "launches"
+  | "model";
 type Sort = "name" | "mentions" | "source" | "evidence";
 const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Overview", icon: LayoutDashboard },
   { id: "continuum", label: "Pulse studio", icon: House },
   { id: "reviews", label: "Benchmark intelligence", icon: ShieldCheck },
   { id: "frontier", label: "Frontier lab", icon: Atom },
+  { id: "launches", label: "Model releases", icon: CalendarRange },
   { id: "live", label: "Fetch & pricing", icon: Radio },
   { id: "observatory", label: "Observatory", icon: Scan },
   { id: "models", label: "Model scores", icon: Orbit },
   { id: "monitor", label: "Agent monitor", icon: Workflow },
   { id: "explore", label: "Benchmark catalog", icon: Network },
+  { id: "lineage", label: "Benchmark graph", icon: Share2 },
   { id: "ontology", label: "Ontology", icon: Layers3 },
   { id: "releases", label: "Report coverage", icon: Activity },
   { id: "sources", label: "Sources", icon: Database },
@@ -134,15 +195,45 @@ const views: { id: View; label: string; icon: LucideIcon }[] = [
 const navigationGroups: { label: string; ids: View[] }[] = [
   {
     label: "Discover",
-    ids: ["dashboard", "continuum", "frontier", "observatory", "models"],
+    ids: [
+      "dashboard",
+      "continuum",
+      "frontier",
+      "launches",
+      "observatory",
+      "models",
+    ],
   },
   {
     label: "Research",
-    ids: ["reviews", "explore", "compare", "ontology", "releases"],
+    ids: ["reviews", "explore", "lineage", "compare", "ontology", "releases"],
   },
   { label: "Operations", ids: ["live", "monitor", "sources", "evidence"] },
   { label: "Learn", ids: ["journal"] },
 ];
+/** Rail order: moving further down it travels "forward", up it "back". */
+const navigationOrder = navigationGroups.flatMap((group) => group.ids);
+/** A Model Card sits just past Model scores: opening one goes deeper. */
+const railPosition = (v: View) =>
+  v === "model"
+    ? navigationOrder.indexOf("models") + 0.5
+    : navigationOrder.indexOf(v);
+function travelDirection(
+  from: { view: View; post: string; model?: string },
+  to: { view: View; post: string; model?: string },
+): TransitionDirection {
+  if (from.view === to.view) {
+    // Opening a Journal post goes deeper; closing it returns. One card to
+    // another is a sideways step between unrelated identities.
+    if (!from.post && to.post) return "forward";
+    if (from.post && !to.post) return "back";
+    return "none";
+  }
+  const a = railPosition(from.view);
+  const b = railPosition(to.view);
+  if (a < 0 || b < 0) return "none";
+  return b > a ? "forward" : "back";
+}
 /** Views without the catalog's ontology sidebar. */
 const instrumentViews: View[] = [
   "dashboard",
@@ -154,10 +245,16 @@ const instrumentViews: View[] = [
   "frontier",
   "models",
   "monitor",
+  "model",
+  "lineage",
+  "launches",
 ];
 const groupOf = (v: View) =>
-  navigationGroups.find((g) => g.ids.includes(v))?.label || "Workspace";
-const validViews: string[] = views.map((v) => v.id);
+  v === "model"
+    ? "Discover"
+    : navigationGroups.find((g) => g.ids.includes(v))?.label || "Workspace";
+// A Model Card is a view without a rail entry of its own.
+const validViews: string[] = [...views.map((v) => v.id), "model"];
 const readStored = (key: string): string[] => {
   try {
     const data = JSON.parse(localStorage.getItem(key) || "[]");
@@ -169,6 +266,9 @@ const readStored = (key: string): string[] => {
   }
 };
 const initialParams = new URLSearchParams(window.location.search);
+// Dev-only fixture for the cosmic kit's e2e spec (cosmic-kit.spec.ts);
+// U19 removes it. Production builds never read the flag.
+const csKit = import.meta.env.DEV && initialParams.get("csKit") === "1";
 const initialFilters: Filters = {
   ...emptyFilters,
   ...Object.fromEntries(
@@ -179,6 +279,10 @@ const initialFilters: Filters = {
   savedOnly: initialParams.get("savedOnly") === "true",
 };
 const viewTitles: Record<View, [string, string]> = {
+  model: [
+    "Model card",
+    "One identity's reported results, with every source, unit and missing value kept.",
+  ],
   reviews: [
     "Benchmark intelligence",
     "Versioned evidence. Scoped reviews. Inspectable decisions.",
@@ -193,7 +297,7 @@ const viewTitles: Record<View, [string, string]> = {
   ],
   frontier: [
     "Frontier lab",
-    "Discover releases. Trace their evidence. Test your assumptions.",
+    "A current release registry, connected to exact benchmark observations and the conditions behind them.",
   ],
   dashboard: [
     "Overview",
@@ -239,28 +343,99 @@ const viewTitles: Record<View, [string, string]> = {
     "A closer look, side by side.",
     "Compare selected benchmark records across capability, evidence, identity, and report coverage.",
   ],
+  lineage: [
+    "Benchmark graph",
+    "Every benchmark in the catalog, grouped by capability and family, with each family's versions linked in order.",
+  ],
+  launches: [
+    "Model releases",
+    "Every model on a public API right now, from every company, newest first, with its price. This page checks for new ones every minute.",
+  ],
 };
 
+/**
+ * The data file each view reads first, for the page header's trace row
+ * ("VIEW[09]::EXPLORE  SOURCE::DATA/RAW/ATLAS.JSON"). Only files the view
+ * really imports; a view with no single source shows its place alone (T-1).
+ */
+// The file each view reads, for the trace row (T-1: real files only).
+// Model releases reads the live endpoint, not a file. The Benchmark graph
+// still renders U0's stub, which reads the atlas; when it reads
+// data/benchmarks/families.json, its entry here must follow.
+const viewSources: Partial<Record<View, string>> = {
+  dashboard: "data/scores",
+  frontier: "data/frontier/registry.json",
+  launches: "api/new-models",
+  observatory: "data/raw/atlas.json",
+  models: "data/scores",
+  reviews: "data/reviews/epoch-reviews.json",
+  explore: "data/raw/atlas.json",
+  lineage: "data/raw/atlas.json",
+  ontology: "data/raw/atlas.json",
+  releases: "data/raw/atlas.json",
+  sources: "data/raw/atlas.json",
+  evidence: "data/raw/atlas.json",
+  compare: "data/raw/atlas.json",
+  live: "data/live/source-registry.json",
+};
+
+/**
+ * The header's trace row may run on past its column, over the empty top of
+ * the actions column, but never past the header's own right edge: this
+ * keeps --trace-room (the room from the trace's start to that edge) up to
+ * date, and CSS ends the trace in an ellipsis there. Read on resize only;
+ * nothing is written while the page scrolls.
+ */
+function useTraceRoom(header: HTMLDivElement | null, placeKey: string) {
+  useLayoutEffect(() => {
+    if (!header) return;
+    const trace = header.querySelector<HTMLElement>(".page-trace");
+    if (!trace) return;
+    const fit = () => {
+      trace.style.removeProperty("--trace-room");
+      const room =
+        header.getBoundingClientRect().right -
+        trace.getBoundingClientRect().left;
+      trace.style.setProperty(
+        "--trace-room",
+        `${Math.max(0, Math.floor(room))}px`,
+      );
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [header, placeKey]);
+}
+
+/**
+ * The site is dark only (docs/COSMIC.md): the light theme and its switch
+ * are gone. The stored "unibench-theme-v2" key is neither read nor written
+ * here, because Frontier Pulse still honours it until its own restyle
+ * (SPEC D-15); the dashboard simply never follows it.
+ */
 function useSiteTheme() {
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    try {
-      return localStorage.getItem("unibench-theme-v2") === "light"
-        ? "light"
-        : "dark";
-    } catch {
-      return "dark";
-    }
-  });
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("unibench-theme", theme);
-      localStorage.setItem("unibench-theme-v2", theme);
-    } catch {
-      /* Preferences remain available in memory. */
+    document.documentElement.dataset.theme = "dark";
+  }, []);
+  // The mono face is first used deep in the app (a Model Card's figures,
+  // rulers and tables). Loading it only then relays out the whole card
+  // about two seconds after it opens, so warm both weights once the
+  // browser is idle after the first paint.
+  useEffect(() => {
+    const warm = () => {
+      for (const weight of ["400", "700"])
+        void document.fonts
+          ?.load(`${weight} 1em "IBM Plex Mono"`)
+          .catch(() => undefined);
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warm, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
     }
-  }, [theme]);
-  return [theme, setTheme] as const;
+    const id = window.setTimeout(warm, 1200);
+    return () => window.clearTimeout(id);
+  }, []);
 }
 
 function modelEvidenceParams(modelId: string, params = new URLSearchParams()) {
@@ -315,18 +490,10 @@ function sourceEvidenceParams(
 }
 
 function SiteHome() {
-  const [, setTheme] = useSiteTheme();
+  useSiteTheme();
   useEffect(() => {
     document.title = "Frontier Pulse — UniBench";
-    // The journal's own theme switch writes the shared preference.
-    const follow = (event: StorageEvent) => {
-      if (event.key !== "unibench-theme-v2") return;
-      if (event.newValue === "light" || event.newValue === "dark")
-        setTheme(event.newValue);
-    };
-    window.addEventListener("storage", follow);
-    return () => window.removeEventListener("storage", follow);
-  }, [setTheme]);
+  }, []);
   return <ContinuumFrame />;
 }
 
@@ -344,19 +511,33 @@ function ProductApp() {
       : "dashboard",
   );
   const [post, setPost] = useState(initialParams.get("post") || "");
+  const [depth, setDepth] = useState(() => readDepth(initialParams));
+  // The simple page stands in for the workspace. Pulse studio and a single
+  // post already are one story each.
+  const simple = depth === "simple" && view !== "continuum" && !post;
+  const shown = simple ? "story" : view;
+  const [railGroup, setRailGroup] = useState({ view, label: "" });
+  // The identity a Model Card shows; `model=` is shared with Model scores.
+  const [cardModel, setCardModel] = useState(
+    initialParams.get("view") === "model"
+      ? initialParams.get("model") || ""
+      : "",
+  );
+  // Remounts Model scores when a new model or report is opened while it is
+  // already showing, since it reads the URL only on mount.
+  const [modelsRevision, setModelsRevision] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
   const [progressLine, setProgressLine] = useState<HTMLDivElement | null>(null);
   const [pageHeader, setPageHeader] = useState<HTMLDivElement | null>(null);
   // The rail's journal link returns to the chapter the reader left, if any.
   const pulseHome = useMemo(() => `/${readPulsePlace()?.hash ?? ""}`, [view]);
-  const [frontierVisited, setFrontierVisited] = useState(
-    initialParams.get("view") === "frontier",
-  );
+  // Both keep their state once opened, so they stay mounted, hidden.
+  const [frontierVisited, setFrontierVisited] = useState(false);
+  const [monitorVisited, setMonitorVisited] = useState(false);
+  if (shown === "frontier" && !frontierVisited) setFrontierVisited(true);
+  if (shown === "monitor" && !monitorVisited) setMonitorVisited(true);
   const [filters, setFilters] = useState<Filters>(initialFilters);
-  const [monitorVisited, setMonitorVisited] = useState(
-    initialParams.get("view") === "monitor",
-  );
   const [selected, setSelected] = useState(
     initialParams.has("selected")
       ? initialParams.get("selected") || ""
@@ -366,11 +547,18 @@ function ProductApp() {
   const [compared, setCompared] = useState(() =>
     readStored("unibench-comparison").slice(0, 6),
   );
-  const [theme, setTheme] = useSiteTheme();
+  useSiteTheme();
+  const motion = useMotionSetting();
+  // One scroll clock for the cosmic layers (headings, fuse, strain band,
+  // ticker, section rails); it idles when the page does.
+  useScrollEngine();
   const [modal, setModal] = useState<"help" | "export" | null>(null);
   const [advanced, setAdvanced] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [toast, setToast] = useState("");
+  // A toast leaves on a timer (its exit plays meanwhile; under reduced
+  // motion the timer is 0), so nothing waits on an animation event.
+  const [toastLeaving, setToastLeaving] = useState(false);
   const [page, setPage] = useState(0);
   const [sort, setSort] = useState<Sort>("mentions");
   const [descending, setDescending] = useState(true);
@@ -383,6 +571,42 @@ function ProductApp() {
   const navigationRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
+  const storyTitleRef = useRef<HTMLHeadingElement>(null);
+  const railNavigationRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLElement>(null);
+  // Rail group heads scramble on hover (an overlay; their text never changes).
+  useScramble(railRef);
+  // The place most recently asked for, which also sets the direction of
+  // travel (back/forward included). The page on screen changes only when
+  // a navigation's update runs, a frame or more after the request inside a
+  // view transition (and at the next render without one), so a second
+  // request made in between is compared with where the reader last asked
+  // to go, not with the page still showing: that dropped card A → B → A as
+  // "already on A" and ended on B. Every update still applies, in request
+  // order, but one that runs after a newer one has applied is skipped, so
+  // the latest request always wins whichever order the updates run in.
+  const requestedPlace = useRef({
+    place: { view, post, model: cardModel, depth },
+    order: 0,
+  });
+  const appliedOrder = useRef(0);
+  // Bumped whenever a navigation applies, so the URL is rewritten even when
+  // the latest request lands back on the page that was already showing.
+  const [placeRevision, setPlaceRevision] = useState(0);
+  /** Records a navigation; the returned update applies it unless a newer one already has. */
+  const requestPlace = (
+    place: { view: View; post: string; model: string; depth: Depth },
+    apply: () => void,
+  ) => {
+    const order = requestedPlace.current.order + 1;
+    requestedPlace.current = { place, order };
+    return () => {
+      if (order < appliedOrder.current) return;
+      appliedOrder.current = order;
+      apply();
+      setPlaceRevision((n) => n + 1);
+    };
+  };
   const pendingNavigationFocus = useRef<"heading" | "search" | null>(null);
   const modalRef = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -433,11 +657,19 @@ function ProductApp() {
     v: View,
     focus: "heading" | "search" = "heading",
     nextPost = "",
+    nextModel?: string,
+    shared?: HTMLElement | null,
+    nextDepth = requestedPlace.current.place.depth,
   ) => {
-    if (v === "frontier") setFrontierVisited(true);
-    if (v === "monitor") setMonitorVisited(true);
     setMobileNav(false);
-    if (v === view && nextPost === post) {
+    const from = requestedPlace.current.place;
+    const targetModel = v === "model" ? (nextModel ?? from.model) : from.model;
+    if (
+      v === from.view &&
+      nextPost === from.post &&
+      targetModel === from.model &&
+      nextDepth === from.depth
+    ) {
       if (focus === "search") {
         searchRef.current?.scrollIntoView({
           block: "center",
@@ -451,19 +683,48 @@ function ProductApp() {
     // Each workspace and journal post is its own history entry, so Back
     // returns to where the reader came from.
     history.pushState(null, "", location.href);
-    withViewTransition(() => {
-      setView(v);
-      setPost(nextPost);
-      window.scrollTo({ top: 0, behavior: "instant" });
-    });
+    const leavingCard =
+      from.view === "model" && v === "models" ? from.model : "";
+    const to = {
+      view: v,
+      post: nextPost,
+      model: targetModel,
+      depth: nextDepth,
+    };
+    withViewTransition(
+      requestPlace(to, () => {
+        setView(v);
+        setPost(nextPost);
+        setCardModel(targetModel);
+        setDepth(nextDepth);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }),
+      travelDirection(from, to),
+      { shared },
+    );
+    // Model scores opens on the model whose card was showing.
+    if (leavingCard)
+      withParams((params) => modelEvidenceParams(leavingCard, params));
+  };
+  /** A page opened at one exact thing shows everything on it. */
+  const goFull = (v: View, focus?: "heading" | "search") =>
+    go(v, focus, "", undefined, null, "full");
+  const chooseDepth = (next: Depth) => {
+    keepDepth(next);
+    go(view, "heading", post, cardModel, null, next);
   };
   const withParams = (edit: (params: URLSearchParams) => void) => {
     const params = new URLSearchParams(location.search);
     edit(params);
     history.replaceState(null, "", `${location.pathname}?${params}`);
   };
-  const openScoreSource = (sourceId: string, metricId?: string) => {
-    go("models");
+  const openScoreSource = (
+    sourceId: string,
+    metricId?: string,
+    modelId?: string,
+  ) => {
+    if (view === "models") setModelsRevision((n) => n + 1);
+    goFull("models");
     withParams((params) => {
       sourceEvidenceParams(sourceId, params);
       params.set("view", "models");
@@ -477,13 +738,15 @@ function ProductApp() {
         );
         if (first) params.set("model", first.modelId);
       }
+      if (modelId) params.set("model", modelId);
     });
     const source = scoreSources.find((s) => s.id === sourceId);
     if (source)
       recordResume({ kind: "report", id: sourceId, label: source.name });
   };
   const openScoreModel = (modelId: string) => {
-    go("models");
+    if (view === "models") setModelsRevision((n) => n + 1);
+    goFull("models");
     withParams((params) => {
       modelEvidenceParams(modelId, params);
       params.set("view", "models");
@@ -491,14 +754,63 @@ function ProductApp() {
     const model = frontierModelById.get(modelId);
     if (model) recordResume({ kind: "model", id: modelId, label: model.name });
   };
-  const openPost = (slug: string) => {
-    go("journal", "heading", slug);
+  const openModelCard = (
+    id: string,
+    opts?: { observationId?: string; shared?: HTMLElement | null },
+  ) => {
+    go(
+      "model",
+      "heading",
+      "",
+      id,
+      opts?.shared,
+      opts?.observationId ? "full" : undefined,
+    );
+    withParams((params) => {
+      params.set("view", "model");
+      params.set("model", id);
+      for (const key of [
+        "scoreSource",
+        "scoreMetric",
+        "scoreTab",
+        "ledgerModel",
+        "observation",
+        "from",
+        "through",
+        "undated",
+        "liveTab",
+        "liveSource",
+        "sourceKind",
+        "priceModel",
+      ])
+        params.delete(key);
+      if (opts?.observationId) params.set("mcObs", opts.observationId);
+      else params.delete("mcObs");
+    });
+    const label = identityName(id);
+    if (label) recordResume({ kind: "model", id, label });
+  };
+  // Every surface links to cards through ModelCardLink's window event.
+  const openModelCardRef = useRef(openModelCard);
+  openModelCardRef.current = openModelCard;
+  // A clicked post title (`shared`) flies into the article's heading.
+  const openPost = (slug: string, shared?: HTMLElement | null) => {
+    go("journal", "heading", slug, undefined, shared);
     const entry = postBySlug.get(slug);
     if (entry) recordResume({ kind: "post", id: slug, label: entry.title });
   };
   // Journal figures and links open the exact workspace state they cite.
   const openDestination = (to: FigureDestination) => {
-    go(to.view);
+    // A card link names its model in the URL; go("model") alone would keep
+    // the card that was open before.
+    if (to.view === "model") {
+      if (to.params?.model)
+        openModelCard(to.params.model, { observationId: to.params.mcObs });
+      return;
+    }
+    if (to.view === "models" && view === "models")
+      setModelsRevision((n) => n + 1);
+    go(to.view, "heading", "", undefined, null, to.params && "full");
     if (to.params)
       withParams((params) => {
         for (const [key, value] of Object.entries(to.params!))
@@ -513,16 +825,18 @@ function ProductApp() {
         `${location.pathname}${location.search}${to.hash}`,
       );
   };
+  const openRecord = (id: string) => {
+    setSelected(id);
+    updateFilter({ ...emptyFilters, query: id });
+    goFull("explore");
+  };
   const runPaletteAction = (action: PaletteAction) => {
     if (action.kind === "view") go(action.view as View);
     else if (action.kind === "report") openScoreSource(action.sourceId);
-    else if (action.kind === "model") openScoreModel(action.modelId);
+    else if (action.kind === "model") openModelCard(action.modelId);
     else if (action.kind === "post") openPost(action.slug);
-    else if (action.kind === "benchmark") {
-      setSelected(action.id);
-      updateFilter({ ...emptyFilters, query: action.id });
-      go("explore");
-    } else {
+    else if (action.kind === "benchmark") openRecord(action.id);
+    else {
       // Inside Pulse studio a chapter opens in place, not on the home page.
       const chapter = view === "continuum" ? chapterForHref(action.href) : null;
       if (chapter)
@@ -537,13 +851,16 @@ function ProductApp() {
   };
   const chooseDomain = (id: string) => {
     updateFilter({ domain: id, leaf: "" });
-    go("explore");
+    goFull("explore");
   };
   const chooseLeaf = (id: string) => {
     updateFilter({ domain: id.split(".")[0], leaf: id });
-    go("explore");
+    goFull("explore");
   };
-  const notify = (message: string) => setToast(message);
+  const notify = (message: string) => {
+    setToastLeaving(false);
+    setToast(message);
+  };
   const toggleCompare = (id: string) =>
     setCompared((current) => {
       if (current.includes(id)) return current.filter((x) => x !== id);
@@ -610,35 +927,74 @@ function ProductApp() {
   useEffect(() => {
     const destination = pendingNavigationFocus.current;
     if (!destination) return;
+    // A page passed through on the way to a newer request leaves the focus
+    // move to the page the reader asked for last.
+    if (appliedOrder.current !== requestedPlace.current.order) return;
     pendingNavigationFocus.current = null;
     const target =
-      destination === "search" ? searchRef.current : pageTitleRef.current;
+      destination === "search"
+        ? searchRef.current
+        : (pageTitleRef.current ?? storyTitleRef.current);
     if (destination === "search")
       target?.scrollIntoView({ block: "center", behavior: "instant" });
     target?.focus({ preventScroll: true });
-  }, [view, post]);
-  useScrollReveal(mainElement, `${view}:${post}`);
-  useScrollEdgeFades(mainElement, `${view}:${post}`);
-  useScrollProgress(progressLine, pageHeader, `${view}:${post}`);
+  }, [view, post, cardModel, placeRevision]);
+  useSlidingIndicator(
+    railNavigationRef,
+    '.rail-button:is([aria-current="page"], [aria-current="true"])',
+    view,
+  );
+  const placeKey = `${shown}:${view}:${post}:${view === "model" ? cardModel : ""}`;
+  useScrollReveal(mainElement, placeKey);
+  useScrollEdgeFades(mainElement, placeKey);
+  useScrollProgress(progressLine, pageHeader, placeKey);
+  useTraceRoom(pageHeader, placeKey);
+  // A new place brings new headings and a new page height: the engine
+  // re-reads its targets on the next frame.
+  useEffect(() => kickScroll(), [placeKey]);
+  const pageTitle = viewTitles[view][0];
+  // The page title decodes on the first visit to each view in a session
+  // (D-24: an overlay; the heading's text and name never change), and its
+  // longest word sets the guard that keeps it inside its column.
+  useDecode(pageTitleRef, pageTitle, view);
+  useLongWordGuard(pageTitleRef, pageTitle);
+  // Main still flips data-enter and carries view-enter on each new place,
+  // but no stylesheet rule matches either any more: the section cascade and
+  // title entrance they drove were deleted, and the view transition is now
+  // the one page arrival. The markers stay until a follow-up removes the
+  // effect.
   useEffect(() => {
     if (!mainElement) return;
-    mainElement.classList.remove("view-enter");
-    void mainElement.offsetWidth;
+    mainElement.dataset.enter = mainElement.dataset.enter === "a" ? "b" : "a";
     mainElement.classList.add("view-enter");
-  }, [mainElement, view]);
+  }, [mainElement, view, cardModel]);
   useEffect(() => {
     const restore = () => {
       const params = new URLSearchParams(location.search);
       const next = params.get("view") || "dashboard";
-      withViewTransition(() => {
-        const restored = validViews.includes(next)
-          ? (next as View)
-          : "dashboard";
-        if (restored === "monitor") setMonitorVisited(true);
-        if (restored === "frontier") setFrontierVisited(true);
-        setView(restored);
-        setPost(params.get("post") || "");
-      });
+      const restored = validViews.includes(next) ? (next as View) : "dashboard";
+      const restoredPost = params.get("post") || "";
+      const from = requestedPlace.current.place;
+      // Back and Forward leave focus where it is, even when they overtake
+      // a link that asked to move it.
+      pendingNavigationFocus.current = null;
+      const restoredModel =
+        restored === "model" ? params.get("model") || "" : from.model;
+      const to = {
+        view: restored,
+        post: restoredPost,
+        model: restoredModel,
+        depth: readDepth(params),
+      };
+      withViewTransition(
+        requestPlace(to, () => {
+          setView(restored);
+          setPost(restoredPost);
+          setCardModel(restoredModel);
+          setDepth(to.depth);
+        }),
+        travelDirection(from, to),
+      );
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
@@ -647,10 +1003,35 @@ function ProductApp() {
     // Tabs name the page first: workspaces by their navigation label,
     // Journal posts by their title.
     const entry = view === "journal" && post ? postBySlug.get(post) : undefined;
+    const cardName = view === "model" ? identityName(cardModel) : null;
     document.title = entry
       ? `${entry.title} — UniBench Journal`
-      : `${views.find((item) => item.id === view)?.label} — UniBench`;
-  }, [view, post]);
+      : view === "model"
+        ? cardName
+          ? `${cardName} — Model card — UniBench`
+          : "Model not found — UniBench"
+        : `${views.find((item) => item.id === view)?.label} — UniBench`;
+  }, [view, post, cardModel]);
+  useEffect(() => {
+    const open = (event: Event) => {
+      const detail = (event as CustomEvent<OpenModelCardDetail>).detail;
+      if (detail?.modelId) openModelCardRef.current(detail.modelId, detail);
+    };
+    window.addEventListener("unibench:open-model-card", open);
+    return () => window.removeEventListener("unibench:open-model-card", open);
+  }, []);
+  // Any surface can open another workspace in place with a
+  // "unibench:open-destination" event carrying a FigureDestination.
+  const openDestinationRef = useRef(openDestination);
+  openDestinationRef.current = openDestination;
+  useEffect(() => {
+    const open = (event: Event) => {
+      const detail = (event as CustomEvent<FigureDestination>).detail;
+      if (detail?.view) openDestinationRef.current(detail);
+    };
+    window.addEventListener("unibench:open-destination", open);
+    return () => window.removeEventListener("unibench:open-destination", open);
+  }, []);
   useEffect(() => {
     try {
       localStorage.setItem("unibench-watchlist", JSON.stringify(saved));
@@ -666,21 +1047,38 @@ function ProductApp() {
       if (value) params.set(key, String(value));
       else params.delete(key);
     });
-    if (instrumentViews.includes(view)) params.delete("selected");
+    if (simple || instrumentViews.includes(view)) params.delete("selected");
     else params.set("selected", selected);
     if (view === "journal" && post) params.set("post", post);
     else params.delete("post");
+    // `model` is shared with Model scores and never deleted; the card's own
+    // selected result (mcObs) only lives on the card.
+    if (view === "model") params.set("model", cardModel);
+    else params.delete("mcObs");
+    // Last, so the rest of an address reads as it always has.
+    params.delete("depth");
+    params.set("depth", depth);
     history.replaceState(
       null,
       "",
       `${location.pathname}?${params.toString()}${location.hash}`,
     );
-  }, [filters, view, selected, post]);
+  }, [filters, view, selected, post, cardModel, depth, placeRevision]);
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(""), 4000);
+    if (toastLeaving) {
+      const gone = setTimeout(
+        () => {
+          setToast("");
+          setToastLeaving(false);
+        },
+        motionMs("--motion-disclose", 200),
+      );
+      return () => clearTimeout(gone);
+    }
+    const timer = setTimeout(() => setToastLeaving(true), 4000);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [toast, toastLeaving]);
   useEffect(() => {
     if (modal) {
       returnFocus.current = document.activeElement as HTMLElement;
@@ -714,7 +1112,7 @@ function ProductApp() {
       }
       if (!dialogOpen && e.key === "/" && !editable) {
         e.preventDefault();
-        go("explore", "search");
+        goFull("explore", "search");
       }
       if (e.key === "Escape") {
         setModal(null);
@@ -726,69 +1124,157 @@ function ProductApp() {
     return () => window.removeEventListener("keydown", key);
   }, [modal, view, post]);
 
+  // What the top bar's status pill says, in its two parts; the ticker
+  // repeats exactly these words.
+  const statusLabel =
+    view === "reviews"
+      ? "Version-scoped reviews"
+      : view === "continuum"
+        ? "Connected story"
+        : view === "monitor"
+          ? "Local simulation"
+          : view === "live"
+            ? "Official source paths"
+            : view === "launches"
+              ? "Live feed"
+              : view === "frontier"
+                ? "Registry updated"
+                : view === "lineage"
+                  ? "Catalog snapshot"
+                  : "Snapshot";
+  const statusValue =
+    view === "reviews"
+      ? "Source-linked"
+      : view === "continuum"
+        ? "Local workspace"
+        : view === "monitor"
+          ? "No executor"
+          : view === "live"
+            ? "Local fetch"
+            : view === "launches"
+              ? "Every minute"
+              : view === "frontier"
+                ? formatDay(releaseRegistry.verifiedAt.slice(0, 10))
+                : view === "lineage"
+                  ? formatDay(String(atlas.stats.snapshot_date))
+                  : instrumentViews.includes(view)
+                    ? `Through ${formatDay(
+                        [...scoreSources]
+                          .map((source) => source.retrievedAt.slice(0, 10))
+                          .sort()
+                          .at(-1),
+                      )}`
+                    : formatDay(String(atlas.stats.snapshot_date));
+  const placeLabel =
+    view === "model"
+      ? identityName(cardModel) || "Model not found"
+      : views.find((item) => item.id === view)?.label || "";
+  // A lazy view says it is loading in words; the spinner glyph beside them is
+  // decoration and holds still under reduced motion.
+  const loading = (
+    <p className="cs-loading" role="status">
+      <span className="cs-spinner" aria-hidden="true" /> Loading {placeLabel}
+    </p>
+  );
+  // The page's kicker frame: group, place and the status pill's words.
+  const kickerLabel = `${groupOf(view)} :: ${placeLabel} :: ${statusLabel} · ${statusValue}`;
+  // On a simple page the rail opens one group: the page's, or one just chosen.
+  const openGroup =
+    (railGroup.view === view && railGroup.label) || groupOf(view);
+  // "VIEW[09]::EXPLORE": the view's real place in the rail, 1-based.
+  const railIndex = String(navigationOrder.indexOf(view) + 1).padStart(2, "0");
+
   return (
     <div
       className={`app-shell design-v2 ${instrumentViews.includes(view) ? "model-shell" : "catalog-shell"}`}
       data-workspace={view}
+      data-depth={simple ? "simple" : "full"}
     >
       <a className="skip-link" href="#main-content">
         Skip to benchmark workspace
       </a>
+      {/* The CRT strain band: visible only while the page is scrolling
+          (opacity is the engine's --speed), still and empty at rest. */}
+      <div className="cs-strain" data-cs-speed="" aria-hidden="true" />
       {/* A Journal article draws its own reading progress. */}
       {!(view === "journal" && post) && (
         <div
           className="scroll-progress"
           ref={setProgressLine}
+          data-cs-fuse=""
           aria-hidden="true"
         >
           <i />
         </div>
       )}
-      <nav className="icon-rail" aria-label="Workspace navigation">
+      <nav
+        className="icon-rail"
+        aria-label="Workspace navigation"
+        ref={railRef}
+      >
         <a className="rail-brand" aria-label="UniBench home" href="/">
-          <span className="brand-glyph" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          <BrandMark />
           <span className="rail-brand-word">UniBench</span>
         </a>
-        <div className="rail-navigation">
+        <div
+          className="rail-navigation has-sliding-indicator"
+          ref={railNavigationRef}
+        >
           {navigationGroups.map((group) => (
             <div className="rail-group" key={group.label}>
-              <span className="rail-section-label">{group.label}</span>
-              {group.ids.map((id) => {
-                const item = views.find((entry) => entry.id === id)!;
-                return (
-                  <button
-                    className="rail-button"
-                    key={id}
-                    aria-label={
-                      id === "compare" ? "Comparison workspace" : item.label
-                    }
-                    title={item.label}
-                    aria-current={view === id ? "page" : undefined}
-                    onClick={() => go(id)}
-                  >
-                    <item.icon size={17} strokeWidth={1.6} />
-                    <span className="rail-label">{item.label}</span>
-                    {id === "compare" && compared.length > 0 && (
-                      <span className="rail-badge">{compared.length}</span>
-                    )}
-                  </button>
-                );
-              })}
-              {group.label === "Learn" && (
-                <a
-                  className="rail-button"
-                  href={pulseHome}
-                  aria-label="Frontier Pulse"
-                  title="Frontier Pulse — the story on the home page, where you left off"
+              {simple ? (
+                <button
+                  className="rail-section-label"
+                  aria-expanded={openGroup === group.label}
+                  onClick={() => setRailGroup({ view, label: group.label })}
                 >
-                  <Newspaper size={17} strokeWidth={1.6} />
-                  <span className="rail-label">Frontier Pulse</span>
-                </a>
+                  {group.label}
+                </button>
+              ) : (
+                <span className="rail-section-label" data-scramble="">
+                  {group.label}
+                </span>
               )}
+              {(!simple || openGroup === group.label) &&
+                group.ids.map((id) => {
+                  const item = views.find((entry) => entry.id === id)!;
+                  return (
+                    <button
+                      className="rail-button"
+                      key={id}
+                      aria-label={
+                        id === "compare" ? "Comparison workspace" : item.label
+                      }
+                      title={item.label}
+                      aria-current={
+                        view === id
+                          ? "page"
+                          : view === "model" && id === "models"
+                            ? "true"
+                            : undefined
+                      }
+                      onClick={() => go(id)}
+                    >
+                      <item.icon size={17} strokeWidth={1.6} />
+                      <span className="rail-label">{item.label}</span>
+                      {id === "compare" && compared.length > 0 && (
+                        <span className="rail-badge">{compared.length}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              {group.label === "Learn" &&
+                (!simple || openGroup === "Learn") && (
+                  <a
+                    className="rail-button"
+                    href={pulseHome}
+                    aria-label="Frontier Pulse"
+                    title="Frontier Pulse — the story on the home page, where you left off"
+                  >
+                    <Newspaper size={17} strokeWidth={1.6} />
+                    <span className="rail-label">Frontier Pulse</span>
+                  </a>
+                )}
             </div>
           ))}
         </div>
@@ -810,6 +1296,14 @@ function ProductApp() {
       </nav>
       <div className="workspace">
         <header className="topbar">
+          {/* navScan: a flare sheen crosses the bar's rule twice per
+              arrival, then the bar is still (D-4). */}
+          <i
+            className="cs-nav-scan"
+            data-ambient=""
+            key={placeKey}
+            aria-hidden="true"
+          />
           <div className="brand">
             <button
               className="icon-button mobile-menu-button"
@@ -825,12 +1319,8 @@ function ProductApp() {
               <Fingerprint size={23} />
             </span>
             <a className="brand-name" href="/" aria-label="UniBench home">
-              <span className="brand-glyph" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
-              UniBench
+              <BrandMark />
+              <span className="brand-word">UniBench</span>
             </a>
             <span className="brand-slash">/</span>
             <span className="brand-subtitle">
@@ -838,8 +1328,23 @@ function ProductApp() {
               <span className="brand-crumb-sep" aria-hidden="true">
                 /
               </span>
+              {view === "model" && (
+                <>
+                  <button
+                    className="brand-crumb-link"
+                    onClick={() => go("models")}
+                  >
+                    Model scores
+                  </button>
+                  <span className="brand-crumb-sep" aria-hidden="true">
+                    /
+                  </span>
+                </>
+              )}
               <span className="brand-crumb-current">
-                {views.find((item) => item.id === view)?.label}
+                {view === "model"
+                  ? identityName(cardModel) || "Model not found"
+                  : views.find((item) => item.id === view)?.label}
               </span>
             </span>
           </div>
@@ -854,50 +1359,60 @@ function ProductApp() {
               <span>Frontier Pulse</span>
             </a>
             <span className="status-pill">
+              {/* The parts are spans only so a phone can show the date
+                  alone (the label and "Through" stay for screen readers);
+                  the pill's text is unchanged. */}
               <span className="status-dot" />{" "}
-              {view === "reviews"
-                ? "Version-scoped reviews"
-                : view === "continuum"
-                  ? "Connected story"
-                  : view === "monitor"
-                    ? "Local simulation"
-                    : view === "live"
-                      ? "Official source paths"
-                      : view === "frontier"
-                        ? "Registry updated"
-                        : "Snapshot"}{" "}
+              <span className="status-label">{statusLabel}</span>{" "}
               <strong>
-                {view === "reviews"
-                  ? "Source-linked"
-                  : view === "continuum"
-                    ? "Local workspace"
-                    : view === "monitor"
-                      ? "No executor"
-                      : view === "live"
-                        ? "Local fetch"
-                        : view === "frontier"
-                          ? releaseRegistry.verifiedAt.slice(0, 10)
-                          : instrumentViews.includes(view)
-                            ? `Through ${[...scoreSources]
-                                .map((source) =>
-                                  source.retrievedAt.slice(0, 10),
-                                )
-                                .sort()
-                                .at(-1)}`
-                            : "Sep 6, 2026"}
+                {statusValue.startsWith("Through ") ? (
+                  <>
+                    <span className="status-through">Through </span>
+                    {statusValue.slice("Through ".length)}
+                  </>
+                ) : (
+                  statusValue
+                )}
               </strong>
             </span>
+            {shown !== "continuum" && !post && (
+              <div
+                role="group"
+                aria-label="How much to show"
+                style={{ whiteSpace: "nowrap" }}
+              >
+                {(["simple", "full"] as const).map((to) => (
+                  <button
+                    key={to}
+                    className="cs-tab"
+                    aria-pressed={depth === to}
+                    onClick={() => chooseDepth(to)}
+                  >
+                    {to === "simple" ? "Simple" : "Everything"}
+                  </button>
+                ))}
+              </div>
+            )}
             <span className="topbar-divider" />
             <button
-              className="icon-button"
-              aria-label={
-                theme === "light"
-                  ? "Switch to dark theme"
-                  : "Switch to light theme"
+              className="icon-button motion-toggle"
+              aria-label="Reduce motion"
+              aria-pressed={motion.reduced}
+              disabled={motion.system}
+              title={
+                motion.system
+                  ? "Motion is reduced by your system setting"
+                  : motion.reduced
+                    ? "Motion reduced — press to follow your system setting"
+                    : "Reduce motion across the dashboard"
               }
-              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+              onClick={() =>
+                setMotionSetting(
+                  motion.setting === "reduced" ? "system" : "reduced",
+                )
+              }
             >
-              {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
+              {motion.reduced ? <Check size={16} /> : <Waves size={16} />}
             </button>
             <button
               className="command-button"
@@ -947,7 +1462,13 @@ function ProductApp() {
                       <button
                         key={id}
                         className="nav-item"
-                        aria-current={view === id ? "page" : undefined}
+                        aria-current={
+                          view === id
+                            ? "page"
+                            : view === "model" && id === "models"
+                              ? "true"
+                              : undefined
+                        }
                         onClick={() => go(id)}
                       >
                         <item.icon size={18} />
@@ -1017,9 +1538,7 @@ function ProductApp() {
                     <GitCompareArrows size={15} />
                   </span>
                   <span className="nav-label">Comparison lab</span>
-                  <span className="nav-count">
-                    {compared.length.toString().padStart(2, "0")}
-                  </span>
+                  <span className="nav-count">{compared.length}</span>
                 </button>
               </div>
             </div>
@@ -1042,8 +1561,13 @@ function ProductApp() {
                       }
                     >
                       <span
-                        className="legend-dot"
-                        style={{ background: domainColor(d.id) }}
+                        className="legend-dot ev-ink"
+                        style={
+                          {
+                            "--ev-ink": domainColor(d.id),
+                            background: "var(--ev-ink-drawn)",
+                          } as CSSProperties
+                        }
                       />
                       <span className="nav-label">{d.shortLabel}</span>
                       <span className="nav-count">{d.count}</span>
@@ -1085,8 +1609,13 @@ function ProductApp() {
                 onClick={() => chooseDomain("unresolved")}
               >
                 <span
-                  className="legend-dot"
-                  style={{ background: "#909090" }}
+                  className="legend-dot ev-ink"
+                  style={
+                    {
+                      "--ev-ink": domainColor("unresolved"),
+                      background: "var(--ev-ink-drawn)",
+                    } as CSSProperties
+                  }
                 />
                 <span className="nav-label">Unresolved</span>
                 <span className="nav-count">
@@ -1123,17 +1652,75 @@ function ProductApp() {
           </aside>
           <main
             ref={setMainElement}
-            className={`main-content ${instrumentViews.includes(view) ? "models-page" : ""} ${["dashboard", "observatory", "monitor"].includes(view) ? "instrument-page" : ""} ${view === "frontier" ? "frontier-page" : ""}`}
+            className={`main-content ${!simple && instrumentViews.includes(view) ? "models-page" : ""} ${["dashboard", "observatory", "monitor"].includes(view) ? "instrument-page" : ""} ${view === "frontier" ? "frontier-page" : ""}`}
             id="main-content"
             data-workspace={view}
           >
-            {view !== "journal" && (
+            {simple && (
+              <Suspense fallback={loading}>
+                <StoryPage
+                  view={view}
+                  model={cardModel}
+                  compared={compared}
+                  titleRef={storyTitleRef}
+                  doors={{
+                    page: (v, to, params) => {
+                      go(v as View, "heading", "", undefined, null, to);
+                      if (params)
+                        withParams((all) => {
+                          for (const key in params) all.set(key, params[key]);
+                        });
+                    },
+                    model: openModelCard,
+                    report: openScoreSource,
+                    post: openPost,
+                    record: openRecord,
+                    domain: chooseDomain,
+                    hub: (source) => {
+                      updateFilter({ ...emptyFilters, source });
+                      goFull("explore");
+                    },
+                  }}
+                />
+              </Suspense>
+            )}
+            {!simple && view !== "journal" && view !== "model" && (
               <div className="page-header" ref={setPageHeader}>
                 <div>
-                  <h1 className="page-title" ref={pageTitleRef} tabIndex={-1}>
-                    {viewTitles[view][0]}
+                  {/* Kicker frame line and trace row are pseudo-content
+                      (no text, no name): the breadcrumb, the title and
+                      the status pill say the same things in words. */}
+                  <FrameLine
+                    className="page-kicker"
+                    label={kickerLabel}
+                    style={
+                      {
+                        "--kicker-chars": kickerLabel.length,
+                      } as CSSProperties
+                    }
+                  />
+                  <h1
+                    className="page-title cs-display"
+                    ref={pageTitleRef}
+                    tabIndex={-1}
+                    aria-label={pageTitle}
+                  >
+                    {pageTitle}
+                    <TitleCursor key={placeKey} />
                   </h1>
                   <p className="page-description">{viewTitles[view][1]}</p>
+                  <TraceRow
+                    className="page-trace"
+                    parts={[
+                      [`VIEW[${railIndex}]`, view],
+                      ...(viewSources[view]
+                        ? ([["SOURCE", viewSources[view]!]] as [
+                            string,
+                            string,
+                          ][])
+                        : []),
+                    ]}
+                  />
                 </div>
                 <div className="header-actions">
                   {view === "reviews" ? (
@@ -1174,6 +1761,51 @@ function ProductApp() {
                       <Network size={16} /> Benchmark atlas{" "}
                       <ArrowUpRight size={15} />
                     </button>
+                  ) : view === "lineage" ? (
+                    <>
+                      <button className="button" onClick={() => go("explore")}>
+                        <Network size={16} /> Benchmark catalog
+                      </button>
+                      <button
+                        className="button"
+                        onClick={() =>
+                          window.dispatchEvent(
+                            new CustomEvent("unibench:export", {
+                              detail: "lineage",
+                            }),
+                          )
+                        }
+                      >
+                        <ArrowDownToLine size={14} /> Export families (CSV)
+                      </button>
+                    </>
+                  ) : view === "launches" ? (
+                    <>
+                      <button
+                        className="button"
+                        onClick={() =>
+                          window.dispatchEvent(
+                            new CustomEvent("unibench:export", {
+                              detail: "launches",
+                            }),
+                          )
+                        }
+                      >
+                        <ArrowDownToLine size={14} /> Export models (CSV)
+                      </button>
+                      <button
+                        className="button"
+                        onClick={() =>
+                          openDestination({
+                            view: "live",
+                            label: "Fetch & pricing",
+                            params: { liveTab: "availability" },
+                          })
+                        }
+                      >
+                        <Radio size={16} /> API availability
+                      </button>
+                    </>
                   ) : view === "compare" ? (
                     <button
                       className="button primary"
@@ -1190,77 +1822,88 @@ function ProductApp() {
                       >
                         <ArrowDownToLine size={14} /> Export data
                       </button>
-                      <button
-                        className="button primary"
-                        onClick={() => go("compare")}
-                      >
-                        <GitCompareArrows size={14} /> Compare{" "}
-                        <span className="button-count">{compared.length}</span>
+                      {/* Secondary, never primary: amber here would mark an
+                          action that is not the page's own, next to the
+                          amber selections in the catalog below. */}
+                      <button className="button" onClick={() => go("compare")}>
+                        <GitCompareArrows size={14} />{" "}
+                        {compared.length === 0 ? (
+                          "Comparison lab"
+                        ) : (
+                          <>
+                            Compare{" "}
+                            <span className="button-count">
+                              {compared.length}
+                            </span>
+                          </>
+                        )}
                       </button>
                     </>
                   )}
                 </div>
               </div>
             )}
-            {view === "explore" && (
+            {csKit && <CosmicKitFixture />}
+            {shown === "explore" && (
+              // Every figure is read from the snapshot itself, so the line
+              // cannot drift from the catalog it summarises.
               <div className="stats-strip">
                 <Stat
-                  value="527"
-                  label="Benchmark records"
-                  detail="Versions, tracks & implementations"
-                  accent
-                  icon={Database}
+                  value={String(benchmarks.length)}
+                  label="Catalog records"
+                  detail="Versions, tracks and implementations"
                 />
                 <Stat
                   value={String(domains.length)}
                   label="Capability domains"
                   detail={`${capabilityCount} detailed capabilities`}
-                  icon={Network}
                 />
                 <Stat
-                  value="288"
+                  value={String(atlas.stats.release_benchmark_mentions)}
                   label="Report mentions"
-                  detail="Across 15 release / report groups"
-                  icon={Activity}
+                  detail={`In ${atlas.stats.release_report_groups} report groups`}
                 />
                 <Stat
-                  value="27"
+                  value={String(atlas.platforms.length)}
                   label="Source hubs"
-                  detail="446 distinct benchmark references"
-                  icon={Globe2}
+                  detail={`${atlas.stats.unique_benchmark_reference_urls} distinct benchmark references`}
                 />
                 <Stat
-                  value="66"
-                  label="Report-only evals"
-                  detail="Public reference not established"
-                  icon={ShieldCheck}
+                  value={String(atlas.stats.report_only_records)}
+                  label="Report-only records"
+                  detail="No public reference established"
                 />
               </div>
             )}
-            <div
-              className="view-tabs"
-              role="navigation"
-              aria-label="Atlas views"
-            >
-              {views.map((v) => (
-                <button
-                  key={v.id}
-                  className={view === v.id ? "active" : ""}
-                  aria-current={view === v.id ? "page" : undefined}
-                  onClick={() => go(v.id)}
-                >
-                  <v.icon size={14} />
-                  {v.label}
-                  {v.id === "ontology" && (
-                    <span className="tab-count">{capabilityCount}</span>
-                  )}
-                </button>
-              ))}
-              <span className="tabs-end">
-                <span className="status-dot" /> SOURCE-LINKED CATALOG
-              </span>
-            </div>
-            {view === "explore" && (
+            {!simple && (
+              <div
+                className="view-tabs"
+                role="navigation"
+                aria-label="Atlas views"
+              >
+                {views.map((v) => (
+                  <button
+                    key={v.id}
+                    className={view === v.id ? "active" : ""}
+                    aria-current={view === v.id ? "page" : undefined}
+                    onClick={() => go(v.id)}
+                  >
+                    <v.icon size={14} />
+                    {v.label}
+                    {v.id === "ontology" && (
+                      <span className="tab-count">{capabilityCount}</span>
+                    )}
+                  </button>
+                ))}
+                {/* A dated snapshot, said in words: no live dot, since nothing
+                  here updates while the page is open. */}
+                <span className="tabs-end">
+                  Catalog snapshot{" "}
+                  {formatDay(String(atlas.stats.snapshot_date))}
+                </span>
+              </div>
+            )}
+            {shown === "explore" && (
               <>
                 <div className="context-strip">
                   <div className="breadcrumb">
@@ -1295,6 +1938,9 @@ function ProductApp() {
                       domain={filters.domain}
                       onSelect={setSelected}
                       onDomain={chooseDomain}
+                      emptyReason={filters.savedOnly ? "watchlist" : "filters"}
+                      filters={filters}
+                      saved={saved}
                     />
                     <section
                       className="panel catalog-panel"
@@ -1303,9 +1949,11 @@ function ProductApp() {
                       <div className="panel-header">
                         <div>
                           <span className="panel-kicker">
-                            02 / BENCHMARK DIRECTORY
+                            Benchmark directory
                           </span>
-                          <h2 className="panel-title">
+                          {/* Focusable by script only: the inspector's last
+                              fallback when the control that opened it is gone. */}
+                          <h2 className="panel-title" tabIndex={-1}>
                             Explore the catalog{" "}
                             <span className="tiny-tag">{filtered.length}</span>
                           </h2>
@@ -1583,12 +2231,15 @@ function ProductApp() {
                                     }
                                   >
                                     <span
-                                      className="legend-dot"
-                                      style={{
-                                        background: domainColor(
-                                          b.classification.primaryDomain,
-                                        ),
-                                      }}
+                                      className="legend-dot ev-ink"
+                                      style={
+                                        {
+                                          "--ev-ink": domainColor(
+                                            b.classification.primaryDomain,
+                                          ),
+                                          background: "var(--ev-ink-drawn)",
+                                        } as CSSProperties
+                                      }
                                     />
                                     {domainFor(b.classification.primaryDomain)
                                       ?.shortLabel || "Unresolved"}
@@ -1708,18 +2359,23 @@ function ProductApp() {
                         updateFilter({ release: name });
                         go("explore");
                       }}
+                      onOpenScores={(sourceId, benchmarkId) =>
+                        openScoreSource(sourceId, benchmarkId)
+                      }
                     />
                   ) : (
                     <aside className="inspector panel overview-inspector">
                       <div className="panel-header">
                         <div>
-                          <span className="panel-kicker">DISTRIBUTION</span>
+                          <span className="panel-kicker">Distribution</span>
                           <h2 className="panel-title">Capability coverage</h2>
                         </div>
                       </div>
                       <MiniDomainBars
                         items={filtered}
                         onDomain={chooseDomain}
+                        filters={filters}
+                        saved={saved}
                       />
                       <p className="small-note">
                         Primary assignments partition the catalog. Select a
@@ -1730,24 +2386,24 @@ function ProductApp() {
                 </div>
               </>
             )}
-            {view === "continuum" && (
+            {shown === "continuum" && (
               <ContinuumFrame
                 embedded
                 onOpenPost={openPost}
                 onOpen={openDestination}
               />
             )}
-            {view === "reviews" && <ReviewWorkspace />}
-            {view === "live" && <LiveSources />}
+            {shown === "reviews" && <ReviewWorkspace />}
+            {shown === "live" && <LiveSources />}
             {frontierVisited && (
-              <div hidden={view !== "frontier"}>
+              <div hidden={shown !== "frontier"}>
                 <FrontierLab
                   onOpenModel={openScoreModel}
                   onOpenSource={openScoreSource}
                 />
               </div>
             )}
-            {view === "dashboard" && (
+            {shown === "dashboard" && (
               <Overview
                 onNavigate={(target) => go(target)}
                 onOpenSource={openScoreSource}
@@ -1756,7 +2412,7 @@ function ProductApp() {
                 onOpenPost={openPost}
               />
             )}
-            {view === "observatory" && (
+            {shown === "observatory" && (
               <div className="observatory-page">
                 <KineticObservatory
                   embedded
@@ -1772,7 +2428,7 @@ function ProductApp() {
                 <EvidenceStrata onSource={openScoreSource} />
               </div>
             )}
-            {view === "journal" && (
+            {shown === "journal" && (
               <Journal
                 slug={post}
                 titleRef={pageTitleRef}
@@ -1784,42 +2440,55 @@ function ProductApp() {
               />
             )}
             {monitorVisited && (
-              <div hidden={view !== "monitor"}>
+              <div hidden={shown !== "monitor"}>
                 <AgentMonitor />
               </div>
             )}
-            {view === "models" && <ModelWorkspace />}
-            {view === "ontology" && (
+            {shown === "models" && <ModelWorkspace key={modelsRevision} />}
+            {shown === "model" && (
+              <ModelCard
+                key={cardModel}
+                modelId={cardModel}
+                titleRef={pageTitleRef}
+                onOpenModelCard={openModelCard}
+                onOpenScores={openScoreModel}
+                onOpenSource={openScoreSource}
+              />
+            )}
+            {shown === "ontology" && (
               <OntologyView items={benchmarks} onLeaf={chooseLeaf} />
             )}
-            {view === "releases" && (
+            {shown === "releases" && (
               <>
-                <div className="context-strip">
-                  <span>
-                    {filtered.length} records in the current cohort ·{" "}
-                    {activeFilterCount} active filters
-                  </span>
-                  {activeFilterCount > 0 && (
-                    <button className="text-button" onClick={reset}>
-                      Clear cohort filters
-                    </button>
-                  )}
-                </div>
+                {/* Report coverage states its scope once, in its own
+                    kicker with "Show all records"; a strip here repeated
+                    it with a second reset. */}
                 <ReleaseMatrix
                   items={filtered}
                   selectedReleases={selectedReleases}
-                  onToggleRelease={(name) =>
+                  onToggleRelease={(name) => {
+                    // The notice is a side effect, so it runs here, once,
+                    // and never inside the state updater (which React may
+                    // call twice).
+                    if (
+                      !selectedReleases.includes(name) &&
+                      selectedReleases.length >= 4
+                    ) {
+                      notify(
+                        "Compare up to 4 report groups. Deselect one to add another.",
+                      );
+                      return;
+                    }
                     setSelectedReleases((curr) =>
                       curr.includes(name)
                         ? curr.filter((n) => n !== name)
-                        : curr.length < 4
-                          ? [...curr, name]
-                          : (notify(
-                              "Compare up to 4 report groups. Deselect one to add another.",
-                            ),
-                            curr),
-                    )
-                  }
+                        : [...curr, name],
+                    );
+                  }}
+                  filters={filters}
+                  total={benchmarks.length}
+                  onShowAll={reset}
+                  onOpenScores={(sourceId) => openScoreSource(sourceId)}
                   onCell={(release, domain) => {
                     const cohort =
                       filterBenchmarks(filtered, {
@@ -1835,7 +2504,7 @@ function ProductApp() {
                 />
               </>
             )}
-            {view === "sources" && (
+            {shown === "sources" && (
               <SourcesView
                 onSource={(source) => {
                   reset();
@@ -1844,8 +2513,17 @@ function ProductApp() {
                 }}
               />
             )}
-            {view === "evidence" && <EvidenceView />}
-            {view === "compare" && (
+            {shown === "evidence" && <EvidenceView />}
+            {(shown === "lineage" || shown === "launches") && (
+              <Suspense fallback={loading}>
+                {shown === "lineage" ? (
+                  <BenchmarkGraphView onNavigate={(target) => go(target)} />
+                ) : (
+                  <ModelReleasesView />
+                )}
+              </Suspense>
+            )}
+            {shown === "compare" && (
               <ComparisonView
                 items={compared
                   .map((id) => byId.get(id))
@@ -1857,67 +2535,43 @@ function ProductApp() {
                 }}
               />
             )}
-            <footer className="workspace-footer">
-              <span>
-                UniBench <span>·</span> Evidence workspace for frontier AI
-                benchmarks
-              </span>
-              <span>
-                Acquired snapshots <span>·</span> Ontology 1.0.0 <span>·</span>{" "}
-                Local
-              </span>
-            </footer>
+            {!simple && (
+              <footer className="workspace-footer">
+                <FrameLine
+                  className="footer-frame"
+                  label={`UniBench :: ${benchmarks.length} records :: ontology ${ontologyVersion} :: snapshot ${formatDay(String(atlas.stats.snapshot_date))}`}
+                />
+                <span>
+                  UniBench <span>·</span> Evidence workspace for frontier AI
+                  benchmarks
+                </span>
+                <span>
+                  Acquired snapshots <span>·</span> Ontology {ontologyVersion}{" "}
+                  <span>·</span> Local
+                </span>
+              </footer>
+            )}
           </main>
         </div>
       </div>
-      {compared.length > 0 &&
-        ![
-          "compare",
-          "continuum",
-          "live",
-          "frontier",
-          "dashboard",
-          "models",
-          "monitor",
-        ].includes(view) && (
-          <div className="compare-tray">
-            <div className="compare-tray-label">
-              <GitCompareArrows size={17} />
-              <strong>{compared.length} selected</strong>
-              <span> / 6</span>
-            </div>
-            <div className="compare-items">
-              {compared.map((id) => (
-                <div className="compare-item" key={id}>
-                  <span
-                    className="legend-dot"
-                    style={{
-                      background: domainColor(
-                        byId.get(id)!.classification.primaryDomain,
-                      ),
-                    }}
-                  />
-                  <span>{byId.get(id)?.name}</span>
-                  <button
-                    aria-label={`Remove ${byId.get(id)?.name} from comparison`}
-                    onClick={() => toggleCompare(id)}
-                  >
-                    <X size={12} />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <button className="text-button" onClick={() => setCompared([])}>
-              Clear
-            </button>
-            <button
-              className="button primary small"
-              onClick={() => go("compare")}
-            >
-              Compare selected <ArrowRight size={13} />
-            </button>
-          </div>
-        )}
+      {/* The mission ticker repeats the status pill and the place, with the
+          real scroll progress; CSS hides it under 1,100px and while a
+          dialog is open, and it steps aside while the tray holds items. */}
+      {!simple && view !== "continuum" && (
+        <Ticker
+          key={placeKey}
+          status={`${statusLabel} · ${statusValue}`}
+          place={placeLabel}
+          hidden={compared.length > 0}
+        />
+      )}
+      <CompareTray
+        compared={compared}
+        view={view}
+        onRemove={toggleCompare}
+        onClear={() => setCompared([])}
+        onOpen={() => go("compare")}
+      />
       <CommandPalette
         open={paletteOpen}
         views={views}
@@ -1946,6 +2600,10 @@ function ProductApp() {
         }}
       >
         <div className="modal-header">
+          <FrameLine
+            className="modal-frame"
+            label={`UniBench :: ${modal === "export" ? "Export" : "Help & shortcuts"}`}
+          />
           <h2 id="modal-title">
             {modal === "export" ? "Export your research" : "Help & shortcuts"}
           </h2>
@@ -1996,21 +2654,29 @@ function ProductApp() {
               every number. Start on the Overview, search everything, or read
               the five-minute guide.
             </p>
-            <div className="help-shortcuts">
-              <span>
-                <kbd>⌘ K</kbd> Search everything: workspaces, Pulse chapters,
-                reports, models, Journal posts and benchmarks
-              </span>
-              <span>
-                <kbd>/</kbd> Search the benchmark catalog
-              </span>
-              <span>
-                <kbd>?</kbd> Open this guide
-              </span>
-              <span>
-                <kbd>Esc</kbd> Close a dialog or menu
-              </span>
-            </div>
+            <table className="help-shortcuts cs-table">
+              <caption className="sr-only">Keyboard shortcuts</caption>
+              <tbody>
+                {(
+                  [
+                    [
+                      "⌘ K",
+                      "Search everything: workspaces, Pulse chapters, reports, models, Journal posts and benchmarks",
+                    ],
+                    ["/", "Search the benchmark catalog"],
+                    ["?", "Open this guide"],
+                    ["Esc", "Close a dialog or menu"],
+                  ] as const
+                ).map(([key, action]) => (
+                  <tr key={key}>
+                    <th scope="row">
+                      <kbd>{key}</kbd>
+                    </th>
+                    <td>{action}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
             <h3>Where things live</h3>
             {navigationGroups.map((group) => (
               <p key={group.label}>
@@ -2049,12 +2715,17 @@ function ProductApp() {
         )}
       </dialog>
       {toast && (
-        <div className="toast" role="status">
+        <div
+          className="toast"
+          role="status"
+          data-leaving={toastLeaving ? "" : undefined}
+        >
+          <FrameLine className="toast-frame" label="Notice" />
           <Check size={15} />
           {toast}
           <button
             aria-label="Dismiss notification"
-            onClick={() => setToast("")}
+            onClick={() => setToastLeaving(true)}
           >
             <X size={13} />
           </button>
@@ -2062,6 +2733,125 @@ function ProductApp() {
       )}
     </div>
   );
+}
+
+/**
+ * The cosmic kit on one page, for cosmic-kit.spec.ts (dev only, behind
+ * ?csKit=1). Every figure is a fixed fixture value said in words beside
+ * it; nothing here ships.
+ */
+function CosmicKitFixture() {
+  const [locked, setLocked] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const [cleared, setCleared] = useState(0);
+  return (
+    <section
+      className="cs-kit-fixture"
+      data-testid="cs-kit"
+      aria-label="Cosmic kit"
+      style={{
+        display: "grid",
+        // One column no wider than the page: a frame line clips inside it.
+        gridTemplateColumns: "minmax(0, 1fr)",
+        gap: 24,
+        marginBottom: 48,
+      }}
+    >
+      <div data-testid="kit-frame">
+        <FrameLine label="Kit :: frame line :: 527 records" />
+        <FrameLine
+          className="kit-long"
+          label="Kit :: a frame line whose label is long enough to clip at three hundred and twenty pixels wide"
+        />
+        <p>Frame lines: 527 records.</p>
+      </div>
+      <div
+        data-testid="kit-lcd"
+        style={{ display: "flex", flexWrap: "wrap", gap: 24 }}
+      >
+        <LcdMeter value={12} max={36} words="12 of 36 dated" />
+        <LcdMeter value={0} max={36} words="0 of 36 dated" />
+        <LcdMeter value={null} max={36} words="Not counted: no dates checked" />
+      </div>
+      <div data-testid="kit-numeral">
+        <PixelNumeral value={7} />
+        <PixelNumeral value={42} />
+        <PixelNumeral value={123456} />
+      </div>
+      <div
+        data-testid="kit-lock"
+        className="cs-kit-lock"
+        style={{ position: "relative", padding: 16, justifySelf: "start" }}
+        onPointerLeave={() => setLocked(null)}
+      >
+        <button
+          type="button"
+          className="cs-button"
+          onFocus={(e) => setLocked(boxIn(e.currentTarget))}
+          onBlur={() => setLocked(null)}
+          onPointerEnter={(e) => setLocked(boxIn(e.currentTarget))}
+        >
+          Lock target
+        </button>
+        <TargetLock box={locked} />
+      </div>
+      <div data-testid="kit-coverage">
+        <CoverageStrip
+          label="Dated"
+          count={36}
+          total={81}
+          words="identities have a confirmed release date"
+          window="Surveyed Jan 2023 → Oct 2026"
+          notSurveyed={["Mistral AI", "MiniMax"]}
+          unverified={12}
+        />
+      </div>
+      <div data-testid="kit-empty">
+        <EmptyPanel
+          frame="No match"
+          reason={`No benchmark matches 'xyz'. Cleared ${cleared} times.`}
+          action={{
+            label: "Clear filters",
+            onClick: () => setCleared((n) => n + 1),
+          }}
+        />
+        <LoadingPanel words="Loading Benchmark graph" />
+      </div>
+      <div data-testid="kit-sections">
+        <SectionRail
+          label="Kit sections"
+          sections={[
+            { id: "kit-one", label: "Kit one" },
+            { id: "kit-two", label: "Kit two" },
+          ]}
+        />
+        <section id="kit-one" data-cs-scene="">
+          <h2 className="cs-display cs-h2" data-cs-heading="">
+            Kit one
+          </h2>
+        </section>
+        <section id="kit-two" data-cs-scene="">
+          <h2 className="cs-display cs-h2" data-cs-heading="">
+            Kit two
+          </h2>
+        </section>
+      </div>
+    </section>
+  );
+}
+
+/** A control's box in its positioned parent's coordinates. */
+function boxIn(el: HTMLElement) {
+  return {
+    x: el.offsetLeft,
+    y: el.offsetTop,
+    width: el.offsetWidth,
+    height: el.offsetHeight,
+  };
 }
 
 function Stat({
@@ -2075,13 +2865,14 @@ function Stat({
   label: string;
   detail: string;
   accent?: boolean;
-  icon: LucideIcon;
+  /** Optional: the catalog's snapshot line is words and figures only. */
+  icon?: LucideIcon;
 }) {
   return (
     <div className={`stat ${accent ? "stat-accent" : ""}`}>
       <div className="stat-top">
         <span className="stat-label">{label}</span>
-        <Icon size={14} />
+        {Icon && <Icon size={14} />}
       </div>
       <CountValue className="stat-value" value={value} />
       <div className="stat-detail">{detail}</div>

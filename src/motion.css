@@ -2,9 +2,12 @@
    Motion layer — loaded last.
    1. Scroll choreography: each kind of block arrives in its own way
       (useScrollReveal marks blocks and plays them; see CHOREOGRAPHY).
-   2. Chart and diagram motion: bars sweep, columns rise, points pop, paths
-      draw, steps arrive in sequence; bars glide when their values change.
+   2. Chart motion: bars grow together from their baseline once, when their
+      block arrives, and glide when their values change. Diagrams arrive
+      whole with their block; nothing here loops or staggers marks.
    3. Scroll-linked motion: a progress line and a receding page header.
+   4. Selection: one sliding indicator per selection group
+      (useSlidingIndicator) instead of each item lighting up on its own.
    Every rule here is motion only. Without JS, or under reduced motion
    (readability.css removes every animation and transition), each page
    renders complete and still. Arrival motion uses clip-path and the
@@ -16,29 +19,32 @@
 /* ---- 1. Scroll choreography ------------------------------------------- */
 /* Each kind sets its own offset below. A block that only fades keeps its
    place while it waits, overriding polish.css's generic 14px drop, which
-   it would otherwise shed in one jump as it arrives. */
-.reveal-pending[data-reveal] {
-  opacity: 0;
-  transform: none;
-}
-.reveal-pending:is([data-reveal="rise"], [data-reveal="cascade"]) {
-  transform: translateY(18px);
-}
-.reveal-pending[data-reveal="lift"] {
-  transform: translateY(10px) scale(0.95);
-}
-.reveal-pending[data-reveal="left"] {
-  transform: translateX(-32px);
-}
-.reveal-pending[data-reveal="right"] {
-  transform: translateX(32px);
-}
-.reveal-pending[data-reveal="zoom"] {
-  transform: scale(1.04);
-}
-.reveal-pending[data-reveal="wipe"] {
-  transform: translateY(14px);
-  clip-path: inset(100% 0 0 0);
+   it would otherwise shed in one jump as it arrives. Waiting is a screen
+   state only; see "Printing" below. */
+@media screen {
+  .reveal-pending[data-reveal] {
+    opacity: 0;
+    transform: none;
+  }
+  .reveal-pending:is([data-reveal="rise"], [data-reveal="cascade"]) {
+    transform: translateY(18px);
+  }
+  .reveal-pending[data-reveal="lift"] {
+    transform: translateY(10px) scale(0.95);
+  }
+  .reveal-pending[data-reveal="left"] {
+    transform: translateX(-32px);
+  }
+  .reveal-pending[data-reveal="right"] {
+    transform: translateX(32px);
+  }
+  .reveal-pending[data-reveal="zoom"] {
+    transform: scale(1.04);
+  }
+  .reveal-pending[data-reveal="wipe"] {
+    transform: translateY(14px);
+    clip-path: inset(100% 0 0 0);
+  }
 }
 .reveal-in[data-reveal] {
   animation-duration: 640ms;
@@ -52,10 +58,12 @@
 .reveal-in[data-reveal="cascade"] {
   animation-duration: 560ms;
 }
+/* Standard ease, never the spring: lifted blocks hold counts and values,
+   and an overshoot would show a size that never existed. */
 .reveal-in[data-reveal="lift"] {
   animation-name: mo-lift;
   animation-duration: 720ms;
-  animation-timing-function: var(--ease-spring);
+  animation-timing-function: var(--ease-standard);
 }
 .reveal-in[data-reveal="left"] {
   animation-name: mo-from-left;
@@ -110,7 +118,6 @@
   from {
     opacity: 0;
     transform: scale(1.04);
-    filter: blur(6px);
   }
 }
 /* Text rises out of its own baseline, as if from behind a mask. */
@@ -128,16 +135,29 @@
   }
 }
 /* On one column, sideways entrances read as a zigzag; blocks rise instead. */
-@media (max-width: 760px) {
+@media screen and (max-width: 760px) {
   .reveal-pending:is([data-reveal="left"], [data-reveal="right"]) {
     transform: translateY(18px);
   }
+}
+@media (max-width: 760px) {
   .reveal-in:is([data-reveal="left"], [data-reveal="right"]) {
     animation-name: mo-rise;
   }
 }
+/* Printing. Nothing scrolls on paper, so a block still waiting to scroll
+   in would print blank: the rules above hide waiting blocks on screen only.
+   The charts inside them wait paused on their first frame, so on paper
+   they drop their animations and print at rest. Back on screen those
+   animations return still paused, so nothing visible replays; revealed
+   blocks keep their animations throughout, so they do not replay either. */
+@media print {
+  .reveal-pending * {
+    animation: none !important;
+  }
+}
 
-/* ---- 2. Charts: bars sweep, columns rise, points pop ------------------ */
+/* ---- 2. Charts: shared keyframes, bars grow and glide ----------------- */
 @keyframes mo-sweep-x {
   from {
     clip-path: inset(0 100% 0 0);
@@ -196,191 +216,50 @@
   }
 }
 
-/* Catalog bars, domain bars and publication density. */
-:is(.mini-bar-track > span, .report-count-bar) {
-  animation: mo-sweep-x 900ms var(--ease-out) backwards 120ms;
-}
-.timeline-v2-density {
-  animation: mo-sweep-x 1200ms var(--ease-out) backwards 160ms;
-}
-.timeline-v2-event-dot {
-  animation: mo-pop 560ms var(--ease-spring) backwards 520ms;
-}
-.rv-dot {
-  animation: mo-pop 520ms var(--ease-spring) backwards 200ms;
-}
-.obs-domain-band > button {
-  animation: mo-drop 460ms var(--ease-out) backwards;
-}
-.obs-domain-band > button:nth-child(2) {
-  animation-delay: 30ms;
-}
-.obs-domain-band > button:nth-child(3) {
-  animation-delay: 60ms;
-}
-.obs-domain-band > button:nth-child(4) {
-  animation-delay: 90ms;
-}
-.obs-domain-band > button:nth-child(5) {
-  animation-delay: 120ms;
-}
-.obs-domain-band > button:nth-child(6) {
-  animation-delay: 150ms;
-}
-.obs-domain-band > button:nth-child(7) {
-  animation-delay: 180ms;
-}
-.obs-domain-band > button:nth-child(8) {
-  animation-delay: 210ms;
-}
-.obs-domain-band > button:nth-child(n + 9) {
-  animation-delay: 240ms;
-}
-
-/* Comparison lab: presence marks pop in row by row, and each benchmark's
-   report bars sweep in, total first, then distinct reports. */
-.comparison-membership-table tbody tr:nth-child(2),
-.mention-chart-row:nth-child(3) {
-  --row: 1;
-}
-.comparison-membership-table tbody tr:nth-child(3),
-.mention-chart-row:nth-child(4) {
-  --row: 2;
-}
-.comparison-membership-table tbody tr:nth-child(4),
-.mention-chart-row:nth-child(5) {
-  --row: 3;
-}
-.comparison-membership-table tbody tr:nth-child(5),
-.mention-chart-row:nth-child(6) {
-  --row: 4;
-}
-.comparison-membership-table tbody tr:nth-child(6),
-.mention-chart-row:nth-child(7) {
-  --row: 5;
-}
-.comparison-membership-table tbody tr:nth-child(7) {
-  --row: 6;
-}
-.comparison-membership-table tbody tr:nth-child(8) {
-  --row: 7;
-}
-.comparison-membership-table tbody tr:nth-child(n + 9) {
-  --row: 8;
-}
-.membership-indicator.present {
-  animation: mo-pop 460ms var(--ease-spring) backwards;
-  animation-delay: calc(120ms + var(--row, 0) * 45ms);
-}
-.mention-bar {
-  animation: mo-sweep-x 900ms var(--ease-out) backwards;
-  animation-delay: calc(140ms + var(--row, 0) * 70ms);
-}
-.mention-bar.distinct {
-  animation-delay: calc(260ms + var(--row, 0) * 70ms);
-}
-
-/* Values that change glide to their new size instead of jumping. */
-:is(
-  .mention-bar,
-  .release-bar-fill,
-  .mini-bar-track > span,
-  .report-count-bar
-) {
-  transition:
-    width 700ms var(--ease-out),
-    background-color 300ms ease;
-}
-.timeline-v2-density > span {
-  transition:
-    height 600ms var(--ease-out),
-    background-color 300ms ease;
-}
-
-/* ---- Diagrams: steps arrive in order, connectors draw ------------------ */
-:is(.protocol-flow, .ontology-diagram) > :not(svg) {
-  animation: mo-step 620ms var(--ease-out) backwards;
-}
-:is(.protocol-flow, .ontology-diagram) > :not(svg):nth-of-type(2) {
-  animation-delay: 240ms;
-}
-:is(.protocol-flow, .ontology-diagram) > :not(svg):nth-of-type(3) {
-  animation-delay: 480ms;
-}
-:is(.protocol-flow, .ontology-diagram) > :not(svg):nth-of-type(n + 4) {
-  animation-delay: 720ms;
-}
-:is(.protocol-flow, .ontology-diagram) > svg path {
-  animation: mo-draw-short 460ms var(--ease-out) backwards 140ms;
-}
-:is(.protocol-flow, .ontology-diagram) > svg:nth-of-type(2) path {
-  animation-delay: 380ms;
-}
-:is(.protocol-flow, .ontology-diagram) > svg:nth-of-type(n + 3) path {
-  animation-delay: 620ms;
-}
-
-/* Agent monitor: the plan draws itself — dependencies first, then steps. */
-.dag-edge:not(.running) > path {
-  animation: mo-draw-long 1100ms var(--ease-out) backwards 200ms;
-}
-.dag-edge:nth-child(2n):not(.running) > path {
-  animation-delay: 320ms;
-}
-.dag-edge:nth-child(3n):not(.running) > path {
-  animation-delay: 440ms;
-}
-.dag-node.queued {
-  animation: mo-node 560ms var(--ease-spring) backwards;
-}
-.dag-node.queued:nth-of-type(2) {
-  animation-delay: 60ms;
-}
-.dag-node.queued:nth-of-type(3) {
-  animation-delay: 120ms;
-}
-.dag-node.queued:nth-of-type(4) {
-  animation-delay: 180ms;
-}
-.dag-node.queued:nth-of-type(5) {
-  animation-delay: 240ms;
-}
-.dag-node.queued:nth-of-type(6) {
-  animation-delay: 300ms;
-}
-.dag-node.queued:nth-of-type(7) {
-  animation-delay: 360ms;
-}
-.dag-node.queued:nth-of-type(n + 8) {
-  animation-delay: 420ms;
-}
-@keyframes mo-node {
+/* Shared grow keyframes. The hidden state lives only here: with
+   animation-fill-mode backwards, a figure whose animation is removed (reduced
+   motion, a block already grown, print) rests at its final length. */
+@keyframes mo-grow-x {
   from {
-    opacity: 0;
-    scale: 0.92;
+    scale: 0 1;
+  }
+}
+@keyframes mo-grow-y {
+  from {
+    scale: 1 0;
   }
 }
 
-/* ---- Journal articles: headings wipe, points and lists cascade -------- */
-.jr-prose > :is(ul, ol) > li {
-  animation: mo-step 520ms var(--ease-out) backwards;
+/* Catalog bars and domain bars grow together from their baseline, once, as
+   their block arrives (useScrollReveal marks it data-grown 1,200ms later),
+   so a bar remounted inside the same block draws at rest. */
+.reveal-in:not([data-grown]) :is(.mini-bar-track > span, .report-count-bar) {
+  transform-origin: 0 50%;
+  animation: mo-grow-x var(--motion-continuity) var(--ease-standard) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
 }
-.jr-prose > :is(ul, ol) > li:nth-child(2) {
-  animation-delay: 70ms;
-}
-.jr-prose > :is(ul, ol) > li:nth-child(3) {
-  animation-delay: 140ms;
-}
-.jr-prose > :is(ul, ol) > li:nth-child(n + 4) {
-  animation-delay: 210ms;
+
+/* Values that change glide to their new size instead of jumping. Report
+   coverage scales its own fills. */
+:is(.mention-bar, .mini-bar-track > span, .report-count-bar) {
+  transition:
+    width var(--motion-continuity) var(--ease-standard),
+    background-color var(--motion-disclose) var(--ease-standard);
 }
 
 /* ---- 3. Scroll-linked motion ------------------------------------------ */
+/* The page fuse (docs/COSMIC.md §2.6.2): a 4px LCD fuse under the top bar,
+   ember cells to a hot head, clipped in whole 4px cells to the page's real
+   scroll progress (the engine's --scroll, else useScrollProgress's
+   --scroll-progress). A readout of where the reader is, so it follows the
+   scroll under reduced motion too; it only fades in once the page scrolls. */
 .scroll-progress {
   position: fixed;
   z-index: 45;
-  inset: 0 0 auto 0;
-  height: 2px;
+  top: calc(var(--nav-height) - 1px);
+  left: var(--rail-width, 0px);
+  right: 0;
+  height: 4px;
   pointer-events: none;
   opacity: 0;
   transition: opacity 240ms ease;
@@ -389,21 +268,101 @@
   opacity: 1;
 }
 .scroll-progress i {
+  --fuse: var(--scroll, var(--scroll-progress, 0));
   display: block;
   height: 100%;
-  transform-origin: left center;
-  transform: scaleX(var(--scroll-progress, 0));
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--accent) 30%, transparent),
-    var(--accent)
-  );
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+  clip-path: inset(0 round(up, calc((1 - var(--fuse)) * 100%), 4px) 0 0);
+  background:
+    var(--lcd),
+    linear-gradient(270deg, var(--hot) 0 4px, transparent 4px) 0 0 /
+      round(down, calc(var(--fuse) * 100%), 4px) 100% no-repeat,
+    var(--bar-fill);
 }
-/* The page title recedes as the reader moves into the content. */
-@media (prefers-reduced-motion: no-preference) {
-  .page-header > :first-child {
+/* The page title recedes as the reader moves into the content. It is a
+   scroll-linked position, not an animation, so the Reduce motion switch
+   has to be excluded here explicitly, by its root class: a [data-motion]
+   guard over a bare :first-child restyles the whole subtree of any element
+   that flips its own data-motion (see lib/motion.ts). A printed page keeps
+   the title where it rests, however far the reader had scrolled. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root:not(.motion-reduced) .page-header > :first-child {
     translate: 0 calc(var(--header-scroll, 0) * 0.14px);
     opacity: calc(1 - var(--header-scroll, 0) / 560);
   }
 }
+
+/* ---- 4. Selection ----------------------------------------------------- */
+/* One indicator per selection group glides to the chosen item
+   (useSlidingIndicator sets the geometry). It uses the standard ease, never
+   the spring: a selection is not a value, but an overshoot would briefly
+   point at a neighbour. Consumers choose the look with
+   data-indicator-style="pill" (a filled track behind the item) or
+   "underline" (a 2px amber bar under it), or style ::after themselves. */
+.has-sliding-indicator {
+  position: relative;
+  isolation: isolate;
+}
+.has-sliding-indicator::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: var(--indicator-w, 0);
+  height: var(--indicator-h, 0);
+  transform: translate(var(--indicator-x, 0), var(--indicator-y, 0));
+  border-radius: 10px;
+  background: var(--accent-soft);
+  opacity: 0;
+  pointer-events: none;
+}
+.has-sliding-indicator:is([data-indicator="placed"], [data-indicator="ready"])::after {
+  opacity: 1;
+}
+.has-sliding-indicator[data-indicator="ready"]::after {
+  transition:
+    transform var(--motion-continuity) var(--ease-standard),
+    width var(--motion-continuity) var(--ease-standard),
+    height var(--motion-continuity) var(--ease-standard),
+    opacity var(--motion-disclose) ease;
+}
+.has-sliding-indicator[data-indicator-style="underline"]::after {
+  z-index: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: translate(
+    var(--indicator-x, 0),
+    calc(var(--indicator-y, 0px) + var(--indicator-h, 0px) - 2px)
+  );
+}
+
+/* The rail: one amber edge and one soft fill travel between workspaces.
+   Each button keeps its own selected look until the indicator is placed,
+   so the rail reads correctly without JS or before layout. */
+.design-v2 .rail-navigation.has-sliding-indicator::after {
+  left: 0;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.design-v2
+  .rail-navigation.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  .rail-button[aria-current="page"] {
+  background-color: transparent;
+}
+.design-v2
+  .rail-navigation.has-sliding-indicator:is(
+    [data-indicator="placed"],
+    [data-indicator="ready"]
+  )
+  .rail-button[aria-current="page"]::before {
+  opacity: 0;
+  animation: none;
+}
+
+/* The Motion switch's pressed look (a cream fill with ink) lives with the
+   top bar in midnight.css. */

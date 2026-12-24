@@ -1,13 +1,55 @@
+/* ==========================================================================
+   Frontier lab (.fl-*): the selected release as its dateline, the release
+   registry, the protocol scanner, the scenario studio and the report
+   archive. It speaks the Model Card's language (docs/DESIGN.md, "Breaking
+   the frame") and adds nothing new to it:
+   - A2  the provider's registration plate hangs in the lane beside a name;
+   - A3  each section's kicker crosses the section's top rule;
+   - A9  the release name crosses its dateline plate's top seam;
+   - B1  the A/B joint is the cohort's dimension line, across the seam
+         between the plates, only when a raw delta exists (B6);
+   - C1  the plate holds the release identity's own dateline.
+   The three laws hold throughout: only ground (rules, fills, padding) is
+   cut or crossed; a name crosses a rule, never a mark, value or control;
+   every mark compares one cell with its exact cohort.
+   1. Root, type and controls
+   2. Hero: the release's dateline plate
+   3. Totals and chapter navigation
+   4. Sections and their kickers
+   5. Releases: the registry and the dossier
+   6. Scanner: controls, harness chart, plates, joint, recorded fields
+   7. Scenario: the threshold ruler, inputs and output
+   8. Archive and footer
+   9. Motion
+   10. Narrow containers and phones
+   ========================================================================== */
+
+/* ---- 1. Root, type and controls --------------------------------------- */
+/* The lab is its own size container: display sizes (--type-*) and
+   crossings (--cross) follow its width, not the window's. Its left padding
+   is the hang lane, where registration plates, chapter numbers and the
+   harness bracket hang left of the text edge; phones have no lane. */
 .frontier-lab {
-  --fl-drift: 0px;
-  --fl-progress: 0;
-  --fl-radius: 3px;
+  --fl-plate: color-mix(in srgb, var(--surface) 72%, var(--bg));
+  --fl-plate-pad: clamp(16px, 2.2cqi, 28px);
+  --fl-ack: color-mix(in srgb, var(--text) 14%, transparent);
+  container: fl / inline-size;
+  position: relative;
   min-width: 0;
+  padding-inline-start: var(--hang-lane);
   color: var(--text);
   line-height: 1.55;
+  /* Words are words: tabular figures only where numbers line up. */
+  font-variant-numeric: normal;
 }
-.frontier-lab :where(h1, h2, h3, h4, p, dl) {
+[data-theme="light"] .frontier-lab {
+  --fl-plate: #eceff4;
+}
+.frontier-lab :where(h1, h2, h3, h4, p, dl, dd, ul, ol) {
   margin: 0;
+}
+.frontier-lab :where(p, h3, h4, a, dd, code) {
+  overflow-wrap: anywhere;
 }
 .frontier-lab :where(button, a, input, select) {
   touch-action: manipulation;
@@ -17,455 +59,543 @@
   opacity: 0.5;
 }
 .frontier-lab :where(button, a, input, select, summary):focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
-.frontier-lab :where(p, h3, h4, a, label, dd, code) {
-  overflow-wrap: anywhere;
+.frontier-lab :where(button, a, input, select, summary, [tabindex]) {
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+}
+/* Square planes stay square when focused: the shell's focus ring is drawn
+   around them as they are, without the rounding it gives small controls. */
+.design-v2
+  .frontier-lab
+  :is(
+    .fl-release-card,
+    .fl-harness-row,
+    .fl-report-plane > summary,
+    .fl-protocol-row > summary
+  ):focus-visible {
+  border-radius: 0;
 }
 .frontier-lab small {
   font-size: 12px;
   line-height: 1.5;
 }
+.frontier-lab :where(.fl-tabular, time) {
+  font-variant-numeric: tabular-nums;
+}
 .frontier-lab .fl-kicker {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font: 500 12px/1.6 var(--mono);
-  letter-spacing: 0.06em;
+  gap: 8px;
   color: var(--muted);
+  font: 560 13px/1.5 var(--sans);
+  letter-spacing: 0;
 }
 .frontier-lab .fl-fine {
-  font: 12px/1.7 var(--mono);
   color: var(--muted);
+  font: 400 12px/1.65 var(--sans);
 }
 .frontier-lab .fl-button-row {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 9px;
+  align-items: center;
+  gap: 8px;
 }
+/* Controls keep the product's control radius; planes are square. */
 .frontier-lab .fl-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 42px;
   padding: 9px 14px;
+  border: 1px solid var(--line-mark);
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--fl-radius);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
+  font: 560 14px/1.4 var(--sans);
   text-decoration: none;
   transition:
-    background 160ms,
-    border-color 160ms;
+    background-color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-ack) var(--ease-standard);
 }
-.frontier-lab .fl-button:hover {
+.frontier-lab .fl-button:hover:not(:disabled) {
+  border-color: var(--text);
   background: var(--surface-hover);
-  border-color: var(--accent);
 }
 .frontier-lab .fl-button svg {
-  flex: 0 0 auto;
+  flex: none;
 }
-.frontier-lab .fl-primary {
+/* The Model card link wears the lab's button: its icon and words sit in
+   one name span, spaced like the lab's own buttons. */
+.frontier-lab :is(.fl-card-link, .fl-dossier-card) .mc-link-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.frontier-lab .fl-button.fl-primary {
+  border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
-  border-color: var(--accent);
 }
-.frontier-lab .fl-primary:hover {
+.frontier-lab .fl-button.fl-primary:hover {
+  border-color: var(--accent-dark);
   background: var(--accent-dark);
   color: var(--on-accent);
 }
 .frontier-lab .fl-chip {
   min-height: 40px;
-  padding: 8px 14px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-mark);
+  border-radius: 999px;
   background: transparent;
-  color: var(--muted);
-  border: 1px solid var(--line-strong);
-  border-radius: 2px;
-  font-size: 14px;
-  text-align: left;
-}
-.frontier-lab .fl-chip:hover,
-.frontier-lab .fl-chip.is-active {
-  background: var(--accent-soft);
-  color: var(--accent-dark);
-  border-color: var(--accent-dark);
-}
-.fl-reading-progress {
-  height: 2px;
-  background: var(--line);
-  margin-bottom: 19px;
-  overflow: hidden;
-}
-.fl-reading-progress i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--accent);
-  transform: scaleX(var(--fl-progress));
-  transform-origin: left;
-}
-.fl-topline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.fl-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft);
-}
-.fl-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.13fr) minmax(300px, 0.87fr);
-  align-items: center;
-  gap: clamp(24px, 4vw, 65px);
-  min-height: 505px;
-  padding: 42px 0 46px;
-}
-.fl-hero-copy {
-  min-width: 0;
-}
-.frontier-lab .fl-hero :is(h1, h2) {
-  font-size: clamp(48px, 5.45vw, 94px);
-  font-weight: 530;
-  letter-spacing: -0.075em;
-  line-height: 1.015;
-  margin: 23px 0 25px;
-  transform: translateY(calc(var(--fl-drift) * -0.2));
-}
-.fl-hero :is(h1, h2) em {
-  font-style: normal;
-  color: var(--accent-dark);
-}
-.fl-hero-copy > p {
-  max-width: 490px;
-  font-size: 18px;
-  letter-spacing: -0.012em;
   color: var(--text);
+  font: 520 14px/1.4 var(--sans);
+  text-align: start;
 }
-.frontier-lab .fl-hero-copy .fl-hero-detail {
-  margin-top: 13px;
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--muted);
-  max-width: 475px;
+.frontier-lab .fl-chip:hover {
+  border-color: var(--text);
 }
-.fl-hero-copy > .fl-button-row {
-  margin-top: 26px;
+.frontier-lab .fl-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-strong);
 }
-.fl-motion-controls {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-  margin-top: 23px;
-}
-.fl-motion-controls label {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  font: 12px/1.5 var(--mono);
-  color: var(--muted);
-  cursor: pointer;
-  min-height: 28px;
-}
-.fl-motion-controls input,
-.fl-checkbox input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  flex: 0 0 auto;
-  accent-color: var(--accent-dark);
-}
-.fl-hero.fl-reading-mode {
-  grid-template-columns: 1fr;
-  min-height: 0;
-}
-.fl-reading-mode .fl-hero-copy > p {
-  max-width: 670px;
-}
-.fl-evidence-field {
-  position: relative;
+.frontier-lab select,
+.frontier-lab input[type="number"] {
+  width: 100%;
   min-width: 0;
-  width: 100%;
-  max-width: 510px;
-  justify-self: center;
-  border: 1px solid var(--line);
-  background: var(--surface-muted);
-  padding: 16px 19px;
-  border-radius: 3px;
-  transform: translateY(calc(var(--fl-drift) * 0.35));
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-mark);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 15px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
 }
-.fl-field-label {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font: 12px/1.5 var(--mono);
-  color: var(--muted);
-}
-.fl-field-label span:last-child {
-  color: var(--accent-dark);
-}
-.fl-reactor {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 298px;
-  overflow: visible;
-}
-.fl-field-grid {
-  color: var(--line-strong);
-  opacity: 0.55;
-}
-.fl-reactor-frame,
-.fl-reactor-orbit {
-  fill: none;
-  stroke: var(--line-strong);
-  stroke-width: 0.8;
-}
-.fl-reactor-frame ellipse:nth-child(2) {
-  transform: rotate(-24deg);
-  transform-origin: 200px 154px;
-}
-.fl-reactor-orbit {
-  stroke: var(--accent-dark);
-  opacity: 0.4;
-  transform-origin: 200px 154px;
-}
-.fl-cell-link {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 0.4;
-  opacity: 0.11;
-}
-.fl-field-numeric {
-  fill: var(--accent-dark);
-  color: var(--accent-dark);
-}
-.fl-field-missing {
-  fill: var(--warning);
-  color: var(--warning);
-}
-.fl-reactor text {
-  font: 16px var(--mono);
-}
-.fl-reactor-core {
-  fill: var(--surface);
-  stroke: var(--accent-dark);
-  stroke-width: 1;
-}
-.fl-reactor .fl-core-label {
-  font: 10px var(--mono);
-  fill: var(--muted);
-  letter-spacing: 0.13em;
-}
-.fl-reactor .fl-core-number {
-  font: 500 24px var(--mono);
-  fill: var(--accent-dark);
-}
-.fl-field-legend {
-  display: flex;
-  justify-content: center;
-  gap: 24px;
-  color: var(--muted);
-  font: 12px/1.5 var(--mono);
-}
-.fl-field-legend b {
-  font-size: 17px;
-  color: var(--accent-dark);
-}
-.fl-field-legend span:nth-child(2) b {
-  color: var(--warning);
-}
-.fl-signal-text {
-  border-top: 1px solid var(--line);
-  margin-top: 17px;
-  padding-top: 10px;
-}
-.fl-signal-text > div {
-  display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 7px;
-  font: 12px/1.9 var(--mono);
-  color: var(--muted);
-}
-.fl-signal-text > div > span:nth-child(2) {
-  overflow: hidden;
-  white-space: nowrap;
+.frontier-lab select {
+  padding-inline-end: 30px;
   text-overflow: ellipsis;
 }
-.fl-signal-text b {
+.frontier-lab input[type="number"] {
+  border-radius: 10px;
+}
+.frontier-lab .fl-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---- 2. Hero: the release's dateline plate ----------------------------- */
+/* The hero spans the hang lane too, so everything that hangs or bleeds
+   into the lane (the registration plate, the plate's left edge) is still
+   inside the hero. */
+.fl-hero {
+  margin-inline-start: calc(-1 * var(--hang-lane));
+  padding: 4px 0 8px var(--hang-lane);
+}
+.fl-dateline-plate-region {
+  position: relative;
+}
+/* A2: the registration plate hangs in the lane, level with the kicker. */
+.fl-plate-regplate {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--hang-lane));
+  display: grid;
+  place-items: center;
+  width: calc(var(--hang-lane) - 16px);
+  aspect-ratio: 1;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text-strong);
+}
+.frontier-lab .fl-plate-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 24px;
+  /* Reserves the part of the name above the plate's seam, plus 8px. */
+  margin-bottom: calc(0.52 * var(--type-figure) + 8px);
+  color: var(--muted);
+  font: 520 13px/1.45 var(--sans);
+}
+.fl-plate-provider {
+  color: var(--text-strong);
+  font-weight: 620;
+}
+.frontier-lab .fl-plate-mark-inline {
+  display: none;
+  color: var(--text-strong);
+}
+/* The plate is ground: a hairline frame whose left edge bleeds into the
+   lane by its own padding, so the name sits on the lab's text edge. */
+.fl-dateline-plate {
+  position: relative;
+  margin-inline-start: calc(-1 * var(--fl-plate-pad));
+  padding: 0 var(--fl-plate-pad) var(--fl-plate-pad);
+  border: 1px solid var(--line-strong);
+  background: var(--fl-plate);
+}
+/* A9: the name's baseline sits --cross-figure below the plate's top rule
+   (Inter at line-height 0.92 puts the baseline 0.824em below the box top),
+   so the rule passes through the name. The kicker above reserves the rest. */
+.frontier-lab .fl-plate-title {
+  position: relative;
+  z-index: var(--z-claim);
+  margin: calc(var(--cross-figure) - 0.824em - 1px) 0 0;
+  color: var(--text-strong);
+  font: 620 var(--type-figure) / 0.92 var(--sans);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.fl-plate-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 32%);
+  grid-template-areas: "dateline count";
+  align-items: start;
+  gap: 20px clamp(20px, 3cqi, 44px);
+  margin-top: 22px;
+}
+/* An unscored plate: its state on the left, and where the evidence is on
+   the right, at the place the count takes on a scored plate. */
+.fl-plate-body[data-empty] {
+  grid-template-areas: "count pointer";
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 32%);
+}
+.fl-plate-count {
+  grid-area: count;
+  min-width: 0;
+}
+.frontier-lab .fl-plate-count-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
   color: var(--text);
-  font-weight: 400;
+  font: 520 14px/1.45 var(--sans);
 }
-.frontier-lab .fl-field-caption {
-  color: var(--muted);
+/* The count shares the Model Card's rule: a figure from 10, never more
+   than 0.72 × the name; below 10 the same facts are written in words. */
+.fl-plate-numeral {
+  color: var(--text-strong);
+  font: 620 calc(0.72 * var(--type-figure)) / 0.95 var(--sans);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.frontier-lab .fl-plate-count-line[data-words] {
+  color: var(--text-strong);
+  font-size: 17px;
+  font-weight: 560;
+}
+.frontier-lab .fl-plate-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
   margin-top: 10px;
-  font: 12px/1.65 var(--mono);
-}
-.fl-evidence-field[data-visible="true"][data-motion="true"] .fl-reactor-orbit {
-  animation: fl-orbit 80s linear infinite;
-}
-.fl-evidence-totals {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-block: 1px solid var(--line-strong);
-}
-.fl-editorial-note {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(35px, 6vw, 95px);
-  padding-block: 45px 60px;
-  border-top: 1px solid var(--line-strong);
-}
-.frontier-lab .fl-editorial-note h2 {
-  max-width: 410px;
-  margin-top: 21px;
-  font-size: clamp(31px, 3.4vw, 49px);
-  font-weight: 460;
-  line-height: 1.12;
-  letter-spacing: -0.06em;
-}
-.fl-editorial-note p {
-  max-width: 595px;
-  font-size: 16px;
-  line-height: 1.9;
+  padding: 0;
+  list-style: none;
   color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
-.fl-editorial-note p + p {
-  margin-top: 15px;
+.fl-plate-kinds > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
-.fl-evidence-totals > div {
-  padding: 21px 22px;
-  border-right: 1px solid var(--line);
+.frontier-lab .fl-plate-more {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
-.fl-evidence-totals > div:first-child {
-  padding-left: 0;
+.fl-plate-count .fl-card-link {
+  margin-top: 16px;
 }
-.fl-evidence-totals > div:last-child {
-  border-right: 0;
+.frontier-lab .fl-plate-dateline.mc {
+  grid-area: dateline;
+  min-width: 0;
+  /* Inside the plate the card's root needs none of its page bleed. */
+  margin-inline: 0;
+  padding-inline: 0;
+}
+/* The plate's top seam is the dateline's rule here, so the card's own top
+   axis (the numeral caption's rule on the card) is not drawn twice. */
+.frontier-lab .fl-plate-dateline .mc-dl-axis {
+  display: none;
+}
+/* The plate draws its cells in text ink, not the provider's: one release
+   needs no colour to tell it apart, and two providers' inks (Anthropic's
+   and Mistral's) sit within the near-amber band, where amber means the
+   reader's own selection. Filled, hollow, dashed and slashed still carry
+   the kinds. */
+.frontier-lab .fl-plate-dateline .ev-ink,
+.frontier-lab .fl-plate-kinds .ev-ink {
+  --ev-ink-drawn: var(--text);
+}
+/* The dateline's own grounds are the page's; here they sit on the plate. */
+.frontier-lab .fl-plate-dateline .mc-dl-break {
+  background: var(--fl-plate);
+}
+.frontier-lab
+  .fl-plate-dateline
+  .mc-dl-release[data-state="recorded-unverified"] {
+  fill: var(--fl-plate);
+}
+.frontier-lab .fl-plate-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  color: var(--muted);
+  font: 520 16px/1.4 var(--sans);
+}
+.frontier-lab .fl-plate-note {
+  max-width: 62ch;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.frontier-lab .fl-plate-capture {
+  margin-top: 6px;
+  color: var(--text);
+  font: 520 15px/1.5 var(--sans);
+}
+.fl-plate-pointer {
+  grid-area: pointer;
+  min-width: 0;
+  padding-inline-start: clamp(16px, 2.2cqi, 28px);
+  border-inline-start: 1px solid var(--line);
+}
+.frontier-lab .fl-plate-pointer-kicker {
+  color: var(--muted);
+  font: 560 13px/1.45 var(--sans);
+}
+.frontier-lab .fl-plate-pointer-facts {
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.frontier-lab .fl-plate-pointer-button {
+  margin-top: 12px;
+  text-align: start;
+}
+.fl-plate-pointer-mark {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-strong);
+}
+/* The plate takes focus when a release is chosen from inside it. Its ring
+   is drawn around everything the region shows, the registration plate in
+   the lane included, so it never cuts across the plate or the mark. */
+.fl-dateline-plate-region:focus {
+  outline: none;
+}
+.fl-dateline-plate-region:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: -6px -6px -6px calc(-1 * var(--hang-lane) - 6px);
+  outline: 2px solid var(--accent);
+  pointer-events: none;
+}
+.fl-plate-body[data-empty] .fl-card-link {
+  margin-top: 16px;
+}
+/* Identifiers in notes are names, set as code and never reformatted. */
+.frontier-lab :is(.fl-report-content, .fl-selected-identity) > p code {
+  color: var(--text);
+  font: 13px/1.5 var(--code-font, monospace);
+  overflow-wrap: anywhere;
+}
+.fl-hero-actions {
+  margin-top: 20px;
+}
+
+/* ---- 3. Totals and chapter navigation ---------------------------------- */
+/* One ruled line of counts. Each kind of cell is its own item with its own
+   mark, so the three ways a report leaves a cell empty never add up to one
+   figure, and none of them reads as zero. */
+/* Each item keeps its words on one line ("plotted without a number", the
+   longest, is 170px): six columns where they fit, else three, else two, so
+   no row ends with a lone item. A narrow lab lists the items as a ledger
+   instead, the count beside its words. */
+.frontier-lab .fl-evidence-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 36px;
+  padding: 0;
+  border-block: 1px solid var(--line-strong);
+  list-style: none;
+}
+.fl-evidence-totals > li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 12px 14px 0;
+}
+@container fl (min-width: 1100px) {
+  .frontier-lab .fl-evidence-totals {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@container fl (max-width: 560px) {
+  .frontier-lab .fl-evidence-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .fl-evidence-totals strong {
-  display: block;
-  font-size: clamp(28px, 3vw, 42px);
-  letter-spacing: -0.065em;
-  line-height: 1.25;
-  font-weight: 500;
+  color: var(--text-strong);
+  font: 620 clamp(1.5rem, 2.4cqi, 2rem) / 1.1 var(--sans);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 .fl-evidence-totals span {
-  display: block;
-  margin-top: 8px;
-  font: 12px/1.6 var(--mono);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--muted);
-  letter-spacing: 0.02em;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 .fl-chapter-nav {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 13px;
-  padding: 20px 0;
+  gap: 0 20px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
 }
-.fl-chapter-nav button {
+.frontier-lab .fl-chapter-nav button {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 40px;
-  background: transparent;
-  border: 0;
+  min-height: 44px;
   padding: 6px 0;
-  color: var(--muted);
-  font-size: 14px;
-  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 520 14px/1.4 var(--sans);
+  text-align: start;
 }
-.fl-chapter-nav button:hover {
-  color: var(--accent-dark);
+.frontier-lab .fl-chapter-nav button:hover {
+  color: var(--text-strong);
 }
 .fl-chapter-nav button > span {
-  font: 12px var(--mono);
-  color: var(--accent-dark);
+  color: var(--subtle);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 .fl-chapter-nav svg {
-  margin-left: auto;
-  flex: 0 0 auto;
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--muted);
 }
+
+/* ---- 4. Sections and their kickers -------------------------------------- */
+/* A3: the h2 kicker crosses the section's top rule by --cross. The margin
+   above reserves the part of the kicker above the rule, plus room. */
 .fl-section {
-  margin-top: 49px;
-  padding-top: 39px;
+  position: relative;
+  margin-top: calc(0.46 * var(--type-kicker) + 48px);
   border-top: 1px solid var(--line-strong);
-  scroll-margin-top: 32px;
+  scroll-margin-top: calc(var(--topbar-h) + 0.46 * var(--type-kicker) + 16px);
+}
+.fl-section:focus {
+  outline: none;
 }
 .fl-section:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 8px;
+  outline-offset: 6px;
 }
-.fl-section-heading {
+.fl-section-head {
+  position: relative;
   display: flex;
-  justify-content: space-between;
+  align-items: baseline;
+}
+.frontier-lab .fl-section-head h2 {
+  position: relative;
+  z-index: var(--z-claim);
+  min-width: 0;
+  margin: calc(var(--cross) - 0.824em - 1px) 0 0 -0.04em;
+  color: var(--text-strong);
+  font: 620 var(--type-kicker) / 0.92 var(--sans);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+/* Chapter numbers hang in the lane, on the kicker's baseline. */
+.fl-chapter-n {
+  flex: none;
+  width: var(--hang-lane);
+  margin-inline-start: calc(-1 * var(--hang-lane));
+  color: var(--subtle);
+  font: 520 13px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.fl-section-deck {
+  display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: 22px;
-  margin-bottom: 28px;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin: 18px 0 24px;
 }
-.frontier-lab .fl-section h3 {
-  margin-top: 12px;
-  font-size: clamp(26px, 3vw, 42px);
-  letter-spacing: -0.055em;
-  line-height: 1.15;
-  font-weight: 500;
-}
-.fl-section-heading p {
-  margin-top: 13px;
+.frontier-lab .fl-section-deck > p {
+  max-width: 66ch;
   color: var(--muted);
   font-size: 15px;
-  max-width: 590px;
+  line-height: 1.6;
 }
-.fl-section-heading > .fl-button {
-  flex: 0 0 auto;
+.frontier-lab .fl-section-deck > .fl-archive-count {
+  color: var(--text);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
-.fl-section-glyph {
-  font: 400 clamp(15px, 2vw, 26px) var(--mono);
-  color: var(--accent-dark);
-  white-space: nowrap;
-  padding-bottom: 6px;
-}
+
+/* ---- 5. Releases: the registry and the dossier -------------------------- */
 .fl-release-tools {
   display: flex;
-  gap: 15px;
-  align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 19px;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-bottom: 18px;
 }
 .fl-search {
   display: flex;
+  flex: 1 1 260px;
   align-items: center;
   gap: 8px;
-  padding: 9px 12px;
-  min-width: 230px;
-  flex: 1;
-  border: 1px solid var(--line-strong);
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-mark);
+  border-radius: 10px;
   background: var(--surface);
   color: var(--muted);
-  border-radius: 2px;
 }
 .fl-search input {
-  padding: 0;
   width: 100%;
   min-width: 0;
+  min-height: 26px;
+  padding: 0;
   border: 0;
   outline: none;
   background: transparent;
   color: var(--text);
-  min-height: 26px;
-  font-size: 14px;
+  font: 400 15px/1.4 var(--sans);
 }
 .fl-search:focus-within {
   outline: 2px solid var(--accent);
@@ -474,342 +604,696 @@
 .fl-search input:focus-visible {
   outline: none;
 }
-.fl-provider {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  color: var(--muted);
-  font: 12px var(--mono);
-}
-.frontier-lab select {
-  width: 100%;
+/* The provider label sits above its select, on one line. */
+.frontier-lab .fl-provider {
+  display: grid;
+  gap: 6px;
   min-width: 0;
-  min-height: 45px;
-  padding: 9px 29px 9px 11px;
-  border: 1px solid var(--line-strong);
-  color: var(--text);
-  background: var(--surface);
-  border-radius: 2px;
-  font-size: 14px;
-  text-overflow: ellipsis;
+  color: var(--muted);
+  font: 520 13px/1.3 var(--sans);
+}
+.fl-provider > span {
+  white-space: nowrap;
 }
 .fl-provider select {
-  max-width: 240px;
+  width: auto;
+  max-width: 100%;
 }
+/* The count reads on the controls' line, level with the select's centre. */
+.frontier-lab .fl-release-count {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  min-height: 44px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+/* Square planes on one hairline grid. Each card draws its own right and
+   bottom rule and the list draws the top and left, so a last row that is
+   not full simply ends: no empty slot is painted as if it were a card. */
 .fl-release-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 6px 0;
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
 }
 .frontier-lab .fl-release-card {
   position: relative;
   display: flex;
-  min-width: 0;
   flex-direction: column;
-  gap: 0;
-  min-height: 218px;
-  padding: 18px;
+  min-width: 0;
+  min-height: 176px;
+  padding: 16px 18px;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: var(--surface);
   color: var(--text);
-  text-align: left;
-  transition:
-    border-color 180ms,
-    background 180ms,
-    transform 180ms;
+  text-align: start;
+  transition: background-color var(--motion-ack) var(--ease-standard);
 }
-.fl-release-card:hover {
+.frontier-lab .fl-release-card:hover {
   background: var(--surface-hover);
 }
+/* The selected release is the reader's current selection: amber, on the
+   card itself (its outline), never on its words. */
 .frontier-lab .fl-release-card[aria-pressed="true"] {
   background: var(--accent-soft);
-  border-bottom-color: var(--accent-dark);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 .fl-release-date {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
   color: var(--muted);
-  font: 12px/1.6 var(--mono);
-}
-.fl-release-date svg {
-  flex: 0 0 auto;
+  font: 520 13px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
 }
 .fl-release-provider {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 24px;
-  font: 12px/1.6 var(--mono);
+  gap: 8px;
+  margin-top: 16px;
   color: var(--muted);
+  font: 520 13px/1.4 var(--sans);
 }
-.fl-release-card > strong {
-  margin-top: 10px;
-  font-size: 21px;
-  letter-spacing: -0.04em;
-  line-height: 1.25;
-  font-weight: 550;
+.fl-release-provider .company-mark {
+  color: var(--text-strong);
+}
+.frontier-lab .fl-release-card > strong {
+  margin-top: 8px;
+  color: var(--text-strong);
+  font: 600 20px/1.2 var(--sans);
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 .fl-release-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin-top: auto;
-  padding-top: 20px;
-  font: 12px/1.7 var(--mono);
+  padding-top: 14px;
   color: var(--muted);
+  font: 400 13px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
 }
 .fl-release-evidence b {
-  font-weight: 500;
-  color: var(--text);
+  color: var(--text-strong);
+  font-weight: 620;
 }
-.fl-release-evidence > span {
-  display: inline-block;
+.frontier-lab .fl-show-all {
+  display: flex;
+  margin: 16px auto 0;
 }
-.fl-show-all {
-  margin: 17px auto 0;
-}
+/* The dossier is detail, not selection: neutral hairlines. */
 .fl-release-dossier {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(230px, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(240px, 1fr);
   gap: 28px;
-  border-block: 1px solid var(--line);
-  margin-top: 27px;
-  padding: 26px 0;
+  margin-top: 28px;
+  padding: 24px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.frontier-lab .fl-dossier-kicker {
+  color: var(--muted);
+  font: 560 13px/1.5 var(--sans);
 }
 .frontier-lab .fl-release-dossier h4 {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 9px 0 13px;
-  font-size: 25px;
-  line-height: 1.25;
-  font-weight: 500;
+  margin: 8px 0 12px;
+  color: var(--text-strong);
+  font: 600 26px/1.2 var(--sans);
   letter-spacing: -0.035em;
 }
-.fl-selected-identity > p {
+.frontier-lab .fl-selected-identity > p {
+  max-width: 68ch;
   margin-bottom: 18px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.7;
 }
 .fl-release-facts {
-  min-width: 0;
   display: grid;
+  align-content: start;
   gap: 14px;
-  padding-left: 26px;
-  border-left: 1px solid var(--line);
-  align-content: center;
+  min-width: 0;
+  padding-inline-start: 24px;
+  border-inline-start: 1px solid var(--line);
 }
-.fl-release-facts dt {
-  font: 12px/1.5 var(--mono);
+.frontier-lab .fl-release-facts dt {
   color: var(--muted);
+  font: 520 13px/1.4 var(--sans);
 }
-.fl-release-facts dd {
-  margin: 4px 0 0;
+.frontier-lab .fl-release-facts dd {
+  margin-top: 4px;
+  color: var(--text);
   font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.fl-facts-count {
+  display: block;
+  color: var(--text-strong);
+}
+.fl-facts-state {
+  display: block;
+  margin-top: 2px;
+  color: var(--text);
+}
+.fl-facts-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.fl-facts-kinds > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .frontier-lab .fl-registry-scope {
+  max-width: 110ch;
   margin-top: 18px;
 }
+
+/* ---- 6. Scanner --------------------------------------------------------- */
 .fl-workbench-controls {
   display: grid;
-  grid-template-columns: 1.1fr 1fr 1fr;
+  grid-template-columns: 1.15fr 1fr 1fr;
   gap: 14px;
 }
-.fl-workbench-controls label {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.frontier-lab .fl-workbench-controls label {
+  display: grid;
+  gap: 6px;
   min-width: 0;
-  font: 12px/1.6 var(--mono);
   color: var(--muted);
+  font: 520 13px/1.3 var(--sans);
 }
 .fl-harness-entry {
-  padding: 18px 0;
-  margin-top: 8px;
+  margin-top: 26px;
 }
 .fl-harness-entry > .fl-button-row {
   margin-top: 10px;
 }
-.fl-harness-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
-  margin: 0 0 18px;
+/* The harness chart: one row per scaffold on the cohort's one scale, in
+   competition order. Every row is ≥44px and names its scaffold first. */
+.fl-harness-chart {
+  --fl-harness-cols: minmax(6.5rem, 11rem) 2.25rem minmax(0, 1fr) 5.25rem;
+  position: relative;
+  margin-top: 18px;
 }
-.fl-harness-grid button {
+.fl-harness-head {
+  display: grid;
+  grid-template-columns: var(--fl-harness-cols);
+  column-gap: 14px;
+  padding-inline: 15px;
+}
+.fl-harness-head > .ev-head {
+  grid-column: 3;
+  /* The extension lines reach the first row's top rule. */
+  --ev-ext-reach: 10px;
+}
+.fl-harness-grid {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+.frontier-lab .fl-harness-row {
+  display: grid;
+  grid-template-columns: var(--fl-harness-cols);
+  column-gap: 14px;
+  align-items: center;
+  min-height: 44px;
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--text);
+  text-align: start;
+  transition:
+    background-color var(--motion-ack) var(--ease-standard),
+    box-shadow var(--motion-ack) var(--ease-standard);
+}
+.frontier-lab .fl-harness-row:hover {
+  background: var(--surface-hover);
+}
+/* B, the reader's current choice: an amber outline on the row alone. */
+.frontier-lab .fl-harness-row[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.fl-harness-name {
+  min-width: 0;
+  color: var(--text-strong);
+  font: 560 15px/1.3 var(--sans);
+  overflow-wrap: anywhere;
+}
+.fl-harness-place {
+  color: var(--muted);
+  font: 520 13px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.fl-harness-row .ev-track {
+  align-self: stretch;
+}
+.fl-harness-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--text-strong);
+  font: 620 16px/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+/* The bracket in the lane: "same model · different scaffolds". Ground. */
+.fl-harness-bracket {
+  position: absolute;
+  top: 42px;
+  bottom: 0;
+  left: calc(-1 * var(--hang-lane));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--hang-lane) - 14px);
+  border-inline-end: 1px solid var(--line-mark);
+  pointer-events: none;
+}
+.fl-harness-bracket::before,
+.fl-harness-bracket::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  width: 7px;
+  height: 1px;
+  background: var(--line-mark);
+}
+.fl-harness-bracket::before {
+  top: 0;
+}
+.fl-harness-bracket::after {
+  bottom: 0;
+}
+.fl-harness-bracket > span {
+  color: var(--muted);
+  font: 520 12px/1.2 var(--sans);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+.frontier-lab .fl-harness-peers {
+  margin-top: 8px;
+  padding: 0;
+  border-top: 1px dashed var(--line-mark);
+  list-style: none;
+}
+.fl-harness-peers > li {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  align-items: center;
-  min-width: 0;
-  padding: 13px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-}
-.fl-harness-grid button span {
-  overflow-wrap: anywhere;
-  text-align: left;
-}
-.fl-harness-grid button strong {
-  color: var(--accent-dark);
-  font: 500 17px var(--mono);
-}
-.fl-harness-grid button[aria-pressed="true"] {
-  border-color: var(--accent-dark);
-  background: var(--accent-soft);
+  padding: 8px 15px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 .fl-pin-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  margin-top: 23px;
-  padding: 16px 0;
+  gap: 12px 16px;
+  margin-top: 24px;
+  padding: 14px 0;
   border-top: 1px solid var(--line);
 }
 .fl-pin-bar > span {
-  font: 12px/1.65 var(--mono);
   color: var(--muted);
+  font-size: 13px;
 }
-.fl-pin-bar > .fl-button-row {
-  flex: 0 0 auto;
-}
+/* The plates share one grid row; each reserves a lane under its content
+   where the joint lies, so the joint only ever crosses padding and the
+   plates' own rules. */
 .fl-observation-pair {
+  --fl-pad: clamp(18px, 2.2cqi, 26px);
+  --fl-gap: 16px;
+  --fl-lane: 36px;
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--fl-gap);
+}
+/* With a delta, the plates need no lane: the joint is its own band under
+   both, as wide as the pair, so the scale's ticks never sit in the seam
+   between the plates and neither plate holds the other's mark. The plates
+   paint over the band's top rule, so B's amber outline stays whole; under
+   the seam the band's rule closes the gap between them. */
+.fl-observation-pair[data-join="continuous"] {
+  --fl-lane: 0px;
+  row-gap: 0;
+}
+.fl-observation-pair[data-join="continuous"] > .fl-observation {
+  position: relative;
+  z-index: 1;
 }
 .fl-observation {
+  grid-row: 1;
   min-width: 0;
-  padding: 25px;
-  border: 1px solid var(--line);
+  padding: var(--fl-pad) var(--fl-pad) calc(var(--fl-pad) + var(--fl-lane));
+  border: 1px solid var(--line-strong);
   background: var(--surface);
-  border-radius: var(--fl-radius);
 }
-.fl-observation .fl-kicker b {
+.fl-observation[data-plate="a"] {
+  grid-column: 1;
+}
+.fl-observation[data-plate="b"] {
+  grid-column: 2;
+}
+/* The B plate is the reader's choice: its outline is amber. */
+.fl-observation[data-plate="b"]:not([data-empty]) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.frontier-lab .fl-observation .fl-plate-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  margin: 0;
+  color: var(--muted);
+  font: 560 13px/1.4 var(--sans);
+}
+.fl-plate-letter {
   display: inline-grid;
   place-items: center;
   width: 24px;
   height: 24px;
-  color: var(--accent-dark);
-  background: var(--accent-soft);
-  font-size: 13px;
+  border: 1px solid var(--line-mark);
+  color: var(--text-strong);
+  font: 620 13px/1 var(--sans);
 }
-.frontier-lab .fl-observation h4 {
-  font-size: 22px;
-  letter-spacing: -0.035em;
-  font-weight: 500;
-  line-height: 1.3;
-  margin-top: 19px;
+.frontier-lab .fl-plate-name {
+  margin-top: 16px;
+  color: var(--text-strong);
+  font: 600 20px/1.3 var(--sans);
+  letter-spacing: -0.02em;
 }
-.fl-original-score {
-  font: 400 clamp(33px, 4.4vw, 62px) / 1.25 var(--mono);
-  letter-spacing: -0.07em;
-  margin-top: 15px;
+.frontier-lab .fl-plate-empty {
+  margin-top: 16px;
+  color: var(--muted);
+  font: 400 15px/1.5 var(--sans);
+}
+.frontier-lab .fl-value {
+  margin-top: 10px;
+  color: var(--text-strong);
+  font: 620 var(--type-figure) / 1.05 var(--sans);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-  color: var(--accent-dark);
 }
-.fl-metric-name {
-  margin-top: 11px !important;
+.frontier-lab .fl-value[data-state] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  color: var(--text);
+  font: 560 17px/1.4 var(--sans);
+  letter-spacing: 0;
+}
+.fl-value-printed {
+  color: var(--muted);
+  font: 400 15px/1 var(--code-font, monospace);
+}
+.frontier-lab .fl-metric-name {
+  margin-top: 10px;
+  color: var(--text);
   font-size: 15px;
 }
-.fl-observation > .fl-fine {
+.frontier-lab .fl-observation > .fl-fine {
   margin-top: 4px;
+  font-size: 13px;
 }
 .fl-observation details {
-  margin-top: 18px;
-  padding-top: 14px;
+  margin-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
 }
 .fl-observation summary,
 .fl-formulas > summary {
-  cursor: pointer;
+  min-height: 28px;
   color: var(--text);
   font-size: 14px;
   line-height: 1.7;
-  min-height: 27px;
+  cursor: pointer;
 }
-.fl-observation details p {
-  margin-top: 12px;
+.frontier-lab .fl-observation details p {
+  margin-top: 10px;
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.75;
+  line-height: 1.7;
 }
 .fl-observation code {
   display: block;
-  margin-top: 14px;
-  font: 12px/1.7 var(--mono);
+  margin-top: 12px;
   color: var(--muted);
+  font: 12px/1.7 var(--code-font, monospace);
+  overflow-wrap: anywhere;
 }
 .fl-observation > a {
-  display: flex;
-  min-height: 32px;
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 17px;
+  gap: 6px;
+  min-height: 32px;
+  margin-top: 14px;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
   text-underline-offset: 4px;
 }
+.fl-observation > a:hover {
+  color: var(--text-strong);
+  text-decoration-color: var(--text);
+}
 .fl-observation > a svg {
-  flex: 0 0 auto;
+  flex: none;
+}
+
+/* The joint lies across both plates in the reserved lane. */
+.fl-joint {
+  position: relative;
+  z-index: var(--z-evidence);
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-self: end;
+  margin: 0 var(--fl-pad) calc(var(--fl-pad) - 4px);
+  pointer-events: none;
+}
+/* Continuous (B1 across the seam): the delta over its bracket, A on its
+   rail, the cohort as ghost ticks on the line with B on it, and the
+   cohort's scale head under the line. */
+.fl-joint[data-join="continuous"] {
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  grid-row: 2;
+  align-self: stretch;
+  margin: -1px 0 0;
+  padding: 14px var(--fl-pad) calc(var(--fl-pad) - 4px);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.fl-joint-plot {
+  position: relative;
+  height: 72px;
+}
+.fl-joint-delta {
+  position: absolute;
+  top: 0;
+  left: var(--at);
+  translate: -50% 0;
+  color: var(--text-strong);
+  font: 620 13px/16px var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fl-joint-delta[data-anchor="start"] {
+  translate: calc(-1 * var(--fl-pad)) 0;
+}
+.fl-joint-delta[data-anchor="end"] {
+  translate: calc(-100% + var(--fl-pad)) 0;
+}
+/* The bracket: a span with two legs, from A to B. It never stretches: a
+   new pair mounts its own, at its own width, and fades in once B rests. */
+.fl-joint-bracket {
+  position: absolute;
+  top: 20px;
+  height: 6px;
+  border: 1px solid var(--text-strong);
+  border-bottom: 0;
+}
+.fl-joint :is(.fl-joint-delta, .fl-joint-bracket)[data-ready="false"] {
+  opacity: 0;
+}
+.fl-joint-ghost {
+  position: absolute;
+  bottom: 0;
+  left: var(--at);
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ev-ghost);
+  translate: 0 50%;
+}
+/* A mark layer spans the plot, so translate in percent is a position on
+   the scale: B glides along the fixed scale like a selection cursor. */
+.fl-joint-mark-layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+}
+.fl-joint-a,
+.fl-joint-b {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+/* Each mark has its own rail: the cohort's ticks on the line (6px either
+   side), B's cursor 12px above it and A's pinned dot 34px above it. A tie
+   puts one mark above the other, never over it, and each mark's own tick
+   on the line ties it to the scale. */
+.fl-joint-mark-layer[data-mark="b"] {
+  bottom: 12px;
+}
+.fl-joint-mark-layer[data-mark="a"] {
+  bottom: 34px;
+}
+/* A: filled, with a pin ring, never hollow (hollow means not reported). */
+.fl-joint-a {
+  background: var(--text-strong);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--text-strong);
+}
+.fl-joint-b {
+  background: var(--accent);
+}
+.fl-joint[data-join="continuous"] .ev-head {
+  --ev-ext-reach: 8px;
+}
+/* Break: the ends turn down like a stopped dimension line, short of each
+   plate's edge, and the seam holds "≈" ("=" when A and B are one cell).
+   Nothing crosses the seam. */
+.fl-joint:is([data-join="break"], [data-join="same"]) {
+  display: grid;
+  grid-template-columns:
+    auto minmax(0, 1fr) calc(var(--fl-gap) + 2 * var(--fl-pad)) minmax(0, 1fr)
+    auto;
+  align-items: center;
+}
+.fl-joint-cap {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-mark);
+  color: var(--muted);
+  font: 620 12px/1 var(--sans);
+  font-style: normal;
+}
+.fl-joint-stub {
+  height: 7px;
+  margin-inline: 6px 0;
+  border-top: 1px solid var(--ev-ghost);
+  translate: 0 3px;
+}
+.fl-joint-stub[data-end="a"] {
+  border-inline-end: 1px solid var(--ev-ghost);
+}
+.fl-joint-stub[data-end="b"] {
+  margin-inline: 0 6px;
+  border-inline-start: 1px solid var(--ev-ghost);
+}
+.fl-joint:is([data-join="break"], [data-join="same"]) .fl-joint-mark {
+  color: var(--muted);
+  font: 600 20px/1 var(--sans);
+  text-align: center;
 }
 .fl-delta {
   display: grid;
-  grid-template-columns: 170px auto;
+  grid-template-columns: 11rem minmax(0, 1fr);
   align-items: baseline;
-  gap: 6px 17px;
+  gap: 6px 18px;
   padding: 20px 0;
   border-bottom: 1px solid var(--line);
 }
 .fl-delta > span {
-  font: 12px/1.7 var(--mono);
   color: var(--muted);
+  font: 560 13px/1.5 var(--sans);
 }
 .fl-delta > strong {
-  font-size: 22px;
-  font-weight: 500;
-  color: var(--text);
-  letter-spacing: -0.03em;
+  color: var(--text-strong);
+  font: 620 22px/1.35 var(--sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.fl-delta > p {
-  grid-column: 2;
-  font-size: 13px;
+.fl-delta-reason {
   color: var(--muted);
+  font: 400 15px/1.5 var(--sans);
+  letter-spacing: 0;
+}
+.frontier-lab .fl-delta > p {
+  grid-column: 2;
+  max-width: 76ch;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
 }
 .fl-scan-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 15px;
-  margin: 20px 0 15px;
+  gap: 12px 16px;
+  margin: 20px 0 14px;
 }
-.fl-scan-legend {
+.frontier-lab .fl-scan-legend {
   display: flex;
-  gap: 9px;
   flex-wrap: wrap;
-  font: 12px/1.5 var(--mono);
+  gap: 6px 18px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
-.fl-scan-legend > span {
-  border: 1px solid var(--line);
-  padding: 6px 8px;
+/* Codes stay codes, beside their words, in text inks (never amber). */
+.frontier-lab :is(.fl-scan-legend, .fl-protocol-status) b {
+  font: 620 12px/1.4 var(--code-font, monospace);
+  letter-spacing: 0.02em;
 }
-.frontier-lab [data-status="SAME"] {
+.frontier-lab [data-status="SAME"] > b,
+.frontier-lab b[data-status="SAME"] {
   color: var(--positive);
 }
-.frontier-lab [data-status="DIFF"] {
-  color: var(--warning);
+.frontier-lab [data-status="DIFF"] > b,
+.frontier-lab b[data-status="DIFF"] {
+  color: var(--text);
 }
-.frontier-lab [data-status="UNKNOWN"] {
+.frontier-lab [data-status="UNKNOWN"] > b,
+.frontier-lab b[data-status="UNKNOWN"] {
   color: var(--muted);
 }
 .fl-protocol-table {
@@ -822,69 +1306,78 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+  gap: 14px;
   min-height: 46px;
-  padding: 11px 13px;
-  cursor: pointer;
+  padding: 10px 12px;
   font-size: 14px;
   list-style: none;
+  cursor: pointer;
 }
 .fl-protocol-row > summary::-webkit-details-marker {
   display: none;
 }
-.fl-protocol-row > summary > span::before {
+.fl-protocol-label::before {
   content: "+";
   display: inline-block;
+  width: 12px;
+  margin-inline-end: 10px;
   color: var(--muted);
-  margin-right: 12px;
-  font: 14px var(--mono);
 }
-.fl-protocol-row[open] > summary > span::before {
-  content: "−";
+.fl-protocol-row[open] .fl-protocol-label::before {
+  content: "\2212";
 }
 .fl-protocol-row > summary:hover {
   background: var(--surface-hover);
 }
-.fl-protocol-row > summary > b {
-  font: 500 12px var(--mono);
+.fl-protocol-status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+.frontier-lab .fl-protocol-status small {
+  color: var(--muted);
+  font-size: 13px;
 }
 .fl-protocol-row > div {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 23px;
-  padding: 8px 13px 18px;
+  gap: 22px;
+  padding: 6px 12px 18px 34px;
 }
-.fl-protocol-row p {
+.frontier-lab .fl-protocol-row p {
   min-width: 0;
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--muted);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.7;
 }
 .fl-protocol-row p > b {
   display: block;
-  font: 12px var(--mono);
-  color: var(--accent-dark);
-  margin-bottom: 5px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font: 620 12px/1.4 var(--sans);
 }
-.fl-protocol > .fl-fine {
-  margin-top: 17px;
+.frontier-lab .fl-protocol > .fl-fine {
+  margin-top: 16px;
 }
+
+/* ---- 7. Scenario --------------------------------------------------------- */
 .fl-scenario-context {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px 22px;
-  padding: 17px 0 21px;
+  gap: 6px 22px;
+  padding: 16px 0 20px;
   border-block: 1px solid var(--line);
 }
-.fl-scenario-context .fl-kicker {
+.fl-scenario-context > .fl-kicker {
   flex-basis: 100%;
 }
 .fl-scenario-context > strong {
-  font-size: 17px;
-  font-weight: 500;
+  color: var(--text-strong);
+  font: 600 18px/1.35 var(--sans);
 }
-.fl-scenario-context > span:not(.fl-kicker) {
+.fl-scenario-context > span {
   color: var(--muted);
   font-size: 13px;
 }
@@ -892,149 +1385,230 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
   gap: 30px;
-  padding-top: 27px;
+  padding-top: 26px;
 }
 .fl-scenario-inputs {
   min-width: 0;
 }
-.fl-threshold {
+/* The threshold ruler: the report's numeric cells on their own scale,
+   filled when they qualify and ghost-filled when not (never hollow, which
+   would mean not reported), and the threshold as an amber rule that
+   follows the slider directly. */
+.fl-ruler {
+  margin-top: 24px;
+}
+.fl-ruler-lane {
+  position: relative;
+  height: calc(var(--levels, 1) * 12px + 8px);
+  margin-top: 8px;
+}
+/* The rule never runs through a cell (a mark on a mark): it is a notch
+   above the first level and a stem below the last, reaching the slider's
+   thumb, and leaves the levels between them open. The cells' fill says
+   which side of it each one is on. */
+.fl-threshold-rule {
+  position: absolute;
+  z-index: 0;
+  top: -9px;
+  bottom: -6px;
+  left: clamp(0px, calc(var(--at) - 1px), calc(100% - 2px));
+  width: 2px;
+  background: linear-gradient(
+    var(--accent) 0 11px,
+    transparent 11px calc(100% - 12px),
+    var(--accent) calc(100% - 12px)
+  );
+}
+.fl-ruler-cell {
+  position: absolute;
+  z-index: 1;
+  top: calc(4px + var(--level, 0) * 12px);
+  left: clamp(0px, calc(var(--at) - 4px), calc(100% - 8px));
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--ev-ghost);
+}
+.fl-ruler-cell[data-qualifies="true"] {
+  background: var(--text);
+}
+/* The slider's thumb centre lands on the scale: the input reaches half a
+   thumb past each end of the lane. */
+.frontier-lab .fl-ruler-input {
+  display: block;
+  width: calc(100% + 16px);
+  height: 26px;
+  margin: 6px -8px 0;
+  padding: 0;
+  background: transparent;
+  appearance: none;
+  cursor: ew-resize;
+}
+.fl-ruler-input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--line-mark);
+}
+.fl-ruler-input::-webkit-slider-thumb {
+  width: 16px;
+  height: 24px;
+  margin-top: -11px;
+  border: 2px solid var(--surface);
+  border-radius: 4px;
+  background: var(--accent);
+  appearance: none;
+}
+.fl-ruler-input::-moz-range-track {
+  height: 2px;
+  background: var(--line-mark);
+}
+.fl-ruler-input::-moz-range-thumb {
+  width: 12px;
+  height: 20px;
+  border: 2px solid var(--surface);
+  border-radius: 4px;
+  background: var(--accent);
+}
+.frontier-lab .fl-ruler-words {
+  margin-top: 6px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.frontier-lab .fl-ruler-missing {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.frontier-lab .fl-threshold {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 5px 10px;
-  margin-top: 22px;
+  gap: 4px 10px;
+  margin-top: 20px;
+  color: var(--text);
   font-size: 14px;
 }
 .fl-threshold > span {
   color: var(--muted);
-  font: 12px/1.6 var(--mono);
-}
-.frontier-lab input[type="number"] {
-  width: 100%;
-  min-width: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 2px;
-  color: var(--text);
-  background: var(--surface);
-  padding: 10px 12px;
-  min-height: 45px;
-  font: 15px/1.5 var(--mono);
+  font-size: 13px;
 }
 .fl-threshold > input {
   margin-top: 4px;
 }
-.fl-checkbox {
+.frontier-lab .fl-checkbox {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
+  gap: 10px;
+  margin: 18px 0 22px;
   font-size: 14px;
-  margin: 17px 0 22px;
   cursor: pointer;
 }
-.fl-checkbox input {
-  margin-top: 3px;
+/* A 24px box: the checkbox is a target in its own right, not only through
+   its label. */
+.frontier-lab .fl-checkbox input[type="checkbox"] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: -1px 0 0;
+  accent-color: var(--accent);
 }
 .fl-checkbox small {
   display: block;
+  margin-top: 2px;
   color: var(--muted);
-  margin-top: 3px;
-  line-height: 1.6;
 }
 .fl-number-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
-.fl-number-grid label {
-  font-size: 13px;
+.frontier-lab .fl-number-grid label {
+  display: grid;
+  gap: 6px;
   color: var(--muted);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  font-size: 13px;
 }
 .fl-scenario-output {
-  border: 1px solid var(--line);
-  background: var(--surface-muted);
-  border-radius: 3px;
-  padding: 24px;
   min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--line-strong);
+  background: var(--fl-plate);
 }
-.fl-output-status .fl-kicker {
-  color: var(--accent-dark);
+.frontier-lab
+  .fl-scenario-output[data-blocked="true"]
+  .fl-output-status
+  .fl-kicker {
+  color: var(--text);
 }
 .fl-output-status > strong {
   display: block;
-  margin-top: 10px;
-  font-size: 25px;
-  letter-spacing: -0.04em;
-  font-weight: 500;
-  line-height: 1.3;
+  margin-top: 8px;
+  color: var(--text-strong);
+  font: 620 25px/1.3 var(--sans);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
-.fl-output-status p {
+.frontier-lab .fl-output-status > p:last-child {
+  margin-top: 10px;
   color: var(--muted);
   font-size: 13px;
-  margin-top: 10px;
-  line-height: 1.75;
-}
-.fl-scenario-output[data-blocked="true"] .fl-output-status .fl-kicker {
-  color: var(--warning);
+  line-height: 1.7;
 }
 .fl-packet-path {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
+  gap: 6px;
+  margin: 22px 0 20px;
+  padding: 16px 0;
   border-block: 1px solid var(--line);
-  padding: 18px 0;
-  margin: 23px 0 21px;
-  font: 12px/1.6 var(--mono);
   color: var(--muted);
+  font-size: 13px;
 }
 .fl-packet-path > span {
-  text-align: center;
   min-width: 0;
-  font-size: 12px;
+  text-align: center;
 }
 .fl-packet-path b {
   display: block;
-  font-size: 24px;
-  font-weight: 400;
-  color: var(--accent-dark);
+  color: var(--text-strong);
+  font: 620 24px/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 .fl-packet-path > i {
+  color: var(--muted);
   font-size: 16px;
   font-style: normal;
-  color: var(--accent-dark);
-}
-.fl-scenario-output[data-blocked="true"] .fl-packet-path > i {
-  color: var(--muted);
-  opacity: 0.45;
 }
 .fl-scenario-totals {
   display: grid;
-  gap: 17px;
+  gap: 16px;
 }
-.fl-scenario-totals dt {
-  font: 12px/1.6 var(--mono);
+.frontier-lab .fl-scenario-totals dt {
   color: var(--muted);
+  font-size: 13px;
 }
-.fl-scenario-totals dd {
-  margin: 5px 0 0;
-  font-size: 24px;
-  letter-spacing: -0.04em;
-  font-weight: 500;
-  line-height: 1.3;
+.frontier-lab .fl-scenario-totals dd {
+  margin-top: 4px;
+  color: var(--text-strong);
+  font: 620 24px/1.3 var(--sans);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
-.fl-scenario-output > .fl-fine {
-  margin-top: 22px;
+.frontier-lab .fl-scenario-output > .fl-fine {
+  margin-top: 20px;
 }
 .fl-scenario-output > .fl-button-row {
-  margin-top: 17px;
+  margin-top: 16px;
 }
 .fl-baseline {
   margin-top: 20px;
-  padding-top: 15px;
+  padding-top: 14px;
   border-top: 1px solid var(--line);
 }
 .fl-baseline > div {
@@ -1043,37 +1617,38 @@
   justify-content: space-between;
   gap: 10px;
 }
-.fl-baseline > p {
-  margin-top: 9px;
+.frontier-lab .fl-baseline > p {
+  margin-top: 8px;
   color: var(--muted);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
-.fl-baseline .fl-button {
-  min-height: 32px;
+.frontier-lab .fl-baseline .fl-button {
+  min-height: 36px;
+  min-width: 36px;
   padding: 6px;
 }
 .fl-formulas {
+  margin-top: 26px;
+  padding: 14px 0;
   border-block: 1px solid var(--line);
-  padding: 16px 0;
-  margin-top: 27px;
 }
 .fl-formulas dl {
   display: grid;
-  gap: 11px;
-  margin: 20px 0;
+  gap: 10px;
+  margin: 18px 0;
 }
 .fl-formulas dl > div {
   display: grid;
-  grid-template-columns: 125px 1fr;
+  grid-template-columns: 9rem 1fr;
   gap: 16px;
 }
-.fl-formulas dt {
-  font: 12px/1.7 var(--mono);
-  color: var(--accent-dark);
-}
-.fl-formulas dd {
-  margin: 0;
+.frontier-lab .fl-formulas dt {
   color: var(--muted);
+  font: 12px/1.7 var(--code-font, monospace);
+}
+.frontier-lab .fl-formulas dd {
+  color: var(--text);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -1083,27 +1658,18 @@
 .fl-candidate-list > div {
   display: flex;
   justify-content: space-between;
-  gap: 15px;
-  padding: 11px 0;
+  gap: 14px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--line);
   font-size: 13px;
 }
 .fl-candidate-list b {
-  font: 13px/1.7 var(--mono);
-  color: var(--accent-dark);
+  color: var(--text-strong);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
 }
-.fl-archive-count {
-  font: 400 50px/1 var(--mono);
-  letter-spacing: -0.07em;
-  color: var(--accent-dark);
-}
-.fl-archive-count small {
-  display: block;
-  font: 12px/1.6 var(--mono);
-  letter-spacing: 0;
-  color: var(--muted);
-  margin-top: 10px;
-}
+
+/* ---- 8. Archive and footer ---------------------------------------------- */
 .fl-report-stack {
   border-top: 1px solid var(--line-strong);
 }
@@ -1113,13 +1679,13 @@
 }
 .fl-report-plane > summary {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto 18px;
+  grid-template-columns: 2rem minmax(0, 1fr) auto 18px;
   align-items: center;
-  gap: 20px;
-  min-height: 96px;
-  padding: 18px;
-  cursor: pointer;
+  gap: 18px;
+  min-height: 84px;
+  padding: 16px 18px;
   list-style: none;
+  cursor: pointer;
 }
 .fl-report-plane > summary::-webkit-details-marker {
   display: none;
@@ -1128,143 +1694,201 @@
   background: var(--surface-hover);
 }
 .fl-report-number {
-  font: 12px var(--mono);
-  color: var(--accent-dark);
+  color: var(--subtle);
+  font: 520 13px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
 }
 .fl-report-plane > summary b {
   display: block;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.45;
+  color: var(--text-strong);
+  font: 600 16px/1.45 var(--sans);
   overflow-wrap: anywhere;
 }
-.fl-report-plane small {
+.fl-report-plane summary small {
   display: block;
+  margin-top: 4px;
   color: var(--muted);
-  margin-top: 6px;
-  font: 12px/1.7 var(--mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 .fl-report-count {
-  font: 400 24px/1.3 var(--mono);
-  text-align: right;
-  color: var(--text);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  text-align: end;
+}
+.fl-report-plane > summary .fl-report-count b {
+  display: inline;
+  color: var(--text-strong);
+  font: 620 22px/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
 }
 .fl-report-count small {
-  font-size: 12px;
-  margin-top: 2px;
+  margin: 0;
 }
 .fl-report-plane > summary svg {
   color: var(--muted);
 }
 .fl-report-plane[open] > summary svg {
-  transform: rotate(180deg);
+  rotate: 180deg;
 }
 .fl-report-content {
-  padding: 0 18px 22px 68px;
+  padding: 0 18px 20px 68px;
 }
-.fl-report-content > p {
+.frontier-lab .fl-report-content > p {
+  max-width: 90ch;
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.8;
+  line-height: 1.75;
 }
-.fl-report-content > .fl-fine {
+.frontier-lab .fl-report-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   margin-top: 12px;
+  color: var(--text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fl-report-kinds > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .fl-report-content > .fl-button-row {
-  margin-top: 17px;
+  margin-top: 16px;
 }
 .fl-footer {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 55px;
-  padding: 25px 0 10px;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 56px;
+  padding: 24px 0 8px;
   border-top: 1px solid var(--line-strong);
   color: var(--muted);
 }
 .fl-footer > svg {
-  flex: 0 0 auto;
-  color: var(--accent-dark);
+  flex: none;
+  margin-top: 2px;
 }
-.fl-footer > p {
-  font: 12px/1.8 var(--mono);
+.frontier-lab .fl-footer > p {
+  font-size: 13px;
+  line-height: 1.7;
 }
-.fl-footer > span {
-  margin-left: auto;
-  font: 12px/1.8 var(--mono);
-  color: var(--accent-dark);
-  text-align: right;
+
+/* ---- 9. Motion ------------------------------------------------------------ */
+/* Everything here is keyed on the lab's data-motion, which mirrors the
+   dashboard's preference (the system query or the Reduce motion switch);
+   the global kill rules in readability.css remove it all besides. Nothing
+   loops, nothing drifts with the scroll, and no text is scaled.
+   Sections arrive in one opacity fade (they hold controls and sliders). */
+.frontier-lab[data-motion="true"] .fl-reveal[data-reveal="pending"] {
+  opacity: 0;
 }
-.fl-empty {
-  padding: 24px;
-  border: 1px solid var(--line);
-  color: var(--muted);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 15px;
-  font-size: 14px;
-  margin-top: 15px;
+.frontier-lab[data-motion="true"] .fl-reveal[data-reveal="in"] {
+  animation: fl-section-in var(--motion-continuity) var(--ease-standard)
+    backwards;
 }
-.frontier-lab[data-motion="true"] .fl-protocol-row {
-  animation: fl-scan-row 370ms ease both;
-}
-.frontier-lab[data-motion="true"] .fl-reveal[data-entered="true"] {
-  animation: fl-section-enter 700ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
-}
-@keyframes fl-orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes fl-scan-row {
+@keyframes fl-section-in {
   from {
-    background: var(--accent-soft);
-  }
-  to {
-    background: transparent;
+    opacity: 0;
   }
 }
-@keyframes fl-section-enter {
-  from {
-    transform: translateY(12px);
-  }
-  to {
-    transform: translateY(0);
+@media print {
+  .frontier-lab .fl-reveal[data-reveal="pending"] {
+    opacity: 1;
   }
 }
-@media (min-width: 1440px) {
-  .fl-hero {
-    min-height: 550px;
+/* B glides along the joint's fixed scale; A follows when it changes. */
+.frontier-lab[data-motion="true"] .fl-joint-mark-layer {
+  transition: translate var(--motion-continuity) var(--ease-standard);
+}
+.frontier-lab[data-motion="true"]
+  .fl-joint
+  :is(.fl-joint-delta, .fl-joint-bracket)[data-ready="true"] {
+  transition: opacity var(--motion-disclose) var(--ease-standard);
+}
+/* A protocol row whose status changed acknowledges it once: a neutral tint
+   in over --motion-ack, out over --motion-disclose. Two names, so a second
+   change restarts it. */
+.frontier-lab[data-motion="true"] .fl-protocol-row[data-ack="odd"] > summary {
+  animation: fl-ack-odd calc(var(--motion-ack) + var(--motion-disclose)) linear;
+}
+.frontier-lab[data-motion="true"] .fl-protocol-row[data-ack="even"] > summary {
+  animation: fl-ack-even calc(var(--motion-ack) + var(--motion-disclose)) linear;
+}
+@keyframes fl-ack-odd {
+  0% {
+    background-color: transparent;
+    animation-timing-function: var(--ease-standard);
   }
-  .fl-release-card {
-    min-height: 235px;
+  35% {
+    background-color: var(--fl-ack);
+    animation-timing-function: var(--ease-standard);
+  }
+  100% {
+    background-color: transparent;
   }
 }
-@media (min-width: 1920px) {
-  .fl-hero {
-    grid-template-columns: 1.25fr 0.75fr;
+@keyframes fl-ack-even {
+  0% {
+    background-color: transparent;
+    animation-timing-function: var(--ease-standard);
   }
-  .fl-evidence-field {
-    max-width: 590px;
+  35% {
+    background-color: var(--fl-ack);
+    animation-timing-function: var(--ease-standard);
   }
-  .fl-reactor {
-    max-height: 340px;
+  100% {
+    background-color: transparent;
   }
 }
-@media (max-width: 1200px) {
-  .fl-hero {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
-    gap: 25px;
+/* Presets and harness evaluations: one outlined fill travels to the chosen
+   chip (useSlidingIndicator); a chip keeps its own highlight until it is
+   placed, so the choice reads without JS. */
+.frontier-lab .fl-chip-group.has-sliding-indicator::after {
+  border-radius: 999px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.frontier-lab
+  .fl-chip-group:is([data-indicator="placed"], [data-indicator="ready"])
+  .fl-chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: transparent;
+}
+.frontier-lab[data-motion="false"] .fl-chip-group::after {
+  transition: none;
+}
+
+/* ---- 10. Narrow containers and phones ----------------------------------- */
+@container fl (max-width: 980px) {
+  .fl-plate-body,
+  .fl-plate-body[data-empty] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "count" "dateline";
   }
-  .frontier-lab .fl-hero h2 {
-    font-size: clamp(45px, 5.9vw, 76px);
+  .fl-plate-body[data-empty] {
+    grid-template-areas: "count" "pointer";
   }
-  .fl-release-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .fl-plate-pointer {
+    padding: 16px 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
   }
-  .fl-release-card {
-    min-height: 205px;
+  .fl-release-dossier {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .fl-release-facts {
+    grid-template-columns: 1fr 1fr;
+    padding: 18px 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+  .fl-scenario-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
   .fl-workbench-controls {
     grid-template-columns: 1fr 1fr;
@@ -1272,188 +1896,20 @@
   .fl-workbench-controls > label:first-child {
     grid-column: 1 / -1;
   }
-  .fl-harness-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .fl-scenario-layout {
-    gap: 20px;
-  }
-  .fl-scenario-output {
-    padding: 20px;
-  }
 }
-@media (max-width: 900px) {
-  .fl-editorial-note {
-    grid-template-columns: 1fr;
-    gap: 25px;
-    padding-block: 35px 42px;
-  }
-  .fl-hero {
-    grid-template-columns: 1fr;
-    padding-block: 31px;
-  }
-  .frontier-lab .fl-hero h2 {
-    font-size: clamp(47px, 8vw, 76px);
-  }
-  .fl-evidence-field {
-    width: 100%;
-    max-width: none;
-  }
-  .fl-reactor {
-    max-height: 230px;
-  }
-  .fl-signal-text {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 18px;
-  }
-  .fl-section {
-    margin-top: 32px;
-    padding-top: 28px;
-  }
-  .fl-section-glyph {
-    display: none;
-  }
+@container fl (max-width: 640px) {
   .fl-chapter-nav {
     grid-template-columns: 1fr 1fr;
-    gap: 5px 25px;
+    gap: 0 16px;
   }
-  .fl-release-dossier {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  .fl-release-facts {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding: 17px 0 0;
-    grid-template-columns: 1fr 1fr;
-  }
-  .fl-scenario-layout {
-    grid-template-columns: 1fr;
-    gap: 25px;
-  }
-  .fl-packet-path {
-    max-width: 420px;
-  }
-  .fl-packet-path > span {
-    font-size: 12px;
-  }
-  .fl-scenario-totals {
-    grid-template-columns: 1fr 1fr;
-  }
-  .fl-scenario-totals > div:first-child {
-    grid-column: 1 / -1;
-  }
-  .fl-evidence-totals > div {
-    padding-inline: 13px;
-  }
-  .fl-evidence-totals span {
-    font-size: 12px;
-  }
-  .fl-footer > span {
+  .fl-chapter-nav svg {
     display: none;
-  }
-}
-@media (max-width: 640px) {
-  .fl-topline {
-    gap: 8px;
-  }
-  .frontier-lab .fl-hero h2 {
-    font-size: clamp(44px, 11vw, 65px);
-    margin-top: 19px;
-    letter-spacing: -0.07em;
-  }
-  .fl-hero-copy > p {
-    font-size: 17px;
-  }
-  .fl-evidence-field {
-    padding: 14px;
-  }
-  .fl-signal-text {
-    display: block;
-  }
-  .fl-field-label {
-    flex-wrap: wrap;
-  }
-  .fl-field-legend {
-    gap: 16px;
-  }
-  .fl-evidence-totals {
-    grid-template-columns: 1fr 1fr;
-  }
-  .fl-evidence-totals > div {
-    padding: 17px 14px;
-  }
-  .fl-evidence-totals > div:nth-child(odd) {
-    padding-left: 0;
-  }
-  .fl-evidence-totals > div:nth-child(even) {
-    border-right: 0;
-  }
-  .fl-evidence-totals > div:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--line);
-  }
-  .fl-evidence-totals strong {
-    font-size: 34px;
-  }
-  .fl-chapter-nav {
-    gap: 3px 14px;
-  }
-  .fl-chapter-nav button {
-    font-size: 13px;
-    gap: 7px;
-  }
-  .fl-chapter-nav button svg {
-    display: none;
-  }
-  .fl-section-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 17px;
-  }
-  .fl-section-heading p {
-    font-size: 14px;
-  }
-  .fl-section-heading > .fl-button {
-    min-height: 40px;
-  }
-  .fl-release-tools {
-    align-items: stretch;
-    gap: 11px;
-  }
-  .fl-search {
-    flex-basis: 100%;
-    min-width: 0;
-  }
-  .fl-provider {
-    min-width: 0;
-    flex: 1;
-  }
-  .fl-release-tools > .fl-fine {
-    align-self: center;
-  }
-  .fl-release-list {
-    grid-template-columns: 1fr;
-    padding: 0;
-  }
-  .frontier-lab .fl-release-card {
-    min-height: 165px;
-    padding: 17px;
-  }
-  .fl-release-provider {
-    margin-top: 17px;
-  }
-  .fl-release-card > strong {
-    font-size: 23px;
-  }
-  .fl-release-evidence {
-    padding-top: 13px;
   }
   .fl-release-facts {
     grid-template-columns: 1fr;
   }
   .fl-release-dossier {
-    padding-top: 20px;
+    padding: 18px 16px;
   }
   .fl-workbench-controls {
     grid-template-columns: 1fr;
@@ -1461,439 +1917,172 @@
   .fl-workbench-controls > label:first-child {
     grid-column: auto;
   }
-  .fl-pin-bar {
-    flex-wrap: wrap;
+  /* A phone's row is two lines: the place, the scaffold and its value on
+     the first, and the track on its own line below, as wide as the row, so
+     the cohort's scale keeps a readable length instead of a 100px stub. The
+     head spans the same width, so its ticks still sit over the tracks. */
+  .fl-harness-chart {
+    --fl-harness-cols: 1.75rem minmax(0, 1fr) auto;
   }
-  .fl-pin-bar > .fl-button-row {
-    flex-wrap: wrap;
+  .fl-harness-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 11px;
   }
-  .fl-observation-pair {
-    grid-template-columns: 1fr;
+  .fl-harness-head > .ev-head {
+    grid-column: 1;
   }
-  .fl-observation {
-    padding: 19px;
+  .frontier-lab .fl-harness-row {
+    grid-template-areas:
+      "place name value"
+      "track track track";
+    gap: 8px 10px;
+    padding: 9px 10px 11px;
   }
-  .frontier-lab .fl-observation h4 {
-    font-size: 21px;
+  .fl-harness-row > .fl-harness-name {
+    grid-area: name;
   }
-  .fl-original-score {
-    font-size: 43px;
+  .fl-harness-row > .fl-harness-place {
+    grid-area: place;
+    text-align: start;
+  }
+  .fl-harness-row > .ev-track {
+    grid-area: track;
+  }
+  .fl-harness-row > .fl-harness-value {
+    grid-area: value;
+  }
+  /* Stacked plates: the joint becomes its own row in the seam between A
+     above and B below, and runs across the full width. */
+  .fl-observation-pair,
+  .fl-observation-pair[data-join="continuous"] {
+    --fl-lane: 0px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .fl-observation[data-plate="a"] {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .fl-observation[data-plate="b"] {
+    grid-row: 3;
+    grid-column: 1;
+  }
+  .fl-joint {
+    grid-row: 2;
+    grid-column: 1;
+    margin: 12px 0;
+  }
+  /* The band closes the seam between the stacked plates: it meets A's
+     bottom rule and B's top rule, which paint over its own. */
+  .fl-joint[data-join="continuous"] {
+    margin: -1px 0;
+  }
+  .fl-joint[data-join="break"] {
+    grid-template-columns: auto minmax(0, 1fr) 3rem minmax(0, 1fr) auto;
   }
   .fl-delta {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .fl-delta > p {
+  .frontier-lab .fl-delta > p {
     grid-column: auto;
   }
   .fl-protocol-row > div {
     grid-template-columns: 1fr;
-    gap: 15px;
-  }
-  .fl-harness-grid {
-    gap: 6px;
-  }
-  .fl-harness-grid button {
-    padding: 11px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 7px;
-  }
-  .fl-scenario-output {
-    padding: 17px;
+    gap: 12px;
+    padding-inline-start: 12px;
   }
   .fl-number-grid {
-    gap: 14px 11px;
+    gap: 14px 12px;
   }
-  .fl-number-grid label {
-    font-size: 12px;
+  .fl-scenario-output {
+    padding: 18px;
   }
   .fl-packet-path {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
-  .fl-packet-path > span {
-    min-width: 0;
-    font-size: 12px;
-  }
   .fl-packet-path > i {
     display: none;
   }
-  .fl-scenario-totals {
-    grid-template-columns: 1fr;
-  }
   .fl-formulas dl > div {
     grid-template-columns: 1fr;
-    gap: 5px;
-  }
-  .fl-archive-count {
-    display: flex;
-    align-items: baseline;
-    gap: 13px;
-    font-size: 35px;
+    gap: 4px;
   }
   .fl-report-plane > summary {
-    grid-template-columns: 21px minmax(0, 1fr) 15px;
+    grid-template-columns: 1.25rem minmax(0, 1fr) 16px;
     gap: 10px;
-    padding: 16px 12px;
-  }
-  .fl-report-plane > summary b {
-    font-size: 15px;
+    padding: 14px 12px;
   }
   .fl-report-count {
     grid-column: 2;
     grid-row: 2;
-    display: flex;
-    gap: 7px;
-    align-items: baseline;
-    text-align: left;
-    font-size: 19px;
   }
   .fl-report-plane > summary > svg {
     grid-column: 3;
     grid-row: 1;
   }
   .fl-report-content {
-    padding: 0 12px 19px;
-  }
-  .fl-footer {
-    gap: 11px;
-    align-items: flex-start;
-  }
-  .frontier-lab select,
-  .frontier-lab input[type="number"],
-  .fl-search input {
-    font-size: 16px;
+    padding: 0 12px 18px;
   }
 }
-@media (max-width: 420px) {
+@container fl (max-width: 420px) {
+  .frontier-lab .fl-evidence-totals {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 8px;
+  }
+  .fl-evidence-totals > li {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+    padding: 4px 0;
+  }
+  .fl-evidence-totals strong {
+    min-width: 3.25ch;
+    font-size: 1.375rem;
+  }
   .fl-packet-path {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 16px;
-  }
-}
-@media (max-width: 374px) {
-  .frontier-lab .fl-button {
-    padding-inline: 11px;
-    gap: 7px;
-  }
-  .fl-hero {
-    padding-top: 23px;
-  }
-  .frontier-lab .fl-hero h2 {
-    font-size: 43px;
-  }
-  .fl-reactor {
-    max-height: 190px;
+    row-gap: 14px;
   }
   .fl-number-grid {
     grid-template-columns: 1fr;
   }
-  .fl-packet-path {
-    column-gap: 4px;
+  .fl-release-tools > .fl-provider {
+    flex: 1 1 100%;
   }
-  .fl-output-status > strong {
-    font-size: 23px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .frontier-lab *,
-  .frontier-lab *::before,
-  .frontier-lab *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-  .fl-evidence-field,
-  .frontier-lab .fl-hero :is(h1, h2) {
-    transform: none !important;
+  .fl-provider select {
+    width: 100%;
   }
 }
-
-/* Workspace edition keeps the narrative compact and the instruments close. */
-.frontier-lab[data-presentation="workspace"] .fl-topline {
-  padding-block: 14px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-hero {
-  min-height: 0;
-  padding: 22px 0 28px;
-  gap: 36px;
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.8fr);
-}
-.frontier-lab[data-presentation="workspace"] .fl-hero h2 {
-  font-size: clamp(40px, 4vw, 58px);
-  line-height: 1.02;
-  letter-spacing: -0.055em;
-  margin: 12px 0 16px;
-  transform: none;
-}
-.frontier-lab[data-presentation="workspace"] .fl-hero-copy > p {
-  font-size: 16px;
-  max-width: 620px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-hero-copy .fl-hero-detail {
-  font-size: 14px;
-  margin-top: 8px;
-  max-width: 580px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-hero-copy > .fl-button-row {
-  margin-top: 18px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-motion-controls {
-  margin-top: 12px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-evidence-field {
-  max-width: 400px;
-  padding: 14px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-reactor {
-  max-height: 165px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-signal-text {
-  font-size: 12px;
-  padding-top: 10px;
-}
-.fl-release-preview {
-  padding: 22px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  min-width: 0;
-  border-top: 2px solid var(--accent-dark);
-}
-.fl-release-preview-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: start;
-  margin-bottom: 24px;
-}
-.fl-release-preview-top > span:last-child {
-  font: 12px/1.6 var(--mono);
-  color: var(--muted);
-  white-space: nowrap;
-}
-.frontier-lab .fl-release-preview h3 {
-  margin: 13px 0 5px;
-  font-size: clamp(22px, 2.2vw, 30px);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  overflow-wrap: anywhere;
-}
-.fl-release-preview > p {
-  color: var(--muted);
-  font-size: 13px;
-}
-.fl-release-preview-state {
-  margin: 20px 0 9px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.fl-release-preview-state strong {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--accent-dark);
-}
-.frontier-lab[data-presentation="workspace"] .fl-evidence-totals > div {
-  padding-block: 16px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-evidence-totals strong {
-  font-size: 30px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-chapter-nav {
-  gap: 20px;
-  padding-block: 7px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-section {
-  margin-top: 28px;
-  padding-top: 24px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-section-heading h3 {
-  font-size: clamp(25px, 2.5vw, 36px);
-}
-.frontier-lab[data-presentation="workspace"] .fl-section-heading {
-  margin-bottom: 20px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-release-list {
-  padding: 0;
-  gap: 1px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-release-card {
-  min-height: 190px;
-  padding: 17px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-release-provider {
-  margin-top: 16px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-release-card > strong {
-  font-size: 20px;
-  letter-spacing: -0.035em;
-}
-.frontier-lab[data-presentation="workspace"] .fl-release-evidence {
-  padding-top: 15px;
-  font-family: inherit;
-  line-height: 1.5;
-}
-.frontier-lab[data-presentation="workspace"] .fl-release-dossier {
-  padding: 24px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent-dark);
-}
-@media (max-width: 1100px) {
-  .frontier-lab[data-presentation="workspace"] .fl-hero {
-    gap: 24px;
-    grid-template-columns: minmax(0, 1.2fr) minmax(230px, 0.8fr);
-  }
-  .frontier-lab[data-presentation="workspace"] .fl-hero h2 {
-    font-size: 44px;
-  }
-  .fl-release-preview {
-    padding: 18px;
-  }
-  .fl-release-preview-top {
-    flex-direction: column;
-    gap: 5px;
-    margin-bottom: 16px;
-  }
-}
+/* The hang lane closes at 700px (polish.css): what hung in it moves into
+   the text column or, being decoration, goes. */
 @media (max-width: 700px) {
-  .frontier-lab[data-presentation="workspace"] .fl-hero {
-    grid-template-columns: 1fr;
-    padding-top: 16px;
+  .fl-plate-regplate,
+  .fl-chapter-n,
+  .fl-harness-bracket {
+    display: none;
   }
-  .frontier-lab[data-presentation="workspace"] .fl-hero h2 {
-    font-size: clamp(38px, 9vw, 52px);
+  .frontier-lab .fl-plate-mark-inline {
+    display: inline-flex;
   }
-  .frontier-lab[data-presentation="workspace"] .fl-evidence-field {
-    max-width: none;
+  /* Without a lane the plate bleeds through the page gutter instead, to
+     both edges of the screen, as a band ruled top and bottom: its padding
+     is the gutter, so the name and the kicker still sit on the lab's text
+     edge, and the dateline gets the whole width of the screen less the
+     gutters (its table needs every pixel of it at 320px). The hero bleeds
+     with it, so the plate stays inside the hero. */
+  .fl-hero {
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding-inline: var(--page-gutter);
   }
-  .fl-release-preview-top {
-    flex-direction: row;
+  .fl-dateline-plate {
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding-inline: var(--page-gutter);
+    border-inline: 0;
   }
-  .frontier-lab[data-presentation="workspace"] .fl-evidence-totals strong {
-    font-size: 27px;
-  }
-  .frontier-lab[data-presentation="workspace"] .fl-chapter-nav {
-    gap: 4px 16px;
-  }
-  .frontier-lab[data-presentation="workspace"] .fl-release-card {
-    min-height: 155px;
-  }
-  .frontier-lab[data-presentation="workspace"] .fl-release-dossier {
-    padding: 19px 16px;
-  }
-}
-@media (max-width: 375px) {
-  .fl-release-preview-top {
-    flex-direction: column;
-  }
-}
-
-.frontier-lab[data-presentation="workspace"] .fl-hero.fl-reading-mode {
-  grid-template-columns: 1fr;
-}
-.frontier-lab[data-presentation="workspace"] .fl-topline {
-  display: none;
-}
-.frontier-lab[data-presentation="workspace"] .fl-hero {
-  padding-block: 18px 24px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-hero h2 {
-  font-size: clamp(34px, 3.1vw, 46px);
-}
-.frontier-lab[data-presentation="workspace"] .fl-hero h2 br {
-  display: none;
-}
-.frontier-lab[data-presentation="workspace"] .fl-hero h2 em {
-  margin-left: 0.2em;
-}
-.frontier-lab[data-presentation="workspace"]
-  .fl-hero-copy
-  > p:not(.fl-hero-detail) {
-  display: none;
-}
-.frontier-lab[data-presentation="workspace"] .fl-release-preview {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr);
-  gap: 7px 12px;
-  padding: 18px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-release-preview-top {
-  grid-column: 1/-1;
-  margin-bottom: 6px;
-}
-.frontier-lab[data-presentation="workspace"]
-  .fl-release-preview
-  > .company-mark {
-  grid-column: 1;
-  margin-top: 2px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-release-preview h3 {
-  margin: 0;
-  grid-column: 2;
-  font-size: 23px;
-  line-height: 1.25;
-}
-.frontier-lab[data-presentation="workspace"] .fl-release-preview > p {
-  grid-column: 1/-1;
-}
-.frontier-lab[data-presentation="workspace"] .fl-release-preview-state {
-  grid-column: 1/-1;
-  margin: 6px 0 0;
-  padding-top: 12px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-evidence-totals > div {
-  padding-block: 12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-evidence-totals strong {
-  font-size: 27px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-evidence-totals span {
-  margin: 0;
-  max-width: 160px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-section-heading h3 {
-  font-size: 28px;
-  margin-top: 7px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-section-heading p {
-  margin-top: 9px;
-  font-size: 14px;
-}
-.frontier-lab[data-presentation="workspace"] .fl-section {
-  margin-top: 14px;
-  padding-top: 21px;
-}
-@media (max-width: 1100px) {
-  .frontier-lab[data-presentation="workspace"] .fl-evidence-totals > div {
-    flex-direction: column;
-    align-items: start;
-    gap: 5px;
-  }
-}
-@media (max-width: 700px) {
-  .frontier-lab[data-presentation="workspace"] .fl-hero {
-    gap: 18px;
-  }
-  .frontier-lab[data-presentation="workspace"] .fl-hero h2 {
-    font-size: 38px;
-  }
-  .frontier-lab[data-presentation="workspace"] .fl-hero h2 br {
-    display: block;
-  }
-  .frontier-lab[data-presentation="workspace"] .fl-hero h2 em {
-    margin-left: 0;
-  }
-  .frontier-lab[data-presentation="workspace"] .fl-release-preview h3 {
-    font-size: 21px;
-  }
-  .frontier-lab[data-presentation="workspace"] .fl-section-heading h3 {
-    font-size: 26px;
+  /* The ring stays 3px inside the screen, where the clip cannot cut it. */
+  .fl-dateline-plate-region:focus-visible::after {
+    inset: -6px calc(3px - var(--page-gutter));
   }
 }

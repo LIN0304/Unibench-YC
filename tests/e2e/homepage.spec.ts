@@ -147,8 +147,12 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
     await entry.press("Enter");
     await expect(page.locator(".app-shell")).toBeVisible();
     expect(new URL(page.url()).pathname).toBe("/dashboard");
+    // A phone's bar keeps one way home: the glyph.
     const back = page
-      .getByRole("link", { name: "Back to Frontier Pulse", exact: true })
+      .getByRole("link", {
+        name: width <= 480 ? "UniBench home" : "Back to Frontier Pulse",
+        exact: true,
+      })
       .first();
     await expect(back).toBeVisible();
     await back.click();

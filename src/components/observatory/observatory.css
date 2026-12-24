@@ -1,10 +1,24 @@
+/* ==========================================================================
+   Observatory: the point field of all 527 catalog records.
+   The field stays dark in both themes (its data colours need it); the search
+   row and the ledger follow the page (polish.css). Amber marks only the
+   pressed layout, focus, and on the canvas the selected record's ring and
+   leader. Capability colours come from the ontology, exactly as everywhere
+   else. Labels hang in lanes outside the field (the A10 break): the field is
+   framed, the labels sit beyond its frame and leaders pierce it as ground.
+   ========================================================================== */
+
 .kinetic-observatory {
   --obs-bg: #0c0e13;
   --obs-panel: #101319;
   --obs-line: #252a35;
+  /* Informative hairlines (pressed and focused edges): >=3:1 on the field. */
+  --obs-line-mark: #6a7180;
   --obs-text: #e6e8ee;
+  --obs-strong: #f6f7f9;
   --obs-muted: #a0a6b3;
   --obs-acid: #ffa24c;
+  --obs-lane: 132px;
   color: var(--obs-text);
   width: 100%;
   min-width: 0;
@@ -46,142 +60,145 @@
 .kinetic-observatory p {
   line-height: 1.65;
 }
+
+/* ---- Standalone intro (the dashboard's page header replaces it) -------- */
 .obs-intro {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-  padding: 20px 0 30px;
-}
-.obs-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font: 12px/1.5 var(--mono, monospace);
-  letter-spacing: 0.075em;
-  color: var(--obs-muted);
-  margin: 0 0 15px;
-}
-.obs-eyebrow > span:first-child:not(.obs-edition) {
-  width: 5px;
-  height: 5px;
-  background: var(--obs-acid);
-}
-.obs-edition {
-  padding-left: 8px;
-  color: #969daf;
+  padding: 8px 0 24px;
 }
 .kinetic-observatory .obs-intro h1 {
-  color: #ebedf0;
-  font-size: clamp(32px, 3.5vw, 58px);
-  font-weight: 430;
-  line-height: 1.13;
-  letter-spacing: -0.055em;
+  color: var(--obs-strong);
+  font-size: clamp(32px, 3.5vw, 46px);
+  font-weight: 460;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
   margin: 0;
-  max-width: 850px;
-}
-.obs-intro h1 em {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 400;
-  letter-spacing: -0.055em;
-  color: #cbcfd8;
 }
 .obs-deck {
-  margin: 15px 0 0;
+  margin: 12px 0 0;
   font-size: 15px;
   color: var(--obs-muted);
   max-width: 640px;
 }
-.obs-intro-actions {
+
+/* ---- Search, filter and ledger actions ---------------------------------- */
+.kinetic-observatory .obs-ledger-tools {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 13px;
-  flex: 0 0 auto;
-  padding-bottom: 3px;
-}
-.kinetic-observatory .obs-primary-button {
-  display: flex;
-  gap: 18px;
+  justify-content: space-between;
   align-items: center;
-  background: var(--obs-acid);
-  color: #261c13;
-  padding: 12px 16px;
-  min-height: 44px;
-  font-weight: 550;
-  transition:
-    background 0.16s,
-    transform 0.16s;
-}
-.kinetic-observatory .obs-primary-button:hover {
-  background: #ffc28c;
-  transform: translateY(-2px);
-}
-.obs-snapshot {
-  color: var(--obs-muted);
-  font: 12px var(--mono, monospace);
-}
-.obs-stat-strip {
-  display: grid;
-  grid-template-columns: 1fr 1.25fr 1fr 1.05fr;
-  border-top: 1px solid var(--obs-line);
-  margin-bottom: 28px;
-}
-.obs-stat-strip > div {
-  display: grid;
-  align-content: start;
-  gap: 5px;
-  padding: 23px 24px 0;
-  border-right: 1px solid var(--obs-line);
-}
-.obs-stat-strip > div:first-child {
-  padding-left: 0;
-}
-.obs-stat-strip > div:last-child {
-  border-right: 0;
-}
-.obs-stat-strip strong {
-  font-weight: 420;
-  font-size: clamp(28px, 3vw, 38px);
-  letter-spacing: -0.065em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.obs-stat-strip strong i {
-  font-style: normal;
-  font-size: 19px;
-  color: var(--obs-muted);
-  letter-spacing: -0.04em;
-}
-.obs-stat-strip span {
-  font: 12px/1.5 var(--mono, monospace);
-  color: #c2c5cb;
-  letter-spacing: 0.015em;
-}
-.obs-stat-strip small {
-  color: var(--obs-muted);
-  font-size: 12px;
-}
-.obs-stat-strip > .obs-stat-note {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 17px;
-  padding-right: 0;
-}
-.obs-stat-note .obs-mini-cross {
-  color: var(--obs-acid);
-  font: 35px/1 var(--mono, monospace);
-}
-.obs-stat-note p {
+  gap: 14px;
+  padding: 0 0 14px;
   margin: 0;
+  border: 0;
+}
+.obs-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+  flex: 1 1 auto;
+  color: var(--obs-muted);
+  border-bottom: 1px solid var(--obs-line);
+}
+.obs-search input {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  min-height: 39px;
   font-size: 14px;
-  color: #b6bac2;
+  color: var(--obs-text);
+  background: none;
+  border: 0;
+  padding: 5px 0;
 }
-.obs-stat-note em {
-  font-family: Georgia, serif;
-  color: #cdd1da;
+.obs-search input::placeholder {
+  color: var(--obs-muted);
+  opacity: 1;
 }
+.obs-search > svg {
+  flex-shrink: 0;
+}
+.obs-search button {
+  padding: 0;
+  width: 30px;
+}
+/* Never narrower than its longest choice ("Professional · none in view"):
+   a count cut mid-figure would read as another number. The select draws no
+   arrow of its own (Chromium's sits inside the text box, where it cut the
+   count), so its padding is its only chrome and the chevron sits there. */
+.kinetic-observatory {
+  --obs-select-w: 240px;
+}
+.obs-domain-select {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--obs-select-w);
+}
+.obs-domain-select select {
+  appearance: none;
+  width: 100%;
+  min-height: 39px;
+  border: 1px solid var(--obs-line);
+  border-radius: 0;
+  padding: 0 32px 0 11px;
+  background: var(--obs-panel);
+  color: var(--obs-text);
+  font: 14px inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.obs-domain-select > svg {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--obs-muted);
+  pointer-events: none;
+}
+.obs-domain-select select:focus-visible {
+  outline: 2px solid var(--obs-acid);
+  outline-offset: 3px;
+}
+.obs-ledger-actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 3px;
+}
+.obs-ledger-actions button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 0 8px;
+  white-space: nowrap;
+  transition: background-color var(--motion-ack, 110ms)
+    var(--ease-standard, ease);
+}
+.obs-ledger-actions button:hover {
+  background: #1c1f26;
+}
+/* Hover is not a state: the light theme's page row keeps its text ink
+   (polish.css would turn it amber). */
+.kinetic-observatory .obs-ledger-tools .obs-ledger-actions button:hover {
+  color: inherit;
+}
+/* The ledger's count is a count, not a state: neutral ink on a neutral chip
+   (the light theme's page-coloured row included). */
+.kinetic-observatory .obs-ledger-tools .obs-ledger-actions .obs-ledger-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--obs-text);
+  background: color-mix(in srgb, var(--obs-text) 12%, transparent);
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+.obs-ledger-actions button:nth-child(2) {
+  border-left: 1px solid var(--obs-line);
+}
+.obs-arrow-open {
+  transform: rotate(180deg);
+}
+
+/* ---- The instrument ----------------------------------------------------- */
 .obs-instrument {
   border: 1px solid var(--obs-line);
   background: var(--obs-bg);
@@ -204,44 +221,116 @@
   align-items: center;
   gap: 8px;
   padding: 0 15px;
-  color: #a4a8b0;
+  color: #b3b8c3;
   transition:
-    background 0.18s,
-    color 0.18s;
+    background-color var(--motion-ack, 110ms) var(--ease-standard, ease),
+    color var(--motion-ack, 110ms) var(--ease-standard, ease);
 }
+/* The pressed layout is the view's current place: its ink and fill are
+   the only amber in the chrome. */
 .obs-layout-tabs button[aria-pressed="true"] {
   background: #24272f;
   color: var(--obs-acid);
 }
-.obs-layout-tabs button:hover {
-  color: #ffd5af;
+.obs-layout-tabs button:not([aria-pressed="true"]):hover {
+  color: var(--obs-strong);
   background: #1c1f25;
 }
 .obs-toolbar-right {
   display: flex;
-  gap: 23px;
+  gap: 20px;
   align-items: center;
 }
 .obs-point-key {
-  font: 12px var(--mono, monospace);
+  font-size: 12px;
   color: #a6a9b0;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .obs-point-key i {
-  width: 4px;
-  height: 4px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #dddfe5;
 }
-.obs-pause {
+.kinetic-observatory .obs-pause {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0 10px;
-  border-left: 1px solid var(--obs-line) !important;
+  border-left: 1px solid var(--obs-line);
 }
+/* The state's word keeps one width ("Motion on", "Held", "Paused",
+   "Focused", "Static layout"), so the toolbar never shifts as the pointer
+   enters or leaves the stage. */
+.obs-pause > span {
+  min-width: 6.3em;
+  text-align: start;
+}
+.obs-evidence-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 25px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--obs-line);
+  font-size: 12px;
+  color: #b8bcc6;
+}
+.obs-evidence-key > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+/* Sentence case, as every label in the dashboard (the words are stored in
+   capitals for an existing test; lower-casing them and raising the first
+   letter reads "Categories, not confidence"). */
+.obs-evidence-key > .obs-evidence-note {
+  display: block;
+  color: #cfd2da;
+  margin-right: auto;
+  text-transform: lowercase;
+}
+.obs-evidence-key > .obs-evidence-note::first-letter {
+  text-transform: uppercase;
+}
+.obs-evidence-key b {
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  color: var(--obs-strong);
+}
+.obs-evidence-key .obs-key-none {
+  color: #c3c8d2;
+}
+/* From a 700px stage the plane labels in the left lane name each plane with
+   its count and mark, and the stage header carries the note: the whole key
+   is kept for assistive technology only (no band spent on one short note,
+   no count printed twice, nothing shifting the stage as the layout
+   changes). */
+.obs-instrument:has(.obs-stage[data-lanes="true"]) .obs-evidence-key {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.obs-header-note {
+  display: none;
+}
+.obs-stage[data-lanes="true"] .obs-header-note {
+  display: inline;
+}
+.obs-evidence-key i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c3c8d2;
+}
+
+/* ---- Stage: the field, its frame and its lanes -------------------------- */
 .obs-stage-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 290px;
@@ -251,6 +340,7 @@
   min-width: 0;
   min-height: 560px;
   overflow: hidden;
+  background: var(--obs-bg);
 }
 .obs-canvas {
   display: block;
@@ -265,7 +355,7 @@
 .obs-stage-header,
 .obs-stage-bottom {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   left: 24px;
   right: 24px;
   display: flex;
@@ -276,50 +366,227 @@
 }
 .obs-stage-header {
   top: 21px;
-  color: #a6aab5;
-  font: 12px/1.5 var(--mono, monospace);
-  letter-spacing: 0.04em;
+  color: #b3b8c3;
+  font-size: 12px;
+  line-height: 18px;
 }
 .obs-stage-header span:last-child {
-  color: #b9beca;
+  color: var(--obs-text);
+  font-variant-numeric: tabular-nums;
 }
 .obs-stage-bottom {
   bottom: 20px;
+  align-items: flex-end;
   font-size: 12px;
-  color: #a5a9b2;
+  color: #aeb3bd;
   line-height: 1.8;
 }
 .obs-stage-bottom > span {
   min-width: 0;
-  max-width: 75%;
+  max-width: 50%;
 }
 .obs-axis-label {
-  font: 12px/1.8 var(--mono, monospace);
-  letter-spacing: 0.015em;
-  color: #838996;
+  color: #9aa0ac;
 }
+/* "Scroll sideways" only on a stage that scrolls (set by the canvas). */
+.obs-hint-scroll {
+  display: none;
+}
+.obs-stage[data-scrolls="true"] .obs-hint-scroll {
+  display: inline;
+}
+
+/* The label layer sits over the canvas and never takes a pointer. Labels
+   are hidden until the canvas places them (data-on), so nothing flashes at
+   a wrong place before the first frame. */
+.obs-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.obs-lane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--obs-lane);
+}
+.obs-lane-left {
+  left: 0;
+}
+.obs-lane-right {
+  right: 0;
+}
+.obs-lane-label,
+.obs-row-label,
+.obs-plane-label,
+.obs-selected-label {
+  position: absolute;
+  top: 0;
+  display: none;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--obs-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.obs-lane-label[data-on],
+.obs-row-label[data-on],
+.obs-plane-label[data-on] {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+/* A label keeps inside its lane: a long one wraps to a second line (the
+   lane's placement reads its height) instead of running off the stage. */
+.obs-lane-label {
+  white-space: normal;
+  max-width: calc(var(--obs-lane) - 16px);
+  width: max-content;
+}
+.obs-lane-left .obs-lane-label {
+  right: 8px;
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.obs-lane-right .obs-lane-label {
+  left: 8px;
+}
+.obs-lane-label .obs-count,
+.obs-row-label .obs-count {
+  white-space: nowrap;
+  color: #c3c8d2;
+}
+.obs-lane-label i,
+.obs-plane-label i {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #c3c8d2;
+}
+/* An evidence plane: its name, and its count on the line below. */
+.obs-plane-text {
+  display: flex;
+  flex-direction: column;
+}
+.obs-lane-label i.obs-plane-hollow,
+.obs-plane-label i.obs-plane-hollow {
+  background: none;
+  border: 1px solid #c3c8d2;
+  width: 7px;
+  height: 7px;
+}
+.obs-row-label {
+  left: 0;
+  color: #d5d9e1;
+}
+/* Below 700px an evidence plane's name sits in its own lane at the field's
+   left, on two lines, its mark toward the plane (as in the left lane). */
+.obs-plane-label {
+  left: 0;
+  white-space: normal;
+  width: max-content;
+  max-width: 64px;
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.obs-selected-label {
+  left: 0;
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 600;
+  color: var(--obs-strong);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  width: max-content;
+}
+.obs-selected-label[data-on] {
+  display: block;
+}
+.obs-selected-label[data-lane="left"] {
+  text-align: right;
+}
+/* The selected record is scrolled out of view (a phone's matrix): its name
+   points the way to it instead of a leader. */
+.obs-selected-label[data-offscreen="left"]::before {
+  content: "← ";
+}
+.obs-selected-label[data-offscreen="right"]::after {
+  content: " →";
+}
+/* A new selection is a different record: its name swaps in (opacity only). */
+.obs-selected-label {
+  animation: obs-label-swap var(--motion-disclose, 200ms)
+    var(--ease-standard, ease) backwards;
+}
+@keyframes obs-label-swap {
+  from {
+    opacity: 0;
+  }
+}
+
+.obs-camera-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+.kinetic-observatory .obs-camera-action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid #2b2f38;
+  background: #0a0e11ed;
+  color: #c3c8d2;
+  transition:
+    border-color var(--motion-ack, 110ms) var(--ease-standard, ease),
+    color var(--motion-ack, 110ms) var(--ease-standard, ease);
+}
+.kinetic-observatory .obs-camera-action:not(:disabled):hover {
+  color: var(--obs-strong);
+  border-color: var(--obs-line-mark);
+}
+/* Focus is a camera mode, not a selection: pressed reads as a filled,
+   outlined control in neutral ink. */
+.kinetic-observatory .obs-camera-action[aria-pressed="true"] {
+  color: var(--obs-strong);
+  background: #20242c;
+  border-color: var(--obs-line-mark);
+}
+/* One bordered group holds out, the readout and in. */
 .obs-zoom {
   display: flex;
   pointer-events: auto;
   align-items: center;
-  border: 1px solid #2d3139;
+  border: 1px solid #2b2f38;
   background: #0a0e11e6;
 }
-.obs-zoom button {
+.kinetic-observatory .obs-zoom button {
   display: grid;
   place-content: center;
   min-width: 32px;
   padding: 0;
   min-height: 32px;
+  color: #c3c8d2;
 }
-.obs-zoom button:hover {
-  color: var(--obs-acid);
+.kinetic-observatory .obs-zoom button:not(:disabled):hover {
+  color: var(--obs-strong);
   background: #1c1e24;
 }
-.obs-zoom .obs-zoom-reset {
-  font: 12px var(--mono, monospace);
-  min-width: 50px;
+.kinetic-observatory .obs-zoom .obs-zoom-reset {
+  min-width: 52px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  border-inline: 1px solid #2b2f38;
 }
+
+/* ---- Inspector ---------------------------------------------------------- */
 .obs-inspector {
   border-left: 1px solid var(--obs-line);
   padding: 20px 22px 0;
@@ -331,38 +598,48 @@
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #353942 transparent;
+  scrollbar-gutter: stable;
+}
+/* The inspector scrolls; its parts never squeeze (a squeezed note would
+   crop its own text). */
+.obs-inspector > * {
+  flex-shrink: 0;
 }
 .obs-inspector-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   color: var(--obs-muted);
-  font: 12px var(--mono, monospace);
-  letter-spacing: 0.055em;
-}
-.obs-inspector-cross {
-  color: var(--obs-acid);
-  font-size: 19px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
 }
 .obs-selected-domain {
   display: flex;
   gap: 7px;
   align-items: center;
-  font: 12px var(--mono, monospace);
+  font-size: 12px;
+  font-weight: 550;
   margin-top: 25px;
 }
-.obs-inspector h2 {
-  font-size: 25px;
-  font-weight: 450;
-  letter-spacing: -0.035em;
-  line-height: 1.23;
-  margin: 12px 0 9px;
-  color: #eaecf0;
+.obs-selected-domain > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+.kinetic-observatory .obs-inspector h3 {
+  font-size: 24px;
+  font-weight: 480;
+  letter-spacing: -0.03em;
+  line-height: 1.22;
+  margin: 10px 0 8px;
+  color: var(--obs-strong);
   overflow-wrap: anywhere;
 }
 .obs-record-id {
-  font: 12px var(--mono, monospace);
-  color: #9599a2;
+  font-size: 12px;
+  color: #a2a7b2;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .obs-inspector-rule {
@@ -393,24 +670,32 @@
   align-items: center;
   gap: 6px;
 }
+/* An evidence category is not a selection: filled in text ink, or a ring
+   for report-only records (the field's own hollow). */
 .obs-record-facts dd i {
-  background: var(--obs-acid);
   border-radius: 50%;
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   flex: 0 0 auto;
+}
+.obs-record-facts dd i.obs-filled {
+  background: var(--obs-text);
 }
 .obs-hollow {
   display: inline-block;
-  border: 1px solid #bfc3ce !important;
+  border: 1px solid #bfc3ce;
   border-radius: 50%;
-  width: 7px !important;
-  height: 7px !important;
-  background: none !important;
+  width: 7px;
+  height: 7px;
+  background: none;
+}
+.obs-record-facts dd i.obs-hollow {
+  width: 7px;
+  height: 7px;
 }
 .obs-record-note {
   font-size: 12px;
-  color: #acafb7;
+  color: #b3b7c0;
   margin: 20px 0 19px;
   display: -webkit-box;
   -webkit-line-clamp: 4;
@@ -419,7 +704,26 @@
 }
 .obs-source-links {
   display: grid;
-  gap: 9px;
+  gap: 4px;
+}
+/* Links and the catalog hand-off read as text with an underline, never as
+   amber: amber is for the selection and the pressed layout. */
+.kinetic-observatory .obs-open-record,
+.obs-source-links a,
+.obs-details a,
+.obs-table-scroll a {
+  color: var(--obs-text);
+  text-decoration: underline;
+  text-decoration-color: var(--obs-line-mark);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--motion-ack, 110ms)
+    var(--ease-standard, ease);
+}
+.kinetic-observatory .obs-open-record:hover,
+.obs-source-links a:hover,
+.obs-details a:hover,
+.obs-table-scroll a:hover {
+  text-decoration-color: currentColor;
 }
 .kinetic-observatory .obs-open-record {
   display: flex;
@@ -428,13 +732,8 @@
   gap: 10px;
   width: 100%;
   padding: 5px 0;
-  color: var(--obs-acid);
   text-align: left;
-  min-height: 30px;
-}
-.kinetic-observatory .obs-open-record:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  min-height: 32px;
 }
 .obs-source-links a,
 .obs-details a {
@@ -442,15 +741,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  color: var(--obs-acid);
   font-size: 13px;
-  text-decoration: none;
   padding: 4px 0;
-}
-.obs-source-links a:hover,
-.obs-details a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  min-height: 28px;
 }
 .obs-details {
   margin: 18px 0;
@@ -464,7 +757,7 @@
   justify-content: space-between;
   gap: 8px;
   cursor: pointer;
-  color: #babfca;
+  color: #c3c8d2;
   list-style: none;
   min-height: 28px;
 }
@@ -482,10 +775,9 @@
   border-bottom: 1px solid #252931;
 }
 .obs-details dt {
-  color: #969daf;
+  color: #a2a7b2;
   margin-bottom: 4px;
-  text-transform: uppercase;
-  font: 12px var(--mono, monospace);
+  font-size: 12px;
 }
 .obs-details dd {
   margin: 0;
@@ -494,12 +786,13 @@
 }
 .obs-details p {
   font-size: 12px;
-  color: #b2b7c2;
+  color: #b8bcc6;
   overflow-wrap: anywhere;
 }
-.obs-details h3 {
+.obs-details h4 {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 550;
+  margin: 16px 0 4px;
 }
 .obs-selection-nav {
   margin-top: auto;
@@ -511,8 +804,9 @@
   gap: 10px;
 }
 .obs-selection-nav > span {
-  font: 12px var(--mono, monospace);
-  color: #9da3b1;
+  font-size: 12px;
+  color: #aeb3bd;
+  font-variant-numeric: tabular-nums;
 }
 .obs-selection-nav > div {
   display: flex;
@@ -528,17 +822,20 @@
 }
 .obs-outside {
   padding: 9px 11px;
-  border-left: 2px solid #d4c491;
+  border-left: 2px solid var(--obs-line-mark);
   font-size: 12px;
-  background: #26261c;
+  background: #171a21;
 }
-.obs-outside button {
+.kinetic-observatory .obs-outside button {
   display: inline;
-  color: var(--obs-acid);
-  min-height: 25px;
+  color: var(--obs-strong);
+  min-height: 24px;
   padding: 0;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
+
+/* ---- Domain band: the list of capabilities and the filter ------------- */
 .obs-domain-band {
   border-top: 1px solid var(--obs-line);
   display: flex;
@@ -546,45 +843,54 @@
   gap: 3px 7px;
   padding: 12px 15px;
 }
-.obs-domain-band button {
+.kinetic-observatory .obs-domain-band button {
   display: flex;
   align-items: center;
   gap: 6px;
   min-height: 31px;
   padding: 0 9px;
-  color: #a6aab3;
-  font-size: 12px;
+  color: #b3b8c3;
+  font-size: 14px;
   border: 1px solid transparent;
+  transition:
+    background-color var(--motion-ack, 110ms) var(--ease-standard, ease),
+    border-color var(--motion-ack, 110ms) var(--ease-standard, ease),
+    color var(--motion-ack, 110ms) var(--ease-standard, ease);
 }
 .obs-domain-band button i {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
 }
 .obs-domain-band button b {
-  font: 12px var(--mono, monospace);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   color: #a6aab3;
   padding-left: 4px;
 }
-.obs-domain-band button.is-active {
-  background: #22252d;
-  border-color: #553f2c;
-  color: #ffc592;
+/* A filter choice reads by its outline and ink, not by amber. */
+.kinetic-observatory .obs-domain-band button.is-active {
+  background: #20242c;
+  border-color: var(--obs-line-mark);
+  color: var(--obs-strong);
 }
-.obs-domain-band button.is-active b {
-  color: var(--obs-acid);
+.kinetic-observatory .obs-domain-band button.is-active b {
+  color: var(--obs-text);
 }
-.obs-domain-band button:hover {
+.kinetic-observatory .obs-domain-band button:not(.is-active):hover {
   background: #1d2027;
-  color: #ffd9b8;
+  color: var(--obs-strong);
 }
+
+/* ---- Caption ------------------------------------------------------------ */
 .obs-caption {
   display: flex;
   justify-content: space-between;
   gap: 25px;
   padding: 15px 23px;
   border-top: 1px solid var(--obs-line);
-  color: #9ca0ab;
+  color: #a6abb5;
   font-size: 12px;
   line-height: 1.75;
 }
@@ -592,9 +898,8 @@
   max-width: 80%;
 }
 .obs-caption b {
-  font: 12px var(--mono, monospace);
-  letter-spacing: 0.015em;
-  color: #bfc3ce;
+  font-weight: 600;
+  color: #d0d3da;
   margin-right: 9px;
 }
 .obs-caption > span:last-child {
@@ -607,72 +912,8 @@
   margin-top: 7px;
   flex-shrink: 0;
 }
-.obs-ledger-tools {
-  display: flex;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--obs-line);
-}
-.obs-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  flex: 1 1 auto;
-  max-width: 450px;
-  color: #9da3b2;
-}
-.obs-search input {
-  min-width: 0;
-  flex: 1;
-  width: 100%;
-  min-height: 39px;
-  font-size: 14px;
-  color: #d8dbe2;
-  background: none;
-  border: 0;
-  padding: 5px 0;
-}
-.obs-search input::placeholder {
-  color: #9ba0ad;
-  opacity: 1;
-}
-.obs-search > svg {
-  flex-shrink: 0;
-}
-.obs-search button {
-  padding: 0;
-  width: 30px;
-}
-.obs-ledger-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.obs-ledger-actions button {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  padding: 0 10px;
-  white-space: nowrap;
-}
-.obs-ledger-actions button:hover {
-  background: #1c1f26;
-  color: var(--obs-acid);
-}
-.obs-ledger-actions button > span {
-  font: 12px var(--mono, monospace);
-  color: var(--obs-acid);
-  background: #34271b;
-  padding: 3px 5px;
-}
-.obs-ledger-actions button:nth-child(2) {
-  border-left: 1px solid var(--obs-line);
-}
-.obs-arrow-open {
-  transform: rotate(180deg);
-}
+
+/* ---- Ledger ------------------------------------------------------------- */
 .obs-ledger {
   padding: 28px 0 0;
 }
@@ -691,15 +932,19 @@
   font-weight: 450;
   margin: 0;
 }
-.obs-ledger-heading .obs-eyebrow {
-  margin-bottom: 9px;
+.obs-eyebrow {
+  display: block;
+  font-size: 12px;
+  color: var(--obs-muted);
+  margin: 0 0 9px;
 }
 .obs-ledger-heading > span {
-  color: #a3a9b8;
-  font: 12px var(--mono, monospace);
+  color: var(--obs-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .obs-ledger > p {
-  color: #a2a8b6;
+  color: var(--obs-muted);
   font-size: 13px;
   max-width: 820px;
 }
@@ -709,17 +954,21 @@
   margin-top: 20px;
   border: 1px solid var(--obs-line);
 }
+/* The ledger follows the page (polish.css remaps the --obs-* tokens in the
+   light theme), so its table does too. */
 .obs-table-scroll table {
   border-collapse: collapse;
   width: 100%;
   font-size: 12px;
-  background: #0c0d0f;
+  background: var(--obs-panel);
+  color: var(--obs-text);
 }
 .obs-table-scroll thead {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #1a1d23;
+  background: var(--obs-panel);
+  box-shadow: inset 0 -1px 0 var(--obs-line);
 }
 .obs-table-scroll th,
 .obs-table-scroll td {
@@ -729,8 +978,9 @@
   min-width: 105px;
 }
 .obs-table-scroll thead th {
-  font: 12px var(--mono, monospace);
-  color: #b4b9c6;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--obs-muted);
   white-space: nowrap;
 }
 .obs-table-scroll tbody th {
@@ -738,36 +988,39 @@
   font-weight: 450;
 }
 .obs-table-scroll tbody td {
-  color: #b6bbc8;
+  color: var(--obs-muted);
 }
-.obs-table-scroll tbody tr[aria-selected="true"] {
-  background: #302419;
+.obs-table-scroll tbody tr.is-current {
+  background: color-mix(in srgb, var(--obs-text) 9%, transparent);
 }
-.obs-table-scroll tbody tr:hover {
-  background: #1a1d23;
+.obs-table-scroll tbody tr:not(.is-current):hover {
+  background: color-mix(in srgb, var(--obs-text) 5%, transparent);
 }
-.obs-table-scroll tbody th button {
-  font-size: 13px;
+.kinetic-observatory .obs-table-scroll tbody th button {
+  font-size: 14px;
   text-align: left;
   display: block;
   padding: 0;
   line-height: 1.6;
   width: 100%;
+  color: var(--obs-text);
 }
 .obs-table-scroll th button span {
   display: block;
-  font: 12px var(--mono, monospace);
-  color: #989fb1;
+  font-size: 12px;
+  color: var(--obs-muted);
 }
 .obs-table-scroll a {
-  color: var(--obs-acid);
   display: inline-flex;
   gap: 5px;
   align-items: center;
-  text-decoration: none;
+  min-height: 24px;
 }
+
+/* ---- Footnote, empty state, fallbacks ----------------------------------- */
+/* The footnote sits on the page, not on the field: page tokens. */
 .obs-footnote {
-  color: #9198a8;
+  color: var(--muted, #a0a6b3);
   font-size: 12px;
   line-height: 1.6;
   padding: 18px 0 12px;
@@ -776,12 +1029,12 @@
   gap: 20px;
 }
 .obs-footnote-symbol {
-  color: var(--obs-acid);
+  color: var(--muted, #a0a6b3);
   margin-right: 8px;
 }
-.obs-footnote > button {
-  font-size: 12px;
-  color: #b0b6c3;
+.kinetic-observatory .obs-footnote > button {
+  font-size: 14px;
+  color: var(--text, #e6e8ee);
   display: flex;
   gap: 7px;
   align-items: center;
@@ -791,6 +1044,7 @@
 .obs-empty,
 .obs-canvas-fallback {
   position: absolute;
+  z-index: 3;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -808,9 +1062,9 @@
   font-size: 13px;
   color: #b7bcc8;
 }
-.obs-empty button {
-  background: var(--obs-acid);
-  color: #261c14;
+.kinetic-observatory .obs-empty button {
+  border: 1px solid var(--obs-line-mark);
+  color: var(--obs-strong);
   padding: 0 15px;
 }
 .obs-sr-only {
@@ -824,11 +1078,26 @@
   white-space: nowrap;
   border: 0;
 }
-.kinetic-observatory .obs-domain-band button,
-.kinetic-observatory .obs-zoom-reset,
-.kinetic-observatory .obs-table-scroll tbody th button,
-.kinetic-observatory .obs-footnote > button {
-  font-size: 14px;
+.obs-compact-evidence {
+  display: none;
+}
+.kinetic-observatory .obs-inspector-expand {
+  display: none;
+}
+
+/* ---- Wide screens ------------------------------------------------------- */
+/* A wide stage is bound by its height: the turning layouts fit the field's
+   height, so from 1600px the observatory page gives the field more of it
+   (over midnight.css's 60vh, at 0,3,0) and the sphere uses more of the
+   width. The inspector beside it keeps the same height. */
+@media (min-width: 1600px) {
+  .design-v2 .observatory-page .obs-stage,
+  .design-v2 .observatory-page .obs-canvas {
+    min-height: clamp(480px, 68vh, 780px);
+  }
+  .design-v2 .observatory-page .obs-inspector {
+    max-height: clamp(480px, 68vh, 780px);
+  }
 }
 @media (min-width: 1600px) {
   .obs-stage {
@@ -844,60 +1113,43 @@
     padding: 23px 26px 0;
   }
 }
+
 @media (max-width: 1200px) {
-  .obs-stat-note p {
-    font-size: 12px;
-  }
-  .obs-stat-strip > div {
-    padding-right: 16px;
-    padding-left: 16px;
-  }
   .obs-toolbar-right {
     gap: 10px;
   }
   .obs-point-key {
     display: none;
   }
+  /* A slimmer inspector keeps the stage at 700px or more from a 1024px
+     window, so the labels keep their lanes there. */
   .obs-stage-layout {
-    grid-template-columns: minmax(0, 1fr) 270px;
+    grid-template-columns: minmax(0, 1fr) 248px;
+  }
+  .obs-inspector {
+    padding-inline: 18px;
   }
   .obs-stage-header,
   .obs-stage-bottom {
     left: 18px;
     right: 18px;
   }
-  .obs-intro {
-    align-items: flex-start;
+  .obs-search {
+    min-width: 160px;
   }
-  .obs-intro-actions {
-    padding-top: 25px;
-  }
-  .obs-intro h1 em {
-    display: block;
-  }
-}
-@media (max-width: 980px) {
-  .obs-intro-actions {
-    align-items: flex-start;
-  }
-  .obs-intro {
-    gap: 18px;
-  }
-  .obs-stat-strip {
-    grid-template-columns: 1fr 1.2fr 1fr;
-  }
-  .obs-stat-strip > .obs-stat-note {
+  .obs-camera-action span {
     display: none;
   }
-  .obs-stat-strip > div:nth-child(3) {
-    border-right: 0;
-  }
+}
+
+/* ---- Tablets: the inspector moves under the field ------------------------ */
+@media (max-width: 980px) {
   .obs-stage-layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .obs-stage,
   .obs-canvas {
-    min-height: 510px;
+    min-height: 450px;
   }
   .obs-inspector {
     border-left: 0;
@@ -915,7 +1167,7 @@
     grid-column: 1;
     margin-top: 18px;
   }
-  .obs-inspector h2,
+  .kinetic-observatory .obs-inspector h3,
   .obs-record-id {
     grid-column: 1;
   }
@@ -956,363 +1208,41 @@
     flex-direction: column;
     gap: 5px;
   }
-  .obs-ledger-tools {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .obs-search {
-    max-width: none;
-    min-width: 290px;
-  }
-  .obs-ledger-actions {
-    margin-left: auto;
-  }
-}
-@media (max-width: 700px) {
-  .obs-intro {
-    flex-direction: column;
-    padding-top: 8px;
-    gap: 19px;
-  }
-  .obs-intro h1 em {
-    display: inline;
-  }
-  .obs-intro-actions {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding-top: 0;
-  }
-  .obs-snapshot {
-    font-size: 12px;
-    max-width: 125px;
-    text-align: right;
-    line-height: 1.7;
-  }
-  .obs-stat-strip {
-    grid-template-columns: 1fr 1.2fr 1fr;
-    gap: 0;
-    margin-bottom: 23px;
-  }
-  .obs-stat-strip > div {
-    padding-left: 13px;
-    padding-right: 13px;
-  }
-  .obs-stat-strip span {
-    font-size: 12px;
-    line-height: 1.7;
-    letter-spacing: -0.01em;
-  }
-  .obs-stat-strip small {
-    display: none;
-  }
-  .obs-stat-strip strong {
-    font-size: 29px;
-  }
-  .obs-stat-strip strong i {
-    font-size: 16px;
-  }
-  .obs-toolbar {
-    padding: 8px;
-    gap: 8px;
-  }
-  .obs-layout-tabs button {
-    padding: 0 10px;
-    gap: 6px;
-  }
-  .obs-pause span {
-    display: none;
-  }
-  .obs-stage,
-  .obs-canvas {
-    min-height: 440px;
-  }
-  .obs-stage-header {
-    font-size: 12px;
-    gap: 12px;
-    left: 14px;
-    right: 14px;
-  }
-  .obs-stage-header span:first-child {
-    max-width: 170px;
-  }
-  .obs-stage-bottom {
-    bottom: 14px;
-    left: 14px;
-    right: 14px;
-  }
-  .obs-stage-bottom > span {
-    max-width: 65%;
-  }
-  .obs-axis-label {
-    display: none;
-  }
-  .obs-stage-bottom > span br {
-    display: none;
-  }
-  .obs-zoom-reset {
-    display: none !important;
-  }
-  .obs-inspector {
-    padding: 18px;
-    column-gap: 18px;
-  }
-  .obs-inspector h2 {
-    font-size: 23px;
-  }
-  .obs-record-facts > div {
-    flex-direction: column;
-    gap: 3px;
-  }
-  .obs-record-facts dd {
-    text-align: left;
-  }
-  .obs-domain-band {
-    padding: 10px;
-    gap: 2px;
-  }
-  .obs-domain-band button {
-    padding: 0 7px;
-  }
-  .obs-caption {
-    padding: 13px 17px;
-  }
-  .obs-ledger-actions {
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-left: -10px;
-  }
-  .obs-ledger-actions button {
-    padding: 0 9px;
-  }
-  .obs-ledger-heading {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .obs-footnote {
-    flex-direction: column;
-    gap: 5px;
-  }
-  .obs-desktop-break {
-    display: none;
-  }
-}
-@media (max-width: 380px) {
-  .obs-intro h1 {
-    font-size: 33px;
-  }
-  .obs-intro-actions {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 9px;
-  }
-  .obs-snapshot {
-    max-width: none;
-    text-align: left;
-  }
-  .obs-stage,
-  .obs-canvas {
-    min-height: 400px;
-  }
-  .obs-layout-tabs button {
-    padding: 0 7px;
-  }
-  .obs-layout-tabs button svg {
-    display: none;
-  }
-  .obs-inspector {
-    display: flex;
-  }
-  .obs-record-facts > div {
-    flex-direction: row;
-  }
-  .obs-record-facts {
-    margin-top: 18px;
-  }
-  .obs-stat-strip > div {
-    padding-left: 8px;
-    padding-right: 8px;
-  }
-  .obs-search {
-    min-width: 0;
-    width: 100%;
-  }
-  .obs-ledger-actions {
-    margin-left: -7px;
-  }
-  .obs-ledger-actions button {
-    font-size: 12px;
-    gap: 5px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kinetic-observatory *,
-  .kinetic-observatory *::before,
-  .kinetic-observatory *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
-@media (max-width: 700px) {
-  .obs-stage[data-layout="matrix"] {
-    overflow-x: auto;
-  }
-  .obs-stage[data-layout="matrix"] .obs-canvas {
-    position: relative;
-    min-width: 660px;
-    height: 440px;
-  }
-  .kinetic-observatory .obs-ledger-actions button {
-    font-size: 14px;
-  }
-}
-
-/* The instrument's controls stay above its field at every breakpoint. */
-.kinetic-observatory .obs-ledger-tools {
-  padding: 0 0 14px;
-  margin: 0;
-  border: 0;
-  align-items: center;
-  gap: 14px;
-}
-.obs-ledger-tools .obs-search {
-  max-width: none;
-  min-width: 190px;
-  border-bottom: 1px solid var(--obs-line);
-}
-.obs-domain-select {
-  flex: 0 1 190px;
-  min-width: 140px;
-}
-.obs-domain-select select {
-  width: 100%;
-  min-height: 39px;
-  border: 1px solid var(--obs-line);
-  border-radius: 0;
-  padding: 0 25px 0 11px;
-  background: var(--obs-panel);
-  color: var(--obs-text);
-  font: 14px var(--mono, monospace);
-}
-.obs-domain-select select:focus-visible {
-  outline: 2px solid var(--obs-acid);
-  outline-offset: 3px;
-}
-.obs-ledger-tools .obs-ledger-actions {
-  flex: 0 0 auto;
-  gap: 3px;
-}
-.obs-ledger-tools .obs-ledger-actions button {
-  padding-inline: 8px;
-}
-.obs-evidence-key {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 25px;
-  padding: 12px 18px;
-  border-bottom: 1px solid var(--obs-line);
-  font-size: 12px;
-  color: #adb1bb;
-}
-.obs-evidence-key > span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.obs-evidence-key > span:first-child {
-  font: 12px var(--mono, monospace);
-  color: #cfd2da;
-  margin-right: auto;
-}
-.obs-evidence-key b {
-  font: 12px var(--mono, monospace);
-  color: #e3e5ea;
-}
-.obs-evidence-key i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #a3a9b6;
-}
-.obs-camera-controls {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  pointer-events: auto;
-  flex-shrink: 0;
-}
-.kinetic-observatory .obs-camera-action {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 8px;
-  border: 1px solid #2b2f38;
-  background: #0a0e11ed;
-  color: #b5bbc8;
-}
-.kinetic-observatory .obs-camera-action[aria-pressed="true"] {
-  color: var(--obs-acid);
-  border-color: #474d5d;
-}
-.obs-stage-bottom {
-  align-items: flex-end;
-}
-.obs-stage-bottom > span {
-  max-width: 50%;
-}
-.kinetic-observatory .obs-inspector-expand {
-  display: none;
-}
-.obs-inspector {
-  scrollbar-gutter: stable;
-}
-@media (max-width: 1200px) {
-  .obs-ledger-tools .obs-search {
-    min-width: 160px;
-  }
-  .obs-domain-select {
-    flex-basis: 155px;
-    min-width: 125px;
-  }
-  .obs-camera-action span {
-    display: none;
-  }
-}
-@media (max-width: 980px) {
   .kinetic-observatory .obs-ledger-tools {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 7px 12px;
   }
-  .obs-ledger-tools .obs-search {
+  .obs-search {
     grid-column: 1;
     min-width: 0;
   }
   .obs-domain-select {
     grid-column: 2;
-    width: 180px;
   }
-  .obs-ledger-tools .obs-ledger-actions {
+  .kinetic-observatory .obs-ledger-tools .obs-ledger-actions {
     grid-column: 1 / -1;
     justify-content: flex-end;
     width: auto;
     margin: 0;
   }
+  .obs-compact-evidence {
+    display: inline;
+    color: #b3b8c3;
+    font-size: 12px;
+    font-weight: 400;
+  }
   .kinetic-observatory .obs-inspector-expand {
     display: flex;
     align-items: center;
     gap: 7px;
-    color: var(--obs-acid);
+    color: var(--obs-strong);
     min-height: 32px;
     font-size: 14px;
     padding: 0;
-    text-transform: none;
-    letter-spacing: 0;
+    text-decoration: underline;
+    text-decoration-color: var(--obs-line-mark);
+    text-underline-offset: 4px;
   }
   .obs-inspector.is-expanded .obs-inspector-expand svg {
     transform: rotate(45deg);
@@ -1329,7 +1259,7 @@
   .obs-inspector:not(.is-expanded) .obs-selected-domain {
     margin-top: 2px;
   }
-  .obs-inspector:not(.is-expanded) h2 {
+  .kinetic-observatory .obs-inspector:not(.is-expanded) h3 {
     margin: 2px 0;
     font-size: 21px;
     grid-column: 1;
@@ -1357,9 +1287,73 @@
   .obs-inspector:not(.is-expanded) .obs-outside {
     grid-column: 1 / -1;
   }
+}
+
+/* ---- Phones ------------------------------------------------------------- */
+@media (max-width: 700px) {
+  .obs-toolbar {
+    padding: 8px;
+    gap: 8px;
+  }
+  .obs-layout-tabs button {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .obs-pause span {
+    display: none;
+  }
   .obs-stage,
   .obs-canvas {
-    min-height: 450px;
+    min-height: 440px;
+  }
+  .obs-stage-header {
+    gap: 12px;
+    left: 14px;
+    right: 14px;
+  }
+  .obs-stage-bottom {
+    bottom: 14px;
+    left: 14px;
+    right: 14px;
+  }
+  .obs-axis-label,
+  .obs-stage-bottom > span br {
+    display: none;
+  }
+  .kinetic-observatory .obs-zoom .obs-zoom-reset {
+    display: none;
+  }
+  .obs-inspector {
+    padding: 18px;
+    column-gap: 18px;
+  }
+  .kinetic-observatory .obs-inspector h3 {
+    font-size: 23px;
+  }
+  .obs-record-facts > div {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .obs-record-facts dd {
+    text-align: left;
+  }
+  .obs-domain-band {
+    padding: 10px;
+    gap: 2px;
+  }
+  .kinetic-observatory .obs-domain-band button {
+    padding: 0 7px;
+  }
+  .obs-caption {
+    padding: 13px 17px;
+  }
+  .obs-ledger-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .obs-footnote {
+    flex-direction: column;
+    gap: 5px;
   }
 }
 @media (max-width: 600px) {
@@ -1367,26 +1361,20 @@
     padding-bottom: 10px;
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .obs-ledger-tools .obs-search {
+  .obs-search {
     grid-column: 1 / -1;
   }
   .obs-domain-select {
     grid-column: 1;
-    width: auto;
-    min-width: 0;
   }
-  .obs-domain-select select {
-    font-family: inherit;
-    padding-left: 8px;
-  }
-  .obs-ledger-tools .obs-ledger-actions {
+  .kinetic-observatory .obs-ledger-tools .obs-ledger-actions {
     grid-column: 2;
   }
-  .obs-ledger-tools .obs-ledger-actions button:first-child {
+  .obs-ledger-actions button:first-child {
     gap: 5px;
     padding: 0 3px 0 7px;
   }
-  .obs-ledger-tools .obs-ledger-actions button:first-child > svg:last-child {
+  .obs-ledger-actions button:first-child > svg:last-child {
     display: none;
   }
   .kinetic-observatory:not(.is-ledger-open)
@@ -1394,7 +1382,7 @@
     button:nth-child(n + 2) {
     display: none;
   }
-  .kinetic-observatory.is-ledger-open .obs-ledger-actions {
+  .kinetic-observatory.is-ledger-open .obs-ledger-tools .obs-ledger-actions {
     grid-column: 1 / -1;
     justify-content: space-between;
   }
@@ -1415,7 +1403,7 @@
   .obs-toolbar-right {
     gap: 0;
   }
-  .obs-pause {
+  .kinetic-observatory .obs-pause {
     padding: 0 7px;
   }
   .obs-stage,
@@ -1427,9 +1415,6 @@
     left: 12px;
     right: 12px;
   }
-  .obs-stage-header span:first-child {
-    max-width: 165px;
-  }
   .obs-stage-bottom {
     left: 12px;
     right: 12px;
@@ -1437,7 +1422,6 @@
     gap: 10px;
   }
   .obs-stage-bottom > span {
-    max-width: 50%;
     line-height: 1.5;
   }
   .obs-camera-controls {
@@ -1448,45 +1432,149 @@
     min-height: 30px;
     padding: 0 6px;
   }
-  .obs-camera-controls .obs-zoom button {
-    min-width: 27px;
+  .kinetic-observatory .obs-zoom button {
+    min-width: 28px;
     min-height: 30px;
   }
   .obs-evidence-key {
     padding: 10px 12px;
     gap: 6px 16px;
   }
-  .obs-evidence-key > span:first-child {
+  .obs-evidence-key > .obs-evidence-note {
     width: 100%;
     margin-bottom: 2px;
   }
   .obs-inspector:not(.is-expanded) {
     padding: 12px 15px;
   }
-  .obs-inspector:not(.is-expanded) h2 {
+  .kinetic-observatory .obs-inspector:not(.is-expanded) h3 {
     font-size: 19px;
-  }
-  .obs-inspector:not(.is-expanded) .obs-selection-nav > span {
-    font-size: 12px;
   }
   .obs-caption {
     padding: 11px 14px;
   }
+  /* The band is the capability list on a phone: it wraps to show every
+     domain, never a clipped scroller. */
   .obs-domain-band {
-    max-height: 100px;
-    overflow-y: auto;
+    gap: 0 2px;
+    padding: 8px 10px;
+  }
+  .kinetic-observatory .obs-domain-band button {
+    min-height: 28px;
+    font-size: 13px;
   }
 }
-.obs-compact-evidence {
-  display: none;
-}
-@media (max-width: 980px) {
-  .obs-compact-evidence {
-    display: inline;
-    color: #aaafbc;
-    font-size: 12px;
+/* Too narrow for the filter beside the ledger button: each takes a line. */
+@media (max-width: 480px) {
+  .obs-domain-select {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .kinetic-observatory .obs-ledger-tools .obs-ledger-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
   }
 }
-.obs-domain-select select {
-  font-family: inherit;
+@media (max-width: 380px) {
+  .obs-layout-tabs button {
+    padding: 0 7px;
+  }
+  .obs-inspector {
+    display: flex;
+  }
+  .obs-record-facts > div {
+    flex-direction: row;
+  }
+  .obs-record-facts {
+    margin-top: 18px;
+  }
+  .obs-search {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* ---- The matrix on a phone -------------------------------------------------
+   The matrix keeps its scale and scrolls sideways inside the stage.
+   Every child shares one grid cell as wide as the canvas, so the header and
+   the footer can stick to the visible edge (a sticky box only travels inside
+   its grid area) while the rows scroll under them. The row names start in a
+   lane at the left and, once scrolled, stay at the visible edge as a frozen
+   column (the canvas crops the marks at the column's rule). */
+@media (max-width: 700px) {
+  .obs-stage[data-layout="matrix"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    display: grid;
+    grid-template-columns: max-content;
+    container-type: inline-size;
+    overscroll-behavior-x: contain;
+  }
+  .obs-stage[data-layout="matrix"] > * {
+    grid-area: 1 / 1;
+  }
+  /* As wide as the matrix's block: its names (the room they need now, set
+     by the canvas as --obs-matrix-w) and every column at the field's scale,
+     so the scroll ends with the last column; a wider stage is filled. The
+     height is ObservatoryCanvas's PHONE_MATRIX_HEIGHT. The width is set
+     outright: a canvas's own size follows its backing store, which would
+     otherwise carry a wider layout's width into this one. */
+  .obs-stage[data-layout="matrix"] .obs-canvas {
+    position: relative;
+    inset: auto;
+    width: max(var(--obs-matrix-w, 460px), 100cqi);
+    min-width: 0;
+    height: 440px;
+  }
+  .obs-stage[data-layout="matrix"] > .obs-stage-header,
+  .obs-stage[data-layout="matrix"] > .obs-stage-bottom {
+    position: sticky;
+    left: 0;
+    right: auto;
+    width: 100cqi;
+    padding-inline: 12px;
+  }
+  .obs-stage[data-layout="matrix"] > .obs-stage-header {
+    align-self: start;
+    margin-top: 15px;
+  }
+  .obs-stage[data-layout="matrix"] > .obs-stage-bottom {
+    align-self: end;
+    margin-bottom: 11px;
+  }
+}
+
+/* ---- Motion --------------------------------------------------------------
+   Select: one fill travels between the four layouts (useSlidingIndicator).
+   Each tab keeps its own fill until the indicator is placed, so the choice
+   reads without JS; the label turns amber at once while the fill follows. */
+.obs-layout-tabs.has-sliding-indicator::after {
+  border-radius: 0;
+  background: #24272f;
+  box-shadow: inset 0 -2px 0 var(--obs-acid);
+}
+.obs-layout-tabs:is([data-indicator="placed"], [data-indicator="ready"])
+  button[aria-pressed="true"] {
+  background: transparent;
+}
+
+/* A new selection is a different record, so its text crossfades in rather
+   than morphing from the previous one. Only text is keyed; the controls
+   beside it keep their place, focus and open state. */
+.obs-record-swap {
+  animation: obs-record-in var(--motion-disclose) var(--ease-standard) backwards;
+}
+@keyframes obs-record-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-observatory *,
+  .kinetic-observatory *::before,
+  .kinetic-observatory *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -19,5 +19,5 @@
 .company-mark.text-identifier {
   border: 1px dashed currentColor;
   border-radius: 3px;
-  font: 500 12px var(--mono, monospace);
+  font: 400 12px var(--mono, monospace);
 }

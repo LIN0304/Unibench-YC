@@ -1,0 +1,66 @@
+# Checks each provider's API docs every 6 hours and records which models are still served.
+# A model that stops being supported is marked Unavailable, never deleted (SPEC §6).
+#
+# Every change needs the same observation in two successful runs of the same source at least
+# five hours apart; pending observations live in .availability-state/ and travel between runs
+# through actions/cache. Only confirmed transitions and one heartbeat a day are committed, by
+# github-actions[bot], straight to the default branch (scheduled workflows run only from there).
+# Actions are pinned to full commit shas (the tag each sha was cut from is in the comment).
+name: api-availability
+on:
+  schedule: [{ cron: "23 */6 * * *" }]
+  workflow_dispatch:
+    inputs:
+      dry_run: { type: boolean, default: false, description: "check and report without writing data or advancing pending state" }
+      allow_mass_change: { type: string, default: "", description: "provider allowed past the circuit breaker" }
+      allow_reversal: { type: string, default: "", description: "model key allowed to leave retired/unlisted" }
+permissions: { contents: write, issues: write }
+concurrency: { group: api-availability, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with: { python-version: "3.12" }
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .availability-state
+          key: "availability-state-${{ github.run_id }}"
+          restore-keys: "availability-state-"
+      - name: Check provider docs
+        env:
+          ALLOW_MASS_CHANGE: ${{ inputs.allow_mass_change }}
+          ALLOW_REVERSAL: ${{ inputs.allow_reversal }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: >
+          python3 scripts/check-api-availability.py --run --run-id "$GITHUB_RUN_ID"
+          --allow-mass-change "$ALLOW_MASS_CHANGE" --allow-reversal "$ALLOW_REVERSAL" $DRY_RUN
+      - name: Parser and state tests
+        run: python3 -m unittest discover -s tests -p 'test_availability*.py'
+      - name: Invariants
+        run: python3 scripts/check-api-availability.py --check
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: always()
+        with:
+          path: .availability-state
+          key: "availability-state-${{ github.run_id }}"
+      - name: Commit confirmed transitions and the daily heartbeat
+        if: ${{ !inputs.dry_run }}
+        run: scripts/availability-commit.sh
+      - name: Report failures
+        # Runs on success too: a source failing twice in a row must open its issue without failing
+        # the job, or the commit step would be skipped and confirmed transitions lost.
+        if: always()
+        run: scripts/availability-issue.sh
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          JOB_STATUS: "${{ job.status }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: "availability-run-${{ github.run_id }}"
+          path: .availability-state/run/
+          retention-days: 30

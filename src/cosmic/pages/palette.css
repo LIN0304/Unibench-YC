@@ -1,0 +1,6 @@
+/*
+ * Cosmic restyle: Search everything (the command palette). Owner: U1 (docs/COSMIC.md, SPEC §8).
+ * Created empty by U0. Loads after every global layer, so a rule here wins
+ * at equal specificity; no !important (the reduced-motion net and the
+ * plain-case rule are the only exceptions, and they live elsewhere).
+ */

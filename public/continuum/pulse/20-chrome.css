@@ -1,0 +1,2302 @@
+/* Frontier Pulse · chrome. Owner: U2 chrome. Spec: .cache/pulse-design/PULSE-SPEC.md §5, §3.
+
+   Everything around the chapters, in the dashboard's language: the masthead
+   (one DOM order, measured width tiers), the chapter rail and the studio
+   stepper (one gliding indicator), the floating transport, dialogs, toasts
+   and help (each with an exit), the inspector and hover card, the chapter
+   frame (folio, hung number, crossing kicker, deck) and the evidence horizon.
+
+   Amber is the cursor only. In the chrome that is exactly four things: the
+   "Open dashboard" fill, the current chapter's indicator, the scrub's fill
+   and thumb, and the masthead's progress line. Everything else is neutral.
+
+   Motion is authored under body[data-pj-motion="on"] with the dashboard's
+   tokens; with motion off every rule below rests in its final state.
+   body[data-pj-chrome] is set by chrome.js before the page is shown: "home"
+   for the home page and standalone story, "studio" inside the dashboard. */
+
+.pulse-enhanced {
+  /* The panels' own inline padding, from the reference, so the frame can
+     move its blocks onto the text edge (--pj-edge) without touching others'. */
+  --pj-frame-pad: 6vw;
+  --pj-chrome-ctl: 40px;
+  --pj-chrome-bar: 64px;
+  --pj-chrome-hover: color-mix(in srgb, var(--text) 7%, transparent);
+  --pj-chrome-pressed: color-mix(in srgb, var(--text) 12%, var(--surface));
+  /* The kicker rises toward the chapter's frame line by the first, and the
+     deck beside it hangs below its natural place by the second. */
+  --pj-chrome-pull: 22px;
+  --pj-chrome-under: 14px;
+}
+/* Laptop heights and tablets: the deck tucks a little closer under the
+   rule, so Context's table keeps its rows (6 at 1440x900 and 5 at 1366x768
+   are pinned). On short screens, where every deck also sits at the type's
+   floor (see "The deck"), it hangs from the rule itself: its first line's
+   capitals start about 12px under it, the same air the folio's words keep
+   above it, and the table keeps the rows it had with the legacy 15px
+   lead. */
+@media (min-width: 761px) and (max-height: 800px), (min-width: 761px) and (max-width: 1100px) {
+  .pulse-enhanced { --pj-chrome-under: 10px; }
+}
+@media (min-width: 761px) and (max-height: 740px), (min-width: 761px) and (max-width: 1100px) and (max-height: 800px) {
+  .pulse-enhanced { --pj-chrome-under: 4px; }
+}
+@media (min-width: 1700px) {
+  .pulse-enhanced { --pj-frame-pad: 7vw; }
+}
+@media (max-width: 760px) {
+  .pulse-enhanced { --pj-frame-pad: 25px; --pj-chrome-bar: 52px; }
+}
+
+/* ==========================================================================
+   1. Masthead (home and standalone). The studio's bar is unchanged.
+   ========================================================================== */
+body[data-pj-chrome="home"] .masthead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--pj-chrome-bar);
+  padding: 0 28px;
+  flex-wrap: nowrap;
+  align-content: normal;
+  row-gap: 0;
+}
+body[data-pj-chrome="home"] .masthead .brand {
+  flex: none;
+  flex-basis: auto;
+  gap: 10px;
+  /* The mark stands alone where the name steps aside: still a whole
+     square to tap. */
+  min-width: var(--pj-chrome-ctl);
+  min-height: var(--pj-chrome-ctl);
+  margin: 0;
+  padding: 0;
+  border-radius: var(--pj-radius-control);
+}
+body[data-pj-chrome="home"] .masthead .brand b {
+  font: 680 16px/1 var(--sans);
+  letter-spacing: -0.02em;
+  color: var(--text-strong);
+}
+/* The crumb takes the controls' height, so the bar reads as one row of
+   equal items; its words sit on one line in the middle. */
+.pj-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: var(--pj-chrome-ctl);
+  margin-right: auto;
+  white-space: nowrap;
+}
+body[data-pj-chrome="home"] .masthead .pj-crumb .edition {
+  display: inline;
+  margin: 0;
+  font: 500 14px/1 var(--sans);
+  letter-spacing: -0.005em;
+  color: var(--subtle);
+}
+body[data-pj-chrome="home"] .masthead .pj-crumb .edition::before {
+  content: "/";
+  margin-right: 10px;
+  color: var(--subtle);
+}
+body[data-pj-chrome="home"] .masthead nav {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* One control voice: 40px tall, 14px labels, a quiet hover that warms. */
+body[data-pj-chrome="home"] .masthead nav > :is(#search-open, #notebook-open, #frontier-open, .nav-scenario, #tour-button, #motion-open, #legacy-link) {
+  order: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 8px;
+  height: var(--pj-chrome-ctl);
+  min-height: var(--pj-chrome-ctl);
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--pj-radius-control);
+  background: transparent;
+  color: var(--muted);
+  font: 520 14px/1 var(--sans);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: none;
+}
+body[data-pj-chrome="home"] .masthead nav > :is(#search-open, #notebook-open, #frontier-open, .nav-scenario, #tour-button, #motion-open):hover {
+  border-color: var(--line-strong);
+  background: var(--pj-chrome-hover);
+  color: var(--text-strong);
+}
+/* Search: "Find evidence" and its key. */
+body[data-pj-chrome="home"] .masthead nav > #search-open {
+  justify-content: flex-start;
+  gap: 10px;
+  width: 220px;
+  min-width: 0;
+  padding: 0 7px 0 12px;
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--subtle);
+  font: 400 14px/1 var(--sans);
+}
+body[data-pj-chrome="home"] .masthead nav > #search-open:hover {
+  border-color: var(--accent-hairline);
+  background: var(--surface-strong);
+  color: var(--muted);
+}
+body[data-pj-chrome="home"] .masthead nav > #search-open::after {
+  content: none;
+}
+body[data-pj-chrome="home"] .masthead nav > #search-open::before {
+  content: "";
+  order: 0;
+  width: 15px;
+  height: 15px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='4.8'/%3E%3Cpath d='m10.6 10.6 3.6 3.6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='4.8'/%3E%3Cpath d='m10.6 10.6 3.6 3.6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body[data-pj-chrome="home"] .masthead nav > #search-open kbd {
+  order: 1;
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font: 500 12px/1 var(--code-font);
+}
+body[data-pj-chrome="home"] .masthead nav > #motion-open {
+  width: var(--pj-chrome-ctl);
+  padding: 0;
+  border-color: var(--line);
+  background: var(--surface);
+  font-size: 17px;
+}
+/* Counts are metadata, neutral: a count is never the cursor. */
+body[data-pj-chrome="home"] .masthead :is(#pin-count, #frontier-count) {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text);
+  font: 500 12px/1 var(--code-font);
+  font-variant-numeric: tabular-nums;
+}
+body[data-pj-chrome="home"] .masthead nav > #tour-button {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+body[data-pj-chrome="home"] .masthead nav > .nav-scenario {
+  color: var(--muted);
+}
+/* The one primary fill (pinned: the dashboard's amber). */
+body[data-pj-chrome="home"] .masthead nav > #legacy-link {
+  margin-left: 4px;
+  padding: 0 16px;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--mp-on-accent);
+  font-weight: 620;
+}
+body[data-pj-chrome="home"] .masthead nav > #legacy-link:hover {
+  filter: brightness(1.06);
+  color: var(--mp-on-accent);
+}
+body[data-pj-chrome="home"] .masthead nav > :is(button, a):focus-visible,
+body[data-pj-chrome="home"] .masthead .brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+body[data-pj-chrome="home"] .masthead nav > #legacy-link:focus-visible {
+  outline: 0;
+  box-shadow: var(--focus-ring);
+}
+/* The progress line: the place, scroll-linked, drawn with scale (not width,
+   which re-laid out the bar on every frame). The masthead and the index carry
+   the place for their own drawn line only: it does not inherit, so a step of
+   the scroll does not restyle every control inside them. */
+@property --pj-place {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+body[data-pj-chrome="home"].cinematic .masthead::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: auto;
+  height: 2px;
+  opacity: 1;
+  background: var(--accent);
+  box-shadow: none;
+  --pj-place: inherit;
+  transform: scaleX(var(--pj-place, 0));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* Width tiers. Each fits with room to spare at the bottom of its tier. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  body[data-pj-chrome="home"] .masthead nav > #search-open {
+    width: 200px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1279px) {
+  body[data-pj-chrome="home"] .masthead .pj-crumb {
+    display: none;
+  }
+  body[data-pj-chrome="home"] .masthead .brand {
+    margin-right: auto;
+  }
+  /* Search becomes its 40×40 icon, still named "Find evidence". */
+  body[data-pj-chrome="home"] .masthead nav > #search-open {
+    justify-content: center;
+    width: var(--pj-chrome-ctl);
+    padding: 0;
+    font-size: 0;
+  }
+  body[data-pj-chrome="home"] .masthead nav > #search-open kbd {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  body[data-pj-chrome="home"] .masthead {
+    padding: 0 20px;
+  }
+  /* Notebook, Frontier, Scenario and Play tour live in ≋ Story tools, and
+     the brand is its glyph (the link keeps its name). */
+  body[data-pj-chrome="home"] .masthead nav > :is(#notebook-open, #frontier-open, .nav-scenario, #tour-button),
+  body[data-pj-chrome="home"] .masthead .brand b {
+    display: none;
+  }
+  /* While a tour plays, its stop control is in the bar at every width: the
+     tour moves the page for a minute, and the way out must be in sight. */
+  body[data-pj-chrome="home"][data-pj-tour="on"] .masthead nav > #tour-button {
+    display: inline-flex;
+  }
+}
+
+/* ==========================================================================
+   2. Chapter rail (≥761), the phone chapter strip (≤760), the studio
+      stepper. One indicator each: the list's ::before, placed by chrome.js
+      from the current button's layout box.
+   ========================================================================== */
+body.pulse-enhanced .side-index::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: auto;
+  bottom: auto;
+  left: 0;
+  width: var(--pj-ind-w, 0);
+  height: var(--pj-ind-h, 0);
+  transform: none;
+  translate: var(--pj-ind-x, 0) var(--pj-ind-y, 0);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+body.pulse-enhanced .side-index.pj-marked::before {
+  opacity: 1;
+}
+/* Only a change of chapter glides; chrome.js commits every other placement
+   (the first, a layout change, a resize) under .pj-ind-jump, so it lands. */
+body.pulse-enhanced[data-pj-motion="on"] .side-index.pj-marked:not(.pj-ind-jump)::before {
+  transition:
+    translate var(--motion-continuity) var(--ease-standard),
+    width var(--motion-continuity) var(--ease-standard),
+    height var(--motion-continuity) var(--ease-standard);
+}
+body.pulse-enhanced .side-index.pj-ind-jump::before {
+  transition: none;
+}
+.side-index button {
+  position: relative;
+  z-index: 2;
+}
+
+@media (min-width: 761px) {
+  body[data-pj-chrome="home"] .side-index {
+    left: 12px;
+    display: grid;
+    gap: 4px;
+    padding: 0 0 0 12px;
+  }
+  /* The rail's own line, neutral, with the place filled in amber. */
+  body[data-pj-chrome="home"] .side-index::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 16px;
+    bottom: 16px;
+    left: 5px;
+    width: 1px;
+    --pj-place: inherit;
+    background:
+      linear-gradient(var(--accent), var(--accent)) top / 100% calc(var(--pj-place, 0) * 100%) no-repeat,
+      var(--line-strong);
+    pointer-events: none;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index::before {
+    left: -12px;
+    width: calc(var(--pj-ind-w, 0px) + 12px);
+  }
+  body[data-pj-chrome="home"] .side-index button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--subtle);
+    font: 500 12px/1 var(--code-font);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  /* Ticks on the line: read chapters filled, the ones ahead hollow. */
+  body[data-pj-chrome="home"] .side-index button::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -10px;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    translate: 0 -50%;
+    box-sizing: border-box;
+    border: 1px solid var(--subtle);
+    background: var(--bg);
+  }
+  body[data-pj-chrome="home"] .side-index button[data-pj-when="past"] {
+    color: var(--muted);
+  }
+  body[data-pj-chrome="home"] .side-index button[data-pj-when="past"]::before {
+    border-color: var(--muted);
+    background: var(--muted);
+  }
+  body[data-pj-chrome="home"] .side-index button[data-pj-when="now"]::before {
+    opacity: 0;
+  }
+  body[data-pj-chrome="home"] .side-index button[aria-current="true"] {
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-strong);
+  }
+  body[data-pj-chrome="home"] .side-index button:hover {
+    background: var(--pj-chrome-hover);
+    color: var(--text-strong);
+  }
+  /* The name (an action label, 14px) names a chapter on hover or focus. */
+  body[data-pj-chrome="home"] .side-index .pulse-index-name {
+    left: calc(100% + 10px);
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface-strong);
+    color: var(--text-strong);
+    font: 540 14px/1.2 var(--sans);
+    letter-spacing: -0.005em;
+    box-shadow: var(--mp-shadow);
+    translate: -4px 0;
+    transform: translateY(-50%);
+    transition: none;
+  }
+  body[data-pj-chrome="home"] .side-index button:is(:hover, :focus-visible) .pulse-index-name {
+    translate: 0 0;
+    transform: translateY(-50%);
+  }
+  body[data-pj-chrome="home"][data-pj-motion="on"] .side-index .pulse-index-name {
+    transition: opacity var(--motion-disclose) var(--ease-enter), translate var(--motion-disclose) var(--ease-enter);
+  }
+}
+/* Short screens (a phone held sideways, 844x390): the rail's eight rows
+   (284px at 32px with 4px gaps) no longer fit between the masthead (64px)
+   and the floating transport (58px, 14px off the bottom), and its first and
+   last chapters went under them. Here the rail takes exactly the room
+   between the two bars, less 2px of air at each end, and is centred in it:
+   the gaps close first, then the rows give up height (never below the 24px
+   floor; whole pixels, so the indicator still lands on its row). */
+@media (min-width: 761px) and (max-height: 500px) {
+  body[data-pj-chrome="home"] .side-index {
+    --pj-rail-room: calc(100dvh - var(--pj-chrome-bar) - 72px - 4px);
+    --pj-rail-row: clamp(24px, round(down, calc(var(--pj-rail-room) / 8), 1px), 32px);
+    top: calc(50% - 4px);
+    gap: clamp(0px, round(down, calc((var(--pj-rail-room) - 8 * var(--pj-rail-row)) / 7), 1px), 4px);
+  }
+  body[data-pj-chrome="home"] .side-index button {
+    height: var(--pj-rail-row);
+    min-height: var(--pj-rail-row);
+  }
+}
+
+/* Phones: the second row of the bar is the chapter strip. */
+@media (max-width: 760px) {
+  body[data-pj-chrome="home"] .side-index {
+    top: var(--pj-chrome-bar);
+    left: 0;
+    right: 0;
+    bottom: auto;
+    z-index: 29;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 40px;
+    padding: 0 var(--pj-edge-end) 0 var(--pj-edge);
+    transform: none;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+  }
+  body[data-pj-chrome="home"] .side-index::after {
+    content: none;
+  }
+  body[data-pj-chrome="home"] .side-index button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1 1 0;
+    min-width: 34px;
+    width: auto;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--subtle);
+    font: 500 12px/1 var(--code-font);
+    letter-spacing: 0;
+  }
+  body[data-pj-chrome="home"] .side-index button[data-pj-when="past"] {
+    color: var(--muted);
+  }
+  body[data-pj-chrome="home"] .side-index button[aria-current="true"] {
+    flex: 0 0 auto;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-strong);
+  }
+  body[data-pj-chrome="home"] .side-index .pulse-index-name {
+    display: none;
+  }
+  /* The masthead's progress line runs under the whole two-row bar. */
+  body[data-pj-chrome="home"].cinematic .masthead::after {
+    bottom: -41px;
+  }
+  /* Reading mode has no chapter strip: the line stays on the bar's own edge,
+     never over the article scrolling under it. */
+  body.read-mode[data-pj-chrome="home"].cinematic .masthead::after {
+    bottom: -1px;
+  }
+}
+@media (min-width: 390px) and (max-width: 760px) {
+  body[data-pj-chrome="home"] .side-index button[aria-current="true"] {
+    padding: 0 10px;
+  }
+  body[data-pj-chrome="home"] .side-index button[aria-current="true"] .pulse-index-name {
+    position: static;
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--text-strong);
+    font: 560 13px/1 var(--sans);
+    letter-spacing: -0.005em;
+    opacity: 1;
+    transform: none;
+    translate: none;
+  }
+}
+
+/* Phones: row one of the bar is brand, search, ≋ and the dashboard. */
+@media (max-width: 760px) {
+  body[data-pj-chrome="home"] .masthead {
+    gap: 8px;
+    padding: 0 var(--pj-edge-end) 0 var(--pj-edge);
+    border-bottom: 0;
+  }
+  body[data-pj-chrome="home"] .masthead .brand {
+    padding: 0;
+  }
+  body[data-pj-chrome="home"] .masthead .brand b {
+    display: none;
+  }
+  body[data-pj-chrome="home"] .masthead .pj-crumb .edition::before {
+    content: none;
+  }
+  body[data-pj-chrome="home"] .masthead .pj-crumb .edition {
+    font-size: 14px;
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+  body[data-pj-chrome="home"] .masthead nav {
+    gap: 6px;
+  }
+  body[data-pj-chrome="home"] .masthead nav > :is(#notebook-open, #frontier-open, .nav-scenario, #tour-button) {
+    display: none;
+  }
+  body[data-pj-chrome="home"] .masthead nav > #search-open {
+    justify-content: center;
+    width: var(--pj-chrome-ctl);
+    padding: 0;
+    font-size: 0;
+  }
+  body[data-pj-chrome="home"] .masthead nav > #search-open kbd {
+    display: none;
+  }
+  body[data-pj-chrome="home"] .masthead nav > #legacy-link {
+    position: static;
+    margin-left: 2px;
+    padding: 0 12px;
+    font: 620 14px/1 var(--sans);
+  }
+}
+@media (max-width: 419px) {
+  body[data-pj-chrome="home"] .masthead .pj-crumb {
+    display: none;
+  }
+  body[data-pj-chrome="home"] .masthead .brand {
+    margin-right: auto;
+  }
+}
+/* Phones, while a tour plays: its stop control is a 40×40 square named
+   "Stop tour"; the crumb steps aside for it, and on the narrowest phones
+   search does too (a tour and a search never run at once). */
+@media (max-width: 760px) {
+  body[data-pj-chrome="home"][data-pj-tour="on"] .masthead nav > #tour-button {
+    width: var(--pj-chrome-ctl);
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+  body[data-pj-chrome="home"][data-pj-tour="on"] .masthead nav > #tour-button::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  body[data-pj-chrome="home"][data-pj-tour="on"] .masthead .pj-crumb {
+    display: none;
+  }
+  body[data-pj-chrome="home"][data-pj-tour="on"] .masthead .brand {
+    margin-right: auto;
+  }
+}
+@media (max-width: 379px) {
+  body[data-pj-chrome="home"][data-pj-tour="on"] .masthead nav > #search-open {
+    display: none;
+  }
+}
+
+/* Reading mode is one document: the chapters follow each other in flow and
+   the reference drops the rail; the strip goes with it. The article's own
+   headings scroll under the bar, so the bar is solid there: at the story's
+   84% with a blur, a 64px kicker passing under the crumb ghosted through
+   "Frontier Pulse · 04 Compare" (over the field the glass stays). */
+body.read-mode[data-pj-chrome="home"] .side-index {
+  display: none;
+}
+body.read-mode[data-pj-chrome="home"] .masthead {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The studio stepper: the same indicator, horizontal. The current step no
+   longer springs its padding open; the pill glides to it instead. */
+@media (min-width: 761px) {
+  body.pulse-enhanced[data-pj-chrome="studio"] .side-index::before {
+    display: block;
+    border-radius: 9px;
+  }
+  body[data-pj-chrome="studio"] .side-index button[aria-current="true"] {
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-strong);
+  }
+  body[data-pj-chrome="studio"] .side-index button:hover {
+    background: var(--pj-chrome-hover);
+  }
+  /* The number is metadata (12px mono); the current name, and the name a
+     hover or focus shows, are action labels (14px). */
+  body[data-pj-chrome="studio"] .side-index button {
+    font: 500 12px/1 var(--code-font);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  body[data-pj-chrome="studio"] .side-index .pulse-index-name,
+  body[data-pj-chrome="studio"] .side-index button[aria-current="true"] .pulse-index-name {
+    font: 560 14px/1 var(--sans);
+    letter-spacing: -0.005em;
+  }
+  body[data-pj-chrome="studio"] .side-index button:not([aria-current="true"]):is(:hover, :focus-visible) .pulse-index-name {
+    font: 540 14px/1.2 var(--sans);
+    letter-spacing: -0.005em;
+  }
+  /* The segments under the steps are the reading progress, in neutral ink:
+     the pill is the one amber mark of the place. */
+  body[data-pj-chrome="studio"] .side-index button::after {
+    background: var(--text-strong);
+  }
+  body[data-pj-chrome="studio"] .side-index button.is-past::after {
+    background: var(--muted);
+    opacity: 0.7;
+  }
+  body[data-pj-chrome="studio"][data-pj-motion="on"] .side-index button::after {
+    transition: scale var(--motion-continuity) var(--ease-standard), opacity var(--motion-continuity) var(--ease-standard);
+  }
+  body[data-pj-chrome="studio"][data-pj-motion="on"] .side-index button[aria-current="true"] .pulse-index-name {
+    animation: pj-name-in var(--motion-disclose) var(--ease-enter) both;
+  }
+  /* Studio arrival: tools and transport settle on the continuity token. */
+  body[data-pj-chrome="studio"][data-pj-motion="on"].pj-arrive .masthead nav > *,
+  body[data-pj-chrome="studio"][data-pj-motion="on"].pj-arrive .side-index button {
+    animation-duration: var(--motion-continuity);
+    animation-timing-function: var(--ease-enter);
+  }
+  body[data-pj-chrome="studio"][data-pj-motion="on"].pj-arrive .transport {
+    animation: pj-dock-in var(--motion-continuity) var(--ease-enter) 120ms both;
+  }
+  /* The pill arrives with its own step, not before it. */
+  body.pulse-enhanced[data-pj-chrome="studio"][data-pj-motion="on"].pj-arrive .side-index.pj-marked::before {
+    animation: pj-fade-in var(--motion-continuity) var(--ease-enter) calc(60ms + var(--pj-ind-step, 0) * 45ms) backwards;
+  }
+}
+/* Up to 1023px the studio's tools start before the stepper with a name
+   would end (they met from 941px, and in mono up to 1054px): the current step shows its number only,
+   as it already does up to 940px, and the pill still marks it. */
+@media (min-width: 941px) and (max-width: 1099px) {
+  body[data-pj-chrome="studio"] .side-index button[aria-current="true"] {
+    padding-right: 9px;
+  }
+  body[data-pj-chrome="studio"] .side-index button[aria-current="true"] .pulse-index-name {
+    display: none;
+  }
+}
+/* Counts in the studio bar are metadata, neutral, as on the home bar, and
+   at the metadata size (12px) on phones too. */
+body[data-pj-chrome="studio"] .masthead #frontier-count {
+  background: var(--mp-hover);
+  color: var(--fg);
+}
+body[data-pj-chrome="studio"] .masthead :is(#pin-count, #frontier-count) {
+  font-size: 12px;
+}
+/* The studio bar's tools are action labels: 14px, as everywhere else in
+   the chrome (the reference set them at 13.5px). Only where a label shows:
+   in narrower panes the reference keeps search as its 34px icon (761-1100)
+   and the tour as its glyph (761-940) by sizing their words to 0, and words
+   at 14px there would spill out of the square across the next tool. */
+@media (min-width: 761px) {
+  body[data-pj-chrome="studio"] .masthead nav > :is(#notebook-open, #frontier-open, #legacy-link, #pj-guide) {
+    font-size: 14px;
+  }
+}
+@media (min-width: 941px) {
+  body[data-pj-chrome="studio"] .masthead nav > #tour-button {
+    font-size: 14px;
+  }
+}
+@media (min-width: 1320px) {
+  body[data-pj-chrome="studio"] .masthead nav > #search-open {
+    font-size: 14px;
+  }
+}
+/* From 1101px the reference opens search into "Find evidence /", 170px
+   wide, and the tools then start under the stepper's last steps (at 1166px
+   "07 Scenario" ran 17px into the search box; it already met it by 2-5px
+   at 13.5px). Set in mono capitals the tools run about 80px wider, so search
+   keeps its 34px icon until 1319px, as in the narrower panes; its words
+   stay its accessible name. */
+@media (min-width: 1101px) and (max-width: 1319px) {
+  body[data-pj-chrome="studio"] .masthead nav > #search-open {
+    justify-content: center;
+    width: 34px;
+    margin-right: 4px;
+    padding: 0;
+    font-size: 0;
+  }
+  body[data-pj-chrome="studio"] .masthead nav > #search-open kbd {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   3. Transport: a floating player. Position, then evidence, then tools.
+   ========================================================================== */
+@media (min-width: 761px) {
+  .pulse-enhanced .transport {
+    border-radius: var(--pj-radius-sheet);
+  }
+  /* The strip between the floating bar and the window's foot (14px, 16px
+     in the studio) belongs to the bar's surface, as its own background
+     does: a field mark glimpsed there is neither picked nor carded, where
+     its card had to sit some 80px above the pointer, clear of the bar. */
+  .pulse-enhanced .transport::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 40px;
+  }
+  /* Over a chapter control resting in the strip, the strip steps aside
+     (chrome.js): the control keeps its pointer. */
+  .pulse-enhanced .transport[data-pj-strip="off"]::after {
+    pointer-events: none;
+  }
+}
+.pulse-enhanced .transport :is(#previous-act, #next-act) {
+  font: 500 16px/1 var(--sans);
+}
+.pulse-enhanced .transport :is(#previous-act, #next-act):disabled {
+  opacity: 1;
+  color: var(--subtle);
+  border-color: var(--line);
+}
+/* The transport's text label is for screen readers at every width; the
+   visible label is .pj-chapter beside it. */
+.pulse-enhanced .transport #active-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* The chapter label: its number is metadata, its name the place. */
+.pulse-enhanced .pj-chapter b {
+  color: var(--muted);
+  font: 500 12px/1 var(--code-font);
+  font-variant-numeric: tabular-nums;
+}
+.pulse-enhanced .pj-chapter span {
+  color: var(--text);
+  font: 600 14px/1 var(--sans);
+  letter-spacing: -0.01em;
+  animation: none;
+}
+body[data-pj-motion="on"] .pj-chapter span {
+  animation: pj-chrome-name var(--motion-disclose) var(--ease-enter) both;
+}
+@keyframes pj-chrome-name {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+/* The scrub: a 24px hit box around a 4px drawn track. Fill and thumb are
+   the place (amber); the chapter ticks are neutral. */
+.pulse-enhanced .transport #story-scrub {
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.pulse-enhanced .transport #story-scrub::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / calc(8px + (100% - 16px) * var(--progress, 0)) 100% no-repeat,
+    var(--line-strong);
+}
+.pulse-enhanced .transport #story-scrub::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+.pulse-enhanced .transport #story-scrub::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.pulse-enhanced .transport #story-scrub::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.pulse-enhanced .transport #story-scrub::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+}
+body[data-pj-motion="on"] .transport #story-scrub::-webkit-slider-thumb {
+  transition: scale var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced .transport #story-scrub:hover::-webkit-slider-thumb {
+  scale: 1.12;
+}
+.pulse-enhanced .transport #story-scrub:focus-visible {
+  outline: 0;
+}
+.pulse-enhanced .transport #story-scrub:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--focus-ring);
+}
+.pulse-enhanced .pulse-scrub-ticks {
+  inset: 0 8px;
+}
+.pulse-enhanced .pulse-scrub-ticks i {
+  width: 1px;
+  height: 8px;
+  border-radius: 0;
+  background: var(--subtle);
+}
+.pulse-enhanced .pulse-scrub-preview {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+  color: var(--text-strong);
+  font: 500 12px/1.2 var(--sans);
+  box-shadow: var(--mp-shadow);
+  transition: none;
+}
+body[data-pj-motion="on"] .pulse-scrub-preview {
+  transition: opacity var(--motion-disclose) var(--ease-standard), transform var(--motion-disclose) var(--ease-enter);
+}
+.pulse-enhanced .transport #progress-label {
+  color: var(--subtle);
+  font: 500 12px/1 var(--code-font);
+  font-variant-numeric: tabular-nums;
+}
+/* The studio's bar stands centred and sizes to its content: to all of it.
+   Sized to fit from the middle of the pane it took its min-content width,
+   which counts the reader's tools as if their labels could wrap, and the
+   progress figure (the one item that could shrink) was squeezed to make up
+   the difference; at "100%" it could not, and the last tool ran 2px past
+   the content edge. The figure keeps the width of "100%" at every chapter,
+   so the bar neither crowds nor re-centres as the story moves. */
+@media (min-width: 761px) {
+  body[data-pj-chrome="studio"].pulse-in-workspace .transport {
+    width: max-content;
+  }
+  body[data-pj-chrome="studio"].pulse-in-workspace .transport #progress-label {
+    flex: none;
+    width: 4ch;
+    text-align: right;
+  }
+}
+/* Evidence tools and reader tools: action labels at 14px (13px on phones). */
+.pulse-enhanced .transport :is(#semantic-legend, #inspect-button, .pulse-tool) {
+  font: 540 14px/1 var(--sans);
+  letter-spacing: -0.005em;
+}
+.pulse-enhanced .transport .semantic-legend > span:last-child {
+  font: 540 14px/1 var(--sans);
+  color: var(--text);
+}
+/* Inspect prints the value whole: the reference capped the button at 240px
+   and let the row squeeze it, cutting a long value to an ellipsis ("Inspect
+   Not numerically labe…"). The scrub gives way instead. Where even then the row
+   cannot hold it (a long value or state on a phone), chrome.js lets parts of
+   the label go, down to "Inspect ↗": the value is left out whole, never
+   cropped, and the button's name still says whose value and what it is. */
+.pulse-enhanced .transport #inspect-button {
+  flex: none;
+  max-width: none;
+  text-overflow: clip;
+}
+/* The scrub keeps 120px from 761px (72px on phones, below): under that its
+   eight chapter ticks and the thumb run together (80px at 1101 beside
+   "Inspect Not numerically labeled ↗", with "?" pushed past the bar), so a
+   long label gives way in parts first. */
+@media (min-width: 761px) {
+  .pulse-enhanced .transport .pulse-scrub {
+    min-width: 120px;
+  }
+}
+/* The label is set in parts (chrome.js labelInspect): the verb, the value
+   as printed, or for a cell without a number its evidence mark and its
+   words ("Inspect [hollow] Not reported ↗"), never a bare dash or "null";
+   then the arrow. The mark is the dashboard's EvidenceMark at 12px in
+   neutral ink. On a tight row the parts go one at a time (fitInspect), the
+   least telling first: the progress figure beside the scrub, a report's
+   qualifier, the arrow, the verb; last, "Inspect ↗", where the mark goes
+   with its words (alone it read as an empty checkbox). The name keeps the
+   value and the words throughout. */
+.pulse-enhanced .transport[data-pj-fit] #progress-label {
+  display: none;
+}
+.pulse-enhanced .transport #inspect-button .pj-insp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  white-space: nowrap;
+}
+.pulse-enhanced .transport #inspect-button .pj-insp-words {
+  color: var(--text);
+}
+.pulse-enhanced .transport #inspect-button[data-pj-fit="short"] :is(.pj-insp-value, .pj-insp-words, .ev-mark),
+.pulse-enhanced .transport #inspect-button:is([data-pj-fit="kind"], [data-pj-fit="bare"], [data-pj-fit="words"]) .pj-insp-qual,
+.pulse-enhanced .transport #inspect-button[data-pj-fit="bare"] .pj-insp-go,
+.pulse-enhanced .transport #inspect-button[data-pj-fit="words"] .pj-insp-verb {
+  display: none;
+}
+/* "+ Layers": the plus is neutral. */
+.pulse-enhanced .transport .semantic-led {
+  color: var(--muted);
+}
+.pulse-enhanced .transport .pulse-tool[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background: var(--pj-chrome-pressed);
+  color: var(--text-strong);
+}
+/* The first visit's hint glows once, in neutral ink. */
+.pulse-enhanced .pulse-help.is-new {
+  animation: none;
+}
+body[data-pj-motion="on"] .pulse-help.is-new {
+  animation: pj-help-hint var(--motion-settle) var(--ease-standard) 600ms 1;
+}
+@keyframes pj-help-hint {
+  50% {
+    border-color: var(--text-strong);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--text) 16%, transparent);
+  }
+}
+@media (max-width: 760px) {
+  /* One row at every phone width, not only up to 400px (the reference let
+     the row wrap above that): with Inspect never squeezed, a long value
+     otherwise pushed it onto a second line below the bar and the screen.
+     The scrubber gives way first, as below 400px; when even that is not
+     enough, the row's own edge is what tells chrome.js to shorten Inspect.
+     The scrub keeps 72px: below that its eight chapter ticks and the thumb
+     ran together (56px at 414 beside "Inspect 63.8% with tools ↗"), so a
+     long label gives way in parts first (its name keeps the value).
+     "+ Layers" keeps a 24px target here too (its plus alone is 20px). */
+  .pulse-enhanced .transport {
+    flex-wrap: nowrap;
+  }
+  .pulse-enhanced .transport .pulse-scrub {
+    min-width: 72px;
+  }
+  .pulse-enhanced .transport #semantic-legend {
+    min-width: 24px;
+    justify-content: center;
+  }
+  .pulse-enhanced .transport :is(#semantic-legend, #inspect-button, .pulse-tool) {
+    font-size: 13px;
+  }
+  .pulse-enhanced .transport .semantic-legend > span:last-child {
+    font-size: 13px;
+  }
+  .pulse-enhanced .transport :is(#previous-act, #next-act) {
+    min-width: 32px;
+    font-size: 15px;
+  }
+}
+
+/* Segmented controls (the mechanism is the core's): the pressed choice is
+   the current view, not the reader's evidence, so its thumb is the
+   dashboard's raised neutral pill, and it slides without overshoot. Chapter
+   units may restyle their own groups after this. */
+.pulse-enhanced .pj-seg::before {
+  background: var(--surface-strong);
+  box-shadow: 0 1px 2px color-mix(in srgb, #000 18%, transparent), inset 0 0 0 1px var(--line-strong);
+}
+.pulse-enhanced .pj-seg.pj-seg > button[aria-pressed="true"],
+.pulse-enhanced .pj-seg.pj-seg > button[aria-pressed="true"]:hover {
+  background: transparent;
+  color: var(--text-strong);
+}
+.pulse-enhanced[data-pj-motion="on"] .pj-seg.pj-seg-ready::before {
+  transition:
+    translate var(--motion-continuity) var(--ease-standard),
+    width var(--motion-continuity) var(--ease-standard),
+    height var(--motion-continuity) var(--ease-standard),
+    opacity var(--motion-disclose) var(--ease-standard);
+}
+
+/* Hover, press and state changes on the chrome's controls run on the
+   acknowledgement token (the reference's 160ms ease is not one of the
+   dashboard's tokens). The id in the list lifts the rule over the
+   reference's per-id transitions, so the list carries every property the
+   reference eased on these controls (translate included); the studio
+   stepper's padding spring is left out on purpose, as its pill glides
+   instead. Without motion the gate stills them. */
+body[data-pj-motion="on"] :is(.masthead, .transport, .side-index) :is(button, a, #legacy-link),
+body[data-pj-motion="on"] #tool-dialog :is(.dialog-header button, .pj-tool-button, .pulse-jump-chip, .search-result, .dialog-actions > :is(button, a)) {
+  transition:
+    background-color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-ack) var(--ease-standard),
+    color var(--motion-ack) var(--ease-standard),
+    box-shadow var(--motion-ack) var(--ease-standard),
+    filter var(--motion-ack) var(--ease-standard),
+    translate var(--motion-ack) var(--ease-standard),
+    scale var(--motion-ack) var(--ease-standard);
+}
+/* Press: one small compression, eased both ways, on exactly the controls
+   above (other dialog rows keep the reference's own press and easing). The
+   reference's second press on "Open dashboard" (a transform) is dropped, so
+   the two never compound. */
+body[data-pj-motion="on"] :is(.masthead, .transport, .side-index) :is(button, a):active:not(:disabled),
+body[data-pj-motion="on"] #tool-dialog :is(.dialog-header button, .pj-tool-button, .pulse-jump-chip, .search-result, .dialog-actions > :is(button, a)):active:not(:disabled) {
+  scale: 0.986;
+}
+.pulse-enhanced .masthead nav > #legacy-link:active {
+  transform: none;
+}
+
+/* Keyboard help (≥1101): a compact card above the tools that opened it.
+   It never covers the transport's own controls, nor the field's lens
+   switch and its caption, which sit in the flow column on the left. */
+@media (min-width: 1101px) {
+  .pulse-enhanced .pulse-shortcuts {
+    top: auto;
+    left: auto;
+    right: 0;
+    bottom: calc(100% + 10px);
+    z-index: 5;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 9px 14px;
+    width: max-content;
+    min-width: 0;
+    max-width: min(360px, calc(100vw - 48px));
+    padding: 14px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--pj-radius-sheet);
+    background: var(--surface-strong);
+    box-shadow: var(--mp-shadow);
+    color: var(--text);
+    font: 500 13px/1.3 var(--sans);
+  }
+  .pulse-enhanced .pulse-shortcuts[hidden] {
+    display: none;
+  }
+  .pulse-enhanced .pulse-shortcuts > div {
+    display: contents;
+  }
+  .pulse-enhanced .pulse-shortcuts kbd {
+    justify-self: start;
+    min-width: 0;
+    padding: 3px 7px;
+    border-color: var(--line-strong);
+    color: var(--text-strong);
+    font: 500 12px/1 var(--code-font);
+    white-space: nowrap;
+  }
+  body[data-pj-motion="on"] .pulse-shortcuts:not([hidden]) {
+    animation: pj-keys-in var(--motion-disclose) var(--ease-enter) backwards;
+  }
+}
+@keyframes pj-keys-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+/* ==========================================================================
+   4. Dialogs, toast, Story tools, one control voice.
+   ========================================================================== */
+.pulse-enhanced dialog {
+  border-radius: var(--pj-radius-sheet);
+}
+/* The sheet may use the height between the two bars. */
+.pulse-enhanced #tool-dialog {
+  max-height: calc(100dvh - 2 * var(--pj-chrome-bar));
+}
+.pulse-enhanced #tool-dialog::backdrop {
+  background: rgba(10, 5, 2, 0.88);
+  backdrop-filter: none;
+}
+/* Enter: the pinned keyframes on the disclose token, filling backwards only
+   (a filling animation would keep the exit transition from starting). Exit:
+   opacity and a short drop, with display and the top layer held until it
+   ends. */
+@keyframes pj-dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] dialog[open] {
+  animation: pj-dialog-in var(--motion-disclose) var(--ease-enter) backwards;
+}
+.pulse-enhanced[data-pj-motion="on"] dialog[open]::backdrop {
+  animation: pj-fade-in var(--motion-disclose) var(--ease-standard) backwards;
+}
+.pulse-enhanced[data-pj-motion="on"] #tool-dialog {
+  transition:
+    opacity var(--motion-disclose) var(--ease-exit),
+    translate var(--motion-disclose) var(--ease-exit),
+    display var(--motion-disclose) allow-discrete,
+    overlay var(--motion-disclose) allow-discrete;
+}
+.pulse-enhanced[data-pj-motion="on"] #tool-dialog::backdrop {
+  transition:
+    opacity var(--motion-disclose) var(--ease-exit),
+    display var(--motion-disclose) allow-discrete,
+    overlay var(--motion-disclose) allow-discrete;
+}
+.pulse-enhanced #tool-dialog:not([open]) {
+  opacity: 0;
+  translate: 0 8px;
+}
+.pulse-enhanced #tool-dialog:not([open])::backdrop {
+  opacity: 0;
+}
+/* Reopened during its exit: it turns back from where it is. */
+.pulse-enhanced[data-pj-motion="on"] #tool-dialog.pj-reopen[open],
+.pulse-enhanced[data-pj-motion="on"] #tool-dialog.pj-reopen[open]::backdrop {
+  animation: none;
+  transition-timing-function: var(--ease-standard);
+}
+.pulse-enhanced .dialog-header {
+  padding-block: 12px;
+}
+.pulse-enhanced .dialog-header #dialog-close {
+  display: grid;
+  place-items: center;
+  width: var(--pj-chrome-ctl);
+  height: var(--pj-chrome-ctl);
+  min-height: var(--pj-chrome-ctl);
+  padding: 0;
+  font: 400 24px/1 var(--sans);
+  color: var(--muted);
+}
+.pulse-enhanced .dialog-header #dialog-close:hover {
+  color: var(--text-strong);
+}
+.pulse-enhanced #dialog-kind[data-kind] {
+  color: var(--muted);
+  font: 560 13px/1.2 var(--sans);
+}
+.pulse-enhanced #tool-content .dialog-intro {
+  color: var(--muted);
+  font: 400 14px/1.55 var(--sans);
+}
+/* Headings and labels set into the dialogs speak in neutral ink. */
+.pulse-enhanced #tool-content .lab-title > span {
+  color: var(--muted);
+  font: 560 13px/1.2 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced #tool-content .lab-title > p {
+  color: var(--muted);
+  font: 400 14px/1.55 var(--sans);
+}
+
+/* The toast: in on disclose, out the same way (display held while it goes). */
+.pulse-enhanced #toast {
+  bottom: 96px;
+  padding: 11px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-strong);
+  color: var(--text-strong);
+  font: 540 14px/1.35 var(--sans);
+}
+.pulse-enhanced #toast[hidden] {
+  display: none;
+  opacity: 0;
+  translate: 0 8px;
+}
+.pulse-enhanced[data-pj-motion="on"] #toast {
+  transition:
+    opacity var(--motion-disclose) var(--ease-exit),
+    translate var(--motion-disclose) var(--ease-exit),
+    display var(--motion-disclose) allow-discrete;
+}
+.pulse-enhanced[data-pj-motion="on"] #toast:not([hidden]) {
+  animation: pj-toast-in var(--motion-disclose) var(--ease-enter) backwards;
+}
+@media (max-width: 760px) {
+  .pulse-enhanced #toast {
+    bottom: 88px;
+    max-width: calc(100vw - 32px);
+  }
+}
+
+/* Story tools (≋). Below 1101px they hold what the bars drop; at every
+   width, the quiet-label switch. Rows are 44px with 14px labels. */
+.pj-story-tools {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 22px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+.pj-story-tools h3 {
+  margin: 0;
+  color: var(--muted);
+  font: 560 13px/1.2 var(--sans);
+  letter-spacing: 0;
+}
+.pj-tools-narrow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 1101px) {
+  .pj-tools-narrow {
+    display: none;
+  }
+  /* Wide screens keep only the quiet-label switch here, which names itself;
+     a heading over one row would read as a leftover. The section still
+     takes its name from it (aria-labelledby reads hidden text). */
+  .pj-story-tools > h3 {
+    display: none;
+  }
+}
+/* Tablets: three to a row, so the motion controls start within the sheet's
+   first screen. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .pj-tools-narrow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 379px) {
+  .pj-tools-narrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .pulse-enhanced #tool-content .pj-tools-narrow .pj-tool-row {
+    padding: 0 12px;
+  }
+}
+.pulse-enhanced #tool-content .pj-tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--pj-radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: 540 14px/1.2 var(--sans);
+  letter-spacing: -0.005em;
+  text-align: left;
+}
+.pulse-enhanced #tool-content .pj-tool-button:hover {
+  border-color: var(--accent-hairline);
+  background: var(--surface-strong);
+  color: var(--text-strong);
+}
+.pulse-enhanced #tool-content .pj-tool-button[aria-pressed="true"],
+.pulse-enhanced #tool-content .pj-tool-button[aria-expanded="true"] {
+  border-color: var(--line-strong);
+  background: var(--pj-chrome-pressed);
+  color: var(--text-strong);
+}
+.pj-story-keys {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--pj-radius-control);
+  background: var(--surface-muted);
+  font: 500 13px/1.3 var(--sans);
+}
+.pj-story-keys[hidden] {
+  display: none;
+}
+.pj-story-keys > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pj-story-keys kbd {
+  min-width: 72px;
+  padding: 3px 6px;
+  color: var(--text-strong);
+  font: 500 12px/1 var(--code-font);
+  text-align: center;
+}
+.pulse-enhanced #tool-content .pj-switch-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.pulse-enhanced #tool-content .pj-switch-row small {
+  color: var(--muted);
+  font: 400 12.5px/1.45 var(--sans);
+}
+/* Switches: one voice for every boolean in the dialogs. Neutral: a switch
+   that is on is not the cursor. */
+.pulse-enhanced #tool-content button.pj-switch {
+  width: 100%;
+  cursor: pointer;
+}
+.pj-switch-track {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+.pj-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.pj-switch[aria-checked="true"] .pj-switch-track {
+  border-color: var(--text-strong);
+  background: var(--text-strong);
+}
+.pj-switch[aria-checked="true"] .pj-switch-track::after {
+  translate: 16px 0;
+  background: var(--bg);
+}
+body[data-pj-motion="on"] .pj-switch-track::after {
+  transition: translate var(--motion-ack) var(--ease-standard), background-color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced #tool-content :is(#text-toggle, #ascii-toggle, #isolate-toggle, #lab-enabled, .layer-list input[type="checkbox"]) {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.pulse-enhanced #tool-content :is(#text-toggle, #ascii-toggle, #isolate-toggle, #lab-enabled, .layer-list input[type="checkbox"])::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.pulse-enhanced #tool-content :is(#text-toggle, #ascii-toggle, #isolate-toggle, #lab-enabled, .layer-list input[type="checkbox"]):checked {
+  border-color: var(--text-strong);
+  background: var(--text-strong);
+}
+.pulse-enhanced #tool-content :is(#text-toggle, #ascii-toggle, #isolate-toggle, #lab-enabled, .layer-list input[type="checkbox"]):checked::after {
+  translate: 16px 0;
+  background: var(--bg);
+}
+body[data-pj-motion="on"] #tool-content :is(#text-toggle, #ascii-toggle, #isolate-toggle, #lab-enabled, .layer-list input[type="checkbox"])::after {
+  transition: translate var(--motion-ack) var(--ease-standard), background-color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced #tool-content :is(#text-toggle, #ascii-toggle, #isolate-toggle, #lab-enabled, .layer-list input[type="checkbox"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* The motion rows. */
+.pulse-enhanced #tool-content .motion-row {
+  gap: 20px;
+  min-height: 64px;
+  padding: 14px 0;
+  border-bottom-color: var(--line);
+}
+.pulse-enhanced #tool-content .motion-row b {
+  color: var(--text-strong);
+  font: 600 14px/1.3 var(--sans);
+  letter-spacing: -0.005em;
+}
+.pulse-enhanced #tool-content .motion-row small {
+  margin-top: 3px;
+  color: var(--muted);
+  font: 400 12.5px/1.45 var(--sans);
+}
+.pulse-enhanced #tool-content .motion-row button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pj-radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: 540 14px/1 var(--sans);
+  white-space: nowrap;
+}
+.pulse-enhanced #tool-content .motion-row button:hover {
+  border-color: var(--accent-hairline);
+  background: var(--surface-strong);
+}
+/* Motion is a boolean, so it speaks as the other booleans here do: a
+   switch, with the story's own state words beside it. */
+.pulse-enhanced #tool-content .motion-row #motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 540 14px/1 var(--sans);
+}
+.pulse-enhanced #tool-content .motion-row #motion-toggle::after {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 40px;
+  height: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--muted), var(--muted)) 3px 50% / 16px 16px no-repeat,
+    var(--surface-muted);
+}
+.pulse-enhanced #tool-content .motion-row #motion-toggle[aria-pressed="true"] {
+  color: var(--text-strong);
+}
+.pulse-enhanced #tool-content .motion-row #motion-toggle[aria-pressed="true"]::after {
+  border-color: var(--text-strong);
+  background:
+    linear-gradient(var(--bg), var(--bg)) 19px 50% / 16px 16px no-repeat,
+    var(--text-strong);
+}
+.pulse-enhanced #tool-content .motion-row #motion-toggle:hover::after {
+  border-color: var(--accent-hairline);
+}
+body[data-pj-motion="on"] #tool-content .motion-row #motion-toggle::after {
+  transition: background-position var(--motion-ack) var(--ease-standard), background-color var(--motion-ack) var(--ease-standard);
+}
+.pulse-enhanced #tool-content .motion-row:has(> .pj-range-value) {
+  justify-content: flex-start;
+}
+.pulse-enhanced #tool-content .motion-row > #intensity {
+  flex: 0 1 180px;
+  min-width: 96px;
+  margin-left: auto;
+}
+/* Each layer's glyph is one mark on one line: its column is three of the
+   mono font's characters wide (the longest glyph, "[ ]"), so the
+   reference's 35px column no longer breaks it in two and every row's name
+   still starts at the same x. */
+.pulse-enhanced #tool-content .layer-glyph {
+  width: 3ch;
+  color: var(--muted);
+  font-family: var(--code-font);
+  white-space: nowrap;
+}
+/* Ranges: a 24px hit box, a 4px track, the thumb in ink, the value shown. */
+.pulse-enhanced #tool-content input[type="range"] {
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  accent-color: var(--text-strong);
+  cursor: pointer;
+}
+.pulse-enhanced #tool-content input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+.pulse-enhanced #tool-content input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--text-strong);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.pj-range-value,
+.pulse-enhanced #tool-content .policy-control output {
+  min-width: 40px;
+  color: var(--text);
+  font: 500 12px/1 var(--code-font);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* Layers: twelve rows at 14px, the quiet switch with them. */
+.pulse-enhanced #tool-content .layer-list b {
+  color: var(--text-strong);
+  font: 600 14px/1.3 var(--sans);
+}
+.pulse-enhanced #tool-content .layer-list p {
+  color: var(--muted);
+  font: 400 13px/1.45 var(--sans);
+}
+.pulse-enhanced #tool-content .layer-list > label {
+  box-shadow: none;
+  border-radius: var(--pj-radius-control);
+}
+.pulse-enhanced #tool-content .layer-list > label:hover {
+  border-color: var(--accent-hairline);
+}
+.pulse-enhanced #tool-content .layer-global {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font: 540 14px/1.2 var(--sans);
+}
+.pulse-enhanced #tool-content .policy-control > span {
+  font: 540 14px/1.2 var(--sans);
+}
+/* Dialog actions are action labels: 14px (13px on phones). */
+.pulse-enhanced #tool-content .dialog-actions > :is(button, a) {
+  min-height: 40px;
+  padding: 0 14px;
+  font: 540 14px/1.2 var(--sans);
+  letter-spacing: -0.005em;
+}
+@media (max-width: 760px) {
+  .pulse-enhanced #tool-content .dialog-actions > :is(button, a) {
+    font-size: 13px;
+  }
+}
+.pulse-enhanced #tool-content .layer-list + .lab-note,
+.pulse-enhanced #tool-content > .lab-note {
+  font: 400 12.5px/1.6 var(--sans);
+}
+#tool-content .pj-switch-row + .layer-list,
+#tool-content .layer-list {
+  margin-top: 14px;
+}
+
+/* The inspector: the value exactly as printed, at figure size, in strong
+   neutral ink; a cell without a number says which kind of missing it is. */
+.pulse-enhanced #tool-content .inspector-value {
+  margin-bottom: 14px;
+  color: var(--text-strong);
+  font: 600 var(--pj-type-figure)/1 var(--sans);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.pj-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 20px;
+  color: var(--muted);
+  font: 500 14px/1.3 var(--sans);
+}
+.pulse-enhanced #tool-content .detail-grid dt {
+  color: var(--muted);
+  font: 560 12px/1.5 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced #tool-content .detail-grid dd {
+  color: var(--text);
+  font-size: 14px;
+}
+.pulse-enhanced #tool-content .detail-grid dd.hash {
+  font: 400 12px/1.6 var(--code-font);
+}
+/* Dialog tables: sentence-case heads, 13px tabular figures. */
+.pulse-enhanced #tool-content .data-table {
+  font: 400 13px/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.pulse-enhanced #tool-content .data-table th {
+  color: var(--muted);
+  font: 560 13px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* An original label without a number ("-", "null") keeps its place, and
+   its kind's mark and words sit under it. */
+#tool-content .data-table .pj-cell-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--sans);
+}
+/* A label that already is the kind's words ("N/A (max 256K)") takes the
+   mark in front of it, on its own line's baseline. */
+#tool-content .data-table .pj-cell-mark {
+  display: inline-flex;
+  margin-right: 6px;
+  vertical-align: -1px;
+  color: var(--muted);
+}
+/* Each row's "↗" is an action (it opens the cell): 14px. */
+.pulse-enhanced #tool-content .data-table td button {
+  min-height: 32px;
+  font-size: 14px;
+}
+.pulse-enhanced #tool-content .source-list-item button {
+  font: 560 15px/1.3 var(--sans);
+}
+.pulse-enhanced #tool-content .source-list-item small {
+  font: 500 12px/1.4 var(--code-font);
+  color: var(--muted);
+}
+/* The search field: its words inset from its edge, and its clear control
+   drawn in the chrome's neutral ink (the native one is blue in the light
+   theme). */
+.pulse-enhanced #tool-content #search-input {
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pj-radius-control);
+  background: var(--surface);
+  color: var(--text-strong);
+}
+.pulse-enhanced #tool-content #search-input::placeholder {
+  color: var(--subtle);
+  opacity: 1;
+}
+.pulse-enhanced #tool-content #search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 -4px 0 12px;
+  border-radius: 6px;
+  background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4.5 4.5l7 7M11.5 4.5l-7 7'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4.5 4.5l7 7M11.5 4.5l-7 7'/%3E%3C/svg%3E") center / 14px 14px no-repeat;
+  cursor: pointer;
+}
+.pulse-enhanced #tool-content #search-input::-webkit-search-cancel-button:hover {
+  background: var(--text-strong);
+}
+@media (max-width: 760px) {
+  .pulse-enhanced #tool-content #search-input {
+    min-height: 48px;
+    padding: 0 12px;
+  }
+}
+/* Search: chapter and workspace chips at 14px; results name their report. */
+.pulse-enhanced #tool-content .pulse-jump-chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border-color: var(--line);
+  color: var(--text);
+  font: 540 14px/1 var(--sans);
+}
+.pulse-enhanced #tool-content .pulse-jump-chip:hover {
+  border-color: var(--accent-hairline);
+  background: var(--surface-strong);
+  color: var(--text-strong);
+}
+.pulse-enhanced #tool-content .pulse-jump-label {
+  color: var(--muted);
+  font: 560 13px/1.2 var(--sans);
+}
+.pulse-enhanced #tool-content .search-result {
+  min-height: 44px;
+  align-items: center;
+}
+.pulse-enhanced #tool-content .search-result > span {
+  color: var(--muted);
+  font: 500 12px/1.2 var(--sans);
+  letter-spacing: 0;
+}
+.pulse-enhanced #tool-content .search-result b {
+  color: var(--text-strong);
+  font: 600 15px/1.3 var(--sans);
+}
+.pulse-enhanced #tool-content .search-result small {
+  color: var(--muted);
+  font: 400 12.5px/1.4 var(--sans);
+}
+#tool-content .pj-result-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font: 500 12px/1.2 var(--code-font);
+}
+#tool-content .pj-result-meta span + span {
+  font-family: var(--sans);
+}
+.pulse-enhanced #tool-content .search-info {
+  font: 500 12px/1.3 var(--code-font);
+  color: var(--muted);
+}
+.pulse-enhanced #tool-content .pulse-chronology-note {
+  font: 400 12.5px/1.5 var(--sans);
+}
+
+/* ==========================================================================
+   5. Hover card: model, value verbatim, [n] · date, state words.
+   ========================================================================== */
+.pulse-enhanced #hover-card {
+  display: grid;
+  gap: 3px;
+  max-width: 280px;
+  padding: 10px 12px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pj-radius-control);
+  background: var(--surface-strong);
+  color: var(--text);
+  font: 540 13px/1.35 var(--sans);
+  box-shadow: var(--mp-shadow);
+}
+.pulse-enhanced #hover-card[hidden] {
+  display: none;
+}
+.pulse-enhanced #hover-card b {
+  display: block;
+  color: var(--text-strong);
+  font: 650 14px/1.3 var(--sans);
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+}
+.pj-hc-meta {
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font);
+}
+.pj-hc-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--sans);
+}
+body[data-pj-motion="on"] #hover-card:not([hidden]) {
+  animation: pj-card-rise var(--motion-disclose) var(--ease-enter) both;
+}
+@keyframes pj-card-rise {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+/* ==========================================================================
+   6. The chapter frame (01–07): folio, hung number, crossing kicker, deck.
+   ========================================================================== */
+/* Folio: a neutral hairline; the folio's words form one cluster on the
+   right, so the kicker's first line can cross the rule on the left. */
+.pulse-enhanced .panel.pj-frame > .eyebrow {
+  justify-content: flex-end;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.pulse-enhanced .panel.pj-frame > .eyebrow::after {
+  height: 1px;
+  bottom: -1px;
+  background: var(--line);
+  transform: none;
+}
+.pulse-enhanced .panel.pj-frame > .eyebrow > * {
+  white-space: nowrap;
+}
+.pulse-enhanced .panel.pj-frame > .eyebrow > span:first-child {
+  order: 1;
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 13px/1.2 var(--sans);
+}
+.pulse-enhanced .panel.pj-frame > .eyebrow > span:not(:first-child) {
+  color: var(--muted);
+  font: 500 13px/1.2 var(--sans);
+  opacity: 1;
+}
+.pulse-enhanced .panel.pj-frame > .eyebrow .pj-open {
+  min-height: 32px;
+  padding: 0 12px;
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  color: var(--text);
+  font: 540 14px/1 var(--sans);
+}
+.pulse-enhanced .panel.pj-frame > .eyebrow .pj-open svg {
+  color: var(--muted);
+}
+.pulse-enhanced .panel.pj-frame > .eyebrow .pj-open:hover {
+  border-color: var(--accent-hairline);
+  background: var(--surface-strong);
+  color: var(--text-strong);
+}
+.pulse-enhanced .panel.pj-frame > .eyebrow .pj-open:hover svg {
+  color: var(--text-strong);
+}
+/* Up to 1279px the folio's cluster gives the kicker room to cross: the
+   tagline steps aside and the deep link uses its short name (the link keeps
+   its full accessible name). */
+@media (min-width: 761px) and (max-width: 1279px) {
+  .pulse-enhanced .panel.pj-frame > .eyebrow > span:nth-child(2) {
+    display: none;
+  }
+  .pulse-enhanced .panel.pj-frame > .eyebrow .pj-open-long {
+    display: none;
+  }
+  .pulse-enhanced .panel.pj-frame > .eyebrow .pj-open-short {
+    display: inline;
+  }
+}
+@media (max-width: 760px) {
+  .pulse-enhanced .panel.pj-frame > .eyebrow .pj-open {
+    min-height: 30px;
+    font-size: 13px;
+  }
+}
+
+/* The kicker: one scale, two tones, every chapter equal.
+   Its size, weight and tracking are keyed on the page's own structure, not
+   on the classes chrome.js adds: the story sizes each kinetic letter from
+   its rendered width as soon as it starts, and again when this layer's
+   type arrives, before this module runs. A letter measured at another size
+   would keep that width (letters spread apart or print over each other). */
+body.cinematic .panel:not(.hero) :is(.section-heading, .compact-heading, .lab-title) > h2,
+body.cinematic .panel:not(.hero) > :is(.absence-title, .lineage-title),
+body.pulse-enhanced .panel.pj-frame h2.pj-kicker {
+  font-size: var(--pj-type-kicker);
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+}
+/* The chapters' own headline sizes (Scenario's is the tightest) outrank the
+   rule above in the scroll story; the kicker is one size in every chapter. */
+body.cinematic:not(.read-mode) .panel:not(.hero) :is(.section-heading, .compact-heading, .lab-title) > h2,
+body.cinematic:not(.read-mode) .panel:not(.hero) > :is(.absence-title, .lineage-title) {
+  font-size: var(--pj-type-kicker);
+}
+body.pulse-enhanced .panel.pj-frame h2.pj-kicker {
+  position: relative;
+  z-index: var(--z-claim);
+  color: var(--text-strong);
+}
+body.pulse-enhanced .panel.pj-frame h2.pj-kicker > span[data-kinetic] {
+  white-space: nowrap;
+}
+body.pulse-enhanced .panel.pj-frame h2.pj-kicker > span[data-kinetic]:nth-of-type(1),
+body.pulse-enhanced .panel.pj-frame h2.pj-kicker > .pj-kicker-first {
+  color: var(--text-strong);
+}
+body.pulse-enhanced .panel.pj-frame h2.pj-kicker > span[data-kinetic]:nth-of-type(2),
+body.pulse-enhanced .panel.pj-frame h2.pj-kicker > em,
+.pulse-enhanced .compact-heading h2 .accent {
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  /* A kinetic line never wraps, so on phones the scale also answers to the
+     viewport's width. */
+  body.cinematic .panel:not(.hero) :is(.section-heading, .compact-heading, .lab-title) > h2,
+  body.cinematic .panel:not(.hero) > :is(.absence-title, .lineage-title),
+  body.cinematic:not(.read-mode) .panel:not(.hero) :is(.section-heading, .compact-heading, .lab-title) > h2,
+  body.cinematic:not(.read-mode) .panel:not(.hero) > :is(.absence-title, .lineage-title),
+  body.pulse-enhanced .panel.pj-frame h2.pj-kicker {
+    /* The longest line ("starts somewhere.") and its cursor fit at 320px. */
+    font-size: min(var(--pj-type-kicker), 8.4vw);
+  }
+}
+/* Phones held sideways at about 340px tall or less (568 x 320): between the
+   folio row and the transport there are about 95px, and a two-line kicker
+   at its 36px floor took 71 of them from 34px under the rule, so Absence's
+   second line ("the numbers.") rested under the transport (law 1), and the
+   other chapters' second lines met it too. There the kicker takes one step
+   down the scale (the figure size, 32px), in every chapter alike, and
+   Absence's title, which the story sets furthest from the rule, starts
+   12px under it (Scenario's, under its label, is placed below). Every
+   other size keeps its frame. */
+@media (max-width: 760px) and (max-height: 340px) and (orientation: landscape) {
+  body.cinematic .panel:not(.hero) :is(.section-heading, .compact-heading, .lab-title) > h2,
+  body.cinematic .panel:not(.hero) > :is(.absence-title, .lineage-title),
+  body.cinematic:not(.read-mode) .panel:not(.hero) :is(.section-heading, .compact-heading, .lab-title) > h2,
+  body.cinematic:not(.read-mode) .panel:not(.hero) > :is(.absence-title, .lineage-title),
+  body.pulse-enhanced .panel.pj-frame h2.pj-kicker {
+    font-size: min(var(--pj-type-figure), 9.2vw);
+  }
+  body.cinematic:not(.read-mode) .panel.pj-frame > .absence-title {
+    margin-top: 12px;
+  }
+}
+/* Scenario there (568 x 320) also sets its label chip ("Local what-if · not
+   a prediction") between the folio rule and the kicker, so even one step
+   smaller its second line ("See the consequences.") rested under the
+   transport (law 1). The chip takes the folio row's empty left side
+   instead, level with the chapter's link at the right (it is a label, not
+   a control, and the row's words keep their place), and the kicker starts
+   14px under the rule. From 540px wide only: on a narrower screen the chip
+   and the row's link would meet, and the chip keeps its place. */
+@media (min-width: 540px) and (max-width: 760px) and (max-height: 340px) and (orientation: landscape) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.horizon.pj-frame .lab-title {
+    margin-top: -41px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.horizon.pj-frame .lab-title > h2.pj-kicker {
+    margin-top: 29px;
+  }
+}
+/* There too (568 x 320), Context, Compare, Lineage and Workflow set their
+   two kicker parts on one line, as Origins does on taller phones held
+   sideways: each pair fits the width (412, 398, 396 and 336px of 518-536 at
+   568 x 320), and their second lines had rested at the transport's top
+   (220-262 against 259), faded or cut. A pair too wide for the screen
+   still wraps. Lineage's second part drops its stagger (an indent that
+   would read as a gap on one line). Absence keeps two lines (its fields
+   stand beside them), Scenario too (its pair is 700px wide). And the
+   chapters that scroll in full height (Lineage, Workflow, Scenario) fade
+   at their foot into the transport's top, 61px up at these sizes, over
+   12px (a focused control's ring, which Scenario keeps above 247px, stays
+   whole), where the tall-screen fade (128px to 64px from the foot, or 36px
+   for Scenario) left a kicker half faded and a sliced line of Scenario's
+   deck showing through the transport (253-272 against 259). */
+@media (max-width: 760px) and (max-height: 340px) and (orientation: landscape) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.context, .compare, .lineage, .workflow).pj-frame h2.pj-kicker > span[data-kinetic] {
+    display: inline-block;
+    vertical-align: top;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.context, .compare, .lineage, .workflow).pj-frame h2.pj-kicker > span[data-kinetic]:first-of-type {
+    margin-right: 0.26em;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.lineage.pj-frame h2.pj-kicker > span[data-kinetic] + span[data-kinetic] {
+    margin-left: 0;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.lineage, .workflow, .horizon)[data-pj-more="end"] {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 73px), transparent calc(100% - 61px));
+    mask-image: linear-gradient(180deg, #000 calc(100% - 73px), transparent calc(100% - 61px));
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel:is(.lineage, .workflow)[data-pj-more="both"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px), #000 calc(100% - 73px), transparent calc(100% - 61px));
+    mask-image: linear-gradient(180deg, transparent var(--pj-fade-top, 100px), #000 calc(var(--pj-fade-top, 100px) + 24px), #000 calc(100% - 73px), transparent calc(100% - 61px));
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.horizon[data-pj-more="both"] {
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 36px, #000 calc(100% - 73px), transparent calc(100% - 61px));
+    mask-image: linear-gradient(180deg, transparent, #000 36px, #000 calc(100% - 73px), transparent calc(100% - 61px));
+  }
+  /* A control Tab reaches in Scenario scrolls clear of that fade and the
+     transport (Lineage and Workflow keep 112px already), not to the
+     chapter's foot under the transport. */
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.horizon {
+    scroll-padding-block-end: 81px;
+  }
+}
+/* Origins on a phone held sideways and taller than that (640-760 x 360-414):
+   the story stands the report columns on 70% of the height, and the title's
+   second line ("starts somewhere.") came down to that line, so the columns
+   could only shrink to a band printed across its letters (law 2). Its two
+   parts share one line wherever both fit the width (they are 528px of
+   690px at 740 x 360, 590px at 640 x 360), which gives the chart the room
+   the second line took; on a narrower screen the second part still wraps
+   under the first. Below about 340px tall (568 x 320) the title gives way
+   to the columns instead, as Origins decides. Other chapters keep their two
+   lines: their charts do not stand under the title. */
+@media (max-width: 760px) and (min-height: 341px) and (orientation: landscape) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.origins.pj-frame h2.pj-kicker > span[data-kinetic] {
+    display: inline-block;
+    vertical-align: top;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.origins.pj-frame h2.pj-kicker > span[data-kinetic]:first-of-type {
+    margin-right: 0.26em;
+  }
+}
+.pj-kicker-first {
+  display: inline-block;
+  max-width: none;
+  vertical-align: top;
+}
+@media (max-width: 760px) {
+  .pj-kicker > .pj-kicker-first {
+    display: inline;
+    max-width: none;
+  }
+}
+
+/* Blocks on the text edge; the folio rule reaches back to the lane. */
+@media (min-width: 761px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame > .eyebrow {
+    margin-left: calc(var(--pj-edge) - var(--hang-lane) - var(--pj-frame-pad));
+    margin-right: calc(var(--pj-edge-end) - var(--pj-frame-pad-end, var(--pj-frame-pad)));
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame :is(.section-heading, .compact-heading, .lab-title),
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame > :is(.absence-title, .lineage-title) {
+    margin-left: calc(var(--pj-edge) - var(--pj-frame-pad));
+    margin-right: calc(var(--pj-edge-end) - var(--pj-frame-pad-end, var(--pj-frame-pad)));
+  }
+  /* The heading block rises toward the frame line; it lets pointers through
+     to the line's link except on its own words. */
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame :is(.section-heading, .compact-heading, .lab-title) {
+    margin-top: calc(-1 * var(--pj-chrome-pull));
+    align-items: start;
+    pointer-events: none;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame :is(.section-heading, .compact-heading, .lab-title) > :not(.pj-kicker) {
+    margin-top: calc(var(--pj-chrome-pull) + var(--pj-chrome-under));
+    pointer-events: auto;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame > :is(.absence-title, .lineage-title) {
+    margin-top: calc(-1 * var(--pj-chrome-pull));
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame h2.pj-kicker {
+    justify-self: start;
+    align-self: start;
+    width: fit-content;
+    max-width: none;
+    pointer-events: auto;
+  }
+  /* Scenario: the heading takes the left; its label and note the right,
+     in a column as wide as the other chapters' decks, so the kicker's first
+     line has the same room to cross as theirs. */
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame .lab-title {
+    grid-template-columns: minmax(0, 1fr) clamp(200px, 27vw, 360px);
+    grid-template-rows: auto auto;
+    column-gap: clamp(32px, 3.4vw, 48px);
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame .lab-title > h2.pj-kicker {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame .lab-title > span {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame .lab-title > p {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 8px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame .lab-title > p:not(.pj-kicker) {
+    margin-top: 8px;
+  }
+}
+
+/* The deck: every chapter's lead, all words lit. */
+.pulse-enhanced .panel.pj-frame :is(.section-heading > p, .compact-heading > p, .compact-heading > div > p, .gap-footer > p, .lineage-footer p) {
+  font-size: var(--pj-type-deck);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+}
+@media (min-width: 761px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame .compact-heading > p {
+    max-width: min(390px, 30vw);
+  }
+  /* A lead keeps the lines its author broke where there is room for them
+     (about 430px at the deck size, plus the lead's 20px inset). The heading
+     is a flex row, so beside a wide kicker the deck still gives way. */
+  .pulse-enhanced .panel.pj-frame .section-heading > p,
+  .pulse-enhanced.read-mode .panel.pj-frame:is(.compare, .workflow) .compact-heading > p {
+    max-width: min(460px, 36vw);
+  }
+  /* In the article the heading is one flex row: the kicker and the deck
+     share a top (bottom-aligned, a deck taller than the kicker rose above
+     it and opened a gap under the folio). */
+  .pulse-enhanced.read-mode .panel.pj-frame :is(.section-heading, .compact-heading) {
+    align-items: flex-start;
+  }
+  /* Compare's and Workflow's own deck size (15-18px, set at a higher
+     specificity for the scroll story) would make their lead smaller than
+     every other chapter's, and change size when the reader switches to the
+     article; the deck is one size in every chapter. */
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame:is(.compare, .workflow) .compact-heading > p {
+    max-width: none;
+    font-size: var(--pj-type-deck);
+    line-height: 1.5;
+  }
+}
+/* Their deck column widens with the screen so the lead keeps its two
+   authored lines where it can; the kicker's column keeps its longest line
+   clear down to 761px. */
+@media (min-width: 761px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame:is(.compare, .workflow) .compact-heading {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, min(450px, 36vw));
+  }
+}
+/* Context's lead shares its column with the report menu, above the table
+   (a page of six evaluations; 6 rows at 1440x900 and 5 at 1366x768 are
+   pinned). It is a deck like every other: the legacy 15px set for laptop
+   heights would make it the one small lead. The short-screen rule below
+   keeps the table's rows where the height is short. */
+@media (min-width: 761px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame.context .compact-heading > div > p {
+    font-size: var(--pj-type-deck);
+    line-height: 1.5;
+  }
+}
+/* Tablets and short screens: every deck sits at the type's floor (the
+   token's own minimum), in every chapter, in the story and the article
+   alike, so no lead is smaller than another or changes size between the
+   two modes.
+   - Tablets (761-1100 wide): the deck's column is 220-280px, so a lead at
+     the full size runs to four to six lines of a few words each, and
+     Context's lead would cost its table its sixth row.
+   - Up to 740px tall at any width (the field's deck also drops to 17px
+     when the height is short): a lead
+     keeps its authored lines and ends well above the evidence drawn at the
+     chapter's middle (Origins' coverage landscape starts at 45% of the
+     height, and must never lie under deck text). */
+@media (min-width: 761px) and (max-height: 740px), (min-width: 761px) and (max-width: 1100px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame:is(.origins, .absence, .context, .compare, .lineage, .workflow) :is(.section-heading > p, .compact-heading > p, .compact-heading > div > p, .gap-footer > p, .lineage-footer p),
+  body.pulse-enhanced.read-mode .panel.pj-frame :is(.section-heading > p, .compact-heading > p, .compact-heading > div > p, .gap-footer > p, .lineage-footer p) {
+    font-size: 1.0625rem;
+  }
+}
+@media (max-width: 760px) {
+  .pulse-enhanced .panel.pj-frame :is(.section-heading > p, .compact-heading > p, .compact-heading > div > p, .gap-footer > p, .lineage-footer p) {
+    font-size: min(var(--pj-type-deck), 15px);
+  }
+}
+/* Short phones (320x568): every deck takes one step down, so a chapter's
+   evidence keeps a readable band under its lead (Origins' report columns
+   had about 10px under a five-line deck). One size per viewport still. */
+@media (max-width: 760px) and (max-height: 600px) {
+  .pulse-enhanced .panel.pj-frame :is(.section-heading > p, .compact-heading > p, .compact-heading > div > p, .gap-footer > p, .lineage-footer p) {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+}
+
+/* Arrival (with motion and headline motion on): the kicker wipes up line
+   by line, the folio's cluster and number print, then the deck. The wipe's
+   clip box is padded, so the part crossing the rule is never cut. */
+.pulse-enhanced .panel.pj-frame.pulse-enter :is(.eyebrow, .section-heading, .compact-heading, .absence-title, .lineage-title, .lab-title) {
+  animation: none;
+}
+body[data-pj-motion="on"][data-pj-type="on"] .panel.pj-frame.pulse-enter .pj-kicker > :is(span[data-kinetic], .pj-kicker-first, em) {
+  animation: pj-kicker-wipe var(--motion-continuity) var(--ease-enter) backwards;
+}
+body[data-pj-motion="on"][data-pj-type="on"] .panel.pj-frame.pulse-enter .pj-kicker > :is(span[data-kinetic]:nth-of-type(2), em) {
+  animation-delay: 60ms;
+}
+@keyframes pj-kicker-wipe {
+  from {
+    clip-path: inset(100% -0.25em -0.35em -0.25em);
+    translate: 0 0.12em;
+  }
+  to {
+    clip-path: inset(-0.35em -0.25em -0.35em -0.25em);
+    translate: 0 0;
+  }
+}
+body[data-pj-motion="on"] .panel.pj-frame.pulse-enter :is(.eyebrow > *) {
+  animation: pj-frame-print var(--motion-disclose) var(--ease-enter) 120ms backwards;
+}
+body[data-pj-motion="on"] .panel.pj-frame.pulse-enter :is(.section-heading > p, .compact-heading > p, .compact-heading > div, .lab-title > p, .lab-title > span) {
+  animation: pj-frame-deck var(--motion-disclose) var(--ease-enter) 300ms backwards;
+}
+@keyframes pj-frame-print {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pj-frame-deck {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* ==========================================================================
+   7. The evidence horizon (C1): one hairline under the field.
+   ========================================================================== */
+.pj-horizon {
+  position: fixed;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--ev-spine-strong);
+  translate: 0 var(--pj-horizon-y, -8px);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.pj-horizon[data-pj-off] {
+  visibility: hidden;
+}
+/* Where the horizon's height falls within the chapter rail, it starts just
+   right of the rail (chrome.js sets where): it passes behind the rail rather
+   than through its numbers, its ticks and the current chapter's pill, so no
+   "04" ever reads as struck through. A chapter may also stop it short of a
+   column of text (--pj-horizon-to); everywhere else it runs edge to edge.
+   Both ends are registered lengths, so a glide into or out of the rail's
+   rows carries the line's ends with it instead of cutting them at once. */
+@property --pj-horizon-from {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --pj-horizon-to {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+.pj-horizon {
+  -webkit-mask-image: linear-gradient(to right, transparent var(--pj-horizon-from), #000 var(--pj-horizon-from), #000 var(--pj-horizon-to), transparent var(--pj-horizon-to));
+  mask-image: linear-gradient(to right, transparent var(--pj-horizon-from), #000 var(--pj-horizon-from), #000 var(--pj-horizon-to), transparent var(--pj-horizon-to));
+}
+body[data-pj-motion="on"] .pj-horizon.pj-glide {
+  transition:
+    translate var(--motion-continuity) var(--ease-standard),
+    --pj-horizon-from var(--motion-continuity) var(--ease-standard),
+    --pj-horizon-to var(--motion-continuity) var(--ease-standard);
+}
+body.read-mode .pj-horizon {
+  display: none;
+}
+body.pj-boot .pj-horizon {
+  visibility: hidden;
+}
+@media (max-width: 760px) {
+  .pj-horizon {
+    display: none;
+  }
+}

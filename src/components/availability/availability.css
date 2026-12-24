@@ -1,0 +1,227 @@
+/*
+ * API availability tag and pill (SPEC §6.3). Owned by U4; frozen after wave 1.
+ *
+ * States are words plus a glyph in --text-strong (D-10): never ember, never
+ * the cream cursor, never colour alone. The only tinted glyph is the
+ * available lamp, in --hot (chroma below the cursor scan's floor). Borders use
+ * --line-mark, the informative line ink (>= 3:1 on every surface).
+ */
+
+.cs-availability {
+  /* Corner arms in the words' own ink: the reference's bracketed chip, drawn
+     with background strips (no pseudo-element), in neutral ink, never ember. */
+  --cs-arm: var(--text-strong);
+  --cs-arm-run: 8px;
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  /* The glyph keeps its place at the start; long words wrap beside it, never under it. */
+  flex-wrap: nowrap;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 24px;
+  box-sizing: border-box;
+  padding: 3px 8px;
+  border: 1px solid var(--line-mark);
+  border-radius: 0;
+  background-color: var(--plate);
+  background-image:
+    linear-gradient(var(--cs-arm), var(--cs-arm)), linear-gradient(var(--cs-arm), var(--cs-arm)),
+    linear-gradient(var(--cs-arm), var(--cs-arm)), linear-gradient(var(--cs-arm), var(--cs-arm)),
+    linear-gradient(var(--cs-arm), var(--cs-arm)), linear-gradient(var(--cs-arm), var(--cs-arm)),
+    linear-gradient(var(--cs-arm), var(--cs-arm)), linear-gradient(var(--cs-arm), var(--cs-arm));
+  background-size:
+    var(--cs-arm-run) 3px, 3px var(--cs-arm-run), var(--cs-arm-run) 3px, 3px var(--cs-arm-run),
+    var(--cs-arm-run) 3px, 3px var(--cs-arm-run), var(--cs-arm-run) 3px, 3px var(--cs-arm-run);
+  /* The border paints over the background's outer pixel, so a 3px arm shows 2px
+     of ink inside each corner, hard against the frame. */
+  background-position:
+    left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom;
+  background-origin: border-box;
+  background-clip: border-box;
+  background-repeat: no-repeat;
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  vertical-align: baseline;
+}
+
+.cs-availability__words {
+  min-width: 0;
+}
+
+.cs-availability__glyph {
+  flex: none;
+  color: var(--text-strong);
+  letter-spacing: 0;
+}
+
+.cs-availability[data-state="available"] .cs-availability__glyph {
+  color: var(--hot);
+}
+
+/* Retired and no longer listed: the frame breaks, the words carry the state. */
+.cs-availability[data-state="retired"],
+.cs-availability[data-state="unlisted"] {
+  border-style: dashed;
+}
+
+/* Not checked and not an API model: an open frame with no arms and no plate,
+   so a column of them reads quieter than the states that say something. */
+.cs-availability[data-state="unknown"],
+.cs-availability[data-state="not-applicable"] {
+  background: transparent;
+}
+
+.cs-availability[data-state="unknown"] .cs-availability__words,
+.cs-availability[data-state="not-applicable"] .cs-availability__words {
+  color: var(--muted);
+}
+
+.cs-availability__aside,
+.cs-availability__overlay {
+  color: var(--text-strong);
+}
+
+/*
+ * Under 30 days to an exact retirement: a fuel strip of 4px cells (3px lit on
+ * a 1px gutter, the reference LCD grammar) with one cell per three days left.
+ * It sits on the tag's bottom edge so it never takes a line of its own.
+ */
+.cs-availability__fuel {
+  --cs-fuel-lit: calc(var(--fuel) * 4px);
+  flex: none;
+  align-self: center;
+  width: calc(var(--fuel-cells) * 4px);
+  height: 6px;
+  background-image:
+    repeating-linear-gradient(90deg, var(--text-strong) 0 3px, transparent 3px 4px),
+    repeating-linear-gradient(90deg, var(--line-mark) 0 3px, transparent 3px 4px);
+  background-size: var(--cs-fuel-lit) 100%, 100% 2px;
+  background-position: left top, left center;
+  background-repeat: no-repeat;
+  animation: cs-availability-fuel var(--cs-dither, 480ms) steps(10, end) both;
+}
+
+/* The cells fill once, in whole cells, when the tag first appears; nothing loops. */
+@keyframes cs-availability-fuel {
+  from {
+    background-size: 0 100%, 100% 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-availability__fuel {
+    animation: none;
+  }
+}
+
+:root.motion-reduced .cs-availability__fuel {
+  animation: none;
+}
+
+/* ---------------------------------------------------------------- pill -- */
+
+.cs-availability-pill {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  max-width: 100%;
+  padding: 8px 0 8px 12px;
+  border-left: 1px solid var(--line-mark);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.cs-availability-pill__line,
+.cs-availability-pill__overlay {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-availability-pill__note {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cs-availability-pill a {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 3px;
+}
+
+.cs-availability-pill a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* The conflict links sit inside a sentence but are the only way to the two
+   sources, so each gets a full 24px target. */
+.cs-availability-pill__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 2px;
+}
+
+.cs-availability-pill__source {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------- unavailable rows -- */
+
+/*
+ * A row whose model is Unavailable stays visible (never hidden by default):
+ * its text dims to --muted over a 1px dashed --missing under-rule (D-10).
+ * Pages add .cs-unavailable to the row; table rows draw the rule on cells.
+ */
+.cs-unavailable {
+  color: var(--muted);
+  background-image: repeating-linear-gradient(90deg, var(--missing) 0 4px, transparent 4px 8px);
+  background-size: 100% 1px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+/* In a table the dashed rule takes the place of the row's ember separator, which the
+   chromeOnDataScan audit never allows on an availability row. */
+tr.cs-unavailable {
+  background-image: none;
+}
+
+tr.cs-unavailable > td,
+tr.cs-unavailable > th {
+  color: var(--muted);
+  border-bottom: 1px dashed var(--missing);
+}
+
+@media (forced-colors: active) {
+  .cs-availability {
+    border-color: CanvasText;
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .cs-availability__glyph,
+  .cs-availability[data-state] .cs-availability__words {
+    color: CanvasText;
+  }
+}

@@ -1,3 +1,4 @@
+import { useId, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import type { FrontierModel, ScoreSource } from "../../lib/modelScores";
 import type {
@@ -7,8 +8,12 @@ import type {
   Workload,
 } from "../../lib/taskPlan";
 import { SKILL_LABELS } from "../../lib/taskPlan";
+import { formatDay } from "../../lib/modelCardLayout";
+import { useSlidingIndicator } from "../../lib/motion";
 import { CompanyMark } from "../CompanyMark";
 import { MonitorDialog } from "./MonitorDialog";
+
+type Draft = { rates: Record<string, ScenarioRate>; workload: Workload };
 
 export function MissionSetup({
   panel,
@@ -51,7 +56,69 @@ export function MissionSetup({
   locked: boolean;
   playing: boolean;
 }) {
+  // A blank field is missing, never zero.
   const value = (raw: string) => (raw.trim() === "" ? null : Number(raw));
+  const lens = useRef<HTMLDivElement>(null);
+  const noteId = useId();
+  // The routing lens uses the same sliding pill as the command bar.
+  useSlidingIndicator(lens, '[aria-pressed="true"]', `${panel}:${mode}`);
+  // Rates and workload are a draft until "Apply scenario"; Escape or the
+  // close button discard it. The draft starts from what is applied each
+  // time the panel opens.
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draftFor, setDraftFor] = useState<string | null>(null);
+  if (panel !== draftFor) {
+    setDraftFor(panel);
+    setDraft(panel === "rates" ? { rates, workload } : null);
+  }
+  const edit = draft ?? { rates, workload };
+  const setRate = (id: string, part: "input" | "output", raw: string) =>
+    setDraft({
+      ...edit,
+      rates: {
+        ...edit.rates,
+        [id]: {
+          input: edit.rates[id]?.input ?? null,
+          output: edit.rates[id]?.output ?? null,
+          [part]: value(raw),
+        },
+      },
+    });
+  const setTokens = (part: keyof Workload, raw: string) =>
+    setDraft({ ...edit, workload: { ...edit.workload, [part]: value(raw) } });
+  const apply = () => {
+    if (!locked && draft) {
+      onRates(draft.rates);
+      onWorkload(draft.workload);
+    }
+    onClose();
+  };
+  const tokenField = (part: keyof Workload, label: string) => {
+    const id = `${noteId}-${part}`;
+    const missing = edit.workload[part] === null;
+    return (
+      <div className="workload-field">
+        <label htmlFor={id}>{label}</label>
+        <input
+          id={id}
+          type="number"
+          min="0"
+          step="100"
+          placeholder="Enter tokens"
+          value={edit.workload[part] ?? ""}
+          disabled={locked}
+          aria-describedby={missing ? `${id}-missing` : undefined}
+          aria-invalid={missing || undefined}
+          onChange={(event) => setTokens(part, event.target.value)}
+        />
+        {missing && (
+          <span className="workload-missing" id={`${id}-missing`}>
+            Enter tokens: every cost stays unpriced until this is filled.
+          </span>
+        )}
+      </div>
+    );
+  };
   return (
     <MonitorDialog
       open={panel !== null}
@@ -99,77 +166,60 @@ export function MissionSetup({
               >
                 {sources.map((source) => (
                   <option key={source.id} value={source.id}>
-                    {source.name}
+                    {source.name} ·{" "}
+                    {source.publishedAt
+                      ? formatDay(source.publishedAt)
+                      : "Undated"}
                   </option>
                 ))}
               </select>
             </label>
             <fieldset className="setup-routing-mode">
               <legend>Routing lens</legend>
-              {(["capability", "value"] as const).map((item) => (
-                <button
-                  key={item}
-                  aria-pressed={mode === item}
-                  disabled={locked}
-                  onClick={() => onMode(item)}
-                >
-                  {item === "capability" ? "Capability" : "Value"}
-                </button>
-              ))}
+              {/* The pill measures against this row: a fieldset's legend
+                  would offset it. */}
+              <div
+                className="setup-routing-options has-sliding-indicator"
+                ref={lens}
+              >
+                {(["capability", "value"] as const).map((item) => (
+                  <button
+                    type="button"
+                    key={item}
+                    aria-pressed={mode === item}
+                    disabled={locked}
+                    onClick={() => onMode(item)}
+                  >
+                    {item === "capability" ? "Capability" : "Value"}
+                  </button>
+                ))}
+              </div>
             </fieldset>
             <p className="monitor-fine">
               atlas-skills/1.0 expands this goal into an explicit local
-              template. Generation starts a fresh simulation plan.
+              template, and routing/1 routes each step by the first evaluation
+              it declares that the chosen report holds. Generation starts a
+              fresh simulation plan.
             </p>
             <button
+              type="button"
               className="mission-primary"
               onClick={onGenerate}
               disabled={playing || !goal.trim()}
             >
-              <Sparkles size={16} /> Generate plan
+              <Sparkles size={16} aria-hidden="true" /> Generate plan
             </button>
           </section>
         ) : (
           <section aria-label="Scenario pricing inputs">
             <p className="setup-intro">
               Your USD rates per million tokens. Blank rates stay unpriced.
-              These are assumptions, not fetched provider prices.
+              These are assumptions, not fetched provider prices. Nothing
+              changes until you apply them.
             </p>
             <div className="workload-inputs">
-              <label>
-                Input tokens / step
-                <input
-                  aria-label="Scenario input tokens"
-                  type="number"
-                  min="0"
-                  step="100"
-                  value={workload.inputTokens}
-                  disabled={locked}
-                  onChange={(event) =>
-                    onWorkload({
-                      ...workload,
-                      inputTokens: Number(event.target.value),
-                    })
-                  }
-                />
-              </label>
-              <label>
-                Output tokens / step
-                <input
-                  aria-label="Scenario output tokens"
-                  type="number"
-                  min="0"
-                  step="100"
-                  value={workload.outputTokens}
-                  disabled={locked}
-                  onChange={(event) =>
-                    onWorkload({
-                      ...workload,
-                      outputTokens: Number(event.target.value),
-                    })
-                  }
-                />
-              </label>
+              {tokenField("inputTokens", "Input tokens / step")}
+              {tokenField("outputTokens", "Output tokens / step")}
             </div>
             <div className="scenario-rate-list">
               {models.map((model) => (
@@ -181,42 +231,30 @@ export function MissionSetup({
                   <label>
                     Input $ / 1M
                     <input
-                      aria-label={`${model.name} input rate`}
+                      aria-label={`Input $ / 1M · ${model.name} input rate`}
                       type="number"
                       min="0"
                       step="0.01"
                       placeholder="—"
-                      value={rates[model.id]?.input ?? ""}
+                      value={edit.rates[model.id]?.input ?? ""}
                       disabled={locked}
                       onChange={(event) =>
-                        onRates({
-                          ...rates,
-                          [model.id]: {
-                            input: value(event.target.value),
-                            output: rates[model.id]?.output ?? null,
-                          },
-                        })
+                        setRate(model.id, "input", event.target.value)
                       }
                     />
                   </label>
                   <label>
                     Output $ / 1M
                     <input
-                      aria-label={`${model.name} output rate`}
+                      aria-label={`Output $ / 1M · ${model.name} output rate`}
                       type="number"
                       min="0"
                       step="0.01"
                       placeholder="—"
-                      value={rates[model.id]?.output ?? ""}
+                      value={edit.rates[model.id]?.output ?? ""}
                       disabled={locked}
                       onChange={(event) =>
-                        onRates({
-                          ...rates,
-                          [model.id]: {
-                            input: rates[model.id]?.input ?? null,
-                            output: value(event.target.value),
-                          },
-                        })
+                        setRate(model.id, "output", event.target.value)
                       }
                     />
                   </label>
@@ -227,7 +265,7 @@ export function MissionSetup({
               Each step uses this workload. Every started retry adds another
               scenario attempt; no provider charge is incurred.
             </p>
-            <button className="mission-primary" onClick={onClose}>
+            <button type="button" className="mission-primary" onClick={apply}>
               Apply scenario
             </button>
           </section>

@@ -832,10 +832,11 @@ input[type="checkbox"] {
   font-size: 12px;
   color: var(--muted);
   border-radius: 3px;
+  /* Not box-shadow: it draws the focus ring, which must appear and leave
+     at once rather than fade (as for buttons in polish.css). */
   transition:
     background var(--duration),
-    color var(--duration),
-    box-shadow var(--duration);
+    color var(--duration);
 }
 .segmented-control button:hover {
   color: var(--text);
@@ -1691,7 +1692,9 @@ button.legend-item[aria-pressed="true"] {
 }
 .data-notice svg {
   margin-top: 1px;
-  color: var(--warning);
+  /* Not --warning: that sits in amber's hue family, which marks only the
+     current place, selection and primary action. */
+  color: var(--muted);
 }
 .data-notice strong {
   color: var(--text);

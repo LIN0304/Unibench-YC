@@ -102,17 +102,18 @@ test("switching workspace returns to the start and preserves within-view control
   await expect(page.locator(".page-title")).toBeInViewport();
 });
 
-test("shell remains usable in the light theme and mobile actions remain reachable", async ({ page }) => {
+// The site is dark only (docs/COSMIC.md): the theme switch is gone, so the
+// light half of this test went with it and the dark shell's mobile actions
+// are checked alone.
+test("the dark shell stays usable and its mobile actions remain reachable", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/dashboard?view=reviews");
-  await clickVisible(page.getByRole("button", { name: "Switch to light theme" }), page);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByRole("link", { name: "Review source checks" })).toBeInViewport();
   await clickVisible(page.getByRole("button", { name: "Toggle navigation", exact: true }), page);
   await expect(page.getByRole("dialog", { name: "Workspace menu" })).toBeVisible();
   await clickVisible(page.getByRole("button", { name: "Close navigation", exact: true }), page);
-  await clickVisible(page.getByRole("button", { name: "Switch to dark theme" }), page);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("dialog", { name: "Workspace menu" })).toBeHidden();
 });
 
 for (const width of [1440, 375]) {

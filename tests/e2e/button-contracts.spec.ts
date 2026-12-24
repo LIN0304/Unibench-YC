@@ -345,8 +345,8 @@ test("all harness and scanner actions expose their before-click state and exact 
     await expect(fields.nth(index).locator("div > p")).toHaveCount(2);
   }
   await capture(page, info, "scanner-after-pin-and-expanded-fields");
-  await act(byName(page, "Replay scan"), info);
-  await expect(page.locator(".fl-protocol-row[open]")).toHaveCount(0);
+  await expect(byName(page, "Replay scan")).toHaveCount(0);
+  await expect(page.locator(".fl-protocol-row[open]")).toHaveCount(7);
   const scan = await downloadJSON(
     page,
     info,

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Box, Orbit, Pause, RotateCcw } from "lucide-react";
 import * as THREE from "three";
+import { useReducedMotion } from "../../lib/motion";
 export interface StagePoint {
   id: string;
   name: string;
@@ -25,24 +26,18 @@ export function ScoreStage({
   const host = useRef<HTMLDivElement>(null);
   const [supported, setSupported] = useState(true);
   const [orbiting, setOrbiting] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(
-    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  // The system preference or the dashboard's Motion switch: either stops
+  // the orbit and lands the bars without growing them.
+  const reducedMotion = useReducedMotion();
+  if (reducedMotion && orbiting) setOrbiting(false);
+  const reducedRef = useRef(reducedMotion);
+  reducedRef.current = reducedMotion;
   const orbitRef = useRef(false);
-  orbitRef.current = orbiting;
+  orbitRef.current = orbiting && !reducedMotion;
   const data = useRef({ points, maximum, selected, onSelect });
   data.current = { points, maximum, selected, onSelect };
   const resetRef = useRef<() => void>(() => {});
   const invalidateRef = useRef<() => void>(() => {});
-  useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => {
-      setReducedMotion(media.matches);
-      if (media.matches) setOrbiting(false);
-    };
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
   useEffect(() => {
     const element = host.current;
     if (!element) return;
@@ -283,7 +278,6 @@ export function ScoreStage({
     renderer.domElement.addEventListener("pointerup", up);
     renderer.domElement.addEventListener("pointercancel", up);
     renderer.domElement.style.touchAction = "pan-y";
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const resize = () => {
       const w = container.clientWidth,
         h = container.clientHeight;
@@ -330,7 +324,10 @@ export function ScoreStage({
     function frame(now: number) {
       animation = 0;
       if (disposed || contextLost || !visible || document.hidden) return;
-      const dt = Math.min(0.05, (now - previous) / 1000);
+      // A frame's timestamp can precede the performance.now() taken when it
+      // was requested; a negative step would pull landed bars back below
+      // their reported height.
+      const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
       previous = now;
       const sig =
         data.current.points
@@ -343,15 +340,15 @@ export function ScoreStage({
         rebuild();
       }
       elapsed += dt;
-      if (reduced.matches) elapsed = Math.max(elapsed, 1.05);
-      if (orbitRef.current && !reduced.matches) {
+      if (reducedRef.current) elapsed = Math.max(elapsed, 1.05);
+      if (orbitRef.current && !reducedRef.current) {
         targetRotation = Math.sin(elapsed * 0.28) * 0.48;
         dirty = true;
       }
-      const tween = reduced.matches
+      const tween = reducedRef.current
         ? 1
         : 1 - Math.pow(1 - Math.min(1, elapsed / 1.05), 4);
-      currentRotation = reduced.matches
+      currentRotation = reducedRef.current
         ? targetRotation
         : THREE.MathUtils.damp(currentRotation, targetRotation, 8, dt);
       world.rotation.y = currentRotation;
@@ -397,7 +394,7 @@ export function ScoreStage({
         dirty = false;
         lastSelected = data.current.selected;
       }
-      if (activeAnimation || (orbitRef.current && !reduced.matches)) schedule();
+      if (activeAnimation || (orbitRef.current && !reducedRef.current)) schedule();
     }
     let lastSelected = "";
     resize();
@@ -430,16 +427,18 @@ export function ScoreStage({
   useEffect(() => {
     invalidateRef.current();
   }, [points, maximum, selected, orbiting, reducedMotion]);
+  const focus = points.find((p) => p.id === selected);
   return (
     <div className="score-spatial">
       <div className="score-stage-top">
         <span>
           <Box size={15} /> SPATIAL COMPARISON
         </span>
-        {points.some((p) => p.id === selected) && (
+        {focus && (
           <span className="stage-selected-score">
-            {points.find((p) => p.id === selected)?.name}
-            <strong>{points.find((p) => p.id === selected)?.label}</strong>
+            {focus.name}
+            {/* A new model or evaluation swaps the reading; it never rolls. */}
+            <strong key={`${focus.id}:${focus.label}`}>{focus.label}</strong>
           </span>
         )}
         {supported && (

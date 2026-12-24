@@ -19,8 +19,15 @@ async function chooseSource(page: Page, id: string) {
   await page.getByLabel("Mission source report").selectOption(id);
   await page.getByRole("button", { name: "Close mission setup" }).click();
 }
+/**
+ * Fake timers that move only when the test moves them: installed and held,
+ * so a busy machine never adds simulated ticks between two steps of a test
+ * (an installed clock otherwise keeps flowing in real time).
+ */
 async function startClock(page: Page) {
-  await page.clock.install();
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 5000);
   await page
     .getByRole("button", { name: "Run simulation", exact: true })
     .click();
@@ -125,7 +132,8 @@ test("simulation failure blocks descendants and retry preserves successful prede
   const bounds = await page.evaluate(() => ({
     viewport: innerWidth,
     document: document.documentElement.scrollWidth,
-    command: document.querySelector('.mission-command')!.getBoundingClientRect().right,
+    command: document.querySelector(".mission-command")!.getBoundingClientRect()
+      .right,
   }));
   expect(bounds.document).toBeLessThanOrEqual(bounds.viewport);
   expect(bounds.command).toBeLessThanOrEqual(bounds.viewport);
@@ -228,13 +236,12 @@ test("hidden tabs and an offscreen graph suspend ticks while reduced motion remo
   await openMonitor(page);
   await startClock(page);
   await page.clock.runFor(2850);
-  await expect(page.locator(".dag-packet")).toHaveCount(2);
+  await expect(page.locator(".dag-packet")).toHaveCount(0);
   expect(
     await page
-      .locator(".dag-packet")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName),
-  ).toBe("none");
+      .locator(".mission-dag")
+      .evaluate((dag) => dag.getAnimations({ subtree: true }).length),
+  ).toBe(0);
   const before = await node(page, "Map the evidence")
     .locator(".dag-node-progress")
     .getAttribute("style");
@@ -351,6 +358,29 @@ for (const width of [320, 375, 1440]) {
   });
 }
 
+test("monitor uses the cosmic dark ground with equivalent exact evidence", async ({
+  page,
+}) => {
+  // Dark only (the light theme is gone): the command plate is the cosmic
+  // surface with the body text tier, and a stored "light" key changes
+  // nothing on the dashboard.
+  await page.addInitScript(() =>
+    localStorage.setItem("unibench-theme-v2", "light"),
+  );
+  await openMonitor(page);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const colors = await page.locator(".mission-command").evaluate((el) => ({
+    bg: getComputedStyle(el).backgroundColor,
+    text: getComputedStyle(el).color,
+  }));
+  expect(colors.bg).toBe("rgb(20, 11, 6)");
+  expect(colors.text).toBe("rgb(243, 233, 220)");
+  await node(page, "Define the question").click();
+  await expect(
+    page.getByRole("tabpanel", { name: "Step", exact: true }),
+  ).toContainText("Scope and acceptance contract");
+});
+
 test("mobile node details and setup sheets preserve keyboard focus and inspector tab navigation", async ({
   page,
 }) => {
@@ -378,24 +408,4 @@ test("mobile node details and setup sheets preserve keyboard focus and inspector
   await expect(
     page.getByRole("button", { name: "Edit mission", exact: true }),
   ).toBeFocused();
-});
-
-test("monitor uses the shared light theme with equivalent exact evidence", async ({
-  page,
-}) => {
-  await page.addInitScript(() =>
-    localStorage.setItem("unibench-theme-v2", "light"),
-  );
-  await openMonitor(page);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  const colors = await page.locator(".mission-command").evaluate((el) => ({
-    bg: getComputedStyle(el).backgroundColor,
-    text: getComputedStyle(el).color,
-  }));
-  expect(colors.bg).toBe("rgb(255, 255, 255)");
-  expect(colors.text).toBe("rgb(28, 32, 41)");
-  await node(page, "Define the question").click();
-  await expect(
-    page.getByRole("tabpanel", { name: "Step", exact: true }),
-  ).toContainText("Scope and acceptance contract");
 });

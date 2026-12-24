@@ -1,0 +1,1220 @@
+/*
+ * Report coverage (ReleaseMatrix). The component's sheet loads before the
+ * global sheets (readability.css and design-v2.css still carry older
+ * .release-* rules), so every rule here that must win is prefixed
+ * `.design-v2 .release-view` (0,3,0 or more) and beats them regardless of
+ * order. Nothing here uses !important except against an !important rule.
+ *
+ * The page follows the Model Card's grammar:
+ *   - one h2 at section size, sentence case;
+ *   - the selector is a release dateline: ordinal report slots in date
+ *     order, each with a bar of the report's own captured records on one
+ *     count head, leaders to a true-date ruler that bleeds to the panel's
+ *     edges, and the undated reports in their own bin after a "≈" break;
+ *   - the chart's series chips sit on the chart panel's top edge (A7);
+ *   - a filtered scope is a count numeral piercing the chart frame's top
+ *     rule (A8), with the scope in words beside it;
+ *   - the count head says "a count, not a ranking" and always contains the
+ *     largest count in scope (B8); its extension lines run on as the rows'
+ *     spine;
+ *   - every row reserves four 24px slot lanes, so no row ever moves when a
+ *     report is chosen or dropped.
+ */
+
+/* ---- Tokens ------------------------------------------------------------ */
+/* Series inks: at least 4.47:1 on --surface and --surface-muted in both
+   themes, and far from amber (amber means the reader's place and choice).
+   A report keeps its series for as long as it stays selected. */
+.release-view {
+  --series-1: #7aa7ff;
+  --series-2: #3fc7b4;
+  --series-3: #c19dff;
+  --series-4: #7fd08a;
+  /* Unselected report bars in the selector's dateline: 4.53:1 dark. */
+  --rc-quiet-ink: color-mix(in srgb, var(--text) 50%, transparent);
+}
+[data-theme="light"] .release-view {
+  --series-1: #2c5fbf;
+  --series-2: #0b7a6d;
+  --series-3: #7447c8;
+  --series-4: #2f7d3a;
+}
+
+/* ---- The view ---------------------------------------------------------- */
+/* The view is the container its display sizes measure (--type-* use cqi). */
+.design-v2 .release-view {
+  container: release / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+.design-v2 .release-view :is(button, a[href], [tabindex="0"]) {
+  scroll-margin-top: calc(var(--topbar-h) + 8px);
+}
+
+/* ---- Heading: one title ------------------------------------------------- */
+.design-v2 .release-view .release-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 0;
+}
+.design-v2 .release-view .release-title {
+  margin: 0;
+  color: var(--text-strong);
+  font: 600 var(--type-section) / 1.15 var(--sans);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.design-v2 .release-view .release-heading > div > p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ---- The selector ------------------------------------------------------ */
+.design-v2 .release-view .release-picker {
+  --rc-pad: 20px;
+  padding: 16px var(--rc-pad) 16px;
+  overflow: hidden;
+}
+.design-v2 .release-view .release-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.design-v2 .release-view .release-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 13px 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  line-height: 1.3;
+  box-shadow: none;
+  transition:
+    background-color var(--motion-ack) var(--ease-standard),
+    border-color var(--motion-ack) var(--ease-standard);
+}
+.design-v2 .release-view .release-option:hover:not(:disabled) {
+  border-color: var(--line-mark);
+}
+/* Four are selected: the others stay readable, marked unavailable by the
+   status line below them rather than by fading. */
+.design-v2 .release-view .release-option:disabled {
+  opacity: 1;
+  background: transparent;
+  color: var(--muted);
+}
+.design-v2 .release-view .release-option-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line-mark);
+  border-radius: 3px;
+  color: var(--surface);
+}
+.design-v2 .release-view .release-option-check svg {
+  width: 12px;
+  height: 12px;
+}
+.design-v2 .release-view .release-option-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.design-v2 .release-view .release-option-name {
+  font: 560 13px / 1.3 var(--sans);
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+.design-v2 .release-view .release-option-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  color: var(--muted);
+  font: 500 12px / 1.35 var(--code-font);
+  letter-spacing: 0;
+}
+.design-v2 .release-view .release-option-state {
+  color: var(--text);
+  font-family: var(--sans);
+}
+/* One line, always: the chart below never moves when it changes. */
+.design-v2 .release-view .release-selector-status {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.design-v2
+  .release-view
+  .release-picker[data-layout="list"]
+  .release-selector-status {
+  min-height: 3em;
+}
+/* Below a 700px panel the dateline is not drawn: the options are a dated
+   list, one report per line, and the slot numbers have nothing to key. */
+.design-v2 .release-view .release-picker[data-layout="list"] .release-selector {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+.design-v2 .release-view .release-picker[data-layout="list"] .release-option-n {
+  display: none;
+}
+
+/* ---- The selector's dateline ------------------------------------------ */
+/* Geometry comes from selectorDateline() (lib/releaseCoverage.ts): every
+   part is placed in px. Labels are IBM Plex Mono 12px, whose glyphs all
+   advance 0.6em, so the layout knows their widths without measuring. */
+.design-v2 .release-view .rc-dateline {
+  position: relative;
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+.design-v2 .release-view .rc-dl-plot {
+  position: relative;
+}
+.design-v2 .release-view .rc-dl-plot > * {
+  position: absolute;
+}
+.design-v2 .release-view .rc-dl-head {
+  inset: 0;
+  pointer-events: none;
+}
+.design-v2
+  .release-view
+  :is(.rc-dl-words, .rc-dl-tick-label, .rc-dl-n, .rc-dl-label) {
+  font: 500 12px / 16px var(--code-font);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+/* The head's words and tick values speak in the same voice as the chart's
+   count head below (DimensionHead), so the page's two count heads read as
+   one kind of thing; the ruler's slot numbers and month labels stay in the
+   mono face the layout measures. */
+.design-v2 .release-view :is(.rc-dl-words, .rc-dl-tick-label) {
+  font: 500 12px / 16px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.design-v2 .release-view .rc-dl-words {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--text);
+}
+/* The count head: gridlines across the slots are its extension lines,
+   drawn as ground under the bars. */
+.design-v2 .release-view .rc-dl-grid {
+  position: absolute;
+  left: 30px;
+  right: 0;
+  height: 0;
+}
+.design-v2 .release-view .rc-dl-gridline {
+  position: absolute;
+  inset: -0.5px 0 auto;
+  height: 1px;
+  background: var(--ev-spine);
+}
+.design-v2 .release-view .rc-dl-grid[data-zero] .rc-dl-gridline {
+  background: var(--ev-spine-strong);
+}
+.design-v2 .release-view .rc-dl-tick-label {
+  position: absolute;
+  right: calc(100% + 4px);
+  top: -8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The ruler's ground bleeds to the panel's edges; the true-date span and
+   its month ticks are drawn over it. */
+.design-v2 .release-view .rc-dl-rule {
+  left: calc(-1 * var(--rc-pad, 20px));
+  right: calc(-1 * var(--rc-pad, 20px));
+  height: 1px;
+  margin-top: -0.5px;
+  background: var(--line-strong);
+  pointer-events: none;
+}
+.design-v2 .release-view .rc-dl-lines {
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.rc-dl-lines :is(.rc-dl-leader, .rc-dl-bin) {
+  fill: none;
+  stroke-width: 1;
+}
+/* Leaders are the only link from a slot to its date: ghost ink, which
+   holds 3:1 on the panel in both themes. */
+.rc-dl-lines .rc-dl-leader {
+  stroke: var(--ev-ghost);
+}
+/* A chosen report's leader is drawn in its series ink (set inline), a
+   little heavier, over the fan of the others. It is re-ordered to the top
+   of the fan, so it takes its ink at once rather than by a transition. */
+.rc-dl-lines .rc-dl-leader[data-selected] {
+  stroke-width: 1.5;
+}
+.rc-dl-lines :is(.rc-dl-ruler, .rc-dl-month) {
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+.rc-dl-lines .rc-dl-bin {
+  stroke: var(--muted);
+  stroke-dasharray: 2 2;
+}
+/* A slot: the report's bar and its number, one pointer target. */
+.design-v2 .release-view .rc-dl-slot {
+  cursor: pointer;
+  border-radius: 3px;
+}
+.design-v2 .release-view .rc-dl-slot[data-blocked] {
+  cursor: not-allowed;
+}
+.design-v2 .release-view .rc-dl-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 21px;
+  width: 12px;
+  margin-left: -6px;
+  border-radius: 1px 1px 0 0;
+  background: var(--rc-quiet-ink);
+  transform-origin: 50% 100%;
+  transition: background-color var(--motion-ack) var(--ease-standard);
+}
+.design-v2 .release-view .rc-dl-slot:not([data-selected]):hover .rc-dl-bar {
+  background: color-mix(in srgb, var(--text) 72%, transparent);
+}
+.design-v2 .release-view .rc-dl-n {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--muted);
+}
+.design-v2 .release-view .rc-dl-slot:hover .rc-dl-n,
+.design-v2 .release-view .rc-dl-slot[data-selected] .rc-dl-n {
+  color: var(--text-strong);
+}
+.design-v2 .release-view .rc-dl-label {
+  height: 16px;
+  color: var(--text);
+  text-align: center;
+}
+.design-v2 .release-view .rc-dl-bin-label {
+  color: var(--muted);
+}
+.design-v2 .release-view .rc-dl-break {
+  translate: -50% -55%;
+  padding: 0 2px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 600 15px / 1 var(--sans);
+}
+/* Each report's note wraps as a whole, so its number stays with its name. */
+.design-v2 .release-view .rc-dl-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.design-v2 .release-view .rc-dl-ref {
+  color: var(--text);
+  font-family: var(--code-font);
+}
+/* The bars grow together, once, as the selector arrives. */
+.reveal-in:not([data-grown]) .rc-dl-bar {
+  animation: mo-grow-y var(--motion-continuity) var(--ease-standard) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+}
+
+/* ---- The chart panel ---------------------------------------------------- */
+/* The series chips ride the panel's top edge, so the panel keeps its
+   overflow visible and the block above leaves the crossing band free. */
+.design-v2 .release-view .release-chart-panel {
+  overflow: visible;
+  margin-top: var(--cross-label);
+  padding: 0;
+}
+/* The legend is four slot cells, like the four lanes of every row: a
+   report's chip sits in its own slot's cell for as long as it is selected,
+   so choosing another never moves it sideways. Each cell holds a hidden
+   stack of every report's chip, which makes it as tall as the tallest chip
+   any report could put there; the legend's height never changes with the
+   selection, and the rows below never move. */
+.design-v2 .release-view .release-chart-legend {
+  position: relative;
+  z-index: var(--z-claim);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  justify-items: start;
+  gap: 6px 12px;
+  margin-top: calc(-1 * var(--cross-label) - 1px);
+  padding: 0 20px;
+}
+/* One slot per line on a phone, two per line on a tablet, all four on the
+   frame's top edge from 900px. */
+.design-v2 .release-view .release-chart-legend > [data-slot="1"] {
+  grid-area: 1 / 1;
+}
+.design-v2 .release-view .release-chart-legend > [data-slot="2"] {
+  grid-area: 2 / 1;
+}
+.design-v2 .release-view .release-chart-legend > [data-slot="3"] {
+  grid-area: 3 / 1;
+}
+.design-v2 .release-view .release-chart-legend > [data-slot="4"] {
+  grid-area: 4 / 1;
+}
+@container release (min-width: 560px) {
+  .design-v2 .release-view .release-chart-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 8px;
+  }
+  .design-v2 .release-view .release-chart-legend > [data-slot="2"] {
+    grid-area: 1 / 2;
+  }
+  .design-v2 .release-view .release-chart-legend > [data-slot="3"] {
+    grid-area: 2 / 1;
+  }
+  .design-v2 .release-view .release-chart-legend > [data-slot="4"] {
+    grid-area: 2 / 2;
+  }
+}
+@container release (min-width: 900px) {
+  .design-v2 .release-view .release-chart-legend {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .design-v2 .release-view .release-chart-legend > [data-slot="3"] {
+    grid-area: 1 / 3;
+  }
+  .design-v2 .release-view .release-chart-legend > [data-slot="4"] {
+    grid-area: 1 / 4;
+  }
+}
+.design-v2
+  .release-view
+  :is(.release-chart-legend, .release-legend-sizer)
+  > span {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 11px 2px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: 500 13px / 1.3 var(--sans);
+}
+.design-v2 .release-view .release-legend-sizer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: stretch;
+  justify-items: start;
+  visibility: hidden;
+  pointer-events: none;
+}
+.design-v2 .release-view .release-legend-sizer > span {
+  grid-area: 1 / 1;
+}
+.design-v2
+  .release-view
+  :is(.release-chart-legend, .release-legend-sizer)
+  > span
+  > i {
+  display: block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 3.5px;
+  border-radius: 2px;
+}
+.design-v2 .release-view .release-legend-words {
+  min-width: 0;
+}
+/* A free slot: plain muted words on a quiet chip with no key (a hollow or
+   dashed mark means a missing value on this dashboard, and an empty slot is
+   not one). One line, inside the cell's reserved height, so it never
+   changes the band; its plate stops the panel's top rule. */
+.design-v2 .release-view .release-legend-free {
+  display: flex;
+  align-items: flex-start;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 500 13px / 1.3 var(--sans);
+}
+.design-v2 .release-view .release-legend-state {
+  color: var(--muted);
+  font-style: normal;
+}
+
+/* A report without crosswalk rows: one line of its own words, under the
+   rows (or the table), so choosing it never moves a row. */
+.design-v2 .release-view .release-uncounted-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.design-v2 .release-view .release-uncounted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.design-v2 .release-view .release-uncounted > span {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.design-v2 .release-view .release-uncounted i {
+  align-self: flex-start;
+  margin-top: 6px;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.design-v2 .release-view .release-uncounted strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.design-v2 .release-view .release-uncounted-limit {
+  color: var(--muted);
+}
+.design-v2 .release-view .release-uncounted-open {
+  min-height: 24px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 3px;
+}
+
+/* The header's bottom border is the chart frame's top rule. The count of
+   records in scope (the whole catalog when no filter is set) is a numeral
+   at figure size whose baseline sits --cross-figure under that rule (A8):
+   the rule runs into it and stops at its plate. With Inter at line-height
+   0.9 the baseline sits 0.09em above the box's foot, hence the extra
+   0.09em. The words sit 4px above the rule.
+   Its layout depends on the panel's width alone, never on what the words
+   say or on the numeral while it counts: the scope and the encoding
+   control share one line from a 560px panel, and below that the control
+   has its own line above the scope. So the header keeps its height when a
+   count arrives or a scope is cleared, and nothing under it moves. */
+.design-v2 .release-view .release-chart-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "scope control";
+  align-items: end;
+  gap: 12px 20px;
+  padding: 12px 20px 0;
+  border-bottom: 1px solid var(--line-strong);
+}
+.design-v2 .release-view .release-chart-header > .segmented-control {
+  grid-area: control;
+  align-self: start;
+  margin-bottom: 8px;
+}
+@container release (max-width: 559px) {
+  .design-v2 .release-view .release-chart-header {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "control" "scope";
+  }
+  .design-v2 .release-view .release-chart-header > .segmented-control {
+    justify-self: end;
+    margin-bottom: 0;
+  }
+}
+.design-v2 .release-view .release-scope {
+  grid-area: scope;
+  position: relative;
+  z-index: var(--z-claim);
+  display: grid;
+  align-items: end;
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--type-figure);
+  line-height: 0.9;
+}
+/* Two layers in one cell. The hidden room is the whole catalog's numeral
+   beside the last scoped form (its words and the "Show all records" line):
+   the widest numeral leaves the narrowest words column, so the live line
+   (a narrower numeral, or none, beside the same or shorter words) never
+   needs more lines than the room keeps. The live line sits at its foot. */
+.design-v2
+  .release-view
+  .release-scope
+  > :is(.release-scope-room, .release-scope-line) {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+}
+.design-v2 .release-view .release-scope-room {
+  visibility: hidden;
+  pointer-events: none;
+}
+/* The numeral and, hidden under it, its final value: the plate is as wide
+   as the final value from the first frame of the count (tabular figures),
+   so the words beside it never slide while it counts. */
+.design-v2 .release-view .release-scope-numeral {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  justify-items: start;
+  margin: 0 0 calc(-1 * (var(--cross-figure) + 0.09em)) -4px;
+  padding: 0 4px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font: 620 var(--type-figure) / 0.9 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.design-v2 .release-view .release-scope-numeral > * {
+  grid-area: 1 / 1;
+}
+.design-v2 .release-view .release-scope-sizer {
+  visibility: hidden;
+}
+/* The words take the rest of the line, in the room and in the live line
+   alike, so both wrap at widths the panel decides. When the words and the
+   button do not share a line, the button wraps ABOVE the words
+   (wrap-reverse): the words' last line stays beside the numeral they
+   complete, next to the rule. */
+.design-v2 .release-view .release-scope-text {
+  display: flex;
+  flex: 1 1 0%;
+  flex-wrap: wrap-reverse;
+  align-items: baseline;
+  gap: 0 12px;
+  min-width: 0;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font: 13px / 1.45 var(--sans);
+  letter-spacing: 0;
+}
+.design-v2 .release-view .release-scope-all {
+  min-height: 24px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 3px;
+}
+.design-v2 .release-view span.release-scope-all {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* "Show all records" hands focus to the live line it rewrote (not the room
+   kept above it). Its ring is drawn under the numeral's plate, which stops
+   it as it stops the frame's rule, so the ring never crosses the count. */
+.design-v2 .release-view .release-scope-line {
+  position: relative;
+}
+.design-v2 .release-view .release-scope-line:focus {
+  outline: none;
+}
+.design-v2 .release-view .release-scope-line:focus-visible::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -6px -8px 0;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  pointer-events: none;
+}
+/* The band under the rule where the numeral hangs holds no mark. */
+.design-v2 .release-view .release-plot {
+  padding: calc(var(--type-figure) * 0.43 + 10px) 20px 18px;
+}
+
+/* ---- Grouped bars ------------------------------------------------------- */
+.design-v2 .release-view .release-bars {
+  --rc-label: 132px;
+  --rc-gap: 16px;
+  /* Room right of the lane for the count after the longest bar: the plot
+     is open on the right, where the values sit. */
+  --rc-gutter: 44px;
+  margin: 0;
+  padding: 0;
+}
+.design-v2 .release-view .release-bar-headrow {
+  padding: 0 var(--rc-gutter) 0 calc(var(--rc-label) + var(--rc-gap));
+}
+.design-v2 .release-view .release-bar-headrow .ev-head {
+  --ev-ext-reach: 4px;
+}
+.design-v2 .release-view .release-bar-rows {
+  position: relative;
+}
+/* The head's extension lines continue down through every row as ground.
+   Every count and lane word sits on a plate of the panel's ground, painted
+   over them, so a line stops at a value and never strikes it (B8). */
+.design-v2 .release-view .release-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--rc-label) + var(--rc-gap));
+  right: var(--rc-gutter);
+  pointer-events: none;
+}
+.design-v2 .release-view .release-spine > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--ev-spine);
+}
+.design-v2 .release-view .release-bar-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--rc-label) minmax(0, 1fr);
+  gap: var(--rc-gap);
+  align-items: start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.design-v2 .release-view .release-bar-row:last-child {
+  border-bottom: 0;
+}
+/* The name sits level with the row's first lane, where its first report
+   draws; the lanes below it are the same capability. */
+.design-v2 .release-view .release-domain-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 2px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+}
+/* The domain's ink as a small ring: round and open, so it never reads as
+   one of the filled square series keys drawn beside it. */
+.design-v2 .release-view .release-domain-label i {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border: 2px solid var(--ev-ink-drawn);
+  border-radius: 50%;
+}
+/* Four slot lanes of 24px, whatever the selection: a report keeps its
+   lane, an empty lane is ground, and the row's height never changes. */
+.design-v2 .release-view .release-bar-group {
+  display: grid;
+  grid-template-rows: repeat(4, 24px);
+  gap: 0;
+  background: none;
+}
+.design-v2 .release-view :is(.release-bar-slot, .release-bar-track) {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  min-width: 0;
+}
+/* The lane of a report the chart cannot draw: its state in words where
+   its bar would start, in the first row only, never a mark. Its plate
+   reaches 3px left of the lane, over the zero line, into the row's gap. */
+.design-v2 .release-view .release-bar-state {
+  margin-left: -3px;
+  padding: 0 3px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 500 12px / 16px var(--sans);
+  white-space: nowrap;
+}
+.design-v2 .release-view .release-bar-track {
+  position: relative;
+  width: 100%;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  text-align: left;
+}
+.design-v2 .release-view .release-bar-track:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.design-v2 .release-view .release-bar-fill {
+  display: block;
+  flex: none;
+  height: 10px;
+  border-radius: 1px;
+  opacity: 1;
+  transform-origin: 0 50%;
+  animation: none;
+  /* No width transition: a count changes only with its scope, and a new
+     scope re-grows every fill from its baseline (never a glide, which
+     would draw lengths that match neither the old numeral nor the new). */
+}
+/* A captured zero is a printed 0 with a 3px tick, not an absent bar. */
+.design-v2 .release-view .release-bar-zero {
+  flex: none;
+  width: 3px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--ev-zero);
+}
+.design-v2 .release-view .release-bar-track strong {
+  margin-left: 3px;
+  padding: 2px 3px;
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--text);
+  font: 500 12px / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+/* On a hovered lane the plate takes the lane's tint, still opaque. */
+.design-v2 .release-view .release-bar-track:hover strong {
+  background: color-mix(in srgb, var(--text) 6%, var(--surface));
+}
+.design-v2 .release-view .release-caption {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* Motion. Arrival: the fills grow together from their baseline, once, as
+   the panel arrives; a remount inside the same panel (Bars → Matrix →
+   Bars) draws at rest. A report chosen later grows only its own fills in
+   its own lane; a report dropped retires its fills in place (they unmount
+   on a timer). Every new scope re-grows every fill on its scale, and the
+   head's labels cross-fade when that scale is new. The hidden state lives
+   only in keyframes. */
+.reveal-in:not([data-grown]) .release-bar-fill {
+  animation: mo-grow-x var(--motion-continuity) var(--ease-standard) backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+}
+.design-v2 .release-view .release-bars[data-restaged] .release-bar-fill,
+.design-v2 .release-view .release-bar-fill[data-entering] {
+  transform-origin: 0 50%;
+  animation: mo-grow-x var(--motion-continuity) var(--ease-standard) backwards;
+  animation-delay: 0ms;
+}
+/* The head's labels cross-fade only when the scale changes with the
+   scope; a scope that keeps the scale keeps its labels still. */
+.design-v2 .release-view .release-bars[data-restaged="scale"] .ev-head-scale {
+  animation: mo-fade var(--motion-disclose) var(--ease-standard) backwards;
+}
+.design-v2 .release-view .release-bar-track[data-leaving] {
+  pointer-events: none;
+  animation: rc-retire var(--motion-ack) var(--ease-exit) both;
+}
+@keyframes rc-retire {
+  to {
+    opacity: 0;
+  }
+}
+/* A report joining moves only its own bars: its legend chip, note and
+   source card simply appear in their places. Switching Bars and Matrix
+   swaps the encoding in place (opacity only). */
+.design-v2 .release-view .release-plot > [data-swap] {
+  animation: mo-fade var(--motion-disclose) var(--ease-standard) backwards;
+}
+
+/* ---- Matrix: the chart's table equivalent ------------------------------ */
+.design-v2 .release-view .release-matrix-scroll {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-mark) transparent;
+}
+/* It is a tab stop only while it scrolls sideways. Its edge fade is a mask,
+   and a mask would erase its own focus ring: while focused it drops the
+   fade and shows the ring. */
+.design-v2 .release-view .release-matrix-scroll:focus-visible {
+  mask-image: none;
+}
+/* A domain column and four report columns, one per slot, whatever the
+   selection: a report keeps its column, a free one is ground, and no
+   column ever narrows when another report is chosen. */
+.design-v2 .release-view .release-matrix {
+  --rc-th-pad: 12px;
+  /* The height of a report's cell, whatever its state: a count button and
+     the words of a report without counts share it, so a row is as tall
+     with only such reports selected as with any other selection. */
+  --rc-cell-h: 36px;
+  width: 100%;
+  /* Not the older sheets' fixed 740px: the columns below decide. */
+  min-width: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.design-v2 .release-view .release-matrix th:first-child {
+  width: auto;
+}
+.design-v2 .release-view .release-matrix .release-col-domain {
+  width: 26%;
+}
+.design-v2 .release-view .release-matrix .release-col {
+  width: 18.5%;
+}
+.design-v2 .release-view .release-matrix th {
+  text-align: left;
+  font-weight: 500;
+}
+.design-v2 .release-view .release-matrix thead :is(th, td) {
+  padding: 10px var(--rc-th-pad);
+  border-bottom: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  /* Names break at their own spaces and hyphens, never inside a word
+     (a single token longer than the column still wraps). They are names,
+     set with proportional figures as everywhere else ("GPT-6 Astra"), not
+     the table's tabular counts. */
+  overflow-wrap: break-word;
+  hyphens: manual;
+  font-variant-numeric: normal;
+  vertical-align: bottom;
+}
+.design-v2 .release-view .release-matrix tbody th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.design-v2 .release-view .release-matrix tbody td {
+  padding: 3px;
+  border-bottom: 1px solid var(--line);
+}
+.design-v2 .release-view .release-matrix .release-cell-free {
+  padding: 0;
+}
+.design-v2 .release-view .release-matrix thead .release-cell-free {
+  padding: 10px var(--rc-th-pad);
+}
+.design-v2 .release-view .release-th-free {
+  display: block;
+  color: var(--muted);
+}
+/* The head's words sit at its foot; a hidden stack of every report's name,
+   at a report column's width, holds the head at the tallest of them. */
+.design-v2 .release-view .release-th-stack {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+}
+.design-v2 .release-view .release-th-stack > * {
+  grid-column: 1;
+}
+.design-v2 .release-view .release-th-label {
+  grid-row: 3;
+  align-self: end;
+  padding-top: 8px;
+}
+/* The count head's words, in the chart head's voice. */
+.design-v2 .release-view .release-th-unit {
+  grid-row: 1;
+  align-self: start;
+  color: var(--text);
+  font: 500 12px / 16px var(--mono);
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+/* The words that say the table scrolls sideways (phones only; a wider
+   table never scrolls). They sit in the head's free ground above the
+   column name and keep their place while hidden. */
+.design-v2 .release-view .release-th-cue {
+  display: none;
+  grid-row: 2;
+  align-self: start;
+  margin-top: 6px;
+  color: var(--muted);
+  font: 500 12px / 16px var(--sans);
+  visibility: hidden;
+}
+.design-v2 .release-view .release-th-cue[data-shown] {
+  visibility: visible;
+}
+.design-v2 .release-view .release-th-sizer {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: calc(var(--rc-colw, 72px) - 2 * var(--rc-th-pad));
+  visibility: hidden;
+  pointer-events: none;
+}
+.design-v2 .release-view .release-th-sizer > span {
+  grid-area: 1 / 1;
+}
+.design-v2 .release-view .release-matrix tbody tr:last-child :is(td, th) {
+  border-bottom: 0;
+}
+.design-v2 .release-view .release-matrix td button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: var(--rc-cell-h);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.design-v2 .release-view .release-matrix td button:hover {
+  border-color: var(--line-mark);
+}
+.design-v2 .release-view .release-cell-zero {
+  display: block;
+  width: 3px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--ev-zero);
+}
+/* Its words wrap to at most two lines in a phone's 72px column, and two
+   16px lines fit inside the cell height a count button has: choosing such
+   a report never makes a row taller. They hold that height themselves, so
+   the row never gets shorter either when no selected report has counts. */
+.design-v2 .release-view .release-cell-uncounted {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+.design-v2 .release-view .release-cell-words {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--rc-cell-h);
+}
+/* The series key sits on its own line under the name, on the head's foot
+   line with the domain label's last line: whatever lines a name takes,
+   every key lands at one height, right above its column of cells, and a
+   narrow column gives its whole width to the name. The head is no taller
+   for it (the key's line was already kept above the name). */
+.design-v2 .release-view .release-th-marker {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 2px;
+}
+
+/* ---- Source notes ------------------------------------------------------ */
+.design-v2 .release-view .release-source-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.design-v2 .release-view .release-source-card {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.design-v2 .release-view .release-source-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.design-v2 .release-view .release-source-heading i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 7px;
+  border-radius: 2px;
+}
+.design-v2 .release-view .release-source-heading h3 {
+  flex: 1;
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+/* A 24×24 target around a 14px glyph. */
+.design-v2 .release-view .release-source-heading a {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 -4px 0 0;
+  padding: 0;
+  border-radius: 4px;
+  color: var(--muted);
+}
+.design-v2 .release-view .release-source-heading a:hover {
+  background: var(--surface-muted);
+  color: var(--text-strong);
+}
+.design-v2 .release-view .release-source-card > p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.design-v2 .release-view .release-source-card > .release-source-state {
+  color: var(--text);
+}
+.design-v2 .release-view .release-source-note {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.design-v2 .release-view .release-source-card > span {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  font: 500 12px / 1.6 var(--code-font);
+}
+
+/* ---- Grouped bars / Matrix --------------------------------------------- */
+/* One raised pill slides to the chosen encoding. The pressed button hands
+   its own fill to the pill once it is placed, but never its focus ring. */
+.release-chart-panel .segmented-control.has-sliding-indicator::after {
+  border-radius: 4px;
+  background: var(--surface-strong);
+  box-shadow: 0 1px 3px #0002;
+}
+.release-chart-panel
+  .segmented-control:is([data-indicator="placed"], [data-indicator="ready"])
+  button[aria-pressed="true"] {
+  background: transparent;
+}
+.release-chart-panel
+  .segmented-control:is([data-indicator="placed"], [data-indicator="ready"])
+  button[aria-pressed="true"]:not(:focus-visible) {
+  box-shadow: none;
+}
+.design-v2
+  .release-chart-panel
+  .segmented-control
+  button[aria-pressed="true"]:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+/* ---- Narrow panels ------------------------------------------------------ */
+@container release (max-width: 699px) {
+  .design-v2 .release-view .release-bars {
+    --rc-label: 92px;
+    --rc-gap: 10px;
+    --rc-gutter: 34px;
+  }
+  .design-v2 .release-view .release-domain-label {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .design-v2 .release-view .release-source-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .design-v2
+    .release-view
+    :is(.release-chart-legend, .release-chart-header, .release-plot) {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .design-v2 .release-view .release-picker {
+    --rc-pad: 14px;
+  }
+  .design-v2 .release-view .release-option {
+    width: 100%;
+  }
+  /* On a phone the columns keep a fixed width: 112px for the domain and
+     72px per report, so three reports fit and a fourth scrolls inside the
+     table, never the page. A free slot's column folds to nothing. */
+  .design-v2 .release-view .release-matrix {
+    --rc-th-pad: 5px;
+    width: calc(112px + var(--rc-cols, 4) * 72px);
+  }
+  .design-v2 .release-view .release-matrix .release-col-domain {
+    width: 112px;
+  }
+  .design-v2 .release-view .release-matrix .release-col {
+    width: 72px;
+  }
+  .design-v2 .release-view .release-matrix .release-col-free {
+    width: 0;
+  }
+  /* At 12px every word of every report name fits a 62px column whole
+     (the widest, "DeepSeek", is 59px), so names break only at spaces and
+     hyphens; at 13px every domain word fits the 98px domain column. */
+  .design-v2 .release-view .release-matrix thead :is(th, td) {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .design-v2 .release-view .release-matrix thead th:first-child {
+    padding-left: 8px;
+    padding-right: 6px;
+  }
+  .design-v2 .release-view .release-matrix tbody th {
+    padding: 8px 6px 8px 8px;
+    font-size: 13px;
+  }
+  .design-v2 .release-view .release-matrix thead .release-cell-free {
+    padding: 0;
+  }
+  .design-v2 .release-view .release-th-free {
+    display: none;
+  }
+  /* Two lines are kept for these words, the most any of their forms
+     ("Scroll for 2 more reports") takes in the 98px column, so the head is
+     as tall whatever they say or whether they show. */
+  .design-v2 .release-view .release-th-cue {
+    display: block;
+    min-height: 32px;
+  }
+  /* The count head's words and the domain label keep the lines they take
+     in the 98px column in Inter (four and two), so the head, and every row
+     under it, keeps its height when the web font replaces a narrower
+     fallback face a moment after a cold load. */
+  .design-v2 .release-view .release-th-unit {
+    min-height: 64px;
+  }
+  .design-v2 .release-view .release-th-label {
+    min-height: calc(8px + 2 * 1.35em);
+  }
+}

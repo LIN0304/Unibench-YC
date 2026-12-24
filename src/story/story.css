@@ -1,0 +1,469 @@
+/*
+ * The simple pages: one pinned picture, a few words, nothing else. Loaded
+ * with the story chunk only. The shell goes quiet around it: no grille, no
+ * status, and only the current group of the rail is open.
+ */
+.app-shell.design-v2[data-depth="simple"] {
+  --story-top: 62px;
+  --story-high: max(300px, 100svh - var(--story-top));
+  background-image: none;
+}
+.app-shell.design-v2[data-depth="simple"]
+  :is(.status-pill, .topbar-divider, .sidebar, .rail-local-note) {
+  display: none;
+}
+.app-shell.design-v2[data-depth="simple"] .app-body {
+  display: block;
+}
+.app-shell.design-v2[data-depth="simple"] .mobile-nav-open .sidebar {
+  display: block;
+}
+.app-shell.design-v2[data-depth="simple"] .main-content.main-content {
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.story {
+  color: var(--text);
+  font-family: var(--font-prose);
+}
+.story-scroll {
+  position: relative;
+}
+.story-stage,
+.story-frame {
+  position: sticky;
+  top: var(--story-top);
+  height: var(--story-high);
+}
+/* The picture runs behind every step and leaves with the last one. */
+.story-pin {
+  position: absolute;
+  inset: 0;
+}
+.story-stage {
+  overflow: clip;
+  touch-action: pan-y;
+}
+.story-stage[data-over] {
+  cursor: pointer;
+}
+.story-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Each step holds still for a quarter of a screen before the next comes:
+   height, not padding, since a sticky box never enters the padding. */
+.story-step {
+  --before: calc(var(--story-high) * var(--come));
+  --after: calc(var(--story-high) * var(--leave));
+  position: relative;
+  height: calc(var(--story-high) + 26svh + var(--before) + var(--after));
+  margin-top: calc(0px - var(--before) - var(--after));
+  pointer-events: none;
+}
+/* The first stands from the start; the last leaves with the picture. */
+.story-step:nth-child(2) {
+  --before: 0px;
+  margin-top: 0;
+}
+.story-step:nth-last-child(2) {
+  --after: 0px;
+  margin-top: calc(0px - var(--story-high) * (var(--come) + var(--leave)));
+}
+.story-step:nth-child(2):nth-last-child(2) {
+  margin-top: 0;
+}
+.story-frame {
+  opacity: var(--seen, 1);
+}
+.story-step[data-on] :is(button, a, select, li) {
+  pointer-events: auto;
+}
+
+/* ---- Words ---------------------------------------------------------------- */
+.story-words {
+  width: fit-content;
+  max-width: min(860px, 100% - 60px);
+  padding: clamp(20px, 5svh, 56px) 0 0 max(36px, 4.5%);
+}
+.story-words :is(h1, h2) {
+  margin: 0;
+  color: var(--text-strong);
+  font: 700 clamp(30px, 4.6vw, 68px) / 1.04 var(--font-mono);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.story-word {
+  display: inline-block;
+  clip-path: inset(-0.12em -0.3em -0.18em);
+}
+.story-word > span {
+  display: inline-block;
+}
+.story-words :is(h1, h2):focus {
+  outline: 0;
+}
+.story-words p {
+  max-width: 60ch;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.story-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin-top: 14px;
+}
+.story-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ember-text);
+  font: 400 16px/1.2 var(--font-prose);
+  cursor: pointer;
+}
+.story-link svg {
+  transition: translate 160ms var(--ease-enter, ease-out);
+}
+.story-link:hover svg {
+  translate: 4px 0;
+}
+.story-tools select {
+  max-width: min(360px, 78vw);
+  min-height: 44px;
+  padding: 0 34px 0 14px;
+  border: 1px solid var(--rule-hi);
+  background: var(--surface-sunken);
+  color: var(--text-strong);
+  font: 400 16px/1.2 var(--font-prose);
+  text-overflow: ellipsis;
+}
+.story-tools .cs-button {
+  min-height: 44px;
+}
+
+/* ---- Labels --------------------------------------------------------------- */
+.story-labels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.story-labels li {
+  position: absolute;
+  overflow: hidden;
+  color: var(--muted);
+  font: 400 13px/1.35 var(--font-mono);
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  translate: 0 -50%;
+  /* One after the other, and gone at once. */
+  opacity: clamp(0, var(--seen, 1) * 2 - min(var(--l), 24) * 0.04, 1);
+  transition: opacity 240ms ease-out;
+}
+/* Its scene has not come this far yet. */
+.story-labels li[data-wait] {
+  opacity: 0;
+}
+.story-labels li[data-tone="plate"] {
+  margin-left: -4px;
+  padding-inline: 4px 8px;
+  background: var(--bg, #0e0804);
+}
+.story-labels li[data-tone="score"] {
+  font-size: clamp(38px, 5.4vw, 76px);
+  line-height: 1;
+}
+.story-labels li[data-tone="score"],
+.story-labels li[data-tone="score"] * {
+  overflow: visible;
+  letter-spacing: -0.05em;
+}
+.story-labels li[data-align="middle"] {
+  translate: -50% -50%;
+}
+.story-labels li[data-align="end"] {
+  translate: -100% -50%;
+}
+.story-labels li[data-tone="axis"] {
+  color: var(--subtle);
+}
+.story-labels li[data-tone="head"] {
+  color: var(--text-strong);
+  font-weight: 700;
+  font-size: 15px;
+}
+.story-labels li[data-tone="item"] {
+  font: 400 clamp(14px, 1.15vw, 17px) / 1.35 var(--font-prose);
+}
+.story-labels li[data-tone="wrap"] {
+  font: 400 15px/1.35 var(--font-prose);
+  text-align: center;
+  white-space: normal;
+  translate: -50% 0;
+}
+.story-labels li[data-tone="wrap"] button {
+  white-space: normal;
+}
+.story-labels li[data-tone="tall"] {
+  color: var(--subtle);
+  writing-mode: vertical-rl;
+  translate: none;
+}
+.story-labels strong {
+  color: var(--text-strong);
+  font-weight: 700;
+}
+.story-labels li button {
+  overflow: hidden;
+  max-width: 100%;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  /* readability.css sets every button at 14px; a label is as big as its row. */
+  font-size: inherit !important;
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.story-labels li button:hover {
+  color: var(--ember-text);
+}
+.story-labels button:focus-visible {
+  outline-offset: -2px;
+}
+.story-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 3px;
+  max-width: min(320px, 76vw);
+  padding: 10px 14px;
+  border: 1px solid var(--rule-hi);
+  background: var(--plate);
+  font-size: 14px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.story-tip[hidden] {
+  display: none;
+}
+.story-tip strong {
+  color: var(--text-strong);
+}
+.story-tip span {
+  color: var(--muted);
+}
+
+/* ---- Steps ---------------------------------------------------------------- */
+.story-dots {
+  position: sticky;
+  bottom: 50svh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  height: 0;
+  padding-right: 6px;
+  pointer-events: none;
+}
+.story-dots button {
+  flex: none;
+  width: 32px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.story-dots button::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border: 1px solid var(--subtle);
+}
+.story-dots button:hover::before {
+  border-color: var(--text-strong);
+}
+.story-dots button[aria-current]::before {
+  border-color: var(--lock);
+  background: var(--lock);
+}
+
+/* ---- The way on ----------------------------------------------------------- */
+.story-end {
+  position: relative;
+  padding: clamp(40px, 9svh, 96px) max(36px, 4.5%) 40px;
+}
+.story-end button {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 20px;
+  width: 100%;
+  padding: 22px 0;
+  border: 0;
+  border-top: 1px solid var(--line-mark);
+  background: none;
+  color: var(--muted);
+  font: 400 16px/1.45 var(--font-prose);
+  text-align: left;
+  cursor: pointer;
+}
+.story-end button strong {
+  color: var(--text-strong);
+  font: 700 clamp(18px, 1.7vw, 24px) / 1.2 var(--font-mono);
+  letter-spacing: -0.03em;
+}
+.story-end button span {
+  grid-column: 1;
+}
+.story-end button svg {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  color: var(--ember-text);
+  transition: translate 160ms var(--ease-enter, ease-out);
+}
+/* The line above a door fills up, tile by tile, when it is pointed at. */
+.story-end button::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0 auto;
+  height: 7px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ember-text) 0 7px,
+    transparent 7px 10px
+  );
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 420ms steps(24);
+}
+.story-end button:is(:hover, :focus-visible)::before {
+  clip-path: inset(0);
+}
+.story-end button:hover strong {
+  color: var(--ember-text);
+}
+.story-end button:hover svg {
+  translate: 5px 0;
+}
+.story-end .story-all {
+  padding: 34px 0;
+}
+.story-end .story-all strong {
+  font-size: clamp(28px, 4vw, 56px);
+  letter-spacing: -0.05em;
+}
+.story-doors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 36px;
+}
+.story-end p {
+  margin: 26px 0 0;
+  color: var(--subtle);
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .story-words {
+    max-width: 100%;
+    padding: 22px 18px 0;
+  }
+  .story-words p {
+    margin-top: 10px;
+  }
+  .story-labels li {
+    font-size: 12px;
+  }
+  .story-labels li[data-tone="wrap"] {
+    font-size: 12px;
+  }
+  /* The bar under the top bar already shows how far along the page is. */
+  .story-dots {
+    display: none;
+  }
+  .story-end {
+    padding-inline: 18px;
+  }
+  .story-doors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* A phone on its side: the words stand beside the picture. */
+@media (max-height: 580px) and (min-aspect-ratio: 13/10) {
+  .story-words {
+    width: 36%;
+    padding: 20px 0 0 24px;
+  }
+  .story-words :is(h1, h2) {
+    font-size: 26px;
+  }
+  .story-words p {
+    font-size: 15px;
+  }
+}
+/* Going from page to page, the next picture grows out of the last one: the
+   old stage is gone at once and the new one is live from its first frame. */
+.story-stage {
+  view-transition-name: story-stage;
+}
+::view-transition-group(story-stage),
+::view-transition-new(story-stage) {
+  animation: none;
+}
+::view-transition-old(story-stage):not(:only-child) {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Each word rises out of its own line as its step comes, and sinks back. */
+  :root:not([data-motion="reduced"]) .story-word > span {
+    translate: 0
+      calc(125% * clamp(0, 1.2 + var(--w) * 0.17 - var(--seen, 1) * 3, 1));
+  }
+  /* The doors rise as they scroll into view. */
+  @supports (animation-timeline: view()) {
+    :root:not([data-motion="reduced"]) .story-end > * {
+      animation: story-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@keyframes story-rise {
+  from {
+    opacity: 0;
+    translate: 0 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-link svg,
+  .story-end button *,
+  .story-end button::before,
+  .story-labels li {
+    transition: none;
+  }
+}
+@media print {
+  .story-stage {
+    display: none;
+  }
+}

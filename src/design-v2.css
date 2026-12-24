@@ -1,68 +1,19 @@
-/* Midnight Pro tokens. Graphite surfaces, cool-white type and one warm
-   amber signal. Provider and capability colours stay data colours. */
+/* Layout tokens. Colour lives in cosmic/tokens.css, which loads after this
+   sheet and is the only theme: the light theme and its switch are gone
+   (docs/COSMIC.md). */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0d12;
-  --surface: #12151c;
-  --surface-strong: #171b23;
-  --surface-muted: #0e1016;
-  --surface-hover: #1b1f28;
-  --text: #e6e8ee;
-  --text-strong: #f7f8fa;
-  --muted: #a0a6b3;
-  --subtle: #858c9a;
-  --line: #222632;
-  --line-strong: #323846;
-  --accent: #ffa24c;
-  --accent-dark: #ffb46b;
-  --accent-button: #ffa24c;
-  --on-accent: #1d1206;
-  --accent-soft: #2a1f15;
-  --positive: #5fd4a0;
-  --positive-soft: #13261e;
-  --warning: #f2c35b;
-  --warning-soft: #2c2415;
-  --negative: #f58f8f;
-  --shadow: 0 1px 0 #ffffff08 inset, 0 18px 48px -18px #000000b3;
-  --map-label-bg: #12151c;
   --font-body: 15px;
   --font-control: 14px;
   --font-metadata: 12px;
   --rail-width: 64px;
   --sidebar-width: 228px;
   --inspector-width: 316px;
-  --panel-radius: 16px;
-  --control-radius: 10px;
+  --panel-radius: 0px;
+  --control-radius: 0px;
   background: var(--bg);
   color: var(--text);
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f4f5f8;
-  --surface: #ffffff;
-  --surface-strong: #ffffff;
-  --surface-muted: #eef0f4;
-  --surface-hover: #eceff4;
-  --text: #1c2029;
-  --text-strong: #0d1017;
-  --muted: #555c6b;
-  --subtle: #646b7a;
-  --line: #e1e4ea;
-  --line-strong: #c9ced8;
-  --accent: #ad5000;
-  --accent-dark: #9a4800;
-  --accent-button: #ad5000;
-  --on-accent: #ffffff;
-  --accent-soft: #fff1e2;
-  --positive: #16794a;
-  --positive-soft: #e5f5ec;
-  --warning: #8a5a00;
-  --warning-soft: #fbf1dc;
-  --negative: #b42318;
-  --map-label-bg: #f4f5f8;
-  --shadow: 0 1px 2px #0d101712, 0 16px 40px -20px #0d101729;
 }
 
 body {
@@ -84,28 +35,18 @@ body {
   scrollbar-width: thin;
 }
 .design-v2 .icon-rail > :is(button, a) { flex-shrink: 0; }
+/* The company mark (components/BrandMark.tsx): 14 units square, so at 28 px
+   every tile edge is a whole pixel on any screen. */
 .brand-glyph {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 24px;
-  width: 24px;
+  width: 28px;
+  height: 28px;
+  shape-rendering: crispEdges;
   flex-shrink: 0;
+  fill: var(--ember);
 }
-.brand-glyph i {
-  width: 5px;
-  height: 18px;
-  border-radius: 2px;
-  background: var(--accent);
-  transform: skewY(-18deg);
-}
-.brand-glyph i:nth-child(2) {
-  height: 11px;
-  opacity: 0.6;
-}
-.brand-glyph i:nth-child(3) {
-  height: 23px;
-  opacity: 0.85;
+/* White-hot, not the lock's cream: cream in the chrome is the reader's place. */
+.brand-glyph rect:last-child {
+  fill: var(--hot);
 }
 .design-v2 .rail-brand {
   background: transparent;
@@ -432,6 +373,11 @@ body {
 .design-v2 .segmented-control button.active {
   background: var(--surface-strong);
   color: var(--text);
+}
+/* The lift yields to the focus ring: this rule outranks polish.css's global
+   ring, so a focused pressed segment would otherwise show no ring at all. */
+.design-v2 .segmented-control button[aria-pressed="true"]:not(:focus-visible),
+.design-v2 .segmented-control button.active:not(:focus-visible) {
   box-shadow: 0 1px 3px #0002;
 }
 .design-v2 .map-panel {
@@ -957,7 +903,6 @@ body {
   padding: 0 12px;
 }
 .design-v2 .rail-brand-word { display: block; font: 650 14px "Inter Variable", sans-serif; letter-spacing: .075em; }
-.design-v2 .brand-glyph { width: 24px; height: 24px; }
 .rail-navigation { min-height: 0; flex: 1; overflow-y: auto; scrollbar-width: thin; padding: 4px 0 14px; }
 .rail-group + .rail-group { margin-top: 18px; }
 .design-v2 .rail-section-label {
@@ -1036,10 +981,6 @@ body {
   .design-v2 .mobile-menu-button { display: inline-flex; align-items: center; justify-content: center; }
   .design-v2 .topbar { padding-inline: 20px; position: sticky; top: 0; z-index: 35; }
   .design-v2 .brand-name { display: inline-flex; align-items: center; gap: 8px; font-size: 14px !important; font-weight: 650; letter-spacing: 0.04em; }
-  .design-v2 .brand-name .brand-glyph { width: 17px; height: 18px; gap: 2px; }
-  .design-v2 .brand-name .brand-glyph i { width: 4px; height: 13px; }
-  .design-v2 .brand-name .brand-glyph i:nth-child(2) { height: 8px; }
-  .design-v2 .brand-name .brand-glyph i:nth-child(3) { height: 17px; }
   .design-v2 .brand-subtitle { padding-left: 9px; border-left: 1px solid var(--line); }
   .design-v2 .brand-subtitle > span, .design-v2 .brand-subtitle > svg { display: none; }
   .design-v2 .status-pill { display: none; }

@@ -1,0 +1,75 @@
+/* Frontier Pulse · the chapters beside the scenes (pulse/chapters.js). The
+   tools are drawn with the scenes' own marks: unit squares in one ember ink,
+   figures large enough to follow a picture that filled the window. The
+   selected cell is light, and cream once the reader has chosen it. */
+.pulse-enhanced {
+  --pick: var(--text-strong);
+  --unit: 6px;
+  --units: linear-gradient(90deg, #000 calc(var(--unit) - 1px), transparent 0) 0 0 / var(--unit) var(--unit), linear-gradient(#000 calc(var(--unit) - 1px), transparent 0) 0 0 / var(--unit) var(--unit);
+}
+
+.pulse-enhanced[data-pj-chosen~="cell"] { --pick: var(--lock); }
+
+/* What the scroll has reached is lit where it stands. */
+[data-sc-lit] { transition: color 200ms, border-color 200ms, background-color 200ms; }
+.pulse-enhanced .absence .pj-kind[data-sc-lit] { color: var(--hot); background: var(--lock-plate); box-shadow: 0 0 0 4px var(--lock-plate); }
+.pulse-enhanced .panel.lineage .trace-node[data-sc-lit]:not(.selected) { border-color: var(--ember); }
+
+/* 04: a bar is the strip of squares the scene before it drew. */
+.pulse-enhanced .panel.compare #comparison-chart .bar-fill {
+  height: calc(var(--unit) * 4);
+  margin-top: calc(var(--unit) * -2);
+  border-radius: 0;
+  background: linear-gradient(var(--hot), var(--hot)) right / 5px 100% no-repeat, linear-gradient(90deg, #a5501c, #ff7a1a);
+  -webkit-mask: var(--units);
+  mask: var(--units);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.pulse-enhanced .panel.compare #comparison-chart .bar-row.pj-selected .bar-fill { background: linear-gradient(var(--hot), var(--hot)) right / 5px 100% no-repeat, var(--pick); }
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-sign="negative"] .bar-fill { background-position: left; }
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"] .bar-fill { height: 12px; width: 12px !important; margin: -6px 0 0 -1px; border-radius: 0; background: var(--ember); -webkit-mask: none; mask: none; }
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"].pj-selected .bar-fill { background: var(--pick); }
+
+/* 03: a value's line is the same run of squares, dim until the row is read. */
+.pulse-enhanced .panel.context #matrix td > button > .pj-cx-track:not([data-kind="range"], [data-zero]) { height: 5px; border-radius: 0; background: linear-gradient(90deg, #4a2410, #8a4519); -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 6px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 6px); }
+.pulse-enhanced .panel.context #matrix td > button.selected > .pj-cx-track:not([data-kind="range"], [data-zero]) { background: var(--text-strong); }
+.pulse-enhanced .panel.context #matrix td > button > .pj-cx-track[data-kind="range"]::after { border-radius: 0; }
+
+/* 07: the results that pass, as the same strips. */
+.pulse-enhanced .panel.horizon .scenario-candidates .ev-bar { border-radius: 0; background: linear-gradient(90deg, #a5501c, #ff7a1a); -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 6px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 6px); }
+
+.pulse-enhanced .panel.horizon .pj-sc-calls { display: block; width: 100%; height: 64px; margin-top: 10px; }
+.pulse-enhanced .panel.horizon .pj-sc-calls[hidden] { display: none; }
+@media (min-width: 761px) {
+  .pulse-enhanced .panel.horizon .policy-flow { min-height: 64px; }
+  .pulse-enhanced .panel.horizon .policy-flow > div { display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; padding: 8px 10px; }
+}
+
+/* Figures large enough to follow a picture that filled the window. */
+@media (min-width: 1100px) and (min-height: 760px) {
+  .pulse-enhanced .panel.context #matrix td > button { font-size: clamp(1.25rem, 1.5vw, 1.75rem); }
+  .pulse-enhanced .panel.compare #comparison-chart .bar-value { font-size: clamp(1.5rem, 1.9vw, 2.25rem); }
+  .pulse-enhanced .workflow .workflow-node > b { font-size: clamp(1.125rem, 1.35vw, 1.625rem); }
+}
+@media (min-width: 1280px) and (min-height: 860px) {
+  .pulse-enhanced .lineage .lineage-graph { --pj-lineage-name: clamp(22px, calc(1.6vw - 1px), 30px); --pj-type-figure: clamp(3.5rem, 5vw, 6rem); }
+  .pulse-enhanced.cinematic:not(.read-mode) .lineage .lineage-graph > .trace-node { min-height: clamp(0px, calc(58svh - 310px), 400px); }
+  .pulse-enhanced .lineage .trace-node .pj-lw-cond { font-size: clamp(14px, .85vw, 17px); }
+  .pulse-enhanced .workflow .pj-lw-plane { width: min(100%, 36rem); padding: 20px 24px 24px; }
+  .pulse-enhanced .workflow #workflow-title { font-size: clamp(1.625rem, 2.1vw, 2.5rem); }
+  .pulse-enhanced .workflow #workflow-description { font-size: clamp(1rem, 1.05vw, 1.25rem); }
+}
+
+/* One progress device from the first chapter to the last: the rail stays
+   through a scene, on its own ground, and the tools slide under the edge. */
+@media (min-width: 1100px) { body.pulse-enhanced.in-scene .side-index { background: rgb(14 8 4 / 0.88); box-shadow: 0 0 0 8px rgb(14 8 4 / 0.88); } }
+body.pulse-enhanced .transport { transition: opacity 240ms var(--ease-standard, ease), translate 340ms var(--ease-standard, ease), visibility 340ms; }
+body.pulse-enhanced.in-scene .transport:not(:active, :has(:focus-visible)) { translate: 0 100%; }
+
+/* One scroll. A region inside a chapter hands the scroll on at its end; the
+   reference kept it there on phones, and a reader could not leave Lineage,
+   Workflow or Scenario with a thumb. With touch there is no second scroll at
+   all: the page's own brings up what lies under the fold (scenes.js). */
+body.pulse-enhanced.cinematic:not(.read-mode) .panel { overscroll-behavior: auto; }
+body.pulse-enhanced.cinematic:not(.read-mode) [data-one-scroll] { overflow-y: hidden !important; }

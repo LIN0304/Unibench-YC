@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import mimetypes
+import os
 from pathlib import Path
 import shutil
 import threading
@@ -15,13 +16,16 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from .fetcher import retrieve
 from .advisory import AdvisoryEvidenceUnavailable
-from .sources import DEFAULT_RESPONSE_BYTES, MAX_REVIEWED_RESPONSE_BYTES, load_model_coverage, load_sources, normalized_url
+from .sources import DEFAULT_RESPONSE_BYTES, MAX_REVIEWED_RESPONSE_BYTES, load_availability_sources, load_model_coverage, load_sources, normalized_url
 from scripts.pipeline_io import write_atomic as atomic_write
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_CACHE_BYTES = 256 * 1024 * 1024
 DISK_RESERVE_BYTES = 32 * 1024 * 1024
 PRICE_MAX_AGE_SECONDS = 24 * 60 * 60
+AVAILABILITY_STALE_SECONDS = 48 * 60 * 60
+# The five current states of a registered source; status() partitions every source over them.
+SOURCE_STATES = ("pending", "checking", "unchanged", "changed", "error")
 
 
 class LocalHTTPServer(ThreadingHTTPServer):
@@ -38,6 +42,13 @@ class LocalHTTPServer(ThreadingHTTPServer):
 
 def now():
     return datetime.now(timezone.utc).isoformat()
+
+
+def failed_check(freshness):
+    """A rate's freshness without the age-only `reason`, for a check that ran and failed. The
+    reason belongs to the age check alone; carried into a source or billing-condition failure it
+    would tell readers the rate is merely old when its source failed."""
+    return {key: value for key, value in freshness.items() if key != "reason"}
 
 
 class SourceService:
@@ -58,6 +69,11 @@ class SourceService:
                 self.allowed_hosts.add(urlsplit(normalized_url(dependency["url"])).hostname)
         self.allowed_hosts |= {"www." + host for host in self.allowed_hosts if not host.startswith("www.")}
         self.allowed_hosts |= {host[4:] for host in self.allowed_hosts if host.startswith("www.")}
+        # API-docs sources for availability live beside the fixed registry, not in it: the
+        # registry digest is pinned, and these have their own reviewed host allowlists.
+        self.availability_sources = load_availability_sources(self.root)
+        for source in self.availability_sources:
+            self.by_id[source["id"]] = source
         self.fetch = fetch
         self.workers = max(1, min(workers, 8))
         self.lock = threading.RLock()
@@ -159,7 +175,7 @@ class SourceService:
             if type(version) is not int or version < 2 or not required.issubset(documented):
                 freshness = model.get("freshness", {})
                 model["stale"] = True
-                model["freshness"] = {**freshness, "status": "stale", "error": "Current billing conditions have not been checked by this adapter version. Fetch this source to verify them.",
+                model["freshness"] = {**failed_check(freshness), "status": "stale", "error": "Current billing conditions have not been checked by this adapter version. Fetch this source to verify them.",
                                       "lastSuccessAt": freshness.get("lastSuccessAt") or model.get("verifiedAt")}
         for source in self.sources:
             state = self.states.get(source["id"], {})
@@ -170,7 +186,7 @@ class SourceService:
                 if model.get("modelId", model.get("id")) in affected:
                     freshness = model.get("freshness", {})
                     model["stale"] = True
-                    model["freshness"] = {**freshness, "status": "stale", "checkedAt": state.get("lastCheckedAt"), "error": state.get("pricingError") or state.get("error"), "lastSuccessAt": freshness.get("lastSuccessAt") or model.get("verifiedAt")}
+                    model["freshness"] = {**failed_check(freshness), "status": "stale", "checkedAt": state.get("lastCheckedAt"), "error": state.get("pricingError") or state.get("error"), "lastSuccessAt": freshness.get("lastSuccessAt") or model.get("verifiedAt")}
         checked_at = now()
         current_time = datetime.fromisoformat(checked_at).timestamp()
         for model in ledger["models"]:
@@ -231,7 +247,7 @@ class SourceService:
                 for model in previous.get("models", []):
                     if model.get("modelId", model.get("id")) in affected:
                         freshness = model.get("freshness", {})
-                        model["freshness"] = {**freshness, "status": "stale", "checkedAt": now(), "error": message, "lastSuccessAt": freshness.get("lastSuccessAt") or model.get("verifiedAt")}
+                        model["freshness"] = {**failed_check(freshness), "status": "stale", "checkedAt": now(), "error": message, "lastSuccessAt": freshness.get("lastSuccessAt") or model.get("verifiedAt")}
                         model["stale"] = True
                 atomic_write(self.cache / "prices.json", json.dumps(previous, ensure_ascii=False, allow_nan=False).encode())
                 self.emit("pricing-stale", source["id"], "Official pricing could not be parsed or retrieved; previous values remain explicitly stale")
@@ -248,16 +264,29 @@ class SourceService:
         state = {"status": "pending", "checkedAt": None, "lastCheckedAt": None, "lastSuccessAt": None, "sha256": None, "contentChanged": None, "changeCount": 0, "error": None, **self.states.get(source["id"], {})}
         return {**source, "conditionSources": self.pricing_dependencies.get(source["id"], []), "state": state, **state}
 
+    def status_partition(self):
+        """Every registered source in exactly one current state. The caller holds the lock, so a
+        refresh in flight is counted as it is: its sources are `checking`, never double-counted.
+        `changed` is the last check's result, not the ever-changed counter (`counts.changed`)."""
+        partition = dict.fromkeys(SOURCE_STATES, 0)
+        for source in self.sources:
+            status = self.states.get(source["id"], {}).get("status", "pending")
+            # A state this version does not know is reported as a failure, as load_state does.
+            partition[status if status in partition else "error"] += 1
+        return partition
+
     def status(self):
         with self.lock:
             states = list(self.states.values())
-            counts = {"total": len(self.sources), "checked": sum(bool(s.get("lastCheckedAt")) for s in states), "changed": sum(s.get("changeCount", 0) > 0 for s in states), "errors": sum(s.get("status") == "error" for s in states)}
+            counts = {"total": len(self.sources), "checked": sum(bool(s.get("lastCheckedAt")) for s in states), "changed": sum(s.get("changeCount", 0) > 0 for s in states), "errors": sum(s.get("status") == "error" for s in states), "byStatus": self.status_partition()}
             return {"service": "unibench-local-sources/1", "running": self.refresh["running"], "registryVersion": self.registry_version, "summary": counts, "counts": counts, "refresh": dict(self.refresh), "monitor": dict(self.monitor), "lastEventId": self.event_id, "events": self.events[-30:], "coverage": {"benchmarkRecords": len(self.coverage), "withFixedSource": len(self.coverage), "modelRecords": len(self.model_coverage), "withModelSource": sum(bool(model["releaseSourceUrl"] or model["reports"] or model["pricingSourceUrl"]) for model in self.model_coverage)}}
 
     def listing(self, kind="", query="", limit=100, offset=0):
         kind = {"price": "pricing", "prices": "pricing", "benchmarks": "benchmark", "reports": "report", "releases": "release"}.get(kind, kind)
+        # Availability sources are listed only when asked for, so registry totals stay the registry's.
+        pool = self.availability_sources if kind == "availability" else self.sources
         with self.lock:
-            items = [source for source in self.sources if (not kind or source["kind"] == kind) and (not query or query.lower() in (source["name"] + " " + source["url"] + " " + " ".join(source["relatedIds"])).lower())]
+            items = [source for source in pool if (not kind or source["kind"] == kind) and (not query or query.lower() in (source["name"] + " " + source["url"] + " " + " ".join(source["relatedIds"])).lower())]
             return {"sources": [self.public_source(source) for source in items[offset:offset + limit]], "total": len(items), "offset": offset, "limit": limit, "registryVersion": self.registry_version}
 
     def select(self, data):
@@ -270,6 +299,8 @@ class SourceService:
             return list(dict.fromkeys(ids))
         scope = data.get("scope", "all")
         kinds = {"all": None, "price": "pricing", "prices": "pricing", "pricing": "pricing", "report": "report", "reports": "report", "benchmark": "benchmark", "benchmarks": "benchmark", "release": "release", "releases": "release", "review": "review", "research": "research"}
+        if scope == "availability":
+            return [source["id"] for source in self.availability_sources if source["enabled"]]
         if scope not in kinds:
             raise ValueError("Unknown source scope")
         return [source["id"] for source in self.sources if kinds[scope] is None or source["kind"] == kinds[scope]]
@@ -286,10 +317,98 @@ class SourceService:
             threading.Thread(target=self.run_refresh, args=(ids,), daemon=True).start()
             return {"accepted": True, **self.refresh}
 
+    def availability(self):
+        """The committed availability baseline with this machine's own checks laid over it.
+
+        Local checks never change a status (the two-observation rule belongs to the scheduled
+        job); they add what this machine saw, per row, and refresh source health. Rows whose
+        sources have failed for 48 hours are marked stale.
+        """
+        from . import availability as av
+
+        def read(path, default):
+            if not path.is_file():
+                return default
+            if path.stat().st_size > 8 * 1024 * 1024:
+                raise ValueError("Availability file exceeds the byte limit")
+            return json.loads(path.read_text())
+
+        status = read(self.root / "data/availability/status.json", None)
+        checks = read(self.root / "data/availability/checks.json", {"sources": {}})
+        if status is None:
+            return {"schemaVersion": 1, "builtAt": None, "rows": [], "checks": checks, "local": None}
+        local = read(self.cache / "availability.json", {"sources": {}})
+        sources = dict(checks.get("sources", {}))
+        seen = {}
+        for source_id, entry in local.get("sources", {}).items():
+            base = sources.get(source_id, {})
+            if (entry.get("lastCheckedAt") or "") > (base.get("lastCheckedAt") or ""):
+                sources[source_id] = {**base, **{k: entry.get(k) for k in ("lastCheckedAt", "lastSuccessAt", "status", "error", "sha256", "failingSince")
+                                                 if k in entry},
+                                      "checkedLocally": True}
+            for observation in entry.get("observations", []):
+                seen.setdefault((observation["platform"], av.fold(observation["apiId"])), {
+                    "status": observation["status"], "sourceId": source_id, "checkedAt": entry.get("lastCheckedAt"),
+                    "snippet": observation.get("snippet")})
+        merged = {**checks, "sources": sources}
+        moment = datetime.now(timezone.utc)
+        rows = []
+        for row in av.expand_status(status):
+            stale = av.stale_sources(merged, row["provider"], row["platform"], moment)
+            local_seen = next((seen[(row["platform"], av.fold(api_id))] for api_id in row["apiIds"] if (row["platform"], av.fold(api_id)) in seen), None)
+            rows.append({**row, "stale": bool(stale), "staleSources": stale, "localObservation": local_seen})
+        return {"schemaVersion": status.get("schemaVersion", 1), "builtAt": status.get("builtAt"), "seededAt": status.get("seededAt"),
+                "rows": rows, "checks": merged, "evaluatedAt": moment.isoformat()}
+
+    def refresh_availability(self, source_id):
+        """Fetch one API-docs source and record what its adapter saw, in the local cache only."""
+        from . import availability as av
+        source = self.by_id[source_id]
+        settings = source["availabilitySource"]
+        identities_path = self.root / "data/availability/identities.json"
+        identities = json.loads(identities_path.read_text()).get("identities", []) if identities_path.is_file() else []
+        mapped = [a["id"] for identity in identities if settings["id"] in identity.get("sourceIds", []) for a in identity["apiIds"]]
+        path = self.cache / "availability.json"
+
+        def record(entry):
+            with self.lock:
+                cached = json.loads(path.read_text()) if path.is_file() and path.stat().st_size <= 8 * 1024 * 1024 else {"sources": {}}
+                previous = cached.setdefault("sources", {}).get(settings["id"], {})
+                if entry["status"] == "error":
+                    # A failed local check keeps what this machine last saw, and says it failed:
+                    # /api/availability then shows the source as failing, never as fresh.
+                    # Its observations are dropped: they were seen at an earlier time this entry no longer names.
+                    kept = {k: v for k, v in previous.items() if k != "observations"}
+                    entry = {**kept, **entry, "failingSince": previous.get("failingSince") or entry["lastCheckedAt"]}
+                cached["sources"][settings["id"]] = entry
+                atomic_write(path, json.dumps(cached, ensure_ascii=False, allow_nan=False).encode())
+
+        try:
+            result = self.fetch(source["url"], set(source["allowHosts"]))
+        except Exception as error:
+            record({"lastCheckedAt": now(), "status": "error", "error": f"fetch: {error}"[:300]})
+            raise
+        checked = now()
+        entry = {"lastCheckedAt": checked, "sha256": hashlib.sha256(result["body"]).hexdigest(), "observations": []}
+        try:
+            entry["observations"] = av.run_adapter(settings["adapter"], [{"body": result["body"], "url": source["url"]}], {
+                "sourceId": settings["id"], "platform": settings["platform"], "provider": settings["provider"],
+                "today": checked[:10], "layout": settings.get("layout"), "mappedApiIds": mapped})
+            entry.update({"status": "ok", "lastSuccessAt": checked, "error": None, "failingSince": None})
+        except av.LayoutError as error:
+            entry.update({"status": "error", "error": f"layout: {error}"[:300]})
+            del entry["observations"]
+        record(entry)
+        if entry["status"] == "error":
+            raise ValueError(entry["error"])
+        return result
+
     def refresh_one(self, source_id):
         with self.lock:
             previous = dict(self.states.get(source_id, {}))
             self.states[source_id] = {**previous, "status": "checking", "error": None}
+        if self.by_id[source_id]["kind"] == "availability":
+            return self.refresh_one_availability(source_id, previous)
         try:
             source = self.by_id[source_id]
             maximum = source.get("maxBytes", DEFAULT_RESPONSE_BYTES)
@@ -329,6 +448,25 @@ class SourceService:
                 self.states[source_id] = {**previous, "status": "error", "checkedAt": checked, "lastCheckedAt": checked, "contentChanged": None, "error": str(error)[:300]}
                 if self.by_id[source_id]["kind"] == "pricing":
                     self.states[source_id].update({"pricingStatus": "stale", "pricingError": str(error)[:300]})
+                self.emit("error", source_id, str(error)[:300])
+
+    def refresh_one_availability(self, source_id, previous):
+        try:
+            result = self.refresh_availability(source_id)
+            digest = hashlib.sha256(result["body"]).hexdigest()
+            checked = now()
+            changed = bool(previous.get("sha256")) and digest != previous["sha256"]
+            with self.lock:
+                self.states[source_id] = {**previous, "status": "changed" if changed else "unchanged", "checkedAt": checked,
+                                          "lastCheckedAt": checked, "lastSuccessAt": checked, "sha256": digest, "bytes": len(result["body"]),
+                                          "contentType": result.get("contentType"), "finalUrl": result.get("finalUrl"), "httpStatus": result.get("httpStatus"),
+                                          "firstCheck": not previous.get("sha256"), "contentChanged": changed,
+                                          "changeCount": previous.get("changeCount", 0) + int(changed), "error": None}
+                self.emit("availability-checked", source_id, "API docs read locally; the committed status changes only after two scheduled checks agree")
+        except Exception as error:
+            checked = now()
+            with self.lock:
+                self.states[source_id] = {**previous, "status": "error", "checkedAt": checked, "lastCheckedAt": checked, "contentChanged": None, "error": str(error)[:300]}
                 self.emit("error", source_id, str(error)[:300])
 
     def run_refresh(self, ids):
@@ -397,7 +535,12 @@ def make_handler(service):
 
         def boundary(self, mutation=False):
             host = self.headers.get("Host", "")
-            allowed = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}", "127.0.0.1:4317", "localhost:4317"}
+            # The dev UI on 4317 proxies here with its own Host. A clean-copy check runs its own
+            # UI on another port (SPEC §8 step 3) and names it in ATLAS_UI_PORT; still loopback only.
+            ui_port = os.environ.get("ATLAS_UI_PORT", "4317")
+            ui_port = ui_port if ui_port.isdigit() else "4317"
+            allowed = {f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}", "127.0.0.1:4317", "localhost:4317",
+                       f"127.0.0.1:{ui_port}", f"localhost:{ui_port}"}
             if host not in allowed:
                 self.json_response(403, {"error": "Loopback Host header required"})
                 return False
@@ -443,6 +586,11 @@ def make_handler(service):
                     return self.json_response(200, service.prices())
                 except (OSError, ValueError):
                     return self.json_response(503, {"error": "Pricing ledger unavailable", "models": []})
+            if path == "/api/availability":
+                try:
+                    return self.json_response(200, service.availability())
+                except (OSError, ValueError, KeyError):
+                    return self.json_response(503, {"error": "Availability data unavailable", "rows": []})
             if path == "/api/advisory/contracts":
                 from .advisory import advisory_contract
                 return self.json_response(200, advisory_contract())

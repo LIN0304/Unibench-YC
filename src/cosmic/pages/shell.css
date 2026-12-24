@@ -1,0 +1,339 @@
+/*
+ * Cosmic restyle: what the shell adds that is new (the strain band, the
+ * glyph overlays, the mission ticker), the cosmic kit's own pieces, and
+ * the evidence kit's overrides. Owner: U1 (docs/COSMIC.md, SPEC §8).
+ * Loads after every global layer, so a rule here wins at equal
+ * specificity; no !important. The rail, top bar, page header, tabs,
+ * footer, dialogs and toast were restyled in place in midnight.css, and
+ * the palette and tray in their own sheets, so src/cosmic stays inside
+ * its line budget and no rule is said twice.
+ */
+
+/* ---- Shell ground ------------------------------------------------------ */
+/* A stacking context, so the strain band (z -1) paints over the shell's
+   ground and under every panel. */
+.design-v2.app-shell {
+  isolation: isolate;
+}
+.cs-strain {
+  position: fixed;
+  z-index: -1;
+  inset: 42vh 0 auto;
+  height: 16vh;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(255, 138, 34, 0.09) 0 1px,
+    transparent 1px 4px
+  );
+  opacity: var(--speed, 0);
+  translate: 0 calc(var(--vel, 0) * -34vh);
+}
+
+/* ---- Glyph overlays ----------------------------------------------------- */
+/* Scramble overlay: the label's own glyphs go transparent while the
+   frames play over them; its text never changes. */
+[data-scramble-frame] {
+  position: relative;
+  color: transparent;
+}
+[data-scramble-frame]::after {
+  content: attr(data-scramble-frame) / "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  padding: inherit;
+  color: var(--ember-text);
+  white-space: nowrap;
+}
+[data-scramble-frame]::before {
+  color: var(--ember-text);
+}
+
+/* ---- Mission ticker ---------------------------------------------------- */
+.cs-ticker {
+  position: fixed;
+  z-index: 30;
+  right: 20px;
+  bottom: 16px;
+  max-width: min(720px, calc(100vw - var(--rail-width, 0px) - 40px));
+  overflow: clip;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 122, 26, 0.32);
+  border-left: 2px solid var(--flare);
+  background: rgba(16, 9, 4, 0.93);
+  backdrop-filter: blur(10px) saturate(1.3);
+  color: var(--muted);
+  font: 400 12px/1.4 var(--font-mono);
+  letter-spacing: var(--track-data);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  /* Down at rest (see Ticker.tsx): it rises 6px into place when the view
+     arrives or the reader scrolls, and steps down once the page rests. */
+  opacity: 0;
+  translate: 0 6px;
+  visibility: hidden;
+  transition:
+    opacity var(--motion-disclose, 200ms) linear,
+    translate var(--motion-disclose, 200ms) var(--ease-enter, ease-out),
+    visibility 0s linear var(--motion-disclose, 200ms);
+}
+.cs-ticker[data-awake] {
+  opacity: 1;
+  translate: 0 0;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.cs-ticker[data-instant],
+:root.motion-reduced .cs-ticker {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-ticker {
+    transition: none;
+  }
+}
+.cs-ticker::before {
+  content: "■ " attr(data-status) " · [⌘K] search · " attr(data-place) " · P " attr(data-p) "%" / "";
+}
+/* A notice (the toast) takes the bottom of the screen while it shows. */
+.cs-ticker[hidden],
+body:has(dialog[open]) .cs-ticker,
+body:has(.toast) .cs-ticker {
+  display: none;
+}
+@media (max-width: 1099px) {
+  .cs-ticker {
+    display: none;
+  }
+}
+/* One sheen pass on arrival. */
+.cs-ticker-sheen {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 120px;
+  background: linear-gradient(90deg, transparent, rgba(255, 138, 34, 0.18), transparent);
+  translate: -120px 0;
+}
+.cs-ticker-sheen[data-ambient] {
+  animation: cs-ticker-sheen 4.2s linear 1 both;
+}
+@keyframes cs-ticker-sheen {
+  to {
+    translate: 760px 0;
+  }
+}
+
+/* ---- Frame lines on any ground ---------------------------------------- */
+/* The primitive paints its dashes under the whole line and hides them
+   behind the label with a ground colour (--bg-under), which shows as a
+   dark box wherever the line sits on a glow, glass or a gradient (the page
+   header on a phone). Here the label and the closing "+" are flex parts
+   and the dashes run only in the gap between them, so no ground is
+   painted: the label clips at the edge and the "+" always stays whole. */
+.cs-frame {
+  display: flex;
+  align-items: center;
+  background: none;
+}
+.cs-frame::before {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  background: none;
+}
+.cs-frame::after {
+  position: static;
+  flex: 1 0 2ch;
+  text-align: right;
+  background: repeating-linear-gradient(
+      90deg,
+      var(--rule-hi) 0 0.5ch,
+      transparent 0.5ch 1ch
+    )
+    0 50% / calc(100% - 1.25ch) 1px no-repeat;
+}
+
+/* Trace rows keep their double spaces between fields. */
+.cs-trace {
+  white-space: pre;
+}
+
+/* ---- Kit: LCD meter, numeral, lock, rails, strips ---------------------- */
+.cs-lcd-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  font: 400 var(--type-label) / 1.4 var(--font-mono);
+  color: var(--text);
+}
+/* A page may set --lcd-w; it is kept to whole 4px cells either way. */
+.cs-lcd-meter > .cs-lcd {
+  width: round(down, var(--lcd-w, 160px), 4px);
+  flex: 0 0 auto;
+}
+.cs-lcd-meter:not([data-single-series]) .cs-lcd > i {
+  background-image: var(--lcd), linear-gradient(var(--muted), var(--muted));
+}
+.cs-pixel-numeral-wrap {
+  display: inline-block;
+  margin-right: var(--s-4);
+}
+/* Lit cells read as marks (3:1 and more on the ground): ember with a hot
+   top-left bevel; the reference's .26 body is kept for the ghosted zero. */
+.cs-pixel-numeral > i:not([data-off], [data-ghost], [data-scan]) {
+  background: rgba(255, 122, 26, 0.78);
+  box-shadow: inset 1px 1px 0 rgba(255, 246, 232, 0.45);
+}
+.cs-pixel-numeral > i[data-ghost] {
+  opacity: 1;
+  background: rgba(255, 122, 26, 0.26);
+}
+.cs-pixel-numeral > i:not([data-off]) {
+  animation: cs-cell-in 60ms steps(1, end) var(--d, 0ms) both;
+}
+@keyframes cs-cell-in {
+  from {
+    opacity: 0;
+  }
+}
+.cs-target-lock {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: var(--lock-w);
+  height: var(--lock-h);
+  translate: var(--lock-x) var(--lock-y);
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock));
+  background-position:
+    left top, left top, right top, right top,
+    left bottom, left bottom, right bottom, right bottom;
+  background-size:
+    10px 2px, 2px 10px, 10px 2px, 2px 10px,
+    10px 2px, 2px 10px, 10px 2px, 2px 10px;
+  background-repeat: no-repeat;
+  transition:
+    translate 140ms var(--cs-ease-cp),
+    width 140ms var(--cs-ease-cp),
+    height 140ms var(--cs-ease-cp);
+}
+.cs-section-rail ol {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-section-rail a {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 5px;
+  margin-block: 10px;
+  outline-offset: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 26, 0.5);
+  background:
+    var(--lcd),
+    linear-gradient(90deg, var(--ember), var(--flare) calc(100% - 4px), var(--hot) calc(100% - 4px)) 0 0 / round(down, calc(var(--fill, 0) * 100%), 4px) 100% no-repeat;
+}
+.cs-section-rail a[aria-current="location"] {
+  box-shadow: 0 0 0 2px var(--lock);
+}
+@media (min-width: 1240px) {
+  .cs-section-rail {
+    position: fixed;
+    z-index: 20;
+    right: 14px;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .cs-section-rail ol {
+    flex-direction: column;
+    gap: 11px;
+  }
+  .cs-section-rail a {
+    width: 7px;
+    height: 34px;
+    margin: 0;
+    background:
+      var(--lcd),
+      linear-gradient(0deg, var(--ember), var(--flare) calc(100% - 4px), var(--hot) calc(100% - 4px)) 0 100% / 100% round(down, calc(var(--fill, 0) * 100%), 4px) no-repeat;
+  }
+  .cs-section-rail a::after {
+    content: attr(data-index) / "";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    translate: 0 -50%;
+    font: 400 12px var(--font-mono);
+    color: var(--ember-text);
+  }
+}
+.cs-coverage {
+  display: grid;
+  gap: var(--s-1);
+  font: 400 var(--type-data) / var(--lh-data) var(--font-mono);
+  color: var(--text);
+}
+.cs-coverage p {
+  margin: 0;
+}
+.cs-coverage-meta {
+  color: var(--muted);
+  font-size: var(--type-label);
+}
+.cs-loading {
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+.cs-dither-arrive {
+  animation: cs-dither-in var(--cs-dither) steps(1, end) both;
+  mask-size: 16px 16px;
+}
+.cs-dither-arrive:focus-within {
+  animation: none;
+}
+/* Section h2 progress underline (scroll-linked, reversible): a 4px ember
+   rule under the heading, its width the engine's --p. */
+.cs-display.cs-h2[data-cs-heading] {
+  position: relative;
+  padding-bottom: 10px;
+}
+.cs-display.cs-h2[data-cs-heading]::after {
+  content: "" / "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: calc(6% + var(--p, 1) * 94%);
+  background: var(--underline-progress);
+}
+/* Running count-ups print in flare and settle to the strong value ink. */
+[data-count="counting"] {
+  color: var(--flare);
+}
+
+/* ---- Evidence kit ------------------------------------------------------ */
+/* evidence.css is mirrored into Pulse and frozen until U18; the cosmic
+   ground needs only these. Marks keep their categorical inks. */
+.design-v2 .ev-axis-line,
+.design-v2 .ev-tick line {
+  stroke: var(--line-mark);
+}
+
+@media (forced-colors: active) {
+  .design-v2 .rail-navigation .rail-button:is([aria-current="page"], [aria-current="true"]) {
+    outline: 2px solid Highlight;
+  }
+  .cs-ticker,
+  .cs-strain {
+    display: none;
+  }
+}

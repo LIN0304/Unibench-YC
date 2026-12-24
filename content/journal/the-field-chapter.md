@@ -33,7 +33,7 @@ With motion on, the marks travel from one arrangement to the next; with reduced 
 
 ## Counted, not ranked
 
-Three figures under the headline count the snapshot: {{fig:reports}} source reports, {{fig:models}} configurations and {{fig:observations}} original observations. The arrow beside them opens the evidence ledger for the story's current report.
+Three figures under the headline count the snapshot: {{fig:reports}} source reports, {{fig:models}} model configurations and {{fig:observations}} original cells. After them, *Open the evidence ledger* opens the ledger for the story's current report.
 
 A row of chips names the {{fig:providers}} recorded providers, each with its number of captured cells. That number says how often a provider's models appear in the reports' tables, which is how much was published and captured, not how well they did. Select a chip and the story selects one of that provider's cells: in the current report when the provider has one there, otherwise its first cell in the snapshot. The chip of the selected cell's provider stays marked.
 

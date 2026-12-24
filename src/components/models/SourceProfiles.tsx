@@ -13,19 +13,12 @@ import {
 } from "../../lib/modelScores";
 import { CompanyMark } from "../CompanyMark";
 import { SourceMatrix } from "./SourceMatrix";
+import { prefersReducedMotion } from "../../lib/motion";
+import { relativeRank } from "../../lib/cohort";
 
-export function relativeRank(
-  value: number,
-  values: number[],
-  direction: "higher" | "lower",
-) {
-  if (values.length < 2) return 0.5;
-  const worse = values.filter((v) =>
-    direction === "higher" ? v < value : v > value,
-  ).length;
-  const tied = values.filter((v) => v === value).length;
-  return (worse + (tied - 1) / 2) / (values.length - 1);
-}
+// The midrank now lives with the other cohort rules; it is re-exported so
+// existing imports keep working.
+export { relativeRank };
 
 interface Props {
   rows: ScoreObservation[];
@@ -113,11 +106,10 @@ export function SourceProfiles({
   );
   useEffect(() => {
     if (!weave.current) return;
+    const reduced = prefersReducedMotion();
     weave.current.scrollTo({
       left: Math.max(0, focusedAxis - weave.current.clientWidth / 2),
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
+      behavior: reduced ? "instant" : "smooth",
     });
     const tableViewport = exactValues.current;
     const column =
@@ -140,9 +132,7 @@ export function SourceProfiles({
             labelWidth -
             (tableViewport.clientWidth - labelWidth - column.clientWidth) / 2,
         ),
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
+        behavior: reduced ? "instant" : "smooth",
       });
     }
   }, [focusedAxis, currentPage, selectedMetric]);
@@ -392,7 +382,8 @@ export function SourceProfiles({
                 style={
                   {
                     "--profile-color": providerColor(model?.provider || ""),
-                    "--profile-delay": `${modelIndex * 34}ms`,
+                    // Capped, so a long cohort still finishes drawing promptly.
+                    "--profile-delay": `${Math.min(modelIndex, 10) * 30}ms`,
                   } as React.CSSProperties
                 }
                 onMouseEnter={() => setHovered(id)}

@@ -1,0 +1,10 @@
+{
+  "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
+  "finalUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
+  "retrievedAt": "2026-10-22T02:32:28Z",
+  "httpStatus": 200,
+  "contentType": "text/markdown; charset=utf-8",
+  "bytes": 14367,
+  "sha256": "ce0d97cc92ff8004f0a0ec16016520f48d1042dea39c4ee51511deb86158ecab",
+  "note": "Fetched live from this container for the parser tests (SPEC \u00a77.6)."
+}

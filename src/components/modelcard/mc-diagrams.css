@@ -1,0 +1,1407 @@
+/* ==========================================================================
+   Model Card diagrams and data sections (docs/MODEL_CARDS.md, "Diagrams").
+   Owned by McDateline, McCoverage, McFamily, McRateCard and McScopeNotes.
+   1. Shared: frames start after the hang lane
+   2. Dateline (C1): slots, stacks, ruler, merged labels, Undated bin
+   3. Sources staircase: each source's tick at its slot x
+   4. Coverage map: a real table under a dimension-line head
+   5. Family: typed edges, the rail lane crossing, the list
+   6. Rate card: static figures, the hanging currency, tiers
+   7. Scope notes
+   The three laws of the break hold: only rules and ground run past a frame
+   to the clip edge; a crossing element lies over rules, fills and padding,
+   never over a mark, value, label or control; and nothing here compares
+   across reports. Global stylesheets load after this one, so rules that
+   meet a global element rule carry a section class to win on specificity.
+   Nothing here animates: the diagrams are static, and a section's arrival
+   is the shell's scroll reveal.
+   ========================================================================== */
+
+/* ---- 1. Shared -------------------------------------------------------- */
+/* Each section's frame starts where the rows' frames do, after the hang
+   lane, so a hanging code or number has the lane to itself. Phones have no
+   hang lane (--hang-lane: 0). */
+:is(
+  .mc-coverage-section .mc-coverage-figure,
+  .mc-family-section .mc-family,
+  .mc-family-section .mc-fam-index,
+  .mc-rate-section .mc-rate,
+  .mc-scope .mc-sn-notes,
+  .mc-scope .mc-sn-empty,
+  .mc-scope .mc-sn-related
+) {
+  margin-inline-start: var(--hang-lane, 64px);
+  min-width: 0;
+}
+/* Their heads start at the same text edge, as At a glance and Sources do,
+   so the card keeps one heading column. The box stays at the gutter, like
+   the shell's own heads, and only the words move in. */
+:is(.mc-coverage-section, .mc-family-section, .mc-rate-section, .mc-scope)
+  > .mc-section-head {
+  padding-inline-start: var(--hang-lane, 64px);
+}
+.mc-coverage-section,
+.mc-family-section,
+.mc-rate-section,
+.mc-scope {
+  min-width: 0;
+}
+/* Names and prose are words: the body's tabular figures would widen
+   "GPT-5.6" to "GPT - 5.6" and "accuracy-affecting" likewise. Values,
+   counts in columns and [n] keep tabular figures. */
+:is(
+  .mc-cov-name,
+  .mc-cov-note,
+  .mc-cov-caption,
+  .mc-cov-chip-name,
+  .mc-fnode-name,
+  .mc-fnode-facts,
+  .mc-family-none,
+  .mc-fam-caption,
+  .mc-fam-item-line,
+  .mc-fam-item-rels,
+  .mc-fam-rels,
+  .mc-fam-index,
+  .mc-rate-note,
+  .mc-rate-none,
+  .mc-rate-state,
+  .mc-rate-footer,
+  .mc-rate-reference-label,
+  .mc-rate-reference-link,
+  .mc-rate-reference-state,
+  .mc-rate-tier-label,
+  .mc-rate-tier-details,
+  .mc-rate-tiers-caption,
+  .mc-sn-kicker,
+  .mc-sn-title,
+  .mc-sn-by,
+  .mc-sn-summary,
+  .mc-sn-caveats,
+  .mc-sn-copy,
+  .mc-sn-also,
+  .mc-sn-empty,
+  .mc-sn-related,
+  .mc-dl-caption,
+  .mc-dl-note,
+  .mc-dl-table th
+) {
+  font-variant-numeric: normal;
+}
+
+/* ---- 2. Dateline ------------------------------------------------------ */
+/* Geometry comes from datelineLayout (src/lib/modelCardLayout.ts): every
+   part is placed in px from the top axis. Labels are IBM Plex Mono 12px,
+   whose glyphs all advance 0.6em, so the layout knows their widths without
+   measuring them and can prove they never overprint. */
+.mc-dateline {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  color: var(--muted);
+}
+.mc-dateline .mc-dl-plot {
+  position: relative;
+  min-height: 1px;
+}
+.mc-dl-plot > :is(span, svg),
+.mc-dl-stacks > span {
+  position: absolute;
+}
+/* The top axis is the numeral's caption rule: it starts at the dateline's
+   text edge and runs on to the bleed edge, where the card's clip ends it.
+   A rule carries no value, so the clip may cut it (Law 1). */
+.mc-dateline .mc-dl-axis {
+  top: 0;
+  left: 0;
+  right: -100vw;
+  height: 1px;
+  background: var(--ev-spine-strong);
+  pointer-events: none;
+  z-index: var(--z-ground, 0);
+}
+.mc-dateline .mc-dl-n,
+.mc-dateline .mc-dl-label {
+  font: 500 12px/16px var(--code-font, "IBM Plex Mono", monospace);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.mc-dateline .mc-dl-n {
+  translate: -50% 0;
+  color: var(--muted);
+}
+.mc-dateline .mc-dl-n:not([data-dated]) {
+  color: var(--subtle, var(--muted));
+}
+.mc-dateline .mc-dl-stacks {
+  inset: 0;
+  pointer-events: none;
+}
+.mc-dateline .mc-dl-stack {
+  display: grid;
+  grid-template-columns: repeat(var(--mc-dl-cols, 1), 8px);
+  gap: 2px;
+  align-content: start;
+}
+.mc-dateline .mc-dl-stack .ev-mark {
+  display: block;
+}
+.mc-dateline .mc-dl-lines {
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.mc-dl-lines :is(.mc-dl-leader, .mc-dl-label-leader, .mc-dl-bin) {
+  fill: none;
+  stroke-width: 1;
+}
+/* Leaders are the only link from a slot to its date, so they are drawn
+   at the ghost weight, which holds 3:1 on the page in both themes. */
+.mc-dl-lines .mc-dl-leader {
+  stroke: var(--ev-ghost);
+}
+.mc-dl-lines :is(.mc-dl-ruler, .mc-dl-tick) {
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+.mc-dl-lines .mc-dl-label-leader {
+  stroke: var(--muted);
+}
+.mc-dl-lines .mc-dl-bin {
+  stroke: var(--muted);
+  stroke-dasharray: 2 2;
+}
+/* The release: a filled diamond when verified, a dashed outline when the
+   date is only recorded. Not amber: amber is only the reader's cursor. */
+:is(.mc-dl-release, .mc-dl-release-key path) {
+  fill: var(--text-strong);
+  stroke: var(--text-strong);
+  stroke-width: 1.25;
+}
+:is(.mc-dl-release, .mc-dl-release-key)[data-state="recorded-unverified"],
+.mc-dl-release-key[data-state="recorded-unverified"] path {
+  fill: var(--bg);
+  stroke-dasharray: 2.2 1.6;
+}
+.mc-dateline .mc-dl-label {
+  height: 16px;
+  color: var(--text);
+  text-align: center;
+}
+.mc-dateline .mc-dl-bin-label {
+  color: var(--muted);
+}
+.mc-dateline .mc-dl-break {
+  translate: -50% -55%;
+  padding: 0 2px;
+  background: var(--bg);
+  color: var(--muted);
+  font: 600 15px/1 var(--sans);
+}
+/* Phones: the ruler names reports by number; these are their dates. */
+.mc-dateline .mc-dl-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+  font: 500 12px/1.5 var(--code-font, "IBM Plex Mono", monospace);
+}
+.mc-dateline .mc-dl-ref {
+  color: var(--muted);
+  font-family: var(--code-font, "IBM Plex Mono", monospace);
+}
+.mc-dateline .mc-dl-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.mc-dateline .mc-dl-title {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mc-dateline .mc-dl-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.mc-dl-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.mc-dl-release-key {
+  display: inline-block;
+  overflow: visible;
+}
+.mc-dateline .mc-dl-note {
+  flex-basis: 100%;
+}
+/* Show as table. */
+.mc-dateline .mc-dl-table {
+  margin-top: 6px;
+  font-size: 13px;
+}
+/* An inline-flex summary loses the native disclosure marker, so it draws
+   the same chevron as the cover's "All n configurations": pointing at the
+   words while closed, down once open. */
+.mc-dateline .mc-dl-table summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 560;
+  cursor: pointer;
+  list-style: none;
+}
+.mc-dateline .mc-dl-table summary::-webkit-details-marker {
+  display: none;
+}
+.mc-dateline .mc-dl-table summary::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+}
+.mc-dateline .mc-dl-table[open] summary::before {
+  rotate: 45deg;
+  /* Turned down, the corner's weight sits low: lift it to the words. */
+  translate: 0 -2px;
+}
+.mc-dateline .mc-dl-table table {
+  width: 100%;
+  margin-top: 4px;
+  border-collapse: collapse;
+  color: var(--text);
+}
+.mc-dl-table :is(th, td) {
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: start;
+  vertical-align: top;
+}
+.mc-dl-table thead th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 560;
+  border-bottom-color: var(--line-strong);
+}
+.mc-dl-table tbody th {
+  font-weight: 560;
+}
+
+/* The Sources variant: the same slot x-scale as a head over the list. The
+   caption comes first, so the drops lead straight into the entries. */
+.mc-dateline[data-variant="sources"] {
+  margin-bottom: 0;
+}
+.mc-dateline[data-variant="sources"] .mc-dl-caption {
+  margin: 0 0 8px;
+}
+.mc-dateline[data-variant="sources"] .mc-dl-rule {
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--ev-spine-strong);
+}
+.mc-dateline[data-variant="sources"] .mc-dl-drop {
+  width: 1.5px;
+  height: 10px;
+  margin-left: -0.75px;
+  background: var(--muted);
+}
+.mc-dateline[data-variant="sources"] .mc-dl-order {
+  color: var(--muted);
+  text-align: start;
+}
+
+/* ---- 3. Sources staircase --------------------------------------------- */
+/* Each entry of the Sources list (McEndmatter sets --mc-slot, its index
+   among the dated reports, and --mc-slots, their count) carries a tick at
+   its slot x on the dateline's slot scale, so publication order reads as a
+   staircase down the list. The scale is datelineSlotScale restated in CSS:
+   dated slots share what the Undated bin and its "≈" break leave; the bin
+   is at least as wide as its label ("Undated · n", 93px). The dateline
+   head publishes the undated count; an undated entry's index is counted
+   from its undated siblings. Static: nothing measures or moves. */
+.mc-sources-section:has(.mc-dateline[data-variant="sources"]) {
+  --mc-dl-u: 0;
+}
+.mc-sources-section:has(
+  .mc-dateline[data-variant="sources"][data-undated="1"]
+) {
+  --mc-dl-u: 1;
+}
+.mc-sources-section:has(
+  .mc-dateline[data-variant="sources"][data-undated="2"]
+) {
+  --mc-dl-u: 2;
+}
+.mc-sources-section:has(
+  .mc-dateline[data-variant="sources"][data-undated="3"]
+) {
+  --mc-dl-u: 3;
+}
+.mc-sources-section:has(
+  .mc-dateline[data-variant="sources"][data-undated="4"]
+) {
+  --mc-dl-u: 4;
+}
+.mc-sources-section:has(
+  .mc-dateline[data-variant="sources"][data-undated="5"]
+) {
+  --mc-dl-u: 5;
+}
+.mc-sources-section:has(
+  .mc-dateline[data-variant="sources"][data-undated="6"]
+) {
+  --mc-dl-u: 6;
+}
+.mc-sources-section:has(
+  .mc-dateline[data-variant="sources"][data-undated="7"]
+) {
+  --mc-dl-u: 7;
+}
+.mc-sources-section:has(
+  .mc-dateline[data-variant="sources"][data-undated="8"]
+) {
+  --mc-dl-u: 8;
+}
+.mc-sources-section:has(
+  .mc-dateline[data-variant="sources"][data-undated="9"]
+) {
+  --mc-dl-u: 9;
+}
+.mc-sources > .mc-source:not([data-dated]) {
+  --mc-dl-ui: 0;
+}
+.mc-sources > .mc-source:not([data-dated]) ~ .mc-source:not([data-dated]) {
+  --mc-dl-ui: 1;
+}
+.mc-sources
+  > .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated]) {
+  --mc-dl-ui: 2;
+}
+.mc-sources
+  > .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated]) {
+  --mc-dl-ui: 3;
+}
+.mc-sources
+  > .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated]) {
+  --mc-dl-ui: 4;
+}
+.mc-sources
+  > .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated])
+  ~ .mc-source:not([data-dated]) {
+  --mc-dl-ui: 5;
+}
+
+/* The entry is the tick's frame; the shell owns its padding and rules and
+   keeps at least 12px above the title, where the tick hangs. */
+:where(.mc-sources-section:has(.mc-dateline[data-variant="sources"]))
+  .mc-sources
+  > .mc-source {
+  position: relative;
+}
+.mc-sources-section:has(.mc-dateline[data-variant="sources"])
+  .mc-sources
+  > .mc-source::before {
+  --mc-dl-d: var(--mc-slots, 0);
+  --mc-dl-fd: min(var(--mc-dl-d), 1);
+  --mc-dl-fu: min(var(--mc-dl-u), 1);
+  --mc-dl-brk: calc(var(--mc-dl-fd) * var(--mc-dl-fu) * 24px);
+  --mc-dl-share: calc(
+    (100% - var(--mc-dl-brk)) / max(var(--mc-dl-d) + var(--mc-dl-u), 1)
+  );
+  --mc-dl-bin: calc(
+    var(--mc-dl-fu) *
+      (
+        var(--mc-dl-fd) *
+          max(var(--mc-dl-u) * clamp(28px, var(--mc-dl-share), 64px), 93px) +
+          (1 - var(--mc-dl-fd)) * 100%
+      )
+  );
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(
+    (var(--mc-slot, 0) + 0.5) * (100% - var(--mc-dl-bin) - var(--mc-dl-brk)) /
+      max(var(--mc-dl-d), 1) - 0.75px
+  );
+  width: 1.5px;
+  height: 10px;
+  background: var(--muted);
+  pointer-events: none;
+}
+.mc-sources-section:has(.mc-dateline[data-variant="sources"])
+  .mc-sources
+  > .mc-source:not([data-dated])::before {
+  left: calc(
+    100% - var(--mc-dl-bin) + (var(--mc-dl-ui, 0) + 0.5) * var(--mc-dl-bin) /
+      max(var(--mc-dl-u), 1) - 0.75px
+  );
+}
+
+/* ---- 4. Coverage map -------------------------------------------------- */
+/* A real table with an intact grid. The column heads are a dimension line
+   above the table rule: labels staggered on as many rows as they need
+   (McCoverage measures), each with an extension line in its capability's
+   colour that pierces the rule. Marks sit on each row's rule: filled marks
+   cover it, hollow ones show the ground inside and so interrupt it. */
+.mc-coverage-section .mc-coverage-figure {
+  container: mc-cov / inline-size;
+  margin-block: 0;
+  margin-inline-end: 0;
+}
+.mc-coverage-section .mc-coverage {
+  --mc-cov-ground: var(--bg);
+  --ev-mark-ground: var(--mc-cov-ground);
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  background: var(--mc-cov-ground);
+  color: var(--text);
+}
+/* Fixed layout takes column widths from the first row: the report column
+   gets its share, the capabilities split the rest evenly. A table cell
+   treats a percentage inside clamp() as auto, so the share is in cqi of
+   the figure (a size container) instead. */
+.mc-coverage-section .mc-coverage .mc-cov-corner {
+  width: clamp(176px, 30cqi, 300px);
+}
+.mc-coverage-section .mc-coverage thead th {
+  padding: 0;
+  border-bottom: 1px solid var(--ev-spine-strong);
+  font-weight: 500;
+  vertical-align: bottom;
+}
+.mc-coverage .mc-cov-corner {
+  text-align: start;
+}
+.mc-coverage .mc-cov-corner-label {
+  display: block;
+  padding: 0 8px 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.mc-coverage-section .mc-coverage .mc-cov-col {
+  position: relative;
+  height: calc(var(--mc-cov-stagger, 1) * 18px + 14px);
+}
+.mc-coverage .mc-cov-col-label {
+  position: absolute;
+  bottom: calc(10px + var(--mc-cov-row, 0) * 18px);
+  left: 50%;
+  translate: -50% 0;
+  color: var(--text);
+  font: 520 12px/16px var(--sans);
+  white-space: nowrap;
+}
+/* The last label ends at the table's edge instead of running past it. */
+.mc-coverage .mc-cov-col[data-edge="end"] .mc-cov-col-label {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+.mc-coverage .mc-cov-col::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.5px);
+  bottom: -7px;
+  width: 1px;
+  height: calc(var(--mc-cov-row, 0) * 18px + 17px - 2px);
+  background: var(--mc-domain-drawn, var(--mc-domain));
+  pointer-events: none;
+}
+/* The capability colours are pastels made for the dark theme; on the light
+   page they are mixed toward the text colour, as the evidence marks' ink
+   is, so extension lines and chip edges hold 3:1. Declared on the elements
+   that carry --mc-domain, so the mix reads their own colour. */
+[data-theme="light"] .mc-coverage-section :is(.mc-cov-col, .mc-cov-chip) {
+  --mc-domain-drawn: color-mix(in oklab, var(--mc-domain) 58%, #1c2029);
+}
+.mc-coverage-section .mc-coverage .mc-cov-row > :is(th, td) {
+  border-bottom: 1px solid var(--line-strong);
+}
+.mc-coverage-section .mc-coverage .mc-cov-rowhead {
+  padding: 6px 12px 4px 0;
+  font-weight: 400;
+  text-align: start;
+  vertical-align: middle;
+}
+.mc-coverage-section .mc-cov-report {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: baseline;
+  gap: 0 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.3;
+  text-align: start;
+}
+.mc-coverage-section .mc-cov-report:hover {
+  background: var(--surface-hover);
+}
+.mc-coverage-section .mc-cov-report[aria-pressed="true"] {
+  color: var(--text-strong);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.mc-coverage-section .mc-cov-n {
+  color: var(--muted);
+  font: 500 12px/1.3 var(--code-font, "IBM Plex Mono", monospace);
+}
+.mc-coverage-section .mc-cov-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mc-coverage-section .mc-cov-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.mc-coverage-section .mc-cov-meta {
+  display: block;
+  margin: 0;
+  padding: 0 8px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+/* Report focus: an amber rule on the chosen report's row; nothing dims. */
+.mc-coverage .mc-cov-row[data-active] > .mc-cov-rowhead {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.mc-coverage-section .mc-coverage .mc-cov-cell {
+  padding: 12px 4px 0;
+  vertical-align: bottom;
+}
+/* Missing kinds first, on the bottom line, which straddles the rule. */
+.mc-coverage .mc-cov-marks {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 2px;
+  margin-bottom: -4.5px;
+}
+.mc-coverage .mc-cov-kind {
+  display: contents;
+}
+.mc-coverage .mc-cov-marks .ev-mark {
+  display: block;
+}
+.mc-coverage .mc-cov-more {
+  padding-inline: 2px 3px;
+  background: var(--mc-cov-ground);
+  color: var(--text);
+  font: 560 12px/8px var(--sans);
+  white-space: nowrap;
+}
+.mc-coverage-section .mc-coverage .mc-cov-sep > th {
+  padding: 14px 8px 6px;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: start;
+}
+/* Phones: a list of reports with capability chips, not a table. */
+.mc-coverage-section .mc-cov-list {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@container mc-cov (max-width: 639px) {
+  .mc-coverage-section .mc-coverage-frame {
+    display: none;
+  }
+  .mc-coverage-section .mc-cov-list {
+    display: block;
+  }
+}
+.mc-coverage-section .mc-cov-item {
+  padding: 4px 0 12px;
+  border-top: 1px solid var(--line);
+}
+.mc-coverage-section .mc-cov-item[data-active] {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.mc-coverage-section .mc-cov-list-sep {
+  padding: 12px 8px 4px;
+  border-top: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.mc-coverage-section .mc-cov-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0 8px;
+  list-style: none;
+}
+.mc-coverage-section .mc-cov-chip {
+  padding: 2px 8px 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--mc-domain-drawn, var(--mc-domain));
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.mc-coverage-section .mc-cov-chip-name {
+  font-weight: 600;
+}
+.mc-coverage-section .mc-cov-chip-count {
+  color: var(--muted);
+}
+.mc-coverage-section .mc-cov-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.mc-coverage-section .mc-cov-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--text);
+}
+.mc-cov-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ---- 5. Family -------------------------------------------------------- */
+/* Columns of nodes with typed edges between them. When the card is wide
+   enough for its rail lane (1180px and wider), the rightmost column (this
+   card's configurations and variants) stands beyond the frame's right
+   rule, and its edges cross that rule (B7): in the lane itself when it is
+   free beside the figure, otherwise (the sticky rail runs there, or the
+   card opens no rail) in a lane kept at the figure's right edge. McFamily
+   reads the free lane from the card's geometry, and the kept lane's width
+   from the lane token by way of the probe below. The frame and the lane
+   are ground; nodes stand on their own fill above the edges. */
+.mc-family-section .mc-family {
+  --mc-fam-ground: var(--bg);
+  margin-block: 0;
+  margin-inline-end: 0;
+}
+.mc-family .mc-family-diagram {
+  position: relative;
+  display: grid;
+  column-gap: var(--mc-fam-gap, 56px);
+  align-items: center;
+  padding: 24px 20px;
+  isolation: isolate;
+}
+.mc-family .mc-family-diagram::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--line-strong);
+  background: var(--mc-fam-ground);
+  pointer-events: none;
+}
+/* McFamily sets the columns inline: the frame's share, then the lane.
+   Beside: the lane is free right of the figure, so the diagram reaches
+   past the flow column into it. Inside: the lane is kept at the figure's
+   right edge, clear of the sticky rail (or where a rail would stand). */
+.mc-family[data-rail] .mc-family-diagram {
+  padding-inline-end: 0;
+}
+.mc-family[data-rail="beside"] .mc-family-diagram {
+  margin-inline-end: calc(
+    -1 * (var(--mc-fam-rail-w, 300px) + var(--mc-fam-rail-gap, 24px))
+  );
+}
+/* The frame stays in the flow; its right rule is the one the rail
+   column's edges cross. */
+.mc-family[data-rail] .mc-family-diagram::before {
+  right: calc(var(--mc-fam-rail-w, 300px) + var(--mc-fam-rail-gap, 24px));
+}
+/* The lane's width at this card's size: the shell's --mc-rail-w, whose
+   cqi resolve against the card, as the shell's rail track does. Never
+   seen, and takes no room. */
+.mc-family .mc-fam-lane-probe {
+  position: absolute;
+  display: block;
+  width: var(--mc-rail-w, 300px);
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.mc-family .mc-fam-edges {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+:is(.mc-fam-edges, .mc-fam-key) .mc-fam-edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+:is(.mc-fam-edges, .mc-fam-key) .mc-fam-edge[data-stroke="dashed"] {
+  stroke-dasharray: 5 4;
+}
+:is(.mc-fam-edges, .mc-fam-key) .mc-fam-edge[data-stroke="dotted"] {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 4.5;
+}
+:is(.mc-fam-edges, .mc-fam-key) .mc-fam-edge[data-stroke="double"] > path {
+  stroke-width: 4.5;
+}
+:is(.mc-fam-edges, .mc-fam-key)
+  .mc-fam-edge[data-stroke="double"]
+  > .mc-fam-edge-core {
+  stroke: var(--mc-fam-ground, var(--bg));
+  stroke-width: 1.5;
+}
+.mc-family .mc-fam-col {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+/* A lone column keeps its nodes node-sized; the rail column fills its lane. */
+.mc-family .mc-fam-col:not([data-rail]) > * {
+  width: 100%;
+  max-width: 340px;
+  align-self: center;
+}
+.mc-family .mc-fam-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* A gap held open between two nodes for edges that skip the column; the
+   edges run through its middle, clear of both nodes. McFamily sets its
+   height from how many run through. */
+.mc-family .mc-fam-pass {
+  flex: none;
+  pointer-events: none;
+}
+.mc-family .mc-fnode {
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--mc-fam-ground);
+}
+.mc-family .mc-fnode[data-zero] {
+  border-style: dashed;
+}
+/* The current card: the one amber node. */
+.mc-family .mc-fnode[data-current] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.mc-family-section .mc-fnode :is(.mc-fnode-link, .mc-fnode-self) {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 44px;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 0;
+}
+.mc-family-section .mc-fnode .mc-fnode-link .mc-link-name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.mc-family-section .mc-fnode .mc-fnode-link:hover {
+  background: var(--surface-hover);
+}
+.mc-family-section .mc-fnode .mc-link-text:hover .mc-link-name,
+.mc-family-section .mc-fnode .mc-link-text:focus-visible .mc-link-name {
+  text-decoration: none;
+}
+.mc-family-section .mc-fnode .mc-fnode-link:hover .mc-fnode-name {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+.mc-family-section .mc-fnode-link:focus-visible {
+  outline-offset: 2px;
+}
+.mc-family .mc-fnode-name {
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 620;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.mc-family .mc-fnode-facts {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.mc-family-section :is(.mc-fam-rels, .mc-fam-item-rels) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.mc-family .mc-fnode .mc-fam-rels {
+  padding: 0 10px 8px;
+}
+.mc-family .mc-fam-rel + .mc-fam-rel {
+  margin-top: 3px;
+}
+.mc-family .mc-fam-group-each {
+  color: var(--muted);
+}
+.mc-family-section .mc-fam-basis {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+/* Nothing recorded: the node alone, and the words. */
+.mc-family .mc-family-alone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+.mc-family .mc-family-alone .mc-fnode {
+  flex: 0 1 280px;
+}
+.mc-family .mc-family-none {
+  color: var(--text);
+  font-size: 14px;
+}
+/* The list: visible on narrow cards, read by screen readers everywhere. */
+.mc-family-section .mc-fam-tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-family-section .mc-fam-tree .mc-fam-tree {
+  margin: 2px 0 4px 7px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line-strong);
+}
+.mc-family[data-mode="diagram"] .mc-fam-list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.mc-family-section .mc-fam-item {
+  padding: 4px 0;
+}
+.mc-family-section .mc-fam-item-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  min-height: 28px;
+  color: var(--text);
+  font-size: 14px;
+}
+.mc-family-section .mc-fam-item[data-current] > .mc-fam-item-line {
+  padding-left: 8px;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.mc-family-section .mc-fam-item-name {
+  color: var(--text-strong);
+  font-weight: 620;
+}
+/* A node of the list is a node: its link is a 44px target, like the
+   diagram's boxes. */
+.mc-family-section .mc-fam-item-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.mc-family-section .mc-fam-item-this,
+.mc-family-section .mc-fam-item-facts {
+  color: var(--muted);
+  font-size: 12px;
+}
+.mc-family-section .mc-fam-item-facts {
+  flex-basis: 100%;
+}
+.mc-family-section
+  .mc-fam-item[data-zero]
+  > .mc-fam-item-line
+  .mc-fam-item-facts {
+  font-style: italic;
+}
+.mc-family-section .mc-fam-item-rels {
+  color: var(--muted);
+}
+.mc-family-section .mc-fam-item-rels > li {
+  padding: 1px 0;
+}
+.mc-family-section .mc-fam-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.mc-family-section .mc-fam-never {
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 620;
+}
+.mc-family-section .mc-fam-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  flex-basis: 100%;
+  color: var(--text);
+}
+.mc-family-section .mc-fam-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mc-family-section .mc-fam-key svg {
+  display: inline-block;
+  overflow: visible;
+}
+.mc-family-section .mc-fam-index {
+  margin-top: 16px;
+  font-size: 13px;
+}
+.mc-family-section .mc-fam-index-title {
+  color: var(--text);
+  font-weight: 560;
+}
+.mc-family-section .mc-fam-index-note {
+  color: var(--muted);
+  font-weight: 400;
+}
+.mc-family-section .mc-fam-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-family-section .mc-fam-index-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--text);
+}
+.mc-family-section .mc-fam-index-count {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---- 6. Rate card ----------------------------------------------------- */
+/* Rates are static figures, never counted up. The currency code hangs in
+   the hang lane on the first figure's baseline, with no net advance, like
+   a unit glyph (A4). Tier rows are hairlines that run to the bleed edge;
+   the rules are ground, so the clip may cut them. */
+.mc-rate-section .mc-rate {
+  container: mc-rate / inline-size;
+  color: var(--text);
+}
+.mc-rate-section .mc-rate-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 16px 32px;
+  margin: 0;
+}
+.mc-rate-section .mc-rate-cell {
+  min-width: 0;
+}
+.mc-rate-section .mc-rate-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 560;
+}
+/* A figure at line-height 1 draws its glyph box about 0.11em above its
+   line; the gap keeps that box clear of the label above at every size. */
+.mc-rate-section .mc-rate-value {
+  margin: calc(0.11 * var(--mc-type-figure, 2.5rem) + 2px) 0 0;
+}
+.mc-rate-section .mc-rate-figure {
+  color: var(--text-strong);
+  font-size: var(--mc-type-figure, 2.5rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.mc-rate-section .mc-rate-currency {
+  display: inline-block;
+  width: calc(var(--hang-lane, 64px) - 12px);
+  margin-inline: calc(-1 * var(--hang-lane, 64px)) 12px;
+  color: var(--text);
+  font: 600 13px/1 var(--code-font, "IBM Plex Mono", monospace);
+  letter-spacing: 0;
+  text-align: end;
+}
+.mc-rate-section .mc-rate-unit {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mc-rate-section .mc-rate-none {
+  color: var(--muted);
+  font-size: 14px;
+  font-style: italic;
+}
+/* In the tier table the words sit among 13px figures: they take the
+   column's scale and stay muted, rather than standing out larger. */
+.mc-rate-section .mc-rate-tiers .mc-rate-none {
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+}
+@media (max-width: 700px) {
+  /* No hang lane on phones: the code leads its line. */
+  .mc-rate-section .mc-rate-currency {
+    width: auto;
+    margin-inline: 0 8px;
+  }
+}
+.mc-rate-section .mc-rate-note {
+  max-width: 78ch;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.mc-rate-section .mc-rate-state {
+  color: var(--text-strong);
+  font-size: var(--mc-type-deck, 1.125rem);
+  font-weight: 560;
+  line-height: 1.35;
+}
+.mc-rate-section .mc-rate-tiers {
+  width: 100%;
+  margin-top: 18px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.mc-rate-section .mc-rate-tiers-caption {
+  padding-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: start;
+}
+.mc-rate-section .mc-rate-tiers :is(th, td) {
+  padding: 8px 12px 8px 0;
+  font-weight: 400;
+  text-align: start;
+  vertical-align: top;
+}
+.mc-rate-section .mc-rate-tiers thead th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 560;
+  border-bottom: 1px solid var(--line-strong);
+}
+.mc-rate-section .mc-rate-tiers :is(td, thead th:not(:first-child)) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mc-rate-section .mc-rate-tiers td {
+  color: var(--text-strong);
+  font-weight: 560;
+}
+/* The row is the rule's frame, so the rule spans every cell of it. */
+.mc-rate-section .mc-rate-tier {
+  position: relative;
+}
+.mc-rate-section .mc-rate-tier > th::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * (var(--hang-lane, 64px) + var(--page-gutter, 32px)));
+  right: -100vw;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+/* Beside the sticky rail the rules stop at the flow's edge: the rail's
+   words and links stand on no ground of their own, and a hairline through
+   them would strike them out (Law 2). */
+.mc-body[data-rail] .mc-rate-section .mc-rate-tier > th::before {
+  right: 0;
+}
+.mc-rate-section .mc-rate-tier-label {
+  display: block;
+  color: var(--text);
+  font-weight: 560;
+}
+.mc-rate-section .mc-rate-tier-details {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+@container mc-rate (max-width: 480px) {
+  .mc-rate-section .mc-rate-tiers :is(th, td) {
+    padding-right: 8px;
+  }
+}
+/* A configuration priced through another identity: a ghost plane holding
+   only the link to that identity. No digits of its rate appear here. */
+.mc-rate-section .mc-rate-reference {
+  margin-top: 12px;
+  padding: 12px 16px 14px;
+  border: 1px dashed var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.mc-rate-section .mc-rate-reference-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 560;
+}
+.mc-rate-section .mc-rate-reference-link {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.mc-rate-section .mc-rate-reference-link .mc-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.mc-rate-section .mc-rate-reference-state {
+  color: var(--muted);
+  font-weight: 400;
+}
+.mc-rate-section .mc-rate-footer {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.mc-rate-section .mc-rate-footer p + p {
+  margin-top: 2px;
+}
+.mc-rate-section .mc-rate-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.mc-rate-section .mc-rate-footer a:hover {
+  text-decoration-color: var(--accent);
+}
+.mc-rate-section .mc-rate-stale {
+  color: var(--warning);
+}
+
+/* ---- 7. Scope notes --------------------------------------------------- */
+/* A verdict is about the benchmark, not the model: neutral outlines and
+   warning-coloured words, never red. */
+.mc-scope .mc-sn-notes {
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-scope .mc-sn-note {
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--line-strong);
+}
+.mc-scope .mc-sn-note:last-child {
+  border-bottom: 1px solid var(--line-strong);
+}
+.mc-scope .mc-sn-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mc-scope .mc-sn-verdict {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.mc-scope .mc-sn-verdict[data-verdict="flawed"] {
+  color: var(--warning);
+}
+.mc-scope .mc-sn-title {
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 1.3;
+}
+.mc-scope .mc-sn-summary {
+  max-width: 76ch;
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mc-scope .mc-sn-caveats {
+  max-width: 76ch;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mc-scope .mc-sn-copy {
+  margin-top: 8px;
+  color: var(--text);
+  font-size: 13px;
+}
+.mc-scope .mc-sn-also {
+  max-width: 76ch;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.mc-scope .mc-sn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 10px;
+}
+.mc-scope .mc-sn-apply {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius, 10px);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 560;
+}
+.mc-scope .mc-sn-apply:hover {
+  border-color: var(--subtle);
+  background: var(--surface-hover);
+  color: var(--text-strong);
+}
+.mc-scope :is(.mc-sn-link, .mc-sn-related a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 24px;
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.mc-scope :is(.mc-sn-link, .mc-sn-related a):hover {
+  text-decoration-color: var(--accent);
+}
+.mc-scope .mc-sn-empty {
+  color: var(--text);
+  font-size: 14px;
+}
+.mc-scope .mc-sn-related {
+  margin-top: 16px;
+}
+.mc-scope .mc-sn-related-head {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mc-scope .mc-sn-related ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mc-scope .mc-sn-related li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 3px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.mc-scope .mc-sn-by {
+  color: var(--muted);
+  font-size: 12px;
+}

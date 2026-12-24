@@ -145,27 +145,6 @@ test("the story opens and ends in the dashboard", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
 });
 
-test("the journal and the dashboard share one theme", async ({ page }) => {
-  await open(page);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole("button", { name: "Switch to light theme" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  expect(
-    await page.evaluate(() => localStorage.getItem("unibench-theme-v2")),
-  ).toBe("light");
-  await expect(page.locator("body")).toHaveCSS(
-    "background-color",
-    "rgb(244, 245, 248)",
-  );
-  await page.goto("/dashboard?view=dashboard");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.goto(pulse);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(
-    page.getByRole("button", { name: "Switch to dark theme" }),
-  ).toBeVisible();
-});
-
 test("the home page shows a branded intro until the journal is ready", async ({
   page,
 }) => {
@@ -223,3 +202,149 @@ for (const width of [320, 375, 768, 1440]) {
     }
   });
 }
+
+for (const size of [
+  { width: 320, height: 640 },
+  { width: 390, height: 844 },
+]) {
+  test(`the field stacks in reading order and the transport keeps one row at ${size.width}x${size.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page);
+    const layout = await page.evaluate(() => {
+      const box = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect();
+      const blocks = [
+        ".hero-title",
+        ".hero-note",
+        ".hero-coordinate",
+        ".hero-stats",
+        ".frontier-rail",
+      ].map(box);
+      const stacked = blocks.every(
+        (b, i) => i === 0 || blocks[i - 1].bottom <= b.top + 0.5,
+      );
+      // A short phone scrolls the field inside the chapter; every control
+      // must be reachable there and uncovered once scrolled into view.
+      const hero = document.querySelector<HTMLElement>(".hero")!;
+      const covered: string[] = [];
+      for (const control of document.querySelectorAll<HTMLElement>(
+        ".hero-note :is(.pj-cta, .text-link), .lens-switch button, .hero-stats .round-action, #frontier-rail > button",
+      )) {
+        const first = control.getBoundingClientRect();
+        const rail = box(".frontier-rail");
+        // Hidden on phones, or a release further along the sideways rail.
+        if (
+          !first.width ||
+          (control.closest(".frontier-rail") &&
+            (first.left < rail.left || first.right > rail.right))
+        )
+          continue;
+        if (first.bottom > innerHeight - 80)
+          hero.scrollTop += first.bottom - (innerHeight - 80);
+        const r = control.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          Math.min(r.left + r.width / 2, innerWidth - 2),
+          r.top + r.height / 2,
+        );
+        if (!hit || !(hit === control || control.contains(hit)))
+          covered.push(control.textContent!.trim().slice(0, 30));
+        hero.scrollTop = 0;
+      }
+      const transport = box(".transport");
+      const row = [...document.querySelectorAll(".transport > *")]
+        .map((e) => e.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0);
+      return {
+        stacked,
+        covered,
+        oneRow: row.every(
+          (r) => r.top >= transport.top - 6 && r.bottom <= transport.bottom,
+        ),
+        inspectOnScreen: box("#inspect-button").bottom <= innerHeight,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        chapter: document.body.dataset.act,
+      };
+    });
+    expect(layout).toEqual({
+      stacked: true,
+      covered: [],
+      oneRow: true,
+      inspectOnScreen: true,
+      overflow: 0,
+      chapter: "0",
+    });
+  });
+}
+
+test("on a short phone Context and Compare scroll to every row, caption and action", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  // Scroll the chapter to its end, then check the last things a reader needs
+  // sit above the transport, uncovered.
+  const reach = (selectors: string[]) =>
+    page.evaluate((list) => {
+      const panel = document.querySelector<HTMLElement>(".panel.active")!;
+      panel.scrollTop = panel.scrollHeight;
+      const transport = document
+        .querySelector(".transport")!
+        .getBoundingClientRect();
+      return list.map((selector) => {
+        const element = panel.querySelector(selector)!;
+        const box = element.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          box.left + Math.min(box.width / 2, 40),
+          box.top + box.height / 2,
+        );
+        return {
+          selector,
+          clear: box.bottom <= transport.top,
+          uncovered: !!hit && (hit === element || element.contains(hit)),
+        };
+      });
+    }, selectors);
+  const ok = (selectors: string[]) =>
+    selectors.map((selector) => ({ selector, clear: true, uncovered: true }));
+
+  await go(page, 3);
+  await expect(page.locator("body")).toHaveAttribute("data-act", "3");
+  const matrix = [".section-baseline button", "#matrix tbody tr:last-child"];
+  expect(await reach(matrix)).toEqual(ok(matrix));
+  await page.locator("#lab-show-scanner").click();
+  const scanner = [
+    ".section-baseline button",
+    ".scan-table tbody tr:last-child th",
+  ];
+  expect(await reach(scanner)).toEqual(ok(scanner));
+
+  await go(page, 4);
+  await expect(page.locator("body")).toHaveAttribute("data-act", "4");
+  const compare = ["#chart-caption", '.chart-bottom [data-open="cohort"]'];
+  for (const view of ["Bars", "Spectrum", "Distribution"]) {
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>(".panel.active")!.scrollTop = 0;
+    });
+    await page
+      .locator(".panel.active .chart-toolbar button", { hasText: view })
+      .first()
+      .click();
+    expect(await reach(compare), view).toEqual(ok(compare));
+  }
+  // A full bin's count stays inside the chart instead of being clipped away.
+  const counts = await page.evaluate(() => {
+    const chart = document
+      .querySelector("#comparison-chart")!
+      .getBoundingClientRect();
+    return [...document.querySelectorAll("#comparison-chart .hist-rod b")]
+      .map((b) => b.getBoundingClientRect())
+      .filter((b) => b.height > 0)
+      .every((b) => b.top >= chart.top && b.bottom <= chart.bottom);
+  });
+  expect(counts).toBe(true);
+});

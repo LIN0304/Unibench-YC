@@ -1,36 +1,99 @@
 /* Command palette — one search for every workspace, report, model, benchmark,
    journal post and Frontier Pulse chapter. */
+/* The CRT sheet (docs/COSMIC.md §2.6.13): 640px, flare scanlines under the
+   type and an ember wash at the top, on a smoked, rastered backdrop. All
+   mono; group heads and keycaps in ember type; the one cream thing is the
+   selected row. */
 .palette {
-  width: min(680px, calc(100vw - 24px));
+  width: min(640px, calc(100vw - 24px));
+  height: min(620px, calc(100dvh - 12vh - 24px));
   max-height: min(620px, calc(100dvh - 48px));
   margin: 12vh auto auto;
   padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 18px;
-  background: var(--surface);
+  border: 1px solid rgba(255, 122, 26, 0.55);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 138, 34, 0.03) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(255, 122, 26, 0.09), transparent 110px),
+    rgb(18, 10, 5);
   color: var(--text);
-  box-shadow: 0 40px 120px -30px #000c;
+  font-family: var(--font-mono);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.72),
+    0 28px 90px rgba(0, 0, 0, 0.66),
+    0 0 64px rgba(255, 122, 26, 0.16);
   overflow: hidden;
 }
-.palette[open] {
-  animation: palette-in 220ms var(--ease-out);
-}
 .palette::backdrop {
-  background: color-mix(in srgb, #05070b 62%, transparent);
-  backdrop-filter: blur(6px);
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 70% 50% at 50% 22%, rgba(255, 122, 26, 0.1), transparent 72%),
+    rgba(8, 4, 2, 0.74);
+  backdrop-filter: blur(3px) saturate(0.85);
 }
+/* A fixed frame: while the reader types, results change inside a still
+   box and the footer stays at the bottom, instead of the dialog's edge and
+   footer riding up and down under every keystroke. */
 .palette-box {
   display: flex;
   flex-direction: column;
+  height: 100%;
   max-height: inherit;
+}
+.palette-frame {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 10px 0 12px;
+}
+/* The frame line has a fixed height, so the primitive's align-self:
+   stretch left it at the row's top, 10px above its keycaps. */
+.palette-frame .cs-frame {
+  --bg-under: rgb(22, 12, 6);
+  flex: 1 1 auto;
+  align-self: center;
+}
+.palette-chip {
+  flex: 0 0 auto;
+  font-size: 12px;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.palette-chip::before {
+  content: "[" / "";
+  color: var(--ember-text);
+}
+.palette-chip::after {
+  content: "]" / "";
+  color: var(--ember-text);
 }
 .palette-search {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px 18px;
-  border-bottom: 1px solid var(--line);
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-top: 1px solid rgba(255, 122, 26, 0.26);
+  border-bottom: 1px solid rgba(255, 122, 26, 0.26);
+  background: rgba(0, 0, 0, 0.3);
   color: var(--subtle);
+}
+/* The prompt owns focus for the dialog's whole life, so its ring is a
+   hard 2px cream underline (the cursor) under the typed text. */
+.design-v2 .palette-search input:focus-visible,
+.palette-search input:focus-visible {
+  box-shadow: 0 2px 0 var(--lock);
+}
+.palette-search > svg {
+  display: none;
+}
+.palette-search::before {
+  content: ">" / "";
+  color: var(--flare);
+  font-size: 16px;
+  font-weight: 700;
 }
 .palette-search input {
   flex: 1;
@@ -38,56 +101,145 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--text-strong);
-  font-size: 17px;
+  color: var(--hot);
+  caret-color: var(--lock);
+  font: 400 16px var(--font-mono);
 }
 .palette-search input::placeholder {
   color: var(--subtle);
 }
-.palette kbd {
-  padding: 2px 7px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--surface-muted);
-  font: 500 12px var(--sans);
+.palette-gauge {
+  flex: 0 0 auto;
+  font-size: 12px;
+  letter-spacing: var(--track-data);
   color: var(--muted);
+  white-space: nowrap;
+}
+.palette-gauge-unit {
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+.palette kbd {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 400 12px var(--font-mono);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--text);
+}
+.palette kbd::before {
+  content: "[" / "";
+  color: var(--ember-text);
+}
+.palette kbd::after {
+  content: "]" / "";
+  color: var(--ember-text);
 }
 .palette-results {
   flex: 1;
   margin: 0;
-  padding: 8px;
+  padding: 2px 8px 10px;
   list-style: none;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* ":: WORKSPACES -------": ember group heads on a dashed rule. */
 .palette-group {
-  display: block;
-  padding: 12px 10px 6px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 5px;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--subtle);
+  font-weight: 400;
+  letter-spacing: var(--track-group);
+  text-transform: uppercase;
+  color: var(--ember-text);
+}
+.palette-group::before {
+  content: "::" / "";
+  letter-spacing: 0;
+}
+.palette-group::after {
+  content: "" / "";
+  flex: 1 1 auto;
+  border-top: 1px dashed rgba(255, 122, 26, 0.3);
+}
+.palette-group[data-scramble-frame]::after {
+  position: static;
+  content: "" / "";
 }
 .palette-item {
+  position: relative;
+  color: var(--muted);
+  cursor: pointer;
+}
+/* "00  Overview  WORKSPACE": the row number is pseudo-content. */
+.palette-item::before {
+  content: attr(data-num) / "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 12px;
+  color: var(--ember-text);
+}
+.palette-item-body {
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr) auto 14px;
   align-items: center;
   gap: 12px;
-  min-height: 42px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  color: var(--muted);
-  cursor: pointer;
+  min-height: 44px;
+  padding: 5px 14px 5px 36px;
 }
+/* The selected row is the cursor: a 2px cream left edge and cream arms at
+   both ends, on the row itself. The glide under it is a flare band. */
 .palette-item[aria-selected="true"] {
-  background: var(--accent-soft);
-  color: var(--accent-dark);
+  color: var(--text-strong);
+  background-color: var(--lock-soft);
+  background-image:
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock)),
+    linear-gradient(var(--lock), var(--lock)), linear-gradient(var(--lock), var(--lock));
+  background-position:
+    left top, left top, right top, right top,
+    left bottom, left bottom, right bottom, right bottom;
+  background-size:
+    10px 1px, 1px 10px, 10px 1px, 1px 10px,
+    10px 1px, 1px 10px, 10px 1px, 1px 10px;
+  background-repeat: no-repeat;
+  box-shadow: inset 2px 0 0 var(--lock);
+}
+/* One highlight glides between results (useSlidingIndicator) at the
+   cursor's pace (140ms); the option keeps its own fill until the highlight
+   is placed, so the choice reads without JS. */
+.palette .palette-results.has-sliding-indicator::after {
+  border-radius: 0;
+  background: linear-gradient(90deg, rgba(255, 138, 34, 0.12), rgba(255, 122, 26, 0.03));
+}
+.palette .palette-results.has-sliding-indicator[data-indicator="ready"]::after {
+  transition-duration: 140ms;
+  transition-timing-function: var(--cs-ease-cp);
+}
+.palette-results:is([data-indicator="placed"], [data-indicator="ready"])
+  .palette-item[aria-selected="true"] {
+  background-color: transparent;
+}
+/* The option's own fill hands over to the highlight in one step (a fading
+   fill under the placed highlight would read as a darker second
+   selection); only its text colour acknowledges the move. */
+.palette .palette-item,
+.palette .palette-item[aria-selected="true"] {
+  transition: color var(--motion-ack) ease;
 }
 .palette-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
-  font-weight: 540;
+  font-weight: 400;
   color: var(--text-strong);
 }
 .palette-detail {
@@ -95,48 +247,185 @@
   max-width: 240px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
-  color: var(--subtle);
+  font-size: 12px;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* A model's detail is data: the reports count tells Inkling from
+   Inkling-Small, and "Registry only" tells a release with no results from a
+   scored model. It shows whole, and the label column gives way instead. A
+   wrap falls between its parts, never inside one ("2 reports"). */
+.palette-item-body[data-whole] .palette-detail {
+  max-width: none;
+}
+/* The name wraps rather than losing its tail ("· Claude Code" is what tells
+   harness identities apart). */
+.palette-item-body[data-whole] .palette-label {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.palette-detail-part {
+  white-space: nowrap;
 }
 .palette-empty {
-  padding: 28px 12px;
+  padding: 28px 14px;
   font-size: 14px;
   color: var(--muted);
-  text-align: center;
+}
+.palette-empty::before {
+  content: "> " / "";
+  color: var(--flare);
 }
 .palette-foot {
   display: flex;
   gap: 18px;
   padding: 10px 16px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgba(255, 122, 26, 0.26);
   font-size: 12px;
-  color: var(--subtle);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .palette-foot span {
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
-.palette-foot span:last-child {
-  margin-left: auto;
-}
+
 @media (max-width: 560px) {
+  /* On a phone the on-screen keyboard covers the lower half anyway, so the
+     palette hugs its results rather than holding an empty frame. */
   .palette {
+    height: fit-content;
     margin-top: 8px;
+  }
+  .palette-box {
+    height: auto;
   }
   .palette-detail {
     display: none;
   }
+  /* A model's detail moves under its label rather than disappearing with
+     the other details, and the icons centre across both lines. */
+  .palette-item-body[data-whole] {
+    row-gap: 2px;
+  }
+  .palette-item-body[data-whole] > svg:first-child {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .palette-item-body[data-whole] > .palette-detail ~ svg {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
+  .palette-item-body[data-whole] .palette-label {
+    grid-column: 2 / 4;
+    grid-row: 1;
+  }
+  .palette-item-body[data-whole] .palette-detail {
+    display: block;
+    grid-column: 2 / 4;
+    grid-row: 2;
+    white-space: normal;
+  }
+}
+
+/* Opening and closing: the sheet powers on like a CRT (a 2%-tall line
+   that opens to full height and settles from overbright in 200ms,
+   --cs-power) and switches off quicker. Focus and the dialog's closed
+   state never wait for either. Selectors carry .design-v2 so they outrank
+   the shell's generic dialog motion. */
+.design-v2 .palette[open],
+.palette[open] {
+  transform-origin: 50% 50%;
+  animation: palette-in var(--cs-power) var(--cs-ease-cp);
 }
 @keyframes palette-in {
   from {
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    scale: 1 0.02;
+    filter: brightness(3);
   }
 }
-/* The whole search row is the focus context; no second ring on the input. */
+/* Where closing can be animated, both directions are transitions, so a
+   reopen during the exit reverses from where the palette is on screen. */
+@supports (transition-behavior: allow-discrete) {
+  .design-v2 .palette {
+    opacity: 0;
+    scale: 1 0.02;
+    transform-origin: 50% 50%;
+    pointer-events: none;
+    /* Switching off: the picture collapses to a line, quicker than on. */
+    transition:
+      opacity var(--motion-ack) linear,
+      scale var(--motion-ack) var(--ease-exit),
+      display var(--motion-ack) allow-discrete,
+      overlay var(--motion-ack) allow-discrete;
+  }
+  .design-v2 .palette[open] {
+    opacity: 1;
+    scale: 1;
+    filter: none;
+    pointer-events: auto;
+    animation: none;
+    transition:
+      opacity var(--cs-power) linear,
+      scale var(--cs-power) var(--cs-ease-cp),
+      filter var(--cs-power) var(--cs-ease-cp),
+      display var(--cs-power) allow-discrete,
+      overlay var(--cs-power) allow-discrete;
+  }
+  @starting-style {
+    .design-v2 .palette[open] {
+      opacity: 0;
+      scale: 1 0.02;
+      filter: brightness(3);
+    }
+  }
+  .design-v2 .palette::backdrop {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--motion-ack) linear,
+      display var(--motion-ack) allow-discrete,
+      overlay var(--motion-ack) allow-discrete;
+  }
+  .design-v2 .palette[open]::backdrop {
+    opacity: 1;
+    pointer-events: auto;
+    animation: none;
+    transition:
+      opacity var(--motion-disclose) linear,
+      display var(--motion-disclose) allow-discrete,
+      overlay var(--motion-disclose) allow-discrete;
+  }
+  @starting-style {
+    .design-v2 .palette[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  /* Choosing a result hands the stage to the page transition. */
+  .design-v2 .palette[data-exit="instant"]:not([open]),
+  .design-v2 .palette[data-exit="instant"]:not([open])::backdrop {
+    transition: none;
+  }
+}
+/* Results for a new query are animated from CommandPalette.tsx. */
+
+/* ::backdrop is not matched by the global reduced-motion rule's `*`. */
+@media (prefers-reduced-motion: reduce) {
+  .palette::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-motion="reduced"] .palette::backdrop {
+  animation: none !important;
+  transition: none !important;
+}
+/* The input's underline is its focus ring; no second ring around it. */
 .design-v2 .palette-search input:focus-visible,
 .palette-search input:focus-visible {
   outline: none;
-  box-shadow: none;
 }

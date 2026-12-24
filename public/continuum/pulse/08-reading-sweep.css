@@ -1,0 +1,403 @@
+/* ==========================================================================
+   Frontier Pulse — the reading sweep. The release radar's sweep is how the
+   story reads its evidence: when a chapter arrives an amber edge passes down
+   it, the chapter's figure resolves in the order that edge would reach it,
+   and a new selection locks on with the radar's ring. Evidence that changes
+   glides rather than jumps; counts count up, and values that are evidence
+   never animate their size, only their arrival. Everything here runs only
+   while the story's motion is on (data-pj-motion).
+   ========================================================================== */
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background:
+    linear-gradient(180deg, transparent calc(100% - 2px), color-mix(in srgb, var(--accent) 70%, transparent) calc(100% - 2px)),
+    linear-gradient(180deg, transparent 76%, color-mix(in srgb, var(--accent) 6%, transparent));
+  pointer-events: none;
+  animation: pj-read 1150ms cubic-bezier(0.45, 0, 0.25, 1) 40ms both;
+}
+@keyframes pj-read {
+  0% {
+    opacity: 1;
+    translate: 0 -100%;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+/* A selection locks on: a ring closes onto it, once. */
+@keyframes pj-lock {
+  from {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent), 0 12px 30px -14px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+/* ---- Context: read column by column, against the cell's own row. -------- */
+.pulse-enhanced .matrix tbody tr:nth-child(2) { --pj-row: 1; }
+.pulse-enhanced .matrix tbody tr:nth-child(3) { --pj-row: 2; }
+.pulse-enhanced .matrix tbody tr:nth-child(4) { --pj-row: 3; }
+.pulse-enhanced .matrix tbody tr:nth-child(5) { --pj-row: 4; }
+.pulse-enhanced .matrix tbody tr:nth-child(n + 6) { --pj-row: 5; }
+.pulse-enhanced .matrix td:nth-child(3) { --pj-col: 1; }
+.pulse-enhanced .matrix td:nth-child(4) { --pj-col: 2; }
+.pulse-enhanced .matrix td:nth-child(5) { --pj-col: 3; }
+.pulse-enhanced .matrix td:nth-child(n + 6) { --pj-col: 4; }
+@keyframes pj-wipe {
+  from {
+    clip-path: inset(0 100% 0 0 round 8px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 8px);
+  }
+}
+/* The wipe fills backwards only: once a cell is read its clip is gone, so
+   the selected cell's glow and ring are never cut. */
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter.context .matrix td button {
+  animation: pj-wipe 520ms var(--pj-ease) backwards;
+  animation-delay: calc(var(--pj-col, 0) * 90ms + var(--pj-row, 0) * 28ms);
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter.context .matrix td button.selected {
+  animation: pj-wipe 520ms var(--pj-ease) backwards, pj-lock 760ms var(--pj-ease) backwards;
+  animation-delay: calc(var(--pj-col, 0) * 90ms + var(--pj-row, 0) * 28ms), calc(var(--pj-col, 0) * 90ms + var(--pj-row, 0) * 28ms + 540ms);
+}
+/* The pointer's row and column light up together. */
+.pulse-enhanced .matrix tbody tr:has(button:is(:hover, :focus-visible)) td,
+.pulse-enhanced .matrix table:has(td:nth-child(2) button:is(:hover, :focus-visible)) :is(td, th):nth-child(2),
+.pulse-enhanced .matrix table:has(td:nth-child(3) button:is(:hover, :focus-visible)) :is(td, th):nth-child(3),
+.pulse-enhanced .matrix table:has(td:nth-child(4) button:is(:hover, :focus-visible)) :is(td, th):nth-child(4),
+.pulse-enhanced .matrix table:has(td:nth-child(5) button:is(:hover, :focus-visible)) :is(td, th):nth-child(5),
+.pulse-enhanced .matrix table:has(td:nth-child(6) button:is(:hover, :focus-visible)) :is(td, th):nth-child(6) {
+  background-color: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+.pulse-enhanced .matrix table:has(td:nth-child(2) button:is(:hover, :focus-visible)) th:nth-child(2),
+.pulse-enhanced .matrix table:has(td:nth-child(3) button:is(:hover, :focus-visible)) th:nth-child(3),
+.pulse-enhanced .matrix table:has(td:nth-child(4) button:is(:hover, :focus-visible)) th:nth-child(4),
+.pulse-enhanced .matrix table:has(td:nth-child(5) button:is(:hover, :focus-visible)) th:nth-child(5),
+.pulse-enhanced .matrix table:has(td:nth-child(6) button:is(:hover, :focus-visible)) th:nth-child(6) {
+  color: var(--mp-strong);
+}
+.pulse-enhanced[data-pj-motion="on"] .matrix :is(td, th) {
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+/* ---- Compare: slimmer bars; a redraw of the same evidence stays still,
+   and a new order glides (integration.js). -------------------------------- */
+@media (min-width: 761px) {
+  .pulse-enhanced #comparison-chart .bar-rail {
+    height: 14px;
+    border-radius: 999px;
+  }
+  .pulse-enhanced #comparison-chart .bar-fill {
+    border-radius: 999px;
+  }
+}
+.pulse-enhanced #comparison-chart.pj-steady :is(.bar-fill, .hist-rod, .spectrum-dot) {
+  animation: none;
+}
+/* A mark is drawn at its true length wherever the reader stands. The story
+   scaled bars and rods with scroll progress (--chart-grow), so landing on the
+   chapter showed bars at about 60% of their length beside the full values.
+   The one-off grow below is the only arrival, and it ends at the true
+   length. */
+.pulse-enhanced #comparison-chart :is(.bar-fill, .hist-rod) {
+  transform: none;
+}
+/* The same holds for the report cards' share bars and the lineage trace: the
+   story revealed them with scroll progress (--card-reveal, --trace), so a
+   reader landing on Origins saw every share at 40%, and on Lineage a trace
+   that stopped a quarter of the way to the cell it claims to reach. Their
+   time-driven arrivals (pj-grow-x, pj-trace) are the only reveal now. */
+.pulse-enhanced .source-card .mini-track i {
+  transform: none;
+}
+.pulse-enhanced .trace-path {
+  stroke-dashoffset: 0;
+}
+/* Arriving at the chapter draws the chart again: bars from their baseline,
+   in row order; histogram rods from the floor. */
+@keyframes pj-grow-x {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes pj-grow-y {
+  from {
+    scale: 1 0;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter #comparison-chart:not(.pj-steady) .bar-fill {
+  animation: pj-grow-x 820ms var(--pj-ease) both;
+  animation-delay: calc(160ms + var(--pj-bar, 0) * 70ms);
+}
+.pulse-enhanced #comparison-chart .bar-row:nth-child(2) { --pj-bar: 1; }
+.pulse-enhanced #comparison-chart .bar-row:nth-child(3) { --pj-bar: 2; }
+.pulse-enhanced #comparison-chart .bar-row:nth-child(4) { --pj-bar: 3; }
+.pulse-enhanced #comparison-chart .bar-row:nth-child(5) { --pj-bar: 4; }
+.pulse-enhanced #comparison-chart .bar-row:nth-child(n + 6) { --pj-bar: 5; }
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter #comparison-chart:not(.pj-steady) .hist-rod {
+  animation: pj-grow-y 760ms var(--pj-ease) both;
+}
+/* Spectrum: each mark travels out from the start of the scale to its value. */
+.pulse-enhanced .spectrum {
+  container-type: inline-size;
+}
+@keyframes pj-glide-x {
+  from {
+    opacity: 0;
+    translate: calc(var(--x, 0) * -100cqw) 0;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter #comparison-chart:not(.pj-steady) .spectrum-dot {
+  animation: pj-glide-x 900ms var(--pj-ease) both;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter #comparison-chart:not(.pj-steady) .spectrum-dot.selected {
+  animation: pj-glide-x 900ms var(--pj-ease) both, pj-lock 760ms var(--pj-ease) 700ms both;
+}
+
+/* ---- Lineage: the trace runs from the publication to the cell, and each
+   step lights as it arrives. ---------------------------------------------- */
+@keyframes pj-trace {
+  from {
+    stroke-dashoffset: 1500;
+  }
+}
+@keyframes pj-receive {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+    border-color: var(--accent);
+  }
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter .trace-path {
+  animation: pj-trace 1200ms linear 200ms both;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter .trace-path.branch {
+  animation-delay: 700ms;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter.lineage .trace-node {
+  animation: mp-rise 560ms var(--pj-ease) both, pj-receive 900ms ease-out both;
+  animation-delay: calc(120ms + var(--pj-i, 0) * 400ms), calc(200ms + var(--pj-i, 0) * 400ms);
+}
+
+/* ---- Workflow: a track through the stages fills to the furthest stage the
+   simulation has reached, with a token at its head (integration.js sets
+   the geometry). The stage in hand beats while the simulation runs; a
+   simulated stage draws its check; a failed one shakes once. ------------- */
+@media (min-width: 761px) {
+  .pulse-enhanced #workflow-graph {
+    isolation: isolate;
+  }
+  .pulse-enhanced #workflow-graph .workflow-node::after {
+    content: none;
+  }
+  .pulse-enhanced #workflow-graph::before,
+  .pulse-enhanced #workflow-graph::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--pj-track-y, 50%) - 9px);
+    left: var(--pj-track-start, 8%);
+    height: 18px;
+    pointer-events: none;
+  }
+  .pulse-enhanced #workflow-graph::before {
+    right: var(--pj-track-end, 8%);
+    background: linear-gradient(var(--mp-line-strong), var(--mp-line-strong)) center / 100% 2px no-repeat;
+  }
+  .pulse-enhanced #workflow-graph::after {
+    width: calc((100% - var(--pj-track-start, 8%) - var(--pj-track-end, 8%)) * var(--pj-flow, 0));
+    min-width: 18px;
+    background:
+      radial-gradient(circle at calc(100% - 9px) 50%, var(--accent) 0 4px, color-mix(in srgb, var(--accent) 40%, transparent) 5px, transparent 9px) no-repeat,
+      linear-gradient(90deg, color-mix(in srgb, var(--accent) 30%, transparent), var(--accent)) left center / calc(100% - 9px) 2px no-repeat;
+  }
+  .pulse-enhanced[data-pj-motion="on"] #workflow-graph::after {
+    transition: width 760ms var(--pj-spring);
+  }
+}
+@keyframes pj-beat {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] #workflow-graph[data-pj-run="running"] .workflow-node.active {
+  animation: pj-beat 1.1s ease-in-out infinite;
+}
+.pulse-enhanced .workflow-node.done::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@keyframes pj-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .workflow-node.done.pj-fresh::before {
+  animation: pj-draw 380ms var(--pj-ease) 120ms backwards;
+}
+@keyframes pj-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] #workflow-graph .workflow-node.failed.pj-fresh {
+  animation: pj-shake 420ms ease-in-out;
+}
+@keyframes pj-event {
+  from {
+    opacity: 0;
+    translate: -10px 0;
+    background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] #run-events li.pj-fresh {
+  animation: pj-event 520ms var(--pj-ease) both;
+}
+
+/* ---- Scenario: the allocation diagram's paths run while the policy is
+   changing, and settle 1.8s after the last change (integration.js). Each
+   cycle moves the dashes by whole periods (4 + 7), so a longer run never
+   jumps. -------------------------------------------------------------------- */
+@keyframes pj-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+.pulse-enhanced[data-pj-motion="on"] .policy-flow.pj-flowing path {
+  stroke-opacity: 0.75;
+  animation: pj-flow 600ms linear infinite;
+}
+.pulse-enhanced .policy-flow path {
+  transition: stroke-opacity 400ms ease;
+}
+
+/* ---- Origins: the column guides rise left to right, and each report's
+   share of cells fills in the same order. -------------------------------- */
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter.origins #source-guides > button {
+  animation: mp-rise 520ms var(--pj-ease) backwards;
+  animation-delay: calc(140ms + var(--pj-g, 0) * 34ms);
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter .source-card .mini-track i {
+  animation: pj-grow-x 900ms var(--pj-ease) backwards;
+  animation-delay: calc(420ms + var(--pj-i, 0) * 70ms);
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter .source-card[aria-pressed="true"] {
+  animation: mp-rise 640ms var(--pj-ease) both, pj-lock 760ms var(--pj-ease) both;
+  animation-delay: calc(140ms + var(--pj-i, 0) * 45ms), calc(700ms + var(--pj-i, 0) * 45ms);
+}
+
+/* ---- Absence: one bar between the two counts splits all original cells
+   into the numeric and the nonnumeric share. The kind the filter or the
+   pointer picks stays lit. ------------------------------------------------ */
+.pulse-enhanced .coverage-labels .pj-split {
+  flex: 1 1 auto;
+  align-self: center;
+  display: grid;
+  gap: 10px;
+  max-width: 560px;
+  margin: 0 clamp(20px, 3vw, 48px);
+  translate: 0 -14px;
+}
+.pulse-enhanced .pj-split-bar {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.pulse-enhanced .pj-split-bar i {
+  border-radius: 999px;
+  transition: opacity 200ms ease;
+}
+.pulse-enhanced .pj-split-numeric {
+  flex: 0 0 var(--numeric);
+  background: var(--accent);
+  transform-origin: left;
+}
+.pulse-enhanced .pj-split-missing {
+  flex: 1 1 auto;
+  background: var(--missing);
+  transform-origin: right;
+}
+.pulse-enhanced .pj-split-key {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--mp-subtle);
+  font: 500 12.5px/1.3 var(--sans);
+}
+.pulse-enhanced .pj-split-key span:first-child {
+  color: var(--accent);
+}
+.pulse-enhanced .pj-split-key span:last-child {
+  color: var(--missing);
+}
+.pulse-enhanced .pj-split-key em {
+  font-style: normal;
+  text-align: center;
+}
+.pulse-enhanced .absence:has(.filter-row [data-kind="numeric"][aria-pressed="true"]) .pj-split-missing,
+.pulse-enhanced .absence:has(.filter-row [data-kind="missing"][aria-pressed="true"]) .pj-split-numeric,
+.pulse-enhanced .coverage-labels:has(.coverage-big:not(.missing):is(:hover, :focus-visible)) .pj-split-missing,
+.pulse-enhanced .coverage-labels:has(.coverage-big.missing:is(:hover, :focus-visible)) .pj-split-numeric {
+  opacity: 0.28;
+}
+/* The two shares grow towards each other and meet at the split. */
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter .pj-split-numeric {
+  animation: pj-grow-x 1000ms var(--pj-ease) 420ms backwards;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter .pj-split-missing {
+  animation: pj-grow-x 700ms var(--pj-ease) 720ms backwards;
+}
+.pulse-enhanced[data-pj-motion="on"] .panel.pulse-enter .pj-split-key {
+  animation: mp-fade 600ms ease 1100ms backwards;
+}
+@media (max-width: 1100px) {
+  .pulse-enhanced .pj-split-key em {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .pulse-enhanced .coverage-labels .pj-split {
+    display: none;
+  }
+}
+
+/* A steady redraw (the same marks, redrawn for a selection or a simulation
+   step) does not replay the chapter's arrival; a new selection still locks
+   on. */
+.pulse-enhanced :is(#source-deck, #matrix, #workflow-graph)[data-pj-steady] :is(.source-card, .mini-track i, tbody tr, td button, .workflow-node) {
+  animation: none;
+}
+.pulse-enhanced[data-pj-motion="on"] :is(#source-deck, #matrix)[data-pj-steady] :is(.source-card[aria-pressed="true"], td button.selected) {
+  animation: pj-lock 760ms var(--pj-ease) both;
+}

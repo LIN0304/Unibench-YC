@@ -39,8 +39,11 @@ class PinnedHTTPSConnection(http.client.HTTPSConnection):
             raise
 
 
-def retrieve(url, allowed_hosts, *, timeout=TIMEOUT, max_bytes=MAX_BYTES):
+def retrieve(url, allowed_hosts, *, timeout=TIMEOUT, max_bytes=MAX_BYTES, conditional=None, user_agent=None):
+    """GET one fixed source. `conditional` ({"etag", "lastModified"}) adds If-None-Match and
+    If-Modified-Since; a 304 then returns an empty body with httpStatus 304 ("unchanged")."""
     current = normalized_url(url)
+    conditional = conditional or {}
     for hop in range(MAX_REDIRECTS + 1):
         parsed = urlsplit(current)
         host = parsed.hostname
@@ -58,11 +61,17 @@ def retrieve(url, allowed_hosts, *, timeout=TIMEOUT, max_bytes=MAX_BYTES):
             path = parsed.path or "/"
             if parsed.query:
                 path += "?" + parsed.query
-            connection.request("GET", path, headers={
-                "Host": parsed.netloc, "User-Agent": "UniBench-Local-Source-Monitor/1.0 (+source-verification)",
+            headers = {
+                "Host": parsed.netloc, "User-Agent": user_agent or "UniBench-Local-Source-Monitor/1.0 (+source-verification)",
                 "Accept": "text/html,application/json,text/plain,application/pdf;q=0.9,*/*;q=0.5",
                 "Accept-Encoding": "identity",
-            })
+            }
+            # Validators belong to the URL that issued them, so they go only on the first hop.
+            if hop == 0 and conditional.get("etag"):
+                headers["If-None-Match"] = conditional["etag"]
+            if hop == 0 and conditional.get("lastModified"):
+                headers["If-Modified-Since"] = conditional["lastModified"]
+            connection.request("GET", path, headers=headers)
             response = connection.getresponse()
             if response.status in (301, 302, 303, 307, 308):
                 location = response.getheader("Location")
@@ -73,6 +82,11 @@ def retrieve(url, allowed_hosts, *, timeout=TIMEOUT, max_bytes=MAX_BYTES):
                     raise ValueError("Source redirect would downgrade HTTPS")
                 current = destination
                 continue
+            if response.status == 304 and (conditional.get("etag") or conditional.get("lastModified")):
+                return {"body": b"", "finalUrl": current, "httpStatus": 304,
+                        "contentType": (response.getheader("Content-Type") or "")[:200],
+                        "etag": (response.getheader("ETag") or conditional.get("etag") or "")[:512],
+                        "lastModified": (response.getheader("Last-Modified") or conditional.get("lastModified") or "")[:512]}
             if response.status != 200:
                 raise ValueError(f"Source returned HTTP {response.status}")
             declared = response.getheader("Content-Length")
@@ -106,3 +120,24 @@ def retrieve(url, allowed_hosts, *, timeout=TIMEOUT, max_bytes=MAX_BYTES):
         finally:
             connection.close()
     raise ValueError("Source redirect limit exceeded")
+
+
+TRANSIENT = ("timed out", "time limit", "HTTP 429", "HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504", "DNS lookup failed")
+
+
+def retrieve_with_retries(url, allowed_hosts, *, attempts=2, backoff=4.0, sleep=time.sleep, **options):
+    """`retrieve` with one retry after a pause for transient failures (timeouts, 429, 5xx, DNS).
+
+    Allowlist, redirect, downgrade, size and encoding refusals are never retried: they are the
+    source misbehaving, and repeating the request would not change the answer.
+    """
+    options.setdefault("user_agent", "UniBench-Availability-Monitor/1.0 (+https://github.com/LIN0304/Unibench-YC)")
+    for attempt in range(1, attempts + 1):
+        try:
+            return retrieve(url, allowed_hosts, **options)
+        except (OSError, ValueError) as error:
+            transient = isinstance(error, OSError) or any(marker in str(error) for marker in TRANSIENT)
+            if attempt == attempts or not transient:
+                raise
+            sleep(backoff * attempt)
+    raise ValueError("unreachable")

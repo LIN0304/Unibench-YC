@@ -43,7 +43,7 @@ Scores arrive as percentages, Elo ratings, indices, Brier scores, task counts an
 
 ## 5. What is missing?
 
-Reports leave cells empty: a competitor that wasn’t run, a setting that wasn’t reported, a chart without labels. UniBench keeps {{fig:missing}} such cells as explicit missing values — hollow squares, never zeros. An empty cell tells you something about the report; it tells you nothing about the model. [Missing is a value](missing-is-a-value.md) looks at the cases.
+Reports leave cells empty: a competitor that wasn’t run, a setting that wasn’t reported, a chart without labels. UniBench keeps {{fig:missing}} such cells, each drawn by what the report printed (hollow when not reported, dashed when plotted without a number, slashed when not applicable), never as zeros. An empty cell tells you something about the report; it tells you nothing about the model. [Missing is a value](missing-is-a-value.md) looks at the cases.
 
 > A number without its report, version, configuration, unit and gaps is not yet a finding. It is a claim waiting for its context.
 

@@ -1,3 +1,19 @@
+/* Capability map: the catalog's figure (Constellation, Treemap, Galaxy),
+   its distribution rows, and two neighbours App renders around it (the
+   catalog table's width and the explore snapshot line).
+
+   Component sheets load before the global ones (main.tsx imports App
+   first), so every rule that overrides a global one is at least 0,3,0 and
+   above it: `.design-v2 .map-panel …` inside the map, `.design-v2
+   .catalog-panel …` in the catalog, `.design-v2.app-shell .stats-strip …`
+   for the snapshot line (the design-v2 class sits on .app-shell itself).
+
+   The laws of the break hold throughout: only ground (fills, rules,
+   padding) is ever cropped or overlapped. The count numeral crosses the
+   frame's top rule and the selected record's name its bottom seam; both
+   sit on a --surface plate over padding the frame reserves for them, and
+   no dot, label or control lies under either. */
+
 .map-panel#benchmark-universe {
   scroll-margin-top: 24px;
 }
@@ -6,38 +22,70 @@
   max-width: 100%;
   flex-wrap: wrap;
 }
+/* A narrow panel puts the three views on their own row under the title,
+   sharing the full width, so "Treemap" never wraps onto a second line
+   alone. At 320px the row holds 246px inside the control's padding, and
+   the three words need 236px: the segments keep 4px of side padding and
+   share whatever the row has left. */
+@container map-panel (max-width: 560px) {
+  .design-v2 .map-panel > .panel-header > .segmented-control {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+  }
+  .design-v2 .map-panel > .panel-header > .segmented-control > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+}
 
+/* ---- 1. Layout: the map spans both columns in every mode ------------- */
+/* From the grid's two-column width (1,251px) the catalog and the inspector
+   (or the distribution aside, which takes its place) share the row under
+   the map, so the map is never squeezed beside the inspector. The aside is
+   always there, so the catalog never spans into its column. */
+.design-v2 .workspace-grid:has(.map-panel) > .data-main {
+  display: contents;
+}
+
+.design-v2 .workspace-grid .map-panel {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1251px) {
+  .design-v2 .workspace-grid:has(.map-panel) > .inspector {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .design-v2 .workspace-grid:has(.map-panel) .catalog-panel {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+/* The panel is the container the display sizes (--type-figure,
+   --type-section) and the crossings scale with, as the Model Card's
+   cover is for its own. */
+.design-v2 .map-panel {
+  container: map-panel / inline-size;
+}
+
+.design-v2 .map-panel > .panel-header .panel-kicker {
+  margin: 0 0 4px;
+  font: 560 12px/1.4 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+/* ---- 2. The galaxy's own viewport (galaxy mode) ----------------------- */
 .design-v2 .ontology-map.galaxy-map-viewport {
   overflow: hidden;
   min-width: 0;
   background: #080e18;
   border: 1px solid #273748;
-}
-
-.design-v2 .workspace-grid:has(.galaxy-map-panel) > .data-main {
-  display: contents;
-}
-
-.design-v2 .workspace-grid .galaxy-map-panel {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 1251px) {
-  .design-v2 .workspace-grid:has(.galaxy-map-panel) > .inspector {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  .design-v2 .workspace-grid:has(.galaxy-map-panel) .catalog-panel {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .design-v2
-    .workspace-grid.without-inspector:has(.galaxy-map-panel)
-    .catalog-panel {
-    grid-column: 1 / -1;
-  }
 }
 
 .galaxy-loading {
@@ -62,11 +110,13 @@
   font-size: 14px;
 }
 
+/* A still ellipse while the scene loads: neutral, because amber marks
+   only the place, the selection and the primary action. */
 .galaxy-loading-orbit {
   width: 58px;
   height: 58px;
   border: 1px solid #466778;
-  border-top-color: #ffa24c;
+  border-top-color: #d7e2ee;
   border-radius: 50%;
   transform: rotate(-35deg) scaleY(0.65);
 }
@@ -79,5 +129,902 @@
 
   .galaxy-loading {
     min-height: 520px;
+  }
+}
+
+/* Map views: one raised pill slides to the chosen view (useSlidingIndicator).
+   The pressed button keeps its own fill until the pill is placed, so the
+   choice reads without JS. Its keyboard focus keeps the global ring. */
+.map-panel .segmented-control.has-sliding-indicator::after {
+  border-radius: 4px;
+  background: var(--surface-strong);
+  box-shadow: 0 1px 3px #0002;
+}
+.map-panel
+  .segmented-control:is([data-indicator="placed"], [data-indicator="ready"])
+  button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+/* The rule above outranks the global focus ring (0,4,1 against 0,3,0), so
+   the ring is restated here, above it, for the pressed button with the
+   pill placed or not. */
+.design-v2
+  .map-panel
+  .segmented-control
+  button[aria-pressed="true"]:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+/* ---- 3. The 2D figure --------------------------------------------------- */
+.design-v2 .map-panel .map-figure {
+  margin: 0;
+  padding: 4px 20px 22px;
+}
+
+/* A8: the count is a numeral at figure size whose baseline sits
+   --cross-figure under the frame's top rule, so the rule runs into it and
+   stops at its plate. The kicker's own size is the numeral's, so every em
+   here is the numeral's; the words keep their 13px. With Inter at
+   line-height 0.9 the baseline sits 0.09em above the box's foot, hence the
+   extra 0.09em. */
+.design-v2 .map-panel .map-kicker {
+  position: relative;
+  z-index: var(--z-claim);
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 0 12px;
+  font-size: var(--type-figure);
+  line-height: 0.9;
+}
+.design-v2 .map-panel .map-kicker-figure {
+  flex: none;
+  margin-bottom: calc(-1 * (var(--cross-figure) + 0.09em));
+  padding: 0 8px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font: 620 var(--type-figure) / 0.9 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.design-v2 .map-panel .map-kicker-words {
+  min-width: 0;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font: 13px/1.4 var(--sans);
+  letter-spacing: 0;
+}
+.design-v2
+  .map-panel
+  .map-kicker:not(:has(.map-kicker-figure))
+  .map-kicker-words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The frame: a rule above and a rule below, the page's own ground between.
+   Its padding is the crossing bands: the numeral's under the top rule, the
+   plate name's over the bottom one. No mark or label is drawn there. */
+.design-v2 .map-panel .map-figure .ontology-map {
+  container: map / inline-size;
+  position: relative;
+  min-height: 0;
+  margin: 0;
+  padding: calc(0.34 * var(--type-figure) + 8px) 0
+    calc(0.34 * var(--type-section) + 8px);
+  border: 0;
+  border-block: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--surface);
+  background-image: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* Phones keep a 760px plot in a scroller (k ≈ 1.03 there); from a 600px
+   frame the plot fits it and --map-k compensates its type. A wide frame
+   gives the plot its full width while the whole figure (numeral, plot,
+   plate and its line: 104-121px beyond the plot, measured at 1,440 and
+   1,920, so 130px with a margin) still fits one screen under the top bar;
+   a short screen keeps it at 1,080px at least, centred. */
+.design-v2 .map-panel .map-figure .map-svg {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1000 / 630;
+  margin: 0;
+  overflow: hidden;
+}
+@container map (min-width: 600px) {
+  .design-v2 .map-panel .map-figure .map-svg {
+    min-width: 0;
+    width: 100%;
+    max-width: max(
+      1080px,
+      calc((100svh - var(--topbar-h, 62px) - 130px) * 1000 / 630)
+    );
+    margin-inline: auto;
+  }
+}
+
+.design-v2 .map-panel .map-figure .map-empty-state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  pointer-events: none;
+}
+/* An empty view holds one sentence, not a blank plot: the frame keeps its
+   rules and closes around the words. */
+.design-v2 .map-panel .map-figure .ontology-map[data-empty] > .map-svg {
+  display: none;
+}
+.design-v2 .map-panel .map-figure .ontology-map[data-empty] > .map-empty-state {
+  position: static;
+  min-height: 132px;
+}
+.design-v2 .map-panel .map-figure .map-empty-state p {
+  max-width: 34ch;
+  margin: 0 auto;
+  color: var(--text);
+  font: 15px/1.5 var(--sans);
+}
+
+/* ---- 4. Plot marks ------------------------------------------------------ */
+/* Every text class is sized in user units times --map-k (set on the SVG
+   from its drawn width), so none renders under 12.5px. */
+.design-v2 .map-panel .map-svg {
+  --map-k: 1;
+}
+.design-v2 .map-panel .map-svg text {
+  font-family: var(--sans);
+  letter-spacing: 0;
+}
+.design-v2 .map-panel .map-svg .map-measure {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Halos are ground: a faint wash of the domain's ink, full group size. */
+.design-v2 .map-panel .map-svg .map-halo {
+  fill: var(--ev-ink-drawn);
+  fill-opacity: 0.06;
+  stroke: none;
+}
+[data-theme="light"] .design-v2 .map-panel .map-svg .map-halo {
+  fill-opacity: 0.055;
+}
+
+/* B9: a selection's other capabilities, dashed in its primary ink. A mask
+   path of length 1 draws them; the resting style is drawn, the hidden
+   start lives only in the keyframes, so reduced motion (no animation)
+   shows them whole. */
+.design-v2 .map-panel .map-svg .relationship-edge {
+  fill: none;
+  stroke: var(--ev-ink-drawn);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 5;
+  stroke-dashoffset: 0;
+  vector-effect: non-scaling-stroke;
+  opacity: 1;
+  animation: none;
+}
+.design-v2 .map-panel .map-svg .relationship-edge-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.design-v2
+  .map-panel
+  .map-svg
+  .relationship-edges[data-draw]
+  .relationship-edge-reveal {
+  animation: map-edge-draw var(--motion-disclose) var(--ease-standard) backwards;
+}
+@keyframes map-edge-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Rings: the selection and keyboard focus, in their own layer under the
+   dots, so a neighbour always paints over a ring. */
+.design-v2 .map-panel .map-svg :is(.map-selected-ring, circle.focus-ring) {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Dots: full-strength domain ink, never dimmed; report-only records are a
+   ring of the same ink. Hover and focus move no colour but a stroke. */
+.design-v2 .map-panel .map-svg .map-node {
+  cursor: pointer;
+  outline: none;
+  scroll-margin: calc(var(--topbar-h) + 8px) 32px 16px;
+}
+.design-v2 .map-panel .map-svg .map-node circle {
+  transition: none;
+}
+.design-v2 .map-panel .map-svg .map-node .map-hit,
+.design-v2
+  .map-panel
+  .map-svg
+  .map-node:is(:hover, :focus, :focus-visible, .is-selected)
+  > .map-hit {
+  fill: transparent;
+  stroke: none;
+}
+.design-v2 .map-panel .map-svg .map-node .map-dot,
+.design-v2 .map-panel .map-svg .map-node.is-selected .map-dot {
+  fill: var(--ev-ink-drawn);
+  stroke: none;
+  opacity: 1;
+}
+.design-v2 .map-panel .map-svg .map-node .map-dot.is-report-only {
+  fill: var(--surface);
+  stroke: var(--ev-ink-drawn);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.design-v2 .map-panel .map-svg .map-node:hover .map-dot {
+  stroke: var(--text-strong);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Enter and retire (EM-6): a dot that joins fades in where its slot is; one
+   that leaves fades out as a ghost and is unmounted on a timer. */
+.design-v2 .map-panel .map-svg .map-node[data-entering] {
+  animation: map-node-in var(--motion-disclose) var(--ease-enter) backwards;
+}
+@keyframes map-node-in {
+  from {
+    opacity: 0;
+  }
+}
+.design-v2 .map-panel .map-svg .map-ghost {
+  fill: var(--ev-ink-drawn);
+  pointer-events: none;
+  animation: map-node-out var(--motion-ack) var(--ease-exit) both;
+}
+.design-v2 .map-panel .map-svg .map-ghost.is-report-only {
+  fill: var(--surface);
+  stroke: var(--ev-ink-drawn);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+@keyframes map-node-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Cluster labels: name and count in --text-strong on a 4-unit --surface
+   halo, a 2px rule of the domain's ink under them. */
+.design-v2 .map-panel .map-svg .cluster-label {
+  cursor: pointer;
+  outline: none;
+  scroll-margin: calc(var(--topbar-h) + 8px) 32px 16px;
+}
+.design-v2 .map-panel .map-svg .map-label {
+  font-size: calc(17px * var(--map-k));
+  font-weight: 560;
+  letter-spacing: 0;
+  fill: var(--text-strong);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.design-v2 .map-panel .map-svg .map-count {
+  font-family: var(--sans);
+  font-size: calc(16px * var(--map-k));
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  fill: var(--text-strong);
+}
+.design-v2 .map-panel .map-svg .cluster-label > rect {
+  stroke: none;
+}
+.design-v2 .map-panel .map-svg .cluster-label > .map-label-hit {
+  fill: transparent;
+}
+.design-v2 .map-panel .map-svg .cluster-label > .map-label-rule {
+  fill: var(--ev-ink-drawn);
+}
+.design-v2 .map-panel .map-svg .cluster-label > .map-label-ring {
+  display: none;
+  fill: none;
+  stroke: var(--line-mark);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+/* The 1px --line-mark ring marks a selection's other capabilities (EM-11).
+   Pointing at a label strengthens its hairline to --text-strong instead,
+   so a hovered label never reads as a secondary one. */
+.design-v2
+  .map-panel
+  .map-svg
+  .cluster-label:is(.is-secondary, :hover)
+  > .map-label-ring {
+  display: inline;
+}
+.design-v2 .map-panel .map-svg .cluster-label:hover > .map-label-ring {
+  stroke: var(--text-strong);
+  stroke-width: 1.5px;
+}
+
+/* Treemap: tiles at 12% of their ink with a 1px ink edge. */
+.design-v2 .map-panel .map-svg .treemap-group {
+  cursor: pointer;
+  outline: none;
+  scroll-margin: calc(var(--topbar-h) + 8px) 32px 16px;
+}
+.design-v2 .map-panel .map-svg .treemap-group > .treemap-tile {
+  fill: color-mix(in srgb, var(--ev-ink-drawn) 12%, transparent);
+  fill-opacity: 1;
+  stroke: var(--ev-ink-drawn);
+  stroke-width: 1px;
+  stroke-opacity: 1;
+  vector-effect: non-scaling-stroke;
+}
+.design-v2 .map-panel .map-svg .treemap-group:hover > .treemap-tile {
+  fill: color-mix(in srgb, var(--ev-ink-drawn) 20%, transparent);
+}
+.design-v2 .map-panel .map-svg .treemap-group[data-indexed] > .treemap-tile {
+  stroke: var(--text-strong);
+  stroke-width: 2px;
+}
+.design-v2 .map-panel .map-svg .treemap-label {
+  font-size: calc(21px * var(--map-k));
+  font-weight: 560;
+  fill: var(--text-strong);
+}
+.design-v2 .map-panel .map-svg .treemap-key {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.design-v2 .map-panel .map-svg .treemap-count {
+  font-size: calc(34px * var(--map-k));
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  fill: var(--text-strong);
+}
+.design-v2 .map-panel .map-svg .treemap-unit {
+  font-size: calc(16px * var(--map-k));
+  font-weight: 500;
+  fill: var(--text);
+}
+
+/* Focus on a label or tile: an amber ring over that group's own ground.
+   A label's box starts below every record's ring (CapabilityMap's
+   labelBaseline), so this ring and the hover ring never meet a selected
+   or focused record's ring. */
+.design-v2
+  .map-panel
+  .map-svg
+  :is(.cluster-label, .treemap-group)
+  > .focus-ring {
+  display: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.design-v2
+  .map-panel
+  .map-svg
+  :is(.cluster-label, .treemap-group):focus-visible
+  > .focus-ring {
+  display: inline;
+}
+
+/* ---- 5. Caption: the selection plate, then notes ------------------------ */
+.design-v2 .map-panel .map-caption {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font: 13px/1.5 var(--sans);
+}
+
+/* A9: the selected record's name crosses the frame's bottom seam by
+   --cross-figure of its own size. The plate is the caption's first child,
+   pulled up into the band the frame reserves; its --surface ground stops
+   the rule where the name is. */
+.design-v2 .map-panel .map-selection {
+  position: relative;
+  z-index: var(--z-claim);
+  min-width: 0;
+  margin-top: calc(-0.34 * var(--type-section));
+  padding: 0 12px;
+}
+.design-v2 .map-panel .map-selection[data-swap] {
+  animation: map-plate-swap var(--motion-disclose) var(--ease-standard)
+    backwards;
+}
+@keyframes map-plate-swap {
+  from {
+    opacity: 0;
+  }
+}
+.design-v2 .map-panel .map-selection-name {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 8px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font: 620 var(--type-section) / 1.1 var(--sans);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.design-v2 .map-panel .map-selection-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+  margin: 4px 0 0;
+  padding: 0 8px;
+  color: var(--muted);
+  font: 13px/1.5 var(--sans);
+}
+.design-v2 .map-panel .map-selection-meta > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.design-v2 .map-panel .map-selection-meta .map-selection-open {
+  min-height: 24px;
+  padding: 0;
+  color: var(--text-strong);
+  font-family: var(--sans);
+  font-weight: 560;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 3px;
+}
+.design-v2 .map-panel .map-selection-meta .map-selection-open:hover {
+  color: var(--text-strong);
+  text-decoration-color: currentColor;
+}
+
+.design-v2 .map-panel .map-notes {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 20px;
+}
+.design-v2 .map-panel .map-notes > p,
+.design-v2 .map-panel .map-caption > .map-scroll-hint {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.design-v2 .map-panel .map-notes > .map-readout {
+  min-height: 1.5em;
+  color: var(--text);
+}
+.design-v2 .map-panel .map-notes > .map-legend {
+  display: block;
+  gap: 0;
+  padding: 0;
+  font: 12px/1.5 var(--sans);
+}
+/* Capabilities with no cluster (and no distribution row): a title, then
+   one short item each on a column grid, so every item's rule starts at its
+   column's edge however long its words; the capabilities a filter emptied,
+   named together, take a whole row. A narrow column is a plain list. */
+.design-v2 :is(.map-panel, .overview-inspector) .zero-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  min-width: 0;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font: 12px/1.5 var(--sans);
+}
+.design-v2 :is(.map-panel, .overview-inspector) .zero-primary-title {
+  margin: 0;
+  color: var(--text);
+  font-weight: 560;
+}
+.design-v2 :is(.map-panel, .overview-inspector) .zero-primary-list {
+  display: grid;
+  flex: 1 1 24ch;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 36ch), 1fr));
+  gap: 2px 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.design-v2
+  :is(.map-panel, .overview-inspector)
+  .zero-primary-list
+  > li[data-together] {
+  grid-column: 1 / -1;
+}
+.design-v2 :is(.map-panel, .overview-inspector) .zero-primary-list > li {
+  min-width: 0;
+  padding-left: 9px;
+  border-left: 1px solid var(--line-strong);
+  overflow-wrap: anywhere;
+}
+.design-v2 .map-panel .map-caption > .map-scroll-hint {
+  padding: 0 20px;
+  color: var(--text);
+  font: 560 12px/1.5 var(--sans);
+}
+
+/* The treemap index: every tile too small to carry its name, as a list
+   (buttons at least 24px tall). Pointing at one outlines its tile. */
+.design-v2 .map-panel .treemap-index-block {
+  min-width: 0;
+  padding: 0 20px;
+}
+.design-v2 .map-panel .treemap-index-title {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font: 560 12px/1.5 var(--sans);
+}
+.design-v2 .map-panel .treemap-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.design-v2 .map-panel .treemap-index button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--text);
+  font: 13px/1.4 var(--sans);
+  text-align: left;
+}
+.design-v2 .map-panel .treemap-index button:hover {
+  color: var(--text-strong);
+}
+.design-v2 .map-panel .treemap-index-key {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--ev-ink-drawn);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ev-ink-drawn) 12%, transparent);
+}
+
+@container map-panel (max-width: 560px) {
+  .design-v2 .map-panel .map-figure {
+    padding: 0 12px 16px;
+  }
+  .design-v2 .map-panel .map-kicker {
+    padding-left: 4px;
+  }
+  .design-v2 .map-panel .map-selection {
+    padding: 0 4px;
+  }
+  .design-v2 .map-panel :is(.map-notes, .treemap-index-block),
+  .design-v2 .map-panel .map-caption > .map-scroll-hint {
+    padding: 0 12px;
+  }
+}
+
+/* EM-12: the plot the reader switches to fades in whole; nothing morphs. */
+.design-v2 .map-panel [data-mode-in] {
+  animation: map-mode-in var(--motion-disclose) var(--ease-standard) backwards;
+}
+@keyframes map-mode-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- 6. Distribution (shown while no record is inspected) ------------- */
+/* Rows glide to a new rank by domain id (useFlip needs the list as their
+   offset parent), and a change of the longest bar re-scales the bars at
+   once instead of gliding across two scales. Bars are the domain's ink at
+   full strength; Unresolved is muted and says why. */
+.mini-domain-bars {
+  position: relative;
+}
+.mini-domain-bars[data-rescaled] .mini-bar-track > span {
+  transition: none;
+}
+.design-v2 .mini-domain-bars {
+  gap: 8px;
+}
+.design-v2 .mini-domain-bars .mini-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  row-gap: 0;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 0;
+  color: var(--text);
+  font: 13px/1.35 var(--sans);
+  text-align: left;
+}
+.design-v2 .mini-domain-bars .mini-row-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.design-v2 .mini-domain-bars .mini-row-count {
+  color: var(--text-strong);
+  font: 600 12px/1.35 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.design-v2 .mini-domain-bars .mini-row-assigned {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font: 12px/1.4 var(--sans);
+}
+.design-v2 .mini-domain-bars .mini-bar-track > span {
+  background: var(--ev-ink-drawn);
+  opacity: 1;
+}
+.design-v2 .mini-domain-bars .mini-bar-track > span.is-unresolved {
+  background: var(--muted);
+}
+.design-v2 .overview-inspector .mini-domain-zero {
+  margin: 0;
+  padding: 0 20px 12px;
+}
+.design-v2 .overview-inspector .mini-domain-zero .zero-primary-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---- 7. Catalog table: fits beside the inspector ----------------------- */
+/* From a 520px panel the table drops its 720px floor: names and badges
+   wrap and Mentions takes 72px. Below, it keeps its scroller and fades its
+   right edge only while more columns remain (edge classes from
+   useScrollEdgeFades). */
+.design-v2 .catalog-panel {
+  container: catalog / inline-size;
+}
+@container catalog (min-width: 520px) {
+  .design-v2 .catalog-panel .table-scroll .benchmark-table {
+    min-width: 0;
+  }
+  /* Six columns share about 556px beside the inspector at 1,366px: the
+     gutters narrow to 6px so every header keeps its words on one line. */
+  .design-v2 .catalog-panel .benchmark-table :is(th, td) {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  .design-v2 .catalog-panel .benchmark-table :is(th, td):first-child {
+    padding-left: 14px;
+  }
+  .design-v2 .catalog-panel .benchmark-table :is(th, td):last-child {
+    padding-right: 10px;
+  }
+  /* A name wraps between its words and breaks inside one only when that
+     word alone is wider than the column. Inline-size containment keeps a
+     long word out of the column's minimum, so the table still fits. */
+  .design-v2 .catalog-panel .benchmark-table .benchmark-name {
+    display: block;
+    width: 100%;
+    contain: inline-size;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .design-v2 .catalog-panel .benchmark-table .benchmark-name > svg {
+    display: inline-block;
+    margin-left: 6px;
+    vertical-align: -1px;
+  }
+  .design-v2 .catalog-panel .benchmark-table .benchmark-description {
+    max-width: none;
+  }
+  .design-v2
+    .catalog-panel
+    .benchmark-table
+    :is(.domain-badge, .evidence-badge) {
+    white-space: normal;
+  }
+  .design-v2 .catalog-panel .benchmark-table :is(th, td):nth-child(5) {
+    width: 72px;
+  }
+}
+/* Beside the inspector (a 520-700px panel) the badge columns take fixed
+   widths, their badges wrapping to two lines, so the room goes to the
+   names and a name like "AutomationBench" keeps its word whole. */
+@container catalog (min-width: 520px) and (max-width: 700px) {
+  .design-v2 .catalog-panel .benchmark-table :is(th, td):first-child {
+    padding-left: 10px;
+  }
+  .design-v2 .catalog-panel .benchmark-table :is(th, td):last-child {
+    padding-right: 6px;
+  }
+  .design-v2 .catalog-panel .benchmark-table :is(th, td):nth-child(3) {
+    width: 116px;
+  }
+  .design-v2 .catalog-panel .benchmark-table :is(th, td):nth-child(4) {
+    width: 88px;
+  }
+}
+@container catalog (max-width: 519px) {
+  .design-v2 .catalog-panel .table-scroll:not(.is-scrolled-end) {
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
+  .design-v2
+    .catalog-panel
+    .table-scroll.is-scrolled-start:not(.is-scrolled-end) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 24px,
+      #000 calc(100% - 24px),
+      transparent
+    );
+  }
+  .design-v2 .catalog-panel .table-scroll.is-scrolled-start.is-scrolled-end {
+    mask-image: linear-gradient(to right, transparent, #000 24px);
+  }
+}
+
+/* EM-15: counts in the catalog are neutral tags. */
+.design-v2 .catalog-panel .tiny-tag {
+  color: var(--muted);
+  background: var(--surface-muted);
+}
+
+/* Amber marks the selection only where the state lives: the selected row
+   carries its own 2px edge, instead of lending it to its first cell. */
+.design-v2
+  .catalog-panel
+  .benchmark-table
+  tbody
+  tr.selected-row
+  td:first-child {
+  box-shadow: none;
+}
+.design-v2 .catalog-panel .benchmark-table tbody tr.selected-row {
+  box-shadow: inset 2px 0 var(--accent);
+}
+
+/* Amber is never a hover colour: pointing at a name, a row's inspect
+   button or a text button strengthens its ink and underlines the words. */
+.design-v2 .catalog-panel :is(.benchmark-name, .text-button):hover {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--line-mark);
+  text-underline-offset: 3px;
+}
+.design-v2 .catalog-panel .row-action:hover {
+  color: var(--text-strong);
+}
+
+/* A report-only record is a state of the evidence, not a caution: neutral
+   words, and a ring for a dot, as the map draws the same records. */
+.design-v2 .catalog-panel .evidence-badge.warning {
+  color: var(--text);
+  background: var(--surface-muted);
+  border-color: var(--line);
+}
+.design-v2 .catalog-panel .evidence-badge.warning .evidence-dot {
+  width: 7px;
+  height: 7px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+/* ---- 8. Explore snapshot line (EM-16) ---------------------------------- */
+/* Five derived figures as one ruled line: no cards, icons or accent. Five
+   equal columns keep it one line (a wrapping row left the fifth figure
+   alone on a second line); each figure leads with its label and detail
+   beside it, or above them where a column is too narrow for both. */
+.design-v2.app-shell .stats-strip {
+  container: stats / inline-size;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0 0 24px;
+  padding: 12px 0;
+  border: 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.design-v2.app-shell .stats-strip .stat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: end;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.design-v2.app-shell .stats-strip .stat-value {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  height: auto;
+  margin: 0;
+  color: var(--text-strong);
+  font: 620 var(--type-section) / 1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.design-v2.app-shell .stats-strip .stat-top {
+  display: block;
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+  margin: 0;
+}
+.design-v2.app-shell .stats-strip .stat-label {
+  min-height: 0;
+  color: var(--text);
+  font: 560 13px/1.3 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.design-v2.app-shell .stats-strip .stat-detail {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+  color: var(--muted);
+  font: 12px/1.4 var(--sans);
+}
+@container stats (max-width: 880px) {
+  .design-v2.app-shell .stats-strip .stat:nth-child(n) {
+    display: block;
+  }
+  .design-v2.app-shell .stats-strip .stat-value {
+    display: block;
+    margin: 0 0 4px;
+  }
+}
+@media (max-width: 700px) {
+  .design-v2.app-shell .stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+  }
+  .design-v2.app-shell .stats-strip .stat:nth-child(n) {
+    display: block;
+    grid-column: auto;
+    padding: 0;
+    border: 0;
+  }
+  .design-v2.app-shell .stats-strip .stat-value {
+    display: block;
+    margin: 0 0 4px;
   }
 }

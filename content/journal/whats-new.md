@@ -1,13 +1,23 @@
 ---
 title: What’s new in UniBench
-dek: A dated log of what shipped, from the first catalog snapshot to this Journal relaunch. Counts in past entries are as of that date.
+dek: A dated log of what shipped, from the first catalog snapshot to the cosmic redesign. Counts in past entries are as of that date.
 date: 2026-09-26
+updated: 2026-10-22
 category: news
 rank: 7
 related:
   - dashboard | Open the dashboard
   - frontier | See the latest releases
 ---
+
+## October 22, 2026 — One instrument, two new views and API availability
+
+- **A new look, everywhere.** Every view now reads as one instrument: a warm black ground, ember rules and frame lines, IBM Plex Mono for labels, controls and headings, and Inter kept for running prose like this. Data keeps its own colours — providers, capability domains and Journal categories — so the chrome never paints a result. The current place, selection and primary action are cream and always carry a shape as well: brackets, an underline or a ring. The light theme is retired.
+- **Motion that comes to rest.** Headings resolve as you arrive, count meters fill once, and story backdrops settle to a still frame a few seconds after you stop scrolling. The dashboard’s *Reduce motion* switch and your system setting both stop all of it.
+- **Benchmark graph.** A new [view](/dashboard?view=lineage) groups every catalog record by capability and family and links each family’s versions in order, with a version timeline, count charts and a table of every family.
+- **Model releases.** A new [view](/dashboard?view=launches) places every sourced release on a true-date ruler by provider. Confirmed dates are solid; unverified ones are hollow and left out of counts unless you include them.
+- **API availability.** A new tab in [Fetch & pricing](/dashboard?view=live&liveTab=availability) records whether each model’s maker still serves it. {{fig:availability-unavailable}} entries are marked Unavailable, with their retirement date where the provider published one, and none is deleted. [When a model leaves the API](when-a-model-leaves-the-api.md) explains the states and the two-check rule.
+- **One word, one meaning.** In the pricing ledger, an entry with no public rate that can be matched is now called *No listed rate*. *Unavailable* is kept for models their maker no longer serves.
 
 ## September 26, 2026 — The Journal and Pulse studio, rebuilt
 
