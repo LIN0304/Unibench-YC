@@ -15,6 +15,7 @@ models.dev  ──┘   one list, one price rule          └─ functions/model
 | `functions/model-watch/index.ts`                     | The function's address. Turns away anyone without the run key.                                                                         |
 | `migrations/20261224000000_model_watch.sql`          | The watcher's memory and its five functions.                                                                                           |
 | `migrations/20261224000100_model_watch_schedule.sql` | The once-a-minute schedule.                                                                                                            |
+| `migrations/20261224000200_model_watch_where.sql`    | Two of the functions again: Supabase refuses an update without a `where`.                                                              |
 
 Tests: `tests/model-feed.test.ts` and `tests/model-watch.test.ts` (the real SQL, in a Postgres inside the test), `tests/e2e/live-models.spec.ts`.
 
@@ -42,7 +43,7 @@ A model whose own date is more than 30 days back is stored without a message: it
 
 ## Setting it up
 
-1. Create a Supabase project and run the two migrations in order.
+1. Create a Supabase project and run the three migrations in order.
 2. Deploy `functions/model-watch` with its shared file, with JWT checking off. It checks its own run key.
 3. Save the bot token as the function secret `TELEGRAM_BOT_TOKEN`, in Supabase's own form. It belongs nowhere else: not in the repository, not in a chat.
 4. Switch it on: `update model_watch.settings set function_url = 'https://<project>.supabase.co/functions/v1/model-watch';`

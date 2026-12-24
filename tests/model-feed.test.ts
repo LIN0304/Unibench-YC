@@ -117,6 +117,90 @@ describe("the two lists as one", () => {
     expect(named.map((model) => model.name)).toEqual(["MiniMax-M4-Highspeed"]);
   });
 
+  /** "deepseek-v4-pro-0813", which OpenRouter files as "deepseek-v4-pro-20260813". */
+  const version = (model: string, day: string, id = model) =>
+    orModel(`deepseek/${id}`, {
+      canonical_slug: `deepseek/${model}-${day.replaceAll("-", "")}`,
+      name: `DeepSeek: ${id}`,
+      created: Date.parse(day) / 1000,
+    });
+  const cost = { input: 0.66, output: 1.98 };
+
+  it("gives a plain name's price to the version it means that day", () => {
+    const models = both(
+      [
+        version("deepseek-v4-pro", "2026-04-23"),
+        version("deepseek-v4-pro", "2026-08-12", "deepseek-v4-pro-0813"),
+      ],
+      {
+        deepseek: [{ id: "deepseek-v4-pro", release_date: "2026-08-13", cost }],
+      },
+    ).filter((model) => model.company === "DeepSeek");
+    expect(models).toMatchObject([
+      { name: "deepseek-v4-pro-0813", price: { ...cost, by: "maker" } },
+      { name: "deepseek-v4-pro", price: { input: 1, by: "openrouter" } },
+    ]);
+    // Neither answers to a name of the other, or its release would go unsaid.
+    expect(
+      models[0].keys.filter((key) => models[1].keys.includes(key)),
+    ).toEqual([]);
+  });
+
+  it("gives no version a price that is dated like none of them", () => {
+    const models = both(
+      [
+        version("deepseek-v4-flash", "2026-04-23"),
+        version("deepseek-v4-flash", "2026-07-31", "deepseek-v4-flash-0731"),
+      ],
+      {
+        deepseek: [
+          { id: "deepseek-v4-flash", release_date: "2026-12-14", cost },
+        ],
+      },
+    ).filter((model) => model.company === "DeepSeek");
+    expect(models.map((model) => model.price)).toMatchObject([
+      { by: "openrouter" },
+      { by: "openrouter" },
+    ]);
+  });
+
+  it("keeps apart models whose names differ by a letter or a plus", () => {
+    const rows = read(
+      orModel("z-ai/glm-4.6"),
+      orModel("z-ai/glm-4.6v", { canonical_slug: "z-ai/glm-4.6-20251208" }),
+      orModel("cohere/command-a", { name: "Cohere: Command A" }),
+      orModel("cohere/command-a-plus", { name: "Cohere: Command A+" }),
+    ).filter((row) => !row.id.startsWith("filler/"));
+    const keys = rows.flatMap((row) => row.keys);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("lists a new model that took over an old one's name", () => {
+    const models = both(
+      [
+        orModel("sakana/fugu-max", {
+          name: "Sakana: Fugu Max",
+          created: Date.UTC(2026, 8, 11) / 1000,
+        }),
+      ],
+      {
+        sakana: [
+          { id: "fugu-max", name: "Fugu Max v2", release_date: "2026-12-15" },
+          {
+            id: "fugu-max-v2.0",
+            name: "Fugu Max v2",
+            release_date: "2026-12-15",
+          },
+        ],
+      },
+    ).filter((model) => model.company === "Sakana AI");
+    expect(models.map((model) => model.name)).toEqual([
+      "Fugu Max v2",
+      "Fugu Max",
+    ]);
+    expect(models[0].id).not.toBe(models[1].id);
+  });
+
   it("leaves out a date that does not exist", () => {
     const rows = parseModelsDev(
       modelsDevList({ openai: [{ id: "gpt-7", release_date: "2026-02-30" }] }),
