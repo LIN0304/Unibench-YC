@@ -601,7 +601,8 @@
     const next = { 1: null, 2: null };
     const W = innerWidth, H = innerHeight;
     const origins = $(".panel.origins"), absence = $(".panel.absence");
-    const floor = $(".transport")?.getBoundingClientRect().top;
+    // From layout: in a scroll scene the transport slides under the edge.
+    const foot = $(".transport"), floor = foot && getComputedStyle(foot).position === "fixed" ? foot.offsetTop : foot?.getBoundingClientRect().top;
     if (!document.body.classList.contains("read-mode") && floor > 0 && origins && absence) {
       if (W > 760) {
         const title = laidOut(origins, () => restFoot($(".section-heading h2", origins), origins));

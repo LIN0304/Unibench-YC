@@ -1079,6 +1079,9 @@
 
   /* ---- The horizon: the gate's scale while it is in view (T16) ------------ */
   const masthead = $(".masthead"), transport = $(".transport");
+  // The transport's top at rest, from layout: in a scroll scene it slides
+  // under the edge, and a reading of its painted box caught it on its way.
+  const footTop = () => !transport?.offsetHeight ? innerHeight : getComputedStyle(transport).position === "fixed" ? transport.offsetTop : transport.getBoundingClientRect().top;
   kit.anchor(ACT, () => {
     // A cohort without a scale (kind none) has no rule to anchor to.
     if (!head.isConnected || head.dataset.kind === "none") return null;
@@ -1086,7 +1089,7 @@
     if (!box.width) return null;
     const y = box.bottom - 0.5;
     const top = masthead?.getBoundingClientRect().bottom ?? 0;
-    const bottom = transport?.getBoundingClientRect().top ?? innerHeight;
+    const bottom = footTop();
     return y >= top && y <= bottom ? y : null;
   });
 
@@ -1097,8 +1100,8 @@
   // chapter strip under it) and the transport, never under either.
   const strip = $(".side-index");
   function clearTransport() {
-    const top = transport?.getBoundingClientRect().top;
-    const clear = transport && top > 0 && top < innerHeight ? Math.ceil(innerHeight - top) : 0;
+    const top = footTop();
+    const clear = top > 0 && top < innerHeight ? Math.ceil(innerHeight - top) : 0;
     setVar(panel, "--pj-sc-clear", `${clear}px`);
     let ceiling = masthead?.getBoundingClientRect().bottom ?? 0;
     const band = strip?.getBoundingClientRect();

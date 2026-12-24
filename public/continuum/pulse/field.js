@@ -1402,7 +1402,10 @@
     if (key === measured) return;
     measured = key;
     const bar = $(".masthead")?.getBoundingClientRect();
-    const transport = $(".transport")?.getBoundingClientRect();
+    // The transport from layout: this is read once a size, and a painted box
+    // read while it slides under a scene would stay wrong until the next one.
+    const foot = $(".transport");
+    const transport = foot && { height: foot.offsetHeight, top: getComputedStyle(foot).position === "fixed" ? foot.offsetTop : foot.getBoundingClientRect().top };
     // Where the chapter scrolls (a phone, or a frame past the last fit
     // step), its box ends where the transport begins.
     const floor = !reading() && transport?.height ? `${Math.max(0, Math.round(innerHeight - transport.top))}px` : "";

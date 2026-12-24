@@ -445,6 +445,37 @@ async function swipe(page: Page) {
   await page.waitForTimeout(250);
 }
 
+// Goes down to the foot of the story in steps, as a reader does, and says how
+// much air is left between its last link and the tools at the foot. The tools
+// slide away in a scene, so the way there matters: a jump did not show it.
+const footAir = async (frame: Frame) => {
+  await frame.evaluate(async () => {
+    const step = (y: number) =>
+      new Promise<void>((done) => {
+        scrollTo(0, y);
+        requestAnimationFrame(() => requestAnimationFrame(() => done()));
+      });
+    const end = () => document.documentElement.scrollHeight - innerHeight;
+    let y = (window as any).__CONTINUUM__.getOffsets()[7] - 2 * innerHeight;
+    while (y < end()) await step((y += 60));
+    for (let n = 0; n < 20; n++) await step(end());
+  });
+  return frame.evaluate(() => {
+    const panel = document.querySelectorAll(".panel")[7];
+    panel.scrollTop = panel.scrollHeight; // a wheel over the chapter ends here
+    const link = panel.querySelector(".pj-pager-link")!.getBoundingClientRect();
+    const bar = document.querySelector(".transport")!.getBoundingClientRect();
+    return Math.round(bar.top - link.bottom);
+  });
+};
+
+test("the last link clears the tools, however the reader came to it", async ({
+  page,
+}) => {
+  const frame = await open(page, { width: 1440, height: 810 });
+  await expect.poll(() => footAir(frame)).toBeGreaterThanOrEqual(8);
+});
+
 test.describe("with a thumb", () => {
   test.use({ hasTouch: true, isMobile: true });
   const PHONE = { width: 390, height: 844 };
@@ -515,6 +546,13 @@ test.describe("with a thumb", () => {
         }),
       )
       .toBeLessThan(2);
+  });
+
+  test("the last link clears the tools at the foot of the page", async ({
+    page,
+  }) => {
+    const frame = await open(page, PHONE);
+    await expect.poll(() => footAir(frame)).toBeGreaterThanOrEqual(8);
   });
 
   test("a jump and a focused control take the page along", async ({ page }) => {
