@@ -76,6 +76,7 @@ export default defineConfig({
           )
             return "lineage";
           if (id.includes("/src/components/launches/")) return "launches";
+          if (id.includes("/src/story/")) return "story";
           if (id.includes("/node_modules/three/")) return "three";
           if (id.includes("/node_modules/")) return "vendor";
         },

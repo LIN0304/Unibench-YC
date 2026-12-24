@@ -1233,9 +1233,29 @@ samp {
     display: none;
   }
 }
-/* The narrowest phones trade the wordmark for the date: the glyph stays as
-   the home link (its name is "UniBench home" either way). */
-@media (max-width: 384px) {
+/* Under a full bar's width the switch beside the date offers only the other
+   choice, and the way home keeps its icon. */
+@media (max-width: 1180px) {
+  [data-depth="full"] .topbar .cs-tab[aria-pressed="true"],
+  .workspace-home-link span {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .topbar .cs-tab {
+    padding-inline: 2px;
+  }
+  .topbar .status-dot {
+    display: none;
+  }
+}
+/* Phones trade the wordmark and the second way home for the date and the
+   switch: the glyph stays as the home link (its name is "UniBench home"
+   either way, and it opens the same page). */
+@media (max-width: 480px) {
+  .design-v2 .workspace-home-link {
+    display: none;
+  }
   .design-v2 .brand-name {
     min-width: 36px;
     justify-content: center;

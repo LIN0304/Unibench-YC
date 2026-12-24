@@ -45,6 +45,7 @@ const BUDGET = {
   chunks: {
     lineage: 70,
     launches: 60,
+    story: 40,
     "cosmic-field": 14,
     "cosmic-forge": 120,
   },
@@ -66,6 +67,7 @@ const BUDGET = {
   lazyCss: {
     lineage: 20,
     launches: 20,
+    story: 20,
   },
 };
 

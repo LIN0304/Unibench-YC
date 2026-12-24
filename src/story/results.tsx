@@ -1,0 +1,665 @@
+/* Simple pages drawn from the published results: who reported what. */
+import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import releaseRegistry from "../../data/frontier/registry.json";
+import pricing from "../../data/pricing/models.json";
+import {
+  collectionTotals,
+  dayDate,
+  defaultEvaluation,
+  evaluationsForSource,
+  latestSourceId,
+  modelDepth,
+  resultScale,
+  resultsFor,
+  snapshotThrough,
+  sourceSummaries,
+} from "../lib/overview";
+import { byId } from "../lib/catalog";
+import {
+  frontierModels,
+  providerColor,
+  scoreBenchmarkById,
+  scoreObservations,
+  scoreSourceById,
+} from "../lib/modelScores";
+import { cohortPeers, getModelCard, identityName } from "../lib/modelCardData";
+import { valueWithUnit } from "../lib/frontierLab";
+import { MISSING } from "../lib/inks";
+import { priceLabel } from "../lib/liveSources";
+import {
+  alone,
+  clouds,
+  lanes,
+  list,
+  matrix,
+  orbit,
+  rows,
+  stems,
+} from "./figures";
+import type { Group } from "./figures";
+import {
+  domainLabel,
+  groupBy,
+  num,
+  reportGo,
+  resultCell,
+  resultCells,
+  resultDomain,
+  words,
+} from "./cells";
+import type { Cell, Story, StoryGo } from "./types";
+
+const asOf = `Results collected through ${dayDate(snapshotThrough)}. Every square opens its source.`;
+/** Numbers only: a gap has a square of its own but is not a result. */
+const filled = (members: readonly number[]) =>
+  num(members.filter((i) => scoreObservations[i]?.value !== null).length);
+const position = new Map(scoreObservations.map((o, i) => [o.id, i]));
+
+export function Pick({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      {children}
+    </select>
+  );
+}
+
+/** One test in one report, each model's square standing at its own number. */
+function standings(
+  sourceId: string,
+  testId: string,
+  index: (observationId: string) => number | undefined,
+  { most = 10, only }: { most?: number; only?: string } = {},
+) {
+  const set = resultsFor(sourceId, testId);
+  const unit = set.benchmark?.unit ?? "";
+  const scale = resultScale(set);
+  const at = set.ranked.findIndex((r) => r.observation.modelId === only);
+  // Keep the model the page is about, even when others came first.
+  const kept = set.ranked.filter((_, i) => i < most || i === at).slice(-most);
+  const shown = at >= most ? kept : set.ranked.slice(0, most);
+  const [min, max] =
+    unit === "%" ? [0, 100] : [Math.min(0, scale.min), scale.max];
+  return {
+    set,
+    shown,
+    draw: stems(
+      shown.map((r) => ({
+        index: index(r.observation.id)!,
+        label: r.model?.name ?? r.observation.modelId,
+        at: r.value,
+        value: valueWithUnit(r.observation.displayValue, unit),
+        go: reportGo(r.observation),
+      })),
+      {
+        min,
+        max,
+        ticks:
+          unit === "%"
+            ? [0, 25, 50, 75, 100].map((n) => ({ at: n, label: `${n}%` }))
+            : [],
+        mark: only ? index(set.ranked[at]?.observation.id ?? "") : undefined,
+      },
+    ),
+  };
+}
+
+const byCapability: Group[] = groupBy(scoreObservations, resultDomain).map(
+  ({ key, members }) => ({
+    label: domainLabel(key),
+    members,
+    value: filled(members),
+  }),
+);
+
+export function useOverview(): Story {
+  return useMemo(() => {
+    const { report, test } = headToHead;
+    const newest = standings(report, test, (id) => position.get(id), {
+      most: 8,
+    });
+    return {
+      cells: resultCells,
+      steps: [
+        {
+          title: "Every result has a source.",
+          line: `${num(collectionTotals.numeric)} AI test results from ${collectionTotals.sources} reports. An empty square is a gap in the report.`,
+          draw: orbit(),
+        },
+        {
+          title: "Who reported them.",
+          line: "Each row is one report, newest first.",
+          draw: rows(
+            sourceSummaries.map((s) => ({
+              label: s.source.name,
+              value: num(s.numeric),
+              members: scoreObservations.flatMap((o, i) =>
+                o.sourceId === s.source.id ? [i] : [],
+              ),
+              go: { to: "report", id: s.source.id },
+            })),
+            { cap: 14 },
+          ),
+        },
+        {
+          title: "What they measure.",
+          line: "The same squares, grouped by the skill each test looks at.",
+          draw: clouds(byCapability),
+          link: {
+            label: "See every capability",
+            go: { to: "page", view: "ontology" },
+          },
+        },
+        {
+          title: "The newest scores.",
+          line: `${newest.set.benchmark?.name}, as reported by ${scoreSourceById.get(report)?.name}.`,
+          draw: newest.draw,
+          link: { label: "Compare models", go: { to: "page", view: "models" } },
+        },
+      ],
+      asOf,
+      everything: "The full overview, with every report, chart and gap.",
+      next: [
+        {
+          label: "Newest models",
+          line: "Every model on a public API, checked each minute.",
+          go: { to: "page", view: "launches" },
+        },
+        {
+          label: "Can you trust a test?",
+          line: "What independent reviewers found.",
+          go: { to: "page", view: "reviews" },
+        },
+        {
+          label: "Plan a task",
+          line: "Eight steps, from question to handoff.",
+          go: { to: "page", view: "monitor" },
+        },
+      ],
+    };
+  }, []);
+}
+
+/**
+ * The newest report that sets several companies side by side, and its test
+ * with the most of them: what a reader means by "the newest scores".
+ */
+const headToHead = (() => {
+  const makers = (sourceId: string, testId: string) =>
+    new Set(resultsFor(sourceId, testId).ranked.map((r) => r.model?.provider))
+      .size;
+  for (const { source } of sourceSummaries) {
+    if (!source.publishedAt) continue;
+    const best = evaluationsForSource(source.id)
+      .map(({ benchmark }) => ({
+        test: benchmark.id,
+        makers: makers(source.id, benchmark.id),
+      }))
+      .sort((a, b) => b.makers - a.makers)[0];
+    if (best?.makers > 2) return { report: source.id, test: best.test };
+  }
+  return { report: latestSourceId, test: defaultEvaluation(latestSourceId)! };
+})();
+
+/** Reports newest first, each with its best covered test. */
+const chartable = sourceSummaries.flatMap(({ source }) =>
+  evaluationsForSource(source.id)
+    .filter((e) => e.numeric > 1)
+    .slice(0, 6)
+    .map((e) => ({
+      key: `${source.id}|${e.benchmark.id}`,
+      report: source.name,
+      test: e.benchmark.name,
+    })),
+);
+
+export function useModels(): Story {
+  const [key, setKey] = useState(
+    () => `${headToHead.report}|${headToHead.test}`,
+  );
+  return useMemo(() => {
+    const [sourceId, testId] = key.split("|");
+    const now = standings(sourceId, testId, (id) => position.get(id));
+    const rowsOf = (id: string) =>
+      scoreObservations.flatMap((o, i) => (o.modelId === id ? [i] : []));
+    const companies = groupBy(
+      scoreObservations,
+      (o) => frontierModels.find((m) => m.id === o.modelId)?.provider,
+    ).map(({ key: label, members }) => ({
+      label,
+      members,
+      value: filled(members),
+    }));
+    const better =
+      now.set.benchmark?.direction === "lower" ? "Lower" : "Higher";
+    return {
+      cells: resultCells,
+      steps: [
+        {
+          title: "One test at a time.",
+          line: `${better} is better. All numbers come from the same report.`,
+          draw: now.draw,
+          control: (
+            <Pick label="Test" value={key} onChange={setKey}>
+              {[...new Set(chartable.map((c) => c.report))].map((report) => (
+                <optgroup key={report} label={report}>
+                  {chartable
+                    .filter((c) => c.report === report)
+                    .map((c) => (
+                      <option key={c.key} value={c.key}>
+                        {c.test}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </Pick>
+          ),
+          link: {
+            label: "Open this report",
+            go: { to: "report", id: sourceId, test: testId },
+          },
+        },
+        {
+          title: "How much we know.",
+          line: "Results per model. More squares mean more evidence, not a better model.",
+          draw: rows(
+            modelDepth.slice(0, 14).map(({ model, numeric }) => ({
+              label: model.name,
+              value: num(numeric),
+              members: rowsOf(model.id),
+              go: { to: "model", id: model.id },
+            })),
+          ),
+        },
+        {
+          title: "Who makes them.",
+          line: `${words(frontierModels.length, "model")} from ${words(companies.length, "company", "companies")}, by published results.`,
+          draw: clouds(companies),
+        },
+      ],
+      asOf,
+      everything: "All reports, tests, filters, gaps and side-by-side scores.",
+      next: [
+        {
+          label: "Newest models",
+          line: "Out now, with prices.",
+          go: { to: "page", view: "launches" },
+        },
+        {
+          label: "Releases",
+          line: "Which launches came with proof.",
+          go: { to: "page", view: "frontier" },
+        },
+        {
+          label: "Can you trust a test?",
+          line: "What independent reviewers found.",
+          go: { to: "page", view: "reviews" },
+        },
+      ],
+    };
+  }, [key]);
+}
+
+const releases = [...releaseRegistry.models].sort((a, b) =>
+  (b.releasedAt ?? "").localeCompare(a.releasedAt ?? ""),
+);
+const day = (iso: string) => Date.parse(iso) / 86_400_000;
+const month = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  timeZone: "UTC",
+});
+
+export function useFrontier(): Story {
+  return useMemo(() => {
+    const results = releases.map((release) => {
+      const ids = new Set<string>(release.scoreModelIds);
+      return scoreObservations.filter(
+        (o) => ids.has(o.modelId) && o.value !== null,
+      );
+    });
+    const go = (release: (typeof releases)[number]): StoryGo => ({
+      to: "model",
+      id: release.scoreModelIds[0] ?? release.id,
+    });
+    const dated = releases.filter((r) => r.releasedAt);
+    const days = dated.map((r) => day(r.releasedAt!));
+    const [first, last] = [Math.min(...days), Math.max(...days)];
+    const ticks: { at: number; label: string }[] = [];
+    const cursor = new Date(first * 86_400_000);
+    cursor.setUTCDate(1);
+    for (
+      ;
+      day(cursor.toISOString()) <= last;
+      cursor.setUTCMonth(cursor.getUTCMonth() + 1)
+    )
+      ticks.push({
+        at: Math.max(first, day(cursor.toISOString())),
+        label: month.format(cursor),
+      });
+    // Squares: the releases, then every number published for one of them.
+    const cells: Cell[] = releases.map((release, i) => ({
+      name: release.name,
+      note: `${release.provider}. ${release.releasedAt ? dayDate(release.releasedAt) : "No day given"}. ${words(results[i].length, "result")}`,
+      color: providerColor(release.provider),
+      hollow: !results[i].length,
+      go: go(release),
+    }));
+    const members = results.map((own) =>
+      own.map((o) => cells.push(resultCell(o)) - 1),
+    );
+    const proven = releases
+      .map((release, i) => ({
+        label: release.name,
+        members: members[i],
+        go: go(release),
+      }))
+      .filter((g) => g.members.length)
+      .sort((a, b) => b.members.length - a.members.length);
+    const bare = releases.filter((_, i) => !results[i].length);
+    return {
+      cells,
+      steps: [
+        {
+          title: "The latest releases.",
+          line: `${words(releases.length, "release")} we checked at the source. A filled square has published results.`,
+          draw: lanes(
+            groupBy(releases, (r) => (r.releasedAt ? r.provider : null)).map(
+              ({ key, members: own }) => ({
+                label: key,
+                items: own.map((index) => ({
+                  index,
+                  label: releases[index].name,
+                  at: day(releases[index].releasedAt!),
+                  go: go(releases[index]),
+                })),
+              }),
+            ),
+            { min: first, max: last, ticks },
+          ),
+        },
+        {
+          title: "Launched with proof.",
+          line: `${words(proven.length, "release")} have numbers you can check. One square is one result.`,
+          draw: rows(proven, { cap: 20 }),
+        },
+        {
+          title: "Still waiting for numbers.",
+          line: `${words(bare.length, "release")} came out with no result we could collect.`,
+          draw: list([
+            {
+              label: "No published results yet",
+              items: bare.map((release) => ({
+                index: releases.indexOf(release),
+                label: release.name,
+                value: release.provider,
+                go: go(release),
+              })),
+            },
+          ]),
+        },
+      ],
+      asOf: `Releases checked ${dayDate(releaseRegistry.verifiedAt.slice(0, 10))}.`,
+      everything: "Test conditions, version checks and the cost calculator.",
+      next: [
+        {
+          label: "Newest models",
+          line: "Live, from every company.",
+          go: { to: "page", view: "launches" },
+        },
+        {
+          label: "Model scores",
+          line: "Pick a test, compare the models.",
+          go: { to: "page", view: "models" },
+        },
+        {
+          label: "Prices",
+          line: "What each model costs to use.",
+          go: { to: "page", view: "live" },
+        },
+      ],
+    };
+  }, []);
+}
+
+export function useModelCard(id: string): Story {
+  return useMemo(() => {
+    const name = identityName(id);
+    const { card } = getModelCard(id);
+    const own = scoreObservations.filter((o) => o.modelId === id);
+    const next: Story["next"] = [
+      {
+        label: "All models",
+        line: "Compare them on one test.",
+        go: { to: "page", view: "models" },
+      },
+      {
+        label: "Newest models",
+        line: "Out now, with prices.",
+        go: { to: "page", view: "launches" },
+      },
+      {
+        label: "Can you trust a test?",
+        line: "What independent reviewers found.",
+        go: { to: "page", view: "reviews" },
+      },
+    ];
+    if (!name || !card)
+      return {
+        cells: [],
+        steps: [
+          {
+            title: "Model not found.",
+            line: "This link does not match a model we know.",
+            draw: (_, n) => ({
+              spots: new Float32Array(n * 4),
+              labels: [],
+              lines: [],
+            }),
+            link: {
+              label: "See all models",
+              go: { to: "page", view: "models" },
+            },
+          },
+        ],
+        asOf,
+        everything: "The full model list.",
+        next,
+      };
+    const reports = new Set(own.map((o) => o.sourceId));
+    const price = pricing.models.find(
+      (p) => p.modelId === id && p.priceStatus === "verified" && p.output,
+    );
+    const cost = price
+      ? ` ${priceLabel(price.output, price.currency)} per million output tokens.`
+      : "";
+    // The best filled comparison: the test most models share with this one.
+    const best = own
+      .filter((o) => o.value !== null)
+      .map((o) => ({
+        o,
+        peers: cohortPeers(o.sourceId, o.benchmarkId)?.cells.length ?? 0,
+      }))
+      .sort(
+        (a, b) =>
+          b.peers - a.peers || (b.o.date ?? "").localeCompare(a.o.date ?? ""),
+      )[0]?.o;
+    const peers = best
+      ? resultsFor(best.sourceId, best.benchmarkId).ranked.filter(
+          (r) => r.observation.modelId !== id,
+        )
+      : [];
+    const waiting = "No published results yet";
+    const cells: Story["cells"] = own.length
+      ? [...own, ...peers.map((r) => r.observation)].map((o) => resultCell(o))
+      : [{ name, note: waiting, color: MISSING, hollow: true }];
+    const index = new Map(own.map((o, i) => [o.id, i]));
+    peers.forEach((r, i) => index.set(r.observation.id, own.length + i));
+    const numeric = own.filter((o) => o.value !== null).length;
+    const steps: Story["steps"] = [
+      {
+        title: name,
+        line: own.length
+          ? `${words(numeric, "result")} from ${words(reports.size, "report")}.${cost}`
+          : "Out now. We add its first results as soon as a report has them.",
+        draw: own.length ? orbit(own.length) : alone(waiting),
+      },
+    ];
+    if (own.length)
+      steps.push({
+        title: "Where it was tested.",
+        line: "Results by skill. An empty square is a gap in the report.",
+        draw: rows(
+          groupBy(own, resultDomain).map(({ key, members }) => ({
+            label: domainLabel(key),
+            members,
+          })),
+        ),
+      });
+    if (best && peers.length) {
+      const place = standings(
+        best.sourceId,
+        best.benchmarkId,
+        (o) => index.get(o),
+        { most: 9, only: id },
+      );
+      steps.push({
+        title: "Where it stands.",
+        line: `${scoreBenchmarkById.get(best.benchmarkId)?.name}, in ${scoreSourceById.get(best.sourceId)?.name}. One test, not a verdict.`,
+        draw: place.draw,
+        link: { label: "Open this report", go: reportGo(best) },
+      });
+    }
+    return {
+      cells,
+      steps,
+      asOf,
+      everything: `Every result for ${name}, with units, conditions and sources.`,
+      next,
+    };
+  }, [id]);
+}
+
+/** Two records with results in the most reports: a fair pair to start from. */
+const reported = [...byId.values()]
+  .map((record) => ({
+    record,
+    results: scoreObservations.filter((o) =>
+      scoreBenchmarkById.get(o.benchmarkId)?.catalogIds.includes(record.id),
+    ),
+  }))
+  .filter((r) => new Set(r.results.map((o) => o.sourceId)).size > 1)
+  .sort((a, b) => b.results.length - a.results.length);
+
+export function useCompare(chosen: readonly string[]): Story {
+  const [pair, setPair] = useState(() =>
+    [0, 1].map((i) => {
+      const own = chosen.find(
+        (id, at) => at === i && reported.some((r) => r.record.id === id),
+      );
+      return own ?? reported[i].record.id;
+    }),
+  );
+  return useMemo(() => {
+    const two = pair.map((id) => reported.find((r) => r.record.id === id)!);
+    const cells = two.flatMap(({ results }) =>
+      results.map((o) => resultCell(o)),
+    );
+    const starts = [0, two[0].results.length];
+    const groups = two.map(({ record, results }, i) => ({
+      record,
+      results,
+      label: record.name,
+      go: { to: "record", id: record.id } as StoryGo,
+      members: results.map((_, k) => starts[i] + k),
+    }));
+    const inReport = (o: { sourceId: string }) => o.sourceId;
+    const shared = groupBy(
+      two.flatMap((t) => t.results),
+      inReport,
+    );
+    const control = (
+      <>
+        {two.map(({ record }, i) => (
+          <Pick
+            key={i}
+            label={i ? "Second benchmark" : "First benchmark"}
+            value={record.id}
+            onChange={(id) =>
+              setPair((old) => old.map((o, k) => (k === i ? id : o)))
+            }
+          >
+            {reported.map((r) => (
+              <option
+                key={r.record.id}
+                value={r.record.id}
+                disabled={
+                  pair.includes(r.record.id) && r.record.id !== record.id
+                }
+              >
+                {r.record.name}
+              </option>
+            ))}
+          </Pick>
+        ))}
+      </>
+    );
+    return {
+      cells,
+      steps: [
+        {
+          title: "Two tests, side by side.",
+          line: "Each square is one published result, in its company's colour.",
+          draw: clouds(groups),
+          control,
+        },
+        {
+          title: "Who reports each one.",
+          line: "The same two tests, report by report.",
+          draw: matrix(
+            groups.map((g) => ({ label: g.label })),
+            shared.map(({ key }) => ({
+              label: scoreSourceById.get(key)?.name ?? key,
+              go: { to: "report", id: key } as StoryGo,
+              cells: groups.map((g) =>
+                g.members.filter((_, k) => g.results[k].sourceId === key),
+              ),
+            })),
+          ),
+        },
+      ],
+      asOf,
+      everything: "Up to six records, compared field by field.",
+      next: [
+        {
+          label: "Benchmark catalog",
+          line: "Find more tests to compare.",
+          go: { to: "page", view: "explore" },
+        },
+        {
+          label: "Can you trust a test?",
+          line: "What independent reviewers found.",
+          go: { to: "page", view: "reviews" },
+        },
+        {
+          label: "Model scores",
+          line: "Pick a test, compare the models.",
+          go: { to: "page", view: "models" },
+        },
+      ],
+    };
+  }, [pair]);
+}

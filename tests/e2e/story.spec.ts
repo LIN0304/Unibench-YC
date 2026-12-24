@@ -1,0 +1,422 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The simple pages: what a first-time reader meets before "Everything".
+const VIEWS = [
+  "dashboard",
+  "frontier",
+  "launches",
+  "observatory",
+  "models",
+  "model",
+  "reviews",
+  "explore",
+  "lineage",
+  "compare",
+  "ontology",
+  "releases",
+  "live",
+  "monitor",
+  "sources",
+  "evidence",
+  "journal",
+];
+const SCREENS = [
+  { name: "desktop", width: 1440, height: 900 },
+  { name: "tablet", width: 820, height: 1180 },
+  { name: "phone", width: 390, height: 844 },
+  { name: "small phone", width: 320, height: 568 },
+  { name: "phone on its side", width: 844, height: 390 },
+];
+
+test.use({ storageState: { cookies: [], origins: [] } });
+
+const pathOf = (view: string) =>
+  `/dashboard?view=${view}${view === "model" ? "&model=gpt-6-astra" : ""}`;
+
+/** Opens a page on a simple step, with today's model list answered here. */
+async function open(page: Page, path = "/dashboard") {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.route("**/api/new-models*", (route) =>
+    route.fulfill({
+      json: {
+        checkedAt: new Date().toISOString(),
+        sources: [{ name: "openrouter", ok: true, at: Date.now() }],
+        models: Array.from({ length: 90 }, (_, i) => ({
+          id: `lab-${i % 9}/model-${i}`,
+          name: `Model ${i}`,
+          company: `Lab ${i % 9}`,
+          kind: "text",
+          context: 1_000_000,
+          open: i % 2 === 0,
+          since: new Date(Date.now() - (i + 1) * 86_400_000).toISOString(),
+          price: { unit: "tokens", input: 1, output: 1 + i / 9, by: "maker" },
+          url: "https://openrouter.ai/models",
+          from: ["openrouter"],
+        })),
+      },
+    }),
+  );
+  await page.goto(path);
+  await expect(page.locator(".story-step").first()).toHaveAttribute(
+    "data-on",
+    "",
+  );
+  // Its picture is measured and drawn, and a live list has answered.
+  await expect(page.locator(".story-labels li").first()).toBeAttached();
+  return errors;
+}
+const shell = (page: Page) => page.locator(".app-shell");
+const depth = (page: Page, name: "Simple" | "Everything") =>
+  page
+    .getByRole("group", { name: "How much to show" })
+    .getByRole("button", { name, exact: true });
+/** Every square's place, once nothing moves. */
+const picture = (page: Page) =>
+  page
+    .locator(".story-stage canvas")
+    .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+
+const HALVES = [VIEWS.slice(0, 9), VIEWS.slice(9)];
+const SWEEPS = SCREENS.flatMap((screen) =>
+  HALVES.map((views, i) => ({ ...screen, views, part: i + 1 })),
+);
+for (const { name, views, part, ...viewport } of SWEEPS)
+  test(`every page says one thing at a time on a ${name}, part ${part}`, async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const view of views) {
+      const errors = await open(page, pathOf(view));
+      await expect(shell(page)).toHaveAttribute("data-depth", "simple");
+      await expect(shell(page)).toHaveAttribute("data-workspace", view);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      const steps = page.locator(".story-step");
+      const dots = page.locator(".story-dots button");
+      const count = await steps.count();
+      expect(count, view).toBeLessThanOrEqual(4);
+      await expect(dots).toHaveCount(count);
+      for (let i = 0; i < count; i += 1) {
+        await dots.nth(i).evaluate((dot: HTMLElement) => dot.click());
+        const step = steps.nth(i);
+        await expect(step).toHaveAttribute("data-on", "");
+        const seen = await step.evaluate((el) => {
+          const box = (node: Element) => node.getBoundingClientRect();
+          const words = box(el.querySelector(".story-words")!);
+          const stage = box(document.querySelector(".story-stage")!);
+          const bar = box(document.querySelector(".topbar")!);
+          const said = [
+            ...el.querySelectorAll(".story-words :is(h1, h2, p)"),
+          ].map((node) => node.textContent);
+          return {
+            said: said.join(" ").split(/\s+/).length,
+            clear: words.top >= bar.bottom - 1,
+            sideways:
+              document.documentElement.scrollWidth -
+              document.documentElement.clientWidth,
+            lost: [...el.querySelectorAll(".story-labels li")]
+              .filter((label) => {
+                const r = box(label);
+                const outside =
+                  r.left < stage.left - 1 ||
+                  r.right > stage.right + 1 ||
+                  r.top < stage.top - 1 ||
+                  r.bottom > stage.bottom + 1;
+                const covers =
+                  r.left < words.right &&
+                  r.right > words.left &&
+                  r.top < words.bottom &&
+                  r.bottom > words.top;
+                return outside || covers;
+              })
+              .map((label) => label.textContent),
+          };
+        });
+        const where = `${view}, step ${i + 1}`;
+        expect(seen.said, where).toBeLessThanOrEqual(32);
+        expect(seen.clear, `${where} is clear of the bar`).toBe(true);
+        expect(seen.sideways, where).toBe(0);
+        expect(seen.lost, `${where}: names off the stage`).toEqual([]);
+      }
+      expect(errors, view).toEqual([]);
+      page.removeAllListeners("pageerror");
+      page.removeAllListeners("console");
+    }
+  });
+
+test("the picture leaves before the end, where everything is one press away", async ({
+  page,
+}) => {
+  for (const viewport of [SCREENS[0], SCREENS[2]]) {
+    await page.setViewportSize(viewport);
+    await open(page);
+    await page.locator(".story-end").scrollIntoViewIfNeeded();
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    const end = page.locator(".story-end");
+    await expect
+      .poll(() =>
+        end.evaluate(
+          (el) =>
+            document.querySelector(".story-stage")!.getBoundingClientRect()
+              .bottom <=
+            el.getBoundingClientRect().top + 1,
+        ),
+      )
+      .toBe(true);
+    const all = end.getByRole("button", { name: /^See everything/ });
+    await expect(all).toBeInViewport();
+    await all.click();
+    await expect(shell(page)).toHaveAttribute("data-depth", "full");
+    await expect(page.locator(".story")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.evaluate(() => localStorage.clear());
+  }
+});
+
+test("the switch changes the depth, the address and the next visit", async ({
+  page,
+}) => {
+  await open(page, "/dashboard?view=sources");
+  await expect(depth(page, "Simple")).toHaveAttribute("aria-pressed", "true");
+  await depth(page, "Everything").click();
+  await expect(shell(page)).toHaveAttribute("data-depth", "full");
+  await expect(page).toHaveURL(/view=sources.*depth=full/);
+  await expect(page.locator(".story")).toHaveCount(0);
+
+  // Back is the simple page again; forward, everything.
+  await page.goBack();
+  await expect(shell(page)).toHaveAttribute("data-depth", "simple");
+  await page.goForward();
+  await expect(shell(page)).toHaveAttribute("data-depth", "full");
+
+  await page.goto("/dashboard?view=models");
+  await expect(shell(page)).toHaveAttribute("data-depth", "full");
+  await depth(page, "Simple").click();
+  await expect(shell(page)).toHaveAttribute("data-depth", "simple");
+  await page.goto("/dashboard?view=models");
+  await expect(shell(page)).toHaveAttribute("data-depth", "simple");
+});
+
+test("a link to one exact thing opens the page that shows it", async ({
+  page,
+}) => {
+  for (const path of [
+    "/dashboard?view=explore&domain=coding",
+    "/dashboard?view=explore&selected=B0125",
+    "/dashboard?view=models&depth=full",
+  ]) {
+    await page.goto(path);
+    await expect(shell(page), path).toHaveAttribute("data-depth", "full");
+  }
+  // The address says which, whatever this browser remembers.
+  await page.evaluate(() => localStorage.setItem("unibench-depth", "full"));
+  await open(page, "/dashboard?view=models&depth=simple");
+  await expect(shell(page)).toHaveAttribute("data-depth", "simple");
+  // A post is one story already, so it opens as itself.
+  await page.goto("/dashboard?view=journal&post=start-here&depth=simple");
+  await expect(page.locator(".story")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("a name in the picture opens what it names", async ({ page }) => {
+  await open(page, "/dashboard?view=explore");
+  await page.getByRole("button", { name: /^Coding \d+$/ }).click();
+  await expect(shell(page)).toHaveAttribute("data-depth", "full");
+  await expect(page).toHaveURL(/view=explore.*domain=coding/);
+
+  await page.evaluate(() => localStorage.clear());
+  await open(page, "/dashboard?view=journal");
+  await page
+    .locator(".story-step[data-on] .story-labels button")
+    .first()
+    .click();
+  await expect(page).toHaveURL(/view=journal.*post=/);
+
+  await page.evaluate(() => localStorage.clear());
+  await open(page, "/dashboard?view=models");
+  await page.getByRole("button", { name: "Open this report" }).click();
+  await expect(shell(page)).toHaveAttribute("data-depth", "full");
+  await expect(page).toHaveURL(/view=models/);
+});
+
+test("a square says what it is under the pointer and opens its source", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/dashboard?view=models");
+  // The first model's name leads its stem to the square with its result.
+  const value = page.locator(".story-step[data-on] .story-labels li").nth(1);
+  const box = (await value.boundingBox())!;
+  await page.mouse.move(box.x - 22, box.y + box.height / 2);
+  const tip = page.locator(".story-tip");
+  await expect(tip).toBeVisible();
+  await expect(tip.locator("strong")).not.toBeEmpty();
+  await expect(tip.locator("span")).not.toBeEmpty();
+  await page.mouse.click(box.x - 22, box.y + box.height / 2);
+  await expect(shell(page)).toHaveAttribute("data-depth", "full");
+});
+
+test("the keyboard reaches every name, and the picture follows it", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/dashboard?view=releases");
+  await depth(page, "Everything").focus();
+  const inside = page.locator(".story-labels button, .story-tools button");
+  const total = await inside.count();
+  expect(total).toBeGreaterThan(20);
+  let reached = 0;
+  for (let i = 0; i < total + 30 && reached < total; i += 1) {
+    await page.keyboard.press("Tab");
+    const at = await page.evaluate(async () => {
+      const el = document.activeElement!;
+      const step = el.closest(".story-step");
+      if (!step) return null;
+      for (let f = 0; f < 6; f += 1)
+        await new Promise((done) => requestAnimationFrame(done));
+      const r = el.getBoundingClientRect();
+      return {
+        name: el.textContent,
+        on: step.hasAttribute("data-on"),
+        inView: r.top >= 0 && r.bottom <= innerHeight,
+      };
+    });
+    if (!at) continue;
+    reached += 1;
+    expect(at, at.name!).toMatchObject({ on: true, inView: true });
+  }
+  expect(reached).toBe(total);
+  // Enter opens; the reader lands on the page's own heading.
+  await page.keyboard.press("Enter");
+  await expect(shell(page)).toHaveAttribute("data-depth", "full");
+});
+
+test("with reduced motion nothing moves by itself", async ({ page }) => {
+  await open(page);
+  const before = await picture(page);
+  await expect.poll(() => picture(page)).not.toBe(before);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  await expect
+    .poll(() => picture(page))
+    .toHaveLength((await picture(page)).length);
+  const still = await picture(page);
+  await page.waitForTimeout(600);
+  expect(await picture(page)).toBe(still);
+});
+
+test("scrolling back plays the picture back", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/dashboard?view=reviews");
+  const first = await picture(page);
+  const dots = page.locator(".story-dots button");
+  await dots.nth(1).click();
+  await expect(dots.nth(1)).toHaveAttribute("aria-current", "step");
+  await expect.poll(() => picture(page)).not.toBe(first);
+  await dots.nth(0).click();
+  await expect(dots.nth(0)).toHaveAttribute("aria-current", "step");
+  await expect.poll(() => picture(page)).toBe(first);
+});
+
+test("the words stand still while the squares travel", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/dashboard?view=models");
+  const dots = page.locator(".story-dots button");
+  const titles = page.locator(".story-words :is(h1, h2)");
+  const topOf = async (i: number) => (await titles.nth(i).boundingBox())!.y;
+  const first = await topOf(0);
+  await dots.nth(1).click();
+  await expect(dots.nth(1)).toHaveAttribute("aria-current", "step");
+  const second = await topOf(1);
+  const [at, high] = await page.evaluate(() => [
+    scrollY,
+    document.querySelector(".story-stage")!.getBoundingClientRect().height,
+  ]);
+  // Leaving, then coming in: each faded and each where it reads.
+  for (const [i, left, top] of [
+    [0, 0.8, first],
+    [1, 0.2, second],
+  ]) {
+    await page.evaluate((y) => scrollTo(0, y), at - high * left);
+    await expect
+      .poll(() =>
+        titles.nth(i).evaluate((title) => {
+          const seen = getComputedStyle(title.closest(".story-frame")!).opacity;
+          return Number(seen) > 0 && Number(seen) < 1;
+        }),
+      )
+      .toBe(true);
+    expect(await topOf(i)).toBeCloseTo(top, 0);
+  }
+});
+
+test("the menu opens one group at a time and leads to simple pages", async ({
+  page,
+}) => {
+  await open(page);
+  const rail = page.getByRole("navigation", { name: "Workspace navigation" });
+  const groups = rail.locator(".rail-section-label");
+  await expect(
+    rail.locator('.rail-section-label[aria-expanded="true"]'),
+  ).toHaveCount(1);
+  await expect(
+    rail.getByRole("button", { name: "Overview", exact: true }),
+  ).toBeVisible();
+  await groups.last().click();
+  await expect(groups.last()).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    rail.locator('.rail-section-label[aria-expanded="true"]'),
+  ).toHaveCount(1);
+  await rail.locator(".rail-button").first().click();
+  await expect(shell(page)).toHaveAttribute("data-depth", "simple");
+  await expect(shell(page)).not.toHaveAttribute("data-workspace", "dashboard");
+});
+
+test("a finger reads a square first and opens it with a second tap", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await context.newPage();
+  await open(page, "/dashboard?view=reviews");
+  const name = page
+    .locator(".story-step[data-on] .story-labels button")
+    .first();
+  const box = (await name.boundingBox())!;
+  const spot = [box.x - 20, box.y + box.height / 2] as const;
+  await page.touchscreen.tap(...spot);
+  await expect(page.locator(".story-tip")).toBeVisible();
+  await expect(shell(page)).toHaveAttribute("data-depth", "simple");
+  await page.touchscreen.tap(...spot);
+  await expect(shell(page)).toHaveAttribute("data-depth", "full");
+  await context.close();
+});
+
+test("the newest models say so when the list does not answer", async ({
+  page,
+}) => {
+  await page.route("**/api/new-models*", (route) =>
+    route.fulfill({ status: 502, json: { error: "No answer" } }),
+  );
+  await page.goto("/dashboard?view=launches");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".story-words").first()).toContainText(
+    /not answer|try again|could not/i,
+  );
+  await expect(
+    page.getByRole("button", { name: /^See everything/ }),
+  ).toBeAttached();
+});

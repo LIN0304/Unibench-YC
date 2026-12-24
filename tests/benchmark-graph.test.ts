@@ -227,8 +227,8 @@ describe("rows, search and CSV", () => {
 
 describe("bundling (SPEC §4.2)", () => {
   // Only the lazy Benchmark graph view may import the graph or families.json;
-  // the palette may load it through import(). A type-only import is erased
-  // at build time, so it is allowed anywhere.
+  // the palette and the view's simple page may load it through import().
+  // A type-only import is erased at build time, so it is allowed anywhere.
   const sources = (dir: string): string[] =>
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
       entry.isDirectory()
@@ -238,7 +238,7 @@ describe("bundling (SPEC §4.2)", () => {
           : [],
     );
 
-  it("is imported only by the lineage view, and by the palette through import()", () => {
+  it("is imported only by the lineage view, and by the palette and the simple graph page through import()", () => {
     for (const file of sources("src")) {
       if (file === join("src", "lib", "benchmarkGraph.ts")) continue;
       const text = readFileSync(file, "utf8");
@@ -254,7 +254,12 @@ describe("bundling (SPEC §4.2)", () => {
       const lineageView = file.startsWith(join("src", "components", "lineage"));
       if (imports.length) expect(lineageView, file).toBe(true);
       if (dynamic)
-        expect(lineageView || file === join("src", "components", "CommandPalette.tsx"), file).toBe(true);
+        expect(
+          lineageView ||
+            file === join("src", "components", "CommandPalette.tsx") ||
+            file === join("src", "story", "graph.tsx"),
+          file,
+        ).toBe(true);
     }
   });
 });

@@ -37,9 +37,19 @@ The recurring shape is the **evidence cell** — a small rounded square that sta
 - Article covers are typographic: the category is set as a figure-size word with its 2px category rule running through it, on a tint of 9% or less, with a line saying what the post is. A cover prints a word whole or leaves it out, never clipped, and draws no cells.
 - **Live figures** carry the motif into prose. A number in a Journal essay is written as a reference, not typed: `{{fig:observations}}` for a count computed from the snapshot, `{{obs:<id>}}` for one exact reported cell, `{{fig:price.<model>.<tier>.<field>}}` for an official rate. Each renders as a small chip with a cell glyph — four squares for a count, one square in the provider's colour for an observation, hollow when the report gives no number. Hovering or focusing it shows what it counts and where it comes from; selecting it opens the workspace that holds its records. An essay therefore cannot drift from the dashboard, and a unit test fails if a reference stops resolving.
 
+## Simple first, everything one press away
+
+Every dashboard page has two depths. **Simple** comes first: two to four steps, each one headline, one line and one picture. **Everything** is the whole workspace described below, with nothing removed. The top bar's *Simple / Everything* switch changes between them.
+
+- **One square is one real record.** Scrolling moves the same squares from one chart to the next. None is a sample or a decoration; filled is a number, hollow is a gap.
+- **A square answers.** Point at it to read it, press it to open its source. Names are real buttons, in reading order.
+- **The words stay few.** A headline has at most seven words, and the line under it says what the squares are or do not prove.
+
+`?depth=simple` and `?depth=full` choose the depth of a link. Without them, a link to one exact thing opens Everything and any other link opens the depth this browser last chose. With reduced motion the picture steps instead of travelling.
+
 ## Information hierarchy
 
-The **Overview** is the home page. It reads top to bottom:
+This is each page at **Everything**. The **Overview** is the home page. It reads top to bottom:
 
 0. **Resume strip** (only when there is something to resume): *Continue Frontier Pulse* at the chapter you left, the reports, models and posts you opened recently, and a *New since your last visit* chip when a newer report has arrived.
 1. **Collection totals.** Benchmark records, model configurations, numeric results and source reports, each with a small visual and a link to its workspace.
@@ -367,7 +377,9 @@ src/
     evidence/                     Shared evidence primitives: scale heads, scale tracks, cohort charts, evidence marks, unit glyphs, rank marks
     frontier/ live/ reviews/      Frontier lab, Fetch & pricing, Benchmark intelligence
     models/ monitor/ galaxy/      Task-specific workspaces
+  story/                          The simple pages: one stage of squares, its figures, and a hook per page
   lib/
+    depth.ts                      Simple or Everything: the address, then the reader's last choice
     cohort.ts                     Cell states, competition ranks, scales, nice ticks and the joint grammar
     modelCard.ts / modelCardData.ts  Card routes and the card model built from the snapshot; names and counts for links
     modelCardLayout.ts            Dateline and family layouts

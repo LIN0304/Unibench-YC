@@ -104,6 +104,8 @@ import {
 import type { TransitionDirection } from "./lib/motion";
 import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
+import { keepDepth, readDepth } from "./lib/depth";
+import type { Depth } from "./lib/depth";
 import { chapterForHref, readPulsePlace } from "./lib/pulse";
 import AgentMonitor from "./components/monitor/AgentMonitor";
 import { FrontierLab } from "./components/frontier/FrontierLab";
@@ -149,6 +151,7 @@ const BenchmarkGraphView = lazy(
 const ModelReleasesView = lazy(
   () => import("./components/launches/ModelReleasesView"),
 );
+const StoryPage = lazy(() => import("./story/StoryPage"));
 
 type View =
   | "reviews"
@@ -508,6 +511,12 @@ function ProductApp() {
       : "dashboard",
   );
   const [post, setPost] = useState(initialParams.get("post") || "");
+  const [depth, setDepth] = useState(() => readDepth(initialParams));
+  // The simple page stands in for the workspace. Pulse studio and a single
+  // post already are one story each.
+  const simple = depth === "simple" && view !== "continuum" && !post;
+  const shown = simple ? "story" : view;
+  const [railGroup, setRailGroup] = useState({ view, label: "" });
   // The identity a Model Card shows; `model=` is shared with Model scores.
   const [cardModel, setCardModel] = useState(
     initialParams.get("view") === "model"
@@ -523,13 +532,12 @@ function ProductApp() {
   const [pageHeader, setPageHeader] = useState<HTMLDivElement | null>(null);
   // The rail's journal link returns to the chapter the reader left, if any.
   const pulseHome = useMemo(() => `/${readPulsePlace()?.hash ?? ""}`, [view]);
-  const [frontierVisited, setFrontierVisited] = useState(
-    initialParams.get("view") === "frontier",
-  );
+  // Both keep their state once opened, so they stay mounted, hidden.
+  const [frontierVisited, setFrontierVisited] = useState(false);
+  const [monitorVisited, setMonitorVisited] = useState(false);
+  if (shown === "frontier" && !frontierVisited) setFrontierVisited(true);
+  if (shown === "monitor" && !monitorVisited) setMonitorVisited(true);
   const [filters, setFilters] = useState<Filters>(initialFilters);
-  const [monitorVisited, setMonitorVisited] = useState(
-    initialParams.get("view") === "monitor",
-  );
   const [selected, setSelected] = useState(
     initialParams.has("selected")
       ? initialParams.get("selected") || ""
@@ -563,6 +571,7 @@ function ProductApp() {
   const navigationRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
+  const storyTitleRef = useRef<HTMLHeadingElement>(null);
   const railNavigationRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLElement>(null);
   // Rail group heads scramble on hover (an overlay; their text never changes).
@@ -577,7 +586,7 @@ function ProductApp() {
   // order, but one that runs after a newer one has applied is skipped, so
   // the latest request always wins whichever order the updates run in.
   const requestedPlace = useRef({
-    place: { view, post, model: cardModel },
+    place: { view, post, model: cardModel, depth },
     order: 0,
   });
   const appliedOrder = useRef(0);
@@ -586,7 +595,7 @@ function ProductApp() {
   const [placeRevision, setPlaceRevision] = useState(0);
   /** Records a navigation; the returned update applies it unless a newer one already has. */
   const requestPlace = (
-    place: { view: View; post: string; model: string },
+    place: { view: View; post: string; model: string; depth: Depth },
     apply: () => void,
   ) => {
     const order = requestedPlace.current.order + 1;
@@ -650,16 +659,16 @@ function ProductApp() {
     nextPost = "",
     nextModel?: string,
     shared?: HTMLElement | null,
+    nextDepth = requestedPlace.current.place.depth,
   ) => {
-    if (v === "frontier") setFrontierVisited(true);
-    if (v === "monitor") setMonitorVisited(true);
     setMobileNav(false);
     const from = requestedPlace.current.place;
     const targetModel = v === "model" ? (nextModel ?? from.model) : from.model;
     if (
       v === from.view &&
       nextPost === from.post &&
-      targetModel === from.model
+      targetModel === from.model &&
+      nextDepth === from.depth
     ) {
       if (focus === "search") {
         searchRef.current?.scrollIntoView({
@@ -676,12 +685,18 @@ function ProductApp() {
     history.pushState(null, "", location.href);
     const leavingCard =
       from.view === "model" && v === "models" ? from.model : "";
-    const to = { view: v, post: nextPost, model: targetModel };
+    const to = {
+      view: v,
+      post: nextPost,
+      model: targetModel,
+      depth: nextDepth,
+    };
     withViewTransition(
       requestPlace(to, () => {
         setView(v);
         setPost(nextPost);
         setCardModel(targetModel);
+        setDepth(nextDepth);
         window.scrollTo({ top: 0, behavior: "instant" });
       }),
       travelDirection(from, to),
@@ -690,6 +705,13 @@ function ProductApp() {
     // Model scores opens on the model whose card was showing.
     if (leavingCard)
       withParams((params) => modelEvidenceParams(leavingCard, params));
+  };
+  /** A page opened at one exact thing shows everything on it. */
+  const goFull = (v: View, focus?: "heading" | "search") =>
+    go(v, focus, "", undefined, null, "full");
+  const chooseDepth = (next: Depth) => {
+    keepDepth(next);
+    go(view, "heading", post, cardModel, null, next);
   };
   const withParams = (edit: (params: URLSearchParams) => void) => {
     const params = new URLSearchParams(location.search);
@@ -702,7 +724,7 @@ function ProductApp() {
     modelId?: string,
   ) => {
     if (view === "models") setModelsRevision((n) => n + 1);
-    go("models");
+    goFull("models");
     withParams((params) => {
       sourceEvidenceParams(sourceId, params);
       params.set("view", "models");
@@ -724,7 +746,7 @@ function ProductApp() {
   };
   const openScoreModel = (modelId: string) => {
     if (view === "models") setModelsRevision((n) => n + 1);
-    go("models");
+    goFull("models");
     withParams((params) => {
       modelEvidenceParams(modelId, params);
       params.set("view", "models");
@@ -736,7 +758,14 @@ function ProductApp() {
     id: string,
     opts?: { observationId?: string; shared?: HTMLElement | null },
   ) => {
-    go("model", "heading", "", id, opts?.shared);
+    go(
+      "model",
+      "heading",
+      "",
+      id,
+      opts?.shared,
+      opts?.observationId ? "full" : undefined,
+    );
     withParams((params) => {
       params.set("view", "model");
       params.set("model", id);
@@ -781,7 +810,7 @@ function ProductApp() {
     }
     if (to.view === "models" && view === "models")
       setModelsRevision((n) => n + 1);
-    go(to.view);
+    go(to.view, "heading", "", undefined, null, to.params && "full");
     if (to.params)
       withParams((params) => {
         for (const [key, value] of Object.entries(to.params!))
@@ -796,16 +825,18 @@ function ProductApp() {
         `${location.pathname}${location.search}${to.hash}`,
       );
   };
+  const openRecord = (id: string) => {
+    setSelected(id);
+    updateFilter({ ...emptyFilters, query: id });
+    goFull("explore");
+  };
   const runPaletteAction = (action: PaletteAction) => {
     if (action.kind === "view") go(action.view as View);
     else if (action.kind === "report") openScoreSource(action.sourceId);
     else if (action.kind === "model") openModelCard(action.modelId);
     else if (action.kind === "post") openPost(action.slug);
-    else if (action.kind === "benchmark") {
-      setSelected(action.id);
-      updateFilter({ ...emptyFilters, query: action.id });
-      go("explore");
-    } else {
+    else if (action.kind === "benchmark") openRecord(action.id);
+    else {
       // Inside Pulse studio a chapter opens in place, not on the home page.
       const chapter = view === "continuum" ? chapterForHref(action.href) : null;
       if (chapter)
@@ -820,11 +851,11 @@ function ProductApp() {
   };
   const chooseDomain = (id: string) => {
     updateFilter({ domain: id, leaf: "" });
-    go("explore");
+    goFull("explore");
   };
   const chooseLeaf = (id: string) => {
     updateFilter({ domain: id.split(".")[0], leaf: id });
-    go("explore");
+    goFull("explore");
   };
   const notify = (message: string) => {
     setToastLeaving(false);
@@ -901,7 +932,9 @@ function ProductApp() {
     if (appliedOrder.current !== requestedPlace.current.order) return;
     pendingNavigationFocus.current = null;
     const target =
-      destination === "search" ? searchRef.current : pageTitleRef.current;
+      destination === "search"
+        ? searchRef.current
+        : (pageTitleRef.current ?? storyTitleRef.current);
     if (destination === "search")
       target?.scrollIntoView({ block: "center", behavior: "instant" });
     target?.focus({ preventScroll: true });
@@ -911,7 +944,7 @@ function ProductApp() {
     '.rail-button:is([aria-current="page"], [aria-current="true"])',
     view,
   );
-  const placeKey = `${view}:${post}:${view === "model" ? cardModel : ""}`;
+  const placeKey = `${shown}:${view}:${post}:${view === "model" ? cardModel : ""}`;
   useScrollReveal(mainElement, placeKey);
   useScrollEdgeFades(mainElement, placeKey);
   useScrollProgress(progressLine, pageHeader, placeKey);
@@ -947,14 +980,18 @@ function ProductApp() {
       pendingNavigationFocus.current = null;
       const restoredModel =
         restored === "model" ? params.get("model") || "" : from.model;
-      const to = { view: restored, post: restoredPost, model: restoredModel };
+      const to = {
+        view: restored,
+        post: restoredPost,
+        model: restoredModel,
+        depth: readDepth(params),
+      };
       withViewTransition(
         requestPlace(to, () => {
-          if (restored === "monitor") setMonitorVisited(true);
-          if (restored === "frontier") setFrontierVisited(true);
           setView(restored);
           setPost(restoredPost);
           setCardModel(restoredModel);
+          setDepth(to.depth);
         }),
         travelDirection(from, to),
       );
@@ -1010,7 +1047,7 @@ function ProductApp() {
       if (value) params.set(key, String(value));
       else params.delete(key);
     });
-    if (instrumentViews.includes(view)) params.delete("selected");
+    if (simple || instrumentViews.includes(view)) params.delete("selected");
     else params.set("selected", selected);
     if (view === "journal" && post) params.set("post", post);
     else params.delete("post");
@@ -1018,12 +1055,15 @@ function ProductApp() {
     // selected result (mcObs) only lives on the card.
     if (view === "model") params.set("model", cardModel);
     else params.delete("mcObs");
+    // Last, so the rest of an address reads as it always has.
+    params.delete("depth");
+    params.set("depth", depth);
     history.replaceState(
       null,
       "",
       `${location.pathname}?${params.toString()}${location.hash}`,
     );
-  }, [filters, view, selected, post, cardModel, placeRevision]);
+  }, [filters, view, selected, post, cardModel, depth, placeRevision]);
   useEffect(() => {
     if (!toast) return;
     if (toastLeaving) {
@@ -1072,7 +1112,7 @@ function ProductApp() {
       }
       if (!dialogOpen && e.key === "/" && !editable) {
         e.preventDefault();
-        go("explore", "search");
+        goFull("explore", "search");
       }
       if (e.key === "Escape") {
         setModal(null);
@@ -1129,8 +1169,18 @@ function ProductApp() {
     view === "model"
       ? identityName(cardModel) || "Model not found"
       : views.find((item) => item.id === view)?.label || "";
+  // A lazy view says it is loading in words; the spinner glyph beside them is
+  // decoration and holds still under reduced motion.
+  const loading = (
+    <p className="cs-loading" role="status">
+      <span className="cs-spinner" aria-hidden="true" /> Loading {placeLabel}
+    </p>
+  );
   // The page's kicker frame: group, place and the status pill's words.
   const kickerLabel = `${groupOf(view)} :: ${placeLabel} :: ${statusLabel} · ${statusValue}`;
+  // On a simple page the rail opens one group: the page's, or one just chosen.
+  const openGroup =
+    (railGroup.view === view && railGroup.label) || groupOf(view);
   // "VIEW[09]::EXPLORE": the view's real place in the rail, 1-based.
   const railIndex = String(navigationOrder.indexOf(view) + 1).padStart(2, "0");
 
@@ -1138,6 +1188,7 @@ function ProductApp() {
     <div
       className={`app-shell design-v2 ${instrumentViews.includes(view) ? "model-shell" : "catalog-shell"}`}
       data-workspace={view}
+      data-depth={simple ? "simple" : "full"}
     >
       <a className="skip-link" href="#main-content">
         Skip to benchmark workspace
@@ -1171,47 +1222,59 @@ function ProductApp() {
         >
           {navigationGroups.map((group) => (
             <div className="rail-group" key={group.label}>
-              <span className="rail-section-label" data-scramble="">
-                {group.label}
-              </span>
-              {group.ids.map((id) => {
-                const item = views.find((entry) => entry.id === id)!;
-                return (
-                  <button
-                    className="rail-button"
-                    key={id}
-                    aria-label={
-                      id === "compare" ? "Comparison workspace" : item.label
-                    }
-                    title={item.label}
-                    aria-current={
-                      view === id
-                        ? "page"
-                        : view === "model" && id === "models"
-                          ? "true"
-                          : undefined
-                    }
-                    onClick={() => go(id)}
-                  >
-                    <item.icon size={17} strokeWidth={1.6} />
-                    <span className="rail-label">{item.label}</span>
-                    {id === "compare" && compared.length > 0 && (
-                      <span className="rail-badge">{compared.length}</span>
-                    )}
-                  </button>
-                );
-              })}
-              {group.label === "Learn" && (
-                <a
-                  className="rail-button"
-                  href={pulseHome}
-                  aria-label="Frontier Pulse"
-                  title="Frontier Pulse — the story on the home page, where you left off"
+              {simple ? (
+                <button
+                  className="rail-section-label"
+                  aria-expanded={openGroup === group.label}
+                  onClick={() => setRailGroup({ view, label: group.label })}
                 >
-                  <Newspaper size={17} strokeWidth={1.6} />
-                  <span className="rail-label">Frontier Pulse</span>
-                </a>
+                  {group.label}
+                </button>
+              ) : (
+                <span className="rail-section-label" data-scramble="">
+                  {group.label}
+                </span>
               )}
+              {(!simple || openGroup === group.label) &&
+                group.ids.map((id) => {
+                  const item = views.find((entry) => entry.id === id)!;
+                  return (
+                    <button
+                      className="rail-button"
+                      key={id}
+                      aria-label={
+                        id === "compare" ? "Comparison workspace" : item.label
+                      }
+                      title={item.label}
+                      aria-current={
+                        view === id
+                          ? "page"
+                          : view === "model" && id === "models"
+                            ? "true"
+                            : undefined
+                      }
+                      onClick={() => go(id)}
+                    >
+                      <item.icon size={17} strokeWidth={1.6} />
+                      <span className="rail-label">{item.label}</span>
+                      {id === "compare" && compared.length > 0 && (
+                        <span className="rail-badge">{compared.length}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              {group.label === "Learn" &&
+                (!simple || openGroup === "Learn") && (
+                  <a
+                    className="rail-button"
+                    href={pulseHome}
+                    aria-label="Frontier Pulse"
+                    title="Frontier Pulse — the story on the home page, where you left off"
+                  >
+                    <Newspaper size={17} strokeWidth={1.6} />
+                    <span className="rail-label">Frontier Pulse</span>
+                  </a>
+                )}
             </div>
           ))}
         </div>
@@ -1312,6 +1375,24 @@ function ProductApp() {
                 )}
               </strong>
             </span>
+            {shown !== "continuum" && !post && (
+              <div
+                role="group"
+                aria-label="How much to show"
+                style={{ whiteSpace: "nowrap" }}
+              >
+                {(["simple", "full"] as const).map((to) => (
+                  <button
+                    key={to}
+                    className="cs-tab"
+                    aria-pressed={depth === to}
+                    onClick={() => chooseDepth(to)}
+                  >
+                    {to === "simple" ? "Simple" : "Everything"}
+                  </button>
+                ))}
+              </div>
+            )}
             <span className="topbar-divider" />
             <button
               className="icon-button motion-toggle"
@@ -1571,11 +1652,39 @@ function ProductApp() {
           </aside>
           <main
             ref={setMainElement}
-            className={`main-content ${instrumentViews.includes(view) ? "models-page" : ""} ${["dashboard", "observatory", "monitor"].includes(view) ? "instrument-page" : ""} ${view === "frontier" ? "frontier-page" : ""}`}
+            className={`main-content ${!simple && instrumentViews.includes(view) ? "models-page" : ""} ${["dashboard", "observatory", "monitor"].includes(view) ? "instrument-page" : ""} ${view === "frontier" ? "frontier-page" : ""}`}
             id="main-content"
             data-workspace={view}
           >
-            {view !== "journal" && view !== "model" && (
+            {simple && (
+              <Suspense fallback={loading}>
+                <StoryPage
+                  view={view}
+                  model={cardModel}
+                  compared={compared}
+                  titleRef={storyTitleRef}
+                  doors={{
+                    page: (v, to, params) => {
+                      go(v as View, "heading", "", undefined, null, to);
+                      if (params)
+                        withParams((all) => {
+                          for (const key in params) all.set(key, params[key]);
+                        });
+                    },
+                    model: openModelCard,
+                    report: openScoreSource,
+                    post: openPost,
+                    record: openRecord,
+                    domain: chooseDomain,
+                    hub: (source) => {
+                      updateFilter({ ...emptyFilters, source });
+                      goFull("explore");
+                    },
+                  }}
+                />
+              </Suspense>
+            )}
+            {!simple && view !== "journal" && view !== "model" && (
               <div className="page-header" ref={setPageHeader}>
                 <div>
                   {/* Kicker frame line and trace row are pseudo-content
@@ -1735,7 +1844,7 @@ function ProductApp() {
               </div>
             )}
             {csKit && <CosmicKitFixture />}
-            {view === "explore" && (
+            {shown === "explore" && (
               // Every figure is read from the snapshot itself, so the line
               // cannot drift from the catalog it summarises.
               <div className="stats-strip">
@@ -1766,32 +1875,35 @@ function ProductApp() {
                 />
               </div>
             )}
-            <div
-              className="view-tabs"
-              role="navigation"
-              aria-label="Atlas views"
-            >
-              {views.map((v) => (
-                <button
-                  key={v.id}
-                  className={view === v.id ? "active" : ""}
-                  aria-current={view === v.id ? "page" : undefined}
-                  onClick={() => go(v.id)}
-                >
-                  <v.icon size={14} />
-                  {v.label}
-                  {v.id === "ontology" && (
-                    <span className="tab-count">{capabilityCount}</span>
-                  )}
-                </button>
-              ))}
-              {/* A dated snapshot, said in words: no live dot, since nothing
+            {!simple && (
+              <div
+                className="view-tabs"
+                role="navigation"
+                aria-label="Atlas views"
+              >
+                {views.map((v) => (
+                  <button
+                    key={v.id}
+                    className={view === v.id ? "active" : ""}
+                    aria-current={view === v.id ? "page" : undefined}
+                    onClick={() => go(v.id)}
+                  >
+                    <v.icon size={14} />
+                    {v.label}
+                    {v.id === "ontology" && (
+                      <span className="tab-count">{capabilityCount}</span>
+                    )}
+                  </button>
+                ))}
+                {/* A dated snapshot, said in words: no live dot, since nothing
                   here updates while the page is open. */}
-              <span className="tabs-end">
-                Catalog snapshot {formatDay(String(atlas.stats.snapshot_date))}
-              </span>
-            </div>
-            {view === "explore" && (
+                <span className="tabs-end">
+                  Catalog snapshot{" "}
+                  {formatDay(String(atlas.stats.snapshot_date))}
+                </span>
+              </div>
+            )}
+            {shown === "explore" && (
               <>
                 <div className="context-strip">
                   <div className="breadcrumb">
@@ -2274,24 +2386,24 @@ function ProductApp() {
                 </div>
               </>
             )}
-            {view === "continuum" && (
+            {shown === "continuum" && (
               <ContinuumFrame
                 embedded
                 onOpenPost={openPost}
                 onOpen={openDestination}
               />
             )}
-            {view === "reviews" && <ReviewWorkspace />}
-            {view === "live" && <LiveSources />}
+            {shown === "reviews" && <ReviewWorkspace />}
+            {shown === "live" && <LiveSources />}
             {frontierVisited && (
-              <div hidden={view !== "frontier"}>
+              <div hidden={shown !== "frontier"}>
                 <FrontierLab
                   onOpenModel={openScoreModel}
                   onOpenSource={openScoreSource}
                 />
               </div>
             )}
-            {view === "dashboard" && (
+            {shown === "dashboard" && (
               <Overview
                 onNavigate={(target) => go(target)}
                 onOpenSource={openScoreSource}
@@ -2300,7 +2412,7 @@ function ProductApp() {
                 onOpenPost={openPost}
               />
             )}
-            {view === "observatory" && (
+            {shown === "observatory" && (
               <div className="observatory-page">
                 <KineticObservatory
                   embedded
@@ -2316,7 +2428,7 @@ function ProductApp() {
                 <EvidenceStrata onSource={openScoreSource} />
               </div>
             )}
-            {view === "journal" && (
+            {shown === "journal" && (
               <Journal
                 slug={post}
                 titleRef={pageTitleRef}
@@ -2328,12 +2440,12 @@ function ProductApp() {
               />
             )}
             {monitorVisited && (
-              <div hidden={view !== "monitor"}>
+              <div hidden={shown !== "monitor"}>
                 <AgentMonitor />
               </div>
             )}
-            {view === "models" && <ModelWorkspace key={modelsRevision} />}
-            {view === "model" && (
+            {shown === "models" && <ModelWorkspace key={modelsRevision} />}
+            {shown === "model" && (
               <ModelCard
                 key={cardModel}
                 modelId={cardModel}
@@ -2343,10 +2455,10 @@ function ProductApp() {
                 onOpenSource={openScoreSource}
               />
             )}
-            {view === "ontology" && (
+            {shown === "ontology" && (
               <OntologyView items={benchmarks} onLeaf={chooseLeaf} />
             )}
-            {view === "releases" && (
+            {shown === "releases" && (
               <>
                 {/* Report coverage states its scope once, in its own
                     kicker with "Show all records"; a strip here repeated
@@ -2392,7 +2504,7 @@ function ProductApp() {
                 />
               </>
             )}
-            {view === "sources" && (
+            {shown === "sources" && (
               <SourcesView
                 onSource={(source) => {
                   reset();
@@ -2401,27 +2513,17 @@ function ProductApp() {
                 }}
               />
             )}
-            {view === "evidence" && <EvidenceView />}
-            {(view === "lineage" || view === "launches") && (
-              // A lazy view says it is loading in words; the spinner glyph
-              // beside them is decoration and holds still under reduced
-              // motion.
-              <Suspense
-                fallback={
-                  <p className="cs-loading" role="status">
-                    <span className="cs-spinner" aria-hidden="true" /> Loading{" "}
-                    {views.find((item) => item.id === view)?.label}
-                  </p>
-                }
-              >
-                {view === "lineage" ? (
+            {shown === "evidence" && <EvidenceView />}
+            {(shown === "lineage" || shown === "launches") && (
+              <Suspense fallback={loading}>
+                {shown === "lineage" ? (
                   <BenchmarkGraphView onNavigate={(target) => go(target)} />
                 ) : (
                   <ModelReleasesView />
                 )}
               </Suspense>
             )}
-            {view === "compare" && (
+            {shown === "compare" && (
               <ComparisonView
                 items={compared
                   .map((id) => byId.get(id))
@@ -2433,27 +2535,29 @@ function ProductApp() {
                 }}
               />
             )}
-            <footer className="workspace-footer">
-              <FrameLine
-                className="footer-frame"
-                label={`UniBench :: ${benchmarks.length} records :: ontology ${ontologyVersion} :: snapshot ${formatDay(String(atlas.stats.snapshot_date))}`}
-              />
-              <span>
-                UniBench <span>·</span> Evidence workspace for frontier AI
-                benchmarks
-              </span>
-              <span>
-                Acquired snapshots <span>·</span> Ontology {ontologyVersion}{" "}
-                <span>·</span> Local
-              </span>
-            </footer>
+            {!simple && (
+              <footer className="workspace-footer">
+                <FrameLine
+                  className="footer-frame"
+                  label={`UniBench :: ${benchmarks.length} records :: ontology ${ontologyVersion} :: snapshot ${formatDay(String(atlas.stats.snapshot_date))}`}
+                />
+                <span>
+                  UniBench <span>·</span> Evidence workspace for frontier AI
+                  benchmarks
+                </span>
+                <span>
+                  Acquired snapshots <span>·</span> Ontology {ontologyVersion}{" "}
+                  <span>·</span> Local
+                </span>
+              </footer>
+            )}
           </main>
         </div>
       </div>
       {/* The mission ticker repeats the status pill and the place, with the
           real scroll progress; CSS hides it under 1,100px and while a
           dialog is open, and it steps aside while the tray holds items. */}
-      {view !== "continuum" && (
+      {!simple && view !== "continuum" && (
         <Ticker
           key={placeKey}
           status={`${statusLabel} · ${statusValue}`}
