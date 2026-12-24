@@ -13,7 +13,7 @@
   const { app, $, $$, on, make, motionOff, fmtDate } = kit, scales = kit.cohort();
   const { data, maps, sourceOrder } = app.index;
   const { observations: cells, sources } = data;
-  const N = cells.length, acts = $$(".act"), body = document.body, root = document.documentElement;
+  const N = cells.length, acts = $$(".act"), body = document.body;
 
   /* ---- Numbers ---------------------------------------------------------- */
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -368,7 +368,7 @@
   function close() { sections[open].stage.inert = true; sections[open].removeAttribute("aria-label"); sections[open].classList.remove("on"); open = -1; ctx.clearRect(0, 0, w, h); body.classList.remove("in-scene"); }
   // How far the chapter's own picture has stepped back: 0 in a chapter, 1 in a scene.
   let gone = 0;
-  const away = (v) => { if (v === gone) return; gone = v; v ? root.style.setProperty("--away", v.toFixed(3)) : root.style.removeProperty("--away"); };
+  const world = $("#world"), away = (v) => { if (v === gone) return; gone = v; v ? world.style.setProperty("--away", v.toFixed(3)) : world.style.removeProperty("--away"); };
   function frame(now) {
     raf = 0; const at = globalThis.__PULSE_PLACE__(scrollY, app.getOffsets()); goal = at ? at.p : 0;
     if (!at || at.scene < 0) { if (open >= 0) close(); away(at?.tail ? 1 - soft(clamp(at.tail * 1.6)) : 0); return; }

@@ -1004,10 +1004,11 @@
     const session = save();
     const workspace = document.getElementById("legacy-link");
     // The journal's own place is kept in the session; the dashboard opens on its Overview.
-    workspace.href = route("dashboard");
-    workspace.textContent = new URLSearchParams(location.search).get("mode") === "workspace"
-      ? "Model scores ↗" : "Open dashboard ↗";
-    if (new URLSearchParams(location.search).get("mode") === "workspace") workspace.href = route("models", { observation: state.cell || "" });
+    // Written only when it changes: this runs on every scroll frame.
+    const inWorkspace = new URLSearchParams(location.search).get("mode") === "workspace";
+    const to = inWorkspace ? route("models", { observation: state.cell || "" }) : route("dashboard"), says = inWorkspace ? "Model scores ↗" : "Open dashboard ↗";
+    if (workspace.getAttribute("href") !== to) workspace.setAttribute("href", to);
+    if (workspace.textContent !== says) workspace.textContent = says;
     const content = document.getElementById("tool-content");
     if (!document.getElementById("tool-dialog").open) return;
     const track = content.querySelector(".frontier-release-track");
@@ -2249,9 +2250,10 @@
     const read = body.classList.contains("read-mode");
     const { at, local } = position();
     wakePanels(read, at, local);
-    body.dataset.pjMotion = motionOff() ? "off" : "on";
+    const motion = motionOff() ? "off" : "on", type = state.textMotion === false ? "off" : "on";
+    if (body.dataset.pjMotion !== motion) body.dataset.pjMotion = motion;
     // The kinetic-type toggle now means "headlines wipe in on arrival".
-    body.dataset.pjType = state.textMotion === false ? "off" : "on";
+    if (body.dataset.pjType !== type) body.dataset.pjType = type;
     kit?.emit("sync", { state, act });
     for (const [a, spec] of deepLinks) {
       const href = spec.href(state);

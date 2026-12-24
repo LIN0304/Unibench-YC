@@ -1422,7 +1422,9 @@
   for (const type of ["pointerdown", "keydown", "input"]) studio.addEventListener(type, settle, true);
   on("arrive", ({ panel: arrived, pace }) => {
     settle();
-    if (arrived !== panel) return;
+    // A panel out of sight stops its motions where they are; one cut short
+    // by leaving would play its end when the reader comes back.
+    if (arrived !== panel) return void [...running].forEach((run) => run.finish());
     if (pace !== "quick" && !motionOff()) {
       panel.dataset.pjScArrive = "";
       arriveTimer = setTimeout(settle, 800);

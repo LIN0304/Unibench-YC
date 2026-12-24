@@ -522,6 +522,45 @@ setTimeout(safe,4000);})();</script>""",
         "x=.69+(k%22)*.0105;y=.56+Math.floor(k/22)*.015;z=.06;",
         "x=.69+(k%22)*.011;y=.54+Math.floor(k/22)*.008;z=0;",
     )
+    # H21: scrolling writes only what changed. On every frame the story wrote
+    # each letter of two headlines again, the state of all eight panels, seven
+    # values on <html> that nothing below <body> reads (90-motion.css sets
+    # them at rest there) and the drift of cards that no longer drift. Each
+    # write threw away the page's computed style, so one scroll frame cost
+    # 28 to 57 ms of style work. The place in the story (--progress) now goes
+    # to the three elements that draw it.
+    replace(
+        r"let g=h.text[i];c.textContent=g===' '?'\u00a0':g;",
+        r"const g=h.text[i]===' '?'\u00a0':h.text[i];if(c.textContent!==g)c.textContent=g;if(globalThis.__PULSE_STILL_TYPE__)return;",
+    )
+    replace(
+        "word.classList.toggle('lit',light);word.style.transform=",
+        "word.classList.toggle('lit',light);if(!globalThis.__PULSE_STILL_TYPE__)word.style.transform=",
+    )
+    replace(
+        "function draw(now){const drawAt=performance.now();",
+        "const put=(e,k,v)=>{if(e[k]!==v)e[k]=v;},placed=$$('.masthead,.side-index,#story-scrub');\n"
+        "function draw(now){const drawAt=performance.now();",
+    )
+    replace(
+        "document.body.dataset.tone=active===2||active===4?'paper':'ink';document.body.dataset.act=active;",
+        "put(document.body.dataset,'tone',active===2||active===4?'paper':'ink');put(document.body.dataset,'act',String(active));",
+    )
+    replace(
+        "$('#progress-label').textContent=Math.round(progress*100)+'%';document.documentElement.style.setProperty('--progress',progress);",
+        "put($('#progress-label'),'textContent',Math.round(progress*100)+'%');for(const e of placed)e.style.setProperty('--progress',progress.toFixed(4));",
+    )
+    replace(
+        "panel.style.opacity=a;panel.classList.toggle('active',i===active);panel.inert=i!==active;panel.setAttribute('aria-hidden',String(i!==active));",
+        "put(panel.style,'opacity',String(+a.toFixed(4)));panel.classList.toggle('active',i===active);put(panel,'inert',i!==active);put(panel,'ariaHidden',String(i!==active));",
+    )
+    start, end = " document.documentElement.style.setProperty('--draw',", " const textPending=textFrame("
+    replace(html[html.index(start):html.index(end)], "")
+    replace(
+        "if(label)label.textContent=String(activeLayer+1).padStart(2,'0')+' / '+L.LAYERS[activeLayer].name.toUpperCase();\n"
+        " document.documentElement.style.setProperty('--lab-pulse',pulseValue);document.documentElement.style.setProperty('--lab-scroll',frame.local);",
+        "if(label){const said=String(activeLayer+1).padStart(2,'0')+' / '+L.LAYERS[activeLayer].name.toUpperCase();if(label.textContent!==said)label.textContent=said;}\n ",
+    )
     # H12: the no-script source index is written from the snapshot, so it
     # names every report and its cells (the reference listed 17 reports and
     # 1,812 cells, before the 18th report was captured).
