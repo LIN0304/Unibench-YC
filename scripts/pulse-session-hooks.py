@@ -522,7 +522,7 @@ setTimeout(safe,4000);})();</script>""",
         "x=.69+(k%22)*.0105;y=.56+Math.floor(k/22)*.015;z=.06;",
         "x=.69+(k%22)*.011;y=.54+Math.floor(k/22)*.008;z=0;",
     )
-    # H21: scrolling writes only what changed. On every frame the story wrote
+    # H25: scrolling writes only what changed. On every frame the story wrote
     # each letter of two headlines again, the state of all eight panels, seven
     # values on <html> that nothing below <body> reads (90-motion.css sets
     # them at rest there) and the drift of cards that no longer drift. Each

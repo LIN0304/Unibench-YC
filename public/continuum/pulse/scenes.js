@@ -189,7 +189,8 @@
         rows.forEach((r, n) => {
           const mine = r === o, none = !isNumber(r), b0 = hand?.cells?.get(r.id), b1 = hand?.bars?.get(r.id), still = 1 - after, come = mine ? soft(part(p, 0.02, 0.16)) : soft(part(p, 0.12 + n * 0.025, 0.27 + n * 0.025)), y = top + (n + 0.5 + (gap && n === rows.length - 1 ? 0.6 : 0)) * step, start = b0 ? [b0.x, b0.y] : mine ? [w / 2, h / 2] : [w * (0.2 + hash(n, 8) * 0.7), h + 80 + n * 30], grow = none ? 0 : out(part(p, 0.42 + n * 0.02, 0.6 + n * 0.02));
           if (come <= 0 && !b0) return; const cy = mix(start[1], y, come), size = mix(mine ? Math.min(w * 0.42, h * 0.3) : s, s, come), at = mix(zero, X(r.value), grow);
-          if (b0 && come < 1) { const x = mix(b0.x, x0 + s / 2, come), ink = mine ? LOCK : none ? MISSING : EMBER; plate(x, cy, mix(b0.w, s, come), mix(b0.h, s, come), ink, ink, none ? 0 : part(come, 0.1, 0.7), part(p, 0, 0.03)); label(whole(r), x, mix(b0.ty, cy, come), { size: mix(20, 9, come), weight: 700, align: "center", alpha: part(p, 0, 0.03) * (1 - part(come, 0.2, 0.6)) }); }
+          if (b0 && come < 1) { const x = mix(b0.x, x0 + s / 2, come), ink = mine ? LOCK : none ? MISSING : EMBER; plate(x, cy, mix(b0.w, s, come), mix(b0.h, s, come), ink, ink, none ? 0 : part(come, 0.1, 0.7), part(p, 0, 0.03)); const px = mix(20, 9, come), inside = clamp((Math.min(x, w - x) - whole(r).length * px * 0.3) / 10); // a cell the table had scrolled out of the window says its value once it is in it
+            label(whole(r), x, mix(b0.ty, cy, come), { size: px, weight: 700, align: "center", alpha: inside * part(p, 0, 0.03) * (1 - part(come, 0.2, 0.6)) }); }
           else if (grow <= 0 || come < 1) { const x = mix(start[0], x0 + s / 2, come); square(x, cy, size, none ? null : mine ? LOCK : EMBER, 1, none ? kindOf(r) : 0); if (mine) label(shown(r), x, cy, { size: size * Math.min(0.27, 1.36 / shown(r).length), weight: 700, align: "center", color: "#140b06", alpha: 1 - part(come, 0.3, 0.8) }); }
           else if (!scale.bar) { ctx.globalAlpha = 0.5 * still; ctx.fillStyle = "#7a5232"; if (!scale.bare) ctx.fillRect(x0, y, wide, 1); const x = scale.bare ? x0 + s / 2 : mix(x0 + s / 2, x0 + X(r.value), grow); square(mix(x, b1?.x ?? x, after), mix(y, b1?.y ?? y, after), mix(s, b1 ? Math.min(b1.w, b1.h) : 0, after), mine ? LOCK : EMBER); }
           else { const left = x0 + Math.min(zero, at), long = Math.max(Math.abs(at - zero), s * (1 - grow)); strip(mix(left, b1 ? b1.x - b1.w / 2 : left, after), mix(y, b1?.y ?? y, after), mix(long, b1?.w ?? long, after), mix(s, b1?.h ?? s, after), mine, b1 ? 1 : still); }
@@ -224,12 +225,12 @@
       draw(p, w, h, say, area, tags, stops, hand) {
         const tall = w < 760, x0 = w * (tall ? 0.08 : 0.12), gap = (w - x0 * 2) / 5, box = Math.min(gap * 0.62, h * 0.15), y = Math.min(h * 0.62, area.foot - box / 2 - 42), keys = [[0.05, 0], [0.1, 0], [0.17, 1], [0.22, 1], [0.29, 2], [0.34, 2], [0.41, 3], [0.46, 3], [0.54, 4], [0.62, 4], [0.68, 3], [0.71, 3], [0.77, 4], [0.81, 4], [0.87, 5], [1, 5]];
         let at = 0; for (let i = 0; i < keys.length - 1; i++) if (p >= keys[i][0]) at = mix(keys[i][1], keys[i + 1][1], soft(part(p, keys[i][0], keys[i + 1][0])));
-        const failed = p > 0.59 && p < 0.7, done = p < 0.62 ? at : p < 0.81 ? 4 - 0.01 : at, show = out(part(p, 0, 0.07)), still = 1 - after;
-        ctx.globalAlpha = 1; for (let i = 0; i < 5; i++) { const a = x0 + i * gap + box / 2, b = x0 + (i + 1) * gap - box / 2; for (let x = a + 3; x < b - 3; x += 8) { const k = (x - x0) / gap; if (k / 5 > show) continue; ctx.globalAlpha = still; ctx.fillStyle = k <= done ? EMBER : DIM; ctx.fillRect(x, y - 1, 5, 2); } }
+        const failed = p > 0.59 && p < 0.7, done = p < 0.62 ? at : p < 0.81 ? 4 - 0.01 : at, show = out(part(p, 0, 0.07)), still = 1 - after, ready = hand?.cards ? part(p, 0.06, 0.1) : 1; // the cards are in place before anything is written between them
+        ctx.globalAlpha = 1; for (let i = 0; i < 5; i++) { const a = x0 + i * gap + box / 2, b = x0 + (i + 1) * gap - box / 2; for (let x = a + 3; x < b - 3; x += 8) { const k = (x - x0) / gap; if (k / 5 > show) continue; ctx.globalAlpha = still * ready; ctx.fillStyle = k <= done ? EMBER : DIM; ctx.fillRect(x, y - 1, 5, 2); } }
         STEPS.forEach(([word], i) => {
           const c = i < 4 && hand?.cards?.[i], f = c ? soft(part(p, i * 0.01, 0.07 + i * 0.01)) : 1, pop = c ? 1 : out(part(p, i * 0.012, 0.05 + i * 0.012)), x = x0 + i * gap, to = after && hand?.steps?.[i], here = 1 - clamp(Math.abs(at - i) * 2), gate = i === 4, s = box * pop * (1 + here * 0.08); ctx.globalAlpha = pop; ctx.lineWidth = here > 0.5 ? 2.5 : 1.5; ctx.strokeStyle = gate && failed ? HOT : here > 0.5 ? LOCK : i <= done ? EMBER : "#7a5232"; if (gate) ctx.setLineDash(p > 0.78 ? [] : [6, 4]);
           const bw = to ? mix(s, to.w, after) : mix(c ? c.w : s, s, f), bh = to ? mix(s, to.h, after) : mix(c ? c.h : s, s, f), bx = to ? mix(x, to.x, after) : mix(c ? c.x : x, x, f), by = to ? mix(y, to.y, after) : mix(c ? c.y : y, y, f); ctx.strokeRect(bx - bw / 2, by - bh / 2, bw, bh); ctx.setLineDash([]);
-          if (!tall || here > 0.5) label(word, x, y + box / 2 + 24, { size: tall ? 13 : 15 * ui, align: "center", color: here > 0.5 ? LOCK : "#b8a690", alpha: pop * part(f, 0.8, 1) * still ** 3 });
+          if (!tall || here > 0.5) label(word, x, y + box / 2 + 24, { size: tall ? 13 : 15 * ui, align: "center", color: here > 0.5 ? LOCK : "#b8a690", alpha: pop * part(f, 0.8, 1) * ready * still ** 3 });
         });
         // The work itself: one pixel at first, one row more after each step.
         const size = box * 0.62 / 4, shake = failed ? Math.sin(p * 900) * 3 * (1 - part(p, 0.6, 0.63)) : 0, built = Math.min(16, 1 + at * 3.9), hop = Math.sin(Math.PI * (at % 1)) * box * 0.55, end = after && hand?.steps?.[5], cx = mix(x0 + at * gap + shake, end ? end.x : x0 + 5 * gap, after), cy = mix(y - hop, end ? end.y : y, after), near = mix(1, 0.2, after);
@@ -246,7 +247,7 @@
         const mid = (rows[4].value + rows[5].value) / 2, line0 = p < 0.62 ? mix(lo, hi - 0.4, soft(part(p, 0.2, 0.62))) : mix(hi - 0.4, mid, soft(part(p, 0.64, 0.84))), rule = Math.round(line0 * 10) / 10, pass = rows.filter((r) => r.value >= rule).length, foot = top + rows.length * step + 14, still = 1 - after, show = part(p, 0.09, 0.15) * still ** 2, names = [], node = hand?.steps?.[5], gate = after && hand?.rule;
         for (let v = Math.ceil(lo / 5) * 5; v <= hi; v += 5) { ctx.globalAlpha = show * 0.5; ctx.fillStyle = "#7a5232"; ctx.fillRect(X(v), top - 6, 1, foot - top + 8); label(`${v}%`, X(v), foot + 14, { size: 12 * ui, align: "center", color: "#b8a690", alpha: show }); }
         rows.forEach((r, n) => {
-          const k = out(part(p, n * 0.008, 0.11 + n * 0.01)), y = top + (n + 0.5) * step + (tall ? 6 : 0), on = r.value >= rule, x = mix(node ? node.x : w * hash(n, 11), X(r.value), k), late = clamp(1 - Math.abs(r.value - line0) / 0.9) * (p > 0.2 && p < 0.84), alpha = k * show, ink = on ? "#f3e9dc" : "#8d7a66";
+          const k = out(part(p, n * 0.008, 0.11 + n * 0.01)), y = top + (n + 0.5) * step + (tall ? 6 : 0), on = r.value >= rule, x = mix(node ? node.x : w * hash(n, 11), X(r.value), k), late = clamp(1 - Math.abs(r.value - line0) / 0.9) * (p > 0.2 && p < 0.84), alpha = clamp(k * 12 - 11) * show, ink = on ? "#f3e9dc" : "#8d7a66";
           ctx.globalAlpha = k * 0.4 * still ** 2; ctx.fillStyle = on ? "#a35a22" : "#3a2414"; if (k >= 1) for (let q = x0; q < X(r.value) - s; q += 8) ctx.fillRect(q, y, 4, 1);
           square(x, mix(node ? node.y : h * 1.03, y, k), s * (1 + late * 0.6), on ? (late > 0.3 ? HOT : EMBER) : null, still ** 2, 1);
           if (tall) { const text = `${name(r)}  ${shown(r)}`; label(text, x0, y - s / 2 - 8, { size: 12, color: ink, alpha }); names.push([y - s / 2 - 15, x0 + text.length * 7.2 + 5]); } // a phone has one line for both
@@ -276,9 +277,9 @@
     if (mark === 3) { ctx.beginPath(); ctx.moveTo(x - s / 2, y + s / 2); ctx.lineTo(x + s / 2, y - s / 2); ctx.stroke(); }
   };
   // A run of unit squares, four high: every bar of the story is drawn like this.
-  const strip = (x, y, long, thick, mine, alpha = 1) => {
-    if (alpha <= 0.004 || thick <= 0) return; const unit = thick / 4, per = Math.max(3, unit), cols = Math.max(1, Math.round(long / per)); ctx.globalAlpha = alpha;
-    for (let c = 0; c < cols; c++) { ctx.fillStyle = c >= cols - 1 ? HOT : mine ? LOCK : RAMP[Math.round(mix(5, 11, c / cols))]; for (let q = 0; q < 4; q++) ctx.fillRect(x + c * per, y - thick / 2 + q * unit, per - 1, Math.max(1, unit - 1)); }
+  const strip = (x, y, long, thick, mine, alpha = 1) => { // the selected one is cream once the reader has chosen it, as on the page
+    if (alpha <= 0.004 || thick <= 0) return; const pick = kit.chosen("cell") ? LOCK : "#fbf5ee", unit = thick / 4, per = Math.max(3, unit), cols = Math.max(1, Math.round(long / per)); ctx.globalAlpha = alpha;
+    for (let c = 0; c < cols; c++) { ctx.fillStyle = c >= cols - 1 ? HOT : mine ? pick : RAMP[Math.round(mix(5, 11, c / cols))]; for (let q = 0; q < 4; q++) ctx.fillRect(x + c * per, y - thick / 2 + q * unit, per - 1, Math.max(1, unit - 1)); }
   };
   // A box on its way from one thing to another: its filling goes, its edge stays.
   const plate = (x, y, pw, ph, fill, edge, full, alpha = 1) => { if (alpha <= 0.004) return; if (full > 0) { ctx.globalAlpha = alpha * full; ctx.fillStyle = fill; ctx.fillRect(x - pw / 2, y - ph / 2, pw, ph); } ctx.globalAlpha = alpha; ctx.strokeStyle = edge; ctx.lineWidth = 1.5; ctx.strokeRect(x - pw / 2, y - ph / 2, pw, ph); };
@@ -308,15 +309,15 @@
   const loose = (i) => soft(clamp(after * 1.45 - hash(i, 7) * 0.45)); // squares settle one by one, not as a sheet
   globalThis.__PULSE_MARKS_DRAWN__ = (points, s) => { inked?.(points, s); kept[s.act] = points; };
   const mark = (k, i) => { const m = kept[k]?.[i]; return m && [m.x, m.y, m.r * 2]; };
-  // Where a box rests: its panel's own travel is taken off. What the window does not show gives nothing.
-  const boxOf = (node) => {
-    if (!node) return null; const base = node.closest(".panel").getBoundingClientRect(), r = node.getBoundingClientRect(), y = r.top - base.top + r.height / 2;
-    return r.width && y > 40 && y < h - 40 ? { x: r.left - base.left + r.width / 2, y, w: r.width, h: r.height } : null;
+  // Where a box rests: its panel's own travel is taken off. What the window does not show gives nothing, unless `all` is asked for.
+  const boxOf = (node, all = false) => {
+    if (!node) return null; const panel = node.closest(".panel"), base = panel.getBoundingClientRect(), r = node.getBoundingClientRect(), y = r.top - base.top + panel.offsetTop + r.height / 2;
+    return r.width && (all || (y > 40 && y < innerHeight - 40)) ? { x: r.left - base.left + panel.offsetLeft + r.width / 2, y, w: r.width, h: r.height } : null;
   };
   const boxesOf = (k, selector, inner) => { const found = new Map(); for (const node of $$(selector, panels[k])) { const b = boxOf(inner ? $(inner, node) ?? node : node); if (b && !found.has(node.dataset.ob)) found.set(node.dataset.ob, b); } return found; };
   const table = () => { const found = boxesOf(3, "#matrix [data-ob]"); for (const b of found.values()) b.ty = b.y - 1; return found; };
   const cards = () => ["source", "model", "evaluation", "observation"].map((t) => boxOf($(`[data-trace="${t}"]`, panels[5])));
-  const steps = () => $$(".workflow-node", panels[6]).map((node) => { const b = boxOf(node), dot = getComputedStyle(node, "::before"), s = parseFloat(dot.width) || 12; return b && { x: b.x - b.w / 2 + node.clientLeft + (parseFloat(dot.left) || 0) + s / 2, y: b.y - b.h / 2 + node.clientTop + (parseFloat(dot.top) || 0) + s / 2, w: s, h: s }; });
+  const steps = (all) => $$(".workflow-node", panels[6]).map((node) => { const b = boxOf(node, all), dot = getComputedStyle(node, "::before"), s = parseFloat(dot.width) || 12; return b && { x: b.x - b.w / 2 + node.clientLeft + (parseFloat(dot.left) || 0) + s / 2, y: b.y - b.h / 2 + node.clientTop + (parseFloat(dot.top) || 0) + s / 2, w: s, h: s }; });
   const HANDS = [null, null, () => ({ cells: table() }), () => ({ cells: table(), bars: boxesOf(4, "#comparison-chart [data-ob]", ".bar-fill") }), (o) => ({ bar: boxesOf(4, "#comparison-chart .bar-row[data-ob]", ".bar-fill").get(o.id), cards: cards() }), () => ({ cards: cards(), steps: steps() }), () => ({ steps: steps(), rule: boxOf($(".pj-sc-rule", panels[7])) })];
 
   /* ---- Three arrangements of the same cells ----------------------------- */
@@ -402,7 +403,7 @@
   globalThis.__PULSE_PLACE__ = (y, offsets) => {
     if (!playing()) return null;
     let k = 0; while (k < offsets.length - 1 && y >= offsets[k + 1]) k++;
-    const d = y - offsets[k], at = knots[k]; if (at.length === 2) return { act: k, local: clamp(d / Math.max(1, at[1])), progress: 1, scene: -1, p: 0, tail: 0, field: { act: k, local: 0 }, read: 0 };
+    const d = y - offsets[k], at = knots[k]; if (at.length === 2) return { act: k, local: clamp(d / Math.max(1, at[1])), progress: 1, scene: -1, p: 0, tail: 0, field: { act: k, local: 0 }, read: clamp(d / Math.max(1, document.documentElement.scrollHeight - innerHeight - offsets[k])) };
     let i = 0; while (i < 3 && d >= at[i + 1]) i++;
     const x = clamp((d - at[i]) / (at[i + 1] - at[i])), from = at[1] + LEAD * H;
     // `field`: whose arrangement the marks keep. `read`: how far the reader has scrolled through the chapter's own hold, 0 to 1.
@@ -426,10 +427,11 @@
   // How far the chapter's own picture has stepped back: 0 in a chapter, 1 in a scene.
   let gone = 0;
   const world = $("#world"), away = (v) => { if (v === gone) return; gone = v; v ? world.style.setProperty("--away", v.toFixed(3)) : world.style.removeProperty("--away"); };
+  const landing = (tail) => 1 - soft(part(tail, 0.12, 0.25)); // the chapter's own squares are back before the scene's let go, so nothing dims between them
   function frame(now) {
     raf = 0; const at = globalThis.__PULSE_PLACE__(scrollY, app.getOffsets()); goal = at ? at.p : 0;
     if (!at || at.scene < 0) {
-      if (open >= 0) close(); away(at?.tail ? 1 - soft(clamp(at.tail * 1.6)) : 0);
+      if (open >= 0) close(); away(at?.tail ? landing(at.tail) : 0);
       const k = at && !at.tail && at.read > 0.004 ? at.act : -1, chapter = chapters[k]; if (within >= 0 && within !== k) hush(); if (!chapter) return;
       if (w !== innerWidth || h !== innerHeight) size(); within = k; ctx.clearRect(0, 0, w, h); canvas.style.opacity = (1 - clamp((at.local - 0.8) / 0.05)).toFixed(3); chapter.draw(at.read); return;
     }
@@ -437,9 +439,9 @@
     if (at.scene !== open) { if (open >= 0) close(); open = at.scene; p = goal; written = ""; sections[open].classList.add("on"); sections[open].setAttribute("aria-label", SCENES[open].label); sections[open].stage.inert = false; }
     const dt = Math.min(64, now - was || 16); was = now; p = Math.abs(goal - p) > 0.45 ? goal : p + (goal - p) * (1 - Math.exp(-dt / 70)); if (Math.abs(goal - p) < 0.0004) p = goal;
     if (w !== innerWidth || h !== innerHeight) { size(); written = ""; kept.length = 0; }
-    const scene = SCENES[open], left = 1 - soft(part(at.tail, 0.18, OVER)), leaving = at.tail > 0; write(open); ctx.clearRect(0, 0, w, h); reach(open, now); after = part(p, 0.925, 1) * 0.6 + part(at.tail, 0, 0.2) * 0.4; if (open > 1) after = soft(after); scene.draw(p, w, h, say(scene), scene.area, scene.tags, scene.stops, hand); speak(scene, p);
+    const scene = SCENES[open], left = 1 - soft(part(at.tail, 0.24, OVER)), leaving = at.tail > 0; write(open); ctx.clearRect(0, 0, w, h); reach(open, now); after = part(p, 0.925, 1) * 0.6 + part(at.tail, 0, 0.2) * 0.4; if (open > 1) after = soft(after); scene.draw(p, w, h, say(scene), scene.area, scene.tags, scene.stops, hand); speak(scene, p);
     canvas.style.opacity = (soft(part(p, 0, 0.035)) * left).toFixed(3); sections[open].stage.style.opacity = leaving ? (1 - clamp(at.tail / 0.12)).toFixed(3) : ""; sections[open].stage.inert = leaving;
-    body.classList.toggle("in-scene", p > 0.03 && !leaving); away(leaving ? 1 - soft(clamp(at.tail * 1.6)) : soft(part(p, 0, 0.08)));
+    body.classList.toggle("in-scene", p > 0.03 && !leaving); away(leaving ? landing(at.tail) : soft(part(p, 0, 0.08)));
     if (p !== goal || !look.again) kick();
   }
   const kick = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };

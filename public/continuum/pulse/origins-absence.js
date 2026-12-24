@@ -337,10 +337,16 @@
   // What gives way in the columns view at this size (see deckAmongColumns
   // and phoneLead): the chapter's deck, its title, or the deck's plate.
   let columnsOff = { kicker: false, deck: false, bare: false };
+  // The field rests on this chapter's arrangement: early in its hold, and all
+  // the while the scroll story's squares land on it (`field`), so a chapter
+  // is placed before it can be read.
+  const resting = (act) => {
+    const t = app.getTimeline?.(), f = t?.field || t;
+    return Boolean(f) && f.act === act && f.local <= 0.6;
+  };
   function measureFrame() {
     const frame = app.getFrame?.();
-    const t = app.getTimeline?.();
-    if (!Array.isArray(frame) || frame.length !== slotOf.length || !t || t.act !== 1 || t.local > 0.6) return null;
+    if (!Array.isArray(frame) || frame.length !== slotOf.length || !resting(1)) return null;
     if (performance.now() < morphUntil || view() !== "columns") return null;
     const W = innerWidth, H = innerHeight;
     const minX = new Float64Array(N).fill(Infinity), maxX = new Float64Array(N).fill(-Infinity);
@@ -3128,9 +3134,8 @@
   // two projected marks, so the labels and the claim follow the field
   // however it is laid out (the reference's fields, or one pitch for both).
   function fieldBounds() {
-    const t = app.getTimeline?.();
     const frame = app.getFrame?.();
-    if (!t || t.act !== 2 || t.local > 0.6 || !Array.isArray(frame) || frame.length !== slotOf.length) return null;
+    if (!resting(2) || !Array.isArray(frame) || frame.length !== slotOf.length) return null;
     const W = innerWidth, H = innerHeight;
     const box = () => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, top: -1, bottom: -1 });
     const f = { numeric: box(), missing: box() };

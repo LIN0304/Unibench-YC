@@ -12,7 +12,7 @@
   "use strict";
   const kit = globalThis.__PULSE_KIT__, scenes = globalThis.__PULSE_SCENES__;
   if (!kit || !scenes?.paint) return;
-  const { app, $, $$, on } = kit;
+  const { app, $, $$, on, make } = kit;
   const { square, label, clamp, mix, part, soft, out, count, RAMP, EMBER, HOT, LOCK, tint, slot, kind, nth, cells, sources, maps, totals, boxOf, steps, panels, isNumber, shown, ctx, ui } = scenes.paint;
   const N = cells.length;
   const at = new Map(cells.map((o, i) => [o.id, i]));
@@ -26,6 +26,7 @@
   for (const name of ["anchors", "arrive", "motion"]) on(name, () => { stale(); for (const ms of [150, 400, 950]) setTimeout(() => { stale(); scenes.kick(); }, ms); });
   addEventListener("resize", stale); document.addEventListener("scroll", (e) => { if (e.target !== document) stale(); }, { capture: true, passive: true });
   document.fonts?.ready.then(stale);
+  const floor = () => $(".transport").getBoundingClientRect().top || innerHeight; // nothing is drawn over the tools at the foot
   // What the reader is at is lit on the page itself; the light goes when they leave.
   const lit = new Set();
   const light = (nodes) => { for (const n of lit) if (!nodes.includes(n)) { lit.delete(n); n.removeAttribute("data-sc-lit"); } for (const n of nodes) if (n && !lit.has(n)) { lit.add(n); n.setAttribute("data-sc-lit", ""); } };
@@ -116,7 +117,7 @@
   /* ---- 03: every value runs along its own row ----------------------------- */
   function context(t) {
     const m = boxes(3, () => {
-      const view = $("#matrix").getBoundingClientRect(), clip = { x: Math.max(0, view.left), r: Math.min(innerWidth, view.right), b: Math.min(innerHeight - 90, view.bottom) };
+      const view = $("#matrix").getBoundingClientRect(), clip = { x: Math.max(0, view.left), r: Math.min(innerWidth, view.right), b: Math.min(floor(), view.bottom) };
       const rows = $$("#matrix tbody tr", panels[3]).map((tr) => ({ box: boxOf(tr), runs: $$(".pj-cx-track", tr).map((n) => { const b = boxOf(n), o = maps.observations.get(n.closest("[data-ob]")?.dataset.ob); return b && o && { b, dot: n.dataset.kind === "range", o }; }).filter(Boolean) })).filter((r) => r.box);
       return { rows, clip };
     });
@@ -184,10 +185,10 @@
     if (!idle() || taken) return;
     const head = part(t, 0.05, 0.92) * 5, i = Math.min(4, Math.floor(head)), k = soft(clamp((head - i - 0.25) / 0.65)); show(Math.round(i + k));
     const m = boxes(6, () => {
-      const s = steps(), lane = boxOf($(".workflow-node[data-step='4']", flow)); if (!lane || s.some((b) => !b)) return null; const tall = Math.abs(s[1].x - s[0].x) < 4, up = lane.x + lane.w / 2, spots = s.map((b) => [b.x, b.y]);
+      const s = steps(true), lane = boxOf($(".workflow-node[data-step='4']", flow), true); if (!lane || s.some((b) => !b)) return null; const tall = Math.abs(s[1].x - s[0].x) < 4, up = lane.x + lane.w / 2, spots = s.map((b) => [b.x, b.y]);
       // On a wide page Verify has its own lane: the work goes down into it, and back up to Commit.
       const roof = boxOf($(".workflow-controls", panels[6]));
-      return { tall, size: tall ? 5 : clamp((s[0].y - (roof ? roof.y + roof.h / 2 : 0) - 16) / 4, 5, 12), legs: tall ? spots.slice(1).map((b, n) => [spots[n], b]) : [...[1, 2, 3].map((n) => [spots[n - 1], spots[n]]), [spots[3], [s[4].x, s[3].y], spots[4]], [spots[4], [up, s[4].y], [up, s[5].y], spots[5]]] };
+      return { tall, size: tall ? 5 : clamp((s[0].y - (roof ? roof.y + roof.h / 2 : 0) - 16) / 4, 5, 12), legs: tall ? spots.slice(1).map((b, n) => [spots[n], [spots[n][0], b[1]], b]) : [...[1, 2, 3].map((n) => [spots[n - 1], spots[n]]), [spots[3], [s[4].x, s[3].y], spots[4]], [spots[4], [up, s[4].y], [up, s[5].y], spots[5]]] };
     });
     if (!m) return;
     const seen = part(t, 0.02, 0.06); for (let n = 0; n <= i; n++) { const long = length(m.legs[n]) * (n < i ? 1 : k); for (let d = 0; d < long; d += 8) { const [x, y] = along(m.legs[n], d); square(x, y, 4, EMBER, seen); } }
@@ -196,5 +197,28 @@
     for (let q = 0; q < 16; q++) square(cx + (q % 4 - 1.5) * size, cy + (1.5 - Math.floor(q / 4)) * size, size - 1.5, q < built ? (i + k > 4.5 ? HOT : RAMP[8 + (q % 4)]) : null, seen * (q < built ? clamp(built - q) : 0.35), 1);
   }
 
-  scenes.chapters([null, { draw: origins }, { draw: absence, quiet: () => light([]) }, { draw: context }, { draw: compare }, { draw: lineage, quiet: () => light([]) }, { draw: workflow, quiet: () => show(0) }]);
+  /* ---- 07: the plan, one square a call -------------------------------------
+     A block is one work item: its calls side by side, its retries under them.
+     The scroll runs the planned calls one after another, with the reader's own
+     time and price per call. At rest every square is there. ----------------- */
+  const calls = kit.own(make("canvas", "pj-sc-calls")), pen = calls.getContext("2d"); calls.setAttribute("aria-hidden", "true");
+  let ran = -1;
+  function plan(t = -1) {
+    const { r, money } = globalThis.__PULSE_PLAN__ ?? {}; ran = t; calls.hidden = !r || r.blocked || !r.maxCalls; if (calls.hidden || !calls.isConnected) return;
+    const W = calls.clientWidth, H = calls.clientHeight - 18, { items, retries, seconds, usd } = r.policy, per = r.perItem, tall = retries + 1; if (!W || H < 8) return;
+    let s = 24; for (; s > 1.5; s -= 0.5) { const line = Math.floor((W + s * 0.6) / ((per + 0.6) * s)); if (line && Math.ceil(items / line) * (tall + 0.6) * s - 0.6 * s <= H) break; }
+    const line = Math.max(1, Math.floor((W + s * 0.6) / ((per + 0.6) * s))), d = Math.min(2, devicePixelRatio || 1), side = Math.max(1, s - (s > 5 ? 2 : 1)); calls.width = Math.round(W * d); calls.height = Math.round((H + 18) * d); pen.setTransform(d, 0, 0, d, 0, 0);
+    const foot = Math.ceil(items / line) * (tall + 0.6) * s - 0.6 * s + 16;
+    const now = t < 0 ? r.baseCalls : Math.ceil(part(t, 0.04, 0.92) * r.baseCalls); pen.lineWidth = 1;
+    for (let i = 0; i < items; i++) for (let c = 0; c < per; c++) for (let q = 0; q < tall; q++) {
+      const x = (i % line) * (per + 0.6) * s + c * s, y = Math.floor(i / line) * (tall + 0.6) * s + q * s, n = i * per + c, check = c >= r.fanout;
+      if (q) { pen.strokeStyle = "#7a3c16"; pen.strokeRect(x + 0.5, y + 0.5, side - 1, side - 1); } else { pen.fillStyle = n >= now ? RAMP[2] : check ? HOT : EMBER; pen.fillRect(x, y, side, side); }
+    }
+    pen.textBaseline = "alphabetic"; pen.font = '500 12px "IBM Plex Mono", monospace'; pen.fillStyle = "#b8a690";
+    pen.fillText(t < 0 || !now ? (W > 560 ? `One square = one call. Orange: a model. White: a check.${retries ? " Outline: only on a retry." : ""}` : `One square = one call.${retries ? " Outline: a retry." : ""}`) : `Call ${count.format(now)} of ${count.format(r.baseCalls)} · ${count.format(Math.round(now * seconds * 10) / 10)} s · ${money(now * usd)}`, 0, foot);
+  }
+  const place7 = ({ note } = {}) => { if (note?.isConnected && note.nextElementSibling !== calls) note.after(calls); plan(ran); };
+  on("plan", place7); if (globalThis.__PULSE_PLAN__) place7(globalThis.__PULSE_PLAN__); new ResizeObserver(() => plan(ran)).observe(calls); document.fonts?.ready.then(() => plan(ran));
+
+  scenes.chapters([null, { draw: origins }, { draw: absence, quiet: () => light([]) }, { draw: context }, { draw: compare }, { draw: lineage, quiet: () => light([]) }, { draw: workflow, quiet: () => show(0) }, { draw: plan, quiet: () => plan() }]);
 })();

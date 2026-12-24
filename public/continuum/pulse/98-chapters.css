@@ -1,11 +1,14 @@
 /* Frontier Pulse · the chapters beside the scenes (pulse/chapters.js). The
    tools are drawn with the scenes' own marks: unit squares in one ember ink,
-   the reader's selection in cream, figures large enough to follow a picture
-   that filled the window. */
+   figures large enough to follow a picture that filled the window. The
+   selected cell is light, and cream once the reader has chosen it. */
 .pulse-enhanced {
+  --pick: var(--text-strong);
   --unit: 6px;
   --units: linear-gradient(90deg, #000 calc(var(--unit) - 1px), transparent 0) 0 0 / var(--unit) var(--unit), linear-gradient(#000 calc(var(--unit) - 1px), transparent 0) 0 0 / var(--unit) var(--unit);
 }
+
+.pulse-enhanced[data-pj-chosen~="cell"] { --pick: var(--lock); }
 
 /* What the scroll has reached is lit where it stands. */
 [data-sc-lit] { transition: color 200ms, border-color 200ms, background-color 200ms; }
@@ -23,18 +26,25 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-.pulse-enhanced .panel.compare #comparison-chart .bar-row.pj-selected .bar-fill { background: linear-gradient(var(--hot), var(--hot)) right / 5px 100% no-repeat, var(--lock); }
+.pulse-enhanced .panel.compare #comparison-chart .bar-row.pj-selected .bar-fill { background: linear-gradient(var(--hot), var(--hot)) right / 5px 100% no-repeat, var(--pick); }
 .pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-sign="negative"] .bar-fill { background-position: left; }
-.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"] .bar-fill { height: 14px; width: 14px !important; margin: -7px 0 0 -2px; border-radius: 0; background: var(--ember); -webkit-mask: none; mask: none; }
-.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"].pj-selected .bar-fill { background: var(--lock); }
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"] .bar-fill { height: 12px; width: 12px !important; margin: -6px 0 0 -1px; border-radius: 0; background: var(--ember); -webkit-mask: none; mask: none; }
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"].pj-selected .bar-fill { background: var(--pick); }
 
 /* 03: a value's line is the same run of squares, dim until the row is read. */
 .pulse-enhanced .panel.context #matrix td > button > .pj-cx-track:not([data-kind="range"], [data-zero]) { height: 5px; border-radius: 0; background: linear-gradient(90deg, #4a2410, #8a4519); -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 6px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 6px); }
-.pulse-enhanced .panel.context #matrix td > button.selected > .pj-cx-track:not([data-kind="range"], [data-zero]) { background: var(--lock); }
+.pulse-enhanced .panel.context #matrix td > button.selected > .pj-cx-track:not([data-kind="range"], [data-zero]) { background: var(--text-strong); }
 .pulse-enhanced .panel.context #matrix td > button > .pj-cx-track[data-kind="range"]::after { border-radius: 0; }
 
 /* 07: the results that pass, as the same strips. */
 .pulse-enhanced .panel.horizon .scenario-candidates .ev-bar { border-radius: 0; background: linear-gradient(90deg, #a5501c, #ff7a1a); -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 6px); mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 6px); }
+
+.pulse-enhanced .panel.horizon .pj-sc-calls { display: block; width: 100%; height: 64px; margin-top: 10px; }
+.pulse-enhanced .panel.horizon .pj-sc-calls[hidden] { display: none; }
+@media (min-width: 761px) {
+  .pulse-enhanced .panel.horizon .policy-flow { min-height: 64px; }
+  .pulse-enhanced .panel.horizon .policy-flow > div { display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; padding: 8px 10px; }
+}
 
 /* Figures large enough to follow a picture that filled the window. */
 @media (min-width: 1100px) and (min-height: 760px) {
@@ -51,6 +61,8 @@
   .pulse-enhanced .workflow #workflow-description { font-size: clamp(1rem, 1.05vw, 1.25rem); }
 }
 
-/* The page has one progress device: the chapter rail stays through a scene, on its own ground, and the tools slide away under the edge. */
+/* One progress device from the first chapter to the last: the rail stays
+   through a scene, on its own ground, and the tools slide under the edge. */
+@media (min-width: 1100px) { body.pulse-enhanced.in-scene .side-index { background: rgb(14 8 4 / 0.88); box-shadow: 0 0 0 8px rgb(14 8 4 / 0.88); } }
 body.pulse-enhanced .transport { transition: opacity 240ms var(--ease-standard, ease), translate 340ms var(--ease-standard, ease), visibility 340ms; }
 body.pulse-enhanced.in-scene .transport:not(:active, :has(:focus-visible)) { translate: 0 100%; }

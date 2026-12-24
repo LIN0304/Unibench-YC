@@ -1025,6 +1025,8 @@
     const flow = $(":scope > .policy-flow", output);
     if (flow && !flow.nextElementSibling?.classList.contains("pj-sc-flow-note"))
       flow.after(own(make("p", "pj-sc-flow-note", arithmetic(r))));
+    // The same calls, one square each (pulse/chapters.js).
+    if (flow) kit.emit("plan", (globalThis.__PULSE_PLAN__ = { r, money, note: flow.nextElementSibling }));
     updateSheet(r, output);
 
     // The eligible cells in the cohort-row grammar: the name, a bar on the
