@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import type { FigureDestination } from "../../lib/journalFigures";
+import type { ReactNode } from "react";
 import { pulseHashState } from "../../lib/pulse";
 import type { PulseAction } from "../../lib/pulseGuide";
-import { PulseGuide } from "./PulseGuide";
-import "./continuum.css";
+
+// Styles: continuum.css. The dashboard (App.tsx) and the home page
+// (site-home.css) each load it themselves, because this module is shared
+// between their bundles and a stylesheet imported here would change where it
+// lands in the dashboard's cascade.
 
 /** Whether the chapter guide is open, remembered in this browser. */
 const GUIDE_KEY = "unibench.pulse.guide.v1";
@@ -35,15 +38,24 @@ const frameElement = () =>
 const tellFrame = (message: Record<string, unknown>) =>
   frameElement()?.contentWindow?.postMessage(message, window.location.origin);
 
+/** What the frame hands Pulse studio's chapter guide: the reader's place and the story's controls. */
+export interface PulseGuideSlot {
+  act: number;
+  report: string | null;
+  cell: string | null;
+  onClose: () => void;
+  onGo: (act: number) => void;
+  onAction: (act: number, action: PulseAction) => void;
+}
+
 /** Isolate the delivered journal's typography and scroll director from the workbench. */
 export function ContinuumFrame({
   embedded = false,
-  onOpenPost,
-  onOpen,
+  guide,
 }: {
   embedded?: boolean;
-  onOpenPost?: (slug: string) => void;
-  onOpen?: (to: FigureDestination) => void;
+  /** Pulse studio's chapter guide. The home page has none, so it never loads one. */
+  guide?: (slot: PulseGuideSlot) => ReactNode;
 }) {
   const [src] = useState(() => {
     const params = new URLSearchParams({
@@ -57,7 +69,7 @@ export function ContinuumFrame({
   const [place, setPlace] = useState(() =>
     pulseHashState(window.location.hash),
   );
-  const guided = embedded && Boolean(onOpenPost && onOpen);
+  const guided = embedded && Boolean(guide);
   const [guideOpen, setGuideOpen] = useState(() => guided && initialGuide());
   const guideState = useRef(guideOpen);
   const focusGuide = useRef(false);
@@ -184,7 +196,7 @@ export function ContinuumFrame({
       window.removeEventListener("keydown", onKey);
     };
   }, [embedded, dialogOpen]);
-  const showGuide = guided && guideOpen && onOpenPost && onOpen;
+  const showGuide = guided && guideOpen && guide;
   return (
     <div
       className={`continuum-host ${embedded ? "continuum-embedded" : "continuum-home"}${showGuide ? " has-guide" : ""}`}
@@ -204,18 +216,15 @@ export function ContinuumFrame({
               if (event.key === "Escape" && !dialogOpen) closeGuide();
             }}
           >
-            <PulseGuide
-              act={place?.chapter.act ?? 0}
-              report={place?.report ?? null}
-              cell={place?.cell ?? null}
-              onClose={closeGuide}
-              onGo={(act) => tellFrame({ type: "unibench:pulse-go", act })}
-              onAction={(act, action: PulseAction) =>
-                tellFrame({ type: "unibench:pulse-do", act, ...action })
-              }
-              onOpenPost={onOpenPost}
-              onOpen={onOpen}
-            />
+            {showGuide({
+              act: place?.chapter.act ?? 0,
+              report: place?.report ?? null,
+              cell: place?.cell ?? null,
+              onClose: closeGuide,
+              onGo: (act) => tellFrame({ type: "unibench:pulse-go", act }),
+              onAction: (act, action) =>
+                tellFrame({ type: "unibench:pulse-do", act, ...action }),
+            })}
           </div>
         </>
       )}

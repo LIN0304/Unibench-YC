@@ -105,6 +105,9 @@
 .live-state.is-error {
   color: var(--negative);
 }
+.live-state.is-warning {
+  color: var(--warning);
+}
 .live-control-inputs {
   display: grid;
   grid-template-columns: minmax(180px, 1.2fr) auto minmax(180px, 1fr) auto;
@@ -756,10 +759,9 @@
 }
 .live-price-filters {
   display: grid;
-  grid-template-columns: minmax(200px, 1.5fr) minmax(140px, 0.75fr) minmax(
-      160px,
-      0.8fr
-    );
+  grid-template-columns:
+    minmax(200px, 1.5fr) minmax(140px, 0.75fr) minmax(160px, 0.8fr)
+    minmax(190px, 0.85fr);
   align-items: end;
   gap: 13px;
 }
@@ -882,7 +884,7 @@
   .live-price-filters {
     grid-template-columns: 1fr 1fr;
   }
-  .live-price-filters .live-search {
+  .live-price-filters :is(.live-search, .live-price-sort) {
     grid-column: 1 / -1;
   }
 }
@@ -967,8 +969,23 @@
 .live-price-identity {
   grid-area: identity;
 }
-.live-price-values {
+.live-price-values,
+.live-price-unavailable {
   grid-area: rates;
+}
+/* A configuration with no established rate reads as one line, not three
+   repeated "Not verified" cells. */
+.live-price-unavailable {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  padding: 2px 0;
+  color: var(--muted);
+  font: 13px/1.6 var(--sans);
+}
+.live-price-unavailable strong {
+  color: var(--text);
+  font: 400 16px/1.5 var(--mono);
 }
 .live-price-proof {
   display: contents;

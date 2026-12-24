@@ -30,9 +30,9 @@ three minutes of the price check.
 From the repository root:
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_pricing_parser.py' -v
-python3 scripts/import-deepseek-v41-scores.py --check
-python3 scripts/audit-frontier-freshness.py --check
+cargo test -p unibench --test pricing_parser
+cargo run --release -p unibench -- import-deepseek --check
+cargo run --release -p unibench -- audit-freshness --check
 ```
 
 The price tests reproduce all rates and billing tiers from the retained official
@@ -42,7 +42,7 @@ missingness, input bounds and isolation of training costs from inference costs.
 
 ## Live updates
 
-`backend/pricing.py` has 14 source-specific adapters covering all 32 priced IDs:
+`crates/unibench/src/backend/pricing.rs` has 14 source-specific adapters covering all 32 priced IDs:
 OpenAI, Anthropic, Google, DeepSeek, two Qwen pages, Moonshot, Z.ai, xAI, Tinker,
 MiniMax, Xiaomi, Tencent and Mistral. They validate exact names, source-specific
 tables or structured fields, currency, token denominator and relevant billing

@@ -1,45 +1,31 @@
 import type { CSSProperties } from "react";
-import "./company-mark.css";
-
-const marks: Record<string, string> = {
-  OpenAI: "openai",
-  Anthropic: "anthropic",
-  Google: "google",
-  DeepSeek: "deepseek",
-  Meta: "meta",
-  Alibaba: "alibaba",
-  NVIDIA: "nvidia",
-  Mistral: "mistral",
-  "Mistral AI": "mistral",
-  xAI: "xai",
-  SpaceXAI: "xai",
-  Xiaomi: "xiaomi",
-  MiniMax: "minimax",
-  "Moonshot AI": "moonshot",
-  Moonshot: "moonshot",
-  "Z.ai": "zai",
-  Zhipu: "zai",
-};
+import { providerOf } from "../lib/providers";
+// Styles: company-mark.css, which dashboard.tsx loads in cascade order.
 
 export function CompanyMark({
   provider,
   size = 24,
   className = "",
+  decorative = false,
 }: {
   provider: string;
   size?: number;
   className?: string;
+  /** The provider name is visible next to the mark, so the mark is not announced. */
+  decorative?: boolean;
 }) {
-  const mark = marks[provider];
+  // Artwork, brand and initials come from the provider registry.
+  const entry = providerOf(provider);
+  const mark = entry?.mark;
   const label = mark
-    ? `${provider === "SpaceXAI" ? "xAI" : provider} brand mark${provider === "SpaceXAI" ? "; source provider: SpaceXAI" : ""}`
+    ? `${entry?.brand ?? provider} brand mark${entry?.brand ? `; source provider: ${provider}` : ""}`
     : `${provider || "Unknown"} · text identifier, artwork unavailable`;
   return (
     <span
       className={`company-mark ${mark ? "has-artwork" : "text-identifier"} ${className}`}
-      role="img"
-      aria-label={label}
-      title={label}
+      {...(decorative
+        ? { "aria-hidden": true }
+        : { role: "img", "aria-label": label, title: label })}
       style={
         {
           "--mark-size": `${size}px`,
@@ -53,11 +39,8 @@ export function CompanyMark({
         <span aria-hidden="true" />
       ) : (
         <span aria-hidden="true">
-          {provider === "Thinking Machines Lab"
-            ? "TM"
-            : provider === "Unknown"
-              ? "?"
-              : provider.slice(0, 2).toUpperCase()}
+          {entry?.initials ??
+            (provider === "Unknown" ? "?" : provider.slice(0, 2).toUpperCase())}
         </span>
       )}
     </span>

@@ -13,18 +13,24 @@ import {
 } from "lucide-react";
 import { CountValue } from "../CountValue";
 import { benchmarks, downloadFile, safeUrl } from "../../lib/catalog";
-import { liveRequest, priceLabel, sourceTime } from "../../lib/liveSources";
+import {
+  liveRequest,
+  priceLabel,
+  sortPrices,
+  sourceTime,
+} from "../../lib/liveSources";
 import type {
   LiveSource,
   LiveStatus,
   ModelPrice,
+  PriceSort,
   PricingSnapshot,
 } from "../../lib/liveSources";
-import "./live.css";
-import sourceRegistry from "../../../data/live/source-registry.json";
+// Styles: live.css, which dashboard.tsx loads in cascade order.
+import { sources as fixedSources } from "../../../data/live/source-registry.json";
 
 const fixedSourceById = new Map(
-  sourceRegistry.sources.map((source) => [source.id, source]),
+  fixedSources.map((source) => [source.id, source]),
 );
 
 const snapshots = import.meta.glob("../../../data/pricing/models.json", {
@@ -77,36 +83,52 @@ function PriceRow({ entry }: { entry: ModelPrice }) {
     entry.priceStatus === "not-published" ? "Not published" : "Not verified";
   const cell = (value: number | null) =>
     value == null ? missing : priceLabel(value, price.currency);
+  const hasRates = [price.input, price.cachedInput, price.output].some(
+    (value) => value != null,
+  );
+  const status = entry.priceStatus.replaceAll("-", " ");
   return (
     <article className="live-price-row" data-price-model={entry.modelId}>
       <div className="live-price-identity">
         <span>{entry.provider}</span>
         <h3>{entry.modelName}</h3>
-        <span className={`live-state ${stale ? "is-error" : ""}`}>
+        {/* Retained rates past their 24-hour check warn; a source that
+            needs review is an error. */}
+        <span
+          className={`live-state ${stale ? (entry.priceStatus === "verified" ? "is-warning" : "is-error") : ""}`}
+        >
           {stale
             ? entry.priceStatus === "verified"
-              ? "STALE · LAST VERIFIED RATES"
-              : "STALE · SOURCE NEEDS REVIEW"
-            : entry.priceStatus.replaceAll("-", " ").toUpperCase()}
+              ? "Stale · last verified rates"
+              : "Stale · source needs review"
+            : status[0].toUpperCase() + status.slice(1)}
         </span>
       </div>
-      <div className="live-price-values">
-        <div>
-          <span>INPUT</span>
-          <strong>{cell(price.input)}</strong>
+      {hasRates ? (
+        <div className="live-price-values">
+          <div>
+            <span>Input</span>
+            <strong>{cell(price.input)}</strong>
+          </div>
+          <div>
+            <span>Cached input</span>
+            <strong>{cell(price.cachedInput)}</strong>
+          </div>
+          <div>
+            <span>Output</span>
+            <strong>{cell(price.output)}</strong>
+          </div>
+          <p>
+            {entry.unit} · {price.currency}
+          </p>
         </div>
-        <div>
-          <span>CACHED INPUT</span>
-          <strong>{cell(price.cachedInput)}</strong>
-        </div>
-        <div>
-          <span>OUTPUT</span>
-          <strong>{cell(price.output)}</strong>
-        </div>
-        <p>
-          {entry.unit} · {price.currency}
+      ) : (
+        <p className="live-price-unavailable">
+          <strong>{missing}</strong>
+          No input, cached input or output rate is established for this
+          configuration.
         </p>
-      </div>
+      )}
       <div className="live-price-proof">
         {entry.tiers?.length > 0 && (
           <label>
@@ -227,6 +249,7 @@ export function LiveSources() {
   const [priceQuery, setPriceQuery] = useState("");
   const [priceProvider, setPriceProvider] = useState("");
   const [priceAvailability, setPriceAvailability] = useState("");
+  const [priceSort, setPriceSort] = useState<PriceSort>("provider");
   const [page, setPage] = useState(0);
   const [tab, setTab] = useState<"sources" | "pricing">(() => {
     const params = new URLSearchParams(location.search);
@@ -357,19 +380,29 @@ export function LiveSources() {
   };
   const prices = useMemo(
     () =>
-      (pricing?.models || []).filter(
-        (entry) =>
-          (!priceModelId || entry.modelId === priceModelId) &&
-          (!priceProvider || entry.provider === priceProvider) &&
-          (!priceAvailability ||
-            (priceAvailability === "rates"
-              ? entry.priceStatus === "verified"
-              : entry.priceStatus !== "verified")) &&
-          `${entry.modelName} ${entry.provider}`
-            .toLowerCase()
-            .includes(priceQuery.trim().toLowerCase()),
+      sortPrices(
+        (pricing?.models || []).filter(
+          (entry) =>
+            (!priceModelId || entry.modelId === priceModelId) &&
+            (!priceProvider || entry.provider === priceProvider) &&
+            (!priceAvailability ||
+              (priceAvailability === "rates"
+                ? entry.priceStatus === "verified"
+                : entry.priceStatus !== "verified")) &&
+            `${entry.modelName} ${entry.provider}`
+              .toLowerCase()
+              .includes(priceQuery.trim().toLowerCase()),
+        ),
+        priceSort,
       ),
-    [pricing, priceQuery, priceModelId, priceProvider, priceAvailability],
+    [
+      pricing,
+      priceQuery,
+      priceModelId,
+      priceProvider,
+      priceAvailability,
+      priceSort,
+    ],
   );
   const checked = status?.counts.checked ?? 0;
   const changed = status?.counts.changed ?? 0;
@@ -419,7 +452,7 @@ export function LiveSources() {
         aria-label="Fetch and monitoring controls"
       >
         <div className="live-control-heading">
-          <span className="live-kicker">ACQUISITION CONTROLS</span>
+          <span className="live-kicker">Acquisition controls</span>
           <span
             className="live-state"
             data-status={status?.refresh.running ? "checking" : "unchanged"}
@@ -579,7 +612,7 @@ export function LiveSources() {
       >
         <div className="live-section-heading">
           <div>
-            <span className="live-kicker">OFFICIAL API PRICES</span>
+            <span className="live-kicker">Official API prices</span>
             <h2>Compare the actual billing units.</h2>
             <p>
               Input, cache reads, and output are separate. Batch, long-context,
@@ -663,11 +696,27 @@ export function LiveSources() {
               <option value="missing">Rates not established</option>
             </select>
           </label>
+          <label className="live-price-sort">
+            Sort
+            <select
+              aria-label="Sort API pricing"
+              value={priceSort}
+              onChange={(event) =>
+                setPriceSort(event.target.value as PriceSort)
+              }
+            >
+              <option value="provider">Provider and model</option>
+              <option value="input">Input price, low to high</option>
+              <option value="output">Output price, low to high</option>
+            </select>
+          </label>
         </div>
         <div className="live-price-result-count" role="status">
           <span>
             {prices.length} of {pricing?.models.length || 0} model
             configurations
+            {priceSort !== "provider" &&
+              " · listed rates, ranked within each currency; missing rates last"}
           </span>
           {(priceQuery || priceProvider || priceAvailability) && (
             <button
@@ -716,7 +765,7 @@ export function LiveSources() {
       >
         <div className="live-section-heading">
           <div>
-            <span className="live-kicker">FIXED SOURCE REGISTRY</span>
+            <span className="live-kicker">Fixed source registry</span>
             <h2>Every source has an address.</h2>
             <p>
               Inspect the exact URL, linked benchmark IDs, most recent result,

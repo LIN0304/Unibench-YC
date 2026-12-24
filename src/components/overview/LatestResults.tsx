@@ -7,12 +7,14 @@ import {
   defaultEvaluation,
   evaluationsForSource,
   latestSourceId,
+  resultLabels,
   resultsFor,
   shortDate,
   sourceSummaries,
   sourceSummaryById,
 } from "../../lib/overview";
 import { useFlip } from "../../lib/motion";
+import { countOf } from "../../lib/plural";
 
 interface Props {
   onOpenSource: (sourceId: string, metricId?: string) => void;
@@ -34,6 +36,23 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
   const results = useMemo(
     () => resultsFor(sourceId, metric),
     [sourceId, metric],
+  );
+  const labels = useMemo(
+    () =>
+      resultLabels([
+        ...results.ranked.map((row) => ({
+          name: row.model?.name || row.observation.modelId,
+          provider: row.model?.provider || "Unknown",
+        })),
+        ...results.missing.map((o) => {
+          const model = frontierModelById.get(o.modelId);
+          return {
+            name: model?.name || o.modelId,
+            provider: model?.provider || "",
+          };
+        }),
+      ]),
+    [results],
   );
   const summary = sourceSummaryById.get(sourceId)!;
   const rowsRef = useRef<HTMLOListElement>(null);
@@ -72,8 +91,8 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
               {summary.source.name}
               <small>
                 {shortDate(summary.source.publishedAt, true)} ·{" "}
-                {summary.modelIds.length} models · {summary.evaluations}{" "}
-                evaluations
+                {countOf(summary.modelIds.length, "model")} ·{" "}
+                {countOf(summary.evaluations, "evaluation")}
               </small>
             </span>
           </p>
@@ -168,8 +187,8 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
                 <CompanyMark provider={provider} size={18} />
               </span>
               <span className="ov-result-name">
-                <strong>{row.model?.name || row.observation.modelId}</strong>
-                <small>{provider}</small>
+                <strong>{labels[rank].title}</strong>
+                <small>{labels[rank].detail}</small>
               </span>
               <span className="ov-track" aria-hidden="true">
                 {results.signed && (
@@ -192,8 +211,9 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
             </li>
           );
         })}
-        {results.missing.map((o) => {
+        {results.missing.map((o, index) => {
           const model = frontierModelById.get(o.modelId);
+          const label = labels[results.ranked.length + index];
           return (
             <li
               key={o.modelId}
@@ -213,8 +233,8 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
                 />
               </span>
               <span className="ov-result-name">
-                <strong>{model?.name || o.modelId}</strong>
-                <small>{model?.provider}</small>
+                <strong>{label.title}</strong>
+                <small>{label.detail}</small>
               </span>
               <span className="ov-track is-empty" aria-hidden="true" />
               <span className="ov-value">Not reported</span>

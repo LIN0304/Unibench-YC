@@ -492,9 +492,7 @@ test("company filters link acquired marks to exact provider selections", async (
   page,
 }) => {
   await page.goto("/?view=models");
-  await page
-    .getByRole("button", { name: "Filter provider OpenAI", exact: true })
-    .click();
+  await page.getByRole("button", { name: /^Filter provider OpenAI, / }).click();
   await expect(page.getByLabel("Filter models by provider")).toHaveValue(
     "OpenAI",
   );
@@ -509,9 +507,7 @@ test("company filters link acquired marks to exact provider selections", async (
   await expect(page.locator(".model-release-facts")).toContainText(
     "2026-09-03",
   );
-  await page
-    .getByRole("button", { name: "Filter provider OpenAI", exact: true })
-    .click();
+  await page.getByRole("button", { name: /^Filter provider OpenAI, / }).click();
   await expect(page.getByLabel("Filter models by provider")).toHaveValue("");
 });
 

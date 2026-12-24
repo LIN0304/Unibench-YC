@@ -23,8 +23,8 @@ import {
   type BenchmarkReview,
   type ResearchRecord,
 } from "../../lib/benchmarkReviews";
-import sourceRegistry from "../../../data/live/source-registry.json";
-import "./reviews.css";
+import { sources as fixedSources } from "../../../data/live/source-registry.json";
+// Styles: reviews.css, which dashboard.tsx loads in cascade order.
 
 const label = (value: string) => {
   if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value;
@@ -730,7 +730,7 @@ export function ReviewWorkspace() {
     (source) => source.researchRecordId === selected.id,
   );
   const liveSource = primaryCapture
-    ? sourceRegistry.sources.find((source) => source.url === primaryCapture.url)
+    ? fixedSources.find((source) => source.url === primaryCapture.url)
     : undefined;
   const filtered = useMemo(
     () =>
@@ -1125,7 +1125,7 @@ export function ReviewWorkspace() {
               </div>
               <button
                 type="button"
-                aria-label="Export selected research record"
+                aria-label={`Export record: ${selected.name}`}
                 onClick={exportRecord}
               >
                 <ArrowDownToLine size={16} />

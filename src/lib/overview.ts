@@ -121,6 +121,44 @@ export interface ResultSet {
   signed: boolean;
 }
 
+export interface ResultLabel {
+  /** The row's bold line. */
+  title: string;
+  /** The muted line beneath it. */
+  detail: string;
+}
+
+/**
+ * Labels for result rows. A model name can carry the configuration it ran in
+ * ("DeepSeek V4.1 Flash · Codex"). When every row is one model in different
+ * configurations, the configuration leads and the model sits beneath it, so
+ * rows never truncate to the same words. Otherwise the model leads and its
+ * configuration joins the provider beneath it.
+ */
+export function resultLabels(
+  rows: { name: string; provider: string }[],
+): ResultLabel[] {
+  const parts = rows.map(({ name }) => {
+    const at = name.indexOf(" · ");
+    return at < 0
+      ? { model: name, configuration: "" }
+      : { model: name.slice(0, at), configuration: name.slice(at + 3) };
+  });
+  const oneModel =
+    parts.length > 1 &&
+    parts.every((p) => p.configuration && p.model === parts[0].model);
+  return parts.map((p, i) =>
+    oneModel
+      ? { title: p.configuration, detail: p.model }
+      : {
+          title: p.model,
+          detail: [p.configuration, rows[i].provider]
+            .filter(Boolean)
+            .join(" · "),
+        },
+  );
+}
+
 /** Bar extent that never clamps negatives and keeps percentages on 0–100. */
 export function barExtent(values: number[], unit: string) {
   const max = unit === "%" ? Math.max(100, ...values) : Math.max(1, ...values);

@@ -86,7 +86,7 @@ test("opens model intelligence with exact scores and their source visible in the
   const errors = await openModels(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Model intelligence" }),
+    page.getByRole("heading", { level: 1, name: "Model scores" }),
   ).toBeVisible();
   await expect(page.getByLabel("Score source report")).toBeInViewport({
     ratio: 1,

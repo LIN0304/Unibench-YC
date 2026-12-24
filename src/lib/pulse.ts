@@ -1,4 +1,4 @@
-/** Frontier Pulse chapters, as titled by scripts/pulse-session-hooks.py. */
+/** Frontier Pulse chapters, as titled by crates/unibench/src/pipeline/pulse_hooks.rs. */
 export const pulseChapters = [
   { act: 0, id: "opening", name: "Field", title: "Not a score. A system." },
   {

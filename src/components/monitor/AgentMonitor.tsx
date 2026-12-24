@@ -38,7 +38,7 @@ import { MissionInspector, formatScenarioCost } from "./MissionInspector";
 import type { InspectorTab } from "./MissionInspector";
 import { MissionSetup } from "./MissionSetup";
 import { MonitorDialog } from "./MonitorDialog";
-import "./monitor.css";
+// Styles: monitor.css, which dashboard.tsx loads in cascade order.
 
 const routingData = {
   models: frontierModels,
@@ -415,7 +415,10 @@ export default function AgentMonitor() {
         <div className="mission-instrument">
           <div className="mission-map-column">
             <header className="flight-header">
-              <span className="monitor-eyebrow">DEPENDENCY MAP / 08 STEPS</span>
+              <span className="monitor-eyebrow">
+                Dependency map / {String(plan.steps.length).padStart(2, "0")}{" "}
+                steps
+              </span>
               <span
                 className={`mission-phase ${failed ? "is-failed" : ""}`}
                 role="status"

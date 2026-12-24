@@ -1,6 +1,6 @@
 /*
- * Polish layer — loaded last.
- * 1. Motion tokens
+ * Polish layer — loaded last. Its motion tokens live in tokens.css.
+ * 1. Document scrollbar and selection
  * 2. One application shell for every workspace
  * 3. Component fixes (clipping, overflow affordances, noise)
  * 4. Interaction states (hover, press, focus)
@@ -8,18 +8,7 @@
  * 6. Reduced motion
  */
 
-/* 1. Motion tokens ------------------------------------------------------ */
-:root {
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --dur-fast: 140ms;
-  --dur-base: 240ms;
-  --dur-slow: 560ms;
-  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
-  --accent-glow: color-mix(in srgb, var(--accent) 22%, transparent);
-  --accent-hairline: color-mix(in srgb, var(--accent) 38%, var(--line));
-}
-
+/* 1. Document ------------------------------------------------------------ */
 html {
   scrollbar-color: var(--line-strong) transparent;
 }
@@ -38,17 +27,7 @@ html {
   transform: translateX(1px) scale(1.08);
 }
 
-/* Brand glyph: bars rise once on load, breathe on hover. */
-.brand-glyph i {
-  transform-origin: bottom;
-  animation: glyph-rise var(--dur-slow) var(--ease-out) backwards;
-}
-.brand-glyph i:nth-child(2) {
-  animation-delay: 80ms;
-}
-.brand-glyph i:nth-child(3) {
-  animation-delay: 160ms;
-}
+/* Brand glyph: bars breathe on hover (they rise on load in brand-glyph.css). */
 .rail-brand:hover .brand-glyph i {
   animation: glyph-breathe 900ms var(--ease-out);
 }
@@ -57,11 +36,6 @@ html {
 }
 .rail-brand:hover .brand-glyph i:nth-child(3) {
   animation-delay: 140ms;
-}
-@keyframes glyph-rise {
-  from {
-    transform: skewY(-18deg) scaleY(0);
-  }
 }
 @keyframes glyph-breathe {
   40% {
@@ -104,7 +78,8 @@ html {
    "scroll for more", not as a rendering bug. */
 .strata-scroll,
 .provider-filter-rail,
-.view-tabs {
+.view-tabs,
+.table-scroll {
   --fade: 36px;
   mask-image: linear-gradient(
     to right,
@@ -114,7 +89,8 @@ html {
 }
 .strata-scroll.is-scrolled-end,
 .provider-filter-rail.is-scrolled-end,
-.view-tabs.is-scrolled-end {
+.view-tabs.is-scrolled-end,
+.table-scroll.is-scrolled-end {
   mask-image: none;
 }
 .provider-filter-rail {
@@ -139,9 +115,10 @@ html {
   column-gap: 10px;
 }
 
-/* Model registry: undated is the common case, so say it quietly. */
+/* Model registry: undated is the common case, so say it quietly, in a tone
+   that still reads at 4.5:1. */
 .model-card-release.is-undated {
-  opacity: 0.62;
+  color: var(--subtle);
 }
 .model-directory-card {
   transition:
@@ -354,24 +331,8 @@ html {
   animation-play-state: paused !important;
 }
 
-/* Cross-workspace view transition. */
-::view-transition-old(root) {
-  animation: vt-out 180ms ease both;
-}
-::view-transition-new(root) {
-  animation: vt-in 320ms var(--ease-out) both;
-}
-@keyframes vt-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes vt-in {
-  from {
-    opacity: 0;
-  }
-}
-/* Keep the shell chrome still while the page swaps. */
+/* Cross-workspace view transition: page-transition.css. Keep the shell
+   chrome still while the page swaps. */
 .icon-rail {
   view-transition-name: rail;
 }
@@ -408,10 +369,6 @@ html {
   .reveal-pending {
     opacity: 1;
     transform: none;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
   }
 }
 

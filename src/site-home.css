@@ -1,0 +1,40 @@
+/*
+ * Frontier Pulse at /. The page only frames the story, so it loads the shared
+ * tokens, the brand mark, its host styles and the document base below, and
+ * none of the dashboard's stylesheets.
+ */
+@import "./tokens.css";
+@import "./components/home/continuum.css";
+@import "./brand-glyph.css";
+@import "./page-transition.css";
+
+/* Document base, as the dashboard sets it (styles.css, readability.css,
+   midnight.css and polish.css). */
+* {
+  box-sizing: border-box;
+}
+:root {
+  font-family: var(--sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+html,
+body {
+  background: var(--bg);
+}
+html {
+  font-size: var(--font-body);
+  scrollbar-color: var(--line-strong) transparent;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: var(--sans);
+  font-size: var(--font-body);
+  line-height: 1.55;
+  font-feature-settings: "cv05", "cv08";
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.006em;
+}

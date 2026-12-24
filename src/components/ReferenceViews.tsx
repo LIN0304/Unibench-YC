@@ -23,6 +23,7 @@ import {
 import type { Benchmark } from "../lib/catalog";
 import { domainColor } from "./CapabilityMap";
 import { CountValue } from "./CountValue";
+import { countOf } from "../lib/plural";
 
 export function OntologyView({
   items,
@@ -35,7 +36,7 @@ export function OntologyView({
     <div className="ontology-workspace">
       <section className="ontology-intro panel">
         <div>
-          <span className="panel-kicker">THE CLASSIFICATION SYSTEM</span>
+          <span className="panel-kicker">The classification system</span>
           <h2>One benchmark. Multiple dimensions.</h2>
           <p>
             Capabilities describe what a task tests. Facets describe how it
@@ -158,9 +159,7 @@ export function SourcesView({
           return (
             <article className="panel source-card" key={p.name}>
               <div className="source-card-top">
-                <span className="panel-kicker">
-                  SOURCE / {String(i + 1).padStart(2, "0")}
-                </span>
+                <span className="panel-kicker">Source {i + 1}</span>
                 <ArrowUpRight size={16} />
               </div>
               <a
@@ -174,13 +173,13 @@ export function SourcesView({
               <p>{p.scope}</p>
               <p className="small-note">{p.notes}</p>
               <footer>
-                <span className="mono">CHECKED {p.checked_on}</span>
+                <span className="mono">Checked {p.checked_on}</span>
                 {records.length > 0 ? (
                   <button
                     className="text-button"
                     onClick={() => onSource(p.name)}
                   >
-                    {records.length} records <ArrowRight size={12} />
+                    {countOf(records.length, "record")} <ArrowRight size={12} />
                   </button>
                 ) : (
                   <span className="tiny-tag">Reference hub</span>
@@ -203,7 +202,7 @@ export function EvidenceView() {
       <section className="panel evidence-hero">
         <ShieldCheck size={32} />
         <span className="panel-kicker">
-          RESEARCH SNAPSHOT / 06 SEPTEMBER 2026
+          Research snapshot · 6 September 2026
         </span>
         <h2>
           Every record has a trail.

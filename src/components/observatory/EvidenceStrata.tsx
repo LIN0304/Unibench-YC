@@ -19,7 +19,7 @@ import {
   scoreSources,
 } from "../../lib/modelScores";
 import { CompanyMark } from "../CompanyMark";
-import "./strata.css";
+// Styles: strata.css, which dashboard.tsx loads in cascade order.
 
 const orderedSources = [...scoreSources].sort(
   (a, b) =>
@@ -231,7 +231,7 @@ export function EvidenceStrata({
                   data-source-id={source.id}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Inspect publication ${ci + 1}: ${source.name}, ${rows.length} acquired score cells`}
+                  aria-label={`${source.publishedAt?.slice(5) || "Undated"}, ${rows.length} acquired score cells: inspect ${source.name}, publication ${ci + 1} of ${columns.length}`}
                   aria-pressed={source.id === selectedId}
                   onClick={() => pick(ci)}
                   onKeyDown={(event) => {
@@ -298,8 +298,8 @@ export function EvidenceStrata({
                     opacity=".4"
                   />
                   <text x={52 + ci * columnSpacing} y="287" textAnchor="middle">
-                    {source.publishedAt?.slice(5) || "UNDATED"}
-                  </text>
+                    {source.publishedAt?.slice(5) || "Undated"}
+                  </text>{" "}
                   <text
                     x={52 + ci * columnSpacing}
                     y="310"

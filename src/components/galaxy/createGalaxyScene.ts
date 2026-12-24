@@ -189,7 +189,7 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
 
   const rootLabel = document.createElement("span");
   rootLabel.className = "galaxy-root-label";
-  rootLabel.textContent = "ONTOLOGY CORE";
+  rootLabel.textContent = "Ontology core";
   labels.appendChild(rootLabel);
   const systemObjects: SystemObjects[] = layout.systems.map((system) => {
     const group = new THREE.Group();
@@ -576,9 +576,13 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
       item.group.visible = item.count > 0;
       item.glow.material.opacity = data.domain === item.system.id ? 0.9 : 0.55;
       item.label.textContent = `${item.system.shortLabel} · ${item.count}`;
+      const fullName =
+        item.system.label === item.system.shortLabel
+          ? ""
+          : ` (${item.system.label})`;
       item.label.setAttribute(
         "aria-label",
-        `Explore ${item.system.label}: ${item.count} primary records in view; opens all assigned records`,
+        `${item.system.shortLabel} · ${item.count} primary records in view${fullName}; opens all assigned records`,
       );
       item.label.setAttribute(
         "aria-pressed",

@@ -259,7 +259,7 @@ test("old snapshot rates remain visible as stale until an actual recent verifica
   );
   const row = page.locator(".live-price-row");
   await expect(row.locator(".live-state")).toHaveText(
-    "STALE · LAST VERIFIED RATES",
+    "Stale · last verified rates",
   );
   const conditions = row.locator("summary");
   await beforeClick(conditions);
@@ -283,7 +283,7 @@ test("old snapshot rates remain visible as stale until an actual recent verifica
       }),
     }),
   );
-  await expect(row.locator(".live-state")).toHaveText("VERIFIED", {
+  await expect(row.locator(".live-state")).toHaveText("Verified", {
     timeout: 8000,
   });
   await expect(row).not.toContainText("Verification expires after 24 hours");

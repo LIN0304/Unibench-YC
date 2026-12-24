@@ -42,7 +42,7 @@ import { JournalCover } from "./JournalCover";
 import { Markdown, renderInline } from "./Markdown";
 import { ReleaseRoundup } from "./ReleaseRoundup";
 import { ReportDigest } from "./ReportDigest";
-import "./journal.css";
+// Styles: journal.css, which dashboard.tsx loads in cascade order.
 
 interface Props {
   slug: string;

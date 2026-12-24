@@ -93,7 +93,7 @@ test("articles render repository documents with contents, cross-links and histor
   // The combined row matches the snapshot the dashboard reports.
   await expect(page.locator(".jr-prose table").first()).toContainText("2,022");
   await expect(page.locator(".jr-code pre").first()).toContainText(
-    "python3 scripts/import-frontier-scores.py",
+    "cargo run --release -p unibench -- import-frontier",
   );
 
   await page.getByRole("link", { name: "frontier source manifest" }).click();
@@ -211,6 +211,8 @@ test("help explains both searches and opens the five-minute guide", async ({
   page,
 }) => {
   await page.goto("/dashboard?view=dashboard");
+  // The dashboard mounts after its bundle loads; shortcuts exist from then.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("?");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Help & shortcuts");

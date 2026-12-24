@@ -36,9 +36,9 @@ for (const [label, view] of destinations) {
     await page.goto("/dashboard?view=models");
     const nav = page.getByRole("navigation", { name: "Workspace navigation", exact: true });
     await expect(nav).toBeVisible();
-    await clickVisible(nav.getByRole("button", { name: view === "compare" ? "Comparison workspace" : label, exact: true }), page);
+    await clickVisible(nav.getByRole("button", { name: label, exact: true }), page);
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", view);
-    await expect(nav.getByRole("button", { name: view === "compare" ? "Comparison workspace" : label, exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("button", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
     if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
     else {
       await expect(page.locator(".page-header")).toBeHidden();

@@ -16,7 +16,7 @@ import { frontierModels } from "../lib/modelScores";
 import { shortDate, sourceSummaries } from "../lib/overview";
 import { categoryLabels, journalPosts } from "../lib/journal";
 import { pulseChapters } from "../lib/pulse";
-import "./command-palette.css";
+// Styles: command-palette.css, which dashboard.tsx loads in cascade order.
 
 export type PaletteAction =
   | { kind: "view"; view: string }

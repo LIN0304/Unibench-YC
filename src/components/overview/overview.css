@@ -494,6 +494,9 @@
 .ov-depth-name small {
   font-size: 12px;
   color: var(--subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ov-track {
   position: relative;

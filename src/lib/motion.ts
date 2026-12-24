@@ -161,18 +161,23 @@ export function useScrollReveal(root: HTMLElement | null, key: string) {
       el.classList.add("reveal-in");
     };
     const fold = window.innerHeight * 0.92;
+    // Measure every block before marking any. Each class written below
+    // invalidates style, so a read after it would force a fresh layout,
+    // once per block; blocks are also judged by where they sit, not by an
+    // ancestor's entrance offset.
+    const boxes = targets.map((el) => el.getBoundingClientRect());
     const pending: HTMLElement[] = [];
     let arriving = 0;
-    for (const el of targets) {
-      const box = el.getBoundingClientRect();
-      if (!box.width && !box.height) continue;
+    targets.forEach((el, index) => {
+      const box = boxes[index];
+      if (!box.width && !box.height) return;
       if (box.top > fold) {
         el.classList.add("reveal-pending");
         pending.push(el);
       } else if (el.parentElement !== root) {
         play(el, 90 + Math.min(arriving++, 10) * 55);
       }
-    }
+    });
     const observer = new IntersectionObserver(
       (entries) => {
         let batch = 0;
@@ -238,7 +243,8 @@ export function useScrollProgress(
   }, [line, header, key]);
 }
 
-const EDGE_SELECTOR = ".strata-scroll, .provider-filter-rail, .view-tabs";
+const EDGE_SELECTOR =
+  ".strata-scroll, .provider-filter-rail, .view-tabs, .table-scroll";
 
 /** Removes the right-edge fade on horizontal scrollers once there is nothing more to see. */
 export function useScrollEdgeFades(root: HTMLElement | null, key: string) {

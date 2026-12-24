@@ -8,14 +8,14 @@ A separate **benchmark atlas** preserves the complete September 6, 2026 source c
 
 ## Run locally
 
-Install Node.js 20, 22, or 24+, npm, and Python 3. The local Python service uses the standard library. From the project directory, run:
+Install Node.js 20 (20.19 or later), 22 (22.12 or later) or 24+, npm, and a stable Rust toolchain, version 1.88 or later ([rustup](https://rustup.rs)). The local service and the data pipeline are one Rust command, `unibench`, in `crates/unibench`; the first `npm run dev` compiles it. It uses POSIX calls, so on Windows run it under WSL. From the project directory, run:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the [UniBench blog home](http://127.0.0.1:4317/) or go directly to the [dashboard product](http://127.0.0.1:4317/dashboard?view=dashboard). `npm run dev` starts Vite on `127.0.0.1:4317` and the Python API on `127.0.0.1:4318`; Vite proxies `/api` to that service. Both ports must be free. The servers bind to loopback, and Vite uses a strict port. No model API key or account configuration is required to browse evidence or fetch public source pages.
+Open the [UniBench blog home](http://127.0.0.1:4317/) or go directly to the [dashboard product](http://127.0.0.1:4317/dashboard?view=dashboard). `npm run dev` starts Vite on `127.0.0.1:4317` and the Rust API on `127.0.0.1:4318`; Vite proxies `/api` to that service. Both ports must be free. The servers bind to loopback, and Vite uses a strict port. No model API key or account configuration is required to browse evidence or fetch public source pages.
 
 For the complete production application, stop the development server, then run:
 
@@ -85,7 +85,7 @@ npm run build
 npm run preview
 ```
 
-Open [the static preview](http://127.0.0.1:4317/). Preview does not start the Python API, so Fetch & pricing uses snapshot mode when that backend is unavailable. A custom static host must rewrite client-page requests such as `/dashboard` to `index.html`; plain `python3 -m http.server` does not provide that fallback. Serve the directory over HTTP; opening `dist/index.html` directly as a file does not load its JavaScript modules correctly. Rebuild with npm after editing source files, and use `npm run serve` for the complete current application.
+Open [the static preview](http://127.0.0.1:4317/). Preview does not start the local API, so Fetch & pricing uses snapshot mode when that backend is unavailable. A custom static host must rewrite client-page requests such as `/dashboard` to `index.html`; plain `python3 -m http.server` does not provide that fallback. Serve the directory over HTTP; opening `dist/index.html` directly as a file does not load its JavaScript modules correctly. Rebuild with npm after editing source files, and use `npm run serve` for the complete current application.
 
 ## Explore model scores
 
@@ -144,17 +144,21 @@ Within the dashboard, press `/` or `⌘ K` / `Ctrl K` to search, `?` for the fie
 Reconstruct the original catalog and score artifacts from the retained local evidence:
 
 ```sh
-python3 scripts/recover-catalog.py
-python3 scripts/import-openai-scores.py
-python3 scripts/import-openai-scores.py --check
-python3 scripts/import-frontier-scores.py
-python3 scripts/import-frontier-scores.py --check
-python3 scripts/import-deepseek-v41-scores.py
-python3 scripts/import-deepseek-v41-scores.py --check
+cargo run --release -p unibench -- recover-catalog
+cargo run --release -p unibench -- import-openai
+cargo run --release -p unibench -- import-openai --check
+cargo run --release -p unibench -- import-frontier
+cargo run --release -p unibench -- import-frontier --check
+cargo run --release -p unibench -- import-deepseek
+cargo run --release -p unibench -- import-deepseek --check
+cargo run --release -p unibench -- import-release
+cargo run --release -p unibench -- import-release --check
 npm run registry
 ```
 
-The score importers preserve original display values and conditions, reject ambiguous numeric parsing, and validate source/model/benchmark relationships. The frontier importer also checks retained HTML and chart hashes before rebuilding. These import commands read frozen local evidence; they do not fetch current leaderboards. `npm run registry` regenerates `data/live/source-registry.json` from current local mappings without fetching public websites. Follow the source documentation when creating a new snapshot rather than overwriting evidence and reusing an old chart transcription.
+`cargo run --release -p unibench -- --help` lists every command, and each takes `--help`. The page in `public/continuum` is regenerated from the same data with `npm run build:pulse`.
+
+The score importers preserve original display values and conditions, reject ambiguous numeric parsing, and validate source/model/benchmark relationships. `import-release` adds a report without new code: it builds a score dataset from each reviewed spec in `data/releases`, described in [its README](data/releases/README.md). [Extending UniBench](docs/EXTENDING.md) covers that and the other additions: a release in Frontier discovery, a provider, a price and a dashboard workspace. The frontier importer also checks retained HTML and chart hashes before rebuilding. These import commands read frozen local evidence; they do not fetch current leaderboards. `npm run registry` regenerates `data/live/source-registry.json` from current local mappings without fetching public websites. Follow the source documentation when creating a new snapshot rather than overwriting evidence and reusing an old chart transcription.
 
 Run the application checks:
 
@@ -163,24 +167,24 @@ npm run verify
 npm run test:e2e
 ```
 
-`verify` runs TypeScript tests, all Python tests, four read-only data reconstruction checks, TypeScript compilation, and the production build. It does not run browser tests. Unit/integration tests cover source parity, all original catalog IDs, ontology identities, representative classifications, composed filtering, coverage semantics, score units and directions, missing values, safe links, identity conflicts, pricing parsers, source-service boundaries, and export behavior. Playwright uses the local application at port 4317; its configuration uses installed Google Chrome on macOS when available. Otherwise install its Chromium runtime with `npx playwright install chromium`.
+`verify` runs TypeScript tests, all Rust tests, six read-only reconstruction checks (the catalog, the three score importers, the release specs and the Pulse page), TypeScript compilation, and the production build. It does not run browser tests. Unit/integration tests cover source parity, all original catalog IDs, ontology identities, representative classifications, composed filtering, coverage semantics, score units and directions, missing values, safe links, identity conflicts, pricing parsers, source-service boundaries, and export behavior. Playwright uses the local application at port 4317; its configuration uses installed Google Chrome on macOS when available. Otherwise install its Chromium runtime with `npx playwright install chromium`.
 
 See [the validation record](docs/VALIDATION.md) and the dated reports linked below for checks actually executed and their results. Earlier Kinetic/Taste test counts describe their respective historical builds. Current Frontier and backend checks are documented separately; no aggregate historical total implies a current full-suite pass. Data validation does not by itself establish browser behavior or visual quality.
 
 ## Data flow
 
 ```text
-Preserved atlas HTML → recover-catalog.py → data/raw/atlas.json
-                                               ↓
-                              ontology.ts + classify.ts
-                                               ↓
-                                      lib/catalog.ts
-                                               ↓
-                                   Benchmark workspaces
+Preserved atlas HTML → unibench recover-catalog → data/raw/atlas.json
+                                                     ↓
+                                    ontology.ts + classify.ts
+                                                     ↓
+                                            lib/catalog.ts
+                                                     ↓
+                                         Benchmark workspaces
 
 Primary report snapshots + chart evidence
                    ↓
-OpenAI + frontier + DeepSeek report importers
+OpenAI + frontier + DeepSeek report importers, release specs (data/releases)
                    ↓
 data/scores/*.json (including metadata-only identity additions)
                    ↓
@@ -190,7 +194,7 @@ Frontier scanner + scenario + observatory + exact ledger
 
 Reviewed releases → data/frontier/registry.json → Frontier discovery
 
-Catalog/report/release/pricing source mappings → backend/sources.py
+Catalog/report/release/pricing source mappings → backend/sources.rs
                            ↓
                  fixed registry + /api/coverage
                            ↓
@@ -203,7 +207,7 @@ Catalog/report/release/pricing source mappings → backend/sources.py
                      Fetch & pricing UI
 ```
 
-Original catalog fields remain separate from inferred ontology assignments, newly collected score observations, release metadata, and official API pricing. The stack is React, TypeScript, Vite, SVG/D3 hierarchy, a lazy Three.js stage, a Python standard-library HTTP service, local font packages, Vitest, and Playwright.
+Original catalog fields remain separate from inferred ontology assignments, newly collected score observations, release metadata, and official API pricing. The stack is React, TypeScript, Vite 8 (Rolldown, Oxc and Lightning CSS), SVG/D3 hierarchy, a lazy Three.js stage, a Rust HTTP service and data pipeline (`crates/unibench`), local font packages, Vitest, and Playwright.
 
 ## Evidence and design references
 
@@ -217,6 +221,7 @@ The original visual direction combined the user's research-workbench brief with 
 - [Frontier report coverage and methodology](docs/FRONTIER_SCORE_SOURCES.md)
 - [Frontier / Continuum integration](docs/FRONTIER_INTEGRATION.md)
 - [Backend and source-service audit](docs/BACKEND-AUDIT.md)
+- [Rust migration: what moved, parity evidence and rollback](docs/RUST_MIGRATION.md)
 - [Original data contract and provenance](docs/DATA.md)
 - [Ontology and comparison design](docs/ONTOLOGY.md)
 - [Visual system](docs/DESIGN.md)

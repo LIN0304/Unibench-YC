@@ -13,7 +13,7 @@ The imported collections contain **2,022 observations from 18 source reports, ac
 | DeepSeek V4.1 Flash official model card              |       1 |                                               18 |                            42 |          210 |     179 |      31 |
 | Combined, model identities deduplicated              |      18 |                                               72 |                           316 |        2,022 |   1,664 |     358 |
 
-The first two collections formed the original September 7 score layer of 1,812 observations from 17 reports; those observations are preserved unchanged. The DeepSeek V4.1 Flash model card was added on September 12 by `scripts/import-deepseek-v41-scores.py`. Its instruct, base and eight agent-harness configurations remain separate identities.
+The first two collections formed the original September 7 score layer of 1,812 observations from 17 reports; those observations are preserved unchanged. The DeepSeek V4.1 Flash model card was added on September 12 by the DeepSeek importer, now `unibench import-deepseek`. Its instruct, base and eight agent-harness configurations remain separate identities.
 
 The [frontier source manifest](FRONTIER_SCORE_SOURCES.md) documents all 14 original non-OpenAI report URLs plus one supplemental GLM-5.3-Flash model card. It includes Kimi, DeepSeek, Anthropic, Google, Meta, Z.ai, NVIDIA, MiniMax, Thinking Machines, SpaceXAI and Mistral. The Qwen3.8-Max-0902 product page was retrieved but contains no score table; that snapshot remains visible without invented performance values.
 
@@ -24,8 +24,8 @@ The 3D stage and exact bars are views over the same observations. Keyboard-acces
 Rebuild the additional-provider artifact with:
 
 ```sh
-python3 scripts/import-frontier-scores.py
-python3 scripts/import-frontier-scores.py --check
+cargo run --release -p unibench -- import-frontier
+cargo run --release -p unibench -- import-frontier --check
 ```
 
 That command reads retained local evidence, validates pinned chart and HTML hashes, and deterministically rebuilds `data/scores/frontier.json`. It does not refresh live leaderboards. Source-specific conditions and extraction gaps are documented in [FRONTIER_SCORE_SOURCES.md](FRONTIER_SCORE_SOURCES.md).
@@ -57,11 +57,11 @@ Direct HTML retrieval returned HTTP 403. Successful web retrieval provided the p
 - `data/scores/raw/openai-gpt-5-6.web.txt`, SHA-256 `1e05e2b398e8bef1bea401c59cc07beedfe4fad009a538d1e1f1c6e048dc0671`.
 - `data/scores/raw/openai-publication-dates.web.txt` preserves the July publication heading and the [September 3 safety overview](https://openai.com/index/safety-overview-gpt-6-astra/). The July page also links the Astra article with its September 3 date.
 
-Rebuild and verify with Python's standard library:
+Rebuild and verify with the `unibench` command-line tool in `crates/unibench`:
 
 ```bash
-python3 scripts/import-openai-scores.py
-python3 scripts/import-openai-scores.py --check
+cargo run --release -p unibench -- import-openai
+cargo run --release -p unibench -- import-openai --check
 ```
 
 The importer reads only these bounded local snapshots and the original catalog. It validates table dimensions and changing model headers, unique identities, every observation relationship, reported units, percentage ranges and publication-date consistency. It rejects unparsed score cells instead of dropping them. `--check` also requires the committed JSON to exactly match deterministic reconstruction.

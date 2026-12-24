@@ -143,6 +143,7 @@ test("SVG labels retain a readable physical size and mobile tables scroll intern
 }) => {
   await page.setViewportSize({ width: 375, height: 1000 });
   await page.goto("/?view=explore&map=network");
+  await expect(page.locator(".map-svg .map-label").first()).toBeVisible();
   const labels = await page
     .locator(".map-svg .map-label")
     .evaluateAll((nodes) =>
@@ -179,6 +180,8 @@ test("larger typography does not disable reduced-motion preferences or search", 
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/?view=explore");
+  // The dashboard mounts after its bundle loads; shortcuts exist from then.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("/");
   const search = page.getByRole("textbox", {
     name: "Search benchmark catalog",

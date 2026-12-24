@@ -58,14 +58,14 @@ Changed source bytes do not automatically establish a changed benchmark result. 
 
 ## Runtime and API
 
-The application includes a Python standard-library backend for fixed public-source acquisition, cache management, pricing adapters, and opt-in monitoring. It requires no model API key, database, or cloud account.
+The application includes a local Rust backend (`crates/unibench`) for fixed public-source acquisition, cache management, pricing adapters, and opt-in monitoring. It requires no model API key, database, or cloud account; building it requires a stable Rust toolchain.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Development launches Vite at `127.0.0.1:4317` and Python at `127.0.0.1:4318`; Vite proxies `/api`. Both ports must be available. To run the complete production application, stop development first:
+Development launches Vite at `127.0.0.1:4317` and the Rust service at `127.0.0.1:4318`; Vite proxies `/api`. Both ports must be available. To run the complete production application, stop development first:
 
 ```sh
 npm run build
@@ -74,7 +74,7 @@ npm run serve
 
 Production serves `dist/` and `/api` together on `127.0.0.1:4317`. Open the [blog home](http://127.0.0.1:4317/) or [dashboard product](http://127.0.0.1:4317/dashboard?view=dashboard). Direct requests and reloads at `/dashboard` receive the application entry HTML; the query selects the product workspace. Assets use absolute `/assets/` paths, and API requests stay under `/api/` regardless of the current page. API routes are handled before the page fallback.
 
-Vite development and preview use SPA fallback as well. `npm run preview` does not start the Python backend; the UI retains snapshot browsing when the API is unavailable. A custom static host needs a rewrite from client paths such as `/dashboard` to `index.html`, while preserving real asset and `/api/` handling. Plain `python3 -m http.server` lacks that rewrite and therefore is unsuitable for testing direct product-route reloads. `npm run backend` and `npm run dev:ui` can run the two development processes separately.
+Vite development and preview use SPA fallback as well. `npm run preview` does not start the local backend; the UI retains snapshot browsing when the API is unavailable. A custom static host needs a rewrite from client paths such as `/dashboard` to `index.html`, while preserving real asset and `/api/` handling. Plain `python3 -m http.server` lacks that rewrite and therefore is unsuitable for testing direct product-route reloads. `npm run backend` and `npm run dev:ui` can run the two development processes separately.
 
 | Endpoint                                            | Contract                                                                                                                                 |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -101,4 +101,4 @@ npm run verify
 npm run test:e2e
 ```
 
-`verify` includes TypeScript tests, all Python tests, four read-only data reconstruction checks, and compilation/production build; browser tests run separately. Historical [validation](VALIDATION.md), [Kinetic](KINETIC_VALIDATION_2026-09-09.md), and [Taste](TASTE_VALIDATION_2026-09-09.md) counts retain their original scope. Consult the [September 12 final validation record](VALIDATION_2026-09-12.md) for the complete source sweep, API/pricing tests and Computer Use results. Changing source counts or acquisition errors are operational state and are not presented here as permanent totals or guaranteed successful verification.
+`verify` includes TypeScript tests, all Rust tests, five read-only data reconstruction checks, and compilation/production build; browser tests run separately. Historical [validation](VALIDATION.md), [Kinetic](KINETIC_VALIDATION_2026-09-09.md), and [Taste](TASTE_VALIDATION_2026-09-09.md) counts retain their original scope. Consult the [September 12 final validation record](VALIDATION_2026-09-12.md) for the complete source sweep, API/pricing tests and Computer Use results. Changing source counts or acquisition errors are operational state and are not presented here as permanent totals or guaranteed successful verification.

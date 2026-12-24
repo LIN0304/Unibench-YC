@@ -7,6 +7,7 @@ import {
   evaluationsForSource,
   latestSourceId,
   modelDepth,
+  resultLabels,
   resultsFor,
   shortDate,
   sourceSummaries,
@@ -130,5 +131,37 @@ describe("overview data", () => {
     expect(shortDate("2026-09-03")).toBe("Sep 3");
     expect(shortDate("2026-09-03", true)).toBe("Sep 3, 2026");
     expect(shortDate(null)).toBe("Undated");
+  });
+});
+
+describe("resultLabels", () => {
+  it("leads with the configuration when every row is one model", () => {
+    expect(
+      resultLabels([
+        { name: "DeepSeek V4.1 Flash · Codex", provider: "DeepSeek" },
+        { name: "DeepSeek V4.1 Flash · mini-SWE", provider: "DeepSeek" },
+      ]),
+    ).toEqual([
+      { title: "Codex", detail: "DeepSeek V4.1 Flash" },
+      { title: "mini-SWE", detail: "DeepSeek V4.1 Flash" },
+    ]);
+  });
+
+  it("keeps the model first when rows are different models", () => {
+    expect(
+      resultLabels([
+        { name: "DeepSeek V4.1 Flash · Codex", provider: "DeepSeek" },
+        { name: "GPT-6", provider: "OpenAI" },
+      ]),
+    ).toEqual([
+      { title: "DeepSeek V4.1 Flash", detail: "Codex · DeepSeek" },
+      { title: "GPT-6", detail: "OpenAI" },
+    ]);
+  });
+
+  it("gives a lone configured row its model name and configuration", () => {
+    expect(resultLabels([{ name: "Model X · High", provider: "Lab" }])).toEqual(
+      [{ title: "Model X", detail: "High · Lab" }],
+    );
   });
 });

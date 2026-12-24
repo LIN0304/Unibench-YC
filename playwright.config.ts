@@ -25,6 +25,7 @@ export default defineConfig({
     command: "npm run dev",
     url: "http://127.0.0.1:4317",
     reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
+    // A first run compiles the Rust service and Pulse generator before the server listens.
+    timeout: 240_000,
   },
 });

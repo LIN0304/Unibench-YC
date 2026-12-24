@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   Activity,
   ArrowDownToLine,
@@ -19,15 +20,10 @@ import {
   Globe2,
   House,
   Layers3,
-  LayoutDashboard,
   Menu,
   Moon,
   Newspaper,
-  Orbit,
   Network,
-  Radio,
-  Workflow,
-  Scan,
   Search,
   ShieldCheck,
   SlidersHorizontal,
@@ -60,18 +56,6 @@ import {
   MiniDomainBars,
 } from "./components/CapabilityMap";
 import { Inspector } from "./components/Inspector";
-import {
-  EvidenceView,
-  OntologyView,
-  SourcesView,
-} from "./components/ReferenceViews";
-import { ComparisonView, ReleaseMatrix } from "./components/ComparisonView";
-
-import { ModelWorkspace } from "./components/models/ModelWorkspace";
-import { Overview } from "./components/overview/Overview";
-import { Journal } from "./components/journal/Journal";
-import KineticObservatory from "./components/observatory/KineticObservatory";
-import { EvidenceStrata } from "./components/observatory/EvidenceStrata";
 import { CommandPalette } from "./components/CommandPalette";
 import type { PaletteAction } from "./components/CommandPalette";
 import {
@@ -83,8 +67,6 @@ import {
 import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
 import { chapterForHref, readPulsePlace } from "./lib/pulse";
-import AgentMonitor from "./components/monitor/AgentMonitor";
-import { FrontierLab } from "./components/frontier/FrontierLab";
 import { ContinuumFrame } from "./components/home/ContinuumFrame";
 import {
   frontierModelById,
@@ -93,71 +75,29 @@ import {
 } from "./lib/modelScores";
 import { postBySlug } from "./lib/journal";
 import type { FigureDestination } from "./lib/journalFigures";
-import releaseRegistry from "../data/frontier/registry.json";
-import { LiveSources } from "./components/live/LiveSources";
-import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
+import { dashboardViews, isView } from "./lib/routes";
+import type { View } from "./lib/routes";
+import { useSiteTheme } from "./lib/theme";
+import {
+  loadWorkspace,
+  prefetchWorkspaces,
+  workspaces,
+} from "./lib/workspaces";
+import {
+  actionsOf,
+  groupOf,
+  statusOf,
+  workspaceGroups,
+  workspaceList,
+  workspaceRegistry,
+} from "./workspaceRegistry";
+import type { Shell } from "./workspaceRegistry";
 
-type View =
-  | "reviews"
-  | "continuum"
-  | "live"
-  | "frontier"
-  | "dashboard"
-  | "observatory"
-  | "journal"
-  | "monitor"
-  | "models"
-  | "explore"
-  | "ontology"
-  | "releases"
-  | "sources"
-  | "evidence"
-  | "compare";
 type Sort = "name" | "mentions" | "source" | "evidence";
-const views: { id: View; label: string; icon: LucideIcon }[] = [
-  { id: "dashboard", label: "Overview", icon: LayoutDashboard },
-  { id: "continuum", label: "Pulse studio", icon: House },
-  { id: "reviews", label: "Benchmark intelligence", icon: ShieldCheck },
-  { id: "frontier", label: "Frontier lab", icon: Atom },
-  { id: "live", label: "Fetch & pricing", icon: Radio },
-  { id: "observatory", label: "Observatory", icon: Scan },
-  { id: "models", label: "Model scores", icon: Orbit },
-  { id: "monitor", label: "Agent monitor", icon: Workflow },
-  { id: "explore", label: "Benchmark catalog", icon: Network },
-  { id: "ontology", label: "Ontology", icon: Layers3 },
-  { id: "releases", label: "Report coverage", icon: Activity },
-  { id: "sources", label: "Sources", icon: Database },
-  { id: "evidence", label: "Evidence", icon: ShieldCheck },
-  { id: "compare", label: "Comparison lab", icon: GitCompareArrows },
-  { id: "journal", label: "Journal", icon: BookOpenText },
-];
-const navigationGroups: { label: string; ids: View[] }[] = [
-  {
-    label: "Discover",
-    ids: ["dashboard", "continuum", "frontier", "observatory", "models"],
-  },
-  {
-    label: "Research",
-    ids: ["reviews", "explore", "compare", "ontology", "releases"],
-  },
-  { label: "Operations", ids: ["live", "monitor", "sources", "evidence"] },
-  { label: "Learn", ids: ["journal"] },
-];
-/** Views without the catalog's ontology sidebar. */
-const instrumentViews: View[] = [
-  "dashboard",
-  "observatory",
-  "journal",
-  "reviews",
-  "live",
-  "continuum",
-  "frontier",
-  "models",
-  "monitor",
-];
-const groupOf = (v: View) =>
-  navigationGroups.find((g) => g.ids.includes(v))?.label || "Workspace";
-const validViews: string[] = views.map((v) => v.id);
+/** A workspace's name: its navigation label, page heading and tab title. */
+const viewLabel = (v: View) => workspaceRegistry[v].label;
+/** Workspaces without the catalog's ontology sidebar. */
+const isInstrument = (v: View) => workspaceRegistry[v].layout === "instrument";
 const readStored = (key: string): string[] => {
   try {
     const data = JSON.parse(localStorage.getItem(key) || "[]");
@@ -178,90 +118,6 @@ const initialFilters: Filters = {
   ),
   savedOnly: initialParams.get("savedOnly") === "true",
 };
-const viewTitles: Record<View, [string, string]> = {
-  reviews: [
-    "Benchmark intelligence",
-    "Versioned evidence. Scoped reviews. Inspectable decisions.",
-  ],
-  continuum: [
-    "Pulse studio",
-    "Frontier Pulse inside the dashboard: the same story, scanner and notebook, next to your workspaces.",
-  ],
-  live: [
-    "Fetch & pricing",
-    "Fixed official sources. Transparent pricing. Observable updates.",
-  ],
-  frontier: [
-    "Frontier lab",
-    "Discover releases. Trace their evidence. Test your assumptions.",
-  ],
-  dashboard: [
-    "Overview",
-    "The newest results, every source report and where the catalog's coverage sits — all from the local snapshot.",
-  ],
-  observatory: [
-    "Observatory",
-    "Every catalog record in motion, and every acquired score cell in publication order.",
-  ],
-  journal: [
-    "Journal",
-    "Essays, a release roundup and a digest for every imported report.",
-  ],
-  monitor: [
-    "Mission control",
-    "Plan the work. Inspect the route. Rehearse every dependency.",
-  ],
-  models: [
-    "Model intelligence",
-    "Track the frontier. Compare results. Inspect the evidence.",
-  ],
-  explore: [
-    "Frontier intelligence, mapped.",
-    "Navigate the benchmarks behind the models. Discover capabilities, trace the evidence, and compare what gets measured.",
-  ],
-  ontology: [
-    "A language for every capability.",
-    "Explore a detailed, faceted ontology. Follow a capability into the exact benchmark records that evaluate it.",
-  ],
-  releases: [
-    "What the frontier is measuring.",
-    "Compare benchmark coverage across model reports. Keep the evaluation conditions attached to every mention.",
-  ],
-  sources: [
-    "Intelligence starts at the source.",
-    "Explore the primary references, benchmark hubs, and evaluation frameworks behind the catalog.",
-  ],
-  evidence: [
-    "Built on evidence. Open to inspection.",
-    "Understand the source snapshot, classification methodology, and boundaries of every comparison.",
-  ],
-  compare: [
-    "A closer look, side by side.",
-    "Compare selected benchmark records across capability, evidence, identity, and report coverage.",
-  ],
-};
-
-function useSiteTheme() {
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    try {
-      return localStorage.getItem("unibench-theme-v2") === "light"
-        ? "light"
-        : "dark";
-    } catch {
-      return "dark";
-    }
-  });
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("unibench-theme", theme);
-      localStorage.setItem("unibench-theme-v2", theme);
-    } catch {
-      /* Preferences remain available in memory. */
-    }
-  }, [theme]);
-  return [theme, setTheme] as const;
-}
 
 function modelEvidenceParams(modelId: string, params = new URLSearchParams()) {
   const rows = scoreObservations.filter((row) => row.modelId === modelId);
@@ -314,35 +170,11 @@ function sourceEvidenceParams(
   return params;
 }
 
-function SiteHome() {
-  const [, setTheme] = useSiteTheme();
-  useEffect(() => {
-    document.title = "Frontier Pulse — UniBench";
-    // The journal's own theme switch writes the shared preference.
-    const follow = (event: StorageEvent) => {
-      if (event.key !== "unibench-theme-v2") return;
-      if (event.newValue === "light" || event.newValue === "dark")
-        setTheme(event.newValue);
-    };
-    window.addEventListener("storage", follow);
-    return () => window.removeEventListener("storage", follow);
-  }, [setTheme]);
-  return <ContinuumFrame />;
-}
-
 function App() {
-  const productRoute =
-    window.location.pathname.replace(/\/$/, "") === "/dashboard" ||
-    validViews.includes(initialParams.get("view") || "");
-  return productRoute ? <ProductApp /> : <SiteHome />;
-}
-
-function ProductApp() {
-  const [view, setView] = useState<View>(
-    validViews.includes(initialParams.get("view") || "")
-      ? (initialParams.get("view") as View)
-      : "dashboard",
-  );
+  const [view, setView] = useState<View>(() => {
+    const requested = initialParams.get("view");
+    return isView(requested) ? requested : "dashboard";
+  });
   const [post, setPost] = useState(initialParams.get("post") || "");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mainElement, setMainElement] = useState<HTMLElement | null>(null);
@@ -350,13 +182,17 @@ function ProductApp() {
   const [pageHeader, setPageHeader] = useState<HTMLDivElement | null>(null);
   // The rail's journal link returns to the chapter the reader left, if any.
   const pulseHome = useMemo(() => `/${readPulsePlace()?.hash ?? ""}`, [view]);
-  const [frontierVisited, setFrontierVisited] = useState(
-    initialParams.get("view") === "frontier",
+  // Workspaces kept alive (workspaceRegistry) stay mounted once visited.
+  const [visited, setVisited] = useState<ReadonlySet<View>>(
+    () => new Set(workspaceRegistry[view].keepAlive ? [view] : []),
   );
+  const keepVisited = (v: View) => {
+    if (workspaceRegistry[v].keepAlive)
+      setVisited((current) =>
+        current.has(v) ? current : new Set(current).add(v),
+      );
+  };
   const [filters, setFilters] = useState<Filters>(initialFilters);
-  const [monitorVisited, setMonitorVisited] = useState(
-    initialParams.get("view") === "monitor",
-  );
   const [selected, setSelected] = useState(
     initialParams.has("selected")
       ? initialParams.get("selected") || ""
@@ -384,6 +220,7 @@ function ProductApp() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
   const pendingNavigationFocus = useRef<"heading" | "search" | null>(null);
+  const navigation = useRef(0);
   const modalRef = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const filtered = useMemo(
@@ -429,15 +266,45 @@ function ProductApp() {
     setFilters({ ...emptyFilters });
     setPage(0);
   };
+  /**
+   * Runs `arrive` once the code `v` renders has loaded: at once when it is
+   * already here, as it is once the page has loaded (lib/workspaces). Only
+   * the latest navigation arrives; one it overtook is dropped, and one whose
+   * code cannot load leaves the page as it was.
+   */
+  const navigate = (v: View, arrive: () => void) => {
+    const id = ++navigation.current;
+    const loading = loadWorkspace(v);
+    if (!loading) return arrive();
+    loading.then(
+      () => {
+        if (id === navigation.current) arrive();
+      },
+      () => {
+        if (id === navigation.current)
+          setToast(
+            `${viewLabel(v)} could not load. Check your connection, then try again or reload the page.`,
+          );
+      },
+    );
+  };
+  /**
+   * Opens `v` (or Journal post `nextPost`) as a new history entry once its
+   * code is here. `entry` then writes that entry's parameters or hash, for
+   * links that open an exact workspace state; on the view already open it
+   * writes the current entry.
+   */
   const go = (
     v: View,
     focus: "heading" | "search" = "heading",
     nextPost = "",
+    entry?: () => void,
   ) => {
-    if (v === "frontier") setFrontierVisited(true);
-    if (v === "monitor") setMonitorVisited(true);
     setMobileNav(false);
     if (v === view && nextPost === post) {
+      // Staying also drops a navigation still waiting for its code.
+      navigation.current += 1;
+      entry?.();
       if (focus === "search") {
         searchRef.current?.scrollIntoView({
           block: "center",
@@ -447,14 +314,18 @@ function ProductApp() {
       }
       return;
     }
-    pendingNavigationFocus.current = focus;
-    // Each workspace and journal post is its own history entry, so Back
-    // returns to where the reader came from.
-    history.pushState(null, "", location.href);
-    withViewTransition(() => {
-      setView(v);
-      setPost(nextPost);
-      window.scrollTo({ top: 0, behavior: "instant" });
+    navigate(v, () => {
+      pendingNavigationFocus.current = focus;
+      // Each workspace and journal post is its own history entry, so Back
+      // returns to where the reader came from.
+      history.pushState(null, "", location.href);
+      entry?.();
+      keepVisited(v);
+      withViewTransition(() => {
+        setView(v);
+        setPost(nextPost);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      });
     });
   };
   const withParams = (edit: (params: URLSearchParams) => void) => {
@@ -463,31 +334,33 @@ function ProductApp() {
     history.replaceState(null, "", `${location.pathname}?${params}`);
   };
   const openScoreSource = (sourceId: string, metricId?: string) => {
-    go("models");
-    withParams((params) => {
-      sourceEvidenceParams(sourceId, params);
-      params.set("view", "models");
-      if (metricId) {
-        params.set("scoreMetric", metricId);
-        const first = scoreObservations.find(
-          (row) =>
-            row.sourceId === sourceId &&
-            row.benchmarkId === metricId &&
-            row.value !== null,
-        );
-        if (first) params.set("model", first.modelId);
-      }
-    });
+    go("models", "heading", "", () =>
+      withParams((params) => {
+        sourceEvidenceParams(sourceId, params);
+        params.set("view", "models");
+        if (metricId) {
+          params.set("scoreMetric", metricId);
+          const first = scoreObservations.find(
+            (row) =>
+              row.sourceId === sourceId &&
+              row.benchmarkId === metricId &&
+              row.value !== null,
+          );
+          if (first) params.set("model", first.modelId);
+        }
+      }),
+    );
     const source = scoreSources.find((s) => s.id === sourceId);
     if (source)
       recordResume({ kind: "report", id: sourceId, label: source.name });
   };
   const openScoreModel = (modelId: string) => {
-    go("models");
-    withParams((params) => {
-      modelEvidenceParams(modelId, params);
-      params.set("view", "models");
-    });
+    go("models", "heading", "", () =>
+      withParams((params) => {
+        modelEvidenceParams(modelId, params);
+        params.set("view", "models");
+      }),
+    );
     const model = frontierModelById.get(modelId);
     if (model) recordResume({ kind: "model", id: modelId, label: model.name });
   };
@@ -497,22 +370,22 @@ function ProductApp() {
     if (entry) recordResume({ kind: "post", id: slug, label: entry.title });
   };
   // Journal figures and links open the exact workspace state they cite.
-  const openDestination = (to: FigureDestination) => {
-    go(to.view);
-    if (to.params)
-      withParams((params) => {
-        for (const [key, value] of Object.entries(to.params!))
-          params.set(key, value);
-      });
-    // A Pulse studio chapter: the frame opens at the URL's hash. Set last,
-    // since writing the params replaces the whole URL.
-    if (to.hash)
-      history.replaceState(
-        null,
-        "",
-        `${location.pathname}${location.search}${to.hash}`,
-      );
-  };
+  const openDestination = (to: FigureDestination) =>
+    go(to.view, "heading", "", () => {
+      if (to.params)
+        withParams((params) => {
+          for (const [key, value] of Object.entries(to.params!))
+            params.set(key, value);
+        });
+      // A Pulse studio chapter: the frame opens at the URL's hash. Set last,
+      // since writing the params replaces the whole URL.
+      if (to.hash)
+        history.replaceState(
+          null,
+          "",
+          `${location.pathname}${location.search}${to.hash}`,
+        );
+    });
   const runPaletteAction = (action: PaletteAction) => {
     if (action.kind === "view") go(action.view as View);
     else if (action.kind === "report") openScoreSource(action.sourceId);
@@ -630,26 +503,40 @@ function ProductApp() {
     const restore = () => {
       const params = new URLSearchParams(location.search);
       const next = params.get("view") || "dashboard";
-      withViewTransition(() => {
-        const restored = validViews.includes(next)
-          ? (next as View)
-          : "dashboard";
-        if (restored === "monitor") setMonitorVisited(true);
-        if (restored === "frontier") setFrontierVisited(true);
-        setView(restored);
-        setPost(params.get("post") || "");
-      });
+      const restored = isView(next) ? next : "dashboard";
+      navigate(restored, () =>
+        withViewTransition(() => {
+          keepVisited(restored);
+          setView(restored);
+          setPost(params.get("post") || "");
+        }),
+      );
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, []);
+  // Every path that changes the view loads its code first; this catches one
+  // that does not, so a workspace is never left blank.
+  const [, setWorkspacesLoaded] = useState(0);
+  useEffect(() => {
+    let current = true;
+    loadWorkspace(view)?.then(
+      () => current && setWorkspacesLoaded((n) => n + 1),
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [view]);
+  // Then every other workspace, while the browser is idle.
+  useEffect(() => prefetchWorkspaces(), []);
   useEffect(() => {
     // Tabs name the page first: workspaces by their navigation label,
     // Journal posts by their title.
     const entry = view === "journal" && post ? postBySlug.get(post) : undefined;
     document.title = entry
       ? `${entry.title} — UniBench Journal`
-      : `${views.find((item) => item.id === view)?.label} — UniBench`;
+      : `${viewLabel(view)} — UniBench`;
   }, [view, post]);
   useEffect(() => {
     try {
@@ -666,7 +553,7 @@ function ProductApp() {
       if (value) params.set(key, String(value));
       else params.delete(key);
     });
-    if (instrumentViews.includes(view)) params.delete("selected");
+    if (isInstrument(view)) params.delete("selected");
     else params.set("selected", selected);
     if (view === "journal" && post) params.set("post", post);
     else params.delete("post");
@@ -726,9 +613,186 @@ function ProductApp() {
     return () => window.removeEventListener("keydown", key);
   }, [modal, view, post]);
 
+  // Each view's code has loaded before the view renders (see navigate).
+  const overview = workspaces["components/overview/Overview.tsx"];
+  const pulseGuide = workspaces["components/home/PulseGuide.tsx"];
+  const reviews = workspaces["components/reviews/ReviewWorkspace.tsx"];
+  const live = workspaces["components/live/LiveSources.tsx"];
+  const frontier = workspaces["components/frontier/FrontierLab.tsx"];
+  const observatory =
+    workspaces["components/observatory/KineticObservatory.tsx"];
+  const strata = workspaces["components/observatory/EvidenceStrata.tsx"];
+  const journal = workspaces["components/journal/Journal.tsx"];
+  const monitor = workspaces["components/monitor/AgentMonitor.tsx"];
+  const models = workspaces["components/models/ModelWorkspace.tsx"];
+  const reference = workspaces["components/ReferenceViews.tsx"];
+  const comparison = workspaces["components/ComparisonView.tsx"];
+  const Overview = overview?.Overview;
+  const PulseGuide = pulseGuide?.PulseGuide;
+  const ReviewWorkspace = reviews?.ReviewWorkspace;
+  const LiveSources = live?.LiveSources;
+  const FrontierLab = frontier?.FrontierLab;
+  const KineticObservatory = observatory?.default;
+  const EvidenceStrata = strata?.EvidenceStrata;
+  const Journal = journal?.Journal;
+  const AgentMonitor = monitor?.default;
+  const ModelWorkspace = models?.ModelWorkspace;
+  const OntologyView = reference?.OntologyView;
+  const SourcesView = reference?.SourcesView;
+  const EvidenceView = reference?.EvidenceView;
+  const ComparisonView = comparison?.ComparisonView;
+  const ReleaseMatrix = comparison?.ReleaseMatrix;
+  const workspace = workspaceRegistry[view];
+  const status = statusOf(view);
+  // What the registry's header buttons and rail badge may ask of the shell.
+  const shell: Shell = {
+    go: (target) => go(target),
+    openExport: () => setModal("export"),
+    compareCount: compared.length,
+  };
+  // Where each workspace mounts, with what it needs from the shell. Its code
+  // has loaded before it renders (see navigate); until then it renders
+  // nothing. Explore is the catalog, rendered inline below.
+  const mounts: Record<Exclude<View, "explore">, () => ReactNode> = {
+    dashboard: () =>
+      Overview && (
+        <Overview
+          onNavigate={(target) => go(target)}
+          onOpenSource={openScoreSource}
+          onOpenModel={openScoreModel}
+          onDomain={chooseDomain}
+          onOpenPost={openPost}
+        />
+      ),
+    continuum: () =>
+      PulseGuide && (
+        <ContinuumFrame
+          embedded
+          guide={(slot) => (
+            <PulseGuide
+              {...slot}
+              onOpenPost={openPost}
+              onOpen={openDestination}
+            />
+          )}
+        />
+      ),
+    reviews: () => ReviewWorkspace && <ReviewWorkspace />,
+    frontier: () =>
+      FrontierLab && (
+        <FrontierLab
+          onOpenModel={openScoreModel}
+          onOpenSource={openScoreSource}
+        />
+      ),
+    live: () => LiveSources && <LiveSources />,
+    observatory: () =>
+      KineticObservatory &&
+      EvidenceStrata && (
+        <div className="observatory-page">
+          <KineticObservatory
+            embedded
+            onNavigate={(target) =>
+              go(target === "catalog" ? "explore" : "sources")
+            }
+            onInspect={(id) => {
+              setSelected(id);
+              updateFilter({ ...emptyFilters, query: id });
+              go("explore");
+            }}
+          />
+          <EvidenceStrata onSource={openScoreSource} />
+        </div>
+      ),
+    models: () => ModelWorkspace && <ModelWorkspace />,
+    monitor: () => AgentMonitor && <AgentMonitor />,
+    ontology: () =>
+      OntologyView && <OntologyView items={benchmarks} onLeaf={chooseLeaf} />,
+    releases: () =>
+      ReleaseMatrix && (
+        <>
+          <div className="context-strip">
+            <span>
+              {filtered.length} records in the current cohort ·{" "}
+              {activeFilterCount} active filters
+            </span>
+            {activeFilterCount > 0 && (
+              <button className="text-button" onClick={reset}>
+                Clear cohort filters
+              </button>
+            )}
+          </div>
+          <ReleaseMatrix
+            items={filtered}
+            selectedReleases={selectedReleases}
+            onToggleRelease={(name) =>
+              setSelectedReleases((curr) =>
+                curr.includes(name)
+                  ? curr.filter((n) => n !== name)
+                  : curr.length < 4
+                    ? [...curr, name]
+                    : (notify(
+                        "Compare up to 4 report groups. Deselect one to add another.",
+                      ),
+                      curr),
+              )
+            }
+            onCell={(release, domain) => {
+              const cohort =
+                filterBenchmarks(filtered, {
+                  ...emptyFilters,
+                  release,
+                  domain,
+                })
+                  .map((b) => b.id)
+                  .join(",") || "none";
+              updateFilter({ release, domain, cohort });
+              go("explore");
+            }}
+          />
+        </>
+      ),
+    sources: () =>
+      SourcesView && (
+        <SourcesView
+          onSource={(source) => {
+            reset();
+            updateFilter({ source });
+            go("explore");
+          }}
+        />
+      ),
+    evidence: () => EvidenceView && <EvidenceView />,
+    compare: () =>
+      ComparisonView && (
+        <ComparisonView
+          items={compared
+            .map((id) => byId.get(id))
+            .filter((b): b is Benchmark => Boolean(b))}
+          onRemove={(id) => toggleCompare(id)}
+          onInspect={(id) => {
+            setSelected(id);
+            go("explore");
+          }}
+        />
+      ),
+    journal: () =>
+      Journal && (
+        <Journal
+          slug={post}
+          titleRef={pageTitleRef}
+          onOpenPost={openPost}
+          onNavigate={(target) => go(target)}
+          onOpenSource={openScoreSource}
+          onOpenModel={openScoreModel}
+          onOpen={openDestination}
+        />
+      ),
+  };
+
   return (
     <div
-      className={`app-shell design-v2 ${instrumentViews.includes(view) ? "model-shell" : "catalog-shell"}`}
+      className={`app-shell design-v2 ${isInstrument(view) ? "model-shell" : "catalog-shell"}`}
       data-workspace={view}
     >
       <a className="skip-link" href="#main-content">
@@ -754,27 +818,24 @@ function ProductApp() {
           <span className="rail-brand-word">UniBench</span>
         </a>
         <div className="rail-navigation">
-          {navigationGroups.map((group) => (
+          {workspaceGroups.map((group) => (
             <div className="rail-group" key={group.label}>
               <span className="rail-section-label">{group.label}</span>
               {group.ids.map((id) => {
-                const item = views.find((entry) => entry.id === id)!;
+                const item = workspaceRegistry[id];
+                const badge = item.badge?.(shell) ?? 0;
                 return (
                   <button
                     className="rail-button"
                     key={id}
-                    aria-label={
-                      id === "compare" ? "Comparison workspace" : item.label
-                    }
+                    aria-label={item.label}
                     title={item.label}
                     aria-current={view === id ? "page" : undefined}
                     onClick={() => go(id)}
                   >
                     <item.icon size={17} strokeWidth={1.6} />
                     <span className="rail-label">{item.label}</span>
-                    {id === "compare" && compared.length > 0 && (
-                      <span className="rail-badge">{compared.length}</span>
-                    )}
+                    {badge > 0 && <span className="rail-badge">{badge}</span>}
                   </button>
                 );
               })}
@@ -795,13 +856,14 @@ function ProductApp() {
         <div className="rail-footer">
           <button
             className="rail-button"
-            aria-label="Keyboard shortcuts and help"
+            aria-label="Help & shortcuts"
+            aria-keyshortcuts="?"
             title="Help · ?"
             onClick={() => setModal("help")}
           >
             <CircleHelp size={17} />
             <span className="rail-label">Help & shortcuts</span>
-            <kbd>?</kbd>
+            <kbd aria-hidden="true">?</kbd>
           </button>
           <span className="rail-local-note">
             <span className="status-dot" /> Local research workspace
@@ -838,9 +900,7 @@ function ProductApp() {
               <span className="brand-crumb-sep" aria-hidden="true">
                 /
               </span>
-              <span className="brand-crumb-current">
-                {views.find((item) => item.id === view)?.label}
-              </span>
+              <span className="brand-crumb-current">{viewLabel(view)}</span>
             </span>
           </div>
           <div className="topbar-actions">
@@ -854,38 +914,8 @@ function ProductApp() {
               <span>Frontier Pulse</span>
             </a>
             <span className="status-pill">
-              <span className="status-dot" />{" "}
-              {view === "reviews"
-                ? "Version-scoped reviews"
-                : view === "continuum"
-                  ? "Connected story"
-                  : view === "monitor"
-                    ? "Local simulation"
-                    : view === "live"
-                      ? "Official source paths"
-                      : view === "frontier"
-                        ? "Registry updated"
-                        : "Snapshot"}{" "}
-              <strong>
-                {view === "reviews"
-                  ? "Source-linked"
-                  : view === "continuum"
-                    ? "Local workspace"
-                    : view === "monitor"
-                      ? "No executor"
-                      : view === "live"
-                        ? "Local fetch"
-                        : view === "frontier"
-                          ? releaseRegistry.verifiedAt.slice(0, 10)
-                          : instrumentViews.includes(view)
-                            ? `Through ${[...scoreSources]
-                                .map((source) =>
-                                  source.retrievedAt.slice(0, 10),
-                                )
-                                .sort()
-                                .at(-1)}`
-                            : "Sep 6, 2026"}
-              </strong>
+              <span className="status-dot" /> {status.label}{" "}
+              <strong>{status.value}</strong>
             </span>
             <span className="topbar-divider" />
             <button
@@ -903,11 +933,12 @@ function ProductApp() {
               className="command-button"
               aria-label="Search everything"
               aria-haspopup="dialog"
+              aria-keyshortcuts="Control+K Meta+K"
               onClick={() => setPaletteOpen(true)}
             >
               <Search size={14} />
               <span className="command-label">Search everything</span>
-              <kbd>⌘ K</kbd>
+              <kbd aria-hidden="true" data-keys="⌘ K" />
             </button>
           </div>
         </header>
@@ -938,11 +969,11 @@ function ProductApp() {
               </button>
             </div>
             <nav className="mobile-global-nav" aria-label="Mobile workspaces">
-              {navigationGroups.map((group) => (
+              {workspaceGroups.map((group) => (
                 <div className="mobile-workspace-group" key={group.label}>
                   <span className="rail-section-label">{group.label}</span>
                   {group.ids.map((id) => {
-                    const item = views.find((entry) => entry.id === id)!;
+                    const item = workspaceRegistry[id];
                     return (
                       <button
                         key={id}
@@ -969,9 +1000,7 @@ function ProductApp() {
               </button>
             </nav>
             <div>
-              <div className="sidebar-title">
-                WORKSPACE <span>01</span>
-              </div>
+              <div className="sidebar-title">Workspace</div>
               <div className="sidebar-section">
                 <button
                   className="nav-item"
@@ -1017,15 +1046,13 @@ function ProductApp() {
                     <GitCompareArrows size={15} />
                   </span>
                   <span className="nav-label">Comparison lab</span>
-                  <span className="nav-count">
-                    {compared.length.toString().padStart(2, "0")}
-                  </span>
+                  <span className="nav-count">{compared.length}</span>
                 </button>
               </div>
             </div>
             <div>
               <div className="sidebar-title">
-                CAPABILITY ONTOLOGY <Layers3 size={12} />
+                Capability ontology <Layers3 size={12} />
               </div>
               <div className="sidebar-section">
                 {allCounts.map((d) => (
@@ -1115,91 +1142,27 @@ function ProductApp() {
               </button>
             </div>
             <div className="sidebar-bottom">
-              <span>527 RECORDS · {capabilityCount} CAPABILITIES</span>
+              <span>527 records · {capabilityCount} capabilities</span>
               <span>
-                LOCAL WORKSPACE <span className="status-dot" />
+                Local workspace <span className="status-dot" />
               </span>
             </div>
           </aside>
           <main
             ref={setMainElement}
-            className={`main-content ${instrumentViews.includes(view) ? "models-page" : ""} ${["dashboard", "observatory", "monitor"].includes(view) ? "instrument-page" : ""} ${view === "frontier" ? "frontier-page" : ""}`}
+            className={`main-content ${isInstrument(view) ? "models-page" : ""} ${workspace.pageClass ?? ""}`}
             id="main-content"
             data-workspace={view}
           >
-            {view !== "journal" && (
+            {!workspace.ownHeading && (
               <div className="page-header" ref={setPageHeader}>
                 <div>
                   <h1 className="page-title" ref={pageTitleRef} tabIndex={-1}>
-                    {viewTitles[view][0]}
+                    {viewLabel(view)}
                   </h1>
-                  <p className="page-description">{viewTitles[view][1]}</p>
+                  <p className="page-description">{workspace.description}</p>
                 </div>
-                <div className="header-actions">
-                  {view === "reviews" ? (
-                    <a
-                      className="button"
-                      href="/dashboard?view=live&sourceKind=review"
-                    >
-                      <Radio size={16} /> Review source checks{" "}
-                      <ArrowUpRight size={16} />
-                    </a>
-                  ) : view === "frontier" ? (
-                    <button className="button" onClick={() => go("live")}>
-                      <Radio size={16} /> Fetch official data{" "}
-                      <ArrowUpRight size={16} />
-                    </button>
-                  ) : view === "live" ? (
-                    <button className="button" onClick={() => go("frontier")}>
-                      <Atom size={16} /> Explore releases
-                    </button>
-                  ) : view === "dashboard" || view === "observatory" ? (
-                    <>
-                      <button className="button" onClick={() => go("models")}>
-                        <Orbit size={16} /> Compare models
-                      </button>
-                      <button
-                        className="button primary"
-                        onClick={() => go("monitor")}
-                      >
-                        <Workflow size={16} /> Plan a task
-                      </button>
-                    </>
-                  ) : view === "monitor" ? (
-                    <button className="button" onClick={() => go("models")}>
-                      <Orbit size={16} /> Inspect model evidence
-                    </button>
-                  ) : view === "models" ? (
-                    <button className="button" onClick={() => go("explore")}>
-                      <Network size={16} /> Benchmark atlas{" "}
-                      <ArrowUpRight size={15} />
-                    </button>
-                  ) : view === "compare" ? (
-                    <button
-                      className="button primary"
-                      onClick={() => go("explore")}
-                    >
-                      <Network size={16} /> Add benchmarks{" "}
-                      <ArrowUpRight size={15} />
-                    </button>
-                  ) : (
-                    <>
-                      <button
-                        className="button"
-                        onClick={() => setModal("export")}
-                      >
-                        <ArrowDownToLine size={14} /> Export data
-                      </button>
-                      <button
-                        className="button primary"
-                        onClick={() => go("compare")}
-                      >
-                        <GitCompareArrows size={14} /> Compare{" "}
-                        <span className="button-count">{compared.length}</span>
-                      </button>
-                    </>
-                  )}
-                </div>
+                <div className="header-actions">{actionsOf(view, shell)}</div>
               </div>
             )}
             {view === "explore" && (
@@ -1242,7 +1205,7 @@ function ProductApp() {
               role="navigation"
               aria-label="Atlas views"
             >
-              {views.map((v) => (
+              {workspaceList.map((v) => (
                 <button
                   key={v.id}
                   className={view === v.id ? "active" : ""}
@@ -1251,13 +1214,13 @@ function ProductApp() {
                 >
                   <v.icon size={14} />
                   {v.label}
-                  {v.id === "ontology" && (
-                    <span className="tab-count">{capabilityCount}</span>
+                  {v.tabCount !== undefined && (
+                    <span className="tab-count">{v.tabCount}</span>
                   )}
                 </button>
               ))}
               <span className="tabs-end">
-                <span className="status-dot" /> SOURCE-LINKED CATALOG
+                <span className="status-dot" /> Source-linked catalog
               </span>
             </div>
             {view === "explore" && (
@@ -1303,7 +1266,7 @@ function ProductApp() {
                       <div className="panel-header">
                         <div>
                           <span className="panel-kicker">
-                            02 / BENCHMARK DIRECTORY
+                            Benchmark directory
                           </span>
                           <h2 className="panel-title">
                             Explore the catalog{" "}
@@ -1491,7 +1454,7 @@ function ProductApp() {
                               </th>
                               <th>
                                 <SortButton
-                                  label="BENCHMARK"
+                                  label="Benchmark"
                                   field="name"
                                   sort={sort}
                                   descending={descending}
@@ -1503,10 +1466,10 @@ function ProductApp() {
                                   }}
                                 />
                               </th>
-                              <th>CAPABILITY</th>
+                              <th>Capability</th>
                               <th>
                                 <SortButton
-                                  label="EVIDENCE"
+                                  label="Evidence"
                                   field="evidence"
                                   sort={sort}
                                   descending={descending}
@@ -1520,7 +1483,7 @@ function ProductApp() {
                               </th>
                               <th>
                                 <SortButton
-                                  label="MENTIONS"
+                                  label="Mentions"
                                   field="mentions"
                                   sort={sort}
                                   descending={descending}
@@ -1713,7 +1676,7 @@ function ProductApp() {
                     <aside className="inspector panel overview-inspector">
                       <div className="panel-header">
                         <div>
-                          <span className="panel-kicker">DISTRIBUTION</span>
+                          <span className="panel-kicker">Distribution</span>
                           <h2 className="panel-title">Capability coverage</h2>
                         </div>
                       </div>
@@ -1730,133 +1693,27 @@ function ProductApp() {
                 </div>
               </>
             )}
-            {view === "continuum" && (
-              <ContinuumFrame
-                embedded
-                onOpenPost={openPost}
-                onOpen={openDestination}
-              />
+            {/* The open workspace, then those kept alive, hidden, in
+                registry order. Kept-alive workspaces never move in the
+                DOM, so their state survives navigation. Explore is the
+                catalog above. */}
+            {view !== "explore" && !workspace.keepAlive && (
+              <Fragment key={view}>{mounts[view]()}</Fragment>
             )}
-            {view === "reviews" && <ReviewWorkspace />}
-            {view === "live" && <LiveSources />}
-            {frontierVisited && (
-              <div hidden={view !== "frontier"}>
-                <FrontierLab
-                  onOpenModel={openScoreModel}
-                  onOpenSource={openScoreSource}
-                />
-              </div>
-            )}
-            {view === "dashboard" && (
-              <Overview
-                onNavigate={(target) => go(target)}
-                onOpenSource={openScoreSource}
-                onOpenModel={openScoreModel}
-                onDomain={chooseDomain}
-                onOpenPost={openPost}
-              />
-            )}
-            {view === "observatory" && (
-              <div className="observatory-page">
-                <KineticObservatory
-                  embedded
-                  onNavigate={(target) =>
-                    go(target === "catalog" ? "explore" : "sources")
-                  }
-                  onInspect={(id) => {
-                    setSelected(id);
-                    updateFilter({ ...emptyFilters, query: id });
-                    go("explore");
-                  }}
-                />
-                <EvidenceStrata onSource={openScoreSource} />
-              </div>
-            )}
-            {view === "journal" && (
-              <Journal
-                slug={post}
-                titleRef={pageTitleRef}
-                onOpenPost={openPost}
-                onNavigate={(target) => go(target)}
-                onOpenSource={openScoreSource}
-                onOpenModel={openScoreModel}
-                onOpen={openDestination}
-              />
-            )}
-            {monitorVisited && (
-              <div hidden={view !== "monitor"}>
-                <AgentMonitor />
-              </div>
-            )}
-            {view === "models" && <ModelWorkspace />}
-            {view === "ontology" && (
-              <OntologyView items={benchmarks} onLeaf={chooseLeaf} />
-            )}
-            {view === "releases" && (
-              <>
-                <div className="context-strip">
-                  <span>
-                    {filtered.length} records in the current cohort ·{" "}
-                    {activeFilterCount} active filters
-                  </span>
-                  {activeFilterCount > 0 && (
-                    <button className="text-button" onClick={reset}>
-                      Clear cohort filters
-                    </button>
-                  )}
+            {dashboardViews.map((id) => {
+              if (
+                id === "explore" ||
+                !workspaceRegistry[id].keepAlive ||
+                !(id === view || visited.has(id))
+              )
+                return null;
+              const content = mounts[id]();
+              return content ? (
+                <div key={id} hidden={id !== view}>
+                  {content}
                 </div>
-                <ReleaseMatrix
-                  items={filtered}
-                  selectedReleases={selectedReleases}
-                  onToggleRelease={(name) =>
-                    setSelectedReleases((curr) =>
-                      curr.includes(name)
-                        ? curr.filter((n) => n !== name)
-                        : curr.length < 4
-                          ? [...curr, name]
-                          : (notify(
-                              "Compare up to 4 report groups. Deselect one to add another.",
-                            ),
-                            curr),
-                    )
-                  }
-                  onCell={(release, domain) => {
-                    const cohort =
-                      filterBenchmarks(filtered, {
-                        ...emptyFilters,
-                        release,
-                        domain,
-                      })
-                        .map((b) => b.id)
-                        .join(",") || "none";
-                    updateFilter({ release, domain, cohort });
-                    go("explore");
-                  }}
-                />
-              </>
-            )}
-            {view === "sources" && (
-              <SourcesView
-                onSource={(source) => {
-                  reset();
-                  updateFilter({ source });
-                  go("explore");
-                }}
-              />
-            )}
-            {view === "evidence" && <EvidenceView />}
-            {view === "compare" && (
-              <ComparisonView
-                items={compared
-                  .map((id) => byId.get(id))
-                  .filter((b): b is Benchmark => Boolean(b))}
-                onRemove={(id) => toggleCompare(id)}
-                onInspect={(id) => {
-                  setSelected(id);
-                  go("explore");
-                }}
-              />
-            )}
+              ) : null;
+            })}
             <footer className="workspace-footer">
               <span>
                 UniBench <span>·</span> Evidence workspace for frontier AI
@@ -1870,57 +1727,48 @@ function ProductApp() {
           </main>
         </div>
       </div>
-      {compared.length > 0 &&
-        ![
-          "compare",
-          "continuum",
-          "live",
-          "frontier",
-          "dashboard",
-          "models",
-          "monitor",
-        ].includes(view) && (
-          <div className="compare-tray">
-            <div className="compare-tray-label">
-              <GitCompareArrows size={17} />
-              <strong>{compared.length} selected</strong>
-              <span> / 6</span>
-            </div>
-            <div className="compare-items">
-              {compared.map((id) => (
-                <div className="compare-item" key={id}>
-                  <span
-                    className="legend-dot"
-                    style={{
-                      background: domainColor(
-                        byId.get(id)!.classification.primaryDomain,
-                      ),
-                    }}
-                  />
-                  <span>{byId.get(id)?.name}</span>
-                  <button
-                    aria-label={`Remove ${byId.get(id)?.name} from comparison`}
-                    onClick={() => toggleCompare(id)}
-                  >
-                    <X size={12} />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <button className="text-button" onClick={() => setCompared([])}>
-              Clear
-            </button>
-            <button
-              className="button primary small"
-              onClick={() => go("compare")}
-            >
-              Compare selected <ArrowRight size={13} />
-            </button>
+      {compared.length > 0 && workspace.compareTray && (
+        <div className="compare-tray">
+          <div className="compare-tray-label">
+            <GitCompareArrows size={17} />
+            <strong>{compared.length} selected</strong>
+            <span> / 6</span>
           </div>
-        )}
+          <div className="compare-items">
+            {compared.map((id) => (
+              <div className="compare-item" key={id}>
+                <span
+                  className="legend-dot"
+                  style={{
+                    background: domainColor(
+                      byId.get(id)!.classification.primaryDomain,
+                    ),
+                  }}
+                />
+                <span>{byId.get(id)?.name}</span>
+                <button
+                  aria-label={`Remove ${byId.get(id)?.name} from comparison`}
+                  onClick={() => toggleCompare(id)}
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            ))}
+          </div>
+          <button className="text-button" onClick={() => setCompared([])}>
+            Clear
+          </button>
+          <button
+            className="button primary small"
+            onClick={() => go("compare")}
+          >
+            Compare selected <ArrowRight size={13} />
+          </button>
+        </div>
+      )}
       <CommandPalette
         open={paletteOpen}
-        views={views}
+        views={workspaceList}
         onClose={() => setPaletteOpen(false)}
         onAction={runPaletteAction}
       />
@@ -2012,13 +1860,10 @@ function ProductApp() {
               </span>
             </div>
             <h3>Where things live</h3>
-            {navigationGroups.map((group) => (
+            {workspaceGroups.map((group) => (
               <p key={group.label}>
                 <strong>{group.label}:</strong>{" "}
-                {group.ids
-                  .map((id) => views.find((item) => item.id === id)?.label)
-                  .join(", ")}
-                .
+                {group.ids.map((id) => workspaceRegistry[id].label).join(", ")}.
               </p>
             ))}
             <p>

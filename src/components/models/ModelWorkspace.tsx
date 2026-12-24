@@ -47,9 +47,10 @@ import type { ScoreObservation } from "../../lib/modelScores";
 import { Timeline } from "./Timeline";
 import { SourceProfiles } from "./SourceProfiles";
 import { CompanyMark } from "../CompanyMark";
+import { countOf, plural } from "../../lib/plural";
 import { VisualPanelBoundary } from "../VisualPanelBoundary";
-import "./models.css";
-import "./profiles.css";
+// Styles: models.css and profiles.css, which dashboard.tsx loads in cascade
+// order.
 const ScoreStage = lazy(() =>
   import("./ScoreStage").then((m) => ({ default: m.ScoreStage })),
 );
@@ -248,6 +249,10 @@ export function ModelWorkspace() {
         ),
     [windowRows, selected],
   );
+  const focusScores = selectedScores.filter((o) => o.value !== null).length;
+  const focusReports = new Set(selectedScores.map((o) => o.sourceId)).size;
+  const focusEvaluations = new Set(selectedScores.map((o) => o.benchmarkId))
+    .size;
   const selectedActiveScore = sourceRows.find(
     (o) => o.modelId === selected && o.benchmarkId === metric?.id,
   );
@@ -697,7 +702,7 @@ export function ModelWorkspace() {
             </section>
             <aside className="model-focus panel">
               <div className="model-focus-top">
-                <span className="model-eyebrow">MODEL DOSSIER</span>
+                <span className="model-eyebrow">Model dossier</span>
                 <Fingerprint size={17} />
               </div>
               <div className="model-focus-identity">
@@ -759,27 +764,21 @@ export function ModelWorkspace() {
               </button>
               <div className="model-focus-count">
                 <div>
-                  <strong>
-                    {selectedScores.filter((o) => o.value !== null).length}
-                  </strong>
-                  <span>scores</span>
+                  <strong>{focusScores}</strong>
+                  <span>{plural(focusScores, "score")}</span>
                 </div>
                 <div>
-                  <strong>
-                    {new Set(selectedScores.map((o) => o.sourceId)).size}
-                  </strong>
-                  <span>reports</span>
+                  <strong>{focusReports}</strong>
+                  <span>{plural(focusReports, "report")}</span>
                 </div>
                 <div>
-                  <strong>
-                    {new Set(selectedScores.map((o) => o.benchmarkId)).size}
-                  </strong>
-                  <span>evaluations</span>
+                  <strong>{focusEvaluations}</strong>
+                  <span>{plural(focusEvaluations, "evaluation")}</span>
                 </div>
               </div>
               {selectedReportScores.length > 0 && (
                 <div className="focus-evaluations">
-                  <span className="model-eyebrow">ALSO IN THIS REPORT</span>
+                  <span className="model-eyebrow">Also in this report</span>
                   {selectedReportScores.map((row) => (
                     <button key={row.id} onClick={() => inspectScore(row)}>
                       <span>
@@ -892,28 +891,31 @@ export function ModelWorkspace() {
             className="provider-filter-rail"
             aria-label="Quick provider filters"
           >
-            {providers.map((p) => (
-              <button
-                key={p}
-                aria-label={`Filter provider ${p}`}
-                aria-pressed={provider === p}
-                onClick={() => {
-                  setProvider(provider === p ? "" : p);
-                  setModelPage(0);
-                }}
-              >
-                <CompanyMark provider={p} size={19} />
-                <span>{p}</span>
-                <small>
-                  {frontierModels.filter((m) => m.provider === p).length}
-                </small>
-              </button>
-            ))}
+            {providers.map((p) => {
+              const count = frontierModels.filter(
+                (m) => m.provider === p,
+              ).length;
+              return (
+                <button
+                  key={p}
+                  aria-label={`Filter provider ${p}, ${countOf(count, "model")}`}
+                  aria-pressed={provider === p}
+                  onClick={() => {
+                    setProvider(provider === p ? "" : p);
+                    setModelPage(0);
+                  }}
+                >
+                  <CompanyMark provider={p} size={19} decorative />
+                  <span>{p}</span> <small>{count}</small>
+                </button>
+              );
+            })}
           </div>
           <div className="model-directory-grid">
             {shownModels.map((m) => {
               const rows = windowRows.filter((o) => o.modelId === m.id),
-                numeric = rows.filter((o) => o.value !== null).length;
+                numeric = rows.filter((o) => o.value !== null).length,
+                reports = new Set(rows.map((o) => o.sourceId)).size;
               return (
                 <article
                   className={`model-directory-card ${selected === m.id ? "selected" : ""}`}
@@ -952,13 +954,11 @@ export function ModelWorkspace() {
                     </span>
                     <span className="model-card-count">
                       <strong>{numeric}</strong>
-                      <span>published scores</span>
+                      <span>{plural(numeric, "published score")}</span>
                     </span>
                     <span className="model-card-reports">
-                      <strong>
-                        {new Set(rows.map((o) => o.sourceId)).size}
-                      </strong>
-                      <span>reports</span>
+                      <strong>{reports}</strong>
+                      <span>{plural(reports, "report")}</span>
                     </span>
                     <ArrowUpRight className="model-card-open" size={17} />
                   </button>

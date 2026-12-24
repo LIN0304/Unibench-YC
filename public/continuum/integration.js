@@ -247,6 +247,8 @@
   // Only a real change of viewport moves chapter offsets; re-measure requests
   // (fonts, this layer) keep the size and must never pull the reader back.
   let anchor = null, anchorTimer = 0, size = `${innerWidth}x${innerHeight}`;
+  const release = () => { clearTimeout(anchorTimer); anchor = null; };
+  const go = app.go;
   window.addEventListener("resize", () => {
     const next = `${innerWidth}x${innerHeight}`;
     if (next === size) return;
@@ -257,13 +259,19 @@
     anchorTimer = setTimeout(() => {
       const { act, local } = anchor;
       anchor = null;
-      app.go(act, local, false);
+      go(act, local, false);
     }, 180);
   });
-  // A reader who navigates during that moment keeps their own choice.
+  // A reader who navigates during that moment keeps their own choice, and so
+  // does a move asked for from outside the story: opening Pulse studio's guide
+  // narrows the story, and a chapter chosen there must not be pulled back.
   for (const type of ["pointerdown", "keydown", "wheel", "touchstart"]) {
-    window.addEventListener(type, () => { clearTimeout(anchorTimer); anchor = null; }, { capture: true, passive: true });
+    window.addEventListener(type, release, { capture: true, passive: true });
   }
+  app.go = (...args) => {
+    release();
+    return go(...args);
+  };
   for (const chapter of chapters) {
     chapter.button.append(make("span", "pulse-index-name", chapter.name));
   }
@@ -935,12 +943,13 @@
     finale.append(series);
   }
 
-  // Provider colours shared with the dashboard's charts.
+  // Provider colours shared with the dashboard's charts: src/lib/providers.ts,
+  // which tests/providers.test.ts keeps this table equal to.
   const PROVIDER = {
     OpenAI: "#99eab5", Anthropic: "#e9b19b", Google: "#8ebaf3", DeepSeek: "#9aa8f5", "Moonshot AI": "#c2b0f2",
     Moonshot: "#c2b0f2", Meta: "#80bcd3", Alibaba: "#d5abd8", Zhipu: "#c1d394", "Z.ai": "#c1d394", NVIDIA: "#b1d788",
     Mistral: "#e8bf79", "Mistral AI": "#e8bf79", xAI: "#b4c0cd", SpaceXAI: "#b4c0cd", MiniMax: "#dfaaaa",
-    "Thinking Machines Lab": "#abcfdb", Xiaomi: "#e6b78c",
+    "Thinking Machines Lab": "#abcfdb", Xiaomi: "#e6b78c", Tencent: "#c3afd7",
   };
   const providerColor = (provider = "") =>
     PROVIDER[provider] || ["#a3b5d9", "#c3afd7", "#bdd09d", "#d5b7a0"][[...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];

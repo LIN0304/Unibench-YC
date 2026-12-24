@@ -13,7 +13,7 @@ import { Maximize2, Minus, Plus, RotateCcw } from "lucide-react";
 import type { Benchmark } from "../lib/catalog";
 import { domainCounts, domainFor } from "../lib/catalog";
 import { domains } from "../data/ontology";
-import "./capability-map.css";
+// Styles: capability-map.css, which dashboard.tsx loads in cascade order.
 import { VisualPanelBoundary } from "./VisualPanelBoundary";
 
 const BenchmarkGalaxy = lazy(() => import("./galaxy/BenchmarkGalaxy"));
@@ -234,7 +234,7 @@ export function CapabilityMap({
     >
       <div className="panel-header">
         <div>
-          <span className="panel-kicker">01 / CAPABILITY LANDSCAPE</span>
+          <span className="panel-kicker">Capability landscape</span>
           <h2 className="panel-title">
             The benchmark universe
             <span className="live-point" />

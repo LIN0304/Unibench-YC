@@ -30,7 +30,7 @@ import { LatestResults } from "./LatestResults";
 import { ResumeStrip } from "./ResumeStrip";
 import { ReportFeed } from "./ReportFeed";
 import { CoverageChart, ModelDepthChart, PublicationVolume } from "./Charts";
-import "./overview.css";
+// Styles: overview.css, which dashboard.tsx loads in cascade order.
 
 export type OverviewTarget =
   | "observatory"
