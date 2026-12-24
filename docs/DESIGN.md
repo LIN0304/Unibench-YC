@@ -39,9 +39,9 @@ The recurring shape is the **evidence cell** — a small rounded square that sta
 
 ## Simple first, everything one press away
 
-Every dashboard page has two depths. **Simple** comes first: two to four steps, each one headline, one line and one picture. **Everything** is the whole workspace described below, with nothing removed. The top bar's *Simple / Everything* switch changes between them.
+Every dashboard page has two depths. **Simple** comes first: up to five steps, each one headline, one line and one picture. **Everything** is the whole workspace described below, with nothing removed. The top bar's *Simple / Everything* switch changes between them.
 
-- **One square is one real record.** Scrolling moves the same squares from one chart to the next. None is a sample or a decoration; filled is a number, hollow is a gap.
+- **One square is one real record.** Scrolling moves the same squares from chart to chart. Filled is a number, hollow is a gap.
 - **A square answers.** Point at it to read it, press it to open its source. Names are real buttons, in reading order.
 - **The words stay few.** A headline has at most seven words, and the line under it says what the squares are or do not prove.
 

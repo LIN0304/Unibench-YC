@@ -99,7 +99,8 @@ for (const { name, views, part, ...viewport } of SWEEPS)
       const steps = page.locator(".story-step");
       const dots = page.locator(".story-dots button");
       const count = await steps.count();
-      expect(count, view).toBeLessThanOrEqual(4);
+      // The front page has one more: the test run.
+      expect(count, view).toBeLessThanOrEqual(view === "dashboard" ? 5 : 4);
       await expect(dots).toHaveCount(count);
       for (let i = 0; i < count; i += 1) {
         await dots.nth(i).evaluate((dot: HTMLElement) => dot.click());
@@ -309,6 +310,124 @@ test("with reduced motion nothing moves by itself", async ({ page }) => {
   const still = await picture(page);
   await page.waitForTimeout(600);
   expect(await picture(page)).toBe(still);
+});
+
+/** Whether the picture is moving right now. */
+const moves = async (page: Page) => {
+  const before = await picture(page);
+  await page.waitForTimeout(120);
+  return (await picture(page)) !== before;
+};
+
+test("the front page runs a test and then says the score", async ({ page }) => {
+  const errors = await open(page);
+  const step = page.locator(".story-step").nth(1);
+  const score = step.locator('[data-tone="score"]');
+  await expect(score).toHaveText(/^\d+(\.\d+)?%$/);
+  await expect(score).toHaveAttribute("data-wait", "");
+  await page.locator(".story-dots button").nth(1).click();
+  await expect(step).toHaveAttribute("data-on", "");
+  // The questions go through first; the score waits for the last of them.
+  expect(await moves(page)).toBe(true);
+  await expect(score).toHaveAttribute("data-wait", "");
+  await expect(score).not.toHaveAttribute("data-wait", "", { timeout: 12_000 });
+  await expect(score).toHaveCSS("opacity", "1");
+
+  // Again: the same model, from the start.
+  const said = await score.textContent();
+  await step.getByRole("button", { name: "Run it again" }).click();
+  await expect(score).toHaveAttribute("data-wait", "");
+  await expect(score).toHaveText(said!);
+  await expect(score).not.toHaveAttribute("data-wait", "", { timeout: 12_000 });
+
+  // Another model: its own name and its own score.
+  await step.getByLabel("Model").selectOption({ index: 1 });
+  await expect(score).not.toHaveText(said!);
+  expect(errors).toEqual([]);
+});
+
+test("without motion the run is already over", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  const step = page.locator(".story-step").nth(1);
+  await page.locator(".story-dots button").nth(1).click();
+  await expect(step).toHaveAttribute("data-on", "");
+  await expect(step.locator('[data-tone="score"]')).toHaveCSS("opacity", "1");
+  await expect(step.locator("[data-wait]")).toHaveCount(0);
+  await expect(step.getByRole("button", { name: "Run it again" })).toHaveCount(
+    0,
+  );
+  expect(await moves(page)).toBe(false);
+});
+
+test("a picture comes to rest, and every name arrives", async ({ page }) => {
+  test.setTimeout(60_000);
+  for (const view of ["reviews", "frontier", "models", "lineage"]) {
+    await open(page, `/dashboard?view=${view}&depth=simple`);
+    const steps = page.locator(".story-step");
+    const count = await steps.count();
+    for (let i = 0; i < count; i += 1) {
+      await page.locator(".story-dots button").nth(i).click();
+      await expect(steps.nth(i)).toHaveAttribute("data-on", "");
+      await expect(
+        steps.nth(i).locator(".story-labels li:not([data-wait])").first(),
+      ).toHaveCSS("opacity", "1");
+      await expect(steps.nth(i).locator("[data-wait]")).toHaveCount(0, {
+        timeout: 12_000,
+      });
+    }
+  }
+});
+
+test("the next page grows out of the last one's squares", async ({ page }) => {
+  const errors = await open(page, "/dashboard?view=observatory");
+  await page.waitForTimeout(2800);
+  const rail = page.getByRole("navigation", { name: "Workspace navigation" });
+  await rail.getByRole("button", { name: "Model scores", exact: true }).click();
+  await expect(shell(page)).toHaveAttribute("data-workspace", "models");
+  // In the first moments the canvas already holds the squares of before.
+  const lit = await page
+    .locator(".story-stage canvas")
+    .evaluate(async (canvas: HTMLCanvasElement) => {
+      for (let i = 0; i < 4; i += 1)
+        await new Promise((done) => requestAnimationFrame(done));
+      const { data } = canvas
+        .getContext("2d")!
+        .getImageData(0, 0, canvas.width, canvas.height);
+      let n = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 40) n += 1;
+      return n / (data.length / 4);
+    });
+  expect(lit).toBeGreaterThan(0.02);
+  expect(errors).toEqual([]);
+});
+
+test("a page left alone comes to rest, and wakes at a touch", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await open(page, "/dashboard?view=observatory");
+  await page.clock.runFor(4000);
+  expect(await moves(page)).toBe(true);
+  await page.clock.runFor(34_000);
+  await expect.poll(() => moves(page)).toBe(false);
+  await page.mouse.move(600, 500);
+  await expect.poll(() => moves(page)).toBe(true);
+});
+
+test("the pictures rest when they are out of sight", async ({ page }) => {
+  await open(page, "/dashboard?view=observatory");
+  await page.waitForTimeout(2800);
+  expect(await moves(page)).toBe(true);
+  await page.evaluate(() => {
+    const spacer = document.createElement("div");
+    spacer.style.height = "300vh";
+    document.querySelector(".story-end")!.append(spacer);
+  });
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect
+    .poll(() => moves(page), { timeout: 5000, intervals: [300] })
+    .toBe(false);
 });
 
 test("scrolling back plays the picture back", async ({ page }) => {

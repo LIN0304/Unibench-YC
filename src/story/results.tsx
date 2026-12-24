@@ -1,6 +1,7 @@
 /* Simple pages drawn from the published results: who reported what. */
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { RotateCcw } from "lucide-react";
 import releaseRegistry from "../../data/frontier/registry.json";
 import pricing from "../../data/pricing/models.json";
 import {
@@ -26,6 +27,7 @@ import {
 import { cohortPeers, getModelCard, identityName } from "../lib/modelCardData";
 import { valueWithUnit } from "../lib/frontierLab";
 import { MISSING } from "../lib/inks";
+import { useReducedMotion } from "../lib/motion";
 import { priceLabel } from "../lib/liveSources";
 import {
   alone,
@@ -35,9 +37,11 @@ import {
   matrix,
   orbit,
   rows,
+  skyline,
   stems,
 } from "./figures";
 import type { Group } from "./figures";
+import { run } from "./scenes";
 import {
   domainLabel,
   groupBy,
@@ -127,8 +131,13 @@ const byCapability: Group[] = groupBy(scoreObservations, resultDomain).map(
 );
 
 export function useOverview(): Story {
+  const [taker, setTaker] = useState(0);
+  // Pressing the button is enough to tell the picture to start over.
+  const [again, setAgain] = useState(0);
+  const reduced = useReducedMotion();
   return useMemo(() => {
     const { report, test } = headToHead;
+    const model = exam?.takers[taker];
     const newest = standings(report, test, (id) => position.get(id), {
       most: 8,
     });
@@ -140,6 +149,46 @@ export function useOverview(): Story {
           line: `${num(collectionTotals.numeric)} AI test results from ${collectionTotals.sources} reports. An empty square is a gap in the report.`,
           draw: orbit(),
         },
+        ...(exam && model
+          ? [
+              {
+                title: "How a score is made.",
+                line: "A published score as 100 tiles. One tile is one point, not one question.",
+                via: "vortex" as const,
+                draw: run({
+                  index: position.get(model.observation.id)!,
+                  score: model.value,
+                  value: valueWithUnit(model.observation.displayValue, "%"),
+                  model: model.model?.name ?? model.observation.modelId,
+                  test: exam.test,
+                }),
+                control: (
+                  <>
+                    <Pick
+                      label="Model"
+                      value={String(taker)}
+                      onChange={(value) => setTaker(Number(value))}
+                    >
+                      {exam.takers.map((t, i) => (
+                        <option key={t.observation.id} value={i}>
+                          {t.model?.name ?? t.observation.modelId}
+                        </option>
+                      ))}
+                    </Pick>
+                    {!reduced && (
+                      <button
+                        className="cs-button"
+                        onClick={() => setAgain(again + 1)}
+                      >
+                        <RotateCcw size={16} aria-hidden="true" />
+                        Run it again
+                      </button>
+                    )}
+                  </>
+                ),
+              },
+            ]
+          : []),
         {
           title: "Who reported them.",
           line: "Each row is one report, newest first.",
@@ -158,6 +207,7 @@ export function useOverview(): Story {
         {
           title: "What they measure.",
           line: "The same squares, grouped by the skill each test looks at.",
+          via: "vortex",
           draw: clouds(byCapability),
           link: {
             label: "See every capability",
@@ -167,6 +217,7 @@ export function useOverview(): Story {
         {
           title: "The newest scores.",
           line: `${newest.set.benchmark?.name}, as reported by ${scoreSourceById.get(report)?.name}.`,
+          via: "gather",
           draw: newest.draw,
           link: { label: "Compare models", go: { to: "page", view: "models" } },
         },
@@ -191,20 +242,21 @@ export function useOverview(): Story {
         },
       ],
     };
-  }, []);
+  }, [taker, again, reduced]);
 }
 
 /**
  * The newest report that sets several companies side by side, and its test
  * with the most of them: what a reader means by "the newest scores".
  */
-const headToHead = (() => {
+const newestTest = (fits: (unit: string, direction?: string) => boolean) => {
   const makers = (sourceId: string, testId: string) =>
     new Set(resultsFor(sourceId, testId).ranked.map((r) => r.model?.provider))
       .size;
   for (const { source } of sourceSummaries) {
     if (!source.publishedAt) continue;
     const best = evaluationsForSource(source.id)
+      .filter(({ benchmark }) => fits(benchmark.unit, benchmark.direction))
       .map(({ benchmark }) => ({
         test: benchmark.id,
         makers: makers(source.id, benchmark.id),
@@ -212,7 +264,19 @@ const headToHead = (() => {
       .sort((a, b) => b.makers - a.makers)[0];
     if (best?.makers > 2) return { report: source.id, test: best.test };
   }
-  return { report: latestSourceId, test: defaultEvaluation(latestSourceId)! };
+};
+const headToHead = newestTest(() => true) ?? {
+  report: latestSourceId,
+  test: defaultEvaluation(latestSourceId)!,
+};
+/** The one replayed on the front page: its scores are points out of 100. */
+const exam = (() => {
+  const found = newestTest(
+    (unit, direction) => unit === "%" && direction === "higher",
+  );
+  if (!found) return;
+  const { ranked, benchmark } = resultsFor(found.report, found.test);
+  return { takers: ranked.slice(0, 10), test: benchmark?.name ?? "" };
 })();
 
 /** Reports newest first, each with its best covered test. */
@@ -276,6 +340,7 @@ export function useModels(): Story {
         {
           title: "How much we know.",
           line: "Results per model. More squares mean more evidence, not a better model.",
+          via: "wave",
           draw: rows(
             modelDepth.slice(0, 14).map(({ model, numeric }) => ({
               label: model.name,
@@ -288,6 +353,7 @@ export function useModels(): Story {
         {
           title: "Who makes them.",
           line: `${words(frontierModels.length, "model")} from ${words(companies.length, "company", "companies")}, by published results.`,
+          via: "vortex",
           draw: clouds(companies),
         },
       ],
@@ -394,22 +460,27 @@ export function useFrontier(): Story {
         {
           title: "Launched with proof.",
           line: `${words(proven.length, "release")} have numbers you can check. One square is one result.`,
-          draw: rows(proven, { cap: 20 }),
+          via: "rain",
+          draw: skyline(proven, { cap: 20 }),
         },
         {
           title: "Still waiting for numbers.",
           line: `${words(bare.length, "release")} came out with no result we could collect.`,
-          draw: list([
-            {
-              label: "No published results yet",
-              items: bare.map((release) => ({
-                index: releases.indexOf(release),
-                label: release.name,
-                value: release.provider,
-                go: go(release),
-              })),
-            },
-          ]),
+          via: "fold",
+          draw: list(
+            [
+              {
+                label: "No published results yet",
+                items: bare.map((release) => ({
+                  index: releases.indexOf(release),
+                  label: release.name,
+                  value: release.provider,
+                  go: go(release),
+                })),
+              },
+            ],
+            "wait",
+          ),
         },
       ],
       asOf: `Releases checked ${dayDate(releaseRegistry.verifiedAt.slice(0, 10))}.`,
@@ -515,13 +586,14 @@ export function useModelCard(id: string): Story {
         line: own.length
           ? `${words(numeric, "result")} from ${words(reports.size, "report")}.${cost}`
           : "Out now. We add its first results as soon as a report has them.",
-        draw: own.length ? orbit(own.length) : alone(waiting),
+        draw: own.length ? orbit({ most: own.length }) : alone(waiting),
       },
     ];
     if (own.length)
       steps.push({
         title: "Where it was tested.",
         line: "Results by skill. An empty square is a gap in the report.",
+        via: "tunnel",
         draw: rows(
           groupBy(own, resultDomain).map(({ key, members }) => ({
             label: domainLabel(key),
@@ -539,6 +611,7 @@ export function useModelCard(id: string): Story {
       steps.push({
         title: "Where it stands.",
         line: `${scoreBenchmarkById.get(best.benchmarkId)?.name}, in ${scoreSourceById.get(best.sourceId)?.name}. One test, not a verdict.`,
+        via: "wave",
         draw: place.draw,
         link: { label: "Open this report", go: reportGo(best) },
       });
@@ -629,6 +702,7 @@ export function useCompare(chosen: readonly string[]): Story {
         {
           title: "Who reports each one.",
           line: "The same two tests, report by report.",
+          via: "fold",
           draw: matrix(
             groups.map((g) => ({ label: g.label })),
             shared.map(({ key }) => ({

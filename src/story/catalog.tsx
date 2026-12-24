@@ -9,8 +9,9 @@ import {
   reviewVerdictLabels,
 } from "../lib/benchmarkReviews";
 import type { ReviewVerdict } from "../lib/benchmarkReviews";
-import { clouds, columns, helix, list, matrix, orbit, rows } from "./figures";
+import { clouds, columns, helix, list, matrix, rows, skyline } from "./figures";
 import type { Group } from "./figures";
+import { globe, petals, rivers } from "./scenes";
 import {
   domainInk,
   domainLabel,
@@ -61,13 +62,14 @@ export function useObservatory(): Story {
       steps: [
         {
           title: "Every AI test we know.",
-          line: `${num(total)} records in motion. Choose one to see its name.`,
-          draw: orbit(),
+          line: `${num(total)} records on one globe, a belt for each skill. Choose a square to see its name.`,
+          draw: globe(recordsByDomain.flatMap((group) => group.members)),
         },
         {
           title: "Not all are benchmarks.",
           line: "Some are copies, tracks or indexes. We keep them apart.",
-          draw: rows(
+          via: "tunnel",
+          draw: skyline(
             top(
               grouped((b) => sentence(b.kind)),
               6,
@@ -78,6 +80,7 @@ export function useObservatory(): Story {
         {
           title: "One strand per skill.",
           line: `The same ${num(total)} records, coloured by what they test.`,
+          via: "vortex",
           draw: helix(),
           link: {
             label: "Browse them by skill",
@@ -121,6 +124,7 @@ export function useExplore(): Story {
         {
           title: "The tests everyone reports.",
           line: "The ones that appear in the most model reports.",
+          via: "gather",
           draw: list([
             { label: "Most reported", items: often.slice(0, half).map(item) },
             { label: "Close behind", items: often.slice(half).map(item) },
@@ -177,8 +181,8 @@ export function useOntology(): Story {
       steps: [
         {
           title: "One map of AI skills.",
-          line: `${domains.length} skills, split into ${capabilityCount} finer ones. A row without squares has no test yet.`,
-          draw: rows([
+          line: `${domains.length} skills, split into ${capabilityCount} finer ones. A name without squares has no test yet.`,
+          draw: petals([
             ...recordsByDomain,
             ...domains
               .filter(
@@ -190,6 +194,7 @@ export function useOntology(): Story {
         {
           title: `Inside ${chosen.shortLabel.toLowerCase()}.`,
           line: "Each test stands once, under the first ability it checks.",
+          via: "wave",
           draw: rows(leaves.filter((leaf) => leaf.members.length).slice(0, 14)),
           control: (
             <Pick label="Skill" value={domain} onChange={setDomain}>
@@ -223,7 +228,7 @@ export function useSources(): Story {
         {
           title: "Everything has an origin.",
           line: `${num(total)} tests, traced back to where each one lives.`,
-          draw: rows(
+          draw: rivers(
             grouped(
               (b) => b.source,
               (name) => ({ to: "hub", name }),
@@ -233,6 +238,7 @@ export function useSources(): Story {
         {
           title: "Follow it to the page.",
           line: "Most tests link to a public page. An empty square has none.",
+          via: "gather",
           draw: clouds(
             linked.map((g) => ({ label: g.key, members: g.members })),
           ),
@@ -275,16 +281,19 @@ export function useEvidence(): Story {
         {
           title: "How sure are we?",
           line: `We opened the source page for ${num(opened.members.length)} of ${num(total)} tests.`,
+          via: "rain",
           draw: columns(
             byProof.map((g) => ({
               label: PROOF[g.key] ?? evidenceLabels[g.key] ?? g.key,
               members: g.members,
             })),
+            { solid: 0.42 },
           ),
         },
         {
           title: "Unsure stays unsure.",
           line: "Tests we could not place in one skill are kept apart, never guessed.",
+          via: "vortex",
           draw: clouds(
             groupBy(benchmarks, (b) =>
               domains.some((d) => d.id === b.classification.primaryDomain)
@@ -320,6 +329,12 @@ export function useReviews(): Story {
       name: r.benchmarkName,
       note: `${reviewVerdictLabels[r.verdict]}. ${r.summary}`,
       color: ink[r.verdict],
+      sign:
+        r.verdict === "verified"
+          ? "checked"
+          : r.verdict === "flawed"
+            ? "cracked"
+            : undefined,
       hollow: r.verdict === "not-enough-information",
       go: { to: "everything", view: "reviews" },
     }));
@@ -352,10 +367,12 @@ export function useReviews(): Story {
                 })),
               }),
             ),
+            "scan",
           ),
         },
         {
           title: "What we look at next.",
+          via: "wave",
           line: `${num(researchRecords.length)} more tests and tools we follow, by topic.`,
           draw: rows(
             top(
@@ -417,6 +434,7 @@ export function useReleases(): Story {
         {
           title: "What they leave out.",
           line: "Reports down, skills across. An empty space is a skill the report never names.",
+          via: "fold",
           draw: matrix(
             wide.map((g) => ({ label: domainLabel(g.key) })),
             reports.map((r) => ({
@@ -432,6 +450,7 @@ export function useReleases(): Story {
         {
           title: "The tests they share.",
           line: "Named in the most reports, so the easiest to compare.",
+          via: "wave",
           draw: rows(
             often.map((g) => ({
               label: byId.get(g.key)!.name,

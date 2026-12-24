@@ -23,6 +23,7 @@ import { dayDate } from "../lib/overview";
 import { createTaskPlan } from "../lib/taskPlan";
 import { chain, columns, list, orbit, rows, swarm } from "./figures";
 import type { Draw } from "./figures";
+import { rivers } from "./scenes";
 import { groupBy, num, top, words } from "./cells";
 import type { Cell, Story, StoryGo } from "./types";
 
@@ -124,19 +125,22 @@ export function useLaunches(): Story {
       {
         title: `New: ${newest.name}.`,
         line: `The newest of ${num(models.length)} models. ${newest.company}, ${sinceWords(newest.since)}. ${priceWords(newest.price)}.`,
-        draw: (area, n) => ({ ...orbit()(area, n), mark: 0 }),
+        draw: orbit({ mark: 0 }),
         link: { label: "Open its page", go: { to: "link", url: newest.url } },
       },
       {
         title: "Month by month.",
         line: "When each model reached a public API. The last month is not over.",
+        via: "rain",
         draw: columns(
           months.map((g) => ({ label: monthName(g.key), members: g.members })),
+          { solid: 0.42 },
         ),
       },
       {
         title: "Who ships the most.",
         line: "Models per company. A count, not a ranking of quality.",
+        via: "wave",
         draw: rows(
           top(
             groupBy(models, (m) => m.company).map((g) => ({
@@ -153,6 +157,7 @@ export function useLaunches(): Story {
       steps.push({
         title: "What they cost.",
         line: "Dollars per million output tokens. Each mark on the line is ten times more.",
+        via: "tunnel",
         draw: swarm(priced, {
           ticks: dollarTicks(priced.map((p) => p.at)),
           named: [name(dearest), name(cheapest)],
@@ -240,7 +245,8 @@ export function useLive(): Story {
         {
           title: "Every number has a page.",
           line: `${num(sourceRegistry.sources.length)} pages our tests, scores and prices link back to.`,
-          draw: rows(
+          via: "vortex",
+          draw: rivers(
             groupBy(sourceRegistry.sources, (s) => s.kind, start).map((g) => ({
               label: SOURCE_WORDS[g.key] ?? g.key,
               members: g.members,
@@ -309,6 +315,7 @@ export function useMonitor(): Story {
                 lane: step.lane,
                 from: step.dependsOn.map((id) => index.get(id)!),
               })),
+              { at },
             )(area, n),
             mark: at,
           }),
@@ -336,6 +343,7 @@ export function useMonitor(): Story {
         {
           title: "Each step proves itself.",
           line: "Nothing moves on until its result is written down.",
+          via: "fold",
           draw: list([
             {
               label: "First",
@@ -399,6 +407,7 @@ export function useJournal(): Story {
         {
           title: `${words(journalPosts.length, "post")}, by kind.`,
           line: "Every report we collect gets its own short digest.",
+          via: "gather",
           draw: rows(
             groupBy(journalPosts, (p) => p.category).map((g) => ({
               label: categoryLabels[g.key as keyof typeof categoryLabels],

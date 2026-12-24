@@ -112,9 +112,12 @@ function lost(go: StoryGo): string {
 }
 
 describe("the simple pages", () => {
-  it.each(Object.entries(stories))("%s says little", (_, story) => {
+  it.each(Object.entries(stories))("%s says little", (page, story) => {
     expect(story.steps.length).toBeGreaterThan(0);
-    expect(story.steps.length).toBeLessThanOrEqual(4);
+    // The front page has one more: the test run.
+    expect(story.steps.length).toBeLessThanOrEqual(
+      page === "dashboard" ? 5 : 4,
+    );
     for (const step of story.steps) {
       expect(count(step.title), step.title).toBeLessThanOrEqual(7);
       expect(count(step.line), step.line).toBeLessThanOrEqual(26);
@@ -201,8 +204,8 @@ describe("the simple pages", () => {
   it("gives every full figure all of its page's squares", () => {
     for (const [page, step] of [
       ["dashboard", 0],
-      ["dashboard", 1],
       ["dashboard", 2],
+      ["dashboard", 3],
       ["observatory", 0],
       ["observatory", 1],
       ["observatory", 2],

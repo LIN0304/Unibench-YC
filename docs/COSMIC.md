@@ -232,6 +232,8 @@ Story backdrops settle to a still frame 8 s after the last input.
 - progress during a real load, fetch or replay (the ASCII spinner, for example);
 - the Agent monitor lamp while a simulation the reader started is playing.
 
+The simple pages (`src/story/player.ts`) turn, stream and shine for 30 s after the reader's last move, then slow to a stop. A scene plays once, when its picture has arrived. On the front page's test run a tile is one point out of 100, not a record, and the score is printed only after the last tile has landed (T-4).
+
 At rest (14 s with no input) every page is still. `sampleFrames` hides a `[data-ambient]` element only while it has a running, finite animation that started less than 14 s ago. An endless loop, an effect still playing after the window, or a script that moves the element frame by frame is never hidden, so a stillness check sees it. Under reduced motion nothing is masked at all: `reducedMotionPass` compares its screenshots unmasked, because ambient decoration must be still there too. A block parked at dither level 0 (`[data-px="0"]`) is drawn at full opacity under both reduced-motion triggers.
 
 ### Reduced motion
