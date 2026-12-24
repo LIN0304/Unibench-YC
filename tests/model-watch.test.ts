@@ -1,0 +1,329 @@
+// @vitest-environment node
+// The Telegram watcher against its real SQL (supabase/migrations), in a
+// Postgres that runs inside the test. Telegram and the two lists are stand-ins.
+import { readFileSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { loadFeed } from "../supabase/functions/_shared/model-feed.js";
+import {
+  digestMessage,
+  modelMessage,
+  telegramBot,
+  watch,
+} from "../supabase/functions/model-watch/watch.js";
+import { openRouterList, orModel, server } from "./model-lists";
+
+const migration = readFileSync(
+  new URL(
+    "../supabase/migrations/20261224000000_model_watch.sql",
+    import.meta.url,
+  ),
+  "utf8",
+);
+const ARGUMENTS: Record<string, string[]> = {
+  begin: ["p_run_key"],
+  record: ["p_models::jsonb", "p_fingerprint", "p_etag"],
+  claim: ["p_limit"],
+  settle: ["p_ids", "p_error"],
+  note: ["p_note::jsonb"],
+};
+
+let pg: PGlite;
+let lists: ReturnType<typeof server>;
+let memory: object;
+let sent: { chat: unknown; text: string }[];
+let updates: object[];
+let refuse: ((text: string) => object | null) | null;
+
+const one = async (sql: string) =>
+  Object.values((await pg.query<Record<string, unknown>>(sql)).rows[0])[0];
+const db = async (name: string, args: Record<string, unknown>) => {
+  const values = ARGUMENTS[name].map((argument) => {
+    const [key, json] = argument.split("::");
+    return json ? JSON.stringify(args[key]) : args[key];
+  });
+  const list = ARGUMENTS[name].map(
+    (argument, index) =>
+      `$${index + 1}${argument.slice(argument.search(/::|$/))}`,
+  );
+  const { rows } = await pg.query<{ out: unknown }>(
+    `select public.model_watch_${name}(${list.join(", ")}) as out`,
+    values,
+  );
+  return rows[0].out;
+};
+const telegram = async (
+  method: string,
+  body: { chat_id?: unknown; text?: string } = {},
+) => {
+  if (method === "getMe") return { username: "unibench_bot" };
+  if (method === "getUpdates") return updates;
+  const problem = refuse?.(body.text!);
+  if (problem) throw Object.assign(new Error("Telegram: refused"), problem);
+  sent.push({ chat: body.chat_id, text: body.text! });
+  return {};
+};
+
+/** One minute later: the 20-second and next-try waits are over. */
+const check = async (more: object = {}) => {
+  await pg.exec(`
+    update model_watch.settings set last_run_at = last_run_at - interval '1 minute';
+    update model_watch.models set next_try_at = next_try_at - interval '1 minute';
+  `);
+  return watch({
+    db,
+    telegram,
+    load: ({ memory }: { memory: object }) =>
+      loadFeed({ fetch: lists.fetch, memory }),
+    memory,
+    runKey: await one("select run_key from model_watch.settings"),
+    ...more,
+  } as unknown as Parameters<typeof watch>[0]);
+};
+const today = () => Math.floor(Date.now() / 1000) - 600;
+const release = (...ids: string[]) => {
+  lists.openRouter = openRouterList(
+    ...ids.map((id) =>
+      orModel(id, { name: `New Lab: ${id.split("/")[1]}`, created: today() }),
+    ),
+  );
+};
+/** Seeded, and linked to chat 7. */
+const start = async () => {
+  await check();
+  await pg.exec("update model_watch.settings set chat_id = 7");
+};
+
+beforeAll(async () => {
+  pg = await PGlite.create();
+  await pg.exec(
+    "create role anon; create role authenticated; create role service_role;",
+  );
+  await pg.exec(migration);
+}, 30_000);
+afterAll(() => pg.close());
+beforeEach(async () => {
+  await pg.exec(`
+    truncate model_watch.models cascade;
+    delete from model_watch.settings;
+    insert into model_watch.settings default values;
+  `);
+  lists = server();
+  memory = {};
+  sent = [];
+  updates = [];
+  refuse = null;
+});
+
+describe("finding new models", () => {
+  it("remembers the first list without a word, then reports only what is new", async () => {
+    await start();
+    expect(await one("select count(*)::int from model_watch.models")).toBe(140);
+    expect(sent).toEqual([]);
+
+    release("newlab/one");
+    expect(await check()).toMatchObject({ added: 1, sent: 1 });
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ chat: 7 });
+    expect(sent[0].text).toContain("New model: one");
+    expect(sent[0].text).toContain("$1 in / $2 out per 1M tokens");
+
+    // The same list again, and a restarted function: nothing more.
+    memory = {};
+    expect(await check()).toMatchObject({ added: 0, sent: 0 });
+    expect(sent).toHaveLength(1);
+  });
+
+  it("does not take the other list's name for a second model", async () => {
+    await start();
+    release("openai/gpt-7");
+    await check();
+    lists.modelsDev = {
+      ...(lists.modelsDev as object),
+      openai: { models: { a: { id: "gpt-7", release_date: "2026-12-24" } } },
+    };
+    expect(await check()).toMatchObject({ added: 0, sent: 0 });
+    // And when OpenRouter drops it, its maker's listing is still the same one.
+    lists.openRouter = openRouterList();
+    expect(await check()).toMatchObject({ added: 0, sent: 0 });
+    expect(sent).toHaveLength(1);
+  });
+
+  it("stays quiet about an old model that is only newly listed", async () => {
+    await start();
+    lists.openRouter = openRouterList(
+      orModel("oldlab/classic", { created: Date.UTC(2024, 0, 1) / 1000 }),
+    );
+    expect(await check()).toMatchObject({ added: 1, sent: 0 });
+  });
+
+  it("does not start from half a list", async () => {
+    lists.modelsDev = 503;
+    expect(await check()).toMatchObject({
+      error: "The first check needs both model lists",
+    });
+    expect(await one("select count(*)::int from model_watch.models")).toBe(0);
+  });
+});
+
+describe("sending", () => {
+  it("owes a message that failed and sends it once Telegram is back", async () => {
+    await start();
+    release("newlab/one");
+    refuse = () => ({ code: 429 });
+    expect(await check()).toMatchObject({
+      sent: 0,
+      error: "Telegram: refused",
+    });
+    refuse = null;
+    await pg.exec("update model_watch.models set next_try_at = now()");
+    expect(await check()).toMatchObject({ added: 0, sent: 1 });
+    expect(await check()).toMatchObject({ sent: 0 });
+    expect(sent).toHaveLength(1);
+  });
+
+  it("does not let one refused message hold up the others", async () => {
+    await start();
+    release("newlab/bad", "newlab/good");
+    refuse = (text) => (text.includes("bad") ? { code: 400 } : null);
+    expect(await check()).toMatchObject({
+      sent: 1,
+      error: "Telegram: refused",
+    });
+    expect(sent[0].text).toContain("New model: good");
+  });
+
+  it("puts a big day into shared messages, and names every model", async () => {
+    await start();
+    const ids = Array.from({ length: 23 }, (_, index) => `newlab/m${index}x`);
+    release(...ids);
+    expect(await check()).toMatchObject({ sent: 23 });
+    expect(sent.map(({ text }) => text.split("\n")[0])).toEqual([
+      "<b>20 new models</b>",
+      "<b>3 new models</b>",
+    ]);
+    const all = sent.map(({ text }) => text).join();
+    for (const id of ids) expect(all).toContain(`>${id.slice(7)}</a>`);
+  });
+
+  it("keeps what is new until there is a bot and a chat", async () => {
+    await check({ telegram: null });
+    release("newlab/one");
+    expect(await check({ telegram: null })).toMatchObject({
+      added: 1,
+      sent: 0,
+    });
+    const code = await one("select link_code from model_watch.settings");
+    const from = (type: string, id: number, text: string) => ({
+      message: { chat: { type, id }, text },
+    });
+    updates = [
+      from("private", 1, "/start"),
+      from("group", 2, `/start ${code}`),
+      from("private", 3, `/start ${code}`),
+    ];
+    expect(await check()).toMatchObject({ linked: true, sent: 1 });
+    expect(sent.map(({ chat }) => chat)).toEqual([3, 3]);
+    expect(sent[0].text).toContain("Connected");
+    expect(sent[1].text).toContain("New model: one");
+  });
+
+  it("says once that the lists have been silent for hours", async () => {
+    await start();
+    lists.openRouter = 500;
+    await check();
+    expect(sent).toEqual([]);
+    await pg.exec(
+      "update model_watch.settings set last_ok_at = now() - interval '7 hours'",
+    );
+    await check();
+    await check();
+    expect(sent).toHaveLength(1);
+    expect(sent[0].text).toContain("for 7 hours");
+  });
+});
+
+describe("who may run it", () => {
+  it("turns away a wrong key, a second check at once and a paused watcher", async () => {
+    const key = await one("select run_key from model_watch.settings");
+    expect(await check({ runKey: "0".repeat(64) })).toEqual({ ran: false });
+    expect(await db("begin", { p_run_key: key })).not.toBeNull();
+    expect(await db("begin", { p_run_key: key })).toBeNull();
+    await pg.exec("update model_watch.settings set paused = true");
+    expect(await check()).toEqual({ ran: false });
+  });
+
+  it("gives a browser's role nothing", async () => {
+    for (const role of ["anon", "authenticated"]) {
+      await pg.exec(`set role ${role}`);
+      await expect(db("claim", { p_limit: 1 })).rejects.toThrow("denied");
+      await expect(
+        pg.query("select * from model_watch.settings"),
+      ).rejects.toThrow("denied");
+      await pg.exec("reset role");
+    }
+    await pg.exec("set role service_role");
+    expect(await db("claim", { p_limit: 1 })).toEqual([]);
+    await pg.exec("reset role");
+  });
+
+  it("never puts the bot token in an error", async () => {
+    const token = "123:not-a-real-token";
+    const failing = [
+      async () => Promise.reject(new Error(`cannot reach /bot${token}/x`)),
+      async () =>
+        Response.json({ ok: false, error_code: 401, description: token }),
+    ];
+    for (const get of failing) {
+      const error = await telegramBot(
+        token,
+        get as typeof fetch,
+      )("getMe").then(
+        () => null,
+        (problem: Error) => problem,
+      );
+      expect(error).toBeInstanceOf(Error);
+      expect(`${error}${error!.stack}`).not.toContain(token);
+    }
+  });
+});
+
+describe("the words", () => {
+  const model = {
+    id: "a/x",
+    name: "X <b>&",
+    company: "A",
+    kind: "text",
+    context: 1050000,
+    open: false,
+    since: "2026-12-11T18:22Z",
+    price: { unit: "tokens", input: 8, output: 40, tier: 272000, by: "maker" },
+    url: "https://openrouter.ai/a/x",
+    from: ["openrouter"],
+  } as Parameters<typeof modelMessage>[0];
+
+  it("says the model, the company, the price and whose it is", () => {
+    expect(modelMessage(model)).toBe(
+      [
+        "<b>New model: X &lt;b&gt;&amp;</b>",
+        "A",
+        "",
+        "Price: $8 in / $40 out per 1M tokens (A's own price)",
+        "Higher above 272K prompt tokens",
+        "Context: 1.05M tokens",
+        "On an API since: Dec 11, 2026, 18:22 UTC",
+        "",
+        '<a href="https://openrouter.ai/a/x">Listing</a> · <a href="https://unibench-yc.vercel.app/dashboard?view=launches">All models</a>',
+      ].join("\n"),
+    );
+    expect(modelMessage({ ...model, price: null })).toContain(
+      "Price: Price not listed",
+    );
+  });
+
+  it("fits twenty of the longest names in one message", () => {
+    const long = { ...model, name: "N".repeat(110), company: "C".repeat(40) };
+    const text = digestMessage(Array.from({ length: 20 }, () => long));
+    expect(text.replace(/<[^>]+>/g, "").length).toBeLessThan(4096);
+  });
+});

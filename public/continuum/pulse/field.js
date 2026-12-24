@@ -163,6 +163,39 @@
     chip.replaceChildren(...parts);
   }
 
+  /* ---- Live: the newest language model on a public API, between the two,
+     asked for once a minute (api/new-models.js words it). The page's other
+     figures are a snapshot; this one line is not, and says so. A host
+     without the endpoint shows no line. ------------------------------- */
+  const live = own(make("a", "pj-live"));
+  live.href = "/dashboard?view=launches";
+  live.target = "_top";
+  const askLive = async () => {
+    if (document.hidden) return;
+    try {
+      const response = await fetch("/api/new-models?newest");
+      const newest = response.ok ? await response.json() : null;
+      if (typeof newest?.name !== "string") return;
+      const part = (name, text) => make("span", name, text);
+      live.replaceChildren(
+        part("pj-live-tag", "New"),
+        make("b", "", newest.name),
+        part("pj-live-company", newest.company),
+        part("pj-live-price", newest.price.replace(" per 1M tokens", " per 1M")),
+        part("pj-live-since", newest.since),
+      );
+      live.title = `Newest language model on an API: ${newest.name} from ${newest.company}, ${newest.price}. Open all models`;
+      if (!live.isConnected) chip?.before(live);
+    } catch {
+      // Offline or no answer: the line stands as it was.
+    }
+  };
+  if (folio && chip) {
+    void askLive();
+    setInterval(askLive, 60_000);
+    document.addEventListener("visibilitychange", askLive);
+  }
+
   /* ---- Poster: a zero-height probe on "A system."'s baseline anchors the
      evidence horizon for act 0 (§3.6): the rule lies at baseline + 0.18em,
      so the descender of the y crosses it. The rule runs under the claim

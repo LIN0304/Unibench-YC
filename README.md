@@ -34,6 +34,7 @@ npm run serve
 | **Benchmark intelligence** | [`/dashboard?view=reviews&review=weirdml-v3`](http://127.0.0.1:4317/dashboard?view=reviews&review=weirdml-v3) | Browse 190 preserved research records, inspect 15 dated Epoch reviews with exact applicability, and check a local advisory review plan. |
 | **Pulse studio** | [`/dashboard?view=continuum`](http://127.0.0.1:4317/dashboard?view=continuum) | Frontier Pulse inside the dashboard, continuing the homepage session: scanner, scenario, notebook and selected evidence. |
 | **Dashboard product** | [`/dashboard?view=dashboard`](http://127.0.0.1:4317/dashboard?view=dashboard) | Opens the **Overview**: the newest results, every report, coverage charts, most-reported models, the Journal and a resume strip; ⌘K searches everything. |
+| **Model releases** | [`/dashboard?view=launches`](http://127.0.0.1:4317/dashboard?view=launches) | Every model on a public API right now, from every company, newest first, with its price. The page checks for new ones every minute; see [the live model list](supabase/README.md). |
 | **Journal** | [`/dashboard?view=journal`](http://127.0.0.1:4317/dashboard?view=journal) | Essays with live figures, a release roundup regenerated from the registry, methodology articles from `docs/` and a generated digest for every imported report, each with its own URL. Start with [`post=start-here`](http://127.0.0.1:4317/dashboard?view=journal&post=start-here). |
 | **Fetch & pricing** | [`/dashboard?view=live`](http://127.0.0.1:4317/dashboard?view=live) | Opens the product's source monitoring and official API pricing workspace directly. |
 | **Model Card** | [`/dashboard?view=model&model=gpt-5-6-sol`](http://127.0.0.1:4317/dashboard?view=model&model=gpt-5-6-sol) | One page per model identity: 81 in all, the 75 score identities and 6 registry-only releases. The name over a dateline of its reports, results by capability in their original units with every missing value in words, where the evidence comes from, family, official price and sources. Add `&mcObs=<observation id>` to open it on one result. Every surface that names a model links here as “&lt;Model&gt; model card”; an unknown id shows an alert and no other model. |
@@ -108,6 +109,10 @@ The Three.js score stage is loaded only when the 3D view is needed. It supports 
 Each model also has its own **Model Card** at `/dashboard?view=model&model=<id>`: the dossier's *Open model card*, the directory and ledger card icons and the evidence dialog all open it, and the card's *Open in Model scores* returns here on the same model. See [the design system](docs/DESIGN.md#model-cards).
 
 Publication window, selected model, source, evaluation and undated-source preference are reflected in the URL. Saved scores are retrieved source snapshots. Fetch & pricing can detect source-page changes, but it does not automatically extract benchmark scores from arbitrary changed pages or synchronize every leaderboard.
+
+## Live model list and Telegram messages
+
+**Model releases**, the Overview's newest models and the line above Frontier Pulse's headline read `GET /api/new-models`, a Vercel function that combines two public lists (OpenRouter and models.dev) and needs no key. `npm run dev` and `npm run preview` answer the same path with the same function; `npm run serve` does not have it, and there the page says the list cannot be reached. A Supabase function checks the same lists every minute and sends one Telegram message per new model. Rules, limits, setup and how to stop it: [supabase/README.md](supabase/README.md).
 
 ## Fetch official sources and API prices
 

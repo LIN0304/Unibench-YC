@@ -2083,3 +2083,46 @@
   font-weight: 700;
   letter-spacing: var(--track-display);
 }
+
+/* Newest on the API: five live lines; the empty ones hold their place. */
+.ov-newest ol {
+  container: newest / inline-size;
+}
+.ov-newest li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1.8fr) 11ch;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 44px;
+  border-top: 1px solid var(--rule-lo);
+  font-size: 14px;
+}
+.ov-newest li > :is(span, time) {
+  color: var(--muted);
+}
+.ov-newest li > a {
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.ov-newest li > a:hover {
+  text-decoration: underline;
+}
+.ov-newest li > time {
+  text-align: right;
+}
+@container newest (max-width: 720px) {
+  .ov-newest li {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    min-height: 62px;
+    align-content: center;
+  }
+  .ov-newest li > a + span {
+    display: none;
+  }
+  .ov-newest li > span:nth-child(4) {
+    grid-area: 2 / 2 / auto / -1;
+  }
+  .ov-newest li > time {
+    grid-area: 1 / 3;
+  }
+}
