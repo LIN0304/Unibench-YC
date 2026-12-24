@@ -119,6 +119,7 @@ import releaseRegistry from "../data/frontier/registry.json";
 import { LiveSources } from "./components/live/LiveSources";
 import { ReviewWorkspace } from "./components/reviews/ReviewWorkspace";
 import { ModelCard } from "./components/modelcard/ModelCard";
+import { BrandMark } from "./components/BrandMark";
 import type { OpenModelCardDetail } from "./components/modelcard/ModelCardLink";
 import { identityName } from "./lib/modelCardData";
 import {
@@ -1159,11 +1160,7 @@ function ProductApp() {
         ref={railRef}
       >
         <a className="rail-brand" aria-label="UniBench home" href="/">
-          <span className="brand-glyph" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          <BrandMark />
           <span className="rail-brand-word">UniBench</span>
         </a>
         <div
@@ -1257,11 +1254,7 @@ function ProductApp() {
               <Fingerprint size={23} />
             </span>
             <a className="brand-name" href="/" aria-label="UniBench home">
-              <span className="brand-glyph" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
+              <BrandMark />
               <span className="brand-word">UniBench</span>
             </a>
             <span className="brand-slash">/</span>

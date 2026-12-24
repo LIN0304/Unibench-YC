@@ -671,7 +671,6 @@
     flex-direction: column;
     padding-bottom: 84px;
     overflow-y: auto;
-    overscroll-behavior: contain;
   }
   .pulse-enhanced.cinematic:not(.read-mode) .workflow > * {
     flex: none;

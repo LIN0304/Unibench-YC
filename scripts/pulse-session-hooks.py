@@ -12,13 +12,24 @@ def transform(html: str) -> str:
             raise ValueError(f"Pulse integration anchor changed: {old[:90]}")
         html = html.replace(old, new)
 
-    # The site theme is applied before first paint, so a light-theme reader never
-    # sees a dark frame. The integration layer owns every colour after that.
+    # The site is dark only (docs/COSMIC.md), said before first paint. The
+    # integration layer owns every colour after that.
     replace(
         '<meta name="theme-color" content="#111612">',
-        '<meta name="theme-color" content="#0b0d12">'
-        "<script>try{document.documentElement.dataset.theme=localStorage.getItem('unibench-theme-v2')==='light'?'light':'dark'}"
-        "catch(e){document.documentElement.dataset.theme='dark'}</script>",
+        '<meta name="theme-color" content="#0e0804">'
+        "<script>document.documentElement.dataset.theme='dark'</script>",
+    )
+    # Compare opens ranked by value, so its rank column reads 1, 2, 3. The
+    # sort button puts the report's own order back; a saved session keeps its.
+    replace("chart:'bars',sort:false", "chart:'bars',sort:true")
+    # The most calls a plan can take reaches four digits: "2,800".
+    replace("${step('MAX WITH RETRIES',String(r.maxCalls),2)}", "${step('MAX WITH RETRIES',r.maxCalls.toLocaleString('en'),2)}")
+    # A preset is a level of care: models, checks and retries per item. The
+    # reference also reset the cutoff, the item count, the reader's own time
+    # and cost, and the conditions switch, without saying so.
+    replace(
+        "api.setPolicy(L.POLICY_PRESETS[b.dataset.policyPreset],true)",
+        "const {fanout,checks,retries}=L.POLICY_PRESETS[b.dataset.policyPreset];api.setPolicy({...policy(),fanout,checks,retries},true)",
     )
     # Canvas ink and label type follow the site's design tokens when the
     # integration layer provides them; the reference palette is the fallback.
@@ -136,6 +147,23 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
     html = html[:a] + """function legacyLinks(){const p=new URLSearchParams({view:'models',observation:state.cell||'',scoreSource:state.report});$('#legacy-link').href='/dashboard?view=continuum'+X.encode(state);$('#legacy-link').target='_top';$('#legacy-link').textContent='Open dashboard ↗';$('#theatre-link').href='/dashboard?'+p;$('#theatre-link').target='_top';$('#theatre-link').textContent='Exact evidence ↗';}
 """.rstrip() + html[b:]
 
+    # Scroll scenes between the chapters (pulse/scenes.js). Without them each
+    # seam answers nothing and the reference's own numbers stand.
+    replace("position=X.timeline(scrollY,offsets);", "position=globalThis.__PULSE_PLACE__?.(scrollY,offsets)||X.timeline(scrollY,offsets);")
+    replace("const progress=Math.min(1,(act+local)/7);", "const progress=position.progress??Math.min(1,(act+local)/7);")
+    replace("$('#story-scrub').value=String((act+local)*1000);", "$('#story-scrub').value=String((position.progress===undefined?act+local:progress*7)*1000);")
+    replace(
+        "scrollTo({top:(offsets[act]||0)+(offsets[1]||innerHeight*1.9)*X.clamp(local),behavior:'instant'})",
+        "scrollTo({top:globalThis.__PULSE_SPOT__?.(act,X.clamp(local),offsets)??(offsets[act]||0)+(offsets[1]||innerHeight*1.9)*X.clamp(local),behavior:'instant'})",
+    )
+    replace(
+        "scrollTo(0,offsets[k]+(offsets[1]||innerHeight*1.9)*(v-k));",
+        "scrollTo(0,globalThis.__PULSE_SPOT__?.(k,v-k,offsets,true)??offsets[k]+(offsets[1]||innerHeight*1.9)*(v-k));",
+    )
+    # The tour gives a longer page more time: five seconds a screen.
+    replace("duration:64000}", "duration:globalThis.__PULSE_SCENES__?.state().live?Math.max(64000,offsets[7]/innerHeight*5000):64000}")
+    # Behind a scene the field rests: its last frame is kept, not redrawn.
+    replace("if(!state.read&&world){let sceneLayouts", "if(!state.read&&world&&!(position.scene>=0&&position.p>.12&&position.p<.88)){let sceneLayouts")
     # Seams for the per-area modules (/continuum/pulse/). S1-S7 behave exactly
     # as before until a module opts in through the kit; S8-S9 hold every
     # readiness signal until the page is complete (upgrade spec §2.4 and §2.7).
@@ -169,10 +197,13 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
     # the zone holds.
     replace(
         "for(const p of points)if((p.selected||p.hover)&&p.a>.04){ctx.strokeStyle=`rgba(${fg},.9)`",
-        "for(const p of points)if((p.selected||p.hover)&&p.a>.04){"
+        "for(const p of points)if((p.selected||p.hover)&&(p.lit??p.a)>.04){"
         "if(p.selected&&!p.hover&&!pulseInk?.cursor&&pulseInk?.quiet&&[-13,0,13].some(dx=>[-13,0,13].some(dy=>pulseInk.quiet(p.x+dx,p.y+dy))))continue;"
         "ctx.strokeStyle=`rgba(${p.selected&&pulseInk?.cursor||fg},.9)`",
     )
+    # A mark the integration layer sinks under a word (hook H22) keeps the
+    # alpha it had in `lit`: it can still be picked and still be marked.
+    replace("if(p.a<.1)continue;const d=", "if((p.lit??p.a)<.1)continue;const d=")
     # S4: canvas labels are not drawn under a module's quiet zones, nor
     # across the field's marks where they stand as the chapter's chart
     # (__PULSE_ON_MARKS__, hook H22). A label is tested over its whole drawn
@@ -354,7 +385,7 @@ setTimeout(safe,4000);})();</script>""",
     # type while the page is still held would leave the letters at their old
     # widths, spread or overlapping. The kit measures them again in the load
     # task, after every module has run and before anything is painted.
-    replace("project:id=>world?.project(id),", "project:id=>world?.project(id),measureType:sizeLetters,")
+    replace("project:id=>world?.project(id),", "project:id=>world?.project(id),measure,measureType:sizeLetters,")
     # H19 (stillness, spec §4.5): the story types each chapter's headline in
     # letter by letter over 900 ms after every chapter change, and asks for
     # a frame of the whole field every frame until it is done. With Pulse's
@@ -490,6 +521,58 @@ setTimeout(safe,4000);})();</script>""",
     replace(
         "x=.69+(k%22)*.0105;y=.56+Math.floor(k/22)*.015;z=.06;",
         "x=.69+(k%22)*.011;y=.54+Math.floor(k/22)*.008;z=0;",
+    )
+    # H25: scrolling writes only what changed. On every frame the story wrote
+    # each letter of two headlines again, the state of all eight panels, seven
+    # values on <html> that nothing below <body> reads (90-motion.css sets
+    # them at rest there) and the drift of cards that no longer drift. Each
+    # write threw away the page's computed style, so one scroll frame cost
+    # 28 to 57 ms of style work. The place in the story now goes to the
+    # three elements that draw it: --progress to the scrubber, and to the
+    # masthead and the chapter index a value their children do not inherit
+    # (--pj-place, 20-chrome.css), or each step would restyle all of them.
+    # The lines move in whole steps (2 px along the masthead), so most scroll
+    # frames write nothing at all.
+    replace(
+        r"let g=h.text[i];c.textContent=g===' '?'\u00a0':g;",
+        r"const g=h.text[i]===' '?'\u00a0':h.text[i];if(c.textContent!==g)c.textContent=g;if(globalThis.__PULSE_STILL_TYPE__)return;",
+    )
+    replace(
+        "word.classList.toggle('lit',light);word.style.transform=",
+        "word.classList.toggle('lit',light);if(!globalThis.__PULSE_STILL_TYPE__)word.style.transform=",
+    )
+    replace(
+        "function draw(now){const drawAt=performance.now();",
+        "const put=(e,k,v)=>{if(e[k]!==v)e[k]=v;},placed=$$('.masthead,.side-index,#story-scrub'),lines=new Map();\n"
+        "function draw(now){const drawAt=performance.now();",
+    )
+    replace(
+        "document.body.dataset.tone=active===2||active===4?'paper':'ink';document.body.dataset.act=active;",
+        "put(document.body.dataset,'tone',active===2||active===4?'paper':'ink');put(document.body.dataset,'act',String(active));",
+    )
+    replace(
+        "$('#progress-label').textContent=Math.round(progress*100)+'%';document.documentElement.style.setProperty('--progress',progress);",
+        "put($('#progress-label'),'textContent',Math.round(progress*100)+'%');for(const e of placed){const n=e.id||e.matches('.side-index')?256:innerWidth>>1,v=(Math.round(progress*n)/n).toFixed(4);if(lines.get(e)!==v){lines.set(e,v);e.style.setProperty(e.id?'--progress':'--pj-place',v);}}",
+    )
+    replace(
+        "panel.style.opacity=a;panel.classList.toggle('active',i===active);panel.inert=i!==active;panel.setAttribute('aria-hidden',String(i!==active));",
+        "put(panel.style,'opacity',String(+a.toFixed(4)));panel.classList.toggle('active',i===active);put(panel,'inert',i!==active);put(panel,'ariaHidden',String(i!==active));",
+    )
+    start, end = " document.documentElement.style.setProperty('--draw',", " const textPending=textFrame("
+    replace(html[html.index(start):html.index(end)], "")
+    replace(
+        "if(label)label.textContent=String(activeLayer+1).padStart(2,'0')+' / '+L.LAYERS[activeLayer].name.toUpperCase();\n"
+        " document.documentElement.style.setProperty('--lab-pulse',pulseValue);document.documentElement.style.setProperty('--lab-scroll',frame.local);",
+        "if(label){const said=String(activeLayer+1).padStart(2,'0')+' / '+L.LAYERS[activeLayer].name.toUpperCase();if(label.textContent!==said)label.textContent=said;}\n ",
+    )
+    # H24: while the page plays scroll scenes the field is always exactly one
+    # chapter's arrangement: the scene between two chapters is what carries
+    # the marks from one to the next (pulse/scenes.js returns `field`). The
+    # story's own morph crossed the words with half-made columns.
+    replace("X.assembleFrame(sceneLayouts,position,reduced())", "X.assembleFrame(sceneLayouts,position.field||position,reduced())")
+    replace(
+        "act,tone:document.body.dataset.tone,hover,pointer,reduced:reduced(),phase:act+local});",
+        "act:position.field?.act??act,tone:document.body.dataset.tone,hover,pointer,reduced:reduced(),phase:position.field?.act??act+local});",
     )
     # H12: the no-script source index is written from the snapshot, so it
     # names every report and its cells (the reference listed 17 reports and

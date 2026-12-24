@@ -340,10 +340,33 @@ test("matrix paging and exact cells, all bar rows and all five distribution bins
     await inspect(frame, id);
     await close(frame, info);
   }
+  // The bars open ranked; the button gives the report's own order, and back.
+  const order = async () => ({
+    sort: (await state(frame)).sort,
+    ids: await frame
+      .locator(".bar-row")
+      .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-ob")!)),
+  });
+  // Both ways, a configuration without a number stands last.
+  const value = new Map(fixtureObservations.map((row) => [row.id, row.value]));
+  const listed = fixtureObservations
+    .map((row) => row.id)
+    .filter((id) => bars.includes(id));
+  const reported = [
+    ...listed.filter((id) => value.get(id) !== null),
+    ...listed.filter((id) => value.get(id) === null),
+  ];
+  const ranked = [...reported].sort(
+    (a, b) => Number(value.get(b)) - Number(value.get(a)),
+  );
+  expect(ranked, "the fixture tells the two orders apart").not.toEqual(
+    reported,
+  );
+  expect(await order()).toEqual({ sort: true, ids: ranked });
   await click(frame.locator("#sort-button"), info);
-  expect((await state(frame)).sort).toBe(true);
+  expect(await order()).toEqual({ sort: false, ids: reported });
   await click(frame.locator("#sort-button"), info);
-  expect((await state(frame)).sort).toBe(false);
+  expect(await order()).toEqual({ sort: true, ids: ranked });
   await click(frame.locator('[data-chart="spectrum"]'), info);
   expect((await state(frame)).chart).toBe("spectrum");
   const point = frame.locator(".spectrum-dot").first();

@@ -23,9 +23,9 @@
   --pj-chrome-bar: 64px;
   --pj-chrome-hover: color-mix(in srgb, var(--text) 7%, transparent);
   --pj-chrome-pressed: color-mix(in srgb, var(--text) 12%, var(--surface));
-  /* How far a crossing kicker is pulled up over the folio rule (PA2), and
-     the space kept between that rule and the deck beside the kicker. */
-  --pj-chrome-pull: calc(0.14 * var(--pj-type-kicker) + var(--pj-cross));
+  /* The kicker rises toward the chapter's frame line by the first, and the
+     deck beside it hangs below its natural place by the second. */
+  --pj-chrome-pull: 22px;
   --pj-chrome-under: 14px;
 }
 /* Laptop heights and tablets: the deck tucks a little closer under the
@@ -65,15 +65,13 @@ body[data-pj-chrome="home"] .masthead .brand {
   flex: none;
   flex-basis: auto;
   gap: 10px;
+  /* The mark stands alone where the name steps aside: still a whole
+     square to tap. */
+  min-width: var(--pj-chrome-ctl);
   min-height: var(--pj-chrome-ctl);
   margin: 0;
   padding: 0;
   border-radius: var(--pj-radius-control);
-}
-/* The brand glyph speaks in the chrome's neutral ink: amber is reserved for
-   the place and the primary action. */
-body[data-pj-chrome="home"] .masthead .pj-glyph i {
-  background: var(--text-strong);
 }
 body[data-pj-chrome="home"] .masthead .brand b {
   font: 680 16px/1 var(--sans);
@@ -103,34 +101,6 @@ body[data-pj-chrome="home"] .masthead .pj-crumb .edition::before {
   margin-right: 10px;
   color: var(--subtle);
 }
-.pj-crumb-place {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  color: var(--muted);
-  font: 500 14px/1 var(--sans);
-}
-.pj-crumb-place > i {
-  font-style: normal;
-  color: var(--subtle);
-}
-.pj-crumb-n {
-  font: 500 13px/1 var(--code-font);
-  font-variant-numeric: tabular-nums;
-  color: var(--subtle);
-}
-.pj-crumb-name {
-  color: var(--muted);
-}
-body[data-pj-motion="on"] .pj-crumb-name {
-  animation: pj-chrome-name var(--motion-disclose) var(--ease-enter) both;
-}
-@keyframes pj-chrome-name {
-  from {
-    opacity: 0;
-    translate: 0 4px;
-  }
-}
 body[data-pj-chrome="home"] .masthead nav {
   display: flex;
   align-items: center;
@@ -144,7 +114,7 @@ body[data-pj-chrome="home"] .masthead nav {
   mask-image: none;
 }
 /* One control voice: 40px tall, 14px labels, a quiet hover that warms. */
-body[data-pj-chrome="home"] .masthead nav > :is(#search-open, .pj-theme-toggle, #notebook-open, #frontier-open, .nav-scenario, #tour-button, #motion-open, #legacy-link) {
+body[data-pj-chrome="home"] .masthead nav > :is(#search-open, #notebook-open, #frontier-open, .nav-scenario, #tour-button, #motion-open, #legacy-link) {
   order: 0;
   position: relative;
   display: inline-flex;
@@ -166,7 +136,7 @@ body[data-pj-chrome="home"] .masthead nav > :is(#search-open, .pj-theme-toggle, 
   text-decoration: none;
   box-shadow: none;
 }
-body[data-pj-chrome="home"] .masthead nav > :is(#search-open, .pj-theme-toggle, #notebook-open, #frontier-open, .nav-scenario, #tour-button, #motion-open):hover {
+body[data-pj-chrome="home"] .masthead nav > :is(#search-open, #notebook-open, #frontier-open, .nav-scenario, #tour-button, #motion-open):hover {
   border-color: var(--line-strong);
   background: var(--pj-chrome-hover);
   color: var(--text-strong);
@@ -215,7 +185,7 @@ body[data-pj-chrome="home"] .masthead nav > #search-open kbd {
   color: var(--muted);
   font: 500 12px/1 var(--code-font);
 }
-body[data-pj-chrome="home"] .masthead nav > :is(.pj-theme-toggle, #motion-open) {
+body[data-pj-chrome="home"] .masthead nav > #motion-open {
   width: var(--pj-chrome-ctl);
   padding: 0;
   border-color: var(--line);
@@ -267,7 +237,14 @@ body[data-pj-chrome="home"] .masthead nav > #legacy-link:focus-visible {
   box-shadow: var(--focus-ring);
 }
 /* The progress line: the place, scroll-linked, drawn with scale (not width,
-   which re-laid out the bar on every frame). */
+   which re-laid out the bar on every frame). The masthead and the index carry
+   the place for their own drawn line only: it does not inherit, so a step of
+   the scroll does not restyle every control inside them. */
+@property --pj-place {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 body[data-pj-chrome="home"].cinematic .masthead::after {
   content: "";
   position: absolute;
@@ -279,7 +256,8 @@ body[data-pj-chrome="home"].cinematic .masthead::after {
   opacity: 1;
   background: var(--accent);
   box-shadow: none;
-  transform: scaleX(var(--progress, 0));
+  --pj-place: inherit;
+  transform: scaleX(var(--pj-place, 0));
   transform-origin: left center;
   pointer-events: none;
 }
@@ -288,9 +266,6 @@ body[data-pj-chrome="home"].cinematic .masthead::after {
 @media (min-width: 1280px) and (max-width: 1439px) {
   body[data-pj-chrome="home"] .masthead nav > #search-open {
     width: 200px;
-  }
-  .pj-crumb-place {
-    display: none;
   }
 }
 @media (min-width: 761px) and (max-width: 1279px) {
@@ -386,8 +361,9 @@ body.pulse-enhanced .side-index.pj-ind-jump::before {
     bottom: 16px;
     left: 5px;
     width: 1px;
+    --pj-place: inherit;
     background:
-      linear-gradient(var(--accent), var(--accent)) top / 100% calc(var(--progress, 0) * 100%) no-repeat,
+      linear-gradient(var(--accent), var(--accent)) top / 100% calc(var(--pj-place, 0) * 100%) no-repeat,
       var(--line-strong);
     pointer-events: none;
   }
@@ -591,13 +567,10 @@ body.pulse-enhanced .side-index.pj-ind-jump::before {
     color: var(--text-strong);
     font-weight: 600;
   }
-  body[data-pj-chrome="home"] .masthead .pj-crumb-place {
-    display: none;
-  }
   body[data-pj-chrome="home"] .masthead nav {
     gap: 6px;
   }
-  body[data-pj-chrome="home"] .masthead nav > :is(#notebook-open, #frontier-open, .nav-scenario, #tour-button, .pj-theme-toggle) {
+  body[data-pj-chrome="home"] .masthead nav > :is(#notebook-open, #frontier-open, .nav-scenario, #tour-button) {
     display: none;
   }
   body[data-pj-chrome="home"] .masthead nav > #search-open {
@@ -614,11 +587,6 @@ body.pulse-enhanced .side-index.pj-ind-jump::before {
     margin-left: 2px;
     padding: 0 12px;
     font: 620 14px/1 var(--sans);
-  }
-  body[data-pj-chrome="home"] .masthead .pj-theme-toggle {
-    position: relative;
-    top: auto;
-    right: auto;
   }
 }
 @media (max-width: 419px) {
@@ -734,9 +702,9 @@ body.read-mode[data-pj-chrome="home"] .masthead {
   }
 }
 /* Up to 1023px the studio's tools start before the stepper with a name
-   would end (they met from 941px): the current step shows its number only,
+   would end (they met from 941px, and in mono up to 1054px): the current step shows its number only,
    as it already does up to 940px, and the pill still marks it. */
-@media (min-width: 941px) and (max-width: 1023px) {
+@media (min-width: 941px) and (max-width: 1099px) {
   body[data-pj-chrome="studio"] .side-index button[aria-current="true"] {
     padding-right: 9px;
   }
@@ -768,7 +736,7 @@ body[data-pj-chrome="studio"] .masthead :is(#pin-count, #frontier-count) {
     font-size: 14px;
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 1320px) {
   body[data-pj-chrome="studio"] .masthead nav > #search-open {
     font-size: 14px;
   }
@@ -776,9 +744,10 @@ body[data-pj-chrome="studio"] .masthead :is(#pin-count, #frontier-count) {
 /* From 1101px the reference opens search into "Find evidence /", 170px
    wide, and the tools then start under the stepper's last steps (at 1166px
    "07 Scenario" ran 17px into the search box; it already met it by 2-5px
-   at 13.5px). Search keeps its 34px icon until 1199px, as in the narrower
-   panes; its words stay its accessible name. */
-@media (min-width: 1101px) and (max-width: 1199px) {
+   at 13.5px). Set in mono capitals the tools run about 80px wider, so search
+   keeps its 34px icon until 1319px, as in the narrower panes; its words
+   stay its accessible name. */
+@media (min-width: 1101px) and (max-width: 1319px) {
   body[data-pj-chrome="studio"] .masthead nav > #search-open {
     justify-content: center;
     width: 34px;
@@ -849,6 +818,12 @@ body[data-pj-chrome="studio"] .masthead :is(#pin-count, #frontier-count) {
 }
 body[data-pj-motion="on"] .pj-chapter span {
   animation: pj-chrome-name var(--motion-disclose) var(--ease-enter) both;
+}
+@keyframes pj-chrome-name {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
 }
 /* The scrub: a 24px hit box around a 4px drawn track. Fill and thumb are
    the place (amber); the chapter ticks are neutral. */
@@ -1179,7 +1154,8 @@ body[data-pj-motion="on"] #tool-dialog :is(.dialog-header button, .pj-tool-butto
   max-height: calc(100dvh - 2 * var(--pj-chrome-bar));
 }
 .pulse-enhanced #tool-dialog::backdrop {
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  background: rgba(10, 5, 2, 0.88);
+  backdrop-filter: none;
 }
 /* Enter: the pinned keyframes on the disclose token, filling backwards only
    (a filling animation would keep the exit transition from starting). Exit:
@@ -1530,7 +1506,7 @@ body[data-pj-motion="on"] #tool-content :is(#text-toggle, #ascii-toggle, #isolat
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background:
-    radial-gradient(circle closest-side, var(--muted) 94%, transparent) 3px 50% / 16px 16px no-repeat,
+    linear-gradient(var(--muted), var(--muted)) 3px 50% / 16px 16px no-repeat,
     var(--surface-muted);
 }
 .pulse-enhanced #tool-content .motion-row #motion-toggle[aria-pressed="true"] {
@@ -1539,7 +1515,7 @@ body[data-pj-motion="on"] #tool-content :is(#text-toggle, #ascii-toggle, #isolat
 .pulse-enhanced #tool-content .motion-row #motion-toggle[aria-pressed="true"]::after {
   border-color: var(--text-strong);
   background:
-    radial-gradient(circle closest-side, var(--bg) 94%, transparent) 19px 50% / 16px 16px no-repeat,
+    linear-gradient(var(--bg), var(--bg)) 19px 50% / 16px 16px no-repeat,
     var(--text-strong);
 }
 .pulse-enhanced #tool-content .motion-row #motion-toggle:hover::after {
@@ -1915,13 +1891,6 @@ body[data-pj-motion="on"] #hover-card:not([hidden]) {
     display: inline;
   }
 }
-/* Wider screens: a chapter whose kicker needs the tagline's room to cross
-   whole gets it the same way (chrome.js measures, per chapter and size). */
-@media (min-width: 761px) {
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame[data-pj-folio="short"] > .eyebrow > span:nth-child(2) {
-    display: none;
-  }
-}
 @media (max-width: 760px) {
   .pulse-enhanced .panel.pj-frame > .eyebrow .pj-open {
     min-height: 30px;
@@ -1974,7 +1943,8 @@ body.pulse-enhanced .panel.pj-frame h2.pj-kicker > em,
   body.cinematic:not(.read-mode) .panel:not(.hero) :is(.section-heading, .compact-heading, .lab-title) > h2,
   body.cinematic:not(.read-mode) .panel:not(.hero) > :is(.absence-title, .lineage-title),
   body.pulse-enhanced .panel.pj-frame h2.pj-kicker {
-    font-size: min(var(--pj-type-kicker), 9.2vw);
+    /* The longest line ("starts somewhere.") and its cursor fit at 320px. */
+    font-size: min(var(--pj-type-kicker), 8.4vw);
   }
 }
 /* Phones held sideways at about 340px tall or less (568 x 320): between the
@@ -2077,58 +2047,15 @@ body.pulse-enhanced .panel.pj-frame h2.pj-kicker > em,
     margin-right: 0.26em;
   }
 }
-/* The hung number: "01" and a rule as tall as the kicker's capitals, in the
-   hang lane beside the first line. */
-.pj-folio-n {
-  position: absolute;
-  top: 0.126em;
-  right: calc(100% + 14px);
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-style: normal;
-  letter-spacing: 0;
-  line-height: 1;
-  pointer-events: none;
-}
-.pj-folio-n > span {
-  padding-top: 1px;
-  color: var(--muted);
-  font: 500 13px/1 var(--code-font);
-  font-variant-numeric: tabular-nums;
-}
-.pj-folio-n::after {
-  content: "";
-  width: 6px;
-  height: 0.72em;
-  background: var(--line-strong);
-}
 .pj-kicker-first {
   display: inline-block;
-  max-width: var(--pj-kicker-room, none);
+  max-width: none;
   vertical-align: top;
 }
 @media (max-width: 760px) {
-  /* On phones the number leads the kicker's line instead of hanging: the
-     first line starts 44px in. A kinetic first line is its own block; a
-     plain first line (Scenario's) is inline text, where text-indent does
-     nothing, so the heading's own first line is indented instead. */
-  .pj-folio-n {
-    right: auto;
-    left: 0;
-    text-indent: 0;
-  }
-  .pj-kicker > span[data-kinetic]:first-of-type,
-  h2.pj-kicker:has(> .pj-kicker-first) {
-    text-indent: 44px;
-  }
   .pj-kicker > .pj-kicker-first {
     display: inline;
     max-width: none;
-  }
-  /* text-indent is inherited: each kinetic letter is its own inline block. */
-  .pj-kicker .kinetic-letter {
-    text-indent: 0;
   }
 }
 
@@ -2143,34 +2070,26 @@ body.pulse-enhanced .panel.pj-frame h2.pj-kicker > em,
     margin-left: calc(var(--pj-edge) - var(--pj-frame-pad));
     margin-right: calc(var(--pj-edge-end) - var(--pj-frame-pad-end, var(--pj-frame-pad)));
   }
-  /* PA2: the kicker's first line crosses the folio rule. Its heading block
-     rises by the crossing, the deck beside it keeps below the rule, and the
-     block lets pointers through to the folio except on its own words. */
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame:not([data-pj-cross="off"]) :is(.section-heading, .compact-heading, .lab-title) {
+  /* The heading block rises toward the frame line; it lets pointers through
+     to the line's link except on its own words. */
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame :is(.section-heading, .compact-heading, .lab-title) {
     margin-top: calc(-1 * var(--pj-chrome-pull));
     align-items: start;
     pointer-events: none;
   }
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame:not([data-pj-cross="off"]) :is(.section-heading, .compact-heading, .lab-title) > :not(.pj-kicker) {
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame :is(.section-heading, .compact-heading, .lab-title) > :not(.pj-kicker) {
     margin-top: calc(var(--pj-chrome-pull) + var(--pj-chrome-under));
     pointer-events: auto;
   }
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame:not([data-pj-cross="off"]) > :is(.absence-title, .lineage-title) {
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame > :is(.absence-title, .lineage-title) {
     margin-top: calc(-1 * var(--pj-chrome-pull));
   }
-  /* Below the rule a kinetic second line may run past the first line's room
-     (it never wraps). Scenario's plain second line wraps inside its own grid
-     column instead: its label and note sit beside the heading. */
   .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame h2.pj-kicker {
     justify-self: start;
     align-self: start;
     width: fit-content;
-    max-width: var(--pj-kicker-room, none);
+    max-width: none;
     pointer-events: auto;
-  }
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame[data-pj-cross="off"] :is(.section-heading, .compact-heading, .lab-title),
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame[data-pj-cross="off"] > :is(.absence-title, .lineage-title) {
-    margin-top: 18px;
   }
   /* Scenario: the heading takes the left; its label and note the right,
      in a column as wide as the other chapters' decks, so the kicker's first
@@ -2194,7 +2113,7 @@ body.pulse-enhanced .panel.pj-frame h2.pj-kicker > em,
     grid-row: 2;
     margin-top: 8px;
   }
-  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame:not([data-pj-cross="off"]) .lab-title > p:not(.pj-kicker) {
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame .lab-title > p:not(.pj-kicker) {
     margin-top: 8px;
   }
 }
@@ -2307,7 +2226,7 @@ body[data-pj-motion="on"][data-pj-type="on"] .panel.pj-frame.pulse-enter .pj-kic
     translate: 0 0;
   }
 }
-body[data-pj-motion="on"] .panel.pj-frame.pulse-enter :is(.eyebrow > *, .pj-folio-n) {
+body[data-pj-motion="on"] .panel.pj-frame.pulse-enter :is(.eyebrow > *) {
   animation: pj-frame-print var(--motion-disclose) var(--ease-enter) 120ms backwards;
 }
 body[data-pj-motion="on"] .panel.pj-frame.pulse-enter :is(.section-heading > p, .compact-heading > p, .compact-heading > div, .lab-title > p, .lab-title > span) {
@@ -2380,17 +2299,4 @@ body.pj-boot .pj-horizon {
   .pj-horizon {
     display: none;
   }
-}
-
-/* ==========================================================================
-   8. The theme cross-fade on the continuity token; none without motion.
-   ========================================================================== */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: var(--motion-continuity);
-  animation-timing-function: var(--ease-standard);
-}
-:root:has(body[data-pj-motion="off"])::view-transition-old(root),
-:root:has(body[data-pj-motion="off"])::view-transition-new(root) {
-  animation-duration: 0s;
 }

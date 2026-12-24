@@ -71,19 +71,40 @@ describe("Pulse system tokens", () => {
       expect(pulse.has(name), `${name} in 10-system.css`).toBe(true);
   });
 
-  it("keep the light theme's evidence ink equal too", () => {
+  // Pulse stands on the dashboard's cosmic ground (docs/COSMIC.md): one dark
+  // theme, its colours and type taken from the dashboard's tokens by name.
+  it("equal src/cosmic/tokens.css, colour for colour", () => {
     const pulse = declarations(
-      read(`${PULSE}10-system.css`),
-      'html[data-theme="light"]',
+      read(`${PULSE}95-cosmic.css`),
+      ":root, body, body[data-tone]",
     );
-    const polish = declarations(
-      read("src/polish.css"),
-      '[data-theme="light"] {',
-    );
-    const names = [...polish.keys()].filter((name) => name.startsWith("--ev-"));
-    expect(names.length).toBeGreaterThan(0);
-    for (const name of names)
-      expect(pulse.get(name), name).toBe(polish.get(name));
+    const cosmic = declarations(read("src/cosmic/tokens.css"), ":root");
+    const names =
+      "bg surface surface-raised surface-sunken plate muted ember-text ember flare hot lock lock-ink rule-hi rule-lo bracket-hot line-mark".split(
+        " ",
+      );
+    for (const name of names) {
+      expect(cosmic.get(`--${name}`), name).toBeDefined();
+      expect(pulse.get(`--${name}`), name).toBe(cosmic.get(`--${name}`));
+    }
+    // The story's own names for the dashboard's text inks.
+    expect(pulse.get("--fg")).toBe(cosmic.get("--text"));
+    expect(pulse.get("--mp-strong")).toBe(cosmic.get("--text-strong"));
+    expect(pulse.get("--mp-subtle")).toBe(cosmic.get("--subtle"));
+    expect(pulse.get("--accent")).toBe(cosmic.get("--accent"));
+  });
+
+  it("carry no light theme", () => {
+    // evidence.css is the dashboard's own file, byte for byte.
+    for (const name of pulseFiles.filter((file) => file !== "evidence.css"))
+      expect(stripCss(read(`${PULSE}${name}`)), name).not.toMatch(
+        /data-theme=["']?light/,
+      );
+    for (const path of [
+      "public/continuum/integration.css",
+      "public/continuum/integration.js",
+    ])
+      expect(read(path), path).not.toMatch(/data-theme=["']?light/);
   });
 });
 
@@ -126,6 +147,10 @@ describe("Pulse integration.css manifest", () => {
     "24-lineage-workflow.css",
     "25-scenario-closing.css",
     "90-motion.css",
+    "95-cosmic.css",
+    "96-compose.css",
+    "97-scenes.css",
+    "98-chapters.css",
   ];
 
   it("holds only comments and the §2.2 imports, in order", () => {
@@ -168,6 +193,8 @@ describe("Pulse module loader", () => {
       "context-compare",
       "lineage-workflow",
       "scenario-closing",
+      "scenes",
+      "chapters",
     ]);
     const modules = pulseFiles
       .filter((name) => name.endsWith(".js"))

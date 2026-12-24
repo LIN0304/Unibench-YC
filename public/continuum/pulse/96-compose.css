@@ -1,0 +1,402 @@
+/* Frontier Pulse · composition: one gutter, one frame for what a reader reads,
+   figures that line up, and the marks that light (docs/COSMIC.md). It places
+   and paces what 95-cosmic.css colours. Chapter by chapter, phones last.
+   Motion here follows 90-motion.css: it starts on an event, uses the four
+   motion tokens, ends inside the chapter's 800 ms, and with motion off the
+   same final picture is simply there. */
+
+/* 1. One gutter on a phone: every chapter's text, frames and folio start and
+   end on the same two lines. ------------------------------------------------ */
+@media (max-width: 760px) {
+  :root, body { --pj-edge: 20px; --pj-edge-end: 20px; }
+  .pulse-enhanced { --pj-frame-pad: 20px; }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel {
+    padding-inline: var(--pj-edge) var(--pj-edge-end);
+  }
+  /* A headline's second line starts where its first does: an indent this
+     small reads as a slip, not as a step. */
+  .pulse-enhanced .absence-title > span:nth-child(2) {
+    padding-left: 0;
+  }
+  .pulse-enhanced .lineage-title .outline {
+    margin-left: 0;
+  }
+  /* Leads run the full measure. */
+  .pulse-enhanced .panel.pj-frame .section-heading > p {
+    max-width: none;
+    margin-top: 14px;
+  }
+}
+
+/* The narrowest phones keep 16px, so a caption's one line still fits. */
+@media (max-width: 340px) {
+  :root, body { --pj-edge: 16px; --pj-edge-end: 16px; }
+  .pulse-enhanced { --pj-frame-pad: 16px; }
+}
+
+/* 2. Ground: from Lineage on the page is panels and controls, and what is left
+   of the field showed as loose strokes between them. It sinks away whole. -- */
+.pulse-enhanced:is([data-act="6"], [data-act="7"]):not(.read-mode) #world {
+  opacity: 0;
+}
+
+/* 3. Scenario: the result card ---------------------------------------------- */
+/* One framed plate, so its text never touches its edge. */
+.pulse-enhanced .panel.horizon .scenario-output {
+  --pj-sc-ground: var(--surface);
+  --pj-sc-reach: 0px;
+  padding: 18px 20px 20px;
+  border: solid;
+  border-width: 1px 0;
+  border-color: var(--rule-hi) transparent var(--rule-lo);
+  background: var(--brackets), var(--surface);
+  background-origin: border-box;
+}
+/* The cutoff is stated once, over its scale: its value strong, then what it
+   lets through. */
+.pulse-enhanced .panel.horizon .pj-sc-state {
+  font-size: 14px;
+}
+@container pj-sc-out (max-width: 439px) {
+  .pulse-enhanced .panel.horizon .pj-sc-state {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .pulse-enhanced .panel.horizon .pj-sc-state > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+  .pulse-enhanced .panel.horizon .pj-sc-gate-value::after {
+    content: none;
+  }
+}
+.pulse-enhanced .panel.horizon .pj-sc-gate-value {
+  font-weight: 700;
+}
+.pulse-enhanced .panel.horizon .pj-sc-words {
+  color: var(--muted);
+}
+.pulse-enhanced .panel.horizon .scenario-gate {
+  padding: 0 0 14px;
+}
+.pulse-enhanced .panel.horizon .scenario-gate small {
+  max-width: none;
+  margin: 0;
+}
+.pulse-enhanced .panel.horizon .scenario-gate:not(.blocked) {
+  border-top: 0;
+}
+.pulse-enhanced .panel.horizon .scenario-gate.blocked {
+  padding-top: 14px;
+}
+
+/* Figures share two rows, labels and values, whatever a label's length. */
+.pulse-enhanced .panel.horizon :is(.policy-stats, .scenario-estimates) {
+  grid-template-rows: auto auto;
+  gap: 6px 0;
+}
+.pulse-enhanced .panel.horizon .policy-stats {
+  grid-template-columns: max-content repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
+}
+/* The largest amounts still clear the divider on the narrowest card. */
+@container pj-sc-out (max-width: 330px) {
+  .pulse-enhanced .panel.horizon .policy-stat > b {
+    font-size: 22px;
+  }
+}
+.pulse-enhanced .panel.horizon :is(.policy-stat, .scenario-estimates > span) {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  gap: inherit;
+  padding-inline: 14px;
+  border-left: 1px solid var(--rule-lo);
+}
+.pulse-enhanced .panel.horizon :is(.policy-stat, .scenario-estimates > span):first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+@container pj-sc-out (max-width: 439px) {
+  .pulse-enhanced .panel.horizon .scenario-estimates {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 14px;
+  }
+  .pulse-enhanced .panel.horizon .scenario-estimates > span {
+    grid-row: auto;
+    grid-template-rows: none;
+    gap: 4px;
+    padding-inline: 0;
+    border-left: 0;
+  }
+}
+
+/* The plan as three steps on one line, joined by plain connectors. */
+.pulse-enhanced .panel.horizon .policy-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 28px;
+  min-height: 0;
+  padding: 16px 0 0;
+}
+.pulse-enhanced .panel.horizon .policy-flow > svg {
+  display: none;
+}
+.pulse-enhanced .panel.horizon .policy-flow > div {
+  align-content: center;
+  min-width: 0;
+  padding: 10px 6px;
+  border-color: var(--rule-lo);
+}
+.pulse-enhanced .panel.horizon .policy-flow > div + div::before,
+.pulse-enhanced .panel.horizon .policy-flow > div + div::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 1px);
+}
+.pulse-enhanced .panel.horizon .policy-flow > div + div::before {
+  width: 28px;
+  height: 2px;
+  margin-top: -1px;
+  background: repeating-linear-gradient(90deg, var(--line-mark) 0 4px, transparent 4px 8px);
+}
+.pulse-enhanced .panel.horizon .policy-flow > div + div::after {
+  width: 6px;
+  height: 10px;
+  margin-top: -5px;
+  background: var(--ember);
+  clip-path: polygon(0 0, 33% 0, 33% 20%, 67% 20%, 67% 40%, 100% 40%, 100% 60%, 67% 60%, 67% 80%, 33% 80%, 33% 100%, 0 100%);
+}
+.pulse-enhanced .panel.horizon .pj-sc-flow-note {
+  margin-top: 12px;
+  color: var(--text);
+}
+
+/* The headline keeps its two lines wherever its column can hold them, so the
+   card and the sheet start higher. */
+@media (min-width: 761px) {
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.horizon .lab-title {
+    container-type: inline-size;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame.horizon .lab-title > h2.pj-kicker {
+    font-size: clamp(2.25rem, calc((100cqi - 408px) / 13.4), var(--pj-type-kicker));
+  }
+  .pulse-enhanced .panel.horizon .lab-title > p {
+    font-size: 1.0625rem;
+  }
+  .pulse-enhanced .panel.horizon .policy-control {
+    margin-top: 7px;
+  }
+}
+
+/* Tablets: the deck's own column would squeeze the headline to four lines, so
+   it stands under it. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame.horizon .lab-title {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame.horizon .lab-title > :is(h2, p, span) {
+    grid-area: auto;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.pj-frame.horizon .lab-title > h2.pj-kicker {
+    font-size: clamp(2.25rem, calc(100cqi / 13.4), var(--pj-type-kicker));
+  }
+  .pulse-enhanced .panel.horizon .lab-title > p {
+    max-width: 60ch;
+    margin-top: 12px;
+  }
+}
+
+/* A cutoff with no scores to cut is not offered. */
+.pulse-enhanced .panel.horizon .policy-control:has(input:disabled) {
+  opacity: 0.55;
+}
+.pulse-enhanced .panel.horizon .policy-control input:disabled {
+  cursor: not-allowed;
+}
+.pulse-enhanced .panel.horizon .pj-sc-state > :empty {
+  display: none;
+}
+
+/* The preset in use wears the pressed tab's dashes, in cream once the reader
+   has picked one, and says its mix. */
+.pulse-enhanced .panel.horizon .policy-presets button[aria-pressed="true"] {
+  background: repeating-linear-gradient(90deg, var(--cp-pressed, var(--ember)) 0 5px, transparent 5px 11px) 8px calc(100% - 3px) / calc(100% - 16px) 2px no-repeat, var(--surface-raised);
+  color: var(--mp-strong);
+}
+.pulse-enhanced .panel.horizon [data-pj-picked] .policy-presets button[aria-pressed="true"],
+.pulse-enhanced .panel.horizon[data-pj-picked] .policy-presets button[aria-pressed="true"] {
+  --cp-pressed: var(--lock);
+}
+.pulse-enhanced .panel.horizon .policy-presets {
+  margin-bottom: 8px;
+}
+.pulse-enhanced .panel.horizon .pj-sc-mix {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font: 400 12px/1.5 var(--font-mono);
+}
+.pulse-enhanced .panel.horizon .pj-sc-live {
+  display: none;
+}
+@media (max-width: 760px) {
+  .pulse-enhanced .panel.horizon .scenario-output {
+    padding: 16px 16px 18px;
+  }
+  .pulse-enhanced .panel.horizon .policy-panel {
+    padding-inline: 16px;
+  }
+  .pulse-enhanced .panel.horizon .policy-stats {
+    gap: 6px 0;
+  }
+  .pulse-enhanced .panel.horizon .policy-stat {
+    padding-inline: 10px 6px;
+  }
+  .pulse-enhanced .panel.horizon .policy-flow {
+    gap: 22px;
+  }
+  .pulse-enhanced .panel.horizon .policy-flow > div {
+    padding: 8px 2px;
+  }
+  .pulse-enhanced .panel.horizon .policy-flow > div + div::before {
+    width: 22px;
+  }
+  .pulse-enhanced .panel.horizon .policy-flow span {
+    letter-spacing: -0.02em;
+  }
+  /* The figures stay in view, under the chrome, while the sheet is used. */
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.horizon .pj-sc-live {
+    position: sticky;
+    z-index: 3;
+    /* A sticky box is held inside its scroller's padding. */
+    top: calc(var(--pj-sc-ceil, 92px) - var(--pj-sc-pad, 118px));
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 0 14px;
+    margin: -20px -16px 16px;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--rule-hi);
+    background: var(--plate);
+    color: var(--muted);
+    font: 400 12px/1.35 var(--font-mono);
+  }
+  .pulse-enhanced .panel.horizon .pj-sc-live > span {
+    display: grid;
+  }
+  .pulse-enhanced .panel.horizon .pj-sc-live b {
+    color: var(--mp-strong);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* What focus brings into view lands under the strip, name and all. */
+  .pulse-enhanced .panel.horizon .policy-panel :is(button, input) {
+    scroll-margin-top: 80px;
+  }
+  /* A thumb's height for the sliders and links; the drawing stays. */
+  .pulse-enhanced .panel.horizon .policy-control input[type="range"] {
+    height: 40px;
+    margin-block: -8px;
+  }
+  .pulse-enhanced .panel.horizon .scenario-context button.pj-sc-link {
+    min-height: 40px;
+    margin-block: -8px;
+  }
+}
+
+/* 4. Hero -------------------------------------------------------------------- */
+.pulse-enhanced .panel.hero .hero-note .text-link {
+  gap: 8px;
+}
+
+/* 5. Context: the views in one row, the table's own actions beside the range
+   they page, and a key short enough to leave the table in view. ------------- */
+@media (max-width: 760px) {
+  body.pulse-enhanced.pulse-in-workspace.cinematic:not(.read-mode) .panel:is(.context, .compare) {
+    padding-top: max(16px, calc(70px - var(--pj-cc-chrome, 0px)));
+  }
+  .pulse-enhanced .panel.context .compact-heading > div {
+    margin-top: 18px;
+  }
+  .pulse-enhanced .panel.context .compact-heading .control-label {
+    margin-bottom: 6px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.context .matrix-caption {
+    gap: 8px;
+  }
+  .pulse-enhanced.cinematic:not(.read-mode) .panel.context .matrix-caption > .context-tools {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-inline: calc(-1 * var(--pj-cc-pad));
+    padding-inline: var(--pj-cc-pad);
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-padding-inline: var(--pj-cc-pad);
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  }
+  .pulse-enhanced .panel.context .context-tools > button {
+    flex: none;
+  }
+  .pulse-enhanced .panel.context .pj-cx-key {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .pulse-enhanced .panel.context .pj-cx-key-marks {
+    gap: 2px 12px;
+  }
+  .pulse-enhanced .panel.context #matrix-summary {
+    max-width: none;
+    margin: 0;
+    text-align: left;
+  }
+  .pulse-enhanced .panel.context .pj-cx-key-more {
+    display: none;
+  }
+}
+
+/* 6. Workflow: what the run is stands as a note, not as a wrapped chip. ------ */
+@media (max-width: 760px) {
+  .pulse-enhanced .panel.workflow .pj-lw-sim {
+    text-wrap: balance;
+    border: 0;
+    padding: 0;
+    background: none;
+  }
+}
+
+/* 7. Motion: marks light in place, on an event, once ------------------------- */
+/* A chapter opens as a line being typed: its frame line draws dash by dash,
+   and the cursor lands after the last word, blinks once and stays. */
+@keyframes cp-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes cp-cursor {
+  0%, 60%, 79% {
+    opacity: 1;
+  }
+  61%, 78% {
+    opacity: 0;
+  }
+}
+body[data-pj-motion="on"] .panel.pj-frame.pulse-enter > .eyebrow::after {
+  animation: cp-draw var(--motion-settle) steps(24) 120ms backwards;
+}
+body[data-pj-motion="on"][data-pj-type="on"] .panel.pj-frame.pulse-enter .pj-kicker > span[data-kinetic]:nth-of-type(2)::after,
+body[data-pj-motion="on"][data-pj-type="on"] .panel.pj-frame.pulse-enter .pj-kicker > em::after {
+  animation: cp-cursor var(--motion-continuity) steps(1) 420ms;
+}
+/* The one primary action is a key with a shadow under it: it goes down. */
+.pulse-enhanced :is(.pj-cta, button.primary):not(:disabled):active {
+  translate: 4px 4px;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 1px var(--bg), 0 0 0 2px var(--lock);
+}
+body[data-pj-motion="on"] :is(.pj-cta, button.primary):not(:disabled) {
+  transition: translate var(--motion-ack) steps(2), box-shadow var(--motion-ack) steps(2), background-color var(--motion-ack) var(--ease-standard);
+}

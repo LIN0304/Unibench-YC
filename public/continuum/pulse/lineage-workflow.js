@@ -541,10 +541,10 @@
       const sx = Math.max(0, b.r - b.l - 2);
       const sy = Math.max(0, b.b - b.t - 2);
       // The place read once the planes have landed differs from the one read
-      // on their way by under a pixel: on the same plane, that is placed, not
-      // glided. It is no move a reader can follow, and a glide would end past
+      // on their way by a pixel at most (an offset is rounded, a frame is
+      // snapped): on the same plane, that is placed, not glided. It is no move a reader can follow, and a glide would end past
       // the arrival's 800 ms. A glide under way runs on.
-      const near = (name, v) => Math.abs((parseFloat(ring.style.getPropertyValue(name)) || 0) - v) < 1;
+      const near = (name, v) => Math.abs((parseFloat(ring.style.getPropertyValue(name)) || 0) - v) <= 1;
       const gliding = ring.getAnimations().some((run) => run.playState === "running");
       const nudge =
         !gliding && ringAt === plane.dataset.trace && near("--x", x) && near("--y", y) && near("--sx", sx) && near("--sy", sy);
@@ -577,14 +577,14 @@
       if (document.body.classList.contains("read-mode") || innerWidth <= 760) return null;
       const y = bandY();
       // The horizon's owner removes the panel's handoff travel from this y.
-      return y === null ? null : chain.getBoundingClientRect().top + y;
+      return y === null ? null : chain.getBoundingClientRect().top + y - kit.paceY(lineage);
     };
     kit.anchor(5, anchorY);
 
     // A short window scrolls the chapter; its edges fade where there is more.
     function markMore() {
       const room = lineage.scrollHeight - lineage.clientHeight;
-      const scrolls = room > 2 && /auto|scroll/.test(getComputedStyle(lineage).overflowY);
+      const scrolls = room > 2 && kit.scrolls(lineage);
       const before = scrolls && lineage.scrollTop > 2;
       const after = scrolls && lineage.scrollTop < room - 2;
       const more = before && after ? "both" : after ? "end" : before ? "start" : "";
@@ -986,7 +986,7 @@
       if (!details || !responsibility || !trace) return;
       details.removeAttribute("data-pj-pack");
       const vertical = getComputedStyle(graph).getPropertyValue("--pj-wf-axis").trim() === "y";
-      if (vertical || document.body.classList.contains("read-mode") || !/auto|scroll/.test(getComputedStyle(workflow).overflowY)) return;
+      if (vertical || document.body.classList.contains("read-mode") || !kit.scrolls(workflow)) return;
       const line = $("#run-events > li", trace) || trace;
       // The fold is where the chapter's own foot padding (the transport's
       // room) begins; a line of margin keeps the idle line off its edge.
@@ -1059,7 +1059,7 @@
       if (getComputedStyle(graph).getPropertyValue("--pj-wf-axis").trim() === "y") return null;
       const first = $(":scope > .workflow-node", graph);
       if (!first) return null;
-      return graph.getBoundingClientRect().top + first.offsetTop + readVar(first, "--pj-glyph-y");
+      return graph.getBoundingClientRect().top + first.offsetTop + readVar(first, "--pj-glyph-y") - kit.paceY(workflow);
     });
     on("arrive", ({ panel }) => {
       if (panel === workflow) fit();

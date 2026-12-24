@@ -18,7 +18,12 @@
  *   A6 amber      the census of spec §3.3: every painted colour normalised
  *                 (rgb(), rgba(), color(srgb …)), gradients and shadows
  *                 included, the accent family at any alpha plus the
- *                 accent-hue test (provider ink is exempt from the hue test)
+ *                 near-accent test (provider ink is exempt from it). Since
+ *                 the cosmic system the accent is the cream LOCK, and the
+ *                 near test is the window of helpers/audit.ts amberScan:
+ *                 within ΔE 12 and 30° of the accent's hue in OKLab. Ember
+ *                 chrome is decoration and stays outside it; display type
+ *                 painted through background-clip: text is ink, not a box.
  *
  * The functions are Appendix A's, unchanged in behaviour when called with
  * no view options. `VIEW` adds three refinements that units asked for
@@ -439,19 +444,43 @@ function pulseAuditLib() {
         .map((c) => c.slice(0, 3));
     });
     probe.style.color = "var(--accent)";
-    const [accentHue] = hsl(parseColors(getComputedStyle(probe).color)[0]);
+    const oklab = (rgb: number[]) => {
+      const [r, g, b] = rgb
+        .slice(0, 3)
+        .map((v) => v / 255)
+        .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      const l = Math.cbrt(
+        0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b,
+      );
+      const m = Math.cbrt(
+        0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b,
+      );
+      const s = Math.cbrt(
+        0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b,
+      );
+      return [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+      ];
+    };
+    const accent = oklab(parseColors(getComputedStyle(probe).color)[0]);
     probe.remove();
     const inFamily = ([r, g, b]: number[]) =>
       family.some(
         ([R, G, B]) => Math.abs(r - R) + Math.abs(g - G) + Math.abs(b - B) <= 6,
       );
-    const nearHue = (c: number[]) => {
-      const [h, s, l] = hsl(c);
-      const dh = Math.min(
-        Math.abs(h - accentHue),
-        360 - Math.abs(h - accentHue),
+    const turn = 180 / Math.PI;
+    const near = (c: number[]) => {
+      const [L, a, b] = oklab(c);
+      const apart = Math.abs(
+        Math.atan2(b, a) * turn - Math.atan2(accent[2], accent[1]) * turn,
       );
-      return dh <= 8 && s >= 0.35 && l >= 0.15 && l <= 0.9;
+      return (
+        Math.hypot(a, b) >= 0.05 &&
+        Math.min(apart, 360 - apart) <= 30 &&
+        100 * Math.hypot(L - accent[0], a - accent[1], b - accent[2]) <= 12
+      );
     };
     const found: string[] = [];
     for (const el of scoped(scopeSelector)) {
@@ -478,9 +507,11 @@ function pulseAuditLib() {
               (n) => n.nodeType === 3 && n.textContent!.trim(),
             );
         const colours = [
-          ...(hasText ? parseColors(s.color) : []),
+          ...(hasText ? parseColors(s.webkitTextFillColor || s.color) : []),
           ...parseColors(s.backgroundColor),
-          ...parseColors(s.backgroundImage),
+          ...(s.backgroundClip.split(", ").every((v) => v === "text")
+            ? []
+            : parseColors(s.backgroundImage)),
           ...(["Top", "Right", "Bottom", "Left"] as const).flatMap((k) =>
             parseFloat(s[`border${k}Width`]) > 0 &&
             s[`border${k}Style`] !== "none"
@@ -503,7 +534,7 @@ function pulseAuditLib() {
         ];
         if (
           colours.some(
-            (c) => c[3] >= 0.06 && (inFamily(c) || (!provider && nearHue(c))),
+            (c) => c[3] >= 0.06 && (inFamily(c) || (!provider && near(c))),
           )
         ) {
           found.push(nameOf(el) + (pseudo || ""));

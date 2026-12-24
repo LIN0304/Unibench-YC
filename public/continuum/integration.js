@@ -1,26 +1,19 @@
-/* Site design: the journal shares the dashboard's theme (Midnight Pro), and its
-   canvases draw with the same tokens through the checked __PULSE_INK__ seam. */
+/* Site design: the journal shares the dashboard's cosmic system (docs/COSMIC.md;
+   dark only), and its canvases draw with the same tokens through the checked __PULSE_INK__ seam. */
 (() => {
   "use strict";
   const root = document.documentElement;
   const FONT = '"Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  // "r,g,b" ink mirroring the colour tokens in integration.css: amber marks,
-  // cool-white text, slate for evidence that was not recorded.
-  const INK = {
-    dark: { mark: "255,162,76", fg: "230,232,238", missing: "142,154,184", line: "160,168,184" },
-    light: { mark: "173,80,0", fg: "28,32,41", missing: "91,102,128", line: "98,106,122" },
-  };
-  const theme = () => (root.dataset.theme === "light" ? "light" : "dark");
-  const inks = {};
+  // "r,g,b" ink mirroring the tokens in pulse/95-cosmic.css: lit ember marks,
+  // the text's cream, the missing ink for evidence that was not recorded.
   // Modules add ink through the kit: per-cell ink (markFor), hollow missing
   // cells and their ink (missingFor), a mark's alpha (alphaFor), the
   // selection's cursor and quiet zones for canvas labels (seams S2-S4).
-  const extra = { dark: {}, light: {} };
   const quiet = (x, y) => Boolean(globalThis.__PULSE_KIT__?.quietAt(x, y));
-  globalThis.__PULSE_INK__ = () => (inks[theme()] ??= Object.freeze({ ...INK[theme()], font: FONT, quiet, ...extra[theme()] }));
+  let ink = Object.freeze({ mark: "255,138,34", fg: "243,233,220", missing: "168,153,138", line: "163,90,34", font: FONT, quiet });
+  globalThis.__PULSE_INK__ = () => ink;
   globalThis.__PULSE_INK_SET__ = (next = {}) => {
-    for (const mode of ["dark", "light"]) Object.assign(extra[mode], next.both || {}, next[mode] || {});
-    for (const mode of Object.keys(inks)) delete inks[mode];
+    ink = Object.freeze({ ...ink, ...next });
     window.dispatchEvent(new Event("scroll")); // the story redraws on its next frame
   };
 
@@ -98,45 +91,6 @@
   window.addEventListener("pagehide", () => watchedHost?.());
   window.addEventListener("pageshow", () => { watchHost(); mirrorSwitch(); });
 
-  function apply(next) {
-    if ((next !== "light" && next !== "dark") || root.dataset.theme === next) return;
-    const swap = () => {
-      root.dataset.theme = next;
-      // The journal redraws its canvases (and re-measures) on resize.
-      window.dispatchEvent(new Event("resize"));
-      window.dispatchEvent(new CustomEvent("unibench:theme", { detail: next }));
-    };
-    // A cross-fade between themes, where the browser supports it. Only the
-    // cross-fade moves: under it the page takes its new colours at once
-    // (data-pj-theming, pulse/90-motion.css). Otherwise every themed
-    // control, link and mark (some 270-400 of them) ran its own colour
-    // transition inside the new view, a second, slower fade under the
-    // first, styled on the main thread frame by frame. The hold is let go
-    // once the cross-fade has ended, when no colour is changing, so nothing
-    // starts then.
-    if (document.startViewTransition && !globalThis.__PULSE_MOTION__.reduced()) {
-      const release = () => root.removeAttribute("data-pj-theming");
-      const fade = document.startViewTransition(() => {
-        root.setAttribute("data-pj-theming", "");
-        swap();
-      });
-      fade.finished.then(release, release);
-    } else swap();
-  }
-  globalThis.__PULSE_THEME__ = {
-    get: theme,
-    set(next) {
-      apply(next);
-      try {
-        localStorage.setItem("unibench-theme", next);
-        localStorage.setItem("unibench-theme-v2", next);
-      } catch { /* The choice still applies to this page. */ }
-    },
-  };
-  // The dashboard writes the same key; embedded journals follow it live.
-  window.addEventListener("storage", (event) => {
-    if (event.key === "unibench-theme-v2" && event.newValue) apply(event.newValue);
-  });
   // Inter arrives after the journal sized its kinetic letters; measure again.
   document.fonts?.ready.then(() => window.dispatchEvent(new Event("resize")));
 })();
@@ -160,7 +114,7 @@
   };
   // Events: sync (every scheduled frame), arrive (a chapter's arrival
   // starts), lift (the landing is shown), modules (the page is complete),
-  // theme, motion (data-pj-motion changed, from any of the four sources),
+  // motion (data-pj-motion changed, from any of the four sources),
   // chosen (the reader made a selection of a kind), anchors. A late
   // subscriber may ask for the last detail of an event again.
   const listeners = new Map(), last = new Map();
@@ -176,7 +130,6 @@
       try { fn(detail); } catch (error) { console.error(`Frontier Pulse module (${type}):`, error); }
     }
   };
-  window.addEventListener("unibench:theme", () => emit("theme", { theme: document.documentElement.dataset.theme }));
   // Motion: IIFE 4's sync writes body[data-pj-motion] from all four sources
   // (system, dashboard switch, story menu, read mode), and every one of them
   // schedules a sync (unibench:motion, click, input, change). The kit
@@ -240,6 +193,9 @@
     return { state, act, panel: $$(".panel")[act] || null };
   };
   // The evidence horizon: one resolver per chapter, returning a viewport y or null.
+  // A chapter passed through settles by a few px (90-motion.css, pj-pace): an
+  // anchor read off the screen meanwhile takes that back.
+  const paceY = (panel) => parseFloat(getComputedStyle(panel).translate.split(" ")[1]) || 0;
   const anchors = new Map();
   const anchor = (act, resolve) => {
     anchors.set(act, resolve);
@@ -282,10 +238,53 @@
         return rise ? new DOMRect(r.left, r.top - rise, r.width, r.height) : r;
       })
       .filter((r) => r.width && r.height);
-    const key = quiet.map((r) => `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`).join(" ");
+    measureWords(panel, dy);
+    const key = [...quiet, ...words].map((r) => `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`).join(" ");
     if (key === quietKey) return;
     quietKey = key;
     window.dispatchEvent(new Event("scroll")); // the story redraws on its next frame
+  };
+  // Words come before marks. Where the field is ground and not the chapter's
+  // chart (every act but 1 and 2), a mark on its way under a word sinks to a
+  // glimmer, over a soft edge, so no dot runs through a letter and no word
+  // needs a halo. Only its ink sinks: `lit` keeps the alpha it had, by which
+  // the pointer still finds the cell and a chosen one keeps its crosshair.
+  // When the chapter's words change, the marks rise and sink over HANDOVER ms.
+  const WORDS = {
+    0: ".eyebrow > *, .type-line, .hero-note p, .pj-hero-actions > *, .lens-switch, .pj-lens-caption, .hero-stats > *, .provider-orbit, .pj-legend-pager, .frontier-rail, .reactor-node.selected span",
+    rest: ".eyebrow > *, h2, p, button, a, select, label, .pj-cmp-frame, .matrix-shell, .workflow-node, .pj-lw-lane > span, .trace-node, .workflow-details, .event-console, .scenario-output, .policy-panel",
+  };
+  const SINK = 0.08, SHORE = 14, HANDOVER = 240;
+  let words = [], wordsWere = [], wordsAct = null, wordsAt = -HANDOVER;
+  function measureWords(panel, dy) {
+    const act = $$(".panel").indexOf(panel);
+    if (act !== wordsAct) {
+      if (wordsAct !== null && !motionOff()) [wordsWere, wordsAt] = [words, performance.now()];
+      wordsAct = act;
+    }
+    words = act === 1 || act === 2 || !panel ? [] : [...$$(WORDS[act] || WORDS.rest, panel), ...(act ? [] : $$(".side-index"))]
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width && r.height && r.bottom > 0 && r.top < innerHeight)
+      .map((r) => ({ left: r.left - 6, right: r.right + 6, top: r.top - dy - 3, bottom: r.bottom - dy + 3 }));
+  }
+  const keepsUnder = (rects, p) => {
+    let keep = 1;
+    for (const r of rects) {
+      const away = Math.max(r.left - p.x, p.x - r.right, r.top - p.y, p.y - r.bottom);
+      if (away < SHORE) keep = Math.min(keep, away <= 0 ? SINK : SINK + (1 - SINK) * (away / SHORE));
+      if (keep === SINK) break;
+    }
+    return keep;
+  };
+  const sinkWords = (points) => {
+    const t = Math.min(1, (performance.now() - wordsAt) / HANDOVER);
+    if (t === 1 && !words.length) return;
+    for (const p of points) {
+      const keep = keepsUnder(words, p);
+      p.lit = p.a;
+      p.a *= t < 1 ? keep + (keepsUnder(wordsWere, p) - keep) * (1 - t) : keep;
+    }
+    if (t < 1) requestAnimationFrame(() => window.dispatchEvent(new Event("scroll")));
   };
   let quietTimer = 0;
   const quietAt = (x, y) => quiet.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
@@ -369,6 +368,7 @@
     fieldKeep = 1;
     if (!charts) {
       if (markBoxes.length) markBoxes = [];
+      if (!document.body.classList.contains("read-mode")) sinkWords(points);
       return;
     }
     const measure = () => {
@@ -862,8 +862,7 @@
     bandTimer = setTimeout(all, 160);
   });
   // Once now, and again when the story has measured its kinetic letters
-  // (80 ms after the last resize) and the chrome has fitted its kickers
-  // (120 ms): a title that stops crossing the folio rule moves down.
+  // (80 ms after the last resize).
   window.addEventListener("resize", () => {
     measureLane();
     measureBands();
@@ -889,13 +888,12 @@
       for (const letter of $$(".panel.absence .absence-title .kinetic-letter, .panel.origins .section-heading h2 .kinetic-letter")) lettered.observe(letter);
     }));
   }
-  // What Origins lets give way, and whether a kicker crosses the folio rule
-  // (chrome), move the parts these two measure.
+  // What Origins lets give way moves the parts these two measure.
   {
     const watched = [".panel.origins", ".panel.absence"].map((s) => $(s)).filter(Boolean);
     const moved = new MutationObserver(() => { measureOrigins(); measureBands(); });
     for (const panel of watched)
-      moved.observe(panel, { attributes: true, attributeFilter: ["data-pj-cross", "data-pj-o-deck-off", "data-pj-o-kicker-off", "data-pj-a-phone"] });
+      moved.observe(panel, { attributes: true, attributeFilter: ["data-pj-o-deck-off", "data-pj-o-kicker-off", "data-pj-a-phone"] });
   }
   // Choices. Amber marks a selection only once the reader has made it
   // (.cache/design/SPEC.md §0: no default cursor on load). A kind is chosen
@@ -947,9 +945,11 @@
     hosted: window.parent !== window,
     // Tokens resolve on body: .pulse-enhanced (body) overrides some of :root's.
     token: (name) => getComputedStyle(document.body).getPropertyValue(name).trim(),
-    anchor, anchors: () => anchors,
+    anchor, anchors: () => anchors, paceY,
     surface: (el) => (el.classList.add("pj-surface"), el),
     own: (el) => (el.setAttribute("data-pj-own", ""), el),
+    // A region that scrolls: by itself, or carried by the page's own scroll (touch, scenes.js).
+    scrolls: (el) => el.hasAttribute("data-one-scroll") || /auto|scroll/.test(getComputedStyle(el).overflowY),
     cohort: () => globalThis.__UB_COHORT__ || null,
     ink: (next) => globalThis.__PULSE_INK_SET__?.(next),
     provide: (extra) => Object.assign(kit, extra),
@@ -1006,10 +1006,11 @@
     const session = save();
     const workspace = document.getElementById("legacy-link");
     // The journal's own place is kept in the session; the dashboard opens on its Overview.
-    workspace.href = route("dashboard");
-    workspace.textContent = new URLSearchParams(location.search).get("mode") === "workspace"
-      ? "Model scores ↗" : "Open dashboard ↗";
-    if (new URLSearchParams(location.search).get("mode") === "workspace") workspace.href = route("models", { observation: state.cell || "" });
+    // Written only when it changes: this runs on every scroll frame.
+    const inWorkspace = new URLSearchParams(location.search).get("mode") === "workspace";
+    const to = inWorkspace ? route("models", { observation: state.cell || "" }) : route("dashboard"), says = inWorkspace ? "Model scores ↗" : "Open dashboard ↗";
+    if (workspace.getAttribute("href") !== to) workspace.setAttribute("href", to);
+    if (workspace.textContent !== says) workspace.textContent = says;
     const content = document.getElementById("tool-content");
     if (!document.getElementById("tool-dialog").open) return;
     const track = content.querySelector(".frontier-release-track");
@@ -1166,6 +1167,8 @@
   const place = () => {
     const offsets = app.getOffsets?.() || [0];
     const y = window.scrollY;
+    const staged = globalThis.__PULSE_PLACE__?.(y, offsets); // scroll scenes (pulse/scenes.js)
+    if (staged) return staged;
     let act = 0;
     while (act < offsets.length - 1 && y >= offsets[act + 1]) act++;
     const span = act === offsets.length - 1 ? offsets[1] - offsets[0] : offsets[act + 1] - offsets[act];
@@ -1354,7 +1357,7 @@
       (node.matches("#frontier-rail") &&
         node.scrollWidth - node.clientWidth > node.scrollHeight - node.clientHeight);
     node.dataset.pjAxis = sideways ? "x" : "y";
-    const clipped = node.matches(".panel") && !/auto|scroll/.test(getComputedStyle(node).overflowY);
+    const clipped = node.matches(".panel") && !globalThis.__PULSE_KIT__.scrolls(node);
     const room = clipped ? 0 : sideways ? node.scrollWidth - node.clientWidth : node.scrollHeight - node.clientHeight;
     const offset = sideways ? node.scrollLeft : node.scrollTop;
     const before = room > 2 && offset > 2 && !node.matches(".matrix");
@@ -1438,8 +1441,6 @@
   const ICON = {
     arrowUpRight: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
     arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
-    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     overview: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
     models: '<circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M10.4 21.9a10 10 0 0 0 9.941-15.416"/><path d="M13.5 2.1a10 10 0 0 0-9.841 15.416"/>',
     frontier: '<circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/>',
@@ -1472,33 +1473,14 @@
     const glyph = document.createElement("span");
     glyph.className = "pj-glyph";
     glyph.setAttribute("aria-hidden", "true");
-    glyph.innerHTML = "<i></i><i></i><i></i>";
+    // The company mark: result tiles spelling a U, the picked one last
+    // (scripts/build-brand.mjs draws the same tiles as files).
+    glyph.innerHTML = `<svg viewBox="0 0 14 14">${[[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0]]
+      .map(([x, y], i) => `<rect x="${x * 5}" y="${y * 5}" width="4" height="4" style="--i:${i}"/>`)
+      .join("")}</svg>`;
     brand.prepend(glyph);
     const edition = $(".edition", brand);
     if (edition) edition.textContent = "Frontier Pulse";
-  }
-
-  // Theme: the same light/dark choice as the dashboard (the dashboard's own
-  // switch serves the journal when it is embedded there).
-  const nav = $(".masthead nav");
-  if (nav && !inWorkspace && globalThis.__PULSE_THEME__) {
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "pj-theme-toggle";
-    const paint = () => {
-      const light = globalThis.__PULSE_THEME__.get() === "light";
-      toggle.innerHTML = icon(light ? ICON.moon : ICON.sun);
-      toggle.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
-      toggle.title = toggle.getAttribute("aria-label");
-    };
-    toggle.addEventListener("click", () => {
-      globalThis.__PULSE_THEME__.set(globalThis.__PULSE_THEME__.get() === "light" ? "dark" : "light");
-      paint();
-    });
-    window.addEventListener("unibench:theme", paint);
-    paint();
-    // As in the dashboard's top bar, the theme switch sits before search.
-    nav.before(toggle);
   }
 
   // Labels in sentence case, like every dashboard label. Only all-caps label
@@ -1744,7 +1726,7 @@
     if (!element.matches(ROLLS)) return (flights[i] = null);
     const a = from.match(NUMBER), b = to.match(NUMBER);
     if (!a || !b || a.length !== b.length || from === to || from.replace(NUMBER, "#") !== to.replace(NUMBER, "#")) return (flights[i] = null);
-    const flight = { from, to, start, written: from };
+    const flight = { element, from, to, start, written: from };
     flights[i] = flight;
     const value = (text) => Number(text.replace(/,/g, ""));
     const shape = b.map((text) => ({ places: (text.split(".")[1] || "").length, grouped: text.includes(",") }));
@@ -1798,12 +1780,18 @@
       // The rolls' own writes are not the story's.
       if (mutations.every((mutation) => mutation.target.matches?.(FIGURES))) return;
       const figures = figuresOf();
-      const now = figures.map((figure) => figure.textContent);
+      // A figure on its way shows the roll's own value, not the story's: other
+      // words can change in the same task, and must not make it a destination.
+      const now = figures.map((figure, i) => {
+        const text = figure.textContent, flight = flights[i];
+        return flight?.element === figure && flight.written === text ? flight.to : text;
+      });
       if (!motionOff()) {
         figures.forEach((figure, i) => {
           const flight = flights[i];
-          if (flight && flight.to === now[i]) roll(flights, i, figure, flight.from, now[i], flight.start);
-          else if (shown[i] !== undefined && shown[i] !== now[i]) roll(flights, i, figure, flight?.written ?? shown[i], now[i], performance.now());
+          if (flight && flight.to === now[i]) {
+            if (flight.element !== figure) roll(flights, i, figure, flight.from, now[i], flight.start);
+          } else if (shown[i] !== undefined && shown[i] !== now[i]) roll(flights, i, figure, flight?.written ?? shown[i], now[i], performance.now());
         });
         if (now.join("|") !== shown.join("|")) {
           $("[data-scenario-output] .policy-flow", studio)?.classList.add("pj-flowing");
@@ -1938,8 +1926,8 @@
   const PROVIDER = {
     OpenAI: "#99eab5", Anthropic: "#fec7ba", Google: "#8ebaf3", DeepSeek: "#9aa8f5", "Moonshot AI": "#c2b0f2",
     Moonshot: "#c2b0f2", Meta: "#80bcd3", Alibaba: "#d5abd8", Zhipu: "#c1d394", "Z.ai": "#c1d394", NVIDIA: "#b1d788",
-    Mistral: "#f0d368", "Mistral AI": "#f0d368", xAI: "#b4c0cd", SpaceXAI: "#b4c0cd", MiniMax: "#dfaaaa",
-    "Thinking Machines Lab": "#abcfdb", Xiaomi: "#c6a93b",
+    Mistral: "#f5a3c7", "Mistral AI": "#f5a3c7", xAI: "#b4c0cd", SpaceXAI: "#b4c0cd", MiniMax: "#dfaaaa",
+    "Thinking Machines Lab": "#abcfdb", Xiaomi: "#6fd4d4", Tencent: "#6aa5e0",
   };
   const providerColor = (provider = "") =>
     PROVIDER[provider] || ["#a3b5d9", "#c3afd7", "#bdd09d", "#d5b7a0"][[...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
@@ -2221,6 +2209,8 @@
   function position() {
     const offsets = app.getOffsets?.() || [0];
     const y = window.scrollY;
+    const staged = globalThis.__PULSE_PLACE__?.(y, offsets);
+    if (staged) return { at: staged.act, local: staged.local };
     let at = 0;
     while (at < offsets.length - 1 && y >= offsets[at + 1]) at++;
     const span = (offsets[at + 1] ?? offsets[at] + innerHeight) - offsets[at];
@@ -2262,9 +2252,10 @@
     const read = body.classList.contains("read-mode");
     const { at, local } = position();
     wakePanels(read, at, local);
-    body.dataset.pjMotion = motionOff() ? "off" : "on";
+    const motion = motionOff() ? "off" : "on", type = state.textMotion === false ? "off" : "on";
+    if (body.dataset.pjMotion !== motion) body.dataset.pjMotion = motion;
     // The kinetic-type toggle now means "headlines wipe in on arrival".
-    body.dataset.pjType = state.textMotion === false ? "off" : "on";
+    if (body.dataset.pjType !== type) body.dataset.pjType = type;
     kit?.emit("sync", { state, act });
     for (const [a, spec] of deepLinks) {
       const href = spec.href(state);
@@ -2272,7 +2263,7 @@
     }
     // The selected evaluation is marked wherever it is charted.
     for (const row of $$("#comparison-chart .pj-selected")) if (row.dataset.ob !== state.cell) row.classList.remove("pj-selected");
-    if (state.cell) $(`#comparison-chart [data-ob="${CSS.escape(state.cell)}"]`)?.classList.add("pj-selected");
+    if (state.cell) $(`#comparison-chart [data-ob="${CSS.escape(state.cell)}"]:not(.pj-selected)`)?.classList.add("pj-selected");
     if (act !== shown) {
       const first = shown === -1;
       shown = act;
@@ -2698,7 +2689,7 @@
     // H17); its own re-measure waits 80 ms after a resize.
     window.__CONTINUUM__?.measureType?.();
   }, { once: true });
-  const names = ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing"];
+  const names = ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing", "scenes", "chapters"];
   // When the last of them has run (or failed to load), the time is noted for
   // the early script's fail-safe: from then on only load itself is awaited,
   // and a load held up by something else does not keep the page hidden.

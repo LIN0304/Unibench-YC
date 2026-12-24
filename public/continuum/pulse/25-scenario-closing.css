@@ -17,7 +17,7 @@
   --pj-sc-row: 20px; /* one row of the gate's name lane */
   --pj-sc-reach: 22px; /* the gate's rule runs past the lane, across the figures' top rule, and stops 5 px above their labels */
   /* A control's own boundary (a slider's track, the switch's outline): at
-     least 3:1 on the sheet in both themes, where --line-strong is 1.6:1. */
+     least 3:1 on the sheet, where --line-strong is 1.6:1. */
   --pj-sc-track: color-mix(in srgb, var(--muted) 72%, transparent);
 }
 
@@ -228,7 +228,7 @@ body[data-pj-motion="on"] .panel.horizon :is(.policy-presets button, .lab-action
   outline: 0;
 }
 /* The rest of the track is a 2 px line strong enough to see (at least 3:1
-   on the sheet, in both themes); the filled part is the full 4 px, so the
+   on the sheet); the filled part is the full 4 px, so the
    value reads from the track's weight as well as from the thumb. */
 .pulse-enhanced .panel.horizon .policy-control input[type="range"]::-webkit-slider-runnable-track {
   height: 4px;
@@ -273,20 +273,6 @@ body[data-pj-motion="on"] .panel.horizon :is(.policy-presets button, .lab-action
 }
 body[data-pj-motion="on"] .panel.horizon .policy-control input[type="range"]::-webkit-slider-thumb {
   transition: box-shadow var(--motion-ack) var(--ease-standard);
-}
-
-/* The gate's count under its slider, on a phone only (see
-   scenario-closing.js): there the head that draws it is above the outputs. */
-.pulse-enhanced .panel.horizon .policy-control > .pj-sc-echo {
-  display: none;
-}
-@media (max-width: 760px) {
-  .pulse-enhanced .panel.horizon .policy-control > .pj-sc-echo {
-    display: block;
-    color: var(--muted);
-    font: 500 12px/1.4 var(--code-font);
-    font-variant-numeric: tabular-nums;
-  }
 }
 
 /* The unit inputs: the value in the code face, its unit inside the field. */
@@ -651,21 +637,6 @@ body[data-pj-motion="on"] .panel.horizon :is(.scenario-context button.pj-sc-link
   height: 10px;
   border-radius: 50%;
   background: var(--ev-ink-drawn, var(--text-strong));
-}
-/* In light, a passing cell's ink takes the cohort chart's darker step
-   (evidence.css, CohortChart), so it stands clear of the ghosts. */
-[data-theme="light"] .pulse-enhanced .panel.horizon .pj-sc-dot.ev-ink {
-  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 45%, #1c2029);
-}
-/* Mixing toward the text colour takes most of the hue with it: Anthropic's
-   peach and MiniMax's rose, side by side in the pinned rows, both came out
-   the same brown. Where relative colour is supported the light ink keeps
-   the provider's hue, darkened to one lightness and given back the chroma
-   the pastel lacked (about 4.6:1 on the light ground for every provider). */
-@supports (color: oklch(from red l c h)) {
-  [data-theme="light"] .pulse-enhanced .panel.horizon :is(.pj-sc-dot, .pj-sc-track).ev-ink {
-    --ev-ink-drawn: oklch(from var(--ev-ink) 0.55 min(0.16, calc(c * 1.6)) h);
-  }
 }
 /* Short of the gate: a ghost, never removed. */
 .pulse-enhanced .panel.horizon .pj-sc-dot[data-pj-ghost] {

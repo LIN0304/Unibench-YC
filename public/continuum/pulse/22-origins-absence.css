@@ -14,7 +14,7 @@
   --pj-a-numeric: color-mix(in srgb, var(--text) 72%, transparent);
   --pj-a-missing: color-mix(in srgb, var(--text) 55%, transparent);
   /* Ticks and rules that carry a position (a date, 0 / 1,664 / 2,022):
-     the neutral mark ink, 3:1 in both themes. */
+     the neutral mark ink, at least 3:1. */
   --pj-tick-ink: color-mix(in srgb, var(--text) 55%, transparent);
 }
 
@@ -333,7 +333,7 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   height: 37px;
 }
 /* The dateline's rule and ticks carry each report's place, so they are
-   drawn in the marks' neutral ink (3:1 in both themes), not the spine's. */
+   drawn in the marks' neutral ink (at least 3:1), not the spine's. */
 .pulse-enhanced .origins .pj-dl-rule {
   position: absolute;
   top: 2px;
@@ -655,7 +655,7 @@ body[data-pj-chosen~="report"] .origins .source-guides > button.selected::before
   overflow: hidden;
 }
 /* Neutral ink, as the Absence split's missing share: a mark, so it keeps
-   3:1 in both themes (the spine ink, 2.3:1, is kept for rules and ticks). */
+   3:1 (the spine ink, 2.3:1, is kept for rules and ticks). */
 .pulse-enhanced .origins .source-deck > .source-card > .mini-track i {
   border-radius: 0;
   background: color-mix(in srgb, var(--text) 55%, transparent);
@@ -1257,7 +1257,9 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
   }
   .pulse-enhanced.cinematic:not(.read-mode) .origins .section-baseline > div {
     flex-direction: row;
+    justify-content: flex-start;
     gap: 4px 20px;
+    max-width: calc(100vw - 2 * var(--pj-edge));
   }
   /* Landscape on phones: the toggle, the links and the index follow the
      plot. The points are too close to tap one by one at this size, so the
@@ -1458,15 +1460,6 @@ body[data-pj-chosen~="report"] .origins .landscape-point.selected::before {
 }
 .pulse-enhanced .absence .coverage-big.missing strong {
   color: var(--muted);
-}
-/* The numerals stand on the horizon, which is ground: a 2 px knockout in
-   the page's own colour (drawn under the glyphs) parts the rule where the
-   comma of 1,664 descends through it, so it never reads as a strike. */
-@media (min-width: 761px) {
-  .pulse-enhanced.cinematic:not(.read-mode) .absence .coverage-big strong {
-    -webkit-text-stroke: 4px var(--bg);
-    paint-order: stroke fill;
-  }
 }
 .pulse-enhanced .absence .coverage-big:hover strong {
   color: var(--text-strong);

@@ -137,34 +137,23 @@ html {
   transform: translateX(1px) scale(1.08);
 }
 
-/* Brand glyph: bars rise once on load, breathe on hover. */
-.brand-glyph i {
-  transform-origin: bottom;
-  animation: glyph-rise var(--dur-slow) var(--ease-out) backwards;
+/* The mark's tiles light in the order they spell the U: once on load, and
+   again while the reader points at it. */
+.brand-glyph rect {
+  animation: tile-lit 60ms steps(1) calc(var(--i) * 60ms) backwards;
 }
-.brand-glyph i:nth-child(2) {
-  animation-delay: 80ms;
+.rail-brand:hover .brand-glyph rect,
+.brand-name:hover .brand-glyph rect {
+  animation-name: tile-relit;
 }
-.brand-glyph i:nth-child(3) {
-  animation-delay: 160ms;
-}
-.rail-brand:hover .brand-glyph i {
-  animation: glyph-breathe 900ms var(--ease-out);
-}
-.rail-brand:hover .brand-glyph i:nth-child(2) {
-  animation-delay: 70ms;
-}
-.rail-brand:hover .brand-glyph i:nth-child(3) {
-  animation-delay: 140ms;
-}
-@keyframes glyph-rise {
+@keyframes tile-lit {
   from {
-    transform: skewY(-18deg) scaleY(0);
+    opacity: 0.16;
   }
 }
-@keyframes glyph-breathe {
-  40% {
-    transform: skewY(-18deg) scaleY(0.55);
+@keyframes tile-relit {
+  from {
+    opacity: 0.16;
   }
 }
 

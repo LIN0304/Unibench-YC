@@ -652,20 +652,6 @@ samp {
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-/* Three ember LCD bars with hot heads. */
-.design-v2 .brand-glyph {
-  gap: 2px;
-}
-.design-v2 .brand-glyph i {
-  width: 5px;
-  border-radius: 0;
-  transform: none;
-  opacity: 1;
-  background:
-    linear-gradient(var(--hot), var(--hot)) top / 100% 3px no-repeat,
-    repeating-linear-gradient(180deg, transparent 0 3px, rgba(14, 8, 4, 0.9) 3px 4px),
-    linear-gradient(180deg, var(--flare), var(--ember));
-}
 .design-v2 .rail-section-label {
   position: relative;
   font: 400 12px/1.4 var(--font-mono);
@@ -1239,6 +1225,12 @@ samp {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+/* The story has no date to give, and the bar needs the room for its name. */
+@media (max-width: 700px) {
+  .design-v2[data-workspace="continuum"] .topbar-actions .status-pill {
+    display: none;
   }
 }
 /* The narrowest phones trade the wordmark for the date: the glyph stays as

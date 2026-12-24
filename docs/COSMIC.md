@@ -30,7 +30,7 @@ Import order in `src/main.tsx`:
 
 There is no light theme. `<html data-theme="dark">` is static, and the theme switch is gone.
 
-The dashboard neither reads nor writes the stored `unibench-theme-v2` key, because Frontier Pulse still honours it until its own restyle (U18). U18 then writes `"dark"` at boot, in the same commit that removes Pulse's light blocks.
+Nothing reads or writes the stored `unibench-theme-v2` key any more. Frontier Pulse sets `data-theme="dark"` at boot (a hook in `scripts/pulse-session-hooks.py`), whatever an earlier version left in storage; its light blocks and its theme switch went in the same change (U18).
 
 Light rules left in component sheets are dead code. Their page units delete them.
 
@@ -138,7 +138,21 @@ The 14 domain inks and the Journal category inks are unchanged; all of them pass
 | Xiaomi | `#c6a93b` | `#6fd4d4` | The old ink was ΔE 9.9 from gold |
 | Tencent (new key) | hash fallback | `#6aa5e0` | The release ledger needs an ink for every provider |
 
-Frontier Pulse keeps its own copy of the provider map in `public/continuum/integration.js` until U18.
+Frontier Pulse keeps its own copy of the provider map in `public/continuum/integration.js`, with the same inks.
+
+### Frontier Pulse
+
+The story wears the same system in two sheets, loaded after the older ones. `public/continuum/pulse/95-cosmic.css` sets the ground, inks, type, corners and controls. `public/continuum/pulse/96-compose.css` places and paces them: margins, the Scenario card, and the marks that light. The sheets before them keep each chapter's own layout, `97-scenes.css` belongs to the scroll scenes, and `98-chapters.css`, the last, draws the tools with the same unit squares (`docs/DESIGN.md`).
+
+- Its colours equal `src/cosmic/tokens.css` (`tests/pulse-upgrade.test.ts` lists them), except `--missing`, which is one step lighter because the field draws it as a 1px outline, and `tests/e2e/pulse-parity.spec.ts` holds the drawn page to the dashboard's own computed values.
+- `--accent` is the LOCK: cream marks the reader's place, choice, focus and the primary action. The canvas draws neutral marks in ember through `__PULSE_INK__`.
+- A chapter opens with a frame line (`+--[ 04 / THE COMPARISON ]---`), a two-ink title and a cursor. The line draws dash by dash, the cursor lands after the last word, blinks once and stays; all of it ends inside the chapter's 800 ms.
+- **One margin on a phone.** 20 px on both sides in every chapter (16 px up to 340 px wide), for the frame line, the headline, the lead and the panels. A headline's second line starts where its first does.
+- **Raster in headlines only.** The scan gaps show in headlines from 761 px up. Figures, and everything on a phone, are whole ink.
+- **One statement per fact.** Scenario states its cutoff once, over the scale it is drawn on. Its labels are everyday words (score cutoff, models per item, checks per item, retries per item), and the arithmetic is written out under the plan. On a phone the results that pass and the most calls and cost a plan can take stay in view, in a strip under the bars, while the sheet is used. No number is ever cut short: `tests/e2e/pulse-compose.spec.ts` holds the largest amounts to their places at 320, 360 and 393 px.
+- **The company mark** (`docs/brand/README.md`) is ember with one white-hot tile (`--hot`), never cream: cream in the chrome is the reader's place.
+- A result that starts to pass the cutoff lights once in cream and settles to its own ink. A primary button is a key with a shadow under it, and it goes down when pressed.
+- Marks sink under words: `integration.js` measures the text of the chapter and dims any dot that would run beneath it.
 
 ## Type
 

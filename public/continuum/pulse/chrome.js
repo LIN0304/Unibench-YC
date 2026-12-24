@@ -2,8 +2,8 @@
    Everything around the chapters: the masthead (one DOM order, measured
    width tiers, a truthful "Find evidence"), the chapter rail and the studio
    stepper (one gliding indicator), the transport, dialogs and their Story
-   tools, the inspector and hover card, the chapter frame (folio number,
-   crossing kicker) and the evidence horizon. Presentation only: the story is
+   tools, the inspector and hover card, the chapter frame (its line
+   and kicker) and the evidence horizon. Presentation only: the story is
    read and driven through the kit, never through its internals. */
 (() => {
   "use strict";
@@ -84,20 +84,18 @@
 
   /* ---- Masthead (home and standalone; the studio bar is unchanged). -------
      The bar's nodes move once, now, while the readiness gate still hides
-     them, so the reorder is never painted: brand, crumb, search, theme,
+     them, so the reorder is never painted: brand, crumb, search,
      Notebook, Frontier, Scenario, Play tour, ≋, Open dashboard. The DOM
      order is the visual order at every width; CSS only hides by tier. */
   const bar = $(".masthead");
   const nav = $(".masthead nav");
-  const crumbPlace = make("span", "pj-crumb-place");
   if (!studio && bar && nav) {
     const brand = $(".brand", bar);
     const edition = brand && $(".edition", brand);
     const crumb = make("span", "pj-crumb");
     if (edition) crumb.append(edition);
-    crumb.append(crumbPlace);
     brand?.after(crumb);
-    const order = ["#search-open", ".pj-theme-toggle", "#notebook-open", "#frontier-open", ".nav-scenario", "#tour-button", "#motion-open", "#legacy-link"];
+    const order = ["#search-open", "#notebook-open", "#frontier-open", ".nav-scenario", "#tour-button", "#motion-open", "#legacy-link"];
     for (const selector of order) {
       const node = $(selector, bar);
       if (node) nav.append(node);
@@ -127,16 +125,6 @@
     if (box.right + ring > room.right) nav.scrollLeft += box.right + ring - room.right;
     else if (box.left - ring < room.left) nav.scrollLeft -= room.left - (box.left - ring);
   });
-  function paintCrumb(act) {
-    const text = `${pad(act)} ${NAMES[act] || ""}`;
-    if (crumbPlace.dataset.pjAct === String(act)) return;
-    crumbPlace.dataset.pjAct = String(act);
-    crumbPlace.replaceChildren(make("i", "", "·"), make("span", "pj-crumb-n", pad(act)), make("span", "pj-crumb-name", NAMES[act] || ""));
-    crumbPlace.firstChild.setAttribute("aria-hidden", "true");
-    crumbPlace.setAttribute("aria-label", `Chapter ${text}`);
-  }
-  paintCrumb(actOf());
-
   /* ---- Chapter rail and studio stepper: one indicator. -------------------
      The indicator is the list's ::before, placed from the current button's
      own layout box, as the release rail and the segmented thumbs are. Its
@@ -455,7 +443,7 @@
   const QUIET_KEY = "unibench.pulse.quiet-labels";
   let quietOn = true;
   try { quietOn = localStorage.getItem(QUIET_KEY) !== "off"; } catch { /* Stays on. */ }
-  kit.ink({ both: { quiet: (x, y) => quietOn && kit.quietAt(x, y) } });
+  kit.ink({ quiet: (x, y) => quietOn && kit.quietAt(x, y) });
   function setQuiet(next) {
     quietOn = next;
     try { localStorage.setItem(QUIET_KEY, next ? "on" : "off"); } catch { /* This page only. */ }
@@ -528,27 +516,10 @@
       app.close();
       app.go(7);
     });
-    // A switch, named for the state it sets, so it never repeats the
-    // masthead's "Switch to … theme" button beside it on tablets.
-    const light = globalThis.__PULSE_THEME__?.get() === "light";
-    // It shows the theme in force; the theme may arrive a frame later, after
-    // its cross-fade (the "theme" event says when).
-    const theme = toolButton("", () => {
-      globalThis.__PULSE_THEME__?.set(globalThis.__PULSE_THEME__?.get() === "light" ? "dark" : "light");
-    }, { role: "switch", "aria-checked": String(light) });
-    theme.classList.add("pj-switch", "pj-theme-switch");
-    theme.append(make("span", "pj-switch-label", "Light theme"), make("i", "pj-switch-track"));
-    theme.lastChild.setAttribute("aria-hidden", "true");
     narrow.append(read, copy, keysButton, keys, tour, notebook, registry, scenario);
-    if (!studio && globalThis.__PULSE_THEME__) narrow.append(theme);
     section.append(title, narrow, quietRow("pj-quiet-motion"));
     return section;
   }
-
-  on("theme", () => {
-    const light = String(globalThis.__PULSE_THEME__?.get() === "light");
-    for (const node of $$(".pj-theme-switch")) node.setAttribute("aria-checked", light);
-  });
 
   /* ---- Tool content: Story tools, Layers, the inspector, one voice. ------ */
   function enhanceTool(content) {
@@ -735,29 +706,24 @@
   }
 
   /* ---- Chapter frame (01–07). ---------------------------------------------
-     The folio number hangs in the lane beside the kicker's first line, with
-     a short rule the height of the kicker's capitals. The kicker's first line
-     crosses the folio rule; where a first line would reach the folio's right
-     cluster it wraps (Scenario) or stays under the rule. */
+     One line leads every chapter, "+--[ 04 / THE COMPARISON ]---+", with the
+     chapter's way into the dashboard at its end (20-chrome.css). The title
+     stands whole under it, so no rule crosses a letter. */
   const KICKERS = ".section-heading h2, .absence-title, .compact-heading h2, .lineage-title, .lab-title h2";
   const kickers = new Map();
-  // Sizes at which each chapter's kicker has been fitted (fitKicker, below).
-  const roomed = new Map();
   function frame(act) {
     const panel = panels[act];
     const h2 = panel && $(KICKERS, panel);
     if (!h2) return;
-    // A redrawn heading is a new element: it is fitted afresh.
-    if (kickers.has(act) && kickers.get(act) !== h2) roomed.delete(act);
     kickers.set(act, h2);
     panel.classList.add("pj-frame");
     h2.classList.add("pj-kicker");
-    // Scenario's first line is plain text before a <br>: wrap it, so only
-    // that line is held short of the folio's right cluster.
+    // Scenario's first line is plain text before a <br>: wrap it, so the
+    // two lines can take their own ink.
     if (!$("[data-kinetic]", h2) && !$(".pj-kicker-first", h2)) {
       const first = [];
       for (const node of h2.childNodes) {
-        if (node.nodeName === "BR" || node.matches?.(".pj-folio-n")) break;
+        if (node.nodeName === "BR") break;
         first.push(node);
       }
       if (first.some((node) => node.textContent.trim())) {
@@ -765,14 +731,6 @@
         first[0].before(line);
         line.append(...first);
       }
-    }
-    // Appended last: the reference styles a heading's second line by
-    // nth-child, and the number is placed absolutely anyway.
-    if (!$(":scope > .pj-folio-n", h2)) {
-      const n = kit.own(make("i", "pj-folio-n"));
-      n.setAttribute("aria-hidden", "true");
-      n.append(make("span", "", pad(act)));
-      h2.append(n);
     }
   }
   panels.forEach((_, act) => act && frame(act));
@@ -789,69 +747,6 @@
   framePads();
   // The scenario studio redraws itself, heading included, on a committed change.
   watch("#scenario-studio", () => frame(panels.length - 1), { now: false });
-  // Room for the first line: from the kicker's start to 24px short of the
-  // folio's right cluster, measured once per panel and viewport size. When
-  // the first line needs more room than that and the folio's tagline is what
-  // stands in the way, the tagline steps aside (as it does below 1280px), so
-  // the line crosses whole instead of breaking.
-  // Set from a resize until the refit after it (below): the story's kinetic
-  // letters keep the old size's widths until it sizes them again, so a line
-  // measured then reads as long as it was at the old size. A kicker coming
-  // down from 1440 x 900 to 844 x 390 was put under the rule on that stale
-  // reading and back over it a few frames later (the title dropped 43 px
-  // and rose again). In between, the kicker keeps the place it has.
-  let resizing = false;
-  function fitKicker(act) {
-    const h2 = kickers.get(act), panel = panels[act];
-    if (!h2 || !panel || resizing) return;
-    const size = `${innerWidth}x${innerHeight}|${document.fonts?.status || ""}`;
-    if (roomed.get(act) === size) return;
-    const eyebrow = $(".eyebrow", panel);
-    if (!eyebrow) return;
-    // Measure with the whole folio showing and the first line unbounded.
-    delete panel.dataset.pjFolio;
-    h2.style.removeProperty("--pj-kicker-room");
-    const items = [...eyebrow.children].map((node) => ({ node, box: node.getBoundingClientRect() })).filter(({ box }) => box.width > 0);
-    const head = h2.getBoundingClientRect();
-    if (!head.width || !items.length) return;
-    roomed.set(act, size);
-    const tagline = $(":scope > span:nth-child(2)", eyebrow);
-    // A heading set in a grid column (Scenario's) can use no more than it.
-    const track = parseFloat(getComputedStyle(h2.parentElement).gridTemplateColumns);
-    const column = Number.isFinite(track) ? track : Infinity;
-    const roomBefore = (list) => Math.min(column, Math.floor(Math.min(...list.map(({ box }) => box.left)) - 24 - head.left));
-    const full = roomBefore(items);
-    const rest = items.filter(({ node }) => node !== tagline);
-    const short = rest.length && rest.length < items.length ? roomBefore(rest) : full;
-    // The first line's own width. A kinetic line never wraps (its letters are
-    // one word each); Scenario's plain line is measured unwrapped.
-    const line = $("[data-kinetic], .pj-kicker-first", h2);
-    let width = 0;
-    if (line?.matches(".pj-kicker-first")) {
-      line.style.whiteSpace = "nowrap";
-      width = line.getBoundingClientRect().width;
-      line.style.whiteSpace = "";
-    } else if (line) {
-      const range = document.createRange();
-      range.selectNodeContents(line);
-      let right = head.left;
-      for (const rect of range.getClientRects()) if (rect.top < head.top + head.height / 2) right = Math.max(right, rect.right);
-      width = right - head.left;
-    }
-    let room = full;
-    if (width > full + 1 && width <= short + 1) {
-      panel.dataset.pjFolio = "short";
-      room = short;
-    }
-    room = Math.max(120, room);
-    h2.style.setProperty("--pj-kicker-room", `${room}px`);
-    // A plain first line wraps within its room; a kinetic one that cannot
-    // fit keeps the kicker below the rule at this size.
-    const fits = !line || line.matches(".pj-kicker-first") || width <= room + 1;
-    if (fits) delete panel.dataset.pjCross;
-    else panel.dataset.pjCross = "off";
-  }
-
   /* ---- The evidence horizon (C1). ----------------------------------------
      One hairline under the field, placed at each chapter's own baseline or
      scale. It is ground: marks and text always paint over it. It glides to a
@@ -982,12 +877,9 @@
     const read = body.classList.contains("read-mode");
     if (act !== shownAct) {
       shownAct = act;
-      paintCrumb(act);
       // The transport's chapter label changes width with the chapter.
       fitInspect();
     }
-    fitKicker(act);
-    if (panels[act + 1]?.style.opacity > 0) fitKicker(act + 1);
     if (read !== shownRead) {
       shownRead = read;
       framePads();
@@ -1004,7 +896,6 @@
   const entering = (panel) => panel.getAnimations({ subtree: true }).some((run) =>
     run.playState === "running" && Number.isFinite(run.effect?.getComputedTiming().endTime));
   on("arrive", ({ act }) => {
-    fitKicker(act);
     // The arrival's own budget (800ms), plus a frame's slack.
     horizonArriveUntil = performance.now() + 900;
     resolveHorizon({ glide: true });
@@ -1021,45 +912,21 @@
     settleTimer = setTimeout(settle, 400);
   }, { replay: true });
   on("motion", () => resolveHorizon());
-  // The kicker is fitted once more after the story has sized its kinetic
-  // letters for the new size: it does that 80 ms after the last resize (its
-  // timer is set first, so it runs first), and until then each letter keeps
-  // its old width. Measured on the first frame alone, a line coming down
-  // from a wider screen (1440 x 900 to 844 x 390) still had its wide letters,
-  // did not fit, and the kicker stayed under the rule (data-pj-cross="off")
-  // until the next load, so Absence's split gave way under a title that had
-  // moved down. Origins and Absence lay out again 400 ms after a resize, so
-  // they read the kicker as it rests. Until then no fit is made at all
-  // (resizing, above), so the kicker changes its place once, to the right one.
-  let refitTimer = 0;
-  const refit = () => {
-    resizing = false;
-    roomed.clear();
-    fitKicker(actOf());
-    if (panels[actOf() + 1]?.style.opacity > 0) fitKicker(actOf() + 1);
-  };
   window.addEventListener("resize", () => {
-    resizing = true;
     requestAnimationFrame(() => {
-      roomed.clear();
       framePads();
       placeIndicator();
       fitInspect();
       nameLegend();
     });
-    clearTimeout(refitTimer);
-    refitTimer = setTimeout(refit, 120);
   }, { passive: true });
   document.fonts?.ready.then(() => {
-    roomed.clear();
     placeIndicator();
-    fitKicker(actOf());
     fitInspect();
   });
   placeIndicator();
   nameInspect();
   labelInspect();
-  fitKicker(actOf());
   nameLegend();
   // The studio's transport takes its final layout with the load task.
   on("modules", () => {
