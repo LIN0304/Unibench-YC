@@ -346,7 +346,7 @@ const viewTitles: Record<View, [string, string]> = {
   ],
   launches: [
     "Model releases",
-    "Every sourced model release since 2023, by provider, with its source, whether the date has been independently checked, and whether the model is still on the API.",
+    "Every model on a public API right now, from every company, newest first, with its price. This page checks for new ones every minute.",
   ],
 };
 
@@ -356,15 +356,13 @@ const viewTitles: Record<View, [string, string]> = {
  * really imports; a view with no single source shows its place alone (T-1).
  */
 // The file each view reads, for the trace row (T-1: real files only).
-// Hand-over (wave 2): launches and lineage still render U0's stubs, which
-// read the frontier registry and the atlas. When U17's Model releases reads
-// data/releases/ledger.json and U16's Benchmark graph reads
-// data/benchmarks/families.json, their entries here must follow (U10 owns
-// this file from wave 2).
+// Model releases reads the live endpoint, not a file. The Benchmark graph
+// still renders U0's stub, which reads the atlas; when it reads
+// data/benchmarks/families.json, its entry here must follow.
 const viewSources: Partial<Record<View, string>> = {
   dashboard: "data/scores",
   frontier: "data/frontier/registry.json",
-  launches: "data/frontier/registry.json",
+  launches: "api/new-models",
   observatory: "data/raw/atlas.json",
   models: "data/scores",
   reviews: "data/reviews/epoch-reviews.json",
@@ -1097,11 +1095,13 @@ function ProductApp() {
           ? "Local simulation"
           : view === "live"
             ? "Official source paths"
-            : view === "frontier" || view === "launches"
-              ? "Registry updated"
-              : view === "lineage"
-                ? "Catalog snapshot"
-                : "Snapshot";
+            : view === "launches"
+              ? "Live feed"
+              : view === "frontier"
+                ? "Registry updated"
+                : view === "lineage"
+                  ? "Catalog snapshot"
+                  : "Snapshot";
   const statusValue =
     view === "reviews"
       ? "Source-linked"
@@ -1111,18 +1111,20 @@ function ProductApp() {
           ? "No executor"
           : view === "live"
             ? "Local fetch"
-            : view === "frontier" || view === "launches"
-              ? formatDay(releaseRegistry.verifiedAt.slice(0, 10))
-              : view === "lineage"
-                ? formatDay(String(atlas.stats.snapshot_date))
-                : instrumentViews.includes(view)
-                  ? `Through ${formatDay(
-                      [...scoreSources]
-                        .map((source) => source.retrievedAt.slice(0, 10))
-                        .sort()
-                        .at(-1),
-                    )}`
-                  : formatDay(String(atlas.stats.snapshot_date));
+            : view === "launches"
+              ? "Every minute"
+              : view === "frontier"
+                ? formatDay(releaseRegistry.verifiedAt.slice(0, 10))
+                : view === "lineage"
+                  ? formatDay(String(atlas.stats.snapshot_date))
+                  : instrumentViews.includes(view)
+                    ? `Through ${formatDay(
+                        [...scoreSources]
+                          .map((source) => source.retrievedAt.slice(0, 10))
+                          .sort()
+                          .at(-1),
+                      )}`
+                    : formatDay(String(atlas.stats.snapshot_date));
   const placeLabel =
     view === "model"
       ? identityName(cardModel) || "Model not found"
@@ -1680,7 +1682,7 @@ function ProductApp() {
                           )
                         }
                       >
-                        <ArrowDownToLine size={14} /> Export ledger (CSV)
+                        <ArrowDownToLine size={14} /> Export models (CSV)
                       </button>
                       <button
                         className="button"
@@ -2415,7 +2417,7 @@ function ProductApp() {
                 {view === "lineage" ? (
                   <BenchmarkGraphView onNavigate={(target) => go(target)} />
                 ) : (
-                  <ModelReleasesView onNavigate={(target) => go(target)} />
+                  <ModelReleasesView />
                 )}
               </Suspense>
             )}

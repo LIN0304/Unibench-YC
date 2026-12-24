@@ -191,6 +191,62 @@
   color: var(--text-strong);
   font-weight: 600;
 }
+/* The one live line: words that fit on the rule, the name always first. It
+   takes the free room between the two and never changes the folio's height. */
+.pulse-enhanced .hero .eyebrow > .pj-live {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0 10px;
+  min-width: 0;
+  margin-block: -14px;
+  padding-block: 14px;
+  color: var(--muted);
+  /* (18.1875px: the folio's own line, 13px at 1.4, as the browser cuts it.) */
+  font: 400 14px/18.1875px var(--code-font);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pulse-enhanced .hero .pj-live b {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+.pulse-enhanced .hero .pj-live:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pulse-enhanced .hero .pj-live-tag {
+  color: var(--ember-text);
+  text-transform: uppercase;
+}
+.pulse-enhanced .hero .pj-live-tag::before {
+  content: "● " / "";
+}
+@media (max-width: 1360px) {
+  .pulse-enhanced .hero .pj-live-price {
+    display: none;
+  }
+}
+@media (max-width: 1060px) {
+  .pulse-enhanced .hero .eyebrow > .pj-live ~ .pj-snapshot {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .pulse-enhanced .hero .eyebrow:has(> .pj-live) > span,
+  .pulse-enhanced .hero .pj-live-company {
+    display: none;
+  }
+  .pulse-enhanced .hero .eyebrow > .pj-live {
+    flex: 1;
+    font-size: 13px;
+  }
+  .pulse-enhanced .hero .pj-live-since {
+    margin-left: auto;
+  }
+}
 .pulse-enhanced .hero .eyebrow > .pj-snapshot {
   display: inline-flex;
   align-items: center;

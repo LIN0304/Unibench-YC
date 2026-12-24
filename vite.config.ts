@@ -1,5 +1,7 @@
 import { defineConfig } from "vite";
+import type { Connect, Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { GET as newModels } from "./api/new-models.js";
 
 // The day this build was made, for whole-day countdowns that must say how
 // old they are ("as of <build date>") on a static site. A CI build may pin
@@ -10,8 +12,28 @@ process.env.VITE_BUILD_DATE ??= new Date().toISOString().slice(0, 10);
 // dev server must not proxy to the shared one on 4318.
 const backendPort = process.env.ATLAS_BACKEND_PORT || "4318";
 
+// Vercel runs api/ itself. Locally the dev and preview servers answer the same
+// path with the same function, before the proxy below sees it.
+const serveNewModels: Connect.NextHandleFunction = (request, response) => {
+  const url = new URL(request.originalUrl ?? "/", "http://localhost");
+  void newModels(new Request(url)).then(async (answer) => {
+    response.statusCode = answer.status;
+    answer.headers.forEach((value, name) => response.setHeader(name, value));
+    response.end(await answer.text());
+  });
+};
+const localApi: Plugin = {
+  name: "unibench-local-api",
+  configureServer: (server) => {
+    server.middlewares.use("/api/new-models", serveNewModels);
+  },
+  configurePreviewServer: (server) => {
+    server.middlewares.use("/api/new-models", serveNewModels);
+  },
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), localApi],
   server: {
     watch: {
       // Browser traces contain HTML; they must not reload the app under test.

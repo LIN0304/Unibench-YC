@@ -32,6 +32,7 @@ import { Hero, fixturePage } from "./Hero";
 import { LatestResults } from "./LatestResults";
 import { ResumeStrip } from "./ResumeStrip";
 import { ReportFeed } from "./ReportFeed";
+import { NewestModels } from "./NewestModels";
 import { CoverageChart, ModelDepthChart, PublicationVolume } from "./Charts";
 import "./overview.css";
 
@@ -283,7 +284,7 @@ const shortcuts = [
     view: "launches" as const,
     icon: CalendarRange,
     title: "Model releases",
-    detail: "Every sourced release since 2023, by provider and date",
+    detail: "Every model on an API now, newest first, with its price",
   },
   {
     view: "observatory" as const,
@@ -413,8 +414,9 @@ function Finale({ onOpenPost }: Pick<Props, "onOpenPost">) {
       <p className="ov-footnote">
         <Database size={14} aria-hidden="true" />
         Catalog snapshot {shortDate(collectionTotals.catalogSnapshot, true)} ·
-        score reports retrieved {retrievedRange}. Not a live feed: every chart
-        links to its exact records, and scores keep their original units.
+        score reports retrieved {retrievedRange}. Scores are not a live feed:
+        every chart links to its exact records and keeps the original units.
+        Only the newest models above are live.
       </p>
       <div className="ov-finale-actions">
         <button className="button ov-finale-top" onClick={toTop}>
@@ -459,6 +461,7 @@ export function Overview({
         onOpenModel={onOpenModel}
         onOpenPost={onOpenPost}
       />
+      <NewestModels onOpenAll={() => onNavigate("launches")} />
       <Kpis onNavigate={onNavigate} />
       <div className="ov-row ov-row-lead" id="ov-lead">
         <LatestResults onOpenSource={onOpenSource} onOpenDigest={openDigest} />

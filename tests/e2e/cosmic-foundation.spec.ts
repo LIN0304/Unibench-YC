@@ -119,10 +119,12 @@ test("Benchmark graph and Model releases are registered: titles, crumbs and thei
     );
     await expect(page.locator(".brand-crumb-current")).toHaveText(title);
     await expect(page).toHaveTitle(`${title} — UniBench`);
-    // The stub says what is missing, in words, with one way onward.
-    await expect(
-      page.getByRole("heading", { level: 2, name: "Arriving in this build" }),
-    ).toBeVisible();
+    // The Benchmark graph's stub says what is missing, in words, with one way
+    // onward. (Model releases: live-models.spec.ts.)
+    if (view === "lineage")
+      await expect(
+        page.getByRole("heading", { level: 2, name: "Arriving in this build" }),
+      ).toBeVisible();
   }
   const rail = page.getByRole("navigation", {
     name: "Workspace navigation",
@@ -194,7 +196,7 @@ test("the new views' header actions: export events and their destinations", asyn
         ),
       ),
   );
-  await page.getByRole("button", { name: "Export ledger (CSV)" }).click();
+  await page.getByRole("button", { name: "Export models (CSV)" }).click();
   expect(await ledger).toBe("launches");
   // Fetch & pricing opens. Its third tab, API availability, arrives with
   // U13, which pins liveTab=availability; until then the view keeps its

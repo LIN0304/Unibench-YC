@@ -60,6 +60,18 @@ test.beforeEach(async ({ context, baseURL }, testInfo) => {
   test.setTimeout(Math.max(180_000, testInfo.timeout));
   if (baseURL) base = baseURL;
   await context.addInitScript(applySettings);
+  // The folio's live line says the same in every run (live-models.spec.ts
+  // tests the line itself).
+  await context.route("**/api/new-models?newest", (route) =>
+    route.fulfill({
+      json: {
+        name: "GPT-6.3 Astra",
+        company: "OpenAI",
+        price: "$8 in / $40 out per 1M tokens",
+        since: "2 h ago",
+      },
+    }),
+  );
 });
 
 /** The story's document: the page itself, or the frame on / and in the studio. */
@@ -4083,6 +4095,7 @@ test.describe("T21 field layout", { tag: "@field" }, () => {
       height: 900,
     });
     await go(frame, 0);
+    await expect(frame.locator(".pj-live")).toBeVisible();
     expect(
       await frame.locator("#frontier-reactor").getAttribute("aria-hidden"),
     ).toBe("true");
@@ -4141,7 +4154,9 @@ test.describe("T21 field layout", { tag: "@field" }, () => {
                 ? "chips"
                 : a.closest("#frontier-rail")
                   ? "rail"
-                  : "other";
+                  : a.closest(".pj-live")
+                    ? "live"
+                    : "other";
         return {
           name: (a.getAttribute("aria-label") || a.textContent || "")
             .trim()
@@ -4171,7 +4186,7 @@ test.describe("T21 field layout", { tag: "@field" }, () => {
     expect(
       groups,
       stops.map((s) => `${s.group}: ${s.name}`).join("\n"),
-    ).toEqual(["note", "lens", "figures", "chips", "rail"]);
+    ).toEqual(["live", "note", "lens", "figures", "chips", "rail"]);
     expect(
       stops.filter((s) => s.group === "note"),
       "the note's two actions",
