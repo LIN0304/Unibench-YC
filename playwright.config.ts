@@ -1,6 +1,8 @@
 import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 
+const baseURL = process.env.ATLAS_TEST_BASE_URL || "http://127.0.0.1:4317";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -11,7 +13,18 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 3,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: process.env.ATLAS_TEST_BASE_URL || "http://127.0.0.1:4317",
+    baseURL,
+    // The workspace specs read the whole page, so they open as a reader who
+    // chose "Everything". story.spec.ts clears this and meets the simple page.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(baseURL).origin,
+          localStorage: [{ name: "unibench-depth", value: "full" }],
+        },
+      ],
+    },
     channel: existsSync(
       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     )

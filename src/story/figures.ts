@@ -1,0 +1,1299 @@
+/*
+ * The simple pages draw with one mark: a square is one real record. Every
+ * figure here only decides where the same squares stand, so one picture can
+ * turn into the next. Pure functions of the data and the room they get.
+ */
+import { LINE_MARK, LOCK, MISSING } from "../lib/inks";
+import { clamp, ease, hash } from "./flight";
+import type { StoryGo } from "./types";
+
+/** Where a figure may draw, in px inside the stage. */
+export interface Area {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** The whole stage, for figures that run to its edges. */
+  W: number;
+  H: number;
+  phone: boolean;
+}
+
+export interface Label {
+  x: number;
+  y: number;
+  text: string;
+  /** A second, stronger part: a count, a price, a date. */
+  value?: string;
+  align?: "start" | "middle" | "end";
+  /** The widest the words may run before they are cut with an ellipsis. */
+  max?: number;
+  /** "item" reads as a line of its own, "wrap" may take two, "tall" runs down,
+   * "plate" covers the track it stands on. */
+  tone?: "head" | "axis" | "item" | "wrap" | "tall" | "score" | "plate";
+  go?: StoryGo;
+  /** The squares this label speaks for; pointing at it lights them. */
+  members?: readonly number[];
+  /** Said only once the scene has come this far (0 to 1). */
+  at?: number;
+}
+
+/** What a figure's own drawing gets to see, each frame. */
+export interface View {
+  /** How far its scene has played, 0 to 1; at rest it is 1. */
+  t: number;
+  seconds: number;
+  /** False when the reader asked for no motion. */
+  moves: boolean;
+  /** Where the squares stand right now. */
+  spots: Float32Array;
+  color: (index: number) => string;
+  /** Sets the ink's strength, less while the picture comes or goes. */
+  fade: (alpha: number) => void;
+}
+type Paint = (ink: CanvasRenderingContext2D, view: View) => void;
+
+export interface Figure {
+  /** x, y, side, alpha for each square, in the story's order. */
+  spots: Float32Array;
+  labels: Label[];
+  /** x1, y1, x2, y2: axes, stems and links, drawn under the squares. */
+  lines: [number, number, number, number][];
+  /** The square the step is about, ringed. */
+  mark?: number;
+  /**
+   * Moves the squares with time (seconds); left out, the figure rests. It
+   * leans towards the pointer, -1 to 1 each way.
+   */
+  live?: (
+    seconds: number,
+    out: Float32Array,
+    lean?: { x: number; y: number },
+  ) => void;
+  /**
+   * Plays once when its step arrives, then rests: `move` starts from the
+   * resting places in `out`. At t = 1 nothing may have moved.
+   */
+  scene?: {
+    seconds: number;
+    move?: (t: number, out: Float32Array) => void;
+    /** How much of a square's own colour and sign it shows yet, 0 to 1. */
+    shows?: (index: number, t: number) => number;
+  };
+  /** Drawn under and over the squares. */
+  under?: Paint;
+  over?: Paint;
+  /** Its drawing moves by itself, without `live`. */
+  alive?: boolean;
+  /** Squares stand out from the page as blocks, this deep (share of side). */
+  solid?: number;
+}
+
+export type Draw = (area: Area, n: number) => Figure;
+
+export interface Group {
+  label: string;
+  members: readonly number[];
+  /** Said beside the label in place of the count. */
+  value?: string;
+  go?: StoryGo;
+}
+
+const GAP = 0.78;
+export const count = (n: number) => n.toLocaleString("en-US");
+const sum = (groups: readonly Group[]) =>
+  groups.reduce((most, group) => Math.max(most, group.members.length), 0);
+export const blank = (n: number): Figure => ({
+  spots: new Float32Array(n * 4),
+  labels: [],
+  lines: [],
+});
+/** Rough width of a label: the mono face advances 0.6em at 13px. */
+export const textWidth = (text: string) => text.length * 7.9;
+
+/** The lines a name takes in a column this wide, broken between words. */
+function wrapped(text: string, room: number) {
+  let [lines, used] = [1, 0];
+  for (const word of text.split(" ")) {
+    const wide = (word.length + 1) * 8;
+    if (used && used + wide - 8 > room) [lines, used] = [lines + 1, 0];
+    used += wide;
+  }
+  return lines;
+}
+
+/**
+ * Room for the names in front of a row. A phone has none for long ones:
+ * they stand on a line of their own above the row, whole.
+ */
+export function naming(labels: readonly string[], area: Area, high: number) {
+  const longest = Math.max(...labels.map(textWidth));
+  if (!area.phone)
+    return { names: Math.min(longest + 18, 330, area.w * 0.48), above: 0 };
+  return longest > 116 && high >= 27
+    ? { names: 0, above: 16 }
+    : { names: Math.min(longest + 18, 134), above: 0 };
+}
+/** Where such a name stands, given its row's middle and height. */
+export const nameAt = (
+  area: Area,
+  { names, above }: { names: number; above: number },
+  y: number,
+  high: number,
+) =>
+  above
+    ? ({ x: area.x, y: y - high / 2 + 8, align: "start", max: area.w } as const)
+    : ({
+        x: area.x + names - 14,
+        y,
+        align: "end",
+        max: names - 14,
+      } as const);
+
+export function put(
+  figure: Figure,
+  index: number,
+  x: number,
+  y: number,
+  side: number,
+  alpha = 1,
+) {
+  figure.spots.set([x, y, side, alpha], index * 4);
+}
+
+/** Squares no group claims stay out of sight, resting where they can return. */
+export function rest(figure: Figure, area: Area) {
+  const { spots } = figure;
+  for (let i = 0; i < spots.length; i += 4)
+    if (!spots[i + 2]) {
+      spots[i] = area.x + area.w * (((i * 0.1545) % 1) as number);
+      spots[i + 1] = area.y + area.h;
+    }
+  return figure;
+}
+
+/** A square outline that opens up and fades: something just happened here. */
+export function ping(
+  ink: CanvasRenderingContext2D,
+  fade: View["fade"],
+  x: number,
+  y: number,
+  side: number,
+  /** 0 to 1; nothing is drawn outside it. */
+  u: number,
+  reach = 2.4,
+) {
+  if (u <= 0 || u >= 1) return;
+  const wide = side * (1 + reach * (1 - (1 - u) ** 2));
+  fade((1 - u) * 0.9);
+  ink.strokeStyle = LOCK;
+  ink.lineWidth = 1.5;
+  ink.strokeRect(x - wide / 2, y - wide / 2, wide, wide);
+}
+
+/** The scanning line: bright where it is, a fading trail behind it. */
+function beam(
+  ink: CanvasRenderingContext2D,
+  fade: View["fade"],
+  /** Where it is, and from where to where it runs across. */
+  at: number,
+  from: number,
+  to: number,
+  flat: boolean,
+) {
+  const trail = 130;
+  const glow = flat
+    ? ink.createLinearGradient(0, at - trail, 0, at)
+    : ink.createLinearGradient(at - trail, 0, at, 0);
+  glow.addColorStop(0, "#ffd08a00");
+  glow.addColorStop(1, "#ffd08a38");
+  fade(1);
+  ink.fillStyle = glow;
+  if (flat) ink.fillRect(from, at - trail, to - from, trail);
+  else ink.fillRect(at - trail, from, trail, to - from);
+  ink.fillStyle = LOCK;
+  if (flat) ink.fillRect(from, at - 1, to - from, 2);
+  else ink.fillRect(at - 1, from, 2, to - from);
+}
+
+/** Upright columns on one baseline: change over time, or a few states. */
+export const columns =
+  (
+    groups: readonly Group[],
+    {
+      cap = 26,
+      every = 1,
+      mark,
+      solid,
+    }: {
+      cap?: number;
+      /** Name every nth column when they stand too close for all of them. */
+      every?: number;
+      mark?: number;
+      solid?: number;
+    } = {},
+  ): Draw =>
+  (area, n) => {
+    const figure = blank(n);
+    const slot = area.w / groups.length;
+    const most = sum(groups);
+    // Names too long for their column all wrap, and get the lines they need.
+    const wraps = groups.some(
+      (g) => textWidth(g.label) > slot * every + 4 && slot * every > 40,
+    );
+    const lines = wraps
+      ? Math.max(...groups.map((g) => wrapped(g.label, slot * every - 2)))
+      : 1;
+    const room = area.h - 42 - lines * 20;
+    let pitch = cap;
+    let across = 1;
+    for (; pitch > 2.6; pitch -= 0.2) {
+      across = Math.floor((slot * 0.8) / pitch);
+      if (across >= 1 && Math.ceil(most / across) * pitch <= room) break;
+    }
+    across = Math.max(1, across);
+    const base = area.y + 28 + room;
+    figure.lines.push([area.x, base + 6, area.x + area.w, base + 6]);
+    groups.forEach((group, g) => {
+      const wide = Math.min(across, Math.max(1, group.members.length));
+      const centre = area.x + slot * (g + 0.5);
+      const left = centre - ((wide - 1) * pitch) / 2;
+      group.members.forEach((index, i) =>
+        put(
+          figure,
+          index,
+          left + (i % across) * pitch,
+          base - (Math.floor(i / across) + 0.5) * pitch,
+          pitch * GAP,
+        ),
+      );
+      const high = Math.ceil(group.members.length / across) * pitch;
+      const named = g % every === 0 || g === groups.length - 1;
+      const shared = {
+        go: group.go,
+        members: group.members,
+        align: "middle",
+      } as const;
+      if (slot >= 34 || named)
+        figure.labels.push({
+          ...shared,
+          go: undefined,
+          x: centre,
+          y: base - high - 16,
+          text: "",
+          value: group.value ?? count(group.members.length),
+        });
+      if (named)
+        figure.labels.push({
+          ...shared,
+          x: centre,
+          y: wraps ? base + 12 : base + 24,
+          text: group.label,
+          max: slot * every - 2,
+          tone: wraps ? "wrap" : undefined,
+        });
+    });
+    figure.mark = mark;
+    figure.solid = solid;
+    return rest(figure, area);
+  };
+
+/** Columns of blocks like a skyline; a narrow screen reads them as rows. */
+export const skyline =
+  (groups: readonly Group[], { cap }: { cap?: number } = {}): Draw =>
+  (area, n) =>
+    (area.phone || area.h < 380
+      ? rows(groups, { cap })
+      : columns(groups, { solid: 0.42 }))(area, n);
+
+/** Lying bars with the name in front: comparing sizes by name. */
+export const rows =
+  (groups: readonly Group[], { cap = 26 }: { cap?: number } = {}): Draw =>
+  (area, n) => {
+    const figure = blank(n);
+    const high = area.h / groups.length;
+    const name = naming(
+      groups.map((g) => g.label),
+      area,
+      high,
+    );
+    const { names, above } = name;
+    const room = area.w - names - 58;
+    const most = sum(groups);
+    let deep = 1;
+    let pitch = 0;
+    for (let d = 1; d <= 8; d += 1) {
+      const p = Math.min(
+        cap,
+        ((high - above) * 0.72) / d,
+        room / Math.ceil(most / d),
+      );
+      if (p > pitch) [pitch, deep] = [p, d];
+    }
+    const left = area.x + names;
+    // Large enough to stand out as blocks.
+    if (pitch >= 11) figure.solid = 0.3;
+    groups.forEach((group, g) => {
+      const middle = area.y + high * (g + 0.5);
+      const y = middle + above / 2;
+      group.members.forEach((index, i) =>
+        put(
+          figure,
+          index,
+          left + (Math.floor(i / deep) + 0.5) * pitch,
+          y + ((i % deep) - (deep - 1) / 2) * pitch,
+          pitch * GAP,
+        ),
+      );
+      figure.labels.push(
+        {
+          ...nameAt(area, name, middle, high),
+          text: group.label,
+          go: group.go,
+          members: group.members,
+        },
+        {
+          x: left + Math.ceil(group.members.length / deep) * pitch + 10,
+          y,
+          text: "",
+          value: group.value ?? count(group.members.length),
+        },
+      );
+    });
+    return rest(figure, area);
+  };
+
+/** Round clouds, one per group, the largest in the middle. */
+export const clouds =
+  (groups: readonly Group[]): Draw =>
+  (area, n) => {
+    const figure = blank(n);
+    const order = [...groups].sort(
+      (a, b) => b.members.length - a.members.length,
+    );
+    const stretch = Math.sqrt(area.w / area.h);
+    const said = (g: Group) => g.value ?? count(g.members.length);
+    let pitch = 10;
+    // x, y and the cloud's reach r, then half its name's width; in squares.
+    let placed: { x: number; y: number; r: number; w: number; group: Group }[] =
+      [];
+    // The names keep their size while the clouds scale, so the room a name
+    // needs is worked out again once the scale is known.
+    for (let pass = 0; pass < 4; pass += 1) {
+      const line = 24 / pitch;
+      const free = (
+        a: Omit<(typeof placed)[number], "group">,
+        b: Omit<(typeof placed)[number], "group">,
+      ) => {
+        // A name hangs under its own cloud and must clear the other's.
+        const under = (p: typeof a, q: typeof a) =>
+          Math.hypot(
+            Math.max(0, Math.abs(p.x - q.x) - p.w),
+            Math.max(0, Math.abs(p.y + p.r + line / 2 - q.y) - line / 2),
+          ) > q.r;
+        return (
+          Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r + 6 / pitch &&
+          under(a, b) &&
+          under(b, a) &&
+          (Math.abs(a.x - b.x) > a.w + b.w ||
+            Math.abs(a.y + a.r - b.y - b.r) > line)
+        );
+      };
+      placed = [];
+      for (const group of order) {
+        const r = 0.6 * Math.sqrt(group.members.length) + 0.4;
+        const w = (textWidth(`${group.label} ${said(group)}`) + 12) / 2 / pitch;
+        for (let k = 0; ; k += 1) {
+          const spot = {
+            x: 0.14 * k * Math.cos(k * 0.38) * stretch,
+            y: (0.14 * k * Math.sin(k * 0.38)) / stretch,
+            r,
+            w,
+          };
+          if (placed.every((other) => free(spot, other))) {
+            placed.push({ ...spot, group });
+            break;
+          }
+        }
+      }
+      const edge = (pick: (p: (typeof placed)[number]) => number) =>
+        Math.max(...placed.map(pick));
+      const wide =
+        edge((p) => p.x + Math.max(p.r, p.w)) +
+        edge((p) => Math.max(p.r, p.w) - p.x);
+      const high = edge((p) => p.y + p.r) + edge((p) => p.r - p.y) + line;
+      pitch = Math.min(
+        area.phone ? 18 : 26,
+        pitch * Math.min(area.w / wide / pitch, area.h / high / pitch),
+      );
+    }
+    const mid = (low: number[], high: number[]) =>
+      (Math.min(...low) + Math.max(...high)) / 2;
+    const cx =
+      area.x +
+      area.w / 2 -
+      pitch *
+        mid(
+          placed.map((p) => p.x - Math.max(p.r, p.w)),
+          placed.map((p) => p.x + Math.max(p.r, p.w)),
+        );
+    const cy =
+      area.y +
+      area.h / 2 -
+      12 -
+      pitch *
+        mid(
+          placed.map((p) => p.y - p.r),
+          placed.map((p) => p.y + p.r),
+        );
+    // Each cloud turns slowly, the small ones faster, every other one back.
+    figure.live = (seconds, out) =>
+      placed.forEach(({ x, y, r, group }, c) => {
+        const speed = (c % 2 ? -1 : 1) * Math.min(0.5, 1.1 / r);
+        const breath = 1 + 0.03 * Math.sin(seconds * 0.9 + c);
+        group.members.forEach((index, i) => {
+          const far = 0.57 * Math.sqrt(i + 0.5) * pitch * breath;
+          const turn = i * 2.399963 + seconds * speed;
+          out[index * 4] = cx + x * pitch + far * Math.cos(turn);
+          out[index * 4 + 1] = cy + y * pitch + far * Math.sin(turn);
+        });
+      });
+    for (const { x, y, r, group } of placed) {
+      const X = cx + x * pitch;
+      const Y = cy + y * pitch;
+      for (const index of group.members) put(figure, index, X, Y, pitch * 0.74);
+      figure.labels.push({
+        x: X,
+        y: Y + r * pitch + 12,
+        align: "middle",
+        text: group.label,
+        value: said(group),
+        go: group.go,
+        members: group.members,
+      });
+    }
+    figure.live(0, figure.spots);
+    return rest(figure, area);
+  };
+
+export interface Item {
+  index: number;
+  label: string;
+  value?: string;
+  go?: StoryGo;
+}
+
+/**
+ * A few squares with their names written out, under a heading each. "scan":
+ * a line runs down and each square shows its verdict as it passes. "wait":
+ * the squares blink, like a cursor waiting for words.
+ */
+export const list =
+  (
+    groups: readonly { label: string; items: readonly Item[] }[],
+    act?: "scan" | "wait",
+  ): Draw =>
+  (area, n) => {
+    const figure = place(area, n);
+    const all = groups.flatMap((g) => g.items.map((item) => item.index));
+    if (act === "wait")
+      figure.live = (seconds, out) =>
+        all.forEach((index, i) => {
+          const beat = Math.sin(seconds * 2.6 - i * 0.7);
+          out[index * 4 + 3] = 0.62 + 0.38 * clamp(0.5 + beat * 1.6);
+        });
+    if (act === "scan" && all.length) {
+      const y = (index: number) => figure.spots[index * 4 + 1];
+      const top = Math.min(...all.map(y)) - 40;
+      const foot = Math.max(...all.map(y)) + 40;
+      const line = (t: number) => top + (foot - top) * clamp(t / 0.86);
+      const since = (index: number, t: number) =>
+        (line(t) - y(index)) / (foot - top);
+      figure.scene = {
+        seconds: 3.2,
+        shows: (index, t) =>
+          t >= 1 || figure.spots[index * 4 + 3] === 0
+            ? 1
+            : clamp(since(index, t) * 9),
+      };
+      figure.over = (ink, { fade, t }) => {
+        if (t <= 0 || t >= 1) return;
+        ink.save();
+        fade(1);
+        if (t < 0.88) beam(ink, fade, line(t), area.x, area.x + area.w, true);
+        ink.restore();
+        for (const index of all) {
+          const k = index * 4;
+          const u = since(index, t) * 4;
+          ping(ink, fade, figure.spots[k], y(index), figure.spots[k + 2], u);
+        }
+      };
+    }
+    return figure;
+
+    function place(area: Area, n: number) {
+      const figure = blank(n);
+      const add = (
+        item: Item,
+        x: number,
+        y: number,
+        side: number,
+        max: number,
+      ) => {
+        put(figure, item.index, x + side / 2, y, side);
+        figure.labels.push({
+          x: x + side + 12,
+          y,
+          text: item.label,
+          value: item.value,
+          max,
+          tone: "item",
+          go: item.go,
+          members: [item.index],
+        });
+      };
+      if (area.phone) {
+        const lines = groups.reduce((all, g) => all + g.items.length + 1.3, 0);
+        const step = Math.min(38, area.h / lines);
+        let y = area.y + step / 2;
+        for (const group of groups) {
+          figure.labels.push({ x: area.x, y, text: group.label, tone: "head" });
+          y += step;
+          for (const item of group.items) {
+            add(item, area.x, y, Math.min(18, step * 0.62), area.w - 34);
+            y += step;
+          }
+          y += step * 0.3;
+        }
+        return rest(figure, area);
+      }
+      const slot = area.w / groups.length;
+      const most = Math.max(...groups.map((g) => g.items.length));
+      const step = Math.min(58, (area.h - 56) / Math.max(1, most));
+      const side = Math.min(30, step * 0.6);
+      groups.forEach((group, g) => {
+        const x = area.x + slot * g;
+        figure.labels.push({
+          x,
+          y: area.y + 12,
+          text: group.label,
+          tone: "head",
+        });
+        figure.lines.push([x, area.y + 34, x + slot - 36, area.y + 34]);
+        group.items.forEach((item, i) =>
+          add(item, x, area.y + 56 + step * (i + 0.5), side, slot - side - 30),
+        );
+      });
+      return rest(figure, area);
+    }
+  };
+
+/** Where a value stands between the ends of its scale. */
+const portion = (value: number, min: number, max: number) =>
+  (value - min) / (max - min);
+
+export interface Stem {
+  index: number;
+  label: string;
+  at: number;
+  value: string;
+  go?: StoryGo;
+}
+
+/**
+ * A track per named value, its square standing at the value itself. They all
+ * set off together, questions flying at them, and each stops at its own.
+ */
+export const stems =
+  (
+    items: readonly Stem[],
+    {
+      min = 0,
+      max,
+      ticks = [],
+      mark,
+    }: {
+      min?: number;
+      max: number;
+      ticks?: readonly { at: number; label: string }[];
+      mark?: number;
+    },
+  ): Draw =>
+  (area, n) => {
+    const figure = blank(n);
+    const high = Math.min(74, (area.h - 34) / items.length);
+    const name = naming(
+      items.map((i) => i.label),
+      area,
+      high,
+    );
+    const { names, above } = name;
+    const left = area.x + names;
+    const room = area.w - names - 86;
+    const at = (value: number) => left + portion(value, min, max) * room;
+    const foot = area.y + high * items.length;
+    for (const tick of ticks) {
+      const x = at(tick.at);
+      figure.lines.push([x, area.y, x, foot]);
+      figure.labels.push({
+        x,
+        y: foot + 18,
+        align: "middle",
+        text: tick.label,
+        tone: "axis",
+      });
+    }
+    const side = Math.min(area.phone ? 18 : 28, (high - above) * 0.5);
+    const start = at(Math.max(min, 0));
+    const longest = Math.max(
+      1,
+      ...items.map((i) => Math.abs(at(i.at) - start)),
+    );
+    // One mark on the track is one point in a hundred, or two on a phone.
+    const marks = room > 420 ? 100 : 50;
+    const runs = items.map((item, i) => {
+      const [x, y] = [at(item.at), area.y + high * (i + 0.5) + above / 2];
+      return { ...item, x, y, share: Math.abs(x - start) / longest };
+    });
+    /** How much of its way a runner has done. */
+    const done = (r: number, t: number) => {
+      const front = (t / 0.9) * 1.04;
+      const wobble = 0.05 * Math.sin(t * 17 + r * 2.1) * (1 - t);
+      return t >= 1
+        ? 1
+        : clamp((front + wobble * front) / Math.max(0.02, runs[r].share));
+    };
+    figure.scene = {
+      seconds: 3.4,
+      move: (t, out) =>
+        runs.forEach((run, r) => {
+          out[run.index * 4] = start + (run.x - start) * done(r, t);
+        }),
+    };
+    figure.under = (ink, { fade, spots, color }) => {
+      const step = room / marks;
+      const tall = side * 0.44;
+      for (const run of runs) {
+        const now = spots[run.index * 4];
+        ink.fillStyle = LINE_MARK;
+        fade(0.34);
+        for (let m = 0; m < marks; m += 1)
+          ink.fillRect(left + m * step, run.y - tall / 2, step * 0.55, tall);
+        ink.fillStyle = color(run.index);
+        const [from, to] = [Math.min(start, now), Math.max(start, now)];
+        for (let m = 0; m < marks; m += 1) {
+          const x = left + m * step;
+          if (x + step * 0.5 < from || x > to) continue;
+          fade(0.42 + 0.5 * clamp(1 - (to - x) / (room * 0.2)));
+          ink.fillRect(x, run.y - tall / 2, step * 0.55, tall);
+        }
+      }
+    };
+    figure.over = (ink, { fade, t, spots, color }) => {
+      if (t <= 0 || t >= 1) return;
+      runs.forEach((run, r) => {
+        const now = spots[run.index * 4];
+        const over = (t - (run.share * 0.9) / 1.04) / 0.14;
+        ping(ink, fade, now, run.y, side, over);
+        if (over > 0) return;
+        for (let j = 0; j < 30; j += 1) {
+          const u = (t - j * 0.032 - hash(r) * 0.03) / 0.1;
+          if (u <= 0 || u >= 1) continue;
+          const right = hash(j * 13 + r * 7) < portion(run.at, min, max);
+          const lift = (hash(j + r, 0.754877) - 0.5) * high * 1.3 * (1 - u);
+          const missed = !right && u > 0.72 ? (u - 0.72) * 3.5 : 0;
+          const size = Math.max(3, side * 0.28);
+          const px = now + side / 2 + 190 * (1 - u) + missed * 26;
+          const py = run.y + lift + missed * high * 0.6;
+          fade(clamp(u * 4) * (1 - missed));
+          if (right) {
+            ink.fillStyle = color(run.index);
+            ink.fillRect(px - size / 2, py - size / 2, size, size);
+          } else {
+            ink.strokeStyle = MISSING;
+            ink.lineWidth = 1;
+            ink.strokeRect(px - size / 2, py - size / 2, size, size);
+          }
+        }
+      });
+    };
+    items.forEach((item, i) => {
+      const middle = area.y + high * (i + 0.5);
+      const { x, y, share } = runs[i];
+      put(figure, item.index, x, y, side);
+      figure.labels.push(
+        {
+          ...nameAt(area, name, middle, high),
+          text: item.label,
+          go: item.go,
+          members: [item.index],
+        },
+        {
+          x: x + side / 2 + 12,
+          y,
+          text: "",
+          value: item.value,
+          at: share * 0.87,
+          tone: "plate",
+        },
+      );
+    });
+    figure.mark = mark;
+    return rest(figure, area);
+  };
+
+export interface Lane {
+  label: string;
+  items: readonly { index: number; label: string; at: number; go?: StoryGo }[];
+}
+
+/**
+ * One lane per maker, each square on its own day. A line runs through the
+ * months and every release lights up as its day comes.
+ */
+export const lanes =
+  (
+    all: readonly Lane[],
+    {
+      min,
+      max,
+      ticks,
+    }: {
+      min: number;
+      max: number;
+      ticks: readonly { at: number; label: string }[];
+    },
+  ): Draw =>
+  (area, n) => {
+    const figure = blank(n);
+    const names = Math.min(
+      Math.max(...all.map((l) => textWidth(l.label))) + 18,
+      area.phone ? 166 : 220,
+    );
+    const left = area.x + names;
+    const high = Math.min(46, (area.h - 30) / all.length);
+    const side = Math.min(area.phone ? 13 : 20, high * 0.62);
+    const room = area.w - names - side * 5;
+    const at = (day: number) => left + portion(day, min, max) * room;
+    const foot = area.y + high * all.length;
+    const own = all.flatMap((lane) => lane.items.map((item) => item.index));
+    const until = (x: number) => 0.05 + (0.82 * (x - left)) / (room + side * 4);
+    const since = (index: number, t: number) =>
+      t - until(figure.spots[index * 4]);
+    figure.scene = {
+      seconds: 3.6,
+      move: (t, out) => {
+        for (const index of own) {
+          const u = clamp(since(index, t) / 0.06);
+          out[index * 4 + 2] *= 0.3 + 0.7 * u + 0.8 * Math.sin(Math.PI * u);
+          out[index * 4 + 3] = 0.35 + 0.65 * u;
+        }
+      },
+    };
+    figure.over = (ink, { fade, t }) => {
+      if (t <= 0 || t >= 1) return;
+      const x = left + ((t - 0.05) / 0.82) * (room + side * 4);
+      if (x < area.x + area.w && t > 0.05)
+        beam(ink, fade, x, area.y, foot, false);
+      for (const index of own)
+        ping(
+          ink,
+          fade,
+          figure.spots[index * 4],
+          figure.spots[index * 4 + 1],
+          side,
+          since(index, t) / 0.16,
+        );
+    };
+    for (const tick of ticks) {
+      const x = at(tick.at);
+      figure.lines.push([x, area.y, x, foot]);
+      figure.labels.push({
+        x,
+        y: foot + 16,
+        text: tick.label,
+        tone: "axis",
+        align: "middle",
+      });
+    }
+    all.forEach((lane, l) => {
+      const y = area.y + high * (l + 0.5);
+      figure.labels.push({
+        x: left - 14,
+        y,
+        align: "end",
+        text: lane.label,
+        max: names - 14,
+        members: lane.items.map((item) => item.index),
+      });
+      let end = -Infinity;
+      for (const item of [...lane.items].sort((a, b) => a.at - b.at)) {
+        const x = Math.max(at(item.at), end + side * 1.24);
+        end = x;
+        put(figure, item.index, x, y, side);
+      }
+      // One release alone on its lane has the room to say its name.
+      if (!area.phone && lane.items.length === 1) {
+        const [only] = lane.items;
+        const x = at(only.at);
+        const flip = x + side + textWidth(only.label) > area.x + area.w;
+        figure.labels.push({
+          x: flip ? x - side : x + side,
+          y,
+          align: flip ? "end" : "start",
+          text: only.label,
+          go: only.go,
+          members: [only.index],
+          at: until(x),
+        });
+      }
+    });
+    return rest(figure, area);
+  };
+
+export interface Step {
+  index: number;
+  label: string;
+  value?: string;
+  /** Column and lane on the map; a phone runs them top to bottom. */
+  column: number;
+  lane: number;
+  from: readonly number[];
+  go?: StoryGo;
+}
+
+/**
+ * Linked steps, left to right: a plan, or one benchmark's versions. "grow":
+ * each comes out of the one before it. A step number in `at`: what is done
+ * keeps sending its result along the links.
+ */
+export const chain =
+  (
+    steps: readonly Step[],
+    {
+      side = 46,
+      grow = false,
+      at,
+    }: { side?: number; grow?: boolean; at?: number } = {},
+  ): Draw =>
+  (area, n) => {
+    const figure = blank(n);
+    const last = Math.max(...steps.map((s) => s.column)) || 1;
+    // Too narrow for names side by side: the steps run top to bottom.
+    const down = area.phone || area.w / (last + 1) < 100;
+    const spot = steps.map((step, i) => {
+      if (down)
+        return {
+          x: area.x + 40 + (step.lane + 1) * 26,
+          y: area.y + ((i + 0.5) * area.h) / steps.length,
+        };
+      return {
+        x: area.x + 70 + (step.column / last) * (area.w - 160),
+        y: area.y + area.h * (0.46 + step.lane * 0.24),
+      };
+    });
+    // On a phone every name starts right of the last lane, clear of the links.
+    const edge = area.x + 40 + (Math.max(...steps.map((s) => s.lane)) + 1) * 26;
+    const size = down ? Math.min(26, (area.h / steps.length) * 0.5) : side;
+    const links: { from: number; to: number; path: number[][] }[] = [];
+    /** A point along a link, 0 to 1. */
+    const along = (path: number[][], u: number) => {
+      const legs = path
+        .slice(1)
+        .map(
+          ([x, y], i) => Math.abs(x - path[i][0]) + Math.abs(y - path[i][1]),
+        );
+      let far = u * legs.reduce((all, leg) => all + leg, 0);
+      const leg = legs.findIndex((l, i) => {
+        if (far <= l || i === legs.length - 1) return true;
+        far -= l;
+        return false;
+      });
+      const share = legs[leg] ? far / legs[leg] : 0;
+      return [0, 1].map(
+        (c) => path[leg][c] + (path[leg + 1][c] - path[leg][c]) * share,
+      );
+    };
+    const born = (i: number, t: number) =>
+      ease(clamp((t * steps.length - i + 0.4) / 1.2));
+    if (grow)
+      figure.scene = {
+        seconds: 0.5 + steps.length * 0.5,
+        move: (t, out) =>
+          links.forEach(({ to, path }) => {
+            const [x, y] = along(path, born(to, t));
+            out[steps[to].index * 4] = x;
+            out[steps[to].index * 4 + 1] = y;
+          }),
+      };
+    figure.alive = at !== undefined;
+    figure.under = (ink, { fade, t, seconds, moves }) => {
+      for (const { from, to, path } of links) {
+        const sent = at === undefined || from <= at;
+        fade(sent && at !== undefined ? 0.95 : 0.62);
+        ink.strokeStyle = LINE_MARK;
+        ink.lineWidth = sent && at !== undefined ? 2 : 1;
+        ink.setLineDash(sent ? [] : [3, 5]);
+        ink.beginPath();
+        const reach = grow ? born(to, t) : 1;
+        for (let u = 0; u <= 1; u += 0.05) {
+          const [x, y] = along(path, u * reach);
+          if (u) ink.lineTo(x, y);
+          else ink.moveTo(x, y);
+        }
+        ink.stroke();
+        ink.setLineDash([]);
+        if (at === undefined || !sent || !moves) continue;
+        for (let p = 0; p < 3; p += 1) {
+          const u = (seconds * 0.45 + p / 3 + hash(from * 3 + to)) % 1;
+          const [x, y] = along(path, u);
+          fade(Math.sin(Math.PI * u));
+          ink.fillStyle = to <= at ? "#ff8a22" : LOCK;
+          ink.fillRect(x - 3.5, y - 3.5, 7, 7);
+        }
+      }
+    };
+    if (at !== undefined)
+      figure.over = (ink, { fade, seconds, moves }) => {
+        const here = spot[at];
+        if (moves)
+          ping(ink, fade, here.x, here.y, size + 9, (seconds * 0.6) % 1, 0.9);
+      };
+    steps.forEach((step, i) => {
+      const { x, y } = spot[i];
+      put(figure, step.index, x, y, size);
+      for (const from of step.from) {
+        const start = spot[from];
+        const turn = (start.x + x) / 2;
+        links.push({
+          from,
+          to: i,
+          path: down
+            ? [
+                [start.x, start.y],
+                [start.x, y],
+                [x, y],
+              ]
+            : [
+                [start.x, start.y],
+                [turn, start.y],
+                [turn, y],
+                [x, y],
+              ],
+        });
+      }
+      figure.labels.push({
+        x: down ? edge + size : x,
+        y: down ? y : y + size / 2 + 14,
+        align: down ? "start" : "middle",
+        text: step.label,
+        value: step.value,
+        max: down ? area.w - 130 : (area.w - 120) / (last + 1),
+        tone: down ? "item" : "wrap",
+        go: step.go,
+        members: [step.index],
+        at: grow ? Math.min(0.96, (i + 0.6) / steps.length) : undefined,
+      });
+    });
+    return rest(figure, area);
+  };
+
+/**
+ * Two questions at once: rows down, columns across, squares where they meet.
+ * It writes itself one column at a time.
+ */
+export const matrix =
+  (
+    across: readonly { label: string }[],
+    down: readonly {
+      label: string;
+      go?: StoryGo;
+      cells: readonly (readonly number[])[];
+    }[],
+  ): Draw =>
+  (area, n) => {
+    const figure = blank(n);
+    // Columns too narrow for their names carry them upright, or on a low
+    // screen in two rows.
+    const widest = Math.max(...across.map((c) => textWidth(c.label)));
+    const narrow =
+      widest > (area.w * (area.phone ? 1 : 0.58) - 10) / across.length;
+    const two = narrow && !area.phone && area.h < 320;
+    const tall = narrow && !two;
+    const high = (area.h - (tall ? widest + 10 : two ? 34 : 30)) / down.length;
+    const name = naming(
+      down.map((d) => d.label),
+      area,
+      high,
+    );
+    const { names, above } = name;
+    const slot = (area.w - names) / across.length;
+    const most = Math.max(...down.flatMap((d) => d.cells.map((c) => c.length)));
+    let deep = 1;
+    let pitch = 0;
+    for (let d = 1; d <= 6; d += 1) {
+      const p = Math.min(
+        18,
+        ((high - above) * 0.78) / d,
+        (slot * 0.86) / Math.ceil(most / d),
+      );
+      if (p > pitch) [pitch, deep] = [p, d];
+    }
+    const begin = area.x + names;
+    const own = down.flatMap((row) => row.cells.flat());
+    figure.scene = {
+      seconds: 2.6,
+      move: (t, out) => {
+        for (const index of own) {
+          const x = out[index * 4];
+          const u = clamp((t - (0.8 * (x - begin)) / (area.w - names)) / 0.1);
+          out[index * 4 + 2] *= 0.2 + 0.8 * u + 0.7 * Math.sin(Math.PI * u);
+          out[index * 4 + 3] = 0.14 + 0.86 * u;
+        }
+      },
+    };
+    figure.over = (ink, { fade, t }) => {
+      if (t <= 0 || t >= 0.84) return;
+      const x = begin + (t / 0.8) * (area.w - names);
+      const foot = area.y + high * down.length;
+      if (x < area.x + area.w) beam(ink, fade, x, area.y, foot, false);
+    };
+    down.forEach((row, r) => {
+      const middle = area.y + high * (r + 0.5);
+      const y = middle + above / 2;
+      figure.lines.push([
+        area.x + names,
+        middle + high / 2,
+        area.x + area.w,
+        middle + high / 2,
+      ]);
+      figure.labels.push({
+        ...nameAt(area, name, middle, high),
+        text: row.label,
+        go: row.go,
+        members: row.cells.flat(),
+      });
+      row.cells.forEach((members, c) =>
+        members.forEach((index, i) =>
+          put(
+            figure,
+            index,
+            area.x + names + slot * c + (Math.floor(i / deep) + 0.5) * pitch,
+            y + ((i % deep) - (deep - 1) / 2) * pitch,
+            pitch * GAP,
+          ),
+        ),
+      );
+    });
+    across.forEach((column, c) =>
+      figure.labels.push({
+        x: area.x + names + slot * c,
+        y:
+          area.y +
+          high * down.length +
+          (tall ? 8 : two ? 12 + (c % 2) * 13 : 18),
+        text: column.label,
+        tone: tall ? "tall" : "axis",
+        max: tall ? undefined : (two ? 2 : 1) * slot - 2,
+      }),
+    );
+    return rest(figure, area);
+  };
+
+/** Prices on a log axis: each square stands in the column of its price. */
+export const swarm =
+  (
+    items: readonly { index: number; at: number }[],
+    {
+      ticks,
+      named = [],
+    }: {
+      ticks: readonly { at: number; label: string }[];
+      /** The few squares worth a name of their own. */
+      named?: readonly Item[];
+    },
+  ): Draw =>
+  (area, n) => {
+    const figure = blank(n);
+    const values = items.map((item) => item.at);
+    const low = Math.log10(Math.min(...values, ticks[0].at));
+    const high = Math.log10(Math.max(...values, ticks[ticks.length - 1].at));
+    const room = area.h - 34 - named.length * 30;
+    let pitch = area.phone ? 18 : 32;
+    let bins = new Map<number, number[]>();
+    for (; pitch > 2.6; pitch -= 0.4) {
+      bins = new Map();
+      const across = Math.max(1, Math.floor(area.w / pitch) - 1);
+      for (const item of items) {
+        const share = (Math.log10(item.at) - low) / (high - low || 1);
+        const bin = Math.round(share * across);
+        bins.set(bin, [...(bins.get(bin) ?? []), item.index]);
+      }
+      if (Math.max(...[...bins.values()].map((b) => b.length)) * pitch <= room)
+        break;
+    }
+    // A small crowd stands in the middle of its room, not at its foot.
+    const tall = Math.max(...[...bins.values()].map((b) => b.length)) * pitch;
+    const foot = area.y + area.h - 34 - (room - tall) * 0.4;
+    const at = (value: number) =>
+      area.x +
+      pitch / 2 +
+      ((Math.log10(value) - low) / (high - low || 1)) *
+        (Math.max(1, Math.floor(area.w / pitch) - 1) * pitch);
+    figure.lines.push([area.x, foot + 4, area.x + area.w, foot + 4]);
+    for (const tick of ticks)
+      figure.labels.push({
+        x: at(tick.at),
+        y: foot + 22,
+        align: "middle",
+        text: tick.label,
+        tone: "axis",
+      });
+    for (const [bin, members] of bins)
+      members.forEach((index, i) =>
+        put(
+          figure,
+          index,
+          area.x + pitch / 2 + bin * pitch,
+          foot - (i + 0.5) * pitch,
+          pitch * GAP,
+        ),
+      );
+    // Names stand on their own lines above the crowd, each on a stem.
+    named.forEach((item, i) => {
+      const x = figure.spots[item.index * 4];
+      const y = foot - tall - (named.length - i) * 30 + 8;
+      const flip = x > area.x + area.w * 0.6;
+      figure.lines.push([x, y, x, figure.spots[item.index * 4 + 1]]);
+      figure.labels.push({
+        x: flip ? x - 10 : x + 10,
+        y,
+        align: flip ? "end" : "start",
+        text: item.label,
+        value: item.value,
+        go: item.go,
+        max: flip ? x - area.x : area.x + area.w - x,
+        members: [item.index],
+      });
+    });
+    return rest(figure, area);
+  };
+
+/**
+ * Every square on a slow orbit, to the edges of the stage. The plane leans
+ * towards the pointer; the square it is about sends out a signal.
+ */
+export const orbit =
+  ({ most = Infinity, mark }: { most?: number; mark?: number } = {}): Draw =>
+  (area, all) => {
+    const figure = blank(all);
+    const n = Math.min(all, most);
+    const rings = Math.max(3, Math.round(Math.sqrt(n) / 5));
+    const cx = area.phone ? area.W * 0.5 : area.W * 0.66;
+    const cy = area.phone ? area.H * 0.68 : area.H * 0.56;
+    const reach = area.phone ? area.W * 0.72 : area.W * 0.6;
+    const side = Math.max(
+      3.4,
+      Math.min(area.phone ? 13 : 24, 210 / Math.sqrt(n)),
+    );
+    const far = (ring: number) => (ring + 1.6) / (rings + 0.6);
+    let [tilt, flat] = [-0.32, 0.36];
+    figure.live = (seconds, out, lean) => {
+      tilt = -0.32 + (lean?.x ?? 0) * 0.16;
+      flat = 0.36 + (lean?.y ?? 0) * 0.16;
+      const [ct, st] = [Math.cos(tilt), Math.sin(tilt)];
+      for (let i = 0; i < n; i += 1) {
+        const ring = i % rings;
+        const turn =
+          i * 2.399963 + ring * 0.7 + (seconds * 0.06) / (0.35 + far(ring));
+        const depth = Math.sin(turn);
+        const x = reach * far(ring) * Math.cos(turn);
+        const y = reach * far(ring) * flat * depth;
+        const near = 0.5 + depth / 2;
+        out[i * 4] = cx + x * ct - y * st;
+        out[i * 4 + 1] = cy + x * st + y * ct;
+        out[i * 4 + 2] = side * (0.6 + 0.7 * near);
+        out[i * 4 + 3] = 0.3 + 0.7 * near;
+      }
+    };
+    figure.live(0, figure.spots);
+    figure.under = (ink, { fade }) => {
+      ink.strokeStyle = LINE_MARK;
+      ink.lineWidth = 1;
+      fade(0.3);
+      for (let r = 0; r < rings; r += 1) {
+        const wide = reach * far(r);
+        ink.beginPath();
+        ink.ellipse(cx, cy, wide, wide * flat, tilt, 0, Math.PI * 2);
+        ink.stroke();
+      }
+    };
+    figure.mark = mark;
+    if (mark !== undefined)
+      figure.over = (ink, { fade, seconds, spots, moves }) => {
+        const [x, y, s] = spots.subarray(mark * 4);
+        for (let r = 0; moves && r < 3; r += 1)
+          ping(ink, fade, x, y, s + 9, (seconds * 0.42 + r / 3) % 1, 7);
+      };
+    return figure;
+  };
+
+/** One square by itself: a record that is still waiting for its first number. */
+export const alone =
+  (label: string): Draw =>
+  (area, n) => {
+    const figure = blank(n);
+    const side = area.phone ? 72 : 104;
+    const [x, y] = [area.W / 2, area.y + area.h * 0.42];
+    put(figure, 0, x, y, side);
+    figure.alive = true;
+    figure.over = (ink, { fade, seconds, moves }) => {
+      for (let r = 0; moves && r < 3; r += 1)
+        ping(ink, fade, x, y, side + 9, (seconds * 0.3 + r / 3) % 1, 3);
+    };
+    figure.labels.push({
+      x,
+      y: y + side / 2 + 28,
+      align: "middle",
+      text: label,
+      members: [0],
+    });
+    return rest(figure, area);
+  };
+
+/** Two turning strands across the stage. */
+export const helix = (): Draw => (area, n) => {
+  const figure = blank(n);
+  const mid = area.y + area.h / 2;
+  const swing = area.h * 0.36;
+  const turns = area.phone ? 1.4 : 2.6;
+  const thick = 3;
+  figure.live = (seconds, out) => {
+    for (let i = 0; i < n; i += 1) {
+      const along = Math.floor(i / 2 / thick) / (n / 2 / thick);
+      const strand = (i % 2) * Math.PI;
+      const layer = (Math.floor(i / 2) % thick) - 1;
+      const turn = along * turns * Math.PI * 2 + strand + seconds * 0.22;
+      const depth = Math.cos(turn);
+      const near = 0.5 + depth / 2;
+      out[i * 4] = area.x + area.w * along + layer * 2;
+      out[i * 4 + 1] = mid + Math.sin(turn) * swing + layer * 13;
+      out[i * 4 + 2] = 5 + 7 * near;
+      out[i * 4 + 3] = 0.25 + 0.75 * near;
+    }
+  };
+  figure.live(0, figure.spots);
+  // The rungs that hold the two strands together.
+  figure.under = (ink, { fade, spots }) => {
+    ink.strokeStyle = LINE_MARK;
+    ink.lineWidth = 1;
+    fade(0.5);
+    ink.beginPath();
+    for (let i = 2; i + 1 < n; i += 18) {
+      ink.moveTo(spots[i * 4], spots[i * 4 + 1]);
+      ink.lineTo(spots[i * 4 + 4], spots[i * 4 + 5]);
+    }
+    ink.stroke();
+  };
+  return figure;
+};
