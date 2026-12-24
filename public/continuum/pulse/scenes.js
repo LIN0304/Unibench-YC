@@ -343,6 +343,10 @@
     skip.type = "button"; skip.addEventListener("click", () => { app.go(k + 1, 0); arrive(k + 1); });
     section.append(stage); acts[k].after(section); return Object.assign(section, { stage, skip });
   });
+  // A scrubber in use stays under the hand, where the button stands: the button gives way. (As a rule on <body> this rechecked the page at every change.)
+  const bar = $(".transport"); let held = false;
+  const give = () => { const on = bar.matches(":active, :has(:focus-visible)"); if (on !== held) { held = on; for (const { skip } of sections) skip.classList.toggle("give", on); } if (on && bar.matches(":active")) requestAnimationFrame(give); };
+  if (bar) for (const type of ["pointerdown", "pointerup", "pointercancel", "focusin", "focusout", "keydown"]) addEventListener(type, () => requestAnimationFrame(give), { passive: true });
   panels.at(-1).parentElement.after(canvas); // over the chapters, under the words of a scene: a square lands on its box in sight
   // After "Skip to …" the reader's place is the new chapter's headline, once it can be seen.
   function arrive(k, tries = 60) {

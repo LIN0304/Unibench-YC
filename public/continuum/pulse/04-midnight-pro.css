@@ -529,7 +529,7 @@ kbd,
   gap: 3px;
 }
 .pulse-enhanced .side-index::before {
-  background: linear-gradient(var(--accent) calc(var(--progress, 0) * 100%), var(--line) 0);
+  background: linear-gradient(var(--accent) calc(var(--pj-place, 0) * 100%), var(--line) 0);
 }
 .pulse-enhanced .side-index button {
   width: 32px;

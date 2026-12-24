@@ -527,8 +527,12 @@ setTimeout(safe,4000);})();</script>""",
     # values on <html> that nothing below <body> reads (90-motion.css sets
     # them at rest there) and the drift of cards that no longer drift. Each
     # write threw away the page's computed style, so one scroll frame cost
-    # 28 to 57 ms of style work. The place in the story (--progress) now goes
-    # to the three elements that draw it.
+    # 28 to 57 ms of style work. The place in the story now goes to the
+    # three elements that draw it: --progress to the scrubber, and to the
+    # masthead and the chapter index a value their children do not inherit
+    # (--pj-place, 20-chrome.css), or each step would restyle all of them.
+    # The lines move in whole steps (2 px along the masthead), so most scroll
+    # frames write nothing at all.
     replace(
         r"let g=h.text[i];c.textContent=g===' '?'\u00a0':g;",
         r"const g=h.text[i]===' '?'\u00a0':h.text[i];if(c.textContent!==g)c.textContent=g;if(globalThis.__PULSE_STILL_TYPE__)return;",
@@ -539,7 +543,7 @@ setTimeout(safe,4000);})();</script>""",
     )
     replace(
         "function draw(now){const drawAt=performance.now();",
-        "const put=(e,k,v)=>{if(e[k]!==v)e[k]=v;},placed=$$('.masthead,.side-index,#story-scrub');\n"
+        "const put=(e,k,v)=>{if(e[k]!==v)e[k]=v;},placed=$$('.masthead,.side-index,#story-scrub'),lines=new Map();\n"
         "function draw(now){const drawAt=performance.now();",
     )
     replace(
@@ -548,7 +552,7 @@ setTimeout(safe,4000);})();</script>""",
     )
     replace(
         "$('#progress-label').textContent=Math.round(progress*100)+'%';document.documentElement.style.setProperty('--progress',progress);",
-        "put($('#progress-label'),'textContent',Math.round(progress*100)+'%');for(const e of placed)e.style.setProperty('--progress',progress.toFixed(4));",
+        "put($('#progress-label'),'textContent',Math.round(progress*100)+'%');for(const e of placed){const n=e.id||e.matches('.side-index')?256:innerWidth>>1,v=(Math.round(progress*n)/n).toFixed(4);if(lines.get(e)!==v){lines.set(e,v);e.style.setProperty(e.id?'--progress':'--pj-place',v);}}",
     )
     replace(
         "panel.style.opacity=a;panel.classList.toggle('active',i===active);panel.inert=i!==active;panel.setAttribute('aria-hidden',String(i!==active));",

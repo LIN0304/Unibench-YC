@@ -4986,12 +4986,12 @@ function textFrame(act,local,now,entry){let pending=false;const enabled=!reduced
 }
 function measure(){offsets=acts.map(a=>a.offsetTop);world?.resize();lab?.resize();sizeLetters();renderMatrix();renderLandscape();invalidate();}
 function invalidate(){if(!raf&&!disposed&&!document.hidden)raf=requestAnimationFrame(draw);}
-const put=(e,k,v)=>{if(e[k]!==v)e[k]=v;},placed=$$('.masthead,.side-index,#story-scrub');
+const put=(e,k,v)=>{if(e[k]!==v)e[k]=v;},placed=$$('.masthead,.side-index,#story-scrub'),lines=new Map();
 function draw(now){const drawAt=performance.now();raf=0;if(disposed||document.hidden)return;renderCount++;
  position=globalThis.__PULSE_PLACE__?.(scrollY,offsets)||X.timeline(scrollY,offsets);const {act,local}=position;const q=act<7&&!reduced()?X.ease((local-.80)/.20):0,active=q>.5?act+1:act;
  state.act=active;put(document.body.dataset,'tone',active===2||active===4?'paper':'ink');put(document.body.dataset,'act',String(active));
  if(active!==lastAct){lastAct=active;startType(active);$('#active-label').textContent=String(active).padStart(2,'0')+' / '+['THE FIELD','ORIGINS','ABSENCE','CONTEXT','COMPARISON','LINEAGE','WORKFLOW','SCENARIO'][active];$$('.side-index button').forEach((b,i)=>b.setAttribute('aria-current',String(i===active)));$('#previous-act').disabled=active===0;$('#next-act').disabled=active===7;url(false);legacyLinks();}
- const progress=position.progress??Math.min(1,(act+local)/7);$('#story-scrub').value=String((position.progress===undefined?act+local:progress*7)*1000);put($('#progress-label'),'textContent',Math.round(progress*100)+'%');for(const e of placed)e.style.setProperty('--progress',progress.toFixed(4));
+ const progress=position.progress??Math.min(1,(act+local)/7);$('#story-scrub').value=String((position.progress===undefined?act+local:progress*7)*1000);put($('#progress-label'),'textContent',Math.round(progress*100)+'%');for(const e of placed){const n=e.id||e.matches('.side-index')?256:innerWidth>>1,v=(Math.round(progress*n)/n).toFixed(4);if(lines.get(e)!==v){lines.set(e,v);e.style.setProperty(e.id?'--progress':'--pj-place',v);}}
  const amp=reduced()?0:state.intensity;
  if(!state.read)panels.forEach((panel,i)=>{const a=i===act?X.panelOpacity(q,false):i===act+1?X.panelOpacity(q,true):0;put(panel.style,'opacity',String(+a.toFixed(4)));panel.classList.toggle('active',i===active);put(panel,'inert',i!==active);put(panel,'ariaHidden',String(i!==active));panel.style.transform=`translateY(${(i===act?-q:i===act+1?(1-q):0)*(globalThis.__PULSE_TRAVEL__??70)*amp}px)`;});
  else panels.forEach(p=>{p.inert=false;p.setAttribute('aria-hidden','false');});

@@ -2263,7 +2263,7 @@
     }
     // The selected evaluation is marked wherever it is charted.
     for (const row of $$("#comparison-chart .pj-selected")) if (row.dataset.ob !== state.cell) row.classList.remove("pj-selected");
-    if (state.cell) $(`#comparison-chart [data-ob="${CSS.escape(state.cell)}"]`)?.classList.add("pj-selected");
+    if (state.cell) $(`#comparison-chart [data-ob="${CSS.escape(state.cell)}"]:not(.pj-selected)`)?.classList.add("pj-selected");
     if (act !== shown) {
       const first = shown === -1;
       shown = act;

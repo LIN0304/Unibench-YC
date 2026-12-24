@@ -237,7 +237,14 @@ body[data-pj-chrome="home"] .masthead nav > #legacy-link:focus-visible {
   box-shadow: var(--focus-ring);
 }
 /* The progress line: the place, scroll-linked, drawn with scale (not width,
-   which re-laid out the bar on every frame). */
+   which re-laid out the bar on every frame). The masthead and the index carry
+   the place for their own drawn line only: it does not inherit, so a step of
+   the scroll does not restyle every control inside them. */
+@property --pj-place {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 body[data-pj-chrome="home"].cinematic .masthead::after {
   content: "";
   position: absolute;
@@ -249,7 +256,8 @@ body[data-pj-chrome="home"].cinematic .masthead::after {
   opacity: 1;
   background: var(--accent);
   box-shadow: none;
-  transform: scaleX(var(--progress, 0));
+  --pj-place: inherit;
+  transform: scaleX(var(--pj-place, 0));
   transform-origin: left center;
   pointer-events: none;
 }
@@ -353,8 +361,9 @@ body.pulse-enhanced .side-index.pj-ind-jump::before {
     bottom: 16px;
     left: 5px;
     width: 1px;
+    --pj-place: inherit;
     background:
-      linear-gradient(var(--accent), var(--accent)) top / 100% calc(var(--progress, 0) * 100%) no-repeat,
+      linear-gradient(var(--accent), var(--accent)) top / 100% calc(var(--pj-place, 0) * 100%) no-repeat,
       var(--line-strong);
     pointer-events: none;
   }

@@ -18,8 +18,6 @@
 .has-scenes #world > * { opacity: calc(1 - var(--away, 0)); }
 body.pulse-enhanced :is(.transport, .side-index, .viewport-frame, .axis-label) { transition: opacity 240ms var(--ease-standard, ease), visibility 240ms; }
 body.pulse-enhanced.in-scene :is(.transport:not(:active, :has(:focus-visible)), .semantic-legend, .viewport-frame, .axis-label, .pj-horizon, #hover-card) { opacity: 0 !important; visibility: hidden; pointer-events: none; }
-/* A scrubber in use stays under the hand; it stands where the button does. */
-.in-scene:has(.transport:active, .transport :focus-visible) .scene-skip { opacity: 0; pointer-events: none; }
 @media (min-width: 761px) and (max-width: 1099px) { body.pulse-enhanced.in-scene .side-index { opacity: 0 !important; visibility: hidden; pointer-events: none; } }
 
 /* What a scene covers cannot be clicked or tabbed to. */
@@ -58,6 +56,7 @@ body.pulse-enhanced.in-scene :is(.transport:not(:active, :has(:focus-visible)), 
 /* It comes when the tools have gone, never under them. */
 .scene-skip { opacity: 0; transition: opacity 200ms; }
 .in-scene .scene-skip { opacity: 1; }
+.in-scene .scene-skip.give { opacity: 0; pointer-events: none; } /* the scrubber is in use (scenes.js) */
 .scene-skip:is(:hover, :focus-visible) { color: var(--hot); border-color: var(--lock); }
 
 @media (max-width: 760px) {

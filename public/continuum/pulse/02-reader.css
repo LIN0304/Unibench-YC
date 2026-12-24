@@ -202,7 +202,8 @@ kbd,
   top: 0;
   bottom: 0;
   width: 1px;
-  background: linear-gradient(var(--accent) calc(var(--progress, 0) * 100%), #b7c9ac33 0);
+  --pj-place: inherit;
+  background: linear-gradient(var(--accent) calc(var(--pj-place, 0) * 100%), #b7c9ac33 0);
   transform: translateX(-50%);
   pointer-events: none;
 }
