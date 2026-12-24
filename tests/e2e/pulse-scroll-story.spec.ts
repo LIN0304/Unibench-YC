@@ -420,3 +420,174 @@ test("on a phone the chapters play inside the window", async ({ page }) => {
       });
     }
 });
+
+// One flick of a thumb up the middle of the window.
+async function swipe(page: Page) {
+  const { width, height } = page.viewportSize()!;
+  const cdp = await page.context().newCDPSession(page);
+  const at = (share: number) => [{ x: width / 2, y: height * share }];
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: at(0.75),
+  });
+  for (let i = 1; i <= 8; i++) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: at(0.75 - (0.4 * i) / 8),
+    });
+    await page.waitForTimeout(12);
+  }
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await cdp.detach();
+  await page.waitForTimeout(250);
+}
+
+test.describe("with a thumb", () => {
+  test.use({ hasTouch: true, isMobile: true });
+  const PHONE = { width: 390, height: 844 };
+  const y = (frame: Frame) => frame.evaluate(() => scrollY);
+
+  test("every swipe moves the page, in every chapter", async ({ page }) => {
+    test.setTimeout(90_000);
+    const frame = await open(page, PHONE);
+    for (let k = 0; k < 8; k++) {
+      await chapter(frame, k, 0);
+      await expect(frame.locator("body")).toHaveAttribute(
+        "data-act",
+        String(k),
+      );
+      await page.waitForTimeout(400);
+      for (let n = 0; n < 3; n++) {
+        const before = await y(frame);
+        await swipe(page);
+        expect(
+          (await y(frame)) - before,
+          `chapter ${k}, swipe ${n + 1}`,
+        ).toBeGreaterThan(100);
+      }
+    }
+  });
+
+  test("what a chapter keeps under the fold comes up with the page", async ({
+    page,
+  }) => {
+    const frame = await open(page, PHONE);
+    for (const [k, last] of [
+      [3, "#matrix tbody tr:last-child"],
+      [5, ".trace-node:last-of-type"],
+      [6, "#workflow-title"],
+    ] as const) {
+      await chapter(frame, k, 0);
+      await expect(frame.locator("body")).toHaveAttribute(
+        "data-act",
+        String(k),
+      );
+      await page.waitForTimeout(400);
+      await chapter(frame, k, 0.97);
+      const seen = await frame.evaluate((last) => {
+        const panel = document.querySelector<HTMLElement>(".panel.active")!;
+        const box = panel.querySelector(last)!.getBoundingClientRect();
+        return {
+          left: panel.scrollHeight - panel.clientHeight - panel.scrollTop,
+          under:
+            box.bottom -
+            document.querySelector(".transport")!.getBoundingClientRect().top,
+        };
+      }, last);
+      expect(seen.left, `chapter ${k} is read to its end`).toBeLessThan(2);
+      expect(seen.under, `${last} stands above the tools`).toBeLessThan(1);
+    }
+    // The last chapter ends where the page ends.
+    await chapter(frame, 7, 0);
+    await expect(frame.locator("body")).toHaveAttribute("data-act", "7");
+    await page.waitForTimeout(400);
+    await frame.evaluate(() =>
+      scrollTo(0, document.documentElement.scrollHeight),
+    );
+    await expect
+      .poll(() =>
+        frame.evaluate(() => {
+          const panel = document.querySelector(".panel.active")!;
+          return panel.scrollHeight - panel.clientHeight - panel.scrollTop;
+        }),
+      )
+      .toBeLessThan(2);
+  });
+
+  test("a jump and a focused control take the page along", async ({ page }) => {
+    const frame = await open(page, PHONE);
+    await chapter(frame, 7, 0);
+    await expect(frame.locator("body")).toHaveAttribute("data-act", "7");
+    await page.waitForTimeout(900);
+    await frame.locator('[data-lab-action="lab-adjust"]').tap();
+    const top = (selector: string) =>
+      frame.evaluate(
+        (selector) =>
+          document.querySelector(selector)!.getBoundingClientRect().top,
+        selector,
+      );
+    await expect
+      .poll(() => top(".panel.horizon .policy-panel"))
+      .toBeLessThan(140);
+    await page.waitForTimeout(500);
+    const landed = await top(".panel.horizon .policy-panel");
+    expect(landed).toBeGreaterThan(80);
+    await frame.evaluate(() => scrollBy(0, 40));
+    await expect
+      .poll(() => top(".panel.horizon .policy-panel"))
+      .toBeCloseTo(landed - 40, -1);
+
+    await chapter(frame, 5, 0);
+    await expect(frame.locator("body")).toHaveAttribute("data-act", "5");
+    await page.waitForTimeout(400);
+    await frame.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>(".panel.active button")]
+        .at(-1)!
+        .focus({ focusVisible: true } as FocusOptions),
+    );
+    await page.waitForTimeout(150);
+    await frame.evaluate(() => scrollBy(0, 1));
+    await page.waitForTimeout(150);
+    const focused = await frame.evaluate(() => {
+      const box = document.activeElement!.getBoundingClientRect();
+      return [box.top, box.bottom, innerHeight].map(Math.round);
+    });
+    expect(focused[0]).toBeGreaterThan(0);
+    expect(focused[1]).toBeLessThan(focused[2]);
+  });
+
+  test("without motion a chapter still lets the thumb go on", async ({
+    page,
+  }) => {
+    const frame = await open(page, PHONE, "reduce");
+    for (const k of [3, 5, 6]) {
+      await frame.evaluate((k) => (window as any).__CONTINUUM__.go(k), k);
+      await page.waitForTimeout(400);
+      const before = await y(frame);
+      for (let n = 0; n < 4; n++) await swipe(page);
+      expect(await y(frame), `chapter ${k}`).toBeGreaterThan(before + 100);
+    }
+  });
+});
+
+test("a wheel leaves a chapter that scrolls inside itself", async ({
+  page,
+}) => {
+  const frame = await open(page, { width: 390, height: 844 });
+  await page.mouse.move(195, 420);
+  for (const k of [5, 6]) {
+    await chapter(frame, k, 0);
+    await page.waitForTimeout(400);
+    const before = await frame.evaluate(() => scrollY);
+    for (let n = 0; n < 5; n++) {
+      await page.mouse.wheel(0, 240);
+      await page.waitForTimeout(700); // longer than the browser keeps a wheel on one region
+    }
+    expect(await frame.evaluate(() => scrollY), `chapter ${k}`).toBeGreaterThan(
+      before + 200,
+    );
+  }
+});

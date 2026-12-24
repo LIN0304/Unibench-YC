@@ -1135,7 +1135,10 @@
     const room = own ? panel.clientHeight : innerHeight;
     const want = scroller.scrollTop + sheet.getBoundingClientRect().top - (ceiling + 12);
     const top = Math.max(0, Math.min(scroller.scrollHeight - room, Math.round(want)));
-    (own ? panel : window).scrollTo({ top, behavior: motionOff() ? "instant" : "smooth" });
+    // With touch the page carries this chapter (scenes.js): the page goes, and the story's own glide of the panel ends where it is.
+    const page = own ? globalThis.__PULSE_SCENES__?.pageFor(7, top) : undefined;
+    if (page !== undefined) panel.scrollTo({ top: panel.scrollTop, behavior: "instant" });
+    (own && page === undefined ? panel : window).scrollTo({ top: page ?? top, behavior: motionOff() ? "instant" : "smooth" });
   });
 
   /* ---- The close ------------------------------------------------------------ */

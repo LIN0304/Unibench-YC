@@ -305,7 +305,8 @@
   const kept = [], panels = $$(".panel"), inked = globalThis.__PULSE_MARKS_DRAWN__;
   let after = 0, hand = null, look = null; // `look`: when the boxes were last measured
   // Measured when a scene opens, once more as soon as the hidden chapter has settled its own columns, and before the landing.
-  const reach = (k, now) => { const due = !look || (now - look.at > 80 && !look.again) || (p > 0.86 && !look.end); if (!due) return; look = { at: look?.at ?? now, again: Boolean(look), end: p > 0.86 }; hand = HANDS[k]?.(chosen()) ?? null; };
+  const landed = (k) => app.getState().act > k; // the next chapter is on the page: its boxes are read once it is, and once more when it has settled
+  const reach = (k, now) => { const due = !look || (now - look.at > 80 && !look.again) || (p > 0.86 && !look.end) || (landed(k) && look.down < 2 && now - look.last > 80); if (!due) return; look = { at: look?.at ?? now, again: Boolean(look), end: p > 0.86, last: now, down: landed(k) ? (look?.down ?? 0) + 1 : 0 }; hand = HANDS[k]?.(chosen()) ?? null; };
   const loose = (i) => soft(clamp(after * 1.45 - hash(i, 7) * 0.45)); // squares settle one by one, not as a sheet
   globalThis.__PULSE_MARKS_DRAWN__ = (points, s) => { inked?.(points, s); kept[s.act] = points; };
   const mark = (k, i) => { const m = kept[k]?.[i]; return m && [m.x, m.y, m.r * 2]; };
@@ -398,12 +399,38 @@
     if (reading()) { stale = true; return; } // the article has its own heights
     stale = false;
     H = acts[0].offsetHeight / 1.25; // the sheet's unit: a phone's address bar comes and goes without moving it
+    one = live && thumb.matches; panels.forEach((_, k) => survey(k)); deepen();
     knots = acts.map((a, k) => { const act = a.offsetHeight, full = act + (sections[k]?.offsetHeight ?? 0); return k < acts.length - 1 ? [0, act - FADE * H, act, full - TAIL * H, full] : [0, act]; });
   }
-  globalThis.__PULSE_PLACE__ = (y, offsets) => {
+  /* ---- One scroll --------------------------------------------------------
+     A thumb holds the page and nothing else: with touch, what a chapter keeps
+     below its fold comes up with the page's own scroll. A second scroll inside
+     it would catch the thumb first and stop the page at its own end. The last
+     chapter holds the close as well, so there the page is as long as it needs. */
+  const thumb = matchMedia("(pointer: coarse)"), RISE = [0.1, 0.85], LIFT = 0.35;
+  const holds = panels.map((panel, k) => (k === 1 || k === 2 ? $$(".pj-o-stack, .pj-a-stack", panel) : [panel])), own = panels.map(() => []), below = (node) => Math.max(0, node.scrollHeight - node.clientHeight);
+  let one = false, risen = 0;
+  // Only what would scroll by itself is carried; other chapters clip on purpose.
+  function survey(k) { own[k] = holds[k].filter((node) => { node.removeAttribute("data-one-scroll"); const yes = one && /auto|scroll/.test(getComputedStyle(node).overflowY); node.toggleAttribute("data-one-scroll", yes); return yes; }); }
+  // A chapter turns a region into a scrolling one when it has measured itself, a moment after it arrives.
+  panels.forEach((panel, k) => new MutationObserver(() => { if (one) { survey(k); kick(); } }).observe(panel, { attributes: true, attributeFilter: ["data-pj-o-scroll", "data-pj-a-scroll", "data-pj-a-filter", "data-pj-fields", "data-pj-fit", "data-pj-scan"] }));
+  function deepen() { const last = acts.at(-1), most = one && app.getState().act === 7 ? below(panels[7]) : 0; if (!one) last.style.height = ""; else if (most) last.style.height = `${Math.ceil(H * (1 + LIFT) + most)}px`; }
+  // `at`: how far through the chapter's hold the page is, or for the last chapter how many pixels past its start.
+  const rise = (k, at, most) => Math.round(k < 7 ? part(at, ...RISE) * most : clamp(at - LIFT * H, 0, most));
+  function ride(k, at) { if (!one || !panels[k]) return; risen = 0; for (const node of own[k]) { const top = rise(k, at, below(node)); if (Math.abs(node.scrollTop - top) >= 1) node.scrollTop = top; risen += top; } }
+  // The page goes to where the chapter's own content has been brought (a focused control, a button's jump), so both stay one.
+  const pageFor = (k, top) => { const most = Math.max(0, ...own[k].map(below)), o = app.getOffsets()[k]; return !one || !most ? undefined : Math.round(k < 7 ? o + knots[k][1] * mix(...RISE, clamp(top / most)) : o + LIFT * H + top); };
+  document.addEventListener("focusin", (e) => {
+    const k = one ? panels.findIndex((panel) => panel.contains(e.target)) : -1; if (k < 0 || k !== app.getState().act || !e.target.matches(":focus-visible")) return;
+    requestAnimationFrame(() => { const top = Math.max(0, ...own[k].map((node) => node.scrollTop)); if (Math.abs(top - risen) > 1) scrollTo({ top: pageFor(k, top), behavior: "instant" }); });
+  });
+  new ResizeObserver(() => { if (one && app.getState().act === 7) fit(); }).observe($(".scenario-layout", panels[7]) ?? panels[7]);
+  // The story asks this first on every frame: a scene that is over lets the chapter show before the chapter measures itself.
+  globalThis.__PULSE_PLACE__ = (y, offsets) => { const at = placeAt(y, offsets); if (at && open >= 0 && (at.scene < 0 || at.tail) && y === scrollY) body.classList.remove("in-scene"); return at; };
+  const placeAt = (y, offsets) => {
     if (!playing()) return null;
     let k = 0; while (k < offsets.length - 1 && y >= offsets[k + 1]) k++;
-    const d = y - offsets[k], at = knots[k]; if (at.length === 2) return { act: k, local: clamp(d / Math.max(1, at[1])), progress: 1, scene: -1, p: 0, tail: 0, field: { act: k, local: 0 }, read: clamp(d / Math.max(1, document.documentElement.scrollHeight - innerHeight - offsets[k])) };
+    const d = y - offsets[k], at = knots[k]; if (at.length === 2) return { act: k, local: clamp(d / Math.max(1, at[1])), progress: 1, scene: -1, p: 0, tail: 0, field: { act: k, local: 0 }, read: clamp(d / Math.max(1, one ? LIFT * H : document.documentElement.scrollHeight - innerHeight - offsets[k])) };
     let i = 0; while (i < 3 && d >= at[i + 1]) i++;
     const x = clamp((d - at[i]) / (at[i + 1] - at[i])), from = at[1] + LEAD * H;
     // `field`: whose arrangement the marks keep. `read`: how far the reader has scrolled through the chapter's own hold, 0 to 1.
@@ -430,6 +457,7 @@
   const landing = (tail) => 1 - soft(part(tail, 0.12, 0.25)); // the chapter's own squares are back before the scene's let go, so nothing dims between them
   function frame(now) {
     raf = 0; const at = globalThis.__PULSE_PLACE__(scrollY, app.getOffsets()); goal = at ? at.p : 0;
+    if (at && one) { const k = at.act, still = at.scene < 0 && !at.tail; if (still) ride(k, k < 7 ? at.read : scrollY - app.getOffsets()[7]); else { ride(k, 1); ride(k + 1, 0); } }
     if (!at || at.scene < 0) {
       if (open >= 0) close(); away(at?.tail ? landing(at.tail) : 0);
       const k = at && !at.tail && at.read > 0.004 ? at.act : -1, chapter = chapters[k]; if (within >= 0 && within !== k) hush(); if (!chapter) return;
@@ -442,7 +470,7 @@
     const scene = SCENES[open], left = 1 - soft(part(at.tail, 0.24, OVER)), leaving = at.tail > 0; write(open); ctx.clearRect(0, 0, w, h); reach(open, now); after = part(p, 0.925, 1) * 0.6 + part(at.tail, 0, 0.2) * 0.4; if (open > 1) after = soft(after); scene.draw(p, w, h, say(scene), scene.area, scene.tags, scene.stops, hand); speak(scene, p);
     canvas.style.opacity = (soft(part(p, 0, 0.035)) * left).toFixed(3); sections[open].stage.style.opacity = leaving ? (1 - clamp(at.tail / 0.12)).toFixed(3) : ""; sections[open].stage.inert = leaving;
     body.classList.toggle("in-scene", p > 0.03 && !leaving); away(leaving ? landing(at.tail) : soft(part(p, 0, 0.08)));
-    if (p !== goal || !look.again) kick();
+    if (p !== goal || !look.again || (landed(open) && look.down < 2)) kick();
   }
   const kick = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
   function set() {
@@ -453,11 +481,13 @@
   addEventListener("scroll", kick, { passive: true });
   addEventListener("resize", () => { fit(); kick(); });
   document.addEventListener("visibilitychange", kick);
+  thumb.addEventListener("change", () => { fit(); kick(); });
+  for (const name of ["arrive", "anchors"]) on(name, ({ act }) => { if (!one || !panels[act]) return; survey(act); if (act === 7) fit(); kick(); });
   roomy.addEventListener("change", set); on("motion", set); on("sync", () => { set(); if (open >= 0) kick(); });
   set();
   document.fonts?.load('700 20px "IBM Plex Mono"').then(kick, () => {});
   globalThis.__PULSE_SCENES__ = {
     paint: { square, label, clamp, mix, part, soft, out, count, RAMP, EMBER, HOT, LOCK, tint, slot, kind, nth, cells, sources, maps, totals, boxOf, steps, panels, isNumber, shown, ctx, ui: () => ui },
-    marks: (k) => kept[k], chapters: (list) => { chapters = list; kick(); }, kick,
+    marks: (k) => kept[k], risen: () => risen, pageFor, chapters: (list) => { chapters = list; kick(); }, kick,
     state: () => ({ live, scene: open, p, goal }), cost: (k, at) => { if (!w) size(); write(k); const t = performance.now(); for (let i = 0; i < 20; i++) { ctx.clearRect(0, 0, w, h); SCENES[k].draw(at, w, h, say(SCENES[k]), SCENES[k].area, SCENES[k].tags, SCENES[k].stops, hand); speak(SCENES[k], at + i * 1e-4); } return (performance.now() - t) / 20; }, at: (k, part) => { const o = app.getOffsets(); const from = knots[k][1] + LEAD * H; return o[k] + from + part * (knots[k][3] - from); } };
 })();

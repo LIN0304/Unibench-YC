@@ -574,7 +574,6 @@ body[data-pj-chosen~="cell"] .lineage .pj-lw-ring {
   }
   .pulse-enhanced.cinematic:not(.read-mode) .panel.lineage {
     padding-bottom: 96px;
-    overscroll-behavior: contain;
   }
   .pulse-enhanced .lineage .lineage-graph > .trace-node > :is(#lineage-source, #lineage-model, #lineage-evaluation) {
     font-size: 22px;

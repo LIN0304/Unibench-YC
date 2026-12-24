@@ -948,6 +948,8 @@
     anchor, anchors: () => anchors, paceY,
     surface: (el) => (el.classList.add("pj-surface"), el),
     own: (el) => (el.setAttribute("data-pj-own", ""), el),
+    // A region that scrolls: by itself, or carried by the page's own scroll (touch, scenes.js).
+    scrolls: (el) => el.hasAttribute("data-one-scroll") || /auto|scroll/.test(getComputedStyle(el).overflowY),
     cohort: () => globalThis.__UB_COHORT__ || null,
     ink: (next) => globalThis.__PULSE_INK_SET__?.(next),
     provide: (extra) => Object.assign(kit, extra),
@@ -1355,7 +1357,7 @@
       (node.matches("#frontier-rail") &&
         node.scrollWidth - node.clientWidth > node.scrollHeight - node.clientHeight);
     node.dataset.pjAxis = sideways ? "x" : "y";
-    const clipped = node.matches(".panel") && !/auto|scroll/.test(getComputedStyle(node).overflowY);
+    const clipped = node.matches(".panel") && !globalThis.__PULSE_KIT__.scrolls(node);
     const room = clipped ? 0 : sideways ? node.scrollWidth - node.clientWidth : node.scrollHeight - node.clientHeight;
     const offset = sideways ? node.scrollLeft : node.scrollTop;
     const before = room > 2 && offset > 2 && !node.matches(".matrix");

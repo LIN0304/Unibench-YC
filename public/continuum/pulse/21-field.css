@@ -1281,7 +1281,6 @@ body[data-pj-chosen~="release"] .hero .pj-radar .reactor-node.selected::before {
     padding: 0 4px calc(4px + var(--pj-lane-end, 0px));
     contain: size;
     overflow: auto;
-    overscroll-behavior: contain;
     /* The story rewrites the whole list on every pick: no scroll anchoring
        may pull a glide in flight back toward a row that no longer exists. */
     overflow-anchor: none;
