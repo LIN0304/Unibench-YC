@@ -561,6 +561,15 @@ setTimeout(safe,4000);})();</script>""",
         " document.documentElement.style.setProperty('--lab-pulse',pulseValue);document.documentElement.style.setProperty('--lab-scroll',frame.local);",
         "if(label){const said=String(activeLayer+1).padStart(2,'0')+' / '+L.LAYERS[activeLayer].name.toUpperCase();if(label.textContent!==said)label.textContent=said;}\n ",
     )
+    # H24: while the page plays scroll scenes the field is always exactly one
+    # chapter's arrangement: the scene between two chapters is what carries
+    # the marks from one to the next (pulse/scenes.js returns `field`). The
+    # story's own morph crossed the words with half-made columns.
+    replace("X.assembleFrame(sceneLayouts,position,reduced())", "X.assembleFrame(sceneLayouts,position.field||position,reduced())")
+    replace(
+        "act,tone:document.body.dataset.tone,hover,pointer,reduced:reduced(),phase:act+local});",
+        "act:position.field?.act??act,tone:document.body.dataset.tone,hover,pointer,reduced:reduced(),phase:position.field?.act??act+local});",
+    )
     # H12: the no-script source index is written from the snapshot, so it
     # names every report and its cells (the reference listed 17 reports and
     # 1,812 cells, before the 18th report was captured).

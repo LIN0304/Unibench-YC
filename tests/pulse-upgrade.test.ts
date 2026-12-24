@@ -150,6 +150,7 @@ describe("Pulse integration.css manifest", () => {
     "95-cosmic.css",
     "96-compose.css",
     "97-scenes.css",
+    "98-chapters.css",
   ];
 
   it("holds only comments and the §2.2 imports, in order", () => {
@@ -193,6 +194,7 @@ describe("Pulse module loader", () => {
       "lineage-workflow",
       "scenario-closing",
       "scenes",
+      "chapters",
     ]);
     const modules = pulseFiles
       .filter((name) => name.endsWith(".js"))

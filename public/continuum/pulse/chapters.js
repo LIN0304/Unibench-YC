@@ -1,0 +1,200 @@
+/* Frontier Pulse · the chapters under the scroll. Each chapter keeps its tool
+   in place while the reader scrolls through it, and the scroll plays the
+   tool's own data: the field turns, the reports are read column by column,
+   the empty cells sort by kind, values run along their rows, gaps open to
+   the best result, a number walks back to its page, the work goes from step
+   to step. `t` is how far the reader is through the chapter, 0 to 1.
+   Words stand still; only marks move. At t = 0 every chapter is as it rests,
+   nothing here changes a link, a selection or a filter, and with motion off,
+   in the article and in a low window none of it runs (pulse/scenes.js owns
+   the clock and the canvas). */
+(() => {
+  "use strict";
+  const kit = globalThis.__PULSE_KIT__, scenes = globalThis.__PULSE_SCENES__;
+  if (!kit || !scenes?.paint) return;
+  const { app, $, $$, on } = kit;
+  const { square, label, clamp, mix, part, soft, out, count, RAMP, EMBER, HOT, LOCK, tint, slot, kind, nth, cells, sources, maps, totals, boxOf, steps, panels, isNumber, shown, ctx, ui } = scenes.paint;
+  const N = cells.length;
+  const at = new Map(cells.map((o, i) => [o.id, i]));
+
+  /* ---- Boxes: where the tool's own parts stand, read once until they move -- */
+  let stamp = 0, held = { key: "" };
+  const stale = () => { stamp++; };
+  const boxes = (k, read) => { const key = `${k}|${stamp}|${innerWidth}|${innerHeight}`; if (held.key !== key) held = { key, v: read() }; return held.v; };
+  for (const id of ["#matrix", "#comparison-chart", "#lineage-graph", "#workflow-graph"]) { const node = $(id); if (node) new MutationObserver(stale).observe(node, { childList: true, subtree: true }); }
+  // A chapter that has just opened is still settling into its place: read again until it has.
+  for (const name of ["anchors", "arrive", "motion"]) on(name, () => { stale(); for (const ms of [150, 400, 950]) setTimeout(() => { stale(); scenes.kick(); }, ms); });
+  addEventListener("resize", stale); document.addEventListener("scroll", (e) => { if (e.target !== document) stale(); }, { capture: true, passive: true });
+  document.fonts?.ready.then(stale);
+  // What the reader is at is lit on the page itself; the light goes when they leave.
+  const lit = new Set();
+  const light = (nodes) => { for (const n of lit) if (!nodes.includes(n)) { lit.delete(n); n.removeAttribute("data-sc-lit"); } for (const n of nodes) if (n && !lit.has(n)) { lit.add(n); n.setAttribute("data-sc-lit", ""); } };
+
+  /* ---- The field, chapters 00 to 02 --------------------------------------
+     The marks themselves move or change their light. Their place in the
+     chapter comes from the same scroll as everything else. ---------------- */
+  const spot = () => { const p = globalThis.__PULSE_PLACE__?.(scrollY, app.getOffsets()); return p?.field ? { act: p.field.act, t: p.field.act === p.act ? p.read : 0 } : null; };
+  let place = null;
+  const lanes = globalThis.__PULSE_LANES__;
+  // 00: each lens turns in its own space and comes closer, until the reader is inside it.
+  const turned = (points, lens, t) => {
+    const a = t * 0.85, c = Math.cos(a), s = Math.sin(a), near = 1 + 0.55 * t * t, flat = lens !== "sphere" && lens !== "helix", [cx, cy] = flat ? [0.5, 0.59] : [0.5, lens === "sphere" ? 0.58 : 0.52], [rx, ry] = flat ? [1.55, 0.72] : lens === "sphere" ? [0.36, 0.4] : [0.3, 0.33];
+    return points.map((p) => {
+      const u = (p.x - cx) / rx, v = (flat ? p.y - cy : p.z) / ry, u2 = u * c - v * s, v2 = u * s + v * c;
+      return flat ? { ...p, x: cx + u2 * rx * near, y: cy + v2 * ry * near, z: p.z + (0.22 * (v2 - v)) / Math.max(0.05, Math.hypot(u, v)) } : { ...p, x: cx + u2 * rx * near, y: cy + (p.y - cy) * near, z: v2 * ry };
+    });
+  };
+  globalThis.__PULSE_LANES__ = (layouts, landscape) => {
+    const next = lanes?.(layouts, landscape) || layouts; place = spot();
+    if (!place || place.act || !place.t) return next;
+    const all = [...next]; all[0] = turned(next[0], app.getState().lens, place.t); return all;
+  };
+  // 01 and 02: marks are as large as their grid lets them be, in the same ink as the squares of the scenes.
+  const big = sources.map((_, s) => s).sort((a, b) => totals[b] - totals[a])[0], pairs = { 1: [], 2: [] };
+  cells.forEach((_, i) => { if (slot[i] === big && [0, 1, 8].includes(nth[i])) pairs[1][nth[i]] = i; });
+  const numeric = cells.map((_, i) => i).filter((i) => !kind[i]); pairs[2] = Object.assign([], { 0: numeric[0], 1: numeric[1], 8: numeric[50] });
+  const marksDrawn = globalThis.__PULSE_MARKS_DRAWN__;
+  globalThis.__PULSE_MARKS_DRAWN__ = (points, s) => {
+    const three = pairs[s.act], chart = s.act === 2 || (s.act === 1 && s.originView !== "landscape");
+    if (chart && three?.[8] !== undefined) {
+      const [a, b, c] = [points[three[0]], points[three[1]], points[three[8]]], r = Math.min(Math.abs(b.x - a.x), Math.abs(c.y - a.y)) * 0.4;
+      if (r > 0) for (const p of points) p.r = Math.max(p.r, Math.min(5, r));
+    }
+    if (!s.act) for (const p of points) p.r *= innerWidth < 760 ? 1.4 : 1.8;
+    marksDrawn?.(points, s);
+  };
+  const INK = RAMP.map((v) => v.replace("rgb(", "").replace(")", "").split(" ").join(",")), was = globalThis.__PULSE_INK__?.() ?? {}, inkFor = was.markFor, emptyFor = was.missingFor;
+  const FAINT = 1, FULL = (i) => Math.max(5, tint[i]);
+  // 01: a column lights when it is read. 02: first the numbers, then each kind of empty cell.
+  const step1 = (t) => part(t, 0.08, 0.94), kindAt = (t) => (t < 0.42 ? 0 : t < 0.6 ? 1 : t < 0.76 ? 2 : t < 0.9 ? 3 : -1);
+  const order = cells.map(() => 0); numeric.forEach((i, n) => { order[i] = n / numeric.length; });
+  kit.ink({
+    markFor: (id) => {
+      const act = place ? place.act : app.getState().act; if (act < 1 || act > 2) return inkFor?.(id);
+      const i = at.get(id), t = place?.t ?? 0, dim = part(t, 0, 0.07); if (!t) return INK[FULL(i)];
+      if (act === 1) { const k = step1(t) * sources.length - slot[i]; return INK[k >= 0 ? (k < 1 && t < 0.95 ? 15 : FULL(i)) : Math.round(mix(FULL(i), FAINT, dim))]; }
+      const back = part(t, 0.9, 1), run = part(t, 0.06, 0.38);
+      return INK[t < 0.42 ? (order[i] <= run ? (run < 1 && order[i] > run - 0.03 ? 15 : FULL(i)) : Math.round(mix(FULL(i), FAINT, dim))) : Math.round(mix(mix(FULL(i), 2, part(t, 0.42, 0.48)), FULL(i), back))];
+    },
+    missingFor: (id) => {
+      if (place?.act !== 2 || !place.t) return emptyFor?.(id);
+      const now = kindAt(place.t), k = kind[at.get(id)]; return now > 0 && k === now ? "255,246,232" : now >= 0 ? "92,74,60" : emptyFor?.(id);
+    },
+  });
+
+  /* ---- 01: the reading head says what it is reading ---------------------- */
+  function origins(t) {
+    if (app.getState().originView === "landscape" || t < 0.02) return;
+    const m = boxes(1, () => { // the open air above the shorter columns, where nothing is written
+      const marks = scenes.marks(1); if (!marks) return null;
+      const w = innerWidth, tops = sources.map(() => Infinity), xs = sources.map(() => [Infinity, -Infinity]); let foot = 0;
+      marks.forEach((p, i) => { const s = slot[i]; tops[s] = Math.min(tops[s], p.y - p.r); xs[s] = [Math.min(xs[s][0], p.x - p.r), Math.max(xs[s][1], p.x + p.r)]; foot = Math.max(foot, p.y + p.r); });
+      const roof = Math.max(...$$("h2, .section-heading p, .origin-modes, .pj-origins-caption", panels[1]).map((n) => boxOf(n)).filter(Boolean).map((b) => b.y + b.h / 2)) + 18;
+      let best = null; const wide = Math.min(430, w * 0.42);
+      for (let x = xs[0][0]; x + wide <= w - 24; x += 12) { const low = Math.min(foot, ...tops.filter((_, s) => xs[s][1] > x - 12 && xs[s][0] < x + wide)) - 16; if (!best || low - roof >= best.room) best = { x, room: low - roof, low }; }
+      return { tops, xs, foot, roof, best };
+    });
+    if (!m) return;
+    const head = step1(t) * sources.length, s = Math.min(sources.length - 1, Math.floor(head)), seen = part(t, 0.03, 0.08) * (1 - part(t, 0.94, 1)), read = totals.slice(0, s + 1).reduce((a, b) => a + b, 0);
+    const [x0, x1] = m.xs[s];
+    if (Number.isFinite(x0)) {
+      const g = ctx.createLinearGradient(0, m.tops[s] - 90, 0, m.tops[s]); g.addColorStop(0, "rgb(255 138 34 / 0)"); g.addColorStop(1, "rgb(255 138 34 / .3)"); ctx.globalAlpha = seen; ctx.fillStyle = g; const top = Math.max(m.roof, m.tops[s] - 90);
+      ctx.fillRect(x0 - 2, top, x1 - x0 + 4, Math.max(0, m.tops[s] - 3 - top)); ctx.fillStyle = HOT; ctx.fillRect(x0 - 2, m.tops[s] - 4, x1 - x0 + 4, 2);
+    }
+    if (!m.best || m.best.room < 96) return;
+    const size = Math.min(76, m.best.room * 0.42), y = m.roof + size * 0.62, x = m.best.x, name = sources[s].name;
+    label(count.format(read), x, y, { size, weight: 700, alpha: seen }); label(`of ${count.format(N)} cells read`, x, y + size * 0.5 + 16, { size: 14, color: "#b8a690", alpha: seen });
+    label(`[${String(s + 1).padStart(2, "0")}] ${name.length > 34 ? `${name.slice(0, 33)}…` : name}`, x, y + size * 0.5 + 38, { size: 14, weight: 700, color: "#ff8f3a", alpha: seen });
+  }
+
+  /* ---- 02: each kind is named by the page's own line while it is lit ------ */
+  function absence(t) {
+    const now = t > 0.02 ? kindAt(t) : -1, names = $$(".pj-split-kinds .pj-kind", panels[2]), figures = $$(".coverage-big", panels[2]);
+    light(now < 0 ? [] : now ? [figures[1], names[now - 1]] : [figures[0]]);
+  }
+
+  /* ---- 03: every value runs along its own row ----------------------------- */
+  function context(t) {
+    const m = boxes(3, () => {
+      const view = $("#matrix").getBoundingClientRect(), clip = { x: Math.max(0, view.left), r: Math.min(innerWidth, view.right), b: Math.min(innerHeight - 90, view.bottom) };
+      const rows = $$("#matrix tbody tr", panels[3]).map((tr) => ({ box: boxOf(tr), runs: $$(".pj-cx-track", tr).map((n) => { const b = boxOf(n), o = maps.observations.get(n.closest("[data-ob]")?.dataset.ob); return b && o && { b, dot: n.dataset.kind === "range", o }; }).filter(Boolean) })).filter((r) => r.box);
+      return { rows, clip };
+    });
+    if (!m?.rows.length) return;
+    const head = part(t, 0.06, 0.9) * m.rows.length, seen = part(t, 0.02, 0.08);
+    ctx.save(); ctx.beginPath(); ctx.rect(m.clip.x, 0, m.clip.r - m.clip.x, m.clip.b); ctx.clip();
+    m.rows.forEach((row, n) => {
+      const k = clamp(head - n), here = head >= n && head < n + 1 && t < 0.92; if (k <= 0 && !here) return; const { box } = row;
+      if (here) { ctx.globalAlpha = seen * 0.12; ctx.fillStyle = EMBER; ctx.fillRect(box.x - box.w / 2, box.y - box.h / 2 + 1, box.w, box.h - 2); ctx.globalAlpha = seen; ctx.fillStyle = LOCK; ctx.fillRect(Math.max(m.clip.x, box.x - box.w / 2), box.y - box.h / 2 + 1, 4, box.h - 2); }
+      for (const { b, dot, o } of row.runs) {
+        const left = b.x - b.w / 2, y = b.y + b.h / 2 - 5, long = b.w * out(k); if (dot) { square(left + long, y, 9, HOT, seen); continue; }
+        const cols = Math.max(1, Math.round(long / 6)); ctx.globalAlpha = seen; for (let c = 0; c < cols; c++) { ctx.fillStyle = c >= cols - 1 ? HOT : RAMP[Math.round(mix(4, Math.max(6, tint[at.get(o.id)]), c / cols))]; ctx.fillRect(left + c * 6, y, 5, 5); }
+      }
+    });
+    ctx.restore();
+  }
+
+  /* ---- 04: how far each result is from the best one, in its own unit ------ */
+  const places = (o) => (String(shown(o)).split(".")[1] ?? "").replace(/\D.*$/, "").length;
+  function compare(t) {
+    const m = boxes(4, () => $$("#comparison-chart .bar-row[data-ob]", panels[4]).map((row) => { const o = maps.observations.get(row.dataset.ob), bar = boxOf($(".bar-fill", row)), rail = boxOf($(".bar-rail", row)); return o && isNumber(o) && bar && rail && { o, bar, rail }; }).filter(Boolean));
+    if (!m || m.length < 2) return;
+    const test = maps.benchmarks.get(m[0].o.benchmarkId), low = test.direction === "lower", best = m.reduce((a, b) => ((low ? b.o.value < a.o.value : b.o.value > a.o.value) ? b : a)), dot = best.bar.w <= 14, end = (r) => (dot ? r.bar.x : r.o.value < 0 ? r.bar.x - r.bar.w / 2 : r.bar.x + r.bar.w / 2), bx = end(best), top = m[0].bar.y - 16, foot = m.at(-1).bar.y + 16, head = part(t, 0.05, 0.85) * m.length, seen = part(t, 0.03, 0.1);
+    ctx.globalAlpha = seen * 0.9; ctx.fillStyle = HOT; const reach = mix(top, foot, part(t, 0.05, 0.85)); for (let y = top; y < reach; y += 6) ctx.fillRect(bx - 1, y, 2, 3);
+    m.forEach((r, n) => {
+      const k = out(clamp(head - n)), x = end(r), gap = bx - x, d = r.o.value - best.o.value; if (k <= 0 || r === best || !d) return;
+      const s = Math.max(4, Math.min(22, r.bar.h) / 2 - 1), cols = Math.floor(Math.abs(gap) / (s + 2)), dir = Math.sign(gap);
+      ctx.globalAlpha = seen; ctx.strokeStyle = low ? "#0e0804" : "#a35a22"; ctx.lineWidth = 1; for (let c = 0; c < cols * k; c++) for (let q = 0; q < 2; q++) ctx.strokeRect(x + dir * ((c + 0.5) * (s + 2) + 1) - s / 2, r.bar.y + (q - 0.5) * (s + 2) - s / 2, s, s);
+      const text = `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(Math.max(places(r.o), places(best.o)))}${test.unit === "%" ? " pts" : ""}`, size = innerWidth < 760 ? 13 : 15 * ui(), wide = text.length * size * 0.6;
+      label(text, clamp(bx + 8, r.rail.x - r.rail.w / 2, r.rail.x + r.rail.w / 2 - wide), r.bar.y, { size, weight: 700, color: HOT, alpha: seen * part(k, 0.4, 0.9) });
+    });
+  }
+
+  /* ---- 05: the number walks back along the recorded links ------------------ */
+  const TRACE = ["source", "model", "evaluation", "observation"];
+  function lineage(t) {
+    const m = boxes(5, () => {
+      const cards = TRACE.map((n) => $(`[data-trace="${n}"]`, panels[5])), links = $$("#lineage-graph > svg:first-of-type path", panels[5]).map((path) => { const to = path.getScreenCTM(), long = path.getTotalLength(), n = Math.max(2, Math.ceil(long / 7)); return to && Array.from({ length: n + 1 }, (_, i) => { const q = path.getPointAtLength((long * i) / n).matrixTransform(to); return [q.x, q.y]; }); }).filter(Boolean);
+      return { cards, spots: cards.map(boxOf), links };
+    });
+    if (!m || t < 0.02) return light([]);
+    const head = part(t, 0.04, 0.86) * 3, here = Math.min(3, Math.floor(head + 0.02)); // 0 is the number, 3 the report
+    light(m.cards.filter((_, i) => i >= 3 - here));
+    for (let hop = 0; hop < 3; hop++) { // each link is walked from the card on its right to the card on its left
+      const link = m.links[2 - hop], k = clamp(head - hop); if (!link || k <= 0) continue; const n = link.length, reach = Math.ceil(n * clamp(k * 1.6));
+      for (let i = 0; i < reach; i++) { const [x, y] = link[n - 1 - i]; square(x, y, 5, i > reach - 3 && k < 0.63 ? HOT : EMBER, 1); }
+    }
+    // It goes once around each card, so the walk is seen on a wide card too.
+    const b = m.spots[3 - here], turn = clamp((head - here) * 1.5 - 0.1); if (!b || turn <= 0 || turn >= 1) return;
+    const edge = 2 * (b.w + b.h), n = Math.ceil((edge * 0.2) / 8), L = b.x - b.w / 2, T = b.y - b.h / 2;
+    for (let i = 0; i < n; i++) { let d = edge * turn - i * 8; if (d < 0) break; const [x, y] = d < b.w ? [L + b.w - d, T] : (d -= b.w) < b.h ? [L, T + d] : (d -= b.h) < b.w ? [L + d, T + b.h] : [L + b.w, T + b.h - (d - b.w)]; square(x, y, 6 - (i * 4) / n, HOT, 1 - i / n); }
+  }
+
+  /* ---- 06: the work goes from step to step, and the page says what each one is for.
+     It follows the scroll until the reader picks a step or runs the simulation. ---- */
+  let taken = false, stage = 0;
+  const flow = $("#workflow-graph");
+  panels[6].addEventListener("click", (e) => { if (e.isTrusted && e.target.closest(".workflow-node, .workflow-controls")) taken = true; }, true);
+  on("arrive", () => { taken = false; });
+  const idle = () => /idle/i.test($("#run-status")?.textContent ?? "");
+  function show(step) { if (taken || !idle() || step === stage) return; const node = $(`.workflow-node[data-step="${step}"]`, flow); if (!node || flow.contains(document.activeElement)) return; stage = step; node.click(); }
+  const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), length = (points) => points.slice(1).reduce((a, p, n) => a + dist(points[n], p), 0);
+  const along = (points, d) => { for (let n = 0; n < points.length - 1; n++) { const long = dist(points[n], points[n + 1]); if (d <= long || n === points.length - 2) { const q = clamp(d / Math.max(1, long)); return [mix(points[n][0], points[n + 1][0], q), mix(points[n][1], points[n + 1][1], q)]; } d -= long; } };
+  function workflow(t) {
+    if (!idle() || taken) return;
+    const head = part(t, 0.05, 0.92) * 5, i = Math.min(4, Math.floor(head)), k = soft(clamp((head - i - 0.25) / 0.65)); show(Math.round(i + k));
+    const m = boxes(6, () => {
+      const s = steps(), lane = boxOf($(".workflow-node[data-step='4']", flow)); if (!lane || s.some((b) => !b)) return null; const tall = Math.abs(s[1].x - s[0].x) < 4, up = lane.x + lane.w / 2, spots = s.map((b) => [b.x, b.y]);
+      // On a wide page Verify has its own lane: the work goes down into it, and back up to Commit.
+      const roof = boxOf($(".workflow-controls", panels[6]));
+      return { tall, size: tall ? 5 : clamp((s[0].y - (roof ? roof.y + roof.h / 2 : 0) - 16) / 4, 5, 12), legs: tall ? spots.slice(1).map((b, n) => [spots[n], b]) : [...[1, 2, 3].map((n) => [spots[n - 1], spots[n]]), [spots[3], [s[4].x, s[3].y], spots[4]], [spots[4], [up, s[4].y], [up, s[5].y], spots[5]]] };
+    });
+    if (!m) return;
+    const seen = part(t, 0.02, 0.06); for (let n = 0; n <= i; n++) { const long = length(m.legs[n]) * (n < i ? 1 : k); for (let d = 0; d < long; d += 8) { const [x, y] = along(m.legs[n], d); square(x, y, 4, EMBER, seen); } }
+    // On a phone the steps stack, and the work goes down the free edge beside them.
+    const [x, y] = along(m.legs[i], length(m.legs[i]) * k), size = m.size, built = Math.min(16, 1 + (i + k) * 3.9), cx = m.tall ? innerWidth - 46 : x + size * 1.5, cy = m.tall ? y + 18 : y - size * 2 - 7;
+    for (let q = 0; q < 16; q++) square(cx + (q % 4 - 1.5) * size, cy + (1.5 - Math.floor(q / 4)) * size, size - 1.5, q < built ? (i + k > 4.5 ? HOT : RAMP[8 + (q % 4)]) : null, seen * (q < built ? clamp(built - q) : 0.35), 1);
+  }
+
+  scenes.chapters([null, { draw: origins }, { draw: absence, quiet: () => light([]) }, { draw: context }, { draw: compare }, { draw: lineage, quiet: () => light([]) }, { draw: workflow, quiet: () => show(0) }]);
+})();

@@ -2687,7 +2687,7 @@
     // H17); its own re-measure waits 80 ms after a resize.
     window.__CONTINUUM__?.measureType?.();
   }, { once: true });
-  const names = ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing", "scenes"];
+  const names = ["cohort", "motion", "chrome", "field", "origins-absence", "context-compare", "lineage-workflow", "scenario-closing", "scenes", "chapters"];
   // When the last of them has run (or failed to load), the time is noted for
   // the early script's fail-safe: from then on only load itself is awaited,
   // and a load held up by something else does not keep the page hidden.
