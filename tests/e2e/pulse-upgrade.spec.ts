@@ -3029,7 +3029,9 @@ test.describe("T12 Compare truth", { tag: "@context-compare" }, () => {
       document.addEventListener(
         "animationstart",
         (e) => {
-          if (e.animationName === "pj-grow-x") w.__grow.push(performance.now());
+          // A line of dots runs out from zero; a negative one still grows.
+          if (["pj-cc-run", "pj-grow-x"].includes(e.animationName))
+            w.__grow.push(performance.now());
         },
         true,
       );

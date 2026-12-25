@@ -46,7 +46,7 @@
 .pulse-enhanced .panel.compare #comparison-chart .bar-row.pj-selected .bar-fill::before { background: var(--pick); }
 .pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-sign="negative"] .bar-fill::before { inset: 0 0 0 11px; }
 .pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-sign="negative"] .bar-fill::after { right: auto; left: -10px; }
-.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"] .bar-fill { height: 14px; width: 14px !important; margin: -7px 0 0 -2px; border-radius: 50% !important; background: var(--head); }
+.pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"] .bar-fill { height: 12px; width: 12px !important; margin: -6px 0 0 -1px; border-radius: 50% !important; background: var(--head); }
 .pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"] .bar-fill::before,
 .pulse-enhanced .panel.compare #comparison-chart .bar-row[data-pj-kind="range"] .bar-fill::after { content: none; }
 /* The line runs out from zero; the dot comes last, round all the way. */

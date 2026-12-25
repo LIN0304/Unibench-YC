@@ -79,7 +79,10 @@ test("Compare keeps its bars drawn on a new order, and the rows glide", async ({
     .poll(
       () =>
         running(frame, "#comparison-chart").then(
-          (names) => (names["pj-grow-x"] || 0) + (names["mp-grow"] || 0),
+          (names) =>
+            (names["pj-cc-run"] || 0) +
+            (names["pj-grow-x"] || 0) +
+            (names["mp-grow"] || 0),
         ),
       { timeout: 5000 },
     )
@@ -94,6 +97,7 @@ test("Compare keeps its bars drawn on a new order, and the rows glide", async ({
     .allTextContents();
   expect(after).not.toEqual(before);
   const names = await running(frame, "#comparison-chart");
+  expect(names["pj-cc-run"] || 0).toBe(0);
   expect(names["pj-grow-x"] || 0).toBe(0);
   expect(names["mp-grow"] || 0).toBe(0);
   expect(names.script).toBeGreaterThan(0);
