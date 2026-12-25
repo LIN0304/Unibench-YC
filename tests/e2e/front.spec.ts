@@ -155,9 +155,10 @@ test("another test rearranges the same blocks and names its own best", async ({
     await expect(list.first()).toContainText(
       `${Math.round(Number(lead[4 + i]))}%`,
     );
-    await expect(
-      page.locator(".scene-scores .scene-note a"),
-    ).toHaveAttribute("href", next.url);
+    await expect(page.locator(".scene-scores .scene-note a")).toHaveAttribute(
+      "href",
+      next.url,
+    );
     await expect(
       page.locator(".front-names span", { hasText: lead[0] }).first(),
     ).toBeVisible();
@@ -216,7 +217,8 @@ test("the scroll walks the same picture through every scene", async ({
 test("a link dives into its page", async ({ page }) => {
   await open(page, 1440, 900);
   await page.getByRole("link", { name: "See the scores" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  // The dashboard writes its own view and depth behind the address.
+  await expect(page).toHaveURL(/\/dashboard(\?|$)/);
   await expect(page.locator(".app-shell")).toBeVisible({ timeout: 20_000 });
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(

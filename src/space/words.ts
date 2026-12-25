@@ -18,6 +18,8 @@ export interface Word {
   rank: number;
   /** It has its place already and never gives way. */
   firm?: boolean;
+  /** It stands on the ground colour, so that no block shows through. */
+  plate?: boolean;
 }
 /** How wide a word is in the mono, with a little air. */
 export const wide = (text: string, px = 12) =>
@@ -34,10 +36,7 @@ export function createWriter(host: HTMLElement) {
         const w = word.tone === "tall" ? 16 : wide(word.text, px);
         const h = word.tone === "tall" ? wide(word.text) : 4 + px;
         // A word that would leave the stage stops at its edge.
-        const x = Math.min(
-          width - w - 6,
-          Math.max(4, word.x + word.shift * w),
-        );
+        const x = Math.min(width - w - 6, Math.max(4, word.x + word.shift * w));
         const y = word.tone === "tall" ? word.y : word.y - h / 2;
         let { alpha } = word;
         if (
@@ -55,6 +54,7 @@ export function createWriter(host: HTMLElement) {
           span = document.createElement("span");
           span.dataset.tone = word.tone;
           if (word.px) span.style.fontSize = `${px}px`;
+          if (word.plate) span.dataset.plate = "";
           spans.set(word.key, span);
           host.append(span);
         }

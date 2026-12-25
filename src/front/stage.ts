@@ -44,7 +44,7 @@ const SWAY_MS = 20_000;
 
 /** The words leave early in the travel between two scenes and come late. */
 export const seenAt = (off: number) =>
-  1 - smooth(clamp((Math.abs(off) - 0.14) / 0.28));
+  1 - smooth(clamp(off > 0 ? (off - 0.09) / 0.22 : (-off - 0.14) / 0.28));
 const travel = (part: number) => smooth(clamp((part - 0.14) / 0.72));
 const ownTime = (t: number, i: number) =>
   t <= 0 || t >= 1 ? t : clamp(t * 1.5 - (i / n) * 0.32 - luck(i) * 0.18);
@@ -350,7 +350,9 @@ export function createStage(
         glows.count += 1;
       }
       if (own > 0.03 && own < 0.97) {
-        const tail = [0, 1, 2].map((d) => pathAt(i, Math.max(0, own - 0.05), d));
+        const tail = [0, 1, 2].map((d) =>
+          pathAt(i, Math.max(0, own - 0.05), d),
+        );
         line("threads", at, tail, ink, models[i].recent ? 0.42 : 0.16, 1.3);
       }
     }
@@ -452,7 +454,9 @@ export function createStage(
       });
 
       // The same score, at both ends of the prices.
-      const [old, new_] = pair.map((i) => [...now.at.subarray(i * 3, i * 3 + 3)]);
+      const [old, new_] = pair.map((i) => [
+        ...now.at.subarray(i * 3, i * 3 + 3),
+      ]);
       if (two > 0.4) {
         const reach = now.size[pair[0] * 3] * 0.9;
         line(
@@ -465,13 +469,16 @@ export function createStage(
           4,
         );
         for (const i of pair) {
-          const p = project(...(now.at.subarray(i * 3, i * 3 + 3) as unknown as Ink));
+          const p = project(
+            ...(now.at.subarray(i * 3, i * 3 + 3) as unknown as Ink),
+          );
           const [name, usd] = [models[i].name, dollars(models[i].price!)];
           say(`pair:${i}`, name, p, {
             y: p.y - 28,
             tone: "name",
             px: px(),
             alpha: word(two),
+            plate: true,
             rank: 1,
           });
           say(`cost:${i}`, usd, p, {
@@ -479,6 +486,7 @@ export function createStage(
             tone: "big",
             px: px() + 8,
             alpha: word(two),
+            plate: true,
             rank: 1,
           });
         }
@@ -523,13 +531,18 @@ export function createStage(
         now.at[k + 2],
       );
       const score = model.scores[nearest === 0 ? test : 0];
-      say("pick", `${model.name}, ${score === null ? "no score" : percent(score)}${nearest === 1 && model.price ? `, ${dollars(model.price)}` : ""}`, p, {
-        y: p.y - 16,
-        tone: "pick",
-        px: px(),
-        alpha: now.pick[hover],
-        rank: 0,
-      });
+      say(
+        "pick",
+        `${model.name}, ${score === null ? "no score" : percent(score)}${nearest === 1 && model.price ? `, ${dollars(model.price)}` : ""}`,
+        p,
+        {
+          y: p.y - 16,
+          tone: "pick",
+          px: px(),
+          alpha: now.pick[hover],
+          rank: 0,
+        },
+      );
     }
 
     painter.draw(scene, camera);

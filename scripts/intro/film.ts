@@ -33,7 +33,14 @@ import {
 } from "../../src/front/blocks";
 import type { Box, Ink, Look, Plan, Stand } from "../../src/front/blocks";
 import { pair as same, tests } from "../../src/front/data.json";
-import { BLOCK, GLOW, LINE, batch, createPainter, lookFrom } from "../../src/space/gl";
+import {
+  BLOCK,
+  GLOW,
+  LINE,
+  batch,
+  createPainter,
+  lookFrom,
+} from "../../src/space/gl";
 import type { Scene } from "../../src/space/gl";
 import timeline from "./timeline.json";
 
@@ -49,20 +56,37 @@ const pair = [same.old, same.now];
 const [old, now] = pair;
 
 /* ---- Movement ---- */
-const part = (t: number, from: number, long: number) => clamp((t - from) / long);
+const part = (t: number, from: number, long: number) =>
+  clamp((t - from) / long);
 const out = (x: number) => 1 - (1 - x) ** 4;
-const inOut = (x: number) =>
-  x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2;
+const inOut = (x: number) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
 const soft = (x: number) => x * x * (3 - 2 * x);
 /** Arrives a little too far and comes back, once. */
 const spring = (x: number) =>
   x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-7 * x) * Math.cos(9 * x) * (1 - x);
 
 /* ---- The places the blocks stand in ---- */
-const box = (x: number, y: number, w: number, h: number): Box => ({ x, y, w, h });
+const box = (x: number, y: number, w: number, h: number): Box => ({
+  x,
+  y,
+  w,
+  h,
+});
 const views = wide
-  ? [box(70, 20, 860, 500), box(60, 20, 860, 470), box(0, 122, W, 400), box(60, 128, 840, 396), box(W / 2 - 100, 84, 200, 200)]
-  : [box(6, 190, 520, 640), box(14, 250, 512, 560), box(0, 250, W, 560), box(10, 270, 520, 580), box(W / 2 - 130, 256, 260, 260)];
+  ? [
+      box(70, 20, 860, 500),
+      box(60, 20, 860, 470),
+      box(0, 122, W, 400),
+      box(60, 128, 840, 396),
+      box(W / 2 - 100, 84, 200, 200),
+    ]
+  : [
+      box(6, 190, 520, 640),
+      box(14, 250, 512, 560),
+      box(0, 250, W, 560),
+      box(10, 270, 520, 580),
+      box(W / 2 - 130, 256, 260, 260),
+    ];
 const plan: Plan = { size: { w: W, h: H }, phone: !wide, views };
 
 const chart = scores(0, plan);
@@ -91,7 +115,9 @@ const LENS = 1 / Math.tan((58 * Math.PI) / 360);
 const FAR = (H * LENS) / 2;
 const LONG = 2900;
 /** Those who lead a test have a name in the crowd, and a seat near the way. */
-const known = [...new Set([0, 1, 2, 3].flatMap((test) => leaders(test, wide ? 9 : 7)))];
+const known = [
+  ...new Set([0, 1, 2, 3].flatMap((test) => leaders(test, wide ? 9 : 7))),
+];
 const seat = models.map((model, i) => {
   const k = known.indexOf(i);
   const turn = k < 0 ? luck(i + 40) * Math.PI * 2 : k * 2.4 + 0.5;
@@ -99,8 +125,14 @@ const seat = models.map((model, i) => {
   // On the wide screen the names pass above and below the question.
   const [x, y] =
     k >= 0 && wide
-      ? [(((k * 0.618) % 1) - 0.5) * 1250, (k % 2 ? 1 : -1) * (215 + (k % 3) * 35)]
-      : [Math.cos(turn) * away * (wide ? 1.2 : 0.62), Math.sin(turn) * away * (wide ? 0.66 : 1.2)];
+      ? [
+          (((k * 0.618) % 1) - 0.5) * 1250,
+          (k % 2 ? 1 : -1) * (215 + (k % 3) * 35),
+        ]
+      : [
+          Math.cos(turn) * away * (wide ? 1.2 : 0.62),
+          Math.sin(turn) * away * (wide ? 0.66 : 1.2),
+        ];
   return {
     x,
     y,
@@ -109,8 +141,12 @@ const seat = models.map((model, i) => {
   };
 });
 /** How far the reader has flown: fast at first, then only drifting. */
-const flown = (t: number) => 190 * t + 1750 * (1 - Math.exp(-2.1 * Math.max(-0.1, t)));
-const [cosY, sinY] = [Math.cos((YAW * Math.PI) / 180), Math.sin((YAW * Math.PI) / 180)];
+const flown = (t: number) =>
+  190 * t + 1750 * (1 - Math.exp(-2.1 * Math.max(-0.1, t)));
+const [cosY, sinY] = [
+  Math.cos((YAW * Math.PI) / 180),
+  Math.sin((YAW * Math.PI) / 180),
+];
 const crowdAt = (i: number, t: number): Ink => {
   const { x, y, z } = seat[i];
   // How far in front of the eye; from behind it, round again to the far end.
@@ -134,12 +170,60 @@ interface Move {
 const flight = Math.min(W, H) * 0.32;
 const byDate = (i: number) => i / n;
 const MOVES: Move[] = [
-  { to: row, at: CUT.line - 0.35, long: 0.95, late: 0.5, order: luck, wild: 0, ease: inOut },
-  { to: chart, at: CUT.rise - 0.1, long: 0.75, late: 1.05, order: byDate, wild: 0, ease: (x) => 1 - (1 - x) ** 3 * (1 - 1.1 * x) },
-  { to: shop, at: CUT.price - 0.35, long: 0.95, late: 0.35, order: luck, wild: flight * 0.5, ease: inOut },
-  { to: said, at: CUT.source - 0.35, long: 0.85, late: 0, order: () => 0, wild: 0, ease: inOut },
-  { to: city, at: CUT.gaps - 0.5, long: 1.1, late: 0.5, order: (i) => (i === now ? 0 : luck(i)), wild: flight, ease: inOut },
-  { to: sign, at: CUT.mark - 0.75, long: 0.95, late: 0.62, order: (i) => Math.max(0, i - 3) / n, wild: flight * 1.2, ease: inOut },
+  {
+    to: row,
+    at: CUT.line - 0.35,
+    long: 0.95,
+    late: 0.5,
+    order: luck,
+    wild: 0,
+    ease: inOut,
+  },
+  {
+    to: chart,
+    at: CUT.rise - 0.1,
+    long: 0.75,
+    late: 1.05,
+    order: byDate,
+    wild: 0,
+    ease: (x) => 1 - (1 - x) ** 3 * (1 - 1.1 * x),
+  },
+  {
+    to: shop,
+    at: CUT.price - 0.35,
+    long: 0.95,
+    late: 0.35,
+    order: luck,
+    wild: flight * 0.5,
+    ease: inOut,
+  },
+  {
+    to: said,
+    at: CUT.source - 0.35,
+    long: 0.85,
+    late: 0,
+    order: () => 0,
+    wild: 0,
+    ease: inOut,
+  },
+  {
+    to: city,
+    at: CUT.gaps - 0.5,
+    long: 1.1,
+    late: 0.5,
+    order: (i) => (i === now ? 0 : luck(i)),
+    wild: flight,
+    ease: inOut,
+  },
+  {
+    to: sign,
+    at: CUT.mark - 0.75,
+    long: 0.95,
+    late: 0.62,
+    order: (i) => Math.max(0, i - 3) / n,
+    wild: flight * 1.2,
+    ease: inOut,
+  },
 ];
 const own = ({ at, long, late, order }: Move, i: number, t: number) =>
   part(t, at + order(i) * late, long);
@@ -170,22 +254,50 @@ const chartBox = wide ? box(170, 158, 740, 340) : box(56, 330, 424, 440);
 const close = (more: number) => {
   const { look, room } = shop;
   const zoom = look.zoom * (wide ? 1.12 : 1.24) * more;
-  const right = -(0.5 - (priceAt(models[old].price!) + priceAt(models[now].price!)) / 2) * room.d;
+  const right =
+    -(0.5 - (priceAt(models[old].price!) + priceAt(models[now].price!)) / 2) *
+    room.d;
   const up = (models[now].scores[0]! / 100 - 0.5) * room.h;
-  return { zoom, centre: { x: (wide ? W / 2 : W / 2 + 10) - right * zoom, y: (wide ? 238 : 404) + up * zoom } };
+  return {
+    zoom,
+    centre: {
+      x: (wide ? W / 2 : W / 2 + 10) - right * zoom,
+      y: (wide ? 238 : 404) + up * zoom,
+    },
+  };
 };
 const SHOTS: { at: number; long: number; to: Shot }[] = [
-  { at: CUT.line - 0.45, long: 1.7, to: shot(chart, 0.5, turned(chart, chartBox, -24, 5)) },
+  {
+    at: CUT.line - 0.45,
+    long: 1.7,
+    to: shot(chart, 0.5, turned(chart, chartBox, -24, 5)),
+  },
   { at: CUT.rise, long: 3.4, to: shot(chart, 0.5, turned(chart, chartBox, 3)) },
   { at: CUT.price - 0.35, long: 1.35, to: shot(shop, 0) },
   { at: CUT.pair - 0.25, long: 1.3, to: shot(shop, 0, close(1)) },
   { at: CUT.pair + 0.9, long: 7, to: shot(shop, 0, close(1.12)) },
   { at: CUT.source - 0.35, long: 1.1, to: shot(said, 0) },
-  { at: CUT.gaps - 0.5, long: 1.6, to: shot(city, 0.42, turned(city, views[3], -16, 4)) },
-  { at: CUT.gaps + 0.6, long: 4.2, to: shot(city, 0.42, turned(city, views[3], 12)) },
+  {
+    at: CUT.gaps - 0.5,
+    long: 1.6,
+    to: shot(city, 0.42, turned(city, views[3], -16, 4)),
+  },
+  {
+    at: CUT.gaps + 0.6,
+    long: 4.2,
+    to: shot(city, 0.42, turned(city, views[3], 12)),
+  },
   { at: CUT.mark - 0.75, long: 1.5, to: shot(sign, 0) },
 ];
-const START: Shot = { yaw: YAW, pitch: 0, fov: 58, zoom: 1, centre: middle, reach: 2150, haze: 1 };
+const START: Shot = {
+  yaw: YAW,
+  pitch: 0,
+  fov: 58,
+  zoom: 1,
+  centre: middle,
+  reach: 2150,
+  haze: 1,
+};
 function cameraAt(t: number) {
   const s = SHOTS.reduce((a, { at, long, to }) => {
     const x = (long > 3 ? soft : inOut)(part(t, at, long));
@@ -208,7 +320,16 @@ function cameraAt(t: number) {
     y: s.centre.y + Math.cos(t * 0.7) * 11 * free,
   };
   return {
-    ...lookFrom(s.yaw + Math.sin(t * 0.6) * 1.6 * free, s.pitch, s.fov, s.zoom, plan.size, drift, s.reach, s.haze),
+    ...lookFrom(
+      s.yaw + Math.sin(t * 0.6) * 1.6 * free,
+      s.pitch,
+      s.fov,
+      s.zoom,
+      plan.size,
+      drift,
+      s.reach,
+      s.haze,
+    ),
     zoom: s.zoom,
   };
 }
@@ -216,9 +337,11 @@ function cameraAt(t: number) {
 /* ---- The blocks, at one instant ---- */
 const TURN = { at: CUT.turn, long: 0.75 };
 const turnOf = (t: number) =>
-  (Math.PI / 2) * (inOut(part(t, TURN.at, TURN.long)) + inOut(part(t, CUT.gaps - 0.42, 0.7)));
+  (Math.PI / 2) *
+  (inOut(part(t, TURN.at, TURN.long)) + inOut(part(t, CUT.gaps - 0.42, 0.7)));
 const [EMPTY, THREAD] = [CUT.gaps + 1.65, CUT.pair + 0.15];
-const inkOf = ({ ink }: Stand, i: number) => [...ink.subarray(i * 3, i * 3 + 3)] as Ink;
+const inkOf = ({ ink }: Stand, i: number) =>
+  [...ink.subarray(i * 3, i * 3 + 3)] as Ink;
 const place = (i: number, t: number) => {
   let at = crowdAt(i, t);
   let size: number[] = Array(3).fill(seat[i].side);
@@ -232,7 +355,11 @@ const place = (i: number, t: number) => {
     const share = clamp(x);
     const { to } = move;
     const swing = Math.sin(clamp(x) * Math.PI) * move.wild;
-    at = at.map((from, d) => lerp(from, to.at[i * 3 + d], x) + swing * (luck(i * 3 + d + 900) - (d === 1 ? 0.2 : 0.5))) as Ink;
+    at = at.map(
+      (from, d) =>
+        lerp(from, to.at[i * 3 + d], x) +
+        swing * (luck(i * 3 + d + 900) - (d === 1 ? 0.2 : 0.5)),
+    ) as Ink;
     size = size.map((from, d) => lerp(from, to.size[i * 3 + d], share));
     ink = mix(ink, inkOf(to, i), share);
     filled = lerp(filled, to.filled[i], share);
@@ -261,7 +388,15 @@ const add = (to: keyof Scene, values: number[]) => {
   scene[to].data.set(values, scene[to].count * values.length);
   scene[to].count += 1;
 };
-const line = (to: "walls" | "threads", a: readonly number[], b: readonly number[], ink: Ink, alpha: number, width = 1, dash = 0) => {
+const line = (
+  to: "walls" | "threads",
+  a: readonly number[],
+  b: readonly number[],
+  ink: Ink,
+  alpha: number,
+  width = 1,
+  dash = 0,
+) => {
   if (alpha > 0.01) add(to, [...a, ...b, ...ink, alpha, width, dash]);
 };
 /** The last block of tile `k` has come: from here on the tile is one piece. */
@@ -293,14 +428,29 @@ function build(t: number) {
     // While two are spoken of, the others step back.
     if (i !== now && i !== old)
       ink = mix(ink, DARK, 0.72 * during(t, CUT.pair, CUT.gaps - 0.1, 0.5));
-    const lit = i === now && t > THREAD ? soft(part(t, CUT.cheap - 0.05, 0.12)) * (1 - soft(part(t, CUT.cheap + 0.1, 0.9))) : 0;
+    const lit =
+      i === now && t > THREAD
+        ? soft(part(t, CUT.cheap - 0.05, 0.12)) *
+          (1 - soft(part(t, CUT.cheap + 0.1, 0.9)))
+        : 0;
     if (lit) ink = mix(ink, HOT, lit * 0.7);
     const spin = i === now && t > CUT.source ? turn : 0;
     add("blocks", [...at, ...size, ...ink, b.filled, b.rim - 1, spin]);
     const long = at[1] - size[1] / 2 - floor;
     const standing = b.stem > 0.02 && long > 1;
     if (standing)
-      add("blocks", [at[0], floor + long / 2, at[2], size[0] * b.stem, long, size[2] * b.stem, ...mix(DARK, ink, 0.4), 1, 0, 0]);
+      add("blocks", [
+        at[0],
+        floor + long / 2,
+        at[2],
+        size[0] * b.stem,
+        long,
+        size[2] * b.stem,
+        ...mix(DARK, ink, 0.4),
+        1,
+        0,
+        0,
+      ]);
     // The floor is polished: it gives back what stands on it, for a little.
     if (charted > 0.02 && at[1] > floor) {
       const deep = chart.room.h * 0.3;
@@ -308,14 +458,35 @@ function build(t: number) {
       const steps = standing ? 3 : 0;
       const each = Math.min(long, deep) / 3;
       for (let s = 0; s < steps; s += 1)
-        add("panels", [at[0], floor - each * (s + 0.5), at[2], size[0] * b.stem, each, size[2] * b.stem, ...mix(DARK, ink, shine * 0.6 * (1 - (s + 0.5) / 3)), 1, 1, 0]);
+        add("panels", [
+          at[0],
+          floor - each * (s + 0.5),
+          at[2],
+          size[0] * b.stem,
+          each,
+          size[2] * b.stem,
+          ...mix(DARK, ink, shine * 0.6 * (1 - (s + 0.5) / 3)),
+          1,
+          1,
+          0,
+        ]);
       const left = 1 - long / deep;
       if (left > 0)
-        add("panels", [at[0], 2 * floor - at[1], at[2], ...size, ...mix(DARK, ink, shine * left), 1, 0, 0]);
+        add("panels", [
+          at[0],
+          2 * floor - at[1],
+          at[2],
+          ...size,
+          ...mix(DARK, ink, shine * left),
+          1,
+          0,
+          0,
+        ]);
     }
     const shine = models[i].recent ? 0.1 : 0;
     const glow = shine * (1 - part(t, CUT.source - 0.4, 0.5)) + lit * 0.9;
-    if (glow > 0.01) add("glows", [...at, size[0] * (1.9 + lit * 2), ...ink, glow]);
+    if (glow > 0.01)
+      add("glows", [...at, size[0] * (1.9 + lit * 2), ...ink, glow]);
     if (b.going > 0.03 && b.going < 0.97 && t > CUT.line) {
       const tail = place(i, t - 0.035).at;
       line("threads", at, tail, ink, models[i].recent ? 0.4 : 0.14, 1.4);
@@ -334,10 +505,17 @@ function build(t: number) {
         const x = inOut(part(t, CHIPS + k * 0.022, 0.42));
         if (x <= 0) continue;
         const col = all === 1 ? 0 : (k % CHIP.across) - (CHIP.across - 1) / 2;
-        const to = { x: col * CHIP.step, y: under - p.y + Math.floor(k / CHIP.across) * CHIP.step };
+        const to = {
+          x: col * CHIP.step,
+          y: under - p.y + Math.floor(k / CHIP.across) * CHIP.step,
+        };
         const side = (CHIP.side * Math.min(1, x * 3) * rest) / zoom;
         // From this side the depth runs to the left.
-        const at = [from[0] + 2, from[1] - (to.y * x) / zoom, from[2] - (to.x * x) / zoom];
+        const at = [
+          from[0] + 2,
+          from[1] - (to.y * x) / zoom,
+          from[2] - (to.x * x) / zoom,
+        ];
         add("blocks", [...at, side, side, side, ...inkOf(shop, i), 1, -1, 0]);
       }
     }
@@ -353,7 +531,14 @@ function build(t: number) {
 
   /* The floor and the wall of the two charts. */
   const { room } = chart;
-  const [L, R, B, T, K, F] = [-room.w / 2, room.w / 2, -room.h / 2, room.h / 2, -room.d / 2, room.d / 2];
+  const [L, R, B, T, K, F] = [
+    -room.w / 2,
+    room.w / 2,
+    -room.h / 2,
+    room.h / 2,
+    -room.d / 2,
+    room.d / 2,
+  ];
   for (const share of [0, 0.5, 1]) {
     const y = lerp(B, T, share);
     line("walls", [L, y, K], [L, y, F], RULE, charted * (share ? 0.3 : 0.7));
@@ -367,26 +552,50 @@ function build(t: number) {
     const { project } = cameraAt(t);
     for (const { top, p, lift } of flags(t, project)) {
       const up = p.y - project(top[0], top[1] + 10, top[2]).y;
-      line("threads", top, [top[0], top[1] + ((lift - 13) / up) * 10, top[2]], HOT, 0.6 * lead, 1.2);
+      line(
+        "threads",
+        top,
+        [top[0], top[1] + ((lift - 13) / up) * 10, top[2]],
+        HOT,
+        0.6 * lead,
+        1.2,
+      );
     }
   }
   const sold = during(t, CUT.price + 0.35, CUT.source - 0.1, 0.5);
   const shelf = shop.room;
-  line("walls", [-shelf.w / 2, -shelf.h / 2, shelf.d / 2], [-shelf.w / 2, -shelf.h / 2, -shelf.d / 2], RULE, sold * 0.8, 1.4);
+  line(
+    "walls",
+    [-shelf.w / 2, -shelf.h / 2, shelf.d / 2],
+    [-shelf.w / 2, -shelf.h / 2, -shelf.d / 2],
+    RULE,
+    sold * 0.8,
+    1.4,
+  );
   // The two that score the same, joined.
-  const join = out(part(t, THREAD, 0.7)) * (1 - part(t, CUT.source - 0.35, 0.3));
+  const join =
+    out(part(t, THREAD, 0.7)) * (1 - part(t, CUT.source - 0.35, 0.3));
   if (join > 0) {
     const [a, b] = [place(now, t).at, place(old, t).at];
     const gap = shop.size[now * 3] * 0.9;
     const [from, to] = [a[2] - gap, b[2] + gap];
-    line("threads", [a[0], a[1], from], [a[0], a[1], lerp(from, to, join)], HOT, 0.85, 2.2, 5);
+    line(
+      "threads",
+      [a[0], a[1], from],
+      [a[0], a[1], lerp(from, to, join)],
+      HOT,
+      0.85,
+      2.2,
+      5,
+    );
   }
 }
 
 /* ---- Words that stand in the picture ---- */
 /** The best three fly their names on poles, the leftmost highest. */
 const best = leaders(0, 3);
-const leading = (t: number) => during(t, CUT.rise + 1.45, CUT.price - 0.15, 0.3);
+const leading = (t: number) =>
+  during(t, CUT.rise + 1.45, CUT.price - 0.15, 0.3);
 const flags = (t: number, project: ReturnType<typeof cameraAt>["project"]) =>
   best
     .map((i) => {
@@ -396,14 +605,23 @@ const flags = (t: number, project: ReturnType<typeof cameraAt>["project"]) =>
     })
     .sort((a, b) => a.p.x - b.p.x)
     // The others start at their pole, so that no pole crosses a name.
-    .map((flag, k, all) => ({ ...flag, lift: 42 + (all.length - 1 - k) * 27, shift: k ? 0 : -0.5 }));
+    .map((flag, k, all) => ({
+      ...flag,
+      lift: 42 + (all.length - 1 - k) * 27,
+      shift: k ? 0 : -0.5,
+    }));
 const tags = new Map<string, HTMLSpanElement>();
 let used = new Set<string>();
 function tag(
   key: string,
   text: string,
   p: { x: number; y: number },
-  { alpha = 1, tone = "tick", scale = 1, shift = -0.5 }: { alpha?: number; tone?: string; scale?: number; shift?: number } = {},
+  {
+    alpha = 1,
+    tone = "tick",
+    scale = 1,
+    shift = -0.5,
+  }: { alpha?: number; tone?: string; scale?: number; shift?: number } = {},
 ) {
   if (alpha < 0.01) return;
   let span = tags.get(key);
@@ -421,8 +639,20 @@ function tag(
   span.style.transform = `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) translate(${shift * 100}%, -50%) scale(${scale.toFixed(4)})`;
 }
 
-const heads: { node: HTMLElement; from: number; to: number; words: HTMLElement[] }[] = [];
-const head = (from: number, to: number, y: number, x: number | null, size: number, ...rows: string[]) => {
+const heads: {
+  node: HTMLElement;
+  from: number;
+  to: number;
+  words: HTMLElement[];
+}[] = [];
+const head = (
+  from: number,
+  to: number,
+  y: number,
+  x: number | null,
+  size: number,
+  ...rows: string[]
+) => {
   const node = document.createElement("div");
   node.className = x === null ? "head middle" : "head";
   node.style.top = `${y}px`;
@@ -431,7 +661,11 @@ const head = (from: number, to: number, y: number, x: number | null, size: numbe
   node.innerHTML = rows
     .map((text) => {
       const hot = text.startsWith("*");
-      return `<div${hot ? ' class="hot"' : ""}>${text.replace("*", "").split(" ").map((word) => `<b>${word}</b>`).join(" ")}</div>`;
+      return `<div${hot ? ' class="hot"' : ""}>${text
+        .replace("*", "")
+        .split(" ")
+        .map((word) => `<b>${word}</b>`)
+        .join(" ")}</div>`;
     })
     .join("");
   el("#heads").append(node);
@@ -441,18 +675,49 @@ const WHICH = 3.15;
 if (wide) {
   head(0.25, WHICH - 0.05, 232, null, 66, "Hundreds of AI models.");
   head(WHICH, CUT.line - 0.1, 188, null, 82, "Which one", "*should I use?");
-  head(CUT.rise - 0.05, CUT.price - 0.15, 40, 52, 50, "Higher block,", "*better at maths.");
+  head(
+    CUT.rise - 0.05,
+    CUT.price - 0.15,
+    40,
+    52,
+    50,
+    "Higher block,",
+    "*better at maths.",
+  );
   head(CUT.pair + 0.1, CUT.cheap - 0.2, 420, null, 54, "Same score.");
-  head(CUT.cheap + 0.35, CUT.source - 0.25, 420, null, 54, `*${times} times the price.`);
+  head(
+    CUT.cheap + 0.35,
+    CUT.source - 0.25,
+    420,
+    null,
+    54,
+    `*${times} times the price.`,
+  );
   head(CUT.source + 0.45, CUT.gaps - 0.4, 44, null, 62, "Says who?");
   head(CUT.gaps + 0.35, CUT.gaps + 1.5, 44, null, 58, "Nobody tested it?");
   head(CUT.gaps + 1.5, CUT.mark - 0.6, 44, null, 58, "*We leave it empty.");
 } else {
   head(0.25, WHICH - 0.05, 408, null, 68, "Hundreds of", "AI models.");
   head(WHICH, CUT.line - 0.1, 396, null, 72, "Which one", "*should I use?");
-  head(CUT.rise - 0.05, CUT.price - 0.15, 118, 40, 50, "Higher block,", "*better at maths.");
+  head(
+    CUT.rise - 0.05,
+    CUT.price - 0.15,
+    118,
+    40,
+    50,
+    "Higher block,",
+    "*better at maths.",
+  );
   head(CUT.pair + 0.1, CUT.cheap - 0.2, 618, null, 60, "Same score.");
-  head(CUT.cheap + 0.35, CUT.source - 0.25, 618, null, 60, `*${times} times`, "*the price.");
+  head(
+    CUT.cheap + 0.35,
+    CUT.source - 0.25,
+    618,
+    null,
+    60,
+    `*${times} times`,
+    "*the price.",
+  );
   head(CUT.source + 0.45, CUT.gaps - 0.4, 142, null, 76, "Says who?");
   head(CUT.gaps + 0.35, CUT.mark - 0.6, 128, null, 47, "Nobody tested it?");
   head(CUT.gaps + 1.4, CUT.mark - 0.6, 184, null, 47, "*We leave it empty.");
@@ -473,17 +738,39 @@ function write(t: number, project: ReturnType<typeof cameraAt>["project"]) {
       const y = p.y + seat[i].side * p.near * 0.8 + 12 * scale;
       const half = (models[i].name.length * 10 * scale) / 2;
       const b = [p.x - half, y - 12 * scale, p.x + half, y + 12 * scale];
-      const calm = Math.abs(p.x - W / 2) < quiet.x + half && Math.abs(y - H / 2) < quiet.y;
-      if (calm || b[0] < 6 || b[2] > W - 6 || b[1] < 6 || b[3] > H - 6) continue;
-      if (boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+      const calm =
+        Math.abs(p.x - W / 2) < quiet.x + half && Math.abs(y - H / 2) < quiet.y;
+      if (calm || b[0] < 6 || b[2] > W - 6 || b[1] < 6 || b[3] > H - 6)
+        continue;
+      if (
+        boxes.some(
+          (o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1],
+        )
+      )
+        continue;
       boxes.push(b);
       const edge = Math.min(b[0], W - b[2], b[1], H - b[3]) / 40;
-      const clear = Math.min(1, edge, (Math.abs(y - H / 2) - quiet.y) / 24, Math.abs(p.x - W / 2) - quiet.x - half > 0 ? 1 : 9);
-      tag(`crowd:${i}`, models[i].name, { x: p.x, y }, {
-        tone: "name",
-        scale,
-        alpha: crowd * clamp(clear) * clamp((p.near - 0.24) / 0.16) * clamp((3.2 - p.near) / 0.6) * clamp(t * 6),
-      });
+      const clear = Math.min(
+        1,
+        edge,
+        (Math.abs(y - H / 2) - quiet.y) / 24,
+        Math.abs(p.x - W / 2) - quiet.x - half > 0 ? 1 : 9,
+      );
+      tag(
+        `crowd:${i}`,
+        models[i].name,
+        { x: p.x, y },
+        {
+          tone: "name",
+          scale,
+          alpha:
+            crowd *
+            clamp(clear) *
+            clamp((p.near - 0.24) / 0.16) *
+            clamp((3.2 - p.near) / 0.6) *
+            clamp(t * 6),
+        },
+      );
     }
   }
 
@@ -493,22 +780,49 @@ function write(t: number, project: ReturnType<typeof cameraAt>["project"]) {
   const seen = during(t, CUT.line + 0.75, CUT.price - 0.15, 0.3);
   for (const share of [0, 0.5, 1]) {
     const p = project(L, lerp(B, -B, share), F);
-    tag(`share:${share}`, `${share * 100}%`, { x: p.x - 10, y: p.y }, { shift: -1, alpha: seen });
+    tag(
+      `share:${share}`,
+      `${share * 100}%`,
+      { x: p.x - 10, y: p.y },
+      { shift: -1, alpha: seen },
+    );
   }
   const months = project(L + ((SEAM + 1) / 2) * room.w, B, F);
-  tag("new", "Last 3 months", { x: months.x, y: months.y + 22 }, { tone: "name", alpha: seen });
+  tag(
+    "new",
+    "Last 3 months",
+    { x: months.x, y: months.y + 22 },
+    { tone: "name", alpha: seen },
+  );
   const first = project(L, B, F);
   tag("old", "2023", { x: first.x + 34, y: first.y + 24 }, { alpha: seen });
   const lead = leading(t);
   if (lead > 0)
     for (const { i, p, lift, shift } of flags(t, project))
-      tag(`lead:${i}`, `${models[i].name} ${percent(models[i].scores[0]!)}`, { x: p.x - (shift ? 0 : 5), y: p.y - lift }, { tone: "name", shift, alpha: lead });
+      tag(
+        `lead:${i}`,
+        `${models[i].name} ${percent(models[i].scores[0]!)}`,
+        { x: p.x - (shift ? 0 : 5), y: p.y - lift },
+        { tone: "name", shift, alpha: lead },
+      );
 
   // The same score, and two prices.
   const shelf = during(t, CUT.price + 0.55, CUT.pair + 0.25, 0.3);
-  for (const [text, side] of [["cheap", 1], ["expensive", -1]] as const) {
-    const p = project(-shop.room.w / 2, -shop.room.h / 2, (side * shop.room.d) / 2);
-    tag(text, text, { x: p.x, y: p.y + 24 }, { tone: "name", shift: side > 0 ? 0 : -1, alpha: shelf });
+  for (const [text, side] of [
+    ["cheap", 1],
+    ["expensive", -1],
+  ] as const) {
+    const p = project(
+      -shop.room.w / 2,
+      -shop.room.h / 2,
+      (side * shop.room.d) / 2,
+    );
+    tag(
+      text,
+      text,
+      { x: p.x, y: p.y + 24 },
+      { tone: "name", shift: side > 0 ? 0 : -1, alpha: shelf },
+    );
   }
   const sold = during(t, CUT.pair + 0.1, CUT.source - 0.25, 0.3);
   if (sold > 0) {
@@ -517,21 +831,48 @@ function write(t: number, project: ReturnType<typeof cameraAt>["project"]) {
     const { zoom } = cameraAt(t);
     pair.forEach((i, k) => {
       const p = spots[k];
-      tag(`pair:${i}`, models[i].name, { x: p.x, y: p.y + side * zoom * 0.5 + 24 }, { tone: "name", scale: wide ? 1.15 : 1.1, alpha: sold });
+      tag(
+        `pair:${i}`,
+        models[i].name,
+        { x: p.x, y: p.y + side * zoom * 0.5 + 24 },
+        { tone: "name", scale: wide ? 1.15 : 1.1, alpha: sold },
+      );
       const from = i === old ? CUT.dear : CUT.cheap;
       const hit = part(t, from - 0.1, 0.55);
-      tag(`cost:${i}`, dollars(models[i].price!), { x: p.x, y: p.y - side * zoom * 0.5 - (wide ? 62 : 58) }, {
-        tone: "usd",
-        alpha: Math.min(sold, part(t, from - 0.1, 0.1)),
-        scale: lerp(1.55, 1, spring(hit)),
-      });
+      tag(
+        `cost:${i}`,
+        dollars(models[i].price!),
+        { x: p.x, y: p.y - side * zoom * 0.5 - (wide ? 62 : 58) },
+        {
+          tone: "usd",
+          alpha: Math.min(sold, part(t, from - 0.1, 0.1)),
+          scale: lerp(1.55, 1, spring(hit)),
+        },
+      );
     });
     const p = { x: (spots[0].x + spots[1].x) / 2, y: spots[0].y - 20 };
-    tag("same", `both ${percent(models[now].scores[0]!)}`, p, { tone: "name", scale: 1.15, alpha: Math.min(sold, part(t, THREAD + 0.4, 0.3)) });
-    tag("unit", "Price for a million tokens (pieces of words) written", { x: W / 2, y: wide ? 512 : 800 }, { scale: wide ? 0.95 : 0.9, alpha: Math.min(sold, part(t, CUT.dear - 1.2, 0.4)) });
+    tag("same", `both ${percent(models[now].scores[0]!)}`, p, {
+      tone: "name",
+      scale: 1.15,
+      alpha: Math.min(sold, part(t, THREAD + 0.4, 0.3)),
+    });
+    tag(
+      "unit",
+      "Price for a million tokens (pieces of words) written",
+      { x: W / 2, y: wide ? 512 : 800 },
+      {
+        scale: wide ? 0.95 : 0.9,
+        alpha: Math.min(sold, part(t, CUT.dear - 1.2, 0.4)),
+      },
+    );
   }
   const mine = during(t, CUT.source + 0.5, CUT.gaps - 0.4, 0.3);
-  tag("whose", `${models[now].name}, ${tests[0].label.toLowerCase()}`, { x: W / 2, y: wide ? 506 : 792 }, { tone: "name", scale: wide ? 1.1 : 1.3, alpha: mine });
+  tag(
+    "whose",
+    `${models[now].name}, ${tests[0].label.toLowerCase()}`,
+    { x: W / 2, y: wide ? 506 : 792 },
+    { tone: "name", scale: wide ? 1.1 : 1.3, alpha: mine },
+  );
 
   for (const [key, span] of tags) if (!used.has(key)) span.hidden = true;
 
@@ -568,9 +909,14 @@ function write(t: number, project: ReturnType<typeof cameraAt>["project"]) {
   const end = el("#end");
   end.hidden = t < CUT.mark + 0.4;
   [...end.children].forEach((node, i) => {
-    const x = part(t, [CUT.mark + 0.7, CUT.mark + 1.75, CUT.last + 0.1][i], 0.7);
+    const x = part(
+      t,
+      [CUT.mark + 0.7, CUT.mark + 1.75, CUT.last + 0.1][i],
+      0.7,
+    );
     (node as HTMLElement).style.opacity = clamp(x * 2.2).toFixed(3);
-    (node as HTMLElement).style.transform = `translateY(${((1 - out(x)) * 22).toFixed(2)}px)`;
+    (node as HTMLElement).style.transform =
+      `translateY(${((1 - out(x)) * 22).toFixed(2)}px)`;
   });
 }
 
@@ -592,8 +938,19 @@ function speed(t: number) {
   const [a, b] = [cameraAt(t), cameraAt(t + SHUTTER)];
   let most = 0;
   for (let i = 0; i < n; i += 5) {
-    const [p, q] = [a.project(...place(i, t).at), b.project(...place(i, t + SHUTTER).at)];
-    if (p.near < 0 || q.near < 0 || p.x < -200 || p.x > W + 200 || p.y < -200 || p.y > H + 200) continue;
+    const [p, q] = [
+      a.project(...place(i, t).at),
+      b.project(...place(i, t + SHUTTER).at),
+    ];
+    if (
+      p.near < 0 ||
+      q.near < 0 ||
+      p.x < -200 ||
+      p.x > W + 200 ||
+      p.y < -200 ||
+      p.y > H + 200
+    )
+      continue;
     most = Math.max(most, Math.hypot(p.x - q.x, p.y - q.y));
   }
   return most;
@@ -610,7 +967,10 @@ function seek(t: number) {
   }
   film2d.globalAlpha = 1;
   // Bright things light the air around them; the mark itself stays pure.
-  const air = 0.8 * (1 - part(t, CUT.mark + 0.9, 0.8)) * (1 - 0.7 * during(t, CUT.source, CUT.gaps, 0.5));
+  const air =
+    0.8 *
+    (1 - part(t, CUT.mark + 0.9, 0.8)) *
+    (1 - 0.7 * during(t, CUT.source, CUT.gaps, 0.5));
   if (air > 0.01) {
     haze2d.globalCompositeOperation = "copy";
     haze2d.filter = "none";
@@ -640,10 +1000,23 @@ const film = {
   fps: FPS,
   end: CUT.over,
   /** For the sound: when the camera flies, and when each tile locks. */
-  whoosh: [CUT.line - 0.45, CUT.price - 0.35, CUT.source - 0.35, CUT.gaps - 0.5, CUT.mark - 0.75],
+  whoosh: [
+    CUT.line - 0.45,
+    CUT.price - 0.35,
+    CUT.source - 0.35,
+    CUT.gaps - 0.5,
+    CUT.mark - 0.75,
+  ],
   /** Every block that has a score arrives with a note as high as it stands. */
   notes: models.flatMap(({ scores: [score] }, i) =>
-    score === null ? [] : [[MOVES[1].at + byDate(i) * MOVES[1].late + MOVES[1].long * 0.55, score]],
+    score === null
+      ? []
+      : [
+          [
+            MOVES[1].at + byDate(i) * MOVES[1].late + MOVES[1].long * 0.55,
+            score,
+          ],
+        ],
   ),
   /** The pile of the dearer one: when each of its pieces lands. */
   chips: Array.from({ length: times }, (_, k) => CHIPS + k * 0.022 + 0.3),
@@ -661,5 +1034,9 @@ declare global {
 window.film = film;
 window.seek = seek;
 window.filmReady = Promise.all(
-  ["500 17px 'IBM Plex Mono'", "700 58px 'IBM Plex Mono'", "600 19px Inter"].map((font) => document.fonts.load(font)),
+  [
+    "500 17px 'IBM Plex Mono'",
+    "700 58px 'IBM Plex Mono'",
+    "600 19px Inter",
+  ].map((font) => document.fonts.load(font)),
 ).then(() => seek(0));

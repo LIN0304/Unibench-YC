@@ -49,6 +49,8 @@ export const hash = (i: number, k = 0.618034) => (i * k) % 1;
 
 /** How far down the stage the company mark stands. */
 export const MARK_AT = 0.54;
+/** One tile of the mark, as a share of the stage's shorter side. */
+export const MARK_TILE = 0.15;
 /** The company mark's seven tiles, filled with the squares there are. */
 export function mark(i: number, n: number, { W, H }: Room): number[] {
   const tiles = [
@@ -61,7 +63,7 @@ export function mark(i: number, n: number, { W, H }: Room): number[] {
     [2, 0],
   ];
   const [column, row] = tiles[i % 7];
-  const tile = Math.min(W, H) * 0.15;
+  const tile = Math.min(W, H) * MARK_TILE;
   const across = Math.max(1, Math.floor(Math.sqrt(n / 7)));
   const layer = Math.floor(i / 7 / across ** 2);
   const own = Math.floor(i / 7) % across ** 2;

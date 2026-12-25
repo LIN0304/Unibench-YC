@@ -9,7 +9,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -235,8 +234,9 @@ export default function Front() {
     };
   }, [show]);
 
-  // The page's own places, read again whenever its layout changes.
-  useLayoutEffect(() => {
+  // The page's own places, read again whenever its layout changes. It has to
+  // follow the effect above: before that there is no stage to tell.
+  useEffect(() => {
     const el = root.current!;
     const read = () => stage.current?.set(measure(el), test);
     read();

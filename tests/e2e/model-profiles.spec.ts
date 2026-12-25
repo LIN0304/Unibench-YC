@@ -315,8 +315,17 @@ for (const width of [320, 375])
     await page.goto(`/?view=models&scoreSource=${source}`);
     await page.getByRole("button", { name: "Profiles", exact: true }).click();
     const first = page.locator(".source-map-cell[data-observation-id]").first();
-    const bounds = await first.boundingBox();
-    expect(bounds!.y + bounds!.height).toBeLessThan(800);
+    await expect(first).toBeVisible();
+    // Counted from the panel's own heading: the page above it has grown, and
+    // where the browser stops scrolling for the button is chance.
+    const heading = page.getByRole("heading", { name: "Source profiles" });
+    const [top, bottom] = [
+      await heading.evaluate((el) => el.getBoundingClientRect().top + scrollY),
+      await first.evaluate((el) => el.getBoundingClientRect().bottom + scrollY),
+    ];
+    const bar = 62;
+    expect(bottom - top).toBeGreaterThan(0);
+    expect(bottom - top).toBeLessThan(800 - bar);
     expect(
       await first
         .locator("i")

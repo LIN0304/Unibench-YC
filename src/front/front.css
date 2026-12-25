@@ -76,7 +76,8 @@ body:has(> #root > .front) {
   padding: 0 var(--gutter);
   display: flex;
   align-items: center;
-  background: linear-gradient(var(--bg) 62%, transparent);
+  /* Solid as far as the logo reaches: words that leave pass behind it. */
+  background: linear-gradient(var(--bg) 90%, transparent);
 }
 .front-brand {
   display: flex;
@@ -192,6 +193,10 @@ body:has(> #root > .front) {
 .front-names [data-tone="big"] {
   font-weight: 700;
 }
+.front-names [data-plate] {
+  padding: 0 4px;
+  background: var(--bg);
+}
 .front-names [data-tone="pick"] {
   color: var(--lock);
   font-weight: 700;
@@ -279,6 +284,8 @@ body:has(> #root > .front) {
   text-wrap: pretty;
 }
 .scene-note {
+  /* Gone before the scroll carries it into the picture. */
+  opacity: calc((var(--seen, 1) - 0.7) * 4);
   color: var(--muted);
   font-size: 13px;
   line-height: 24px;

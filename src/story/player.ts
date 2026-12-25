@@ -8,7 +8,7 @@
 import { EMBER_RAMP, GROUND, LINE_MARK, LOCK, MISSING } from "../lib/inks";
 import { prefersReducedMotion } from "../lib/motion";
 import type { Figure, View } from "./figures";
-import { MARK_AT, clamp, ease, flight, hash, mark } from "./flight";
+import { MARK_AT, MARK_TILE, clamp, ease, flight, hash, mark } from "./flight";
 import type { Spot, Spots, Way } from "./flight";
 import type { Cell, StoryStep } from "./types";
 
@@ -220,6 +220,8 @@ export function play(
           const { spots: rest } = figures[near];
           let middle = 0;
           for (let i = 0; i < n; i += 1) middle += rest[i * 4 + 1] / n;
+          // Under a long list it still stands whole, not cut by the edge.
+          middle = Math.min(middle, H - Math.min(W, H) * MARK_TILE * 1.5 - 20);
           for (let i = 0; i < n; i += 1) {
             from.set(mark(i, n, room), i * 4);
             from[i * 4 + 1] += middle - H * MARK_AT;

@@ -170,6 +170,9 @@
 .story-labels li[data-wait] {
   opacity: 0;
 }
+[data-opening] .story-labels li {
+  transition: none;
+}
 .story-labels li[data-tone="plate"] {
   margin-left: -4px;
   padding-inline: 4px 8px;

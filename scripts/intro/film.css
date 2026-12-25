@@ -40,7 +40,9 @@ body {
   top: 0;
   left: 0;
   color: var(--unibench-text);
-  font: 500 17px/1 "IBM Plex Mono", monospace;
+  font:
+    500 17px/1 "IBM Plex Mono",
+    monospace;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -61,7 +63,9 @@ body {
 .head {
   position: absolute;
   color: var(--unibench-text);
-  font: 700 58px/1.14 "IBM Plex Mono", monospace;
+  font:
+    700 58px/1.14 "IBM Plex Mono",
+    monospace;
   letter-spacing: -0.045em;
   white-space: nowrap;
 }
@@ -91,27 +95,35 @@ body {
   color: #140b06;
 }
 #number {
-  font: 700 92px/1 "IBM Plex Mono", monospace;
+  font:
+    700 92px/1 "IBM Plex Mono",
+    monospace;
   letter-spacing: -0.06em;
 }
 #origin {
   align-items: flex-start;
   padding: 0 26px;
   gap: 8px;
-  font: 600 19px/1.3 Inter, sans-serif;
+  font:
+    600 19px/1.3 Inter,
+    sans-serif;
 }
 #origin small {
   font-size: 19px;
 }
 #origin strong {
   margin-bottom: 10px;
-  font: 700 47px/1 "IBM Plex Mono", monospace;
+  font:
+    700 47px/1 "IBM Plex Mono",
+    monospace;
   letter-spacing: -0.06em;
 }
 #origin em {
   margin-top: 6px;
   border-bottom: 2px solid;
-  font: 700 19px/1.4 "IBM Plex Mono", monospace;
+  font:
+    700 19px/1.4 "IBM Plex Mono",
+    monospace;
   letter-spacing: -0.03em;
 }
 
@@ -126,13 +138,17 @@ body {
 #end .name {
   top: 316px;
   color: var(--unibench-text);
-  font: 700 68px/1 "IBM Plex Mono", monospace;
+  font:
+    700 68px/1 "IBM Plex Mono",
+    monospace;
   letter-spacing: -0.06em;
 }
 #end .promise {
   top: 402px;
   color: var(--unibench-text);
-  font: 700 31px/1.2 "IBM Plex Mono", monospace;
+  font:
+    700 31px/1.2 "IBM Plex Mono",
+    monospace;
   letter-spacing: -0.04em;
 }
 #end .promise span + span {
@@ -141,7 +157,9 @@ body {
 #end .address {
   top: 466px;
   color: #c9b9a8;
-  font: 500 19px/1 "IBM Plex Mono", monospace;
+  font:
+    500 19px/1 "IBM Plex Mono",
+    monospace;
 }
 
 @media (orientation: portrait) {
