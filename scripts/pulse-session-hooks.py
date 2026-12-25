@@ -184,7 +184,7 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
     # the canvas draws exactly as before.
     replace(
         "ctx.fillStyle=`rgba(${p.missing?missing:rgb},${p.a*.82})`;if(ascii){ctx.fillText(p.missing?'?':'+',p.x,p.y);}else{ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);",
-        "const cellInk=p.missing?(pulseInk?.missingFor?.(p.id)||missing):(pulseInk?.markFor?.(p.id)||rgb),cellA=pulseInk?.alphaFor&&(!p.missing||pulseInk.missingFor)?pulseInk.alphaFor(p.a):p.a;ctx.fillStyle=`rgba(${cellInk},${cellA*.82})`;if(ascii){ctx.fillText(p.missing?'?':'+',p.x,p.y);}else if(p.missing&&pulseInk?.hollow){ctx.strokeStyle=`rgba(${cellInk},${Math.min(1,cellA*.95)})`;ctx.lineWidth=1;ctx.strokeRect(p.x-p.r+.5,p.y-p.r+.5,Math.max(1,p.r*2-1),Math.max(1,p.r*2-1));}else{ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);",
+        "const cellInk=p.missing?(pulseInk?.missingFor?.(p.id)||missing):(pulseInk?.markFor?.(p.id)||rgb),cellA=pulseInk?.alphaFor&&(!p.missing||pulseInk.missingFor)?pulseInk.alphaFor(p.a):p.a;ctx.fillStyle=`rgba(${cellInk},${cellA*.82})`;if(ascii){ctx.fillText(p.missing?'?':'+',p.x,p.y);}else if(p.missing&&pulseInk?.hollow){ctx.strokeStyle=`rgba(${cellInk},${Math.min(1,cellA*.95)})`;ctx.lineWidth=1;if(p.r<1.5)ctx.strokeRect(p.x-p.r+.5,p.y-p.r+.5,Math.max(1,p.r*2-1),Math.max(1,p.r*2-1));else{honeycell(p.x,p.y,p.r-.5);ctx.stroke();}}else if(p.r>=1.5){honeycell(p.x,p.y,p.r);ctx.fill();}else{ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);",
     )
     # S3: the selection's crosshair takes the cursor ink once a module sets it.
     # Until the reader has chosen a cell (no cursor ink yet), the story's
@@ -573,6 +573,22 @@ setTimeout(safe,4000);})();</script>""",
     replace(
         "act,tone:document.body.dataset.tone,hover,pointer,reduced:reduced(),phase:act+local});",
         "act:position.field?.act??act,tone:document.body.dataset.tone,hover,pointer,reduced:reduced(),phase:position.field?.act??act+local});",
+    )
+    # No square grid behind the field. A mark large enough to have a shape is
+    # a cell of the honeycomb; honeycell()'s r is half the cell's height.
+    replace(
+        "  // Orientation grid and report-group contours, not additional data marks.\n"
+        "  ctx.strokeStyle=`rgba(${fg},.048)`;const step=w<760?58:92,shift=(state.phase*34)%step;\n"
+        "  for(let x=-step;x<w+step;x+=step){ctx.beginPath();ctx.moveTo(x+shift,87);ctx.lineTo(x+shift,h-67);ctx.stroke();}"
+        "for(let y=87;y<h-67;y+=step){ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-35,y);ctx.stroke();}\n",
+        "  // Report-group contours, not additional data marks.\n",
+    )
+    replace(
+        " function draw(layout,state){if(disposed)return;",
+        " // One cell of the honeycomb, lying on a side; r is half its height.\n"
+        " function honeycell(x,y,r){const a=r*1.1547,b=a/2;ctx.beginPath();ctx.moveTo(x+a,y);ctx.lineTo(x+b,y+r);"
+        "ctx.lineTo(x-b,y+r);ctx.lineTo(x-a,y);ctx.lineTo(x-b,y-r);ctx.lineTo(x+b,y-r);ctx.closePath();}\n"
+        " function draw(layout,state){if(disposed)return;",
     )
     # H12: the no-script source index is written from the snapshot, so it
     # names every report and its cells (the reference listed 17 reports and
