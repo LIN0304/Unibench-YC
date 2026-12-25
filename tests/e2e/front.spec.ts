@@ -214,6 +214,96 @@ test("the scroll walks the same picture through every scene", async ({
   await expect.poll(at).toBeLessThan(0.05);
 });
 
+// The page scrolls at once and the picture follows a moment later, so a quick
+// swipe used to carry the facts of a scene over its orange block.
+for (const motion of ["no-preference", "reduce"] as const) {
+  test(`a quick swipe never leaves words over the block (${motion})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await open(page, 440, 764);
+    await rest(page, 2);
+    const frame = page.locator(".scene-source .scene-frame");
+    await expect(frame).toHaveCSS("opacity", "1");
+    const strongest = await page.evaluate(async () => {
+      const frame = document.querySelector(".scene-source .scene-frame")!;
+      const block = document
+        .querySelector(".front-tile")!
+        .getBoundingClientRect();
+      const words = [...frame.querySelectorAll("dt, dd, p, .front-button")];
+      const from = window.scrollY;
+      let worst = 0;
+      for (let step = 1; step <= 24; step += 1) {
+        window.scrollTo({ top: from + step * 32, behavior: "instant" });
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        const over = words.some((word) => {
+          const box = word.getBoundingClientRect();
+          return (
+            box.right > block.left + 2 &&
+            box.left < block.right - 2 &&
+            box.bottom > block.top + 4 &&
+            box.top < block.bottom - 4
+          );
+        });
+        if (over)
+          worst = Math.max(worst, Number(getComputedStyle(frame).opacity));
+      }
+      return worst;
+    });
+    expect(strongest).toBeLessThan(0.3);
+  });
+}
+
+test("the leaders' names never cross while their blocks rise", async ({
+  page,
+}) => {
+  await page.clock.install({ time: 1e12 });
+  await page.clock.pauseAt(1e12 + 1000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  const names = page.locator('.front-names [data-tone="name"]');
+  // The clock stands still, so the picture is asked for in very small steps.
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(2);
+      return page.locator(".front-pin canvas").count();
+    })
+    .toBe(1);
+  const crossed: string[] = [];
+  for (let step = 0; step < 70; step += 1) {
+    await page.clock.runFor(33);
+    crossed.push(
+      ...(await names.evaluateAll((all) => {
+        const shown = all
+          .filter((el) => Number(getComputedStyle(el).opacity) > 0.15)
+          .map((el) => ({
+            text: el.textContent,
+            box: el.getBoundingClientRect(),
+          }));
+        return shown.flatMap((a, i) =>
+          shown
+            .slice(i + 1)
+            .filter(
+              (b) =>
+                Math.min(a.box.right, b.box.right) -
+                  Math.max(a.box.left, b.box.left) >
+                  3 &&
+                Math.min(a.box.bottom, b.box.bottom) -
+                  Math.max(a.box.top, b.box.top) >
+                  5,
+            )
+            .map((b) => `${a.text} / ${b.text}`),
+        );
+      })),
+    );
+  }
+  expect(crossed).toEqual([]);
+  // And they are all there at the end.
+  await expect(names.first()).toHaveCSS("opacity", "1");
+  expect(await names.count()).toBeGreaterThan(1);
+});
+
 test("a link dives into its page", async ({ page }) => {
   await open(page, 1440, 900);
   await page.getByRole("link", { name: "See the scores" }).click();

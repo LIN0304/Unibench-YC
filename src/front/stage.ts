@@ -39,12 +39,19 @@ const n = models.length;
 export const WARP_MS = 420;
 const BUILD_MS = 900;
 const RISE_MS = 620;
+/** The leaders' names come once the last blocks land. */
+const NAMES_AT = BUILD_MS + RISE_MS * 0.8;
+const NAMES_MS = 360;
 const SWAP_MS = 760;
 const SWAY_MS = 20_000;
 
-/** The words leave early in the travel between two scenes and come late. */
+/**
+ * The words leave early in the travel between two scenes and come late. They
+ * are gone by a fifth of the way, where their scene stops holding still and
+ * the scroll would carry them over the picture.
+ */
 export const seenAt = (off: number) =>
-  1 - smooth(clamp(off > 0 ? (off - 0.09) / 0.22 : (-off - 0.14) / 0.28));
+  1 - smooth(clamp(off > 0 ? (off - 0.07) / 0.13 : (-off - 0.14) / 0.28));
 const travel = (part: number) => smooth(clamp((part - 0.14) / 0.72));
 const ownTime = (t: number, i: number) =>
   t <= 0 || t >= 1 ? t : clamp(t * 1.5 - (i / n) * 0.32 - luck(i) * 0.18);
@@ -54,7 +61,8 @@ export interface Calls {
   /** How far down the page, in scenes. */
   at: () => number;
   /** Called with the place the picture shows, a moment behind the scroll. */
-  onMove: (place: number) => void;
+  /** Where the picture is, and where the page is: the picture follows it. */
+  onMove: (place: number, target: number) => void;
 }
 
 export function createStage(
@@ -218,7 +226,7 @@ export function createStage(
       birth = target > 0.4 ? -1e9 : time;
     }
     place = still ? Math.round(target) : toward(place, target, 10, 0.0008);
-    calls.onMove(place);
+    calls.onMove(place, target);
     const from = Math.min(stands.length - 1, Math.floor(place));
     const next = Math.min(stands.length - 1, from + 1);
     const t = next === from ? 0 : travel(place - from);
@@ -262,7 +270,7 @@ export function createStage(
 
     // Every block, on its way.
     const age = time - birth;
-    const building = !still && age < BUILD_MS + RISE_MS;
+    const building = !still && age < NAMES_AT + NAMES_MS;
     const swap = still ? 1 : clamp((time - swapped) / SWAP_MS);
     if (building || swap < 1) moving = true;
     if (swap >= 1) before = null;
@@ -496,7 +504,7 @@ export function createStage(
       const up =
         word(one) *
         smooth(clamp((swap - 0.72) / 0.28)) *
-        (still ? 1 : smooth(clamp((age - BUILD_MS * 0.86) / 500)));
+        (still ? 1 : smooth(clamp((age - NAMES_AT) / NAMES_MS)));
       for (const [rank, { i, lift, shift }] of flags.entries()) {
         const k = i * 3;
         const top = now.at[k + 1] + now.size[k + 1] / 2;

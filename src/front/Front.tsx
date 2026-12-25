@@ -6,13 +6,7 @@
  * ones (data.json, written by source.ts); the picture is blocks.ts and
  * stage.ts. Without WebGL the same words, scores and links stand still.
  */
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent, PointerEvent, ReactNode } from "react";
 import {
   ArrowDown,
@@ -184,13 +178,17 @@ export default function Front() {
     document.documentElement.dataset.theme = "dark";
   }, []);
 
-  /** Shows the words of the scene the picture is at, and hides the others. */
-  const show = useCallback((at: number) => {
+  /**
+   * Shows the words of the scene that both the picture and the page are at.
+   * The picture follows the page a moment later, so on a quick scroll either
+   * one alone would leave words lying over the picture.
+   */
+  const show = useCallback((at: number, page: number) => {
     const el = root.current;
     if (!el) return;
     el.style.setProperty("--at", at.toFixed(3));
     el.querySelectorAll<HTMLElement>(".scene").forEach((scene, i) => {
-      const seen = seenAt(at - i);
+      const seen = Math.min(seenAt(at - i), seenAt(page - i));
       scene.style.setProperty("--seen", seen.toFixed(3));
       scene.toggleAttribute("data-on", seen > 0.5);
     });
@@ -211,10 +209,15 @@ export default function Front() {
       const [from, to] = [stops[next - 1] ?? 0, stops[next]];
       return next - 1 + (y - from) / (to - from);
     };
-    const made = createStage(pin.current!, names.current!, [pair.old, pair.now], {
-      at,
-      onMove: show,
-    });
+    const made = createStage(
+      pin.current!,
+      names.current!,
+      [pair.old, pair.now],
+      {
+        at,
+        onMove: show,
+      },
+    );
     stage.current = made;
     setPicture(Boolean(made));
     if (!made) return;
@@ -419,8 +422,7 @@ export default function Front() {
               </ol>
               <p className="scene-note">
                 <span className="front-hint">Taller is better. </span>
-                Tested by{" "}
-                <Away href={tests[test].url}>Epoch AI</Away>
+                Tested by <Away href={tests[test].url}>Epoch AI</Away>
               </p>
             </div>
             <div className="scene-more front-go">
@@ -489,8 +491,8 @@ export default function Front() {
               </dl>
               <Go href={story.url}>Open the source</Go>
               <p className="front-also">
-                The {num(numeric)} results in our tables link to the{" "}
-                {reports} reports they came from.
+                The {num(numeric)} results in our tables link to the {reports}{" "}
+                reports they came from.
               </p>
             </div>
           </div>
