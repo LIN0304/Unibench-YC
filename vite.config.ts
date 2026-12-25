@@ -167,7 +167,7 @@ export default defineConfig({
           if (id.includes("/src/components/launches/")) return "launches";
           if (id.includes("/src/story/")) return "story";
           // One small file every picture shares, on every page.
-          if (/\/src\/space\/(comb|wall)\.ts/.test(id)) return "comb";
+          if (/\/src\/space\/(comb|pace|wall)\.ts/.test(id)) return "comb";
           // The front page draws with these two and nothing else of the space.
           if (/\/src\/space\/(gl|words)\.ts/.test(id)) return "painter";
           if (

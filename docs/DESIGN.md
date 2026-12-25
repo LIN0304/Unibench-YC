@@ -38,6 +38,8 @@ A mark has thickness and light. On every page one lamp hangs over the picture an
 
 Behind every picture hangs one honeycomb wall, dim and still at the edges (`src/space/wall.ts`). It is a room, not a chart: it holds no data, it dims behind words, and it steps back where a chart has a honeycomb of its own.
 
+A picture keeps up with the reader first and stays sharp second (`src/space/pace.ts`). While frames take longer than 24 ms it is drawn with fewer pixels, never below one per CSS pixel. If that does not make it faster, the pixels come back.
+
 A mark changes shape when its job changes: a dot falls into a cell, a cell opens into a table, the dots close up into the icon. No square grid stands behind a chart. The geometry is one file, `src/space/comb.ts`; in CSS a cell is `clip-path: var(--cell)`; Frontier Pulse draws its own in `public/continuum/pulse/scenes.js`.
 
 ## The signature motif: evidence cells

@@ -8,6 +8,7 @@
 import { EMBER_RAMP, GROUND, LINE_MARK, LOCK, MISSING } from "../lib/inks";
 import { prefersReducedMotion } from "../lib/motion";
 import { traceHex } from "../space/comb";
+import { pacer } from "../space/pace";
 import { ring } from "./figures";
 import type { Figure } from "./figures";
 import { MARK_AT, MARK_TILE, clamp, ease, flight, hash, mark } from "./flight";
@@ -251,6 +252,7 @@ export function play(
   const lean = { x: 0, y: 0 };
   let waves: { x: number; y: number; start: number }[] = [];
 
+  const pixels = pacer();
   const tick = (now: number) => {
     frame = 0;
     const { figures, zoom, steps, cells, lit, onStep } = film.current;
@@ -258,6 +260,7 @@ export function play(
     const still = prefersReducedMotion();
     const passed = Math.min(50, now - before) / 1000;
     before = now;
+    pixels.frame(now);
     const sections = [...root.querySelectorAll<HTMLElement>(".story-step")];
     const box = paper.getBoundingClientRect();
     const tall = box.height || 1;
@@ -685,7 +688,7 @@ export function play(
       solids.draw({
         W,
         H,
-        ratio,
+        ratio: pixels.ratio() * zoom,
         eye: {
           x: W * (0.5 + sx + lean.x * 0.2),
           y: H * (sy + lean.y * 0.3 - 0.04),

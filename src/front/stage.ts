@@ -18,6 +18,7 @@ import {
   lookFrom,
 } from "../space/gl";
 import type { Camera, Scene } from "../space/gl";
+import { pacer } from "../space/pace";
 import { createWriter, wide } from "../space/words";
 import type { Word } from "../space/words";
 import {
@@ -220,12 +221,15 @@ export function createStage(
   const nameOf = (i: number) =>
     `${models[i].name} ${percent(models[i].scores[test]!)}`;
 
+  const pixels = pacer();
   const paint = (time: number) => {
     frame = 0;
     if (!plan || !stands.length) return;
     const still = prefersReducedMotion();
     const dt = Math.min(0.05, last ? (time - last) / 1000 : 0.016);
     last = time;
+    if (pixels.frame(time))
+      painter.resize(plan.size.w, plan.size.h, pixels.ratio());
     const ease = (rate: number) => (still ? 1 : 1 - Math.exp(-dt * rate));
     let moving = false;
     const toward = (from: number, to: number, rate: number, rest = 0.002) => {
@@ -690,12 +694,7 @@ export function createStage(
         swapped = performance.now();
       }
       [plan, test] = [next, chosen];
-      if (resized)
-        painter.resize(
-          next.size.w,
-          next.size.h,
-          Math.min(2, window.devicePixelRatio || 1),
-        );
+      if (resized) painter.resize(next.size.w, next.size.h, pixels.ratio());
       stands = standsOf(test, plan, pair);
       raise();
       wake();

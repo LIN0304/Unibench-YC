@@ -39,6 +39,7 @@ import {
   lookFrom,
 } from "./gl";
 import type { Batch, Camera, Scene } from "./gl";
+import { pacer } from "./pace";
 import {
   CITY_THICK,
   LOOM,
@@ -619,12 +620,15 @@ export function createWorld(
   };
 
   /* ---- One frame --------------------------------------------------------- */
+  const pixels = pacer();
   const paint = (time: number) => {
     frame = 0;
     if (!setting || !layouts.length) return;
     const still = prefersReducedMotion();
     const dt = Math.min(0.05, last ? (time - last) / 1000 : 0.016);
     last = time;
+    if (pixels.frame(time))
+      painter.resize(setting.size.w, setting.size.h, pixels.ratio());
     const ease = (rate: number) =>
       still || born ? 1 : 1 - Math.exp(-dt * rate);
     let moving = 0;
@@ -1512,12 +1516,7 @@ export function createWorld(
         setting.size.w !== next.size.w ||
         setting.size.h !== next.size.h;
       setting = next;
-      if (resized)
-        painter.resize(
-          next.size.w,
-          next.size.h,
-          Math.min(2, window.devicePixelRatio || 1),
-        );
+      if (resized) painter.resize(next.size.w, next.size.h, pixels.ratio());
       relayout();
       names = [];
       named = false;
