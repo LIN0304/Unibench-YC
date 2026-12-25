@@ -311,6 +311,177 @@
 .pulse-enhanced .panel.hero .hero-note .text-link {
   gap: 8px;
 }
+/* One underline from the first letter to the arrow, and one left edge with
+   the button above it. */
+.pulse-enhanced .panel.hero .pj-hero-actions .text-link {
+  padding-inline: 0;
+  background: linear-gradient(var(--rule-hi), var(--rule-hi)) 0 calc(50% + 12px) / 100% 1px no-repeat;
+  text-decoration: none;
+}
+.pulse-enhanced .panel.hero .pj-hero-actions .text-link:hover {
+  background-image: linear-gradient(var(--ember), var(--ember));
+}
+.pulse-enhanced .pj-figures-note {
+  display: none;
+}
+@media (max-width: 760px) {
+  /* The first screen holds the claim, its actions and the three figures. */
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.hero {
+    padding-top: 108px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.hero > .hero-title {
+    margin-top: 12px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.hero > .hero-coordinate {
+    row-gap: 6px;
+    padding-block: 6px;
+  }
+  body.pulse-enhanced.cinematic:not(.read-mode) .panel.hero > .hero-stats {
+    padding-top: 6px;
+  }
+  /* Three figures side by side, their labels on two lines. */
+  .pulse-enhanced .panel.hero .hero-stats {
+    grid-template-columns: repeat(3, max-content);
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px 14px;
+  }
+  .pulse-enhanced .panel.hero .hero-stats > div:nth-of-type(3) {
+    grid-column: auto;
+  }
+  .pulse-enhanced .panel.hero .hero-stats > div > span:not(.sr-only) {
+    display: block;
+    width: min-content;
+    margin-top: 2px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .pulse-enhanced .panel.hero .hero-stats > div[data-pj-note]::after {
+    content: none;
+  }
+  .pulse-enhanced .panel.hero .pj-figures-note {
+    display: block;
+    grid-column: 1 / -1;
+    /* It fills the row the figures make and never widens it. */
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    white-space: normal;
+    color: var(--muted);
+    font: 400 13px/1.45 var(--font-mono);
+  }
+  .pulse-enhanced .panel.hero .hero-stats .round-action {
+    padding-inline: 0;
+  }
+}
+
+/* 4b. The bars on a phone ------------------------------------------------------ */
+/* The strip names every chapter; what does not fit is one swipe away, and
+   the fade at its end says so. */
+@media (max-width: 760px) {
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index {
+    gap: 0;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-padding-inline: 48px;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index::-webkit-scrollbar {
+    display: none;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index::after {
+    content: "";
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    right: calc(-1 * var(--pj-edge-end));
+    bottom: auto;
+    left: auto;
+    flex: none;
+    width: 40px;
+    height: 100%;
+    margin-left: -20px;
+    background: linear-gradient(90deg, transparent, var(--bg));
+    pointer-events: none;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index button,
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index button[aria-current="true"] {
+    flex: none;
+    min-width: 0;
+    padding: 0 10px;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .side-index button .pulse-index-name {
+    position: static;
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: 400 13px/1 var(--font-mono);
+    letter-spacing: 0;
+    opacity: 1;
+    transform: none;
+    translate: none;
+  }
+  /* The tools stand on the screen's foot from edge to edge, in the text's own
+     column: five controls of one height, none across the frame. */
+  .pulse-enhanced .transport.transport {
+    left: 0;
+    right: 0;
+    gap: 6px;
+    width: auto;
+    height: calc(61px + env(safe-area-inset-bottom));
+    padding: 0 var(--pj-edge-end) env(safe-area-inset-bottom) var(--pj-edge);
+    border-width: 1px 0 0;
+    background: var(--surface);
+  }
+  .pulse-enhanced .transport.transport :is(#previous-act, #next-act, #semantic-legend, #inspect-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    min-height: 40px;
+    margin: 0;
+  }
+  .pulse-enhanced .transport.transport :is(#previous-act, #next-act, #semantic-legend) {
+    flex: none;
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+  }
+  .pulse-enhanced .transport.transport #inspect-button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 350px) {
+  .pulse-enhanced .transport.transport {
+    gap: 4px;
+  }
+  .pulse-enhanced .transport.transport .pulse-scrub {
+    min-width: 60px;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .masthead nav {
+    gap: 4px;
+  }
+  body.pulse-enhanced[data-pj-chrome="home"] .masthead nav > #legacy-link {
+    margin-left: 0;
+    padding: 0 9px;
+  }
+}
+/* The chapters mark the scrubber as a ruler does, over and under its track,
+   and the thumb stands in front of them. */
+.pulse-enhanced .transport .pulse-scrub-ticks {
+  z-index: 0;
+}
+.pulse-enhanced .transport .pulse-scrub-ticks i {
+  height: 18px;
+  background: var(--line-mark, var(--subtle));
+}
+.pulse-enhanced .transport #story-scrub {
+  position: relative;
+  z-index: 1;
+}
 
 /* 5. Context: the views in one row, the table's own actions beside the range
    they page, and a key short enough to leave the table in view. ------------- */

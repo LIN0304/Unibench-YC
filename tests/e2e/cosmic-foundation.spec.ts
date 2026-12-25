@@ -208,11 +208,11 @@ test("the new views' header actions: export events and their destinations", asyn
   );
 });
 
-test("an unknown view still falls back to Frontier Pulse", async ({ page }) => {
+test("an unknown view still falls back to the home page", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/?view=graph-of-everything");
   await expect(page.locator(".app-shell")).toHaveCount(0);
-  await expect(page).toHaveTitle("Frontier Pulse — UniBench");
+  await expect(page).toHaveTitle("UniBench: AI model scores you can check");
 });
 
 for (const path of ["system", "switch"] as const)

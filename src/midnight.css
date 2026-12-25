@@ -1233,6 +1233,37 @@ samp {
     display: none;
   }
 }
+/* Beside the date, a bar this wide has no room for everything: the way home
+   keeps its icon, the section steps back and the date stands alone, as on a
+   phone, so the place's own name is never printed over. */
+@media (min-width: 1101px) and (max-width: 1560px) {
+  [data-depth="full"] .workspace-home-link span {
+    display: none;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1340px) {
+  .design-v2[data-depth="full"] .brand-crumb,
+  .design-v2[data-depth="full"] .brand-crumb + .brand-crumb-sep {
+    display: none;
+  }
+  .design-v2 .status-pill :is(.status-label, .status-through) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.design-v2 .topbar .brand,
+.design-v2 .topbar .brand-subtitle {
+  min-width: 0;
+}
+.design-v2 .topbar .brand-crumb-current {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* Under a full bar's width the switch beside the date offers only the other
    choice, and the way home keeps its icon. */
 @media (max-width: 1180px) {

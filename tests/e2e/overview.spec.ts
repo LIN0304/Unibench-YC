@@ -205,7 +205,7 @@ test("the overview remembers recent evidence and a Frontier Pulse chapter", asyn
   await expect(resume.getByRole("button", { name: "Kimi K3" })).toBeVisible();
   await expect(
     resume.getByRole("link", { name: /Continue Frontier Pulse/ }),
-  ).toHaveAttribute("href", "/#v=4&act=compare&report=kimi-k3");
+  ).toHaveAttribute("href", "/pulse#v=4&act=compare&report=kimi-k3");
   await expect(resume).toContainText("Chapter 04 · Compare");
 });
 

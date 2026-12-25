@@ -8,7 +8,7 @@
 import { EMBER_RAMP, GROUND, LINE_MARK, LOCK, MISSING } from "../lib/inks";
 import { prefersReducedMotion } from "../lib/motion";
 import type { Figure, View } from "./figures";
-import { clamp, ease, flight, hash, mark } from "./flight";
+import { MARK_AT, clamp, ease, flight, hash, mark } from "./flight";
 import type { Spot, Spots, Way } from "./flight";
 import type { Cell, StoryStep } from "./types";
 
@@ -23,7 +23,7 @@ export const early = (i: number) => (i ? COME : 0);
 /** Where in the travel between two steps the squares move. */
 const travel = (p: number) => clamp((p - 0.08) / 0.84);
 
-const FIRST_MS = 2400;
+const FIRST_MS = 1500;
 const NEXT_MS = 1500;
 const CHANGE_MS = 1000;
 /** A light passes over a resting picture this often. */
@@ -148,6 +148,7 @@ export function play(
   let moved = false;
   let entry: Entry | null = null;
   let shineAt = -1;
+  let lastSettled = -1;
   /** What turning pictures go by: it slows down when the reader is away. */
   let seconds = 0;
   let stirred = performance.now();
@@ -212,8 +213,15 @@ export function play(
         if (left)
           entry = enter(left, n, steps[near].via ?? "fly", now, NEXT_MS);
         else {
+          // The mark stands where the picture will, not under the words.
           const from = new Float32Array(n * 4);
-          for (let i = 0; i < n; i += 1) from.set(mark(i, n, room), i * 4);
+          const { spots: rest } = figures[near];
+          let middle = 0;
+          for (let i = 0; i < n; i += 1) middle += rest[i * 4 + 1] / n;
+          for (let i = 0; i < n; i += 1) {
+            from.set(mark(i, n, room), i * 4);
+            from[i * 4 + 1] += middle - H * MARK_AT;
+          }
           entry = {
             way: "burst",
             start: now,
@@ -245,6 +253,10 @@ export function play(
       const stands = Math.abs(target - i) < 0.02 && Math.abs(at - i) < 0.1;
       if (began[i] === undefined && stands && e > 0.7) began[i] = now;
     });
+    // A light passes over each picture as it settles into place.
+    const settled = e >= 1 && at === target ? Math.round(at) : lastSettled;
+    if (settled !== lastSettled && !still && shineAt < 0) shineAt = now;
+    lastSettled = settled;
     const played = (i: number) => {
       const { scene } = figures[i];
       if (still || !scene) return 1;
@@ -511,7 +523,7 @@ export function play(
           ? entry!.inks[i]
           : shows <= 0
             ? MISSING
-            : cell.color;
+            : (figures[hash(i) < p ? to : from].heat?.(i) ?? cell.color);
         ink.globalAlpha =
           (lit && !lit.has(i) ? alpha * 0.2 : alpha) * share(turned[i * 3 + 2]);
         const [w, h] = [side * turned[i * 3], side * turned[i * 3 + 1]];

@@ -22,7 +22,7 @@ async function expectHome(page: Page): Promise<Frame> {
 for (const width of [375, 818]) {
   test(`static reading keeps provider controls clear of the release list at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto("/");
+    await page.goto("/pulse");
     const frame = await expectHome(page);
     await frame.getByRole("button", { name: "Open motion controls" }).click();
     await frame.getByRole("button", { name: "Reading view ↗" }).click();
@@ -40,7 +40,7 @@ for (const width of [375, 818]) {
   });
 }
 
-test("the home serves the recovered Pulse experience with local assets and current evidence", async ({
+test("/pulse serves the recovered Pulse experience with local assets and current evidence", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -55,7 +55,7 @@ test("the home serves the recovered Pulse experience with local assets and curre
       remote.push(url.href);
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/pulse");
   const frame = await expectHome(page);
   const data = await frame.locator("#snapshot-data").textContent();
   const registry = JSON.parse(
@@ -78,7 +78,7 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
   }, info) => {
     await page.setViewportSize({ width, height: 1080 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("/pulse");
     const frame = await expectHome(page);
     const entry = frame.getByRole("link", { name: /^Open dashboard/ });
     await expect(entry).toBeVisible();
@@ -147,16 +147,21 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
     await entry.press("Enter");
     await expect(page.locator(".app-shell")).toBeVisible();
     expect(new URL(page.url()).pathname).toBe("/dashboard");
-    // A phone's bar keeps one way home: the glyph.
+    // A phone's bar keeps one way home: the glyph, to the front door.
+    const phone = width <= 480;
     const back = page
       .getByRole("link", {
-        name: width <= 480 ? "UniBench home" : "Back to Frontier Pulse",
+        name: phone ? "UniBench home" : "Back to Frontier Pulse",
         exact: true,
       })
       .first();
     await expect(back).toBeVisible();
     await back.click();
-    await expectHome(page);
+    if (phone)
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "AI model scores you can check.",
+      );
+    else await expectHome(page);
   });
 }
 
@@ -165,7 +170,7 @@ test("home and dashboard remain separate documents with native browser history",
 }) => {
   test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/pulse");
   const frame = await expectHome(page);
   await frame.getByRole("link", { name: /^Open dashboard/ }).click();
   await expect(page.locator(".app-shell")).toBeVisible();
@@ -202,14 +207,28 @@ for (const view of ["frontier", "live", "models", "explore", "continuum"]) {
 }
 
 for (const query of ["?view=unknown", "?campaign=release-notes"]) {
-  test(`unrecognized root parameters preserve the Pulse homepage: ${query}`, async ({
+  test(`unrecognized root parameters keep the front door: ${query}`, async ({
     page,
   }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`/${query}`);
-    await expectHome(page);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "AI model scores you can check.",
+    );
   });
 }
+
+test("a place in the story saved at the old address still opens there", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#v=4&act=compare&report=kimi-k3");
+  const frame = await page
+    .locator('iframe[title="Frontier Pulse"]')
+    .elementHandle()
+    .then((handle) => handle!.contentFrame());
+  await expect(frame!.locator("body")).toHaveAttribute("data-ready", "true");
+  await expect(frame!.locator("body")).toHaveAttribute("data-act", "4");
+});
 
 test("the dashboard defaults to the Overview and embeds the original studio in its Continuum view", async ({
   page,

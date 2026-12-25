@@ -47,6 +47,8 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Each square's own number between 0 and 1, the same every time. */
 export const hash = (i: number, k = 0.618034) => (i * k) % 1;
 
+/** How far down the stage the company mark stands. */
+export const MARK_AT = 0.54;
 /** The company mark's seven tiles, filled with the squares there are. */
 export function mark(i: number, n: number, { W, H }: Room): number[] {
   const tiles = [
@@ -67,7 +69,7 @@ export function mark(i: number, n: number, { W, H }: Room): number[] {
   const inside = (k: number) => (k - (across - 1) / 2) * pitch;
   return [
     W / 2 + (column - 1) * tile + inside(own % across),
-    H * 0.54 + (row - 1) * tile + inside(Math.floor(own / across)),
+    H * MARK_AT + (row - 1) * tile + inside(Math.floor(own / across)),
     pitch * 0.9,
     // Tiles stay full: what is left over waits behind the first layer.
     layer ? 0 : 1,

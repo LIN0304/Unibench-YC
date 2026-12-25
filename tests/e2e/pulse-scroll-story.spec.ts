@@ -76,7 +76,7 @@ async function open(
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/pulse");
   const element = page.locator('iframe[title="Frontier Pulse"]');
   await expect(element).toBeVisible();
   const frame = (await (await element.elementHandle())!.contentFrame())!;

@@ -310,7 +310,7 @@ function essay(path: string, raw: string): ArticlePost {
     if (act === undefined) return { view: view as FigureView, label };
     // Only Pulse studio links may name a place, and only a real chapter.
     const chapter =
-      view === "continuum" ? chapterForHref(`/#v=4&act=${act}`) : null;
+      view === "continuum" ? chapterForHref(`/pulse#v=4&act=${act}`) : null;
     if (!chapter)
       throw new Error(`${file}: related link "${entry}" names no chapter`);
     return { view: "continuum", label, hash: `#v=4&act=${chapter.id}` };
@@ -1204,7 +1204,7 @@ export function destinationForHref(href: string): FigureDestination | null {
   if (!view || !views.includes(view)) return null;
   params.delete("view");
   // Pulse studio links may name a chapter; anything else in the hash is dropped.
-  const chapter = view === "continuum" ? chapterForHref(`/#${fragment}`) : null;
+  const chapter = view === "continuum" ? chapterForHref(`/pulse#${fragment}`) : null;
   return {
     view,
     label: view,

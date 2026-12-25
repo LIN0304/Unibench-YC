@@ -2,13 +2,21 @@
 title: What’s new in UniBench
 dek: A dated log of what shipped, from the first catalog snapshot to the cosmic redesign. Counts in past entries are as of that date.
 date: 2026-09-26
-updated: 2026-10-22
+updated: 2026-12-25
 category: news
 rank: 7
 related:
   - dashboard | Open the dashboard
   - frontier | See the latest releases
 ---
+
+## December 25, 2026 — A front door
+
+- **One look says what this is.** The home page now opens on real scores by skill, each with the report it came from. Scroll, and the page flies through every result: one score traced to its report, the gaps that stay gaps, and the ways on.
+- **A short film.** *Watch intro* on the home page explains UniBench in 36 seconds, on the page itself. The voice is synthetic; every score in the film is a published one.
+- **Frontier Pulse has its own address.** The story moves to its own page, `/pulse`. Links to a place in it, saved at the old address, still open there.
+- **A clearer Overview.** The simple page opens on every result at once, on one disc with none hidden behind another, and names a few of them: tap one to see its source.
+- **Frontier Pulse on phones.** The chapter tabs have names, the three figures stand together on the first screen, the tools line up, and nothing in the picture runs through the words.
 
 ## October 22, 2026 — One instrument, two new views and API availability
 

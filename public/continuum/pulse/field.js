@@ -257,6 +257,10 @@
     cells.append(note);
     cells.dataset.pjNote = note.textContent;
     setAttr($(":scope > span", cells), "aria-describedby", note.id);
+    // On a phone the figures stand side by side and the note under all three.
+    const under = own(make("p", "pj-figures-note", note.textContent));
+    under.setAttribute("aria-hidden", "true");
+    cells.after(under);
   }
   // The ledger: the row's last text action, named in words.
   const ledger = stats && $(".round-action", stats);
@@ -607,7 +611,7 @@
   fieldMore.setAttribute("data-pj-meta", "");
   fieldMore.hidden = true;
   (railMore.isConnected ? railMore : rail)?.after(fieldMore);
-  const UNITS = ".hero > .eyebrow, .hero-title .type-line, .hero-note p, .pj-hero-actions, .hero-coordinate .lens-switch, .pj-lens-caption, .hero-stats > div, .hero-stats .round-action";
+  const UNITS = ".hero > .eyebrow, .hero-title .type-line, .hero-note p, .pj-hero-actions, .hero-coordinate .lens-switch, .pj-lens-caption, .hero-stats > div, .pj-figures-note, .hero-stats .round-action";
   // On a phone the rail closes the column; on a wide frame it heads the
   // lane (it fades out under the masthead instead), its count under it waits
   // like any block, and the legend and the radar close the column.

@@ -64,7 +64,7 @@ export function ResumeStrip({ onOpenSource, onOpenModel, onOpenPost }: Props) {
         </button>
       )}
       {pulse && (
-        <a className="ov-resume-pulse" href={`/${pulse.hash}`}>
+        <a className="ov-resume-pulse" href={`/pulse${pulse.hash}`}>
           <Newspaper size={15} aria-hidden="true" />
           <span>
             Continue Frontier Pulse

@@ -147,12 +147,12 @@ The story wears the same system in two sheets, loaded after the older ones. `pub
 - Its colours equal `src/cosmic/tokens.css` (`tests/pulse-upgrade.test.ts` lists them), except `--missing`, which is one step lighter because the field draws it as a 1px outline, and `tests/e2e/pulse-parity.spec.ts` holds the drawn page to the dashboard's own computed values.
 - `--accent` is the LOCK: cream marks the reader's place, choice, focus and the primary action. The canvas draws neutral marks in ember through `__PULSE_INK__`.
 - A chapter opens with a frame line (`+--[ 04 / THE COMPARISON ]---`), a two-ink title and a cursor. The line draws dash by dash, the cursor lands after the last word, blinks once and stays; all of it ends inside the chapter's 800 ms.
-- **One margin on a phone.** 20 px on both sides in every chapter (16 px up to 340 px wide), for the frame line, the headline, the lead and the panels. A headline's second line starts where its first does.
+- **One margin on a phone.** 20 px on both sides in every chapter (16 px up to 340 px wide), for the frame line, the headline, the lead and the panels. A headline's second line starts where its first does. The chapter strip names every chapter and scrolls, with the current one in the middle; the tools stand on the screen's foot from edge to edge; and the first chapter prints no name on its canvas, where the arcs would strike it through.
 - **Raster in headlines only.** The scan gaps show in headlines from 761 px up. Figures, and everything on a phone, are whole ink.
 - **One statement per fact.** Scenario states its cutoff once, over the scale it is drawn on. Its labels are everyday words (score cutoff, models per item, checks per item, retries per item), and the arithmetic is written out under the plan. On a phone the results that pass and the most calls and cost a plan can take stay in view, in a strip under the bars, while the sheet is used. No number is ever cut short: `tests/e2e/pulse-compose.spec.ts` holds the largest amounts to their places at 320, 360 and 393 px.
 - **The company mark** (`docs/brand/README.md`) is ember with one white-hot tile (`--hot`), never cream: cream in the chrome is the reader's place.
 - A result that starts to pass the cutoff lights once in cream and settles to its own ink. A primary button is a key with a shadow under it, and it goes down when pressed.
-- Marks sink under words: `integration.js` measures the text of the chapter and dims any dot that would run beneath it.
+- Marks sink under words: `integration.js` measures the text of the chapter and takes any dot that would run beneath it out of sight.
 
 ## Type
 
@@ -232,7 +232,7 @@ Story backdrops settle to a still frame 8 s after the last input.
 - progress during a real load, fetch or replay (the ASCII spinner, for example);
 - the Agent monitor lamp while a simulation the reader started is playing.
 
-The simple pages (`src/story/player.ts`) turn, stream and shine for 30 s after the reader's last move, then slow to a stop. A scene plays once, when its picture has arrived. On the front page's test run a tile is one point out of 100, not a record, and the score is printed only after the last tile has landed (T-4).
+The Overview's simple page opens on every result in view on one disc (`orbit` in `src/story/figures.ts`): a band per report, no square on another, and a few real ones named by a line that follows them as the disc turns. The simple pages (`src/story/player.ts`) turn, stream and shine for 30 s after the reader's last move, then slow to a stop. A scene plays once, when its picture has arrived. On the front page's test run a tile is one point out of 100, not a record, and the score is printed only after the last tile has landed (T-4).
 
 At rest (14 s with no input) every page is still. `sampleFrames` hides a `[data-ambient]` element only while it has a running, finite animation that started less than 14 s ago. An endless loop, an effect still playing after the window, or a script that moves the element frame by frame is never hidden, so a stillness check sees it. Under reduced motion nothing is masked at all: `reducedMotionPass` compares its screenshots unmasked, because ambient decoration must be still there too. A block parked at dither level 0 (`[data-px="0"]`) is drawn at full opacity under both reduced-motion triggers.
 

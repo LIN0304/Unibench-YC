@@ -104,6 +104,8 @@ import {
 import type { TransitionDirection } from "./lib/motion";
 import { CountValue } from "./components/CountValue";
 import { recordResume } from "./lib/resume";
+import { viewIds } from "./lib/views";
+import type { View } from "./lib/views";
 import { keepDepth, readDepth } from "./lib/depth";
 import type { Depth } from "./lib/depth";
 import { chapterForHref, readPulsePlace } from "./lib/pulse";
@@ -153,25 +155,6 @@ const ModelReleasesView = lazy(
 );
 const StoryPage = lazy(() => import("./story/StoryPage"));
 
-type View =
-  | "reviews"
-  | "continuum"
-  | "live"
-  | "frontier"
-  | "dashboard"
-  | "observatory"
-  | "journal"
-  | "monitor"
-  | "models"
-  | "explore"
-  | "ontology"
-  | "releases"
-  | "sources"
-  | "evidence"
-  | "compare"
-  | "lineage"
-  | "launches"
-  | "model";
 type Sort = "name" | "mentions" | "source" | "evidence";
 const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Overview", icon: LayoutDashboard },
@@ -253,8 +236,7 @@ const groupOf = (v: View) =>
   v === "model"
     ? "Discover"
     : navigationGroups.find((g) => g.ids.includes(v))?.label || "Workspace";
-// A Model Card is a view without a rail entry of its own.
-const validViews: string[] = [...views.map((v) => v.id), "model"];
+const validViews: readonly string[] = viewIds;
 const readStored = (key: string): string[] => {
   try {
     const data = JSON.parse(localStorage.getItem(key) || "[]");
@@ -531,7 +513,7 @@ function ProductApp() {
   const [progressLine, setProgressLine] = useState<HTMLDivElement | null>(null);
   const [pageHeader, setPageHeader] = useState<HTMLDivElement | null>(null);
   // The rail's journal link returns to the chapter the reader left, if any.
-  const pulseHome = useMemo(() => `/${readPulsePlace()?.hash ?? ""}`, [view]);
+  const pulseHome = useMemo(() => `/pulse${readPulsePlace()?.hash ?? ""}`, [view]);
   // Both keep their state once opened, so they stay mounted, hidden.
   const [frontierVisited, setFrontierVisited] = useState(false);
   const [monitorVisited, setMonitorVisited] = useState(false);
@@ -837,7 +819,7 @@ function ProductApp() {
     else if (action.kind === "post") openPost(action.slug);
     else if (action.kind === "benchmark") openRecord(action.id);
     else {
-      // Inside Pulse studio a chapter opens in place, not on the home page.
+      // Inside Pulse studio a chapter opens in place, not at /pulse.
       const chapter = view === "continuum" ? chapterForHref(action.href) : null;
       if (chapter)
         document
@@ -1269,7 +1251,7 @@ function ProductApp() {
                     className="rail-button"
                     href={pulseHome}
                     aria-label="Frontier Pulse"
-                    title="Frontier Pulse — the story on the home page, where you left off"
+                    title="Frontier Pulse — the story of these results, where you left off"
                   >
                     <Newspaper size={17} strokeWidth={1.6} />
                     <span className="rail-label">Frontier Pulse</span>
@@ -1351,9 +1333,9 @@ function ProductApp() {
           <div className="topbar-actions">
             <a
               className="workspace-home-link"
-              href="/"
+              href={pulseHome}
               aria-label="Back to Frontier Pulse"
-              title="Back to Frontier Pulse, the UniBench home page"
+              title="Back to Frontier Pulse, the story of these results"
             >
               <House size={16} />
               <span>Frontier Pulse</span>

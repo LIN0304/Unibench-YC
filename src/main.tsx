@@ -5,46 +5,26 @@ import "@fontsource-variable/inter";
 // smears the instrument's strokes. 700 also warms at idle (App.tsx).
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/700.css";
-import App from "./App";
-import "./styles.css";
-import "./charts.css";
+import { isFront } from "./front/route";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+const root = ReactDOM.createRoot(document.getElementById("root")!);
+const render = (Page: React.ComponentType) =>
+  root.render(
+    <React.StrictMode>
+      <Page />
+    </React.StrictMode>,
+  );
 
-import "./readability.css";
-
-import "./design-v2.css";
-
-import "./polish.css";
-import "./midnight.css";
-// The cosmic layers come after every legacy sheet, so their tokens and
-// primitives win at equal specificity (docs/COSMIC.md).
-import "./cosmic/tokens.css";
-import "./cosmic/base.css";
-import "./cosmic/primitives.css";
-import "./cosmic/motion.css";
-// Motion only; loaded after the legacy layers so its states win (see the
-// file header).
-import "./motion.css";
-// Per-page restyles, one file per page unit, last of all.
-import "./cosmic/pages/shell.css";
-import "./cosmic/pages/palette.css";
-import "./cosmic/pages/overview.css";
-import "./cosmic/pages/models.css";
-import "./cosmic/pages/modelcard.css";
-import "./cosmic/pages/frontier.css";
-import "./cosmic/pages/observatory.css";
-import "./cosmic/pages/catalog.css";
-import "./cosmic/pages/compare.css";
-import "./cosmic/pages/reviews.css";
-import "./cosmic/pages/reference.css";
-import "./cosmic/pages/report-coverage.css";
-import "./cosmic/pages/live.css";
-import "./cosmic/pages/monitor.css";
-import "./cosmic/pages/journal.css";
-import "./cosmic/pages/lineage.css";
-import "./cosmic/pages/launches.css";
+// The front door is small; the dashboard and the story are many times its
+// size. Each address loads its own, and vite.config.ts names those files in
+// the page's head, so neither waits for this one to ask.
+if (isFront(window.location)) {
+  void import("./front/Front").then((front) => render(front.default));
+  // A link into the story, pasted over the front door's own address.
+  window.addEventListener("hashchange", () => {
+    if (!isFront(window.location)) window.location.reload();
+  });
+} else {
+  delete document.documentElement.dataset.front;
+  void import("./product").then((product) => render(product.default));
+}

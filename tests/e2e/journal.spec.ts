@@ -283,6 +283,7 @@ test("help explains both searches and opens the five-minute guide", async ({
   page,
 }) => {
   await page.goto("/dashboard?view=dashboard");
+  await expect(page.locator(".app-shell")).toBeVisible();
   await page.keyboard.press("?");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Help & shortcuts");

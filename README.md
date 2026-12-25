@@ -1,6 +1,6 @@
 # UniBench — evidence workspace for frontier AI benchmarks
 
-An editorial blog and a local research workbench for frontier models and the benchmarks used to evaluate them. The blog is the site home; the dashboard is a separate product page. The September 12, 2026 integration contains **75 named model/configuration identities, 1,664 numeric observations, 2,022 retained score observations, 316 evaluation variants, and 18 source reports**. A separate **26-entry frontier release registry** makes current releases discoverable even when their scores have not been imported. These figures describe retained source coverage, not every model or benchmark in the world.
+An editorial blog and a local research workbench for frontier models and the benchmarks used to evaluate them. The front door at `/` says what the site does and leads into the blog’s story and the dashboard, which have their own pages. The September 12, 2026 integration contains **75 named model/configuration identities, 1,664 numeric observations, 2,022 retained score observations, 316 evaluation variants, and 18 source reports**. A separate **26-entry frontier release registry** makes current releases discoverable even when their scores have not been imported. These figures describe retained source coverage, not every model or benchmark in the world.
 
 The September 20 upgrade adds 190 preserved research records, 15 scoped benchmark reviews and local advisory inspection. See the [current production validation](docs/upgrade/VALIDATION_2026-09-20.md) and [78-criterion implementation state](docs/upgrade/IMPLEMENTATION_STATE.md) for verified behavior and unfinished deployment/provider capabilities.
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the [UniBench blog home](http://127.0.0.1:4317/) or go directly to the [dashboard product](http://127.0.0.1:4317/dashboard?view=dashboard). `npm run dev` starts Vite on `127.0.0.1:4317` and the Python API on `127.0.0.1:4318`; Vite proxies `/api` to that service. Both ports must be free. The servers bind to loopback, and Vite uses a strict port. No model API key or account configuration is required to browse evidence or fetch public source pages.
+Open the [front door](http://127.0.0.1:4317/) or go directly to the [dashboard product](http://127.0.0.1:4317/dashboard?view=dashboard). `npm run dev` starts Vite on `127.0.0.1:4317` and the Python API on `127.0.0.1:4318`; Vite proxies `/api` to that service. Both ports must be free. The servers bind to loopback, and Vite uses a strict port. No model API key or account configuration is required to browse evidence or fetch public source pages.
 
 For the complete production application, stop the development server, then run:
 
@@ -30,14 +30,25 @@ npm run serve
 
 | Page | URL | Purpose |
 | --- | --- | --- |
-| **Blog home** | [`/`](http://127.0.0.1:4317/) | A standalone editorial page with its own reading and scroll experience, leading into the research product. |
+| **Front door** | [`/`](http://127.0.0.1:4317/) | What UniBench does in one look: published scores by skill with their sources, then a flight through every result that the scroll steers, and a 36-second intro film. |
+| **Frontier Pulse** | [`/pulse`](http://127.0.0.1:4317/pulse) | A standalone interactive story in eight chapters, leading into the research product. Places in it saved as `/#v=4&…` still open. |
 | **Benchmark intelligence** | [`/dashboard?view=reviews&review=weirdml-v3`](http://127.0.0.1:4317/dashboard?view=reviews&review=weirdml-v3) | Browse 190 preserved research records, inspect 15 dated Epoch reviews with exact applicability, and check a local advisory review plan. |
-| **Pulse studio** | [`/dashboard?view=continuum`](http://127.0.0.1:4317/dashboard?view=continuum) | Frontier Pulse inside the dashboard, continuing the homepage session: scanner, scenario, notebook and selected evidence. |
+| **Pulse studio** | [`/dashboard?view=continuum`](http://127.0.0.1:4317/dashboard?view=continuum) | Frontier Pulse inside the dashboard, continuing the story’s session: scanner, scenario, notebook and selected evidence. |
 | **Dashboard product** | [`/dashboard?view=dashboard`](http://127.0.0.1:4317/dashboard?view=dashboard) | Opens the **Overview**: the newest results, every report, coverage charts, most-reported models, the Journal and a resume strip; ⌘K searches everything. |
 | **Model releases** | [`/dashboard?view=launches`](http://127.0.0.1:4317/dashboard?view=launches) | Every model on a public API right now, from every company, newest first, with its price. The page checks for new ones every minute; see [the live model list](supabase/README.md). |
 | **Journal** | [`/dashboard?view=journal`](http://127.0.0.1:4317/dashboard?view=journal) | Essays with live figures, a release roundup regenerated from the registry, methodology articles from `docs/` and a generated digest for every imported report, each with its own URL. Start with [`post=start-here`](http://127.0.0.1:4317/dashboard?view=journal&post=start-here). |
 | **Fetch & pricing** | [`/dashboard?view=live`](http://127.0.0.1:4317/dashboard?view=live) | Opens the product's source monitoring and official API pricing workspace directly. |
 | **Model Card** | [`/dashboard?view=model&model=gpt-5-6-sol`](http://127.0.0.1:4317/dashboard?view=model&model=gpt-5-6-sol) | One page per model identity: 81 in all, the 75 score identities and 6 registry-only releases. The name over a dateline of its reports, results by capability in their original units with every missing value in words, where the evidence comes from, family, official price and sources. Add `&mcObs=<observation id>` to open it on one result. Every surface that names a model links here as “&lt;Model&gt; model card”; an unknown id shows an alert and no other model. |
+
+### The front door
+
+`src/front/` is its own small page: `main.tsx` loads it alone and leaves the dashboard and the story to their own addresses (`src/front/route.ts`). Its figures come from `src/front/data.json`, which `npm run data:front` writes from the imported reports and `npm run check:data` compares with them. The words, scores and links are HTML; `field.ts` draws the results behind them with WebGL2, and without it, or with motion reduced, the same page stands still.
+
+The intro film in `public/intro/` shows the site itself: `scripts/intro/film.ts` opens the home page in a frame, scrolls it and taps it, and `node scripts/build-intro.mjs` films that frame by frame, tall and wide, with captions. It needs `ffmpeg` and a Python with `numpy` and `soundfile` (`PYTHON=` names it). The words and the cuts are in `scripts/intro/timeline.json`. The voice, `voice.ogg`, is a synthetic one (Kokoro); the music, `music.ogg`, is written by `scripts/intro/score.py`. `tests/intro.test.ts` holds every score and claim in the film to the catalogue: film it again when that test fails or the home page changes.
+
+The icon, the logo, their animations, the icon set and the colours are in the [company folder](company/README.md).
+
+### Frontier Pulse
 
 The blog runs the recovered **Frontier Pulse / 06** HTML, retaining its eight scroll chapters, semantic layers, scanner and scenarios. It is presented in the dashboard's cosmic design system: a warm black ground, ember chrome and terminal type, in one dark theme (see [COSMIC.md](docs/COSMIC.md)). Its background canvas draws with the same colour tokens.
 

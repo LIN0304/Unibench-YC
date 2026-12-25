@@ -30,6 +30,8 @@ export interface Cell {
 export interface StoryLink {
   label: string;
   go: StoryGo;
+  /** The one thing to do on this page. */
+  primary?: boolean;
 }
 
 export interface StoryStep {

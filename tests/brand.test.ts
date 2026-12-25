@@ -20,10 +20,11 @@ describe("The company mark", () => {
     ).not.toThrow();
   });
 
-  it("is the same seven tiles in the app and in Frontier Pulse", () => {
+  it("is the same seven tiles in the app, in Frontier Pulse and in the film", () => {
     expect(bare("scripts/build-brand.mjs")).toContain(TILES);
     expect(bare("src/components/BrandMark.tsx")).toContain(TILES);
     expect(bare("public/continuum/integration.js")).toContain(TILES);
+    expect(bare("scripts/intro/film.ts")).toContain(TILES);
   });
 
   it("is what a phone puts on its home screen", () => {

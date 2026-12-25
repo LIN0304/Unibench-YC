@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>UniBench intro film</title>
+    <link rel="stylesheet" href="./film.css" />
+  </head>
+  <body>
+    <div id="film">
+      <div class="ground"></div>
+
+      <div id="chat">
+        <div class="row friend" data-name="typing">
+          <i class="face"></i>
+          <div class="bubble dots"><b></b><b></b><b></b></div>
+        </div>
+        <div class="row friend" data-name="news">
+          <i class="face"></i>
+          <div class="bubble">New AI model<br />just came out!</div>
+        </div>
+        <div class="row friend" data-name="score">
+          <i class="face"></i>
+          <div class="bubble"><strong>57.9%</strong>on a coding test!!</div>
+        </div>
+        <div class="row me" data-name="good">
+          <div class="bubble">Is that good?</div>
+        </div>
+        <div class="row me" data-name="who">
+          <div class="bubble">Says who?</div>
+        </div>
+      </div>
+
+      <!-- The site itself, as anyone gets it: the film scrolls and taps it. -->
+      <div id="site"><iframe title="UniBench"></iframe></div>
+      <div id="shade"></div>
+      <div id="look"></div>
+      <div id="tap"><i></i><b></b></div>
+      <div class="bubble me ask" id="ask"></div>
+      <div class="bubble answer" id="answer"></div>
+
+      <div id="blank">
+        <div class="label">ARC-AGI-2, same report</div>
+        <div class="tiles"></div>
+        <div class="headline" id="blank-words"></div>
+      </div>
+
+      <div id="slam"><span></span></div>
+      <div id="mark"></div>
+      <div id="name"></div>
+
+      <div id="end">
+        <div class="headline" id="end-words"></div>
+        <div class="address">unibench-yc.vercel.app</div>
+      </div>
+    </div>
+    <script type="module" src="./film.ts"></script>
+  </body>
+</html>

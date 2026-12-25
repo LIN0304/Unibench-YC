@@ -8,7 +8,7 @@ import { expect, test, type Frame, type Page } from "@playwright/test";
 async function home(page: Page, reduce = false): Promise<Frame> {
   await page.setViewportSize({ width: 1440, height: 900 });
   if (reduce) await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/pulse");
   const element = page.locator('iframe[title="Frontier Pulse"]');
   await expect(element).toBeVisible();
   const frame = (await (await element.elementHandle())!.contentFrame())!;

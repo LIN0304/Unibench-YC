@@ -133,6 +133,7 @@ test("a new query keeps rows by identity and arrives top-down within a capped st
 test("a closing dialog never blocks the page behind it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/dashboard?view=dashboard");
+  await expect(page.locator(".app-shell")).toBeVisible();
   await page.keyboard.press("?");
   const help = page.getByRole("dialog", { name: "Help & shortcuts" });
   await expect(help).toBeVisible();

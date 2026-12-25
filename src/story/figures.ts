@@ -3,7 +3,14 @@
  * figure here only decides where the same squares stand, so one picture can
  * turn into the next. Pure functions of the data and the room they get.
  */
-import { LINE_MARK, LOCK, MISSING } from "../lib/inks";
+import { packDisc } from "../lib/disc";
+import {
+  EMBER_RAMP,
+  LINE_MARK,
+  LOCK,
+  MISSING,
+  REPORT_SHADES,
+} from "../lib/inks";
 import { clamp, ease, hash } from "./flight";
 import type { StoryGo } from "./types";
 
@@ -80,6 +87,8 @@ export interface Figure {
     /** How much of a square's own colour and sign it shows yet, 0 to 1. */
     shows?: (index: number, t: number) => number;
   };
+  /** The squares' inks here, where they are not their companies' own. */
+  heat?: (index: number) => string | undefined;
   /** Drawn under and over the squares. */
   under?: Paint;
   over?: Paint;
@@ -100,6 +109,7 @@ export interface Group {
 }
 
 const GAP = 0.78;
+const TURN = Math.PI * 2;
 export const count = (n: number) => n.toLocaleString("en-US");
 const sum = (groups: readonly Group[]) =>
   groups.reduce((most, group) => Math.max(most, group.members.length), 0);
@@ -1179,62 +1189,172 @@ export const swarm =
     return rest(figure, area);
   };
 
+/** One square with its name beside the disc, and a line that follows it. */
+export interface Call {
+  index: number;
+  text: string;
+  value?: string;
+  go?: StoryGo;
+}
+
 /**
- * Every square on a slow orbit, to the edges of the stage. The plane leans
- * towards the pointer; the square it is about sends out a signal.
+ * Every square on one slowly turning disc, whole and in view, none touching
+ * another. A light burns in its middle; the plane leans towards the pointer.
+ * The named squares carry a line to their names, wherever they turn; the
+ * square a step is about sends out a signal.
  */
 export const orbit =
-  ({ most = Infinity, mark }: { most?: number; mark?: number } = {}): Draw =>
+  ({
+    most = Infinity,
+    mark,
+    groups,
+    calls = [],
+  }: {
+    most?: number;
+    mark?: number;
+    /** How many squares each band holds, in the story's order. */
+    groups?: readonly number[];
+    calls?: readonly Call[];
+  } = {}): Draw =>
   (area, all) => {
     const figure = blank(all);
     const n = Math.min(all, most);
-    const rings = Math.max(3, Math.round(Math.sqrt(n) / 5));
-    const cx = area.phone ? area.W * 0.5 : area.W * 0.66;
-    const cy = area.phone ? area.H * 0.68 : area.H * 0.56;
-    const reach = area.phone ? area.W * 0.72 : area.W * 0.6;
-    const side = Math.max(
-      3.4,
-      Math.min(area.phone ? 13 : 24, 210 / Math.sqrt(n)),
-    );
-    const far = (ring: number) => (ring + 1.6) / (rings + 0.6);
-    let [tilt, flat] = [-0.32, 0.36];
+    const { seats, pitch } = packDisc(groups ?? [n]);
+    const named = calls.slice(0, area.phone ? 2 : 4);
+    // The names stand over and under the disc, a line of room each.
+    const spare = named.length ? 34 : 6;
+    const [w, h] = [area.w / 2, area.h / 2 - spare];
+    const rest = area.phone ? 0.56 : 0.44;
+    const reach = Math.max(60, Math.min(w * 0.99, (h / rest) * 0.98));
+    const cx = area.x + w;
+    const cy = area.y + area.h / 2;
+    let [tilt, flat] = [-0.1, rest];
+    const side = Math.min(area.phone ? 13 : 24, pitch * reach * rest * 0.92);
     figure.live = (seconds, out, lean) => {
-      tilt = -0.32 + (lean?.x ?? 0) * 0.16;
-      flat = 0.36 + (lean?.y ?? 0) * 0.16;
+      tilt = -0.1 + (lean?.x ?? 0) * 0.12;
+      flat = rest + (lean?.y ?? 0) * 0.08;
       const [ct, st] = [Math.cos(tilt), Math.sin(tilt)];
       for (let i = 0; i < n; i += 1) {
-        const ring = i % rings;
-        const turn =
-          i * 2.399963 + ring * 0.7 + (seconds * 0.06) / (0.35 + far(ring));
+        const { far, turn: start } = seats[i];
+        const turn = start + (seconds * 0.045) / (0.35 + far);
         const depth = Math.sin(turn);
-        const x = reach * far(ring) * Math.cos(turn);
-        const y = reach * far(ring) * flat * depth;
+        const x = reach * far * Math.cos(turn);
+        const y = reach * far * flat * depth;
         const near = 0.5 + depth / 2;
         out[i * 4] = cx + x * ct - y * st;
         out[i * 4 + 1] = cy + x * st + y * ct;
-        out[i * 4 + 2] = side * (0.6 + 0.7 * near);
-        out[i * 4 + 3] = 0.3 + 0.7 * near;
+        out[i * 4 + 2] = side * (0.78 + 0.3 * near);
+        out[i * 4 + 3] = 0.5 + 0.5 * near;
       }
     };
     figure.live(0, figure.spots);
+    figure.heat = (index) =>
+      seats[index] && REPORT_SHADES[seats[index].band % REPORT_SHADES.length];
+    // Each name takes the corner its square starts out nearest to.
+    const right = area.x + area.w;
+    const [over, under] = [cy - h - 12, cy + h + 12];
+    const corners = [
+      { x: area.x, y: over, align: "start" },
+      { x: right, y: under, align: "end" },
+      { x: right, y: over, align: "end" },
+      { x: area.x, y: under, align: "start" },
+    ] as const;
+    const free: (typeof corners)[number][] = corners.slice(0, named.length);
+    const leads = named.map((call) => {
+      const [x, y] = figure.spots.subarray(call.index * 4);
+      free.sort(
+        (a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y),
+      );
+      const corner = free.shift()!;
+      figure.labels.push({
+        ...corner,
+        text: call.text,
+        value: call.value,
+        go: call.go,
+        max: area.phone ? area.w : area.w * 0.46,
+        members: [call.index],
+      });
+      const wide = Math.min(
+        textWidth(`${call.text} ${call.value ?? ""}`),
+        area.w * (area.phone ? 1 : 0.46),
+      );
+      return { ...corner, wide, index: call.index };
+    });
     figure.under = (ink, { fade }) => {
+      ink.save();
+      ink.translate(cx, cy);
+      ink.rotate(tilt);
+      ink.scale(1, flat);
+      const light = ink.createRadialGradient(0, 0, 0, 0, 0, reach);
+      light.addColorStop(0, "rgba(255, 196, 128, 0.62)");
+      light.addColorStop(0.12, "rgba(255, 138, 34, 0.34)");
+      light.addColorStop(0.42, "rgba(255, 122, 26, 0.1)");
+      light.addColorStop(1, "rgba(255, 122, 26, 0)");
+      fade(1);
+      ink.fillStyle = light;
+      ink.fillRect(-reach, -reach, reach * 2, reach * 2);
+      ink.restore();
       ink.strokeStyle = LINE_MARK;
       ink.lineWidth = 1;
-      fade(0.3);
-      for (let r = 0; r < rings; r += 1) {
-        const wide = reach * far(r);
+      fade(0.34);
+      let band = -1;
+      seats.forEach((seat, i) => {
+        if (seat.band === band && i < n - 1) return;
+        band = seat.band;
+        const wide = reach * (seat.far + (i < n - 1 ? -0.75 : 0.75) * pitch);
         ink.beginPath();
-        ink.ellipse(cx, cy, wide, wide * flat, tilt, 0, Math.PI * 2);
+        ink.ellipse(cx, cy, wide, wide * flat, tilt, 0, TURN);
         ink.stroke();
-      }
+      });
     };
     figure.mark = mark;
-    if (mark !== undefined)
-      figure.over = (ink, { fade, seconds, spots, moves }) => {
+    figure.over = (ink, { fade, seconds, spots, moves }) => {
+      if (mark !== undefined) {
         const [x, y, s] = spots.subarray(mark * 4);
         for (let r = 0; moves && r < 3; r += 1)
           ping(ink, fade, x, y, s + 9, (seconds * 0.42 + r / 3) % 1, 7);
-      };
+      }
+      for (const { x, y, align, wide, index } of leads) {
+        const [sx, sy, s] = spots.subarray(index * 4);
+        const half = Math.max(9, s / 2 + 6);
+        // Along the name, then straight at its square.
+        const out = align === "end" ? -1 : 1;
+        const line = y + (y < cy ? 13 : -13);
+        const knee = x + out * Math.min(wide, Math.max(28, (sx - x) * out));
+        const [dx, dy] = [sx - knee, sy - line];
+        const long = Math.max(1, Math.hypot(dx, dy));
+        ink.strokeStyle = EMBER_RAMP[1];
+        ink.lineWidth = 1;
+        fade(0.9);
+        ink.beginPath();
+        ink.moveTo(x, line);
+        ink.lineTo(knee, line);
+        ink.lineTo(sx - (dx / long) * half, sy - (dy / long) * half);
+        ink.stroke();
+        // Four corners that keep hold of it.
+        ink.lineWidth = 2;
+        fade(1);
+        ink.beginPath();
+        for (const [u, v] of [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ]) {
+          ink.moveTo(sx + u * half, sy + v * (half - 5));
+          ink.lineTo(sx + u * half, sy + v * half);
+          ink.lineTo(sx + u * (half - 5), sy + v * half);
+        }
+        ink.stroke();
+        // A light runs down the line to the square.
+        if (moves) {
+          const t = (seconds * 0.55 + index * 0.37) % 1;
+          ink.fillStyle = EMBER_RAMP[0];
+          fade(Math.sin(Math.PI * t));
+          ink.fillRect(knee + dx * t - 1.5, line + dy * t - 1.5, 3, 3);
+        }
+      }
+    };
     return figure;
   };
 

@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
+import frontData from "../front/data.json";
 import releaseRegistry from "../../data/frontier/registry.json";
 import pricing from "../../data/pricing/models.json";
 import {
@@ -40,7 +41,7 @@ import {
   skyline,
   stems,
 } from "./figures";
-import type { Group } from "./figures";
+import type { Call, Group } from "./figures";
 import { run } from "./scenes";
 import {
   domainLabel,
@@ -130,6 +131,43 @@ const byCapability: Group[] = groupBy(scoreObservations, resultDomain).map(
   }),
 );
 
+/** The squares stand report by report, each report a band of the disc. */
+const perReport = scoreObservations.reduce<number[]>((sizes, o, i, all) => {
+  if (i && all[i - 1].sourceId === o.sourceId) sizes[sizes.length - 1] += 1;
+  else sizes.push(1);
+  return sizes;
+}, []);
+/** Real squares with their names on: the front door's own boards, and a gap. */
+const calls: Call[] = frontData.boards.flatMap((board): Call[] => {
+  const [row] = board.rows;
+  const o = scoreObservations.find(
+    (item) =>
+      item.sourceId === board.reportId &&
+      item.benchmarkId === board.testId &&
+      item.modelId === row.modelId,
+  );
+  return o
+    ? [
+        {
+          index: position.get(o.id)!,
+          text: `${row.model}, ${board.test}`,
+          value: row.value,
+          go: reportGo(o),
+        },
+      ]
+    : [];
+});
+const emptySquare = scoreObservations.findIndex(
+  (o) =>
+    o.value === null && o.sourceId === frontData.boards[0].reportId,
+);
+if (emptySquare >= 0)
+  calls.splice(1, 0, {
+    index: emptySquare,
+    text: "Empty: the report gives no score",
+    go: reportGo(scoreObservations[emptySquare]),
+  });
+
 export function useOverview(): Story {
   const [taker, setTaker] = useState(0);
   // Pressing the button is enough to tell the picture to start over.
@@ -145,9 +183,14 @@ export function useOverview(): Story {
       cells: resultCells,
       steps: [
         {
-          title: "Every result has a source.",
-          line: `${num(collectionTotals.numeric)} AI test results from ${collectionTotals.sources} reports. An empty square is a gap in the report.`,
-          draw: orbit(),
+          title: "AI test scores, with their sources.",
+          line: `${num(collectionTotals.numeric)} results from ${collectionTotals.sources} reports. Each square is one result. Tap it to see its source.`,
+          draw: orbit({ groups: perReport, calls }),
+          link: {
+            label: "See the scores",
+            go: { to: "page", view: "models" },
+            primary: true,
+          },
         },
         ...(exam && model
           ? [

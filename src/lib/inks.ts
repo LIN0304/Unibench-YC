@@ -22,6 +22,12 @@ export const MISSING = "#928474";
 export const EMBER_RAMP = ["#fff6e8", "#ff8a22", "#ff7a1a"] as const;
 
 /**
+ * Every result at once, orange on black: a shade for each report in turn, so
+ * a ring reads as one report. The front door's disc and the Overview's.
+ */
+export const REPORT_SHADES = ["#ff7a1a", "#ff9a45", "#d4611a"] as const;
+
+/**
  * Backdrop glyph colours, hottest first: hot, gold, flare, ember. Gold is
  * allowed here and in background-clip:text ink only; it never paints a
  * box, because it sits 7.9 ΔE from the cursor.

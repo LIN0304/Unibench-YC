@@ -30,9 +30,12 @@ export const pulseChapters = [
   },
 ] as const;
 
-/** The chapter a Frontier Pulse link such as `/#v=4&act=compare` opens, if any. */
+/**
+ * The chapter a Frontier Pulse link such as `/pulse#v=4&act=compare` opens, if
+ * any. Links saved while the story stood at "/" have no path.
+ */
 export function chapterForHref(href: string) {
-  const hash = href.startsWith("/#") ? href.slice(2) : "";
+  const hash = /^\/(?:pulse)?#(.*)$/.exec(href)?.[1] ?? "";
   const act = hash ? new URLSearchParams(hash).get("act") : null;
   return pulseChapters.find((c) => c.id === act) ?? null;
 }

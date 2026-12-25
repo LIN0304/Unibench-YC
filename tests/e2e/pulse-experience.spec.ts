@@ -148,7 +148,7 @@ test("the story opens and ends in the dashboard", async ({ page }) => {
 test("the home page shows a branded intro until the journal is ready", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/pulse");
   const intro = page.locator(".continuum-intro");
   await expect(intro).toHaveAttribute("aria-hidden", "true");
   await expect(intro).toHaveClass(/is-done/);

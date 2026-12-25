@@ -7,7 +7,7 @@
  */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent, RefObject } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { prefersReducedMotion, useReducedMotion } from "../lib/motion";
 import type { Area, Figure, Label } from "./figures";
 import { COME, early, LEAVE, play } from "./player";
@@ -241,16 +241,29 @@ export function Stage({
                     ))}
                   </Title>
                   <p>{step.line}</p>
-                  {(step.control || step.link) && (
+                  {(step.control || step.link || (!i && steps[1])) && (
                     <div className="story-tools">
                       {step.control}
                       {step.link && (
                         <button
-                          className="story-link"
+                          className={
+                            step.link.primary
+                              ? "story-link primary"
+                              : "story-link"
+                          }
                           onClick={() => open(step.link!.go)}
                         >
                           {step.link.label}
                           <ArrowRight size={16} aria-hidden="true" />
+                        </button>
+                      )}
+                      {!i && steps[1] && (
+                        <button
+                          className="story-link story-cue"
+                          onClick={() => toStep(1)}
+                        >
+                          {steps[1].title.replace(/\.$/, "")}
+                          <ArrowDown size={16} aria-hidden="true" />
                         </button>
                       )}
                     </div>

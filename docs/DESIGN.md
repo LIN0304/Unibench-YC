@@ -12,12 +12,13 @@ The benchmark catalog and the model score collection keep separate meanings. A r
 
 ## Names
 
-One product, four surfaces, and one name for each:
+One product, five surfaces, and one name for each:
 
 | Name | What it is | Where |
 | --- | --- | --- |
-| **UniBench** | The product and brand, marked by three amber bars (also the favicon). | Everywhere |
-| **Frontier Pulse** | The interactive story in eight chapters; the public home page. | `/` |
+| **UniBench** | The product and brand, marked by seven tiles in a U, the top right one lit (also the favicon; see the [company folder](../company/README.md)). | Everywhere |
+| **Front door** | What the site does in one look, then a flight through the results. | `/` |
+| **Frontier Pulse** | The interactive story in eight chapters. | `/pulse` |
 | **Pulse studio** | The same story inside the dashboard, continuing the reader's session. | `/dashboard?view=continuum` |
 | **Dashboard** | The workspaces, opening on the Overview. | `/dashboard` |
 | **Journal** | Essays, the release roundup and a digest for every imported report. | `/dashboard?view=journal` |
@@ -60,7 +61,9 @@ This is each page at **Everything**. The **Overview** is the home page. It reads
 
 The **Observatory** holds the animated point field of all 527 catalog records and the publication strata of every acquired score cell. **Pulse studio**, **Frontier lab**, **Model scores**, **Benchmark intelligence**, **Fetch & pricing**, **Agent monitor** and the catalog views keep their own task-specific layouts inside the shared shell.
 
-**Frontier Pulse**, the interactive story on the public home page at `/`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a warm black ground, ember chrome, Plex Mono titles and controls, square bracketed panels, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
+The **front door** at `/` answers "what is this?" before anything moves: *AI model scores you can check*, one real scoreboard with its source, and one primary action. The scroll then steers one continuous flight through the 2,022 results in four scenes, each with one idea: the scores on their disc, one score traced to its report, the gaps left empty, and the ways on. One tile is one result in every picture, a hollow tile is a cell without a number, and the scores on the board land where their own tiles were taken from. The words are part of `index.html`, so they show before any script; without WebGL or with motion reduced the same page stands still and complete. It wears the same orange and black as everything else: the tiles are shades of ember, never a colour per report. A 36-second film, tall or wide as the screen is, starts from a text message, asks two questions (*Is that good? Says who?*) and lets the page answer them; it loads only on a tap.
+
+**Frontier Pulse**, the interactive story at `/pulse`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a warm black ground, ember chrome, Plex Mono titles and controls, square bracketed panels, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
 - the top bar's **Open dashboard**;
 - **Explore the dashboard** on the first chapter;
 - a pill on every chapter that opens that chapter's evidence in the matching workspace (for example, *Open this cell in Model scores*);
@@ -362,6 +365,9 @@ Accessibility, overflow, keyboard behaviour and rendering are verified in the br
 
 ```text
 src/
+  main.tsx                        The front door at once, or the product on its own addresses
+  product.tsx                     The product: App with its stylesheets in cascade order
+  front/                          The front door: its page, its WebGL2 field, its data and routing rule
   App.tsx                         Pulse/product routing, grouped rail, history, palette, views
   design-v2.css                   Midnight Pro tokens (dark and light) and the shell layout
   polish.css                      Motion tokens, interaction states and view transitions
@@ -379,6 +385,7 @@ src/
     models/ monitor/ galaxy/      Task-specific workspaces
   story/                          The simple pages: one stage of squares, its figures, and a hook per page
   lib/
+    disc.ts                       Seats for squares on a disc, none on another: the front door and the Overview
     depth.ts                      Simple or Everything: the address, then the reader's last choice
     cohort.ts                     Cell states, competition ranks, scales, nice ticks and the joint grammar
     modelCard.ts / modelCardData.ts  Card routes and the card model built from the snapshot; names and counts for links

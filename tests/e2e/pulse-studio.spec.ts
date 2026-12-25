@@ -277,7 +277,7 @@ test("story dialogs on the home page are named for Frontier Pulse, never a coden
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/pulse");
   const frame = await frameOf(page);
   await frame.locator("#frontier-open").click();
   await expect(frame.locator("#dialog-kind")).toHaveAttribute(

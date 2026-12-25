@@ -32,8 +32,68 @@ const localApi: Plugin = {
   },
 };
 
+/**
+ * The entry only tells the front door from the product (src/main.tsx). The
+ * page's head names the files of whichever it is, so nothing waits for the
+ * entry to ask for them: the front door's sheet is there before its words
+ * paint, and once it is idle it fetches the product, so the next page opens
+ * at once.
+ */
+const pageFiles: Plugin = {
+  name: "unibench-page-files",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler(_html, { bundle }) {
+      const chunks = Object.values(bundle ?? {}).flatMap((file) =>
+        file.type === "chunk" ? [file] : [],
+      );
+      const closure = (name: string, seen = new Set<string>()) => {
+        if (!seen.has(name)) {
+          seen.add(name);
+          chunks
+            .find((c) => c.fileName === name)
+            ?.imports.forEach((next) => closure(next, seen));
+        }
+        return seen;
+      };
+      const entry = closure(chunks.find((c) => c.isEntry)!.fileName);
+      const filesOf = (module: string) => {
+        const chunk = chunks.find((c) =>
+          c.moduleIds.some((id) => id.endsWith(module)),
+        );
+        if (!chunk) throw new Error(`no chunk holds ${module}`);
+        const js = [...closure(chunk.fileName)].filter((f) => !entry.has(f));
+        const css = js.flatMap((name) => [
+          ...(chunks.find((c) => c.fileName === name)?.viteMetadata
+            ?.importedCss ?? []),
+        ]);
+        return { js: js.map((f) => `/${f}`), css: css.map((f) => `/${f}`) };
+      };
+      const [front, product] = [
+        filesOf("/src/front/Front.tsx"),
+        filesOf("/src/product.tsx"),
+      ].map((files) => JSON.stringify(files));
+      return [
+        {
+          tag: "script",
+          injectTo: "head",
+          children: `(function(front,product){
+  function add(rel,file,as){var l=document.createElement("link");l.rel=rel;l.href=file;if(as)l.as=as;if(!/css$/.test(file))l.crossOrigin="";document.head.append(l)}
+  function hint(files,js,css){files.js.forEach(function(f){add(js,f,js==="prefetch"&&"script")});files.css.forEach(function(f){add(css,f,"style")})}
+  if(!("front" in document.documentElement.dataset))return hint(product,"modulepreload","preload");
+  front.css.forEach(function(f){document.write('<link rel="stylesheet" crossorigin href="'+f+'">')});
+  front.js.forEach(function(f){add("modulepreload",f)});
+  if(!(navigator.connection||{}).saveData)addEventListener("load",function(){setTimeout(hint,2500,product,"prefetch","prefetch")});
+})(${front},${product})`,
+        },
+      ];
+    },
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), localApi],
+  plugins: [react(), localApi, pageFiles],
   server: {
     watch: {
       // Browser traces contain HTML; they must not reload the app under test.

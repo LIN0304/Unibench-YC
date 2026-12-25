@@ -383,6 +383,7 @@ test("a capability keeps one colour across the observatory and the catalog", asy
   );
   // The catalog's rail draws the same colours (through the shared ink).
   await page.goto("/?view=explore");
+  await expect(page.locator(".domain-nav").first()).toBeVisible();
   const rail = await page
     .locator(".domain-nav")
     .evaluateAll((buttons) =>

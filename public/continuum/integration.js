@@ -238,6 +238,9 @@
         return rise ? new DOMRect(r.left, r.top - rise, r.width, r.height) : r;
       })
       .filter((r) => r.width && r.height);
+    // On a phone the first chapter's words and its field share one column: a
+    // name printed there is struck through by the arcs around it, so none is.
+    if (panel?.matches(".hero") && innerWidth <= 760) quiet.push(new DOMRect(0, 0, innerWidth, innerHeight));
     measureWords(panel, dy);
     const key = [...quiet, ...words].map((r) => `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`).join(" ");
     if (key === quietKey) return;
@@ -245,16 +248,16 @@
     window.dispatchEvent(new Event("scroll")); // the story redraws on its next frame
   };
   // Words come before marks. Where the field is ground and not the chapter's
-  // chart (every act but 1 and 2), a mark on its way under a word sinks to a
-  // glimmer, over a soft edge, so no dot runs through a letter and no word
-  // needs a halo. Only its ink sinks: `lit` keeps the alpha it had, by which
+  // chart (every act but 1 and 2), a mark on its way under a word sinks out of
+  // sight, over a soft edge, so no dot runs through a letter and no word
+  // needs a halo: marks overlap in a ring, and a glimmer each still drew a line. Only its ink sinks: `lit` keeps the alpha it had, by which
   // the pointer still finds the cell and a chosen one keeps its crosshair.
   // When the chapter's words change, the marks rise and sink over HANDOVER ms.
   const WORDS = {
     0: ".eyebrow > *, .type-line, .hero-note p, .pj-hero-actions > *, .lens-switch, .pj-lens-caption, .hero-stats > *, .provider-orbit, .pj-legend-pager, .frontier-rail, .reactor-node.selected span",
     rest: ".eyebrow > *, h2, p, button, a, select, label, .pj-cmp-frame, .matrix-shell, .workflow-node, .pj-lw-lane > span, .trace-node, .workflow-details, .event-console, .scenario-output, .policy-panel",
   };
-  const SINK = 0.08, SHORE = 14, HANDOVER = 240;
+  const SINK = 0.015, SHORE = 14, HANDOVER = 240;
   let words = [], wordsWere = [], wordsAct = null, wordsAt = -HANDOVER;
   function measureWords(panel, dy) {
     const act = $$(".panel").indexOf(panel);
@@ -1248,7 +1251,7 @@
   shareButton.setAttribute("aria-label", "Copy a link to this exact view");
   shareButton.addEventListener("click", async () => {
     const top = window.parent !== window ? window.parent.location : location;
-    const url = `${top.origin}${top.pathname === "/dashboard" ? "/" : top.pathname}${location.hash}`;
+    const url = `${top.origin}${top.pathname === "/dashboard" ? "/pulse" : top.pathname}${location.hash}`;
     try {
       await navigator.clipboard.writeText(url);
       toast("Link to this view copied.");
@@ -1482,6 +1485,11 @@
     brand.prepend(glyph);
     const edition = $(".edition", brand);
     if (edition) edition.textContent = "Frontier Pulse";
+    // The mark leads to the front door, as on every page; the strip's first
+    // chapter is the way back to the beginning.
+    brand.href = "/";
+    brand.target = "_top";
+    brand.setAttribute("aria-label", "UniBench home");
   }
 
   // Labels in sentence case, like every dashboard label. Only all-caps label

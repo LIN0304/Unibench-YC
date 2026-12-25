@@ -159,6 +159,10 @@
     if (box === marked) return;
     const first = !marked || !rail.classList.contains("pj-marked");
     marked = box;
+    // On a phone the strip is wider than the screen: the chapter being read
+    // stands in the middle of it, so the ones around it are named too.
+    if (rail.scrollWidth > rail.clientWidth)
+      rail.scrollTo({ left: step.offsetLeft - (rail.clientWidth - step.offsetWidth) / 2, behavior: first || motionOff() ? "instant" : "smooth" });
     rail.style.setProperty("--pj-ind-step", String(act));
     const apply = () => {
       rail.style.setProperty("--pj-ind-x", `${step.offsetLeft}px`);

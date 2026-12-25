@@ -125,6 +125,7 @@ test("under reduced motion the title never decodes and the shell's ambient chrom
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/dashboard?view=explore");
+  await expect(page.locator(".app-shell")).toBeVisible();
   const samples = await sampleTitle(page, "", 700);
   expect(samples.every((s) => s.frame === null)).toBe(true);
   const running = await page.evaluate(
@@ -270,6 +271,7 @@ test("at rest the ticker steps down and covers no words; the reader's scroll bri
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/dashboard?view=dashboard");
+  await expect(page.locator(".app-shell")).toBeVisible();
   const ticker = page.locator(".cs-ticker");
   // Up on arrival, down once the page rests (4.6 s).
   await expect(ticker).toBeVisible();
@@ -283,7 +285,9 @@ test("at rest the ticker steps down and covers no words; the reader's scroll bri
     })
   ).filter((pair) => pair.a.kind === "mark");
   expect(covered).toEqual([]);
-  // The reader's own scroll wakes it, and it steps down 1.6 s after.
+  // The reader's own scroll wakes it, and it steps down 1.6 s after. The
+  // sidebar keeps its own wheel, so the pointer rests on the page.
+  await page.mouse.move(720, 450);
   await page.mouse.wheel(0, 500);
   await expect(ticker).toBeVisible();
   await expect.poll(() => ticker.getAttribute("data-p")).not.toBe("000");
@@ -505,6 +509,8 @@ for (const source of ["system", "switch"] as const)
         localStorage.setItem("unibench-motion", "reduced"),
       );
     await page.goto("/dashboard?view=dashboard");
+    await expect(page.locator(".app-shell")).toBeVisible();
+    await page.mouse.move(720, 450);
     await page.mouse.wheel(0, 1200);
     await page.waitForTimeout(100);
     const strain = await page

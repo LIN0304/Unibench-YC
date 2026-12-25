@@ -153,7 +153,7 @@ function buildItems(views: Props["views"]): Item[] {
         `Chapter ${String(c.act).padStart(2, "0")} · ${c.name}`,
         {
           kind: "href",
-          href: `/#v=4&act=${c.id}`,
+          href: `/pulse#v=4&act=${c.id}`,
         },
       ),
     ),

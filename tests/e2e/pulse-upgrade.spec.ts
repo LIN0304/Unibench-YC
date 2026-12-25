@@ -29,7 +29,7 @@ type Where = "standalone" | "workspace" | "home" | "studio";
 const URLS: Record<Where, string> = {
   standalone: "/continuum/pulse.html?mode=home",
   workspace: "/continuum/pulse.html?mode=workspace",
-  home: "/",
+  home: "/pulse",
   studio: "/dashboard?view=continuum",
 };
 const ACTS = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -3683,6 +3683,12 @@ test.describe("T17 chrome", { tag: "@chrome" }, () => {
         for (const b of document.querySelectorAll<HTMLElement>(
           ".side-index [data-go]",
         )) {
+          // The strip names every chapter and scrolls: each is a whole
+          // target once it is swiped into view.
+          b.scrollIntoView({ inline: "center", behavior: "instant" });
+          const name = b.querySelector(".pulse-index-name");
+          if (!name?.getClientRects().length)
+            bad.push(`[data-go=${b.dataset.go}] has no visible name`);
           const r = b.getBoundingClientRect();
           if (r.width < 34 || r.height < 32)
             bad.push(
