@@ -811,6 +811,12 @@ test("the run ledger keeps failed attempts beside their retries", async ({
     [...document.querySelectorAll(".run-ledger-bar")].map(
       (el) => el.getBoundingClientRect().width,
     );
+  // The last step's bars finish growing first: that is CSS, on its own clock.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll(".run-ledger-bar")].every(
+      (el) => !el.getAnimations().length,
+    ),
+  );
   const before = await page.evaluate(widths);
   await page.clock.runFor(3000);
   expect(await page.evaluate(widths)).toEqual(before);

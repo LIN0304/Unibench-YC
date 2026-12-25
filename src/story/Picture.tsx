@@ -248,7 +248,10 @@ export function Labels({
   open: (go: StoryGo) => void;
 }) {
   return (
-    <ul className="story-labels" style={{ "--zoom": zoom } as CSSProperties}>
+    <ul
+      className="story-labels"
+      style={(zoom === 1 ? {} : { "--zoom": zoom }) as CSSProperties}
+    >
       {figure?.labels.map((label, l) => {
         const style = {
           left: label.x,

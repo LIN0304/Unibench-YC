@@ -335,17 +335,17 @@ const countDraws = (page: Page) =>
     }
   });
 /** Whether the picture is being drawn right now. */
-const moves = (page: Page) =>
-  page.evaluate(async () => {
-    const draws = () => (window as unknown as { draws: number }).draws;
-    const before = draws();
-    // A message, not a timer: it also comes where a test holds the clock.
-    for (let i = 0; i < 12; i += 1)
-      await fetch(`/favicon.svg?${i}`, { cache: "no-store" });
-    return draws() > before;
-  });
+const moves = async (page: Page) => {
+  const draws = () =>
+    page.evaluate(() => (window as unknown as { draws: number }).draws);
+  const before = await draws();
+  expect(before, "countDraws comes before the page opens").toBeGreaterThan(0);
+  await page.waitForTimeout(300);
+  return (await draws()) > before;
+};
 
 test("the front page runs a test and then says the score", async ({ page }) => {
+  await countDraws(page);
   const errors = await open(page);
   const step = page.locator(".story-step").nth(1);
   const score = step.locator('[data-tone="score"]');
@@ -373,6 +373,7 @@ test("the front page runs a test and then says the score", async ({ page }) => {
 });
 
 test("without motion the run is already over", async ({ page }) => {
+  await countDraws(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
   const step = page.locator(".story-step").nth(1);
@@ -514,7 +515,6 @@ test("a page left alone comes to rest, and wakes at a touch", async ({
   await countDraws(page);
   await page.clock.install();
   await open(page, "/dashboard?view=observatory");
-  await page.clock.runFor(4000);
   await expect.poll(() => moves(page)).toBe(true);
   await page.clock.fastForward(34_000);
   await expect.poll(() => moves(page)).toBe(false);
@@ -642,6 +642,13 @@ test("the newest models say so when the list does not answer", async ({
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator(".story-words").first()).toContainText(
     /not answer|try again|could not/i,
+  );
+  // The list we keep stands in, and the page says which day it was read.
+  await expect(page.locator(".story-words").first()).toContainText(
+    /the \d+ models we keep/,
+  );
+  await expect(page.locator(".story-end")).toContainText(
+    /\d{1,2} \w{3} 20\d\d/,
   );
   await expect(
     page.getByRole("button", { name: /^See everything/ }),
