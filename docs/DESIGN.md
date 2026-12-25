@@ -289,6 +289,20 @@ Model scores opens on one question: what can the models of a given time do? (`sr
 - **Dates are never guessed.** A model without a confirmed release date is named under the chart, and is never called old. The bars further down leave out models known to be outside the range, say how many, and show them on request. Search and the *All models* tab always cover every model.
 - **Report dates are another question.** When a *report* came out, and its replay, sit in *Replay by report date* below, folded until asked for (`&replay=1` opens it).
 
+### The model space
+
+One scene instead of a page of charts (`src/space/`, `?view=space`). A model is one block, and it stays the same block from the first screen to the last: scrolling walks it from a city of release months, to a score chart, into a room with three axes, onto the price wall and the facts wall, and out into a thread through all ten tests. The last stop hands the room over: choose the three axes and turn it.
+
+- **Several facts at once, one scale each.** Position carries three numbers, brightness the chosen dates, a hollow block open weights, cream the reader's own pick. Every axis has its own scale and its own wall; two numbers never share one.
+- **A chart is a room seen from the front.** `acts.ts` gives each stop its axes and a place to stand; `layout.ts` turns them into positions; `world.ts` carries blocks, walls, ticks and names between stops. Square to a wall the camera flattens (`fovAt`), so gridlines can be trusted.
+- **The words come from the data.** Headlines such as *40 of 41 older models are beaten* are counted when the page loads, and `tests/space.test.ts` counts them again another way.
+- **A missing number has a place, never a value.** Without a price a block waits on a shelf marked *No price*; without the score on the upright axis it is left out.
+- **The same dates everywhere.** The page opens on the last three months by the rule above. The chosen range takes 62% of a date axis, and a dashed line says where the scale changes.
+- **It rests.** The room sways for 24 seconds after the last touch, then stops drawing. With reduced motion it only steps. Without WebGL the page says so and keeps its table, which follows the same dates.
+- **Small and alone.** The renderer is a few hundred lines of WebGL2 (`gl.ts`), not three.js, and the page has its own chunk.
+
+The numbers are not the site's own ledger. `data/independent/models.json` joins Epoch AI's own test runs, METR's task lengths (both CC BY 4.0, credited on the page) and prices typed in from the makers' pages (`prices.json`). `npm run data:independent -- --epoch <zip> --metr <yaml>` rebuilds it from the two downloads, and `npm run check:data` checks it. Vals AI and ARC Prize do not allow their numbers to be republished, so the page only links to them.
+
 ### The joint grammar
 
 Consecutive rows join by their **scale key** (the scale's kind and domain, the unit and the direction) and their report:
@@ -409,6 +423,7 @@ src/
     frontier/ live/ reviews/      Frontier lab, Fetch & pricing, Benchmark intelligence
     models/ monitor/ galaxy/      Task-specific workspaces
   story/                          The simple pages: one stage of squares, its figures, and a hook per page
+  space/                          The model space: data, stops, layouts, the WebGL2 painter and the world that moves
   lib/
     disc.ts                       Seats for squares on a disc, none on another: the front door and the Overview
     depth.ts                      Simple or Everything: the address, then the reader's last choice

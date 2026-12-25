@@ -29,6 +29,7 @@ import { useLineage } from "./graph";
 import { useJournal, useLaunches, useLive, useMonitor } from "./operations";
 import { Stage } from "./Stage";
 import type { Story, StoryGo } from "./types";
+import "../quiet-shell.css";
 import "./story.css";
 
 interface StoryDoors {

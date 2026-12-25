@@ -1,0 +1,26 @@
+/*
+ * The shell around a page that is one picture (the simple pages, the model
+ * space): no grille, no status, and only the current group of the rail is
+ * open. Loaded with those pages only.
+ */
+.app-shell.design-v2[data-depth="simple"] {
+  --story-top: 62px;
+  --story-high: max(300px, 100svh - var(--story-top));
+  background-image: none;
+}
+.app-shell.design-v2[data-depth="simple"]
+  :is(.status-pill, .topbar-divider, .sidebar, .rail-local-note) {
+  display: none;
+}
+.app-shell.design-v2[data-depth="simple"] .app-body {
+  display: block;
+}
+.app-shell.design-v2[data-depth="simple"] .mobile-nav-open .sidebar {
+  display: block;
+}
+.app-shell.design-v2[data-depth="simple"] .main-content.main-content {
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}

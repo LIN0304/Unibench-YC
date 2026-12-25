@@ -83,7 +83,12 @@ const placed = (figure: Figure) => {
   return n;
 };
 
-const places = new Set([...Object.keys(stories), "launches", "continuum"]);
+const places = new Set([
+  ...Object.keys(stories),
+  "launches",
+  "continuum",
+  "space",
+]);
 const posts = new Set(journalPosts.map((post) => post.slug));
 const hubs = new Set(benchmarks.map((b) => b.source));
 /** Why a link would lead nowhere, or nothing. */

@@ -137,6 +137,11 @@ export default defineConfig({
             return "lineage";
           if (id.includes("/src/components/launches/")) return "launches";
           if (id.includes("/src/story/")) return "story";
+          if (
+            id.includes("/src/space/") ||
+            id.includes("/data/independent/models.json")
+          )
+            return "space";
           if (id.includes("/node_modules/three/")) return "three";
           if (id.includes("/node_modules/")) return "vendor";
         },

@@ -271,12 +271,21 @@ export function useOverview(): Story {
           line: `${newest.set.benchmark?.name}, as reported by ${scoreSourceById.get(report)?.name}.`,
           via: "gather",
           draw: newest.draw,
-          link: { label: "Compare models", go: { to: "page", view: "models" } },
+          link: {
+            label: "See the models in 3D",
+            go: { to: "page", view: "space" },
+            primary: true,
+          },
         },
       ],
       asOf,
       everything: "The full overview, with every report, chart and gap.",
       next: [
+        {
+          label: "Model space",
+          line: "Score, price and date at once, in one 3D room.",
+          go: { to: "page", view: "space" },
+        },
         {
           label: "Newest models",
           line: "Every model on a public API, checked each minute.",
@@ -286,11 +295,6 @@ export function useOverview(): Story {
           label: "Can you trust a test?",
           line: "What independent reviewers found.",
           go: { to: "page", view: "reviews" },
-        },
-        {
-          label: "Plan a task",
-          line: "Eight steps, from question to handoff.",
-          go: { to: "page", view: "monitor" },
         },
       ],
     };
@@ -509,14 +513,14 @@ export function useModels(): Story {
       everything: "All reports, tests, filters, gaps and side-by-side scores.",
       next: [
         {
+          label: "Model space",
+          line: "The same question in 3D, with prices.",
+          go: { to: "page", view: "space" },
+        },
+        {
           label: "Newest models",
           line: "Out now, with prices.",
           go: { to: "page", view: "launches" },
-        },
-        {
-          label: "Releases",
-          line: "Which launches came with proof.",
-          go: { to: "page", view: "frontier" },
         },
         {
           label: "Can you trust a test?",

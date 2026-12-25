@@ -602,9 +602,9 @@ export default function Front() {
               <ul className="doors">
                 {[
                   {
-                    href: "/dashboard?view=models",
-                    name: "Compare models",
-                    line: "One test at a time, side by side.",
+                    href: "/dashboard?view=space",
+                    name: "Compare models in 3D",
+                    line: "Score, price and date at once, as you scroll.",
                   },
                   {
                     href: "/dashboard?view=launches",

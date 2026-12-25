@@ -1,11 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import {
   Activity,
@@ -13,6 +6,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Atom,
+  Box,
   Bookmark,
   BookOpenText,
   Braces,
@@ -150,6 +144,7 @@ const ModelReleasesView = lazy(
   () => import("./components/launches/ModelReleasesView"),
 );
 const StoryPage = lazy(() => import("./story/StoryPage"));
+const SpacePage = lazy(() => import("./space/SpacePage"));
 
 type Sort = "name" | "mentions" | "source" | "evidence";
 const views: { id: View; label: string; icon: LucideIcon }[] = [
@@ -160,6 +155,7 @@ const views: { id: View; label: string; icon: LucideIcon }[] = [
   { id: "launches", label: "Model releases", icon: CalendarRange },
   { id: "live", label: "Fetch & pricing", icon: Radio },
   { id: "observatory", label: "Observatory", icon: Scan },
+  { id: "space", label: "Model space", icon: Box },
   { id: "models", label: "Model scores", icon: Orbit },
   { id: "monitor", label: "Agent monitor", icon: Workflow },
   { id: "explore", label: "Benchmark catalog", icon: Network },
@@ -180,6 +176,7 @@ const navigationGroups: { label: string; ids: View[] }[] = [
       "frontier",
       "launches",
       "observatory",
+      "space",
       "models",
     ],
   },
@@ -222,6 +219,7 @@ const instrumentViews: View[] = [
   "live",
   "continuum",
   "frontier",
+  "space",
   "models",
   "monitor",
   "model",
@@ -292,6 +290,10 @@ const viewTitles: Record<View, [string, string]> = {
   monitor: [
     "Mission control",
     "Plan the work. Inspect the route. Rehearse every dependency.",
+  ],
+  space: [
+    "Model space",
+    "Every AI model as one block in a room: when it came out, what it solves, what it costs.",
   ],
   models: [
     "Model intelligence",
@@ -436,8 +438,10 @@ function ProductApp() {
   const [post, setPost] = useState(initialParams.get("post") || "");
   const [depth, setDepth] = useState(() => readDepth(initialParams));
   // The simple page stands in for the workspace. Pulse studio and a single
-  // post already are one story each.
-  const simple = depth === "simple" && view !== "continuum" && !post;
+  // post already are one story each, and the model space is one picture
+  // whichever way the reader came.
+  const simple =
+    view === "space" || (depth === "simple" && view !== "continuum" && !post);
   const shown = simple ? "story" : view;
   const [railGroup, setRailGroup] = useState({ view, label: "" });
   // The identity a Model Card shows; `model=` is shared with Model scores.
@@ -1285,7 +1289,7 @@ function ProductApp() {
                 )}
               </strong>
             </span>
-            {shown !== "continuum" && !post && (
+            {shown !== "continuum" && view !== "space" && !post && (
               <div
                 role="group"
                 aria-label="How much to show"
@@ -1400,9 +1404,7 @@ function ProductApp() {
               </button>
             </nav>
             <div>
-              <div className="sidebar-title">
-                Workspace
-              </div>
+              <div className="sidebar-title">Workspace</div>
               <div className="sidebar-section">
                 <button
                   className="nav-item"
@@ -1566,33 +1568,43 @@ function ProductApp() {
             id="main-content"
             data-workspace={view}
           >
-            {simple && (
+            {view === "space" ? (
               <Suspense fallback={loading}>
-                <StoryPage
-                  view={view}
-                  model={cardModel}
-                  compared={compared}
+                <SpacePage
                   titleRef={storyTitleRef}
-                  doors={{
-                    page: (v, to, params) => {
-                      go(v as View, "heading", "", undefined, null, to);
-                      if (params)
-                        withParams((all) => {
-                          for (const key in params) all.set(key, params[key]);
-                        });
-                    },
-                    model: openModelCard,
-                    report: openScoreSource,
-                    post: openPost,
-                    record: openRecord,
-                    domain: chooseDomain,
-                    hub: (source) => {
-                      updateFilter({ ...emptyFilters, source });
-                      goFull("explore");
-                    },
-                  }}
+                  onOpenModel={openModelCard}
+                  onOpenScores={() => go("models")}
                 />
               </Suspense>
+            ) : (
+              simple && (
+                <Suspense fallback={loading}>
+                  <StoryPage
+                    view={view}
+                    model={cardModel}
+                    compared={compared}
+                    titleRef={storyTitleRef}
+                    doors={{
+                      page: (v, to, params) => {
+                        go(v as View, "heading", "", undefined, null, to);
+                        if (params)
+                          withParams((all) => {
+                            for (const key in params) all.set(key, params[key]);
+                          });
+                      },
+                      model: openModelCard,
+                      report: openScoreSource,
+                      post: openPost,
+                      record: openRecord,
+                      domain: chooseDomain,
+                      hub: (source) => {
+                        updateFilter({ ...emptyFilters, source });
+                        goFull("explore");
+                      },
+                    }}
+                  />
+                </Suspense>
+              )
             )}
             {!simple && view !== "journal" && view !== "model" && (
               <div className="page-header" ref={setPageHeader}>

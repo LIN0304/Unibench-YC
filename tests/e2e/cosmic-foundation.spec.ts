@@ -13,6 +13,7 @@ const VIEWS = [
   "frontier",
   "launches",
   "observatory",
+  "space",
   "models",
   "reviews",
   "explore",

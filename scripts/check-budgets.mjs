@@ -50,6 +50,7 @@ const BUDGET = {
     lineage: 70,
     launches: 60,
     story: 40,
+    space: 45,
     "cosmic-field": 14,
     "cosmic-forge": 120,
   },
@@ -61,6 +62,7 @@ const BUDGET = {
     "data/benchmarks/record-families.json": 25,
     "data/availability/status.json": 60,
     "data/availability/models.json": 300,
+    "data/independent/models.json": 80,
   },
   cosmicCssLines: 2400,
   /* CSS every page loads: the entry's sheets and those of the chunks it
@@ -72,6 +74,7 @@ const BUDGET = {
     lineage: 20,
     launches: 20,
     story: 20,
+    space: 20,
   },
 };
 

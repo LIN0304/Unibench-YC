@@ -36,6 +36,7 @@ npm run serve
 | **Pulse studio** | [`/dashboard?view=continuum`](http://127.0.0.1:4317/dashboard?view=continuum) | Frontier Pulse inside the dashboard, continuing the story’s session: scanner, scenario, notebook and selected evidence. |
 | **Dashboard product** | [`/dashboard?view=dashboard`](http://127.0.0.1:4317/dashboard?view=dashboard) | Opens the **Overview**: the newest results, every report, coverage charts, most-reported models, the Journal and a resume strip; ⌘K searches everything. |
 | **Model releases** | [`/dashboard?view=launches`](http://127.0.0.1:4317/dashboard?view=launches) | Every model on a public API right now, from every company, newest first, with its price. The page checks for new ones every minute; see [the live model list](supabase/README.md). |
+| **Model space** | [`/dashboard?view=space`](http://127.0.0.1:4317/dashboard?view=space) | 255 models in one 3D room: independent test scores, prices and release dates at once. The scroll turns the same blocks from a city into charts and threads; see [the design system](docs/DESIGN.md#the-model-space). |
 | **Journal** | [`/dashboard?view=journal`](http://127.0.0.1:4317/dashboard?view=journal) | Essays with live figures, a release roundup regenerated from the registry, methodology articles from `docs/` and a generated digest for every imported report, each with its own URL. Start with [`post=start-here`](http://127.0.0.1:4317/dashboard?view=journal&post=start-here). |
 | **Fetch & pricing** | [`/dashboard?view=live`](http://127.0.0.1:4317/dashboard?view=live) | Opens the product's source monitoring and official API pricing workspace directly. |
 | **Model Card** | [`/dashboard?view=model&model=gpt-5-6-sol`](http://127.0.0.1:4317/dashboard?view=model&model=gpt-5-6-sol) | One page per model identity: 81 in all, the 75 score identities and 6 registry-only releases. The name over a dateline of its reports, results by capability in their original units with every missing value in words, where the evidence comes from, family, official price and sources. Add `&mcObs=<observation id>` to open it on one result. Every surface that names a model links here as “&lt;Model&gt; model card”; an unknown id shows an alert and no other model. |
@@ -208,6 +209,9 @@ data/scores/*.json (including metadata-only identity additions)
 Frontier scanner + scenario + observatory + exact ledger
 
 Reviewed releases → data/frontier/registry.json → Frontier discovery
+
+Epoch AI runs + METR task lengths + data/independent/prices.json
+                   → build-independent.mjs → data/independent/models.json → Model space
 
 Catalog/report/release/pricing source mappings → backend/sources.py
                            ↓

@@ -7,6 +7,7 @@ export const viewIds = [
   "launches",
   "live",
   "observatory",
+  "space",
   "models",
   "monitor",
   "explore",

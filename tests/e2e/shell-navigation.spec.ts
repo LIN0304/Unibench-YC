@@ -5,6 +5,7 @@ const destinations = [
   ["Pulse studio", "continuum"],
   ["Frontier lab", "frontier"],
   ["Observatory", "observatory"],
+  ["Model space", "space"],
   ["Model scores", "models"],
   ["Benchmark intelligence", "reviews"],
   ["Benchmark catalog", "explore"],

@@ -263,6 +263,7 @@ const essaySources = import.meta.glob("../../content/journal/*.md", {
 const views: FigureView[] = [
   "dashboard",
   "observatory",
+  "space",
   "models",
   // A Model Card: `/dashboard?view=model&model=<id>`.
   "model",

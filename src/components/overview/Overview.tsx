@@ -2,6 +2,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  Box,
   BookOpenText,
   CalendarRange,
   Library,
@@ -35,6 +36,7 @@ import "./overview.css";
 
 export type OverviewTarget =
   | "observatory"
+  | "space"
   | "models"
   | "monitor"
   | "explore"
@@ -264,6 +266,12 @@ function JournalTeasers({
 }
 
 const shortcuts = [
+  {
+    view: "space" as const,
+    icon: Box,
+    title: "Model space",
+    detail: "Score, price and date at once, in one 3D room",
+  },
   {
     view: "lineage" as const,
     icon: Share2,

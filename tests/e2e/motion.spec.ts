@@ -52,6 +52,12 @@ test("a block holding a slider waits in place, so its handles never move", async
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/dashboard?view=models");
   const timeline = page.locator(".timeline-v2");
+  // It sits in a fold; opened from here, it is still far below the screen.
+  await page
+    .locator("details", { has: timeline })
+    .evaluate((fold: HTMLDetailsElement) => {
+      fold.open = true;
+    });
   await expect(timeline).toHaveAttribute("data-reveal", "fade");
   await expect(timeline).toHaveClass(/reveal-pending/);
   // Waiting, it is only transparent. A pointer aimed at a handle before the
