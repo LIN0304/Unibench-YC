@@ -6,6 +6,7 @@
  * the page need no projection. On the way between two pictures the whole
  * board turns. player.ts says where everything is; nothing here knows why.
  */
+import { WALL_GLSL } from "../space/wall";
 import { GROUND, inkRgb01 } from "../lib/inks";
 
 /** Where the reader stands, and what lights the room. All in px, y down. */
@@ -185,7 +186,7 @@ uniform vec3 uWall; // how present, seconds, scrolled
 uniform vec2 uQuiet;
 uniform vec3 uWaves[3];
 out vec4 ink;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+${WALL_GLSL}
 void main() {
   vec2 px = vec2(gl_FragCoord.x / uRatio, uSize.y - gl_FragCoord.y / uRatio);
   // Back along the line of sight to the wall, which turns with the board.
@@ -196,33 +197,8 @@ void main() {
   from = from * turn;
   way = way * turn;
   vec2 at = from.xy + way.xy * (-420. - from.z) / way.z + vec2(0., uWall.z * .3);
-  const float a = 27.;
-  vec2 s = vec2(3.4641016, 2.) * a;
-  vec2 p = mod(at, s) - s * .5;
-  vec2 q = mod(at - s * .5, s) - s * .5;
-  vec2 g = dot(p, p) < dot(q, q) ? p : q;
-  vec2 cell = at - g;
-  float edge = a - max(abs(g.y), abs(g.x) * .8660254 + abs(g.y) * .5);
-  float one = length(vec2(dFdx(at.y), dFdy(at.y)));
-  float line = 1. - smoothstep(one * .2, one * 1.5, edge - 1.);
-  vec2 centre = cell + pivot.xy - vec2(0., uWall.z * .3);
-  vec2 to = (centre - uLamp.xy) / 330.;
-  float lamp = exp(-dot(to, to)) * uLamp.w;
-  float own = hash(floor(cell / a + .5));
-  float beat = pow(.5 + .5 * sin(uWall.y * .5 + own * 40.), 14.);
-  float crest = 0.;
-  for (int i = 0; i < 3; i += 1) {
-    if (uWaves[i].z <= 0.) continue;
-    float far = (length(centre - uWaves[i].xy) - uWaves[i].z * 760.) / 70.;
-    crest += exp(-far * far) * exp(-uWaves[i].z * 2.2);
-  }
-  vec2 rim = min(px, uSize - px) / (uSize * vec2(.16, .2));
-  float room = clamp(rim.x, 0., 1.) * clamp(rim.y, 0., 1.);
-  room *= mix(.3, 1., smoothstep(uQuiet.y - 90., uQuiet.y + 40., px.y)) * mix(.3, 1., smoothstep(uQuiet.x - 130., uQuiet.x, px.x + 1.));
-  float light = line * (.07 + .2 * lamp + .5 * crest)
-    + smoothstep(0., 9., edge) * (.018 * own + (.035 + .1 * own) * lamp + .05 * beat + .22 * crest);
-  vec3 hot = mix(vec3(1., .4, .08), vec3(1., .66, .34), crest);
-  ink = vec4(hot * light * room * uWall.x + (hash(px) - .5) / 340., 0.);
+  vec2 light = comb(at, pivot.xy - vec2(0., uWall.z * .3), uLamp, uWall.y, uWaves);
+  ink = combInk(light, combRoom(px, uSize, uQuiet) * uWall.x, px);
 }`;
 
 const RINGS = 7;

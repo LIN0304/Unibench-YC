@@ -9,7 +9,7 @@ import type { AxisId, Range, SpaceModel, TestId } from "./data";
 import { COLUMN_FORM, DOT_FORM } from "./gl";
 
 /** How thick a model is in the first act, for its width. */
-export const CITY_THICK = 0.62;
+export const CITY_THICK = 1.05;
 
 export interface Room {
   /** Half-lengths would hide the units: whole sides, in px. */

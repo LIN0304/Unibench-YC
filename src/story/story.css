@@ -253,6 +253,21 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* Too long a name is cut; its number never is. */
+.story-labels
+  li:not([data-tone])
+  :is(button, a):has(> span + strong):not(:has(> small)),
+.story-labels li:not([data-tone]):has(> span + strong):not(:has(> small)) {
+  display: flex;
+  gap: 0.6em;
+}
+.story-labels li:not([data-tone]) :has(+ strong) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.story-labels li:not([data-tone]) span + strong {
+  flex: none;
+}
 .story-labels li button:hover {
   color: var(--ember-text);
 }
@@ -407,6 +422,15 @@
     width: max-content;
     max-width: calc(100vw - 36px);
   }
+  /* Two menus share a line: the picture gets the height. */
+  .story-tools:has(select ~ select) select {
+    flex: 1 1 34%;
+    width: 0;
+    min-width: 0;
+  }
+  .story-tools:has(select ~ select) {
+    width: 100%;
+  }
   .story-link.primary {
     padding: 0 14px;
   }
@@ -443,8 +467,6 @@
     gap: 8px;
   }
   .story-tools select {
-    flex: 1 1 auto;
-    min-width: 0;
     padding-inline: 10px 8px;
   }
 }

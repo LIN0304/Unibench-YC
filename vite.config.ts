@@ -32,6 +32,24 @@ const localApi: Plugin = {
   },
 };
 
+/** Shaders are text to the bundler: their notes and indents would be sent too. */
+const smallShaders: Plugin = {
+  name: "unibench-small-shaders",
+  apply: "build",
+  enforce: "pre",
+  transform(code, id) {
+    if (!/\/src\/(space\/(gl|wall)|story\/solid)\.ts$/.test(id)) return;
+    return {
+      code: code.replace(/`[^`]*`/g, (text) =>
+        text.includes(";")
+          ? text.replace(/[ \t]*\/\/[^\n]*/g, "").replace(/\n\s+/g, "\n")
+          : text,
+      ),
+      map: null,
+    };
+  },
+};
+
 /**
  * The entry only tells the front door from the product (src/main.tsx). The
  * page's head names the files of whichever it is, so nothing waits for the
@@ -93,7 +111,7 @@ const pageFiles: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [react(), localApi, pageFiles],
+  plugins: [smallShaders, react(), localApi, pageFiles],
   server: {
     watch: {
       // Browser traces contain HTML; they must not reload the app under test.
@@ -149,7 +167,7 @@ export default defineConfig({
           if (id.includes("/src/components/launches/")) return "launches";
           if (id.includes("/src/story/")) return "story";
           // One small file every picture shares, on every page.
-          if (id.includes("/src/space/comb.ts")) return "comb";
+          if (/\/src\/space\/(comb|wall)\.ts/.test(id)) return "comb";
           // The front page draws with these two and nothing else of the space.
           if (/\/src\/space\/(gl|words)\.ts/.test(id)) return "painter";
           if (

@@ -9,6 +9,8 @@
  * in the next and close up into the mark in the last.
  */
 import { GROUND, inkRgb01 } from "../lib/inks";
+import { WALL_GLSL, WAVES } from "./wall";
+import type { Lamp } from "./wall";
 
 export type Mat4 = Float32Array;
 
@@ -27,6 +29,21 @@ export interface Camera {
    * ends there: so it never runs under words, and never ends in a frame.
    */
   window?: { x: number; y: number; w: number; h: number; soft: number };
+  /** The honeycomb wall far behind the room; none without it. */
+  wall?: Wall;
+}
+/** All in px of the canvas. */
+export interface Wall {
+  /** How present it is, 0 to 1. */
+  power: number;
+  seconds: number;
+  /** How far it has moved: it follows the room, but slower. */
+  drift: { x: number; y: number };
+  lamp: Lamp;
+  /** Words stand left of this or above it. */
+  quiet: { x: number; y: number };
+  /** Rings of light: where they began, and how many seconds ago. */
+  waves?: readonly { x: number; y: number; age: number }[];
 }
 
 /** Numbers per copy in each batch. */
@@ -245,6 +262,27 @@ void main() {
   ink = vec4(vInk.rgb * vInk.a * far * far, 0.);
 }`;
 
+const WALL_VERT = `${HEAD}
+layout(location=0) in vec2 corner;
+void main() { gl_Position = vec4(corner, .999, 1.); }`;
+const WALL_FRAG = `${HEAD}
+uniform vec2 uSize;
+uniform float uRatio;
+uniform vec4 uLamp;
+uniform vec4 uWall; // how present, seconds, moved by
+uniform vec2 uQuiet;
+uniform vec3 uWaves[${WAVES}];
+out vec4 ink;
+${WALL_GLSL}
+void main() {
+  vec2 px = vec2(gl_FragCoord.x / uRatio, uSize.y - gl_FragCoord.y / uRatio);
+  // The wall lies farther off than the room, so its cells look smaller.
+  const float far = 1.6;
+  vec2 at = (px - uSize * .5) * far;
+  vec2 light = comb(at + uWall.zw, -uWall.zw + uSize * .5 + at * (1. / far - 1.), uLamp, uWall.y, uWaves);
+  ink = combInk(light, combRoom(px, uSize, uQuiet) * uWall.x, px);
+}`;
+
 /**
  * One closed skin round the upright axis, by rings from pole to pole. The
  * steps round are a multiple of 24, on which the corners of a square and of a
@@ -311,6 +349,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
     at: Uniforms;
   }
   let kits: Record<"blocks" | "large" | "cells" | "lines" | "glows", Kit>;
+  let wall: { program: WebGLProgram; vao: WebGLVertexArrayObject };
 
   const program = (vert: string, frag: string) => {
     const made = gl.createProgram()!;
@@ -415,6 +454,14 @@ export function createPainter(canvas: HTMLCanvasElement) {
       lines: kit(LINE_VERT, LINE_FRAG, strip, [2], [3, 3, 4, 2]),
       glows: kit(GLOW_VERT, GLOW_FRAG, quad, [2], [4, 4]),
     };
+    const vao = gl.createVertexArray()!;
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    wall = { program: program(WALL_VERT, WALL_FRAG), vao };
     gl.clearColor(...ground, 1);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -467,6 +514,24 @@ export function createPainter(canvas: HTMLCanvasElement) {
     else gl.drawArraysInstanced(gl.TRIANGLES, 0, kit.corners, count);
   };
 
+  const hang = ({ power, seconds, drift, lamp, quiet, waves = [] }: Wall) => {
+    gl.useProgram(wall.program);
+    gl.bindVertexArray(wall.vao);
+    const at = (name: string) => gl.getUniformLocation(wall.program, name);
+    gl.uniform2f(at("uSize"), wide, high);
+    gl.uniform1f(at("uRatio"), canvas.width / wide);
+    gl.uniform4f(at("uLamp"), lamp.x, lamp.y, 0, lamp.power);
+    gl.uniform4f(at("uWall"), power, seconds, drift.x, drift.y);
+    gl.uniform2f(at("uQuiet"), quiet.x, quiet.y);
+    const rings = Array.from({ length: WAVES }, (_, i) => waves[i]);
+    gl.uniform3fv(
+      at("uWaves"),
+      rings.flatMap((ring) => (ring ? [ring.x, ring.y, ring.age] : [0, 0, 0])),
+    );
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  };
+
   const lost = (event: Event) => event.preventDefault();
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", build);
@@ -482,8 +547,9 @@ export function createPainter(canvas: HTMLCanvasElement) {
       gl.depthMask(true);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
+      if (camera.wall && camera.wall.power > 0.01) hang(camera.wall);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       draw(kits.blocks, scene.panels, camera);
       if (scene.cells) draw(kits.cells, scene.cells, camera);
       draw(kits.lines, scene.walls, camera);

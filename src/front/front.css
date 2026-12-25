@@ -634,12 +634,17 @@ body:has(> #root > .front) {
       "top side" minmax(0, 1fr)
       "words side" auto
       "more side" auto
-      "foot side" minmax(0, 1.25fr) / minmax(0, 40fr) minmax(0, 60fr);
+      "foot side" minmax(0, 1.25fr) / minmax(0, 41fr) minmax(0, 59fr);
     column-gap: clamp(20px, 3vw, 56px);
     padding-bottom: 20px;
   }
   .front h1 {
-    font-size: min(3.7vw, 10svh, 68px);
+    font-size: min(4.05vw, 10svh, 78px);
+  }
+  /* The first picture is the largest: out to the edge of the window. */
+  .scene-scores .scene-side {
+    margin-right: calc(var(--gutter) * -0.75);
+    margin-left: -2.4vw;
   }
   .front h2 {
     font-size: min(3vw, 8.4svh, 54px);

@@ -602,7 +602,8 @@ export const slopes =
     });
     figure.heat = (index) => shades.get(index);
     // Names keep a line's height apart, each as near its mark as it can be.
-    const line = 21;
+    const room = (foot + 10 - top) / Math.max(1, items.length - 1);
+    const line = Math.max(15, Math.min(21, room));
     for (const s of [0, 1]) {
       const own = [...items].sort((a, b) => b.ends[s].at - a.ends[s].at);
       const ys = own.map((item) => Y(item.ends[s].at));

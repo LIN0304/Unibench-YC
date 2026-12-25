@@ -28,10 +28,14 @@ async function open(page: Page, slug: string) {
   return errors;
 }
 const steps = (page: Page) => page.locator(".essay-steps button");
-const drawn = (page: Page) =>
-  page
-    .locator(".essay canvas")
-    .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+/** What the reader sees of the stage: every layer of it, on one picture. The
+ * line of text over its foot is left out; its edges are never drawn twice alike. */
+const drawn = async (page: Page) =>
+  (
+    await page
+      .locator(".essay .story-stage")
+      .screenshot({ style: ".essay-note { visibility: hidden }" })
+  ).toString("base64");
 
 for (const { name, ...viewport } of SCREENS)
   test(`the picture of every essay fits its room on a ${name}`, async ({

@@ -103,7 +103,7 @@ const mixInk = (a: Ink, b: Ink, t: number): Ink => [
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
-const OLD = mixInk(DARK, RULE, 0.66);
+const OLD = mixInk(DARK, RULE, 0.98);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** The words leave early in the travel between two acts and come late. */
@@ -232,6 +232,7 @@ export function createWorld(
   let names: { i: number; dx: number; dy: number; shift: number }[] = [];
   let named = false;
   let quiet = 0;
+  const lamp = { x: -1, y: -1 };
   const turn = { yaw: 0, pitch: 0, toYaw: 0, toPitch: 0 };
   const ticks = new Map<string, TickState>();
   const drag = { id: -1, x: 0, y: 0, yaw: 0, pitch: 0, moved: false };
@@ -687,14 +688,14 @@ export function createWorld(
     const lid = weigh(lidOf);
     const reach = Math.hypot(room.w, room.h, room.d) / 2;
     const flatness = 1 - (fovAt(pose) - FLAT_FOV) / (pose.fov - FLAT_FOV);
-    const haze = 0.62 * (1 - flatness);
+    const haze = 0.34 * (1 - flatness);
     const slant =
       smooth(clamp(pose.yaw / 40)) * (1 - smooth(clamp((pose.yaw - 60) / 28)));
     const side = smooth(clamp((pose.yaw - 60) / 28));
     const above = smooth(clamp((pose.pitch - 60) / 28));
     const pad = room.phone
       ? { l: 38, r: 10 + slant * 34 + above * 62, t: 26, b: 46 }
-      : { l: 58, r: 40 + slant * 56 + above * 50, t: 36, b: 50 };
+      : { l: 44, r: 30 + slant * 60 + above * 50, t: 30, b: 46 };
     const loom = weigh((one) => (one.shape === "loom" ? 1 : 0));
     const tall = room.phone ? loom : 0;
     const inner = {
@@ -724,7 +725,10 @@ export function createWorld(
             [x1, x2] = [Math.min(x1, p.x), Math.max(x2, p.x)];
             [y1, y2] = [Math.min(y1, p.y), Math.max(y2, p.y)];
           }
-      const grow = Math.min(inner.w / (x2 - x1), inner.h / (y2 - y1));
+      const grow =
+        Math.min(inner.w / (x2 - x1), inner.h / (y2 - y1)) *
+        // No tower of the city stands in a corner: it may come closer.
+        (room.phone ? 1 : 1 + 0.16 * weigh((a) => Number(a.shape === "city")));
       const middle = {
         x: area.x + pad.l + inner.w / 2,
         y: area.y + pad.t + inner.h / 2,
@@ -824,6 +828,22 @@ export function createWorld(
     line(walls, [L, B, F], [L, B, K], RULE, 0.42 * upright * (1 - above));
     if (side > 0.02) line(walls, [L, B, K], [L, B, F], RULE, 0.42 * side);
 
+    // The wall: its lamp follows the pointer, or hangs behind the room.
+    const middle = { x: area.x + area.w / 2, y: area.y + area.h * 0.45 };
+    const by = mouse && !still && drag.id < 0 ? mouse : middle;
+    lamp.x = lamp.x < 0 ? by.x : toward(lamp.x, by.x, ease(3));
+    lamp.y = lamp.y < 0 ? by.y : toward(lamp.y, by.y, ease(3));
+    camera.wall = {
+      // The charts have a honeycomb of their own; two would blur each other.
+      power: 0.12 + 0.45 * weigh((one) => Number(one.shape === "city")),
+      seconds: still ? 0 : time / 1000,
+      drift: { x: pose.yaw * 4, y: place * 170 + pose.pitch * 3 },
+      lamp: { ...lamp, power: 1 },
+      quiet: room.phone ? { x: 0, y: area.y } : { x: area.x, y: area.y },
+      waves: still
+        ? []
+        : [{ ...middle, age: Math.max(0, age - BUILD_MS * 0.5) / 1000 }],
+    };
     camera.window = {
       x: area.x - 30,
       y: area.y - 10,
@@ -1081,10 +1101,10 @@ export function createWorld(
       const rush = Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tz - z);
       if (rush > 4)
         line(wires, [x, y, z], [tx, ty, tz], ink, 0.12 + 0.3 * bright, 1.4);
-      const shine = Math.max(bright * 0.17, pick * 0.5);
+      const shine = Math.max(bright * 0.3, pick * 0.5);
       if (shine > 0.02 && glows.count < n) {
         glows.data.set(
-          [x, y, z, s * (2.1 + pick), ...(pick > 0.5 ? CREAM : EMBER), shine],
+          [x, y, z, s * (2.5 + pick), ...(pick > 0.5 ? CREAM : EMBER), shine],
           glows.count * GLOW,
         );
         glows.count += 1;

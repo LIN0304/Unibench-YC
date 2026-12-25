@@ -63,7 +63,7 @@ export const mix = (a: Ink, b: Ink, t: number): Ink => [
   lerp(a[1], b[1], t),
   lerp(a[2], b[2], t),
 ];
-const OLD = mix(DARK, RULE, 0.62);
+const OLD = mix(DARK, RULE, 0.95);
 /** The older half of the pair: read as lit, never as new. */
 const WAS = mix(DARK, HOT, 0.62);
 
@@ -262,8 +262,8 @@ export function scores(test: number, { size, phone, views }: Plan): Stand {
     ? { yaw: 30, pitch: 22, fov: 24 }
     : { yaw: 31, pitch: 20, fov: 26 };
   const box = phone
-    ? inset(views[0], 30, 74, 10, 24)
-    : inset(views[0], 46, 108, 26, 34);
+    ? inset(views[0], 30, 64, 10, 24)
+    : inset(views[0], 46, 78, 26, 30);
   const [a, b] = [pose.yaw, pose.pitch].map((deg) => (deg * Math.PI) / 180);
   const deep = 0.6;
   const across = Math.cos(a) + deep * Math.sin(a);
@@ -284,7 +284,7 @@ export function scores(test: number, { size, phone, views }: Plan): Stand {
   models.forEach((model, i) => {
     const score = model.scores[test];
     const side = score === null ? 0 : model.recent ? 1 : 0.5;
-    const wide = side * (phone ? 11 : 16);
+    const wide = side * (phone ? 12.5 : 20);
     const { u, v } = spot(model);
     // The middle of the dot is the score.
     put(stand.at, i, [u, ((score ?? 0) / 100 - 0.5) * room.h, v]);

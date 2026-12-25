@@ -155,6 +155,15 @@
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
+/* The first words stand above the picture, so they may be wide. */
+@media (min-width: 900px) and (min-height: 600px) {
+  .space-words:has(h1) {
+    width: min(52vw, 860px);
+  }
+  .space-words h1 {
+    font-size: clamp(40px, min(4.7vw, 8.4svh), 68px);
+  }
+}
 .space-words h1:focus {
   outline: 0;
 }

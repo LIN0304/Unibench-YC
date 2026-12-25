@@ -47,8 +47,8 @@ export const acts: Act[] = [
     line: "Each cell stands on the month its model came out, in its maker’s row. The bright ones are from the last three months.",
     shape: "city",
     axes: { x: "date", y: "stack", z: "maker" },
-    pose: { yaw: 30, pitch: 27, fov: 32 },
-    phone: { yaw: 40, pitch: 36, fov: 30 },
+    pose: { yaw: 24, pitch: 21, fov: 34 },
+    phone: { yaw: 36, pitch: 28, fov: 32 },
   },
   {
     id: "scores",

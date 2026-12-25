@@ -49,7 +49,9 @@ const BUDGET = {
   chunks: {
     lineage: 70,
     launches: 60,
-    story: 40,
+    // Every simple page and essay, and the WebGL stage they are drawn on: one
+    // file, fetched once, in place of a chart library.
+    story: 48,
     space: 45,
     "cosmic-field": 14,
     "cosmic-forge": 120,

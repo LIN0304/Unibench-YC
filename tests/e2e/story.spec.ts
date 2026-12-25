@@ -74,11 +74,9 @@ const depth = (page: Page, name: "Simple" | "Everything") =>
   page
     .getByRole("group", { name: "How much to show" })
     .getByRole("button", { name, exact: true });
-/** Every mark's place, once nothing moves. */
-const picture = (page: Page) =>
-  page
-    .locator(".story-stage canvas")
-    .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+/** What the reader sees of the stage: every layer of it, on one picture. */
+const picture = async (page: Page) =>
+  (await page.locator(".story-stage").screenshot()).toString("base64");
 
 const HALVES = [VIEWS.slice(0, 9), VIEWS.slice(9)];
 const SWEEPS = SCREENS.flatMap((screen) =>
@@ -320,12 +318,32 @@ test("with reduced motion nothing moves by itself", async ({ page }) => {
   expect(await picture(page)).toBe(still);
 });
 
-/** Whether the picture is moving right now. */
-const moves = async (page: Page) => {
-  const before = await picture(page);
-  await page.waitForTimeout(120);
-  return (await picture(page)) !== before;
-};
+/** Counts every time a canvas is wiped to be drawn anew. */
+const countDraws = (page: Page) =>
+  page.addInitScript(() => {
+    const count = window as unknown as { draws: number };
+    count.draws = 0;
+    for (const [pen, wipe] of [
+      [WebGL2RenderingContext.prototype, "clear"],
+      [CanvasRenderingContext2D.prototype, "clearRect"],
+    ] as [Record<string, (...all: number[]) => void>, string][]) {
+      const own = pen[wipe];
+      pen[wipe] = function (...all) {
+        count.draws += 1;
+        return own.apply(this, all);
+      };
+    }
+  });
+/** Whether the picture is being drawn right now. */
+const moves = (page: Page) =>
+  page.evaluate(async () => {
+    const draws = () => (window as unknown as { draws: number }).draws;
+    const before = draws();
+    // A message, not a timer: it also comes where a test holds the clock.
+    for (let i = 0; i < 12; i += 1)
+      await fetch(`/favicon.svg?${i}`, { cache: "no-store" });
+    return draws() > before;
+  });
 
 test("the front page runs a test and then says the score", async ({ page }) => {
   const errors = await open(page);
@@ -448,24 +466,44 @@ test("no name lies over the company mark while a page opens", async ({
 });
 
 test("the next page grows out of the last one's marks", async ({ page }) => {
+  // The page's own clock, so that its first moments can be made to last.
+  await page.addInitScript(() => {
+    const now = performance.now.bind(performance);
+    const frame = window.requestAnimationFrame.bind(window);
+    let [since, shown, speed] = [now(), now(), 1];
+    const time = (t: number) => shown + (t - since) * speed;
+    performance.now = () => time(now());
+    window.requestAnimationFrame = (run) => frame((t) => run(time(t)));
+    Object.assign(window, {
+      slow: () => {
+        const t = now();
+        [shown, since, speed] = [time(t), t, 0.02];
+      },
+    });
+  });
   const errors = await open(page, "/dashboard?view=observatory");
   await page.waitForTimeout(2800);
+  await page.evaluate(() => (window as unknown as { slow: () => void }).slow());
   const rail = page.getByRole("navigation", { name: "Workspace navigation" });
   await rail.getByRole("button", { name: "Model scores", exact: true }).click();
   await expect(shell(page)).toHaveAttribute("data-workspace", "models");
-  // In the first moments the canvas already holds the marks of before.
-  const lit = await page
-    .locator(".story-stage canvas")
-    .evaluate(async (canvas: HTMLCanvasElement) => {
-      for (let i = 0; i < 4; i += 1)
-        await new Promise((done) => requestAnimationFrame(done));
-      const { data } = canvas
-        .getContext("2d")!
-        .getImageData(0, 0, canvas.width, canvas.height);
-      let n = 0;
-      for (let i = 3; i < data.length; i += 4) if (data[i] > 40) n += 1;
-      return n / (data.length / 4);
-    });
+  // In the first moments the stage already holds the marks of before.
+  const shot = await page.locator(".story-stage").screenshot();
+  const lit = await page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    [canvas.width, canvas.height] = [image.width, image.height];
+    const pen = canvas.getContext("2d")!;
+    pen.drawImage(image, 0, 0);
+    const { data: ink } = pen.getImageData(0, 0, image.width, image.height);
+    let n = 0;
+    // Ember: far more red than the ground or its wall ever is.
+    for (let i = 0; i < ink.length; i += 4)
+      if (ink[i] > 150 && ink[i] > ink[i + 2] * 1.8) n += 1;
+    return n / (ink.length / 4);
+  }, shot.toString("base64"));
   expect(lit).toBeGreaterThan(0.02);
   expect(errors).toEqual([]);
 });
@@ -473,17 +511,19 @@ test("the next page grows out of the last one's marks", async ({ page }) => {
 test("a page left alone comes to rest, and wakes at a touch", async ({
   page,
 }) => {
+  await countDraws(page);
   await page.clock.install();
   await open(page, "/dashboard?view=observatory");
   await page.clock.runFor(4000);
-  expect(await moves(page)).toBe(true);
-  await page.clock.runFor(34_000);
+  await expect.poll(() => moves(page)).toBe(true);
+  await page.clock.fastForward(34_000);
   await expect.poll(() => moves(page)).toBe(false);
   await page.mouse.move(600, 500);
   await expect.poll(() => moves(page)).toBe(true);
 });
 
 test("the pictures rest when they are out of sight", async ({ page }) => {
+  await countDraws(page);
   await open(page, "/dashboard?view=observatory");
   await page.waitForTimeout(2800);
   expect(await moves(page)).toBe(true);

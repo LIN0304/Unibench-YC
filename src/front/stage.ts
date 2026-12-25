@@ -116,13 +116,14 @@ export function createStage(
   let hover = -1;
   let mouse: { x: number; y: number } | null = null;
   const lean = { x: 0, y: 0 };
+  const lamp = { x: 0, y: 0 };
   const now = {
     at: new Float32Array(n * 3),
     size: new Float32Array(n * 3),
     pick: new Float32Array(n),
   };
   let camera = null as
-    | (ReturnType<typeof lookFrom> & Pick<Camera, "window">)
+    | (ReturnType<typeof lookFrom> & Pick<Camera, "window" | "wall">)
     | null;
   /** Where the stems start. */
   let floor = 0;
@@ -278,7 +279,7 @@ export function createStage(
         y: lerp(a.look.centre.y, b.look.centre.y, t),
       },
     };
-    const haze = 0.5 * weight(0) + 0.42 * weight(3);
+    const haze = 0.3 * weight(0) + 0.36 * weight(3);
     camera = cameraOf(look, lerp(reachOf(a), reachOf(b), t), haze);
     const open = (d: "x" | "y" | "w" | "h" | "soft") =>
       lerp(a.window[d], b.window[d], t);
@@ -293,6 +294,28 @@ export function createStage(
 
     // Every block, on its way.
     const age = time - birth;
+    // The wall goes by slower than the room; its lamp follows the pointer,
+    // and hangs behind the picture while there is none.
+    const middle = {
+      x: open("x") + open("w") / 2,
+      y: open("y") + open("h") / 2,
+    };
+    lamp.x = toward(lamp.x, mouse && !still ? mouse.x : middle.x, 3, 0.5);
+    lamp.y = toward(lamp.y, mouse && !still ? mouse.y : middle.y, 3, 0.5);
+    camera.wall = {
+      // A chart with a honeycomb of its own needs no second one behind it.
+      power: (1 - warp) * (1 - 0.86 * (weight(1) + weight(2))),
+      seconds: still ? 0 : time / 1000,
+      drift: { x: lean.x * 70 + look.yaw * 3, y: place * 190 + lean.y * 60 },
+      lamp: { ...lamp, power: 1.15 },
+      quiet: plan.phone ? { x: 0, y: open("y") } : { x: open("x"), y: 0 },
+      waves: still
+        ? []
+        : [birth + NAMES_AT * 0.55, swapped].map((from) => ({
+            ...middle,
+            age: Math.max(0, time - from) / 1000,
+          })),
+    };
     const building = !still && age < NAMES_AT + NAMES_MS;
     const swap = still ? 1 : clamp((time - swapped) / SWAP_MS);
     if (building || swap < 1) moving = true;
@@ -376,10 +399,10 @@ export function createStage(
           stem * (models[i].recent ? 0.5 : 0.26) + pick * 0.4,
           models[i].recent ? 1.6 : 1.1,
         );
-      const shine = models[i].recent ? 0.13 * (weight(0) + weight(1)) : 0;
+      const shine = models[i].recent ? 0.24 * (weight(0) + weight(1)) : 0;
       if (shine + pick > 0.02) {
         glows.data.set(
-          [...at, sides[0] * 1.9, ...ink, Math.max(shine, pick * 0.4)],
+          [...at, sides[0] * 2.4, ...ink, Math.max(shine, pick * 0.4)],
           glows.count * GLOW,
         );
         glows.count += 1;
