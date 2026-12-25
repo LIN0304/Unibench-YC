@@ -137,6 +137,8 @@ export default defineConfig({
             return "lineage";
           if (id.includes("/src/components/launches/")) return "launches";
           if (id.includes("/src/story/")) return "story";
+          // The front page draws with these two and nothing else of the space.
+          if (/\/src\/space\/(gl|words)\.ts/.test(id)) return "painter";
           if (
             id.includes("/src/space/") ||
             id.includes("/data/independent/models.json")

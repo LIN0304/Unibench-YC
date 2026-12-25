@@ -4,8 +4,8 @@
 
 Needs fluidsynth, the MuseScore General sound font (MIT licence), and Python
 with mido, numpy and soundfile. The result, music.ogg, is kept beside this
-file, so filming needs none of them. 100 beats a minute; the groove starts
-where the question becomes the company mark (timeline.json).
+file, so filming needs none of them. 100 beats a minute, and every cut of
+timeline.json that has a bar of its own begins on one.
 """
 import json, os, subprocess, sys, tempfile
 import mido, numpy as np, soundfile as sf
@@ -13,117 +13,120 @@ import mido, numpy as np, soundfile as sf
 here = os.path.dirname(os.path.abspath(__file__))
 time = json.load(open(f"{here}/timeline.json"))
 cut, BEAT = time["cuts"], 60 / time["bpm"]
+BAR = 4 * BEAT
 FONT = os.environ.get("SOUNDFONT", "/usr/share/sounds/sf3/MuseScore_General_Full.sf3")
 RATE = 48000
-G = cut["mark"]  # the first bar of the groove
 stems = {}
 
 
-def play(stem, at, note, long, loud, channel=0):
+def play(stem, at, note, long, loud):
     stems.setdefault(stem, []).append((at, note, long, loud))
 
 
 N = {n: i for i, n in enumerate(["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"])}
 p = lambda name: N[name[:-1]] + 12 * (int(name[-1]) + 1)
 chord = lambda text: [p(n) for n in text.split()]
-rng = np.random.default_rng(7)
+rng = np.random.default_rng(11)
 soft = lambda v: int(np.clip(v + rng.integers(-5, 6), 1, 127))
 
-# ---- The chat: plucked strings, curious, with room for the voice ----------
-walk = [
-    ("A2", "E4 A4 C5"), ("F2", "C4 F4 A4"), ("D2", "A3 D4 F4"), ("E2", "B3 E4 Ab4"),
-]
-for bar, (low, high) in enumerate(walk):
-    b = bar * 4 * BEAT
-    play("pizz", b, p(low), 0.5, 74)
+# ---- The crowd: too many of them, and a pulse that asks -----------------------
+for bar, (low, high) in enumerate([("A1", "A3 C4 E4 B4"), ("F1", "A3 C4 F4 G4")]):
+    b = bar * BAR
+    for n in chord(high):
+        play("tremolo", b, n, BAR * 1.02, 46 + bar * 16)
+    play("bass", b, p(low) + 12, BAR * 0.95, 62)
     notes = chord(high)
-    for beat, i in ((1, 0), (1.5, 1), (2.5, 2), (3, 1)):
-        if b + beat * BEAT < cut["slam"] - 0.9:
-            play("pizz", b + beat * BEAT, notes[i], 0.3, soft(58))
-    if b + 2 * BEAT < cut["slam"] - 1:
-        play("pizz", b + 2 * BEAT, p(low) + 12, 0.4, 56)
+    for i in range(16):
+        # One in four is left out, so that it never sounds like a clock.
+        if (i * 5 + bar) % 4 != 3:
+            play("pizz", b + i * BEAT / 4, notes[(i * 3) % 4] + (12 if i % 5 == 0 else 0), 0.2, soft(44 + i + bar * 12))
+for i in range(8):
+    play("drums", cut["line"] - BAR / 2 + i * BEAT / 4, 38, 0.1, 22 + i * 9)
 
-# ---- The groove ------------------------------------------------------------
-bars = [
-    ("F2", "A3 C4 E4 G4", "F"), ("C2", "G3 C4 E4 G4", "C"),
-    ("G2", "G3 B3 D4 G4", "G"), ("A2", "A3 C4 E4 G4", "Am"),
-    ("F2", "A3 C4 F4 G4", "F"), ("G2", "B3 D4 G4 A4", "G"),
-    ("A2", "A3 C4 E4 B4", "quiet"), ("F2", "A3 C4 F4 G4", "rise"),
-    ("C2", "G3 C4 E4 G4", "C"), ("F2", "A3 C4 F4 A4", "F"),
+# ---- The groove ----------------------------------------------------------------
+bars = [  # from cut["line"]
+    ("F2", "A3 C4 E4 G4", "full"), ("C2", "G3 C4 E4 G4", "full"),
+    ("A2", "A3 C4 E4 G4", "light"), ("G2", "G3 B3 D4 G4", "light"),
+    ("F2", "A3 C4 F4 G4", "stop"), ("C2", "G3 C4 E4 G4", "full"),
+    ("A2", "A3 C4 E4 G4", "full"), ("G2", "B3 D4 G4 A4", "full"),
+    ("D2", "A3 D4 F4 C5", "empty"), ("G2", "A3 C4 D4 G4", "rise"),
+    ("F2", "A3 C4 F4 A4", "home"),
 ]
 PUSH = [0, 0.75, 1.5, 2.5, 3.25]
 for bar, (low, high, kind) in enumerate(bars):
-    b = G + bar * 4 * BEAT
+    b = cut["line"] + bar * BAR
     notes = chord(high)
-    quiet = kind in ("quiet", "rise")
-    if b >= cut["over"] - 1.4:
-        break
-    last = b >= cut["end"] + 4 * BEAT - 0.01
-    for n in notes:
-        play("strings", b, n + (12 if bar in (0, 8, 9) else 0), 4 * BEAT * (1.4 if last else 1.02), 50 if quiet else 62)
-    if last:
-        break
-    for i, push in enumerate([0, 2] if quiet else PUSH):
+    quiet = kind in ("empty", "rise")
+    if kind == "stop":
+        # The dearer price falls on the second beat; then nothing until the other.
         for n in notes:
-            play("piano", b + push * BEAT, n, 0.5 if not quiet else 1.1, soft((62 if i else 76) - (16 if quiet else 0)))
+            play("piano", b, n, 0.4, soft(66))
+            play("piano", cut["dear"], n - 12, 0.5, 88)
+        play("bass", b, p(low), BEAT * 0.8, 80)
+        play("bass", cut["dear"], p(low), BEAT, 104)
+        play("drums", b, 36, 0.2, 90)
+        play("drums", cut["dear"], 36, 0.2, 116)
+        play("drums", cut["dear"], 39, 0.2, 84)
+        continue
+    for n in notes:
+        play("strings", b, n + (12 if kind == "home" else 0), BAR * 1.02, 46 if quiet else 60)
+    if kind == "home":
+        for n in notes + [p(low) + 12]:
+            play("piano", b, n, BAR, 84)
+        play("bass", b, p(low), BAR * 0.95, 92)
+        play("drums", b, 36, 0.2, 108)
+        play("drums", b, 49, 2, 52)
+        for beat in (1.5, 2.5, 3.25):
+            play("drums", b + beat * BEAT, 36, 0.2, 64)
+        continue
+    for i, push in enumerate([0, 2.5] if quiet else PUSH):
+        for n in notes:
+            play("piano", b + push * BEAT, n, 1.2 if quiet else 0.5, soft((60 if i else 76) - (18 if quiet else 0)))
         if not quiet or i == 0:
-            play("bass", b + push * BEAT, p(low), BEAT * (0.6 if not quiet else 3), soft(88 if not quiet else 62))
-    # A line over it, in the gaps between the chords.
-    if not quiet:
-        for beat, i in ((0.5, 3), (1.25, 2), (2, 3), (3, 1), (3.5, 2)):
-            play("bells", b + beat * BEAT, notes[i] + 12, 0.3, soft(44))
-    # Drums rest where the score is missing.
-    if bar == 0 or quiet:
+            play("bass", b + push * BEAT, p(low), BEAT * (3 if quiet else 0.6), soft(60 if quiet else 90))
+    if quiet:
+        # Where there is no score there are no drums, only the way up to the end.
         if kind == "rise":
             for i in range(8):
-                play("drums", b + (2 + i / 4) * BEAT, 38, 0.1, 26 + i * 7)
-            play("drums", b + 2 * BEAT, 36, 0.2, 60)
-        if bar == 0:
-            for beat in (0, 1.5, 2.5):
-                play("drums", b + beat * BEAT, 36, 0.2, 84)
+                play("drums", b + (2 + i / 4) * BEAT, 38, 0.1, 24 + i * 9)
         continue
+    # A line over it, in the gaps between the chords.
+    for beat, i in ((0.5, 3), (1.25, 2), (2, 3), (3, 1), (3.5, 2)):
+        play("bells", b + beat * BEAT, notes[i] + 12, 0.3, soft(42))
     for beat in (0, 1.5, 2, 3.25):
-        play("drums", b + beat * BEAT, 36, 0.2, soft(98 if beat in (0, 2) else 74))
-    for beat in (1, 3):
-        play("drums", b + beat * BEAT, 39, 0.2, soft(70))
-        play("drums", b + beat * BEAT, 37, 0.2, soft(48))
+        play("drums", b + beat * BEAT, 36, 0.2, soft(100 if beat in (0, 2) else 74))
+    if kind == "full":
+        for beat in (1, 3):
+            play("drums", b + beat * BEAT, 39, 0.2, soft(72))
+            play("drums", b + beat * BEAT, 37, 0.2, soft(48))
     for i in range(8):
         play("drums", b + i / 2 * BEAT, 42, 0.05, soft(52 if i % 2 else 36))
         play("drums", b + (i / 2 + 0.25) * BEAT, 70, 0.05, soft(24))
 
+# The other price: everything at once.
+for n in chord("C3 G3 C4 E4 G4 C5"):
+    play("piano", cut["cheap"], n, 1.1, 92)
+play("drums", cut["cheap"], 49, 1.6, 58)
+
 # The end: one last chord, let go.
-b = G + 9 * 4 * BEAT
-if b < cut["over"]:
-    for n in chord("F2 C3 A3 C4 F4 A4"):
-        play("piano", b, n, 0.9, 34)
 b = cut["last"]
 for n in chord("C2 G2 C3 E3 G3 C4 E4 G4 D5"):
     play("piano", b, n, 3, 74)
-play("bass", b, p("C2"), 2.6, 84)
+play("bass", b, p("C2"), 2.4, 84)
 play("drums", b, 36, 0.2, 88)
 play("drums", b, 49, 2, 40)
 
-# ---- The company sound: seven notes for seven tiles ------------------------
-def sign(at, step, text):
-    for i, n in enumerate(chord(text)):
-        play("sign", at + i * step, n, 0.7, 72 + i * 4)
-        play("bells", at + i * step, n + 12, 0.7, 48 + i * 3)
-
-
-sign(cut["mark"] + 0.34, 0.062, "C5 D5 F5 G5 A5 C6 E6")
-sign(cut["end"], 0.09, "C5 D5 E5 G5 A5 C6 E6")
-
-# ---- Every message has a sound that fits the chord --------------------------
-timed = lambda key: {line["id"]: line["at"] for line in time["lines"]}[key]
-for at, text in ((timed("friend") + 0.9, "E5 C5"), (timed("friend") + 3.05, "F5 A5"),
-                 (timed("good") + 0.5, "D5 A5"), (timed("who") + 0.36, "E5 B5")):
-    for i, n in enumerate(chord(text)):
-        play("sign", at + i * 0.075, n, 0.25, 84)
+# ---- The company sound: seven notes, one for each tile as it closes ------------
+# (film.ts: `shut`)
+for i, n in enumerate(chord("C5 D5 F5 G5 A5 C6 E6")):
+    at = cut["mark"] + 0.29 + i * 0.0875
+    play("sign", at, n, 0.8, 80 + i * 5)
+    play("bells", at, n + 12, 0.8, 52 + i * 4)
 
 PROGRAM = {  # program, level while it plays in dB, pan, reverb
-    "pizz": (45, -23, 58, 46), "piano": (0, -20, 64, 34), "strings": (49, -28, 64, 70),
-    "bass": (33, -22, 64, 6), "bells": (11, -31, 80, 60), "sign": (12, -21, 64, 44),
-    "drums": (25, -23, 64, 14),
+    "pizz": (45, -25, 58, 46), "tremolo": (44, -28, 64, 70), "piano": (0, -20, 64, 34),
+    "strings": (49, -28, 64, 70), "bass": (33, -22, 64, 6), "bells": (11, -31, 80, 60),
+    "sign": (12, -19, 64, 44), "drums": (25, -22, 64, 14),
 }
 mix = None
 with tempfile.TemporaryDirectory() as work:
@@ -158,9 +161,9 @@ with tempfile.TemporaryDirectory() as work:
 
 fade = np.ones(len(mix))
 fade[-RATE:] = np.linspace(1, 0, RATE) ** 1.5
-# The question on the full screen is held in silence.
+# Before the second price everything holds its breath.
 t = np.arange(len(mix)) / RATE
-hush = np.interp(t, [cut["slam"] - 0.12, cut["slam"], cut["mark"] - 0.02, cut["mark"]], [1, 0.12, 0.12, 1])
+hush = np.interp(t, [cut["dear"] + 0.5, cut["dear"] + 0.95, cut["cheap"] - 0.02, cut["cheap"]], [1, 0.08, 0.08, 1])
 mix = mix * (fade * hush)[:, None]
 mix *= 0.7 / abs(mix).max()
 sf.write(sys.argv[1], mix, RATE, format="OGG", subtype="VORBIS")

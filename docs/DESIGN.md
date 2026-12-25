@@ -17,7 +17,7 @@ One product, five surfaces, and one name for each:
 | Name | What it is | Where |
 | --- | --- | --- |
 | **UniBench** | The product and brand, marked by seven tiles in a U, the top right one lit (also the favicon; see the [company folder](../company/README.md)). | Everywhere |
-| **Front door** | What the site does in one look, then a flight through the results. | `/` |
+| **Front door** | What the site does in one look, then the same 255 blocks from score to price to source. | `/` |
 | **Frontier Pulse** | The interactive story in eight chapters. | `/pulse` |
 | **Pulse studio** | The same story inside the dashboard, continuing the reader's session. | `/dashboard?view=continuum` |
 | **Dashboard** | The workspaces, opening on the Overview. | `/dashboard` |
@@ -61,7 +61,7 @@ This is each page at **Everything**. The **Overview** is the home page. It reads
 
 The **Observatory** holds the animated point field of all 527 catalog records and the publication strata of every acquired score cell. **Pulse studio**, **Frontier lab**, **Model scores**, **Benchmark intelligence**, **Fetch & pricing**, **Agent monitor** and the catalog views keep their own task-specific layouts inside the shared shell.
 
-The **front door** at `/` answers "what is this?" before anything moves: *AI model scores you can check*, one real scoreboard with its source, and one primary action. The scroll then steers one continuous flight through the 2,022 results in four scenes, each with one idea: the scores on their disc, one score traced to its report, the gaps left empty, and the ways on. One tile is one result in every picture, a hollow tile is a cell without a number, and the scores on the board land where their own tiles were taken from. The words are part of `index.html`, so they show before any script; without WebGL or with motion reduced the same page stands still and complete. It wears the same orange and black as everything else: the tiles are shades of ember, never a colour per report. A 36-second film, tall or wide as the screen is, starts from a text message, asks two questions (*Is that good? Says who?*) and lets the page answer them; it loads only on a tap.
+The **front door** at `/` answers "what is this?" before anything moves: *AI model scores you can check*, one real chart with its source, and one primary action. One block is one model, 255 of them, and it stays that model all the way down the page. The scroll walks through five scenes, each with one idea: who scores best (blocks on stems, the last three months lit, four tests to choose from), what it costs (the same blocks against price, and two with one score at 30 times the price), where a number comes from (the block comes forward with its number printed on it), what is missing (a city of towers, an empty outline where nobody measured), and where to go next (the blocks close up into the company mark). Each scene has one axis per scale and never averages tests. The words are part of `index.html`, so they show before any script; with motion reduced the picture cuts from scene to scene, and without WebGL a plain list takes its place. It wears the same orange and black as everything else. A 34-second film, tall or wide as the screen is, tells the same story with the same blocks in one shot without a cut, starting from *Which one should I use?*; it loads only on a tap.
 
 **Frontier Pulse**, the interactive story at `/pulse`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a warm black ground, ember chrome, Plex Mono titles and controls, square bracketed panels, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
 - the top bar's **Open dashboard**;
@@ -299,7 +299,7 @@ One scene instead of a page of charts (`src/space/`, `?view=space`). A model is 
 - **A missing number has a place, never a value.** Without a price a block waits on a shelf marked *No price*; without the score on the upright axis it is left out.
 - **The same dates everywhere.** The page opens on the last three months by the rule above. The chosen range takes 62% of a date axis, and a dashed line says where the scale changes.
 - **It rests.** The room sways for 24 seconds after the last touch, then stops drawing. With reduced motion it only steps. Without WebGL the page says so and keeps its table, which follows the same dates.
-- **Small and alone.** The renderer is a few hundred lines of WebGL2 (`gl.ts`), not three.js, and the page has its own chunk.
+- **Small and alone.** The renderer is a few hundred lines of WebGL2 (`gl.ts`), not three.js, and the page has its own chunk. The front page shares only the drawing part (`painter`), never the page.
 
 The numbers are not the site's own ledger. `data/independent/models.json` joins Epoch AI's own test runs, METR's task lengths (both CC BY 4.0, credited on the page) and prices typed in from the makers' pages (`prices.json`). `npm run data:independent -- --epoch <zip> --metr <yaml>` rebuilds it from the two downloads, and `npm run check:data` checks it. Vals AI and ARC Prize do not allow their numbers to be republished, so the page only links to them.
 
@@ -406,7 +406,7 @@ Accessibility, overflow, keyboard behaviour and rendering are verified in the br
 src/
   main.tsx                        The front door at once, or the product on its own addresses
   product.tsx                     The product: App with its stylesheets in cascade order
-  front/                          The front door: its page, its WebGL2 field, its data and routing rule
+  front/                          The front door: its page, where its blocks stand, what moves them, its data and routing rule
   App.tsx                         Pulse/product routing, grouped rail, history, palette, views
   design-v2.css                   Midnight Pro tokens (dark and light) and the shell layout
   polish.css                      Motion tokens, interaction states and view transitions
@@ -425,7 +425,7 @@ src/
   story/                          The simple pages: one stage of squares, its figures, and a hook per page
   space/                          The model space: data, stops, layouts, the WebGL2 painter and the world that moves
   lib/
-    disc.ts                       Seats for squares on a disc, none on another: the front door and the Overview
+    disc.ts                       Seats for squares on a disc, none on another: the Overview
     depth.ts                      Simple or Everything: the address, then the reader's last choice
     cohort.ts                     Cell states, competition ranks, scales, nice ticks and the joint grammar
     modelCard.ts / modelCardData.ts  Card routes and the card model built from the snapshot; names and counts for links

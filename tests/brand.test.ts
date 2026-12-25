@@ -20,11 +20,18 @@ describe("The company mark", () => {
     ).not.toThrow();
   });
 
-  it("is the same seven tiles in the app, in Frontier Pulse and in the film", () => {
+  it("is the same seven tiles in the app, on the front page, in Frontier Pulse and in the film", () => {
     expect(bare("scripts/build-brand.mjs")).toContain(TILES);
     expect(bare("src/components/BrandMark.tsx")).toContain(TILES);
     expect(bare("public/continuum/integration.js")).toContain(TILES);
-    expect(bare("scripts/intro/film.ts")).toContain(TILES);
+    expect(bare("src/front/blocks.ts")).toContain(TILES);
+    // The film has no tiles of its own: it closes into the front page's mark.
+    const film = bare("scripts/intro/film.ts");
+    expect(film).toMatch(
+      /import\{[^}]*\bmark\b[^}]*\}from"..\/..\/src\/front\/blocks"/,
+    );
+    expect(film).toContain("constsign=mark(plan);");
+    expect(film).toContain("sign.tiles!.forEach(");
   });
 
   it("is what a phone puts on its home screen", () => {

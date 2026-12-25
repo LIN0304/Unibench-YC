@@ -30,7 +30,7 @@ npm run serve
 
 | Page | URL | Purpose |
 | --- | --- | --- |
-| **Front door** | [`/`](http://127.0.0.1:4317/) | What UniBench does in one look: published scores by skill with their sources, then a flight through every result that the scroll steers, and a 36-second intro film. |
+| **Front door** | [`/`](http://127.0.0.1:4317/) | What UniBench does in one look: 255 models as blocks in 3D, as high as they score, on four tests that Epoch AI ran. The scroll moves the same blocks to their price, their source and their empty places. With a 34-second intro film. |
 | **Frontier Pulse** | [`/pulse`](http://127.0.0.1:4317/pulse) | A standalone interactive story in eight chapters, leading into the research product. Places in it saved as `/#v=4&…` still open. |
 | **Benchmark intelligence** | [`/dashboard?view=reviews&review=weirdml-v3`](http://127.0.0.1:4317/dashboard?view=reviews&review=weirdml-v3) | Browse 190 preserved research records, inspect 15 dated Epoch reviews with exact applicability, and check a local advisory review plan. |
 | **Pulse studio** | [`/dashboard?view=continuum`](http://127.0.0.1:4317/dashboard?view=continuum) | Frontier Pulse inside the dashboard, continuing the story’s session: scanner, scenario, notebook and selected evidence. |
@@ -43,9 +43,9 @@ npm run serve
 
 ### The front door
 
-`src/front/` is its own small page: `main.tsx` loads it alone and leaves the dashboard and the story to their own addresses (`src/front/route.ts`). Its figures come from `src/front/data.json`, which `npm run data:front` writes from the imported reports and `npm run check:data` compares with them. The words, scores and links are HTML; `field.ts` draws the results behind them with WebGL2, and without it, or with motion reduced, the same page stands still.
+`src/front/` is its own small page: `main.tsx` loads it alone and leaves the dashboard and the story to their own addresses (`src/front/route.ts`). Its figures come from `src/front/data.json`, which `npm run data:front` writes from the imported reports and the model space's records, and `npm run check:data` compares with them. The words and links are HTML. `blocks.ts` says where every block stands in each of the five scenes, as pure functions of the data; `stage.ts` moves them with the scroll, using the model space's painter (`src/space/gl.ts`). With motion reduced the picture changes from scene to scene without moving, and without WebGL a list of the best scores takes its place.
 
-The intro film in `public/intro/` shows the site itself: `scripts/intro/film.ts` opens the home page in a frame, scrolls it and taps it, and `node scripts/build-intro.mjs` films that frame by frame, tall and wide, with captions. It needs `ffmpeg` and a Python with `numpy` and `soundfile` (`PYTHON=` names it). The words and the cuts are in `scripts/intro/timeline.json`. The voice, `voice.ogg`, is a synthetic one (Kokoro); the music, `music.ogg`, is written by `scripts/intro/score.py`. `tests/intro.test.ts` holds every score and claim in the film to the catalogue: film it again when that test fails or the home page changes.
+The intro film in `public/intro/` is one shot of the same blocks: `scripts/intro/film.ts` takes their places from `src/front/blocks.ts` and draws any moment it is asked for, and `node scripts/build-intro.mjs` films it frame by frame, tall and wide, with captions. It needs `ffmpeg` and a Python with `numpy` and `soundfile` (`PYTHON=` names it). The words and the cuts are in `scripts/intro/timeline.json`. The voice, `voice.ogg`, is a synthetic one (Kokoro); the music, `music.ogg`, is written by `scripts/intro/score.py`, and `sound.py` adds what the blocks do. `tests/intro.test.ts` holds every claim in the film to the data: film it again when that test fails or a score or price in it changes.
 
 The icon, the logo, their animations, the icon set and the colours are in the [company folder](company/README.md).
 

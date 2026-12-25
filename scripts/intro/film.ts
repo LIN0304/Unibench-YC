@@ -1,558 +1,665 @@
 /*
- * The intro film: a friend texts you a score, you ask two questions, and the
- * real site answers them. The site plays itself in a frame; the film only
- * scrolls it and taps it. Everything is a function of the time `seek` is
- * given, except the site, which is walked forward one tick at a time.
+ * The intro film: 255 AI models, one block each, in one shot without a cut.
+ * They fly past, line up by score, slide to their price; one turns to show
+ * who measured it, the missing ones stay empty, and all of them close up
+ * into the company mark. The blocks, their numbers and their places are the
+ * front page's own (src/front/blocks.ts), so the film cannot say anything
+ * the site does not. Every picture is a function of the time `seek` is given.
  *
  *   scripts/build-intro.mjs films it. To look at a moment by hand, run
  *   `npm run dev`, open /scripts/intro/index.html and call seek(16).
  */
-import front from "../../src/front/data.json";
-import { evidence } from "./evidence";
+import {
+  DARK,
+  EMBER,
+  HOT,
+  RULE,
+  SEAM,
+  clamp,
+  dollars,
+  fit,
+  gaps,
+  leaders,
+  lerp,
+  luck,
+  mark,
+  mix,
+  models,
+  percent,
+  price,
+  priceAt,
+  scores,
+  source,
+} from "../../src/front/blocks";
+import type { Box, Ink, Look, Plan, Stand } from "../../src/front/blocks";
+import { pair as same, tests } from "../../src/front/data.json";
+import { BLOCK, GLOW, LINE, batch, createPainter, lookFrom } from "../../src/space/gl";
+import type { Scene } from "../../src/space/gl";
 import timeline from "./timeline.json";
 
-/** The company mark (scripts/build-brand.mjs): seven tiles in the order they
-    light. The last one is white-hot. */
-const LIT = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0]];
-const [TILE, STEP, MARK] = [4, 5, 14];
-
-const at = Object.fromEntries(
-  timeline.lines.map((line) => [line.id, line.at]),
-) as Record<string, number>;
+const FPS = 60;
 /** The moments the pictures and the music share, in seconds. */
 const CUT = timeline.cuts;
-
-const [board] = front.boards;
 const el = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
-const wide = innerWidth > innerHeight;
 const [W, H] = [innerWidth, innerHeight];
+const wide = W > H;
+const n = models.length;
+const pair = [same.old, same.now];
+const [old, now] = pair;
 
 /* ---- Movement ---- */
-const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
-const part = (t: number, from: number, long: number) =>
-  clamp((t - from) / long);
-const mix = (a: number, b: number, x: number) => a + (b - a) * x;
+const part = (t: number, from: number, long: number) => clamp((t - from) / long);
 const out = (x: number) => 1 - (1 - x) ** 4;
 const inOut = (x: number) =>
   x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2;
+const soft = (x: number) => x * x * (3 - 2 * x);
 /** Arrives a little too far and comes back, once. */
 const spring = (x: number) =>
   x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-7 * x) * Math.cos(9 * x) * (1 - x);
-const put = (
-  node: HTMLElement,
-  { x = 0, y = 0, scale = 1, seen = 1 },
-) => {
-  node.hidden = seen <= 0.001;
-  node.style.opacity = seen.toFixed(4);
-  node.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${scale.toFixed(4)})`;
-};
-/** The first letters of a line, and a block cursor while it is being typed. */
-const type = (node: HTMLElement, text: string, done: number, cursor: boolean) => {
-  node.textContent = text.slice(0, Math.round(text.length * clamp(done)));
-  node.classList.toggle("typing", cursor);
-};
-const blink = (t: number) => t % 0.9 < 0.55;
 
-/* ---- 1. The chat ---- */
-const chat = el("#chat");
-const rows = ["news", "score", "good", "who"].map((name, i) => ({
-  node: el(`[data-name="${name}"]`),
-  time: [at.friend + 0.9, at.friend + 3.05, at.good + 0.5, at.who + 0.36][i],
-  high: 0,
-}));
-const typing = el('[data-name="typing"]');
-const GAP = 18;
-function drawChat(t: number) {
-  const seen = t < CUT.slam + 0.4;
-  chat.hidden = !seen;
-  if (!seen) return;
-  let y = 0;
-  let centre = 0;
-  rows.forEach((row, i) => {
-    const arrive = part(t, row.time, 0.55);
-    row.node.hidden = arrive <= 0;
-    row.node.style.top = `${y}px`;
-    const bubble = row.node.querySelector<HTMLElement>(".bubble")!;
-    bubble.style.transform = `translateY(${((1 - out(arrive)) * 26).toFixed(2)}px) scale(${mix(0.86, 1, spring(arrive)).toFixed(4)})`;
-    row.node.style.opacity = part(t, row.time, 0.1).toFixed(3);
-    // The one who is talking keeps the face; an older message has none.
-    const face = row.node.querySelector<HTMLElement>(".face");
-    if (face)
-      face.style.visibility =
-        i === 0 && t >= rows[1].time - 1.05 ? "hidden" : "visible";
-    y += row.high + GAP + (i === 1 ? 14 : 0);
-    centre = mix(centre, y - GAP, out(arrive));
-  });
-  // Three tiles while the friend is writing.
-  const dots = [
-    { from: -1, to: rows[0].time, top: 0 },
-    { from: rows[1].time - 1.05, to: rows[1].time, top: rows[0].high + GAP },
-  ].find((d) => t >= d.from && t < d.to);
-  typing.hidden = !dots;
-  if (dots) {
-    typing.style.top = `${dots.top}px`;
-    typing.style.opacity = part(t, dots.from, 0.15).toFixed(3);
-    typing.querySelectorAll<HTMLElement>("b").forEach((b, i) => {
-      const beat = Math.max(0, Math.sin(t * 7.5 - i * 0.9));
-      b.style.transform = `translateY(${(-7 * beat).toFixed(2)}px)`;
-      b.style.opacity = (0.4 + 0.6 * beat).toFixed(3);
-    });
-    centre = mix(centre, dots.top + 64, out(part(t, dots.from, 0.5)));
-  }
-  const tall = Math.max(centre, 64);
-  const drift = (wide ? 0.88 : 1) * (1 + t * 0.0035);
-  chat.style.transform = `translate(-50%, ${((H - tall) / 2 - (wide ? 0 : 20)).toFixed(2)}px) scale(${drift.toFixed(4)})`;
-  chat.style.transformOrigin = `50% ${tall / 2}px`;
+/* ---- The places the blocks stand in ---- */
+const box = (x: number, y: number, w: number, h: number): Box => ({ x, y, w, h });
+const views = wide
+  ? [box(70, 20, 860, 500), box(60, 20, 860, 470), box(0, 122, W, 400), box(60, 128, 840, 396), box(W / 2 - 100, 84, 200, 200)]
+  : [box(6, 190, 520, 640), box(14, 250, 512, 560), box(0, 250, W, 560), box(10, 270, 520, 580), box(W / 2 - 130, 256, 260, 260)];
+const plan: Plan = { size: { w: W, h: H }, phone: !wide, views };
+
+const chart = scores(0, plan);
+for (let i = 0; i < n; i += 1)
+  for (let d = 0; d < 3; d += 1) chart.size[i * 3 + d] *= wide ? 1.05 : 1.25;
+/** Lined up on the floor, before anyone says how high. */
+const row: Stand = { ...chart, at: chart.at.slice(), stem: 0 };
+for (let i = 0; i < n; i += 1)
+  row.at[i * 3 + 1] = (chart.size[i * 3 + 1] - chart.room.h) / 2;
+const shop = price(plan, pair);
+for (const i of pair) {
+  shop.size.fill(wide ? 44 : 38, i * 3, i * 3 + 3);
+  // In front of the others: seen from this side, nearer does not mean larger.
+  shop.at[i * 3] += shop.room.w;
 }
+const said = source(plan, pair);
+/** The turning block is as large as the faces printed on it. */
+const FACE = el("#number").offsetWidth;
+said.size.fill(FACE / said.look.zoom, now * 3, now * 3 + 3);
+const city = gaps(plan);
+const sign = mark(plan);
 
-/* ---- 2. The question takes the screen, then becomes the company mark ---- */
-const slam = el("#slam");
-const words = slam.querySelector("span")!;
-words.textContent = wide ? "Says who?" : "Says\nwho?";
-const mark = el("#mark");
-const CELLS = [0, 1, 2].flatMap((y) => [0, 1, 2].map((x) => [x, y]));
-const tiles = CELLS.map(([x, y]) => {
-  const node = document.createElement("i");
-  mark.append(node);
-  return { node, x, y, turn: LIT.findIndex(([a, b]) => a === x && b === y) };
+/* The crowd: a tunnel of blocks around the reader, who flies through it. */
+const YAW = -26;
+const LENS = 1 / Math.tan((58 * Math.PI) / 360);
+const FAR = (H * LENS) / 2;
+const LONG = 2900;
+/** Those who lead a test have a name in the crowd, and a seat near the way. */
+const known = [...new Set([0, 1, 2, 3].flatMap((test) => leaders(test, wide ? 9 : 7)))];
+const seat = models.map((model, i) => {
+  const k = known.indexOf(i);
+  const turn = k < 0 ? luck(i + 40) * Math.PI * 2 : k * 2.4 + 0.5;
+  const away = k < 0 ? 240 + luck(i + 400) ** 0.7 * 760 : 300 + (k % 3) * 60;
+  // On the wide screen the names pass above and below the question.
+  const [x, y] =
+    k >= 0 && wide
+      ? [(((k * 0.618) % 1) - 0.5) * 1250, (k % 2 ? 1 : -1) * (215 + (k % 3) * 35)]
+      : [Math.cos(turn) * away * (wide ? 1.2 : 0.62), Math.sin(turn) * away * (wide ? 0.66 : 1.2)];
+  return {
+    x,
+    y,
+    z: k < 0 ? luck(i + 800) * LONG : ((k + 0.5) / known.length) * LONG,
+    side: model.recent ? 58 : 34,
+  };
 });
-const name = el("#name");
-const NAME = "UniBench";
-/** Where the mark stands: its size, and its top left corner. */
-const signs = wide
-  ? { first: { size: 182, y: 122 }, last: { size: 84, y: 76 } }
-  : { first: { size: 238, y: 300 }, last: { size: 76, y: 318 } };
-const markAt = { x: (W - signs.first.size) / 2, y: signs.first.y };
-let from = { left: 0, top: 0, width: 0, height: 0 };
-
-function drawMark(t: number) {
-  // The bubble grows until it is all there is.
-  const grow = inOut(part(t, CUT.slam - 0.16, 0.3));
-  slam.hidden = grow <= 0 || t >= CUT.mark;
-  if (!slam.hidden) {
-    const side = (a: number, b: number) => `${mix(a, b, grow).toFixed(1)}px`;
-    slam.style.clipPath = `inset(${side(from.top, 0)} ${side(W - from.left - from.width, 0)} ${side(H - from.top - from.height, 0)} ${side(from.left, 0)})`;
-    const push = 1 + 0.05 * part(t, CUT.slam, 1.3);
-    words.style.left = `${mix(from.left + from.width / 2, W / 2, grow).toFixed(1)}px`;
-    words.style.top = `${mix(from.top + from.height / 2, H / 2, grow).toFixed(1)}px`;
-    words.style.transform = `translate(-50%, -52%) scale(${(mix(wide ? 0.2 : 0.15, 1, grow) * push).toFixed(4)})`;
-  }
-
-  const ends = t >= CUT.end;
-  const seen = (t >= CUT.mark && t < CUT.site + 0.12) || ends;
-  mark.hidden = !seen;
-  if (seen) {
-    const sign = ends ? signs.last : signs.first;
-    const unit = sign.size / MARK;
-    // The name's capitals are two thirds of the mark (docs/brand).
-    const size = (sign.size * 2) / 3 / 0.698;
-    const long = sign.size * 1.5 + NAME.length * 0.6 * size;
-    const left = (W - (ends ? long : sign.size)) / 2;
-    for (const { node, x, y, turn } of tiles) {
-      const goal = {
-        x: left + x * STEP * unit,
-        y: sign.y + y * STEP * unit,
-        side: TILE * unit,
-      };
-      const hot = turn === LIT.length - 1;
-      if (ends) {
-        // As in company/animation: white-hot, then ember, in the pen's order.
-        const lit = part(t, CUT.end + turn * 0.09, 0.26);
-        node.hidden = turn < 0 || lit <= 0;
-        node.style.transform = `translate(${goal.x}px, ${goal.y}px)`;
-        node.style.width = node.style.height = `${goal.side}px`;
-        node.style.background = hot
-          ? "var(--hot)"
-          : `color-mix(in srgb, var(--ember) ${(lit * 100).toFixed(1)}%, var(--hot))`;
-        continue;
-      }
-      // Nine pieces of the full screen shrink into their places.
-      const go = inOut(part(t, CUT.mark + Math.max(turn, 0) * 0.035, 0.62));
-      const [w, h] = [mix(W / 3 + 1, goal.side, go), mix(H / 3 + 1, goal.side, go)];
-      node.hidden = turn < 0 && go >= 0.6;
-      node.style.opacity = turn < 0 ? (1 - part(go, 0.05, 0.5)).toFixed(3) : "1";
-      node.style.width = `${w}px`;
-      node.style.height = `${h}px`;
-      node.style.transform = `translate(${mix((x * W) / 3, goal.x, go)}px, ${mix((y * H) / 3, goal.y, go)}px)`;
-      node.style.background = hot
-        ? `color-mix(in srgb, var(--hot) ${(part(go, 0.55, 0.4) * 100).toFixed(1)}%, var(--ember))`
-        : "var(--ember)";
-    }
-    // The name beside or under it is typed.
-    const begin = ends ? CUT.end + 0.42 : CUT.mark + 0.62;
-    const done = part(t, begin, NAME.length * 0.055);
-    const gone = ends ? 0 : part(t, CUT.site - 0.22, 0.2);
-    name.hidden = done <= 0 || gone >= 1;
-    name.style.opacity = (1 - gone).toFixed(3);
-    type(name, NAME, done, done < 1);
-    if (ends) {
-      name.style.fontSize = `${size}px`;
-      name.style.left = `${left + sign.size * 1.5}px`;
-      name.style.top = `${sign.y + sign.size / 2 - size * 0.49}px`;
-    } else {
-      name.style.fontSize = "";
-      name.style.left = `${(W - NAME.length * 62 * 0.6) / 2}px`;
-      name.style.top = `${sign.y + sign.size + 34}px`;
-    }
-  } else name.hidden = true;
-}
-
-/* ---- 3. The site ---- */
-const site = el("#site");
-const frame = el<HTMLIFrameElement>("#site iframe");
-const PAGE = wide ? { w: 1120, h: 630 } : { w: 390, h: 390 * (H / W) };
-site.style.width = `${PAGE.w}px`;
-site.style.height = `${PAGE.h}px`;
-/** Its clock starts a moment before it is seen. */
-const WAKE = CUT.site - 0.5;
-interface Site extends Window {
-  clock: number;
-  queue: ((time: number) => void)[];
-}
-const page = () => frame.contentWindow as unknown as Site & typeof globalThis;
-const find = (selector: string) =>
-  page().document.querySelector<HTMLElement>(selector)!;
-const boxOf = (selector: string) => find(selector).getBoundingClientRect();
-
-interface View {
-  x: number;
-  y: number;
-  w: number;
-}
-/** From one view to another: the zoom is even, and aims at one fixed point. */
-const between = (a: View, b: View, x: number): View => {
-  const w = a.w * (b.w / a.w) ** x;
-  const share = Math.abs(b.w - a.w) < 0.5 ? x : (w - a.w) / (b.w - a.w);
-  return { x: mix(a.x, b.x, share), y: mix(a.y, b.y, share), w };
+/** How far the reader has flown: fast at first, then only drifting. */
+const flown = (t: number) => 190 * t + 1750 * (1 - Math.exp(-2.1 * Math.max(-0.1, t)));
+const [cosY, sinY] = [Math.cos((YAW * Math.PI) / 180), Math.sin((YAW * Math.PI) / 180)];
+const crowdAt = (i: number, t: number): Ink => {
+  const { x, y, z } = seat[i];
+  // How far in front of the eye; from behind it, round again to the far end.
+  const deep = LONG - ((z + flown(t)) % LONG);
+  const near = FAR - deep;
+  return [cosY * x + sinY * near, y, -sinY * x + cosY * near];
 };
-const whole: View = { x: PAGE.w / 2, y: PAGE.h / 2, w: PAGE.w };
-let views: Record<"brand" | "board" | "trace", View>;
-let tabAt = { x: 0, y: 0 };
-let stops = [0, 0];
 
-/** Every animation of the site follows the film's clock as well. */
-const running = new Map<Animation, number>();
-function tick(ms: number) {
-  const win = page();
-  win.clock = ms;
-  const scroll = inOut(part(ms / 1000 + WAKE, CUT.flight, 1.7));
-  const y = mix(stops[0], stops[1], scroll);
-  if (Math.abs(win.scrollY - y) > 0.01) win.scrollTo({ top: y, behavior: "instant" });
-  const due = win.queue;
-  win.queue = [];
-  for (const run of due) run(ms);
-  for (const animation of win.document.getAnimations()) {
-    // The bar that follows the scroll keeps doing so.
-    if (animation.timeline !== win.document.timeline) continue;
-    if (!running.has(animation)) {
-      animation.pause();
-      running.set(animation, ms);
-    }
-    const passed = ms - running.get(animation)!;
-    const end = animation.effect?.getComputedTiming().endTime as number;
-    if (passed >= end) animation.finish();
-    else animation.currentTime = passed;
-  }
+/* ---- Who moves when ---- */
+interface Move {
+  to: Stand;
+  at: number;
+  /** One block's way, and how long after the first the last one leaves. */
+  long: number;
+  late: number;
+  order: (i: number) => number;
+  /** How far they swing out on the way, in px. */
+  wild: number;
+  ease: (x: number) => number;
 }
+const flight = Math.min(W, H) * 0.32;
+const byDate = (i: number) => i / n;
+const MOVES: Move[] = [
+  { to: row, at: CUT.line - 0.35, long: 0.95, late: 0.5, order: luck, wild: 0, ease: inOut },
+  { to: chart, at: CUT.rise - 0.1, long: 0.75, late: 1.05, order: byDate, wild: 0, ease: (x) => 1 - (1 - x) ** 3 * (1 - 1.1 * x) },
+  { to: shop, at: CUT.price - 0.35, long: 0.95, late: 0.35, order: luck, wild: flight * 0.5, ease: inOut },
+  { to: said, at: CUT.source - 0.35, long: 0.85, late: 0, order: () => 0, wild: 0, ease: inOut },
+  { to: city, at: CUT.gaps - 0.5, long: 1.1, late: 0.5, order: (i) => (i === now ? 0 : luck(i)), wild: flight, ease: inOut },
+  { to: sign, at: CUT.mark - 0.75, long: 0.95, late: 0.62, order: (i) => Math.max(0, i - 3) / n, wild: flight * 1.2, ease: inOut },
+];
+const own = ({ at, long, late, order }: Move, i: number, t: number) =>
+  part(t, at + order(i) * late, long);
 
-let site_ms = 0;
-let tapped = false;
-/** The report the site links to, as its button has it. */
-const LINK = `${board.url.replace(/^https:\/\/|\/$/g, "")} ↗`;
-const TAP = { tab: at.pick + 0.72, link: at.source + 3.7 };
-function runSite(t: number) {
-  const goal = Math.max(0, Math.min(t, CUT.blank + 0.4) - WAKE) * 1000;
-  while (site_ms < goal - 0.01) {
-    site_ms = Math.min(goal, site_ms + 1000 / 60);
-    if (!tapped && site_ms / 1000 + WAKE >= TAP.tab) {
-      tapped = true;
-      find(".front-skills button").click();
-    }
-    tick(site_ms);
-  }
+/* ---- The camera: one way through, and never still ---- */
+interface Shot extends Look {
+  reach: number;
+  haze: number;
 }
-
-const shade = el("#shade");
-const look = el("#look");
-const tap = el("#tap");
-const ask = el("#ask");
-const answer = el("#answer");
-function drawSite(t: number) {
-  runSite(t);
-  const seen = part(t, CUT.site, 0.12) * (1 - part(t, CUT.blank - 0.2, 0.2));
-  // Out of sight, but laid out: the site measures itself.
-  site.style.visibility = seen > 0 ? "visible" : "hidden";
-  site.style.opacity = seen.toFixed(3);
-  shade.hidden = look.hidden = tap.hidden = seen <= 0;
-  ask.hidden = answer.hidden = seen <= 0;
-  if (seen <= 0) return;
-
-  const close = at.pick + 1.55;
-  let view = between(views.brand, whole, inOut(part(t, CUT.site - 0.05, 1.05)));
-  view = between(view, views.board, inOut(part(t, close, 1.25)));
-  view = between(view, whole, inOut(part(t, CUT.flight - 0.25, 0.9)));
-  view = between(view, views.trace, inOut(part(t, CUT.flight + 0.95, 1.1)));
-  // It never stands quite still.
-  const drift =
-    1 -
-    0.022 * part(t, close + 1, CUT.flight - close - 1) * (1 - part(t, CUT.flight - 0.25, 0.9)) -
-    0.022 * part(t, CUT.flight + 1.8, CUT.blank - CUT.flight - 1.8);
-  const zoom = W / (view.w * drift);
-  site.style.transform = `translate(${(W / 2 - view.x * zoom).toFixed(3)}px, ${(H / 2 - view.y * zoom).toFixed(3)}px) scale(${zoom.toFixed(5)})`;
-  const onFilm = (x: number, y: number) => ({
-    x: W / 2 + (x - view.x) * zoom,
-    y: H / 2 + (y - view.y) * zoom,
-  });
-
-  // Question, picture, answer: the chat goes on around the site.
-  const leaving = 1 - part(t, CUT.flight - 0.1, 0.25);
-  const first = part(t, close + 0.55, 0.5) * leaving;
-  const second = part(t, CUT.flight + 1.35, 0.5);
-  const good = t < CUT.flight + 0.6;
-  // Wide, the source fills the frame and the talk fits between its parts.
-  const room = wide && !good;
-  shade.style.opacity = (room ? 0 : Math.max(part(t, close + 0.15, 0.45) * leaving, part(t, CUT.flight + 0.85, 0.4))).toFixed(3);
-  ask.style.cssText = answer.style.cssText = "";
-  if (room) {
-    const [facts, go] = [boxOf(".trace-facts"), boxOf(".trace-go a")];
-    const [over, below] = [onFilm(facts.right, facts.top), onFilm(go.left, go.bottom)];
-    ask.style.left = "auto";
-    ask.style.right = `${W - over.x}px`;
-    ask.style.top = `${over.y - ask.offsetHeight - 26}px`;
-    answer.style.left = `${below.x}px`;
-    answer.style.top = `${below.y + 16}px`;
-  }
-  const shown = boxOf(t < CUT.flight + 0.6 ? ".front-board" : ".trace-tile");
-  const under = boxOf(t < CUT.flight + 0.6 ? ".front-board" : ".trace-go a");
-  const top = onFilm(shown.left, shown.top);
-  const low = onFilm(under.right, under.bottom);
-  shade.style.setProperty("--top", `${top.y.toFixed(1)}px`);
-  shade.style.setProperty("--low", `${low.y.toFixed(1)}px`);
-  shade.style.setProperty("--side", `${top.x.toFixed(1)}px`);
-  ask.textContent = good ? "Is that good?" : "Says who?";
-  const asked = good ? first : second;
-  put(ask, { seen: part(asked, 0, 0.25), y: (1 - out(asked)) * 20, scale: mix(0.88, 1, spring(asked)) });
-  const linked = t >= TAP.link + 0.12;
-  answer.textContent = good
-    ? "Best one here."
-    : linked
-      ? LINK
-      : "OpenAI’s own report.";
-  answer.classList.toggle("link", linked && !good);
-  const told = good
-    ? part(t, at.pick + 4.5, 0.5) * (1 - part(t, CUT.flight - 0.1, 0.2))
-    : linked
-      ? part(t, TAP.link + 0.12, 0.5)
-      : part(t, at.source + 1.5, 0.5);
-  put(answer, { seen: part(told, 0, 0.25), y: (1 - out(told)) * 20, scale: mix(0.88, 1, spring(told)) });
-
-  // Four corners close on the top row, then on the report.
-  const focus = [
-    { of: ".front-board li a", from: at.pick + 3.0, to: CUT.flight - 0.15, dim: 0.5 },
-    { of: ".trace-facts div:nth-child(3)", from: at.source + 1.35, to: TAP.link - 0.5, dim: 0.5 },
-  ].find((f) => t >= f.from && t < f.to);
-  look.hidden = !focus;
-  if (focus) {
-    const box = boxOf(focus.of);
-    const pad = 7 + 26 * (1 - out(part(t, focus.from, 0.4)));
-    const a = onFilm(box.left, box.top);
-    const b = onFilm(box.right, box.bottom);
-    const fade = part(t, focus.from, 0.15) * (1 - part(t, focus.to - 0.2, 0.2));
-    look.style.opacity = fade.toFixed(3);
-    look.style.setProperty("--dim", (focus.dim * fade).toFixed(3));
-    look.style.left = `${a.x - pad}px`;
-    look.style.top = `${a.y - pad}px`;
-    look.style.width = `${b.x - a.x + pad * 2}px`;
-    look.style.height = `${b.y - a.y + pad * 2}px`;
-  }
-
-  // A finger comes in, presses, and a square ring runs out from it.
-  const press = [TAP.tab, TAP.link].find((time) => t > time - 0.55 && t < time + 0.55);
-  tap.hidden = press === undefined;
-  if (press !== undefined) {
-    let goal = tabAt;
-    if (press === TAP.link) {
-      const box = boxOf(".trace-go a");
-      goal = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
-    }
-    const spot = onFilm(goal.x, goal.y);
-    const come = out(part(t, press - 0.55, 0.5));
-    const down = part(t, press - 0.09, 0.09) * (1 - part(t, press + 0.05, 0.16));
-    const [finger, ring] = tap.children as unknown as HTMLElement[];
-    tap.style.transform = `translate(${(spot.x + (1 - come) * 90).toFixed(2)}px, ${(spot.y + (1 - come) * 130).toFixed(2)}px)`;
-    finger.style.opacity = (come * (1 - part(t, press + 0.2, 0.25))).toFixed(3);
-    finger.style.transform = `scale(${(1 - 0.28 * down).toFixed(4)})`;
-    const run = part(t, press, 0.5);
-    ring.style.opacity = (run > 0 ? 1 - run : 0).toFixed(3);
-    ring.style.transform = `scale(${mix(0.8, 2.3, out(run)).toFixed(4)})`;
-  }
-}
-
-/* ---- 4. The blank ---- */
-const blank = el("#blank");
-const grid = blank.querySelector<HTMLElement>(".tiles")!;
-evidence.forEach(({ model, value }) => {
-  const node = document.createElement("div");
-  node.className = value ? "tile" : "tile empty";
-  node.innerHTML = value ? `<strong>${value}</strong>` : "<u></u><em>Not reported</em>";
-  node.append(model);
-  grid.append(node);
+const reachOf = ({ room }: Stand) => Math.hypot(room.w, room.h, room.d) * 0.8;
+const shot = (stand: Stand, haze: number, more: Partial<Look> = {}): Shot => ({
+  ...stand.look,
+  ...more,
+  reach: reachOf(stand),
+  haze,
 });
-const setLines = (id: string) => {
-  const node = el(id);
-  node.innerHTML = "<span></span><span></span>";
-  return [...node.children] as HTMLElement[];
-};
-const blankLines = setLines("#blank-words");
-const endLines = setLines("#end-words");
-/** Two lines, typed as the voice says them. */
-const speak = (lines: HTMLElement[], t: number, texts: [string, number, number][]) =>
-  texts.forEach(([text, start, long], i) => {
-    const next = texts[i + 1];
-    const mine = t >= start && (!next || t < next[1]);
-    type(lines[i], text, part(t, start, long), mine && (t < start + long || blink(t - start - long)));
-  });
-
-function drawBlank(t: number) {
-  const leave = part(t, CUT.end - 0.3, 0.28);
-  blank.hidden = t < CUT.blank - 0.1 || leave >= 1;
-  if (blank.hidden) return;
-  blank.querySelector<HTMLElement>(".label")!.style.opacity = (part(t, CUT.blank + 0.1, 0.2) * (1 - leave)).toFixed(3);
-  const side = wide ? 202 : 230;
-  const step = wide ? 218 : 246;
-  [...grid.children].forEach((child, i) => {
-    const node = child as HTMLElement;
-    const empty = node.classList.contains("empty");
-    const lit = part(t, empty ? at.blank + 0.75 : CUT.blank - 0.03 + i * 0.15, 0.3);
-    const [x, y] = wide ? [i, 0] : [i % 2, Math.floor(i / 2)];
-    put(node, {
-      x: x * step + (empty ? 0 : (side / 2) * inOut(leave)),
-      y: y * step + (empty ? 0 : (side / 2) * inOut(leave)),
-      scale: (empty ? 1 : 1 - inOut(leave)) * mix(0.94, 1, out(lit)),
-      seen: lit > 0 ? (empty ? out(lit) * (1 - leave) : 1) : 0,
-    });
-    if (!empty) {
-      node.style.background = `color-mix(in srgb, var(--ember) ${(lit * 100).toFixed(1)}%, var(--hot))`;
-      return;
-    }
-    // The cursor waits where a number would go, and nothing is typed.
-    const [cursor, note] = [node.querySelector("u")!, node.querySelector("em")!];
-    const give = at.blank + 2.75;
-    cursor.hidden = t >= give || !blink(t - at.blank - 0.75);
-    note.style.opacity = part(t, give, 0.15).toFixed(3);
-  });
-  el("#blank-words").style.opacity = (1 - leave).toFixed(3);
-  speak(blankLines, t, [
-    ["No score?", at.blank + 0.8, 0.5],
-    ["We leave it blank.", at.blank + 1.6, 0.8],
-  ]);
-}
-
-/* ---- 5. The end ---- */
-const end = el("#end");
-function drawEnd(t: number) {
-  end.hidden = t < CUT.end;
-  if (end.hidden) return;
-  speak(endLines, t, [
-    ["AI model scores", at.end + 0.95, 0.7],
-    ["you can check.", at.end + 1.7, 0.75],
-  ]);
-  const address = end.querySelector<HTMLElement>(".address")!;
-  const come = part(t, CUT.last, 0.5);
-  address.hidden = come <= 0;
-  address.style.opacity = part(come, 0, 0.25).toFixed(3);
-  address.style.transform = `translate(-50%, ${((1 - out(come)) * 22).toFixed(2)}px)`;
-}
-
-const ground = el("#film > .ground");
-function seek(t: number) {
-  ground.style.transform = `translate(${(Math.sin(t * 0.21) * 1.4).toFixed(3)}%, ${(Math.cos(t * 0.17) * 1.4).toFixed(3)}%)`;
-  drawChat(t);
-  drawMark(t);
-  drawSite(t);
-  drawBlank(t);
-  drawEnd(t);
-}
-
-/** What the sound track needs to know about the picture. */
-const cues = {
-  end: CUT.over,
-  fps: 60,
-  /** While the site is awake its frames depend on the ones before. */
-  site: [WAKE, CUT.blank],
-  friend: rows.slice(0, 2).map((r) => r.time),
-  me: [...rows.slice(2).map((r) => r.time), at.pick + 2.1, CUT.flight + 1.35],
-  answer: [at.pick + 4.5, at.source + 1.5, TAP.link + 0.12],
-  tap: [TAP.tab, TAP.link],
-  whoosh: [CUT.site, CUT.flight + 0.1],
-  keys: [
-    [CUT.mark + 0.62, 8, 0.055],
-    [at.blank + 0.8, 9, 0.055],
-    [at.blank + 1.6, 18, 0.044],
-    [CUT.end + 0.42, 8, 0.055],
-    [at.end + 0.95, 15, 0.047],
-    [at.end + 1.7, 14, 0.053],
-  ],
-};
-
-async function ready() {
-  await Promise.all(
-    ["400 20px 'IBM Plex Mono'", "700 20px 'IBM Plex Mono'", "600 20px Inter"].map((f) => document.fonts.load(f)),
+const middle = { x: W / 2, y: H / 2 };
+/** The same room, turned, and still filling its place. */
+const turned = (stand: Stand, view: Box, by: number, lift = 0): Partial<Look> =>
+  fit(
+    { ...stand.look, yaw: stand.look.yaw + by, pitch: stand.look.pitch + lift },
+    stand.room,
+    view,
+    plan.size,
   );
-  // The heights the chat is stacked by, and the place the question grows from.
-  chat.style.transform = "translate(-50%, 0)";
-  rows.forEach((row) => (row.high = row.node.offsetHeight));
-  drawChat(CUT.slam - 0.17);
-  const box = rows[3].node.querySelector(".bubble")!.getBoundingClientRect();
-  from = { left: box.left, top: box.top, width: box.width, height: box.height };
-
-  frame.src = "/";
-  await new Promise((done) => (frame.onload = done));
-  const wait = () => new Promise((done) => setTimeout(done, 40));
-  while (!page().document.querySelector(".front-board li a")) await wait();
-  await page().document.fonts.ready;
-  // It opens on another skill, so that the first tap has something to pick.
-  find(".front-skills button:nth-child(3)").click();
-  while (find(".front-skills button:nth-child(3)").ariaPressed !== "true") await wait();
-  for (let i = 0; i < 4; i += 1) await wait();
-  const scenes = [...page().document.querySelectorAll<HTMLElement>(".scene")];
-  stops = [0, scenes[1].offsetTop + (scenes[1].firstElementChild as HTMLElement).offsetHeight / 2];
-
-  const brand = boxOf(".front-brand svg");
-  const table = boxOf(".front-board");
-  const tab = boxOf(".front-skills button");
-  tabAt = { x: (tab.left + tab.right) / 2, y: (tab.top + tab.bottom) / 2 };
-  const near = brand.width / signs.first.size;
-  page().scrollTo({ top: stops[1], behavior: "instant" });
-  const tile = boxOf(".trace-tile");
-  const go = boxOf(".trace-go a");
-  const facts = boxOf(".trace-facts");
-  const title = boxOf(".scene-trace h2");
-  page().scrollTo({ top: 0, behavior: "instant" });
-  const middle = (a: number, b: number) => (a + b) / 2;
-  views = {
-    brand: {
-      x: brand.left + brand.width / 2 + (W / 2 - markAt.x - signs.first.size / 2) * near,
-      y: brand.top + brand.height / 2 + (H / 2 - markAt.y - signs.first.size / 2) * near,
-      w: W * near,
-    },
-    board: wide
-      ? { w: table.width / 0.57, x: table.right + table.width * 0.06 - table.width / 1.14, y: middle(table.top, table.bottom) }
-      : { w: table.width + 40, x: middle(table.left, table.right), y: middle(table.top, table.bottom) + 4 },
-    trace: wide
-      ? { w: facts.right - tile.left + 96, x: middle(tile.left, facts.right), y: title.top - 22 + ((facts.right - tile.left + 96) * H) / W / 2 }
-      : { w: facts.width + 40, x: middle(facts.left, facts.right), y: middle(tile.top, go.bottom) },
+const chartBox = wide ? box(170, 158, 740, 340) : box(56, 330, 424, 440);
+/** Close to the pair: both ends of the prices, in the middle of the picture. */
+const close = (more: number) => {
+  const { look, room } = shop;
+  const zoom = look.zoom * (wide ? 1.12 : 1.24) * more;
+  const right = -(0.5 - (priceAt(models[old].price!) + priceAt(models[now].price!)) / 2) * room.d;
+  const up = (models[now].scores[0]! / 100 - 0.5) * room.h;
+  return { zoom, centre: { x: (wide ? W / 2 : W / 2 + 10) - right * zoom, y: (wide ? 238 : 404) + up * zoom } };
+};
+const SHOTS: { at: number; long: number; to: Shot }[] = [
+  { at: CUT.line - 0.45, long: 1.7, to: shot(chart, 0.5, turned(chart, chartBox, -24, 5)) },
+  { at: CUT.rise, long: 3.4, to: shot(chart, 0.5, turned(chart, chartBox, 3)) },
+  { at: CUT.price - 0.35, long: 1.35, to: shot(shop, 0) },
+  { at: CUT.pair - 0.25, long: 1.3, to: shot(shop, 0, close(1)) },
+  { at: CUT.pair + 0.9, long: 7, to: shot(shop, 0, close(1.12)) },
+  { at: CUT.source - 0.35, long: 1.1, to: shot(said, 0) },
+  { at: CUT.gaps - 0.5, long: 1.6, to: shot(city, 0.42, turned(city, views[3], -16, 4)) },
+  { at: CUT.gaps + 0.6, long: 4.2, to: shot(city, 0.42, turned(city, views[3], 12)) },
+  { at: CUT.mark - 0.75, long: 1.5, to: shot(sign, 0) },
+];
+const START: Shot = { yaw: YAW, pitch: 0, fov: 58, zoom: 1, centre: middle, reach: 2150, haze: 1 };
+function cameraAt(t: number) {
+  const s = SHOTS.reduce((a, { at, long, to }) => {
+    const x = (long > 3 ? soft : inOut)(part(t, at, long));
+    if (x <= 0) return a;
+    const m = (p: number, q: number) => lerp(p, q, x);
+    return {
+      yaw: m(a.yaw, to.yaw),
+      pitch: m(a.pitch, to.pitch),
+      fov: m(a.fov, to.fov),
+      zoom: Math.exp(m(Math.log(a.zoom), Math.log(to.zoom))),
+      centre: { x: m(a.centre.x, to.centre.x), y: m(a.centre.y, to.centre.y) },
+      reach: m(a.reach, to.reach),
+      haze: m(a.haze, to.haze),
+    };
+  }, START);
+  // A breath in the crowd: the reader leans into the turns.
+  const free = 1 - soft(part(t, CUT.line - 0.6, 1));
+  const drift = {
+    x: s.centre.x + Math.sin(t * 0.9) * 16 * free,
+    y: s.centre.y + Math.cos(t * 0.7) * 11 * free,
+  };
+  return {
+    ...lookFrom(s.yaw + Math.sin(t * 0.6) * 1.6 * free, s.pitch, s.fov, s.zoom, plan.size, drift, s.reach, s.haze),
+    zoom: s.zoom,
   };
 }
 
+/* ---- The blocks, at one instant ---- */
+const TURN = { at: CUT.turn, long: 0.75 };
+const turnOf = (t: number) =>
+  (Math.PI / 2) * (inOut(part(t, TURN.at, TURN.long)) + inOut(part(t, CUT.gaps - 0.42, 0.7)));
+const [EMPTY, THREAD] = [CUT.gaps + 1.65, CUT.pair + 0.15];
+const inkOf = ({ ink }: Stand, i: number) => [...ink.subarray(i * 3, i * 3 + 3)] as Ink;
+const place = (i: number, t: number) => {
+  let at = crowdAt(i, t);
+  let size: number[] = Array(3).fill(seat[i].side);
+  let ink = models[i].recent ? EMBER : mix(DARK, EMBER, 0.5);
+  let [filled, stem, rim] = [1, 0, 1];
+  let going = 0;
+  for (const move of MOVES) {
+    const raw = own(move, i, t);
+    if (raw <= 0) break;
+    const x = move.ease(raw);
+    const share = clamp(x);
+    const { to } = move;
+    const swing = Math.sin(clamp(x) * Math.PI) * move.wild;
+    at = at.map((from, d) => lerp(from, to.at[i * 3 + d], x) + swing * (luck(i * 3 + d + 900) - (d === 1 ? 0.2 : 0.5))) as Ink;
+    size = size.map((from, d) => lerp(from, to.size[i * 3 + d], share));
+    ink = mix(ink, inkOf(to, i), share);
+    filled = lerp(filled, to.filled[i], share);
+    stem = lerp(stem, to.stem, move.to === chart ? 1 : clamp(raw * 2.5));
+    rim = lerp(rim, to.rim, soft(part(raw, 0.86, 0.14)));
+    going = raw < 1 ? raw : 0;
+  }
+  return { at, size, ink, filled, stem, rim, going };
+};
+
+/** The dearer price breaks into pieces as large as the cheaper one. */
+const times = models[old].price! / models[now].price!;
+const CHIPS = CUT.cheap + 0.32;
+const CHIP = wide
+  ? { across: 6, side: 13, step: 17, under: 78 }
+  : { across: 6, side: 14, step: 18, under: 86 };
+
+const scene: Scene = {
+  panels: batch(BLOCK, n * 5),
+  walls: batch(LINE, 64),
+  blocks: batch(BLOCK, n * 2 + 48),
+  threads: batch(LINE, n + 16),
+  glows: batch(GLOW, n),
+};
+const add = (to: keyof Scene, values: number[]) => {
+  scene[to].data.set(values, scene[to].count * values.length);
+  scene[to].count += 1;
+};
+const line = (to: "walls" | "threads", a: readonly number[], b: readonly number[], ink: Ink, alpha: number, width = 1, dash = 0) => {
+  if (alpha > 0.01) add(to, [...a, ...b, ...ink, alpha, width, dash]);
+};
+/** The last block of tile `k` has come: from here on the tile is one piece. */
+const shut = (k: number) => {
+  const { at, long, late } = MOVES[MOVES.length - 1];
+  return at + long + (late * ((k + 1) * 36)) / n;
+};
+const during = (t: number, from: number, to: number, fade = 0.35) =>
+  Math.min(part(t, from, fade), 1 - part(t, to - fade, fade));
+
+function build(t: number) {
+  for (const { count: _, ...kit } of Object.values(scene)) void kit;
+  for (const kit of Object.values(scene)) kit.count = 0;
+  const floorOf = (stand: Stand) => -stand.room.h / 2;
+  const charted = during(t, CUT.line + 0.2, CUT.price + 0.2, 0.5);
+  const floor = floorOf(chart);
+  const turn = turnOf(t);
+  const flash = Math.sin(Math.PI * part(t, EMPTY, 0.7));
+  const tiled = sign.tiles!.map((_, k) => t >= shut(k));
+  for (let i = 0; i < n; i += 1) {
+    const b = place(i, t);
+    const { at, size } = b;
+    let { ink } = b;
+    if (size[0] < 0.2 || size[1] < 0.2) continue;
+    // Blocks of a finished tile are the tile.
+    const k = Math.floor(Math.max(0, i - 3) / 36);
+    if (tiled[k]) continue;
+    if (b.filled < 0.5 && flash > 0) ink = mix(ink, HOT, flash);
+    // While two are spoken of, the others step back.
+    if (i !== now && i !== old)
+      ink = mix(ink, DARK, 0.72 * during(t, CUT.pair, CUT.gaps - 0.1, 0.5));
+    const lit = i === now && t > THREAD ? soft(part(t, CUT.cheap - 0.05, 0.12)) * (1 - soft(part(t, CUT.cheap + 0.1, 0.9))) : 0;
+    if (lit) ink = mix(ink, HOT, lit * 0.7);
+    const spin = i === now && t > CUT.source ? turn : 0;
+    add("blocks", [...at, ...size, ...ink, b.filled, b.rim - 1, spin]);
+    const long = at[1] - size[1] / 2 - floor;
+    const standing = b.stem > 0.02 && long > 1;
+    if (standing)
+      add("blocks", [at[0], floor + long / 2, at[2], size[0] * b.stem, long, size[2] * b.stem, ...mix(DARK, ink, 0.4), 1, 0, 0]);
+    // The floor is polished: it gives back what stands on it, for a little.
+    if (charted > 0.02 && at[1] > floor) {
+      const deep = chart.room.h * 0.3;
+      const shine = 0.2 * charted;
+      const steps = standing ? 3 : 0;
+      const each = Math.min(long, deep) / 3;
+      for (let s = 0; s < steps; s += 1)
+        add("panels", [at[0], floor - each * (s + 0.5), at[2], size[0] * b.stem, each, size[2] * b.stem, ...mix(DARK, ink, shine * 0.6 * (1 - (s + 0.5) / 3)), 1, 1, 0]);
+      const left = 1 - long / deep;
+      if (left > 0)
+        add("panels", [at[0], 2 * floor - at[1], at[2], ...size, ...mix(DARK, ink, shine * left), 1, 0, 0]);
+    }
+    const shine = models[i].recent ? 0.1 : 0;
+    const glow = shine * (1 - part(t, CUT.source - 0.4, 0.5)) + lit * 0.9;
+    if (glow > 0.01) add("glows", [...at, size[0] * (1.9 + lit * 2), ...ink, glow]);
+    if (b.going > 0.03 && b.going < 0.97 && t > CUT.line) {
+      const tail = place(i, t - 0.035).at;
+      line("threads", at, tail, ink, models[i].recent ? 0.4 : 0.14, 1.4);
+    }
+  }
+  // What one costs in pieces of the other: a pile of thirty beside a single one.
+  const rest = 1 - part(t, CUT.source - 0.3, 0.25);
+  if (t > CHIPS && rest > 0) {
+    const { zoom, project } = cameraAt(t);
+    const under = project(...place(now, t).at).y + CHIP.under;
+    for (const i of pair) {
+      const from = place(i, t).at;
+      const p = project(...from);
+      const all = i === old ? times : 1;
+      for (let k = 0; k < all; k += 1) {
+        const x = inOut(part(t, CHIPS + k * 0.022, 0.42));
+        if (x <= 0) continue;
+        const col = all === 1 ? 0 : (k % CHIP.across) - (CHIP.across - 1) / 2;
+        const to = { x: col * CHIP.step, y: under - p.y + Math.floor(k / CHIP.across) * CHIP.step };
+        const side = (CHIP.side * Math.min(1, x * 3) * rest) / zoom;
+        // From this side the depth runs to the left.
+        const at = [from[0] + 2, from[1] - (to.y * x) / zoom, from[2] - (to.x * x) / zoom];
+        add("blocks", [...at, side, side, side, ...inkOf(shop, i), 1, -1, 0]);
+      }
+    }
+  }
+  sign.tiles!.forEach(({ at, side, ink }, k) => {
+    if (!tiled[k]) return;
+    // Each one locks with a beat of its own.
+    const beat = 1 - out(part(t, shut(k), 0.5));
+    const big = side * (1 + 0.07 * beat);
+    add("blocks", [...at, big, big, big, ...ink, 1, -1, 0]);
+    if (beat > 0.02) add("glows", [...at, side * 1.5, ...ink, beat * 0.55]);
+  });
+
+  /* The floor and the wall of the two charts. */
+  const { room } = chart;
+  const [L, R, B, T, K, F] = [-room.w / 2, room.w / 2, -room.h / 2, room.h / 2, -room.d / 2, room.d / 2];
+  for (const share of [0, 0.5, 1]) {
+    const y = lerp(B, T, share);
+    line("walls", [L, y, K], [L, y, F], RULE, charted * (share ? 0.3 : 0.7));
+    line("walls", [L, y, K], [R, y, K], RULE, charted * (share ? 0.3 : 0.7));
+  }
+  line("walls", [L, B, F], [R, B, F], RULE, charted * 0.7);
+  line("walls", [R, B, F], [R, B, K], RULE, charted * 0.7);
+  line("walls", [L + SEAM * room.w, B, F], [R, B, F], EMBER, charted, 2.4);
+  const lead = leading(t);
+  if (lead > 0) {
+    const { project } = cameraAt(t);
+    for (const { top, p, lift } of flags(t, project)) {
+      const up = p.y - project(top[0], top[1] + 10, top[2]).y;
+      line("threads", top, [top[0], top[1] + ((lift - 13) / up) * 10, top[2]], HOT, 0.6 * lead, 1.2);
+    }
+  }
+  const sold = during(t, CUT.price + 0.35, CUT.source - 0.1, 0.5);
+  const shelf = shop.room;
+  line("walls", [-shelf.w / 2, -shelf.h / 2, shelf.d / 2], [-shelf.w / 2, -shelf.h / 2, -shelf.d / 2], RULE, sold * 0.8, 1.4);
+  // The two that score the same, joined.
+  const join = out(part(t, THREAD, 0.7)) * (1 - part(t, CUT.source - 0.35, 0.3));
+  if (join > 0) {
+    const [a, b] = [place(now, t).at, place(old, t).at];
+    const gap = shop.size[now * 3] * 0.9;
+    const [from, to] = [a[2] - gap, b[2] + gap];
+    line("threads", [a[0], a[1], from], [a[0], a[1], lerp(from, to, join)], HOT, 0.85, 2.2, 5);
+  }
+}
+
+/* ---- Words that stand in the picture ---- */
+/** The best three fly their names on poles, the leftmost highest. */
+const best = leaders(0, 3);
+const leading = (t: number) => during(t, CUT.rise + 1.45, CUT.price - 0.15, 0.3);
+const flags = (t: number, project: ReturnType<typeof cameraAt>["project"]) =>
+  best
+    .map((i) => {
+      const { at, size } = place(i, t);
+      const top: Ink = [at[0], at[1] + size[1] / 2, at[2]];
+      return { i, top, p: project(...top) };
+    })
+    .sort((a, b) => a.p.x - b.p.x)
+    // The others start at their pole, so that no pole crosses a name.
+    .map((flag, k, all) => ({ ...flag, lift: 42 + (all.length - 1 - k) * 27, shift: k ? 0 : -0.5 }));
+const tags = new Map<string, HTMLSpanElement>();
+let used = new Set<string>();
+function tag(
+  key: string,
+  text: string,
+  p: { x: number; y: number },
+  { alpha = 1, tone = "tick", scale = 1, shift = -0.5 }: { alpha?: number; tone?: string; scale?: number; shift?: number } = {},
+) {
+  if (alpha < 0.01) return;
+  let span = tags.get(key);
+  if (!span) {
+    span = document.createElement("span");
+    span.dataset.tone = tone;
+    span.textContent = text;
+    tags.set(key, span);
+    el("#tags").append(span);
+  }
+  used.add(key);
+  span.hidden = false;
+  span.style.opacity = alpha.toFixed(3);
+  span.style.transformOrigin = `${-shift * 100}% 50%`;
+  span.style.transform = `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) translate(${shift * 100}%, -50%) scale(${scale.toFixed(4)})`;
+}
+
+const heads: { node: HTMLElement; from: number; to: number; words: HTMLElement[] }[] = [];
+const head = (from: number, to: number, y: number, x: number | null, size: number, ...rows: string[]) => {
+  const node = document.createElement("div");
+  node.className = x === null ? "head middle" : "head";
+  node.style.top = `${y}px`;
+  if (x !== null) node.style.left = `${x}px`;
+  node.style.fontSize = `${size}px`;
+  node.innerHTML = rows
+    .map((text) => {
+      const hot = text.startsWith("*");
+      return `<div${hot ? ' class="hot"' : ""}>${text.replace("*", "").split(" ").map((word) => `<b>${word}</b>`).join(" ")}</div>`;
+    })
+    .join("");
+  el("#heads").append(node);
+  heads.push({ node, from, to, words: [...node.querySelectorAll("b")] });
+};
+const WHICH = 3.15;
+if (wide) {
+  head(0.25, WHICH - 0.05, 232, null, 66, "Hundreds of AI models.");
+  head(WHICH, CUT.line - 0.1, 188, null, 82, "Which one", "*should I use?");
+  head(CUT.rise - 0.05, CUT.price - 0.15, 40, 52, 50, "Higher block,", "*better at maths.");
+  head(CUT.pair + 0.1, CUT.cheap - 0.2, 420, null, 54, "Same score.");
+  head(CUT.cheap + 0.35, CUT.source - 0.25, 420, null, 54, `*${times} times the price.`);
+  head(CUT.source + 0.45, CUT.gaps - 0.4, 44, null, 62, "Says who?");
+  head(CUT.gaps + 0.35, CUT.gaps + 1.5, 44, null, 58, "Nobody tested it?");
+  head(CUT.gaps + 1.5, CUT.mark - 0.6, 44, null, 58, "*We leave it empty.");
+} else {
+  head(0.25, WHICH - 0.05, 408, null, 68, "Hundreds of", "AI models.");
+  head(WHICH, CUT.line - 0.1, 396, null, 72, "Which one", "*should I use?");
+  head(CUT.rise - 0.05, CUT.price - 0.15, 118, 40, 50, "Higher block,", "*better at maths.");
+  head(CUT.pair + 0.1, CUT.cheap - 0.2, 618, null, 60, "Same score.");
+  head(CUT.cheap + 0.35, CUT.source - 0.25, 618, null, 60, `*${times} times`, "*the price.");
+  head(CUT.source + 0.45, CUT.gaps - 0.4, 142, null, 76, "Says who?");
+  head(CUT.gaps + 0.35, CUT.mark - 0.6, 128, null, 47, "Nobody tested it?");
+  head(CUT.gaps + 1.4, CUT.mark - 0.6, 184, null, 47, "*We leave it empty.");
+}
+
+function write(t: number, project: ReturnType<typeof cameraAt>["project"]) {
+  used = new Set();
+  // The crowd says its names as it goes by.
+  const crowd = 1 - part(t, CUT.line - 0.5, 0.35);
+  if (crowd > 0) {
+    const quiet = { x: wide ? 440 : 262, y: wide ? 118 : 108 };
+    const boxes: number[][] = [];
+    for (const i of known) {
+      const at = place(i, t).at;
+      const p = project(...at);
+      if (p.near < 0.24 || p.near > 3.2) continue;
+      const scale = clamp(0.8 + p.near * 0.5, 1, 2.1);
+      const y = p.y + seat[i].side * p.near * 0.8 + 12 * scale;
+      const half = (models[i].name.length * 10 * scale) / 2;
+      const b = [p.x - half, y - 12 * scale, p.x + half, y + 12 * scale];
+      const calm = Math.abs(p.x - W / 2) < quiet.x + half && Math.abs(y - H / 2) < quiet.y;
+      if (calm || b[0] < 6 || b[2] > W - 6 || b[1] < 6 || b[3] > H - 6) continue;
+      if (boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+      boxes.push(b);
+      const edge = Math.min(b[0], W - b[2], b[1], H - b[3]) / 40;
+      const clear = Math.min(1, edge, (Math.abs(y - H / 2) - quiet.y) / 24, Math.abs(p.x - W / 2) - quiet.x - half > 0 ? 1 : 9);
+      tag(`crowd:${i}`, models[i].name, { x: p.x, y }, {
+        tone: "name",
+        scale,
+        alpha: crowd * clamp(clear) * clamp((p.near - 0.24) / 0.16) * clamp((3.2 - p.near) / 0.6) * clamp(t * 6),
+      });
+    }
+  }
+
+  // How high is how good, and who is highest.
+  const { room } = chart;
+  const [L, B, F] = [-room.w / 2, -room.h / 2, room.d / 2];
+  const seen = during(t, CUT.line + 0.75, CUT.price - 0.15, 0.3);
+  for (const share of [0, 0.5, 1]) {
+    const p = project(L, lerp(B, -B, share), F);
+    tag(`share:${share}`, `${share * 100}%`, { x: p.x - 10, y: p.y }, { shift: -1, alpha: seen });
+  }
+  const months = project(L + ((SEAM + 1) / 2) * room.w, B, F);
+  tag("new", "Last 3 months", { x: months.x, y: months.y + 22 }, { tone: "name", alpha: seen });
+  const first = project(L, B, F);
+  tag("old", "2023", { x: first.x + 34, y: first.y + 24 }, { alpha: seen });
+  const lead = leading(t);
+  if (lead > 0)
+    for (const { i, p, lift, shift } of flags(t, project))
+      tag(`lead:${i}`, `${models[i].name} ${percent(models[i].scores[0]!)}`, { x: p.x - (shift ? 0 : 5), y: p.y - lift }, { tone: "name", shift, alpha: lead });
+
+  // The same score, and two prices.
+  const shelf = during(t, CUT.price + 0.55, CUT.pair + 0.25, 0.3);
+  for (const [text, side] of [["cheap", 1], ["expensive", -1]] as const) {
+    const p = project(-shop.room.w / 2, -shop.room.h / 2, (side * shop.room.d) / 2);
+    tag(text, text, { x: p.x, y: p.y + 24 }, { tone: "name", shift: side > 0 ? 0 : -1, alpha: shelf });
+  }
+  const sold = during(t, CUT.pair + 0.1, CUT.source - 0.25, 0.3);
+  if (sold > 0) {
+    const side = shop.size[now * 3];
+    const spots = pair.map((i) => project(...place(i, t).at));
+    const { zoom } = cameraAt(t);
+    pair.forEach((i, k) => {
+      const p = spots[k];
+      tag(`pair:${i}`, models[i].name, { x: p.x, y: p.y + side * zoom * 0.5 + 24 }, { tone: "name", scale: wide ? 1.15 : 1.1, alpha: sold });
+      const from = i === old ? CUT.dear : CUT.cheap;
+      const hit = part(t, from - 0.1, 0.55);
+      tag(`cost:${i}`, dollars(models[i].price!), { x: p.x, y: p.y - side * zoom * 0.5 - (wide ? 62 : 58) }, {
+        tone: "usd",
+        alpha: Math.min(sold, part(t, from - 0.1, 0.1)),
+        scale: lerp(1.55, 1, spring(hit)),
+      });
+    });
+    const p = { x: (spots[0].x + spots[1].x) / 2, y: spots[0].y - 20 };
+    tag("same", `both ${percent(models[now].scores[0]!)}`, p, { tone: "name", scale: 1.15, alpha: Math.min(sold, part(t, THREAD + 0.4, 0.3)) });
+    tag("unit", "Price for a million tokens (pieces of words) written", { x: W / 2, y: wide ? 512 : 800 }, { scale: wide ? 0.95 : 0.9, alpha: Math.min(sold, part(t, CUT.dear - 1.2, 0.4)) });
+  }
+  const mine = during(t, CUT.source + 0.5, CUT.gaps - 0.4, 0.3);
+  tag("whose", `${models[now].name}, ${tests[0].label.toLowerCase()}`, { x: W / 2, y: wide ? 506 : 792 }, { tone: "name", scale: wide ? 1.1 : 1.3, alpha: mine });
+
+  for (const [key, span] of tags) if (!used.has(key)) span.hidden = true;
+
+  /* The faces of the block that turns. */
+  const on = t > CUT.source + 0.5 && t < CUT.gaps - 0.42;
+  el("#faces").hidden = !on;
+  if (on) {
+    const turn = turnOf(t);
+    const p = project(...place(now, t).at);
+    const print = soft(part(t, CUT.source + 0.5, 0.25));
+    const put = (node: HTMLElement, x: number, flat: number) => {
+      node.hidden = flat < 0.02;
+      node.style.opacity = print.toFixed(3);
+      node.style.transform = `translate(${(p.x - FACE / 2 + (x * FACE) / 2).toFixed(2)}px, ${(p.y - FACE / 2).toFixed(2)}px) scaleX(${flat.toFixed(4)})`;
+    };
+    put(el("#number"), Math.sin(turn), Math.cos(turn));
+    put(el("#origin"), -Math.cos(turn), Math.sin(turn));
+  }
+
+  /* The big words come one by one and leave together. */
+  for (const { node, from, to, words } of heads) {
+    node.hidden = t < from || t > to;
+    if (node.hidden) continue;
+    const gone = part(t, to - 0.2, 0.2);
+    node.style.opacity = (1 - gone).toFixed(3);
+    words.forEach((word, i) => {
+      const x = part(t, from + i * 0.07, 0.5);
+      word.style.opacity = clamp(x * 3).toFixed(3);
+      word.style.transform = `translateY(${((1 - out(x)) * 0.42).toFixed(4)}em)`;
+    });
+  }
+  el("#scrim").style.opacity = (crowd * part(t, 0.1, 0.5)).toFixed(3);
+
+  const end = el("#end");
+  end.hidden = t < CUT.mark + 0.4;
+  [...end.children].forEach((node, i) => {
+    const x = part(t, [CUT.mark + 0.7, CUT.mark + 1.75, CUT.last + 0.1][i], 0.7);
+    (node as HTMLElement).style.opacity = clamp(x * 2.2).toFixed(3);
+    (node as HTMLElement).style.transform = `translateY(${((1 - out(x)) * 22).toFixed(2)}px)`;
+  });
+}
+
+/* ---- The picture: the shutter stays open for half a frame ---- */
+const RATIO = devicePixelRatio;
+const lens = document.createElement("canvas");
+const painter = createPainter(lens)!;
+painter.resize(W, H, RATIO);
+const picture = el<HTMLCanvasElement>("#picture");
+[picture.width, picture.height] = [W * RATIO, H * RATIO];
+const film2d = picture.getContext("2d")!;
+const haze = document.createElement("canvas");
+[haze.width, haze.height] = [Math.round(W / 2), Math.round(H / 2)];
+const haze2d = haze.getContext("2d")!;
+const SHUTTER = 0.6 / FPS;
+
+/** How far the fastest thing goes while the shutter is open, in px. */
+function speed(t: number) {
+  const [a, b] = [cameraAt(t), cameraAt(t + SHUTTER)];
+  let most = 0;
+  for (let i = 0; i < n; i += 5) {
+    const [p, q] = [a.project(...place(i, t).at), b.project(...place(i, t + SHUTTER).at)];
+    if (p.near < 0 || q.near < 0 || p.x < -200 || p.x > W + 200 || p.y < -200 || p.y > H + 200) continue;
+    most = Math.max(most, Math.hypot(p.x - q.x, p.y - q.y));
+  }
+  return most;
+}
+
+function seek(t: number) {
+  const steps = clamp(Math.ceil(speed(t) / 1.6), 1, 10);
+  for (let k = 0; k < steps; k += 1) {
+    const at = t + (k / steps) * SHUTTER;
+    build(at);
+    painter.draw(scene, cameraAt(at));
+    film2d.globalAlpha = 1 / (k + 1);
+    film2d.drawImage(lens, 0, 0);
+  }
+  film2d.globalAlpha = 1;
+  // Bright things light the air around them; the mark itself stays pure.
+  const air = 0.8 * (1 - part(t, CUT.mark + 0.9, 0.8)) * (1 - 0.7 * during(t, CUT.source, CUT.gaps, 0.5));
+  if (air > 0.01) {
+    haze2d.globalCompositeOperation = "copy";
+    haze2d.filter = "none";
+    haze2d.drawImage(picture, 0, 0, haze.width, haze.height);
+    haze2d.globalCompositeOperation = "multiply";
+    haze2d.drawImage(haze, 0, 0);
+    haze2d.globalCompositeOperation = "copy";
+    haze2d.filter = "blur(9px)";
+    haze2d.drawImage(haze, 0, 0);
+    // Only the dark takes the light, so the orange stays the company's own.
+    film2d.globalCompositeOperation = "lighten";
+    film2d.globalAlpha = air;
+    film2d.drawImage(haze, 0, 0, picture.width, picture.height);
+    film2d.globalCompositeOperation = "source-over";
+    film2d.globalAlpha = 1;
+  }
+  write(t, cameraAt(t).project);
+}
+
+el("#number").textContent = `${models[now].scores[0]!.toFixed(1)}%`;
+const [by] = tests; // Every test of the front page is one that Epoch AI ran.
+el("#origin strong").textContent = "Epoch AI";
+el("#origin span").textContent = by.name;
+el("#origin em").textContent = `${new URL(by.url).hostname} ↗`;
+
+const film = {
+  fps: FPS,
+  end: CUT.over,
+  /** For the sound: when the camera flies, and when each tile locks. */
+  whoosh: [CUT.line - 0.45, CUT.price - 0.35, CUT.source - 0.35, CUT.gaps - 0.5, CUT.mark - 0.75],
+  /** Every block that has a score arrives with a note as high as it stands. */
+  notes: models.flatMap(({ scores: [score] }, i) =>
+    score === null ? [] : [[MOVES[1].at + byDate(i) * MOVES[1].late + MOVES[1].long * 0.55, score]],
+  ),
+  /** The pile of the dearer one: when each of its pieces lands. */
+  chips: Array.from({ length: times }, (_, k) => CHIPS + k * 0.022 + 0.3),
+  empty: EMPTY,
+  turn: TURN.at,
+  locks: sign.tiles!.map((_, k) => shut(k)),
+};
 declare global {
   interface Window {
-    film: typeof cues;
-    filmReady: Promise<void>;
+    film: typeof film;
+    filmReady: Promise<unknown>;
     seek: typeof seek;
   }
 }
-window.film = cues;
+window.film = film;
 window.seek = seek;
-window.filmReady = ready();
+window.filmReady = Promise.all(
+  ["500 17px 'IBM Plex Mono'", "700 58px 'IBM Plex Mono'", "600 19px Inter"].map((font) => document.fonts.load(font)),
+).then(() => seek(0));

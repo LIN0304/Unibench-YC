@@ -418,6 +418,35 @@ test("a picture comes to rest, and every name arrives", async ({ page }) => {
   }
 });
 
+test("no name lies over the company mark while a page opens", async ({
+  page,
+}) => {
+  // Every frame of the opening is watched from inside the page.
+  await page.addInitScript(() => {
+    const seen = { opening: 0, early: 0 };
+    Object.assign(window, { seen });
+    const watch = () => {
+      if (document.querySelector("[data-opening]")) {
+        seen.opening += 1;
+        for (const name of document.querySelectorAll(".story-labels li"))
+          if (+getComputedStyle(name).opacity > 0.3) seen.early += 1;
+      }
+      requestAnimationFrame(watch);
+    };
+    watch();
+  });
+  await open(page, pathOf("sources"));
+  const name = page.locator(".story-step[data-on] .story-labels li").first();
+  await expect(name).toHaveCSS("opacity", "1");
+  await expect(page.locator("[data-opening]")).toHaveCount(0);
+  const seen = await page.evaluate(
+    () =>
+      (window as unknown as { seen: { opening: number; early: number } }).seen,
+  );
+  expect(seen.opening).toBeGreaterThan(0);
+  expect(seen.early).toBe(0);
+});
+
 test("the next page grows out of the last one's squares", async ({ page }) => {
   const errors = await open(page, "/dashboard?view=observatory");
   await page.waitForTimeout(2800);

@@ -12,8 +12,8 @@ related:
 
 ## December 25, 2026 — A front door and a quieter dashboard
 
-- **One look says what this is.** The home page now opens on real scores by skill, each with the report it came from. Scroll, and the page flies through every result: one score traced to its report, the gaps that stay gaps, and the ways on.
-- **A short film.** *Watch intro* on the home page explains UniBench in 36 seconds, on the page itself. The voice is synthetic; every score in the film is a published one.
+- **One look says what this is.** The home page now opens on 255 AI models as blocks in 3D, each as high as it scores, with the last three months lit. Choose maths, coding, science or facts. Scroll, and the same blocks move to their price, show where a number comes from, leave an empty place where nobody measured, and close up into our icon. Epoch AI ran the tests.
+- **A short film.** *Watch intro* on the home page explains UniBench in 34 seconds, in one shot with the same blocks. The voice is synthetic; every score and price in the film is a published one.
 - **Frontier Pulse has its own address.** The story moves to its own page, `/pulse`. Links to a place in it, saved at the old address, still open there.
 - **A clearer Overview.** The simple page opens on every result at once, on one disc with none hidden behind another, and names a few of them: tap one to see its source.
 - **A new Comparison lab.** Choose up to six tests and see their published scores side by side, each column from one named and dated report. Follow one model through every test, turn to an older report, and read what each test checks. Every test keeps its own scale, and a missing score is a word, never a zero.

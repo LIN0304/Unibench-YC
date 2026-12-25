@@ -1,4 +1,4 @@
-"""Mixes the film's sound: the voice, the music under it, and the taps.
+"""Mixes the film's sound: the voice, the music under it, and what the blocks do.
 
     python sound.py cues.json voice.ogg music.ogg out.wav
 
@@ -40,33 +40,58 @@ def add(at, sound, loud, pan=0.0):
     touch[i : i + len(sound), 1] += sound * loud * min(1, 1 + pan)
 
 
-# A key: a short dry tick, never twice the same.
-for start, count, step in cues["keys"]:
-    for i in range(count):
-        t = clock(0.03)
-        add(start + i * step, band(rng.standard_normal(len(t)), 1500, 5200) * np.exp(-t * 220), 0.03 + 0.015 * rng.random(), rng.uniform(-0.2, 0.2))
-# A tap: a finger on glass.
-for at in cues["tap"]:
-    t = clock(0.12)
-    add(at, np.sin(2 * np.pi * 190 * t * np.exp(-t * 9)) * np.exp(-t * 55), 0.5)
-    add(at, band(rng.standard_normal(len(t)), 900, 4200) * np.exp(-t * 170), 0.16)
-# Bubbles that come while the voice speaks are only felt.
-for at in cues["me"][2:] + cues["answer"]:
-    t = clock(0.16)
-    add(at, np.sin(2 * np.pi * (420 * t + 900 * t**2)) * np.sin(np.pi * t / 0.16) ** 2 * np.exp(-t * 14), 0.13)
-# Air, where the camera flies.
-for at, long, loud in ((cues["whoosh"][0] - 0.1, 1.1, 0.1), (cues["whoosh"][1], 1.7, 0.17)):
+def air(at, long, loud, low=240, high=2400, lean=0.7):
+    """Something large goes by: from one side to the other."""
     t = clock(long)
-    air = band(rng.standard_normal(len(t)), 240, 2400) * np.sin(np.pi * (t / long) ** 0.7) ** 2
-    add(at, air, loud, -0.35)
-    add(at + 0.02, band(rng.standard_normal(len(t)), 300, 3000) * np.sin(np.pi * (t / long) ** 0.7) ** 2, loud, 0.35)
-# The question fills the screen: a breath in, then one low hit.
-t = clock(0.5)
-add(cut["slam"] - 0.5, band(rng.standard_normal(len(t)), 500, 5000) * (t / 0.5) ** 3, 0.17)
-t = clock(1.15)
-hit = np.sin(2 * np.pi * (46 * t + 62 / 9 * (1 - np.exp(-9 * t)))) * np.exp(-t * 3.4)
-hit += 0.35 * band(rng.standard_normal(len(t)), 60, 900) * np.exp(-t * 22)
-add(cut["slam"], hit * np.minimum(1, t / 0.004), 0.75)
+    shape = np.sin(np.pi * (t / long) ** lean) ** 2
+    add(at, band(rng.standard_normal(len(t)), low, high) * shape, loud, -0.4)
+    add(at + 0.02, band(rng.standard_normal(len(t)), low * 1.25, high * 1.25) * shape, loud, 0.4)
+
+
+def hit(at, loud):
+    """One low drum, felt more than heard."""
+    t = clock(1.1)
+    drum = np.sin(2 * np.pi * (46 * t + 62 / 9 * (1 - np.exp(-9 * t)))) * np.exp(-t * 3.6)
+    drum += 0.35 * band(rng.standard_normal(len(t)), 60, 900) * np.exp(-t * 22)
+    add(at, drum * np.minimum(1, t / 0.004), loud)
+
+
+# The first second is a rush that slows down.
+t = clock(1.7)
+add(0, band(rng.standard_normal(len(t)), 180, 2600) * np.exp(-t * 2.4) * np.minimum(1, t / 0.03), 0.2, -0.25)
+add(0, band(rng.standard_normal(len(t)), 260, 3200) * np.exp(-t * 2.4) * np.minimum(1, t / 0.03), 0.2, 0.25)
+for at in cues["whoosh"]:
+    air(at, 1.25, 0.13)
+# Every block is a note, as high as its score: the page can be heard growing.
+SCALE = [0, 2, 4, 7, 9]
+for at, score in cues["notes"]:
+    step = round(score / 100 * 14)
+    pitch = 349.23 * 2 ** ((step // 5) + SCALE[step % 5] / 12)
+    t = clock(0.22)
+    add(at + rng.uniform(-0.012, 0.012), (np.sin(2 * np.pi * pitch * t) + 0.3 * np.sin(2 * np.pi * pitch * 4 * t) * np.exp(-t * 60)) * np.exp(-t * 24), 0.045, rng.uniform(-0.6, 0.6))
+# Two prices: one heavy, one after a breath in.
+hit(cut["dear"], 0.62)
+t = clock(0.55)
+add(cut["cheap"] - 0.55, band(rng.standard_normal(len(t)), 500, 5000) * (t / 0.55) ** 3, 0.2)
+hit(cut["cheap"], 0.8)
+# Thirty small coins, counted out.
+for k, at in enumerate(cues["chips"]):
+    t = clock(0.09)
+    ring = np.sin(2 * np.pi * (1900 + 22 * k) * t) + 0.5 * np.sin(2 * np.pi * (3170 + 35 * k) * t)
+    add(at, ring * np.exp(-t * 60), 0.04 + 0.01 * rng.random(), 0.45)
+# The block turns, and rests on its side.
+air(cues["turn"], 0.7, 0.1, 160, 1100, 1.0)
+for at, loud in ((cues["turn"] + 0.62, 0.3),):
+    t = clock(0.12)
+    add(at, np.sin(2 * np.pi * 150 * t * np.exp(-t * 8)) * np.exp(-t * 50), loud)
+# The empty places answer: hollow, once.
+t = clock(0.6)
+add(cues["empty"], (np.sin(2 * np.pi * 220 * t) + 0.4 * np.sin(2 * np.pi * 662 * t)) * np.exp(-t * 9) * np.minimum(1, t / 0.01), 0.1)
+# Each tile closes with a click.
+for at in cues["locks"]:
+    t = clock(0.06)
+    add(at, band(rng.standard_normal(len(t)), 900, 5200) * np.exp(-t * 150), 0.13)
+hit(cues["locks"][-1], 0.45)
 
 # How loud the voice is, a little ahead of it and a little after.
 level = np.sqrt(np.convolve(voice**2, np.ones(2400) / 2400, "same"))

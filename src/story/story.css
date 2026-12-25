@@ -165,7 +165,8 @@
   opacity: clamp(0, var(--seen, 1) * 2 - min(var(--l), 24) * 0.04, 1);
   transition: opacity 240ms ease-out;
 }
-/* Its scene has not come this far yet. */
+/* Its scene has not come this far yet, or the page is only opening. */
+[data-opening] .story-labels li,
 .story-labels li[data-wait] {
   opacity: 0;
 }

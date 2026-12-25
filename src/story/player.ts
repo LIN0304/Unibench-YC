@@ -239,6 +239,8 @@ export function play(
       left = null;
     }
     const e = entry ? clamp((now - entry.start) / entry.ms) : 1;
+    // Names wait until the company mark has let its squares go.
+    root.toggleAttribute("data-opening", entry?.way === "burst" && e < 0.62);
     if (e >= 1) entry = null;
 
     const from = Math.min(figures.length - 1, Math.floor(at));

@@ -1,23 +1,27 @@
 {
   "bpm": 100,
   "cuts": {
-    "slam": 9.6,
-    "mark": 10.8,
-    "site": 13.2,
-    "flight": 19.65,
-    "blank": 25.2,
-    "end": 30,
-    "last": 33.3,
-    "over": 35.6
+    "line": 4.8,
+    "rise": 6.3,
+    "price": 9.6,
+    "pair": 11,
+    "dear": 15,
+    "cheap": 16.8,
+    "source": 19.2,
+    "turn": 20.6,
+    "gaps": 24,
+    "mark": 28.8,
+    "last": 31.2,
+    "over": 33.6
   },
   "lines": [
-    { "id": "friend", "at": 0.45, "for": 6.01, "says": "So a friend texts you about a new AI model. Fifty-seven point nine percent, on a coding test!", "speed": 1.03 },
-    { "id": "good", "at": 6.9, "for": 1.37, "says": "Cool. Is that good?", "speed": 0.98 },
-    { "id": "who", "at": 8.65, "for": 1.13, "says": "And... says who?", "speed": 0.95 },
-    { "id": "for", "at": 11.25, "for": 1.49, "says": "That's what UniBench is for.", "speed": 1 },
-    { "id": "pick", "at": 13.45, "for": 5.6, "says": "You pick the test, and there's how the other models did. Fifty-seven point nine? That's the best one here.", "speed": 1.03 },
-    { "id": "source", "at": 19.6, "for": 5.69, "says": "Says who? This one's from OpenAI's own report. There's the link, so you can go read it yourself.", "speed": 1.03 },
-    { "id": "blank", "at": 25.75, "for": 3.74, "says": "And if a report skips a score, we leave it blank. We don't make one up.", "speed": 1 },
-    { "id": "end", "at": 30.35, "for": 2.73, "says": "UniBench. AI model scores you can check.", "speed": 0.96 }
+    { "id": "ask", "at": 0.4, "for": 3.93, "says": "So... there are hundreds of AI models now. Which one should you use?", "speed": 1 },
+    { "id": "line", "at": 5, "for": 3.45, "says": "Let's line them up. The higher the block, the better it is at maths.", "speed": 1 },
+    { "id": "same", "at": 9.75, "for": 2.63, "says": "Now look at the price. These two score the same.", "speed": 1 },
+    { "id": "dear", "at": 12.9, "for": 2.98, "says": "For the same amount of writing, this one's fifteen dollars.", "speed": 1.02 },
+    { "id": "cheap", "at": 16.16, "for": 1.33, "says": "This one's fifty cents.", "speed": 0.92 },
+    { "id": "who", "at": 19.7, "for": 2.8, "says": "Says who? Every number here shows you where it came from.", "speed": 1 },
+    { "id": "empty", "at": 24.3, "for": 3.67, "says": "And if nobody's tested it, we leave it empty. We don't make one up.", "speed": 1 },
+    { "id": "end", "at": 29.7, "for": 2.73, "says": "UniBench. AI model scores you can check.", "speed": 0.96 }
   ]
 }

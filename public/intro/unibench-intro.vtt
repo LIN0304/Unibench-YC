@@ -1,40 +1,37 @@
 WEBVTT
 
-00:00:00.450 --> 00:00:03.293
-So a friend texts you about a new AI model.
+00:00:00.400 --> 00:00:02.885
+So... there are hundreds of AI models now.
 
-00:00:03.293 --> 00:00:06.460
-Fifty-seven point nine percent, on a coding test!
+00:00:02.885 --> 00:00:04.330
+Which one should you use?
 
-00:00:06.900 --> 00:00:08.270
-Cool. Is that good?
+00:00:05.000 --> 00:00:06.014
+Let's line them up.
 
-00:00:08.650 --> 00:00:09.780
-And... says who?
+00:00:06.014 --> 00:00:08.450
+The higher the block, the better it is at maths.
 
-00:00:11.250 --> 00:00:12.740
-That's what UniBench is for.
+00:00:09.750 --> 00:00:12.379
+Now look at the price. These two score the same.
 
-00:00:13.450 --> 00:00:16.461
-You pick the test, and there's how the other models did.
+00:00:12.900 --> 00:00:15.880
+For the same amount of writing, this one's fifteen dollars.
 
-00:00:16.461 --> 00:00:17.729
-Fifty-seven point nine?
+00:00:16.160 --> 00:00:17.490
+This one's fifty cents.
 
-00:00:17.729 --> 00:00:19.049
-That's the best one here.
+00:00:19.700 --> 00:00:20.191
+Says who?
 
-00:00:19.600 --> 00:00:22.385
-Says who? This one's from OpenAI's own report.
+00:00:20.191 --> 00:00:22.500
+Every number here shows you where it came from.
 
-00:00:22.385 --> 00:00:25.290
-There's the link, so you can go read it yourself.
+00:00:24.300 --> 00:00:26.819
+And if nobody's tested it, we leave it empty.
 
-00:00:25.750 --> 00:00:28.383
-And if a report skips a score, we leave it blank.
-
-00:00:28.383 --> 00:00:29.490
+00:00:26.819 --> 00:00:27.970
 We don't make one up.
 
-00:00:30.350 --> 00:00:33.080
+00:00:29.700 --> 00:00:32.430
 UniBench. AI model scores you can check.

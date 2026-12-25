@@ -120,7 +120,7 @@ function Film({ onClose }: { onClose: () => void }) {
     <dialog
       ref={box}
       className={`front-video ${shape}`}
-      aria-label="UniBench in 36 seconds"
+      aria-label="UniBench in 34 seconds"
       onClose={onClose}
       onClick={(event) => {
         if (event.target === box.current) box.current.close();
