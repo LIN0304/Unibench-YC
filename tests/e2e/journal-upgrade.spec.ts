@@ -81,7 +81,7 @@ const coverCrop = (page: Page) =>
       ...document.querySelectorAll<Element>(
         [
           ".jr .jr-cover-report .jr-cover-cell",
-          ".jr .jr-cover-thumb rect",
+          ".jr .jr-cover-thumb .jr-cover-cell",
           ".jr .release-dateline .jr-dl-bar",
           ".jr .release-dateline .jr-dl-marks .ev-mark",
         ].join(", "),
@@ -1276,7 +1276,7 @@ test("marks, words and controls keep their floors at 390 and 1440 in both themes
         // Undated bin, the month ticks and every mark's outline.
         const lines = await contrastOf(
           page,
-          ".jr-dl-ruler, .jr-dl-rtick, .jr-dl-leader, .jr-dl-bracket, .jr-dl-bin, .jr-dl-mtick, .jr-mx-cell .ev-mark rect, .jr-dl-marks .ev-mark rect",
+          ".jr-dl-ruler, .jr-dl-rtick, .jr-dl-leader, .jr-dl-bracket, .jr-dl-bin, .jr-dl-mtick, .jr-mx-cell .ev-mark path, .jr-dl-marks .ev-mark path",
           { part: "stroke" },
         );
         if (url === ROUNDUP || url === INDEX)

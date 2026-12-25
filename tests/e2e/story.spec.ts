@@ -74,7 +74,7 @@ const depth = (page: Page, name: "Simple" | "Everything") =>
   page
     .getByRole("group", { name: "How much to show" })
     .getByRole("button", { name, exact: true });
-/** Every square's place, once nothing moves. */
+/** Every mark's place, once nothing moves. */
 const picture = (page: Page) =>
   page
     .locator(".story-stage canvas")
@@ -245,12 +245,12 @@ test("a name in the picture opens what it names", async ({ page }) => {
   await expect(page).toHaveURL(/view=models/);
 });
 
-test("a square says what it is under the pointer and opens its source", async ({
+test("a mark says what it is under the pointer and opens its source", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/dashboard?view=models");
-  // One test at a time: each name leads its stem to the square with its result.
+  // One test at a time: each name leads its stem to the mark with its result.
   await page
     .locator(".story-dots button")
     .nth(1)
@@ -447,13 +447,13 @@ test("no name lies over the company mark while a page opens", async ({
   expect(seen.early).toBe(0);
 });
 
-test("the next page grows out of the last one's squares", async ({ page }) => {
+test("the next page grows out of the last one's marks", async ({ page }) => {
   const errors = await open(page, "/dashboard?view=observatory");
   await page.waitForTimeout(2800);
   const rail = page.getByRole("navigation", { name: "Workspace navigation" });
   await rail.getByRole("button", { name: "Model scores", exact: true }).click();
   await expect(shell(page)).toHaveAttribute("data-workspace", "models");
-  // In the first moments the canvas already holds the squares of before.
+  // In the first moments the canvas already holds the marks of before.
   const lit = await page
     .locator(".story-stage canvas")
     .evaluate(async (canvas: HTMLCanvasElement) => {
@@ -511,7 +511,7 @@ test("scrolling back plays the picture back", async ({ page }) => {
   await expect.poll(() => picture(page)).toBe(first);
 });
 
-test("the words stand still while the squares travel", async ({ page }) => {
+test("the words stand still while the marks travel", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/dashboard?view=models");
   const dots = page.locator(".story-dots button");
@@ -565,7 +565,7 @@ test("the menu opens one group at a time and leads to simple pages", async ({
   await expect(shell(page)).not.toHaveAttribute("data-workspace", "dashboard");
 });
 
-test("a finger reads a square first and opens it with a second tap", async ({
+test("a finger reads a mark first and opens it with a second tap", async ({
   browser,
   baseURL,
 }) => {

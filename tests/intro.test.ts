@@ -15,7 +15,7 @@ describe("the intro film tells the truth", () => {
     expect(models.length).toBeGreaterThanOrEqual(200);
   });
 
-  it("raises each block as high as its score on a maths test", () => {
+  it("raises each dot as high as its score on a maths test", () => {
     expect(said.line.says).toContain("better it is at maths");
     expect(tests[0].label).toBe("Hard maths");
     // The names it flies are the best three of the front page.

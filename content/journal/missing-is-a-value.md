@@ -34,7 +34,7 @@ The opposite mistake matters as much. When a report prints a real zero, it stays
 ## How missing values look
 
 - **In charts**, a missing cell is listed as *Not reported* and is never drawn as a zero-length bar.
-- **In covers, matrices and strata**, every cell is a square drawn by what its report printed: filled for a number, hollow when not reported, dashed for a point plotted without a number, slashed when not applicable. The Observatory’s publication strata give each of the {{fig:observations}} observations one voxel, drawn the same way.
+- **In covers, matrices and strata**, every cell is a small hexagon drawn by what its report printed: filled for a number, hollow when not reported, dashed for a point plotted without a number, slashed when not applicable. The Observatory’s publication strata give each of the {{fig:observations}} observations one honeycomb cell, drawn the same way.
 - **In exports**, a missing value leaves its value column empty, with the report’s original display kept beside it.
 
 ## The same rule for prices

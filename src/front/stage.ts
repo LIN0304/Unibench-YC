@@ -29,6 +29,7 @@ import {
   YEARS,
   clamp,
   dollars,
+  formOn,
   leaders,
   lerp,
   luck,
@@ -64,11 +65,6 @@ export const seenAt = (off: number) =>
 const travel = (part: number) => smooth(clamp((part - 0.14) / 0.72));
 const ownTime = (t: number, i: number) =>
   t <= 0 || t >= 1 ? t : clamp(t * 1.5 - (i / n) * 0.32 - luck(i) * 0.18);
-/** Whatever it is at either end, a mark travels as a dot. */
-const formOn = (own: number, from: number, to: number) =>
-  own < 0.5
-    ? lerp(from, DOT_FORM, smooth(clamp(own / 0.26)))
-    : lerp(DOT_FORM, to, smooth(clamp((own - 0.74) / 0.26)));
 const outBack = (t: number) => 1 - (1 - t) ** 3 * (1 - 1.1 * t);
 
 export interface Calls {

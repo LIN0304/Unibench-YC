@@ -1221,7 +1221,7 @@ test("amber marks only the selected release, the B choice and the primary action
       expect(lines.min, `${theme} ${width} bracket`).toBeGreaterThanOrEqual(3);
       const marks = await contrastOf(
         page,
-        ".fl-evidence-totals .ev-mark rect",
+        ".fl-evidence-totals .ev-mark path",
         {
           part: "stroke",
         },

@@ -212,7 +212,7 @@ The specs below read these regions with `innerText`, which applies `text-transfo
 
 ## Shape
 
-- **Radius 0 everywhere.** Panels, buttons, fields, chips, dialogs, tooltips and the compare tray are square. The exceptions are true circles in charts, the 7 px rail end cap and `CompanyMark`.
+- **Radius 0 for everything the reader operates.** Panels, buttons, fields, chips, dialogs, tooltips and the compare tray are square. Data is not: a mark is a dot or a honeycomb cell, by the rule in [the design system](DESIGN.md#dots-cells-and-tiles). The 7 px rail end cap and `CompanyMark` keep their own shapes.
 - **Panels** are a hairline (`--line`) and space. A title rests clear of its line and is never crossed by it.
 - **ASCII meters** (`asciiMeter(count, total)`) show only a real ratio of two counts. They are always followed by visible words such as "36 of 81 dated". An unknown ratio draws nothing.
 
@@ -241,7 +241,7 @@ Story backdrops settle to a still frame 8 s after the last input.
 - progress during a real load, fetch or replay (the ASCII spinner, for example);
 - the Agent monitor lamp while a simulation the reader started is playing.
 
-The Overview's simple page opens on every result in view on one disc (`orbit` in `src/story/figures.ts`): a band per report, no square on another, and a few real ones named by a line that follows them as the disc turns. The simple pages (`src/story/player.ts`) turn, stream and shine for 30 s after the reader's last move, then slow to a stop. A scene plays once, when its picture has arrived. On the front page's test run a tile is one point out of 100, not a record, and the score is printed only after the last tile has landed (T-4).
+The Overview's simple page opens on every result in view on one disc (`orbit` in `src/story/figures.ts`): a band per report, no cell on another, and a few real ones named by a line that follows them as the disc turns. The simple pages (`src/story/player.ts`) turn, stream and shine for 30 s after the reader's last move, then slow to a stop. A scene plays once, when its picture has arrived. No square grid stands behind a chart anywhere: where a picture needs depth or a sense of place, it is a honeycomb.
 
 At rest (14 s with no input) every page is still. `sampleFrames` hides a `[data-ambient]` element only while it has a running, finite animation that started less than 14 s ago. An endless loop, an effect still playing after the window, or a script that moves the element frame by frame is never hidden, so a stillness check sees it. Under reduced motion nothing is masked at all: `reducedMotionPass` compares its screenshots unmasked, because ambient decoration must be still there too. A block parked at dither level 0 (`[data-px="0"]`) is drawn at full opacity under both reduced-motion triggers.
 

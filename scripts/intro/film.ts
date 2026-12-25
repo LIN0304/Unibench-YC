@@ -1,8 +1,9 @@
 /*
- * The intro film: 255 AI models, one block each, in one shot without a cut.
- * They fly past, line up by score, slide to their price; one turns to show
- * who measured it, the missing ones stay empty, and all of them close up
- * into the company mark. The blocks, their numbers and their places are the
+ * The intro film: 255 AI models, one dot each, in one shot without a cut.
+ * They fly past, rise to their score, slide to their price; one fills a cell
+ * and turns to show who measured it, all of them fill a honeycomb where the
+ * untested stay empty, and close up into the company mark. The marks, their
+ * numbers and their places are the
  * front page's own (src/front/blocks.ts), so the film cannot say anything
  * the site does not. Every picture is a function of the time `seek` is given.
  *
@@ -15,9 +16,11 @@ import {
   HOT,
   RULE,
   SEAM,
+  TILE,
   clamp,
   dollars,
   fit,
+  formOn,
   gaps,
   leaders,
   lerp,
@@ -29,19 +32,25 @@ import {
   price,
   priceAt,
   scores,
+  smooth,
   source,
 } from "../../src/front/blocks";
 import type { Box, Ink, Look, Plan, Stand } from "../../src/front/blocks";
 import { pair as same, tests } from "../../src/front/data.json";
 import {
   BLOCK,
+  CELL,
+  COLUMN_FORM,
+  DOT_FORM,
   GLOW,
   LINE,
+  TILE_FORM,
   batch,
   createPainter,
   lookFrom,
 } from "../../src/space/gl";
-import type { Scene } from "../../src/space/gl";
+import { cellOf, comb, hive } from "../../src/space/comb";
+import type { Camera, Scene } from "../../src/space/gl";
 import timeline from "./timeline.json";
 
 const FPS = 60;
@@ -65,25 +74,34 @@ const soft = (x: number) => x * x * (3 - 2 * x);
 const spring = (x: number) =>
   x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-7 * x) * Math.cos(9 * x) * (1 - x);
 
-/* ---- The places the blocks stand in ---- */
-const box = (x: number, y: number, w: number, h: number): Box => ({
+/* ---- The places the marks stand in ---- */
+/** The cell that turns is as large as the faces printed on it. */
+const FACE = el("#number").offsetWidth;
+const PRINT = { wide: FACE / TILE.wide, tall: FACE / TILE.phone };
+const box = (
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): Box & { soft: number } => ({
   x,
   y,
   w,
   h,
+  soft: 1,
 });
 const views = wide
   ? [
       box(70, 20, 860, 500),
       box(60, 20, 860, 470),
-      box(0, 122, W, 400),
+      box(0, 322 - PRINT.wide / 2, W, PRINT.wide),
       box(60, 128, 840, 396),
       box(W / 2 - 100, 84, 200, 200),
     ]
   : [
       box(6, 190, 520, 640),
       box(14, 250, 512, 560),
-      box(0, 250, W, 560),
+      box(0, 530 - PRINT.tall / 2, W, PRINT.tall),
       box(10, 270, 520, 580),
       box(W / 2 - 130, 256, 260, 260),
     ];
@@ -91,7 +109,7 @@ const plan: Plan = { size: { w: W, h: H }, phone: !wide, views };
 
 const chart = scores(0, plan);
 for (let i = 0; i < n; i += 1)
-  for (let d = 0; d < 3; d += 1) chart.size[i * 3 + d] *= wide ? 1.05 : 1.25;
+  for (let d = 0; d < 3; d += 1) chart.size[i * 3 + d] *= wide ? 1.1 : 1.4;
 /** Lined up on the floor, before anyone says how high. */
 const row: Stand = { ...chart, at: chart.at.slice(), stem: 0 };
 for (let i = 0; i < n; i += 1)
@@ -103,9 +121,9 @@ for (const i of pair) {
   shop.at[i * 3] += shop.room.w;
 }
 const said = source(plan, pair);
-/** The turning block is as large as the faces printed on it. */
-const FACE = el("#number").offsetWidth;
-said.size.fill(FACE / said.look.zoom, now * 3, now * 3 + 3);
+// The honeycomb fades out before it reaches the words above and below.
+said.window = wide ? box(-200, 96, W + 400, 412) : box(-200, 218, W + 400, 588);
+said.window.soft = wide ? 60 : 70;
 const city = gaps(plan);
 const sign = mark(plan);
 
@@ -137,7 +155,7 @@ const seat = models.map((model, i) => {
     x,
     y,
     z: k < 0 ? luck(i + 800) * LONG : ((k + 0.5) / known.length) * LONG,
-    side: model.recent ? 58 : 34,
+    side: model.recent ? 62 : 36,
   };
 });
 /** How far the reader has flown: fast at first, then only drifting. */
@@ -298,6 +316,11 @@ const START: Shot = {
   reach: 2150,
   haze: 1,
 };
+/** The honeycomb behind the prices ends above the words. */
+const shelfWindow: Camera["window"] = {
+  ...(wide ? box(-300, -200, W + 600, 600) : box(-300, 40, W + 600, 556)),
+  soft: wide ? 70 : 90,
+};
 function cameraAt(t: number) {
   const s = SHOTS.reduce((a, { at, long, to }) => {
     const x = (long > 3 ? soft : inOut)(part(t, at, long));
@@ -331,13 +354,16 @@ function cameraAt(t: number) {
       s.haze,
     ),
     zoom: s.zoom,
+    window:
+      t < CUT.price ? undefined : t < CUT.source ? shelfWindow : said.window,
   };
 }
 
-/* ---- The blocks, at one instant ---- */
-const TURN = { at: CUT.turn, long: 0.75 };
+/* ---- The marks, at one instant ---- */
+const TURN = { at: CUT.turn, long: 0.9 };
+/** The cell turns over like a coin: the number in front, its source behind. */
 const turnOf = (t: number) =>
-  (Math.PI / 2) *
+  Math.PI *
   (inOut(part(t, TURN.at, TURN.long)) + inOut(part(t, CUT.gaps - 0.42, 0.7)));
 const [EMPTY, THREAD] = [CUT.gaps + 1.65, CUT.pair + 0.15];
 const inkOf = ({ ink }: Stand, i: number) =>
@@ -346,7 +372,7 @@ const place = (i: number, t: number) => {
   let at = crowdAt(i, t);
   let size: number[] = Array(3).fill(seat[i].side);
   let ink = models[i].recent ? EMBER : mix(DARK, EMBER, 0.5);
-  let [filled, stem, rim] = [1, 0, 1];
+  let [filled, stem, rim, form, lay, zoom] = [1, 0, 1, DOT_FORM, 0, 1];
   let going = 0;
   for (const move of MOVES) {
     const raw = own(move, i, t);
@@ -360,33 +386,48 @@ const place = (i: number, t: number) => {
         lerp(from, to.at[i * 3 + d], x) +
         swing * (luck(i * 3 + d + 900) - (d === 1 ? 0.2 : 0.5)),
     ) as Ink;
+    zoom = lerp(zoom, to.look.zoom, share);
+    // Whatever it is at either end, it travels as a dot.
+    const dot = Math.max(
+      form === DOT_FORM ? size[0] : 0,
+      to.form[i] === DOT_FORM ? to.size[i * 3] : 0,
+      (wide ? 9 : 8) / zoom,
+    );
+    form = formOn(raw, form, to.form[i]);
     size = size.map((from, d) => lerp(from, to.size[i * 3 + d], share));
+    const across = Math.min(dot, [...size].sort((p, q) => p - q)[1]);
+    size = size.map((from) => lerp(from, across, clamp(form - 1)));
     ink = mix(ink, inkOf(to, i), share);
     filled = lerp(filled, to.filled[i], share);
     stem = lerp(stem, to.stem, move.to === chart ? 1 : clamp(raw * 2.5));
     rim = lerp(rim, to.rim, soft(part(raw, 0.86, 0.14)));
+    lay = lerp(lay, to.lay[i], share);
     going = raw < 1 ? raw : 0;
   }
-  return { at, size, ink, filled, stem, rim, going };
+  return { at, size, ink, filled, stem, rim, form, lay, going };
 };
 
 /** The dearer price breaks into pieces as large as the cheaper one. */
 const times = models[old].price! / models[now].price!;
 const CHIPS = CUT.cheap + 0.32;
-const CHIP = wide
-  ? { across: 6, side: 13, step: 17, under: 78 }
-  : { across: 6, side: 14, step: 18, under: 86 };
+const CHIP = wide ? { step: 14, under: 69 } : { step: 19, under: 76 };
+/** Where the pieces lie, from the middle out, one cell of 2 across. */
+const NEST = hive(times, 1);
+const NEST_TOP = Math.min(...NEST.map(({ u }) => u));
 
 const scene: Scene = {
-  panels: batch(BLOCK, n * 5),
-  walls: batch(LINE, 64),
-  blocks: batch(BLOCK, n * 2 + 48),
-  threads: batch(LINE, n + 16),
+  panels: batch(BLOCK, n),
+  walls: batch(LINE, n + 64),
+  cells: batch(CELL, 6000),
+  blocks: batch(BLOCK, n + 48),
+  large: batch(BLOCK, n),
+  threads: batch(LINE, n * 2 + 16),
   glows: batch(GLOW, n),
 };
 const add = (to: keyof Scene, values: number[]) => {
-  scene[to].data.set(values, scene[to].count * values.length);
-  scene[to].count += 1;
+  const kit = scene[to]!;
+  kit.data.set(values, kit.count * values.length);
+  kit.count += 1;
 };
 const line = (
   to: "walls" | "threads",
@@ -399,6 +440,43 @@ const line = (
 ) => {
   if (alpha > 0.01) add(to, [...a, ...b, ...ink, alpha, width, dash]);
 };
+/** The honeycomb of one scene: its rims come first, then its light, in a wave. */
+const lay = (stand: Stand, seen: number, lit: number) => {
+  if (seen <= 0) return;
+  for (const { at, half, ink, fill, rim, late } of stand.cells) {
+    const [rims, light] = [seen, lit].map((x) =>
+      smooth(clamp((x * 1.6 - late * 0.6) / 0.6)),
+    );
+    // A bright front runs ahead of the light.
+    const front = clamp(1 - Math.abs(lit * 1.3 - late) * 7) * clamp(lit * 9);
+    const glow = front * (lit < 1 ? 1 : 0);
+    add("cells", [
+      ...at,
+      half,
+      ...mix(ink, EMBER, glow),
+      fill * light + glow * 0.22 * rims,
+      Math.min(1, rim * rims + glow * 0.4 * rims),
+      stand.facing,
+    ]);
+  }
+};
+/** The way the reader flies runs between two honeycombs that reach the dark. */
+const HALF = 92;
+const TUNNEL = comb(LONG * 1.5, LONG * 1.5, HALF);
+const tunnel = (t: number, alpha: number) => {
+  if (alpha < 0.01) return;
+  const gone = flown(t);
+  const near = cellOf(sinY * gone, cosY * gone, HALF);
+  const [x, z] = [sinY * gone - near.u, cosY * gone - near.v];
+  const high = wide ? 430 : 640;
+  for (const { u, v } of TUNNEL)
+    for (const y of [-high, high]) {
+      const far = Math.hypot(u, v) / (LONG * 0.75);
+      const rim = 0.5 * alpha * clamp(1.15 - far);
+      if (rim > 0.01)
+        add("cells", [u + x, y, v + z, HALF, ...EMBER, 0, rim, 0]);
+    }
+};
 /** The last block of tile `k` has come: from here on the tile is one piece. */
 const shut = (k: number) => {
   const { at, long, late } = MOVES[MOVES.length - 1];
@@ -408,26 +486,46 @@ const during = (t: number, from: number, to: number, fade = 0.35) =>
   Math.min(part(t, from, fade), 1 - part(t, to - fade, fade));
 
 function build(t: number) {
-  for (const { count: _, ...kit } of Object.values(scene)) void kit;
   for (const kit of Object.values(scene)) kit.count = 0;
-  const floorOf = (stand: Stand) => -stand.room.h / 2;
+  const camera = cameraAt(t);
+  const { project, zoom } = camera;
   const charted = during(t, CUT.line + 0.2, CUT.price + 0.2, 0.5);
-  const floor = floorOf(chart);
+  const floor = -chart.room.h / 2;
   const turn = turnOf(t);
   const flash = Math.sin(Math.PI * part(t, EMPTY, 0.7));
   const tiled = sign.tiles!.map((_, k) => t >= shut(k));
+
+  tunnel(t, during(t, 0, CUT.line + 0.1, 0.6));
+  lay(
+    chart,
+    part(t, CUT.line - 0.1, 1) * (1 - part(t, CUT.price - 0.4, 0.5)),
+    part(t, CUT.rise, 1.5),
+  );
+  lay(
+    shop,
+    part(t, CUT.price + 0.15, 0.9) * (1 - part(t, CUT.source - 0.45, 0.35)),
+    part(t, CUT.price + 0.35, 0.9),
+  );
+  lay(said, during(t, CUT.source + 0.05, CUT.gaps - 0.05, 0.7), 0);
+
   for (let i = 0; i < n; i += 1) {
     const b = place(i, t);
     const { at, size } = b;
     let { ink } = b;
     if (size[0] < 0.2 || size[1] < 0.2) continue;
-    // Blocks of a finished tile are the tile.
+    // The marks of a finished tile are the tile.
     const k = Math.floor(Math.max(0, i - 3) / 36);
     if (tiled[k]) continue;
     if (b.filled < 0.5 && flash > 0) ink = mix(ink, HOT, flash);
     // While two are spoken of, the others step back.
     if (i !== now && i !== old)
       ink = mix(ink, DARK, 0.72 * during(t, CUT.pair, CUT.gaps - 0.1, 0.5));
+    if (i === old)
+      ink = mix(
+        ink,
+        DARK,
+        0.92 * during(t, CUT.source - 0.2, CUT.gaps - 0.1, 0.4),
+      );
     const lit =
       i === now && t > THREAD
         ? soft(part(t, CUT.cheap - 0.05, 0.12)) *
@@ -435,41 +533,43 @@ function build(t: number) {
         : 0;
     if (lit) ink = mix(ink, HOT, lit * 0.7);
     const spin = i === now && t > CUT.source ? turn : 0;
-    add("blocks", [...at, ...size, ...ink, b.filled, b.rim - 1, spin]);
-    const long = at[1] - size[1] / 2 - floor;
+    const p = project(...at);
+    if (p.near < 0) continue;
+    add(size[0] * zoom * p.near > 70 ? "large" : "blocks", [
+      ...at,
+      ...size,
+      ...ink,
+      b.filled,
+      b.rim - 1,
+      spin,
+      b.form,
+      b.lay,
+    ]);
+    const foot = at[1] - size[1] / 2;
+    const long = foot - floor;
     const standing = b.stem > 0.02 && long > 1;
+    const strong = models[i].recent ? 0.55 : 0.3;
     if (standing)
-      add("blocks", [
-        at[0],
-        floor + long / 2,
-        at[2],
-        size[0] * b.stem,
-        long,
-        size[2] * b.stem,
-        ...mix(DARK, ink, 0.4),
-        1,
-        0,
-        0,
-      ]);
+      line(
+        "threads",
+        [at[0], floor, at[2]],
+        [at[0], foot, at[2]],
+        ink,
+        strong * b.stem,
+        models[i].recent ? 2 : 1.3,
+      );
     // The floor is polished: it gives back what stands on it, for a little.
     if (charted > 0.02 && at[1] > floor) {
       const deep = chart.room.h * 0.3;
-      const shine = 0.2 * charted;
-      const steps = standing ? 3 : 0;
-      const each = Math.min(long, deep) / 3;
-      for (let s = 0; s < steps; s += 1)
-        add("panels", [
-          at[0],
-          floor - each * (s + 0.5),
-          at[2],
-          size[0] * b.stem,
-          each,
-          size[2] * b.stem,
-          ...mix(DARK, ink, shine * 0.6 * (1 - (s + 0.5) / 3)),
-          1,
-          1,
-          0,
-        ]);
+      if (standing)
+        line(
+          "walls",
+          [at[0], floor, at[2]],
+          [at[0], floor - Math.min(long, deep) * 0.7, at[2]],
+          ink,
+          0.1 * strong * charted,
+          1.3,
+        );
       const left = 1 - long / deep;
       if (left > 0)
         add("panels", [
@@ -477,13 +577,15 @@ function build(t: number) {
           2 * floor - at[1],
           at[2],
           ...size,
-          ...mix(DARK, ink, shine * left),
+          ...mix(DARK, ink, 0.2 * charted * left),
           1,
           0,
           0,
+          DOT_FORM,
+          0,
         ]);
     }
-    const shine = models[i].recent ? 0.1 : 0;
+    const shine = models[i].recent ? 0.13 : 0;
     const glow = shine * (1 - part(t, CUT.source - 0.4, 0.5)) + lit * 0.9;
     if (glow > 0.01)
       add("glows", [...at, size[0] * (1.9 + lit * 2), ...ink, glow]);
@@ -492,10 +594,9 @@ function build(t: number) {
       line("threads", at, tail, ink, models[i].recent ? 0.4 : 0.14, 1.4);
     }
   }
-  // What one costs in pieces of the other: a pile of thirty beside a single one.
+  // What one costs in pieces of the other: a hive of thirty beside one cell.
   const rest = 1 - part(t, CUT.source - 0.3, 0.25);
   if (t > CHIPS && rest > 0) {
-    const { zoom, project } = cameraAt(t);
     const under = project(...place(now, t).at).y + CHIP.under;
     for (const i of pair) {
       const from = place(i, t).at;
@@ -504,19 +605,31 @@ function build(t: number) {
       for (let k = 0; k < all; k += 1) {
         const x = inOut(part(t, CHIPS + k * 0.022, 0.42));
         if (x <= 0) continue;
-        const col = all === 1 ? 0 : (k % CHIP.across) - (CHIP.across - 1) / 2;
+        // Both begin at one height, right under the names.
+        const { u, v } = all > 1 ? NEST[k] : { u: NEST_TOP, v: 0 };
         const to = {
-          x: col * CHIP.step,
-          y: under - p.y + Math.floor(k / CHIP.across) * CHIP.step,
+          x: (v * CHIP.step) / 2,
+          y: under - p.y + ((u - NEST_TOP + 1) * CHIP.step) / 2,
         };
-        const side = (CHIP.side * Math.min(1, x * 3) * rest) / zoom;
+        const side = (CHIP.step * 0.9 * Math.min(1, x * 3) * rest) / zoom;
         // From this side the depth runs to the left.
         const at = [
           from[0] + 2,
           from[1] - (to.y * x) / zoom,
           from[2] - (to.x * x) / zoom,
         ];
-        add("blocks", [...at, side, side, side, ...inkOf(shop, i), 1, -1, 0]);
+        add("blocks", [
+          ...at,
+          side,
+          side * 0.3,
+          side,
+          ...inkOf(shop, i),
+          1,
+          -1,
+          0,
+          COLUMN_FORM,
+          1,
+        ]);
       }
     }
   }
@@ -525,7 +638,7 @@ function build(t: number) {
     // Each one locks with a beat of its own.
     const beat = 1 - out(part(t, shut(k), 0.5));
     const big = side * (1 + 0.07 * beat);
-    add("blocks", [...at, big, big, big, ...ink, 1, -1, 0]);
+    add("blocks", [...at, big, big, big, ...ink, 1, -1, 0, TILE_FORM, 0]);
     if (beat > 0.02) add("glows", [...at, side * 1.5, ...ink, beat * 0.55]);
   });
 
@@ -549,7 +662,6 @@ function build(t: number) {
   line("walls", [L + SEAM * room.w, B, F], [R, B, F], EMBER, charted, 2.4);
   const lead = leading(t);
   if (lead > 0) {
-    const { project } = cameraAt(t);
     for (const { top, p, lift } of flags(t, project)) {
       const up = p.y - project(top[0], top[1] + 10, top[2]).y;
       line(
@@ -681,7 +793,7 @@ if (wide) {
     40,
     52,
     50,
-    "Higher block,",
+    "Higher dot,",
     "*better at maths.",
   );
   head(CUT.pair + 0.1, CUT.cheap - 0.2, 420, null, 54, "Same score.");
@@ -705,7 +817,7 @@ if (wide) {
     118,
     40,
     50,
-    "Higher block,",
+    "Higher dot,",
     "*better at maths.",
   );
   head(CUT.pair + 0.1, CUT.cheap - 0.2, 618, null, 60, "Same score.");
@@ -876,20 +988,22 @@ function write(t: number, project: ReturnType<typeof cameraAt>["project"]) {
 
   for (const [key, span] of tags) if (!used.has(key)) span.hidden = true;
 
-  /* The faces of the block that turns. */
+  /* The two faces of the cell that turns. */
   const on = t > CUT.source + 0.5 && t < CUT.gaps - 0.42;
   el("#faces").hidden = !on;
   if (on) {
     const turn = turnOf(t);
     const p = project(...place(now, t).at);
     const print = soft(part(t, CUT.source + 0.5, 0.25));
+    // Half as far from the middle of the cell as it is thick.
+    const lean = (0.3 / 2) * 2 * Math.sin(turn);
     const put = (node: HTMLElement, x: number, flat: number) => {
       node.hidden = flat < 0.02;
       node.style.opacity = print.toFixed(3);
       node.style.transform = `translate(${(p.x - FACE / 2 + (x * FACE) / 2).toFixed(2)}px, ${(p.y - FACE / 2).toFixed(2)}px) scaleX(${flat.toFixed(4)})`;
     };
-    put(el("#number"), Math.sin(turn), Math.cos(turn));
-    put(el("#origin"), -Math.cos(turn), Math.sin(turn));
+    put(el("#number"), lean, Math.cos(turn));
+    put(el("#origin"), -lean, -Math.cos(turn));
   }
 
   /* The big words come one by one and leave together. */
@@ -1007,7 +1121,7 @@ const film = {
     CUT.gaps - 0.5,
     CUT.mark - 0.75,
   ],
-  /** Every block that has a score arrives with a note as high as it stands. */
+  /** Every dot that has a score arrives with a note as high as it stands. */
   notes: models.flatMap(({ scores: [score] }, i) =>
     score === null
       ? []

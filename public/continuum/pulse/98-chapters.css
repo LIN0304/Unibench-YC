@@ -63,6 +63,48 @@ body.pulse-enhanced[data-pj-motion="on"] .panel.compare #comparison-chart:not(.p
 .pulse-enhanced .workflow #workflow-graph > .workflow-node::before,
 .pulse-enhanced .workflow #workflow-graph > .workflow-node::after { border-radius: 50% !important; }
 
+/* A slider holds a value too: a line of dots that ends in the thumb. The top
+   layer is the ground with holes in it, because a mask would cut the thumb. */
+.pulse-enhanced {
+  --holes: radial-gradient(circle, transparent 1.9px, var(--surface) 2.5px) 0 50% / 9px 100%;
+  --rest: linear-gradient(var(--rule-hi), var(--rule-hi));
+}
+.pulse-enhanced .transport #story-scrub::-webkit-slider-runnable-track {
+  background: var(--holes), linear-gradient(90deg, #a5501c, #ff7a1a) 0 0 / calc(9px + (100% - 18px) * var(--progress, 0)) 100% no-repeat, var(--rest);
+  box-shadow: none;
+}
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--holes), linear-gradient(90deg, #a5501c, #ff7a1a) 0 0 / var(--pj-sc-fill, 0%) 100% no-repeat, var(--rest);
+  box-shadow: none;
+}
+.pulse-enhanced #tool-content input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--holes), var(--rest);
+  box-shadow: none;
+}
+.pulse-enhanced .transport #story-scrub::-moz-range-track,
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]::-moz-range-track { background: var(--holes), var(--rest); }
+.pulse-enhanced .transport #story-scrub::-webkit-slider-thumb,
+.pulse-enhanced #tool-content input[type="range"]::-webkit-slider-thumb,
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -4px;
+  border-radius: 50% !important;
+}
+.pulse-enhanced .transport #story-scrub::-moz-range-thumb,
+.pulse-enhanced .panel.horizon .policy-control input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50% !important;
+}
+/* So does the place in the story. (`:not(#_)` outweighs the square rule.) */
+.pulse-enhanced[data-pj-chrome="home"] .side-index:not(#_) button::before,
+/* And the small marks beside a name: a maker, a release, a model. */
+.pulse-enhanced .hero:not(#_) .pj-snapshot > i,
+.pulse-enhanced .hero #provider-orbit > button::before,
+.pulse-enhanced .hero #frontier-rail > button > small::before,
+.pulse-enhanced #matrix th > i.pj-dot { border-radius: 50% !important; }
+
 /* 03: a value's line is the same run of dots, dim until the row is read. */
 .pulse-enhanced .panel.context #matrix td > button > .pj-cx-track:not([data-kind="range"], [data-zero]) { height: 5px; background: linear-gradient(90deg, #4a2410, #8a4519); -webkit-mask: var(--dots-near); mask: var(--dots-near); }
 .pulse-enhanced .panel.context #matrix td > button.selected > .pj-cx-track:not([data-kind="range"], [data-zero]) { background: var(--text-strong); }

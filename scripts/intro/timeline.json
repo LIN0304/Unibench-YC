@@ -15,13 +15,61 @@
     "over": 33.6
   },
   "lines": [
-    { "id": "ask", "at": 0.4, "for": 3.93, "says": "So... there are hundreds of AI models now. Which one should you use?", "speed": 1 },
-    { "id": "line", "at": 5, "for": 3.45, "says": "Let's line them up. The higher the block, the better it is at maths.", "speed": 1 },
-    { "id": "same", "at": 9.75, "for": 2.63, "says": "Now look at the price. These two score the same.", "speed": 1 },
-    { "id": "dear", "at": 12.9, "for": 2.98, "says": "For the same amount of writing, this one's fifteen dollars.", "speed": 1.02 },
-    { "id": "cheap", "at": 16.16, "for": 1.33, "says": "This one's fifty cents.", "speed": 0.92 },
-    { "id": "who", "at": 19.7, "for": 2.8, "says": "Says who? Every number here shows you where it came from.", "speed": 1 },
-    { "id": "empty", "at": 24.3, "for": 3.67, "says": "And if nobody's tested it, we leave it empty. We don't make one up.", "speed": 1 },
-    { "id": "end", "at": 29.7, "for": 2.73, "says": "UniBench. AI model scores you can check.", "speed": 0.96 }
+    {
+      "id": "ask",
+      "at": 0.4,
+      "for": 3.93,
+      "says": "So... there are hundreds of AI models now. Which one should you use?",
+      "speed": 1
+    },
+    {
+      "id": "line",
+      "at": 5,
+      "for": 3.44,
+      "says": "Let's line them up. The higher the dot, the better it is at maths.",
+      "speed": 1
+    },
+    {
+      "id": "same",
+      "at": 9.75,
+      "for": 2.63,
+      "says": "Now look at the price. These two score the same.",
+      "speed": 1
+    },
+    {
+      "id": "dear",
+      "at": 12.9,
+      "for": 2.98,
+      "says": "For the same amount of writing, this one's fifteen dollars.",
+      "speed": 1.02
+    },
+    {
+      "id": "cheap",
+      "at": 16.16,
+      "for": 1.33,
+      "says": "This one's fifty cents.",
+      "speed": 0.92
+    },
+    {
+      "id": "who",
+      "at": 19.7,
+      "for": 2.8,
+      "says": "Says who? Every number here shows you where it came from.",
+      "speed": 1
+    },
+    {
+      "id": "empty",
+      "at": 24.3,
+      "for": 3.67,
+      "says": "And if nobody's tested it, we leave it empty. We don't make one up.",
+      "speed": 1
+    },
+    {
+      "id": "end",
+      "at": 29.7,
+      "for": 2.73,
+      "says": "UniBench. AI model scores you can check.",
+      "speed": 0.96
+    }
   ]
 }

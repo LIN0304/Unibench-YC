@@ -47,6 +47,12 @@ export const luck = (i: number) => {
   return s - Math.floor(s);
 };
 
+/** Whatever it is at either end, a mark travels as a dot. */
+export const formOn = (own: number, from: number, to: number) =>
+  own < 0.5
+    ? lerp(from, DOT_FORM, smooth(clamp(own / 0.26)))
+    : lerp(DOT_FORM, to, smooth(clamp((own - 0.74) / 0.26)));
+
 export type Ink = [number, number, number];
 export const EMBER = inkRgb01(EMBER_RAMP[2]);
 export const HOT = inkRgb01(EMBER_RAMP[0]);
