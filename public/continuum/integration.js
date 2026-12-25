@@ -1933,13 +1933,13 @@
 
   // Provider colours shared with the dashboard's charts.
   const PROVIDER = {
-    OpenAI: "#99eab5", Anthropic: "#fec7ba", Google: "#8ebaf3", DeepSeek: "#9aa8f5", "Moonshot AI": "#c2b0f2",
-    Moonshot: "#c2b0f2", Meta: "#80bcd3", Alibaba: "#d5abd8", Zhipu: "#c1d394", "Z.ai": "#c1d394", NVIDIA: "#b1d788",
-    Mistral: "#f5a3c7", "Mistral AI": "#f5a3c7", xAI: "#b4c0cd", SpaceXAI: "#b4c0cd", MiniMax: "#dfaaaa",
-    "Thinking Machines Lab": "#abcfdb", Xiaomi: "#6fd4d4", Tencent: "#6aa5e0",
+    OpenAI: "#f8f0ed", Anthropic: "#bb6a51", Google: "#b5853f", DeepSeek: "#c4ad93", "Moonshot AI": "#dbb8ab",
+    Moonshot: "#dbb8ab", Meta: "#aca4a2", Alibaba: "#bd6c01", Zhipu: "#b47a53", "Z.ai": "#b47a53", NVIDIA: "#a27c71",
+    Mistral: "#d5cdca", "Mistral AI": "#d5cdca", xAI: "#efdac2", SpaceXAI: "#efdac2", MiniMax: "#bb8271",
+    "Thinking Machines Lab": "#847f7a", Xiaomi: "#b49873", Tencent: "#98918d",
   };
   const providerColor = (provider = "") =>
-    PROVIDER[provider] || ["#a3b5d9", "#c3afd7", "#bdd09d", "#d5b7a0"][[...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
+    PROVIDER[provider] || ["#b49873", "#beb8b3", "#ddc7ab", "#9d7b4d"][[...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4];
   const modelOf = (observationId) => app.index.maps.models.get(app.index.maps.observations.get(observationId)?.modelId);
   const modelByName = new Map([...app.index.maps.models.values()].map((m) => [m.name, m]));
   globalThis.__PULSE_KIT__?.provide({ route, icon, ICON, PROVIDER, providerColor, modelOf,

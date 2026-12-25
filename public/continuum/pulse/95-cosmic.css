@@ -22,9 +22,9 @@
   --lock: #ffd08a;
   --lock-ink: #140b06;
   --lock-plate: #35261a;
-  --rule-hi: rgba(255, 122, 26, 0.5);
-  --rule-lo: rgba(255, 138, 34, 0.3);
-  --bracket-hot: rgba(255, 138, 34, 0.78);
+  --rule-hi: rgba(255, 236, 214, 0.2);
+  --rule-lo: rgba(255, 236, 214, 0.11);
+  --bracket-hot: rgba(255, 236, 214, 0.42);
   --line-mark: #a35a22;
   /* The ground's middle tone, for the few strokes that must hide a line. */
   --ground: #1d1006;

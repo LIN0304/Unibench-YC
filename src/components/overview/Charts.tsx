@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
-import { FrameLine } from "../../cosmic";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
 import { evidenceLabels } from "../../lib/catalog";
 import { providerColor } from "../../lib/modelScores";
@@ -42,10 +41,6 @@ export function CoverageChart({
     >
       <header className="ov-card-head">
         <div>
-          <FrameLine
-            className="ov-card-frame"
-            label={`04 :: CAPABILITY COVERAGE :: ${catalogCoverage.length} GROUPS`}
-          />
           <h2
             id="ov-coverage-title"
             className="cs-display cs-h2"
@@ -136,10 +131,6 @@ export function PublicationVolume({
     >
       <header className="ov-card-head">
         <div>
-          <FrameLine
-            className="ov-card-frame"
-            label={`EVIDENCE :: ${ordered.length} REPORTS :: ${collectionTotals.cells} CELLS`}
-          />
           <h2 id="ov-volume-title" className="cs-display cs-h2">
             Evidence over time
           </h2>
@@ -159,7 +150,7 @@ export function PublicationVolume({
       </header>
       {probed && (
         <p className="ov-probe-readout" aria-hidden="true">
-          {shortDate(probed.source.publishedAt, true)} ::{" "}
+          {shortDate(probed.source.publishedAt, true)} ·{" "}
           {probed.cells.toLocaleString("en")} cells ·{" "}
           {probed.numeric.toLocaleString("en")} numeric
         </p>
@@ -187,7 +178,7 @@ export function PublicationVolume({
           // exact dates live in each column's tooltip and accessible name.
           const label = date
             ? month !== previous?.source.publishedAt?.slice(0, 7)
-              ? shortDate(date).split(" ")[0]
+              ? shortDate(date).split(" ")[1]
               : ""
             : undatedStart
               ? "Undated"
@@ -252,10 +243,6 @@ export function ModelDepthChart({
     >
       <header className="ov-card-head">
         <div>
-          <FrameLine
-            className="ov-card-frame"
-            label={`05 :: MOST-REPORTED MODELS :: ${top.length} OF ${modelDepth.length}`}
-          />
           <h2
             id="ov-depth-title"
             className="cs-display cs-h2"
@@ -270,10 +257,7 @@ export function ModelDepthChart({
           it is a sibling, never nested, so both stay one control each. */}
       <ol className="ov-depth-list">
         {top.map((d, i) => (
-          <li
-            key={d.model.id}
-            style={{ "--lag": rowLag(i) } as CSSProperties}
-          >
+          <li key={d.model.id} style={{ "--lag": rowLag(i) } as CSSProperties}>
             <button
               className="ov-depth-item"
               onClick={() => onOpenModel(d.model.id)}
@@ -316,9 +300,8 @@ export function ModelDepthChart({
         ))}
       </ol>
       <p className="ov-card-note">
-        Counts of numbers publishers printed for each model, across every
-        report and unit. More results means more evidence, not a better
-        model.
+        Counts of numbers publishers printed for each model, across every report
+        and unit. More results means more evidence, not a better model.
       </p>
     </section>
   );

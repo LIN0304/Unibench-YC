@@ -202,7 +202,7 @@ export function useLive(): Story {
       ...sourceRegistry.sources.map((s) => ({
         name: s.name,
         note: s.host,
-        color: "#a9b7d0",
+        color: "#c1b4a8",
         go: { to: "link", url: s.url } as StoryGo,
       })),
     );

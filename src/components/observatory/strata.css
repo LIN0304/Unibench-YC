@@ -32,14 +32,14 @@
   min-width: 0;
   border: 1px solid var(--line);
   background: var(--strata-ground);
-  border-radius: 5px;
+  border-radius: 0;
   overflow: hidden;
   /* The workspace's layout follows the section's own width, not the
      viewport's: the app's side rail takes a different share at each width. */
   container: strata / inline-size;
 }
 /* The light theme's text ink is dark, so its faces use their own measured
-   mixes: 78/62/50%, each at least 3.1:1 on #fff and #eef0f4. */
+   mixes: 78/62/50%, each at least 3.1:1 on #fff and #f3efec. */
 /* Every stop on the section's keyboard path, not only the report list,
    scrolls clear of the sticky top bar when focus brings it into view: the
    list is long, so the stop after it (the inspector's Previous, or the
@@ -399,7 +399,7 @@
   height: 24px;
   margin: 0;
   cursor: pointer;
-  border-radius: 12px;
+  border-radius: 0;
   background: linear-gradient(
       to right,
       var(--muted) 0 var(--fill, 100%),
@@ -524,7 +524,7 @@
   min-height: 24px;
   padding: 0 10px;
   border: 1px solid var(--line-mark);
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 12px;
   color: var(--text);
   white-space: nowrap;

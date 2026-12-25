@@ -1,5 +1,4 @@
 import { ArrowRight } from "lucide-react";
-import { FrameLine } from "../../cosmic";
 import {
   priceWords,
   sinceExact,
@@ -30,12 +29,6 @@ export function NewestModels({ onOpenAll }: { onOpenAll: () => void }) {
     >
       <header className="ov-card-head">
         <div>
-          <FrameLine
-            className="ov-card-frame"
-            label={
-              feed ? `LIVE :: ${feed.models.length} MODELS` : "LIVE :: READING"
-            }
-          />
           <h2 id="ov-newest-title" className="cs-display cs-h2">
             Newest language models
           </h2>

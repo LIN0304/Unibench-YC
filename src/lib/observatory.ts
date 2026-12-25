@@ -38,9 +38,9 @@ export interface ObservatoryLayout {
 /* One palette across the dashboard: a capability is drawn in its ontology
    colour here exactly as on the catalog map, the treemap and the ontology.
    Records without a primary capability share the catalog's unresolved ink. */
-export const UNRESOLVED_INK = "#bcc9d8";
+export const UNRESOLVED_INK = "#847f7a";
 /** The point field's ground, in both themes (the field stays dark). */
-export const OBSERVATORY_GROUND = "#0c0e13";
+export const OBSERVATORY_GROUND = "#120d09";
 
 export function observatoryInk(domainId: string) {
   return (

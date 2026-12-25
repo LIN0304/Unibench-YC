@@ -144,39 +144,35 @@ export const timelineMax = Math.max(
   ...validDates.map(dateNumber),
   dateNumber("2026-09-07"),
 );
-// Identity inks on the ember ground (docs/COSMIC.md, data palettes). Each
-// is ΔE 15 or 30° of hue from every chrome stop (ember, flare, gold,
-// ember text) and from the cream cursor, which marks only the current
-// place, selection and primary action; each clears 4.5:1 on every surface;
-// and every chart that colours by provider also prints the name. Mistral
-// (was #f0d368, ΔE 4.7 from the cursor) and Xiaomi (was #c6a93b, ΔE 9.9
-// from gold) were retuned, and Tencent gained a key of its own.
-// tests/domain-colours.test.ts checks all of it. Frontier Pulse keeps its
-// own copy of this map in public/continuum/integration.js until its
-// restyle (U18).
+// Identity inks (docs/COSMIC.md, data palettes): the company's own family of
+// cream, sand, copper and clay. Each stays clear of the ember chrome and of
+// the cream cursor, each clears 4.5:1 on every surface, and every chart that
+// colours by provider also prints the name, so no reader has to tell two
+// shades apart. tests/domain-colours.test.ts checks all of it. Frontier
+// Pulse keeps its own copy of this map in public/continuum/integration.js.
 export const providerColor = (provider: string) =>
   ({
-    OpenAI: "#99eab5",
-    Anthropic: "#fec7ba",
-    Google: "#8ebaf3",
-    DeepSeek: "#9aa8f5",
-    "Moonshot AI": "#c2b0f2",
-    Moonshot: "#c2b0f2",
-    Meta: "#80bcd3",
-    Alibaba: "#d5abd8",
-    Zhipu: "#c1d394",
-    "Z.ai": "#c1d394",
-    NVIDIA: "#b1d788",
-    Mistral: "#f5a3c7",
-    "Mistral AI": "#f5a3c7",
-    xAI: "#b4c0cd",
-    SpaceXAI: "#b4c0cd",
-    MiniMax: "#dfaaaa",
-    "Thinking Machines Lab": "#abcfdb",
-    Xiaomi: "#6fd4d4",
-    Tencent: "#6aa5e0",
+    OpenAI: "#f8f0ed",
+    Anthropic: "#bb6a51",
+    Google: "#b5853f",
+    DeepSeek: "#c4ad93",
+    "Moonshot AI": "#dbb8ab",
+    Moonshot: "#dbb8ab",
+    Meta: "#aca4a2",
+    Alibaba: "#bd6c01",
+    Zhipu: "#b47a53",
+    "Z.ai": "#b47a53",
+    NVIDIA: "#a27c71",
+    Mistral: "#d5cdca",
+    "Mistral AI": "#d5cdca",
+    xAI: "#efdac2",
+    SpaceXAI: "#efdac2",
+    MiniMax: "#bb8271",
+    "Thinking Machines Lab": "#847f7a",
+    Xiaomi: "#b49873",
+    Tencent: "#98918d",
   })[provider] ||
-  ["#a3b5d9", "#c3afd7", "#bdd09d", "#d5b7a0"][
+  ["#b49873", "#beb8b3", "#ddc7ab", "#9d7b4d"][
     [...provider].reduce((a, c) => a + c.charCodeAt(0), 0) % 4
   ];
 export function observationsInWindow(

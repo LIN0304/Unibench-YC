@@ -349,11 +349,11 @@ export const CHOREOGRAPHY: [selector: string, reveal: Reveal][] = [
   // (cosmic/motion.css). First, so an opted-in panel never also rises.
   [".cs-dither", "dither"],
   [
-    ".ov-kpis > *, .stats-strip > *, .fl-evidence-totals > *, .live-metrics > *, .evidence-metrics > *, .rv-inventory > *, .comparison-summary > *, .jr-points, .jr-note, .jr-callout, .mc-figures > *",
+    ".ov-kpis > *, .stats-strip > *, .fl-evidence-totals > *, .live-metrics > *, .evidence-metrics > *, .rv-inventory > *, .jr-points, .jr-note, .jr-callout, .mc-figures > *",
     "lift",
   ],
   [
-    ".live-section-heading, .jr-section-head, .model-directory-heading, .strata-header, .comparison-heading, .release-heading, .release-chart-panel > .panel-header, .ov-card-head, .jr-masthead, .jr-prose > h2, .jr-roundup h2, .jr-more > h2, .mc-kicker, .mc-section-head",
+    ".live-section-heading, .jr-section-head, .model-directory-heading, .strata-header, .release-heading, .release-chart-panel > .panel-header, .ov-card-head, .jr-masthead, .jr-prose > h2, .jr-roundup h2, .jr-more > h2, .mc-kicker, .mc-section-head",
     "wipe",
   ],
   [
@@ -364,7 +364,7 @@ export const CHOREOGRAPHY: [selector: string, reveal: Reveal][] = [
     ".ov-row > :last-child, .evidence-two-col > :last-child, .strata-workspace > :last-child, .rv-layout > :last-child, .observatory-layout > :last-child",
     "right",
   ],
-  [".obs-instrument, .comparison-empty, .mc-coverage, .mc-family", "zoom"],
+  [".obs-instrument, .mc-coverage, .mc-family", "zoom"],
   // Figures arrive whole, in one fade; their bars grow while it plays.
   [
     ".ev-status-field, .ref-ruler, .rate-ladder, .source-health, .jr-matrix, .release-dateline:not(.jr-featured *)",

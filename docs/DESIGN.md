@@ -1,12 +1,12 @@
 # Midnight Pro: the UniBench design system
 
-UniBench is an evidence workspace for exploring benchmark capabilities and comparing reported model results. **Midnight Pro** is its visual system: graphite surfaces, cool-white type, one warm amber signal, rounded panels, confident numbers and calm, purposeful motion. It replaces the earlier lime-on-black instrument style, which relied on dense monospace labels and uppercase chrome.
+UniBench is an evidence workspace for exploring benchmark capabilities and comparing reported model results. **Midnight Pro** is its visual system: a warm black ground, cream type, one ember signal, square corners, confident numbers and calm, purposeful motion. The dashboard is quiet on purpose: a page is a title, a sentence and its evidence, with nothing drawn that carries no information.
 
 ## Design direction
 
 The interface should feel like a premium analytical product: clear navigation, a shared comparison scale, readable evidence and direct drilldown. Every page answers one question first and keeps the exact records one click away.
 
-Amber identifies the current place, the current selection and the primary action. It never marks the top of a ranking or fills bulk bars. Provider colours identify model organizations. Capability colours identify ontology domains. Every view draws a domain in its one colour from the ontology, through the same light-theme mix as provider ink. No domain ink sits in amber's hue family: multimodal is green and creation is orchid. Informative hairlines use `--line-mark`; `--line-strong` is decoration. Cautions, stale and unreachable states are words (with a warning glyph where a state is stale), never amber-like ink. None of these colours implies independent validation or model quality.
+Cream (`--lock`) identifies the current place, the current selection and the primary action. Ember draws marks, links and count bars. Provider colours identify model organizations and capability colours identify ontology domains; all of them belong to the company's own family of cream, sand, copper and clay, so close pairs exist, and every chart prints the name beside its mark. Every view draws a domain in its one colour from the ontology. Informative hairlines use `--line-mark`; `--line-strong` is decoration. Cautions, stale and unreachable states are words (with a warning glyph where a state is stale), never a colour alone. None of these colours implies independent validation or model quality.
 
 The benchmark catalog and the model score collection keep separate meanings. A report mentioning a benchmark is coverage evidence; a numeric result is a score observation with its own model identity, protocol, unit, conditions and source.
 
@@ -249,23 +249,33 @@ Missing values keep their kind in words and glyph: *Not reported*, *Plotted with
 
 ## Breaking the frame
 
-Benchmark displays may break their frame, but only in two ways, plus one continuous structure. Nothing else crosses a frame. The rules draw on the Taste motion playbook; the choices are this product's own.
+No title, name or figure is crossed by a line. Unit glyphs may hang beside a frame and scales may be printed outside one; nothing else leaves its frame.
 
-**A. Claim hang (typography).** Words that name a claim hang outside its frame: the card's poster name crosses the cover seam, chapter kickers cross their band's top seam, unit and direction glyphs ("% ↑", "USD ↓") and currency codes hang in a lane left of the row, report numbers `[n]` outdent, the next-identity link runs into the page gutter, and evaluation kickers overhang the Compare and Latest results panels. Guardrails: values, bars, data ticks and controls never hang. The block below reserves the space a hanging line needs, so the name is never clipped. A hung glyph is real text of 12px or more, is part of its row's accessible name and also says its direction in words.
+**A. Claims rest, units hang (typography).** A name or a figure rests clear of its line: the Model Card's name stands above the cover's rule, and a capability's name stands under its band's hairline. Unit and direction glyphs ("% ↑", "USD ↓") and currency codes hang in a lane left of the row, and report numbers `[n]` outdent. Guardrails: values, bars, data ticks and controls never hang. A hung glyph is real text of 12px or more, is part of its row's accessible name and also says its direction in words.
 
 **B. Measurement joints (scales).** A scale is printed outside its frame as a dimension line, with ticks and "unit · higher is better", and its extension lines pierce the frame to become the spine the rows hang from. Plot frames are open on the right, so the value sits on the open edge. A source stub (a hairline to `[n] date`) pierces into the note lane for the focused or selected row only. A selected row grows into its cohort chart on the same scale. Directory evidence strips ride the tile's bottom border. In the Frontier lab, one axis crosses the seam between A and B only when a delta is computed; otherwise it breaks with "≈" and "Not comparable". Family edges cross into the rail lane to sibling nodes. Guardrails: nice ticks only; one stub at a time; a promotion never changes the scale; and no line may imply a comparison the data does not support.
 
 **C. One continuous structure.** The cover's rule becomes the model's dateline and bleeds to the page edge; the same slots return at Sources. Frontier Pulse has its own: the evidence horizon, one ground line that becomes each chapter's baseline or scale (see [Frontier Pulse](#frontier-pulse)).
 
-The dashboard's other workspaces use the same families and nothing new: count numerals that pierce a figure's top rule (the catalog map, the evidence status field, the coverage scope); plate names over a table rule (compared records, the review dossier, the Frontier dateline, the Journal lead, short mission goals); the map's selection plate over the frame's bottom seam; label lanes outside the Observatory field; count heads that say "a count, not a ranking" and always contain their data; the map's selection edges to a record's other capabilities; the release datelines of the Journal and of Report coverage; the timeline's replay dateline; the monitor's run ledger; and the strata's single Undated label. Crossings are `--cross`, `--cross-figure` and `--cross-label`; display sizes are the four `--type-*` tokens.
+The dashboard's other workspaces use the same families and nothing new: the map's selection plate over the frame's bottom seam; label lanes outside the Observatory field; count heads that say "a count, not a ranking" and always contain their data; the map's selection edges to a record's other capabilities; the release datelines of the Journal and of Report coverage; the timeline's replay dateline; the monitor's run ledger; and the strata's single Undated label. How far a title rests above its line is `--cross` and `--cross-figure`, both negative; `--cross-label` is for legend chips and short labels. Display sizes are the `--type-*` tokens.
 
 Every break obeys three laws:
 
-1. **Crop only what carries no information.** Only band tints may be cut by the clip edge.
+1. **Crop only what carries no information.** Only grounds may be cut by the clip edge.
 2. **Overlap only ground** — fills, rules and padding — never a mark, value, label or control.
 3. **One comparison per mark,** against an exact cohort: the same report and the same evaluation.
 
 The browser tests hold the card to the second law directly: every visible text on the card is hit-tested at its centre, at phone and desktop widths, and must not be covered.
+
+### The Comparison Lab
+
+`/dashboard?view=compare` sets up to six tests side by side in one table (`src/components/ComparisonView.tsx`, `src/lib/compareLab.ts`).
+
+- **Real scores first.** Each column shows one report's results for its test, best first, with the report named, dated and linked. The columns open on one shared report when there is one, and arrows step to the others.
+- **Nothing is combined.** Each test keeps its own scale, and the page says so. A missing score is written in words and gets no bar.
+- **Follow a model** lights one model in every column and joins its places with a line.
+- **Then what differs.** Skills, reports, and the facts of each record: rows where the tests differ, then one last row for everything they share.
+- **It fits the room it has.** Columns stand beside their labels, then under them, then one test under another on a phone. The page never scrolls sideways.
 
 ### The joint grammar
 
@@ -275,34 +285,37 @@ Consecutive rows join by their **scale key** (the scale's kind and domain, the u
 - **Splice:** same scale, different report. The spine stops for a 6px gap marked with the next report's number, because two reports' numbers are not directly comparable.
 - **Break:** a different scale, a row with no scale, or the first row. The spine ends, and a compact scale head is printed above the row.
 
-A chapter's first row joins the previous chapter's last row by the same rule, so a spine can run truthfully through a band seam. Joints are computed in `src/lib/cohort.ts` and unit-tested.
+A chapter's first row joins the previous chapter's last row by the same rule, so a spine can run truthfully from one band into the next. Joints are computed in `src/lib/cohort.ts` and unit-tested.
 
 ## Colour
 
-| Token                | Dark      | Light     | Purpose                              |
-| -------------------- | --------- | --------- | ------------------------------------ |
-| `--bg`               | `#0b0d12` | `#f4f5f8` | Application canvas                   |
-| `--surface`          | `#12151c` | `#ffffff` | Cards and panels                     |
-| `--surface-muted`    | `#0e1016` | `#eef0f4` | Rail, sunken areas, fields           |
-| `--text`             | `#e6e8ee` | `#1c2029` | Primary text                         |
-| `--muted`            | `#a0a6b3` | `#555c6b` | Supporting text                      |
-| `--subtle`           | `#858c9a` | `#646b7a` | Metadata                             |
-| `--line`             | `#222632` | `#e1e4ea` | Borders and rules                    |
-| `--accent`           | `#ffa24c` | `#ad5000` | Current place, current selection, primary action, focus |
-| `--accent-dark`      | `#ffb46b` | `#9a4800` | Accent text                          |
-| `--positive`         | `#5fd4a0` | `#16794a` | Live and healthy states              |
+One theme, dark. The values live in `src/cosmic/tokens.css`; [COSMIC.md](COSMIC.md) holds the full rules.
 
-Every text token meets WCAG AA (4.5:1) on every surface it is used on, and the light-theme accent keeps at least 3:1 for thin graphics such as matrix outlines. Selection is always carried by text, borders or position as well as colour. The observatory point field, the 3D galaxy and journal covers keep a dark field in both themes because their data colours need it.
+| Token | Value | Purpose |
+| --- | --- | --- |
+| `--bg` | `#0e0804` | Page ground |
+| `--surface` | `#140b06` | Panels |
+| `--surface-sunken` | `#0a0502` | Rail, sunken areas |
+| `--fill` | cream at 8% | Quiet buttons and fields |
+| `--text-strong` | `#fbf5ee` | Titles and figures |
+| `--text` | `#f3e9dc` | Primary text |
+| `--muted` | `#b8a690` | Supporting text |
+| `--subtle` | `#a08f7b` | Metadata |
+| `--line` | cream at 11% | Borders and rules |
+| `--ember` | `#ff7a1a` | Marks, links, count bars |
+| `--lock` | `#ffd08a` | Current place, current selection, primary action, focus |
+
+Every text token meets WCAG AA (4.5:1) on every surface it is used on. Selection is always carried by text, borders or position as well as colour.
 
 ## Typography
 
-Inter Variable sets everything from headings to labels, with tabular figures so numbers align in tables and charts, and the `cv05` and `cv08` alternates so *l* and *I* stay distinct in model names. IBM Plex Mono is reserved for code, file paths and commands. Both fonts are bundled locally.
+IBM Plex Mono Bold sets page titles, section titles, score figures and page buttons. Inter Variable sets every sentence, label and name, with the `cv05` and `cv08` alternates so *l* and *I* stay distinct in model names. Words are in sentence case; nothing is set in capitals. Both fonts are bundled locally.
 
 The scale uses 15px body text, a 14px floor for controls and a 12px floor for any visible text. Page titles run from 38px to 46px with tight tracking; Overview numbers from 30px to 42px; journal prose is 17px at a 1.75 line height with a measure of about 76 characters.
 
 ## Shape and depth
 
-Cards and panels use a 16px radius, controls 10px and chips a full pill. Surfaces separate by one-pixel borders and a soft shadow rather than heavy fills. Hover strengthens a card's hairline border. Cards in the catalog views, the Journal, the Frontier lab, Benchmark intelligence and Fetch & pricing do not lift; neither does the Model Card. The Model Card is flatter still: hairline frames, square band edges, no drop shadows and no hover lifts. Its inspector's planes separate by a 12px offset, not by shadow.
+Every corner is square. Surfaces separate by one-pixel rules and space rather than heavy fills. Hover strengthens a card's hairline border. Cards in the catalog views, the Journal, the Frontier lab, Benchmark intelligence and Fetch & pricing do not lift; neither does the Model Card. The Model Card is flatter still: hairlines, no bands of colour, no drop shadows and no hover lifts. Its inspector's planes separate by a 12px offset, not by shadow.
 
 ## Motion
 

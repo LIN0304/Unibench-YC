@@ -4,20 +4,17 @@ import {
   ArrowUpRight,
   BookOpenText,
   CalendarRange,
-  Database,
   Library,
   Scan,
   Share2,
   Workflow,
 } from "lucide-react";
-import { FrameLine, LcdMeter, PixelNumeral, SectionRail } from "../../cosmic";
+import { LcdMeter, SectionRail } from "../../cosmic";
 import { JournalCover } from "../journal/JournalCover";
 import {
   collectionShares,
   collectionTotals,
-  frameDay,
   shortDate,
-  snapshotThrough,
 } from "../../lib/overview";
 import {
   categoryColors,
@@ -66,7 +63,7 @@ const en = (n: number) => n.toLocaleString("en");
  * a real section of this page; a cell's name is the section's heading.
  */
 const SECTIONS = [
-  { id: "ov-hero", label: "Operator terminal" },
+  { id: "ov-hero", label: "At a glance" },
   { id: "ov-totals", label: "Collection totals" },
   { id: "ov-lead", label: "Latest results" },
   { id: "ov-charts", label: "Capability coverage" },
@@ -75,9 +72,9 @@ const SECTIONS = [
 ];
 
 /**
- * A collection module: a pixel numeral (aria-hidden, with an exact sr twin),
- * its label, a detail line and an LCD meter of one real share, a count of a
- * count with its words beside it (T-3). Each module opens its workspace.
+ * One total: the number, its label, a detail line and a bar of one real
+ * share, a count of a count with its words beside it (T-3). Each opens its
+ * workspace.
  */
 function Kpi({
   label,
@@ -93,11 +90,11 @@ function Kpi({
   onOpen: () => void;
 }) {
   return (
-    <button className="ov-kpi cs-bracketed cs-ops cs-dither" onClick={onOpen}>
+    <button className="ov-kpi cs-bracketed cs-dither" onClick={onOpen}>
       <span className="ov-kpi-label">
         {label} <ArrowUpRight size={14} aria-hidden="true" />
       </span>
-      <PixelNumeral value={value} className="ov-kpi-numeral" />
+      <span className="ov-kpi-numeral">{en(value)}</span>
       <span className="ov-kpi-detail">{detail}</span>
       <LcdMeter
         className="ov-kpi-meter"
@@ -118,9 +115,6 @@ function Kpis({ onNavigate }: Pick<Props, "onNavigate">) {
       aria-labelledby="ov-totals-title"
     >
       <header className="ov-section-head">
-        <FrameLine
-          label={`02 :: COLLECTION TOTALS :: ${t.records} RECORDS :: ${t.sources} REPORTS`}
-        />
         <h2
           id="ov-totals-title"
           className="cs-display cs-h2"
@@ -199,10 +193,6 @@ function JournalTeasers({
     >
       <header className="ov-card-head">
         <div>
-          <FrameLine
-            className="ov-card-frame"
-            label={`JOURNAL :: ${journalPosts.length} POSTS`}
-          />
           <h2 id="ov-journal-title" className="cs-display cs-h2">
             From the Journal
           </h2>
@@ -336,7 +326,13 @@ function tiltTo(event: ReactPointerEvent<HTMLElement>) {
 }
 function untilt(event: ReactPointerEvent<HTMLElement>) {
   const card = event.currentTarget;
-  for (const name of ["--tilt-x", "--tilt-y", "--pull-x", "--pull-y", "--spot-a"])
+  for (const name of [
+    "--tilt-x",
+    "--tilt-y",
+    "--pull-x",
+    "--pull-y",
+    "--spot-a",
+  ])
     card.style.removeProperty(name);
 }
 
@@ -348,7 +344,6 @@ function Shortcuts({ onNavigate }: Pick<Props, "onNavigate">) {
       aria-labelledby="ov-explore-title"
     >
       <header className="ov-section-head">
-        <FrameLine label={`06 :: EXPLORE FURTHER :: ${shortcuts.length} WORKSPACES`} />
         <h2
           id="ov-explore-title"
           className="cs-display cs-h2"
@@ -361,7 +356,7 @@ function Shortcuts({ onNavigate }: Pick<Props, "onNavigate">) {
         {shortcuts.map(({ view, icon: Icon, title, detail }) => (
           <button
             key={view}
-            className="ov-shortcut cs-bracketed cs-ops"
+            className="ov-shortcut cs-bracketed"
             data-view={view}
             onClick={() => onNavigate(view)}
             onPointerMove={tiltTo}
@@ -405,14 +400,10 @@ function Finale({ onOpenPost }: Pick<Props, "onOpenPost">) {
       className="ov-finale cs-bracketed"
       aria-labelledby="ov-finale-title"
     >
-      <FrameLine
-        label={`EOF :: SNAPSHOT ${frameDay(snapshotThrough)} :: ${collectionTotals.records} RECORDS`}
-      />
       <h2 id="ov-finale-title" className="cs-display cs-h2">
         Every number has a source
       </h2>
       <p className="ov-footnote">
-        <Database size={14} aria-hidden="true" />
         Catalog snapshot {shortDate(collectionTotals.catalogSnapshot, true)} ·
         score reports retrieved {retrievedRange}. Scores are not a live feed:
         every chart links to its exact records and keeps the original units.
@@ -437,7 +428,6 @@ function Finale({ onOpenPost }: Pick<Props, "onOpenPost">) {
           <BookOpenText size={14} aria-hidden="true" /> How we source data
         </button>
       </div>
-      <FrameLine label={`END OF OVERVIEW :: ${SECTIONS.length} SECTIONS`} />
     </section>
   );
 }
@@ -452,9 +442,7 @@ export function Overview({
   const openDigest = (sourceId: string) => onOpenPost(digestSlug(sourceId));
   return (
     <div className="ov">
-      {!fixturePage && (
-        <SectionRail sections={SECTIONS} className="ov-rail" />
-      )}
+      {!fixturePage && <SectionRail sections={SECTIONS} className="ov-rail" />}
       <Hero />
       <ResumeStrip
         onOpenSource={(id) => onOpenSource(id)}

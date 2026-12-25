@@ -10,12 +10,14 @@ related:
   - frontier | See the latest releases
 ---
 
-## December 25, 2026 — A front door
+## December 25, 2026 — A front door and a quieter dashboard
 
 - **One look says what this is.** The home page now opens on real scores by skill, each with the report it came from. Scroll, and the page flies through every result: one score traced to its report, the gaps that stay gaps, and the ways on.
 - **A short film.** *Watch intro* on the home page explains UniBench in 36 seconds, on the page itself. The voice is synthetic; every score in the film is a published one.
 - **Frontier Pulse has its own address.** The story moves to its own page, `/pulse`. Links to a place in it, saved at the old address, still open there.
 - **A clearer Overview.** The simple page opens on every result at once, on one disc with none hidden behind another, and names a few of them: tap one to see its source.
+- **A new Comparison lab.** Choose up to six tests and see their published scores side by side, each column from one named and dated report. Follow one model through every test, turn to an older report, and read what each test checks. Every test keeps its own scale, and a missing score is a word, never a zero.
+- **Quieter pages.** Every dashboard page drops its decoration: no ticker, frame lines, capitals or glow, and no line runs through a title. Sentences are set in Inter, and titles and figures in IBM Plex Mono. Data now shares the company’s warm colours, so read the name beside a mark rather than its colour alone.
 - **Frontier Pulse on phones.** The chapter tabs have names, the three figures stand together on the first screen, the tools line up, and nothing in the picture runs through the words.
 
 ## October 22, 2026 — One instrument, two new views and API availability

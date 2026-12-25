@@ -1,28 +1,14 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
+import { Search } from "lucide-react";
 import { CosmicBackdrop } from "../../cosmic/CosmicBackdrop";
-import { FrameLine } from "../../cosmic";
 import { benchmarks } from "../../lib/catalog";
 import { scoreObservations, scoreSources } from "../../lib/modelScores";
 import {
-  frameDay,
   scoreDatasetFiles,
+  shortDate,
   snapshotThrough,
 } from "../../lib/overview";
-
-/**
- * The banner over the operator terminal: "UNIBENCH" set in ramp glyphs only
- * (`_ | / \` and spaces, never letters or digits), so it is glyph art
- * (SPEC §2.2): aria-hidden, and the product name is said in words by the
- * rail's brand and the page title.
- */
-const FIGLET = [
-  " _   _   _   _   ___   ____    _____   _   _    ____   _   _",
-  "| | | | | \\ | | |_ _| | __ \\  | ____| | \\ | |  / ___| | | | |",
-  "| | | | |  \\| |  | |  |  __ / |  _|   |  \\| | | |     | |_| |",
-  "| |_| | | |\\  |  | |  |  __ \\ | |___  | |\\  | | |___  |  _  |",
-  " \\___/  |_| \\_| |___| |_____/ |_____| |_| \\_|  \\____| |_| |_|",
-].join("\n");
 
 /** The ledger index's two counts, or why they are not shown (yet). */
 type LedgerLine =
@@ -47,14 +33,13 @@ export const fixturePage = Boolean(
 );
 
 /**
- * The Overview's story hero band (SPEC B1): the operator terminal under its
- * banner, the prompt that opens Search everything, and the forge (or its 2D
- * field) behind them. Every line the terminal types is a real count read
- * from the files it names (T-1): the catalog's records, the score
+ * The top of the Overview: what is in here, in four plain lines, the way
+ * into Search everything, and the forge (or its 2D field) behind them.
+ * Every number is a real count: the catalog's records, the score
  * observations and reports, the release ledger index's confirmed and
- * unverified releases, and the snapshot's newest retrieval day. The
- * release index loads here alone, by dynamic import; the full ledger is
- * never requested on the Overview.
+ * unverified releases, and the newest retrieval day. The release index
+ * loads here alone, by dynamic import; the full ledger is never requested
+ * on the Overview.
  */
 export function Hero() {
   const [ledger, setLedger] = useState<LedgerLine>({ state: "loading" });
@@ -77,21 +62,21 @@ export function Hero() {
   }, []);
 
   const lines: string[] = [
-    `mount data/raw/atlas.json :: ${en(benchmarks.length)} records`,
-    `load data/scores :: ${en(scoreObservations.length)} observations / ${en(scoreSources.length)} reports`,
+    `${en(benchmarks.length)} AI tests on record`,
+    `${en(scoreObservations.length)} scores from ${en(scoreSources.length)} reports`,
     ledger.state === "ready"
-      ? `ledger :: ${en(ledger.confirmed)} confirmed releases · ${en(ledger.unverified)} unverified`
+      ? `${en(ledger.confirmed)} model releases confirmed, ${en(ledger.unverified)} not yet`
       : ledger.state === "failed"
-        ? "ledger :: release index not readable"
-        : "ledger :: reading data/releases/ledger-index.json",
-    `snapshot :: ${frameDay(snapshotThrough)}`,
+        ? "Model releases could not be read"
+        : "Counting model releases",
+    `Newest data: ${shortDate(snapshotThrough, true)}`,
   ];
 
   return (
     <section
       className="ov-hero"
       id="ov-hero"
-      aria-label="Operator terminal"
+      aria-label="At a glance"
       data-testid="ov-hero"
     >
       {!fixturePage && (
@@ -101,53 +86,39 @@ export function Hero() {
           className="ov-hero-backdrop"
         />
       )}
-      <div className="ov-hero-copy">
-        <pre
-          className="ov-figlet"
-          data-glyph-art=""
-          aria-hidden="true"
-          data-fx-exclude=""
+      <div className="ov-hero-copy" data-fx-exclude="">
+        <ol className="ov-facts" aria-label="What is in here">
+          {lines.map((line, i) => (
+            <li
+              key={i}
+              className="ov-fact"
+              data-ambient=""
+              data-line={i === 2 ? ledger.state : undefined}
+              style={
+                {
+                  "--i": i,
+                  "--glyphs": line.length,
+                } as CSSProperties
+              }
+            >
+              {line}
+            </li>
+          ))}
+        </ol>
+        <button
+          type="button"
+          className="ov-prompt"
+          onClick={() =>
+            window.dispatchEvent(new CustomEvent("unibench:open-palette"))
+          }
         >
-          {FIGLET}
-        </pre>
-        <div className="ov-terminal" data-fx-exclude="">
-          <FrameLine
-            className="ov-terminal-frame"
-            label="UNIBENCH :: OPERATOR TERMINAL"
-            typeOn
-          />
-          <ol className="ov-terminal-lines" aria-label="Snapshot readout">
-            {lines.map((line, i) => (
-              <li
-                key={i}
-                className="ov-terminal-line"
-                data-ambient=""
-                data-line={i === 2 ? ledger.state : undefined}
-                style={
-                  {
-                    "--i": i,
-                    "--glyphs": line.length + 2,
-                  } as CSSProperties
-                }
-              >
-                {line}
-              </li>
-            ))}
-          </ol>
-          <button
-            type="button"
-            className="ov-prompt"
-            onClick={() =>
-              window.dispatchEvent(new CustomEvent("unibench:open-palette"))
-            }
-          >
-            Search everything
-            <span className="ov-prompt-cursor" aria-hidden="true" data-ambient="" />
-          </button>
-          <p className="ov-terminal-hint">
-            {`The atom beside this terminal has one ring per score dataset file (${scoreDatasetFiles}) and one electron per source report (${scoreSources.length}).`}
-          </p>
-        </div>
+          <Search size={18} aria-hidden="true" />
+          Search everything
+          <kbd aria-hidden="true">⌘ K</kbd>
+        </button>
+        <p className="ov-hint">
+          {`In the atom, each ring is a file of scores (${scoreDatasetFiles}) and each dot is a report (${scoreSources.length}).`}
+        </p>
       </div>
     </section>
   );

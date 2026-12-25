@@ -4,14 +4,16 @@ import { domains } from "../src/data/ontology";
 import { providerColor } from "../src/lib/modelScores";
 import { categoryColors } from "../src/lib/journal";
 
-// Data inks on the ember ground (docs/COSMIC.md, data palettes). Chrome is
-// the ember ramp and the cursor is cream (LOCK), so a data ink must never
-// read as either: every domain, provider and Journal ink is far from each
-// chrome stop in colour (ΔE ≥ 15, OKLab × 100) or in hue (≥ 30°), or is
-// nearly grey (chroma < 0.05) — rule 1. Each clears 4.5:1 on all five
-// surfaces, since inks also colour labels — rule 2. A new or retuned
-// provider ink keeps ΔE ≥ 5 from its nearest provider neighbour — rule 3;
-// older close pairs are accepted because every chart prints the name.
+// Data inks on the ember ground (docs/COSMIC.md, data palettes). They are
+// the company's own family: cream, sand, copper and clay. Chrome is ember
+// and the cursor is cream (LOCK), so a data ink may be kin to them but never
+// the same: every domain, provider and Journal ink is ΔE > 12 from each
+// chrome stop (OKLab × 100; the browser audit's own window), or 30° of hue
+// away, or nearly grey (chroma < 0.05) — rule 1. Each clears 4.5:1 on all
+// five surfaces, since inks also colour labels — rule 2. Close pairs are
+// accepted because every chart prints the name beside its mark; the inks
+// tuned for it keep ΔE ≥ 4.5 from their nearest neighbour — rule 3. None is
+// a blue, a green or a violet — rule 4.
 
 type RGB = [number, number, number];
 const hex = (value: string): RGB => {
@@ -82,7 +84,7 @@ function chromeClashes(ink: string) {
       hue: hueDistance(c, stop),
       chroma: lch(c).chroma,
     }))
-    .filter(({ dE, hue, chroma }) => !(dE >= 15 || hue >= 30 || chroma < 0.05))
+    .filter(({ dE, hue, chroma }) => !(dE > 12 || hue >= 30 || chroma < 0.05))
     .map(
       ({ name, dE, hue }) => `${name}: ΔE ${dE.toFixed(1)}, ${hue.toFixed(0)}°`,
     );
@@ -90,7 +92,7 @@ function chromeClashes(ink: string) {
 
 const domainInks: [string, string][] = [
   ...domains.map((d): [string, string] => [d.id, d.color]),
-  ["unresolved", "#bcc9d8"],
+  ["unresolved", "#847f7a"],
 ];
 const PROVIDERS = [
   "OpenAI",
@@ -138,10 +140,13 @@ describe("chrome and surfaces", () => {
     expect(token("--ember-text")).toBe("#ff8f3a");
   });
 
-  it("retunes multimodal to green and creation to orchid", () => {
-    const byId = Object.fromEntries(domainInks);
-    expect(byId.multimodal).toBe("#53bd7a");
-    expect(byId.creative).toBe("#e8a8ee");
+  it("draws data in the company's warm family only (rule 4)", () => {
+    for (const [id, ink] of [...domainInks, ...providerInks, ...journalInks]) {
+      const { chroma, hue } = lch(hex(ink));
+      expect(chroma < 0.02 || (hue > 20 && hue < 95), `${id} ${ink}`).toBe(
+        true,
+      );
+    }
   });
 
   it("an ink in the cursor's family fails rule 1 (old Mistral #f0d368)", () => {
@@ -152,25 +157,20 @@ describe("chrome and surfaces", () => {
 });
 
 describe("provider inks", () => {
-  it("retunes Mistral and Xiaomi and gives Tencent its own key", () => {
-    expect(providerColor("Mistral AI")).toBe("#f5a3c7");
-    expect(providerColor("Mistral")).toBe("#f5a3c7");
-    expect(providerColor("Xiaomi")).toBe("#6fd4d4");
-    expect(providerColor("Tencent")).toBe("#6aa5e0");
-    // Aliases still map.
+  it("maps every alias of a company to one ink", () => {
     expect(providerColor("xAI")).toBe(providerColor("SpaceXAI"));
     expect(providerColor("Zhipu")).toBe(providerColor("Z.ai"));
     expect(providerColor("Moonshot")).toBe(providerColor("Moonshot AI"));
   });
 
   for (const retuned of ["Mistral AI", "Xiaomi", "Tencent"])
-    it(`${retuned} keeps ΔE ≥ 5 from its nearest provider neighbour (rule 3)`, () => {
+    it(`${retuned} keeps ΔE ≥ 4.5 from its nearest provider neighbour (rule 3)`, () => {
       const own = providerColor(retuned);
       const others = PROVIDERS.filter((p) => p !== retuned).map(providerColor);
       const nearest = Math.min(
         ...others.map((ink) => deltaE(hex(own), hex(ink))),
       );
-      expect(nearest).toBeGreaterThanOrEqual(5);
+      expect(nearest).toBeGreaterThanOrEqual(4.5);
     });
 });
 

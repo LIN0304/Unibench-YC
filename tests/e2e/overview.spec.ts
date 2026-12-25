@@ -397,13 +397,13 @@ const newestRetrieval = fixtureSources
   .map((s) => s.retrievedAt.slice(0, 10))
   .sort()
   .at(-1)!;
-const MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" ");
-const frameDay = (iso: string) => {
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const plainDay = (iso: string) => {
   const [y, m, d] = iso.split("-").map(Number);
-  return `${String(d).padStart(2, "0")} ${MONTHS[m - 1]} ${y}`;
+  return `${d} ${MONTHS[m - 1]} ${y}`;
 };
 
-test("the hero types the snapshot's real counts under its banner, and never loads the full ledger", async ({
+test("the hero says what is in here in four plain lines, and never loads the full ledger", async ({
   page,
 }) => {
   const requested: string[] = [];
@@ -416,21 +416,15 @@ test("the hero types the snapshot's real counts under its banner, and never load
     "aria-label",
     "Overview",
   );
-  // The banner is glyph art: hidden from assistive technology, ramp glyphs only.
-  const banner = hero.locator('[data-glyph-art][aria-hidden="true"]');
-  await expect(banner).toBeVisible();
-  expect(await banner.textContent()).toMatch(/^[ ._|/\\':~=+*#%@\n-]+$/);
-  const lines = hero.locator(".ov-terminal-line");
+  const lines = hero.getByRole("list", { name: "What is in here" }).getByRole("listitem");
   await expect(lines).toHaveText([
-    `mount data/raw/atlas.json :: ${en(atlasRecords)} records`,
-    `load data/scores :: ${en(fixtureObservations.length)} observations / ${en(fixtureSources.length)} reports`,
-    `ledger :: ${en(ledgerIndex.counts.confirmed)} confirmed releases · ${en(ledgerIndex.counts.unverified)} unverified`,
-    `snapshot :: ${frameDay(newestRetrieval)}`,
+    `${en(atlasRecords)} AI tests on record`,
+    `${en(fixtureObservations.length)} scores from ${en(fixtureSources.length)} reports`,
+    `${en(ledgerIndex.counts.confirmed)} model releases confirmed, ${en(ledgerIndex.counts.unverified)} not yet`,
+    `Newest data: ${plainDay(newestRetrieval)}`,
   ]);
-  // The ticker's snapshot date is the same day (the status pill's source).
-  const [y, m, d] = newestRetrieval.split("-").map(Number);
-  const month = MONTHS[m - 1][0] + MONTHS[m - 1].slice(1).toLowerCase();
-  await expect(page.locator(".topbar")).toContainText(`${d} ${month} ${y}`);
+  // The status pill names the same day.
+  await expect(page.locator(".topbar")).toContainText(plainDay(newestRetrieval));
   expect(requested.some((p) => p.endsWith("/data/releases/ledger-index.json"))).toBe(true);
   expect(requested.some((p) => p.endsWith("/data/releases/ledger.json"))).toBe(false);
 });
@@ -503,8 +497,8 @@ test("the backdrop stays in the hero; below it the panels pass the colour and co
     ".ov-kpi-label",
     ".ov-kpi-detail",
     ".ov-kpis .cs-lcd-words",
-    ".ov-terminal-line",
-    ".ov-terminal-hint",
+    ".ov-fact",
+    ".ov-hint",
     ".ov-probe-readout",
   ]) {
     const { min } = await contrastOf(page, text);
@@ -512,7 +506,7 @@ test("the backdrop stays in the hero; below it the panels pass the colour and co
   }
 });
 
-test("collection modules print pixel numerals whose screen-reader twins are the exact counts", async ({
+test("collection modules print the exact counts as plain text", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -520,8 +514,7 @@ test("collection modules print pixel numerals whose screen-reader twins are the 
   const totals = page.getByLabel("Collection totals", { exact: true });
   const modules = totals.locator(".ov-kpi");
   await expect(modules).toHaveCount(4);
-  await expect(totals.locator(".cs-pixel-numeral[aria-hidden='true']")).toHaveCount(4);
-  await expect(totals.locator(".cs-pixel-numeral-wrap .cs-sr")).toHaveText([
+  await expect(totals.locator(".ov-kpi-numeral")).toHaveText([
     en(atlasRecords),
     en(fixtureModels.length),
     en(fixtureNumeric),

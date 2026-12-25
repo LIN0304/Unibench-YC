@@ -88,7 +88,7 @@ test("monitor guards reports with unsupported step domains while retaining candi
     .click();
   await inspectorTab(page, "Routing").click();
   await expect(page.locator(".mission-candidates")).toContainText(
-    "NO COMPARATIVE EVIDENCE",
+    "No comparative evidence",
   );
 });
 

@@ -515,8 +515,7 @@ test("a filtered cohort is named by a figure above the chart and in every bar's 
   await expect(page.locator(".rc-dl-words")).toHaveText(
     "captured records in the whole catalog · a count, not a ranking",
   );
-  // A8: the numeral's baseline sits under the frame's top rule, so the rule
-  // runs into it; the words sit above the rule.
+  // The numeral and its words both rest above the frame's top rule.
   const crossing = await page.evaluate(() => {
     const rule = document
       .querySelector(".release-chart-header")!
@@ -534,8 +533,7 @@ test("a filtered cohort is named by a figure above the chart and in every bar's 
       words: words.bottom,
     };
   });
-  expect(crossing.top).toBeLessThan(crossing.rule);
-  expect(crossing.bottom).toBeGreaterThan(crossing.rule + 4);
+  expect(crossing.bottom).toBeLessThanOrEqual(crossing.rule - 2);
   expect(crossing.words).toBeLessThanOrEqual(crossing.rule - 2);
   expect(
     await overlaps(page, PANEL, {

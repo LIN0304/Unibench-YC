@@ -111,10 +111,10 @@ const MORPH_MS = 520;
 const LANE_SWITCH_HALF_MS = 100;
 const ROTATION_PER_MS = 0.000037;
 const AMBER = "#ffa24c";
-const LANE_RULE = "#252a35";
-const PLANE_INK = "#8a93a5";
+const LANE_RULE = "#32281f";
+const PLANE_INK = "#9d9085";
 const SELECTED_CORE = "#fff4e8";
-const HOVER_RING = "#c3c8d2";
+const HOVER_RING = "#cfc6be";
 /** A phone's matrix canvas height (observatory.css sets it): its scale
     follows the height, so the name lane and the width can be worked out
     before the matrix is shown. */
@@ -747,19 +747,19 @@ export default function ObservatoryCanvas(props: Props) {
         const edge = 1.03;
         for (let tick = -4; tick <= 4; tick += 1) {
           const t = (tick / 4) * edge;
-          line([-edge, edge, t], [edge, edge, t], "#262b36");
-          line([t, edge, -edge], [t, edge, edge], "#262b36");
-          line([-edge, -edge, t], [-edge, edge, t], "#1d212a");
-          line([-edge, t, -edge], [-edge, t, edge], "#1d212a");
+          line([-edge, edge, t], [edge, edge, t], "#332920");
+          line([t, edge, -edge], [t, edge, edge], "#332920");
+          line([-edge, -edge, t], [-edge, edge, t], "#281f18");
+          line([-edge, t, -edge], [-edge, t, edge], "#281f18");
         }
         for (const x of [-edge, edge])
           for (const z of [-edge, edge])
-            line([x, -edge, z], [x, edge, z], "#2b303b");
+            line([x, -edge, z], [x, edge, z], "#382e25");
         for (const y of [-edge, edge]) {
-          line([-edge, y, -edge], [edge, y, -edge], "#2b303b");
-          line([-edge, y, edge], [edge, y, edge], "#2b303b");
-          line([-edge, y, -edge], [-edge, y, edge], "#2b303b");
-          line([edge, y, -edge], [edge, y, edge], "#2b303b");
+          line([-edge, y, -edge], [edge, y, -edge], "#382e25");
+          line([-edge, y, edge], [edge, y, edge], "#382e25");
+          line([-edge, y, -edge], [-edge, y, edge], "#382e25");
+          line([edge, y, -edge], [edge, y, edge], "#382e25");
         }
         ctx.globalAlpha = 1;
       }
@@ -769,13 +769,13 @@ export default function ObservatoryCanvas(props: Props) {
           const y = layer.height;
           for (let tick = -4; tick <= 4; tick += 1) {
             const offset = tick * 0.22;
-            line([-0.88, y, offset], [0.88, y, offset], "#2c323f66");
-            line([offset, y, -0.88], [offset, y, 0.88], "#2c323f66");
+            line([-0.88, y, offset], [0.88, y, offset], "#3a302766");
+            line([offset, y, -0.88], [offset, y, 0.88], "#3a302766");
           }
-          line([-0.88, y, -0.88], [0.88, y, -0.88], "#8a93a577");
-          line([-0.88, y, 0.88], [0.88, y, 0.88], "#8a93a577");
-          line([-0.88, y, -0.88], [-0.88, y, 0.88], "#8a93a577");
-          line([0.88, y, -0.88], [0.88, y, 0.88], "#8a93a577");
+          line([-0.88, y, -0.88], [0.88, y, -0.88], "#9d908577");
+          line([-0.88, y, 0.88], [0.88, y, 0.88], "#9d908577");
+          line([-0.88, y, -0.88], [-0.88, y, 0.88], "#9d908577");
+          line([0.88, y, -0.88], [0.88, y, 0.88], "#9d908577");
         }
         ctx.globalAlpha = 1;
       }

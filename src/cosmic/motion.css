@@ -72,19 +72,6 @@
   }
 }
 
-/* Frame lines and ASCII meters type on once: a clip that opens in whole
-   glyph steps (--glyphs is the label's length). */
-.cs-type-on {
-  animation: cs-type-on var(--cs-type-on) steps(var(--glyphs, 24), end) both;
-}
-@keyframes cs-type-on {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
 
 /* Selection ignition: hot, then the cursor, then rest, in four steps. */
 .cs-lock-flash {
@@ -139,10 +126,10 @@
 /* Docked title cursor: three blinks, then it holds lit (D-4). */
 .cs-title-cursor {
   display: inline-block;
-  width: 0.55em;
-  height: 0.9em;
-  margin-left: 0.12em;
-  vertical-align: -0.05em;
+  width: 0.13em;
+  height: 0.86em;
+  margin-left: 0.14em;
+  vertical-align: -0.1em;
   background: var(--ember);
 }
 .cs-title-cursor[data-ambient] {
@@ -151,28 +138,6 @@
 @keyframes cs-blink {
   50% {
     opacity: 0;
-  }
-}
-
-/* navScan: a 220 x 2px flare sheen along the top bar's rule, two passes
-   per arrival. */
-.cs-nav-scan[data-ambient]::after {
-  content: "" / "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 220px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--flare), transparent);
-  animation: cs-nav-scan 6.5s linear 2 both;
-  pointer-events: none;
-}
-@keyframes cs-nav-scan {
-  from {
-    translate: -220px 0;
-  }
-  to {
-    translate: 100vw 0;
   }
 }
 
@@ -215,12 +180,10 @@
       [data-px],
       [data-cs-scene] *,
       .cs-dither,
-      .cs-type-on,
       .cs-lock-flash,
       .cs-power-on,
       .cs-flicker-on,
       .cs-title-cursor,
-      .cs-nav-scan,
       .cs-spinner,
       .cs-bracketed
     ),
@@ -229,10 +192,9 @@
       [data-reveal],
       [data-cs-scene] *,
       .cs-title-cursor,
-      .cs-nav-scan,
       .cs-spinner
     )::before,
-  :is([data-ambient], [data-reveal], [data-cs-scene] *, .cs-nav-scan)::after {
+  :is([data-ambient], [data-reveal], [data-cs-scene] *)::after {
     animation: none !important;
     transition: none !important;
     mask-image: none !important;
@@ -253,12 +215,10 @@
     [data-px],
     [data-cs-scene] *,
     .cs-dither,
-    .cs-type-on,
     .cs-lock-flash,
     .cs-power-on,
     .cs-flicker-on,
     .cs-title-cursor,
-    .cs-nav-scan,
     .cs-spinner,
     .cs-bracketed
   ),
@@ -268,11 +228,10 @@
     [data-reveal],
     [data-cs-scene] *,
     .cs-title-cursor,
-    .cs-nav-scan,
     .cs-spinner
   )::before,
 :root.motion-reduced
-  :is([data-ambient], [data-reveal], [data-cs-scene] *, .cs-nav-scan)::after {
+  :is([data-ambient], [data-reveal], [data-cs-scene] *)::after {
   animation: none !important;
   transition: none !important;
   mask-image: none !important;

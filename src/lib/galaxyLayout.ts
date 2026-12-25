@@ -53,7 +53,7 @@ export function buildGalaxyLayout(records: Benchmark[]): GalaxyLayout {
         id,
         label: "Unresolved identity",
         shortLabel: "Unresolved",
-        color: "#bcc9d8",
+        color: "#847f7a",
       })),
   ];
   const planets: GalaxyPlanet[] = [];

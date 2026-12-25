@@ -19,12 +19,12 @@
    draw with --ev-ink-drawn. The provider colours are pastels made for the
    dark theme; on white they fall under 3:1, so the light theme mixes them
    toward the text colour. .cache/ev-contrast.mjs checks every provider,
-   including hash-coloured ones, against #fff and the #eef0f4 band. */
+   including hash-coloured ones, against #fff and the #f3efec band. */
 .ev-ink {
   --ev-ink-drawn: var(--ev-ink);
 }
 [data-theme="light"] .ev-ink {
-  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 58%, #1c2029);
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 58%, #271e17);
 }
 
 /* ---- 2. ScaleTrack ---------------------------------------------------- */
@@ -109,7 +109,7 @@
   width: 2px;
   height: 14px;
   margin-top: -7px;
-  border-radius: 1px;
+  border-radius: 0;
   background: var(--ev-ghost);
 }
 .ev-track[data-selected] .ev-ghost {
@@ -146,13 +146,13 @@
   top: 50%;
   height: 8px;
   margin-top: -4px;
-  border-radius: 0 2px 2px 0;
+  border-radius: 0;
   background: var(--ev-ink-drawn);
   transform: scaleX(1);
   transform-origin: left center;
 }
 .ev-bar[data-sign="negative"] {
-  border-radius: 2px 0 0 2px;
+  border-radius: 0;
   transform-origin: right center;
 }
 /* Elo and rating have no true zero, so the range line spans only what this
@@ -180,7 +180,7 @@
   width: 3px;
   height: 16px;
   margin-top: -8px;
-  border-radius: 1px;
+  border-radius: 0;
   background: var(--ev-zero);
 }
 
@@ -430,7 +430,7 @@
   min-height: 20px;
   padding: 1px 7px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 0;
   color: var(--text);
   font: 520 12px/1.2 var(--sans);
   white-space: nowrap;
@@ -542,7 +542,7 @@
 }
 /* The current identity is the one amber thing in a cohort chart. */
 .ev-cohort-row[data-current] {
-  border-radius: 4px;
+  border-radius: 0;
   outline: 1.5px solid var(--accent);
   outline-offset: -1.5px;
 }
@@ -556,7 +556,7 @@
    would pull the neutral peers well past muted text (about 9:1) while the
    current bar sat near 3.5:1, so the peers stood out and the model the
    chart is about faded. Here the peers ease toward the ground instead
-   (3.65:1 on --bg, 3.49:1 on #eef0f4) and the current bar darkens a
+   (3.65:1 on --bg, 3.49:1 on #f3efec) and the current bar darkens a
    further step (4.6:1 or more for every provider), which
    .cache/ev-contrast.mjs checks. Only the tracks change: a peer's hollow
    "no number" mark keeps its full ink. */
@@ -564,7 +564,7 @@
   --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 75%, var(--bg));
 }
 [data-theme="light"] .ev-cohort-row[data-current] .ev-track {
-  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 45%, #1c2029);
+  --ev-ink-drawn: color-mix(in oklab, var(--ev-ink) 45%, #271e17);
 }
 /* Peers without a number: hollow rows with their words, after the numbers
    and outside the spine. No rank, no bar, never zero. */

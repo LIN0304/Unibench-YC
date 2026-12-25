@@ -81,7 +81,7 @@ type Gesture = {
  * mounted: after Close deselects, the next row's click is what mounts it.
  * Capturing, so it runs before the control's own handler selects anything.
  */
-const INVOKER_REGIONS = "#benchmark-universe, .catalog-panel, .comparison-view";
+const INVOKER_REGIONS = "#benchmark-universe, .catalog-panel, .cx";
 // The galaxy's planets select without opening anything: the 3D map is the
 // reader's own view, and "Record details" asks for the record explicitly.
 const SHEET_REGIONS =

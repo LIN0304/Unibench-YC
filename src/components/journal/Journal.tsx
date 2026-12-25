@@ -21,14 +21,12 @@ import {
   X,
 } from "lucide-react";
 import {
-  FrameLine,
   LcdMeter,
   SectionRail,
   TitleCursor,
   useDecode,
   useLongWordGuard,
 } from "../../cosmic";
-import { CosmicBackdrop } from "../../cosmic/CosmicBackdrop";
 import {
   articlePosts,
   categoryColors,
@@ -37,7 +35,6 @@ import {
   citation,
   journalFront,
   journalPosts,
-  journalRainTokens,
   journalSeries,
   postBySlug,
   journalDate,
@@ -353,25 +350,8 @@ function JournalIndex({ titleRef, onOpenPost, onNavigate }: Props) {
 
   return (
     <div className="jr jr-index">
-      {/* The masthead is the Journal's story band: the cipher rain spells
-          only the category names below (journalRainTokens), the frame line
-          counts the posts the issue strip counts in words, and every block
-          of copy is a rect the rain gives way to. */}
+      {/* The masthead: what the Journal is, and the issue strip. */}
       <header className="jr-masthead" data-cs-scene="">
-        {/* The 2D field's cipher rain (U2): its chunk loads only here and
-            on the other story bands, and it settles 8 s after the last
-            input; under reduced motion it draws one still frame. */}
-        <CosmicBackdrop
-          variant="field"
-          rainTokens={journalRainTokens}
-          release
-          className="jr-backdrop"
-        />
-        <FrameLine
-          className="jr-masthead-frame"
-          label={`UNIBENCH JOURNAL :: ${journalPosts.length} POSTS`}
-          typeOn
-        />
         <span className="jr-kicker" data-fx-exclude="">
           UniBench Journal
         </span>
@@ -549,7 +529,6 @@ function JournalFront({
 
       <SeriesPath
         id="start-here"
-        chapter="01"
         posts={path}
         read={read}
         onOpenPost={onOpenPost}
@@ -561,10 +540,6 @@ function JournalFront({
       >
         <div className="jr-section-head">
           <div>
-            <FrameLine
-              className="jr-section-frame"
-              label="02 :: ESSAYS AND FIELD NOTES"
-            />
             <h2
               id="jr-essays-title"
               className="cs-display cs-h2"
@@ -593,7 +568,6 @@ function JournalFront({
 
       <SeriesPath
         id="inside-pulse"
-        chapter="03"
         posts={pulse}
         read={read}
         onOpenPost={onOpenPost}
@@ -602,7 +576,6 @@ function JournalFront({
       <section className="jr-desk cs-dither" aria-labelledby="jr-desk-title">
         <div className="jr-section-head">
           <div>
-            <FrameLine className="jr-section-frame" label="04 :: REPORT DESK" />
             <h2
               id="jr-desk-title"
               className="cs-display cs-h2"
@@ -960,11 +933,6 @@ function JournalArticle({
         aria-labelledby="jr-title"
       >
         <header className="jr-article-head">
-          <FrameLine
-            className="jr-article-frame"
-            label={`UNIBENCH JOURNAL :: ${categoryLabels[post.category]} :: ${post.date ? postDay(post.date) : "UNDATED"}`}
-            typeOn
-          />
           <div className="jr-head-tags">
             <CategoryPill post={post} />
             {series && (
@@ -1244,14 +1212,12 @@ function CompactContents({
 /** A numbered series with read progress; the next unread part is marked. */
 function SeriesPath({
   id,
-  chapter,
   posts,
   read,
   onOpenPost,
 }: {
   id: SeriesId;
   /** The section's number on the front page, for its frame line. */
-  chapter: string;
   posts: ArticlePost[];
   read: Set<string>;
   onOpenPost: OpenPost;
@@ -1272,10 +1238,6 @@ function SeriesPath({
     >
       <div className="jr-section-head">
         <div>
-          <FrameLine
-            className="jr-section-frame"
-            label={`${chapter} :: ${series.title}`}
-          />
           <span className="jr-kicker">
             {article} {parts}-part series
           </span>

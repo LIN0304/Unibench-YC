@@ -24,21 +24,15 @@
   overflow-x: clip;
   isolation: isolate;
   --mc-type-poster: clamp(2.75rem, 9cqi, 9rem);
-  --mc-type-kicker: clamp(2rem, 5.2cqi, 5.5rem);
   --mc-type-figure: clamp(2rem, 3.6cqi, 3.5rem);
   --mc-type-deck: clamp(1.0625rem, 1.1cqi + 0.75rem, 1.375rem);
   --mc-type-section: clamp(1.375rem, 2.2cqi, 2rem);
-  --mc-cross: clamp(18px, 2.4cqi, 40px);
   --mc-rail-w: clamp(300px, 26cqi, 380px);
   --mc-plate: color-mix(in srgb, var(--surface) 72%, var(--bg));
-  --mc-band-a: #0e1118;
-  --mc-band-b: var(--surface);
   --mc-section-gap: clamp(40px, 5cqi, 72px);
 }
 [data-theme="light"] .mc {
-  --mc-plate: #eceff4;
-  --mc-band-a: #ffffff;
-  --mc-band-b: #eef0f4;
+  --mc-plate: #f3eeea;
 }
 /* Names and prose are words, not figures: the body's tabular figures would
    set "GPT-5.6" as "GPT - 5.6". Values, counts and [n] keep them. */
@@ -70,7 +64,18 @@
     .mc-pager,
     .mc-alert
   ),
-.mc-sheet :is(.mc-sheet-title, .mc-chain-name, .mc-facts dd, .mc-report-line, .mc-conditions, .mc-plane-note, .mc-claim-note, .mc-scope-note, .mc-also-note) {
+.mc-sheet
+  :is(
+    .mc-sheet-title,
+    .mc-chain-name,
+    .mc-facts dd,
+    .mc-report-line,
+    .mc-conditions,
+    .mc-plane-note,
+    .mc-claim-note,
+    .mc-scope-note,
+    .mc-also-note
+  ) {
   font-variant-numeric: normal;
 }
 /* Nothing on the card scrolls in under the sticky top bar: jump targets,
@@ -182,7 +187,7 @@
 }
 a.mc-ref {
   padding-inline: 1px;
-  border-radius: 3px;
+  border-radius: 0;
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
   text-underline-offset: 3px;
@@ -224,9 +229,9 @@ a.mc-ref:hover {
     calc(var(--mc-name-size) * 0.72),
     clamp(3.5rem, 7cqi, 7rem)
   );
-  /* The rule sits under the name's descenders: the baseline is --mc-cross
-     below the seam, and Inter's descenders reach 0.24em below that. */
-  --mc-rule-drop: calc(var(--mc-cross) + 0.26 * var(--mc-name-size));
+  /* The name stands on the seam: its baseline is --mc-lift above it, clear
+     of Inter's descenders (0.24em). */
+  --mc-lift: calc(0.32 * var(--mc-name-size));
   --mc-plate-pad: clamp(20px, 3cqi, 44px);
   /* The plate rises through the page's top padding to the top bar. */
   --mc-plate-lift: 30px;
@@ -246,10 +251,9 @@ a.mc-ref:hover {
       2.75rem,
       min(3.5rem, calc(164cqi / var(--mc-chars, 12)))
     );
-    grid-template-columns: [hang-start] var(--hang-lane) [text-start num-start] minmax(
-        0,
-        1fr
-      ) [text-end];
+    grid-template-columns:
+      [hang-start] var(--hang-lane) [text-start num-start] minmax(0, 1fr)
+      [text-end];
   }
 }
 
@@ -261,7 +265,6 @@ a.mc-ref:hover {
   grid-row: kicker-start / seam;
   inset: calc(-1 * var(--mc-plate-lift)) calc(-1 * var(--page-gutter)) 0;
   z-index: var(--z-ground);
-  border-bottom: 1px solid var(--line-strong);
   background: var(--mc-plate);
   pointer-events: none;
 }
@@ -323,7 +326,7 @@ a.mc-ref:hover {
   min-height: 22px;
   padding: 0 9px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 0;
   color: var(--text);
   font-size: 12px;
   font-weight: 560;
@@ -355,9 +358,8 @@ a.mc-ref:hover {
 }
 
 /* The poster name (A1). 0,6,0 so the shell's .page-title rules (0,4,0)
-   never resize or reflow it. It crosses the plate's seam: its box reaches
-   --mc-cross + 0.1em past the row, which puts its baseline --mc-cross below
-   the seam; the base row reserves that and the descenders. */
+   never resize or reflow it. It rests above the plate's seam, which no
+   letter touches. */
 .design-v2.model-shell .models-page .mc .mc-title.page-title {
   grid-column: text-start / text-end;
   grid-row: name-start;
@@ -365,8 +367,7 @@ a.mc-ref:hover {
   position: relative;
   z-index: var(--z-claim);
   max-width: none;
-  margin: clamp(12px, 1.6cqi, 24px) 0 calc(-1 * (var(--mc-cross) + 0.1em))
-    -0.06em;
+  margin: clamp(12px, 1.6cqi, 24px) 0 calc(var(--mc-lift) - 0.1em) -0.06em;
   padding: 0;
   color: var(--text-strong);
   font-family: var(--sans);
@@ -407,7 +408,7 @@ a.mc-ref:hover {
   overflow-wrap: anywhere;
 }
 
-/* The numeral shares the name's baseline and crosses the seam with it. */
+/* The numeral shares the name's baseline. */
 .mc-numeral-block {
   grid-column: num-start / text-end;
   grid-row: name-start;
@@ -415,7 +416,7 @@ a.mc-ref:hover {
   justify-self: start;
   position: relative;
   z-index: var(--z-claim);
-  margin: 0 0 calc(-1 * (var(--mc-cross) + 0.1 * var(--mc-type-numeral)));
+  margin: 0 0 calc(var(--mc-lift) - 0.1 * var(--mc-type-numeral));
   font-size: var(--mc-type-numeral);
   line-height: 0.92;
 }
@@ -435,7 +436,7 @@ a.mc-ref:hover {
   grid-row: base-start;
   align-self: start;
   height: 0;
-  margin-top: var(--mc-rule-drop);
+  margin-top: 0;
   margin-inline-end: calc(-1 * var(--page-gutter));
   border-top: 1px solid var(--line-strong);
   pointer-events: none;
@@ -444,7 +445,7 @@ a.mc-ref:hover {
   grid-column: num-start / text-end;
   grid-row: base-start;
   align-self: start;
-  margin: calc(var(--mc-rule-drop) + 10px) 0 0;
+  margin: 14px 0 0;
   color: var(--muted);
   font: 500 13px/1.55 var(--sans);
   text-wrap: pretty;
@@ -458,7 +459,7 @@ a.mc-ref:hover {
   grid-row: base-start;
   align-self: start;
   min-width: 0;
-  margin: var(--mc-rule-drop) var(--mc-lane-gap) 0 0;
+  margin: 0 var(--mc-lane-gap) 0 0;
 }
 .mc-dateline-slot:empty {
   display: none;
@@ -480,7 +481,7 @@ a.mc-ref:hover {
   grid-column: text-start / text-end;
   grid-row: base-start;
   min-width: 0;
-  margin-top: var(--mc-rule-drop);
+  margin-top: 0;
 }
 .mc-facts-line {
   max-width: 72ch;
@@ -514,10 +515,10 @@ a.mc-ref:hover {
   /* On phones most names wrap, and at 0.92 one line's descenders meet the
      next line's ascenders ("5.1," into "fewer"). The leading opens where
      names wrap; the half-leading it adds under the last line is taken back
-     from the margin, so the baseline still crosses the seam by --mc-cross. */
+     from the margin, so the baseline keeps its distance from the seam. */
   .design-v2.model-shell .models-page .mc .mc-title.page-title {
     line-height: 1.02;
-    margin-bottom: calc(-1 * (var(--mc-cross) + 0.15em));
+    margin-bottom: calc(var(--mc-lift) - 0.15em);
   }
   .design-v2.model-shell
     .models-page
@@ -535,7 +536,7 @@ a.mc-ref:hover {
     grid-column: text-start / text-end;
     grid-row: num-start;
     align-self: start;
-    margin: calc(var(--mc-rule-drop) + 6px) 0 0;
+    margin: 20px 0 0;
   }
   .mc-cover[data-numeral] .mc-numeral-caption {
     grid-column: text-start / text-end;
@@ -654,7 +655,7 @@ a.mc-ref:hover {
   min-height: 34px;
   padding: 3px 10px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--control-radius, 10px);
+  border-radius: 0;
   color: var(--text);
   font-size: 14px;
   line-height: 1.25;
@@ -823,8 +824,8 @@ a.mc-ref:hover {
         var(--mc-type-figure),
         calc(var(--mc-fig-measure) / var(--mc-figure-ems, 3))
       )
-    )
-    / 1 var(--sans);
+    ) /
+    1 var(--sans);
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -858,7 +859,7 @@ a.mc-ref:hover {
    box on two. */
 .mc .mc-figure .ev-chip {
   max-width: 100%;
-  border-radius: 9px;
+  border-radius: 0;
   text-align: start;
   white-space: normal;
 }
@@ -959,7 +960,7 @@ a.mc-ref:hover {
   min-height: 26px;
   padding: 2px 10px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--control-radius, 10px);
+  border-radius: 0;
   background: var(--bg);
   color: var(--text-strong);
   font: 540 14px/20px var(--sans);
@@ -1022,7 +1023,7 @@ a.mc-ref:hover {
   gap: 10px;
   min-height: 28px;
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: 0;
   color: var(--text);
   text-decoration: none;
 }
@@ -1035,7 +1036,7 @@ a.mc-ref:hover {
 }
 .mc-toc-chapters a {
   border-left: 3px solid var(--mc-domain, var(--line-strong));
-  border-radius: 0 6px 6px 0;
+  border-radius: 0;
 }
 .mc-toc-count {
   flex: none;
@@ -1109,7 +1110,7 @@ a.mc-ref:hover {
   height: 36px;
   padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: var(--control-radius, 10px);
+  border-radius: 0;
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
@@ -1255,7 +1256,7 @@ a.mc-ref:hover {
 .mc-leaf {
   padding: 1px 7px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 12px;
 }
 /* A scope note in the inspector's chain (rail or sheet) is a caution about
@@ -1330,7 +1331,7 @@ a.mc-ref:hover {
   min-height: 32px;
   padding: 4px 8px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   background: transparent;
   color: var(--text-strong);
   font: 560 13px/1.35 var(--sans);
@@ -1372,7 +1373,7 @@ a.mc-ref:hover {
   overflow: hidden;
   border: 0;
   border-left: 1px solid var(--line-strong);
-  border-radius: 16px 0 0 16px;
+  border-radius: 0;
   background: var(--bg);
   color: var(--text);
   flex-direction: column;
@@ -1385,7 +1386,7 @@ a.mc-ref:hover {
   max-height: 72dvh;
   border-left: 0;
   border-top: 1px solid var(--line-strong);
-  border-radius: 16px 16px 0 0;
+  border-radius: 0;
 }
 @media (max-width: 760px) {
   .mc-sheet[data-side="side"] {
@@ -1399,7 +1400,7 @@ a.mc-ref:hover {
   background: rgb(4 6 10 / 0.5);
 }
 [data-theme="light"] .mc-sheet::backdrop {
-  background: rgb(13 16 23 / 0.32);
+  background: rgb(21 15 9 / 0.32);
 }
 .mc-sheet-bar {
   display: flex;
@@ -1435,7 +1436,7 @@ a.mc-ref:hover {
   height: 40px;
   padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: var(--control-radius, 10px);
+  border-radius: 0;
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
@@ -1452,8 +1453,7 @@ a.mc-ref:hover {
 .mc-caveat {
   margin-inline: calc(-1 * (var(--page-gutter) + var(--hang-lane)))
     calc(-1 * var(--page-gutter));
-  padding: 20px var(--page-gutter) 0
-    calc(var(--page-gutter) + var(--hang-lane));
+  padding: 20px var(--page-gutter) 0 calc(var(--page-gutter) + var(--hang-lane));
   border-top: 4px solid color-mix(in srgb, var(--text-strong) 82%, transparent);
 }
 .mc-caveat p {
@@ -1673,7 +1673,7 @@ a.mc-ref:hover {
   z-index: var(--z-sheet);
   padding: 8px 12px;
   border: 1px solid var(--accent);
-  border-radius: var(--control-radius, 10px);
+  border-radius: 0;
   background: var(--bg);
   color: var(--text-strong);
   font-size: 14px;

@@ -82,37 +82,20 @@
     0 0 22px rgba(255, 208, 138, 0.22);
 
   --ink-display: linear-gradient(168deg, #fffdf9 30%, #ffdca6 62%, #ff9a45 98%);
-  --raster-glyph: repeating-linear-gradient(
-    180deg,
-    transparent 0 2px,
-    rgba(20, 11, 6, 0.55) 2px 3px
-  );
-  --lcd: repeating-linear-gradient(
-    90deg,
-    transparent 0 3px,
-    rgba(14, 8, 4, 0.9) 3px 4px
-  );
-  --lcd-ramp: linear-gradient(
-    270deg,
-    var(--hot) 0 4px,
-    var(--flare) 4px 16px,
-    var(--ember) 16px
-  );
+  /* Quiet fills for buttons, chips and the selected place. */
+  --fill: rgba(255, 236, 214, 0.08);
+  --fill-hot: rgba(255, 236, 214, 0.15);
+  --lcd: none;
+  --lcd-ramp: linear-gradient(var(--ember), var(--ember));
   --bar-fill: linear-gradient(90deg, var(--ember), var(--flare));
-  --underline-progress: linear-gradient(
-    90deg,
-    var(--ember),
-    var(--flare),
-    rgba(255, 138, 34, 0)
-  );
+  --underline-progress: linear-gradient(var(--ember), var(--ember));
 
   /* 2.1.4 Lines. Ember below .55 alpha is decoration; anything a reader
      must see to read data uses --line-mark (3.5:1 or more on every
      surface) or a data ink. */
-  --rule-hi: rgba(255, 122, 26, 0.5);
-  --rule-lo: rgba(255, 138, 34, 0.3);
-  --bracket: rgba(255, 122, 26, 0.46);
-  --bracket-hot: rgba(255, 138, 34, 0.78);
+  --rule-hi: rgba(255, 236, 214, 0.2);
+  --rule-lo: rgba(255, 236, 214, 0.11);
+  --bracket-hot: rgba(255, 236, 214, 0.42);
   --line-mark: #a35a22;
 
   /* Legacy names, so every existing var() follows without an edit. */
@@ -135,8 +118,11 @@
   --map-label-bg: var(--plate);
   --shadow: 0 1px 0 rgba(255, 138, 34, 0.06) inset,
     0 18px 48px -18px rgba(0, 0, 0, 0.8);
-  --panel-radius: 0px;
-  --control-radius: 0px;
+  /* A title rests above its line and never crosses it. */
+  --cross: -16px;
+  --cross-figure: -0.5em;
+  --panel-radius: 0;
+  --control-radius: 0;
 
   /* 2.2 Type. The legacy --sans / --mono / --code-font stay Inter until a
      page unit points them at --font-mono on its own view root (D-3). */
@@ -164,10 +150,10 @@
   --lh-prose: 1.7;
   --lh-data: 1.45;
   --track-display: -0.02em;
-  --track-data: 0.04em;
-  --track-label: 0.06em;
-  --track-caps: 0.08em;
-  --track-group: 0.18em;
+  --track-data: 0em;
+  --track-label: 0em;
+  --track-caps: 0em;
+  --track-group: 0em;
 
   /* 2.3 Space and shape. */
   --px: 4px;

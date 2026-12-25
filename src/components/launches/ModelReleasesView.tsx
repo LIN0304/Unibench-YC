@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { EmptyPanel, FrameLine, LoadingPanel } from "../../cosmic";
+import { EmptyPanel, LoadingPanel } from "../../cosmic";
 import { downloadFile } from "../../lib/catalog";
 import {
   KIND_WORDS,
@@ -169,7 +169,6 @@ export default function ModelReleasesView() {
   if (!feed || !models)
     return status === "failed" ? (
       <EmptyPanel
-        frame="NO ANSWER"
         reason="The live model lists cannot be reached right now."
         role="status"
       >
@@ -192,9 +191,6 @@ export default function ModelReleasesView() {
 
   return (
     <section className="lm" aria-labelledby="lm-title">
-      <FrameLine
-        label={`LIVE :: ${models.length} MODELS :: ${companies.length} COMPANIES`}
-      />
       <h2 id="lm-title" className="cs-display cs-h2">
         {recent
           ? `${recent} new in the last 3 days`
@@ -323,7 +319,6 @@ export default function ModelReleasesView() {
         </table>
       ) : (
         <EmptyPanel
-          frame="NO MATCH"
           reason="No model matches these filters."
           action={{ label: "Clear filters", onClick: () => set(NO_FILTERS) }}
         />

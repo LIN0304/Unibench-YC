@@ -239,7 +239,7 @@ export interface DomainCoverage {
 export const catalogCoverage: DomainCoverage[] = (() => {
   const rows = [
     ...domains.map((d) => ({ id: d.id, label: d.shortLabel, color: d.color })),
-    { id: "unresolved", label: "Unresolved", color: "#8a909c" },
+    { id: "unresolved", label: "Unresolved", color: "#998e84" },
   ].map((d) => {
     const records = benchmarks.filter((b) =>
       d.id === "unresolved"
@@ -359,12 +359,12 @@ const MONTHS = [
   "Dec",
 ];
 
-/** "2026-09-03" → "Sep 3" (or "Sep 3, 2026" with the year). */
+/** "2026-09-03" → "3 Sep" (or "3 Sep 2026" with the year). */
 export function shortDate(date: string | null | undefined, withYear = false) {
   if (!date) return "Undated";
   const [year, month, day] = date.slice(0, 10).split("-").map(Number);
   if (!year || !month || !day) return date;
-  return `${MONTHS[month - 1]} ${day}${withYear ? `, ${year}` : ""}`;
+  return `${day} ${MONTHS[month - 1]}${withYear ? ` ${year}` : ""}`;
 }
 
 /** "2026-09-12" → "12 Sep 2026", the visible date style (SPEC §2.2). */
@@ -373,12 +373,4 @@ export function dayDate(date: string | null | undefined) {
   const [year, month, day] = date.slice(0, 10).split("-").map(Number);
   if (!year || !month || !day) return date;
   return `${day} ${MONTHS[month - 1]} ${year}`;
-}
-
-/** "2026-09-02" → "02 SEP 2026": the chrome style of frame lines and the terminal. */
-export function frameDay(date: string | null | undefined) {
-  const text = dayDate(date);
-  return text === "Undated"
-    ? "UNDATED"
-    : text.replace(/^(\d) /, "0$1 ").toUpperCase();
 }

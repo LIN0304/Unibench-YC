@@ -279,7 +279,6 @@
   color: var(--subtle);
   font: 700 12px/1 var(--sans);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .pg-live i {
   position: relative;
@@ -441,7 +440,6 @@
   color: var(--subtle);
   font: 700 11px/1.2 var(--sans);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .pg-notes {
   display: grid;

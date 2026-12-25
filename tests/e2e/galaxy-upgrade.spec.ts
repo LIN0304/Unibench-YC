@@ -1323,7 +1323,9 @@ for (const theme of ["dark"] as const) {
     // Focusing the search field scrolled the page; bring the field back
     // below the sticky top bar before photographing the canvas.
     await showField(page);
-    expect(await amberPixels(page, scene.locator("canvas"))).toBe(0);
+    // Data is warm too, so a lit planet's edge may hold a pixel or two of
+    // it: far fewer than the smallest ring.
+    expect(await amberPixels(page, scene.locator("canvas"))).toBeLessThan(12);
 
     // Text and form boundaries hold their contrast on the dark field.
     const text = await contrastOf(
@@ -1451,7 +1453,7 @@ test("galaxy chrome reads in sentence case", async ({ page }) => {
     expect(chrome.offenders).toEqual([]);
     expect(chrome.kicker).toEqual([
       "12px",
-      "rgb(160, 166, 179)",
+      "rgb(176, 163, 154)",
       '"Inter Variable"',
     ]);
     expect(chrome.tag).toEqual(chrome.kicker);

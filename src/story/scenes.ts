@@ -21,7 +21,7 @@ import { clamp, ease, hash } from "./flight";
 
 const TURN = Math.PI * 2;
 /** Tiles that stand for questions, before anyone has answered them. */
-const ASKED = "#a9b7d0";
+const ASKED = "#c1b4a8";
 
 export interface Run {
   /** The model's own square: the published result. */

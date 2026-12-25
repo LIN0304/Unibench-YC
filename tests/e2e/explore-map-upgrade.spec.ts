@@ -706,13 +706,20 @@ test("dots, counts and domain dots meet contrast floors in both themes without h
 
   for (const theme of ["dark"] as const) {
     await openMap(page, { theme });
-    const dots = await contrastOf(
-      page,
-      `${MAP} .map-dot:not(.is-report-only)`,
-      { part: "fill" },
-    );
-    expect(dots.items.length, `${theme}: dots measured`).toBeGreaterThan(400);
-    expect(dots.min, `${theme}: dot fill`).toBeGreaterThanOrEqual(3);
+    // Read until the panel's own arrival has faded in.
+    await expect
+      .poll(
+        async () => {
+          const dots = await contrastOf(
+            page,
+            `${MAP} .map-dot:not(.is-report-only)`,
+            { part: "fill" },
+          );
+          return dots.items.length > 400 ? dots.min : 0;
+        },
+        { message: `${theme}: dot fill` },
+      )
+      .toBeGreaterThanOrEqual(3);
     const rings = await contrastOf(page, `${MAP} .map-dot.is-report-only`, {
       part: "stroke",
     });
@@ -829,9 +836,7 @@ test("dots, counts and domain dots meet contrast floors in both themes without h
     .click();
   await expect(page.locator(".mini-domain-bars .mini-row")).toHaveCount(13);
   const bars = await dotContrast(".mini-domain-bars .mini-bar-track > span");
-  expect(Math.min(...bars), "distribution bars").toBeGreaterThanOrEqual(
-    3,
-  );
+  expect(Math.min(...bars), "distribution bars").toBeGreaterThanOrEqual(3);
 });
 
 test("a record keeps its place when a capability filter changes the view", async ({
@@ -1706,7 +1711,7 @@ test("the selected record's name crosses the frame's bottom seam and one polite 
   await expect(page.locator("dialog[open]")).toBeVisible();
 });
 
-test("the map count pierces the frame's top rule and swaps without counting when the view changes", async ({
+test("the map count rests above the frame's top rule and swaps without counting when the view changes", async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -1734,13 +1739,9 @@ test("the map count pierces the frame's top rule and swaps without counting when
     };
   });
   expect(cross.size).toBeCloseTo(cross.figureSize, 1);
-  expect(cross.rule).toBeGreaterThan(cross.top);
-  expect(cross.rule).toBeLessThan(cross.bottom);
-  // The rule runs --cross-figure (0.34em) above the numeral's baseline, which
-  // sits 0.09em above its 0.9-high box's foot.
-  expect(
-    Math.abs(cross.bottom - cross.rule - 0.43 * cross.size),
-  ).toBeLessThanOrEqual(2);
+  // No line runs through a figure, and it stays close to what it counts.
+  expect(cross.rule - cross.bottom).toBeGreaterThanOrEqual(4);
+  expect(cross.rule - cross.bottom).toBeLessThanOrEqual(0.6 * cross.size);
 
   // A new view swaps the number: 527, then 144, nothing between.
   const swaps = await sampleFrames(
@@ -1940,12 +1941,16 @@ test("the catalog table fits beside the inspector on desktop and fades only whil
     end === "none" || /,\s*(rgb\(0, 0, 0\)|#000)( \d+px)?\)$/.test(end),
     end,
   ).toBe(true);
-  const action = await contrastOf(
-    page,
-    ".catalog-panel .benchmark-table tbody tr:first-child .row-action",
-  );
-  expect(action.items.length).toBe(1);
-  expect(action.min).toBeGreaterThanOrEqual(3);
+  // Read until the panel's own arrival has faded in.
+  await expect
+    .poll(async () => {
+      const action = await contrastOf(
+        page,
+        ".catalog-panel .benchmark-table tbody tr:first-child .row-action",
+      );
+      return action.items.length === 1 ? action.min : 0;
+    })
+    .toBeGreaterThanOrEqual(3);
 
   // The snapshot line: five derived figures, one ruled line, no cards or icons.
   await resize(page, 1440);

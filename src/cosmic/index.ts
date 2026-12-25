@@ -1,13 +1,11 @@
 // The cosmic kit (docs/COSMIC.md; SPEC §8 U1): the shared pieces page units
 // build their cosmic chrome from. Each component reads only real values
 // passed in by its page (T-1..T-7).
-export { FrameLine, TraceRow, frameDate } from "./FrameLine";
 export { LcdMeter, lcdFill, lcdCells } from "./LcdMeter";
 export { PixelNumeral } from "./PixelNumeral";
 export { SectionRail } from "./SectionRail";
 export { TargetLock } from "./TargetLock";
 export { TitleCursor } from "./TitleCursor";
-export { Ticker } from "./Ticker";
 export { CoverageStrip } from "./CoverageStrip";
 export { EmptyPanel, LoadingPanel } from "./EmptyPanel";
 export {

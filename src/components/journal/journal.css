@@ -21,44 +21,18 @@
 }
 
 /* Masthead --------------------------------------------------------------- */
-/* The front page's story band: the cipher rain (CosmicBackdrop) fills it
-   behind the copy, which it gives way to ([data-fx-exclude]); the band
-   reaches the edges of the reading column and is cut square. */
 .jr-masthead {
-  position: relative;
-  isolation: isolate;
   display: grid;
   justify-items: start;
   gap: 14px;
   padding: 10px 0 34px;
   border-bottom: 1px solid var(--rule-lo);
 }
-.jr-masthead > :not(.cs-backdrop) {
-  position: relative;
-  z-index: 1;
-}
-/* From 960px the band splits like the reference's hero: copy on the left,
-   the rain given the right of the band to fall in. The title's column is
-   its own size container, so the long-word guard fits it to the column. */
+/* The title's column is its own size container, so the long-word guard
+   fits it to the column. */
 .jr-masthead-title {
   container-type: inline-size;
   justify-self: stretch;
-}
-@container journal (min-width: 960px) {
-  .jr-masthead {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-content: start;
-  }
-  .jr-masthead > :not(.cs-backdrop) {
-    grid-column: 1;
-  }
-  .jr-masthead > .jr-masthead-frame {
-    grid-column: 1 / -1;
-  }
-}
-.jr-masthead-frame {
-  justify-self: stretch;
-  --bg-under: var(--bg);
 }
 /* A kicker is chrome: ember type after a prompt glyph, never the cursor. */
 .jr-kicker {
@@ -67,13 +41,7 @@
   font-size: var(--type-label);
   font-weight: 400;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--ember-text);
-}
-.jr-kicker::before {
-  content: "> " / "";
-  white-space: pre;
-  color: var(--flare);
 }
 /* Journal titles: the words sit in one display-ink span (Journal.tsx,
    JournalTitle) that the long-word guard sizes, so no word is ever wider
@@ -85,9 +53,6 @@
   font-size: 1rem;
   line-height: var(--lh-display);
   color: var(--text-strong);
-}
-.design-v2 .jr .page-title.jr-title.is-story {
-  --title-size: var(--type-display-xl);
 }
 /* Display leading (.88) is tighter than the face's own ascent and descent,
    so each line's glyph box overhangs its line by about a fifth of an em:
@@ -104,13 +69,6 @@
 .design-v2 .jr .jr-title-ink[data-decode-frame]::after {
   padding: inherit;
 }
-/* Story heroes carry the reference's 2px chromatic pair (56px and up). */
-.design-v2 .jr .is-story .jr-title-ink {
-  text-shadow:
-    0 0 30px rgba(255, 122, 26, 0.28),
-    2px 0 0 rgba(255, 138, 34, 0.22),
-    -2px 0 0 rgba(255, 246, 232, 0.12);
-}
 .design-v2 .jr .page-title.jr-title:focus-visible {
   outline: 2px solid var(--lock);
   outline-offset: 4px;
@@ -118,9 +76,6 @@
 @media (max-width: 700px) {
   .design-v2 .jr .page-title.jr-title {
     --title-size: 30px;
-  }
-  .design-v2 .jr .page-title.jr-title.is-story {
-    --title-size: var(--type-display-xl);
   }
 }
 .jr-masthead > p {
@@ -158,7 +113,6 @@
   background: rgba(10, 5, 2, 0.68);
   font-size: var(--type-control);
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   color: var(--muted);
   transition:
     background-color var(--dur-fast) ease,
@@ -181,12 +135,6 @@
   letter-spacing: 0;
   color: var(--subtle);
   font-variant-numeric: tabular-nums;
-}
-.jr-filters button small::before {
-  content: "[" / "";
-}
-.jr-filters button small::after {
-  content: "]" / "";
 }
 /* The pressed category is the cursor: strong text over a dashed 2px cream
    underline (a shape, never a hue alone). */
@@ -308,7 +256,6 @@
   font-size: var(--type-label);
   font-weight: 400;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--text-strong);
   background: color-mix(in srgb, var(--pill) 14%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pill) 26%, transparent);
@@ -327,7 +274,6 @@
   gap: 8px;
   font-size: var(--type-label);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--subtle);
   font-variant-numeric: tabular-nums;
 }
@@ -409,7 +355,6 @@
   min-width: 0;
   font: 400 12px/1.4 var(--font-mono);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -440,10 +385,6 @@
   letter-spacing: var(--track-display);
   white-space: nowrap;
   color: var(--text-strong);
-  background-image: var(--ink-display);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 @media (forced-colors: active) {
   .jr-cover-word {
@@ -520,7 +461,6 @@
   background-color: var(--surface);
   color: inherit;
   text-decoration: none;
-  --bracket-run: 20px;
   --jr-plate: var(--plate);
 }
 .jr-featured-art {
@@ -583,12 +523,7 @@
   font-size: var(--type-control);
   font-weight: 700;
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   color: var(--text-strong);
-}
-.jr-read::before {
-  content: "[ > ]" / "";
-  color: var(--flare);
 }
 /* The lead column: the story, then its way on to Model releases. Beside
    the briefs, the link docks in the plate's top corner (a sibling laid
@@ -729,7 +664,6 @@
   margin-bottom: 22px;
   font-size: var(--type-control);
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   color: var(--subtle);
 }
 .jr-back {
@@ -754,10 +688,6 @@
   gap: 14px;
   max-width: 860px;
 }
-.jr-article-frame {
-  justify-self: stretch;
-  --bg-under: var(--bg);
-}
 .jr-dek {
   max-width: 62ch;
   font-size: var(--type-deck);
@@ -774,7 +704,6 @@
 .jr-byline-source {
   font: 12px var(--font-mono);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--subtle);
 }
 .jr-byline-source.is-desk {
@@ -782,7 +711,6 @@
 }
 /* Copy link and Cite: bracket keys on a dark well (12px arms). */
 .jr-copy {
-  --bracket-run: 12px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -793,7 +721,6 @@
   background-color: rgba(10, 5, 2, 0.68);
   font-size: var(--type-control);
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   color: var(--text);
 }
 .jr-copy:hover {
@@ -831,11 +758,10 @@
   font-size: var(--type-label);
   font-weight: 400;
   letter-spacing: var(--track-group);
-  text-transform: uppercase;
   color: var(--ember-text);
 }
 .jr-toc > span::before {
-  content: ":: " / "";
+  content: none;
 }
 .jr-toc ol {
   display: grid;
@@ -1054,11 +980,6 @@
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: var(--track-display);
-  background-image: var(--ink-display);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 30px rgba(255, 122, 26, 0.28);
   text-wrap: balance;
 }
 @media (forced-colors: active) {
@@ -1079,7 +1000,6 @@
   font-size: 15px;
   font-weight: 700;
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
 }
 .jr-prose h2 + *,
 .jr-prose h3 + * {
@@ -1162,10 +1082,6 @@
   border-radius: 0;
   background: var(--surface-sunken);
 }
-.jr-code-frame {
-  margin: 10px 14px 0;
-  --bg-under: var(--surface-sunken);
-}
 .jr-code figcaption {
   position: absolute;
   width: 1px;
@@ -1211,7 +1127,6 @@
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--ember-text);
   text-align: left;
   vertical-align: bottom;
@@ -1488,11 +1403,7 @@
 .jr-related > span {
   font-size: var(--type-label);
   letter-spacing: var(--track-group);
-  text-transform: uppercase;
   color: var(--ember-text);
-}
-.jr-related > span::before {
-  content: ":: " / "";
 }
 
 /* Pager ------------------------------------------------------------------- */
@@ -1529,7 +1440,6 @@
   gap: 6px;
   font-size: var(--type-label);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--ember-text);
 }
 .jr-pager strong {
@@ -1577,7 +1487,6 @@
 .jr-issue dt {
   font-size: var(--type-label);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--subtle);
 }
 .jr-issue dd {
@@ -1605,11 +1514,6 @@
   font-weight: 700;
   line-height: var(--lh-display-2);
   color: var(--text-strong);
-}
-.jr-section-frame {
-  display: block;
-  margin-bottom: 6px;
-  --bg-under: var(--bg);
 }
 .jr-section-head > div {
   min-width: min(100%, 320px);
@@ -1688,7 +1592,6 @@
   font-size: var(--type-label);
   font-weight: 400;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--ember-text);
 }
 .jr-brief h3 {
@@ -1716,7 +1619,6 @@
   font-size: var(--type-label);
   font-weight: 400;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1790,7 +1692,6 @@
   font-size: var(--type-label);
   font-weight: 700;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--text-strong);
 }
 .jr-step.is-read .jr-step-n,
@@ -1833,7 +1734,6 @@
   background: var(--surface-sunken);
   font-size: var(--type-label);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--ember-text);
 }
 .jr-desk-list {
@@ -1967,7 +1867,6 @@
 .jr-updated {
   font-size: var(--type-label);
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--subtle);
 }
 .jr-actions {
@@ -1985,32 +1884,12 @@
   border-bottom: 1px solid var(--rule-lo);
   border-radius: 0;
   background-color: var(--surface);
-  background-image:
-    linear-gradient(var(--bracket), var(--bracket)),
-    linear-gradient(var(--bracket), var(--bracket)),
-    linear-gradient(var(--bracket), var(--bracket)),
-    linear-gradient(var(--bracket), var(--bracket));
-  background-position:
-    left top,
-    left top,
-    right bottom,
-    right bottom;
-  background-size:
-    14px 1px,
-    1px 14px,
-    14px 1px,
-    1px 14px;
-  background-repeat: no-repeat;
 }
 .jr-points > span {
   font-size: var(--type-label);
   font-weight: 400;
   letter-spacing: var(--track-group);
-  text-transform: uppercase;
   color: var(--ember-text);
-}
-.jr-points > span::before {
-  content: ":: " / "";
 }
 .jr-points ul {
   display: grid;

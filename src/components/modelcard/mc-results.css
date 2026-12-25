@@ -26,10 +26,7 @@
    they are used, so nothing between .mc and a band is a size container. */
 .mc-results {
   --mcr-hang: var(--hang-lane, 64px);
-  --mcr-cross: var(--mc-cross, clamp(18px, 2.4cqi, 40px));
-  --mcr-kicker: var(--mc-type-kicker, clamp(2rem, 5.2cqi, 5.5rem));
-  --mcr-band-a: var(--mc-band-a, #0e1118);
-  --mcr-band-b: var(--mc-band-b, var(--surface));
+  --mcr-kicker: clamp(1.625rem, 2.6cqi, 2.125rem);
   --mcr-label: minmax(170px, min(280px, 32%));
   --mcr-value: 8rem;
   --mcr-note: 4.5rem;
@@ -39,19 +36,12 @@
   --mcr-cols: [hang] var(--mcr-hang) [label] var(--mcr-label) [plot]
     minmax(0, 1fr) [value] var(--mcr-value) [note] var(--mcr-note);
   --mcr-row-pad: 9px;
-  /* What a band leaves at its foot for the next kicker: its reach above
-     the seam (the cross plus the type's ascent over the capitals) and 8px. */
-  --mcr-reserve: calc(var(--mcr-cross) + 0.25 * var(--mcr-kicker) + 8px);
-  --mcr-band-end: calc(32px + var(--mcr-reserve));
+  --mcr-band-end: 72px;
   position: relative;
   /* Band ground sits at z-index -1; isolation keeps it inside this
      section, above the page and under every mark. */
   isolation: isolate;
   color: var(--text);
-}
-[data-theme="light"] .mc-results {
-  --mcr-band-a: var(--mc-band-a, #ffffff);
-  --mcr-band-b: var(--mc-band-b, #eef0f4);
 }
 
 /* ---- 2. Section head and report filter -------------------------------- */
@@ -63,7 +53,7 @@
   gap: 12px;
   padding-inline-start: var(--mcr-hang);
   /* The first kicker crosses into this head's foot. */
-  padding-bottom: calc(20px + var(--mcr-reserve));
+  padding-bottom: 36px;
 }
 /* A fallback only: the shell's .mc-section-head sets every section head. */
 :where(.mc-results .mc-results-title) {
@@ -97,7 +87,7 @@
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid var(--accent);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--accent-soft);
   color: var(--text-strong);
   font: 600 14px/1.2 var(--sans);
@@ -112,53 +102,31 @@
   line-height: 1.4;
 }
 /* ---- 3. Bands --------------------------------------------------------- */
-/* A band is ground: its tint runs from page edge to page edge, under the
-   rail lane, and the card's clip edge may cut it (Law 1). The tint is a
-   spread shadow clipped to the band's height, so the band's own box, and
-   every row in it, stays in the flow column. Tints alternate and carry at
-   most 3% of the domain colour, never under text at a lower contrast. */
+/* A band is one capability: a hairline, its name under it, then its
+   rows. Every band stands on the page's own
+   ground. */
 .mc-results .mc-band {
-  --mcr-ground: color-mix(
-    in srgb,
-    var(--mc-domain, transparent) 3%,
-    var(--mcr-band-a)
-  );
+  --mcr-ground: var(--bg);
   --ev-mark-ground: var(--mcr-ground);
   position: relative;
+  padding-top: 28px;
   padding-bottom: var(--mcr-band-end);
-}
-.mc-results .mc-band[data-tone="b"] {
-  --mcr-ground: color-mix(
-    in srgb,
-    var(--mc-domain, transparent) 3%,
-    var(--mcr-band-b)
-  );
 }
 .mc-results .mc-band:last-of-type {
   padding-bottom: 32px;
 }
-.mc-results .mc-band::before,
 .mc-results .mc-band::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: -1;
-  background: var(--mcr-ground);
-  box-shadow: 0 0 0 100vmax var(--mcr-ground);
-  clip-path: inset(0 -100vmax);
-  pointer-events: none;
-}
-/* The seam itself: one hairline where two grounds meet, so the kicker's
-   crossing reads even where the two tints are close. */
-.mc-results .mc-band::after {
-  bottom: auto;
   height: 1px;
   background: var(--line);
-  box-shadow: 0 0 0 100vmax var(--line);
+  pointer-events: none;
 }
 
-/* The lead: the kicker across the seam, then the tally in the flow column
-   and the view controls. */
+/* The lead: the name, then the tally in the flow column and the view
+   controls. */
 .mc-results .mc-band-lead {
   position: relative;
   display: flex;
@@ -168,22 +136,16 @@
   padding-inline-start: var(--mcr-hang);
   padding-bottom: 12px;
 }
-/* A3: the chapter kicker crosses the band's top seam. Its capitals start
-   --mcr-cross above the seam (0.14em is Inter's space over the capitals at
-   line-height 1), over the band above's reserved foot, which holds only
-   ground. It sits on the claim plane, above that band's ground. */
 .mc-results .mc-band .mc-kicker {
   flex: 1 0 100%;
   min-width: 0;
   position: relative;
-  z-index: var(--z-claim, 2);
-  margin-top: calc(-0.14em - var(--mcr-cross));
-  margin-inline-start: -0.045em;
+  margin: 0;
   color: var(--text-strong);
   font-size: var(--mcr-kicker);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-weight: 620;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
   font-variant-numeric: normal;
   overflow-wrap: break-word;
   text-wrap: balance;
@@ -194,19 +156,18 @@
 .mc-results .mc-band .mc-kicker:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 6px;
-  border-radius: 2px;
+  border-radius: 0;
 }
-/* The 6px domain rule hangs in the hang lane beside the kicker's capitals
-   and crosses the seam with them; on phones it takes the page gutter. */
+/* The domain's colour hangs in the lane beside the name; on phones it takes
+   the page gutter. */
 .mc-results .mc-band-lead::before {
   content: "";
   position: absolute;
-  z-index: var(--z-claim, 2);
-  top: calc(-1 * var(--mcr-cross));
-  left: max(-11px, calc(var(--mcr-hang) - 22px));
-  width: 6px;
-  height: calc(0.72 * var(--mcr-kicker));
-  border-radius: 1px;
+  top: calc(0.2 * var(--mcr-kicker));
+  left: max(-11px, calc(var(--mcr-hang) - 18px));
+  width: 4px;
+  height: calc(0.74 * var(--mcr-kicker));
+  border-radius: 0;
   background: var(--mc-domain, var(--muted));
   pointer-events: none;
 }
@@ -248,13 +209,13 @@
 }
 /* Chart | Table: one raised pill slides to the chosen view. */
 .mc-results .mc-view.has-sliding-indicator::after {
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-strong);
   box-shadow: 0 1px 3px #0003;
 }
 [data-theme="light"] .mc-results .mc-view.has-sliding-indicator::after {
   box-shadow:
-    0 1px 3px #0d10171f,
+    0 1px 3px #150f091f,
     inset 0 0 0 1px var(--line);
 }
 .mc-results
@@ -494,12 +455,12 @@
   --mcr-row-ground: color-mix(in srgb, var(--accent) 6%, var(--mcr-ground));
   background: color-mix(in srgb, var(--accent) 6%, transparent);
   box-shadow: inset 0 0 0 1.5px var(--accent);
-  border-radius: 2px;
+  border-radius: 0;
 }
 .mc-results .mc-rows .mc-row:focus-visible {
   z-index: 1;
   box-shadow: var(--focus-ring);
-  border-radius: 2px;
+  border-radius: 0;
 }
 .mc-results .mc-rows .mc-row[aria-expanded="true"]:focus-visible {
   box-shadow:
@@ -722,7 +683,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--control-radius, 10px);
+  border-radius: 0;
   background: color-mix(in srgb, var(--surface-strong) 60%, transparent);
   color: var(--text);
   font-size: 14px;
@@ -770,7 +731,7 @@
   container-type: inline-size;
   margin-inline-start: var(--mcr-hang);
   overflow-x: auto;
-  border-radius: 2px;
+  border-radius: 0;
 }
 .mc-results .mc-results-table-wrap:focus-visible {
   outline: 2px solid var(--accent);

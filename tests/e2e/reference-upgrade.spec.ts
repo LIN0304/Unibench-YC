@@ -187,7 +187,7 @@ test("the evidence field draws one cell per record in four labelled groups that 
         ),
     ).toBe(true);
 
-    // A8: the frame's top rule runs through the count numeral.
+    // The count rests above the frame's top rule.
     const cross = await page.evaluate(() => {
       const glyphs = document
         .querySelector(".ev-status-total [aria-hidden]")!
@@ -201,8 +201,7 @@ test("the evidence field draws one cell per record in four labelled groups that 
         text: document.querySelector(".ev-status-kicker")!.textContent,
       };
     });
-    expect(cross.top).toBeLessThan(cross.rule);
-    expect(cross.bottom).toBeGreaterThan(cross.rule + 4);
+    expect(cross.bottom).toBeLessThanOrEqual(cross.rule - 4);
     expect(cross.text).toContain("527");
     // Figures are set at figure size, digits included (never a 12px digit
     // inside a large box).

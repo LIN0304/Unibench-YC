@@ -385,7 +385,7 @@ export default function BenchmarkGalaxy({
                 style={{
                   background:
                     domainFor(hoveredRecord.classification.primaryDomain)
-                      ?.color ?? "#bcc9d8",
+                      ?.color ?? "#847f7a",
                 }}
               />
               <strong>{hoveredRecord.name}</strong>
@@ -677,8 +677,8 @@ export default function BenchmarkGalaxy({
             {
               "--planet-color": record
                 ? (domainFor(record.classification.primaryDomain)?.color ??
-                  "#bcc9d8")
-                : "#a0a6b3",
+                  "#847f7a")
+                : "#b0a39a",
             } as React.CSSProperties
           }
         >

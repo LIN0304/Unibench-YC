@@ -85,9 +85,9 @@ const SELECTED_RING = "#ffa24c";
 /**
  * Leader ink. A fine line is antialiased below its own colour wherever it
  * falls between pixels, so it starts brighter than the 3:1 it must keep on
- * the field (#6a7180 rendered at only 2.7:1).
+ * the field (#7b6e64 rendered at only 2.7:1).
  */
-const LEADER_INK = "#8f97a6";
+const LEADER_INK = "#a19489";
 /** A fly-to (a planet, the overview, a new system) takes this long. */
 const FLY_MS = 680;
 /** Space kept between a label and the circle or label it avoids. */
@@ -477,7 +477,7 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
   } = options;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
-  renderer.setClearColor(0x050911, 0);
+  renderer.setClearColor(0x0f0703, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.22;
@@ -511,11 +511,11 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
   // would trap every swipe that starts over the canvas.
   canvas.style.touchAction = "pan-y";
 
-  scene.add(new THREE.AmbientLight(0xa8c6e8, 1.6));
-  const light = new THREE.DirectionalLight(0xf6f4df, 3.5);
+  scene.add(new THREE.AmbientLight(0xd8d2cc, 1.6));
+  const light = new THREE.DirectionalLight(0xf6f3ef, 3.5);
   light.position.set(20, 45, 25);
   scene.add(light);
-  const rim = new THREE.DirectionalLight(0x81b7ff, 2.1);
+  const rim = new THREE.DirectionalLight(0xd2cbc4, 2.1);
   rim.position.set(-40, 10, -40);
   scene.add(rim);
 
@@ -523,14 +523,14 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
   const planetMaterial = new THREE.MeshStandardMaterial({
     roughness: 0.52,
     metalness: 0.24,
-    emissive: 0x45556d,
+    emissive: 0x564f49,
     emissiveIntensity: 0.48,
   });
   const reportMaterial = new THREE.MeshStandardMaterial({
     roughness: 0.55,
     metalness: 0.1,
     wireframe: true,
-    emissive: 0x58758c,
+    emissive: 0x756d66,
     emissiveIntensity: 0.52,
   });
   // Every planet at full detail, linked and report-only: what a pointer
@@ -704,7 +704,7 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
       new THREE.Line(
         geometry,
         new THREE.LineBasicMaterial({
-          color: 0x7aa0b8,
+          color: 0xb1947b,
           transparent: true,
           opacity: 0.18,
         }),
@@ -2563,7 +2563,7 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
         mesh.setMatrixAt(index, matrix.matrix);
         mesh.setColorAt(
           index,
-          new THREE.Color(systemById.get(planet.domainId)?.color || "#c1cbd6"),
+          new THREE.Color(systemById.get(planet.domainId)?.color || "#d3c7be"),
         );
       });
       mesh.instanceMatrix.needsUpdate = true;

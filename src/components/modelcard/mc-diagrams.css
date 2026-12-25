@@ -547,7 +547,7 @@
    is, so extension lines and chip edges hold 3:1. Declared on the elements
    that carry --mc-domain, so the mix reads their own colour. */
 [data-theme="light"] .mc-coverage-section :is(.mc-cov-col, .mc-cov-chip) {
-  --mc-domain-drawn: color-mix(in oklab, var(--mc-domain) 58%, #1c2029);
+  --mc-domain-drawn: color-mix(in oklab, var(--mc-domain) 58%, #271e17);
 }
 .mc-coverage-section .mc-coverage .mc-cov-row > :is(th, td) {
   border-bottom: 1px solid var(--line-strong);
@@ -567,7 +567,7 @@
   width: 100%;
   min-height: 44px;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: 0;
   color: var(--text);
   font-size: 14px;
   font-weight: 560;
@@ -682,7 +682,7 @@
   padding: 2px 8px 2px 7px;
   border: 1px solid var(--line-strong);
   border-left: 3px solid var(--mc-domain-drawn, var(--mc-domain));
-  border-radius: 4px;
+  border-radius: 0;
   color: var(--text);
   font-size: 12px;
   line-height: 1.4;
@@ -906,7 +906,7 @@
   display: inline-block;
   padding: 0 6px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 16px;
@@ -1297,7 +1297,7 @@
   min-height: 20px;
   padding: 0 8px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 0;
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
@@ -1351,7 +1351,7 @@
   min-height: 40px;
   padding: 0 14px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--control-radius, 10px);
+  border-radius: 0;
   color: var(--text);
   font-size: 14px;
   font-weight: 560;

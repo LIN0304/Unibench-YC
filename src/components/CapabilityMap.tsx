@@ -82,7 +82,7 @@ const anchors: Record<string, [number, number]> = {
 const UNRESOLVED = "unresolved";
 const NO_SAVED: string[] = [];
 /** Unresolved records have no capability, so no ontology colour: a cool grey. */
-const UNRESOLVED_INK = "#bcc9d8";
+const UNRESOLVED_INK = "#847f7a";
 /**
  * A capability's one colour, straight from the ontology. It is a raw
  * colour: every mark draws it through `.ev-ink` (`--ev-ink`, then

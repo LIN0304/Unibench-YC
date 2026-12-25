@@ -245,9 +245,9 @@ async function selectedNameInPlace(page: Page) {
     let painted = 0;
     for (let i = 0; i < data.length; i += 4)
       if (
-        Math.abs(data[i] - 12) > 1 ||
-        Math.abs(data[i + 1] - 14) > 1 ||
-        Math.abs(data[i + 2] - 19) > 1
+        Math.abs(data[i] - 18) > 1 ||
+        Math.abs(data[i + 1] - 13) > 1 ||
+        Math.abs(data[i + 2] - 9) > 1
       )
         painted += 1;
     if (painted) problems.push(`${name}: ${painted} painted pixels under it`);
@@ -366,7 +366,7 @@ test("a capability keeps one colour across the observatory and the catalog", asy
     expect(drawn).toBe(`rgb(${r}, ${g}, ${b})`);
   }
   expect(layout.groups.find((group) => group.id === "unresolved")?.color).toBe(
-    "#bcc9d8",
+    "#847f7a",
   );
   // The canvas draws each capability's records in that colour, mixed only
   // toward the ground by depth.
@@ -504,9 +504,9 @@ for (const width of [1280, 1440, 1920]) {
             let painted = 0;
             for (let i = 0; i < data.length; i += 4)
               if (
-                Math.abs(data[i] - 12) > 1 ||
-                Math.abs(data[i + 1] - 14) > 1 ||
-                Math.abs(data[i + 2] - 19) > 1
+                Math.abs(data[i] - 18) > 1 ||
+                Math.abs(data[i + 1] - 13) > 1 ||
+                Math.abs(data[i + 2] - 9) > 1
               )
                 painted += 1;
             if (painted)
@@ -996,9 +996,9 @@ test("matrix labels state exact counts without lower-bound marks or padding", as
         ).data;
         for (let i = 0; i < data.length; i += 4)
           if (
-            Math.abs(data[i] - 12) > 1 ||
-            Math.abs(data[i + 1] - 14) > 1 ||
-            Math.abs(data[i + 2] - 19) > 1
+            Math.abs(data[i] - 18) > 1 ||
+            Math.abs(data[i + 1] - 13) > 1 ||
+            Math.abs(data[i + 2] - 9) > 1
           ) {
             problems.push(`${label.dataset.key} over a painted pixel`);
             break;
@@ -1193,9 +1193,9 @@ test("matrix labels state exact counts without lower-bound marks or padding", as
       ).data;
       for (let k = 0; k < data.length; k += 4)
         if (
-          Math.abs(data[k] - 12) > 1 ||
-          Math.abs(data[k + 1] - 14) > 1 ||
-          Math.abs(data[k + 2] - 19) > 1
+          Math.abs(data[k] - 18) > 1 ||
+          Math.abs(data[k + 1] - 13) > 1 ||
+          Math.abs(data[k + 2] - 9) > 1
         ) {
           problems.push(`${name} over a painted pixel`);
           break;

@@ -46,11 +46,6 @@
 .ov-card-head > div {
   min-width: 0;
 }
-/* The card's frame line: its number, its name and a real count. */
-.ov-card-frame {
-  --bg-under: var(--surface);
-  margin-bottom: 10px;
-}
 /* Section titles in molten display ink (no raster under 32px). */
 .ov-card-head h2,
 .ov-section-head h2,
@@ -61,28 +56,23 @@
 }
 .ov-card-head p {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--muted);
 }
 .ov-head-figure {
   display: grid;
   justify-items: end;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0;
   color: var(--text-strong);
-  line-height: 1.1;
+  font: 700 22px/1.1 var(--font-mono);
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 .ov-head-figure small {
-  max-width: 14ch;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.35;
+  max-width: 18ch;
+  font: 400 14px/1.35 var(--font-prose);
   letter-spacing: var(--track-label);
   text-align: end;
-  text-transform: uppercase;
   color: var(--subtle);
 }
 .ov-card-foot {
@@ -96,7 +86,7 @@
 }
 .ov-card-foot p,
 .ov-card-note {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--subtle);
 }
@@ -121,20 +111,10 @@
   font-size: 14px;
   font-weight: 400;
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   color: var(--text-strong);
   transition:
     background-color var(--dur-fast) ease,
     color var(--dur-fast) ease;
-}
-.ov-link::before {
-  content: "[" / "";
-  color: var(--flare);
-}
-.ov-link::after {
-  content: "]" / "";
-  order: 9;
-  color: var(--flare);
 }
 .ov-link:hover {
   background: rgba(255, 138, 34, 0.1);
@@ -152,9 +132,6 @@
   display: grid;
   gap: 10px;
   min-width: 0;
-}
-.ov-section-head .cs-frame {
-  --bg-under: var(--bg);
 }
 
 /* Rows ------------------------------------------------------------------- */
@@ -198,21 +175,23 @@
   }
 }
 .ov-kpi {
-  --bracket-run: 12px;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  padding: 16px 18px 18px;
+  padding: 20px 20px 22px;
   text-align: left;
-  background-color: rgba(12, 7, 3, 0.55);
+  background-color: var(--surface);
   border: 0;
-  border-top: 1px solid var(--rule-hi);
-  border-bottom: 1px solid var(--rule-lo);
   border-radius: 0;
-  transition: scale var(--motion-ack) var(--ease-standard);
+  transition:
+    background-color var(--dur-fast) ease,
+    scale var(--motion-ack) var(--ease-standard);
+}
+.ov-kpi:hover {
+  background-color: var(--surface-raised);
 }
 .ov-kpi:active {
   scale: 0.99;
@@ -222,11 +201,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  color: var(--ember-text);
+  font: 400 15px/1.3 var(--font-prose);
+  color: var(--text);
 }
 .ov-kpi-label svg {
   flex-shrink: 0;
@@ -239,39 +215,26 @@
   color: var(--flare);
   transform: translate(2px, -2px);
 }
-/* Bolder pixel digits than the kit's default: 6px blocks on the 8px
-   pitch, so a four-digit count reads at a glance. */
-.ov-kpi .ov-kpi-numeral {
-  margin: 4px 0 0;
-}
-.ov-kpi .ov-kpi-numeral .cs-pixel-numeral > i {
-  margin: 0 2px 2px 0;
-}
-/* A flare bevel, not the kit's white-hot one: white over ember mixes to
-   the cream of the cursor at the block's edge, and the cursor is LOCK's
-   alone (the cursor scan counts those pixels). */
-.ov-kpi .ov-kpi-numeral .cs-pixel-numeral > i:not([data-off], [data-ghost], [data-scan]) {
-  box-shadow: inset 1px 1px 0 var(--flare);
-}
-.ov-kpi .ov-kpi-numeral .cs-pixel-numeral > i[data-scan] {
-  box-shadow: none;
+.ov-kpi-numeral {
+  color: var(--text-strong);
+  font: 700 44px/1.1 var(--font-mono);
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
 }
 .ov-kpi-detail {
-  font-size: 12px;
-  line-height: 1.45;
+  font: 400 14px/1.45 var(--font-prose);
   color: var(--subtle);
 }
-/* The meter spans the module; its words print under its cells, in the
-   data ink. (The kit's meter sheet loads after this one, hence .ov-kpi.) */
+/* The meter spans the card; its words print under it. (The kit's meter
+   sheet loads after this one, hence .ov-kpi.) */
 .ov-kpi .ov-kpi-meter {
   --lcd-w: 100%;
   display: grid;
-  gap: 6px;
-  margin-top: 4px;
+  gap: 8px;
+  margin-top: 8px;
 }
 .ov-kpi .ov-kpi-meter .cs-lcd-words {
-  font-size: 12px;
-  line-height: 1.4;
+  font: 400 14px/1.4 var(--font-prose);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -327,12 +290,12 @@
 .ov-results-source > span:last-child {
   display: grid;
   min-width: 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--text);
 }
 .ov-results-source small {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--subtle);
 }
@@ -445,168 +408,34 @@
 }
 
 /* Latest results ----------------------------------------------------------
-   One report, one evaluation, drawn as a framed plot that breaks its frame
-   in three truthful places:
-   - the evaluation's name is set into the card's top frame line (a legend
-     notch) and the report chip hangs on the top-right border;
-   - each competition place ("=2") hangs outside the row frame, in this
-     card's own left padding, which is widened into a numeral lane;
-   - the axis is a dimension line printed below the frame; its extension
-     lines cross the frame's last rule and run up through every row as the
-     spine, so each bar reads against the same ticks.
-   Only ground is crossed: rules, padding and the gap above the card. */
+   One report, one evaluation. The axis prints below the rows, and its lines
+   run up through every row, so each bar reads against the same ticks. */
 .ov-results {
-  --ov-pad-top: 22px;
-  --ov-rank-lane: 40px;
   --ov-row-pad: 7px;
   --ov-axis-gap: 8px;
-  padding-inline-start: var(--ov-rank-lane);
-}
-/* Room above the row for the kicker and chip that cross the top edge. */
-.ov-row-lead {
-  margin-top: 8px;
 }
 .ov-results-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "kicker chip"
-    "title title";
-  align-items: start;
-  justify-content: stretch;
-  gap: 0 var(--ov-chip-gap);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
   margin-bottom: 16px;
 }
 .ov-results-title {
-  grid-area: title;
   display: grid;
-  gap: 2px;
+  flex: 1 1 260px;
+  gap: 8px;
 }
-.ov-results-title .ov-results-source {
-  margin-top: 4px;
+.ov-report-chip select {
+  max-width: 260px;
 }
-/* The kicker's first line is centred on the top border, and the border
-   stops under it, like a legend. Its column ends where the chip's begins,
-   so a long name wraps short of the chip rather than running under it. */
-.ov-results-head .ov-kicker {
-  grid-area: kicker;
-  justify-self: start;
-  max-width: calc(100% + 10px);
-  margin: calc(-1 * var(--ov-pad-top) - 0.5px - 0.575em) 0 8px -10px;
-  padding: 0 0 2px;
-  font-size: clamp(1.125rem, 0.8rem + 1.1cqi, 1.5rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: var(--track-display);
-  color: var(--text-strong);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  animation: ov-fade-in var(--motion-disclose) var(--ease-standard);
-}
-/* The ground that hides the rule belongs to each line of words, not to the
-   kicker's box: a wrapped (balanced) name is narrower than its box, and a
-   box-wide ground would erase the frame where nothing sits. Every line
-   fragment clones the 10px margin and paints the card's own surface from
-   the rule down; half-leading is symmetric, so a fragment's 50% is its
-   line's centre, which the kicker's margin places on the border. Lines
-   below the first sit on that same surface, where the ground is unseen. */
-.ov-kicker-text {
-  padding-inline: 10px;
-  background: linear-gradient(
-    to bottom,
-    transparent calc(50% - 0.5px),
-    var(--surface) calc(50% - 0.5px)
-  );
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-/* The report chip rides the top-right border at every width: centred on
-   the rule, half outside the card and half in its end padding, over nothing
-   but the rule. It sits in the head's grid beside the kicker, pulled up
-   across the card's top padding and half its own height, so it stays in
-   flow: the kicker's column always ends short of it, and it rises with the
-   head as the head reveals instead of being placed against the card and
-   jumping once the rise ends. Its lower half ends above the title row, so
-   it adds no height to the head. */
-.ov-report-chip {
-  grid-area: chip;
-  position: relative;
-  z-index: 1;
-  max-width: none;
-  margin: calc(-1 * var(--ov-pad-top) - 0.5px - var(--ov-chip-height) / 2) -4px
-    0 0;
-}
-.ov-report-face {
-  display: none;
-}
-@container overview (min-width: 561px) {
-  .ov-results {
-    --ov-chip-gap: 36px;
-    --ov-chip-height: 34px;
-  }
-  .ov-report-chip select {
-    max-width: 210px;
-    min-height: var(--ov-chip-height);
-    background-color: var(--surface-raised);
-  }
-}
-/* On a narrow card the chip's face is the report's date alone (the source
-   line under the title names the report in full), with the native select
-   laid transparent over it, so the picker, its name and its keys stay the
-   browser's own. */
 @container overview (max-width: 560px) {
-  .ov-results {
-    --ov-chip-gap: 14px;
-    --ov-chip-height: 28px;
-  }
-  .ov-results .ov-report-chip {
-    width: auto;
-  }
-  .ov-report-face {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    box-sizing: border-box;
-    min-height: var(--ov-chip-height);
-    padding: 0 7px 0 10px;
-    border: 1px solid var(--rule-hi);
-    border-radius: 0;
-    background: var(--surface-raised);
-    color: var(--text);
-    font-size: 14px;
-    line-height: 1.2;
-    white-space: nowrap;
-    transition: border-color var(--dur-fast) ease;
-  }
-  .ov-report-face svg {
-    flex-shrink: 0;
-    color: var(--muted);
-  }
-  .ov-results .ov-report-chip select {
-    position: absolute;
-    inset: 0;
+  .ov-results .ov-report-chip,
+  .ov-report-chip select {
     width: 100%;
     max-width: none;
-    height: 100%;
-    min-height: 0;
-    padding: 0;
-    opacity: 0;
   }
-  .ov-report-chip:hover .ov-report-face {
-    border-color: var(--bracket-hot);
-  }
-  .ov-report-chip:has(select:focus-visible) .ov-report-face {
-    box-shadow: var(--focus-ring);
-  }
-}
-/* The head's kicker and chip hang across the card's top edge; a clip-path
-   wipe would crop them and then release them with a jump, so the head
-   rises instead. */
-.ov-results-head.reveal-pending[data-reveal] {
-  clip-path: none;
-}
-.ov-results-head.reveal-in[data-reveal] {
-  animation-name: mo-rise;
 }
 
 /* Rows share one fixed column template, so every track starts and ends at
@@ -618,7 +447,7 @@
 }
 .ov-result,
 .ov-axis {
-  --cols: 24px minmax(150px, 34%) minmax(0, 1fr) 6rem;
+  --cols: 24px 24px minmax(150px, 32%) minmax(0, 1fr) 6rem;
   display: grid;
   grid-template-columns: var(--cols);
   align-items: center;
@@ -637,16 +466,10 @@
 .ov-result:hover {
   background: var(--surface-raised);
 }
-/* The place hangs in the numeral lane, right-aligned against the frame. */
 .ov-rank {
-  position: absolute;
-  top: 50%;
-  right: calc(100% + 10px);
-  translate: 0 -50%;
   color: var(--muted);
-  font: 700 12px/1.2 var(--mono);
+  font: 700 14px/1.2 var(--font-mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
   white-space: nowrap;
 }
 .ov-result-mark,
@@ -661,7 +484,7 @@
 }
 .ov-result-name small,
 .ov-depth-name small {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--subtle);
 }
 /* Names: base on the first line, configuration on the second, each wrapping
@@ -685,7 +508,7 @@
   overflow-wrap: anywhere;
 }
 .ov-name-config {
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.3;
   color: var(--muted);
   overflow-wrap: anywhere;
@@ -788,14 +611,14 @@
   border-top: 1px solid var(--line-mark);
 }
 .ov-axis-words {
-  grid-column: 1 / 3;
+  grid-column: 1 / 4;
   display: grid;
   gap: 2px;
   padding-top: 2px;
   animation: ov-fade-in var(--motion-disclose) var(--ease-standard);
 }
 .ov-scale-label {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
   color: var(--text);
@@ -806,13 +629,13 @@
   white-space: nowrap;
 }
 .ov-rank-note {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.4;
   color: var(--muted);
 }
 .ov-dim {
   --ev-ext-reach: calc(var(--ov-axis-gap) + 4px);
-  grid-column: 3;
+  grid-column: 4;
   animation: ov-fade-in var(--motion-disclose) var(--ease-standard);
 }
 /* The unit and direction are stated in words beside the axis, in the head's
@@ -822,13 +645,16 @@
 }
 /* Rows without a number come after the axis, outside the scale: the kind
    of missing in words beside its mark, never a bar at zero. */
+.ov-result.is-missing .ov-result-mark {
+  grid-column: 2;
+}
 .ov-missing {
-  grid-column: 3 / -1;
+  grid-column: 4 / -1;
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.3;
   color: var(--muted);
 }
@@ -839,30 +665,26 @@
   color: var(--text);
 }
 @container overview (max-width: 560px) {
-  .ov-results {
-    --ov-pad-top: 18px;
-    --ov-rank-lane: 34px;
-  }
   .ov-result,
   .ov-axis {
-    --cols: 22px minmax(0, 1fr) auto;
+    --cols: 20px 22px minmax(0, 1fr) auto;
   }
   .ov-result {
-    grid-template-areas: "mark name value" ". track track";
+    grid-template-areas: "rank mark name value" ". . track track";
     align-items: start;
     row-gap: 8px;
     padding-block: 9px;
     --ov-row-pad: 9px;
   }
   .ov-result.is-missing {
-    grid-template-areas: "mark name name" ". missing missing";
+    grid-template-areas: ". mark name name" ". . missing missing";
   }
   /* Here the plot sits under the name, so a spine cannot run from row to
      row without crossing names: each track keeps its own ticks, and the
      axis's extension lines reach only the last row's track. */
   .ov-rank {
-    top: calc(var(--ov-row-pad) + 9px);
-    right: calc(100% + 8px);
+    grid-area: rank;
+    margin-top: 3px;
   }
   .ov-result-mark {
     grid-area: mark;
@@ -885,7 +707,7 @@
     grid-area: missing;
   }
   .ov-axis {
-    grid-template-areas: ". head head" ". words words";
+    grid-template-areas: ". . head head" ". . words words";
     row-gap: 8px;
   }
   .ov-dim {
@@ -915,14 +737,8 @@
   .ov-card {
     padding: 18px 16px;
   }
-  .ov-results {
-    padding-inline-start: var(--ov-rank-lane);
-  }
   .ov-results-head {
     row-gap: 10px;
-  }
-  .ov-results-head .ov-kicker {
-    margin-bottom: -2px;
   }
   .ov-card-foot > div {
     width: 100%;
@@ -932,6 +748,13 @@
   }
   .ov-kpi {
     padding: 16px;
+  }
+  .ov-head-figure {
+    justify-items: start;
+  }
+  .ov-head-figure small {
+    max-width: none;
+    text-align: start;
   }
 }
 
@@ -1071,7 +894,7 @@
    together (one span each in ReportFeed), so a line only breaks between
    "179 of 210", "cells numeric ·" and "18 models". */
 .ov-feed-text small {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.4;
   color: var(--subtle);
   text-wrap: pretty;
@@ -1103,7 +926,7 @@
 .ov-feed-item time {
   align-self: start;
   padding-top: 2px;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--muted);
   white-space: nowrap;
@@ -1171,10 +994,9 @@
   column-gap: 12px;
   width: 100%;
   min-height: 32px;
-  padding: 3px 8px;
+  padding: 3px 0;
   border-radius: 0;
   text-align: left;
-  font-family: var(--font-mono);
   transition: background-color var(--motion-ack) ease;
 }
 /* Rows arrive in order; a depth row arrives whole, button and card link. */
@@ -1184,7 +1006,7 @@
   animation-delay: calc(var(--reveal-delay, 0ms) + 120ms + var(--lag, 0ms));
 }
 .ov-hbar {
-  grid-template-columns: minmax(92px, 28%) minmax(0, 1fr) 34px;
+  grid-template-columns: minmax(112px, 28%) minmax(0, 1fr) 34px;
 }
 .ov-hbar:hover,
 .ov-depth-item:hover {
@@ -1194,7 +1016,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -1239,8 +1061,7 @@
 .ov-hbar-value,
 .ov-depth-value {
   justify-self: end;
-  font-size: 14px;
-  font-weight: 700;
+  font: 700 14px/1.3 var(--font-mono);
   color: var(--text-strong);
   font-variant-numeric: tabular-nums;
 }
@@ -1306,9 +1127,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--subtle);
   white-space: nowrap;
 }
@@ -1325,30 +1145,11 @@
 .ov-legend .is-numeric,
 .ov-column-stack .is-numeric {
   background-color: var(--ember);
-  /* Cells count up from the shared baseline, so every column's gutters
-     fall on the same pixel rows whatever its height. One repeating
-     gradient, not a 4px tile: tiles resample unevenly on fractional
-     boxes and some columns read paler than others. */
-  background-image: repeating-linear-gradient(
-    0deg,
-    transparent 0 3px,
-    rgba(14, 8, 4, 0.9) 3px 4px
-  );
 }
 .ov-legend .is-newest,
 .ov-column-slot.is-newest .ov-column-stack .is-numeric {
-  background-color: var(--ember);
-  background-image:
-    linear-gradient(var(--hot), var(--hot)),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 3px,
-      rgba(14, 8, 4, 0.9) 3px 4px
-    );
-  background-size:
-    100% 3px,
-    100% 100%;
-  background-repeat: no-repeat;
+  background: linear-gradient(var(--hot), var(--hot)) top / 100% 3px no-repeat
+    var(--ember);
 }
 .ov-legend .is-missing,
 .ov-column-stack .is-missing {
@@ -1357,9 +1158,8 @@
 }
 .ov-probe-readout {
   margin: -6px 0 4px;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: var(--track-data);
-  text-transform: uppercase;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1374,13 +1174,13 @@
   border-bottom: 1px solid var(--line-mark);
 }
 /* The probe: a dashed level line in the mark ink, at the probed column's
-   height (the columns' box less its 8px top and 22px label strip). */
+   height (the columns' box less its 8px top and 28px label strip). */
 .ov-probe {
   position: absolute;
   z-index: 1;
   left: 0;
   right: 0;
-  bottom: calc(22px + (100% - 30px) * var(--level, 0));
+  bottom: calc(28px + (100% - 36px) * var(--level, 0));
   height: 0;
   border-top: 1px dashed var(--line-mark);
   pointer-events: none;
@@ -1430,11 +1230,10 @@
   filter: brightness(1.25);
 }
 .ov-column-label {
-  height: 22px;
-  padding-top: 7px;
-  font-size: 12px;
+  height: 28px;
+  padding-top: 6px;
+  font-size: 14px;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--subtle);
   white-space: nowrap;
   overflow: visible;
@@ -1486,7 +1285,6 @@
 /* Journal cards: bracket arms in the post's category ink (the category
    is named on the card or by its cover). */
 .ov-post {
-  --bracket-run: 14px;
   display: grid;
   gap: 8px;
   height: 100%;
@@ -1495,10 +1293,6 @@
   color: inherit;
   text-decoration: none;
   transition: background-color var(--dur-fast) ease;
-}
-.ov-post.cs-bracketed,
-.ov-post.cs-bracketed:hover {
-  --bracket-c: var(--pill);
 }
 .ov-post:hover {
   background-color: var(--surface-raised);
@@ -1522,10 +1316,9 @@
   align-items: center;
   gap: 6px;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--muted);
 }
 .ov-post-cat::before {
@@ -1546,7 +1339,7 @@
   overflow: hidden;
 }
 .ov-post small {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--subtle);
 }
 
@@ -1606,11 +1399,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
 }
 .ov-more small {
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--subtle);
   font-variant-numeric: tabular-nums;
 }
@@ -1655,7 +1448,6 @@
   }
 }
 .ov-shortcut {
-  --bracket-run: 12px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -1693,13 +1485,12 @@
   font-size: 15px;
   font-weight: 700;
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   color: var(--text-strong);
 }
 .ov-shortcut small {
   display: block;
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--muted);
 }
@@ -1716,30 +1507,17 @@
 
 /* The finale: where every number comes from, and the ways on. */
 .ov-finale {
-  --bracket-run: 22px;
   display: grid;
   gap: 16px;
   min-width: 0;
   padding: 24px clamp(16px, 3vw, 32px);
   background-color: rgba(10, 5, 2, 0.82);
 }
-.ov-finale .cs-frame {
-  --bg-under: rgb(12, 6, 3);
-}
 .ov-finale-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 12px;
-}
-.ov-finale-actions .button::before {
-  color: var(--flare);
-}
-.ov-finale-top::before {
-  content: "[ ^ ] " / "";
-}
-.ov-finale-search::before {
-  content: "[ / ] " / "";
 }
 .ov-footnote {
   display: flex;
@@ -1841,7 +1619,7 @@
 }
 .ov-resume small {
   margin-left: 8px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--subtle);
 }
 .ov-resume-label {
@@ -1873,18 +1651,15 @@
 }
 
 /* Hero band -------------------------------------------------------------
-   The story band under the page title (SPEC B1): the operator terminal
-   under its glyph banner on the left, the forge (or its 2D field) behind
-   the band with its matter in the right ~48%. Copy blocks are
-   [data-fx-exclude]: the backdrop caps its matter under them at .12 alpha,
-   and the terminal's own ground is near opaque, so text never sits on
-   matter. */
+   What is in here, in four plain lines, with the forge (or its 2D field)
+   behind the band, its matter in the right half. The copy block is
+   [data-fx-exclude]: the backdrop keeps its matter faint under the words. */
 .ov-hero {
   position: relative;
   isolation: isolate;
   display: grid;
-  align-items: start;
-  min-height: clamp(380px, 50vh, 540px);
+  align-items: center;
+  min-height: clamp(360px, 48vh, 520px);
   padding: 4px 0 28px;
   overflow: hidden;
   border-bottom: 1px solid var(--rule-lo);
@@ -1893,153 +1668,73 @@
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 18px;
-  width: min(640px, 100%);
+  gap: 28px;
+  width: min(560px, 100%);
   min-width: 0;
 }
 @container overview (min-width: 860px) {
   .ov-hero-copy {
-    width: min(640px, 50cqi);
+    width: min(560px, 50cqi);
   }
 }
-/* The banner: ramp glyphs only, aria-hidden. Its size follows the copy
-   column so all 61 glyphs fit on one line (mono advance .6em). */
-.ov-figlet {
-  margin: 0;
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: min(12px, calc(100cqi / 37.5));
-  line-height: 1.12;
-  letter-spacing: 0;
-  white-space: pre;
-  color: var(--flare);
-  text-shadow: 0 0 14px rgba(255, 122, 26, 0.35);
-}
-@container overview (min-width: 860px) {
-  .ov-figlet {
-    font-size: min(12px, calc(50cqi / 37.5));
-  }
-}
-/* The operator terminal: the reference's panel recipe on a near-opaque
-   ground, a frame line head, and lines that type on once. */
-.ov-terminal {
+.ov-facts {
   display: grid;
-  gap: 4px;
-  min-width: 0;
-  padding: 0 16px 14px;
-  border: 1px solid rgba(255, 122, 26, 0.44);
-  background:
-    linear-gradient(180deg, rgba(255, 122, 26, 0.08), transparent 38%),
-    rgba(12, 7, 3, 0.94);
-  box-shadow:
-    inset 0 0 24px rgba(255, 122, 26, 0.07),
-    0 0 28px rgba(255, 138, 34, 0.1);
+  gap: 10px;
 }
-.ov-terminal-frame {
-  --bg-under: rgb(19, 10, 5);
-  margin: 10px 0 6px;
-}
-.ov-terminal-lines {
-  display: grid;
-  gap: 4px;
-}
-.ov-terminal-line {
-  font-size: 14px;
-  line-height: 1.5;
-  letter-spacing: var(--track-data);
-  color: var(--ember-text);
-  overflow-wrap: anywhere;
+.ov-fact {
+  color: var(--text-strong);
+  font: 700 clamp(16px, 2cqi, 24px)/1.3 var(--font-mono);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
   font-variant-numeric: tabular-nums;
-  text-shadow:
-    0 0 1px rgba(255, 138, 34, 0.5),
-    0 0 9px rgba(255, 122, 26, 0.3);
 }
-.ov-terminal-line::before,
-.ov-prompt::before {
-  content: "> " / "";
-  color: var(--flare);
-}
-/* In the flex prompt the glyph's trailing space would collapse. */
-.ov-prompt::before {
-  margin-right: 1ch;
-  content: ">" / "";
-}
-.ov-terminal-line[data-line="loading"],
-.ov-terminal-line[data-line="failed"] {
+.ov-fact[data-line="loading"],
+.ov-fact[data-line="failed"] {
   color: var(--muted);
 }
-/* The prompt: a real button, "Search everything", that opens the palette. */
+/* The way in: a real button, "Search everything", that opens the palette. */
 .ov-prompt {
   display: flex;
   align-items: center;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 6px;
-  padding: 0 4px;
+  gap: 12px;
+  width: min(420px, 100%);
+  min-height: 52px;
+  padding: 0 16px;
   border: 0;
-  border-top: 1px dashed var(--rule-lo);
-  background: transparent;
-  font-family: var(--font-mono);
-  font-size: 16px;
-  letter-spacing: var(--track-data);
-  text-transform: lowercase;
+  background: #1d130c;
+  color: var(--text);
+  font: 400 17px var(--font-prose);
   text-align: left;
-  color: var(--text-strong);
   transition: background-color var(--dur-fast) ease;
 }
 .ov-prompt:hover {
-  background: rgba(255, 138, 34, 0.1);
+  background: #2a1d13;
 }
-.ov-prompt-cursor {
-  display: inline-block;
-  width: 0.55em;
-  height: 1em;
-  margin-left: 3px;
-  background: var(--ember);
+.ov-prompt > svg {
+  color: var(--ember-text);
 }
-/* The hint names the atom beside the terminal, so it shows only where the
-   atom does stand beside it (the copy takes half the band from 860px);
-   narrower, the terminal covers the atom and the hint would point at
-   nothing. */
-.ov-terminal-hint {
-  display: none;
-  margin: 4px 0 0;
-  font-size: 12px;
-  line-height: 1.5;
+.ov-prompt kbd {
+  margin-left: auto;
   color: var(--subtle);
+  font: 400 14px var(--font-prose);
+}
+/* The hint names the atom beside the words, so it shows only where the
+   atom does stand beside them (the copy takes half the band from 860px). */
+.ov-hint {
+  display: none;
+  color: var(--subtle);
+  font: 400 14px/1.5 var(--font-prose);
 }
 @container overview (min-width: 860px) {
-  .ov-terminal-hint {
+  .ov-hint {
     display: block;
   }
 }
-/* Arrival, motion on only: the banner flickers on, each line types on in
-   whole glyphs after the one before, the frame line types itself (kit),
-   and the prompt's block cursor blinks three times, then holds lit. */
+/* Arrival, motion on only: each line types on after the one before. */
 @media (prefers-reduced-motion: no-preference) {
-  :root:not(.motion-reduced) .ov-figlet {
-    animation: ov-banner-on 480ms steps(6, end) both;
-  }
-  :root:not(.motion-reduced) .ov-terminal-line {
+  :root:not(.motion-reduced) .ov-fact {
     animation: ov-type-on 600ms steps(var(--glyphs, 30), end)
-      calc(260ms + var(--i, 0) * 360ms) both;
-  }
-  :root:not(.motion-reduced) .ov-prompt-cursor {
-    animation: ov-cursor-blink 1.6s steps(1, end) 1.9s 3;
-  }
-}
-@keyframes ov-banner-on {
-  0% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 0.55;
-  }
-  67% {
-    opacity: 0.2;
-  }
-  100% {
-    opacity: 1;
+      calc(160ms + var(--i, 0) * 240ms) both;
   }
 }
 @keyframes ov-type-on {
@@ -2048,17 +1743,6 @@
   }
   to {
     clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes ov-cursor-blink {
-  0% {
-    opacity: 1;
-  }
-  33% {
-    opacity: 0.5;
-  }
-  66% {
-    opacity: 0;
   }
 }
 

@@ -78,7 +78,7 @@
 .review-workspace button {
   min-height: 40px;
   border: 1px solid var(--line-mark);
-  border-radius: var(--control-radius, 10px);
+  border-radius: 0;
   padding: 8px 12px;
   background: transparent;
   display: inline-flex;
@@ -123,7 +123,7 @@
 /* Form-control boundaries are informative: --line-mark, at least 3:1. */
 .review-workspace :where(input, select, textarea) {
   border: 1px solid var(--line-mark);
-  border-radius: var(--control-radius, 10px);
+  border-radius: 0;
   background: var(--rv-bg);
   min-height: 42px;
   padding: 9px 10px;
@@ -322,7 +322,7 @@
   gap: 1px;
   max-width: 100%;
   border: 1px solid var(--rv-line);
-  border-radius: 6px;
+  border-radius: 0;
   background: var(--rv-bg);
 }
 .rv-ledger-group {
@@ -379,7 +379,7 @@
   height: 24px;
   min-height: 24px;
   padding: 0;
-  border-radius: 5px;
+  border-radius: 0;
   border-color: var(--line-mark);
   background: var(--rv-bg);
   color: var(--text-strong);
@@ -552,7 +552,7 @@
   display: flex;
   align-items: center;
   border: 1px solid var(--line-mark);
-  border-radius: var(--control-radius, 10px);
+  border-radius: 0;
   padding-left: 11px;
   color: var(--rv-muted);
 }
@@ -816,13 +816,8 @@
     2rem,
     min(var(--type-kicker), calc(240cqi / var(--rv-chars, 12)))
   );
-  /* It crosses the seam by --cross, never deeper than a third of its own
-     size, so the seam runs through the letters' lower part as a crossing
-     and not through their middle as a strikethrough. */
-  --rv-name-cross: max(
-    18px,
-    min(var(--cross), calc(0.33 * var(--rv-name-size)))
-  );
+  /* The seam runs this far under the name. */
+  --rv-name-gap: 20px;
   position: relative;
   min-width: 0;
   padding: 0 28px 32px var(--rv-lane);
@@ -831,13 +826,11 @@
 .rv-inspector:focus {
   outline: none;
 }
-/* A9: the plate is sunken ground from the dossier's top edge to its seam.
-   The name is the plate's last line, at kicker size, and its line box
-   continues --cross past the seam; the next block reserves that crossing
-   plus 8px, so the name overlaps only the rule and padding. */
+/* The plate is sunken ground from the dossier's top edge to its seam; the
+   name is its last line. */
 .rv-dossier-head {
   margin: 0 -28px 0 calc(-1 * var(--rv-lane));
-  padding: 20px 28px 0 var(--rv-lane);
+  padding: 20px 28px var(--rv-name-gap) var(--rv-lane);
   background: var(--rv-plate);
   border-bottom: 1px solid var(--line-strong);
 }
@@ -856,7 +849,7 @@
 .review-workspace .rv-dossier-head h3 {
   position: relative;
   z-index: var(--z-claim, 2);
-  margin: 10px 0 calc(-1 * var(--rv-name-cross));
+  margin: 10px 0 0;
   font-size: var(--rv-name-size);
   font-weight: 580;
   line-height: 1.02;
@@ -868,7 +861,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 18px;
-  margin: calc(var(--rv-name-cross) + 8px) 0 12px;
+  margin: 16px 0 12px;
   font-size: 12px;
   line-height: 1.6;
   color: var(--rv-muted);
@@ -1651,7 +1644,6 @@
     display: block;
   }
   .rv-ledger-hint-next::first-letter {
-    text-transform: uppercase;
   }
 }
 @media (max-width: 1250px) {
@@ -1754,7 +1746,7 @@
   }
   .rv-dossier-head {
     margin: 0 -16px;
-    padding: 18px 16px 0;
+    padding: 18px 16px var(--rv-name-gap);
   }
   /* No room for a hang lane: the number leads the card's first line. */
   .rv-proof-n {
@@ -1826,7 +1818,7 @@
    (a 0ms colour change delayed by the slide), so dark ink never stands on
    dark ground; a trail the fill leaves changes back at once. */
 .rv-featured.has-sliding-indicator::after {
-  border-radius: var(--control-radius, 10px);
+  border-radius: 0;
   background: var(--accent);
 }
 .review-workspace

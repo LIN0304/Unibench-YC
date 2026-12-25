@@ -321,8 +321,8 @@ export function useEvidence(): Story {
 export function useReviews(): Story {
   return useMemo(() => {
     const ink: Record<ReviewVerdict, string> = {
-      verified: "#99eab5",
-      flawed: "#f07f8a",
+      verified: "#f8f0ed",
+      flawed: "#bb6a51",
       "not-enough-information": "#928474",
     };
     const cells: Cell[] = benchmarkReviews.map((r) => ({
@@ -343,7 +343,7 @@ export function useReviews(): Story {
       ...researchRecords.map((r) => ({
         name: r.name,
         note: r.category,
-        color: "#a9b7d0",
+        color: "#c1b4a8",
         go: { to: "everything", view: "reviews" } as StoryGo,
       })),
     );

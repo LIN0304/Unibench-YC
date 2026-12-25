@@ -43,7 +43,7 @@
   font-variant-numeric: normal;
 }
 [data-theme="light"] .frontier-lab {
-  --fl-plate: #eceff4;
+  --fl-plate: #f3eeea;
 }
 .frontier-lab :where(h1, h2, h3, h4, p, dl, dd, ul, ol) {
   margin: 0;
@@ -111,7 +111,7 @@
   min-height: 42px;
   padding: 9px 14px;
   border: 1px solid var(--line-mark);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--text);
   font: 560 14px/1.4 var(--sans);
@@ -148,7 +148,7 @@
   min-height: 40px;
   padding: 8px 16px;
   border: 1px solid var(--line-mark);
-  border-radius: 999px;
+  border-radius: 0;
   background: transparent;
   color: var(--text);
   font: 520 14px/1.4 var(--sans);
@@ -179,7 +179,7 @@
   text-overflow: ellipsis;
 }
 .frontier-lab input[type="number"] {
-  border-radius: 10px;
+  border-radius: 0;
 }
 .frontier-lab .fl-empty {
   display: flex;
@@ -223,8 +223,7 @@
   align-items: center;
   gap: 4px 14px;
   min-height: 24px;
-  /* Reserves the part of the name above the plate's seam, plus 8px. */
-  margin-bottom: calc(0.52 * var(--type-figure) + 8px);
+  margin-bottom: 8px;
   color: var(--muted);
   font: 520 13px/1.45 var(--sans);
 }
@@ -245,13 +244,11 @@
   border: 1px solid var(--line-strong);
   background: var(--fl-plate);
 }
-/* A9: the name's baseline sits --cross-figure below the plate's top rule
-   (Inter at line-height 0.92 puts the baseline 0.824em below the box top),
-   so the rule passes through the name. The kicker above reserves the rest. */
+/* The name is the first line inside its plate. */
 .frontier-lab .fl-plate-title {
   position: relative;
   z-index: var(--z-claim);
-  margin: calc(var(--cross-figure) - 0.824em - 1px) 0 0;
+  margin: 20px 0 0;
   color: var(--text-strong);
   font: 620 var(--type-figure) / 0.92 var(--sans);
   letter-spacing: -0.035em;
@@ -506,13 +503,13 @@
 }
 
 /* ---- 4. Sections and their kickers -------------------------------------- */
-/* A3: the h2 kicker crosses the section's top rule by --cross. The margin
-   above reserves the part of the kicker above the rule, plus room. */
+/* A section opens on its rule; its title stands under it. */
 .fl-section {
   position: relative;
-  margin-top: calc(0.46 * var(--type-kicker) + 48px);
+  margin-top: 72px;
+  padding-top: 28px;
   border-top: 1px solid var(--line-strong);
-  scroll-margin-top: calc(var(--topbar-h) + 0.46 * var(--type-kicker) + 16px);
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
 }
 .fl-section:focus {
   outline: none;
@@ -530,10 +527,10 @@
   position: relative;
   z-index: var(--z-claim);
   min-width: 0;
-  margin: calc(var(--cross) - 0.824em - 1px) 0 0 -0.04em;
+  margin: 0;
   color: var(--text-strong);
-  font: 620 var(--type-kicker) / 0.92 var(--sans);
-  letter-spacing: -0.045em;
+  font: 700 32px / 1.15 var(--font-mono);
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 /* Chapter numbers hang in the lane, on the kicker's baseline. */
@@ -582,7 +579,7 @@
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--line-mark);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--muted);
 }
@@ -1148,7 +1145,7 @@
   width: 2px;
   height: 12px;
   margin-left: -1px;
-  border-radius: 1px;
+  border-radius: 0;
   background: var(--ev-ghost);
   translate: 0 50%;
 }
@@ -1426,7 +1423,7 @@
   left: clamp(0px, calc(var(--at) - 4px), calc(100% - 8px));
   width: 8px;
   height: 8px;
-  border-radius: 1px;
+  border-radius: 0;
   background: var(--ev-ghost);
 }
 .fl-ruler-cell[data-qualifies="true"] {
@@ -1453,7 +1450,7 @@
   height: 24px;
   margin-top: -11px;
   border: 2px solid var(--surface);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--accent);
   appearance: none;
 }
@@ -1465,7 +1462,7 @@
   width: 12px;
   height: 20px;
   border: 2px solid var(--surface);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--accent);
 }
 .frontier-lab .fl-ruler-words {
@@ -1847,7 +1844,7 @@
    chip (useSlidingIndicator); a chip keeps its own highlight until it is
    placed, so the choice reads without JS. */
 .frontier-lab .fl-chip-group.has-sliding-indicator::after {
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px var(--accent);
 }

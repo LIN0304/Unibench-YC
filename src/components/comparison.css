@@ -1,1131 +1,774 @@
-/* ==========================================================================
-   Comparison lab (ComparisonView). Side-by-side plates over one membership
-   table, a count head over the presence chart, and a phone form with keyed
-   columns. Every rule is scoped to the lab (.design-v2 .comparison-view,
-   0,2,0 before its target), so it beats the global sheets that load after
-   it (readability.css sizes these classes at 0,1,0 to 0,2,2) and never
-   reaches Report coverage, which has its own sheet.
-   The lab is a size container. ComparisonView sets data-layout on it:
-   "plates" names each record at the head of its column; "keyed" (under
-   700px of lab width, or whenever the lab cannot give every record a
-   140px plate with its name in two lines) names the records on numbered
-   plates above the table, whose columns then carry the number.
-   ========================================================================== */
+/*
+ * The Comparison lab: one table on open ground. Space and thin lines carry
+ * the structure; ember is kept for data, cream for the primary action and
+ * the model being followed. Nothing is boxed.
+ */
+.cx {
+  --cx-label: 168px;
+  --cx-gap: 40px;
+  container: cx / inline-size;
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-prose);
+}
+.cx:is([data-n="5"], [data-n="6"]) {
+  --cx-label: 0px;
+  --cx-gap: 24px;
+}
+.cx :is(h2, p, ol, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+.cx :is(ol, ul) {
+  list-style: none;
+}
+.cx a {
+  color: inherit;
+}
 
-.comparison-view {
-  container: compare / inline-size;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+/* ---- Controls ---------------------------------------------------------- */
+/* The page's own actions, in the face every page header sets them in. */
+.cx .button {
+  font-family: var(--font-mono);
 }
-.design-v2 .comparison-view {
-  gap: 22px;
-}
-
-/* ---- Lead: the section kicker across the lab's top seam (A3) ----------
-   As on the Model Card, the seam is where two grounds meet: the page's
-   above, the lab's band (the panels' --surface, bleeding to the page's
-   edges, which clip it) below, with one --line hairline between them. The
-   kicker names the section under the page's one display title: it is set
-   at figure size, never larger than the page's h1 (ComparisonView
-   publishes the title's size as --cl-title-size), and like every
-   figure-size name its first line's baseline sits --cross-figure under the
-   seam (Inter's baseline is 0.863em into a line box at line-height 1), so
-   the seam runs through its letters, half on each ground. Above the
-   capitals is the page header's own margin, which holds no mark, label or
-   control. The summary and Export sit in the band. */
-.design-v2 .comparison-view .comparison-heading {
-  --cl-kicker: min(
-    var(--type-figure),
-    var(--cl-title-size, var(--type-figure))
-  );
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 16px;
-  padding: 0 0 20px;
-}
-.design-v2 .comparison-view .comparison-heading::before,
-.design-v2 .comparison-view .comparison-heading::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: calc(0.863em - var(--cross-figure));
-  font-size: var(--cl-kicker);
-  clip-path: inset(0 -100vmax);
-  pointer-events: none;
-}
-/* The hairline. */
-.design-v2 .comparison-view .comparison-heading::before {
-  z-index: -1;
-  height: 1px;
-  background: var(--line);
-  box-shadow: 0 0 0 100vmax var(--line);
-}
-/* The band. */
-.design-v2 .comparison-view .comparison-heading::after {
-  z-index: -2;
-  bottom: 0;
-  background: var(--surface);
-  box-shadow: 0 0 0 100vmax var(--surface);
-}
-.design-v2 .comparison-view .cl-kicker {
-  position: relative;
-  z-index: var(--z-claim, 2);
-  margin: 0 0 0 -0.045em;
-  max-width: 100%;
+.cx .cx-chip,
+.cx .cx-icon,
+.cx .cx-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--text-strong);
-  font-size: var(--cl-kicker);
-  font-weight: 540;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  overflow-wrap: break-word;
-  text-wrap: balance;
+  font: 500 15px/1.2 var(--font-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease-out,
+    color 0.16s ease-out;
 }
-.design-v2 .comparison-view .cl-lead {
+.cx .cx-chip {
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--fill);
+  font-size: 14px;
+}
+.cx .cx-chip[aria-pressed="true"] {
+  background: var(--lock);
+  color: var(--lock-ink);
+}
+.cx .cx-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  color: var(--muted);
+}
+.cx .cx-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.cx .cx-link {
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--ember-text);
+  text-align: left;
+  text-decoration: none;
+}
+/* The table is for reading, not picking: its rows do not light up. */
+.design-v2 .cx tbody tr:hover {
+  background: none;
+}
+@media (hover: hover) {
+  .cx .cx-chip:not([aria-pressed="true"]):hover {
+    background: var(--fill-hot);
+  }
+  .cx .cx-icon:not(:disabled):hover {
+    background: var(--fill);
+    color: var(--text-strong);
+  }
+  .cx .cx-link:hover,
+  .cx-name:hover,
+  .cx-report a:hover,
+  .cx-names a:hover,
+  .cx-count:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.cx :is(a, button, input):focus-visible {
+  outline: 2px solid var(--lock);
+  outline-offset: 2px;
+}
+
+/* ---- Top --------------------------------------------------------------- */
+.cx-top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
+  gap: 20px 40px;
+  padding-bottom: 28px;
 }
-.design-v2 .comparison-view .comparison-summary {
+.cx-top p {
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 19px;
+  text-wrap: pretty;
+}
+.cx-top strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.cx-top > div {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+
+/* ---- Table ------------------------------------------------------------- */
+.cx-table,
+.cx-table > * {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+.cx-table tr {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--cx-label) repeat(var(--n), minmax(0, 1fr));
+  column-gap: var(--cx-gap);
+  border-top: 1px solid var(--rule-lo);
+}
+.cx-table :is(th, td) {
+  display: block;
+  min-width: 0;
+  padding: 16px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.cx-table tbody th[scope="row"] {
+  color: var(--muted);
+}
+.cx-table th small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ember-text);
+  font-size: 13px;
+}
+.cx-table th .cx-link {
+  display: flex;
+  margin-top: 4px;
+}
+/* The names stay in view under the top bar while the table is read. */
+.cx-table thead {
+  position: sticky;
+  z-index: 3;
+  top: var(--topbar-h, 62px);
+  background: var(--bg);
+}
+.cx-table thead tr {
+  align-items: center;
+}
+.cx-table thead :is(th, td) {
+  padding: 10px 0;
+}
+.cx-table thead th {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cx-corner {
+  color: var(--muted);
+}
+.cx .cx-name {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-strong);
+  font: 600 18px/1.25 var(--font-prose);
+  letter-spacing: -0.01em;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+.cx:is([data-n="4"], [data-n="5"], [data-n="6"]) .cx-name {
+  font-size: 15px;
+}
+.cx-table .cx-group {
+  display: block;
+  margin-top: 56px;
+  border: 0;
+}
+.cx-table thead + tbody .cx-group {
+  margin-top: 28px;
+}
+.cx-group th {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 22px;
-  padding: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
+  gap: 4px 20px;
 }
-.design-v2 .comparison-view .comparison-summary strong {
-  margin-right: 2px;
+.cx-group h2 {
   color: var(--text-strong);
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font: 700 26px/1.2 var(--font-mono);
+  letter-spacing: -0.03em;
 }
-.design-v2 .comparison-view .comparison-summary small {
-  font-size: 13px;
-}
-.design-v2 .comparison-view > .data-notice {
-  margin-bottom: 0;
-}
-/* The notice states a scope; it is not a warning, so its glyph is ink. */
-.design-v2 .comparison-view > .data-notice svg {
-  flex: none;
+.cx-group p {
   color: var(--muted);
 }
-
-/* ---- Membership panel header and its legend ---------------------------
-   The legend draws exactly the two marks the table draws. */
-.design-v2 .comparison-view .comparison-membership > .panel-header {
-  align-items: flex-start;
-  gap: 12px 24px;
+.cx-table .cx-group .cx-link {
+  margin: 0 0 0 auto;
 }
-.design-v2 .comparison-view .cl-legend,
-.design-v2 .comparison-view .mention-legend {
+.cx-follow {
   display: flex;
+  flex: 1 0 100%;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 20px;
-  margin-top: 8px;
-  padding: 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-.design-v2 .comparison-view :is(.cl-legend, .mention-legend) > span {
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
-  font-size: 13px;
+  margin-top: 14px;
 }
-.design-v2 .comparison-view .comparison-toggle {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  white-space: nowrap;
-  color: var(--text);
-  min-height: 24px;
-  font-size: 14px;
-  gap: 6px;
-  cursor: pointer;
+.cx-follow > span {
+  margin-right: 8px;
+  color: var(--muted);
 }
-/* A 24px target around a 16px box: the transparent border is the target's
-   margin, the inset ring is the box (--line-mark, a control boundary at
-   3:1), and a checked box fills with amber, a selection. */
-.design-v2 .comparison-view .comparison-toggle input {
-  appearance: none;
-  flex: none;
-  box-sizing: border-box;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  padding: 0;
-  border: 4px solid transparent;
-  border-radius: 7px;
-  background: transparent no-repeat center / 12px 12px;
-  background-clip: padding-box;
-  box-shadow: inset 0 0 0 1.5px var(--line-mark);
-  cursor: pointer;
-  transition:
-    background-color var(--motion-ack) var(--ease-standard),
-    box-shadow var(--motion-ack) var(--ease-standard);
+/* A cell names its own test once the tests are stacked. */
+.cx-of {
+  display: none;
 }
-.design-v2 .comparison-view .comparison-toggle input:checked {
-  background-color: var(--accent);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.6 3.6' fill='none' stroke='%231d1206' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  box-shadow: inset 0 0 0 1.5px var(--accent);
-}
-[data-theme="light"]
-  .design-v2
-  .comparison-view
-  .comparison-toggle
-  input:checked {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.6 3.6' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
-.design-v2 .comparison-view .comparison-toggle input:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -1px;
+.cx-quiet,
+.cx-no {
+  color: var(--muted);
 }
 
-/* ---- Marks --------------------------------------------------------------
-   Assigned: a 14px square filled with its domain's ink. It is drawn as a
-   border (7px each side), so its ink is its own and the cell's ground shows
-   behind it. Not assigned: a 12 × 1.5px dash in --line-mark, an informative
-   line (≥3:1 in both themes), not decoration. */
-.design-v2 .comparison-view .membership-mark {
-  display: block;
-  box-sizing: border-box;
-  width: 14px;
-  height: 14px;
-  border: 7px solid var(--ev-ink-drawn, var(--text));
-  border-radius: 2px;
+/* ---- Scores ------------------------------------------------------------ */
+.cx-report {
+  display: grid;
+  gap: 2px;
 }
-.design-v2 .comparison-view .cl-legend-assigned {
-  border-color: var(--text);
-}
-.design-v2 .comparison-view .membership-dash {
-  display: block;
-  box-sizing: border-box;
-  width: 12px;
-  height: 0;
-  border-top: 1.5px solid var(--line-mark);
-}
-.design-v2 .comparison-view .membership-indicator {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  vertical-align: middle;
-}
-.design-v2 .comparison-view .comparison-domain-marker {
+/* A link is at least 24px tall, so a finger can hit it. */
+.cx-report a,
+.cx-names a {
   display: inline-block;
+  padding: 3px 0;
+  text-decoration: none;
+}
+.cx :is(.cx-report, .cx-names, .cx-link) svg {
+  display: inline;
   flex: none;
-  width: 8px;
-  height: 8px;
-  margin: 0;
-  border-radius: 1px;
-  background: var(--ev-ink-drawn);
+  margin-left: 3px;
+  color: var(--ember-text);
+  vertical-align: -2px;
 }
-
-/* Focus never lands under the sticky top bar: a focused control scrolls
-   into view with the bar's height and 8px to spare. */
-.design-v2 .comparison-view :is(button, input, summary, [tabindex]) {
-  scroll-margin-top: calc(var(--topbar-h, 62px) + 8px);
+.cx-report a {
+  color: var(--text-strong);
 }
-
-/* ---- The table --------------------------------------------------------- */
-.design-v2 .comparison-view .comparison-matrix-scroll {
-  position: relative;
-  /* Its own stacking context, so a removed column's footprint (z-index -1)
-     lies on the panel's ground under every cell. */
-  isolation: isolate;
-  width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-mark) transparent;
+/* The arrow never drops to a line of its own. */
+.cx-out {
+  white-space: nowrap;
 }
-.design-v2 .comparison-view .comparison-matrix-scroll[data-gliding] {
-  overflow-x: hidden;
-}
-/* A frame with nothing to scroll never fades its edges. */
-.design-v2 .comparison-view .comparison-matrix-scroll:not([data-scrolls]) {
-  mask-image: none;
-}
-.design-v2 .comparison-view .comparison-matrix-scroll:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-.design-v2 .comparison-view .comparison-membership-table {
-  --cl-first: 210px;
-  width: 100%;
-  /* The records always fit the lab (ComparisonView plans the columns and
-     falls back to keys), so the frame never scrolls; it keeps its scroll
-     only as a safety net for text zoomed past the plan. The global sheets'
-     800px floor would scroll it. */
-  min-width: 0;
-  /* A9: the plate names cross the table's top rule; the table reserves the
-     crossing plus 8px of ground above it. */
-  margin-top: calc(var(--cross-label) + 8px);
-  /* Each cell draws its own top and left rules (separate borders, no
-     spacing), so a column's rules travel with it when it glides; the
-     table's collapsed rules would stay behind and cross the moving cells. */
-  border-collapse: separate;
-  border-spacing: 0;
-  table-layout: fixed;
-}
-/* A column's rule is its left edge, so a gliding column carries it into
-   place: the box that holds a widened column to its neighbour (data-grow)
-   trims only its right side. Every cell stands on the panel's own ground,
-   so a gliding column covers the footprint it passes over (its tint and
-   its rules) instead of letting them show through. */
-.design-v2 .comparison-view .comparison-membership-table :is(th, td) {
-  padding: 12px 16px;
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-  background-color: var(--surface);
+.cx-report p,
+.cx-report div {
+  color: var(--muted);
   font-size: 14px;
-  font-weight: 400;
 }
-.design-v2
-  .comparison-view
-  .comparison-membership-table
-  :is(th, td):first-child {
-  border-left: 0;
+.cx-report div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 0 -10px;
+  font-variant-numeric: tabular-nums;
 }
-.design-v2 .comparison-view .comparison-membership-table thead {
-  background: var(--surface-muted);
+.cx .cx-scale {
+  padding-bottom: 8px;
+  color: var(--muted);
+  font-size: 14px;
 }
-/* The table's top rule, the seam the plate names cross: as on the Model
-   Card, one --line hairline where two grounds meet (the panel's above,
-   the head's below), so the seam reads as the edge of a ground the names
-   hang over, not as a rule they are underlined by. */
-.design-v2 .comparison-view .comparison-membership-table thead th {
-  border-top-color: var(--line);
-  background-color: var(--surface-muted);
-  vertical-align: top;
-  text-align: left;
+.cx .cx-results .cx-quiet {
+  padding-top: 8px;
+  font-size: 14px;
 }
-.design-v2 .comparison-view .comparison-membership-table th.cl-head {
-  width: var(--cl-first);
-  padding: 12px 16px 14px;
-  vertical-align: bottom;
+.cx-results li > * {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0 12px;
+  border: 0;
+  background: none;
   color: var(--text);
-  font: 500 12px/1.4 var(--mono);
+  font: inherit;
+  line-height: 1.3;
   letter-spacing: 0;
+  text-align: left;
   text-transform: none;
 }
-.design-v2 .comparison-view .cl-head-words {
-  display: block;
-  text-wrap: balance;
-}
-/* A plate's width: its planned need when that is more than an equal share
-   (--cl-w), else an equal share of what is left. */
-.design-v2 .comparison-view .comparison-membership-table thead th[data-column] {
-  width: var(--cl-w, auto);
-  padding: 0 14px 14px 16px;
-}
-
-/* Plates (≥700px). The name, 15px/560, stands on the table's top rule:
-   its capitals start --cross-label above it (0.26em is Inter's space over
-   the capitals at line-height 1.25). It has the column's whole width,
-   wraps and is never cut. Kind, source and the remove button sit under
-   it, below the rule. */
-.design-v2 .comparison-view .cl-plate {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 24px;
-  /* Every plate's name row keeps the tallest name's height (at most two
-     lines, ComparisonView sets --cl-name-row), so the kind, source and
-     remove buttons of all plates share one line. */
-  grid-template-rows: minmax(var(--cl-name-row, 0px), auto) auto;
-  grid-template-areas:
-    "name name"
-    "meta remove";
-  column-gap: 8px;
-  row-gap: 2px;
-  align-items: start;
-}
-.design-v2 .comparison-view .cl-plate > .cl-plate-name {
-  grid-area: name;
-  position: relative;
-  z-index: var(--z-claim, 2);
-  box-sizing: border-box;
-  margin-top: calc(-1 * var(--cross-label) - 0.26em);
-}
-.design-v2 .comparison-view .cl-plate-name {
-  display: block;
-  min-width: 0;
-  padding: 0 0 6px;
-  border: 0;
-  background: none;
-  color: var(--text-strong);
-  font-size: 15px;
-  font-weight: 560;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  text-align: left;
-  overflow-wrap: anywhere;
+.cx-results li > button {
   cursor: pointer;
 }
-.design-v2 .comparison-view .cl-plate-name .cl-nowrap {
+.cx-results .company-mark {
+  margin-top: 2px;
+}
+/* At this size the letters fill the mark, so they stand without a box. */
+.cx-results .company-mark.text-identifier {
+  border: 0;
+}
+.cx-value {
+  color: var(--text-strong);
+  font: 700 15px/1.3 var(--font-mono);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.design-v2 .comparison-view .cl-plate-name svg {
-  display: inline-block;
-  margin-left: 6px;
-  vertical-align: -2px;
+.cx-value[data-missing] {
   color: var(--muted);
-}
-.design-v2 .comparison-view .cl-plate-name:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-.design-v2 .comparison-view .cl-plate-name:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-.design-v2 .comparison-view .cl-remove {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  margin: 0;
-  padding: 0;
-  border-radius: 4px;
-  color: var(--muted);
-}
-.design-v2 .comparison-view .cl-remove:hover {
-  color: var(--text-strong);
-  background: var(--surface-muted);
-}
-.design-v2 .comparison-view .cl-plate > .cl-remove {
-  grid-area: remove;
-  margin: -2px -6px 0 0;
-}
-.design-v2 .comparison-view .cl-plate > .cl-plate-meta {
-  grid-area: meta;
-  padding-top: 2px;
-}
-.design-v2 .comparison-view .cl-plate-meta {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-/* Keys: the number that ties a narrow lab's plate to its column and its
-   chart row. Wide labs name the columns on their plates instead. */
-.design-v2 .comparison-view .cl-key {
-  display: none;
-  place-items: center;
-  box-sizing: border-box;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 4px;
-  border: 1px solid var(--line-mark);
-  border-radius: 4px;
-  color: var(--text-strong);
-  font: 600 13px/1 var(--mono);
-  font-variant-numeric: tabular-nums;
-}
-.design-v2 .comparison-view .cl-key-name {
-  display: none;
-}
-
-/* Rows. */
-.design-v2 .comparison-view .comparison-membership-table tbody th {
-  text-align: left;
-  vertical-align: middle;
-  color: var(--text);
-  font-size: 13px;
-  line-height: 1.4;
-}
-.design-v2
-  .comparison-view
-  .comparison-membership-table
-  tbody
-  tr:not(.comparison-metadata-row)
-  > th {
-  padding-left: 16px;
-}
-/* The domain's key square hangs in the label's own left padding, so the
-   words keep the column's full width. */
-.design-v2 .comparison-view .cl-domain {
-  position: relative;
-  display: block;
-  padding-left: 16px;
-}
-.design-v2 .comparison-view .cl-domain > .comparison-domain-marker {
-  position: absolute;
-  left: 0;
-  top: calc(0.7em - 4px);
-}
-/* A row every compared record shares says so in words, and carries a 2px
-   rule in its domain's ink. */
-.design-v2 .comparison-view tr.is-shared > th {
-  box-shadow: inset 2px 0 0 var(--ev-ink-drawn);
-}
-.design-v2 .comparison-view .cl-shared {
-  display: block;
-  margin-top: 2px;
-  padding-left: 16px;
-  overflow-wrap: anywhere;
-  color: var(--muted);
-  font-size: 12px;
-}
-.design-v2 .comparison-view .comparison-membership-table tbody td {
-  text-align: center;
-  vertical-align: middle;
-}
-/* The ground of an assigned cell takes a tenth of its domain's ink. */
-.design-v2 .comparison-view .comparison-membership-table td.is-assigned {
-  background: color-mix(in srgb, var(--ev-ink-drawn) 10%, var(--surface));
-}
-.design-v2 .comparison-view .comparison-metadata-row :is(th, td) {
-  background: var(--surface-muted);
-  color: var(--muted);
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-  vertical-align: top;
-}
-.design-v2
-  .comparison-view
-  .comparison-membership-table
-  .comparison-metadata-row
-  :is(th, td) {
-  vertical-align: top;
-}
-.design-v2
-  .comparison-view
-  .comparison-membership-table
-  .comparison-metadata-row
-  th {
-  color: var(--text);
-}
-.design-v2 .comparison-view .comparison-leaves {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.design-v2 .comparison-view .comparison-leaves span {
-  display: block;
-}
-.design-v2 .comparison-view .cl-cell {
-  display: block;
-}
-
-/* Reported results: a count of report cohorts per record, each a way into
-   that record's inspector. Never a total across records or cohorts. */
-.design-v2
-  .comparison-view
-  .comparison-membership-table
-  .comparison-cohort-row
-  td {
-  vertical-align: middle;
-}
-.design-v2 .comparison-view .cl-row-note {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.design-v2 .comparison-view .cl-cohort {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding: 2px 10px;
-  border: 1px solid var(--line-mark);
-  border-radius: 4px;
-  background: var(--surface);
-  color: var(--text-strong);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color var(--motion-ack) var(--ease-standard),
-    background-color var(--motion-ack) var(--ease-standard);
-}
-.design-v2 .comparison-view .cl-cohort[data-cohorts="0"] {
-  color: var(--muted);
-}
-.design-v2 .comparison-view .cl-cohort:hover {
-  border-color: var(--muted);
-}
-.design-v2 .comparison-view .cl-cohort:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* ---- Phone plates (<700px of lab width) ------------------------------ */
-.design-v2 .comparison-view .comparison-plates {
-  /* The plates' glide (useFlip) reads layout places: the list must be the
-     plates' offset parent. */
-  position: relative;
-  display: none;
-  margin: 0;
-  padding: 0 16px 4px;
-  list-style: none;
-}
-/* A plate: its key, its name with the remove button at the top right
-   (next in the tab order too), then kind and source, reported results and
-   the record's details under the name. */
-/* Each plate stands on the panel's own ground, so at rest it looks like
-   the panel, and in a grid reflow, where a plate wrapping up a row passes
-   one sliding along its row, one plate's card covers the other's for a
-   moment instead of two names printing over each other. */
-.design-v2 .comparison-view .cl-phone-plate {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 32px;
-  gap: 4px 10px;
-  align-items: start;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-}
-.design-v2 .comparison-view .cl-phone-plate:first-child {
-  border-top: 0;
-}
-.design-v2 .comparison-view .cl-phone-plate > .cl-key {
-  grid-area: 1 / 1;
-  display: grid;
-}
-.design-v2 .comparison-view .cl-phone-plate > .cl-plate-name {
-  grid-area: 1 / 2;
-  padding: 3px 0;
-}
-/* 32px, standing 4px proud of the name's row on both sides so it never
-   makes that row taller than the name. */
-.design-v2 .comparison-view .cl-phone-plate > .cl-remove {
-  grid-area: 1 / 3;
-  width: 32px;
-  height: 32px;
-  margin: -4px 0;
-}
-.design-v2
-  .comparison-view
-  .cl-phone-plate
-  > :is(.cl-plate-meta, .cl-plate-cohorts, .cl-record-details) {
-  grid-column: 2;
-  min-width: 0;
-}
-.design-v2 .comparison-view .cl-plate-cohorts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  margin-top: 4px;
-}
-.design-v2 .comparison-view .cl-plate-cohorts-label {
-  color: var(--muted);
-  font-size: 12px;
-}
-.design-v2 .comparison-view .cl-record-details {
-  margin-top: 2px;
-}
-.design-v2 .comparison-view .cl-record-details > summary {
-  width: fit-content;
-  min-height: 24px;
-  padding: 3px 0;
-  color: var(--text);
-  font-size: 13px;
-  line-height: 18px;
-  cursor: pointer;
-}
-.design-v2 .comparison-view .cl-record-details > summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-.design-v2 .comparison-view .cl-record-details dl {
-  display: grid;
-  gap: 8px;
-  margin: 6px 0 4px;
-  padding: 10px 12px;
-  border-left: 1px solid var(--line-strong);
-  background: var(--surface-muted);
-}
-.design-v2 .comparison-view .cl-record-details dt {
-  color: var(--muted);
-  font-size: 12px;
-}
-.design-v2 .comparison-view .cl-record-details dd {
-  margin: 1px 0 0;
-  color: var(--text);
-  font-size: 13px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.design-v2 .comparison-view .cl-record-details .comparison-leaves {
-  gap: 2px;
-}
-
-@container compare (width < 1000px) {
-  .design-v2 .comparison-view .comparison-membership-table {
-    --cl-first: 180px;
-  }
-}
-/* ---- Keys: a narrow or crowded lab -------------------------------------
-   The plates list names every record; the table keeps every record on
-   screen in keyed columns of at most 40px (at least 28px, so six records
-   fit a 288px lab beside a domain column of at least 118px, which holds
-   the longest domain word, "trustworthiness", whole). Metadata moves into
-   each plate's details. */
-.design-v2 .comparison-view[data-layout="keyed"] .comparison-plates {
-  display: grid;
-}
-.design-v2 .comparison-view[data-layout="keyed"] .comparison-membership-table {
-  min-width: calc(118px + var(--cl-cols, 1) * 28px);
-  margin-top: 0;
-}
-.design-v2
-  .comparison-view[data-layout="keyed"]
-  .comparison-membership-table
-  th.cl-head {
-  width: auto;
-  padding: 10px 10px 10px 16px;
-}
-.design-v2
-  .comparison-view[data-layout="keyed"]
-  .comparison-membership-table
-  :is(th, td)[data-column] {
-  width: clamp(28px, (100cqi - 120px) / var(--cl-cols, 1), 40px);
-  padding: 8px 0;
-  text-align: center;
-}
-.design-v2
-  .comparison-view[data-layout="keyed"]
-  .comparison-membership-table
-  thead
-  th[data-column] {
-  padding: 10px 0;
-  vertical-align: bottom;
-  text-align: center;
-}
-.design-v2
-  .comparison-view[data-layout="keyed"]
-  .comparison-membership-table
-  tbody
-  tr:not(.comparison-metadata-row)
-  > th {
-  padding: 8px 6px 8px 8px;
-  font-size: 12px;
-  overflow-wrap: break-word;
-}
-.design-v2 .comparison-view[data-layout="keyed"] :is(.cl-domain, .cl-shared) {
-  padding-left: 12px;
-}
-.design-v2 .comparison-view[data-layout="keyed"] .cl-plate {
-  display: none;
-}
-.design-v2 .comparison-view[data-layout="keyed"] thead .cl-key {
-  display: inline-grid;
-}
-.design-v2 .comparison-view[data-layout="keyed"] .cl-key-name {
-  display: block;
-}
-.design-v2 .comparison-view[data-layout="keyed"] .comparison-metadata-row {
-  display: none;
-}
-/* A wide lab with more records than plates fit: the plates list sets the
-   records side by side, and the keyed columns share the table's width
-   beside the domain column's usual width. */
-@container compare (width >= 700px) {
-  .design-v2 .comparison-view[data-layout="keyed"] .comparison-plates {
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 12px 24px;
-    padding: 4px 20px 20px;
-  }
-  /* A9 on a crowded wide lab: each plate's name stands across its plate's
-     seam, as the column plates' names stand on the table's head. Above the
-     seam is the panel's ground, below it the plate's band (the table
-     head's ground) with one --line hairline between them. The name's
-     capitals start --cross-label above the seam (the plate's 12px top
-     padding, the name's 3px, then 0.26em of a 15px name over its
-     capitals), so only the plate's own top padding and the seam are
-     crossed. The key box rides the seam on the panel's ground. */
-  .design-v2 .comparison-view[data-layout="keyed"] .cl-phone-plate {
-    --cl-seam: calc(15px + 0.26 * 15px + var(--cross-label));
-    padding: 12px 8px 14px 12px;
-    border-top: 0;
-    border-radius: 4px;
-    background:
-      linear-gradient(var(--line), var(--line)) 0 var(--cl-seam) / 100% 1px
-        no-repeat,
-      linear-gradient(
-        var(--surface) var(--cl-seam),
-        var(--surface-muted) var(--cl-seam)
-      );
-  }
-  .design-v2 .comparison-view[data-layout="keyed"] .cl-phone-plate > .cl-key {
-    background: var(--surface);
-  }
-  .design-v2
-    .comparison-view[data-layout="keyed"]
-    .comparison-membership-table
-    th.cl-head {
-    width: var(--cl-first);
-    padding: 12px 16px 14px;
-  }
-  .design-v2
-    .comparison-view[data-layout="keyed"]
-    .comparison-membership-table
-    :is(th, td)[data-column] {
-    width: auto;
-  }
-}
-
-/* ---- Presence chart: one count head over the plot lane (B8) ----------
-   Mentions are a 7px bar, distinct reports a 2px rule with a 6px end cap,
-   told apart by form; a true zero is a 3px tick and a printed 0. Every bar
-   and rule is its count over the head's last tick, so the largest ends at
-   or before it. Each count prints after its mark, in the chart's reserved
-   right padding when the mark reaches the end of the lane. */
-.design-v2 .comparison-view .comparison-mentions > .panel-header {
-  align-items: flex-start;
-}
-.design-v2 .comparison-view .mention-chart {
-  position: relative;
-  display: grid;
-  gap: 14px;
-  padding: 8px 48px 22px 20px;
-}
-.design-v2 .comparison-view :is(.mention-head-row, .mention-chart-row) {
-  display: grid;
-  grid-template-columns: minmax(96px, 28%) minmax(0, 1fr);
-  column-gap: 20px;
-  align-items: center;
-  margin: 0;
-}
-.design-v2 .comparison-view .mention-head-row > .ev-head {
-  grid-column: 2;
-}
-.design-v2 .comparison-view .mention-row-name {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.design-v2 .comparison-view .mention-row-name > .cl-key {
-  flex: none;
-  min-width: 22px;
-  height: 22px;
-  font-size: 12px;
-}
-.design-v2 .comparison-view .mention-pair {
-  display: grid;
-  gap: 2px;
-}
-.design-v2 .comparison-view .mention-track {
-  position: relative;
-  display: block;
-  height: 16px;
-}
-.design-v2 .comparison-view :is(.mention-bar, .mention-rule, .mention-zero) {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  box-sizing: border-box;
-  height: 0;
-  border-radius: 1px;
-}
-.design-v2 .comparison-view .mention-bar {
-  margin-top: -3.5px;
-  border-top: 7px solid var(--muted);
-}
-.design-v2 .comparison-view .mention-rule {
-  margin-top: -1px;
-  border-top: 2px solid var(--text-strong);
-}
-.design-v2 .comparison-view .mention-rule::after,
-.design-v2 .comparison-view .report-swatch::after {
-  content: "";
+  font: 400 14px/1.4 var(--font-prose);
+  white-space: normal;
+}
+/* A bar from zero, or, where a scale has no zero, one mark on its range. */
+.cx-bar {
   position: absolute;
   right: 0;
-  top: -4px;
-  width: 2px;
-  height: 6px;
-  background: var(--text-strong);
+  bottom: 5px;
+  left: 26px;
+  height: 3px;
+  background: var(--fill);
 }
-.design-v2 .comparison-view .mention-zero {
-  width: 0;
-  height: 16px;
-  margin-top: -8px;
-  border-left: 3px solid var(--ev-zero);
-}
-.design-v2 .comparison-view .mention-track b {
+.cx-bar::before {
+  content: "";
   position: absolute;
-  left: calc(var(--at) + 7px);
-  top: 50%;
-  translate: 0 -50%;
-  margin: 0;
-  color: var(--text);
-  font: 500 12px/1 var(--mono);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  inset: 0;
+  background: #b4581a;
+  transform: scaleX(var(--at));
+  transform-origin: 0 50%;
+  animation: cx-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i) * 40ms);
 }
-.design-v2 .comparison-view .mention-track[data-count="0"] b {
-  left: 9px;
+.cx-bar.at::before {
+  right: auto;
+  left: calc(var(--at) * (100% - 8px));
+  width: 8px;
+  transform: none;
+  animation: none;
 }
-/* Legend swatches are the marks themselves. */
-.design-v2 .comparison-view .mention-legend i {
-  position: relative;
-  display: inline-block;
-  flex: none;
-  box-sizing: border-box;
-  border-radius: 1px;
+li[data-best] .cx-bar::before {
+  background: var(--ember);
 }
-.design-v2 .comparison-view .mention-swatch {
-  width: 18px;
-  height: 0;
-  border-top: 7px solid var(--muted);
+@keyframes cx-grow {
+  from {
+    transform: scaleX(0);
+  }
 }
-.design-v2 .comparison-view .report-swatch {
-  width: 18px;
-  height: 0;
-  border-top: 2px solid var(--text-strong);
+/* Following a model: it lights in every column and the rest step back. */
+.cx-results li > * > :not(.cx-bar) {
+  transition: opacity 0.2s ease-out;
 }
-.design-v2 .comparison-view .zero-swatch {
-  width: 0;
-  height: 14px;
-  border-left: 3px solid var(--ev-zero);
+.cx-bar::before {
+  transition:
+    background-color 0.2s ease-out,
+    opacity 0.2s ease-out;
+}
+.cx[data-following] .cx-results li:not([data-on]) > * > :not(.cx-bar) {
+  opacity: 0.5;
+}
+.cx[data-following] .cx-results li:not([data-on]) .cx-bar::before {
+  opacity: 0.45;
+}
+.cx-results li[data-on] .cx-bar::before {
+  background: var(--lock);
+}
+.cx-results li[data-on] :is(.cx-model, .cx-value) {
+  color: var(--lock);
+}
+.cx-table .cx-threads {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.cx-thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cx-thread path {
+  fill: none;
+  stroke: var(--lock);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  animation: cx-draw 0.45s ease-out backwards;
+}
+@keyframes cx-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-/* The chart's rows carry the plates' keys whenever the table does. */
-.design-v2 .comparison-view[data-layout="keyed"] .mention-row-name > .cl-key {
-  display: inline-grid;
-}
-@container compare (width < 700px) {
-  .design-v2 .comparison-view .mention-chart {
-    padding: 6px 36px 18px 16px;
-  }
-  .design-v2 .comparison-view :is(.mention-head-row, .mention-chart-row) {
-    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
-    column-gap: 12px;
-  }
-  .design-v2 .comparison-view .mention-row-name {
-    font-size: 13px;
-    overflow-wrap: break-word;
-  }
-}
-/* The narrowest labs set each record's name over its marks, so a name
-   keeps its words whole and the marks keep the lane's full width. */
-@container compare (width < 480px) {
-  .design-v2 .comparison-view :is(.mention-head-row, .mention-chart-row) {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 6px;
-  }
-  .design-v2 .comparison-view .mention-head-row > .ev-head {
-    grid-column: 1;
-  }
-}
-
-/* ---- Empty lab --------------------------------------------------------- */
-.comparison-empty {
-  min-height: 440px;
-  background-image: radial-gradient(var(--line) 0.6px, transparent 0.6px);
-  background-size: 15px 15px;
-}
-.comparison-empty .empty-state {
-  min-height: 440px;
-}
-.design-v2 .comparison-empty .comparison-empty-mark {
+/* ---- Skills, reports, record ------------------------------------------- */
+.cx-yes {
   display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 10px;
-  color: var(--muted);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 50%;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 10px;
 }
-.design-v2 .comparison-empty h2 {
+.cx-yes i {
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  background: var(--ember);
+}
+.cx .cx-count {
+  justify-self: start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.cx-count strong {
+  margin-right: 4px;
   color: var(--text-strong);
-  font-weight: 560;
-  letter-spacing: -0.035em;
-  line-height: 1.2;
+  font: 700 24px/1 var(--font-mono);
 }
-.design-v2 .comparison-empty h2:focus {
+.cx-names {
+  display: grid;
+  gap: 1px;
+}
+.cx-table .cx-same td {
+  grid-column: 2 / -1;
+}
+.cx-same dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px 32px;
+}
+.cx-same dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.cx .cx-foot {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule-lo);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---- Nothing chosen yet ------------------------------------------------ */
+.cx-start h2 {
+  color: var(--text-strong);
+  font: 700 26px/1.2 var(--font-mono);
+  letter-spacing: -0.03em;
   outline: none;
 }
-.design-v2 .comparison-empty h2:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 6px;
-  border-radius: 2px;
+.cx-start ul {
+  margin: 20px 0 28px;
 }
-.comparison-empty p {
-  max-width: 420px;
+.cx-start li {
+  border-top: 1px solid var(--rule-lo);
 }
-.comparison-empty-footnote {
+.cx-start li:last-child {
+  border-bottom: 1px solid var(--rule-lo);
+}
+.cx .cx-start li button {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 4px 40px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 0;
+  border: 0;
+  background: none;
   color: var(--muted);
-  font-size: 12px;
-  margin-top: 5px;
+  font: inherit;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+.cx-start li strong {
+  color: var(--text-strong);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.cx-start li svg {
+  color: var(--ember-text);
+  transition: transform 0.2s ease-out;
+}
+@media (hover: hover) {
+  .cx-start li button:hover span {
+    color: var(--text);
+  }
+  .cx-start li button:hover svg {
+    transform: translateX(4px);
+  }
 }
 
-/* ---- Motion -------------------------------------------------------------
-   Compared columns and report rows move by record id (useFlip in
-   ComparisonView). The mention rows need their chart as offset parent for
-   that. Nothing here springs: every mark here stands for a membership or a
-   count, and an overshoot would draw one that never existed. */
-
-/* Arrival: the membership marks start 200ms into their panel's rise, a
-   row at a time (30ms apart, at most 8 steps), and are all in place when
-   the panel's own 640ms arrival ends (200 + 8 × 30 + 200). The presence
-   bars grow together from their baseline over the same window. Once the
-   panel has played (data-grown), a remount draws at rest. */
-.reveal-in:not([data-grown]) .membership-indicator.present {
-  animation: cl-mark-in var(--motion-disclose) var(--ease-standard) backwards;
-  animation-delay: calc(
-    var(--reveal-delay, 0ms) + 200ms + var(--row, 0) * 30ms
-  );
+/* ---- Picker ------------------------------------------------------------ */
+.cx .cx-picker {
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+  height: min(720px, calc(100dvh - 64px));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #1a100a;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.6);
+  color: var(--text);
 }
-@keyframes cl-mark-in {
+.cx .cx-picker::backdrop {
+  background: rgba(6, 3, 1, 0.7);
+}
+.cx .cx-picker[open] {
+  animation: cx-rise 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes cx-rise {
   from {
     opacity: 0;
-    scale: 0.9;
+    transform: translateY(16px);
   }
 }
-.reveal-in:not([data-grown]) :is(.mention-bar, .mention-rule) {
-  transform-origin: 0 50%;
-  animation: mo-grow-x var(--motion-continuity) var(--ease-standard) backwards;
-  animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+.cx-picker-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.cx-picker header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 12px 12px 24px;
+}
+.cx-picker h2 {
+  margin-right: auto;
+  color: var(--text-strong);
+  font: 700 20px/1.2 var(--font-mono);
+  letter-spacing: -0.03em;
+}
+.cx-picker header span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.cx-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 24px;
+  padding: 0 14px;
+  background: var(--fill);
+  color: var(--muted);
+}
+.cx .cx-search input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-strong);
+  font: 400 17px/1 var(--font-prose);
+}
+.cx-search:focus-within {
+  outline: 2px solid var(--lock);
+}
+.cx-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 24px 0;
+}
+.cx .cx-found {
+  flex: 1;
+  margin-top: 14px;
+  padding: 0 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cx-found li {
+  border-top: 1px solid var(--rule-lo);
+}
+.cx .cx-found button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+.cx .cx-found button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cx-found i {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  background: var(--fill);
+  color: var(--muted);
+  place-items: center;
+}
+.cx-found [aria-pressed="true"] i {
+  background: var(--lock);
+  color: var(--lock-ink);
+}
+.cx-found :is(strong, small) {
+  display: block;
+}
+.cx-found strong {
+  color: var(--text-strong);
+  font-weight: 500;
+}
+.cx-found small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.cx-found em {
+  color: var(--muted);
+  font-size: 14px;
+  font-style: normal;
+  white-space: nowrap;
+}
+.cx-none {
+  padding: 18px 0;
+  color: var(--muted);
+}
+.cx-picker footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--rule-lo);
 }
 
-/* Restage: the head's scale changed. Its labels crossfade and every bar
-   re-grows once from zero on the new scale (the bars are keyed by the
-   scale, so they mount again). */
-.comparison-view
-  .mention-chart[data-restaged]
-  :is(.mention-bar, .mention-rule) {
-  transform-origin: 0 50%;
-  animation: mo-grow-x var(--motion-continuity) var(--ease-standard) backwards;
-}
-.comparison-view .mention-chart[data-restaged] .ev-head {
-  animation: mo-fade var(--motion-disclose) var(--ease-standard) backwards;
-}
-
-/* Removal: the table is final at once. The columns that moved glide
-   (useFlip) and their text crossfades from .4 while it rewraps at the new
-   width; the domain column and columns that kept their place stay still.
-   A renumbered key crossfades the same way; in a grid of keyed plates the
-   slot itself now holds another record, so the plate crossfades whole
-   (the swap verb) and its key with it. */
-.comparison-view .comparison-membership-table [data-column][data-reflow] > *,
-.comparison-view :not([data-swap]) > .cl-key[data-rekey],
-.comparison-view .cl-phone-plate[data-swap] {
-  animation: cl-reflow var(--motion-disclose) var(--ease-standard);
-}
-@keyframes cl-reflow {
-  from {
-    opacity: 0.4;
+/* ---- Narrower ---------------------------------------------------------- */
+/* Row labels stand over their row once the columns need the width. */
+.cx[data-over] .cx-table {
+  & tr {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+  & .cx-corner {
+    display: none;
+  }
+  & tbody th[scope="row"] {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 0;
+    font-size: 14px;
+  }
+  & th[scope="row"] :is(small, .cx-link) {
+    margin: 0;
+  }
+  & td {
+    padding-top: 8px;
+  }
+  & .cx-same td {
+    grid-column: 1 / -1;
   }
 }
-/* A column that became wider is laid out at its new width while it is
-   still drawn beside a neighbour at its old place (or at the table's end),
-   so it would reach --cl-grew over it. It is drawn inside a box that ends
-   where that neighbour is drawn and opens to its full width on the glide's
-   own duration and easing, and its content is laid out in that same box:
-   it keeps --cl-grew of room at its end, closing on the same timing. So
-   the columns meet edge to edge at every moment, nothing in them is cut
-   (centred marks stay centred, names and labels wrap inside the box) and
-   the remove button rides the box's edge. The box opens upward and
-   leftward far enough for a plate name standing on the rule. At rest:
-   no clip and no room. */
-.comparison-view .comparison-membership-table [data-column][data-grow] {
-  animation: cl-grow var(--motion-continuity) var(--ease-standard);
-}
-.comparison-view .comparison-membership-table [data-column][data-grow] > * {
-  animation: cl-grow-room var(--motion-continuity) var(--ease-standard);
-}
-.comparison-view
-  .comparison-membership-table
-  [data-column][data-grow][data-reflow]
-  > *,
-.comparison-view
-  .comparison-membership-table
-  [data-column][data-grow]
-  > .cl-key[data-rekey] {
-  animation:
-    cl-reflow var(--motion-disclose) var(--ease-standard),
-    cl-grow-room var(--motion-continuity) var(--ease-standard);
-}
-@keyframes cl-grow {
-  from {
-    clip-path: inset(-48px var(--cl-grew, 0px) -48px -48px);
+@container cx (max-width: 559px) {
+  .cx-top {
+    flex-direction: column;
+    align-items: stretch;
   }
-  to {
-    clip-path: inset(-48px 0 -48px -48px);
+  .cx-top > div > .button {
+    flex: 1;
+  }
+  .cx-table tr {
+    column-gap: 20px;
+  }
+  .cx-table .cx-group {
+    margin-top: 44px;
+  }
+  .cx .cx-name {
+    font-size: 16px;
+  }
+  .cx .cx-start li button {
+    grid-template-columns: minmax(0, 1fr) 18px;
+  }
+  .cx-start li strong {
+    grid-column: 1;
+  }
+  .cx-start li svg {
+    grid-row: 1 / 3;
+    grid-column: 2;
   }
 }
-@keyframes cl-grow-room {
-  from {
-    margin-inline-end: var(--cl-grew, 0px);
+/* Too narrow for columns: each test takes a line of its own, under its name. */
+.cx[data-stacked] .cx-table {
+  & tr {
+    grid-template-columns: minmax(0, 1fr);
   }
-}
-/* A list that lost a row (the phone plates, the chart's rows) is drawn
-   inside its own box while the rows after it glide up, so its last row
-   rises out of the list's bottom seam and never covers what now lies
-   under the list. Open on every other side, for names and focus rings. */
-.comparison-view :is(.comparison-plates, .mention-chart)[data-rising] {
-  clip-path: inset(-48px -48px 0 -48px);
-}
-/* A removal that changes the layout (keys to plates, or back): nothing
-   kept a place to glide from, so the new arrangement fades in. */
-.comparison-view
-  .comparison-membership[data-relayout]
-  :is(.comparison-plates, .comparison-matrix-scroll) {
-  animation: cl-relayout var(--motion-disclose) var(--ease-standard);
-}
-@keyframes cl-relayout {
-  from {
-    opacity: 0;
+  & thead {
+    position: static;
   }
-}
-/* The removed column's footprint: a neutral tint where it stood,
-   aria-hidden and unlabelled, gone after the ack beat (a timer removes it).
-   It is ground: it lies under every cell, so the columns closing the gap
-   glide over it and no name, value or button is ever drawn under its tint
-   or its rules. */
-.comparison-view .comparison-exit-layer {
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-.comparison-view .comparison-column-exit {
-  position: absolute;
-  background: color-mix(in srgb, var(--line) 60%, transparent);
-  border-inline: 1px solid var(--line-strong);
-  pointer-events: none;
-  animation: cl-footprint-out var(--motion-ack) var(--ease-exit) both;
-}
-@keyframes cl-footprint-out {
-  to {
-    opacity: 0;
+  & thead th {
+    border-top: 1px solid var(--rule-lo);
+    padding: 6px 0;
+  }
+  & thead th:nth-child(2) {
+    border-top: 0;
+  }
+  & tbody th[scope="row"] {
+    padding-bottom: 4px;
+    font-size: 15px;
+  }
+  & .cx-of {
+    display: block;
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+  & td[data-column] {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 4px 20px;
+    padding: 10px 0;
+  }
+  & td[data-column]:last-of-type {
+    padding-bottom: 16px;
+  }
+  & .cx-results td[data-column] {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 20px;
+  }
+  & .cx-threads {
+    display: none;
   }
 }

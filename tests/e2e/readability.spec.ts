@@ -126,9 +126,7 @@ test("comparison typography remains readable for multiple selected benchmarks", 
     ),
   );
   await page.goto("/?view=compare");
-  await expect(
-    page.locator(".comparison-membership-table thead th"),
-  ).toHaveCount(4);
+  await expect(page.locator(".cx thead th[data-column]")).toHaveCount(3);
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     const audit = await auditType(page);

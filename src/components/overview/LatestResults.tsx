@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { ArrowUpRight, BookOpenText, ChevronDown } from "lucide-react";
+import { ArrowUpRight, BookOpenText } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
-import { FrameLine } from "../../cosmic";
 import { DimensionHead } from "../evidence/DimensionHead";
 import { EvidenceMark } from "../evidence/EvidenceMark";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
@@ -157,8 +156,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
     const fade = 28; // the row's right-edge mask
     const start = chip.offsetLeft - 2;
     // offsetWidth rounds; one spare pixel keeps a sub-pixel cap off the fade.
-    const end =
-      chip.offsetLeft + chip.offsetWidth + fade + 1 - row.clientWidth;
+    const end = chip.offsetLeft + chip.offsetWidth + fade + 1 - row.clientWidth;
     const left =
       start < row.scrollLeft
         ? start
@@ -201,10 +199,6 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
     >
       <header className="ov-card-head ov-results-head">
         <div className="ov-results-title">
-          <FrameLine
-            className="ov-card-frame"
-            label={`03 :: LATEST RESULTS :: ${reports.length} REPORTS WITH NUMBERS`}
-          />
           <h2
             id="ov-results-title"
             className="cs-display cs-h2"
@@ -230,27 +224,8 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
             </span>
           </p>
         </div>
-        {/* The evaluation's name is set into the card's top frame line, like
-            a legend: the line stops for it and it crosses the edge by half a
-            line. It changes with the measure, so it arrives with the bars.
-            The inner span carries the ground line by line, so the frame is
-            erased only under the words, never across an empty stretch. */}
-        {results.benchmark && (
-          <p className="ov-kicker" key={measure}>
-            <span className="ov-kicker-text">{results.benchmark.name}</span>
-          </p>
-        )}
-        {/* The report chip hangs on the top-right border at every width. On
-            narrow cards it shows only the report's date (the source line
-            under the title names it in full), and the native select lies
-            transparent over that face, so the picker, its name and its
-            keyboard stay the browser's own. */}
         <label className="ov-select ov-report-chip">
           <span className="sr-only">Report</span>
-          <span className="ov-report-face" aria-hidden="true">
-            {shortDate(summary.source.publishedAt)}
-            <ChevronDown size={14} strokeWidth={1.8} />
-          </span>
           <select
             aria-label="Latest results report"
             value={sourceId}
@@ -318,8 +293,7 @@ export function LatestResults({ onOpenSource, onOpenDigest }: Props) {
               className="ov-result"
               style={{ "--bar": providerColor(provider) } as CSSProperties}
             >
-              {/* The place hangs outside the frame, in the card's own left
-                  padding: "=2" when the value is tied. */}
+              {/* "=2" when the value is tied. */}
               <span className="ov-rank">
                 <span aria-hidden="true">{rankNumeral(rank)}</span>
                 <span className="sr-only">{rankWords(rank)}: </span>

@@ -33,7 +33,6 @@ export default function BenchmarkGraphView({
       data-run="empty"
       aria-labelledby="lineage-empty-title"
     >
-      <span className="cs-frame" data-frame="Research :: Benchmark graph" />
       <h2 id="lineage-empty-title" className="cs-prompt">
         Arriving in this build
       </h2>

@@ -243,8 +243,8 @@ test("the hero shows the selected release's own dateline and states each configu
       return {
         scroll: document.documentElement.scrollWidth,
         viewport: innerWidth,
-        // A9: the plate's top rule runs through the name's first line.
-        crosses: first.top < plate.top && first.bottom > plate.top + 1,
+        // No line runs through the name: it rests under the plate's top rule.
+        rests: first.top >= plate.top,
         clearOfKicker: kicker.bottom <= first.top + 1,
         inHero: plate.left >= hero.left - 1 && plate.right <= hero.right + 1,
         regplateShown: getComputedStyle(regplate).display !== "none",
@@ -254,7 +254,7 @@ test("the hero shows the selected release's own dateline and states each configu
     expect(geometry.scroll, `${width}`).toBeLessThanOrEqual(
       geometry.viewport + 1,
     );
-    expect(geometry.crosses, `${width}`).toBe(true);
+    expect(geometry.rests, `${width}`).toBe(true);
     expect(geometry.clearOfKicker, `${width}`).toBe(true);
     expect(geometry.inHero, `${width}`).toBe(true);
     if (width > 700) {

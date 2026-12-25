@@ -13,7 +13,7 @@
   cursor: not-allowed;
 }
 .model-workspace .panel {
-  border-radius: 4px;
+  border-radius: 0;
   box-shadow: none;
 }
 .model-eyebrow {
@@ -116,7 +116,7 @@
 .model-workspace-tabs > button > span {
   font: 12px var(--mono);
   padding: 3px 6px;
-  border-radius: 4px;
+  border-radius: 0;
   color: var(--muted);
   background: var(--surface-muted);
 }
@@ -173,12 +173,9 @@
 .score-theater-heading > div:first-child {
   min-width: 0;
 }
-/* The evaluation kicker (A7): its first line rises --kicker-cross above
-   the panel's top edge, and the edge crosses its capitals about two thirds
-   of the way down. Below the edge its ground is the panel's own surface,
-   so the rule stops under the name like a legend; above it the letters
-   stand on the page. It covers only the rule and the reserved gap, never a
-   control. */
+/* The evaluation's name rests inside the panel, under its top edge. It is
+   the panel's title, so it is sized to keep all but the longest names on
+   one line. */
 .score-theater .score-kicker {
   --kicker-drop: 0.16em;
   position: relative;
@@ -189,24 +186,27 @@
     0 0 -10px;
   padding: 0 10px;
   color: var(--text-strong);
-  font-size: clamp(28px, 1.2rem + 1.25vw, 40px);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
+  font-size: clamp(22px, 1rem + 0.7vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
   text-wrap: balance;
-  background: linear-gradient(
-    to bottom,
-    transparent calc(var(--kicker-cross) - var(--kicker-drop) - 1px),
-    var(--surface) calc(var(--kicker-cross) - var(--kicker-drop) - 1px)
-  );
+}
+/* A replay changes the name at every step. One line then, so what the
+   reader is looking at below it never moves; the full name is in the
+   selector under it. */
+.model-workspace:has(.timeline-v2[data-replay="playing"]) .score-kicker {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .score-theater-heading .segmented-control {
   flex-shrink: 0;
 }
 /* Bars / Profiles / 3D: one raised pill slides to the chosen view. */
 .score-theater-heading .segmented-control.has-sliding-indicator::after {
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--surface-strong);
   box-shadow: 0 1px 3px #0002;
 }
@@ -248,7 +248,7 @@
 .model-directory-toolbar select {
   background: var(--bg);
   border: 1px solid var(--line-strong);
-  border-radius: 5px;
+  border-radius: 0;
   color: var(--text);
   padding: 8px 10px;
   width: 100%;
@@ -329,10 +329,7 @@
   column-gap: var(--plot-gap);
   /* The rows' offset parent, so a reorder can measure them (useFlip). */
   position: relative;
-  /* Reaches over the panel's right border so the rows run to the open
-     edge; the values end on the line the border drew. */
-  margin-right: -1px;
-  padding: 12px 1px 13px var(--theater-inset, 22px);
+  padding: 12px var(--theater-inset, 22px) 13px;
   background: var(--surface);
 }
 .exact-score-bars > * {
@@ -391,16 +388,15 @@
 .exact-score-bars > button:last-child {
   border-bottom: 0;
 }
-/* Hover is neutral; amber marks only the selected row. The layer stops at
-   the open edge, never past it. */
+/* Hover is neutral; amber marks only the selected row. */
 .exact-score-bars > button::before {
   content: "";
   position: absolute;
-  inset: 2px 0 2px -14px;
+  inset: 2px -14px;
   background: var(--surface-hover);
   opacity: 0;
   z-index: 0;
-  border-radius: 4px 0 0 4px;
+  border-radius: 0;
   transition: opacity var(--motion-disclose) var(--ease-standard);
 }
 .exact-score-bars > button:hover::before {
@@ -477,7 +473,7 @@
   top: 50%;
   height: 18px;
   margin-top: -9px;
-  border-radius: 0 2px 2px 0;
+  border-radius: 0;
   /* Provider ink, darkened in the light theme (.ev-ink) so every
      provider's bar holds 3:1 against the panel. */
   background: var(--ev-ink-drawn);
@@ -530,13 +526,12 @@
   background: color-mix(in srgb, var(--ev-zero, var(--text)) 72%, transparent);
   z-index: 1;
 }
-/* Values stand on the open frame line, in neutral ink. */
 .exact-score-value {
   justify-self: end;
   color: var(--text-strong);
-  font: 500 18px var(--mono);
+  font: 700 17px var(--font-mono);
   white-space: nowrap;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
   text-align: right;
 }
 .exact-score-bars > button.selected .exact-score-value {
@@ -556,7 +551,7 @@
   border-top: 1px solid var(--line);
   align-items: flex-start;
   background: color-mix(in srgb, var(--bg) 42%, transparent);
-  border-radius: 0 0 3px 3px;
+  border-radius: 0;
 }
 .score-qualification > svg {
   flex-shrink: 0;
@@ -636,7 +631,7 @@
   border: 1px solid color-mix(in srgb, var(--provider-color) 38%, var(--line));
   background: color-mix(in srgb, var(--provider-color) 9%, var(--bg));
   color: var(--text);
-  border-radius: 4px;
+  border-radius: 0;
 }
 .model-provider-label {
   color: var(--muted);
@@ -823,7 +818,7 @@
   padding: 13px 16px;
   background: var(--accent-soft);
   border: 1px solid var(--line-strong);
-  border-radius: 7px;
+  border-radius: 0;
   font-size: 13px;
 }
 .model-compare-tray > button:not(.text-button) {
@@ -833,7 +828,7 @@
   padding: 8px 10px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   font-size: 13px;
 }
 .model-compare-tray > .text-button {
@@ -871,7 +866,7 @@
   font: 12px var(--mono);
   color: var(--muted);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   padding: 7px 9px;
 }
 .model-directory-toolbar {
@@ -888,7 +883,7 @@
   flex: 1;
   border: 1px solid var(--line-strong);
   background: var(--bg);
-  border-radius: 5px;
+  border-radius: 0;
   padding: 0 11px;
   color: var(--muted);
 }
@@ -920,7 +915,7 @@
   display: flex;
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   background: var(--tile-bg);
   transition: background 160ms;
 }
@@ -983,7 +978,7 @@
 .directory-provider-symbol {
   width: 32px;
   height: 32px;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 12px;
 }
 /* Every tile holds room for the longest name block at the name column's
@@ -1064,7 +1059,7 @@
   place-items: center;
   width: 30px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: 0;
   border: 1px solid var(--line);
   color: var(--muted);
 }
@@ -1100,7 +1095,7 @@
   width: 30px;
   height: 30px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
 }
 .model-pagination button:hover:not(:disabled) {
   color: var(--text);
@@ -1286,7 +1281,7 @@
 .ledger-conditions summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 /* The whole note wraps inside the column its row already has: opening it
    never widens the column and reflows the table, which on a phone would
@@ -1410,7 +1405,7 @@
   text-align: left;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   font-size: 13px;
 }
 .stage-key > button.selected {
@@ -1424,7 +1419,7 @@
 .stage-key i {
   width: 3px;
   height: 20px;
-  border-radius: 1px;
+  border-radius: 0;
 }
 .stage-key small {
   font: 12px var(--mono);
@@ -1451,7 +1446,7 @@
   color: var(--text);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 0;
   padding: 5px 7px;
   white-space: nowrap;
 }
@@ -1491,14 +1486,14 @@
   margin: auto;
   padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 28px 110px #0008;
   overflow: auto;
 }
 .score-evidence-dialog::backdrop {
-  background: #05090dd9;
+  background: #0c0704d9;
   backdrop-filter: blur(7px);
 }
 .score-evidence-dialog[open] {
@@ -1548,7 +1543,7 @@
   padding: 17px;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 0;
 }
 .score-evidence-facts dt {
   font-size: 12px;
@@ -1766,7 +1761,7 @@
     margin: 0;
     padding: 12px 16px;
     border: 1px solid var(--line);
-    border-radius: 5px;
+    border-radius: 0;
   }
   .model-focus-current > strong:not([data-missing]) {
     font-size: 36px;

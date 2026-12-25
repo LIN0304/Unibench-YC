@@ -20,11 +20,11 @@
 /* An indeterminate sweep: a short segment crosses a hairline track and
    starts again. It has no resting length, so it cannot be read as a
    percentage; the words carry the status. */
-.visual-panel-sweep { position: relative; width: 132px; height: 2px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--line-strong) 70%, transparent); }
+.visual-panel-sweep { position: relative; width: 132px; height: 2px; overflow: hidden; border-radius: 0; background: color-mix(in srgb, var(--line-strong) 70%, transparent); }
 .visual-panel-sweep i { position: absolute; inset: 0 auto 0 0; width: 36%; border-radius: inherit; background: var(--accent); translate: -100% 0; animation: visual-panel-sweep 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
 .visual-panel-slow { color: var(--muted); }
 .visual-panel-slow button { padding: 0; border: 0; background: none; color: var(--accent-dark, var(--accent)); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.visual-panel-slow button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.visual-panel-slow button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 0; }
 @keyframes visual-panel-wait-in { from { opacity: 0; } }
 @keyframes visual-panel-sweep { from { translate: -100% 0; } to { translate: 280% 0; } }
 

@@ -110,9 +110,11 @@ for (const width of widths) {
         await page.goto(`/dashboard?view=${view}`);
         const header = page.locator(".page-header");
         await expect(header.locator(".page-title")).toBeVisible();
-        await expect(
-          header.locator(".header-actions > :is(a, button)").first(),
-        ).toBeVisible();
+        // Comparison Lab keeps its actions beside the table they act on.
+        if (view !== "compare")
+          await expect(
+            header.locator(".header-actions > :is(a, button)").first(),
+          ).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         // Poll so a late web font or a data-driven relayout cannot be read
         // half way; every figure must hold together in one reading. A

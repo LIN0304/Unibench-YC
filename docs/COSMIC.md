@@ -1,6 +1,6 @@
 # Cosmic: UniBench's instrument design rules
 
-UniBench's dashboard uses the design language of the owner's *cosmic-scale* page: a warm black ground, ember chrome, monospace labels and controls, and instrument motion. Data keeps its own categorical hues. This file holds the rules every view follows. It is not a Journal post. After Frontier Pulse is restyled (unit U18), U19 merges these rules into `docs/DESIGN.md`.
+UniBench's dashboard uses the design language of the owner's *cosmic-scale* page: a warm black ground, one ember signal and square corners, set quietly: titles and figures in IBM Plex Mono Bold, sentences and labels in Inter, plain hairlines and space. Data is drawn in the same warm family. This file holds the rules every view follows. It is not a Journal post. After Frontier Pulse is restyled (unit U18), U19 merges these rules into `docs/DESIGN.md`.
 
 The full build spec is `.cache/redesign/SPEC.md`. This file states what lands in the code and which tests enforce it.
 
@@ -9,8 +9,8 @@ The full build spec is `.cache/redesign/SPEC.md`. This file states what lands in
 | Layer | File | What it holds |
 |---|---|---|
 | Tokens | `src/cosmic/tokens.css` | Colour, type, space, line and motion tokens; the legacy aliases; the metric-matched mono fallback face |
-| Base | `src/cosmic/base.css` | The ground (glows, grille and CRT raster as one tiled background on `.app-shell` that scrolls with the page: fixed or blended full-viewport layers cost a full repaint per scroll frame), selection, scrollbars (standard `scrollbar-color` only: `::-webkit-scrollbar` styling multiplied style-recalc time about fifteenfold on large views), display ink (`.cs-display`), prose (`.cs-prose`) |
-| Primitives | `src/cosmic/primitives.css` | Brackets, frame lines, traces, ASCII meters, LCD cells, pixel numerals, dither levels, the `cs-` control, table, tooltip, panel and empty-state skins, square corners, and the plain-case regions (last rule) |
+| Base | `src/cosmic/base.css` | The ground (one flat colour), selection, scrollbars (standard `scrollbar-color` only: `::-webkit-scrollbar` styling multiplied style-recalc time about fifteenfold on large views), display ink (`.cs-display`), prose (`.cs-prose`) |
+| Primitives | `src/cosmic/primitives.css` | Panel skins, ASCII meters, LCD cells, pixel numerals, dither levels, the `cs-` control, table, tooltip, panel and empty-state skins, square corners, and the plain-case regions (last rule) |
 | Motion | `src/cosmic/motion.css` | Keyframes (dither arrival, type-on, lock flash, power-on, flicker, title cursor, nav scan, spinner) and the reduced-motion net |
 | Pages | `src/cosmic/pages/*.css` | One file per page unit. They load last, after `motion.css` |
 | Canvas inks | `src/lib/inks.ts` | `GROUND`, `PLATE`, `LOCK`, `LINE_MARK`, `MISSING`, `EMBER_RAMP`, `BACKDROP_GLYPH` |
@@ -89,10 +89,8 @@ The shape can be any of these:
 **Aliases.** `--accent`, `--accent-dark` and `--accent-button` all resolve to `--lock`. So every existing `var(--accent)` cursor use, and polish's `--focus-ring` (`0 0 0 2px var(--bg), 0 0 0 4px var(--accent)`), become LOCK with no edit.
 
 **Ember, flare and hot may decorate:**
-- rules, brackets at rest and frame lines;
+- informative rules and links;
 - kickers and display ink;
-- the grille and raster;
-- glows up to .28 alpha;
 - the scrollbar, the fuse and chrome meters;
 - the backdrop;
 - single-series count meters (`[data-single-series]`).
@@ -114,9 +112,9 @@ States are words plus glyphs: ● ok, ▲ caution, ⊘ failed or retired, ◌ un
 
 | Token | Value | Use |
 |---|---|---|
-| `--rule-hi` | `rgba(255,122,26,.50)` | Top rule of panels and grids (decorative) |
-| `--rule-lo` | `rgba(255,138,34,.30)` | Bottom rules and row separators (decorative) |
-| `--bracket` / `--bracket-hot` | ember .46 / flare .78 | Corner brackets at rest and on hover |
+| `--rule-hi` | `rgba(255,236,214,.20)` | Stronger rules (decorative) |
+| `--rule-lo` | `rgba(255,236,214,.11)` | Panel edges and row separators (decorative) |
+| `--bracket-hot` | `rgba(255,236,214,.42)` | A panel's edge on hover (decorative) |
 | `--line-mark` | `#a35a22` | **Informative**: axes, ticks, graph edges, version links, baselines (≥ 3.48:1 on every surface) |
 
 `--line` maps to `--rule-lo` and `--line-strong` maps to `--rule-hi`. Anything a reader must see to read data uses `--line-mark` or a data ink.
@@ -125,20 +123,36 @@ States are words plus glyphs: ● ok, ▲ caution, ⊘ failed or retired, ◌ un
 
 These rules are enforced by `tests/domain-colours.test.ts`:
 
-1. Against each of `--ember`, `--flare`, `--gold`, `--ember-text` and `--lock`, every ink is ΔE ≥ 15 away, **or** ≥ 30° of hue away, **or** has chroma < .05.
+1. Against each of `--ember`, `--flare`, `--gold`, `--ember-text` and `--lock`, every ink is ΔE > 12 away (the cursor scan's own window), **or** ≥ 30° of hue away, **or** has chroma < .05.
 2. Every ink is ≥ 4.5:1 on all five surfaces.
-3. Each new or retuned ink is ΔE ≥ 5 from its nearest provider neighbour.
-4. Every component that colours by provider also prints the provider's name or `CompanyMark`.
+3. Mistral, Xiaomi and Tencent are ΔE ≥ 4.5 from their nearest provider neighbour.
+4. Every ink is warm: hue 20–95°, or nearly grey.
+5. Every component that colours by provider also prints the provider's name or `CompanyMark`.
 
-The 14 domain inks and the Journal category inks are unchanged; all of them pass. Only three provider inks change:
+Rule 5 carries the weight. Fourteen domains and fifteen companies in one warm family cannot all be far apart, so colour groups marks and the printed name tells them apart. Rules 1 and 3 were 15 and 5 when the inks ran through every hue.
 
-| Provider | Old | New | Why |
-|---|---|---|---|
-| Mistral AI | `#f0d368` | `#f5a3c7` | The old ink was ΔE 4.7 from the cursor and 8.4 from gold |
-| Xiaomi | `#c6a93b` | `#6fd4d4` | The old ink was ΔE 9.9 from gold |
-| Tencent (new key) | hash fallback | `#6aa5e0` | The release ledger needs an ink for every provider |
+| Ink | Providers | Domains |
+|---|---|---|
+| `#f8f0ed` | OpenAI | Coding |
+| `#efdac2` | xAI | Reasoning |
+| `#d5cdca` | Mistral AI | |
+| `#ddc7ab` | | Language |
+| `#dbb8ab` | Moonshot AI | Creative |
+| `#c4ad93` | DeepSeek | Knowledge |
+| `#aca4a2` | Meta | Retrieval |
+| `#98918d` | Tencent | |
+| `#a58a66` | | Efficiency |
+| `#b49873` | Xiaomi | |
+| `#b5853f` | Google | Science |
+| `#bd6c01` | Alibaba | Agents |
+| `#b47a53` | Z.ai | Mathematics |
+| `#bb8271` | MiniMax | Multimodal |
+| `#bb6a51` | Anthropic | Safety |
+| `#a27c71` | NVIDIA | Robotics |
+| `#9d7b4d` | | Professional |
+| `#847f7a` | Thinking Machines Lab | Unresolved |
 
-Frontier Pulse keeps its own copy of the provider map in `public/continuum/integration.js`, with the same inks.
+Frontier Pulse and the Telegram bot's pictures (`api/_lib/draw.js`) keep copies of the provider map with the same inks; `tests/bot-screens.test.ts` holds the bot to it.
 
 ### Frontier Pulse
 
@@ -156,14 +170,13 @@ The story wears the same system in two sheets, loaded after the older ones. `pub
 
 ## Type
 
-Monospace is the instrument's voice. Inter is kept for running prose only.
+IBM Plex Mono Bold sets titles, figures and page buttons. Inter sets every sentence, label and name.
 
 - **`--font-mono`:** `"IBM Plex Mono", "IBM Plex Mono fallback", ui-monospace, …`. Weights 400 and 700 only, which `weightAudit` enforces.
   - The 400 face loads with the app. 700 loads at idle (the warm-up in `App.tsx`).
   - The fallback face is a local monospace scaled to Plex Mono's metrics (advance .600, ascent 1.025, descent .275), so a cold load keeps every line height.
-- **`--font-prose`:** Inter Variable, used only inside `.cs-prose`. That covers Journal bodies and card decks, Evidence prose, the Model Card deck and scope notes, the Help dialog body, and inspector notes longer than one sentence.
-- **Staging.** The legacy `--sans`, `--mono` and `--code-font` stay Inter for now. Each page unit sets `--sans: var(--font-mono); --mono: var(--font-mono)` on its own view root in its page sheet. U19 then moves the alias to `:root`.
-- **Uppercase** comes from CSS only (`text-transform`). It applies to kickers, frame lines, table heads, chips, meta rows, the status pill, the ticker, rail and palette group heads, buttons, tabs and segmented controls. Source text and accessible names stay sentence case.
+- **`--font-prose`:** Inter Variable, also `--sans`. No page re-points `--sans` at the monospace.
+- **Sentence case.** No label, button or tab is set in capitals, in the source or by CSS. The home page and Frontier Pulse keep their own small capitals.
 - **Floors:** 12 px for any visible text (`--type-label`), 14 px for controls and data cells, 15 px for body text. The only exception is 8 px glyph art, which must be `[data-glyph-art][aria-hidden="true"]` and contain ramp characters only (no letters or digits). `textFloor` exempts exactly that case.
 
 | Token | Value | Use |
@@ -177,8 +190,8 @@ Monospace is the instrument's voice. Inter is kept for running prose only.
 | `--type-body` | 15 px | Data-tier body |
 | `--type-prose` | 17 px, Inter, 68ch | `.cs-prose` |
 | `--type-data` | 14 px | Table cells, inspector values, legends |
-| `--type-control` | 14 px, uppercase, .08em | Buttons, tabs, inputs |
-| `--type-label` | 12 px, uppercase, .06em | Kickers, heads, chips, frame lines, axis labels |
+| `--type-control` | 14 px | Buttons, tabs, inputs |
+| `--type-label` | 12 px | Kickers, heads, chips, axis labels |
 
 ### Plain-case regions
 
@@ -187,7 +200,6 @@ The specs below read these regions with `innerText`, which applies `text-transfo
 | Region | Read by |
 |---|---|
 | `aside.inspector` | inspector-upgrade.spec.ts:790, :808, :920 |
-| `.comparison-view` | compare-lab-upgrade.spec.ts:788 |
 | `[data-testid^="frontier-observation"]` | button-contracts:321, frontier-quality:142, frontier:111, :170 |
 | `[data-testid="frontier-release-dossier"] h4` | frontier-upgrade.spec.ts:155 |
 | `.fl-harness-value` | frontier-upgrade.spec.ts:1132 |
@@ -201,8 +213,7 @@ The specs below read these regions with `innerText`, which applies `text-transfo
 ## Shape
 
 - **Radius 0 everywhere.** Panels, buttons, fields, chips, dialogs, tooltips and the compare tray are square. The exceptions are true circles in charts, the 7 px rail end cap and `CompanyMark`.
-- **Panels** have a top rule (`--rule-hi`), a bottom rule (`--rule-lo`) and corner brackets (`.cs-bracketed`), with no side borders.
-- **Frame lines** are written `<span class="cs-frame" data-frame="RESEARCH :: BENCHMARK GRAPH">`. They are drawn as pseudo-content with empty alternative text, so they never enter `textContent` or an accessible name. The label must also exist as real text nearby.
+- **Panels** are a hairline (`--line`) and space. A title rests clear of its line and is never crossed by it.
 - **ASCII meters** (`asciiMeter(count, total)`) show only a real ratio of two counts. They are always followed by visible words such as "36 of 81 dated". An unknown ratio draws nothing.
 
 ## Motion
@@ -220,9 +231,7 @@ Scroll is the clock for story surfaces and section headings. The engine is `src/
 
 Finite effects are marked `[data-ambient]`:
 - the nav scan makes 2 passes per arrival;
-- the docked title cursor blinks 3 times, then holds lit (on story heroes it blinks while on screen, for at most 30 s);
-- the ticker sheen makes 1 pass;
-- the hero glitch makes 2 bursts on arrival.
+- the docked title cursor blinks 3 times, then holds lit (on story heroes it blinks while on screen, for at most 30 s).
 
 Story backdrops settle to a still frame 8 s after the last input.
 
@@ -246,12 +255,12 @@ Nothing keys on `[data-motion]`, and nothing matches class substrings such as `[
 
 ## Truth rules for cosmic readouts (T-1..T-7)
 
-- **T-1.** Every frame-line label, trace, ticker, tape and telemetry line is built from real data, or it is glyph-only and `aria-hidden`. `SCENE_01`, `AGENT_STATE` and `T+00-07s` are forbidden.
+- **T-1.** Every trace, tape and telemetry line is built from real data, or it is glyph-only and `aria-hidden`. `SCENE_01`, `AGENT_STATE` and `T+00-07s` are forbidden.
 - **T-2.** No `LIVE`. The lamp is static and the word is `SNAPSHOT`.
 - **T-3.** ASCII meters and LCD bars show only counts or ratios of counts, always with words.
 - **T-4.** Count-ups apply only to counts and start from 10. Measured values never count, roll or decode.
 - **T-5.** Decode and scramble never change DOM text. They never run on values, on names in data cells, or on labels quoted in the Journal or `pulseGuide`.
-- **T-6.** The computed `content` of `.cs-frame, .cs-trace, .cs-ticker, .cs-tape` never matches `/LIVE|AGENT_STATE|SCENE_\d|T\+\d|LOREM|XXX/`.
+- **T-6.** The computed `content` of `.cs-trace, .cs-tape` never matches `/LIVE|AGENT_STATE|SCENE_\d|T\+\d|LOREM|XXX/`.
 - **T-7.** Every date drawn solid is confirmed. Every hollow date has the word "Unverified" in its accessible name.
 
 ## The audits (`tests/e2e/helpers/audit.ts`)

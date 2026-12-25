@@ -78,7 +78,7 @@ export function ScoreStage({
     const plane = new THREE.Mesh(
       new THREE.CylinderGeometry(8, 8, 0.13, 80),
       new THREE.MeshStandardMaterial({
-        color: 0xd8dccf,
+        color: 0xe3d8ce,
         metalness: 0.22,
         roughness: 0.8,
         transparent: true,
@@ -87,7 +87,7 @@ export function ScoreStage({
     );
     plane.position.y = -0.14;
     world.add(plane);
-    const grid = new THREE.GridHelper(17, 34, 0x8b9684, 0xb5bcac);
+    const grid = new THREE.GridHelper(17, 34, 0x9f8e80, 0xc5b6aa);
     (grid.material as THREE.Material).transparent = true;
     (grid.material as THREE.Material).opacity = 0.28;
     world.add(grid);
@@ -139,7 +139,7 @@ export function ScoreStage({
     invalidateRef.current = invalidate;
     const applySceneTheme = () => {
       const dark = document.documentElement.dataset.theme !== "light";
-      plane.material.color.set(dark ? 0x151922 : 0xdfe3ea);
+      plane.material.color.set(dark ? 0x201710 : 0xdfe3ea);
       plane.material.opacity = dark ? 0.72 : 0.38;
       ring.material.color.set(dark ? 0xffa24c : 0xad5000);
       ring.material.opacity = dark ? 0.4 : 0.45;

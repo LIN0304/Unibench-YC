@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { amberScan, cursorShape, overlaps, weightAudit } from "./helpers/audit";
+import { amberScan, cursorShape, weightAudit } from "./helpers/audit";
 
 // The cosmic shell (docs/COSMIC.md; SPEC §8 U1, acceptance 1-8): the page
 // title's decode never touches its text, the ambient chrome is finite and
-// the page is still at rest, the ticker repeats real values only, the
-// command palette's gauge counts what it shows, and the cursor (cream) is
-// only ever the current place, with a shape.
+// the page is still at rest, a header is a title and a sentence with nothing
+// drawn around them, the command palette's gauge counts what it shows, and
+// the cursor (cream) is only ever the current place, with a shape.
 
 const rail = (page: Page) =>
   page.getByRole("navigation", { name: "Workspace navigation", exact: true });
@@ -214,89 +214,7 @@ for (const view of ["dashboard", "explore", "live"])
     expect(state).toEqual({ infinite: [], ambient: [] });
   });
 
-test("the ticker repeats the status pill and the real scroll progress, and steps aside", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/dashboard?view=dashboard");
-  const ticker = page.locator(".cs-ticker");
-  await expect(ticker).toBeVisible();
-  await expect(ticker).toHaveAttribute("aria-hidden", "true");
-  const words = () =>
-    ticker.evaluate((el) => getComputedStyle(el, "::before").content);
-  expect(await words()).not.toMatch(/LIVE|AGENT_STATE|SCENE_\d|T\+\d/i);
-  // Its date is the status pill's, printed the chrome's way ("06 Sep").
-  const pill = (await page.locator(".status-pill").textContent())!;
-  const date = /\d{1,2} [A-Z][a-z]{2} \d{4}/.exec(pill)![0];
-  expect(await words()).toContain(date.padStart(11, "0"));
-  expect(await words()).toContain("Overview");
-  // P is the page's real scroll progress, within two points.
-  for (const fraction of [0.37, 0.8, 0]) {
-    await page.evaluate((f) => {
-      window.scrollTo(
-        0,
-        (document.documentElement.scrollHeight - innerHeight) * f,
-      );
-    }, fraction);
-    await expect
-      .poll(async () => {
-        const shown = Number(await ticker.getAttribute("data-p"));
-        const real = await page.evaluate(
-          () =>
-            (100 * scrollY) /
-            (document.documentElement.scrollHeight - innerHeight),
-        );
-        return Math.abs(shown - real);
-      })
-      .toBeLessThanOrEqual(2);
-  }
-  // Hidden while a dialog is open.
-  await page.keyboard.press("?");
-  await expect(
-    page.getByRole("dialog", { name: "Help & shortcuts" }),
-  ).toBeVisible();
-  await expect(ticker).toBeHidden();
-  await page.keyboard.press("Escape");
-  // Back once the dialog closes (a scroll keeps it up past the arrival).
-  await page.mouse.wheel(0, 80);
-  await expect(ticker).toBeVisible();
-  // Hidden below 1,100px.
-  await page.setViewportSize({ width: 1099, height: 900 });
-  await expect(ticker).toBeHidden();
-});
-
-test("at rest the ticker steps down and covers no words; the reader's scroll brings it back", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/dashboard?view=dashboard");
-  await expect(page.locator(".app-shell")).toBeVisible();
-  const ticker = page.locator(".cs-ticker");
-  // Up on arrival, down once the page rests (4.6 s).
-  await expect(ticker).toBeVisible();
-  await expect(ticker).toBeHidden({ timeout: 8_000 });
-  // At rest no line of the page sits under it (SPEC §9.2 overlaps).
-  // (Only ticker-over-text pairs: the page's own words are other units'.)
-  const covered = (
-    await overlaps(page, "body", {
-      marks: ".cs-ticker",
-      texts: ".main-content *",
-    })
-  ).filter((pair) => pair.a.kind === "mark");
-  expect(covered).toEqual([]);
-  // The reader's own scroll wakes it, and it steps down 1.6 s after. The
-  // sidebar keeps its own wheel, so the pointer rests on the page.
-  await page.mouse.move(720, 450);
-  await page.mouse.wheel(0, 500);
-  await expect(ticker).toBeVisible();
-  await expect.poll(() => ticker.getAttribute("data-p")).not.toBe("000");
-  await expect(ticker).toBeHidden({ timeout: 4_000 });
-});
-
-test("a notice is a full-width chip on a phone and the ticker steps aside for it", async ({
-  page,
-}) => {
+test("a notice is a full-width chip on a phone", async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/dashboard?view=explore");
@@ -307,7 +225,6 @@ test("a notice is a full-width chip on a phone and the ticker steps aside for it
     await page.getByRole("button", { name: /Spreadsheet CSV/ }).click();
     const toast = page.locator(".toast");
     await expect(toast).toBeVisible();
-    await expect(page.locator(".cs-ticker")).toBeHidden();
     const box = (await toast.boundingBox())!;
     const parts = await toast.evaluate((el) => {
       const mark = el.querySelector(":scope > svg")!.getBoundingClientRect();
@@ -328,7 +245,7 @@ test("a notice is a full-width chip on a phone and the ticker steps aside for it
 });
 
 for (const width of [1099, 1024, 761, 390, 320])
-  test(`at ${width}px the status pill carries the snapshot date, in the mono face's own weights`, async ({
+  test(`at ${width}px the status pill carries the snapshot date, in sentence case`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -336,12 +253,11 @@ for (const width of [1099, 1024, 761, 390, 320])
     const pill = page.locator(".status-pill");
     await expect(pill, `${width}`).toBeVisible();
     const shown = await pill.evaluate((el) => (el as HTMLElement).innerText);
-    expect(shown, `${width}`).toMatch(/\d{1,2} SEP \d{4}/);
+    expect(shown, `${width}`).toMatch(/\d{1,2} Sep \d{4}/);
     // The words stay whole for everyone, at every width.
     expect((await pill.textContent())!.replace(/\s+/g, " ").trim()).toMatch(
       /^Snapshot Through \d{1,2} [A-Z][a-z]{2} \d{4}$/,
     );
-    await expect(page.locator(".cs-ticker")).toBeHidden();
     expect(await weightAudit(page, "header.topbar"), `${width}`).toEqual([]);
     expect(
       await page.evaluate(
@@ -355,17 +271,6 @@ for (const width of [1099, 1024, 761, 390, 320])
       .boundingBox())!;
     expect(brand.height, `${width}`).toBeGreaterThanOrEqual(36);
   });
-
-test("the ticker steps aside while the comparison tray holds a record", async ({
-  page,
-}) => {
-  await page.addInitScript(() =>
-    localStorage.setItem("unibench-comparison", JSON.stringify(["B0125"])),
-  );
-  await page.goto("/dashboard?view=explore");
-  await expect(page.locator(".compare-tray")).toBeVisible();
-  await expect(page.locator(".cs-ticker")).toBeHidden();
-});
 
 test("Search everything: the gauge counts the options shown of every searchable item; only the selected row is cream", async ({
   page,
@@ -396,10 +301,9 @@ test("Search everything: the gauge counts the options shown of every searchable 
   expect(await cursorShape(page, "dialog.palette")).toEqual([]);
   // Cream only on the selected row and the focused prompt.
   expect(await amberScan(page, "dialog.palette")).toEqual([]);
-  // The group heads and footer speak the instrument's grammar.
   await expect(palette.locator(".palette-group").first()).toHaveCSS(
     "text-transform",
-    "uppercase",
+    "none",
   );
   await expect(palette.locator(".palette-foot")).toContainText("move");
 });
@@ -417,48 +321,67 @@ test("the rail's current place is the only cream in the rail at rest, and it car
   await expect(
     rail(page).locator('[aria-current]:not([aria-current="false"])'),
   ).toHaveCount(1);
-  expect(await cursorShape(page, "nav.icon-rail")).toEqual([]);
+  // Its shape is one ember bar, 3px wide, that the rail draws beside the
+  // current button (so it can slide to the next one).
+  await expect
+    .poll(() =>
+      current.evaluate((el) => {
+        const list = el.closest(".rail-navigation")!;
+        const bar = getComputedStyle(list, "::after");
+        const at = list.getBoundingClientRect().top - list.scrollTop;
+        const top = at + new DOMMatrix(bar.transform).m42 + parseFloat(bar.top);
+        const box = el.getBoundingClientRect();
+        return {
+          width: bar.width,
+          colour: bar.backgroundColor,
+          beside: top < box.bottom && top + parseFloat(bar.height) > box.top,
+        };
+      }),
+    )
+    .toEqual({ width: "3px", colour: "rgb(255, 122, 26)", beside: true });
   expect(await amberScan(page, "nav.icon-rail")).toEqual([]);
   expect(await amberScan(page, "header.topbar")).toEqual([]);
-  // The group heads are ember instrument labels; their text is unchanged.
   await expect(rail(page).locator(".rail-section-label").first()).toHaveText(
     "Discover",
   );
   await expect(rail(page).locator(".rail-section-label").first()).toHaveCSS(
     "text-transform",
-    "uppercase",
+    "none",
   );
 });
 
-test("the header's frame line and trace row are drawn from real values and never speak", async ({
+test("a page header is its title and its sentence: nothing decorative is drawn around them", async ({
   page,
 }) => {
   await page.goto("/dashboard?view=explore");
   const header = page.locator(".page-header");
-  const content = await header.evaluate((el) => ({
-    frame: getComputedStyle(el.querySelector(".page-kicker")!, "::before")
-      .content,
-    trace: getComputedStyle(el.querySelector(".page-trace")!, "::before")
-      .content,
-  }));
-  // Inside frame lines a date reads "06 SEP 2026" (SPEC §2.2).
-  expect(content.frame).toContain(
-    "Research :: Benchmark catalog :: Snapshot · 06 Sep 2026",
-  );
-  expect(content.trace).toContain(
-    "VIEW[08]::explore  SOURCE::data/raw/atlas.json",
-  );
-  for (const value of Object.values(content))
-    expect(value).not.toMatch(/LIVE|AGENT_STATE|SCENE_\d|T\+\d|LOREM|XXX/);
-  const tree = await header.ariaSnapshot();
-  expect(tree).not.toContain("+--[");
-  expect(tree).not.toContain("VIEW[");
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
     "Frontier intelligence, mapped.",
   );
+  // No invented readout anywhere on the page (docs/COSMIC.md, T-1, T-6).
+  await expect(
+    page.locator(".cs-frame, .cs-trace, .cs-ticker, .page-kicker, .page-trace"),
+  ).toHaveCount(0);
+  const drawn = await header.evaluate((el) =>
+    [el, ...el.querySelectorAll("*")].flatMap((node) =>
+      ["::before", "::after"]
+        .map((pseudo) => getComputedStyle(node, pseudo).content)
+        .filter((content) =>
+          /[a-z\d]/i.test(content.replace(/^none|normal$/, "")),
+        ),
+    ),
+  );
+  expect(drawn).toEqual([]);
+  // The rule under a title never runs through it.
+  const clear = await header.evaluate((el) => {
+    const title = el.querySelector("h1")!.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    return title.top >= box.top && title.bottom <= box.bottom;
+  });
+  expect(clear).toBe(true);
 });
 
-test("at 320px the shell never scrolls sideways, the drawer opens and the ticker is hidden", async ({
+test("at 320px the shell never scrolls sideways, and the drawer opens", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
@@ -471,19 +394,6 @@ test("at 320px the shell never scrolls sideways, the drawer opens and the ticker
       ),
       view,
     ).toBe(true);
-    await expect(page.locator(".cs-ticker")).toBeHidden();
-    // A long trace (a source path) ends in an ellipsis at its own column's
-    // edge; it is not cut off by the screen.
-    const trace = await page.locator(".page-trace").evaluate((el) => {
-      const column = el.parentElement!.getBoundingClientRect();
-      return {
-        right: el.getBoundingClientRect().right,
-        columnRight: column.right,
-        overflow: getComputedStyle(el).textOverflow,
-      };
-    });
-    expect(trace.right, view).toBeLessThanOrEqual(trace.columnRight + 0.5);
-    expect(trace.overflow, view).toBe("ellipsis");
   }
   await page
     .getByRole("button", { name: "Toggle navigation", exact: true })
@@ -499,7 +409,7 @@ test("at 320px the shell never scrolls sideways, the drawer opens and the ticker
 });
 
 for (const source of ["system", "switch"] as const)
-  test(`with reduced motion (${source}) the strain band and the fuse never move on their own`, async ({
+  test(`with reduced motion (${source}) the fuse never moves on its own`, async ({
     page,
   }) => {
     if (source === "system")
@@ -513,10 +423,6 @@ for (const source of ["system", "switch"] as const)
     await page.mouse.move(720, 450);
     await page.mouse.wheel(0, 1200);
     await page.waitForTimeout(100);
-    const strain = await page
-      .locator(".cs-strain")
-      .evaluate((el) => getComputedStyle(el).opacity);
-    expect(strain).toBe("0");
     // The fuse still reads where the reader is: it is a readout.
     await expect
       .poll(() =>

@@ -17,89 +17,20 @@
   border-radius: 0;
 }
 
-/* Registered so the bracket colour can glide to --bracket-hot on hover;
-   an unregistered custom property would snap. */
-@property --bracket-c {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-
-/* Corner brackets: eight 1px strips plus an optional cursor-follow spot,
-   the reference recipe. --panel-skin adds a layer under them. */
+/* A plate: its surface, plus a soft light that follows the pointer.
+   --panel-skin adds a layer under it. */
 .cs-bracketed {
-  --bracket-c: var(--bracket);
-  --bracket-run: 14px;
   background-image:
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
     radial-gradient(
       240px circle at var(--spot-x, 50%) var(--spot-y, 50%),
       rgba(255, 138, 34, calc(var(--spot-a, 0) * 0.12)),
       transparent 72%
     ),
     var(--panel-skin, none);
-  background-position:
-    left top, left top, right top, right top,
-    left bottom, left bottom, right bottom, right bottom,
-    0 0, 0 0;
-  background-size:
-    var(--bracket-run) 1px, 1px var(--bracket-run),
-    var(--bracket-run) 1px, 1px var(--bracket-run),
-    var(--bracket-run) 1px, 1px var(--bracket-run),
-    var(--bracket-run) 1px, 1px var(--bracket-run),
-    100% 100%, 100% 100%;
-  background-repeat: no-repeat;
-  transition: --bracket-c 150ms linear;
-}
-.cs-bracketed:hover {
-  --bracket-c: var(--bracket-hot);
-}
-.cs-bracketed[data-run="chip"] {
-  --bracket-run: 12px;
-}
-.cs-bracketed[data-run="inspector"] {
-  --bracket-run: 16px;
-}
-.cs-bracketed[data-run="article"] {
-  --bracket-run: 20px;
-}
-.cs-bracketed[data-run="empty"] {
-  --bracket-run: 22px;
-}
-/* LOCK arms: the cursor's own brackets, 2px thick on a 10px run. Only a
-   STATE selector (current, selected, pressed, primary, focus) adds it. */
-.cs-lock {
-  --bracket-c: var(--lock);
-  --bracket-run: 10px;
-  background-image:
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c)),
-    linear-gradient(var(--bracket-c), var(--bracket-c));
-  background-position:
-    left top, left top, right top, right top,
-    left bottom, left bottom, right bottom, right bottom;
-  background-size:
-    var(--bracket-run) 2px, 2px var(--bracket-run),
-    var(--bracket-run) 2px, 2px var(--bracket-run),
-    var(--bracket-run) 2px, 2px var(--bracket-run),
-    var(--bracket-run) 2px, 2px var(--bracket-run);
   background-repeat: no-repeat;
 }
 
-/* Type roles. Uppercase comes from CSS, so source text and accessible
-   names stay sentence case (N4). */
+/* Type roles, all in sentence case. */
 .cs-label,
 .cs-kicker {
   font-family: var(--font-mono);
@@ -107,7 +38,6 @@
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
 }
 .cs-kicker {
   color: var(--ember-text);
@@ -116,11 +46,7 @@
   font-family: var(--font-mono);
   font-size: var(--type-label);
   letter-spacing: var(--track-group);
-  text-transform: uppercase;
   color: var(--ember-text);
-}
-.cs-group-head::before {
-  content: ":: " / "";
 }
 .cs-mono {
   font-family: var(--font-mono);
@@ -131,62 +57,6 @@
 }
 .cs-model-name {
   font-feature-settings: "zero";
-}
-
-/* ASCII frame line (D-25): "+--[ LABEL ]-------+" drawn as pseudo-content
-   with empty alternative text, so it never enters textContent or an
-   accessible name. The label must also be real text nearby. It never
-   wraps; a long label clips at the container edge, under the closing "+",
-   which stays pinned to the right end. */
-.cs-frame {
-  position: relative;
-  display: block;
-  /* A frame line always runs the full width of its container, also in a
-     grid or flex column that would otherwise shrink it to its label. */
-  justify-self: stretch;
-  align-self: stretch;
-  /* overflow: clip is not a scroll container, so without this a grid or
-     flex item would keep its nowrap label as its minimum width and push
-     the whole column past a phone's edge. */
-  min-width: 0;
-  height: 1.45em;
-  overflow: clip;
-  white-space: nowrap;
-  font: var(--type-label) / 1.45 var(--font-mono);
-  color: var(--ember-text);
-  letter-spacing: 0;
-  text-transform: uppercase;
-  background: repeating-linear-gradient(
-      90deg,
-      var(--rule-hi) 0 0.5ch,
-      transparent 0.5ch 1ch
-    )
-    0 50% / 100% 1px no-repeat;
-}
-.cs-frame::before {
-  content: "+--[ " attr(data-frame) " ]" / "";
-  background: var(--bg-under, var(--surface));
-  padding-right: 1ch;
-}
-.cs-frame::after {
-  content: "+" / "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  background: var(--bg-under, var(--surface));
-}
-/* A trace row: VIEW[09]::CATALOG  SOURCE::DATA/RAW/ATLAS.JSON. */
-.cs-trace {
-  display: block;
-  overflow: clip;
-  white-space: nowrap;
-  font: var(--type-label) / 1.45 var(--font-mono);
-  letter-spacing: var(--track-data);
-  text-transform: uppercase;
-  color: var(--subtle);
-}
-.cs-trace::before {
-  content: attr(data-trace) / "";
 }
 
 /* ASCII meter "[#####------]": a real count ratio only (T-3), built by
@@ -282,16 +152,15 @@
   gap: var(--s-2);
   min-height: 40px;
   padding: 10px 14px;
-  border: 1px solid rgba(255, 122, 26, 0.46);
-  background-color: rgba(10, 5, 2, 0.68);
+  border: 1px solid transparent;
+  background-color: var(--fill);
   color: var(--text-strong);
   font: var(--type-control) / 1.2 var(--font-mono);
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   cursor: pointer;
 }
 .cs-button:hover:not(:disabled) {
-  border-color: var(--bracket-hot);
+  background-color: var(--fill-hot);
 }
 .cs-button:disabled {
   color: var(--subtle);
@@ -318,13 +187,12 @@
   color: var(--muted);
   font: var(--type-control) / 1.2 var(--font-mono);
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   cursor: pointer;
 }
 .cs-tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
   color: var(--text-strong);
 }
-/* The selected tab: a dashed 2px cream underline (a shape, not a hue). */
+/* The selected tab: a 2px cream underline (a shape, not a hue). */
 .cs-tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"])::after {
   content: "";
   position: absolute;
@@ -332,11 +200,7 @@
   right: 10px;
   bottom: 0;
   height: 2px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--lock) 0 5px,
-    transparent 5px 11px
-  );
+  background: var(--lock);
 }
 .cs-input {
   min-height: 40px;
@@ -376,7 +240,6 @@
   font-weight: 400;
   letter-spacing: var(--track-label);
   text-align: left;
-  text-transform: uppercase;
   padding: 8px 10px;
 }
 .cs-table td {
@@ -407,7 +270,7 @@
 /* Tooltips and live-figure cards: a plate with a hot border. */
 .cs-tip {
   background: var(--plate);
-  border: 1px solid rgba(255, 122, 26, 0.6);
+  border: 1px solid var(--rule-hi);
   color: var(--text);
   font: var(--type-label) / 1.45 var(--font-mono);
   padding: 8px 10px;
@@ -419,22 +282,10 @@
   border-top: 1px solid var(--rule-hi);
   border-bottom: 1px solid var(--rule-lo);
 }
-/* Ops-module skin, for shortcut cards and KPI tiles only. */
-.cs-ops {
-  --panel-skin: repeating-linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.04) 0 1px,
-    transparent 1px 18px
-  );
-}
-
-/* Empty state: a bracketed plate, a prompt sentence that names the reason,
+/* Empty state: a plate, a prompt sentence that names the reason,
    one action. */
 .cs-empty {
-  --bracket-run: 22px;
   display: grid;
-  /* One column no wider than the plate: its words wrap and its frame line
-     clips instead of widening the track at 320px. */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
   justify-items: start;
@@ -518,7 +369,6 @@
    specs named beside them, and innerText applies text-transform, so the
    uppercase rules above must never reach inside them. Kept last.
      aside.inspector ............ inspector-upgrade.spec.ts:790, :808, :920
-     .comparison-view ........... compare-lab-upgrade.spec.ts:788 (LAB)
      [data-testid^="frontier-observation"]
                                   button-contracts.spec.ts:321,
                                   frontier-quality.spec.ts:142,
@@ -538,7 +388,6 @@
      .timeline-v2-month-label ... timeline-upgrade.spec.ts:745 */
 :is(
     aside.inspector,
-    .comparison-view,
     [data-testid^="frontier-observation"],
     [data-testid="frontier-release-dossier"] h4,
     .fl-harness-value,
@@ -555,7 +404,6 @@
   ),
 :is(
     aside.inspector,
-    .comparison-view,
     [data-testid^="frontier-observation"],
     [data-testid="frontier-release-dossier"] h4,
     .fl-harness-value,

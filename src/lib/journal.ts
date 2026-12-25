@@ -55,12 +55,12 @@ export const categoryLabels: Record<JournalCategory, string> = {
  * to a steel grey, the colour of a record.
  */
 export const categoryColors: Record<JournalCategory, string> = {
-  guide: "#5ec8dc",
-  methodology: "#8fa3ff",
-  data: "#5fd4a0",
-  design: "#e88fb4",
-  news: "#f07f8a",
-  digest: "#a9b7d0",
+  guide: "#f8f0ed",
+  methodology: "#c4ad93",
+  data: "#b5853f",
+  design: "#dbb8ab",
+  news: "#bb6a51",
+  digest: "#aca4a2",
 };
 
 /** Which workspace a post points readers to next. */
@@ -1236,16 +1236,6 @@ export const categoryCounts = categories.map((category) => ({
   category,
   count: journalPosts.filter((p) => p.category === category).length,
 }));
-
-/**
- * The words the front page's cipher rain spells (SPEC §2.5): the names of
- * the categories that hold at least one post, exactly as their pills print
- * them. The rain draws them in capitals; it never spells anything else, so
- * the masthead's matter only ever says words that exist on the page.
- */
-export const journalRainTokens: readonly string[] = categoryCounts
-  .filter(({ count }) => count > 0)
-  .map(({ category }) => categoryLabels[category]);
 
 export const seriesParts = (id: SeriesId) =>
   articlePosts

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { sampleFrames } from "./helpers/audit";
 
 // Scroll choreography (useScrollReveal) and scroll-linked motion
 // (useScrollProgress). Blocks below the fold wait, then arrive as the reader
@@ -184,19 +185,22 @@ test("page changes travel the rail's way and one indicator follows the selection
   await expect(html).not.toHaveAttribute("data-vt", /./);
 });
 
-test("a counting figure is decoration; assistive technology reads the exact value", async ({
+test("a collection figure is the exact value for everyone, at every moment", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/dashboard?view=dashboard");
-  // The collection figure is a pixel numeral (SPEC B1): the grid is hidden
-  // from assistive technology, which reads its exact twin.
-  const figure = page.locator(".ov-kpis .cs-pixel-numeral-wrap").first();
-  await expect(figure.locator(".cs-sr")).toHaveText("527");
-  await expect(figure.locator(".cs-pixel-numeral")).toHaveAttribute(
-    "aria-hidden",
-    "true",
+  // The collection figure is plain text: what is seen is what is read, and
+  // it never passes through a number that is not the count.
+  const figure = page.locator(".ov-kpis .ov-kpi-numeral").first();
+  await expect(figure).toBeAttached();
+  const seen = await sampleFrames(
+    page,
+    () => document.querySelector(".ov-kpis .ov-kpi-numeral")?.textContent,
+    { for: 600, trigger: () => window.scrollTo(0, 600) },
   );
+  expect([...new Set(seen.map((s) => s.value))]).toEqual(["527"]);
+  await expect(figure).toHaveText("527");
 });
 
 test("with the Motion switch on, the page title stays put as the page scrolls", async ({

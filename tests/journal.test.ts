@@ -17,7 +17,6 @@ import {
   digestSlug,
   journalFront,
   journalPosts,
-  journalRainTokens,
   postBySlug,
   postForFile,
   RELEASE_DATELINE,
@@ -973,15 +972,5 @@ describe("the cosmic Journal", () => {
     // History is not rewritten.
     expect(log).toContain("a single amber signal");
     expect(postBySlug.get("whats-new")?.updated).toBe("2026-12-25");
-  });
-
-  it("rains only the names of categories that hold posts", () => {
-    const names = new Set(Object.values(categoryLabels));
-    expect(journalRainTokens.length).toBeGreaterThan(0);
-    for (const token of journalRainTokens) expect(names.has(token)).toBe(true);
-    for (const token of journalRainTokens)
-      expect(
-        journalPosts.some((p) => categoryLabels[p.category] === token),
-      ).toBe(true);
   });
 });

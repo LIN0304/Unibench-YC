@@ -174,8 +174,8 @@ test("removing a compared record is final at once while the others glide by reco
       () => (window as Window & { columnMoves: string[] }).columnMoves,
     );
   await page.goto("/?view=compare");
-  const headers = page.locator(".comparison-membership-table thead th");
-  await expect(headers).toHaveCount(5);
+  const headers = page.locator(".cx thead th[data-column]");
+  await expect(headers).toHaveCount(4);
   await page
     .getByRole("button", {
       name: "Remove Terminal-Bench 4.0 from comparison",
@@ -183,10 +183,8 @@ test("removing a compared record is final at once while the others glide by reco
     })
     .click();
   // The destination is immediate: the column is gone from the table.
-  await expect(headers).toHaveCount(4);
-  await expect(page.locator(".comparison-membership-table")).not.toContainText(
-    "Terminal-Bench 4.0",
-  );
+  await expect(headers).toHaveCount(3);
+  await expect(page.locator(".cx [data-column='B0125']")).toHaveCount(0);
   // Keyboard focus lands on the neighbour that took the column's place.
   await expect(
     page.getByRole("button", {
@@ -199,11 +197,6 @@ test("removing a compared record is final at once while the others glide by reco
   expect(moved.some((move) => move.startsWith("B0007:"))).toBe(true);
   expect(moved.some((move) => move.startsWith("B0001:"))).toBe(true);
   expect(moved.some((move) => move.startsWith("B0070:"))).toBe(false);
-  // The removed column's footprint is presentation only and goes away.
-  await expect(
-    page.locator(".comparison-exit-layer[aria-hidden='true']"),
-  ).toHaveCount(1);
-  await expect(page.locator(".comparison-column-exit")).toHaveCount(0);
 
   await motionSwitch(page).click();
   const before = (await moves()).length;
@@ -213,9 +206,8 @@ test("removing a compared record is final at once while the others glide by reco
       exact: true,
     })
     .click();
-  await expect(headers).toHaveCount(3);
+  await expect(headers).toHaveCount(2);
   expect((await moves()).length).toBe(before);
-  await expect(page.locator(".comparison-column-exit")).toHaveCount(0);
 });
 
 test("a report keeps its colour when another report is deselected", async ({
@@ -275,11 +267,11 @@ test("after a resize, a removal glides each column from where it is drawn", asyn
     };
   });
   await page.goto("/?view=compare");
-  const headers = page.locator(".comparison-membership-table thead th");
-  await expect(headers).toHaveCount(5);
+  const headers = page.locator(".cx thead th[data-column]");
+  await expect(headers).toHaveCount(4);
   const lefts = () =>
     page.evaluate(() => {
-      const table = document.querySelector(".comparison-membership-table")!;
+      const table = document.querySelector(".cx-table")!;
       const at = table.getBoundingClientRect().left;
       return Object.fromEntries(
         [...table.querySelectorAll<HTMLElement>("thead th[data-column]")].map(
@@ -296,7 +288,7 @@ test("after a resize, a removal glides each column from where it is drawn", asyn
       exact: true,
     })
     .click();
-  await expect(headers).toHaveCount(4);
+  await expect(headers).toHaveCount(3);
   await page.waitForTimeout(700);
   const laid = await lefts();
   const starts = await page.evaluate(

@@ -2,7 +2,6 @@ import { useId, useState } from "react";
 import type { CSSProperties } from "react";
 import { BookOpenText, ChevronDown } from "lucide-react";
 import { CompanyMark } from "../CompanyMark";
-import { FrameLine } from "../../cosmic";
 import { providerColor } from "../../lib/modelScores";
 import { shortDate, sourceSummaries } from "../../lib/overview";
 import type { SourceSummary } from "../../lib/overview";
@@ -103,10 +102,6 @@ export function ReportFeed({ onOpenSource, onOpenDigest }: Props) {
     >
       <header className="ov-card-head">
         <div>
-          <FrameLine
-            className="ov-card-frame"
-            label={`FEED :: ${sourceSummaries.length} REPORTS :: ${dated} DATED`}
-          />
           <h2 id="ov-feed-title" className="cs-display cs-h2">
             Report feed
           </h2>

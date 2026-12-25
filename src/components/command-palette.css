@@ -40,35 +40,6 @@
   height: 100%;
   max-height: inherit;
 }
-.palette-frame {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 0 10px 0 12px;
-}
-/* The frame line has a fixed height, so the primitive's align-self:
-   stretch left it at the row's top, 10px above its keycaps. */
-.palette-frame .cs-frame {
-  --bg-under: rgb(22, 12, 6);
-  flex: 1 1 auto;
-  align-self: center;
-}
-.palette-chip {
-  flex: 0 0 auto;
-  font-size: 12px;
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.palette-chip::before {
-  content: "[" / "";
-  color: var(--ember-text);
-}
-.palette-chip::after {
-  content: "]" / "";
-  color: var(--ember-text);
-}
 .palette-search {
   display: flex;
   align-items: center;
@@ -116,7 +87,6 @@
   white-space: nowrap;
 }
 .palette-gauge-unit {
-  text-transform: uppercase;
   color: var(--subtle);
 }
 .palette kbd {
@@ -125,7 +95,6 @@
   background: none;
   font: 400 12px var(--font-mono);
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   color: var(--text);
 }
 .palette kbd::before {
@@ -154,21 +123,12 @@
   font-size: 12px;
   font-weight: 400;
   letter-spacing: var(--track-group);
-  text-transform: uppercase;
   color: var(--ember-text);
-}
-.palette-group::before {
-  content: "::" / "";
-  letter-spacing: 0;
 }
 .palette-group::after {
   content: "" / "";
   flex: 1 1 auto;
   border-top: 1px dashed rgba(255, 122, 26, 0.3);
-}
-.palette-group[data-scramble-frame]::after {
-  position: static;
-  content: "" / "";
 }
 .palette-item {
   position: relative;
@@ -249,7 +209,6 @@
   white-space: nowrap;
   font-size: 12px;
   letter-spacing: var(--track-label);
-  text-transform: uppercase;
   color: var(--muted);
 }
 /* A model's detail is data: the reports count tells Inkling from
@@ -284,7 +243,6 @@
   border-top: 1px solid rgba(255, 122, 26, 0.26);
   font-size: 12px;
   letter-spacing: var(--track-caps);
-  text-transform: uppercase;
   color: var(--muted);
 }
 .palette-foot span {

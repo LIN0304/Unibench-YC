@@ -135,7 +135,12 @@ for (const width of [1440, 375]) {
     await clickVisible(tray.getByRole("button", { name: "Compare selected", exact: true }), page);
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", "compare");
     await expect(tray).toBeHidden();
-    await clickVisible(page.getByRole("button", { name: "Add benchmarks", exact: true }), page);
+    // The lab adds tests in place; the catalog is still one step away.
+    await clickVisible(page.locator(".cx").getByRole("button", { name: "Add a test", exact: true }).first(), page);
+    await expect(page.locator("dialog.cx-picker")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog.cx-picker")).toBeHidden();
+    await page.goBack();
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", "explore");
     await expect(tray).toBeVisible();
     await tray.getByRole("button", { name: "Clear", exact: true }).click();
