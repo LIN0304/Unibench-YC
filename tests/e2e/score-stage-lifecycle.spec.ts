@@ -7,11 +7,18 @@ async function callbackCount(page: Page) {
 }
 
 async function expectIdle(page: Page) {
-  // Allow already queued observer notifications and the last requested frame.
-  await page.waitForTimeout(120);
-  const before = await callbackCount(page);
-  await page.waitForTimeout(220);
-  expect(await callbackCount(page)).toBe(before);
+  // The page's own scroll easing runs on for a moment after a scroll, and a
+  // frame may still be on its way: soon there must be 220 ms with none.
+  await expect
+    .poll(
+      async () => {
+        const before = await callbackCount(page);
+        await page.waitForTimeout(220);
+        return (await callbackCount(page)) - before;
+      },
+      { timeout: 3000 },
+    )
+    .toBe(0);
 }
 
 test("the score stage stops frame callbacks when idle, hidden, offscreen and reduced, then wakes for interaction", async ({
