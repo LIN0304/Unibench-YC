@@ -1,10 +1,11 @@
 /*
  * The larger pictures: a test being taken, a globe, a flower of skills and
- * streams that run into the catalog. Same rule as figures.ts: every square
+ * streams that run into the catalog. Same rule as figures.ts: every mark
  * that can be pointed at is one real record, and a picture at rest is true
  * without its motion.
  */
 import { EMBER_RAMP, LINE_MARK, MISSING } from "../lib/inks";
+import { traceHex } from "../space/comb";
 import {
   blank,
   count,
@@ -20,11 +21,11 @@ import type { Draw, Group } from "./figures";
 import { clamp, ease, hash } from "./flight";
 
 const TURN = Math.PI * 2;
-/** Tiles that stand for questions, before anyone has answered them. */
+/** Cells that stand for questions, before anyone has answered them. */
 const ASKED = "#c1b4a8";
 
 export interface Run {
-  /** The model's own square: the published result. */
+  /** The model's own cell: the published result. */
   index: number;
   /** That result, 0 to 100, and as the report prints it. */
   score: number;
@@ -34,14 +35,15 @@ export interface Run {
 }
 
 /**
- * A test being taken. A hundred tiles leave the test, pass through the model
+ * A test being taken. A hundred cells leave the test, pass through the model
  * and land as points won (filled) or lost (hollow), up to the published
- * score. A tile is one point in a hundred, not a question of its own.
+ * score. A cell is one point in a hundred, not a question of its own.
  */
 export const run =
   ({ index, score, value, model, test }: Run): Draw =>
   (area, n) => {
     const figure = blank(n);
+    figure.cells = true;
     // The height of the score, as the stylesheet sets it.
     const said = Math.min(76, Math.max(38, area.W * 0.06));
     const down = area.phone;
@@ -56,7 +58,21 @@ export const run =
         ? [middle, area.y + wide / 2 + (area.h - wide) * share]
         : [area.x + wide / 2 + (area.w - wide) * share, middle];
     const [from, at, to] = [spot(0), spot(0.5), spot(1)];
-    const tile = pitch * 0.78;
+    const tile = pitch * 0.86;
+    /** The place of one of the hundred in its honeycomb, ten by ten. */
+    const seat = (column: number, row: number): [number, number] => [
+      (column - 4.5) * pitch * 0.9,
+      (row - 4.5 + (column % 2 ? 0.25 : -0.25)) * pitch,
+    ];
+    const cell = (
+      ink: CanvasRenderingContext2D,
+      x: number,
+      y: number,
+      high: number,
+    ) => {
+      ink.beginPath();
+      traceHex(ink, x, y, high / 2);
+    };
 
     const whole = Math.floor(score);
     const part = score - whole;
@@ -69,10 +85,10 @@ export const run =
         right,
         // The last point won is only partly there: 59.3 fills 0.3 of it.
         share: right && slot === won - 1 && part ? part : 1,
-        x: from[0] + ((i % 10) - 4.5) * pitch,
-        y: from[1] + (Math.floor(i / 10) - 4.5) * pitch,
-        toX: to[0] + ((slot % 10) - 4.5) * pitch,
-        toY: to[1] + (4.5 - Math.floor(slot / 10)) * pitch,
+        x: from[0] + seat(i % 10, Math.floor(i / 10))[0],
+        y: from[1] + seat(i % 10, Math.floor(i / 10))[1],
+        toX: to[0] + seat(slot % 10, 0)[0],
+        toY: to[1] + seat(slot % 10, 9 - Math.floor(slot / 10))[1],
         leaves: 0.03 + i * 0.0074,
       };
     });
@@ -123,7 +139,8 @@ export const run =
         if (u > 0) {
           fade(0.5);
           ink.fillStyle = LINE_MARK;
-          ink.fillRect(q.x - 1.5, q.y - 1.5, 3, 3);
+          cell(ink, q.x, q.y, 4);
+          ink.fill();
         }
         if (u < 0.5) {
           const s = ease(u * 2);
@@ -133,7 +150,8 @@ export const run =
           const size = tile * (1 - 0.35 * s);
           fade(0.9);
           ink.fillStyle = ASKED;
-          ink.fillRect(x - size / 2, y - size / 2, size, size);
+          cell(ink, x, y, size);
+          ink.fill();
           continue;
         }
         const s = 1 - (2 - u * 2) ** 3;
@@ -141,25 +159,34 @@ export const run =
           Math.sin(Math.PI * s) * pitch * 2.4 * (hash(i, 0.754877) - 0.5);
         const x = at[0] + (q.toX - at[0]) * s + (down ? bow : 0);
         const y = at[1] + (q.toY - at[1]) * s + (down ? 0 : bow);
-        const left = x - tile / 2;
-        const top = y - tile / 2;
         fade(1);
         if (!q.right || q.share < 1) {
           ink.strokeStyle = q.right ? ink100 : MISSING;
           ink.lineWidth = 1.2;
           fade(q.right ? 1 : 0.8);
-          ink.strokeRect(left + 0.6, top + 0.6, tile - 1.2, tile - 1.2);
+          cell(ink, x, y, tile - 1.2);
+          ink.stroke();
         }
         if (q.right) {
           ink.fillStyle = ink100;
-          ink.fillRect(left, top, tile * q.share, tile);
+          cell(ink, x, y, tile);
+          if (q.share < 1) {
+            // Filled from below, as far as the share goes.
+            ink.save();
+            ink.clip();
+            ink.beginPath();
+            ink.rect(x - tile, y + tile * (0.5 - q.share), tile * 2, tile);
+          }
+          ink.fill();
+          if (q.share < 1) ink.restore();
         }
         // A point just won lights up once.
         const fresh = 1 - (t - q.leaves - TRIP * 0.8) / 0.05;
         if (q.right && t < 1 && fresh > 0 && fresh <= 1) {
           fade(fresh * 0.8);
           ink.fillStyle = "#fff6e8";
-          ink.fillRect(left, top, tile, tile);
+          cell(ink, x, y, tile);
+          ink.fill();
         }
       }
     };
@@ -198,7 +225,7 @@ export const run =
     return figure;
   };
 
-/** Every record on one turning ball, each skill a belt of its own. */
+/** Every record a dot on one turning ball, each skill a belt of its own. */
 export const globe =
   (order: readonly number[]): Draw =>
   (area, n) => {

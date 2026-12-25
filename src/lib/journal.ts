@@ -358,6 +358,19 @@ const docPosts: ArticlePost[] = docs.map(({ source, ...doc }) => {
   };
 });
 
+/** The essays that open with a picture of their own (src/story/essays.ts). */
+export const essaysWithPicture: ReadonlySet<string> = new Set([
+  "start-here",
+  "how-to-read-a-benchmark-score",
+  "never-average-across-benchmarks",
+  "missing-is-a-value",
+  "what-an-api-price-tells-you",
+  "a-review-has-a-version",
+  "trace-a-number-to-its-source",
+  "when-a-model-leaves-the-api",
+  "what-a-scenario-can-tell-you",
+]);
+
 export const articlePosts = [...essayPosts, ...docPosts];
 
 export const digestSlug = (sourceId: string) => `digest-${sourceId}`;
@@ -1205,7 +1218,8 @@ export function destinationForHref(href: string): FigureDestination | null {
   if (!view || !views.includes(view)) return null;
   params.delete("view");
   // Pulse studio links may name a chapter; anything else in the hash is dropped.
-  const chapter = view === "continuum" ? chapterForHref(`/pulse#${fragment}`) : null;
+  const chapter =
+    view === "continuum" ? chapterForHref(`/pulse#${fragment}`) : null;
   return {
     view,
     label: view,

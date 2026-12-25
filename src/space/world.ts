@@ -1,6 +1,6 @@
 /*
- * The scene behind the words. It holds one block per model for the whole
- * journey: the scroll says between which two acts the reader is, every block
+ * The scene behind the words. It holds one mark per model for the whole
+ * journey: the scroll says between which two acts the reader is, every mark
  * is drawn towards its place there, and the walls, the lines and the words on
  * the axes follow the same way. So any change, a scroll, a new range or
  * another axis, is one continuous movement. It rests when nothing moves.
@@ -25,14 +25,28 @@ import {
   within,
 } from "./data";
 import type { AxisId, Range, SpaceModel } from "./data";
-import { BLOCK, GLOW, LINE, batch, createPainter, lookFrom } from "./gl";
-import type { Batch, Scene } from "./gl";
+import { cellKey, cellOf, comb } from "./comb";
+import type { Cell } from "./comb";
 import {
+  BLOCK,
+  CELL,
+  COLUMN_FORM,
+  DOT_FORM,
+  GLOW,
+  LINE,
+  batch,
+  createPainter,
+  lookFrom,
+} from "./gl";
+import type { Batch, Camera, Scene } from "./gl";
+import {
+  CITY_THICK,
   LOOM,
   FLAT_FOV,
   along,
   cityCell,
   clamp,
+  combHalf,
   fovAt,
   homeTest,
   knots,
@@ -116,6 +130,26 @@ const axisTitle = (axis: AxisId, phone: boolean) =>
             ? "Task length (METR)"
             : `${testById.get(axis)!.label}, solved`;
 
+interface Side {
+  half: number;
+  facing: number;
+  cells: Cell[];
+  index: Map<string, number>;
+  /** For each act: models in the chosen dates, and all others, in a cell. */
+  heat: { lit: Float32Array; old: Float32Array }[];
+  /** What is on the screen, on its way there. */
+  lit: Float32Array;
+  old: Float32Array;
+  /** Under the steps: beaten on price and on score. */
+  under: Float32Array;
+}
+/** Which two of x, y, z a side's cells lie along: its flat way, then its pointed. */
+const LIES = [
+  [0, 2],
+  [1, 2],
+  [1, 0],
+] as const;
+
 interface TickState {
   dim: Dim;
   text: string;
@@ -164,9 +198,10 @@ export function createWorld(
   );
   const homes = models.map((model) => LOOM.indexOf(homeTest(model)));
   const scene: Scene = {
-    panels: batch(BLOCK, 32),
+    panels: batch(BLOCK, 1),
     walls: batch(LINE, 240),
-    blocks: batch(BLOCK, n * 4 + knots.length),
+    cells: batch(CELL, 6000),
+    blocks: batch(BLOCK, n + knots.length),
     threads: batch(LINE, knots.length + n * 3),
     glows: batch(GLOW, n),
   };
@@ -174,6 +209,13 @@ export function createWorld(
   let setting: Setting | null = null;
   let room: Room = { w: 600, h: 400, d: 600, phone: false };
   let layouts: Layout[] = [];
+  /**
+   * The honeycomb on the floor and on the two walls. A cell is as bright as
+   * the number of models standing in it, seen from that side: so each side is
+   * a chart of its own, and the dots between them are all three at once.
+   */
+  let sides: Side[] = [];
+  let combed = "";
   /** How far the tallest stack of the first act reaches. */
   let cityHigh = 0;
   let target = 0;
@@ -217,13 +259,59 @@ export function createWorld(
     );
     room = { w, h: Math.min(h, w * 1.1), d: w, phone };
     cityHigh = 0;
+    const { floor, wall } = combHalf(room);
+    const long = [room.w, room.h, room.d];
+    const fits =
+      sides.length &&
+      sides[0].half === floor &&
+      sides[1].half === wall &&
+      combed === long.join();
     layouts = acts.map((a) => layoutOf(a.shape, axesOf(a), range, room));
     const city = layouts[acts.findIndex((a) => a.shape === "city")];
     for (let i = 0; i < n; i += 1)
       cityHigh = Math.max(
         cityHigh,
-        room.h / 2 + city.at[i * 3 + 1] + city.size[i] / 2,
+        room.h / 2 + city.at[i * 3 + 1] + (city.size[i] * CITY_THICK) / 2,
       );
+    if (!fits) {
+      combed = long.join();
+      sides = LIES.map(([u, v], facing) => {
+        const half = facing ? wall : floor;
+        const cells = comb(long[u], long[v], half);
+        return {
+          half,
+          facing,
+          cells,
+          index: new Map(cells.map((cell, c) => [cellKey(cell, half), c])),
+          heat: [],
+          lit: new Float32Array(cells.length),
+          old: new Float32Array(cells.length),
+          under: new Float32Array(cells.length),
+        };
+      });
+    }
+    for (const side of sides) {
+      const [u, v] = LIES[side.facing];
+      side.heat = layouts.map(({ at, size }) => {
+        const heat = {
+          lit: new Float32Array(side.cells.length),
+          old: new Float32Array(side.cells.length),
+        };
+        for (const model of models) {
+          const i = model.index;
+          if (!size[i]) continue;
+          const cell = cellOf(at[i * 3 + u], at[i * 3 + v], side.half);
+          const c = side.index.get(cellKey(cell, side.half));
+          if (c !== undefined)
+            heat[within(model, range) ? "lit" : "old"][c] += 1;
+        }
+        // Four in a cell is as bright as it gets.
+        for (const part of [heat.lit, heat.old])
+          for (let c = 0; c < part.length; c += 1)
+            part[c] = Math.min(1, Math.sqrt(part[c]) / 2);
+        return heat;
+      });
+    }
   };
 
   const wantTicks = (a: Act, weight: number) => {
@@ -368,7 +456,7 @@ export function createWorld(
     d: number,
     ink: Ink,
     filled: number,
-    flat = 0,
+    form = DOT_FORM,
     spin = 0,
     to = scene.blocks,
   ) => {
@@ -384,8 +472,10 @@ export function createWorld(
     to.data[at + 7] = ink[1];
     to.data[at + 8] = ink[2];
     to.data[at + 9] = filled;
-    to.data[at + 10] = flat;
+    to.data[at + 10] = 0;
     to.data[at + 11] = spin;
+    to.data[at + 12] = form;
+    to.data[at + 13] = 0;
     to.count += 1;
   };
 
@@ -601,7 +691,8 @@ export function createWorld(
     };
     let zoom = 1;
     let centre = { x: size.w / 2, y: size.h / 2 };
-    let camera = lookFrom(0, 0, 4, 1, size, centre, reach, haze);
+    let camera: Camera & Pick<ReturnType<typeof lookFrom>, "project"> =
+      lookFrom(0, 0, 4, 1, size, centre, reach, haze);
     for (let pass = 0; pass < 4; pass += 1) {
       camera = lookFrom(
         pose.yaw,
@@ -697,7 +788,7 @@ export function createWorld(
     if (next !== from) wantTicks(b, t);
     const { panels, walls, threads: wires, blocks, glows } = scene;
     panels.count = walls.count = wires.count = 0;
-    blocks.count = glows.count = 0;
+    blocks.count = glows.count = scene.cells!.count = 0;
     const seen = {
       x: smooth(
         clamp((Math.abs(Math.cos((pose.yaw * Math.PI) / 180)) - 0.12) / 0.3),
@@ -715,26 +806,93 @@ export function createWorld(
       ),
     };
     const upright = weigh((one) => (one.shape === "city" ? 0 : 1));
-    const frameInk = (alpha: number) => alpha * 0.6;
     const [L, R, B, T, K, F] = [-hw, hw, -hh, hh, -hd, hd];
-    const panel = (share: number, at: number[], size: number[]) => {
-      if (share < 0.002) return;
-      const [x, y, z] = at;
-      const [w, h, d] = size;
-      block(x, y, z, w, h, d, mixInk(DARK, EMBER, share), 1, 1, 0, panels);
+    // Where the walls meet the floor; everything else is honeycomb.
+    line(walls, [L, B, F], [R, B, F], RULE, 0.42 * seen.x);
+    line(walls, [L, B, F], [L, B, K], RULE, 0.42 * upright * (1 - above));
+    if (side > 0.02) line(walls, [L, B, K], [L, B, F], RULE, 0.42 * side);
+
+    camera.window = {
+      x: area.x - 30,
+      y: area.y - 10,
+      w: area.w + 60,
+      h: area.h + 30,
+      soft: room.phone ? 26 : 60,
     };
-    panel(0.028, [0, B - 1, 0], [room.w, 0.2, room.d]);
-    panel(0.012 * upright, [0, 0, K - 1], [room.w, room.h, 0.2]);
-    panel(0.02 * upright, [L - 1, 0, 0], [0.2, room.h, room.d]);
-    line(walls, [L, B, F], [R, B, F], RULE, frameInk(1));
-    line(walls, [R, B, F], [R, B, K], RULE, frameInk(1));
-    line(walls, [L, B, K], [R, B, K], RULE, frameInk(1));
-    line(walls, [L, B, K], [L, B, F], RULE, frameInk(1));
-    line(walls, [L, B, K], [L, T, K], RULE, frameInk(upright));
-    line(walls, [L, B, F], [L, T, F], RULE, frameInk(upright));
-    line(walls, [R, B, K], [R, T, K], RULE, frameInk(upright));
-    line(walls, [L, T, K], [R, T, K], RULE, frameInk(upright) * 0.6);
-    line(walls, [L, T, K], [L, T, F], RULE, frameInk(upright) * 0.6);
+    // How plainly the reader faces each side.
+    const facing = [
+      clamp(Math.sin((pose.pitch * Math.PI) / 180) * 2.2),
+      upright * clamp(Math.sin((pose.yaw * Math.PI) / 180) * 1.6 - 0.12),
+      upright * clamp(Math.cos((pose.yaw * Math.PI) / 180) * 1.6 - 0.12),
+    ];
+    const shade = weigh((one) => one.shadows ?? 0.55);
+    const bought = weigh((one) => (one.trace?.includes("buys") ? 1 : 0)) ** 2;
+    const buys =
+      bought > 0.02 ? stepsOf("buys", 0).map(([, y, z]) => [y, z]) : [];
+    const long = [room.w, room.h, room.d];
+    const wave = still ? 1 : clamp(age / 1500);
+    for (const part of sides) {
+      const [u, v] = LIES[part.facing];
+      const plain = facing[part.facing];
+      const { data } = scene.cells!;
+      const share = ease(7);
+      const [ha, hb] = [part.heat[from], part.heat[next]];
+      for (let c = 0; c < part.cells.length; c += 1) {
+        const cell = part.cells[c];
+        part.lit[c] = toward(part.lit[c], lerp(ha.lit[c], hb.lit[c], t), share);
+        part.old[c] = toward(part.old[c], lerp(ha.old[c], hb.old[c], t), share);
+        let below = 0;
+        if (part.facing === 1 && buys.length)
+          // Under the steps: beaten on price and on score.
+          for (let k = 1; k < buys.length && !below; k += 2) {
+            const [[y, z], [, until]] = [buys[k - 1], buys[k]];
+            if (cell.u < y && cell.v <= z && cell.v > until) below = 1;
+          }
+        part.under[c] = toward(part.under[c], below * bought, share);
+        if (plain < 0.02) continue;
+        const at = [0, 0, 0];
+        at[u] = cell.u;
+        at[v] = cell.v;
+        at[part.facing === 0 ? 1 : part.facing === 1 ? 0 : 2] =
+          part.facing === 0 ? B : part.facing === 1 ? L : K;
+        // Thinner towards the edges, so it never ends in a frame.
+        const edge = Math.max(
+          Math.abs(cell.u) / (long[u] / 2),
+          Math.abs(cell.v) / (long[v] / 2),
+        );
+        const thin = 1 - 0.85 * smooth(clamp(edge * 1.8 - 0.8));
+        const came = smooth(
+          clamp(wave * 2 - (at[0] / room.w + 0.5) - (at[1] / room.h + 0.5) / 2),
+        );
+        const front = wave < 1 ? came * (1 - came) * 4 : 0;
+        let warm = 0;
+        if (mouse && !still && drag.id < 0) {
+          const p = camera.project(at[0], at[1], at[2]);
+          warm = clamp(1 - Math.hypot(p.x - mouse.x, p.y - mouse.y) / 110) ** 2;
+        }
+        const [hot, cold] = [part.lit[c], part.old[c]];
+        const fill =
+          (hot * 0.5 + cold * 0.22) * shade +
+          part.under[c] * 0.12 +
+          warm * 0.12 +
+          front * 0.2;
+        const rim =
+          0.13 * thin + hot * 0.4 + cold * 0.2 + warm * 0.4 + front * 0.4;
+        const seenRim = Math.min(1, rim) * plain * came;
+        const k = scene.cells!.count * CELL;
+        if (seenRim < 0.012 || k + CELL > data.length) continue;
+        const ink = mixInk(
+          RULE,
+          EMBER,
+          Math.max(clamp(hot * 1.6), cold * 0.5, part.under[c], warm, front),
+        );
+        data.set(
+          [...at, part.half, ...ink, fill * plain * came, seenRim, part.facing],
+          k,
+        );
+        scene.cells!.count += 1;
+      }
+    }
 
     const all: Word[] = [];
     for (const [key, tick] of ticks) {
@@ -745,22 +903,40 @@ export function createWorld(
         continue;
       }
       const { px, dim } = tick;
-      const strong = tick.alpha * tick.line * (tick.seam ? 0.75 : 0.26);
-      const ink = tick.seam ? EMBER : RULE;
       if (tick.line) {
-        const dash = tick.seam ? 3 : 0;
-        if (dim === "x") {
-          const ahead = strong * seen.x;
-          line(walls, [px, B, K], [px, B, F], ink, ahead * 1.3, 1, dash);
-          line(walls, [px, B, K], [px, T, K], ink, ahead * upright, 1, dash);
-        } else if (dim === "y") {
-          line(walls, [L, px, K], [R, px, K], ink, strong);
-          line(walls, [L, px, K], [L, px, F], ink, strong);
-        } else {
-          const ahead = strong * seen.z;
-          line(walls, [L, B, px], [R, B, px], ink, ahead * 1.3, 1, dash);
-          line(walls, [L, B, px], [L, T, px], ink, ahead * upright, 1, dash);
-        }
+        const strong = tick.alpha * tick.line * (tick.seam ? 0.7 : 0.5);
+        const ink = tick.seam ? EMBER : RULE;
+        // Only a notch at the number; the seam of the dates runs all the way.
+        const notch = room.phone ? 5 : 7;
+        if (dim === "y") {
+          line(walls, [L, px, F], [L, px, F - notch], ink, strong * side);
+          line(walls, [L, px, K], [L + notch, px, K], ink, strong * (1 - side));
+        } else if (tick.seam) {
+          const ends: [number[], number[], number[]] =
+            dim === "x"
+              ? [
+                  [px, B, F],
+                  [px, B, K],
+                  [px, T, K],
+                ]
+              : [
+                  [R, B, px],
+                  [L, B, px],
+                  [L, T, px],
+                ];
+          line(walls, ends[0], ends[1], ink, strong * seen[dim], 1, 3);
+          line(
+            walls,
+            ends[1],
+            ends[2],
+            ink,
+            strong * seen[dim] * upright,
+            1,
+            3,
+          );
+        } else if (dim === "x")
+          line(walls, [px, B, F], [px, B, F - notch], ink, strong * seen.x);
+        else line(walls, [R, B, px], [R - notch, B, px], ink, strong * seen.z);
       }
       if (!setting) return;
       const rank = tick.title
@@ -866,8 +1042,8 @@ export function createWorld(
       }
     }
 
-    // The blocks, their shadows and their glow.
-    const shade = weigh((one) => one.shadows ?? 0) * (1 - flatness);
+    // The models and their glow. They are cells in the city, dots elsewhere,
+    // and always dots on the way.
     const open = loom;
     for (let i = 0; i < n; i += 1) {
       const s = now.size[i];
@@ -877,21 +1053,14 @@ export function createWorld(
       const [bright, pick] = [now.lit[i], now.pick[i]];
       const ink = mixInk(mixInk(OLD, EMBER, bright), CREAM, pick);
       const filled = models[i].open ? 0 : 1;
-      const goalX = lerp(la.at[k], lb.at[k], t);
-      const spin = still ? 0 : clamp((goalX - x) * 0.012, -0.8, 0.8);
-      block(x, y, z, s, s, s, ink, filled, 0, spin);
-      const shown = shade * (0.24 + 0.76 * Math.max(bright, pick));
-      if (shown > 0.03) {
-        const cast = mixInk(
-          DARK,
-          pick > 0.5 ? CREAM : EMBER,
-          shown * (0.2 + 0.24 * bright + 0.4 * pick),
-        );
-        const c = s * 0.86;
-        block(x, y, K + 0.6, c, c, 0.4, cast, filled, 1);
-        block(L + 0.6, y, z, 0.4, c, c, cast, filled, 1);
-        block(x, B + 0.6, z, c, 0.4, c, cast, filled, 1);
-      }
+      const form =
+        t <= 0 || t >= 1
+          ? (t >= 1 ? lb : la).form
+          : t < 0.5
+            ? lerp(la.form, DOT_FORM, smooth(clamp(t / 0.3)))
+            : lerp(DOT_FORM, lb.form, smooth(clamp((t - 0.7) / 0.3)));
+      const thick = lerp(CITY_THICK, 1, form - COLUMN_FORM);
+      block(x, y, z, s, s * thick, s, ink, filled, form);
       for (let d = 0; d < 3; d += 1)
         now.tail[k + d] = lerp(now.tail[k + d], now.at[k + d], ease(7));
       const [tx, ty, tz] = [now.tail[k], now.tail[k + 1], now.tail[k + 2]];
@@ -974,16 +1143,6 @@ export function createWorld(
       if (alpha < 0.02) continue;
       for (let k = 1; k < steps.length; k += 1)
         line(wires, steps[k - 1], steps[k], EMBER, alpha * 0.85, 2);
-      if (kind === "buys")
-        // Under the steps: beaten on price and on score.
-        for (let k = 1; k < steps.length; k += 2) {
-          const [[, y, z], [, , until]] = [steps[k - 1], steps[k]];
-          panel(
-            0.1 * alpha,
-            [L - 0.6, (B + y) / 2, (z + until) / 2],
-            [0.2, y - B, z - until],
-          );
-        }
     }
 
     // A maker's path: its models in the order they came out.

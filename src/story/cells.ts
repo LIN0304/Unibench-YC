@@ -1,4 +1,4 @@
-/* The site's records as squares: one maker for each kind, shared by pages. */
+/* The site's records as marks: one maker for each kind, shared by pages. */
 import { benchmarks, byId, evidenceLabels } from "../lib/catalog";
 import type { RawBenchmark } from "../lib/catalog";
 import { domains } from "../data/ontology";
@@ -47,7 +47,7 @@ export function groupBy<T>(
     );
 }
 
-/** The largest groups by name, and one square block for all the others. */
+/** The largest groups by name, and one group for all the others. */
 export function top(groups: Group[], most: number, rest = "Others"): Group[] {
   if (groups.length <= most + 1) return groups;
   return [

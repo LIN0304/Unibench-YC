@@ -1,6 +1,6 @@
 /*
  * The front door: what UniBench does, readable before anything moves, and
- * then one picture that the scroll walks through. A block stands for every
+ * then one picture that the scroll walks through. A dot stands for every
  * model all the way down: its score, its price, where the number comes from,
  * what is left empty, and the company mark. The numbers are the published
  * ones (data.json, written by source.ts); the picture is blocks.ts and
@@ -67,6 +67,8 @@ function measure(root: HTMLElement): Plan {
   };
 }
 
+/** What each scene is about, in the row of steps under them. */
+const SCENES = ["Scores", "Price", "Source", "Gaps", "Next"];
 /** Where the page rests on each scene, in px from the top. */
 const rests = (root: HTMLElement) =>
   [...root.querySelectorAll<HTMLElement>(".scene")].map((scene, i) => {
@@ -192,6 +194,11 @@ export default function Front() {
       scene.style.setProperty("--seen", seen.toFixed(3));
       scene.toggleAttribute("data-on", seen > 0.5);
     });
+    const here = Math.round(page);
+    el.querySelectorAll(".front-rail button").forEach((step, i) => {
+      if (i === here) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
   }, []);
 
   useEffect(() => {
@@ -222,7 +229,7 @@ export default function Front() {
     setPicture(Boolean(made));
     if (!made) return;
     const follow = () => {
-      // A tapped block lets go when the page moves on.
+      // A tapped dot lets go when the page moves on.
       if (touched.current) made.aim(null);
       touched.current = false;
       made.wake();
@@ -380,6 +387,18 @@ export default function Front() {
           <div className="front-names" ref={names} />
         </div>
 
+        <nav className="front-rail" aria-label="This page">
+          {SCENES.map((name, i) => (
+            <button
+              key={name}
+              aria-current={i ? undefined : "step"}
+              onClick={() => toScene(i)}
+            >
+              {name}
+            </button>
+          ))}
+        </nav>
+
         <section {...scene(0, "scores")} aria-labelledby="front-title">
           <div className="scene-frame">
             <div className="scene-words">
@@ -421,7 +440,7 @@ export default function Front() {
                 ))}
               </ol>
               <p className="scene-note">
-                <span className="front-hint">Taller is better. </span>
+                <span className="front-hint">Higher is better. </span>
                 Tested by <Away href={tests[test].url}>Epoch AI</Away>
               </p>
             </div>
@@ -454,6 +473,7 @@ export default function Front() {
             <div className="scene-side">
               <div className="scene-view" onClick={tap} />
               <p className="scene-note">
+                <span className="front-hint">Brighter: more models. </span>
                 Prices from <Away href={pair.page.url}>{pair.page.name}</Away>,
                 read {day(pair.page.readAt)}
               </p>
@@ -509,7 +529,7 @@ export default function Front() {
             <div className="scene-side">
               <div className="scene-view" onClick={tap} />
               <p className="scene-note">
-                One place for each model. Taller is better.
+                One cell for each model. Taller is better.
               </p>
             </div>
           </div>

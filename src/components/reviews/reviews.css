@@ -283,7 +283,7 @@
   color: var(--rv-text);
 }
 /* The readout reserves the one line its longest text needs here (two on
-   phones, below), so hovering a square never moves the plate. */
+   phones, below), so hovering a dot never moves the plate. */
 .rv-ledger-readout {
   min-height: 1.5em;
 }
@@ -311,7 +311,7 @@
   background: var(--rv-bg);
 }
 /* One plate. On a wide cover its three groups share a row; where they
-   wrap, each row fills the plate, its words on the left and its squares
+   wrap, each row fills the plate, its words on the left and its dots
    on the right, so the plate still reads as one ledger. */
 .rv-ledger-strip {
   grid-row: 1 / 3;
@@ -363,23 +363,23 @@
   white-space: nowrap;
   color: var(--text-strong);
 }
-/* The squares keep to the right edge of their group, also on a line of
-   their own, so every group's squares end on one edge. */
+/* The dots keep to the right edge of their group, also on a line of
+   their own, so every group's dots end on one edge. */
 .rv-ledger-cells {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 2px;
   margin-left: auto;
 }
-/* One square per review (the evidence-cell motif): 24px, a --line-mark
-   boundary, the verdict glyph in text ink; the pressed square is the
+/* One dot per review : 24px, a --line-mark
+   boundary, the verdict glyph in text ink; the pressed dot is the
    current selection. */
 .review-workspace .rv-ledger-cell {
   width: 24px;
   height: 24px;
   min-height: 24px;
   padding: 0;
-  border-radius: 0;
+  border-radius: 50%;
   border-color: var(--line-mark);
   background: var(--rv-bg);
   color: var(--text-strong);

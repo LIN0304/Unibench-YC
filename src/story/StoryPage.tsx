@@ -1,11 +1,11 @@
 /*
  * The simple version of a page: which story it tells, and where each of its
- * squares, names and links leads. Loaded only when a reader is on "Simple".
+ * marks, names and links leads. Loaded only when a reader is on "Simple".
  *
  * To add a page: write a hook that returns its cells and steps from the
  * snapshot, using the figures in figures.ts, and list it below.
  * tests/story.test.ts then holds it to the word limits, to real destinations
- * and to a stage that no square or name leaves.
+ * and to a stage that no mark or name leaves.
  */
 import type { RefObject } from "react";
 import { byId } from "../lib/catalog";

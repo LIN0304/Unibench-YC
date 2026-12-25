@@ -134,7 +134,6 @@ export function useLaunches(): Story {
         via: "rain",
         draw: columns(
           months.map((g) => ({ label: monthName(g.key), members: g.members })),
-          { solid: 0.42 },
         ),
       },
       {

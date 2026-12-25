@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useDeferredValue,
   useEffect,
   useId,
@@ -33,6 +35,7 @@ import {
   categoryCounts,
   categoryLabels,
   citation,
+  essaysWithPicture,
   journalFront,
   journalPosts,
   journalSeries,
@@ -55,6 +58,7 @@ import type {
 import { prefersReducedMotion, useSlidingIndicator } from "../../lib/motion";
 import { inApp } from "./FigureChip";
 import type { OpenDestination } from "./FigureChip";
+import type { FigureView } from "../../lib/journalFigures";
 import { JournalCover } from "./JournalCover";
 import { Markdown, renderInline } from "./Markdown";
 import { ReleaseDateline } from "./ReleaseDateline";
@@ -116,10 +120,13 @@ interface Props {
   /** `shared`: the clicked title, which flies into the article's heading. */
   onOpenPost: (slug: string, shared?: HTMLElement | null) => void;
   onNavigate: (view: JournalLink["view"]) => void;
-  onOpenSource: (sourceId: string, metricId?: string) => void;
+  onOpenSource: (sourceId: string, metricId?: string, modelId?: string) => void;
   onOpenModel: (modelId: string) => void;
   onOpen: OpenDestination;
 }
+
+/** The picture an essay opens with, for the essays that have one. */
+const Essay = lazy(() => import("../../story/Essay"));
 
 const filterLabels: Record<JournalCategory, string> = {
   guide: "Guides",
@@ -585,8 +592,8 @@ function JournalFront({
             </h2>
             <p>
               A generated digest for every other imported report, newest first.
-              Each cover is its report: one square per score cell, drawn by what
-              the report printed.
+              Each cover is its report: one honeycomb cell per score, drawn by
+              what the report printed.
             </p>
           </div>
         </div>
@@ -1009,6 +1016,23 @@ function JournalArticle({
         )}
         {post.kind === "digest" && post.summary.cells > 0 && (
           <ReportMatrix summary={post.summary} />
+        )}
+        {essaysWithPicture.has(post.slug) && (
+          <Suspense fallback={<div className="jr-picture" />}>
+            <Essay
+              key={post.slug}
+              slug={post.slug}
+              open={(go) => {
+                if (go.to === "report") onOpenSource(go.id, go.test, go.model);
+                else if (go.to === "everything" && go.view)
+                  onOpen({
+                    view: go.view as FigureView,
+                    label: "UniBench",
+                    params: go.params,
+                  });
+              }}
+            />
+          </Suspense>
         )}
 
         <div className="jr-layout">

@@ -1,12 +1,14 @@
 /*
  * The drawing loop behind a simple page. It reads how far the reader has
- * scrolled, puts every square where it is on its way between two pictures,
+ * scrolled, puts every mark where it is on its way between two pictures,
  * plays the picture's own scene once it has arrived, and then rests. It draws
  * nothing while nothing moves, is out of sight or in a hidden tab, and a page
  * left alone slows to a stop.
  */
 import { EMBER_RAMP, GROUND, LINE_MARK, LOCK, MISSING } from "../lib/inks";
 import { prefersReducedMotion } from "../lib/motion";
+import { traceHex } from "../space/comb";
+import { ring } from "./figures";
 import type { Figure, View } from "./figures";
 import { MARK_AT, MARK_TILE, clamp, ease, flight, hash, mark } from "./flight";
 import type { Spot, Spots, Way } from "./flight";
@@ -22,7 +24,7 @@ export const COME = 0.34;
 /** This near its place a step has all its words, and its picture stands. */
 const STANDS = 0.06;
 export const early = (i: number) => (i ? COME : 0);
-/** Where in the travel between two steps the squares move. */
+/** Where in the travel between two steps the marks move. */
 const travel = (p: number) => clamp((p - 0.08) / 0.84);
 
 const FIRST_MS = 1500;
@@ -34,7 +36,7 @@ const SHINE_MS = 1300;
 /** What turns by itself does so this long after the reader's last move. */
 const AWAKE_MS = 30_000;
 const SLOWING_MS = 2500;
-/** How far around the pointer the squares swell. */
+/** How far around the pointer the marks swell. */
 const LENS = 130;
 
 /** What the loop draws; always the newest, without restarting it. */
@@ -42,44 +44,61 @@ export interface Film {
   figures: Figure[];
   steps: StoryStep[];
   cells: Cell[];
-  /** The squares a pointed-at name speaks for; the others step back. */
+  /** The marks a pointed-at name speaks for; the others step back. */
   lit: Set<number> | null;
   onStep: (index: number) => void;
 }
 
-/** Squares that travel in: from where, in which colours. */
+/** Marks that travel in: from where, in which colours. */
 interface Entry {
   way: Way;
   start: number;
   ms: number;
   spots: Spots;
   inks: string[];
-  /** Squares the next picture has no use for; they fade on the way. */
+  /** Marks the next picture has no use for; they fade on the way. */
   spare: { spots: Spots; inks: string[] };
 }
 
-/** Where the last page left its squares: the next page starts from there. */
+/** Where the last page left its marks: the next page starts from there. */
 let left: { spots: Spots; inks: string[] } | null = null;
 
-const shades = new Map<string, [string, string]>();
-/** The top and the side of a block in this colour. */
-function sides(color: string): [string, string] {
-  const known = shades.get(color);
-  if (known) return known;
-  const mix = (share: number) => {
-    const part = (hex: string, at: number) =>
-      Number.parseInt(hex.slice(at, at + 2), 16);
-    const to = [1, 3, 5].map((at) =>
-      Math.round(part(color, at) * share + part(GROUND, at) * (1 - share)),
-    );
-    return `rgb(${to.join(" ")})`;
+/** Twelve points round a cell: how far out each is, for a dot of radius 1. */
+const CORNERED = 1.1;
+const EDGE = Array.from({ length: 12 }, (_, i) => {
+  const turn = (i * Math.PI) / 6;
+  return {
+    x: Math.cos(turn),
+    y: Math.sin(turn),
+    cell: (i % 2 ? Math.sqrt(3) / 2 : 1) * CORNERED,
   };
-  const made: [string, string] = [mix(0.62), mix(0.36)];
-  shades.set(color, made);
-  return made;
+});
+/**
+ * One mark, `w` by `h`: a honeycomb cell at 0, a dot at 1, and anything
+ * between while it turns from one into the other.
+ */
+function trace(
+  ink: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  round: number,
+) {
+  ink.beginPath();
+  if (round > 0.98) ink.ellipse(x, y, w / 2, h / 2, 0, 0, Math.PI * 2);
+  else if (round < 0.02 && w === h) traceHex(ink, x, y, h / 2);
+  else {
+    for (const { x: u, y: v, cell } of EDGE) {
+      const far = cell * (2 / Math.sqrt(3) / CORNERED);
+      const r = far + (1 - far) * round;
+      ink.lineTo(x + (u * r * w) / 2, y + (v * r * h) / 2);
+    }
+    ink.closePath();
+  }
 }
 
-/** Starts from the squares of `old`, shared out over n new ones. */
+/** Starts from the marks of `old`, shared out over n new ones. */
 function enter(
   old: { spots: Spots; inks: string[] },
   n: number,
@@ -96,7 +115,7 @@ function enter(
     for (let i = 0; i < many; i += 1) {
       const k = seen[(from + i) % seen.length];
       spots.set(old.spots.subarray(k * 4, k * 4 + 4), i * 4);
-      // More new squares than old: the others appear on the way.
+      // More new marks than old: the others appear on the way.
       if (from + i >= seen.length) spots[i * 4 + 3] = 0;
       inks.push(old.inks[k]);
     }
@@ -106,7 +125,7 @@ function enter(
   return { way, start, ms, ...take(0, n), spare: take(n, spare) };
 }
 
-/** A broken square: two halves that no longer meet. */
+/** A broken cell: two halves that no longer meet. */
 function cracked(
   ink: CanvasRenderingContext2D,
   x: number,
@@ -122,15 +141,16 @@ function cracked(
     [0.52, 1],
   ];
   const [l, t] = [x - side / 2, y - side / 2];
+  const wide = side / Math.sqrt(3);
   const gap = side * 0.11 * open;
   for (const half of [-1, 1]) {
     const [dx, dy] = [half * gap, half * gap * 0.9];
-    const edge = half < 0 ? 0 : 1;
     ink.beginPath();
-    ink.moveTo(l + side * edge + dx, t + dy);
+    ink.moveTo(x + (half * wide) / 2 + dx, t + dy);
     for (const [u, v] of teeth)
       ink.lineTo(l + side * u + dx, t + side * v + dy);
-    ink.lineTo(l + side * edge + dx, t + side + dy);
+    ink.lineTo(x + (half * wide) / 2 + dx, t + side + dy);
+    ink.lineTo(x + half * wide + dx, y + dy);
     ink.fill();
   }
 }
@@ -162,7 +182,15 @@ export function play(
   let inks: string[] = [];
   let turned: Spots = new Float32Array(0);
   const poses: Spots[] = [new Float32Array(0), new Float32Array(0)];
-  const q: Spot = { x: 0, y: 0, side: 0, alpha: 0, wide: 1, high: 1 };
+  const q: Spot = {
+    x: 0,
+    y: 0,
+    side: 0,
+    alpha: 0,
+    wide: 1,
+    high: 1,
+    tile: 0,
+  };
   const pointer = { x: 0, y: 0, fx: 0, fy: 0, on: false, power: 0 };
   const lean = { x: 0, y: 0 };
   let waves: { x: number; y: number; start: number }[] = [];
@@ -206,7 +234,7 @@ export function play(
     else at += (target - at) * (1 - Math.exp(-passed * 13));
     const speed = first ? 0 : Math.abs(at - old) / Math.max(passed, 0.004);
 
-    // New squares come from the page before, or out of the company mark;
+    // New marks come from the page before, or out of the company mark;
     // a picture that changes under the reader starts from where it stood.
     if (told !== steps) {
       const near = Math.min(steps.length - 1, Math.round(at));
@@ -241,7 +269,7 @@ export function play(
       left = null;
     }
     const e = entry ? clamp((now - entry.start) / entry.ms) : 1;
-    // Names wait until the company mark has let its squares go.
+    // Names wait until the company mark has let its marks go.
     root.toggleAttribute("data-opening", entry?.way === "burst" && e < 0.62);
     if (e >= 1) entry = null;
 
@@ -282,7 +310,7 @@ export function play(
         label.toggleAttribute("data-wait", t < Number(label.dataset.at));
     });
 
-    // The pointer: a lens over the squares, and a lean for what turns.
+    // The pointer: a lens over the marks, and a lean for what turns.
     const reach = pointer.on && !still ? 1 : 0;
     const soft = 1 - Math.exp(-passed * 9);
     pointer.power += (reach - pointer.power) * soft;
@@ -348,7 +376,7 @@ export function play(
         paper.height = high;
       }
       ink.setTransform(ratio, 0, 0, ratio, 0, 0);
-      // Fast squares leave light behind: the frame before is only dimmed.
+      // Fast marks leave light behind: the frame before is only dimmed.
       const rush = Math.max(
         p > 0 && p < 1 ? clamp(speed * 0.7) : 0,
         entry
@@ -371,7 +399,7 @@ export function play(
       if (spots.length !== n * 4) {
         spots = new Float32Array(n * 4);
         base = new Float32Array(n * 4);
-        turned = new Float32Array(n * 3);
+        turned = new Float32Array(n * 4);
       }
       const way = steps[to].via ?? "fly";
       const lens =
@@ -410,11 +438,12 @@ export function play(
             q.side *= 1 + push * 0.035;
           }
         }
-        turned[i * 3] = Math.abs(q.wide);
-        turned[i * 3 + 1] = Math.abs(q.high);
-        turned[i * 3 + 2] = clamp(
+        turned[k] = Math.abs(q.wide);
+        turned[k + 1] = Math.abs(q.high);
+        turned[k + 2] = clamp(
           Math.hypot(q.x - spots[k], q.y - spots[k + 1]) / (q.side + 2),
         );
+        turned[k + 3] = q.tile;
         spots[k] = q.x;
         spots[k + 1] = q.y;
         spots[k + 2] = q.side;
@@ -457,7 +486,7 @@ export function play(
 
       const passing = [from, ...(to === from ? [] : [to])];
       for (const i of passing) own(i, "under");
-      // Crossing squares add up like light. A square that stands still adds
+      // Crossing marks add up like light. A mark that stands still adds
       // only what the dimming took, so it keeps its own colour.
       const adds = rush > 0.3;
       const share = (pace: number) =>
@@ -476,43 +505,18 @@ export function play(
           const side = spare.spots[k + 2] * (1 - 0.5 * t);
           ink.globalAlpha = spare.spots[k + 3] * (1 - t) * share(clamp(t * 9));
           ink.fillStyle = spare.inks[i];
-          ink.fillRect(x - side / 2, y - side / 2, side, side);
+          trace(ink, x, y, side, side, 1);
+          ink.fill();
         }
       }
 
-      // Blocks: their tops and sides first, so no front is covered.
-      const solid =
-        ((figures[from].solid ?? 0) * (1 - clamp(p / 0.2)) +
-          (to === from
-            ? 0
-            : (figures[to].solid ?? 0) * clamp((p - 0.8) / 0.2))) *
-        clamp((e - 0.8) / 0.2);
-      if (solid > 0)
-        for (let i = 0; i < n; i += 1) {
-          const k = i * 4;
-          const alpha = spots[k + 3];
-          if (alpha < 0.05 || cells[i].hollow) continue;
-          const side = spots[k + 2];
-          const [l, t] = [spots[k] - side / 2, spots[k + 1] - side / 2];
-          const d = side * solid;
-          const [top, flank] = sides(cells[i].color);
-          ink.globalAlpha = lit && !lit.has(i) ? alpha * 0.2 : alpha;
-          ink.fillStyle = top;
-          ink.beginPath();
-          ink.moveTo(l, t);
-          ink.lineTo(l + d, t - d);
-          ink.lineTo(l + side + d, t - d);
-          ink.lineTo(l + side, t);
-          ink.fill();
-          ink.fillStyle = flank;
-          ink.beginPath();
-          ink.moveTo(l + side, t);
-          ink.lineTo(l + side + d, t - d);
-          ink.lineTo(l + side + d, t + side - d);
-          ink.lineTo(l + side, t + side);
-          ink.fill();
-        }
-
+      // Whatever a mark is at either end, on the way it is a dot.
+      const shape = (i: number) => (figures[i].cells ? 0 : 1);
+      const round = Math.max(
+        shape(near),
+        ease(clamp((p > 0.5 ? 1 - p : p) / 0.12)),
+        entry ? ease(clamp((1 - e) / 0.2)) : 0,
+      );
       const { scene } = figures[near];
       const t = scene?.shows ? played(near) : 1;
       for (let i = 0; i < n; i += 1) {
@@ -533,24 +537,30 @@ export function play(
             ? MISSING
             : (figures[hash(i) < p ? to : from].heat?.(i) ?? cell.color);
         ink.globalAlpha =
-          (lit && !lit.has(i) ? alpha * 0.2 : alpha) * share(turned[i * 3 + 2]);
-        const [w, h] = [side * turned[i * 3], side * turned[i * 3 + 1]];
+          (lit && !lit.has(i) ? alpha * 0.2 : alpha) * share(turned[k + 2]);
+        const [w, h] = [side * turned[k], side * turned[k + 1]];
         if (cell.hollow && arrived) {
           ink.strokeStyle = color;
           ink.lineWidth = Math.max(0.8, side * 0.12);
           const [iw, ih] = [w - ink.lineWidth, h - ink.lineWidth];
+          if (iw <= 0 || ih <= 0) continue;
+          trace(ink, x, y, iw, ih, round);
           // Hollow, not see-through: no line shows inside a large one.
           if (side > 14) {
             ink.fillStyle = GROUND;
-            ink.fillRect(x - w / 2, y - h / 2, w, h);
+            ink.fill();
           }
-          if (iw > 0 && ih > 0) ink.strokeRect(x - iw / 2, y - ih / 2, iw, ih);
+          ink.stroke();
           continue;
         }
         ink.fillStyle = color;
         const signed = cell.sign && side >= 9 && shows > 0 && arrived;
         if (signed && cell.sign === "cracked") cracked(ink, x, y, side, shows);
-        else ink.fillRect(x - w / 2, y - h / 2, w, h);
+        else if (turned[k + 3] > 0.9) ink.fillRect(x - w / 2, y - h / 2, w, h);
+        else {
+          trace(ink, x, y, w, h, round);
+          ink.fill();
+        }
         if (signed && cell.sign === "checked") {
           ink.strokeStyle = GROUND;
           ink.lineWidth = side * 0.13;
@@ -567,7 +577,8 @@ export function play(
           if (glow > 0.05) {
             ink.globalAlpha = alpha * glow * 0.65;
             ink.fillStyle = "#fff6e8";
-            ink.fillRect(x - w / 2, y - h / 2, w, h);
+            trace(ink, x, y, w, h, round);
+            ink.fill();
           }
         }
       }
@@ -578,16 +589,10 @@ export function play(
       const shown = present(near);
       if (chosen !== undefined && shown > 0) {
         const k = chosen * 4;
-        const side = spots[k + 2] + 9;
         ink.globalAlpha = shown;
         ink.strokeStyle = LOCK;
         ink.lineWidth = 2;
-        ink.strokeRect(
-          spots[k] - side / 2,
-          spots[k + 1] - side / 2,
-          side,
-          side,
-        );
+        ring(ink, spots[k], spots[k + 1], spots[k + 2] + 9);
       }
       ink.globalAlpha = 1;
     }
@@ -616,7 +621,7 @@ export function play(
 
   return {
     wake: start,
-    /** x, y, side, alpha of every square as last drawn. */
+    /** x, y, side, alpha of every mark as last drawn. */
     spots: () => spots,
     point(x: number, y: number, on: boolean) {
       if (on && !pointer.on && pointer.power < 0.05) {
@@ -626,7 +631,7 @@ export function play(
       Object.assign(pointer, on ? { x, y, on } : { on });
       start();
     },
-    /** A wave through the squares, from where they were touched. */
+    /** A wave through the marks, from where they were touched. */
     touch(x: number, y: number) {
       waves = [...waves.slice(-2), { x, y, start: performance.now() }];
       start();

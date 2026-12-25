@@ -1,11 +1,14 @@
 /*
- * The front door's picture: one block for every model, and the five places
- * it stands in on the way down the page. Lengths are CSS pixels. Everything
+ * The front door's picture: one mark for every model, and the five places it
+ * stands in on the way down the page. It is a dot where it says a number, a
+ * honeycomb cell where it holds a place, and a tile only in the company mark.
+ * Lengths are CSS pixels. Everything
  * here is a pure function of the data and the page's measures, so the tests
  * can hold it to the numbers and the intro film can use the same scene.
  */
 import { EMBER_RAMP, GROUND, LINE_MARK, inkRgb01 } from "../lib/inks";
-import { lookFrom } from "../space/gl";
+import { cellKey, cellOf, comb } from "../space/comb";
+import { COLUMN_FORM, DOT_FORM, TILE_FORM, lookFrom } from "../space/gl";
 import { models as lines, from, makers } from "./data.json";
 
 export interface Model {
@@ -31,8 +34,7 @@ export const models: Model[] = lines.map((line) => {
   };
 });
 const n = models.length;
-export const dollars = (usd: number) =>
-  `$${usd % 1 ? usd.toFixed(2) : usd}`;
+export const dollars = (usd: number) => `$${usd % 1 ? usd.toFixed(2) : usd}`;
 export const percent = (score: number) => `${Math.round(score)}%`;
 
 export const clamp = (t: number, low = 0, high = 1) =>
@@ -90,15 +92,36 @@ export interface Room {
   h: number;
   d: number;
 }
-/** One scene at rest: every block's middle, sides, ink, body and rim. */
+/** A cell of the honeycomb behind or under the dots. */
+export interface Comb {
+  at: Ink;
+  /** Half its width. */
+  half: number;
+  ink: Ink;
+  /** How full it is lit, 0 to 1: always how many models stand in it. */
+  fill: number;
+  rim: number;
+  /** 0 for the first to light, 1 for the last. */
+  late: number;
+}
+/** One scene at rest: every mark's middle, sides, form, ink and body. */
 export interface Stand {
   look: Look;
   at: Float32Array;
   size: Float32Array;
+  /** 0 a tile, 1 a honeycomb column, 2 a dot (space/gl.ts). */
+  form: Float32Array;
+  /** 1 where a column lies along x and shows the reader its end. */
+  lay: Float32Array;
   ink: Float32Array;
   filled: Float32Array;
-  /** How wide a stem runs from the floor to the block, in its own widths. */
+  /** How strong the line is that holds a dot up from the floor. */
   stem: number;
+  /** The honeycomb, and which way it faces (space/gl.ts). */
+  cells: Comb[];
+  facing: number;
+  /** Where on the page the honeycomb may show, and how softly it ends. */
+  window: Box & { soft: number };
   rim: number;
   room: Room;
   /** At rest these seven are drawn in place of the blocks they are made of. */
@@ -107,18 +130,61 @@ export interface Stand {
 const FLAT = 0.4;
 export const SCENES = ["scores", "price", "source", "gaps", "doors"] as const;
 
+const EVERYWHERE = { x: -4000, y: -4000, w: 12000, h: 12000, soft: 1 };
 const blank = (look: Look, room: Room): Stand => ({
   look,
   at: new Float32Array(n * 3),
   size: new Float32Array(n * 3),
+  form: new Float32Array(n).fill(DOT_FORM),
+  lay: new Float32Array(n),
   ink: new Float32Array(n * 3),
   filled: new Float32Array(n).fill(1),
   stem: 0,
+  cells: [],
+  facing: 0,
+  window: EVERYWHERE,
   rim: 1,
   room,
 });
 const put = (to: Float32Array, i: number, value: readonly number[]) =>
   to.set(value, i * 3);
+
+/**
+ * The honeycomb of a chart. A cell is lit by how many of the dots stand in
+ * it and by nothing else, so where it glows is where the models crowd.
+ */
+function hiveOf(
+  w: number,
+  d: number,
+  half: number,
+  dots: { u: number; v: number; recent: boolean }[],
+  place: (u: number, v: number) => Ink,
+  late: (u: number, v: number) => number,
+): Comb[] {
+  const held = new Map<string, { all: number; recent: number }>();
+  for (const { u, v, recent } of dots) {
+    const key = cellKey(cellOf(u, v, half), half);
+    const cell = held.get(key) ?? { all: 0, recent: 0 };
+    held.set(key, {
+      all: cell.all + 1,
+      recent: cell.recent + (recent ? 1 : 0),
+    });
+  }
+  const most = Math.max(1, ...[...held.values()].map(({ all }) => all));
+  return comb(w, d, half).map(({ u, v }) => {
+    const cell = held.get(cellKey({ u, v }, half));
+    // Thinner towards the edge of the room, so it never ends in a frame.
+    const edge = Math.max(Math.abs(u) / (w / 2), Math.abs(v) / (d / 2));
+    return {
+      at: place(u, v),
+      half,
+      ink: cell?.recent ? EMBER : mix(RULE, EMBER, cell ? 0.4 : 0),
+      fill: cell ? 0.05 + 0.3 * Math.sqrt(cell.all / most) : 0,
+      rim: (cell ? 0.42 : 0.17) * (1 - 0.8 * smooth(clamp(edge * 1.6 - 0.6))),
+      late: clamp(late(u, v)),
+    };
+  });
+}
 
 /** Zooms and moves the camera until the room just fills the box. */
 export function fit(
@@ -180,14 +246,15 @@ export const YEARS = [2024, 2025, 2026].map((year) => ({
 }));
 export const SEAM = 1 - NEW;
 /** Every step is as many times dearer as the one before it. */
-export const priceAt = (usd: number) => Math.log(usd / 0.3) / Math.log(200 / 0.3);
+export const priceAt = (usd: number) =>
+  Math.log(usd / 0.3) / Math.log(200 / 0.3);
 export const PRICES = [0.5, 5, 50];
 
-/** 1. Blocks on stems: the date runs right, makers stand behind each other. */
+/** 1. Dots on fine lines: the date runs right, makers stand behind each other. */
 export function scores(test: number, { size, phone, views }: Plan): Stand {
   const pose: Pose = phone
-    ? { yaw: 30, pitch: 15, fov: 24 }
-    : { yaw: 31, pitch: 13, fov: 26 };
+    ? { yaw: 30, pitch: 22, fov: 24 }
+    : { yaw: 31, pitch: 20, fov: 26 };
   const box = phone
     ? inset(views[0], 30, 74, 10, 24)
     : inset(views[0], 46, 108, 26, 34);
@@ -203,20 +270,31 @@ export function scores(test: number, { size, phone, views }: Plan): Stand {
   const unit = box.w / across;
   const room = { w: unit, h: unit * high, d: unit * deep };
   const stand = blank(fit(pose, room, box, size), room);
-  stand.stem = 0.42;
+  stand.stem = 1;
+  const spot = (model: Model) => ({
+    u: (dateAt(model.day) - 0.5) * room.w * 0.97,
+    v: ((model.row + 0.5) / makers - 0.5) * -room.d,
+  });
   models.forEach((model, i) => {
     const score = model.scores[test];
     const side = score === null ? 0 : model.recent ? 1 : 0.5;
-    const wide = side * (phone ? 10 : 15);
-    const top = ((score ?? 0) / 100) * room.h;
-    put(stand.at, i, [
-      (dateAt(model.day) - 0.5) * (room.w - wide * 1.4),
-      -room.h / 2 + top - wide / 2,
-      ((model.row + 0.5) / makers - 0.5) * -room.d,
-    ]);
+    const wide = side * (phone ? 11 : 16);
+    const { u, v } = spot(model);
+    // The middle of the dot is the score.
+    put(stand.at, i, [u, ((score ?? 0) / 100 - 0.5) * room.h, v]);
     put(stand.size, i, [wide, wide, wide]);
     put(stand.ink, i, model.recent ? EMBER : OLD);
   });
+  stand.cells = hiveOf(
+    room.w,
+    room.d,
+    phone ? 8.5 : 13,
+    models
+      .filter((model) => model.scores[test] !== null)
+      .map((model) => ({ ...spot(model), recent: model.recent })),
+    (u, v) => [u, -room.h / 2, v],
+    (u) => u / room.w + 0.5,
+  );
   return stand;
 }
 
@@ -228,7 +306,10 @@ function market(
 ): Stand {
   const box = phone ? inset(view, 40, 34, 14, 52) : inset(view, 56, 44, 40, 66);
   const room = { w: box.w * 0.8, h: box.h, d: box.w };
-  const stand = blank(fit({ yaw: 90, pitch: 0, fov: FLAT }, room, box, size), room);
+  const stand = blank(
+    fit({ yaw: 90, pitch: 0, fov: FLAT }, room, box, size),
+    room,
+  );
   models.forEach((model, i) => {
     const [score, price] = [model.scores[0], model.price];
     const one = pair.includes(i);
@@ -241,11 +322,11 @@ function market(
             : 28
           : model.recent
             ? phone
-              ? 9
-              : 12
+              ? 10
+              : 14
             : phone
-              ? 5
-              : 7;
+              ? 5.5
+              : 8;
     put(stand.at, i, [
       (dateAt(model.day) - 0.5) * room.w,
       ((score ?? 0) / 100 - 0.5) * room.h,
@@ -253,16 +334,36 @@ function market(
     ]);
     put(stand.size, i, [side, side, side]);
     const ink = model.recent ? EMBER : one ? WAS : OLD;
-    put(stand.ink, i, one || !model.recent ? ink : mix(DARK, ink, 0.56));
+    put(stand.ink, i, one || model.recent ? ink : mix(DARK, HOT, 0.4));
   });
+  stand.facing = 1;
+  stand.cells = hiveOf(
+    room.h * 1.06,
+    room.d * 1.06,
+    phone ? 11 : 17,
+    models.flatMap((model, i) =>
+      stand.size[i * 3]
+        ? {
+            u: stand.at[i * 3 + 1],
+            v: stand.at[i * 3 + 2],
+            recent: model.recent,
+          }
+        : [],
+    ),
+    (u, v) => [-room.w / 2 - 20, u, v],
+    (_, v) => 0.5 - v / room.d,
+  );
   return stand;
 }
 /** 2. The same score, at both ends of the prices. */
 export const price = (plan: Plan, pair: readonly number[]) =>
   market(plan, plan.views[1], pair);
 
-/** 3. The newer one of the pair steps forward; its number is printed on it. */
-export const TILE = { phone: 0.86, wide: 0.52 };
+/**
+ * 3. The newer one of the pair steps forward and fills a cell of its own; its
+ * number is printed on it. The cells round it are as big and empty.
+ */
+export const TILE = { phone: 0.8, wide: 0.52 };
 export function source(plan: Plan, pair: readonly number[]): Stand {
   const view = plan.views[2];
   const stand = market(plan, view, pair);
@@ -281,12 +382,38 @@ export function source(plan: Plan, pair: readonly number[]): Stand {
     -(view.y + view.h / 2 - centre.y) / zoom,
     -(view.x + view.w / 2 - centre.x) / zoom,
   ]);
-  put(stand.size, now, [side, side, side]);
+  put(stand.size, now, [side, side * 0.3, side]);
   put(stand.ink, now, EMBER);
+  stand.form[now] = COLUMN_FORM;
+  stand.lay[now] = 1;
+  // Beside or between the words, never under them.
+  const gap = plan.phone ? 6 : -view.w * 0.02;
+  stand.window = {
+    x: view.x - (plan.phone ? 40 : 0) + (plan.phone ? 0 : gap),
+    y: plan.phone ? view.y - gap : -60,
+    w: plan.phone ? view.w + 80 : plan.size.w - view.x + 200,
+    h: plan.phone ? view.h + gap * 2 : plan.size.h + 120,
+    soft: plan.phone ? 34 : 150,
+  };
+  const [x, y, z] = stand.at.subarray(now * 3, now * 3 + 3);
+  const half = side / 2 / 0.93;
+  stand.cells = comb(half * 9, half * 9, half)
+    .filter(({ u, v }) => u || v)
+    .map(({ u, v }) => {
+      const far = Math.hypot(u, v) / half;
+      return {
+        at: [x - side * 0.15, y + u, z + v],
+        half,
+        ink: RULE,
+        fill: 0,
+        rim: 0.62 * clamp(1.42 - far * 0.21),
+        late: clamp((far - 2) / 4),
+      };
+    });
   return stand;
 }
 
-/** 4. A lot for every model, the newest at the back; no number, no tower. */
+/** 4. A cell for every model, the newest at the back; no number, no column. */
 export const COLUMNS = 17;
 export function gaps({ size, phone, views }: Plan): Stand {
   const pose: Pose = phone
@@ -297,19 +424,27 @@ export function gaps({ size, phone, views }: Plan): Stand {
     ? inset(views[3], 6, 20, 6, 26)
     : inset(views[3], 10, 30, 10, 40);
   const cell = 30;
-  const room = { w: COLUMNS * cell, h: cell * (phone ? 9 : 7), d: rows * cell };
+  const deep = cell * Math.sin(Math.PI / 3);
+  const room = {
+    w: (COLUMNS + 0.5) * cell,
+    h: cell * (phone ? 8.5 : 6.6),
+    d: rows * deep,
+  };
   const stand = blank(fit(pose, room, box, size), room);
   models.forEach((model, i) => {
     const [score] = model.scores;
     const lot = n - 1 - i;
-    const tall = score === null ? 2 : Math.max(2, (score / 100) * room.h);
+    const row = Math.floor(lot / COLUMNS);
+    const tall = score === null ? 1.5 : Math.max(1.5, (score / 100) * room.h);
     put(stand.at, i, [
-      ((lot % COLUMNS) + 0.5 - COLUMNS / 2) * cell,
+      // Every other row is half a cell along, so six neighbours touch.
+      ((lot % COLUMNS) + 0.5 + (row & 1 ? 0.5 : 0)) * cell - room.w / 2,
       -room.h / 2 + tall / 2,
-      (rows / 2 - 0.5 - Math.floor(lot / COLUMNS)) * cell,
+      (rows / 2 - 0.5 - row) * deep,
     ]);
-    const side = cell * 0.72;
+    const side = cell * 0.9;
     put(stand.size, i, [side, tall, side]);
+    stand.form[i] = COLUMN_FORM;
     stand.filled[i] = score === null ? 0 : 1;
     put(
       stand.ink,
@@ -331,7 +466,7 @@ const TILES = [
   [2, 0],
 ];
 const SIDE = Math.floor(Math.sqrt(n / TILES.length));
-/** 5. The blocks close up into the company mark, the newest white-hot. */
+/** 5. The dots close up into the company mark's tiles, the newest white-hot. */
 export function mark({ size, views }: Plan): Stand {
   const view = views[4];
   const across = Math.min(view.w, view.h);
@@ -357,6 +492,7 @@ export function mark({ size, views }: Plan): Stand {
     size,
   ).zoom;
   const stand = blank(look, room);
+  stand.form.fill(TILE_FORM);
   stand.rim = 0;
   const each = SIDE * SIDE;
   const spare = n - each * TILES.length;

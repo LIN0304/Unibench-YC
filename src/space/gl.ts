@@ -1,7 +1,12 @@
 /*
- * The space's own small renderer: blocks, lines and glows, each drawn as many
- * copies of one shape in one call (WebGL 2). A library would weigh more than
- * the whole page and this needs nothing else from it.
+ * The space's own small renderer: solids, honeycomb cells, lines and glows,
+ * each drawn as many copies of one shape in one call (WebGL 2). A library
+ * would weigh more than the whole page and this needs nothing else from it.
+ *
+ * A solid has one number for its form, and every value between is a shape on
+ * the way: 0 a tile (the company mark, and nothing else), 1 a honeycomb
+ * column, 2 a dot. So the same mark can be a dot in one chart, fill a cell
+ * in the next and close up into the mark in the last.
  */
 import { GROUND, inkRgb01 } from "../lib/inks";
 
@@ -17,10 +22,18 @@ export interface Camera {
   reach: number;
   /** How much the far end sinks into the dark, 0 to 1. */
   haze: number;
+  /**
+   * The part of the canvas the honeycomb may use, in px, and how softly it
+   * ends there: so it never runs under words, and never ends in a frame.
+   */
+  window?: { x: number; y: number; w: number; h: number; soft: number };
 }
 
 /** Numbers per copy in each batch. */
-export const BLOCK = 12; // x y z, w h d, r g b, filled, flat, turn
+export const BLOCK = 14; // x y z, w h d, r g b, filled, flat, turn, form, lay
+export const [TILE_FORM, COLUMN_FORM, DOT_FORM] = [0, 1, 2];
+/** `facing`: 0 lies on the floor, 1 stands across the x axis, 2 across z. */
+export const CELL = 10; // x y z, half width, r g b, fill, rim, facing
 export const LINE = 12; // x y z, x y z, r g b, alpha, width, dash
 export const GLOW = 8; // x y z, radius, r g b, alpha
 
@@ -43,51 +56,128 @@ float haze(float w) {
 }`;
 
 const BLOCK_VERT = `${HEAD}
-layout(location=0) in vec3 corner;
-layout(location=1) in vec3 normal;
-layout(location=2) in vec2 face;
-layout(location=3) in vec3 iAt;
-layout(location=4) in vec3 iSize;
-layout(location=5) in vec3 iInk;
-layout(location=6) in vec3 iLook; // filled, flat (-1: lit, without a rim), turn
+layout(location=0) in vec4 ring; // cos, sin, and its place on the profile: out, up
+layout(location=1) in vec2 ball; // the same place on a ball: out, up
+layout(location=2) in vec3 iAt;
+layout(location=3) in vec3 iSize;
+layout(location=4) in vec3 iInk;
+layout(location=5) in vec3 iLook; // filled, flat (-1: lit, without a rim), turn
+layout(location=6) in vec2 iForm; // form, lay (1: the column lies along x)
 uniform mat4 uView;
-uniform vec3 uEye;
 ${HAZE}
-out vec2 vFace;
+out vec3 vPlace;
+out vec3 vWorld;
+out vec3 vBall;
 out vec3 vInk;
-flat out float vFilled;
-flat out float vLight;
-flat out float vRim;
+flat out vec4 vLook; // filled, flat, form, 0
 out float vHaze;
 void main() {
+  vec2 a = abs(ring.xy);
+  float box = 0.5 / max(a.x, a.y);
+  float hex = 0.5 / max(a.x, a.x * 0.5 + a.y * 0.8660254);
+  float round_ = clamp(iForm.x - 1., 0., 1.);
+  float out_ = mix(mix(box, hex, clamp(iForm.x, 0., 1.)), 0.5, round_);
+  vec2 shape = mix(ring.zw, ball, round_);
+  vPlace = vec3(ring.xy * out_ * shape.x, shape.y).xzy;
   float c = cos(iLook.z), s = sin(iLook.z);
   mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
-  vec3 n = turn * normal;
-  gl_Position = uView * vec4(iAt + turn * (corner * iSize), 1.);
-  // A lamp at the reader's shoulder, and a little more from above.
-  float lamp = 0.4 + 0.6 * abs(dot(n, uEye)) + 0.16 * max(n.y, 0.) - 0.1 * abs(n.x) * abs(uEye.z);
-  vLight = mix(lamp, 1., max(iLook.y, 0.));
-  vRim = 1. + min(iLook.y, 0.);
-  vFace = face;
+  float lc = cos(iForm.y * 1.5707963), ls = sin(iForm.y * 1.5707963);
+  mat3 lay = mat3(lc, -ls, 0., ls, lc, 0., 0., 0., 1.);
+  mat3 both = turn * lay;
+  vWorld = both * (vPlace * iSize);
+  vBall = both * (vPlace / max(iSize, vec3(1e-4)));
+  gl_Position = uView * vec4(iAt + vWorld, 1.);
   vInk = iInk;
-  vFilled = iLook.x;
+  vLook = vec4(iLook.xy, iForm.x, 0.);
   vHaze = haze(gl_Position.w);
 }`;
 const BLOCK_FRAG = `${HEAD}
-in vec2 vFace;
+in vec3 vPlace;
+in vec3 vWorld;
+in vec3 vBall;
 in vec3 vInk;
-flat in float vFilled;
-flat in float vLight;
-flat in float vRim;
+flat in vec4 vLook;
 in float vHaze;
+uniform vec3 uEye;
 uniform vec3 uGround;
 out vec4 ink;
+float px(float d) { return d / max(fwidth(d), 1e-5); }
 void main() {
-  vec2 rim = min(vFace, 1. - vFace) / max(fwidth(vFace), 1e-5);
-  float edge = vRim * (1. - smoothstep(1.4, 2.4, min(rim.x, rim.y)));
-  vec3 body = mix(mix(uGround, vInk, 0.2), vInk, vFilled);
-  vec3 lit = mix(body * vLight, vInk * min(1.25, vLight + 0.25), edge * (1. - vFilled * 0.55));
+  float round_ = clamp(vLook.z - 1., 0., 1.);
+  vec3 face = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+  if (dot(face, uEye) < 0.) face = -face;
+  vec3 n = normalize(mix(face, normalize(vBall), round_));
+  float see = clamp(dot(n, uEye), 0., 1.);
+  // A lamp at the reader's shoulder, and a little more from above.
+  float lamp = 0.4 + 0.6 * see + 0.16 * max(n.y, 0.) - 0.1 * abs(n.x) * abs(uEye.z);
+  float light = mix(lamp, 1., max(vLook.y, 0.));
+
+  // How far, in px, to the nearest hard edge of a tile or a column.
+  vec2 a = abs(vPlace.xz);
+  bool six = vLook.z > 0.5;
+  float slant = a.x * 0.5 + a.y * 0.8660254;
+  float reach = six ? max(a.x, slant) : max(a.x, a.y);
+  // Along the side it is on, from the middle of that side.
+  float along = six ? (a.x > slant ? a.y : abs(a.y * 0.5 - a.x * 0.8660254)) : min(a.x, a.y);
+  float wall = px(0.5 - reach);
+  float edge = min(max(wall, px(0.5 - abs(vPlace.y))), max(wall, px((six ? 0.2886751 : 0.5) - along)));
+  float hard = 1. - smoothstep(0.02, 0.3, abs(vLook.z - floor(vLook.z + 0.5)));
+  // A dot has no edge but its outline.
+  float far = sqrt(max(0., 1. - see * see));
+  float rim = mix((1. - smoothstep(1.2, 2.2, edge)) * hard, 1. - smoothstep(1.2, 2.2, px(1. - far)), round_);
+  rim *= 1. + min(vLook.y, 0.);
+
+  float filled = vLook.x;
+  vec3 body = mix(mix(uGround, vInk, 0.2), vInk, filled);
+  vec3 lit = mix(body * light, vInk * min(1.25, light + 0.25), rim * (1. - filled * mix(0.55, 1., round_)));
+  // A bead of light, up and to the left, on what is round.
+  vec3 half_ = normalize(uEye + normalize(vec3(-uEye.z * 0.5, 1.1, uEye.x * 0.5)));
+  float shine = pow(max(dot(n, half_), 0.), 28.) * round_ * filled * (1. - max(vLook.y, 0.));
+  lit += (vInk * 0.5 + 0.1) * shine * 0.55;
   ink = vec4(mix(lit, uGround, vHaze), 1.);
+}`;
+
+const CELL_VERT = `${HEAD}
+layout(location=0) in vec2 corner;
+layout(location=1) in vec4 iAt; // x y z, half width
+layout(location=2) in vec3 iInk;
+layout(location=3) in vec3 iLook; // fill, rim, facing
+uniform mat4 uView;
+${HAZE}
+out vec2 vPlace;
+flat out vec3 vInk;
+flat out vec2 vLook;
+out float vHaze;
+void main() {
+  vPlace = corner * vec2(1.04, 1.2);
+  vec2 at = vPlace * iAt.w;
+  vec3 off = iLook.z < 0.5 ? vec3(at.x, 0., at.y) : iLook.z < 1.5 ? vec3(0., at.x, at.y) : vec3(at.y, at.x, 0.);
+  gl_Position = uView * vec4(iAt.xyz + off, 1.);
+  vInk = iInk;
+  vLook = iLook.xy;
+  vHaze = haze(gl_Position.w);
+}`;
+const CELL_FRAG = `${HEAD}
+in vec2 vPlace;
+flat in vec3 vInk;
+flat in vec2 vLook;
+in float vHaze;
+uniform vec4 uWindow; // middle and half its size, in the canvas's own pixels
+uniform float uSoft;
+out vec4 ink;
+void main() {
+  vec2 in_ = (uWindow.zw - abs(gl_FragCoord.xy - uWindow.xy)) / uSoft;
+  float seen = smoothstep(0., 1., in_.x) * smoothstep(0., 1., in_.y);
+  vec2 a = abs(vPlace);
+  float reach = max(a.x, a.x * 0.5 + a.y * 0.8660254);
+  float one = max(fwidth(reach), 1e-5);
+  float inside = 1. - smoothstep(0.93 - one, 0.93 + one, reach);
+  float line = inside * smoothstep(0.93 - one * 2.6, 0.93 - one * 1.2, reach);
+  // Fuller towards its rim, so a lit cell reads as glass and not as paint.
+  float body = inside * vLook.x * (0.55 + 0.45 * reach * reach);
+  float alpha = max(body, line * vLook.y) * (1. - vHaze) * seen;
+  if (alpha < 0.004) discard;
+  ink = vec4(vInk, alpha);
 }`;
 
 const LINE_VERT = `${HEAD}
@@ -155,35 +245,44 @@ void main() {
   ink = vec4(vInk.rgb * vInk.a * far * far, 0.);
 }`;
 
-/** A cube's 36 corners: place, normal, and where on its face. */
-function cube(): Float32Array {
-  const out: number[] = [];
-  for (let axis = 0; axis < 3; axis += 1)
-    for (const sign of [-1, 1])
-      for (const [u, v] of [
-        [0, 0],
-        [1, 0],
-        [1, 1],
-        [0, 0],
-        [1, 1],
-        [0, 1],
-      ]) {
-        const at = [0, 0, 0];
-        const normal = [0, 0, 0];
-        at[axis] = sign / 2;
-        normal[axis] = sign;
-        at[(axis + 1) % 3] = u - 0.5;
-        at[(axis + 2) % 3] = v - 0.5;
-        out.push(...at, ...normal, u, v);
-      }
-  return new Float32Array(out);
+/**
+ * One closed skin round the upright axis, by rings from pole to pole. The
+ * steps round are a multiple of 24, on which the corners of a square and of a
+ * hexagon both fall.
+ */
+function skin(
+  ROUND = 24,
+  RINGS = 8,
+): { shape: Float32Array; order: Uint16Array } {
+  const shape: number[] = [];
+  const order: number[] = [];
+  for (let ring = 0; ring <= RINGS; ring += 1) {
+    const pole = ring === 0 || ring === RINGS;
+    const up = clampTo((ring - 1) / (RINGS - 2)) - 0.5;
+    const tilt = (ring / RINGS - 0.5) * Math.PI;
+    for (let step = 0; step < ROUND; step += 1) {
+      const turn = (step / ROUND) * Math.PI * 2;
+      shape.push(Math.cos(turn), Math.sin(turn), pole ? 0 : 1, up);
+      shape.push(Math.cos(tilt), Math.sin(tilt) / 2);
+      if (ring === RINGS) continue;
+      const [a, b] = [ring * ROUND + step, ring * ROUND + ((step + 1) % ROUND)];
+      if (ring) order.push(a, a + ROUND, b);
+      if (ring < RINGS - 1) order.push(b, a + ROUND, b + ROUND);
+    }
+  }
+  return { shape: new Float32Array(shape), order: new Uint16Array(order) };
 }
+const clampTo = (t: number) => Math.min(1, Math.max(0, t));
 
 export interface Scene {
   /** Behind everything: the walls, then the lines on them. */
   panels: Batch;
   walls: Batch;
+  /** The honeycomb: on the floor, or on the wall behind a chart. */
+  cells?: Batch;
   blocks: Batch;
+  /** The few that are big on the screen, with a smoother outline. */
+  large?: Batch;
   /** Between the blocks: threads and guides. */
   threads: Batch;
   glows: Batch;
@@ -198,7 +297,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
   if (!gl) return null;
 
   type Uniforms = Record<
-    "uView" | "uEye" | "uSize" | "uHaze" | "uGround",
+    "uView" | "uEye" | "uSize" | "uHaze" | "uGround" | "uWindow" | "uSoft",
     WebGLUniformLocation | null
   >;
   interface Kit {
@@ -206,10 +305,12 @@ export function createPainter(canvas: HTMLCanvasElement) {
     vao: WebGLVertexArrayObject;
     copies: WebGLBuffer;
     corners: number;
+    /** Whether the corners are read through a list of which comes next. */
+    listed: boolean;
     size: number;
     at: Uniforms;
   }
-  let kits: { blocks: Kit; lines: Kit; glows: Kit };
+  let kits: Record<"blocks" | "large" | "cells" | "lines" | "glows", Kit>;
 
   const program = (vert: string, frag: string) => {
     const made = gl.createProgram()!;
@@ -233,6 +334,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
     shape: Float32Array,
     shapeParts: number[],
     copyParts: number[],
+    order?: Uint16Array,
   ): Kit => {
     const made = program(vert, frag);
     const vao = gl.createVertexArray()!;
@@ -262,13 +364,18 @@ export function createPainter(canvas: HTMLCanvasElement) {
     const copies = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, copies);
     bind(copyParts, 1);
+    if (order) {
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, order, gl.STATIC_DRAW);
+    }
     gl.bindVertexArray(null);
     const where = (name: string) => gl.getUniformLocation(made, name);
     return {
       program: made,
       vao,
       copies,
-      corners: shape.length / sum(shapeParts),
+      corners: order ? order.length : shape.length / sum(shapeParts),
+      listed: Boolean(order),
       size: sum(copyParts),
       at: {
         uView: where("uView"),
@@ -276,6 +383,8 @@ export function createPainter(canvas: HTMLCanvasElement) {
         uSize: where("uSize"),
         uHaze: where("uHaze"),
         uGround: where("uGround"),
+        uWindow: where("uWindow"),
+        uSoft: where("uSoft"),
       },
     };
   };
@@ -283,8 +392,26 @@ export function createPainter(canvas: HTMLCanvasElement) {
   const build = () => {
     const strip = new Float32Array([0, -1, 1, -1, 1, 1, 0, -1, 1, 1, 0, 1]);
     const quad = new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]);
+    const { shape, order } = skin();
+    const fine = skin(96, 36);
     kits = {
-      blocks: kit(BLOCK_VERT, BLOCK_FRAG, cube(), [3, 3, 2], [3, 3, 3, 3]),
+      large: kit(
+        BLOCK_VERT,
+        BLOCK_FRAG,
+        fine.shape,
+        [4, 2],
+        [3, 3, 3, 3, 2],
+        fine.order,
+      ),
+      blocks: kit(
+        BLOCK_VERT,
+        BLOCK_FRAG,
+        shape,
+        [4, 2],
+        [3, 3, 3, 3, 2],
+        order,
+      ),
+      cells: kit(CELL_VERT, CELL_FRAG, quad, [2], [4, 3, 3]),
       lines: kit(LINE_VERT, LINE_FRAG, strip, [2], [3, 3, 4, 2]),
       glows: kit(GLOW_VERT, GLOW_FRAG, quad, [2], [4, 4]),
     };
@@ -310,7 +437,34 @@ export function createPainter(canvas: HTMLCanvasElement) {
     gl.uniform2f(kit.at.uSize, wide, high);
     gl.uniform3f(kit.at.uHaze, camera.far, camera.reach, camera.haze);
     gl.uniform3f(kit.at.uGround, ...ground);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, kit.corners, count);
+    if (kit.at.uWindow) {
+      const sharp = canvas.width / wide;
+      const { x, y, w, h, soft } = camera.window ?? {
+        x: -wide,
+        y: -high,
+        w: wide * 3,
+        h: high * 3,
+        soft: 1,
+      };
+      gl.uniform4f(
+        kit.at.uWindow,
+        (x + w / 2) * sharp,
+        // The canvas counts its rows from the bottom.
+        (high - y - h / 2) * sharp,
+        (w / 2) * sharp,
+        (h / 2) * sharp,
+      );
+      gl.uniform1f(kit.at.uSoft, Math.max(1, soft * sharp));
+    }
+    if (kit.listed)
+      gl.drawElementsInstanced(
+        gl.TRIANGLES,
+        kit.corners,
+        gl.UNSIGNED_SHORT,
+        0,
+        count,
+      );
+    else gl.drawArraysInstanced(gl.TRIANGLES, 0, kit.corners, count);
   };
 
   const lost = (event: Event) => event.preventDefault();
@@ -331,10 +485,12 @@ export function createPainter(canvas: HTMLCanvasElement) {
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
       draw(kits.blocks, scene.panels, camera);
+      if (scene.cells) draw(kits.cells, scene.cells, camera);
       draw(kits.lines, scene.walls, camera);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       draw(kits.blocks, scene.blocks, camera);
+      if (scene.large) draw(kits.large, scene.large, camera);
       gl.enable(gl.BLEND);
       gl.depthMask(false);
       draw(kits.lines, scene.threads, camera);

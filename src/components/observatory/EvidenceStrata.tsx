@@ -165,8 +165,8 @@ function reportName(report: Report) {
 }
 
 /* ---- Geometry ----------------------------------------------------------
-   A voxel is an isometric prism 8 units wide: a top diamond 8 × 4 and faces
-   5 tall. Cell i of a report sits at x = i mod 4, z = ⌊i / 4⌋ mod 4 in layer
+   A voxel is one honeycomb cell seen from above its corner: a six-sided lid
+   in a slot 8 × 4 units and faces 5 tall. Cell i of a report sits at x = i mod 4, z = ⌊i / 4⌋ mod 4 in layer
    ⌊i / 16⌋, drawn back to front so nearer voxels cover farther ones. A
    column's footprint spans −12…20 around its origin (32 units, centred on
    +4); its ground diamond, the plinth, runs from the back corner (+3) to the
@@ -181,16 +181,16 @@ function reportName(report: Report) {
    sits 16 units lower. y0 sits just low enough to leave room for the head's
    top tick, so "Expand layers" grows the chart downward: the top tick stays
    where it is while the floor, the labels and the layers glide down. */
-const VOXEL_TOP = "M0 0l4 -2 4 2 -4 2Z";
-const VOXEL_LEFT = "M0 0v5l4 2V2Z";
-const VOXEL_RIGHT = "M4 2v5l4 -2V0Z";
+const VOXEL_TOP = "M0.8 0L2.4 -1.5H5.6L7.2 0L5.6 1.5H2.4Z";
+const VOXEL_LEFT = "M0.8 0v5L2.4 6.5H4V1.5H2.4Z";
+const VOXEL_RIGHT = "M4 1.5v5H5.6L7.2 5V0L5.6 1.5Z";
 /* Not applicable: a slash at 45° from the left face across the whole lid.
    The prism's own edges run at ±27° or upright, so the slash never reads as
    one more edge of a hollow cell, and a cell at the back of a top layer,
    whose faces are hidden, still shows it on its lid. Drawn 1.5 units wide
    with square ends that stay inside the cell, so it reads as a bar, not a
    speck, at the smallest voxel. */
-const VOXEL_SLASH = "M0.6 3.4L5 -1";
+const VOXEL_SLASH = "M1.4 2.7L5 -0.9";
 const PLINTH = "M4 3L20 11L4 19L-12 11Z";
 /** Layer pitch in voxel units: stacked, and pulled apart by "Expand layers".
     The plot hands both to strata.css (PITCH_VARS), which lifts each layer

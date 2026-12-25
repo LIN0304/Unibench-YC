@@ -1,5 +1,5 @@
 /*
- * The model space (docs/DESIGN.md): a room of blocks that stays while the
+ * The model space (docs/DESIGN.md): a room of dots that stays while the
  * reader walks. Ember marks data, cream marks the reader's own choice.
  */
 .space {
@@ -355,16 +355,21 @@
 }
 .space-dots button::before {
   content: "";
-  width: 8px;
-  height: 8px;
-  border: 1px solid var(--subtle);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--subtle);
 }
 .space-dots button:hover::before {
-  border-color: var(--text-strong);
+  background: var(--text-strong);
 }
+/* Where the reader stands: a lit cell of the honeycomb. */
 .space-dots button[aria-current]::before {
-  border-color: var(--lock);
+  width: 14px;
+  height: 12px;
+  border-radius: 0;
   background: var(--lock);
+  clip-path: var(--cell);
 }
 
 /* ---- The time control ----------------------------------------------------- */
@@ -391,6 +396,7 @@
   width: 9px;
   height: 9px;
   margin-right: 7px;
+  border-radius: 50%;
   background: var(--ember);
 }
 .space-key [data-mark="old"]::before {

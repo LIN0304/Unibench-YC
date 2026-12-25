@@ -65,8 +65,8 @@ import {
 } from "./cells";
 import type { Cell, Story, StoryGo } from "./types";
 
-const asOf = `Results collected through ${dayDate(snapshotThrough)}. Every square opens its source.`;
-/** Numbers only: a gap has a square of its own but is not a result. */
+const asOf = `Results collected through ${dayDate(snapshotThrough)}. Every mark opens its source.`;
+/** Numbers only: a gap has a mark of its own but is not a result. */
 const filled = (members: readonly number[]) =>
   num(members.filter((i) => scoreObservations[i]?.value !== null).length);
 const position = new Map(scoreObservations.map((o, i) => [o.id, i]));
@@ -93,7 +93,7 @@ export function Pick({
   );
 }
 
-/** One test in one report, each model's square standing at its own number. */
+/** One test in one report, each model's dot standing at its own number. */
 function standings(
   sourceId: string,
   testId: string,
@@ -141,13 +141,13 @@ const byCapability: Group[] = groupBy(scoreObservations, resultDomain).map(
   }),
 );
 
-/** The squares stand report by report, each report a band of the disc. */
+/** The dots stand report by report, each report a band of the disc. */
 const perReport = scoreObservations.reduce<number[]>((sizes, o, i, all) => {
   if (i && all[i - 1].sourceId === o.sourceId) sizes[sizes.length - 1] += 1;
   else sizes.push(1);
   return sizes;
 }, []);
-/** Real squares with their names on: the front door's own boards, and a gap. */
+/** Real dots with their names on: the front door's own boards, and a gap. */
 const calls: Call[] = frontData.boards.flatMap((board): Call[] => {
   const [row] = board.rows;
   const o = scoreObservations.find(
@@ -193,7 +193,7 @@ export function useOverview(): Story {
       steps: [
         {
           title: "AI test scores, with their sources.",
-          line: `${num(collectionTotals.numeric)} results from ${collectionTotals.sources} reports. Each square is one result. Tap it to see its source.`,
+          line: `${num(collectionTotals.numeric)} results from ${collectionTotals.sources} reports. Each dot is one result. Tap it to see its source.`,
           draw: orbit({ groups: perReport, calls }),
           link: {
             label: "See the scores",
@@ -205,7 +205,7 @@ export function useOverview(): Story {
           ? [
               {
                 title: "How a score is made.",
-                line: "A published score as 100 tiles. One tile is one point, not one question.",
+                line: "A published score as 100 cells. One cell is one point, not one question.",
                 via: "vortex" as const,
                 draw: run({
                   index: position.get(model.observation.id)!,
@@ -258,7 +258,7 @@ export function useOverview(): Story {
         },
         {
           title: "What they measure.",
-          line: "The same squares, grouped by the skill each test looks at.",
+          line: "The same results, grouped by the skill each test looks at.",
           via: "vortex",
           draw: clouds(byCapability),
           link: {
@@ -491,7 +491,7 @@ export function useModels(): Story {
         },
         {
           title: "How much we know.",
-          line: "Results per model. More squares mean more evidence, not a better model.",
+          line: "Results per model. More cells mean more evidence, not a better model.",
           via: "wave",
           draw: rows(
             modelDepth.slice(0, 14).map(({ model, numeric }) => ({
@@ -568,7 +568,7 @@ export function useFrontier(): Story {
         at: Math.max(first, day(cursor.toISOString())),
         label: month.format(cursor),
       });
-    // Squares: the releases, then every number published for one of them.
+    // Marks: the releases, then every number published for one of them.
     const cells: Cell[] = releases.map((release, i) => ({
       name: release.name,
       note: `${release.provider}. ${release.releasedAt ? dayDate(release.releasedAt) : "No day given"}. ${words(results[i].length, "result")}`,
@@ -593,7 +593,7 @@ export function useFrontier(): Story {
       steps: [
         {
           title: "The latest releases.",
-          line: `${words(releases.length, "release")} we checked at the source. A filled square has published results.`,
+          line: `${words(releases.length, "release")} we checked at the source. A filled cell has published results.`,
           draw: lanes(
             groupBy(releases, (r) => (r.releasedAt ? r.provider : null)).map(
               ({ key, members: own }) => ({
@@ -611,7 +611,7 @@ export function useFrontier(): Story {
         },
         {
           title: "Launched with proof.",
-          line: `${words(proven.length, "release")} have numbers you can check. One square is one result.`,
+          line: `${words(proven.length, "release")} have numbers you can check. One cell is one result.`,
           via: "rain",
           draw: skyline(proven, { cap: 20 }),
         },
@@ -744,7 +744,7 @@ export function useModelCard(id: string): Story {
     if (own.length)
       steps.push({
         title: "Where it was tested.",
-        line: "Results by skill. An empty square is a gap in the report.",
+        line: "Results by skill. An empty cell is a gap in the report.",
         via: "tunnel",
         draw: rows(
           groupBy(own, resultDomain).map(({ key, members }) => ({
@@ -847,7 +847,7 @@ export function useCompare(chosen: readonly string[]): Story {
       steps: [
         {
           title: "Two tests, side by side.",
-          line: "Each square is one published result, in its company's colour.",
+          line: "Each cell is one published result, in its company's colour.",
           draw: clouds(groups),
           control,
         },

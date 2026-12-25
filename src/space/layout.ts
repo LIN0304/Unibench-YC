@@ -1,11 +1,15 @@
 /*
- * Where the blocks stand. The room is measured in CSS pixels, so a block of
- * 12 is 12 px wide when a wall is seen face on. Three axes carry three facts:
+ * Where the models stand. The room is measured in CSS pixels, so a dot of 12
+ * is 12 px wide when a wall is seen face on. Three axes carry three facts:
  * x to the right, y up, z towards the reader's left when they look from the
  * side. Pure functions, so the tests can hold them to the data.
  */
 import { FIRST, LAST, makers, models, valueOn, within } from "./data";
 import type { AxisId, Range, SpaceModel, TestId } from "./data";
+import { COLUMN_FORM, DOT_FORM } from "./gl";
+
+/** How thick a model is in the first act, for its width. */
+export const CITY_THICK = 0.62;
 
 export interface Room {
   /** Half-lengths would hide the units: whole sides, in px. */
@@ -199,9 +203,16 @@ export interface Layout {
   at: Float32Array;
   /** Its width; 0 when an axis has no number for it to stand on. */
   size: Float32Array;
+  /** A dot where it says a number, a honeycomb cell where it is counted. */
+  form: number;
 }
+/** Half a cell of the honeycomb: on the floor a cell is a month wide. */
+export const combHalf = (room: Room) => ({
+  floor: room.phone ? 9 : Math.max(9, cityCell(room).wide / 2),
+  wall: room.phone ? 10 : 15,
+});
 export const blockSizes = (room: Room) =>
-  room.phone ? { lit: 10, old: 5 } : { lit: 13, old: 6.5 };
+  room.phone ? { lit: 10.5, old: 5.5 } : { lit: 14, old: 7 };
 
 export function cityCell(room: Room) {
   const start = new Date(FIRST * 86_400_000);
@@ -226,7 +237,7 @@ export function layoutOf(
   if (shape === "city") {
     const { wide } = cityCell(room);
     const lane = room.d / makers.length;
-    const side = Math.min(wide * 0.86, lane * 0.7);
+    const side = Math.min(wide * 0.92, lane * 0.8);
     const start = new Date(FIRST * 86_400_000);
     const stacks = new Map<string, number>();
     for (const model of models) {
@@ -241,11 +252,12 @@ export function layoutOf(
       stacks.set(key, below + 1);
       const i = model.index * 3;
       at[i] = -room.w / 2 + 10 + (month + 0.5) * wide;
-      at[i + 1] = -room.h / 2 + (below + 0.5) * (side + 1);
+      // Stacked like coins, each as high as `CITY_THICK` of its width.
+      at[i + 1] = -room.h / 2 + (below + 0.5) * (side * CITY_THICK + 1);
       at[i + 2] = along("z", "maker", room, (row + 0.5) / makers.length);
       size[model.index] = side;
     }
-    return { at, size };
+    return { at, size, form: COLUMN_FORM };
   }
   if (shape === "loom") {
     const time = timeScale(range, true);
@@ -257,7 +269,7 @@ export function layoutOf(
       at[i + 2] = -along("z", "date", room, time(model.day));
       size[model.index] = within(model, range) ? lit * 0.7 : old * 0.5;
     }
-    return { at, size };
+    return { at, size, form: DOT_FORM };
   }
   const scale = {
     x: scaleOf(axes.x, range),
@@ -282,5 +294,5 @@ export function layoutOf(
     });
     size[model.index] = !stands ? 0 : within(model, range) ? lit : old;
   }
-  return { at, size };
+  return { at, size, form: DOT_FORM };
 }

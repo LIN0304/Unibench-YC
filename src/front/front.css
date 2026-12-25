@@ -134,14 +134,22 @@ body:has(> #root > .front) {
     color: var(--lock);
   }
 }
-/* How far down the page the picture has come. */
+/* How far down the page the picture has come, one part for each scene. */
 .front-fuse {
   position: absolute;
   inset: 0 0 auto;
-  height: 2px;
-  background: var(--ember);
-  transform-origin: 0 50%;
-  transform: scaleX(calc(var(--at) / 4));
+  height: 3px;
+  background: linear-gradient(var(--ember), var(--ember)) no-repeat var(--fill)
+    0 0 / calc((var(--at) + 1) * 20%) 100%;
+  mask: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(20% - 4px),
+    transparent calc(20% - 4px) 20%
+  );
+}
+/* The same five parts by name, where there is room under the words. */
+.front-rail {
+  display: none;
 }
 
 /* ---- The picture, and the names in it ----------------------------------- */
@@ -427,8 +435,8 @@ body:has(> #root > .front) {
   margin: 14px 0;
 }
 .scene-source .scene-view {
-  /* As big as the block behind it (TILE in blocks.ts). */
-  --tile: 0.86;
+  /* As big as the cell behind it (TILE in blocks.ts). */
+  --tile: 0.8;
   display: grid;
   place-items: center;
   container-type: size;
@@ -441,11 +449,13 @@ body:has(> #root > .front) {
   color: var(--bg);
   font: 700 calc(var(--tile) * 27cqmin) / 1 var(--font-mono);
   letter-spacing: -0.05em;
-  /* Printed on the block once the block is there. */
+  /* Printed on the cell once the cell is there. */
   opacity: calc((var(--seen, 1) - 0.86) * 8);
 }
 .front[data-picture="off"] .front-tile {
+  width: calc(var(--tile) * 115cqmin);
   background: var(--ember);
+  clip-path: var(--cell);
 }
 .front-facts div {
   display: grid;
@@ -774,5 +784,52 @@ body:has(> #root > .front) {
 @keyframes front-nudge {
   50% {
     transform: translateY(5px);
+  }
+}
+
+@media (min-width: 1000px) and (min-height: 640px) {
+  .front-rail {
+    position: sticky;
+    z-index: 2;
+    top: calc(100vh - 66px);
+    top: calc(100svh - 66px);
+    display: flex;
+    gap: 4px;
+    width: max-content;
+    height: 0;
+    margin-left: calc(var(--gutter) - 10px);
+  }
+  .front .front-rail button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 40px;
+    padding: 0 10px;
+    color: var(--muted);
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+  .front-rail button::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    transition:
+      width 0.25s,
+      height 0.25s;
+  }
+  .front .front-rail button:hover {
+    color: var(--text-strong);
+  }
+  /* The part on the screen: a lit cell. */
+  .front .front-rail button[aria-current] {
+    color: var(--lock);
+  }
+  .front-rail button[aria-current]::before {
+    width: 14px;
+    height: 12px;
+    border-radius: 0;
+    clip-path: var(--cell);
   }
 }

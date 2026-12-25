@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { benchmarks, byId, domainFor } from "../src/lib/catalog";
 import { benchmarkReviews, researchRecords } from "../src/lib/benchmarkReviews";
-import { journalPosts } from "../src/lib/journal";
+import { essaysWithPicture, journalPosts } from "../src/lib/journal";
 import { identityName } from "../src/lib/modelCardData";
 import {
   frontierModels,
@@ -22,6 +22,8 @@ import {
   useSources,
 } from "../src/story/catalog";
 import { useLineage } from "../src/story/graph";
+import { essays } from "../src/story/essays";
+import type { EssayStory } from "../src/story/essays";
 import type { Area, Figure } from "../src/story/figures";
 import { useJournal, useLive, useMonitor } from "../src/story/operations";
 import {
@@ -116,6 +118,32 @@ function lost(go: StoryGo): string {
   }
 }
 
+/** Every mark has a place, and every name lies on the paper. */
+function staysOnStage(
+  { cells, steps }: Pick<Story, "cells" | "steps">,
+  stages: Area[],
+) {
+  const n = cells.length;
+  expect(n).toBeGreaterThan(0);
+  for (const step of steps)
+    for (const stage of stages) {
+      const figure = step.draw(stage, n);
+      const where = `${step.title} at ${stage.W}px`;
+      expect(figure.spots.length, where).toBe(n * 4);
+      expect(figure.spots.every(Number.isFinite), where).toBe(true);
+      expect(placed(figure), where).toBeGreaterThan(0);
+      for (const label of figure.labels) {
+        const said = `${where}: ${label.text} ${label.value ?? ""}`;
+        expect(label.x, said).toBeGreaterThanOrEqual(0);
+        expect(label.x, said).toBeLessThanOrEqual(stage.W);
+        expect(label.y, said).toBeGreaterThanOrEqual(0);
+        expect(label.y, said).toBeLessThanOrEqual(stage.H);
+        for (const index of label.members ?? [])
+          expect(cells[index], said).toBeDefined();
+      }
+    }
+}
+
 describe("the simple pages", () => {
   it.each(Object.entries(stories))("%s says little", (page, story) => {
     expect(story.steps.length).toBeGreaterThan(0);
@@ -132,32 +160,12 @@ describe("the simple pages", () => {
   });
 
   it.each(Object.entries(stories))(
-    "%s keeps every square and name on its stage",
-    (_, story) => {
-      const n = story.cells.length;
-      expect(n).toBeGreaterThan(0);
-      for (const step of story.steps)
-        for (const stage of stages) {
-          const figure = step.draw(stage, n);
-          const where = `${step.title} at ${stage.W}px`;
-          expect(figure.spots.length, where).toBe(n * 4);
-          expect(figure.spots.every(Number.isFinite), where).toBe(true);
-          expect(placed(figure), where).toBeGreaterThan(0);
-          for (const label of figure.labels) {
-            const said = `${where}: ${label.text} ${label.value ?? ""}`;
-            expect(label.x, said).toBeGreaterThanOrEqual(0);
-            expect(label.x, said).toBeLessThanOrEqual(stage.W);
-            expect(label.y, said).toBeGreaterThanOrEqual(0);
-            expect(label.y, said).toBeLessThanOrEqual(stage.H);
-            for (const index of label.members ?? [])
-              expect(story.cells[index], said).toBeDefined();
-          }
-        }
-    },
+    "%s keeps every mark and name on its stage",
+    (_, story) => staysOnStage(story, stages),
   );
 
   it.each(Object.entries(stories))(
-    "%s names every square and leads somewhere real",
+    "%s names every mark and leads somewhere real",
     (_, story) => {
       expect(story.cells.filter((c) => !c.name || !c.note)).toEqual([]);
       const goes = [
@@ -172,7 +180,7 @@ describe("the simple pages", () => {
     },
   );
 
-  it("shows every record once: no sample, no invented square", () => {
+  it("shows every record once: no sample, no invented mark", () => {
     const cells = (page: string) => stories[page].cells;
     expect(cells("dashboard")).toHaveLength(scoreObservations.length);
     expect(cells("models")).toHaveLength(scoreObservations.length);
@@ -206,7 +214,7 @@ describe("the simple pages", () => {
     );
   });
 
-  it("gives every full figure all of its page's squares", () => {
+  it("gives every full figure all of its page's marks", () => {
     for (const [page, step] of [
       ["dashboard", 0],
       ["dashboard", 2],
@@ -229,5 +237,75 @@ describe("the simple pages", () => {
           `${page}, step ${step + 1}, ${stage.W}px`,
         ).toBe(story.cells.length);
     }
+  });
+});
+
+describe("the pictures that open an essay", () => {
+  const told: [string, EssayStory][] = Object.entries(essays).map(
+    ([slug, tell]) => [slug, tell()],
+  );
+  /** Beside the list of steps, on a narrow window, and on two phones. */
+  const beside: Area = {
+    x: 420,
+    y: 56,
+    w: 760,
+    h: 718,
+    W: 1216,
+    H: 838,
+    phone: false,
+  };
+  const rooms = [beside, stages[1], stages[2], stages[3]];
+
+  it("belong to real essays, and the Journal knows which", () => {
+    expect(new Set(Object.keys(essays))).toEqual(essaysWithPicture);
+    for (const slug of essaysWithPicture) expect(posts).toContain(slug);
+  });
+
+  it.each(told)("%s says little", (_, story) => {
+    expect(story.steps.length).toBeGreaterThan(1);
+    expect(story.steps.length).toBeLessThanOrEqual(5);
+    for (const step of story.steps) {
+      expect(count(step.title), step.title).toBeLessThanOrEqual(6);
+      expect(count(step.line), step.line).toBeLessThanOrEqual(24);
+    }
+  });
+
+  it.each(told)("%s keeps every mark and name on its stage", (_, story) =>
+    staysOnStage(story, rooms),
+  );
+
+  it.each(told)("%s leads somewhere real", (_, story) => {
+    expect(story.cells.filter((c) => !c.name || !c.note)).toEqual([]);
+    const goes = [
+      ...story.cells.map((cell) => cell.go),
+      ...story.steps.flatMap((step) =>
+        step.draw(beside, story.cells.length).labels.map((l) => l.go),
+      ),
+    ].filter((go) => go !== undefined);
+    expect(goes.map(lost).filter(Boolean)).toEqual([]);
+    // The essay page can follow only these two (Journal.tsx).
+    for (const go of goes) expect(["report", "everything"]).toContain(go.to);
+  });
+
+  it("split the results without losing or repeating one", () => {
+    const whole = (slug: string, step: number) => {
+      const story = essays[slug]();
+      return placed(story.steps[step].draw(beside, story.cells.length));
+    };
+    for (const [slug, step] of [
+      ["start-here", 0],
+      ["start-here", 1],
+      ["start-here", 2],
+      ["how-to-read-a-benchmark-score", 3],
+      ["how-to-read-a-benchmark-score", 4],
+      ["never-average-across-benchmarks", 1],
+      ["missing-is-a-value", 0],
+      ["missing-is-a-value", 1],
+    ] as const)
+      expect(whole(slug, step), `${slug}, step ${step + 1}`).toBe(
+        scoreObservations.length,
+      );
+    expect(whole("missing-is-a-value", 2)).toBe(collectionTotals.missing);
+    expect(whole("a-review-has-a-version", 0)).toBe(benchmarkReviews.length);
   });
 });

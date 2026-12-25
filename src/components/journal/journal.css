@@ -929,6 +929,12 @@
   opacity: 0;
 }
 
+/* Holds the picture's place while it loads (src/story/essay.css). */
+.jr-picture {
+  height: max(420px, 100svh - 62px);
+  margin-block: 40px 56px;
+}
+
 /* Prose ------------------------------------------------------------------- */
 .jr-prose {
   min-width: 0;
@@ -1912,18 +1918,46 @@
 .jr-prose .jr-points + * {
   margin-top: 28px;
 }
+/* The one sentence to take away, set as large as a headline. As it comes up
+   the screen it lights word by word, at the pace the reader scrolls. */
 .jr-pull {
-  margin: 36px 0 !important;
-  padding: 4px 0 4px 24px;
-  border-left: 1px solid rgba(255, 122, 26, 0.52);
+  margin: clamp(56px, 9svh, 96px) 0 !important;
 }
 .jr-pull p {
-  font-size: clamp(21px, 2.1vw, 25px);
-  font-weight: 400;
-  line-height: 1.42;
-  letter-spacing: -0.02em;
   color: var(--text-strong);
-  text-wrap: balance;
+  font: 700 clamp(25px, 3.1vw, 42px) / 1.2 var(--font-mono);
+  letter-spacing: -0.045em;
+  text-wrap: pretty;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* One long line of light, laid along the words as they wrap. */
+    :root:not([data-motion="reduced"]) .jr-pull p > span {
+      background: linear-gradient(
+          90deg,
+          var(--text-strong) 48%,
+          var(--lock) 50%,
+          var(--subtle) 52%
+        )
+        100% 0 / 208% 100% no-repeat;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: jr-read linear both;
+      animation-timeline: view();
+      animation-range: entry 80% cover 55%;
+    }
+  }
+}
+@keyframes jr-read {
+  to {
+    background-position: 0 0;
+  }
+}
+@media (forced-colors: active) {
+  .jr-pull p > span {
+    background: none !important;
+    -webkit-text-fill-color: CanvasText !important;
+  }
 }
 .jr-note {
   display: flex;
@@ -2059,15 +2093,15 @@ a.jr-fig {
    evidence mark in the provider's ink instead (.is-mark). */
 .jr-fig-cell {
   display: inline-grid;
-  grid-template-columns: repeat(4, 3px);
+  grid-template-columns: repeat(2, 4px);
   gap: 1px;
   margin-right: 6px;
   vertical-align: 0.02em;
 }
 .jr-fig-cell i {
-  width: 3px;
-  height: 9px;
-  border-radius: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
   /* Even and neutral: a kind glyph, not a level meter, so it never reads as
      "full" beside a count of 0. */
   background: var(--muted);

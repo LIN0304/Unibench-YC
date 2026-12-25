@@ -149,7 +149,9 @@ export function Markdown({ blocks, ...nav }: Navigation & { blocks: Block[] }) {
               </aside>
             ) : (
               <blockquote key={i} className="jr-pull">
-                <p>{renderInline(block.children, nav)}</p>
+                <p>
+                  <span>{renderInline(block.children, nav)}</span>
+                </p>
               </blockquote>
             );
           case "list": {

@@ -108,21 +108,21 @@
   overflow: visible;
   pointer-events: none;
 }
-.mr-track rect {
+.mr-track circle {
   fill: none;
   stroke: #57493d;
   transition:
     fill 0.16s ease-out,
     stroke 0.16s ease-out;
 }
-.mr-track rect[data-scored] {
+.mr-track circle[data-scored] {
   fill: #57493d;
   stroke: none;
 }
-.mr-track rect[data-in] {
+.mr-track circle[data-in] {
   stroke: #a58d76;
 }
-.mr-track rect[data-scored][data-in] {
+.mr-track circle[data-scored][data-in] {
   fill: var(--ember);
   stroke: none;
 }
@@ -194,6 +194,7 @@
   height: 8px;
   margin-right: 3px;
   border: 1px solid #a58d76;
+  border-radius: 50%;
 }
 .mr-note i[data-scored] {
   border-color: var(--ember);

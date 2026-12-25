@@ -15,7 +15,7 @@ export interface Act {
   pose: Pose;
   /** A narrow screen looks from elsewhere. */
   phone?: Pose;
-  /** How plainly the blocks' shadows stand on the walls. */
+  /** How plainly the honeycomb on the walls lights up under the dots. */
   shadows?: number;
   /** Lines on the walls: the best so far, and the best for the money. */
   trace?: ("records" | "buys")[];
@@ -44,7 +44,7 @@ export const acts: Act[] = [
   {
     id: "all",
     title: `${models.length} AI models, in one space.`,
-    line: "Each block stands on the month its model came out, in its maker’s row. The bright ones are from the last three months.",
+    line: "Each cell stands on the month its model came out, in its maker’s row. The bright ones are from the last three months.",
     shape: "city",
     axes: { x: "date", y: "stack", z: "maker" },
     pose: { yaw: 30, pitch: 27, fov: 32 },
@@ -53,7 +53,7 @@ export const acts: Act[] = [
   {
     id: "scores",
     title: `Hard maths went from ${whole(first.scores.maths![0])} to ${whole(last.scores.maths![0])}.`,
-    line: `The same blocks, lifted to their score on ${testById.get("maths")!.name}. It took under ${counted} years. The line follows the best so far.`,
+    line: `The same models, now dots at their score on ${testById.get("maths")!.name}. It took under ${counted} years. The line follows the best so far.`,
     shape: "room",
     axes: { x: "date", y: "maths", z: "maker" },
     pose: FRONT,
@@ -62,7 +62,7 @@ export const acts: Act[] = [
   {
     id: "walls",
     title: "Three charts are one shape.",
-    line: "A block holds three facts at once: when it came out, what it solves and what it costs. The shadows on the walls are the charts you usually see apart.",
+    line: "A dot holds three facts: when it came out, what it solves, what it costs. Each wall is a chart of its own. Brighter cells hold more models.",
     shape: "room",
     axes: { x: "date", y: "maths", z: "price" },
     pose: { yaw: 40, pitch: 22, fov: 26 },
@@ -82,7 +82,7 @@ export const acts: Act[] = [
   {
     id: "facts",
     title: "Some can reason but know little.",
-    line: `${gap.name} solved ${whole(gap.scores.maths![0])} of the hard maths and got ${whole(gap.scores.facts![0])} of the facts right. Hollow blocks are models anyone can download.`,
+    line: `${gap.name} solved ${whole(gap.scores.maths![0])} of the hard maths and got ${whole(gap.scores.facts![0])} of the facts right. Hollow dots are models anyone can download.`,
     shape: "room",
     axes: { x: "date", y: "maths", z: "facts" },
     pose: SIDE,
@@ -90,7 +90,7 @@ export const acts: Act[] = [
   {
     id: "tests",
     title: "No model wins all ten tests.",
-    line: "Each block splits into its results, joined by a thread. New models stand in front. Pick one to follow it.",
+    line: "Each dot splits into its results, joined by a thread. New models stand in front. Pick one to follow it.",
     shape: "loom",
     axes: { x: "date", y: "maths", z: "date" },
     pose: { yaw: 16, pitch: 12, fov: 26 },

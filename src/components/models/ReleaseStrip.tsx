@@ -1,5 +1,5 @@
 /*
- * Every release as one square on its day, and the part of the year the
+ * Every release as one dot on its day, and the part of the year the
  * reader is looking at. Drag an edge, drag the middle, or press anywhere to
  * bring the nearer edge there; the arrow keys do the same.
  */
@@ -14,7 +14,7 @@ export interface Release {
   day: number;
   scored: boolean;
 }
-const SQUARE = 7;
+const DOT = 7;
 const STEP = 9;
 /** Two weeks: a shorter range would hold next to nothing. */
 const SHORTEST = 13;
@@ -64,23 +64,23 @@ export function ReleaseStrip({
   const share = (day: number) => (day - EARLIEST) / span;
 
   // One column per few days, as many as fit side by side.
-  const { squares, high } = useMemo(() => {
+  const { dots, high } = useMemo(() => {
     const days = Math.max(1, Math.ceil((STEP * span) / Math.max(width, 1)));
     const stacks = new Map<number, number>();
-    const squares = releases.map((release) => {
+    const dots = releases.map((release) => {
       const column = Math.floor((release.day - EARLIEST) / days);
       const row = stacks.get(column) ?? 0;
       stacks.set(column, row + 1);
       return {
         ...release,
         x: Math.min(
-          width - SQUARE,
-          ((column * days + days / 2) / span) * width - SQUARE / 2,
+          width - DOT,
+          ((column * days + days / 2) / span) * width - DOT / 2,
         ),
         row,
       };
     });
-    return { squares, high: Math.max(1, ...stacks.values()) * STEP };
+    return { dots, high: Math.max(1, ...stacks.values()) * STEP };
   }, [releases, span, width]);
 
   const clampRange = (part: "from" | "to" | "all", next: ModelRange) => {
@@ -192,13 +192,12 @@ export function ReleaseStrip({
           }}
         />
         <svg width={width} height={high} aria-hidden="true">
-          {squares.map((s) => (
-            <rect
+          {dots.map((s) => (
+            <circle
               key={s.id}
-              x={s.scored ? s.x : s.x + 0.5}
-              y={high - (s.row + 1) * STEP + (s.scored ? 0 : 0.5)}
-              width={s.scored ? SQUARE : SQUARE - 1}
-              height={s.scored ? SQUARE : SQUARE - 1}
+              cx={s.x + DOT / 2}
+              cy={high - (s.row + 1) * STEP + DOT / 2}
+              r={s.scored ? DOT / 2 : (DOT - 1) / 2}
               data-scored={s.scored || undefined}
               data-in={(s.day >= range.from && s.day <= range.to) || undefined}
             />

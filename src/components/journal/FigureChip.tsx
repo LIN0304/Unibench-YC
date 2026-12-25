@@ -88,7 +88,7 @@ export function FigureChip({
       {/* The glyph says what kind of figure this is: one exact cell in its
           provider's ink, drawn by what the report printed (filled, hollow,
           dashed, slashed), a count of one kind of cell in that kind's mark,
-          or four squares for any other count. */}
+          or four dots for any other count. */}
       {figure.state ? (
         <span className="jr-fig-cell is-mark" aria-hidden="true">
           <EvidenceMark

@@ -6,12 +6,21 @@
  */
 import { LOCK, inkRgb01 } from "../lib/inks";
 import { prefersReducedMotion } from "../lib/motion";
-import { BLOCK, GLOW, LINE, batch, createPainter, lookFrom } from "../space/gl";
-import type { Scene } from "../space/gl";
+import {
+  BLOCK,
+  CELL,
+  GLOW,
+  DOT_FORM,
+  LINE,
+  TILE_FORM,
+  batch,
+  createPainter,
+  lookFrom,
+} from "../space/gl";
+import type { Camera, Scene } from "../space/gl";
 import { createWriter, wide } from "../space/words";
 import type { Word } from "../space/words";
 import {
-  DARK,
   EMBER,
   HOT,
   PRICES,
@@ -55,6 +64,11 @@ export const seenAt = (off: number) =>
 const travel = (part: number) => smooth(clamp((part - 0.14) / 0.72));
 const ownTime = (t: number, i: number) =>
   t <= 0 || t >= 1 ? t : clamp(t * 1.5 - (i / n) * 0.32 - luck(i) * 0.18);
+/** Whatever it is at either end, a mark travels as a dot. */
+const formOn = (own: number, from: number, to: number) =>
+  own < 0.5
+    ? lerp(from, DOT_FORM, smooth(clamp(own / 0.26)))
+    : lerp(DOT_FORM, to, smooth(clamp((own - 0.74) / 0.26)));
 const outBack = (t: number) => 1 - (1 - t) ** 3 * (1 - 1.1 * t);
 
 export interface Calls {
@@ -81,8 +95,10 @@ export function createStage(
   const scene: Scene = {
     panels: batch(BLOCK, 4),
     walls: batch(LINE, 64),
-    blocks: batch(BLOCK, n * 2),
-    threads: batch(LINE, n + 32),
+    cells: batch(CELL, 2600),
+    blocks: batch(BLOCK, n),
+    large: batch(BLOCK, 8),
+    threads: batch(LINE, n * 2 + 32),
     glows: batch(GLOW, n),
   };
 
@@ -109,7 +125,9 @@ export function createStage(
     size: new Float32Array(n * 3),
     pick: new Float32Array(n),
   };
-  let camera = null as ReturnType<typeof lookFrom> | null;
+  let camera = null as
+    | (ReturnType<typeof lookFrom> & Pick<Camera, "window">)
+    | null;
   /** Where the stems start. */
   let floor = 0;
 
@@ -266,6 +284,15 @@ export function createStage(
     };
     const haze = 0.5 * weight(0) + 0.42 * weight(3);
     camera = cameraOf(look, lerp(reachOf(a), reachOf(b), t), haze);
+    const open = (d: "x" | "y" | "w" | "h" | "soft") =>
+      lerp(a.window[d], b.window[d], t);
+    camera.window = {
+      x: open("x"),
+      y: open("y"),
+      w: open("w"),
+      h: open("h"),
+      soft: open("soft"),
+    };
     const { project } = camera;
 
     // Every block, on its way.
@@ -276,6 +303,7 @@ export function createStage(
     if (swap >= 1) before = null;
     const { blocks, threads, walls, glows, panels } = scene;
     blocks.count = threads.count = walls.count = 0;
+    scene.cells!.count = scene.large!.count = 0;
     glows.count = panels.count = 0;
     const wild = Math.min(w, h) * 0.3;
     floor = -lerp(a.room.h, b.room.h, t) / 2;
@@ -309,6 +337,14 @@ export function createStage(
         at[1] = lerp(floor, at[1], outBack(own));
         for (const d of [0, 1, 2]) sides[d] *= clamp(own * 5);
       }
+      const form = formOn(own, a.form[i], b.form[i]);
+      const round = clamp(form - 1);
+      // As big as the dot it was or will be, so a swarm stays fine.
+      const dot = (s: Stand) => (s.form[i] === DOT_FORM ? s.size[k] : 0);
+      const most =
+        Math.max(dot(a), dot(b)) || (plan.phone ? 7 : 11) / look.zoom;
+      const across = Math.min(most, [...sides].sort((x, y) => x - y)[1]);
+      for (const d of [0, 1, 2]) sides[d] = lerp(sides[d], across, round);
       now.at.set(at, k);
       now.size.set(sides, k);
       now.pick[i] = toward(now.pick[i], i === hover ? 1 : 0, 14);
@@ -317,7 +353,9 @@ export function createStage(
       const inkAt = (s: Stand) => [...s.ink.subarray(k, k + 3)] as Ink;
       const ink = mix(mix(inkAt(a), inkAt(b), share), CREAM, pick);
       const rim = lerp(a.rim, b.rim, smooth(clamp((own - 0.86) / 0.14)));
-      blocks.data.set(
+      const to = sides[0] * look.zoom > 90 ? scene.large! : blocks;
+      if ((to.count + 1) * BLOCK > to.data.length) continue;
+      to.data.set(
         [
           ...at,
           ...sides,
@@ -325,30 +363,23 @@ export function createStage(
           lerp(a.filled[i], b.filled[i], share),
           rim - 1,
           0,
+          form,
+          lerp(a.lay[i], b.lay[i], share),
         ],
-        blocks.count * BLOCK,
+        to.count * BLOCK,
       );
-      blocks.count += 1;
+      to.count += 1;
       const stem = lerp(a.stem, b.stem, smooth(clamp(own * 2.4)));
-      const long = at[1] - sides[1] / 2 - floor;
-      if (stem > 0.02 && long > 1) {
-        blocks.data.set(
-          [
-            at[0],
-            floor + long / 2,
-            at[2],
-            sides[0] * stem,
-            long,
-            sides[2] * stem,
-            ...mix(DARK, ink, 0.4),
-            1,
-            0,
-            0,
-          ],
-          blocks.count * BLOCK,
+      const foot = at[1] - sides[1] / 2;
+      if (stem > 0.02 && foot - floor > 1)
+        line(
+          "threads",
+          [at[0], floor, at[2]],
+          [at[0], foot, at[2]],
+          ink,
+          stem * (models[i].recent ? 0.5 : 0.26) + pick * 0.4,
+          models[i].recent ? 1.6 : 1.1,
         );
-        blocks.count += 1;
-      }
       const shine = models[i].recent ? 0.13 * (weight(0) + weight(1)) : 0;
       if (shine + pick > 0.02) {
         glows.data.set(
@@ -368,11 +399,51 @@ export function createStage(
     if (closed)
       for (const { at, side, ink } of tiles!) {
         blocks.data.set(
-          [...at, side, side, side, ...ink, 1, -1, 0],
+          [...at, side, side, side, ...ink, 1, -1, 0, TILE_FORM, 0],
           blocks.count * BLOCK,
         );
         blocks.count += 1;
       }
+
+    /* The honeycomb: it lights in a wave, and round the pointer. */
+    const near = mouse && !still ? mouse : null;
+    for (const [stand, there] of [
+      [a, 1 - t],
+      [b, next === from ? 0 : t],
+    ] as const) {
+      if (there < 0.01) continue;
+      const { data } = scene.cells!;
+      const born =
+        building && stand === stands[0] ? clamp(age / (BUILD_MS + RISE_MS)) : 1;
+      for (const cell of stand.cells) {
+        const lit = smooth(
+          clamp((Math.min(there, born) * 1.6 - cell.late * 0.6) / 0.6),
+        );
+        let warm = 0;
+        if (near) {
+          const p = project(...cell.at);
+          warm = clamp(1 - Math.hypot(p.x - near.x, p.y - near.y) / 120) ** 2;
+        }
+        const front =
+          born < 1 ? clamp(1 - Math.abs(born * 1.25 - cell.late) * 7) : 0;
+        const fill = (cell.fill + warm * 0.16 + front * 0.3) * lit;
+        const rim = Math.min(1, cell.rim + warm * 0.6 + front * 0.5) * lit;
+        if (fill + rim < 0.012 || (scene.cells!.count + 1) * CELL > data.length)
+          continue;
+        data.set(
+          [
+            ...cell.at,
+            cell.half,
+            ...mix(cell.ink, EMBER, Math.max(warm, front)),
+            fill,
+            rim,
+            stand.facing,
+          ],
+          scene.cells!.count * CELL,
+        );
+        scene.cells!.count += 1;
+      }
+    }
 
     /* The floor and the walls of the first two scenes, and what they say. */
     const all: Word[] = [];
@@ -411,20 +482,17 @@ export function createStage(
       const word = (alpha: number) => smooth(clamp(alpha * 2 - 1));
       for (const share of [0, 0.5, 1]) {
         const y = lerp(B, T, share);
-        const strong = kept * (share ? 0.2 : 0.55);
-        line("walls", [L, y, K], [L, y, F], RULE, strong);
-        line("walls", [L, y, K], [R, y, K], RULE, strong * one);
+        // One quiet line across the back: the honeycomb is the ground.
+        if (share) line("walls", [L, y, K], [R, y, K], RULE, 0.3 * one, 1, 2);
+        else line("walls", [L, y, K], [L, y, F], RULE, 0.5 * (kept - one));
         say(`share:${share}`, `${share * 100}%`, project(L, y, F), {
           x: project(L, y, F).x - 8,
           shift: -1,
           alpha: word(Math.max(one, two)),
         });
       }
-      line("walls", [L, B, F], [R, B, F], RULE, 0.55 * one);
-      line("walls", [R, B, F], [R, B, K], RULE, 0.55 * one);
       for (const { text, at } of YEARS) {
         const x = L + at * room.w;
-        line("walls", [x, B, K], [x, B, F], RULE, 0.24 * one);
         say(`year:${text}`, text, project(x, B, F), {
           y: project(x, B, F).y + 15,
           alpha: word(one),
@@ -442,7 +510,6 @@ export function createStage(
       });
       for (const usd of PRICES) {
         const z = (0.5 - priceAt(usd)) * room.d;
-        line("walls", [L, B, z], [L, T, z], RULE, 0.2 * (kept - one));
         const p = project(L, B, z);
         say(`usd:${usd}`, dollars(usd), p, { y: p.y + 16, alpha: word(two) });
       }

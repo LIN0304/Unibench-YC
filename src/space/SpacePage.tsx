@@ -1,6 +1,6 @@
 /*
- * The model space: one room, one block for every AI model, and seven ways of
- * standing in it. The scroll walks between them; the blocks are the same all
+ * The model space: one room, one dot for every AI model, and seven ways of
+ * standing in it. The scroll walks between them; the dots are the same all
  * the way (world.ts). This file holds what is written around the picture:
  * the words of each stop, the time control, one model's card, and the same
  * numbers as a table for anyone who would rather read them.
@@ -408,7 +408,7 @@ export default function SpacePage({
             ))}
           </nav>
           <div className="space-bar">
-            <ul className="space-key" aria-label="What the blocks mean">
+            <ul className="space-key" aria-label="What the marks mean">
               <li data-mark="lit">In your dates</li>
               <li data-mark="old">Outside them</li>
               <li data-mark="open">Anyone can download it</li>

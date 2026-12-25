@@ -1,12 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import {
-  EMBER,
-  HOT,
-  models,
-  percent,
-  standsOf,
-} from "../src/front/blocks";
+import { EMBER, HOT, models, percent, standsOf } from "../src/front/blocks";
 import type { Plan } from "../src/front/blocks";
 import data from "../src/front/data.json";
 import { isFront } from "../src/front/route";
@@ -123,7 +117,8 @@ describe("the blocks", () => {
         const [at, side] = [scores.at[i * 3 + 1], scores.size[i * 3 + 1]];
         if (score === null) return expect(side).toBe(0);
         expect(side).toBeGreaterThan(0);
-        expect(at + side / 2 + scores.room.h / 2).toBeCloseTo(
+        // The middle of its dot stands at the score.
+        expect(at + scores.room.h / 2).toBeCloseTo(
           (score / 100) * scores.room.h,
           3,
         );
@@ -167,9 +162,7 @@ describe("the blocks", () => {
           };
         })
         .sort((a, b) => a.usd - b.usd);
-      x.slice(1).forEach((to, k) =>
-        expect(to.x).toBeGreaterThan(x[k].x - 0.6),
-      );
+      x.slice(1).forEach((to, k) => expect(to.x).toBeGreaterThan(x[k].x - 0.6));
     });
 
     it(`leave an empty outline where there is no score, on ${name}`, () => {

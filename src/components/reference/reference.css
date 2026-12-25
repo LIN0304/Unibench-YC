@@ -323,7 +323,7 @@
   display: block;
   width: 8px;
   height: 8px;
-  border-radius: 0;
+  border-radius: 50%;
   color: color-mix(in srgb, var(--text) 70%, transparent);
   background-image: linear-gradient(currentColor, currentColor);
 }
