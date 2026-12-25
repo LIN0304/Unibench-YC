@@ -63,36 +63,11 @@
     if (at.style.getPropertyValue(name) !== value) at.style.setProperty(name, value);
   };
   const getVar = (name) => (VAR_HOME.get(name) || origins).style.getPropertyValue(name);
-  const SVG = "http://www.w3.org/2000/svg";
-  // The evidence mark of the dashboard's EvidenceMark (12 px): filled =
-  // numeric, hollow = not reported, dashed = plotted without a number,
-  // slashed = not applicable, dotted = nothing captured.
-  function evMark(state, size = 12) {
-    const svg = document.createElementNS(SVG, "svg");
-    svg.setAttribute("class", "ev-mark");
-    svg.setAttribute("data-state", state);
-    svg.setAttribute("width", size);
-    svg.setAttribute("height", size);
-    svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
-    const stroke = 1.5, inset = stroke / 2, edge = size - stroke;
-    const rect = document.createElementNS(SVG, "rect");
-    for (const [k, v] of Object.entries({ x: inset, y: inset, width: edge, height: edge, rx: 1, "stroke-width": stroke })) rect.setAttribute(k, v);
-    if (state === "unlabeled-chart-point") rect.setAttribute("stroke-dasharray", "3 2");
-    if (state === "absent") {
-      rect.setAttribute("stroke-dasharray", "0.01 3");
-      rect.setAttribute("stroke-linecap", "round");
-    }
-    svg.append(rect);
-    if (state === "not-applicable") {
-      const corner = inset + 1 * (1 - Math.SQRT1_2);
-      const line = document.createElementNS(SVG, "line");
-      for (const [k, v] of Object.entries({ x1: corner, y1: size - corner, x2: size - corner, y2: corner, "stroke-width": stroke, "stroke-linecap": "round" })) line.setAttribute(k, v);
-      svg.append(line);
-    }
-    return svg;
-  }
+  const evMark = (state) => {
+    const holder = document.createElement("i");
+    holder.innerHTML = kit.evidenceMark(state, 12, "ev-mark");
+    return holder.firstElementChild;
+  };
 
   /* ---- The snapshot, counted once. ---------------------------------------- */
   // Every observation's report slot (capture order), and each report's cells

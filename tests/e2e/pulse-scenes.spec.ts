@@ -135,7 +135,7 @@ const clashes = (frame: Frame) =>
       }
     }
     const { scene, p } = (window as any).__PULSE_SCENES__.state();
-    // On the way into one square the wall of numbers runs on behind it all.
+    // On the way into one cell the wall of numbers runs on behind it all.
     if (scene !== 2 || p > 0.42) boxes.push(...(window as any).__LABELS__);
     const out: string[] = [];
     boxes.forEach((a, i) => {

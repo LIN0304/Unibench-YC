@@ -30,34 +30,12 @@
     const state = stateOf(o);
     return state === "numeric" ? "" : cohort()?.cellStateLabel ? cohort().cellStateLabel(state, o.displayValue) : o.displayValue;
   };
-  // EvidenceMark, as the dashboard draws it (src/components/evidence/EvidenceMark.tsx):
-  // filled numeric, hollow not reported, dashed plotted without a number,
-  // slashed not applicable. The words beside it carry the meaning.
-  const SVG = "http://www.w3.org/2000/svg";
-  function evMark(state, size = 12) {
-    const stroke = size === 48 ? 2 : size === 12 ? 1.5 : 1.25;
-    const inset = stroke / 2, edge = size - stroke, radius = size === 48 ? 4 : 1;
-    const svg = document.createElementNS(SVG, "svg");
-    svg.setAttribute("class", "ev-mark ev-ink");
-    svg.setAttribute("data-state", state);
-    svg.setAttribute("width", size);
-    svg.setAttribute("height", size);
-    svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
-    svg.style.setProperty("--ev-ink", "var(--muted)");
-    const rect = document.createElementNS(SVG, "rect");
-    for (const [k, v] of Object.entries({ x: inset, y: inset, width: edge, height: edge, rx: radius, "stroke-width": stroke })) rect.setAttribute(k, v);
-    if (state === "unlabeled-chart-point") rect.setAttribute("stroke-dasharray", size === 12 ? "3 2" : "2.4 1.6");
-    svg.append(rect);
-    if (state === "not-applicable") {
-      const c = inset + radius * (1 - Math.SQRT1_2);
-      const line = document.createElementNS(SVG, "line");
-      for (const [k, v] of Object.entries({ x1: c, y1: size - c, x2: size - c, y2: c, "stroke-width": stroke, "stroke-linecap": "round" })) line.setAttribute(k, v);
-      svg.append(line);
-    }
-    return svg;
-  }
+  const evMark = (state) => {
+    const holder = document.createElement("i");
+    holder.innerHTML = kit.evidenceMark(state, 12);
+    holder.firstElementChild.style.setProperty("--ev-ink", "var(--muted)");
+    return holder.firstElementChild;
+  };
   // "[04] · 1 Jun 2026": the report's number and date, the same everywhere.
   const provenance = (o) => {
     const source = index.maps.sources.get(o.sourceId);

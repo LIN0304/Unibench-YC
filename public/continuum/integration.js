@@ -958,6 +958,22 @@
     ink: (next) => globalThis.__PULSE_INK_SET__?.(next),
     provide: (extra) => Object.assign(kit, extra),
   };
+  // One cell of evidence, as the dashboard draws it (components/evidence/EvidenceMark.tsx):
+  // filled = a number, hollow = not reported, dashed = plotted without a number, slashed =
+  // not applicable, dotted = no captured cell. The outline differs, not only the colour,
+  // and the words beside it carry the meaning.
+  kit.evidenceMark = (state, size = 12, name = "ev-mark ev-ink") => {
+    const stroke = size === 8 ? 1.25 : size === 48 ? 2 : 1.5, wide = (size - stroke) / 2, high = wide * Math.sqrt(3) / 2, mid = size / 2;
+    const dash = state === "unlabeled-chart-point" ? (size === 8 ? "2.4 1.6" : "3 2") : state === "absent" ? (size === 8 ? "0.01 2.4" : "0.01 3") : "";
+    const at = (x, y) => `${(mid + x * wide).toFixed(2)} ${(mid + y * high).toFixed(2)}`;
+    return (
+      `<svg class="${name}" data-state="${state}" data-size="${size}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">` +
+      `<path d="M${[at(1, 0), at(0.5, 1), at(-0.5, 1), at(-1, 0), at(-0.5, -1), at(0.5, -1)].join("L")}Z" stroke-linejoin="round" stroke-width="${state === "absent" ? stroke + 0.25 : stroke}"` +
+      `${dash ? ` stroke-dasharray="${dash}"` : ""}${state === "absent" ? ' stroke-linecap="round"' : ""}/>` +
+      (state === "not-applicable" ? `<path d="M${at(-0.5, 1)}L${at(0.5, -1)}" stroke-width="${stroke}" stroke-linecap="round"/>` : "") +
+      "</svg>"
+    );
+  };
   globalThis.__PULSE_KIT__ = kit;
 })();
 

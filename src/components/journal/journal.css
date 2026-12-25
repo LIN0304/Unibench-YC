@@ -1926,7 +1926,8 @@
 .jr-pull p {
   color: var(--text-strong);
   font: 700 clamp(25px, 3.1vw, 42px) / 1.2 var(--font-mono);
-  letter-spacing: -0.045em;
+  /* Tighter, and the light would cut the last letter of a line. */
+  letter-spacing: -0.02em;
   text-wrap: pretty;
 }
 @supports (animation-timeline: view()) {

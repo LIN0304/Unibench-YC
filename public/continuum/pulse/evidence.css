@@ -323,11 +323,11 @@
   color: var(--ev-ink-drawn);
   vertical-align: middle;
 }
-.ev-mark :is(rect, line) {
+.ev-mark path {
   fill: var(--ev-mark-ground, transparent);
   stroke: currentColor;
 }
-.ev-mark[data-state="numeric"] rect {
+.ev-mark[data-state="numeric"] path {
   fill: currentColor;
 }
 

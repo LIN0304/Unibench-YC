@@ -68,8 +68,8 @@
   --pj-type-eval: clamp(1.5rem, 1rem + 1.1vw, 2.125rem);
 }
 
-/* 2. Ground: under the evidence horizon and the canvas, so neither the line
-   nor the grid fades when a chapter dims the canvas. ------------------------ */
+/* 2. Ground: under the evidence horizon and the canvas, so the line does not
+   fade when a chapter dims the canvas. ------------------------ */
 body.pulse-enhanced:not(.read-mode)::before {
   content: "";
   position: fixed;
@@ -77,9 +77,6 @@ body.pulse-enhanced:not(.read-mode)::before {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(255, 122, 26, 0.06) 1px, transparent 1px) 0 0 / calc(100vw / 6) calc(100vh / 8),
-    linear-gradient(180deg, rgba(255, 138, 34, 0.042) 1px, transparent 1px) 0 0 / calc(100vw / 6) calc(100vh / 8),
-    linear-gradient(180deg, rgba(255, 138, 34, 0.04) 0 1px, transparent 1px) 0 0 / 100% 4px,
     radial-gradient(circle at 84% 110px, rgba(255, 138, 34, 0.2), transparent 28rem) no-repeat,
     radial-gradient(circle at 12% 80vh, rgba(255, 122, 26, 0.14), transparent 30rem) no-repeat,
     linear-gradient(180deg, #140b06, #0e0804) no-repeat;

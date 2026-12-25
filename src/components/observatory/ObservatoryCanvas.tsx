@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { benchmarks } from "../../lib/catalog";
 import { motionToken } from "../../lib/motion";
+import { comb, traceHex } from "../../space/comb";
 import {
   LANE_MIN_STAGE,
   LANE_WIDTH,
@@ -739,39 +740,37 @@ export default function ObservatoryCanvas(props: Props) {
         ctx.stroke();
       };
 
+      /** A honeycomb lying at one height, `wide` across: it gives the depth. */
+      const honeycomb = (y: number, color: string, wide: number) => {
+        const lying = (draw: "moveTo" | "lineTo") => (x: number, z: number) => {
+          const at = project([x, y, z]);
+          ctx[draw](at.x, at.y);
+        };
+        const pen = {
+          moveTo: lying("moveTo"),
+          lineTo: lying("lineTo"),
+          closePath: () => ctx.closePath(),
+        };
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        for (const { u, v } of comb(wide, wide, 0.11))
+          traceHex(pen, v, u, 0.11);
+        ctx.stroke();
+      };
+
       ctx.save();
       clipField();
       ctx.lineWidth = 0.75;
       if ((state.mode !== "matrix" && state.mode !== "evidence") || blend < 1) {
         ctx.globalAlpha = state.mode === "matrix" ? 1 - easing : 1;
-        const edge = 1.03;
-        for (let tick = -4; tick <= 4; tick += 1) {
-          const t = (tick / 4) * edge;
-          line([-edge, edge, t], [edge, edge, t], "#332920");
-          line([t, edge, -edge], [t, edge, edge], "#332920");
-          line([-edge, -edge, t], [-edge, edge, t], "#281f18");
-          line([-edge, t, -edge], [-edge, t, edge], "#281f18");
-        }
-        for (const x of [-edge, edge])
-          for (const z of [-edge, edge])
-            line([x, -edge, z], [x, edge, z], "#382e25");
-        for (const y of [-edge, edge]) {
-          line([-edge, y, -edge], [edge, y, -edge], "#382e25");
-          line([-edge, y, edge], [edge, y, edge], "#382e25");
-          line([-edge, y, -edge], [-edge, y, edge], "#382e25");
-          line([edge, y, -edge], [edge, y, edge], "#382e25");
-        }
+        honeycomb(1.03, "#33292099", 2.4);
         ctx.globalAlpha = 1;
       }
       if (state.mode === "evidence") {
         ctx.globalAlpha = easing;
         for (const layer of observatoryLayout.evidenceLayers) {
           const y = layer.height;
-          for (let tick = -4; tick <= 4; tick += 1) {
-            const offset = tick * 0.22;
-            line([-0.88, y, offset], [0.88, y, offset], "#3a302766");
-            line([offset, y, -0.88], [offset, y, 0.88], "#3a302766");
-          }
+          honeycomb(y, "#3a302766", 1.76);
           line([-0.88, y, -0.88], [0.88, y, -0.88], "#9d908577");
           line([-0.88, y, 0.88], [0.88, y, 0.88], "#9d908577");
           line([-0.88, y, -0.88], [-0.88, y, 0.88], "#9d908577");

@@ -89,25 +89,7 @@
     return LOGOS.get(provider).cloneNode(true);
   }
 
-  // The dashboard's EvidenceMark at 12 px: filled = a number, hollow = not
-  // reported, dashed = plotted without a number, slashed = not applicable,
-  // dotted = no captured cell. The outline, not only the colour, differs.
-  function evidenceMark(state, size = 12) {
-    const stroke = size === 8 ? 1.25 : 1.5;
-    const inset = stroke / 2;
-    const edge = size - stroke;
-    const corner = inset + 1 - Math.SQRT1_2;
-    const dash = state === "unlabeled-chart-point" ? (size === 8 ? "2.4 1.6" : "3 2") : state === "absent" ? (size === 8 ? "0.01 2.4" : "0.01 3") : "";
-    return (
-      `<svg class="ev-mark ev-ink" data-state="${state}" data-size="${size}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">` +
-      `<rect x="${inset}" y="${inset}" width="${edge}" height="${edge}" rx="1" stroke-width="${state === "absent" ? stroke + 0.25 : stroke}"` +
-      `${dash ? ` stroke-dasharray="${dash}"` : ""}${state === "absent" ? ' stroke-linecap="round"' : ""}/>` +
-      (state === "not-applicable"
-        ? `<line x1="${corner}" y1="${size - corner}" x2="${size - corner}" y2="${corner}" stroke-width="${stroke}" stroke-linecap="round"/>`
-        : "") +
-      "</svg>"
-    );
-  }
+  const { evidenceMark } = kit;
 
   // A value printed as a raw token ("null", a lone dash) says nothing by
   // itself, so its state's words are shown beside it; a value that is

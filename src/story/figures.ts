@@ -1658,22 +1658,23 @@ export const heroes =
             y: area.y + area.h / 2 - side * 0.4,
           },
     );
+    const gap = area.phone ? 28 : 42;
     items.forEach((item, i) => {
       const { x, y } = spots[i];
       put(figure, item.index, x, y, side);
       const said = { go: item.go, members: [item.index] };
       const [score, name] = down
         ? [
-            { x: x + side / 2 + 28, y: y - (area.phone ? 13 : 18) },
+            { x: x + side / 2 + gap, y: y - (area.phone ? 13 : 18) },
             {
-              x: x + side / 2 + 28,
+              x: x + side / 2 + gap,
               y: y + (area.phone ? 24 : 38),
               tone: "item" as const,
             },
           ]
         : [
-            { x, y: y + side / 2 + 56, align: "middle" as const },
-            { x, y: y + side / 2 + 104, tone: "wrap" as const },
+            { x, y: y + side / 2 + 66, align: "middle" as const },
+            { x, y: y + side / 2 + 114, tone: "wrap" as const },
           ];
       figure.labels.push(
         { ...score, ...said, text: "", value: item.value, tone: "score" },
@@ -1690,7 +1691,7 @@ export const heroes =
       for (let r = 0; moves && r < items.length * 2; r += 1) {
         const { x, y } = spots[r % items.length];
         const beat = (seconds * 0.26 + r / (items.length * 2)) % 1;
-        ping(ink, fade, x, y, side + 8, beat, items.length > 1 ? 0.3 : 0.55);
+        ping(ink, fade, x, y, side + 8, beat, 0.24);
       }
     };
     return rest(figure, area);
