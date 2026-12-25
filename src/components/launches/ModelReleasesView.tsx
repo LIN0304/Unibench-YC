@@ -20,6 +20,7 @@ import {
 } from "../../lib/liveModels";
 import { CompanyMark } from "../CompanyMark";
 import "./launches.css";
+import { onExportAsked } from "../../lib/exportRequest";
 
 const PAGE = 50;
 const NO_FILTERS: Filters = {
@@ -149,8 +150,9 @@ export default function ModelReleasesView() {
   // The header's "Export models (CSV)" dispatches this event: the rows the
   // filters leave, all of them, not just the ones drawn so far.
   useEffect(() => {
-    const onExport = (event: Event) => {
-      if ((event as CustomEvent<string>).detail !== "launches") return;
+    // A press before the list has answered waits for it.
+    if (!feed && status !== "failed") return;
+    return onExportAsked("launches", () => {
       if (!feed || !rows.length) {
         setNotice("Nothing to export yet: no models are listed.");
         return;
@@ -161,10 +163,8 @@ export default function ModelReleasesView() {
         "text/csv;charset=utf-8",
       );
       setNotice(`Exported ${rows.length} models.`);
-    };
-    window.addEventListener("unibench:export", onExport);
-    return () => window.removeEventListener("unibench:export", onExport);
-  }, [feed, rows]);
+    });
+  }, [feed, rows, status]);
 
   if (!feed || !models)
     return status === "failed" ? (

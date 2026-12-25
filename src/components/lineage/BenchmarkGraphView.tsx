@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { onExportAsked } from "../../lib/exportRequest";
 
 /*
  * Benchmark graph (view=lineage). U0 stub, replaced by U16: App already
@@ -17,16 +18,15 @@ export default function BenchmarkGraphView({
   // The header's "Export families (CSV)" dispatches this event; until the
   // family table exists there is nothing to export, and the page says so
   // rather than leaving the click silent.
-  useEffect(() => {
-    const onExport = (event: Event) => {
-      if ((event as CustomEvent<string>).detail !== "lineage") return;
-      setNotice(
-        "Nothing to export yet: the family table arrives with the graph.",
-      );
-    };
-    window.addEventListener("unibench:export", onExport);
-    return () => window.removeEventListener("unibench:export", onExport);
-  }, []);
+  useEffect(
+    () =>
+      onExportAsked("lineage", () =>
+        setNotice(
+          "Nothing to export yet: the family table arrives with the graph.",
+        ),
+      ),
+    [],
+  );
   return (
     <section
       className="panel cs-empty cs-bracketed"

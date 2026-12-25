@@ -56,6 +56,7 @@ import {
   sourceNames,
 } from "./lib/catalog";
 import type { Filters, Benchmark } from "./lib/catalog";
+import { askExport } from "./lib/exportRequest";
 import {
   capabilityCount,
   domains,
@@ -1671,13 +1672,7 @@ function ProductApp() {
                         </button>
                         <button
                           className="button"
-                          onClick={() =>
-                            window.dispatchEvent(
-                              new CustomEvent("unibench:export", {
-                                detail: "lineage",
-                              }),
-                            )
-                          }
+                          onClick={() => askExport("lineage")}
                         >
                           <ArrowDownToLine size={14} /> Export families (CSV)
                         </button>
@@ -1686,13 +1681,7 @@ function ProductApp() {
                       <>
                         <button
                           className="button"
-                          onClick={() =>
-                            window.dispatchEvent(
-                              new CustomEvent("unibench:export", {
-                                detail: "launches",
-                              }),
-                            )
-                          }
+                          onClick={() => askExport("launches")}
                         >
                           <ArrowDownToLine size={14} /> Export models (CSV)
                         </button>
