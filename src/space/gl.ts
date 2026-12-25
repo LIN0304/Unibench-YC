@@ -349,7 +349,11 @@ export function createPainter(canvas: HTMLCanvasElement) {
     at: Uniforms;
   }
   let kits: Record<"blocks" | "large" | "cells" | "lines" | "glows", Kit>;
-  let wall: { program: WebGLProgram; vao: WebGLVertexArrayObject };
+  let wall: {
+    program: WebGLProgram;
+    vao: WebGLVertexArrayObject;
+    at: Record<string, WebGLUniformLocation | null>;
+  };
 
   const program = (vert: string, frag: string) => {
     const made = gl.createProgram()!;
@@ -461,7 +465,16 @@ export function createPainter(canvas: HTMLCanvasElement) {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
-    wall = { program: program(WALL_VERT, WALL_FRAG), vao };
+    const hung = program(WALL_VERT, WALL_FRAG);
+    wall = {
+      program: hung,
+      vao,
+      at: Object.fromEntries(
+        ["uSize", "uRatio", "uLamp", "uWall", "uQuiet", "uWaves"].map(
+          (name) => [name, gl.getUniformLocation(hung, name)],
+        ),
+      ),
+    };
     gl.clearColor(...ground, 1);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -517,15 +530,15 @@ export function createPainter(canvas: HTMLCanvasElement) {
   const hang = ({ power, seconds, drift, lamp, quiet, waves = [] }: Wall) => {
     gl.useProgram(wall.program);
     gl.bindVertexArray(wall.vao);
-    const at = (name: string) => gl.getUniformLocation(wall.program, name);
-    gl.uniform2f(at("uSize"), wide, high);
-    gl.uniform1f(at("uRatio"), canvas.width / wide);
-    gl.uniform4f(at("uLamp"), lamp.x, lamp.y, 0, lamp.power);
-    gl.uniform4f(at("uWall"), power, seconds, drift.x, drift.y);
-    gl.uniform2f(at("uQuiet"), quiet.x, quiet.y);
+    const { at } = wall;
+    gl.uniform2f(at.uSize, wide, high);
+    gl.uniform1f(at.uRatio, canvas.width / wide);
+    gl.uniform4f(at.uLamp, lamp.x, lamp.y, 0, lamp.power);
+    gl.uniform4f(at.uWall, power, seconds, drift.x, drift.y);
+    gl.uniform2f(at.uQuiet, quiet.x, quiet.y);
     const rings = Array.from({ length: WAVES }, (_, i) => waves[i]);
     gl.uniform3fv(
-      at("uWaves"),
+      at.uWaves,
       rings.flatMap((ring) => (ring ? [ring.x, ring.y, ring.age] : [0, 0, 0])),
     );
     gl.blendFunc(gl.ONE, gl.ONE);

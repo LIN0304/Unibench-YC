@@ -832,7 +832,7 @@ if (wide) {
   head(CUT.gaps + 1.5, CUT.mark - 0.6, 44, null, 58, "*We leave it empty.");
 } else {
   head(0.25, WHICH - 0.05, 408, null, 68, "Hundreds of", "AI models.");
-  head(WHICH, CUT.line - 0.1, 396, null, 72, "Which one", "*should I use?");
+  head(WHICH, CUT.line - 0.1, 400, null, 66, "Which one", "*should I use?");
   head(
     CUT.rise - 0.05,
     CUT.price - 0.15,

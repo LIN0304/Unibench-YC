@@ -116,7 +116,7 @@ export function createStage(
   let hover = -1;
   let mouse: { x: number; y: number } | null = null;
   const lean = { x: 0, y: 0 };
-  const lamp = { x: 0, y: 0 };
+  const lamp = { x: -1, y: -1 };
   const now = {
     at: new Float32Array(n * 3),
     size: new Float32Array(n * 3),
@@ -300,6 +300,7 @@ export function createStage(
       x: open("x") + open("w") / 2,
       y: open("y") + open("h") / 2,
     };
+    if (lamp.x < 0 || still) Object.assign(lamp, middle);
     lamp.x = toward(lamp.x, mouse && !still ? mouse.x : middle.x, 3, 0.5);
     lamp.y = toward(lamp.y, mouse && !still ? mouse.y : middle.y, 3, 0.5);
     camera.wall = {
