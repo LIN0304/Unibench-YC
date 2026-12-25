@@ -98,7 +98,12 @@ export default function Essay({
         {steps.map((_, i) => (
           <div className="story-step" key={i}>
             <div className="story-frame">
-              <Labels figure={figures[i]} light={light} open={open} />
+              <Labels
+                figure={figures[i]}
+                zoom={picture.zoom}
+                light={light}
+                open={open}
+              />
             </div>
           </div>
         ))}

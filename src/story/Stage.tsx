@@ -125,7 +125,12 @@ export function Stage({
                     </div>
                   )}
                 </div>
-                <Labels figure={figures[i]} light={light} open={open} />
+                <Labels
+                  figure={figures[i]}
+                  zoom={picture.zoom}
+                  light={light}
+                  open={open}
+                />
               </div>
             </section>
           );

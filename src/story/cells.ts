@@ -2,10 +2,9 @@
 import { benchmarks, byId, evidenceLabels } from "../lib/catalog";
 import type { RawBenchmark } from "../lib/catalog";
 import { domains } from "../data/ontology";
-import { MISSING } from "../lib/inks";
+import { GLOW, MISSING } from "../lib/inks";
 import {
   frontierModelById,
-  providerColor,
   scoreBenchmarkById,
   scoreObservations,
   scoreSourceById,
@@ -22,8 +21,17 @@ export const words = (n: number, one: string, many = `${one}s`) =>
 
 export const domainLabel = (id: string) =>
   domains.find((d) => d.id === id)?.shortLabel ?? "Unresolved";
-export const domainInk = (id: string) =>
-  domains.find((d) => d.id === id)?.color ?? MISSING;
+const shades = new Map<string, string>();
+/** One shade per name, handed out in turn: the first ones seen all differ. */
+export const glow = (name: string) => {
+  let own = shades.get(name);
+  if (!own) shades.set(name, (own = GLOW[shades.size % GLOW.length]));
+  return own;
+};
+export const domainInk = (id: string) => {
+  const at = domains.findIndex((d) => d.id === id);
+  return at < 0 ? MISSING : GLOW[at % GLOW.length];
+};
 
 /** Members by key, largest group first; the key names the group. */
 export function groupBy<T>(
@@ -80,7 +88,7 @@ export const resultCell = (o: ScoreObservation, color?: string): Cell => {
   return {
     name: `${model?.name ?? o.modelId}: ${resultText(o)}`,
     note: `${scoreBenchmarkById.get(o.benchmarkId)?.name}, in ${scoreSourceById.get(o.sourceId)?.name}`,
-    color: color ?? providerColor(provider),
+    color: color ?? glow(provider),
     hollow: o.value === null,
     go: reportGo(o),
   };

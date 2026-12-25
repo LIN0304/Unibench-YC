@@ -19,12 +19,13 @@ import {
 } from "../lib/overview";
 import { byId } from "../lib/catalog";
 import {
+  frontierModelById,
   frontierModels,
-  providerColor,
   scoreBenchmarkById,
   scoreObservations,
   scoreSourceById,
 } from "../lib/modelScores";
+import type { ScoreObservation } from "../lib/modelScores";
 import { cohortPeers, getModelCard, identityName } from "../lib/modelCardData";
 import { valueWithUnit } from "../lib/frontierLab";
 import { MISSING } from "../lib/inks";
@@ -51,10 +52,13 @@ import {
   skyline,
   stems,
 } from "./figures";
-import type { Call, Group } from "./figures";
+import type { Group } from "./figures";
+import { numeral } from "./numerals";
+import { slopes } from "./scenes";
 import { run } from "./scenes";
 import {
   domainLabel,
+  glow,
   groupBy,
   num,
   reportGo,
@@ -93,6 +97,12 @@ export function Pick({
   );
 }
 
+/** "Score" says nothing a scale does not already say. */
+const withUnit = (o: ScoreObservation) => {
+  const unit = scoreBenchmarkById.get(o.benchmarkId)?.unit ?? "";
+  return valueWithUnit(o.displayValue, unit === "score" ? "" : unit);
+};
+
 /** One test in one report, each model's dot standing at its own number. */
 function standings(
   sourceId: string,
@@ -117,7 +127,7 @@ function standings(
         index: index(r.observation.id)!,
         label: r.model?.name ?? r.observation.modelId,
         at: r.value,
-        value: valueWithUnit(r.observation.displayValue, unit),
+        value: withUnit(r.observation),
         go: reportGo(r.observation),
       })),
       {
@@ -141,14 +151,19 @@ const byCapability: Group[] = groupBy(scoreObservations, resultDomain).map(
   }),
 );
 
-/** The dots stand report by report, each report a band of the disc. */
-const perReport = scoreObservations.reduce<number[]>((sizes, o, i, all) => {
-  if (i && all[i - 1].sourceId === o.sourceId) sizes[sizes.length - 1] += 1;
-  else sizes.push(1);
-  return sizes;
-}, []);
-/** Real dots with their names on: the front door's own boards, and a gap. */
-const calls: Call[] = frontData.boards.flatMap((board): Call[] => {
+/** Report by report: the numbers, and the cells they left empty. */
+const byReport: Group[] = groupBy(scoreObservations, (o) => o.sourceId).map(
+  ({ key, members }) => ({
+    label: scoreSourceById.get(key)?.name ?? key,
+    members: members.filter((i) => scoreObservations[i].value !== null),
+  }),
+);
+const emptyCells = scoreObservations.flatMap((o, i) =>
+  o.value === null ? [i] : [],
+);
+/** A real dot with its name on: the front door's own first row. */
+const example = (() => {
+  const [board] = frontData.boards;
   const [row] = board.rows;
   const o = scoreObservations.find(
     (item) =>
@@ -156,26 +171,15 @@ const calls: Call[] = frontData.boards.flatMap((board): Call[] => {
       item.benchmarkId === board.testId &&
       item.modelId === row.modelId,
   );
-  return o
-    ? [
-        {
-          index: position.get(o.id)!,
-          text: `${row.model}, ${board.test}`,
-          value: row.value,
-          go: reportGo(o),
-        },
-      ]
-    : [];
-});
-const emptySquare = scoreObservations.findIndex(
-  (o) => o.value === null && o.sourceId === frontData.boards[0].reportId,
-);
-if (emptySquare >= 0)
-  calls.splice(1, 0, {
-    index: emptySquare,
-    text: "Empty: the report gives no score",
-    go: reportGo(scoreObservations[emptySquare]),
-  });
+  return (
+    o && {
+      index: position.get(o.id)!,
+      text: `${row.model}, ${board.test}`,
+      value: row.value,
+      go: reportGo(o),
+    }
+  );
+})();
 
 export function useOverview(): Story {
   const [taker, setTaker] = useState(0);
@@ -194,7 +198,14 @@ export function useOverview(): Story {
         {
           title: "AI test scores, with their sources.",
           line: `${num(collectionTotals.numeric)} results from ${collectionTotals.sources} reports. Each dot is one result. Tap it to see its source.`,
-          draw: orbit({ groups: perReport, calls }),
+          draw: numeral(num(collectionTotals.numeric), byReport, {
+            call: example,
+            without: {
+              label: "Left empty by the reports:",
+              value: num(emptyCells.length),
+              members: emptyCells,
+            },
+          }),
           link: {
             label: "See the scores",
             go: { to: "page", view: "models" },
@@ -572,7 +583,7 @@ export function useFrontier(): Story {
     const cells: Cell[] = releases.map((release, i) => ({
       name: release.name,
       note: `${release.provider}. ${release.releasedAt ? dayDate(release.releasedAt) : "No day given"}. ${words(results[i].length, "result")}`,
-      color: providerColor(release.provider),
+      color: glow(release.provider),
       hollow: !results[i].length,
       go: go(release),
     }));
@@ -593,7 +604,7 @@ export function useFrontier(): Story {
       steps: [
         {
           title: "The latest releases.",
-          line: `${words(releases.length, "release")} we checked at the source. A filled cell has published results.`,
+          line: `${words(releases.length, "release")} we checked at the source. A solid ball came with published results.`,
           draw: lanes(
             groupBy(releases, (r) => (r.releasedAt ? r.provider : null)).map(
               ({ key, members: own }) => ({
@@ -789,6 +800,48 @@ const reported = [...byId.values()]
   .filter((r) => new Set(r.results.map((o) => o.sourceId)).size > 1)
   .sort((a, b) => b.results.length - a.results.length);
 
+/** A model's own name, without the set-up it ran in. */
+const plainName = (o: ScoreObservation) =>
+  (frontierModelById.get(o.modelId)?.name ?? o.modelId).split(" · ")[0];
+type Both = [ScoreObservation, ScoreObservation][];
+const variety = (pairs: Both) => new Set(pairs.map(([o]) => plainName(o))).size;
+/**
+ * The report that scored the most different models on both: only its own pairs
+ * make a line, because two reports may have run the same test differently.
+ */
+function inBoth(
+  one: readonly ScoreObservation[],
+  two: readonly ScoreObservation[],
+) {
+  const sets = new Map<string, Both>();
+  for (const a of one)
+    for (const b of two) {
+      if (a.value === null || b.value === null) continue;
+      if (a.sourceId !== b.sourceId || a.modelId !== b.modelId) continue;
+      const key = [a.sourceId, a.benchmarkId, b.benchmarkId].join("|");
+      const pairs = sets.get(key) ?? [];
+      if (!sets.has(key)) sets.set(key, pairs);
+      if (!pairs.some(([known]) => known.modelId === a.modelId))
+        pairs.push([a, b]);
+    }
+  return (
+    [...sets.values()].sort(
+      (a, b) => variety(b) - variety(a) || b.length - a.length,
+    )[0] ?? []
+  );
+}
+/** How far up its own test's scale each result stands, best at the top. */
+function heights(results: readonly ScoreObservation[]) {
+  const values = results.map((o) => o.value!);
+  const [low, high] = [Math.min(...values), Math.max(...values)];
+  const lower =
+    scoreBenchmarkById.get(results[0].benchmarkId)?.direction === "lower";
+  return values.map((v) => {
+    const at = high > low ? (v - low) / (high - low) : 0.5;
+    return lower ? 1 - at : at;
+  });
+}
+
 export function useCompare(chosen: readonly string[]): Story {
   const [pair, setPair] = useState(() =>
     [0, 1].map((i) => {
@@ -812,6 +865,31 @@ export function useCompare(chosen: readonly string[]): Story {
       members: results.map((_, k) => starts[i] + k),
     }));
     const inReport = (o: { sourceId: string }) => o.sourceId;
+    const pairs = inBoth(two[0].results, two[1].results);
+    const where = pairs.length
+      ? scoreSourceById.get(pairs[0][0].sourceId)?.name
+      : undefined;
+    const different = variety(pairs);
+    const took =
+      different === pairs.length
+        ? words(different, "model")
+        : `${words(pairs.length, "set-up")} of ${words(different, "model")}`;
+    const lines = () => {
+      const up = [0, 1].map((s) => heights(pairs.map((p) => p[s])));
+      return slopes(
+        [two[0].record.name, two[1].record.name],
+        pairs.map((ends, i) => ({
+          label:
+            frontierModelById.get(ends[0].modelId)?.name ?? ends[0].modelId,
+          go: reportGo(ends[1]),
+          ends: ends.map((o, s) => ({
+            index: starts[s] + two[s].results.indexOf(o),
+            at: up[s][i],
+            value: withUnit(o),
+          })),
+        })),
+      );
+    };
     const shared = groupBy(
       two.flatMap((t) => t.results),
       inReport,
@@ -847,8 +925,11 @@ export function useCompare(chosen: readonly string[]): Story {
       steps: [
         {
           title: "Two tests, side by side.",
-          line: "Each cell is one published result, in its company's colour.",
-          draw: clouds(groups),
+          line:
+            pairs.length > 1
+              ? `${took} took both, in one report: ${where}. Where lines cross, the tests disagree.`
+              : "No report gives several models both tests, so there is no line to draw. Each cell is one result.",
+          draw: pairs.length > 1 ? lines() : clouds(groups),
           control,
         },
         {

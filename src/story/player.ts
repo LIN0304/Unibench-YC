@@ -9,9 +9,11 @@ import { EMBER_RAMP, GROUND, LINE_MARK, LOCK, MISSING } from "../lib/inks";
 import { prefersReducedMotion } from "../lib/motion";
 import { traceHex } from "../space/comb";
 import { ring } from "./figures";
-import type { Figure, View } from "./figures";
+import type { Figure } from "./figures";
 import { MARK_AT, MARK_TILE, clamp, ease, flight, hash, mark } from "./flight";
 import type { Spot, Spots, Way } from "./flight";
+import { createSolids } from "./solid";
+import type { Solids } from "./solid";
 import type { Cell, StoryStep } from "./types";
 
 /**
@@ -27,14 +29,16 @@ export const early = (i: number) => (i ? COME : 0);
 /** Where in the travel between two steps the marks move. */
 const travel = (p: number) => clamp((p - 0.08) / 0.84);
 
-const FIRST_MS = 1500;
-const NEXT_MS = 1500;
-const CHANGE_MS = 1000;
+const FIRST_MS = 1100;
+const NEXT_MS = 950;
+const CHANGE_MS = 750;
 /** A light passes over a resting picture this often. */
 const SHINE_EVERY_MS = 6500;
 const SHINE_MS = 1300;
 /** What turns by itself does so this long after the reader's last move. */
 const AWAKE_MS = 30_000;
+/** The reader's own standpoint sways for less long. */
+const SWAY_MS = 7000;
 const SLOWING_MS = 2500;
 /** How far around the pointer the marks swell. */
 const LENS = 130;
@@ -42,6 +46,10 @@ const LENS = 130;
 /** What the loop draws; always the newest, without restarting it. */
 export interface Film {
   figures: Figure[];
+  /** Where each step's picture begins: the wall stays dim before that. */
+  quiet: { x: number; y: number }[];
+  /** How much larger than its own px a figure is drawn. */
+  zoom: number;
   steps: StoryStep[];
   cells: Cell[];
   /** The marks a pointed-at name speaks for; the others step back. */
@@ -56,12 +64,40 @@ interface Entry {
   ms: number;
   spots: Spots;
   inks: string[];
+  /** What they were: 0 a cell, 1 a dot. */
+  form: number;
   /** Marks the next picture has no use for; they fade on the way. */
   spare: { spots: Spots; inks: string[] };
 }
 
 /** Where the last page left its marks: the next page starts from there. */
-let left: { spots: Spots; inks: string[] } | null = null;
+let left: { spots: Spots; inks: string[]; form: number } | null = null;
+
+/** One 3D canvas for all these pages; the next one takes it over. */
+let spare: { canvas: HTMLCanvasElement; solids: Solids | null } | null = null;
+let clearing = 0;
+const SPARE_MS = 20_000;
+function borrow() {
+  window.clearTimeout(clearing);
+  if (!spare) {
+    const canvas = document.createElement("canvas");
+    let solids: Solids | null = null;
+    try {
+      solids = createSolids(canvas);
+    } catch {
+      // The marks are drawn flat instead.
+    }
+    spare = { canvas, solids };
+  }
+  return spare;
+}
+function giveBack() {
+  spare?.canvas.remove();
+  clearing = window.setTimeout(() => {
+    spare?.solids?.dispose();
+    spare = null;
+  }, SPARE_MS);
+}
 
 /** Twelve points round a cell: how far out each is, for a dot of radius 1. */
 const CORNERED = 1.1;
@@ -98,9 +134,11 @@ function trace(
   }
 }
 
+const FORMS = { tile: -1, cell: 0, dot: 1 } as const;
+
 /** Starts from the marks of `old`, shared out over n new ones. */
 function enter(
-  old: { spots: Spots; inks: string[] },
+  old: { spots: Spots; inks: string[]; form: number },
   n: number,
   way: Way,
   start: number,
@@ -122,11 +160,18 @@ function enter(
     return { spots, inks };
   };
   const spare = n ? Math.max(0, seen.length - n) : 0;
-  return { way, start, ms, ...take(0, n), spare: take(n, spare) };
+  return {
+    way,
+    start,
+    ms,
+    form: old.form,
+    ...take(0, n),
+    spare: take(n, spare),
+  };
 }
 
-/** A broken cell: two halves that no longer meet. */
-function cracked(
+/** A crack through a cell, from top to foot, as far as it has run. */
+function crack(
   ink: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -134,33 +179,40 @@ function cracked(
   open: number,
 ) {
   const teeth = [
-    [0.58, 0],
+    [0.56, -0.02],
     [0.4, 0.28],
     [0.62, 0.5],
     [0.38, 0.76],
-    [0.52, 1],
+    [0.5, 1.02],
   ];
-  const [l, t] = [x - side / 2, y - side / 2];
-  const wide = side / Math.sqrt(3);
-  const gap = side * 0.11 * open;
-  for (const half of [-1, 1]) {
-    const [dx, dy] = [half * gap, half * gap * 0.9];
-    ink.beginPath();
-    ink.moveTo(x + (half * wide) / 2 + dx, t + dy);
-    for (const [u, v] of teeth)
-      ink.lineTo(l + side * u + dx, t + side * v + dy);
-    ink.lineTo(x + (half * wide) / 2 + dx, t + side + dy);
-    ink.lineTo(x + half * wide + dx, y + dy);
-    ink.fill();
-  }
+  ink.save();
+  ink.beginPath();
+  traceHex(ink, x, y, side / 2 + 1);
+  ink.clip();
+  ink.beginPath();
+  ink.rect(x - side, y - side, side * 2, side * (0.5 + open));
+  ink.clip();
+  ink.strokeStyle = GROUND;
+  ink.lineWidth = Math.max(2.4, side * 0.15);
+  ink.lineJoin = "miter";
+  ink.beginPath();
+  for (const [u, v] of teeth)
+    ink.lineTo(x + side * (u - 0.5), y + side * (v - 0.5));
+  ink.stroke();
+  ink.restore();
 }
 
 export function play(
   root: HTMLElement,
+  /** What a figure draws under its marks, and over them. */
   paper: HTMLCanvasElement,
+  glass: HTMLCanvasElement,
   film: { current: Film },
 ) {
-  const ink = paper.getContext("2d");
+  const under = paper.getContext("2d");
+  const over = glass.getContext("2d");
+  const { canvas, solids } = borrow();
+  if (solids) glass.before(canvas);
   let frame = 0;
   let timer = 0;
   let seen = true;
@@ -173,6 +225,7 @@ export function play(
   let lastSettled = -1;
   /** What turning pictures go by: it slows down when the reader is away. */
   let seconds = 0;
+  let swayed = 0;
   let stirred = performance.now();
   /** When each step's own scene began, for the steps as they are now. */
   let began: (number | undefined)[] = [];
@@ -180,7 +233,8 @@ export function play(
   let spots: Spots = new Float32Array(0);
   let base: Spots = new Float32Array(0);
   let inks: string[] = [];
-  let turned: Spots = new Float32Array(0);
+  let form = 0;
+  let before4: Spots = new Float32Array(0);
   const poses: Spots[] = [new Float32Array(0), new Float32Array(0)];
   const q: Spot = {
     x: 0,
@@ -190,6 +244,8 @@ export function play(
     wide: 1,
     high: 1,
     tile: 0,
+    near: 0,
+    spin: 0,
   };
   const pointer = { x: 0, y: 0, fx: 0, fy: 0, on: false, power: 0 };
   const lean = { x: 0, y: 0 };
@@ -197,20 +253,21 @@ export function play(
 
   const tick = (now: number) => {
     frame = 0;
-    const { figures, steps, cells, lit, onStep } = film.current;
-    if (!ink || !figures.length || !seen) return;
+    const { figures, zoom, steps, cells, lit, onStep } = film.current;
+    if (!under || !over || !figures.length || !seen) return;
     const still = prefersReducedMotion();
     const passed = Math.min(50, now - before) / 1000;
     before = now;
     const sections = [...root.querySelectorAll<HTMLElement>(".story-step")];
     const box = paper.getBoundingClientRect();
-    const [W, H] = [box.width, box.height || 1];
+    const tall = box.height || 1;
+    const [W, H] = [box.width / zoom, tall / zoom];
     const room = { W, H };
     const n = cells.length;
 
     // How far each step has come up: 0 below the stage, 1 in place.
     const come = sections.map((s, i) =>
-      clamp(1 - early(i) - (s.getBoundingClientRect().top - box.top) / H),
+      clamp(1 - early(i) - (s.getBoundingClientRect().top - box.top) / tall),
     );
     let target = 0;
     come.forEach((c, i) => {
@@ -228,11 +285,9 @@ export function play(
     onStep(Math.round(target));
 
     const first = at < 0;
-    const old = at;
     if (still) at = Math.round(target);
     else if (first || Math.abs(target - at) < 0.001) at = target;
     else at += (target - at) * (1 - Math.exp(-passed * 13));
-    const speed = first ? 0 : Math.abs(at - old) / Math.max(passed, 0.004);
 
     // New marks come from the page before, or out of the company mark;
     // a picture that changes under the reader starts from where it stood.
@@ -260,10 +315,11 @@ export function play(
             ms: FIRST_MS,
             spots: from,
             inks: cells.map((_, i) => EMBER_RAMP[i % 7 === 6 ? 0 : 2]),
+            form: 1,
             spare: { spots: new Float32Array(0), inks: [] },
           };
         }
-      } else entry = enter({ spots, inks }, n, "fly", now, CHANGE_MS);
+      } else entry = enter({ spots, inks, form }, n, "fly", now, CHANGE_MS);
       told = steps;
       began = [];
       left = null;
@@ -326,6 +382,9 @@ export function play(
 
     const shine = shineAt < 0 || still ? -1 : clamp((now - shineAt) / SHINE_MS);
     if (shine >= 1) shineAt = -1;
+    // Where the reader stands sways a little, and rests when they do.
+    const sway = still ? 0 : 1 - clamp((now - stirred - SWAY_MS) / SLOWING_MS);
+    swayed += passed * ease(sway);
     const alive =
       !still &&
       [from, ...(p > 0 ? [to] : [])].some(
@@ -338,8 +397,13 @@ export function play(
       alive ||
       settling ||
       waves.length > 0 ||
-      shine >= 0;
-    const state = [at, figures, cells, lit, W, H];
+      shine >= 0 ||
+      (solids !== null && sway > 0);
+    /** How far the whole page has moved: the wall behind lags after it. */
+    const passedBy = still
+      ? 0
+      : (box.top - root.getBoundingClientRect().top) / zoom;
+    const state = [at, figures, cells, lit, W, H, passedBy];
     // Once more after the last move, so nothing is left halfway.
     if (moving || moved || state.some((part, i) => part !== drawnFor[i])) {
       drawnFor = state;
@@ -367,105 +431,76 @@ export function play(
     }
 
     function draw() {
-      if (!ink) return;
-      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      if (!under || !over) return;
+      const ratio = Math.min(2, window.devicePixelRatio || 1) * zoom;
       const [wide, high] = [Math.round(W * ratio), Math.round(H * ratio)];
-      const fresh = paper.width !== wide || paper.height !== high;
-      if (fresh) {
-        paper.width = wide;
-        paper.height = high;
-      }
-      ink.setTransform(ratio, 0, 0, ratio, 0, 0);
-      // Fast marks leave light behind: the frame before is only dimmed.
-      const rush = Math.max(
-        p > 0 && p < 1 ? clamp(speed * 0.7) : 0,
-        entry
-          ? Math.sin(
-              Math.PI * (entry.way === "burst" ? clamp((e - 0.28) / 0.72) : e),
-            )
-          : 0,
-      );
-      const trail = still || fresh ? 0 : rush * 0.78;
-      if (trail < 0.05) ink.clearRect(0, 0, W, H);
-      else {
-        ink.globalCompositeOperation = "destination-out";
-        ink.globalAlpha = 1 - trail;
-        ink.fillRect(0, 0, W, H);
-        ink.globalCompositeOperation = "source-over";
+      for (const ink of [under, over]) {
+        const own = ink.canvas;
+        if (own.width !== wide || own.height !== high) {
+          own.width = wide;
+          own.height = high;
+        }
+        ink.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ink.clearRect(0, 0, W, H);
       }
 
       const start = pose(from, 0);
       const end = to === from ? start : pose(to, 1);
-      if (spots.length !== n * 4) {
+      const fresh = spots.length !== n * 4;
+      if (fresh) {
         spots = new Float32Array(n * 4);
         base = new Float32Array(n * 4);
-        turned = new Float32Array(n * 4);
       }
+      before4 = spots.slice();
       const way = steps[to].via ?? "fly";
       const lens =
         pointer.power > 0.01 && figures[near].labels.length < n / 3
           ? pointer.power
           : 0;
-      for (let i = 0; i < n; i += 1) {
-        const k = i * 4;
-        flight(way, q, i, p, start, end, room);
-        if (entry) {
-          base[k] = q.x;
-          base[k + 1] = q.y;
-          base[k + 2] = q.side;
-          base[k + 3] = q.alpha;
-          flight(entry.way, q, i, e, entry.spots, base, room);
-        }
-        if (q.alpha > 0.02) {
-          if (lens) {
-            const [dx, dy] = [q.x - pointer.fx, q.y - pointer.fy];
-            const far = Math.hypot(dx, dy);
-            if (far < LENS) {
-              const f = (1 - far / LENS) ** 2 * lens;
-              q.x += dx * f * 0.5;
-              q.y += dy * f * 0.5;
-              q.side *= 1 + 0.8 * f;
-            }
-          }
-          for (const w of waves) {
-            const age = (now - w.start) / 1000;
-            const [dx, dy] = [q.x - w.x, q.y - w.y];
-            const far = Math.hypot(dx, dy) || 1;
-            const crest = Math.exp(-(((far - age * 760) / 46) ** 2));
-            const push = crest * 20 * Math.exp(-age * 2.4);
-            q.x += (dx / far) * push;
-            q.y += (dy / far) * push;
-            q.side *= 1 + push * 0.035;
-          }
-        }
-        turned[k] = Math.abs(q.wide);
-        turned[k + 1] = Math.abs(q.high);
-        turned[k + 2] = clamp(
-          Math.hypot(q.x - spots[k], q.y - spots[k + 1]) / (q.side + 2),
-        );
-        turned[k + 3] = q.tile;
-        spots[k] = q.x;
-        spots[k + 1] = q.y;
-        spots[k + 2] = q.side;
-        spots[k + 3] = q.alpha;
-      }
       if (inks.length !== n || inks[0] !== cells[0]?.color)
         inks = cells.map((cell) => cell.color);
 
-      const about = (i: number): Omit<View, "fade"> => ({
-        t: played(i),
-        seconds,
-        moves: !still,
-        spots: i === near ? spots : figures[i].spots,
-        color: (index) => cells[index]?.color ?? MISSING,
-      });
-      /** How present a figure's own drawing is while the reader passes. */
       const present = (i: number) =>
         (i === from ? 1 - clamp(p / 0.25) : clamp((p - 0.75) / 0.25)) *
         ease(clamp((e - 0.55) / 0.45));
+      /** One mark, as a thing with weight or else flat on the glass. */
+      const put = (
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        form: number,
+        color: string,
+        alpha: number,
+        hollow = false,
+        near = 0,
+        spinX = 0,
+        spinY = 0,
+      ) => {
+        if (w <= 0.3 || h <= 0.3 || alpha < 0.02) return;
+        if (solids)
+          return solids.mark(
+            ...[x, y, w, h, form],
+            ...([color, alpha, !hollow, near, spinX, spinY] as const),
+          );
+        over.globalAlpha = alpha;
+        over.fillStyle = over.strokeStyle = color;
+        if (hollow) {
+          over.lineWidth = Math.max(0.8, w * 0.12);
+          trace(over, x, y, w - over.lineWidth, h - over.lineWidth, form);
+          over.stroke();
+          return;
+        }
+        if (form < 0) over.fillRect(x - w / 2, y - h / 2, w, h);
+        else {
+          trace(over, x, y, w, h, form);
+          over.fill();
+        }
+      };
       const own = (i: number, part: "under" | "over") => {
         const shown = present(i);
         if (shown <= 0) return;
+        const ink = part === "under" ? under! : over!;
         const { lines } = figures[i];
         const fade = (alpha: number) => {
           ink.globalAlpha = clamp(alpha) * shown;
@@ -481,53 +516,98 @@ export function play(
           }
           ink.stroke();
         }
-        figures[i][part]?.(ink, { ...about(i), fade });
+        figures[i][part]?.(ink, {
+          t: played(i),
+          seconds,
+          moves: !still,
+          spots: i === near ? spots : figures[i].spots,
+          color: (index) =>
+            figures[i].heat?.(index) ?? cells[index]?.color ?? MISSING,
+          fade,
+          strength: (index) => (lit && !lit.has(index) ? 0.2 : 1),
+          solid: (x, y, side, color, { alpha = 1, hollow, as } = {}) =>
+            put(
+              ...([x, y, side, side, FORMS[as ?? "cell"]] as const),
+              ...([color, alpha * shown, hollow] as const),
+            ),
+          glow: (x, y, radius, color, alpha) =>
+            solids?.glow(x, y, radius, color, alpha * shown),
+        });
       };
 
       const passing = [from, ...(to === from ? [] : [to])];
       for (const i of passing) own(i, "under");
-      // Crossing marks add up like light. A mark that stands still adds
-      // only what the dimming took, so it keeps its own colour.
-      const adds = rush > 0.3;
-      const share = (pace: number) =>
-        adds ? Math.max(1 - trail, 0.72 * pace) : 1;
-      if (adds) ink.globalCompositeOperation = "lighter";
+
       if (entry) {
         const { spare } = entry;
         for (let i = 0; i < spare.inks.length; i += 1) {
           const k = i * 4;
           const t = ease(clamp((e - hash(i) * 0.3) / 0.6));
           if (t >= 1) continue;
+          // They shrink into the marks that take their place.
           const b = (i % n) * 4;
           const [x, y] = [0, 1].map(
             (c) => spare.spots[k + c] + (base[b + c] - spare.spots[k + c]) * t,
           );
-          const side = spare.spots[k + 2] * (1 - 0.5 * t);
-          ink.globalAlpha = spare.spots[k + 3] * (1 - t) * share(clamp(t * 9));
-          ink.fillStyle = spare.inks[i];
-          trace(ink, x, y, side, side, 1);
-          ink.fill();
+          const side = spare.spots[k + 2] * (1 - t);
+          put(x, y, side, side, entry.form, spare.inks[i], spare.spots[k + 3]);
         }
       }
 
-      // Whatever a mark is at either end, on the way it is a dot.
       const shape = (i: number) => (figures[i].cells ? 0 : 1);
-      const round = Math.max(
-        shape(near),
-        ease(clamp((p > 0.5 ? 1 - p : p) / 0.12)),
-        entry ? ease(clamp((1 - e) / 0.2)) : 0,
-      );
+      form =
+        shape(from) + (shape(to) - shape(from)) * ease(clamp((p - 0.25) / 0.5));
+      if (entry)
+        form = entry.form + (form - entry.form) * ease(clamp((e - 0.35) / 0.5));
       const { scene } = figures[near];
       const t = scene?.shows ? played(near) : 1;
+      // Many marks share a few lights.
+      const every = Math.ceil(n / 220);
       for (let i = 0; i < n; i += 1) {
         const k = i * 4;
-        const [x, y, side, alpha] = [
-          spots[k],
-          spots[k + 1],
-          spots[k + 2],
-          spots[k + 3],
-        ];
+        flight(way, q, i, p, start, end, room);
+        // The marks of one picture do not all stand equally far forward.
+        let lifted = q.near + hash(i, 0.754877) * 0.014;
+        let { spin } = q;
+        if (entry) {
+          base[k] = q.x;
+          base[k + 1] = q.y;
+          base[k + 2] = q.side;
+          base[k + 3] = q.alpha;
+          flight(entry.way, q, i, e, entry.spots, base, room);
+          spin += q.spin;
+          lifted = Math.max(lifted, q.near);
+        }
+        if (q.alpha > 0.02) {
+          if (lens) {
+            const [dx, dy] = [q.x - pointer.fx, q.y - pointer.fy];
+            const far = Math.hypot(dx, dy);
+            if (far < LENS) {
+              const f = (1 - far / LENS) ** 2 * lens;
+              q.x += dx * f * 0.5;
+              q.y += dy * f * 0.5;
+              q.side *= 1 + 0.6 * f;
+              lifted += 0.1 * f;
+            }
+          }
+          for (const w of waves) {
+            const age = (now - w.start) / 1000;
+            const [dx, dy] = [q.x - w.x, q.y - w.y];
+            const far = Math.hypot(dx, dy) || 1;
+            const crest = Math.exp(-(((far - age * 760) / 46) ** 2));
+            const push = crest * 20 * Math.exp(-age * 2.4);
+            q.x += (dx / far) * push;
+            q.y += (dy / far) * push;
+            q.side *= 1 + push * 0.035;
+          }
+        }
+        const { x, y, side, alpha } = q;
+        spots[k] = x;
+        spots[k + 1] = y;
+        spots[k + 2] = side;
+        spots[k + 3] = alpha;
         if (alpha < 0.02 || side < 0.4) continue;
+
         const cell = cells[i];
         const shows = t < 1 ? scene!.shows!(i, t) : 1;
         const arrived = !entry || e > 0.42 + hash(i) * 0.16;
@@ -536,65 +616,99 @@ export function play(
           : shows <= 0
             ? MISSING
             : (figures[hash(i) < p ? to : from].heat?.(i) ?? cell.color);
-        ink.globalAlpha =
-          (lit && !lit.has(i) ? alpha * 0.2 : alpha) * share(turned[k + 2]);
-        const [w, h] = [side * turned[k], side * turned[k + 1]];
-        if (cell.hollow && arrived) {
-          ink.strokeStyle = color;
-          ink.lineWidth = Math.max(0.8, side * 0.12);
-          const [iw, ih] = [w - ink.lineWidth, h - ink.lineWidth];
-          if (iw <= 0 || ih <= 0) continue;
-          trace(ink, x, y, iw, ih, round);
-          // Hollow, not see-through: no line shows inside a large one.
-          if (side > 14) {
-            ink.fillStyle = GROUND;
-            ink.fill();
+        const strong = lit && !lit.has(i) ? alpha * 0.2 : alpha;
+        const hollow = cell.hollow && arrived;
+        put(
+          ...([x, y, side * q.wide, side * q.high] as const),
+          ...([q.tile > 0.9 ? -1 : form, color, strong, hollow] as const),
+          ...([lifted, i % 3 ? 0 : spin, i % 3 ? spin : 0] as const),
+        );
+        if (solids && !hollow) {
+          const gone = Math.hypot(x - before4[k], y - before4[k + 1]);
+          // A fast one leaves a streak, a still one a little warmth.
+          if (!fresh && !still && gone > 4 && passed > 0) {
+            const long = Math.min(150, (gone / passed) * 0.05) / gone;
+            solids.streak(
+              x,
+              y,
+              x + (before4[k] - x) * long,
+              y + (before4[k + 1] - y) * long,
+              side * 0.42,
+              color,
+              strong * 0.5,
+            );
           }
-          ink.stroke();
-          continue;
+          if (i % every === 0)
+            solids.glow(
+              x,
+              y,
+              side * 1.5 * Math.sqrt(every) + 14,
+              color,
+              strong * 0.2,
+            );
         }
-        ink.fillStyle = color;
-        const signed = cell.sign && side >= 9 && shows > 0 && arrived;
-        if (signed && cell.sign === "cracked") cracked(ink, x, y, side, shows);
-        else if (turned[k + 3] > 0.9) ink.fillRect(x - w / 2, y - h / 2, w, h);
+        if (!cell.sign || side < 9 || shows <= 0 || !arrived || p > 0) continue;
+        over.globalAlpha = strong;
+        if (cell.sign === "cracked") crack(over, x, y, side, shows);
         else {
-          trace(ink, x, y, w, h, round);
-          ink.fill();
-        }
-        if (signed && cell.sign === "checked") {
-          ink.strokeStyle = GROUND;
-          ink.lineWidth = side * 0.13;
-          ink.globalAlpha *= shows;
-          ink.beginPath();
-          ink.moveTo(x - side * 0.25, y + side * 0.01);
-          ink.lineTo(x - side * 0.06, y + side * 0.2);
-          ink.lineTo(x + side * 0.27, y - side * 0.2);
-          ink.stroke();
-        }
-        if (shine >= 0 && side > 2) {
-          const band = (x + y * 0.5) / (W + H * 0.5) - shine * 1.3 + 0.15;
-          const glow = Math.exp(-((band / 0.05) ** 2));
-          if (glow > 0.05) {
-            ink.globalAlpha = alpha * glow * 0.65;
-            ink.fillStyle = "#fff6e8";
-            trace(ink, x, y, w, h, round);
-            ink.fill();
-          }
+          over.strokeStyle = GROUND;
+          over.lineWidth = side * 0.13;
+          over.globalAlpha = strong * shows;
+          over.beginPath();
+          over.moveTo(x - side * 0.25, y + side * 0.01);
+          over.lineTo(x - side * 0.06, y + side * 0.2);
+          over.lineTo(x + side * 0.27, y - side * 0.2);
+          over.stroke();
         }
       }
-      ink.globalCompositeOperation = "source-over";
       for (const i of passing) own(i, "over");
 
       const chosen = figures[near].mark;
       const shown = present(near);
       if (chosen !== undefined && shown > 0) {
         const k = chosen * 4;
-        ink.globalAlpha = shown;
-        ink.strokeStyle = LOCK;
-        ink.lineWidth = 2;
-        ring(ink, spots[k], spots[k + 1], spots[k + 2] + 9);
+        over.globalAlpha = shown;
+        over.strokeStyle = LOCK;
+        over.lineWidth = 2;
+        ring(over, spots[k], spots[k + 1], spots[k + 2] + 9);
       }
-      ink.globalAlpha = 1;
+      over.globalAlpha = 1;
+
+      if (!solids) return;
+      // The board turns while the marks travel, one way and then the other.
+      const go = Math.sin(Math.PI * p);
+      const open = entry ? Math.sin(Math.PI * clamp((e - 0.2) / 0.8)) : 0;
+      const [sx, sy] = still
+        ? [0, 0]
+        : [Math.sin(swayed * 0.55) * 0.09, Math.sin(swayed * 0.4) * 0.05];
+      const on = pointer.power;
+      solids.draw({
+        W,
+        H,
+        ratio,
+        eye: {
+          x: W * (0.5 + sx + lean.x * 0.2),
+          y: H * (sy + lean.y * 0.3 - 0.04),
+          far: Math.max(W, H) * 0.95,
+        },
+        yaw: go * (from % 2 ? -0.5 : 0.5) + open * 0.24,
+        pitch: go * 0.3 + open * 0.46,
+        lamp: {
+          x: W * (0.5 + sx * 3.4) * (1 - on) + pointer.fx * on,
+          y: H * 0.42 * (1 - on) + pointer.fy * on,
+          power: 0.7 + 0.5 * on,
+        },
+        sweep: shine,
+        quiet: film.current.quiet[near] ?? { x: 0, y: 0 },
+        wall: entry?.way === "burst" ? ease(clamp(e * 1.6)) : 1,
+        seconds: swayed,
+        scroll: passedBy,
+        waves: waves.map((w) => ({
+          x: w.x,
+          y: w.y,
+          age: Math.max(0.001, (now - w.start) / 1000),
+        })),
+      });
     }
   };
 
@@ -642,7 +756,9 @@ export function play(
       eye.disconnect();
       for (const sign of signs) window.removeEventListener(sign, stir);
       document.removeEventListener("visibilitychange", stir);
-      if (inks.length && spots.length) left = { spots: spots.slice(), inks };
+      if (inks.length && spots.length)
+        left = { spots: spots.slice(), inks, form };
+      if (solids) giveBack();
     },
   };
 }

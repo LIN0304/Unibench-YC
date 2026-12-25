@@ -17,9 +17,27 @@ function Words({ label }: { label: Label }) {
       {label.text && <span>{label.text}</span>}
       {label.text && label.value && " "}
       {label.value && <strong>{label.value}</strong>}
+      {label.more && <small>{label.more}</small>}
     </>
   );
 }
+
+/**
+ * A figure is laid out for a window of this size. A larger one shows the same
+ * picture larger, names and all, instead of more black around it.
+ */
+const ROOM = { w: 1000, h: 690 };
+const zoomOf = ({ W, H, phone }: Area) =>
+  phone ? 1 : Math.min(1.8, Math.max(1, Math.min(W / ROOM.w, H / ROOM.h)));
+const smaller = (area: Area, zoom: number): Area => ({
+  x: area.x / zoom,
+  y: area.y / zoom,
+  w: area.w / zoom,
+  h: area.h / zoom,
+  W: area.W / zoom,
+  H: area.H / zoom,
+  phone: area.phone,
+});
 
 /** Follows the scroll of `root`, whose `.story-step`s take turns. */
 export function usePicture(
@@ -29,17 +47,22 @@ export function usePicture(
 ) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const glass = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
-  const [figures, setFigures] = useState<Figure[]>([]);
+  const [{ figures, quiet, zoom }, setDrawn] = useState<
+    Pick<Film, "figures" | "quiet" | "zoom">
+  >({ figures: [], quiet: [], zoom: 1 });
   const [current, setCurrent] = useState(0);
   const film = useRef<Film>({
     figures,
+    quiet,
+    zoom,
     steps,
     cells,
     lit: null,
     onStep: setCurrent,
   });
-  Object.assign(film.current, { figures, steps, cells });
+  Object.assign(film.current, { figures, quiet, zoom, steps, cells });
   const player = useRef<ReturnType<typeof play>>(null);
 
   // Each step's picture gets the room its words leave.
@@ -48,9 +71,14 @@ export function usePicture(
     if (!el) return;
     const measure = () => {
       const frames = el.querySelectorAll<HTMLElement>(".story-frame");
-      setFigures(
-        steps.map((step, i) => step.draw(room(frames[i]), cells.length)),
-      );
+      const full = steps.map((_, i) => room(frames[i]));
+      const zoom = zoomOf(full[0]);
+      const rooms = full.map((area) => smaller(area, zoom));
+      setDrawn({
+        zoom,
+        quiet: rooms,
+        figures: steps.map((step, i) => step.draw(rooms[i], cells.length)),
+      });
     };
     measure();
     const watch = new ResizeObserver(measure);
@@ -61,13 +89,13 @@ export function usePicture(
   }, [steps, cells, room]);
 
   useEffect(() => {
-    if (!root.current || !canvas.current) return;
-    const running = play(root.current, canvas.current, film);
+    if (!root.current || !canvas.current || !glass.current) return;
+    const running = play(root.current, canvas.current, glass.current, film);
     player.current = running;
     return () => running.stop();
   }, []);
 
-  useEffect(() => player.current?.wake(), [figures, cells, reduced]);
+  useEffect(() => player.current?.wake(), [figures, zoom, cells, reduced]);
 
   const light = (members?: readonly number[]) => {
     film.current.lit = members?.length ? new Set(members) : null;
@@ -89,20 +117,38 @@ export function usePicture(
     });
   };
 
-  return { root, canvas, player, cells, figures, current, light, toStep };
+  return {
+    root,
+    canvas,
+    glass,
+    player,
+    cells,
+    hit: figures[current]?.hit,
+    figures,
+    zoom,
+    current,
+    light,
+    toStep,
+  };
 }
 
 /** The canvas and the note beside the mark under the pointer. */
 export function Picture({
   canvas,
+  glass,
+  zoom,
   player,
   cells,
+  hit,
   open,
   children,
 }: {
   canvas: RefObject<HTMLCanvasElement | null>;
+  glass: RefObject<HTMLCanvasElement | null>;
+  zoom: number;
   player: RefObject<ReturnType<typeof play> | null>;
   cells: Cell[];
+  hit?: Figure["hit"];
   open: (go: StoryGo) => void;
   children?: ReactNode;
 }) {
@@ -113,7 +159,10 @@ export function Picture({
 
   const inside = (event: PointerEvent): [number, number] => {
     const box = canvas.current!.getBoundingClientRect();
-    return [event.clientX - box.left, event.clientY - box.top];
+    return [
+      (event.clientX - box.left) / zoom,
+      (event.clientY - box.top) / zoom,
+    ];
   };
   /** The mark nearest the pointer, with room for a finger. */
   const nearest = (event: PointerEvent) => {
@@ -129,10 +178,12 @@ export function Picture({
       const reach = all[i + 2] / 2 + slack;
       if (far < reach && far < closest) [closest, best] = [far, i / 4];
     }
+    if (best < 0) best = hit?.(px, py) ?? -1;
     const note = tip.current;
     if (best >= 0 && note) {
-      const flip = px > box.width * 0.6;
-      note.style.transform = `translate(${Math.round(px + (flip ? -14 : 14))}px, ${Math.round(Math.min(py + 14, box.height - 96))}px) translateX(${flip ? "-100%" : "0"})`;
+      const [x, y] = [px * zoom, py * zoom];
+      const flip = x > box.width * 0.6;
+      note.style.transform = `translate(${Math.round(x + (flip ? -14 : 14))}px, ${Math.round(Math.min(y + 14, box.height - 96))}px) translateX(${flip ? "-100%" : "0"})`;
     }
     return best;
   };
@@ -169,6 +220,7 @@ export function Picture({
         }}
       >
         <canvas ref={canvas} aria-hidden="true" />
+        <canvas ref={glass} data-glass="" aria-hidden="true" />
         <div className="story-tip" ref={tip} hidden={!cell} aria-hidden="true">
           {cell && (
             <>
@@ -186,15 +238,17 @@ export function Picture({
 /** The names around one step's picture. */
 export function Labels({
   figure,
+  zoom,
   light,
   open,
 }: {
   figure: Figure | undefined;
+  zoom: number;
   light: (members?: readonly number[]) => void;
   open: (go: StoryGo) => void;
 }) {
   return (
-    <ul className="story-labels">
+    <ul className="story-labels" style={{ "--zoom": zoom } as CSSProperties}>
       {figure?.labels.map((label, l) => {
         const style = {
           left: label.x,

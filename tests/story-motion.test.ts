@@ -12,7 +12,7 @@ import { flight, mark } from "../src/story/flight";
 import type { Spot, Way } from "../src/story/flight";
 import { useMonitor } from "../src/story/operations";
 import { useFrontier, useModels, useOverview } from "../src/story/results";
-import { run } from "../src/story/scenes";
+import { PART, run } from "../src/story/scenes";
 import type { Story } from "../src/story/types";
 
 const WAYS: Way[] = [
@@ -57,54 +57,40 @@ interface Filled {
   alpha: number;
 }
 
-/** Draws a figure on paper that only remembers which cells were painted. */
+/** Draws a figure on a stage that only remembers which cells were set there. */
 function painted(figure: Figure, t: number, color = "#abcdef") {
   const cells: Filled[] = [];
   const outlines: string[] = [];
-  /** The corners of the path as it stands, and of the clip when one is set. */
-  let path: number[][] = [];
-  let clip: number[][] | null = null;
-  const reach = (points: number[][]) => {
-    const down = points.map(([, y]) => y);
-    return [Math.min(...down), Math.max(...down)];
-  };
-  const ink = {
-    globalAlpha: 1,
-    fillStyle: "",
-    strokeStyle: "",
-    beginPath: () => void (path = []),
-    moveTo: (x: number, y: number) => void path.push([x, y]),
-    lineTo: (x: number, y: number) => void path.push([x, y]),
-    rect: (x: number, y: number, w: number, h: number) =>
-      void path.push([x, y], [x + w, y], [x + w, y + h], [x, y + h]),
-    clip: () => void (clip = path),
-    restore: () => void (clip = null),
-    fill() {
-      if (!clip) expect(path).toHaveLength(6);
-      const [top, foot] = reach(clip ?? path);
-      const [from, to] = reach(path);
-      cells.push({
-        fill: ink.fillStyle,
-        side: foot - top,
-        share: (Math.min(foot, to) - Math.max(top, from)) / (foot - top),
-        alpha: ink.globalAlpha,
-      });
-    },
-    stroke() {
-      // Six corners are a cell; the belt between the stops is not one.
-      if (path.length === 6) outlines.push(ink.strokeStyle);
-    },
-  };
-  const paper = new Proxy(ink, {
-    get: (own, key) => Reflect.get(own, key) ?? (() => undefined),
-  }) as unknown as CanvasRenderingContext2D;
+  const places: number[][] = [];
+  const paper = new Proxy(
+    {},
+    { get: () => () => undefined, set: () => true },
+  ) as unknown as CanvasRenderingContext2D;
   const view: View = {
     t,
     seconds: 1,
     moves: t < 1,
     spots: figure.spots,
     color: () => color,
-    fade: (alpha) => void (ink.globalAlpha = alpha),
+    fade: () => undefined,
+    strength: () => 1,
+    glow: () => undefined,
+    solid: (x, y, side, fill, { alpha = 1, hollow } = {}) => {
+      if (hollow) {
+        outlines.push(fill);
+        places.push([x, y, side]);
+        return;
+      }
+      // A cell inside an outline is a part: as much of it as its ground.
+      const round = places.at(-1);
+      const part = round?.[0] === x && round[1] === y;
+      cells.push({
+        fill,
+        side: part ? round[2] : side,
+        share: part ? (side / (round[2] * PART)) ** 2 : 1,
+        alpha,
+      });
+    },
   };
   figure.under?.(paper, view);
   return { cells, outlines };
@@ -138,6 +124,8 @@ describe("how marks travel", () => {
     wide: 1,
     high: 1,
     tile: 0,
+    spin: 0,
+    near: 0,
   };
   const at = (way: Way, i: number, p: number) => {
     flight(way, q, i, p, a, b, room);
@@ -159,6 +147,8 @@ describe("how marks travel", () => {
           wide: 1,
           high: 1,
           tile: 0,
+          spin: 0,
+          near: 0,
         });
       }
   });
@@ -205,7 +195,7 @@ describe("the test run on the front page", () => {
         // All of one size, so their shares add up to the score.
         for (const c of won) expect(c.side).toBeCloseTo(won[0].side, 6);
         expect(won.reduce((sum, c) => sum + c.share, 0)).toBeCloseTo(score, 6);
-        // Every point not won is an outline: nothing is left out.
+        // Every point not won in full is an outline: nothing is left out.
         const whole = won.filter((c) => c.share === 1).length;
         expect(whole + outlines.length).toBe(100);
       }
@@ -218,9 +208,7 @@ describe("the test run on the front page", () => {
     expect(score.value).toBe("57.9%");
     for (let t = 0; t < 1; t += 0.05) {
       const { cells, outlines } = painted(figure, t, INK);
-      const waiting = cells.filter(
-        (c) => c.alpha === 0.9 && c.fill !== INK,
-      ).length;
+      const waiting = cells.filter((c) => c.fill !== INK).length;
       if (waiting) expect(t).toBeLessThan(score.at!);
       expect(outlines.length).toBeLessThanOrEqual(43);
     }

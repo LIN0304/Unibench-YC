@@ -29,7 +29,8 @@
   cursor: pointer;
 }
 .story-stage canvas {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
@@ -148,6 +149,12 @@
 
 /* ---- Labels --------------------------------------------------------------- */
 .story-labels {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(100% / var(--zoom, 1));
+  height: 0;
+  transform: scale(var(--zoom, 1));
+  transform-origin: 0 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -217,6 +224,15 @@
   color: var(--subtle);
   writing-mode: vertical-rl;
   translate: none;
+}
+/* What a name adds, on a line of its own below it. */
+.story-labels small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font: 400 0.82em/1.4 var(--font-prose);
+  text-align: start;
+  text-overflow: ellipsis;
 }
 .story-labels strong {
   color: var(--text-strong);

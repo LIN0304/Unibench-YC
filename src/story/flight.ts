@@ -11,9 +11,13 @@ export interface Spot {
   y: number;
   side: number;
   alpha: number;
-  /** How much of its width and height shows as the tile turns over. */
+  /** How far it is stretched across and down as it falls. */
   wide: number;
   high: number;
+  /** How far it has turned over, in radians. */
+  spin: number;
+  /** How near the eye it comes, 0 on the board to 1. */
+  near: number;
   /** 1 while it is part of a tile of the company mark, which is square. */
   tile: number;
 }
@@ -108,14 +112,13 @@ function between(
 /** Brought closer to the eye: larger, and further from the middle. */
 function closer(q: Spot, depth: number, { W, H }: Room) {
   const m = 1 / (1 - depth);
+  q.near = Math.max(q.near, depth);
   q.x = W / 2 + (q.x - W / 2) * m;
   q.y = H / 2 + (q.y - H / 2) * m;
   q.side *= m;
 }
 function tumble(q: Spot, i: number, t: number) {
-  const turn = Math.cos(TURN * t * (1 + (i % 2)));
-  if (i % 3) q.wide = turn;
-  else q.high = turn;
+  q.spin = TURN * t * (1 + (i % 2));
 }
 /** A mark's own share of the way: they do not all leave at once. */
 const own = (p: number, i: number, spread = 0.34) =>
@@ -193,7 +196,7 @@ const flights: Record<Way, Flight> = {
     const late = clamp((b[k] + b[k + 1]) / (room.W + room.H)) * 0.5;
     const t = clamp((p - late) / 0.5);
     between(q, t < 0.5 ? 0 : 1, a, b, k);
-    q.wide = Math.abs(Math.cos(Math.PI * t));
+    q.spin = Math.PI * (t < 0.5 ? t : t - 1);
     closer(q, Math.sin(Math.PI * t) * 0.12, room);
   },
   gather(q, i, p, a, b, k, room, n) {
@@ -235,6 +238,8 @@ export function flight(
   const k = i * 4;
   q.wide = 1;
   q.high = 1;
+  q.spin = 0;
+  q.near = 0;
   q.tile = 0;
   const stays =
     Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) < 1.5 &&

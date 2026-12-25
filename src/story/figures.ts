@@ -14,7 +14,7 @@ import {
 } from "../lib/inks";
 import { placeNames } from "../lib/placeNames";
 import type { Box } from "../lib/placeNames";
-import { cellKey, cellOf, comb, hive, traceHex } from "../space/comb";
+import { hive, traceHex } from "../space/comb";
 import { clamp, ease, hash } from "./flight";
 import type { StoryGo } from "./types";
 
@@ -36,6 +36,8 @@ export interface Label {
   text: string;
   /** A second, stronger part: a count, a price, a date. */
   value?: string;
+  /** A quieter line below. */
+  more?: string;
   align?: "start" | "middle" | "end";
   /** The widest the words may run before they are cut with an ellipsis. */
   max?: number;
@@ -61,6 +63,29 @@ export interface View {
   color: (index: number) => string;
   /** Sets the ink's strength, less while the picture comes or goes. */
   fade: (alpha: number) => void;
+  /** A cell or a dot of the picture's own, that stands for no record. */
+  solid: (
+    x: number,
+    y: number,
+    side: number,
+    color: string,
+    look?: {
+      alpha?: number;
+      hollow?: boolean;
+      /** A dot, or a tile of the company mark; left out, a cell. */
+      as?: "dot" | "tile";
+    },
+  ) => void;
+  /** 1, or less when the reader points at the name of other marks. */
+  strength: (index: number) => number;
+  /** A soft light behind the marks. */
+  glow: (
+    x: number,
+    y: number,
+    radius: number,
+    color: string,
+    alpha: number,
+  ) => void;
 }
 type Paint = (ink: CanvasRenderingContext2D, view: View) => void;
 
@@ -100,6 +125,8 @@ export interface Figure {
   alive?: boolean;
   /** Marks are honeycomb cells here; left out, they are dots. */
   cells?: boolean;
+  /** The mark a place belongs to, where that is more than the mark itself. */
+  hit?: (x: number, y: number) => number | undefined;
 }
 
 export type Draw = (area: Area, n: number) => Figure;
@@ -212,57 +239,6 @@ const dot = (
   ink.arc(x, y, r, 0, TURN);
 };
 
-/**
- * The ground of a chart: a honeycomb that thins out towards its edges. A cell
- * is as bright as the number of marks standing in it.
- */
-export function ground(
-  box: Box,
-  marks: readonly { x: number; y: number }[],
-  half: number,
-): Paint {
-  const [w, h] = [box.x2 - box.x1, box.y2 - box.y1];
-  const [cx, cy] = [(box.x1 + box.x2) / 2, (box.y1 + box.y2) / 2];
-  const held = new Map<string, number>();
-  for (const { x, y } of marks) {
-    const key = cellKey(cellOf(y - cy, x - cx, half), half);
-    held.set(key, (held.get(key) ?? 0) + 1);
-  }
-  const cells = comb(h, w, half).map((cell) => {
-    const edge = Math.max(
-      Math.abs(cell.v) / (w / 2),
-      Math.abs(cell.u) / (h / 2),
-    );
-    return {
-      x: cx + cell.v,
-      y: cy + cell.u,
-      many: held.get(cellKey(cell, half)) ?? 0,
-      band: Math.min(3, Math.floor(Math.max(0, 1 - edge) * 9)),
-    };
-  });
-  return (ink, { fade }) => {
-    ink.lineWidth = 1;
-    ink.strokeStyle = LINE_MARK;
-    for (let band = 0; band < 4; band += 1) {
-      fade(0.07 + band * 0.055);
-      ink.beginPath();
-      for (const cell of cells)
-        if (cell.band === band) traceHex(ink, cell.x, cell.y, half - 1.5);
-      ink.stroke();
-    }
-    ink.fillStyle = ink.strokeStyle = EMBER_RAMP[2];
-    for (const { x, y, many } of cells) {
-      if (!many) continue;
-      ink.beginPath();
-      traceHex(ink, x, y, half - 1.5);
-      fade(Math.min(0.34, 0.1 * many));
-      ink.fill();
-      fade(0.55);
-      ink.stroke();
-    }
-  };
-}
-
 /** A cell outline that opens up and fades: something just happened here. */
 export function ping(
   ink: CanvasRenderingContext2D,
@@ -334,7 +310,7 @@ export const columns =
     const lines = wraps
       ? Math.max(...groups.map((g) => wrapped(g.label, slot * every - 2)))
       : 1;
-    const room = area.h - 42 - lines * 20;
+    const room = area.h - 56 - lines * 20;
     let pitch = cap;
     let across = 1;
     // Side by side, every other column stands half a cell higher.
@@ -346,7 +322,7 @@ export const columns =
       if (across >= 1 && tall(most, pitch) <= room) break;
     }
     across = Math.max(1, across);
-    const base = area.y + 28 + room;
+    const base = area.y + 42 + room;
     figure.lines.push([area.x, base + 6, area.x + area.w, base + 6]);
     groups.forEach((group, g) => {
       const wide = Math.min(across, Math.max(1, group.members.length));
@@ -374,7 +350,7 @@ export const columns =
           ...shared,
           go: undefined,
           x: centre,
-          y: base - high - 16,
+          y: base - high - 30,
           text: "",
           value: group.value ?? count(group.members.length),
         });
@@ -596,6 +572,8 @@ export const clouds =
 export interface Item {
   index: number;
   label: string;
+  /** A second, quieter line under the name. */
+  more?: string;
   value?: string;
   go?: StoryGo;
 }
@@ -628,7 +606,7 @@ export const list =
       const since = (index: number, t: number) =>
         (line(t) - y(index)) / (foot - top);
       figure.scene = {
-        seconds: 3.2,
+        seconds: 2,
         shows: (index, t) =>
           t >= 1 || figure.spots[index * 4 + 3] === 0
             ? 1
@@ -651,6 +629,7 @@ export const list =
 
     function place(area: Area, n: number) {
       const figure = blank(n);
+      const more = groups.some((g) => g.items.some((item) => item.more));
       const add = (
         item: Item,
         x: number,
@@ -663,6 +642,7 @@ export const list =
           x: x + side + 12,
           y,
           text: item.label,
+          more: item.more,
           value: item.value,
           max,
           tone: "item",
@@ -672,13 +652,19 @@ export const list =
       };
       if (area.phone) {
         const lines = groups.reduce((all, g) => all + g.items.length + 1.3, 0);
-        const step = Math.min(38, area.h / lines);
+        const step = Math.min(more ? 60 : 38, area.h / lines);
         let y = area.y + step / 2;
         for (const group of groups) {
           figure.labels.push({ x: area.x, y, text: group.label, tone: "head" });
           y += step;
           for (const item of group.items) {
-            add(item, area.x, y, Math.min(18, step * 0.62), area.w - 34);
+            add(
+              item,
+              area.x,
+              y,
+              Math.min(more ? 26 : 18, step * 0.62),
+              area.w - (more ? 44 : 34),
+            );
             y += step;
           }
           y += step * 0.3;
@@ -687,8 +673,8 @@ export const list =
       }
       const slot = area.w / groups.length;
       const most = Math.max(...groups.map((g) => g.items.length));
-      const step = Math.min(58, (area.h - 56) / Math.max(1, most));
-      const side = Math.min(30, step * 0.6);
+      const step = Math.min(more ? 96 : 58, (area.h - 56) / Math.max(1, most));
+      const side = Math.min(more ? 46 : 34, step * 0.62);
       groups.forEach((group, g) => {
         const x = area.x + slot * g;
         figure.labels.push({
@@ -782,13 +768,13 @@ export const stems =
         : clamp((front + wobble * front) / Math.max(0.02, runs[r].share));
     };
     figure.scene = {
-      seconds: 3.4,
+      seconds: 2,
       move: (t, out) =>
         runs.forEach((run, r) => {
           out[run.index * 4] = start + (run.x - start) * done(r, t);
         }),
     };
-    figure.under = (ink, { fade, spots, color }) => {
+    figure.under = (ink, { fade, spots, color, solid, strength }) => {
       const step = room / marks;
       const r = Math.min(step * 0.34, 3);
       for (const run of runs) {
@@ -799,15 +785,21 @@ export const stems =
         for (let m = 0; m < marks; m += 1)
           dot(ink, left + (m + 0.5) * step, run.y, r * 0.7);
         ink.fill();
-        ink.fillStyle = color(run.index);
         const [from, to] = [Math.min(start, now), Math.max(start, now)];
         for (let m = 0; m < marks; m += 1) {
           const x = left + m * step;
           if (x + step * 0.5 < from || x > to) continue;
-          fade(0.42 + 0.5 * clamp(1 - (to - x) / (room * 0.2)));
-          ink.beginPath();
-          dot(ink, x + step / 2, run.y, r);
-          ink.fill();
+          const near = clamp(1 - (to - x) / (room * 0.2));
+          solid(
+            x + step / 2,
+            run.y,
+            r * 2 * (1.1 + near * 0.5),
+            color(run.index),
+            {
+              alpha: (0.6 + 0.4 * near) * strength(run.index),
+              as: "dot",
+            },
+          );
         }
       }
     };
@@ -907,11 +899,11 @@ export const overTime =
   ): Draw =>
   (area, n) => {
     const figure = blank(n);
-    const side = area.phone ? 16 : 22;
+    const side = area.phone ? 18 : 28;
     const names = Math.max(...ticks.map((t) => textWidth(t.label)), 0) + 16;
     const left = area.x + names;
     const room = area.w - names - side;
-    const tall = Math.min(area.h - 32, area.phone ? 340 : 430);
+    const tall = area.h - 32;
     const foot = area.y + tall;
     const x = (day: number) =>
       left + side / 2 + clamp(portion(day, from, to)) * (room - side / 2);
@@ -986,7 +978,7 @@ export const overTime =
         });
     });
     figure.scene = {
-      seconds: 3,
+      seconds: 1.8,
       move: (t, out) => {
         for (const s of spots) {
           const u = clamp((t - until(s.x)) / 0.08);
@@ -995,15 +987,29 @@ export const overTime =
         }
       },
     };
-    const floor = ground(
-      { x1: left, x2: end, y1: area.y, y2: foot },
-      spots,
-      area.phone ? 11 : 15,
-    );
-    figure.under = (ink, view) => {
-      const { fade, t } = view;
+    figure.under = (ink, { fade, t, color, glow }) => {
       const front = t >= 1 ? end : left + ((t - 0.06) / 0.8) * (end - left);
-      floor(ink, view);
+      ink.strokeStyle = LINE_MARK;
+      ink.lineWidth = 1;
+      fade(0.9);
+      ink.beginPath();
+      ink.moveTo(left, foot + 0.5);
+      ink.lineTo(end, foot + 0.5);
+      ink.stroke();
+      // Each stands on the day it came out: a beam runs down to it.
+      for (const s of spots) {
+        const u = t >= 1 ? 1 : clamp((t - until(s.x)) / 0.1);
+        if (!u) continue;
+        const beam = ink.createLinearGradient(0, s.y, 0, foot);
+        const ember = color(s.index);
+        beam.addColorStop(0, `${ember}d0`);
+        beam.addColorStop(1, `${ember}18`);
+        ink.fillStyle = beam;
+        fade(u);
+        ink.fillRect(s.x - 1.5, s.y, 3, (foot - s.y) * u);
+        glow(s.x, foot, 34, ember, 0.5 * u);
+        glow(s.x, s.y, side * 2.6, ember, 0.35 * u);
+      }
       // A short notch at each number, in place of a line across.
       ink.fillStyle = MISSING;
       fade(0.7);
@@ -1062,7 +1068,7 @@ export const lanes =
     );
     const left = area.x + names;
     const high = Math.min(46, (area.h - 30) / all.length);
-    const side = Math.min(area.phone ? 13 : 20, high * 0.62);
+    const side = Math.min(area.phone ? 15 : 26, high * 0.7);
     const room = area.w - names - side * 5;
     const at = (day: number) => left + portion(day, min, max) * room;
     const foot = area.y + high * all.length;
@@ -1071,7 +1077,7 @@ export const lanes =
     const since = (index: number, t: number) =>
       t - until(figure.spots[index * 4]);
     figure.scene = {
-      seconds: 3.6,
+      seconds: 1.8,
       move: (t, out) => {
         for (const index of own) {
           const u = clamp(since(index, t) / 0.06);
@@ -1209,7 +1215,7 @@ export const chain =
       ease(clamp((t * steps.length - i + 0.4) / 1.2));
     if (grow)
       figure.scene = {
-        seconds: 0.5 + steps.length * 0.5,
+        seconds: 0.4 + steps.length * 0.28,
         move: (t, out) =>
           links.forEach(({ to, path }) => {
             const [x, y] = along(path, born(to, t));
@@ -1218,7 +1224,7 @@ export const chain =
           }),
       };
     figure.alive = at !== undefined;
-    figure.under = (ink, { fade, t, seconds, moves }) => {
+    figure.under = (ink, { fade, t, seconds, moves, solid, glow }) => {
       for (const { from, to, path } of links) {
         const sent = at === undefined || from <= at;
         fade(sent && at !== undefined ? 0.95 : 0.62);
@@ -1238,11 +1244,9 @@ export const chain =
         for (let p = 0; p < 3; p += 1) {
           const u = (seconds * 0.45 + p / 3 + hash(from * 3 + to)) % 1;
           const [x, y] = along(path, u);
-          fade(Math.sin(Math.PI * u));
-          ink.fillStyle = to <= at ? "#ff8a22" : LOCK;
-          ink.beginPath();
-          dot(ink, x, y, 3.6);
-          ink.fill();
+          const alpha = Math.sin(Math.PI * u);
+          solid(x, y, 9, to <= at ? EMBER_RAMP[1] : LOCK, { alpha, as: "dot" });
+          glow(x, y, 22, EMBER_RAMP[2], 0.5 * alpha);
         }
       }
     };
@@ -1336,7 +1340,7 @@ export const matrix =
     const begin = area.x + names;
     const own = down.flatMap((row) => row.cells.flat());
     figure.scene = {
-      seconds: 2.6,
+      seconds: 1.4,
       move: (t, out) => {
         for (const index of own) {
           const x = out[index * 4];

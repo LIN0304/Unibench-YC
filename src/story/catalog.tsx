@@ -9,12 +9,14 @@ import {
   reviewVerdictLabels,
 } from "../lib/benchmarkReviews";
 import type { ReviewVerdict } from "../lib/benchmarkReviews";
+import { EMBER_RAMP, MISSING } from "../lib/inks";
 import { clouds, columns, helix, list, matrix, rows, skyline } from "./figures";
 import type { Group } from "./figures";
 import { globe, petals, rivers } from "./scenes";
 import {
   domainInk,
   domainLabel,
+  glow,
   groupBy,
   num,
   recordCells,
@@ -320,9 +322,9 @@ export function useEvidence(): Story {
 export function useReviews(): Story {
   return useMemo(() => {
     const ink: Record<ReviewVerdict, string> = {
-      verified: "#f8f0ed",
-      flawed: "#bb6a51",
-      "not-enough-information": "#928474",
+      verified: EMBER_RAMP[0],
+      flawed: EMBER_RAMP[2],
+      "not-enough-information": MISSING,
     };
     const cells: Cell[] = benchmarkReviews.map((r) => ({
       name: r.benchmarkName,
@@ -342,7 +344,7 @@ export function useReviews(): Story {
       ...researchRecords.map((r) => ({
         name: r.name,
         note: r.category,
-        color: "#c1b4a8",
+        color: glow(r.category),
         go: { to: "everything", view: "reviews" } as StoryGo,
       })),
     );

@@ -28,6 +28,19 @@ export const EMBER_RAMP = ["#fff6e8", "#ff8a22", "#ff7a1a"] as const;
 export const REPORT_SHADES = ["#ff7a1a", "#ff9a45", "#d4611a"] as const;
 
 /**
+ * The simple pages paint every record in one of these, by its maker or its
+ * skill: neighbours differ, and the name beside a group says which it is.
+ * Each clears 3:1 on the ground.
+ */
+export const GLOW = [
+  "#ff7a1a",
+  "#ffa53d",
+  "#d9500a",
+  "#ff8f2e",
+  "#b8480f",
+] as const;
+
+/**
  * Backdrop glyph colours, hottest first: hot, gold, flare, ember. Gold is
  * allowed here and in background-clip:text ink only; it never paints a
  * box, because it sits 7.9 ΔE from the cursor.
