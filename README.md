@@ -112,7 +112,7 @@ Publication window, selected model, source, evaluation and undated-source prefer
 
 ## Live model list and Telegram messages
 
-**Model releases**, the Overview's newest models and the line above Frontier Pulse's headline read `GET /api/new-models`, a Vercel function that combines two public lists (OpenRouter and models.dev) and needs no key. `npm run dev` and `npm run preview` answer the same path with the same function; `npm run serve` does not have it, and there the page says the list cannot be reached. A Supabase function checks the same lists every minute and sends one Telegram message per new model. Rules, limits, setup and how to stop it: [supabase/README.md](supabase/README.md).
+**Model releases**, the Overview's newest models and the line above Frontier Pulse's headline read `GET /api/new-models`, a Vercel function that combines two public lists (OpenRouter and models.dev) and needs no key. `npm run dev` and `npm run preview` answer the same path with the same function; `npm run serve` does not have it, and there the page says the list cannot be reached. A Supabase function checks the same lists every minute and sends one Telegram message per new model. The same bot answers commands about models, companies, test results, charts and its sites, each with a picture from `GET /api/card` and results from `GET /api/benchmarks` (Epoch AI, CC BY 4.0); the two paths exist only on Vercel. Rules, limits, setup and how to stop it: [supabase/README.md](supabase/README.md).
 
 ## Fetch official sources and API prices
 

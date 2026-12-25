@@ -1,22 +1,20 @@
 // @vitest-environment node
-// The Telegram watcher against its real SQL (supabase/migrations), in a
-// Postgres that runs inside the test. Telegram and the two lists are stand-ins.
+// The Telegram bot against its real SQL (supabase/migrations), in a Postgres
+// that runs inside the test. Telegram, the website and the lists are stand-ins.
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { loadFeed } from "../supabase/functions/_shared/model-feed.js";
-import {
-  digestMessage,
-  modelMessage,
-  telegramBot,
-  watch,
-} from "../supabase/functions/model-watch/watch.js";
+import { answer } from "../supabase/functions/model-watch/answer.js";
+import { telegramBot } from "../supabase/functions/model-watch/telegram.js";
+import { watch } from "../supabase/functions/model-watch/watch.js";
 import { openRouterList, orModel, server } from "./model-lists";
 
 // The schedule's own file needs pg_cron and pg_net, which only Supabase has.
 const migration = [
   "20261224000000_model_watch.sql",
   "20261224000200_model_watch_where.sql",
+  "20261224000300_model_watch_bot.sql",
 ]
   .map((file) =>
     readFileSync(
@@ -31,14 +29,26 @@ const ARGUMENTS: Record<string, string[]> = {
   claim: ["p_limit"],
   settle: ["p_ids", "p_error"],
   note: ["p_note::jsonb"],
+  hook: ["p_secret"],
+  alerts: ["p_mode"],
 };
 
 let pg: PGlite;
 let lists: ReturnType<typeof server>;
 let memory: object;
-let sent: { chat: unknown; text: string }[];
-let updates: object[];
-let refuse: ((text: string) => object | null) | null;
+/** Every message that reached the chat, new or edited. */
+let sent: {
+  chat: unknown;
+  text: string;
+  silent: boolean;
+  picture: string | null;
+  edit?: number;
+  keys: { text: string; url?: string; callback_data?: string }[];
+}[];
+/** Every other call to Telegram. */
+let calls: { method: string; body: Record<string, unknown> }[];
+let refuse: ((text: string, method: string) => object | null) | null;
+let siteDown: boolean;
 
 const one = async (sql: string) =>
   Object.values((await pg.query<Record<string, unknown>>(sql)).rows[0])[0];
@@ -57,15 +67,45 @@ const db = async (name: string, args: Record<string, unknown>) => {
   );
   return rows[0].out;
 };
-const telegram = async (
-  method: string,
-  body: { chat_id?: unknown; text?: string } = {},
-) => {
-  if (method === "getMe") return { username: "unibench_bot" };
-  if (method === "getUpdates") return updates;
-  const problem = refuse?.(body.text!);
+const site = {
+  feed: () => loadFeed({ fetch: lists.fetch }),
+  tests: async () => {
+    throw new Error("The site answered 502");
+  },
+  // Its own address stands in for the picture.
+  card: async (address: string) => {
+    if (siteDown) throw new Error("The site answered 502");
+    return new Blob([address]);
+  },
+  photo: async () => new Blob(["photo"]),
+};
+type Body = {
+  chat_id?: unknown;
+  text?: string;
+  caption?: string;
+  message_id?: number;
+  disable_notification?: boolean;
+  media?: { caption: string };
+  reply_markup?: { inline_keyboard: (typeof sent)[number]["keys"][] };
+};
+const telegram = async (method: string, body: Body = {}, file?: Blob) => {
+  const text = body.text ?? body.caption ?? body.media?.caption;
+  const problem = refuse?.(text ?? "", method);
   if (problem) throw Object.assign(new Error("Telegram: refused"), problem);
-  sent.push({ chat: body.chat_id, text: body.text! });
+  if (text === undefined) {
+    calls.push({ method, body: body as Record<string, unknown> });
+    return method === "getMe"
+      ? { id: 99, username: "unibench_bot" }
+      : { total_count: 0 };
+  }
+  sent.push({
+    chat: body.chat_id,
+    text,
+    silent: Boolean(body.disable_notification),
+    picture: file ? await file.text() : null,
+    ...(body.message_id ? { edit: body.message_id } : {}),
+    keys: body.reply_markup!.inline_keyboard.flat(),
+  });
   return {};
 };
 
@@ -78,6 +118,9 @@ const check = async (more: object = {}) => {
   return watch({
     db,
     telegram,
+    site,
+    hook: "https://bot.example/model-watch",
+    tokenMark: "one",
     load: ({ memory }: { memory: object }) =>
       loadFeed({ fetch: lists.fetch, memory }),
     memory,
@@ -93,11 +136,37 @@ const release = (...ids: string[]) => {
     ),
   );
 };
-/** Seeded, and linked to chat 7. */
+/** Seeded, linked to chat 7 and set up with Telegram. */
 const start = async () => {
-  await check();
   await pg.exec("update model_watch.settings set chat_id = 7");
+  await check();
+  calls = [];
 };
+/** Telegram brings something, with the secret it was given. */
+const bring = async (update: object) => {
+  const p_secret = await one("select hook_secret from model_watch.settings");
+  const run = await db("hook", { p_secret });
+  sent = [];
+  await answer({
+    update,
+    telegram,
+    db,
+    site,
+    run,
+    chatId: null,
+  } as unknown as Parameters<typeof answer>[0]);
+  return sent;
+};
+const type = (text: string, id = 7) =>
+  bring({ message: { chat: { type: "private", id }, text } });
+const press = (data: string, id = 7) =>
+  bring({
+    callback_query: {
+      id: "q",
+      data,
+      message: { message_id: 40, chat: { type: "private", id } },
+    },
+  });
 
 beforeAll(async () => {
   pg = await PGlite.create();
@@ -116,8 +185,9 @@ beforeEach(async () => {
   lists = server();
   memory = {};
   sent = [];
-  updates = [];
+  calls = [];
   refuse = null;
+  siteDown = false;
 });
 
 describe("finding new models", () => {
@@ -230,17 +300,47 @@ describe("sending", () => {
     expect(sent[0].text).toContain("New model: good");
   });
 
+  it("shows a new model with its picture and buttons that leave it be", async () => {
+    await start();
+    release("newlab/one");
+    await check();
+    expect(sent[0].picture).toMatch(/^model:[a-z0-9]+:new$/);
+    expect(sent[0].silent).toBe(false);
+    expect(sent[0].keys[0]).toEqual({
+      text: "Open listing",
+      url: "https://openrouter.ai/newlab/one",
+    });
+    for (const { callback_data } of sent[0].keys.slice(1))
+      expect(callback_data).toMatch(/^\+/);
+  });
+
+  it("sends the words alone when there is no picture", async () => {
+    await start();
+    release("newlab/one");
+    siteDown = true;
+    expect(await check()).toMatchObject({ sent: 1 });
+    expect(sent[0]).toMatchObject({ picture: null });
+    expect(sent[0].text).toContain("New model: one");
+    // Or when Telegram will not have it.
+    siteDown = false;
+    release("newlab/two");
+    refuse = (_, method) => (method === "sendPhoto" ? { code: 400 } : null);
+    expect(await check()).toMatchObject({ sent: 1 });
+    expect(sent[1]).toMatchObject({ picture: null });
+  });
+
   it("puts a big day into shared messages, and names every model", async () => {
     await start();
     const ids = Array.from({ length: 23 }, (_, index) => `newlab/m${index}x`);
     release(...ids);
     expect(await check()).toMatchObject({ sent: 23 });
     expect(sent.map(({ text }) => text.split("\n")[0])).toEqual([
-      "<b>20 new models</b>",
-      "<b>3 new models</b>",
+      "<b>8 new models</b>",
+      "<b>8 new models</b>",
+      "<b>7 new models</b>",
     ]);
     const all = sent.map(({ text }) => text).join();
-    for (const id of ids) expect(all).toContain(`>${id.slice(7)}</a>`);
+    for (const id of ids) expect(all).toContain(id.slice(7));
   });
 
   it("keeps what is new until there is a bot and a chat", async () => {
@@ -250,19 +350,20 @@ describe("sending", () => {
       added: 1,
       sent: 0,
     });
+    await check();
+    expect(sent).toEqual([]);
     const code = await one("select link_code from model_watch.settings");
-    const from = (type: string, id: number, text: string) => ({
-      message: { chat: { type, id }, text },
-    });
-    updates = [
-      from("private", 1, "/start"),
-      from("group", 2, `/start ${code}`),
-      from("private", 3, `/start ${code}`),
-    ];
-    expect(await check()).toMatchObject({ linked: true, sent: 1 });
-    expect(sent.map(({ chat }) => chat)).toEqual([3, 3]);
+    expect(await type("/start", 1)).toEqual([]);
+    expect(await type(`/start ${code}x`, 1)).toEqual([]);
+    const group = { chat: { type: "group", id: 2 }, text: `/start ${code}` };
+    expect(await bring({ message: group })).toEqual([]);
+    expect((await type(`/start ${code}`, 3))[0]).toMatchObject({ chat: 3 });
     expect(sent[0].text).toContain("Connected");
-    expect(sent[1].text).toContain("New model: one");
+    // The first chat stays the only one.
+    expect(await type(`/start ${code}`, 4)).toEqual([]);
+    expect(await check()).toMatchObject({ sent: 1 });
+    expect(sent[0]).toMatchObject({ chat: 3 });
+    expect(sent[0].text).toContain("New model: one");
   });
 
   it("says once that the lists have been silent for hours", async () => {
@@ -280,13 +381,167 @@ describe("sending", () => {
   });
 });
 
+describe("setting up with Telegram", () => {
+  const methods = () => calls.map(({ method }) => method);
+
+  it("does it once for each bot, and drops nothing that may be the link", async () => {
+    await check();
+    expect(methods()).toEqual([
+      "getMe",
+      "setWebhook",
+      "setMyCommands",
+      "setMyDescription",
+      "setMyShortDescription",
+      "getUserProfilePhotos",
+      "setMyProfilePhoto",
+    ]);
+    expect(calls[1].body).toMatchObject({
+      url: "https://bot.example/model-watch",
+      secret_token: expect.stringMatching(/^[0-9a-f]{64}$/),
+      drop_pending_updates: false,
+    });
+    expect(calls[2].body.commands).toContainEqual({
+      command: "benchmarks",
+      description: "The latest test results",
+    });
+    expect(await one("select bot_username from model_watch.settings")).toBe(
+      "unibench_bot",
+    );
+    await check();
+    expect(calls).toHaveLength(7);
+    // Another bot is set up anew; its token is not what is remembered.
+    await pg.exec("update model_watch.settings set chat_id = 7");
+    await check({ tokenMark: "two" });
+    expect(calls[8].body).toMatchObject({ drop_pending_updates: true });
+    expect(await one("select hook from model_watch.settings")).toMatch(
+      /^[0-9a-f]{16}$/,
+    );
+  });
+
+  it("sends what is new even if that fails, and tries again", async () => {
+    await start();
+    release("newlab/one");
+    refuse = (_, method) => (method === "setWebhook" ? { code: 400 } : null);
+    expect(await check({ tokenMark: "two" })).toMatchObject({
+      sent: 1,
+      error: "Telegram: refused",
+    });
+    refuse = null;
+    expect(await check({ tokenMark: "two" })).not.toHaveProperty("error");
+  });
+});
+
+describe("answering", () => {
+  beforeEach(start);
+
+  it("opens a screen for each command, in a new message with its picture", async () => {
+    release("openai/gpt-7", "newlab/one");
+    const opens: Record<string, RegExp> = {
+      "/start": /^start$/,
+      "/help": /^start$/,
+      "/nonsense": /^start$/,
+      "/models": /^models:all:0$/,
+      "/models@unibench_bot": /^models:all:0$/,
+      "/models text": /^models:text:0$/,
+      "/models gpt-7": /^model:/,
+      "/company": /^companies:0$/,
+      "/company openai": /^company:.+:0$/,
+      "/Charts": /^chart:weeks$/,
+      "/charts prices": /^chart:prices$/,
+      "/sites": /^sites$/,
+      "/alerts": /^alerts:on$/,
+      OpenAI: /^company:.+:0$/,
+      "gpt 7": /^model:/,
+      gpt: /^model:/,
+      old: /^find:old:0$/,
+    };
+    for (const [text, address] of Object.entries(opens)) {
+      expect(await type(text), text).toHaveLength(1);
+      expect(sent[0].picture, text).toMatch(address);
+      expect(sent[0]).not.toHaveProperty("edit");
+    }
+    expect(calls[0]).toMatchObject({ method: "sendChatAction" });
+  });
+
+  it("turns the page in place, and leaves a new model's message as it is", async () => {
+    await press("models:all:1");
+    expect(calls).toEqual([
+      { method: "answerCallbackQuery", body: { callback_query_id: "q" } },
+    ]);
+    expect(sent).toMatchObject([{ edit: 40, picture: "models:all:1" }]);
+    await press("+models:all:0");
+    expect(sent).toMatchObject([{ picture: "models:all:0" }]);
+    expect(sent[0]).not.toHaveProperty("edit");
+    // The same button twice is no error and no second message.
+    refuse = (_, method) => {
+      if (method !== "editMessageMedia") return null;
+      return { code: 400, message: "Telegram: message is not modified" };
+    };
+    expect(await press("models:all:0")).toEqual([]);
+  });
+
+  it("sends new models silently, or not at all, as the owner chose", async () => {
+    expect((await press("set:silent"))[0]).toMatchObject({
+      edit: 40,
+      picture: "alerts:silent",
+    });
+    release("newlab/one");
+    await check();
+    expect(sent[1]).toMatchObject({ silent: true });
+
+    expect((await type("/alerts off"))[0].text).toContain("No messages");
+    release("newlab/one", "newlab/two");
+    expect(await check()).toMatchObject({ added: 1, sent: 0 });
+    // Back on: what came meanwhile is not sent afterwards, what comes is.
+    await press("set:on");
+    release("newlab/one", "newlab/two", "newlab/three");
+    sent = [];
+    expect(await check()).toMatchObject({ added: 1, sent: 1 });
+    expect(sent[0].text).toContain("New model: three");
+  });
+
+  it("does not lose a waiting model when the sound is changed", async () => {
+    release("newlab/one");
+    refuse = () => ({ code: 500 });
+    await check();
+    refuse = null;
+    await press("set:silent");
+    await pg.exec("update model_watch.models set next_try_at = now()");
+    expect(await check()).toMatchObject({ sent: 1 });
+  });
+
+  it("says so when something is gone or does not answer", async () => {
+    expect((await press("model:gone"))[0].text).toContain("not on the lists");
+    expect((await type("zzz"))[0]).toMatchObject({ picture: null });
+    expect(sent[0].text).toContain("No model called “zzz”");
+    expect((await type("/benchmarks"))[0].text).toContain("not answering");
+    expect(sent[0].keys[0]).toEqual({
+      text: "Try again",
+      callback_data: "tests:0",
+    });
+    lists.openRouter = 500;
+    lists.modelsDev = 500;
+    await expect(type("/models")).rejects.toThrow();
+    expect(sent[0].text).toContain("The lists are not answering");
+  });
+
+  it("answers nobody but its owner", async () => {
+    expect(await type("/models", 8)).toEqual([]);
+    expect(await press("set:off", 8)).toEqual([]);
+    expect(await bring({ edited_message: { text: "/models" } })).toEqual([]);
+    expect(await one("select alerts from model_watch.settings")).toBe("on");
+    expect(await db("hook", { p_secret: "0".repeat(64) })).toBeNull();
+    expect(calls).toEqual([]);
+  });
+});
+
 describe("who may run it", () => {
   it("gives every update a where clause: Supabase's API refuses one without", async () => {
     const { rows } = await pg.query<{ name: string; body: string }>(
       `select proname as name, regexp_replace(prosrc, '--[^\\n]*', '', 'g') as body
          from pg_proc where proname like 'model\\_watch\\_%'`,
     );
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(7);
     const bare = rows.flatMap(({ name, body }) =>
       body
         .split(";")
@@ -313,6 +568,8 @@ describe("who may run it", () => {
     for (const role of ["anon", "authenticated"]) {
       await pg.exec(`set role ${role}`);
       await expect(db("claim", { p_limit: 1 })).rejects.toThrow("denied");
+      await expect(db("hook", { p_secret: "x" })).rejects.toThrow("denied");
+      await expect(db("alerts", { p_mode: "off" })).rejects.toThrow("denied");
       await expect(
         pg.query("select * from model_watch.settings"),
       ).rejects.toThrow("denied");
@@ -341,45 +598,5 @@ describe("who may run it", () => {
       expect(error).toBeInstanceOf(Error);
       expect(`${error}${error!.stack}`).not.toContain(token);
     }
-  });
-});
-
-describe("the words", () => {
-  const model = {
-    id: "a/x",
-    name: "X <b>&",
-    company: "A",
-    kind: "text",
-    context: 1050000,
-    open: false,
-    since: "2026-12-11T18:22Z",
-    price: { unit: "tokens", input: 8, output: 40, tier: 272000, by: "maker" },
-    url: "https://openrouter.ai/a/x",
-    from: ["openrouter"],
-  } as Parameters<typeof modelMessage>[0];
-
-  it("says the model, the company, the price and whose it is", () => {
-    expect(modelMessage(model)).toBe(
-      [
-        "<b>New model: X &lt;b&gt;&amp;</b>",
-        "A",
-        "",
-        "Price: $8 in / $40 out per 1M tokens (A's own price)",
-        "Higher above 272K prompt tokens",
-        "Context: 1.05M tokens",
-        "On an API since: Dec 11, 2026, 18:22 UTC",
-        "",
-        '<a href="https://openrouter.ai/a/x">Listing</a> · <a href="https://unibench-yc.vercel.app/dashboard?view=launches">All models</a>',
-      ].join("\n"),
-    );
-    expect(modelMessage({ ...model, price: null })).toContain(
-      "Price: Price not listed",
-    );
-  });
-
-  it("fits twenty of the longest names in one message", () => {
-    const long = { ...model, name: "N".repeat(110), company: "C".repeat(40) };
-    const text = digestMessage(Array.from({ length: 20 }, () => long));
-    expect(text.replace(/<[^>]+>/g, "").length).toBeLessThan(4096);
   });
 });
