@@ -185,12 +185,12 @@ npm run test:e2e
 
 `verify` runs TypeScript tests, all Python tests, four read-only data reconstruction checks, TypeScript compilation, and the production build. It does not run browser tests. Unit/integration tests cover source parity, all original catalog IDs, ontology identities, representative classifications, composed filtering, coverage semantics, score units and directions, missing values, safe links, identity conflicts, pricing parsers, source-service boundaries, and export behavior. Playwright uses the local application at port 4317; its configuration uses installed Google Chrome on macOS when available. Otherwise install its Chromium runtime with `npx playwright install chromium`.
 
-Run the browser tests on the built site too, before a release. The development server starts every effect twice, which once hid a picture that never started in production:
+Before a release, run the tests of the 3D pages on the built site too. The development server starts every effect twice, which once hid a picture that never started in production. Tests that import from `/src` or open the kit pages need the development server.
 
-```bash
+```sh
 npm run build
 npx vite preview --port 4390 &
-ATLAS_TEST_BASE_URL=http://127.0.0.1:4390 npm run test:e2e
+ATLAS_TEST_BASE_URL=http://127.0.0.1:4390 npx playwright test front story space.spec visual-recovery
 ```
 
 See [the validation record](docs/VALIDATION.md) and the dated reports linked below for checks actually executed and their results. Earlier Kinetic/Taste test counts describe their respective historical builds. Current Frontier and backend checks are documented separately; no aggregate historical total implies a current full-suite pass. Data validation does not by itself establish browser behavior or visual quality.
