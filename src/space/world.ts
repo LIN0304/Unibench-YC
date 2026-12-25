@@ -546,7 +546,7 @@ export function createWorld(
     const up = axes.y === "maker" || axes.y === "date" ? [] : best(axes.y);
     return [...list, ...up.slice(0, 5), ...up.slice(-1)];
   };
-  const nameThem = (a: Act, area: Area, straight: boolean) => {
+  const nameThem = (a: Act, area: Area) => {
     const most = room.phone ? 5 : 11;
     const said = new Set<number>();
     const first: number[] = [];
@@ -578,17 +578,29 @@ export function createWorld(
         y1: area.y + 14,
         y2: area.y + area.h - 40,
       },
-      lines: straight
-        ? (a.trace ?? []).flatMap((kind) => {
-            const steps = stepsOf(kind).map((p) => project(...p));
-            return steps.slice(1).map((to, k) => ({
-              x1: Math.min(steps[k].x, to.x) - 2,
-              x2: Math.max(steps[k].x, to.x) + 2,
-              y1: Math.min(steps[k].y, to.y) - 2,
-              y2: Math.max(steps[k].y, to.y) + 2,
-            }));
-          })
-        : [],
+      // In short pieces: the box round a whole slanted step would be mostly
+      // empty room.
+      lines: (a.trace ?? []).flatMap((kind) => {
+        const steps = stepsOf(kind).map((p) => project(...p));
+        return steps.slice(1).flatMap((to, k) => {
+          const from = steps[k];
+          const [w, h] = [to.x - from.x, to.y - from.y];
+          const pieces = Math.max(1, Math.ceil(Math.hypot(w, h) / 12));
+          return Array.from({ length: pieces }, (_, n) => {
+            const [x, y] = [
+              from.x + (w * n) / pieces,
+              from.y + (h * n) / pieces,
+            ];
+            const [nextX, nextY] = [x + w / pieces, y + h / pieces];
+            return {
+              x1: Math.min(x, nextX) - 2,
+              x2: Math.max(x, nextX) + 2,
+              y1: Math.min(y, nextY) - 2,
+              y2: Math.max(y, nextY) + 2,
+            };
+          });
+        });
+      }),
       reach: room.phone ? 8 : 10,
       high: NAME_HIGH,
     });
@@ -956,7 +968,9 @@ export function createWorld(
                 key,
                 text: tick.text,
                 x: p.x - (room.phone ? 34 : 44),
-                y: p.y - 20,
+                // A phone's title is as wide as the wall is there: in the
+                // corner view it stands over the line, not on it.
+                y: p.y - 20 - (room.phone ? 24 * slant : 0),
                 shift: 0,
                 tone,
                 alpha,
@@ -1347,7 +1361,7 @@ export function createWorld(
       Math.abs(turn.yaw - turn.toYaw) < 0.4
     ) {
       if (!named) {
-        nameThem(acts[act], area, flatness > 0.9);
+        nameThem(acts[act], area);
         moving = 1;
       }
     } else if (travelled > 6) {
