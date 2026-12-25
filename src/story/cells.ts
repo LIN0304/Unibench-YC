@@ -2,7 +2,8 @@
 import { benchmarks, byId, evidenceLabels } from "../lib/catalog";
 import type { RawBenchmark } from "../lib/catalog";
 import { domains } from "../data/ontology";
-import { GLOW, MISSING } from "../lib/inks";
+import type { ReviewVerdict } from "../lib/benchmarkReviews";
+import { EMBER_RAMP, GLOW, MISSING } from "../lib/inks";
 import {
   frontierModelById,
   scoreBenchmarkById,
@@ -27,6 +28,12 @@ export const glow = (name: string) => {
   let own = shades.get(name);
   if (!own) shades.set(name, (own = GLOW[shades.size % GLOW.length]));
   return own;
+};
+/** Passed is brightest, flawed darkest; the tick and the crack say which. */
+export const VERDICT_INK: Record<ReviewVerdict, string> = {
+  verified: EMBER_RAMP[0],
+  flawed: EMBER_RAMP[2],
+  "not-enough-information": MISSING,
 };
 export const domainInk = (id: string) => {
   const at = domains.findIndex((d) => d.id === id);

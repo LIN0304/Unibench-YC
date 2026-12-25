@@ -34,6 +34,10 @@ Three shapes, and each says one thing, on every page and in the film:
 - **A honeycomb cell is a place.** One result in a table, one record in a count, one model in a crowd. Filled holds a number; hollow means nobody published one. Behind a chart, a cell is lit by how many marks stand in it, and by nothing else.
 - **A square tile is the company.** Seven of them, and only in the icon.
 
+A mark has thickness and light. On every page one lamp hangs over the picture and follows the pointer, so a dot is a ball and a cell a block, and what is nearer is larger. Depth and light never carry a number; place does.
+
+Behind every picture hangs one honeycomb wall, dim and still at the edges (`src/space/wall.ts`). It is a room, not a chart: it holds no data, it dims behind words, and it steps back where a chart has a honeycomb of its own.
+
 A mark changes shape when its job changes: a dot falls into a cell, a cell opens into a table, the dots close up into the icon. No square grid stands behind a chart. The geometry is one file, `src/space/comb.ts`; in CSS a cell is `clip-path: var(--cell)`; Frontier Pulse draws its own in `public/continuum/pulse/scenes.js`.
 
 ## The signature motif: evidence cells
@@ -54,6 +58,9 @@ Every dashboard page has two depths. **Simple** comes first: up to five steps, e
 
 - **One mark is one real record.** Scrolling moves the same marks from chart to chart: a cell in a hive or a table, a dot on a scale. Filled is a number, hollow is a gap.
 - **A mark answers.** Point at it to read it, press it to open its source. Names are real buttons, in reading order.
+- **The number is made of its marks.** The Overview writes *1,664* with 1,664 results, Model releases writes the number of its models: count the cells and you get the figure (`src/story/numerals.ts`).
+- **One look, one answer.** Prices are towers with one cell for each dollar. Two tests are two scales with a line for each model that took both in one report, so a crossing is a disagreement (`towers` and `slopes` in `src/story/scenes.ts`).
+- **A list that cannot load says so.** Until the live list of new models answers, Model releases shows the stored one, with the day it was read.
 - **The words stay few.** A headline has at most seven words, and the line under it says what the marks are or do not prove.
 
 `?depth=simple` and `?depth=full` choose the depth of a link. Without them, a link to one exact thing opens Everything and any other link opens the depth this browser last chose. With reduced motion the picture steps instead of travelling.
@@ -341,6 +348,8 @@ One theme, dark. The values live in `src/cosmic/tokens.css`; [COSMIC.md](COSMIC.
 | `--ember` | `#ff7a1a` | Marks, links, count bars |
 | `--lock` | `#ffd08a` | Current place, current selection, primary action, focus |
 
+Data is orange on black. Where neighbours must be told apart, a mark takes one of five shades of ember (`GLOW` in `src/lib/inks.ts`), and the name beside it says which it is; a shade alone never does. Cream stays the reader's place, choice and next step.
+
 Every text token meets WCAG AA (4.5:1) on every surface it is used on. Selection is always carried by text, borders or position as well as colour.
 
 ## Typography
@@ -432,7 +441,7 @@ src/
     evidence/                     Shared evidence primitives: scale heads, scale tracks, cohort charts, evidence marks, unit glyphs, rank marks
     frontier/ live/ reviews/      Frontier lab, Fetch & pricing, Benchmark intelligence
     models/ monitor/ galaxy/      Task-specific workspaces
-  story/                          The simple pages: one stage of dots and cells, its figures, and a hook per page
+  story/                          The simple pages and essays: one WebGL2 stage (solid.ts), its figures, and a hook per page
   space/                          The model space: data, stops, layouts, the WebGL2 painter and the world that moves
   lib/
     disc.ts                       Seats for cells on a disc, none on another: the Overview

@@ -9,7 +9,6 @@ import {
   reviewVerdictLabels,
 } from "../lib/benchmarkReviews";
 import type { ReviewVerdict } from "../lib/benchmarkReviews";
-import { EMBER_RAMP, MISSING } from "../lib/inks";
 import { clouds, columns, helix, list, matrix, rows, skyline } from "./figures";
 import type { Group } from "./figures";
 import { globe, petals, rivers } from "./scenes";
@@ -24,6 +23,7 @@ import {
   recordsByDomain,
   top,
   words,
+  VERDICT_INK,
 } from "./cells";
 import { Pick } from "./results";
 import type { Cell, Story, StoryGo } from "./types";
@@ -321,15 +321,10 @@ export function useEvidence(): Story {
 
 export function useReviews(): Story {
   return useMemo(() => {
-    const ink: Record<ReviewVerdict, string> = {
-      verified: EMBER_RAMP[0],
-      flawed: EMBER_RAMP[2],
-      "not-enough-information": MISSING,
-    };
     const cells: Cell[] = benchmarkReviews.map((r) => ({
       name: r.benchmarkName,
       note: `${reviewVerdictLabels[r.verdict]}. ${r.summary}`,
-      color: ink[r.verdict],
+      color: VERDICT_INK[r.verdict],
       sign:
         r.verdict === "verified"
           ? "checked"

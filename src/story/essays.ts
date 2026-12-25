@@ -17,14 +17,22 @@ import { MISSING } from "../lib/inks";
 import { money } from "../lib/liveModels";
 import {
   frontierModelById,
-  providerColor,
   scoreBenchmarkById,
   scoreObservations,
   scoreSourceById,
 } from "../lib/modelScores";
 import type { ScoreObservation } from "../lib/modelScores";
 import { collectionTotals } from "../lib/overview";
-import { groupBy, num, reportGo, resultCells, top, words } from "./cells";
+import {
+  VERDICT_INK,
+  glow,
+  groupBy,
+  num,
+  reportGo,
+  resultCells,
+  top,
+  words,
+} from "./cells";
 import { chain, clouds, heroes, rows, stems } from "./figures";
 import type { Draw, Stem } from "./figures";
 import type { Cell, StoryGo, StoryStep } from "./types";
@@ -311,7 +319,7 @@ const missing = (): EssayStory => {
 const price = (): EssayStory => {
   const astra = pricing.models.find((m) => m.modelId === "gpt-6-astra")!;
   const tiers = astra.tiers.filter((t) => t.input !== null);
-  const color = providerColor(astra.provider);
+  const color = glow(astra.provider);
   const open: StoryGo = {
     to: "everything",
     view: "live",
@@ -327,7 +335,7 @@ const price = (): EssayStory => {
     ...pricing.models.map((m) => ({
       name: m.modelName,
       note: m.conditions,
-      color: m.priceStatus === "verified" ? providerColor(m.provider) : MISSING,
+      color: m.priceStatus === "verified" ? glow(m.provider) : MISSING,
       hollow: m.priceStatus !== "verified",
       go: open,
     })),
@@ -378,16 +386,11 @@ const price = (): EssayStory => {
 };
 
 const review = (): EssayStory => {
-  const ink: Record<ReviewVerdict, string> = {
-    verified: "#f8f0ed",
-    flawed: "#bb6a51",
-    "not-enough-information": "#928474",
-  };
   const go: StoryGo = { to: "everything", view: "reviews" };
   const cells: Cell[] = benchmarkReviews.map((r) => ({
     name: r.benchmarkName,
     note: `${reviewVerdictLabels[r.verdict]}. ${r.summary}`,
-    color: ink[r.verdict],
+    color: VERDICT_INK[r.verdict],
     sign:
       r.verdict === "verified"
         ? "checked"
@@ -544,7 +547,7 @@ const leaves = (): EssayStory => {
   const cells: Cell[] = tracked.map((row) => ({
     name: name(row),
     note: `${row.provider}. ${isUnavailable(row) ? "No longer served by its maker." : "As its maker's pages last said."}`,
-    color: isUnavailable(row) ? MISSING : providerColor(row.provider),
+    color: isUnavailable(row) ? MISSING : glow(row.provider),
     hollow: isUnavailable(row),
     go,
   }));

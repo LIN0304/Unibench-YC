@@ -356,6 +356,28 @@ function cameraAt(t: number) {
     zoom: s.zoom,
     window:
       t < CUT.price ? undefined : t < CUT.source ? shelfWindow : said.window,
+    // The site's own wall. It steps back while the prices have a honeycomb of
+    // their own, and leaves with the last cell: the company mark stands alone.
+    wall: {
+      power:
+        0.95 *
+        soft(part(t, 0, 1.6)) *
+        (1 - 0.88 * during(t, CUT.price - 0.4, CUT.gaps, 0.7)) *
+        (1 - soft(part(t, CUT.mark - 0.6, 1.2))),
+      seconds: t,
+      drift: { x: s.yaw * 7 + t * 5, y: s.pitch * 6 },
+      lamp: {
+        x: W * (0.5 + 0.3 * Math.sin(t * 0.55)),
+        y: H * (0.42 + 0.12 * Math.cos(t * 0.4)),
+        power: 1.2,
+      },
+      quiet: { x: 0, y: 0 },
+      waves: [0.3, CUT.line + 0.3, CUT.gaps - 0.5].map((from) => ({
+        x: W / 2,
+        y: H * 0.4,
+        age: Math.max(0, t - from),
+      })),
+    },
   };
 }
 
