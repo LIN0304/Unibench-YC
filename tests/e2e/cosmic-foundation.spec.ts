@@ -145,6 +145,7 @@ test("Benchmark graph and Model releases are registered: titles, crumbs and thei
     "Frontier lab",
     "Model releases",
     "Observatory",
+    "Model space",
     "Model scores",
   ]);
   expect(groups.find((g) => g.label === "Research")!.items).toEqual([

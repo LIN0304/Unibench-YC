@@ -40,7 +40,9 @@ for (const [label, view] of destinations) {
     await clickVisible(nav.getByRole("button", { name: view === "compare" ? "Comparison workspace" : label, exact: true }), page);
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", view);
     await expect(nav.getByRole("button", { name: view === "compare" ? "Comparison workspace" : label, exact: true })).toHaveAttribute("aria-current", "page");
-    if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
+    // The model space is one picture with its own title, not a page under the shared one.
+    if (view === "space") await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    else if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
     else {
       await expect(page.locator(".page-header")).toBeHidden();
       const bounds = await page.locator(".continuum-frame").boundingBox();
@@ -61,7 +63,9 @@ for (const [label, view] of destinations) {
     await expect(dialog).toBeHidden();
     await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace", view);
     await expect(page.getByRole("button", { name: "Toggle navigation", exact: true })).toHaveAttribute("aria-expanded", "false");
-    if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
+    // The model space is one picture with its own title, not a page under the shared one.
+    if (view === "space") await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    else if (view !== "continuum") await expect(page.locator(".page-title")).toBeInViewport();
     else {
       await expect(page.locator(".page-header")).toBeHidden();
       const bounds = await page.locator(".continuum-frame").boundingBox();

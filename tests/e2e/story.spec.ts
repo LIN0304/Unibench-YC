@@ -368,6 +368,37 @@ test("without motion the run is already over", async ({ page }) => {
   expect(await moves(page)).toBe(false);
 });
 
+test("a reader who stops as the words arrive still sees the bars fill", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 440, height: 764 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/dashboard");
+  const steps = page.locator(".story-step");
+  await expect(page.locator(".story canvas").first()).toBeVisible();
+  const last = steps.last();
+  // 5% of a screen short of its place: every word is there.
+  await expect
+    .poll(async () => {
+      await last.evaluate((step) => {
+        const stage = document
+          .querySelector(".story canvas")!
+          .getBoundingClientRect();
+        const early = 0.34 * stage.height;
+        const top = step.getBoundingClientRect().top - stage.top;
+        scrollBy({
+          top: top + early - 0.05 * stage.height,
+          behavior: "instant",
+        });
+      });
+      return last.getAttribute("data-seen");
+    })
+    .toBe("1.00");
+  const scores = last.locator("[data-at]");
+  await expect(scores.first()).toBeAttached();
+  await expect(last.locator("[data-wait]")).toHaveCount(0, { timeout: 12_000 });
+});
+
 test("a picture comes to rest, and every name arrives", async ({ page }) => {
   test.setTimeout(60_000);
   for (const view of ["reviews", "frontier", "models", "lineage"]) {

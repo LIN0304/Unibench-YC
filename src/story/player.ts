@@ -19,6 +19,8 @@ import type { Cell, StoryStep } from "./types";
  */
 export const LEAVE = 0.3;
 export const COME = 0.34;
+/** This near its place a step has all its words, and its picture stands. */
+const STANDS = 0.06;
 export const early = (i: number) => (i ? COME : 0);
 /** Where in the travel between two steps the squares move. */
 const travel = (p: number) => clamp((p - 0.08) / 0.84);
@@ -186,7 +188,7 @@ export function play(
     come.forEach((c, i) => {
       if (i) target += c;
       const gone = 1 - clamp((come[i + 1] ?? 0) / LEAVE);
-      const now = i ? clamp((c - 1 + COME) / (COME - 0.06)) * gone : gone;
+      const now = i ? clamp((c - 1 + COME) / (COME - STANDS)) * gone : gone;
       const value = now.toFixed(2);
       const part = sections[i];
       if (part.dataset.seen !== value) {
@@ -246,11 +248,13 @@ export function play(
     const pace = 1 - clamp((now - stirred - AWAKE_MS) / SLOWING_MS);
     seconds += passed * pace;
 
-    // A scene plays once its step stands, and again after a far trip.
+    // A scene plays once its step stands, and again after a far trip: a reader
+    // who stops as the words arrive is not left before empty bars.
     figures.forEach((figure, i) => {
       if (!figure.scene) return;
       if (Math.abs(at - i) > 0.9) began[i] = undefined;
-      const stands = Math.abs(target - i) < 0.02 && Math.abs(at - i) < 0.1;
+      const stands =
+        Math.abs(target - i) <= STANDS + 0.005 && Math.abs(at - i) < 0.1;
       if (began[i] === undefined && stands && e > 0.7) began[i] = now;
     });
     // A light passes over each picture as it settles into place.

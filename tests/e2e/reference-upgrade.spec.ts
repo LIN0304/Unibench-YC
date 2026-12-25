@@ -1039,9 +1039,8 @@ test("the discovery partition accounts for all 527 records on a scale that conta
   const card = page.locator(".source-card").first();
   await card.hover({ position: { x: 10, y: 10 } });
   await page.waitForTimeout(400);
-  expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe(
-    "none",
-  );
+  // On a busy machine its entrance can still be ending here; a lift would stay.
+  await expect(card).toHaveCSS("transform", "none");
 
   for (const theme of ["dark"] as const) {
     await open(page, "sources", { theme });
