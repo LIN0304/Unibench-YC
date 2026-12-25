@@ -60,27 +60,52 @@ for (const { name, ...viewport } of SCREENS)
             ...document
               .querySelectorAll(".essay .story-step")
               [i].querySelectorAll<HTMLElement>(".story-labels li"),
-          ].map((el) => el.getBoundingClientRect());
-          const outside = labels.filter(
-            (r) => r.left < stage.left - 1 || r.right > stage.right + 1,
-          ).length;
-          const onWords = labels.filter(
-            (r) =>
-              r.left < words.right - 1 &&
-              r.right > words.left + 1 &&
-              r.top < words.bottom - 1 &&
-              r.bottom > words.top + 1,
-          ).length;
-          const onEachOther = labels.filter((a, k) =>
-            labels.some(
-              (b, j) =>
-                j > k &&
-                a.left < b.right - 1 &&
-                a.right > b.left + 1 &&
-                a.top < b.bottom - 1 &&
-                a.bottom > b.top + 1,
-            ),
-          ).length;
+          ].map((el) => {
+            // The words themselves: a button keeps room for a finger.
+            const words = document.createRange();
+            words.selectNodeContents(el.querySelector("button") ?? el);
+            // A long name ends in "…" at the edge of its own box.
+            const box = el.getBoundingClientRect();
+            const all = [...words.getClientRects()]
+              .filter((r) => r.width)
+              .map((r) => ({
+                left: Math.max(r.left, box.left),
+                right: Math.min(r.right, box.right),
+                top: r.top,
+                bottom: r.bottom,
+              }));
+            return {
+              text: el.textContent,
+              left: Math.min(...all.map((r) => r.left)),
+              right: Math.max(...all.map((r) => r.right)),
+              top: Math.min(...all.map((r) => r.top)) + 2,
+              bottom: Math.max(...all.map((r) => r.bottom)) - 2,
+            };
+          });
+          const outside = labels
+            .filter((r) => r.left < stage.left - 1 || r.right > stage.right + 1)
+            .map((r) => r.text);
+          const onWords = labels
+            .filter(
+              (r) =>
+                r.left < words.right - 1 &&
+                r.right > words.left + 1 &&
+                r.top < words.bottom - 1 &&
+                r.bottom > words.top + 1,
+            )
+            .map((r) => r.text);
+          const onEachOther = labels
+            .filter((a, k) =>
+              labels.some(
+                (b, j) =>
+                  j > k &&
+                  a.left < b.right - 1 &&
+                  a.right > b.left + 1 &&
+                  a.top < b.bottom - 1 &&
+                  a.bottom > b.top + 1,
+              ),
+            )
+            .map((r) => r.text);
           return {
             outside,
             onWords,
@@ -89,9 +114,9 @@ for (const { name, ...viewport } of SCREENS)
           };
         }, i);
         expect(found, `${slug}, step ${i + 1}`).toEqual({
-          outside: 0,
-          onWords: 0,
-          onEachOther: 0,
+          outside: [],
+          onWords: [],
+          onEachOther: [],
           wider: 0,
         });
       }
@@ -119,7 +144,7 @@ test("the scroll walks through the steps and the essay follows", async ({
   }
   expect(seen).toEqual(Array.from({ length: count }, (_, i) => i));
   // Nothing is said only in the picture: the whole essay is below it.
-  await expect(page.locator(".jr-pull").first()).toBeAttached();
+  await expect(page.locator(".jr-prose p").first()).toBeAttached();
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 });
 
