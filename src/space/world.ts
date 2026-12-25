@@ -45,6 +45,8 @@ import {
   ticksOf,
 } from "./layout";
 import type { Axes, Dim, Layout, Room } from "./layout";
+import { createWriter, wide } from "./words";
+import type { Word } from "./words";
 
 export interface Area {
   x: number;
@@ -98,7 +100,6 @@ const travel = (part: number) => smooth(clamp((part - 0.16) / 0.68));
 const SWAY_MS = 24_000;
 const BUILD_MS = 1500;
 const NAME_HIGH = 18;
-const wide = (text: string) => text.length * 7.3 + 4;
 
 const axisTitle = (axis: AxisId, phone: boolean) =>
   axis === "date"
@@ -126,19 +127,6 @@ interface TickState {
   title?: boolean;
   seam?: boolean;
 }
-interface Word {
-  key: string;
-  text: string;
-  x: number;
-  y: number;
-  /** -1 ends at x, -0.5 is centred on it, 0 starts there. */
-  shift: number;
-  tone: "tick" | "title" | "name" | "pick" | "tall";
-  alpha: number;
-  /** Smaller wins when two words want one place. */
-  rank: number;
-}
-
 export function createWorld(
   stage: HTMLElement,
   words: HTMLElement,
@@ -434,43 +422,7 @@ export function createWorld(
   };
 
   /* ---- Words over the picture ------------------------------------------- */
-  const spans = new Map<string, HTMLSpanElement>();
-  const write = (all: Word[]) => {
-    const used = new Set<string>();
-    const boxes: number[][] = [];
-    for (const word of all.sort((a, b) => a.rank - b.rank)) {
-      const w = word.tone === "tall" ? 16 : wide(word.text);
-      const h = word.tone === "tall" ? wide(word.text) : 16;
-      // A word that would leave the stage stops at its edge.
-      const x = clamp(word.x + word.shift * w, 4, setting!.size.w - w - 6);
-      const y = word.tone === "tall" ? word.y : word.y - h / 2;
-      let { alpha } = word;
-      if (
-        alpha < 0.05 ||
-        boxes.some((b) => x < b[2] && x + w > b[0] && y < b[3] && y + h > b[1])
-      )
-        alpha = 0;
-      else if (alpha > 0.4) boxes.push([x - 3, y - 1, x + w + 3, y + h + 1]);
-      let span = spans.get(word.key);
-      if (!span) {
-        if (!alpha) continue;
-        span = document.createElement("span");
-        span.dataset.tone = word.tone;
-        spans.set(word.key, span);
-        words.append(span);
-      }
-      used.add(word.key);
-      if (span.textContent !== word.text) span.textContent = word.text;
-      if (span.dataset.tone !== word.tone) span.dataset.tone = word.tone;
-      span.style.opacity = alpha.toFixed(2);
-      span.style.transform = `translate(${(x - word.shift * w).toFixed(1)}px, ${word.y.toFixed(1)}px) translate(${word.shift * 100}%, ${word.tone === "tall" ? 0 : -50}%)`;
-    }
-    for (const [key, span] of spans)
-      if (!used.has(key)) {
-        span.remove();
-        spans.delete(key);
-      }
-  };
+  const writer = createWriter(words);
 
   /** The names worth saying in this act, most telling first. */
   const tellers = (a: Act): SpaceModel[] => {
@@ -1228,7 +1180,7 @@ export function createWorld(
     }
 
     painter.draw(scene, camera);
-    write(all);
+    writer.write(all, size.w);
     if (
       travelled < 1.5 &&
       (t < 0.02 || t > 0.98) &&
@@ -1405,7 +1357,7 @@ export function createWorld(
       stage.removeEventListener("pointercancel", up);
       stage.removeEventListener("pointerleave", leave);
       document.removeEventListener("visibilitychange", seenAgain);
-      for (const span of spans.values()) span.remove();
+      writer.clear();
       painter.dispose();
       canvas.remove();
     },

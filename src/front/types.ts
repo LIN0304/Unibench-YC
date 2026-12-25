@@ -1,7 +1,5 @@
-/** One line of the scoreboard: what a report printed for one model. */
+/** One line of a scoreboard: what a report printed for one model. */
 export interface Row {
-  /** Which square this is, counted through the reports as `field` lists them. */
-  square: number;
   modelId: string;
   model: string;
   maker: string;
@@ -10,15 +8,13 @@ export interface Row {
   share: number;
 }
 
-/** One test in one report. */
+/** One test in one report: the first scene of the simple Overview. */
 export interface Board {
   skill: string;
   test: string;
   testId: string;
   report: string;
   reportId: string;
-  /** Which ring of the disc the report is. */
-  ring: number;
   url: string;
   date: string;
   /** Models with a number on this test in this report. */
@@ -26,17 +22,36 @@ export interface Board {
   rows: Row[];
 }
 
+export interface FrontTest {
+  label: string;
+  name: string;
+  url: string;
+}
+
 export interface FrontData {
+  /** Published results in our tables, and the reports they came from. */
   numeric: number;
-  missing: number;
   reports: number;
   through: string;
   boards: Board[];
-  inks: string[];
+  /** When Epoch AI's file and the price pages were read. */
+  readAt: string;
+  /** The first day of the last three months. */
+  from: number;
+  /** Rows of makers; the last one is shared by the small ones. */
+  makers: number;
+  tests: FrontTest[];
   /**
-   * Every result as one letter, one string per report. The letter is the
-   * report's shade ("a" is inks[0]); a capital is a gap, a cell the report
-   * leaves without a number.
+   * One line for each model, oldest first: name, maker's row, release day,
+   * dollars for a million tokens written, then its percent on each test. An
+   * empty place is a number nobody published.
    */
-  field: string[];
+  models: string[];
+  /** The same score at the furthest prices: places in `models`. */
+  pair: {
+    old: number;
+    now: number;
+    maker: string;
+    page: { name: string; url: string; readAt: string };
+  };
 }

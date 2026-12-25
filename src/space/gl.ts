@@ -49,7 +49,7 @@ layout(location=2) in vec2 face;
 layout(location=3) in vec3 iAt;
 layout(location=4) in vec3 iSize;
 layout(location=5) in vec3 iInk;
-layout(location=6) in vec3 iLook; // filled, flat, turn
+layout(location=6) in vec3 iLook; // filled, flat (-1: lit, without a rim), turn
 uniform mat4 uView;
 uniform vec3 uEye;
 ${HAZE}
@@ -57,6 +57,7 @@ out vec2 vFace;
 out vec3 vInk;
 flat out float vFilled;
 flat out float vLight;
+flat out float vRim;
 out float vHaze;
 void main() {
   float c = cos(iLook.z), s = sin(iLook.z);
@@ -65,7 +66,8 @@ void main() {
   gl_Position = uView * vec4(iAt + turn * (corner * iSize), 1.);
   // A lamp at the reader's shoulder, and a little more from above.
   float lamp = 0.4 + 0.6 * abs(dot(n, uEye)) + 0.16 * max(n.y, 0.) - 0.1 * abs(n.x) * abs(uEye.z);
-  vLight = mix(lamp, 1., iLook.y);
+  vLight = mix(lamp, 1., max(iLook.y, 0.));
+  vRim = 1. + min(iLook.y, 0.);
   vFace = face;
   vInk = iInk;
   vFilled = iLook.x;
@@ -76,12 +78,13 @@ in vec2 vFace;
 in vec3 vInk;
 flat in float vFilled;
 flat in float vLight;
+flat in float vRim;
 in float vHaze;
 uniform vec3 uGround;
 out vec4 ink;
 void main() {
   vec2 rim = min(vFace, 1. - vFace) / max(fwidth(vFace), 1e-5);
-  float edge = 1. - smoothstep(1.4, 2.4, min(rim.x, rim.y));
+  float edge = vRim * (1. - smoothstep(1.4, 2.4, min(rim.x, rim.y)));
   vec3 body = mix(mix(uGround, vInk, 0.2), vInk, vFilled);
   vec3 lit = mix(body * vLight, vInk * min(1.25, vLight + 0.25), edge * (1. - vFilled * 0.55));
   ink = vec4(mix(lit, uGround, vHaze), 1.);

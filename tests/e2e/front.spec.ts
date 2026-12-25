@@ -1,9 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
 import data from "../../src/front/data.json" with { type: "json" };
 
-// The front door: what the site does in one look, then a flight that the
-// scroll steers. Its figures are checked in tests/front.test.ts.
-const [coding] = data.boards;
+// The front door: what the site does in one look, then one picture that the
+// scroll walks through. Its figures are checked in tests/front.test.ts.
+const [story] = data.tests;
+const [older, newer] = [data.pair.old, data.pair.now].map((i) =>
+  data.models[i].split("|"),
+);
+const SCENES = 5;
+/** The best few on a test, as the page lists them. */
+const best = (test: number) =>
+  data.models
+    .map((line) => line.split("|"))
+    .filter((m) => Number(m[2]) >= data.from && m[4 + test] !== "")
+    .sort((a, b) => Number(b[4 + test]) - Number(a[4 + test]))[0];
 
 const open = async (page: Page, width: number, height: number) => {
   await page.setViewportSize({ width, height });
@@ -27,7 +37,7 @@ test("the words are in the page itself, before any script", async ({
   await page.goto("/");
   const html = await page.content();
   expect(html).toContain("AI model scores");
-  expect(html).toContain("1,664 published test results");
+  expect(html).toContain("who scores best, what it costs");
   await page.close();
 });
 
@@ -37,6 +47,7 @@ for (const [width, height] of [
   [393, 683],
   [440, 764],
   [820, 1180],
+  [844, 390],
   [1024, 640],
   [1440, 900],
   [1920, 1080],
@@ -55,7 +66,8 @@ for (const [width, height] of [
       first.locator("h1"),
       first.locator(".scene-words p"),
       first.getByRole("link", { name: "See the scores" }),
-      first.locator(".front-board li").first(),
+      first.getByRole("button", { name: story.label }),
+      first.locator(".scene-view"),
     ]) {
       const box = (await part.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
@@ -63,8 +75,12 @@ for (const [width, height] of [
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.y + box.height).toBeLessThanOrEqual(height);
     }
+    // The picture names who leads.
+    await expect(
+      page.locator(".front-names span", { hasText: best(0)[0] }).first(),
+    ).toBeVisible();
     // Nothing covers another control, and nothing scrolls sideways.
-    for (let scene = 0; scene < 4; scene += 1) {
+    for (let scene = 0; scene < SCENES; scene += 1) {
       await rest(page, scene);
       await expect(page.locator(".scene").nth(scene)).toHaveAttribute(
         "data-on",
@@ -84,8 +100,28 @@ for (const [width, height] of [
             bad.push(`${el.textContent} is under ${top?.className}`);
           if (box.left < 8 || box.right > innerWidth - 8)
             bad.push(`${el.textContent} runs to the edge`);
-          if (box.height < 24)
+          // A link inside a line of text is as high as its line.
+          if (box.height < (el.closest("p") ? 16 : 24))
             bad.push(`${el.textContent} is ${box.height} high`);
+        }
+        // The words, the picture and what follows each keep their own room.
+        const parts = [".scene-words", ".scene-side", ".scene-more"].flatMap(
+          (name) => {
+            const el = scene.querySelector<HTMLElement>(name);
+            return el ? [{ name, box: el.getBoundingClientRect() }] : [];
+          },
+        );
+        for (const [k, { name, box }] of parts.entries()) {
+          if (box.top < 40 || box.bottom > innerHeight + 1)
+            bad.push(`${name} leaves the screen`);
+          for (const other of parts.slice(k + 1))
+            if (
+              box.left < other.box.right - 1 &&
+              other.box.left < box.right - 1 &&
+              box.top < other.box.bottom - 1 &&
+              other.box.top < box.bottom - 1
+            )
+              bad.push(`${name} lies on ${other.name}`);
         }
         return bad;
       }, scene);
@@ -107,34 +143,47 @@ test("the company mark has its official inks", async ({ page }) => {
   ]);
 });
 
-test("a skill shows its own test, and the source goes to its own report", async ({
+test("another test rearranges the same blocks and names its own best", async ({
   page,
 }) => {
   await open(page, 1440, 900);
-  const board = page.locator(".front-board");
-  await expect(board.locator(".front-test strong")).toHaveText(coding.test);
-  await expect(board.locator("li").first()).toContainText(coding.rows[0].value);
-  await expect(board.locator(".front-source")).toHaveAttribute(
-    "href",
-    coding.url,
-  );
-  const next = data.boards[1];
-  await page.getByRole("button", { name: next.skill }).click();
-  await expect(board.locator(".front-test strong")).toHaveText(next.test);
-  for (const [i, row] of next.rows.entries())
-    await expect(board.locator("li").nth(i)).toContainText(row.value);
-  await expect(board.locator(".front-source")).toHaveAttribute(
-    "href",
-    next.url,
-  );
-  // A score opens on its own row of the full table.
-  await expect(board.locator("li a").first()).toHaveAttribute(
-    "href",
-    `/dashboard?view=models&scoreSource=${next.reportId}&scoreMetric=${next.testId}&model=${next.rows[0].modelId}`,
-  );
+  const list = page.locator(".front-best li");
+  await expect(list.first()).toContainText(best(0)[0]);
+  for (const [i, next] of data.tests.entries()) {
+    await page.getByRole("button", { name: next.label }).click();
+    const lead = best(i);
+    await expect(list.first()).toContainText(
+      `${Math.round(Number(lead[4 + i]))}%`,
+    );
+    await expect(
+      page.locator(".scene-scores .scene-note a"),
+    ).toHaveAttribute("href", next.url);
+    await expect(
+      page.locator(".front-names span", { hasText: lead[0] }).first(),
+    ).toBeVisible();
+  }
 });
 
-test("the scroll flies through the results and comes to rest", async ({
+test("a block tells who it is under the pointer", async ({ page }) => {
+  await open(page, 1440, 900);
+  const picked = page.locator('.front-names [data-tone="pick"]');
+  await expect(
+    page.locator(".front-names span", { hasText: best(0)[0] }).first(),
+  ).toBeVisible();
+  await expect(picked).toHaveCount(0);
+  const view = (await page.locator(".scene-scores .scene-view").boundingBox())!;
+  // The lit months stand in the right half; a sweep across meets a stem.
+  for (let x = 0.55; x < 0.85; x += 0.03) {
+    await page.mouse.move(view.x + view.width * x, view.y + view.height * 0.6);
+    await page.waitForTimeout(120);
+    if (await picked.count()) break;
+  }
+  await expect(picked).toHaveText(/, \d+%$/);
+  await page.mouse.move(200, 500);
+  await expect(picked).toHaveCount(0);
+});
+
+test("the scroll walks the same picture through every scene", async ({
   page,
 }) => {
   test.setTimeout(60_000);
@@ -146,10 +195,20 @@ test("the scroll flies through the results and comes to rest", async ({
   expect(await at()).toBeLessThan(0.05);
   await rest(page, 1);
   await expect.poll(at).toBeCloseTo(1, 1);
-  await expect(page.locator(".trace-tile")).toHaveText(coding.rows[0].value);
-  await expect(page.locator(".trace-facts")).toContainText(coding.report);
-  await rest(page, 3);
-  await expect.poll(at).toBeCloseTo(3, 1);
+  const names = page.locator(".front-names");
+  await expect(names).toContainText(`$${older[3]}`);
+  await expect(names).toContainText(`$${Number(newer[3]).toFixed(2)}`);
+  await rest(page, 2);
+  await expect.poll(at).toBeCloseTo(2, 1);
+  await expect(page.locator(".front-tile")).toHaveText(
+    `${Number(newer[4]).toFixed(1)}%`,
+  );
+  await expect(page.locator(".front-facts")).toContainText(story.name);
+  await expect(
+    page.getByRole("link", { name: "Open the source" }),
+  ).toHaveAttribute("href", story.url);
+  await rest(page, 4);
+  await expect.poll(at).toBeCloseTo(4, 1);
   await rest(page, 0);
   await expect.poll(at).toBeLessThan(0.05);
 });
@@ -169,11 +228,12 @@ test("the keyboard reaches every scene in order", async ({ page }) => {
   await open(page, 1440, 900);
   await page.keyboard.press("Tab");
   await expect(page.locator(".front-skip")).toBeFocused();
-  await page.locator(".trace-go a").focus();
+  const source = page.getByRole("link", { name: "Open the source" });
+  await source.focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
-  await expect(page.locator(".trace-go a")).toBeFocused();
-  await expect(page.locator(".scene").nth(1)).toHaveAttribute("data-on", "");
+  await expect(source).toBeFocused();
+  await expect(page.locator(".scene").nth(2)).toHaveAttribute("data-on", "");
 });
 
 test("the intro loads on a tap, plays, and hands the focus back", async ({
@@ -213,7 +273,7 @@ test("the intro loads on a tap, plays, and hands the focus back", async ({
 });
 
 for (const how of ["the system", "the switch"] as const)
-  test(`with motion reduced by ${how} everything stands still and complete`, async ({
+  test(`with motion reduced by ${how} the scenes change without moving`, async ({
     page,
   }) => {
     if (how === "the system")
@@ -225,9 +285,21 @@ for (const how of ["the system", "the switch"] as const)
       "data-still",
       "",
     );
-    await expect(page.locator(".front-wall")).toBeVisible();
-    for (const scene of await page.locator(".scene").all())
-      await expect(scene).toHaveAttribute("data-on", "");
+    const place = () =>
+      page
+        .locator(".front:not([data-shell])")
+        .evaluate((el) =>
+          Number(getComputedStyle(el).getPropertyValue("--at")),
+        );
+    for (let scene = 1; scene < SCENES; scene += 1) {
+      await rest(page, scene);
+      await expect(page.locator(".scene").nth(scene)).toHaveAttribute(
+        "data-on",
+        "",
+      );
+      // Never on the way: always at one scene or the next.
+      expect(await place()).toBe(scene);
+    }
     const moving = await page.evaluate(
       () =>
         document
@@ -265,8 +337,11 @@ test("without WebGL the same words, scores and links stand", async ({
     "data-picture",
     "off",
   );
-  await expect(page.locator(".front-board li").first()).toContainText(
-    coding.rows[0].value,
-  );
-  await expect(page.locator(".front-wall")).toHaveCount(1);
+  const list = page.locator(".front-best li");
+  await expect(list).toHaveCount(6);
+  await expect(list.first()).toBeVisible();
+  await expect(list.first()).toContainText(best(0)[0]);
+  for (const name of ["Compare every model", "Open the source"])
+    await expect(page.getByRole("link", { name })).toBeVisible();
+  await expect(page.locator(".scene-doors .brand-glyph")).toBeVisible();
 });

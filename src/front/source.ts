@@ -7,9 +7,6 @@
  */
 import { domains } from "../data/ontology";
 import { valueWithUnit } from "../lib/frontierLab";
-import { REPORT_SHADES } from "../lib/inks";
-import { scoreObservations } from "../lib/modelScores";
-import type { ScoreObservation } from "../lib/modelScores";
 import {
   collectionTotals,
   evaluationsForSource,
@@ -19,30 +16,23 @@ import {
   snapshotThrough,
   sourceSummaries,
 } from "../lib/overview";
+import {
+  RECENT,
+  makers,
+  models,
+  pricePages,
+  readAt,
+  recent,
+  rowOf,
+  testById,
+} from "../space/data";
+import type { TestId } from "../space/data";
 import { resultDomain } from "../story/cells";
 import type { Board, FrontData } from "./types";
 
-/** The skills a visitor can switch between, in this order. */
+/** The skills the story's first scene goes through, in this order. */
 const SKILLS = ["coding", "science", "agents", "safety"];
 const ROWS = 5;
-
-/** A report per ring, smallest inside, so no ring is crowded. */
-const rings = sourceSummaries
-  .filter((s) => s.cells)
-  .sort((a, b) => a.cells - b.cells);
-const cells = rings.map(({ source }) =>
-  scoreObservations.filter((o) => o.sourceId === source.id),
-);
-const squares = new Map(cells.flat().map((o, i) => [o.id, i]));
-
-/** The companies are named by their marks, not by the colour of a square. */
-const inks = [...REPORT_SHADES];
-const shadeOf = (o: ScoreObservation) =>
-  rings.findIndex((r) => r.source.id === o.sourceId) % inks.length;
-const letter = (o: ScoreObservation) => {
-  const small = String.fromCharCode(97 + shadeOf(o));
-  return o.value === null ? small.toUpperCase() : small;
-};
 
 /**
  * The tests that can stand on the board: percentages where more is better,
@@ -96,12 +86,10 @@ const boards = SKILLS.flatMap((skill): Board[] => {
       testId: benchmark.id,
       report: source.name,
       reportId: source.id,
-      ring: rings.findIndex((r) => r.source.id === source.id),
       url: source.url,
       date: source.publishedAt!,
       of: set.ranked.length,
       rows: set.ranked.slice(0, ROWS).map(({ observation, model, value }) => ({
-        square: squares.get(observation.id)!,
         modelId: observation.modelId,
         model: model?.name ?? observation.modelId,
         maker: model?.provider ?? "Unknown",
@@ -112,12 +100,60 @@ const boards = SKILLS.flatMap((skill): Board[] => {
   ];
 });
 
+/* ---- The blocks ---------------------------------------------------------- */
+/** The tests a visitor can switch between; the first one tells the story. */
+const TESTS: TestId[] = ["maths", "program", "science", "facts"];
+const [STORY] = TESTS;
+
+/**
+ * An older model and one from the last three months with the same score, to
+ * the percent, where the older one costs the most times more.
+ */
+const [pair] = models
+  .filter((m) => m.day < RECENT.from && m.price && m.scores[STORY])
+  .flatMap((old) =>
+    recent
+      .filter(
+        (now) =>
+          now.price &&
+          now.scores[STORY] &&
+          now.scores[STORY][0] >= old.scores[STORY]![0] &&
+          Math.round(now.scores[STORY][0]) ===
+            Math.round(old.scores[STORY]![0]),
+      )
+      .map((now) => ({ old, now, times: old.price![0] / now.price![0] })),
+  )
+  .sort((a, b) => b.times - a.times);
+
 export const frontData: FrontData = {
   numeric: collectionTotals.numeric,
-  missing: collectionTotals.missing,
   reports: collectionTotals.sources,
   through: snapshotThrough,
   boards,
-  inks,
-  field: cells.map((row) => row.map(letter).join("")),
+  readAt,
+  from: RECENT.from,
+  makers: makers.length,
+  tests: TESTS.map((id) => {
+    const { label, name, url } = testById.get(id)!;
+    return { label, name, url };
+  }),
+  models: models.map((m) =>
+    [
+      m.name,
+      rowOf(m),
+      m.day,
+      m.price?.[0] ?? "",
+      ...TESTS.map((id) => m.scores[id]?.[0] ?? ""),
+    ].join("|"),
+  ),
+  pair: {
+    old: pair.old.index,
+    now: pair.now.index,
+    maker: pair.now.maker,
+    page: {
+      name: pricePages[pair.now.price![1]].name,
+      url: pricePages[pair.now.price![1]].url,
+      readAt: pricePages[pair.now.price![1]].readAt,
+    },
+  },
 };
