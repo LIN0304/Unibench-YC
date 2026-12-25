@@ -29,6 +29,15 @@ import { cohortPeers, getModelCard, identityName } from "../lib/modelCardData";
 import { valueWithUnit } from "../lib/frontierLab";
 import { MISSING } from "../lib/inks";
 import { useReducedMotion } from "../lib/motion";
+import { niceTicks } from "../lib/cohort";
+import { marksIn, modelsIn, recordsOf, skillsIn } from "../lib/capability";
+import {
+  PRESETS,
+  presetRange,
+  rangeWords,
+  recentWords,
+} from "../lib/modelRange";
+import type { Preset } from "../lib/modelRange";
 import { priceLabel } from "../lib/liveSources";
 import {
   alone,
@@ -37,6 +46,7 @@ import {
   list,
   matrix,
   orbit,
+  overTime,
   rows,
   skyline,
   stems,
@@ -158,8 +168,7 @@ const calls: Call[] = frontData.boards.flatMap((board): Call[] => {
     : [];
 });
 const emptySquare = scoreObservations.findIndex(
-  (o) =>
-    o.value === null && o.sourceId === frontData.boards[0].reportId,
+  (o) => o.value === null && o.sourceId === frontData.boards[0].reportId,
 );
 if (emptySquare >= 0)
   calls.splice(1, 0, {
@@ -334,11 +343,75 @@ const chartable = sourceSummaries.flatMap(({ source }) =>
     })),
 );
 
+/** One skill of the range's models, on its fullest test, by release date. */
+function skillOverTime(preset: Preset, wanted: string) {
+  const range = presetRange(preset);
+  const skills = skillsIn(range);
+  const skill = skills.find((s) => s.id === wanted) ?? skills[0];
+  const [pair] = skill.pairs;
+  const marks = marksIn(pair, range);
+  const values = marks.map((m) => m.value);
+  let [low, high] = [Math.min(...values), Math.max(...values)];
+  if (low === high) [low, high] = [low - 1, high + 1];
+  const [one, two] = niceTicks(low, high, 4);
+  const step = two === undefined ? high - low : two - one;
+  low = Math.floor(low / step + 1e-6) * step;
+  high = Math.ceil(high / step - 1e-6) * step;
+  const unit = pair.test.unit === "%" ? "%" : "";
+  const steps = recordsOf(marks, pair.test.direction).map((s) => ({
+    day: s.day,
+    at: s.value,
+  }));
+  const months: { at: number; label: string }[] = [];
+  const cursor = new Date(range.from * 86_400_000);
+  cursor.setUTCDate(1);
+  cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+  for (; day(cursor.toISOString()) <= range.to; ) {
+    months.push({
+      at: day(cursor.toISOString()),
+      label: month.format(cursor),
+    });
+    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+  }
+  return {
+    skills,
+    skill,
+    pair,
+    count: modelsIn(range).length,
+    words: preset === "recent" ? `the last ${recentWords}` : rangeWords(range),
+    draw: overTime(
+      marks.map((m) => ({
+        index: position.get(m.observation.id)!,
+        label: m.name,
+        value: unit ? valueWithUnit(m.text, unit) : m.text,
+        day: m.day,
+        at: m.value,
+        go: reportGo(m.observation),
+      })),
+      {
+        from: range.from,
+        to: range.to,
+        low,
+        high,
+        ticks: niceTicks(low, high, 5).map((at) => ({
+          at,
+          label: `${at.toLocaleString("en-US")}${unit}`,
+        })),
+        months: months.filter((_, i) => i % Math.ceil(months.length / 6) === 0),
+        steps,
+      },
+    ),
+  };
+}
+
 export function useModels(): Story {
   const [key, setKey] = useState(
     () => `${headToHead.report}|${headToHead.test}`,
   );
+  const [preset, setPreset] = useState<Preset>("recent");
+  const [skill, setSkill] = useState("coding");
   return useMemo(() => {
+    const fresh = skillOverTime(preset, skill);
     const [sourceId, testId] = key.split("|");
     const now = standings(sourceId, testId, (id) => position.get(id));
     const rowsOf = (id: string) =>
@@ -356,6 +429,38 @@ export function useModels(): Story {
     return {
       cells: resultCells,
       steps: [
+        {
+          title: `What ${preset === "recent" ? "new" : "these"} models can do.`,
+          line: `${words(fresh.count, "model")} from ${fresh.words}. The test: ${fresh.pair.test.name}. ${fresh.pair.test.direction === "lower" ? "Lower" : "Higher"} is better.`,
+          draw: fresh.draw,
+          control: (
+            <>
+              <Pick
+                label="Released"
+                value={preset}
+                onChange={(value) => setPreset(value as Preset)}
+              >
+                {PRESETS.map(({ id, label }) => (
+                  <option key={id} value={id}>
+                    {id === "all" ? "All dates" : `Last ${label}`}
+                  </option>
+                ))}
+              </Pick>
+              <Pick label="Skill" value={fresh.skill.id} onChange={setSkill}>
+                {fresh.skills.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </Pick>
+            </>
+          ),
+          link: {
+            label: "Choose any dates",
+            go: { to: "everything" },
+            primary: true,
+          },
+        },
         {
           title: "One test at a time.",
           line: `${better} is better. All numbers come from the same report.`,
@@ -420,7 +525,7 @@ export function useModels(): Story {
         },
       ],
     };
-  }, [key]);
+  }, [key, preset, skill]);
 }
 
 const releases = [...releaseRegistry.models].sort((a, b) =>

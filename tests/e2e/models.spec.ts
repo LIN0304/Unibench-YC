@@ -59,7 +59,7 @@ async function scoreTab(
 test("opens the complete model score layer and shows exact Astra table values", async ({
   page,
 }) => {
-  const errors = await openModels(page);
+  const errors = await openModels(page, "&released=all");
   await expect(page.getByLabel("Score source report")).toHaveValue(
     astraSource.id,
   );
@@ -79,7 +79,7 @@ test("opens the complete model score layer and shows exact Astra table values", 
   expect(errors).toEqual([]);
 });
 
-test("opens model intelligence with exact scores and their source visible in the first viewport", async ({
+test("opens on what new models can do, with a score and its source in the first viewport", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -88,25 +88,28 @@ test("opens model intelligence with exact scores and their source visible in the
   await expect(
     page.getByRole("heading", { level: 1, name: "Model intelligence" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Score source report")).toBeInViewport({
-    ratio: 1,
-  });
-  await expect(page.getByLabel("Score evaluation")).toBeInViewport({
-    ratio: 1,
-  });
-  const astra = modelBar(page, "GPT-6 Astra");
-  await expect(astra).toContainText("57.9%");
-  await expect(astra).toBeInViewport({ ratio: 1 });
-  await expect(page.locator(".model-focus-current")).toContainText("57.9%");
-  await expect(page.locator(".model-focus-current")).toBeInViewport({
-    ratio: 1,
-  });
+  const range = page.getByRole("region", { name: "What new models can do" });
+  await expect(
+    range.getByRole("group", { name: "Release dates" }),
+  ).toBeInViewport({ ratio: 1 });
+  // The report behind the chart, and its best score.
+  await expect(range.locator(".mr-about a")).toBeInViewport({ ratio: 1 });
+  const best = range.locator(".mr-list li").first();
+  await expect(best.locator("strong")).toHaveText(/^\d/);
+  await expect(best).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".sidebar .domain-nav").first()).not.toBeVisible();
   await page.screenshot({
     path: "test-results/redesigned-model-workspace-1440.png",
     animations: "disabled",
     fullPage: false,
   });
+
+  // The report comparison under it still names its source beside its scores.
+  const report = page.getByLabel("Score source report");
+  await report.scrollIntoViewIfNeeded();
+  await expect(page.getByLabel("Score evaluation")).toBeVisible();
+  await expect(modelBar(page, "GPT-6 Astra")).toContainText("57.9%");
+  await expect(page.locator(".model-focus-current")).toContainText("57.9%");
   expect(errors).toEqual([]);
 });
 
@@ -226,7 +229,7 @@ test("shows the actual Mythos configuration and its qualification when inspectin
 test("filters by inclusive dates and restores source, protocol and dates through reload", async ({
   page,
 }) => {
-  await openModels(page);
+  await openModels(page, "&replay=1");
   await page.getByLabel("Publication window end date").fill("2026-07-09");
   await expect(
     page.getByRole("heading", { name: "No reported values in this window" }),
@@ -256,7 +259,7 @@ test("filters by inclusive dates and restores source, protocol and dates through
 test("moves timeline handles with the keyboard and keeps the last-30-days preset inclusive", async ({
   page,
 }) => {
-  await openModels(page);
+  await openModels(page, "&replay=1");
   const through = page.getByLabel("Publication window end date");
   const before = await through.inputValue();
   await page.getByRole("slider", { name: "Timeline end", exact: true }).focus();
@@ -276,7 +279,7 @@ test("moves timeline handles with the keyboard and keeps the last-30-days preset
 test("drags both timeline handles with the pointer and keeps the selected dates ordered", async ({
   page,
 }) => {
-  await openModels(page);
+  await openModels(page, "&replay=1");
   const from = page.getByLabel("Publication window start date");
   const through = page.getByLabel("Publication window end date");
   const initialFrom = await from.inputValue();
@@ -319,7 +322,7 @@ test("drags both timeline handles with the pointer and keeps the selected dates 
 test("replays publication days and resets the timeline without losing a valid range", async ({
   page,
 }) => {
-  await openModels(page);
+  await openModels(page, "&replay=1");
   const start = await page
     .getByLabel("Publication window start date")
     .inputValue();
@@ -497,7 +500,7 @@ test("renders real negative index values around a zero baseline", async ({
 }) => {
   const negative = observations.find((o) => o.value !== null && o.value < 0);
   expect(negative).toBeTruthy();
-  await openModels(page);
+  await openModels(page, "&released=all");
   await page.getByLabel("Score source report").selectOption(negative.sourceId);
   await page.getByLabel("Score evaluation").selectOption(negative.benchmarkId);
   await expect(page.locator(".signed-score-note")).toContainText(
@@ -543,7 +546,7 @@ test("orbits the 3D score stage, resets the camera and keeps projected labels se
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const errors = await openModels(page);
+  const errors = await openModels(page, "&released=all");
   await spatial(page);
   const canvas = page.getByTestId("score-stage").locator("canvas");
   await expect(canvas).toBeVisible();

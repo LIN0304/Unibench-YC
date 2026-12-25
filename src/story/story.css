@@ -434,6 +434,17 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Two menus share one line on the smallest phones too. */
+@media (max-width: 380px) {
+  .story-tools:has(.story-cue) {
+    gap: 8px;
+  }
+  .story-tools select {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 10px 8px;
+  }
+}
 /* A phone on its side: the words stand beside the picture. */
 @media (max-height: 580px) and (min-aspect-ratio: 13/10) {
   .story-words {

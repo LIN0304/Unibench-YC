@@ -275,7 +275,19 @@ The browser tests hold the card to the second law directly: every visible text o
 - **Nothing is combined.** Each test keeps its own scale, and the page says so. A missing score is written in words and gets no bar.
 - **Follow a model** lights one model in every column and joins its places with a line.
 - **Then what differs.** Skills, reports, and the facts of each record: rows where the tests differ, then one last row for everything they share.
+- **Recent models lead.** A column opens on up to five recent models in the report's own order. An older one stays only while it holds the best score; the rest are counted and wait under *Show all*.
 - **It fits the room it has.** Columns stand beside their labels, then under them, then one test under another on a phone. The page never scrolls sideways.
+
+### What new models can do
+
+Model scores opens on one question: what can the models of a given time do? (`src/components/models/ModelRange.tsx`, `src/lib/modelRange.ts`, `src/lib/capability.ts`.)
+
+- **Recent by default.** Old models cost more for less, so the page opens on the last three months, or on the time the last 65 releases took when that is shorter (never under 30 days). The span shortens by itself as releases speed up. The rule is `src/lib/releasePace.ts`; `npm run data:dates` applies it to the release ledger and writes `data/releases/model-dates.json`, and `npm run check:data` compares the two.
+- **Pick a time by hand.** Every confirmed release is one square on its day, filled when it has scores here. Drag an edge or the middle, press anywhere, use the arrow keys, or choose 3 months, 6 months or All. The address keeps the choice (`&released=2026-03-05..2026-09-10`, or `&released=all`), and leaves the default out, so a saved link still opens on recent models later.
+- **One test, one report.** Each skill opens on the test that covers most models of the range within a single report. The chart sets release date against score; its line is the best so far *in that report*. Nothing is averaged across tests or reports.
+- **Follow a model** lights it in every skill.
+- **Dates are never guessed.** A model without a confirmed release date is named under the chart, and is never called old. The bars further down leave out models known to be outside the range, say how many, and show them on request. Search and the *All models* tab always cover every model.
+- **Report dates are another question.** When a *report* came out, and its replay, sit in *Replay by report date* below, folded until asked for (`&replay=1` opens it).
 
 ### The joint grammar
 

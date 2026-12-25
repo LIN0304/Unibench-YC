@@ -19,6 +19,7 @@ import {
   linksOf,
   mentionsOf,
   openingReports,
+  openingRows,
   reportsOf,
   resultsOf,
   sharedModels,
@@ -29,6 +30,7 @@ import { useFlip } from "../lib/flip";
 import type { FlipItem, FlipOptions } from "../lib/flip";
 import { formatDay } from "../lib/modelCardLayout";
 import { scoreSourceById } from "../lib/modelScores";
+import { isOlder, recentWords } from "../lib/modelRange";
 import { CompanyMark } from "./CompanyMark";
 import { FollowLine } from "./compare/FollowLine";
 import { TestPicker } from "./compare/TestPicker";
@@ -41,8 +43,6 @@ import "./comparison.css";
  * report it names, and nothing is ranked across columns.
  */
 
-/** Rows of results before "Show all". */
-const LEADING = 5;
 /** A column narrower than this many pixels no longer reads as a column. */
 const NARROWEST = 160;
 
@@ -274,7 +274,7 @@ export function ComparisonView({
   const shown = columns.flatMap((c) => (c.results ? [c.results] : []));
   const models = sharedModels(shown);
   const following = models.find((m) => m.modelId === (pointed ?? followed));
-  const longest = Math.max(0, ...shown.map((r) => r.rows.length));
+  const folds = shown.some((r) => openingRows(r).length < r.rows.length);
   const follow = (id: string) => setFollowed((now) => (now === id ? null : id));
 
   const cells = (value: (column: (typeof columns)[number]) => ReactNode) =>
@@ -439,7 +439,7 @@ export function ComparisonView({
         <tbody role="rowgroup" className="cx-scores">
           {group(
             "Scores",
-            "Each test has its own scale, so a score on one says nothing about another.",
+            `Each test has its own scale, so a score on one says nothing about another. Opens on models from the last ${recentWords}.`,
             models.length > 0 && (
               <div
                 className="cx-follow"
@@ -515,14 +515,14 @@ export function ComparisonView({
           <tr role="row" ref={scores} className="cx-results">
             <th role="rowheader" scope="row">
               Results
-              {longest > LEADING && (
+              {folds && (
                 <button
                   type="button"
                   className="cx-link"
                   aria-expanded={showAll}
                   onClick={() => setShowAll(!showAll)}
                 >
-                  {showAll ? `Show the first ${LEADING}` : "Show all"}
+                  {showAll ? "Show fewer" : "Show all"}
                 </button>
               )}
             </th>
@@ -542,20 +542,26 @@ export function ComparisonView({
                 ) : (
                   <span className="cx-quiet">—</span>
                 );
+              const opening = openingRows(results);
               const lines = results.rows.filter(
-                (line, i) =>
-                  showAll || i < LEADING || line.modelId === following?.modelId,
+                (line) =>
+                  showAll ||
+                  opening.includes(line) ||
+                  line.modelId === following?.modelId,
               );
-              const hidden = results.rows.length - lines.length;
+              const hidden = results.rows.filter((r) => !lines.includes(r));
+              const old = hidden.filter((r) => isOlder(r.modelId)).length;
               return (
                 <>
                   <p className="cx-scale">{results.scale}</p>
                   <ol key={cohortId(report)}>
                     {lines.map((line, i) => result(line, i, results.fromZero))}
                   </ol>
-                  {hidden > 0 && (
+                  {hidden.length > 0 && (
                     <p className="cx-quiet">
-                      {counted(hidden, "more model", "more models")}
+                      {counted(hidden.length, "more model", "more models")}
+                      {old > 0 &&
+                        (old === hidden.length ? ", older" : `, ${old} older`)}
                     </p>
                   )}
                   {results.note && <p className="cx-quiet">{results.note}.</p>}

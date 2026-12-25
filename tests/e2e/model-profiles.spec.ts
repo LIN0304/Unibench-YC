@@ -512,7 +512,7 @@ test("company filters link acquired marks to exact provider selections", async (
   const labels = await page.locator(".model-card-provider").allTextContents();
   expect(labels.every((label) => label.trim() === "OpenAI")).toBe(true);
   await expect(page.locator(".model-release-facts")).toContainText(
-    "2026-09-03",
+    "3 Sep 2026",
   );
   await page
     .getByRole("button", { name: "Filter provider OpenAI", exact: true })

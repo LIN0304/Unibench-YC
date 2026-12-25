@@ -182,16 +182,24 @@ test("each column prints exactly its own report's scores, and a missing score is
       const open = lib.openingReports(ids);
       return ids.map((id) => {
         const cohort = lib.reportsOf(id).find((c) => lib.cohortId(c) === open.get(id));
-        return { id, rows: lib.resultsOf(cohort).rows.map((r) => [r.name, r.text]) };
+        const results = lib.resultsOf(cohort);
+        const said = (rows) => rows.map((r) => [r.name, r.text]);
+        return { id, rows: said(results.rows), first: said(lib.openingRows(results)) };
       });
     })`,
-  )) as { id: string; rows: [string, string][] }[];
-  // The first five, then all of them.
+  )) as Record<"id" | "rows" | "first", string & [string, string][]>[];
+  // The recent models, then all of them; what is left out is counted.
   expect(await printed(page)).toEqual(
-    expected.map(({ id, rows }) => ({ id, rows: rows.slice(0, 5) })),
+    expected.map(({ id, first }) => ({ id, rows: first })),
   );
+  for (const { id, rows, first } of expected)
+    await expect(
+      page.locator(`${LAB} .cx-results td[data-column="${id}"]`),
+    ).toContainText(`${rows.length - first.length} more model`);
   await page.getByRole("button", { name: "Show all", exact: true }).click();
-  expect(await printed(page)).toEqual(expected);
+  expect(await printed(page)).toEqual(
+    expected.map(({ id, rows }) => ({ id, rows })),
+  );
 
   // Every report in turn: no zero stands in for a missing score, no bar is
   // drawn for one, and a full bar never passes its track.
@@ -368,6 +376,10 @@ test("the picker finds tests by every word, holds six and gives focus back", asy
   const search = picker.getByRole("searchbox", { name: "Search tests" });
   await expect(search).toBeFocused();
   await expect(picker).toContainText("3 of 6");
+  // Measured once it stands open: it grows as it arrives.
+  await picker.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
   expect(await textFloor(page, ".cx-picker")).toEqual([]);
   expect(await targets(page, ".cx-picker")).toEqual([]);
 

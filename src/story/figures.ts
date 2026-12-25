@@ -11,6 +11,8 @@ import {
   MISSING,
   REPORT_SHADES,
 } from "../lib/inks";
+import { placeNames } from "../lib/placeNames";
+import type { Box } from "../lib/placeNames";
 import { clamp, ease, hash } from "./flight";
 import type { StoryGo } from "./types";
 
@@ -748,6 +750,165 @@ export const stems =
         },
       );
     });
+    figure.mark = mark;
+    return rest(figure, area);
+  };
+
+export interface Moment {
+  index: number;
+  label: string;
+  value: string;
+  /** Its day, and its score on the axis below. */
+  day: number;
+  at: number;
+  go?: StoryGo;
+}
+
+/**
+ * Each square on the day its model came out, at the score it was given. A
+ * line of light runs through the months; the best score so far steps up (or
+ * down, where less is better) as it passes.
+ */
+export const overTime =
+  (
+    items: readonly Moment[],
+    {
+      from,
+      to,
+      low,
+      high,
+      ticks,
+      months,
+      steps,
+      mark,
+    }: {
+      from: number;
+      to: number;
+      low: number;
+      high: number;
+      ticks: readonly { at: number; label: string }[];
+      months: readonly { at: number; label: string }[];
+      /** The best so far: from which day, at which score. */
+      steps: readonly { day: number; at: number }[];
+      mark?: number;
+    },
+  ): Draw =>
+  (area, n) => {
+    const figure = blank(n);
+    const side = area.phone ? 16 : 22;
+    const names = Math.max(...ticks.map((t) => textWidth(t.label)), 0) + 16;
+    const left = area.x + names;
+    const room = area.w - names - side;
+    const tall = Math.min(area.h - 32, area.phone ? 340 : 430);
+    const foot = area.y + tall;
+    const x = (day: number) =>
+      left + side / 2 + clamp(portion(day, from, to)) * (room - side / 2);
+    const y = (at: number) =>
+      foot - side - portion(at, low, high) * (tall - side * 2);
+    for (const tick of ticks)
+      figure.labels.push({
+        x: left - 12,
+        y: y(tick.at),
+        align: "end",
+        text: tick.label,
+        tone: "axis",
+      });
+    for (const month of months)
+      figure.labels.push({
+        x: x(month.at),
+        y: foot + 16,
+        align: "middle",
+        text: month.label,
+        tone: "axis",
+      });
+    const spots = items.map((item) => ({
+      ...item,
+      x: x(item.day),
+      y: y(item.at),
+    }));
+    const end = area.x + area.w;
+    const runs = steps.map((step, i) => ({
+      x1: x(step.day),
+      x2: i + 1 < steps.length ? x(steps[i + 1].day) : end,
+      y: y(step.at),
+    }));
+    const until = (at: number) => 0.06 + (0.8 * (at - left)) / (end - left);
+    // A name that moved the best so far chooses its place first, then the
+    // newest; the score stands beside it where there is room for both.
+    const led = (s: Moment) =>
+      steps.some((step) => step.day === s.day && step.at === s.at);
+    const order = [...spots].sort(
+      (a, b) => Number(led(b)) - Number(led(a)) || b.day - a.day,
+    );
+    const places = placeNames(
+      order.map((s) => ({
+        x: s.x,
+        y: s.y,
+        widths: [`${s.label} ${s.value}`, s.label].map((w) => textWidth(w) + 4),
+      })),
+      {
+        inside: {
+          x1: left - 4,
+          x2: Math.min(area.W - 4, end + (area.phone ? 12 : 40)),
+          y1: area.y - 14,
+          y2: foot + 6,
+        },
+        lines: runs.map((r): Box => ({ x1: r.x1, x2: r.x2, y1: r.y, y2: r.y })),
+        reach: side / 2 + 4,
+        high: 20,
+      },
+    );
+    order.forEach((s, i) => {
+      put(figure, s.index, s.x, s.y, side);
+      const place = places[i];
+      if (place)
+        figure.labels.push({
+          x: place.x,
+          y: place.y,
+          align: place.align,
+          text: s.label,
+          value: place.fit ? undefined : s.value,
+          go: s.go,
+          members: [s.index],
+          at: until(s.x),
+        });
+    });
+    figure.scene = {
+      seconds: 3,
+      move: (t, out) => {
+        for (const s of spots) {
+          const u = clamp((t - until(s.x)) / 0.08);
+          out[s.index * 4 + 2] *= 0.3 + 0.7 * u + 0.8 * Math.sin(Math.PI * u);
+          out[s.index * 4 + 3] = 0.25 + 0.75 * u;
+        }
+      },
+    };
+    figure.under = (ink, { fade, t }) => {
+      const front = t >= 1 ? end : left + ((t - 0.06) / 0.8) * (end - left);
+      // A quiet grid: the squares and the best so far are the picture.
+      ink.fillStyle = MISSING;
+      fade(0.28);
+      for (const tick of ticks)
+        ink.fillRect(left, Math.round(y(tick.at)), end - left, 1);
+      ink.strokeStyle = EMBER_RAMP[EMBER_RAMP.length - 1];
+      ink.lineWidth = 2;
+      fade(1);
+      ink.beginPath();
+      runs.forEach((run, i) => {
+        if (run.x1 > front) return;
+        if (i) ink.lineTo(run.x1, run.y);
+        else ink.moveTo(run.x1, run.y);
+        ink.lineTo(Math.min(run.x2, front), run.y);
+      });
+      ink.stroke();
+    };
+    figure.over = (ink, { fade, t }) => {
+      if (t <= 0 || t >= 1) return;
+      const at = left + ((t - 0.06) / 0.8) * (end - left);
+      if (at > left && at < end) beam(ink, fade, at, area.y, foot, false);
+      for (const s of spots)
+        ping(ink, fade, s.x, s.y, side, (t - until(s.x)) / 0.16);
+    };
     figure.mark = mark;
     return rest(figure, area);
   };

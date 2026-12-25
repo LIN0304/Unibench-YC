@@ -28,7 +28,7 @@ test("the score stage stops frame callbacks when idle, hidden, offscreen and red
         callback(time);
       });
   });
-  await page.goto("/?view=models");
+  await page.goto("/?view=models&released=all");
   await page
     .locator(".segmented-control")
     .getByRole("button", { name: "3D", exact: true })

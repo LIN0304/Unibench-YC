@@ -250,7 +250,15 @@ test("a square says what it is under the pointer and opens its source", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/dashboard?view=models");
-  // The first model's name leads its stem to the square with its result.
+  // One test at a time: each name leads its stem to the square with its result.
+  await page
+    .locator(".story-dots button")
+    .nth(1)
+    .evaluate((dot: HTMLElement) => dot.click());
+  await expect(page.locator(".story-step").nth(1)).toHaveAttribute(
+    "data-on",
+    "",
+  );
   const value = page.locator(".story-step[data-on] .story-labels li").nth(1);
   const box = (await value.boundingBox())!;
   await page.mouse.move(box.x - 22, box.y + box.height / 2);

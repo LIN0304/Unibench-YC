@@ -582,7 +582,9 @@ export function Timeline({
    */
   const keep = () => {
     const h = hold.current;
-    const block = sectionRef.current?.previousElementSibling;
+    // Folded away in a <details>, it is the fold that stands under the block.
+    const own = sectionRef.current?.closest("details") ?? sectionRef.current;
+    const block = own?.previousElementSibling;
     if (
       !h.at ||
       !replay.current.active ||

@@ -2229,3 +2229,58 @@
     transition: none !important;
   }
 }
+
+/* What the page's time range leaves out of a report is always said. */
+.score-outside {
+  margin: 0;
+  padding: 0 22px 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.model-workspace .score-outside .text-button {
+  min-height: 28px;
+  padding: 0;
+  color: var(--ember-text);
+}
+@media (max-width: 760px) {
+  .score-outside {
+    padding-inline: 15px;
+  }
+}
+/* A control reached with the keyboard never stops under the top bar. */
+.model-workspace :is(.mr, .report-dates) :is(a, button, input, select, summary),
+.mr-edge {
+  scroll-margin-block: calc(var(--topbar-h, 62px) + 16px) 24px;
+}
+/* The report dates are a second way in, folded until asked for. */
+.report-dates {
+  margin: 32px 0;
+  border-block: 1px solid var(--rule-lo);
+}
+.report-dates > summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  padding: 16px 0;
+  color: var(--text-strong);
+  font: 600 17px/1.4 var(--font-prose);
+  list-style: none;
+  cursor: pointer;
+}
+.report-dates > summary::-webkit-details-marker {
+  display: none;
+}
+.report-dates > summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--ember-text);
+  font: 400 20px/1 var(--font-mono);
+}
+.report-dates[open] > summary::after {
+  content: "−";
+}
+.report-dates > summary small {
+  color: var(--muted);
+  font: 400 14px/1.4 var(--font-prose);
+}

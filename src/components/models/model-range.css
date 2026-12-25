@@ -1,0 +1,610 @@
+/*
+ * What new models can do: a range of release dates, one skill large and
+ * every skill small, on open ground. Cream marks the reader's own choices
+ * (the range, the skill, the model being followed); ember marks data.
+ */
+.mr {
+  --mr-gap: 32px;
+  padding: 20px 0 72px;
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-prose);
+}
+.mr :is(h2, h3, h4, p, ol, ul) {
+  margin: 0;
+  padding: 0;
+}
+.mr :is(ol, ul) {
+  list-style: none;
+}
+.mr button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+.mr a {
+  color: var(--text-strong);
+  text-decoration: none;
+}
+.mr a > span {
+  white-space: nowrap;
+}
+.mr a svg {
+  display: inline;
+  margin-left: 3px;
+  color: var(--ember-text);
+  vertical-align: -2px;
+}
+.mr :is(a, button, select, [role="slider"]):focus-visible {
+  outline: 2px solid var(--lock);
+  outline-offset: 2px;
+}
+.mr h2,
+.mr h3 {
+  color: var(--text-strong);
+  font: 700 26px/1.2 var(--font-mono);
+  letter-spacing: -0.03em;
+}
+.mr p strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.mr-wait {
+  min-height: 1500px;
+}
+
+/* ---- The range --------------------------------------------------------- */
+.mr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-bottom: 28px;
+}
+.mr-head p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.mr-presets {
+  display: flex;
+  gap: 2px;
+  background: var(--fill);
+}
+.mr .mr-presets button {
+  min-height: 40px;
+  padding: 0 18px;
+  color: var(--muted);
+  font: 400 14px/1 var(--font-mono);
+  text-align: center;
+  transition:
+    background-color 0.16s ease-out,
+    color 0.16s ease-out;
+}
+.mr .mr-presets button[aria-pressed="true"] {
+  background: var(--lock);
+  color: var(--lock-ink);
+  font-weight: 700;
+}
+.mr-track {
+  position: relative;
+  height: calc(var(--high) + 14px);
+  border-bottom: 1px solid var(--rule-lo);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.mr-track:active {
+  cursor: grabbing;
+}
+.mr-track svg {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.mr-track rect {
+  fill: none;
+  stroke: #57493d;
+  transition:
+    fill 0.16s ease-out,
+    stroke 0.16s ease-out;
+}
+.mr-track rect[data-scored] {
+  fill: #57493d;
+  stroke: none;
+}
+.mr-track rect[data-in] {
+  stroke: #a58d76;
+}
+.mr-track rect[data-scored][data-in] {
+  fill: var(--ember);
+  stroke: none;
+}
+.mr-window {
+  position: absolute;
+  inset-block: 0;
+  background: var(--fill);
+  pointer-events: none;
+}
+/* An edge is a thin line with a grip a finger can hold. */
+.mr-edge {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: -1px;
+  width: 44px;
+  margin-left: -22px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.mr-edge::before,
+.mr-edge::after {
+  content: "";
+  position: absolute;
+  left: 21px;
+  background: var(--lock);
+}
+.mr-edge::before {
+  inset-block: 0;
+  width: 2px;
+}
+.mr-edge::after {
+  top: 50%;
+  left: 18px;
+  width: 8px;
+  height: 28px;
+  margin-top: -14px;
+}
+.mr .mr-edge:focus-visible {
+  outline-offset: -8px;
+}
+.mr-months {
+  position: relative;
+  height: 24px;
+  margin-top: 6px;
+}
+.mr-months li {
+  position: absolute;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.mr-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 32px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.mr-note span {
+  margin-right: 16px;
+  white-space: nowrap;
+}
+.mr-note i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 3px;
+  border: 1px solid #a58d76;
+}
+.mr-note i[data-scored] {
+  border-color: var(--ember);
+  background: var(--ember);
+}
+
+/* ---- One skill --------------------------------------------------------- */
+.mr-skills {
+  display: flex;
+  gap: 26px;
+  margin-top: 36px;
+  padding-right: 28px;
+  overflow-x: auto;
+  /* A row that goes on fades out at its end. */
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  border-bottom: 1px solid var(--rule-lo);
+  scrollbar-width: none;
+}
+.mr-skills::-webkit-scrollbar {
+  display: none;
+}
+.mr .mr-skills button {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  box-shadow: inset 0 -2px transparent;
+  color: var(--muted);
+  font-weight: 500;
+  transition:
+    box-shadow 0.16s ease-out,
+    color 0.16s ease-out;
+}
+.mr .mr-skills button[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--lock);
+  color: var(--text-strong);
+}
+.mr .mr-skills button:focus-visible {
+  outline-offset: -2px;
+}
+.mr-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 20px 0 12px;
+}
+.mr-about label {
+  min-width: 0;
+  max-width: 100%;
+}
+.mr .mr-about select {
+  width: min(420px, 100%);
+  min-height: 40px;
+  padding: 0 34px 0 14px;
+  border: 0;
+  background-color: var(--fill);
+  color: var(--text-strong);
+  font: 500 15px/1.2 var(--font-prose);
+  text-overflow: ellipsis;
+}
+.mr-about p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.mr-figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 296px;
+  gap: 40px;
+  align-items: start;
+}
+.mr-canvas {
+  min-width: 0;
+}
+.mr-plot {
+  position: relative;
+}
+.mr-plot svg {
+  position: absolute;
+  inset: 0;
+}
+.mr-plot line {
+  stroke: var(--rule-lo);
+}
+.mr-plot text {
+  fill: var(--muted);
+  font: 400 13px var(--font-prose);
+  font-variant-numeric: tabular-nums;
+}
+.mr-plot path {
+  fill: none;
+  stroke: var(--ember);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  animation: mr-draw 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+}
+@keyframes mr-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.mr-plot li {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+}
+.mr-plot li button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  margin: -14px 0 0 -14px;
+  padding: 0;
+  background: var(--bg);
+  transition: opacity 0.16s ease-out;
+}
+.mr-plot [data-align] {
+  position: absolute;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.mr-plot [data-align="middle"] {
+  transform: translate(-50%, -50%);
+}
+.mr-plot [data-align="end"] {
+  transform: translate(-100%, -50%);
+}
+.mr-plot[data-following] li:not([data-on]) button {
+  opacity: 0.4;
+}
+.mr-plot li[data-on] {
+  z-index: 1;
+}
+.mr-plot li[data-on] button {
+  background: var(--lock);
+  color: var(--lock-ink);
+}
+.mr-plot li[data-on] [data-align] {
+  color: var(--lock);
+}
+.mr-key {
+  padding-left: 44px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.mr-key i {
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  margin-right: 5px;
+  background: var(--ember);
+  vertical-align: 4px;
+}
+.mr-list li + li {
+  border-top: 1px solid var(--rule-lo);
+}
+.mr .mr-list button {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 0 12px;
+  align-items: start;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 0;
+  line-height: 1.3;
+}
+.mr-list .company-mark {
+  margin-top: 2px;
+}
+.mr-list .company-mark.text-identifier {
+  border: 0;
+}
+.mr-list small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mr-list strong {
+  color: var(--text-strong);
+  font: 700 15px/1.3 var(--font-mono);
+}
+.mr .mr-list .mr-rest {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--rule-lo);
+  color: var(--ember-text);
+}
+.mr-list li[data-on] :is(span, strong) {
+  color: var(--lock);
+}
+
+/* ---- Every skill ------------------------------------------------------- */
+.mr-every {
+  margin-top: 64px;
+}
+.mr-every-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  min-height: 44px;
+}
+.mr-every-head p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  color: var(--muted);
+}
+.mr-every-head :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0;
+  color: var(--ember-text);
+}
+.mr-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 0 var(--mr-gap);
+  margin-top: 12px !important;
+}
+.mr-panels > li {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 0 30px;
+  border-top: 1px solid var(--rule-lo);
+}
+.mr-panels h4 button {
+  min-height: 28px;
+  padding: 0;
+  color: var(--text-strong);
+  font: 600 17px/1.3 var(--font-prose);
+  letter-spacing: -0.01em;
+}
+.mr-panels > li > p {
+  overflow: hidden;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mr-panels > li > small {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mr .mr-panels li li button {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 0 9px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.mr-panels li li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mr-panels li li strong {
+  color: var(--text-strong);
+  font: 700 14px/1.4 var(--font-mono);
+}
+.mr-panels li li i {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  left: 0;
+  height: 3px;
+  background: var(--fill);
+}
+.mr-panels li li i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #b4581a;
+  transform: scaleX(var(--at));
+  transform-origin: 0 50%;
+  transition: background-color 0.16s ease-out;
+  animation: mr-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i) * 40ms);
+}
+/* A scale without a true zero gets one mark on its range, not a bar. */
+.mr-panels li li i[data-spot]::before {
+  right: auto;
+  left: calc(var(--at) * (100% - 8px));
+  width: 8px;
+  transform: none;
+  animation: none;
+}
+.mr-panels li li[data-best] i::before {
+  background: var(--ember);
+}
+.mr-panels li li[data-on] :is(span, strong) {
+  color: var(--lock);
+}
+.mr-panels li li[data-on] i::before {
+  background: var(--lock);
+}
+.mr-panels > li[data-without] ol {
+  opacity: 0.45;
+}
+@keyframes mr-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.mr .mr-more {
+  display: none;
+}
+.mr-empty {
+  padding: 48px 0 0;
+}
+.mr-empty p {
+  max-width: 70ch;
+  margin: 8px 0 16px;
+  color: var(--muted);
+}
+.mr .mr-empty button,
+.mr .mr-more {
+  min-height: 40px;
+  padding: 0 18px;
+  background: var(--fill);
+  color: var(--text-strong);
+  font: 400 14px/1 var(--font-mono);
+}
+@media (hover: hover) {
+  .mr .mr-presets button:not([aria-pressed="true"]):hover,
+  .mr .mr-skills button:hover {
+    color: var(--text-strong);
+  }
+  .mr :is(.mr-about a, .mr-list button > span, .mr-panels h4 button):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (max-width: 1180px) {
+  .mr-figure {
+    grid-template-columns: minmax(0, 1fr) 248px;
+    gap: 28px;
+  }
+}
+@media (max-width: 860px) {
+  .mr {
+    padding: 12px 0 48px;
+  }
+  .mr-wait {
+    min-height: 2400px;
+  }
+  .mr h2,
+  .mr h3 {
+    font-size: 24px;
+  }
+  .mr-head {
+    margin-bottom: 20px;
+  }
+  .mr-presets {
+    flex: 1 0 100%;
+  }
+  .mr .mr-presets button {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 6px;
+  }
+  .mr-skills {
+    margin-top: 24px;
+    /* The row runs to the screen's edge, so a cut word says it goes on. */
+    margin-right: calc(-1 * var(--page-gutter, 16px));
+  }
+  .mr-figure {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .mr-about label,
+  .mr .mr-about select {
+    width: 100%;
+    min-height: 44px;
+  }
+  .mr-every {
+    margin-top: 48px;
+  }
+  .mr-panels:not([data-all]) > li:nth-child(n + 5) {
+    display: none;
+  }
+  .mr-panels:not([data-all]) + .mr-more {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mr-plot path,
+  .mr-panels li li i::before {
+    animation: none;
+  }
+}
+:root[data-motion="reduced"] :is(.mr-plot path, .mr-panels li li i::before) {
+  animation: none;
+}

@@ -28,6 +28,7 @@ import {
 } from "./cohort";
 import { formatDay } from "./modelCardLayout";
 import { frontierModelById, scoreObservations } from "./modelScores";
+import { isOlder } from "./modelRange";
 
 export const MAX_TESTS = 6;
 
@@ -165,6 +166,18 @@ export function resultsOf(cohort: CatalogScoreCohort): Results {
   };
   built.set(key, results);
   return results;
+}
+
+/** Rows of results before "Show all". */
+export const LEADING = 5;
+/**
+ * The rows a column opens on: its best recent models, in the report's own
+ * order. Older ones wait under "Show all", but one that still holds the best
+ * score stays in view, and a report with nothing recent opens on its first.
+ */
+export function openingRows({ rows }: Results): ResultRow[] {
+  const recent = rows.filter((row) => row.best || !isOlder(row.modelId));
+  return (recent.length ? recent : rows).slice(0, LEADING);
 }
 
 /** Models that have a number in two or more of the results on screen. */

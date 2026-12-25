@@ -19,7 +19,7 @@ async function openBars(page: Page) {
       return animate.call(this, keyframes, options);
     };
   });
-  await page.goto("/?view=models");
+  await page.goto("/?view=models&released=all");
   await expect(page.locator(".exact-score-bars > button")).toHaveCount(6);
 }
 

@@ -1,4 +1,5 @@
 import {
+  Suspense,
   lazy,
   useDeferredValue,
   useEffect,
@@ -59,6 +60,16 @@ import {
 } from "../../lib/cohort";
 import { cohortPeers, identitySummaries } from "../../lib/modelCardData";
 import { splitIdentityName } from "../../lib/identityName";
+import {
+  inRange,
+  outOfRange,
+  rangeParam,
+  rangeWords,
+  readRange,
+  releaseDay,
+  releaseWords,
+  releasedOn,
+} from "../../lib/modelRange";
 import { Timeline } from "./Timeline";
 import { SourceProfiles } from "./SourceProfiles";
 import { CompanyMark } from "../CompanyMark";
@@ -69,6 +80,9 @@ import { ScaleTrack } from "../evidence/ScaleTrack";
 import { ModelCardLink } from "../modelcard/ModelCardLink";
 import "./models.css";
 import "./profiles.css";
+const ModelRange = lazy(() =>
+  import("./ModelRange").then((m) => ({ default: m.ModelRange })),
+);
 const ScoreStage = lazy(() =>
   import("./ScoreStage").then((m) => ({ default: m.ScoreStage })),
 );
@@ -243,6 +257,16 @@ export function ModelWorkspace() {
     (Boolean(initialObservation) && !initialObservation?.date) ||
       params.get("undated") !== "false",
   );
+  // Which models the page is about: the recent ones unless the reader says
+  // otherwise. A model a link names is never hidden by it.
+  const [models, setModels] = useState(() => readRange(params.get("released")));
+  const [showOlder, setShowOlder] = useState(false);
+  // Open when the address narrows the report dates, or for every score.
+  const [reportDates, setReportDates] = useState(
+    params.get("replay") === "1" ||
+      start !== timelineMin ||
+      end !== timelineMax,
+  );
   const [sourceId, setSourceId] = useState(
     initialObservation?.sourceId ||
       params.get("scoreSource") ||
@@ -330,7 +354,7 @@ export function ModelWorkspace() {
     metricOptions.some((m) => m.id === metricId)
       ? scoreBenchmarkById.get(metricId)
       : metricOptions[0];
-  const comparisonRows = useMemo(
+  const reportRows = useMemo(
     () =>
       sourceRows
         .filter(
@@ -345,6 +369,15 @@ export function ModelWorkspace() {
         }),
     [sourceRows, metric, compared],
   );
+  // Models known to be outside the range step back, never without a word.
+  const outside = compared.length
+    ? []
+    : reportRows.filter(
+        (o) => o.modelId !== selected && outOfRange(o.modelId, models),
+      );
+  const comparisonRows = showOlder
+    ? reportRows
+    : reportRows.filter((o) => !outside.includes(o));
   const numericRows = comparisonRows.filter(
     (o): o is ScoreObservation & { value: number } =>
       o.value !== null && Number.isFinite(o.value),
@@ -398,16 +431,25 @@ export function ModelWorkspace() {
     color: providerColor(frontierModelById.get(o.modelId)?.provider || ""),
   }));
   const providers = [...new Set(frontierModels.map((m) => m.provider))].sort();
+  // Beside the range, the list holds its models, newest first. A search, a
+  // company or the "All models" view always looks through every model.
+  const [everyModel, setEveryModel] = useState(false);
+  const ranged =
+    tab === "observatory" && !everyModel && !provider && !deferredQuery;
   const modelRows = useMemo(
     () =>
-      frontierModels.filter(
-        (m) =>
-          (!provider || m.provider === provider) &&
-          `${m.name} ${m.provider}`
-            .toLowerCase()
-            .includes(deferredQuery.toLowerCase()),
-      ),
-    [provider, deferredQuery],
+      ranged
+        ? frontierModels
+            .filter((m) => inRange(m.id, models))
+            .sort((a, b) => releaseDay(b.id)! - releaseDay(a.id)!)
+        : frontierModels.filter(
+            (m) =>
+              (!provider || m.provider === provider) &&
+              `${m.name} ${m.provider}`
+                .toLowerCase()
+                .includes(deferredQuery.toLowerCase()),
+          ),
+    [provider, deferredQuery, ranged, models],
   );
   // Each model's evidence in the window, grouped once per window so a tile
   // reads a lookup rather than filtering every cell: its numeric count, its
@@ -505,6 +547,11 @@ export function ModelWorkspace() {
       scoreTab: tab,
       ledgerModel: ledgerModelId,
     }).forEach(([key, value]) => url.searchParams.set(key, value));
+    const released = rangeParam(models);
+    if (released) url.searchParams.set("released", released);
+    else url.searchParams.delete("released");
+    if (reportDates) url.searchParams.set("replay", "1");
+    else url.searchParams.delete("replay");
     if (scoreDetail) url.searchParams.set("observation", scoreDetail.id);
     else if (!requestedObservationId || initialObservation)
       url.searchParams.delete("observation");
@@ -525,6 +572,8 @@ export function ModelWorkspace() {
     scoreDetail,
     requestedObservationId,
     initialObservation,
+    models,
+    reportDates,
   ]);
   // Once the reader has switched views, a view that arrives fades in; the
   // first one is left to the page's scroll choreography.
@@ -684,6 +733,17 @@ export function ModelWorkspace() {
       </div>
       {tab === "observatory" && (
         <>
+          <Suspense fallback={<div className="mr-wait" aria-hidden="true" />}>
+            <ModelRange
+              range={models}
+              onRange={(next) => {
+                setModels(next);
+                setShowOlder(false);
+                setModelPage(0);
+              }}
+              onInspect={inspectScore}
+            />
+          </Suspense>
           <div
             className={`observatory-layout ${mode === "profiles" ? "with-profiles" : ""} ${tabSwitched ? "tab-arrived" : ""}`}
             data-timeline-reserve=""
@@ -996,6 +1056,21 @@ export function ModelWorkspace() {
                   )}
                 </div>
               )}
+              {outside.length > 0 && mode !== "profiles" && (
+                <p className="score-outside">
+                  {showOlder
+                    ? `Every model in this report. ${count(outside.length, "model")} came out outside ${rangeWords(models)}.`
+                    : `${count(outside.length, "model")} from outside ${rangeWords(models)} not shown.`}{" "}
+                  <button
+                    type="button"
+                    className="text-button"
+                    aria-expanded={showOlder}
+                    onClick={() => setShowOlder(!showOlder)}
+                  >
+                    {showOlder ? "Hide" : "Show"}
+                  </button>
+                </p>
+              )}
               {missing.size > 0 && (
                 <div className="missing-score-note">
                   <p>No number in this report, so no bar (never zero):</p>
@@ -1094,7 +1169,11 @@ export function ModelWorkspace() {
               <dl className="model-release-facts">
                 <div>
                   <dt>Released</dt>
-                  <dd>{selectedModel?.releasedAt || "Date not disclosed"}</dd>
+                  <dd>
+                    {releasedOn(selected)
+                      ? releaseWords(releasedOn(selected)!)
+                      : "Date not disclosed"}
+                  </dd>
                 </div>
                 <div>
                   <dt>Evidence</dt>
@@ -1196,19 +1275,29 @@ export function ModelWorkspace() {
           </div>
         </>
       )}
-      <Timeline
-        start={start}
-        end={end}
-        onChange={changeWindow}
-        includeUndated={includeUndated}
-        sourceId={source?.id || ""}
-        onReplayReport={(id) => {
-          setSourceId(id);
-          setScoreDetail(null);
-        }}
-        comparing={compared}
-        metricId={metricId}
-      />
+      <details
+        className="report-dates"
+        open={reportDates}
+        onToggle={(event) => setReportDates(event.currentTarget.open)}
+      >
+        <summary>
+          Replay by report date
+          <small>When each report came out, and what it added</small>
+        </summary>
+        <Timeline
+          start={start}
+          end={end}
+          onChange={changeWindow}
+          includeUndated={includeUndated}
+          sourceId={source?.id || ""}
+          onReplayReport={(id) => {
+            setSourceId(id);
+            setScoreDetail(null);
+          }}
+          comparing={compared}
+          metricId={metricId}
+        />
+      </details>
       {compared.length > 0 && (
         <div className="model-compare-tray">
           <Columns3 size={18} />
@@ -1241,14 +1330,34 @@ export function ModelWorkspace() {
           <div className="model-directory-heading">
             <div>
               <span className="model-eyebrow">Model registry</span>
-              <h2>All model configurations</h2>
+              <h2>
+                {ranged ? "Models in this range" : "All model configurations"}
+              </h2>
               <p>
-                Browse the source index. Select a model or build a comparison.
+                {ranged
+                  ? `Released ${rangeWords(models)}, newest first.`
+                  : "Browse the source index. Select a model or build a comparison."}
               </p>
             </div>
-            <span className="model-directory-count">
-              {modelRows.length} models
-            </span>
+            {tab === "observatory" && !provider && !deferredQuery ? (
+              <button
+                type="button"
+                className="button model-directory-scope"
+                aria-pressed={everyModel}
+                onClick={() => {
+                  setEveryModel(!everyModel);
+                  setModelPage(0);
+                }}
+              >
+                {everyModel
+                  ? "Only this range"
+                  : `Show all ${frontierModels.length} models`}
+              </button>
+            ) : (
+              <span className="model-directory-count">
+                {modelRows.length} models
+              </span>
+            )}
           </div>
           <div className="model-directory-toolbar">
             <label className="model-search">
@@ -1344,11 +1453,11 @@ export function ModelWorkspace() {
                           {m.provider}
                         </span>
                         <span
-                          className={`model-card-release ${m.releasedAt ? "" : "is-undated"}`}
+                          className={`model-card-release ${releasedOn(m.id) ? "" : "is-undated"}`}
                         >
-                          {m.releasedAt
-                            ? `Released ${m.releasedAt}`
-                            : "Undated"}
+                          {releasedOn(m.id)
+                            ? `Released ${releaseWords(releasedOn(m.id)!)}`
+                            : "No release date found"}
                         </span>
                       </span>
                     </span>
