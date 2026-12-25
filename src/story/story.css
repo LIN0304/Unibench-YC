@@ -427,8 +427,9 @@
     flex: 1 1 34%;
     width: 0;
     min-width: 0;
+    padding-inline: 10px 6px;
   }
-  .story-tools:has(select ~ select) {
+  .story-tools.story-tools:has(select ~ select) {
     width: 100%;
   }
   .story-link.primary {

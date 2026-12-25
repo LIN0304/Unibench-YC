@@ -962,21 +962,28 @@ export const overTime =
         high: 20,
       },
     );
+    const said: Box[] = [];
     order.forEach((s, i) => {
       put(figure, s.index, s.x, s.y, side);
       const place = places[i];
-      if (place)
-        figure.labels.push({
-          x: place.x,
-          y: place.y,
-          align: place.align,
-          text: s.label,
-          value: place.fit ? undefined : s.value,
-          go: s.go,
-          members: [s.index],
-          at: until(s.x),
-        });
+      if (!place) return;
+      const wide = textWidth(place.fit ? s.label : `${s.label} ${s.value}`);
+      const x1 =
+        place.x -
+        { start: 0, middle: wide / 2, end: wide }[place.align ?? "start"];
+      said.push({ x1, x2: x1 + wide, y1: place.y - 10, y2: place.y + 10 });
+      figure.labels.push({
+        x: place.x,
+        y: place.y,
+        align: place.align,
+        text: s.label,
+        value: place.fit ? undefined : s.value,
+        go: s.go,
+        members: [s.index],
+        at: until(s.x),
+      });
     });
+    said.sort((a, b) => a.y1 - b.y1);
     figure.scene = {
       seconds: 1.8,
       move: (t, out) => {
@@ -996,7 +1003,8 @@ export const overTime =
       ink.moveTo(left, foot + 0.5);
       ink.lineTo(end, foot + 0.5);
       ink.stroke();
-      // Each stands on the day it came out: a beam runs down to it.
+      // Each stands on the day it came out: a beam runs down to it, and
+      // leaves out the names in its way.
       for (const s of spots) {
         const u = t >= 1 ? 1 : clamp((t - until(s.x)) / 0.1);
         if (!u) continue;
@@ -1006,7 +1014,15 @@ export const overTime =
         beam.addColorStop(1, `${ember}18`);
         ink.fillStyle = beam;
         fade(u);
-        ink.fillRect(s.x - 1.5, s.y, 3, (foot - s.y) * u);
+        const tip = s.y + (foot - s.y) * u;
+        let on = s.y;
+        for (const name of said) {
+          if (s.x < name.x1 - 5 || s.x > name.x2 + 5 || name.y2 < on) continue;
+          if (name.y1 >= tip) break;
+          if (name.y1 > on) ink.fillRect(s.x - 1.5, on, 3, name.y1 - on);
+          on = name.y2;
+        }
+        if (tip > on) ink.fillRect(s.x - 1.5, on, 3, tip - on);
         glow(s.x, foot, 34, ember, 0.5 * u);
         glow(s.x, s.y, side * 2.6, ember, 0.35 * u);
       }

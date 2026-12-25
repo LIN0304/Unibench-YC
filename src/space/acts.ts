@@ -48,7 +48,7 @@ export const acts: Act[] = [
     shape: "city",
     axes: { x: "date", y: "stack", z: "maker" },
     pose: { yaw: 24, pitch: 21, fov: 34 },
-    phone: { yaw: 36, pitch: 28, fov: 32 },
+    phone: { yaw: 46, pitch: 38, fov: 32 },
   },
   {
     id: "scores",

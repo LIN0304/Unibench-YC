@@ -732,7 +732,8 @@ export function createWorld(
       const grow =
         Math.min(inner.w / (x2 - x1), inner.h / (y2 - y1)) *
         // No tower of the city stands in a corner: it may come closer.
-        (room.phone ? 1 : 1 + 0.16 * weigh((a) => Number(a.shape === "city")));
+        (1 +
+          (room.phone ? 0.1 : 0.16) * weigh((a) => Number(a.shape === "city")));
       const middle = {
         x: area.x + pad.l + inner.w / 2,
         y: area.y + pad.t + inner.h / 2,
