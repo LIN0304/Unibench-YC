@@ -4,6 +4,8 @@ Seven square tiles on a three by three grid spell a **U**. One tile is one bench
 
 The mark says what the product does (many results on one grid, one of them chosen with its conditions in view), and it is made of the same parts as the interface: ember for a lit mark, the white-hot head of a meter for the one that counts, whole pixels, square corners. The cursor's cream stays out of it, because in the interface cream always means "you are here".
 
+The ready-made files (logo with the name, animations, icon set, colours, share images) are in the [company folder](../../company/README.md). This page is the drawing rules behind them.
+
 ## Files
 
 `node scripts/build-brand.mjs` writes every file from one definition; `--check` fails when one differs, and `tests/brand.test.ts` runs that check.

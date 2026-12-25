@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>UniBench style sheet</title>
+    <link rel="stylesheet" href="house.css" />
+    <style>
+      body { width: 1600px; height: 1080px; padding: 56px; display: grid; gap: 28px;
+        grid-template: 370px 290px 1fr / repeat(12, 1fr); }
+      .frame { padding: 28px 30px; }
+      .label { margin-bottom: 18px; }
+      .a { grid-column: span 5; } .b { grid-column: span 7; }
+      .c { grid-column: span 12; } .d { grid-column: span 4; }
+      .a img { display: block; width: 252px; margin: 0 auto; }
+      .b .headline { font-size: 82px; margin: 8px 0 26px; }
+      .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 16px; }
+      .swatches i { display: block; height: 124px; box-shadow: inset 0 0 0 1px rgba(255, 138, 34, 0.3); }
+      .swatches b { display: block; margin-top: 12px; font: 700 18px/1.3 "IBM Plex Mono", monospace; }
+      .swatches span { color: var(--unibench-muted); font: 400 17px/1.3 "IBM Plex Mono", monospace; }
+      .buttons { display: flex; gap: 22px; margin-bottom: 28px; }
+      .bar { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; font-size: 19px; margin-top: 14px; }
+      .bar strong { font: 700 19px/1.5 "IBM Plex Mono", monospace; }
+      .bar u { grid-column: 1 / -1; height: 9px; background: repeating-linear-gradient(90deg, transparent 0 6px, #0e0804 6px 8px), linear-gradient(90deg, #ff7a1a, #ff8a22); }
+      .icons img { width: 100%; display: block; }
+      small { color: var(--unibench-muted); font-size: 18px; }
+    </style>
+  </head>
+  <body class="ground">
+    <section class="frame a"><div class="label">The mark</div><img src="../icon/unibench-mark.svg" alt="" /></section>
+    <section class="frame b">
+      <div class="label">The headline</div>
+      <div class="headline"><span>AI model scores</span><span>you can check.</span></div>
+      <p>IBM Plex Mono Bold for headlines, numbers and buttons.<br />Inter for sentences like this one.</p>
+    </section>
+    <section class="frame c">
+      <div class="label">Orange on black</div>
+      <div class="swatches" id="swatches"></div>
+    </section>
+    <section class="frame d">
+      <div class="label">Buttons</div>
+      <div class="buttons"><span class="action">See the scores</span></div>
+      <div class="buttons"><span class="action second">Watch intro</span></div>
+      <small>One cream button a page. Square corners.</small>
+    </section>
+    <section class="frame d">
+      <div class="label">Bars</div>
+      <div class="bar"><span>One thing measured</span><strong>75%</strong><u style="width: 75%"></u></div>
+      <div class="bar"><span>Another</span><strong>50%</strong><u style="width: 50%"></u></div>
+      <div class="bar"><span>Made of tiles, on one scale from zero</span></div>
+    </section>
+    <section class="frame d icons"><div class="label">Icons</div><img src="../icon-set/sheet.svg" alt="" /></section>
+    <script>
+      const styles = getComputedStyle(document.documentElement);
+      swatches.innerHTML = ["ground", "surface", "ember", "flare", "hot", "cream", "text", "muted"]
+        .map((id) => `<div><i style="background:var(--unibench-${id})"></i><b>${id}</b><span>${styles.getPropertyValue(`--unibench-${id}`)}</span></div>`)
+        .join("");
+    </script>
+  </body>
+</html>

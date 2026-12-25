@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const root = new URL("../", import.meta.url);
@@ -34,6 +34,42 @@ describe("The company mark", () => {
       expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(
         icon.sizes,
       );
+    }
+  });
+});
+
+describe("The company folder", () => {
+  const readme = read("company/README.md");
+
+  it("matches its generator", () => {
+    expect(() =>
+      execFileSync(process.execPath, ["scripts/build-company.mjs", "--check"], {
+        cwd: root,
+        stdio: "pipe",
+      }),
+    ).not.toThrow();
+  });
+
+  it("points only at files that exist", () => {
+    const links = [
+      ...readme.matchAll(/\]\(([^)]+)\)/g),
+      ...readme.matchAll(/src="([^"]+)"/g),
+    ].map(([, path]) => path);
+    expect(links.length).toBeGreaterThan(20);
+    for (const path of links)
+      expect(existsSync(new URL(`company/${path}`, root)), path).toBe(true);
+  });
+
+  it("gives every icon one white-hot tile, except the gap", () => {
+    const folder = new URL("company/icon-set/", root);
+    const icons = readdirSync(folder).filter(
+      (name) => name.endsWith(".svg") && name !== "sheet.svg",
+    );
+    expect(icons).toHaveLength(12);
+    for (const name of icons) {
+      const hot = read(`company/icon-set/${name}`).split("#fff6e8").length - 1;
+      expect(hot, name).toBe(name === "gap.svg" ? 0 : 1);
+      expect(existsSync(new URL(`animated/${name}`, folder)), name).toBe(true);
     }
   });
 });

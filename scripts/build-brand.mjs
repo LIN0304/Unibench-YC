@@ -19,22 +19,23 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 /** Tiles in the order they light: down the left, along the bench, up. */
 export const LIT = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0]];
-const UNLIT = [[1, 0], [1, 1]];
-const INK = { ground: "#0e0804", tile: "#ff7a1a", picked: "#fff6e8", unlit: "#3d2110" };
-const ON_LIGHT = { tile: "#c94f06", picked: "#7a2f03" };
+export const UNLIT = [[1, 0], [1, 1]];
+export const INK = { ground: "#0e0804", tile: "#ff7a1a", picked: "#fff6e8", unlit: "#3d2110" };
+export const ON_LIGHT = { tile: "#c94f06", picked: "#7a2f03" };
 
 /* A tile is four units, the gap one: the mark is 14 x 14. */
-const TILE = 4, STEP = 5, MARK = 14;
+export const TILE = 4, STEP = 5, MARK = 14;
 const squares = (at) => at.map(([x, y]) => `M${x * STEP} ${y * STEP}h${TILE}v${TILE}h-${TILE}z`).join("");
 const rest = squares(LIT.slice(0, -1)), last = squares(LIT.slice(-1));
-const svg = (box, body) =>
+export const svg = (box, body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" shape-rendering="crispEdges">${body}</svg>\n`;
 const inks = ({ tile, picked }) => `<path fill="${tile}" d="${rest}"/><path fill="${picked}" d="${last}"/>`;
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-/** An opaque PNG: the mark at `unit` px per grid unit, centred on the ground. */
-function png(size, unit) {
+/** An opaque PNG: the mark at `unit` px per grid unit, centred on the ground.
+    The unlit places show from 100 px up, where the grid can be read. */
+export function png(size, unit) {
   const start = Math.round((size - MARK * unit) / 2);
   const rows = Buffer.alloc((size * 3 + 1) * size);
   const fill = (x0, y0, w, h, hex) => {
@@ -45,7 +46,7 @@ function png(size, unit) {
   fill(0, 0, size, size, INK.ground);
   const tile = ([x, y], hex) =>
     fill(start + x * STEP * unit, start + y * STEP * unit, TILE * unit, TILE * unit, hex);
-  for (const at of UNLIT) tile(at, INK.unlit);
+  if (size >= 100) for (const at of UNLIT) tile(at, INK.unlit);
   LIT.forEach((at, i) => tile(at, i === LIT.length - 1 ? INK.picked : INK.tile));
   const chunk = (type, data) => {
     const body = Buffer.concat([Buffer.from(type), data]), out = Buffer.alloc(body.length + 8);
@@ -80,15 +81,16 @@ export const FILES = {
 /** The pixels of a PNG written above: its IDAT follows the 33-byte header.
     Compared in place of the file, since zlib's output varies by version. */
 const pixels = (file) => inflateSync(file.subarray(41, 41 + file.readUInt32BE(33)));
-const same = (name, have, want) => {
+export const same = (name, have, want) => {
   if (have.equals(want)) return true;
   if (!name.endsWith(".png")) return false;
   try { return pixels(have).equals(pixels(want)) && have.subarray(0, 33).equals(want.subarray(0, 33)); } catch { return false; }
 };
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+/** Writes the files, or with --check names the ones that differ and fails. */
+export function put(files, script) {
   const stale = [];
-  for (const [name, data] of Object.entries(FILES)) {
+  for (const [name, data] of Object.entries(files)) {
     const path = join(root, name), bytes = Buffer.from(data);
     if (process.argv.includes("--check")) {
       let have = null;
@@ -101,7 +103,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`${name}  ${bytes.length} bytes`);
   }
   if (stale.length) {
-    console.error(`Out of date, run node scripts/build-brand.mjs: ${stale.join(", ")}`);
+    console.error(`Out of date, run node ${script}: ${stale.join(", ")}`);
     process.exit(1);
   }
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) put(FILES, "scripts/build-brand.mjs");

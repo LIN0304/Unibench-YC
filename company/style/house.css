@@ -1,0 +1,106 @@
+/* The company style for a page of its own: fonts, ground, headline, frame. */
+@import "colours.css";
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 700;
+  src: url(fonts/ibm-plex-mono-latin-700-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 100 900;
+  src: url(fonts/inter-latin-wght-normal.woff2) format("woff2");
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  background: var(--unibench-ground);
+  color: var(--unibench-text);
+  font: 400 20px/1.5 Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* A warm glow, a wide grid and fine scan lines on black. */
+.ground {
+  background:
+    linear-gradient(90deg, rgba(255, 122, 26, 0.06) 1px, transparent 1px) 0 0 / 16.66% 100%,
+    linear-gradient(rgba(255, 138, 34, 0.042) 1px, transparent 1px) 0 0 / 100% 12.5%,
+    linear-gradient(rgba(255, 138, 34, 0.045) 0 1px, transparent 1px) 0 0 / 100% 4px,
+    radial-gradient(circle at 88% 6%, rgba(255, 138, 34, 0.26), transparent 46%),
+    radial-gradient(circle at 8% 92%, rgba(255, 122, 26, 0.16), transparent 44%),
+    linear-gradient(#140b06, #0e0804);
+}
+/* Two lines: the first white-hot, the second ember, and a solid cursor. */
+.headline {
+  font: 700 1em/1.08 "IBM Plex Mono", monospace;
+  letter-spacing: -0.03em;
+}
+.headline span {
+  display: block;
+  width: fit-content;
+  padding: 0 0.06em 0.14em 0;
+  margin-bottom: -0.14em;
+  background: linear-gradient(168deg, #fffdf9 30%, #ffdca6 62%, #ff9a45 98%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  white-space: nowrap;
+}
+.headline span:last-child {
+  background-image: linear-gradient(168deg, #ffb057, #ff8a22 48%, #ff7a1a);
+}
+.headline span:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.76em;
+  margin-left: 0.12em;
+  background: var(--unibench-ember);
+  vertical-align: -0.03em;
+}
+.label {
+  color: #ff8f3a;
+  font: 400 18px/1.3 "IBM Plex Mono", monospace;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+/* Four corners hold a panel together. */
+.frame {
+  --corner: linear-gradient(var(--unibench-flare) 0 0);
+  background:
+    var(--corner) 0 0 / 18px 2px,
+    var(--corner) 0 0 / 2px 18px,
+    var(--corner) 100% 0 / 18px 2px,
+    var(--corner) 100% 0 / 2px 18px,
+    var(--corner) 0 100% / 18px 2px,
+    var(--corner) 0 100% / 2px 18px,
+    var(--corner) 100% 100% / 18px 2px,
+    var(--corner) 100% 100% / 2px 18px,
+    rgba(14, 8, 4, 0.72);
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255, 138, 34, 0.26);
+}
+/* The one main action on a page. */
+.action {
+  display: inline-block;
+  padding: 16px 24px;
+  background: var(--unibench-cream);
+  box-shadow:
+    0 0 0 2px var(--unibench-ground),
+    4px 4px 0 1px var(--unibench-ground),
+    4px 4px 0 2px var(--unibench-cream);
+  color: #140b06;
+  font: 700 18px/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.second {
+  background: rgba(14, 8, 4, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(255, 138, 34, 0.78);
+  color: var(--unibench-text);
+}
