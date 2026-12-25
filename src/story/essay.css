@@ -123,16 +123,20 @@
   padding-left: 34px;
   transition: grid-template-rows 420ms ease-out;
 }
+/* A folded line is not there: not for the eye, a search or a screen reader. */
 .essay-steps p > span {
   overflow: hidden;
+  visibility: hidden;
   color: var(--text);
   font: 400 17px/1.5 var(--font-prose);
   text-wrap: pretty;
+  transition: visibility 420ms;
 }
 .essay-steps li[data-now] p {
   grid-template-rows: 1fr;
 }
 .essay-steps li[data-now] p > span {
+  visibility: visible;
   padding-bottom: 16px;
 }
 .essay-note {
@@ -207,10 +211,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .essay :is(li, p, i) {
+  .essay :is(li, p, i, span) {
     transition: none;
   }
 }
-:root[data-motion="reduced"] .essay :is(li, p, i) {
+:root[data-motion="reduced"] .essay :is(li, p, i, span) {
   transition: none;
 }

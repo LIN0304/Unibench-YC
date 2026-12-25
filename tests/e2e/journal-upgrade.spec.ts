@@ -877,12 +877,15 @@ test("amber marks only place, selection, progress and the primary action", async
   test.setTimeout(360_000);
   // The declared state elements: the filter group's travelling indicator
   // (the pressed chip), the contents rail's travelling marker (the current
-  // section), and the reading progress bar (the reader's place).
+  // section), the reading progress bar (the reader's place), and in an
+  // essay's opening picture its progress line and the current step's number.
   const allow = [
     ".jr-filters.has-sliding-indicator",
     ".jr-toc ol.has-sliding-indicator",
     ".jr-progress",
     ".jr-progress i",
+    ".essay-fuse i",
+    ".essay-steps li[data-now] .essay-count",
   ];
   // Each page loads once and is scanned in both themes.
   for (const url of [INDEX, ROUNDUP, ASTRA, GEMINI, ESSAY, DOC]) {
