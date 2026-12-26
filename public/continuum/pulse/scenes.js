@@ -103,6 +103,8 @@
           const on = slot[i] === focus, alpha = mix(from ? 0.9 : 1, mix(Math.min(1, (1 - z) * 1.8) * Math.min(1, z * 9), 1, k), from ? up : 1) * mix(1, on ? 1 : 0.28, lit);
           cell(x, y, s, kind[i] ? null : lit && on ? RAMP[15] : RAMP[Math.max(tint[i], k < 1 ? 6 : 3)], alpha);
         }
+        veil(w / 2, h * 0.58, w * (w < 760 ? 0.62 : 0.34), h * 0.2, part(p, 0.06, 0.12) * (1 - part(p, 0.4, 0.45)) * 0.86);
+        lid(area.top, soft(part(p, 0.42, 0.47)) * (1 - soft(part(p, 0.97, 1))) * 0.96);
         const names = part(p, 0.6, 0.68) * (1 - after) ** 4;
         if (names) for (let s = 0; s < sources.length; s++) { const [x, y] = col.top(s); if (w >= 760 || (s === focus && lit)) label(count.format(totals[s]), x, y - 12, { size: 13 * ui, align: "center", color: s === focus && lit ? LOCK : "#a8a09a", alpha: names * mix(1, s === focus ? 1 : 0.35, lit) }); }
         const s = sources[focus]; say(4, s.name); say(5, `${count.format(totals[focus])} cells, ${count.format(numbers[focus])} with a number. ${s.publishedAt ? `Published ${dated(s)}.` : "No publication date recorded."}`);
@@ -132,7 +134,8 @@
           cell(x, y, s * (1 + near * 0.5), read ? null : RAMP[3], 1, read ? kind[i] : 1);
         }
         if (scan > 0 && scan < 1) { const g = ctx.createLinearGradient(edge - w * 0.09, 0, edge, 0); g.addColorStop(0, "rgb(255 138 34 / 0)"); g.addColorStop(1, "rgb(255 138 34 / .22)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(edge - w * 0.09, 0, w * 0.09, h); ctx.fillStyle = HOT; ctx.fillRect(edge, 0, 2, h); }
-        veil(w / 2, h * 0.47, w * 0.5, h * 0.32, part(p, 0.05, 0.1) * (1 - part(p, 0.48, 0.52)) * 0.92);
+        veil(w / 2, h * (w < 760 ? 0.53 : 0.47), w * (w < 760 ? 0.85 : 0.5), h * (w < 760 ? 0.24 : 0.32), part(p, 0.05, 0.1) * (1 - part(p, 0.48, 0.52)) * 0.92);
+        lid(area.top, soft(part(p, 0.49, 0.54)) * (1 - soft(part(p, 0.97, 1))) * 0.96);
         say(1, `Read so far: ${count.format(numeric)} with a number, ${count.format(empty)} without`);
         const tag = part(p, 0.7, 0.76) * clamp(1 - after * 4); if (tag) [["not reported", 1], ["plotted without a number", 2], ["not applicable", 3]].forEach(([text, n]) => { const [x, y] = pile.foot(n); label(count.format(kinds[n]), x, y + 30, { size: w < 760 ? 22 : 34 * ui, weight: 700, align: "center", alpha: tag, color: HOT }); text.split(" ").reduce((rows, word) => { if ((rows.at(-1) + " " + word).length > (w < 760 ? 12 : 26)) rows.push(word); else rows[rows.length - 1] += (rows.at(-1) ? " " : "") + word; return rows; }, [""]).forEach((row, r) => label(row, x, y + (w < 760 ? 52 : 60) * ui + r * 16, { size: w < 760 ? 12 : 14 * ui, align: "center", alpha: tag, color: "#a8a09a" })); });
       },
@@ -156,6 +159,7 @@
             if (!c && !r) continue; const i = order[(((here + c * wall.rows + r) % N) + N) % N], m = p < 0.12 && mark(2, i), k = m ? rise(i) : 1, x = mix(m ? m[0] : 0, ox + c * sx, k), y = mix(m ? m[1] : 0, oy + (r + (c & 1 ? -2 * mineUp : 0)) * sy, k); cell(x, y, mix(m ? m[2] : 0, s, k), kind[i] ? null : RAMP[Math.max(2, tint[i])], a, kind[i]);
             if (s > 34 && !kind[i]) label(shown(cells[i]), x, y, { size: fits(s, shown(cells[i])), weight: 700, align: "center", color: tint[i] > 9 ? "#140a04" : HOT, alpha: a * part(s, 34, 60) });
           }
+          lid(area.top, soft(part(p, 0.28, 0.33)) * 0.96);
         }
         const flat = 1 - split, side = mix(big, thin, split), gap = (deep - high) / last * split;
         for (let n = last; n >= 0; n--) {
@@ -170,7 +174,7 @@
           const o = maps.observations.get(id), own = b === home, k = after, pw = mix(big * (own ? 1 : 0.3), b.w, k), ph = mix(big * (own ? 1 : 0.3), b.h, k), x = mix(ox, b.x, k), y = mix(oy, b.y, k);
           plate(x, y, pw * mix(SIDE, 1, k), ph, own ? LOCK : "#d9661a", own ? LOCK : "#7a3c14", (1 - k) ** 1.5, own ? 1 : part(k, 0, 0.3)); label(shown(o), x, mix(y, b.ty, k), { size: mix(own ? fits(big, shown(o)) : 8, 20, k), weight: 700, align: "center", color: k < 0.5 && own ? "#140a04" : HOT, alpha: own ? 1 : part(k, 0.35, 0.8) });
         }
-        veil(w / 2, h * 0.47, w * 0.46, h * 0.2, part(p, 0.03, 0.07) * (1 - part(p, 0.26, 0.31)) * 0.9);
+        veil(w / 2, h * 0.47, w * (w < 760 ? 0.85 : 0.46), h * 0.2, part(p, 0.03, 0.07) * (1 - part(p, 0.26, 0.31)) * 0.9);
         const at = tall ? w * 0.52 : w * 0.53; tags.forEach((tag, n) => { const y = oy + (n - last / 2) * gap, on = out(part(p, 0.44 + n * 0.075, 0.49 + n * 0.075)) * (1 - part(p, 0.86, 0.9)); tag.style.transform = `translate(${at.toFixed(1)}px, ${(y - 12).toFixed(1)}px)`; ctx.globalAlpha = on * 0.8; ctx.fillStyle = "#ff8f3a"; const x0 = ox + side * 0.72; ctx.fillRect(x0, y, Math.max(0, at - 14 - x0) * on, 1.5); });
       },
     },
@@ -314,8 +318,10 @@
     if (alpha <= 0.01) return; ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.font = `${weight === 700 ? 560 : weight} ${size.toFixed(1)}px "Inter Variable", Inter, system-ui, sans-serif`; ctx.textAlign = align; ctx.textBaseline = "middle";
     if (squash < 1) { const k = 1 - squash; ctx.save(); ctx.translate(x, y); ctx.transform(mix(1, 0.866, k), 0.5 * k, -0.866 * k, mix(1, 0.5, k), 0, 0); ctx.fillText(text, 0, 0); ctx.restore(); } else ctx.fillText(text, x, y);
   };
-  // A dark pool behind words that stand on a full wall.
-  const veil = (x, y, rx, ry, alpha) => { if (alpha <= 0) return; ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgb(5 4 3 / ${alpha})`); g.addColorStop(0.55, `rgb(5 4 3 / ${alpha * 0.86})`); g.addColorStop(1, "rgb(5 4 3 / 0)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(-rx, -rx, rx * 2, rx * 2); ctx.restore(); };
+  // Words that stand on a full wall: the cells go out behind them. (Painted over, they would still feed the glow.)
+  const veil = (x, y, rx, ry, alpha) => { if (alpha <= 0) return; ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.translate(x, y); ctx.scale(1, ry / rx); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgb(0 0 0 / ${alpha})`); g.addColorStop(0.55, `rgb(0 0 0 / ${alpha * 0.86})`); g.addColorStop(1, "rgb(0 0 0 / 0)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(-rx, -rx, rx * 2, rx * 2); ctx.restore(); };
+  // The same for words at the top: quiet ground down to `foot`, then the picture again.
+  const lid = (foot, alpha) => { if (alpha <= 0) return; const down = foot + Math.max(48, h * 0.09), g = ctx.createLinearGradient(0, 0, 0, down); g.addColorStop(0, `rgb(0 0 0 / ${alpha})`); g.addColorStop((foot - 20) / down, `rgb(0 0 0 / ${alpha * 0.94})`); g.addColorStop(1, "rgb(0 0 0 / 0)"); ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, w, down); ctx.restore(); };
   // A cell seen from the front (flat = 1) or lying down, with an edge (flat = 0).
   const slab = (x, y, s, flat, color, alpha, bright) => {
     if (alpha <= 0) return; const k = 1 - flat, m = [mix(1, 0.866, k), 0.5 * k, -0.866 * k, mix(1, 0.5, k)], t = s * 0.07 * k, h = SIDE / 2;

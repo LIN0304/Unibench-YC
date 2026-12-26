@@ -46,7 +46,7 @@
   let place = null;
   const lanes = globalThis.__PULSE_LANES__;
   globalThis.__PULSE_LANES__ = (layouts, landscape) => {
-    place = spot(); const next = [...(lanes?.(layouts, landscape) || layouts)]; if (!document.body.classList.contains("read-mode")) next[2] = fields(next[2]); return next;
+    place = spot(); const next = [...(lanes?.(layouts, landscape) || layouts)]; if (!document.body.classList.contains("read-mode")) { if (!landscape) next[1] = columns(next[1]); next[2] = fields(next[2]); } return next;
   };
   // 02: the cells with a number and the cells without one, each a honeycomb of cells of one size, so an area is a count.
   const numeric = cells.map((_, i) => i).filter((i) => !kind[i]), empties = cells.map((_, i) => i).filter((i) => kind[i]);
@@ -62,10 +62,26 @@
   // 01: marks are as large as their grid lets them be, in the same ink as the cells of the scenes. Every other column stands half a cell higher: a honeycomb.
   const big = sources.map((_, s) => s).sort((a, b) => totals[b] - totals[a])[0], pair = [];
   cells.forEach((_, i) => { if (slot[i] === big && [0, 1, 8].includes(nth[i])) pair[nth[i]] = i; });
+  // On a phone eight cells across are loose dots: there each column takes the room beside it and as many cells across as
+  // stand closest, so it is the same tight honeycomb. Its foot, its middle and the tallest one's head stay where they were.
+  const tight = { from: null, key: "", out: null, r: 0 };
+  function columns(layout) {
+    if (innerWidth >= 760 || pair[8] === undefined) { tight.r = 0; return layout; }
+    // (The story draws a phone's columns lower and flatter by `flat`.)
+    const flat = Math.min(0.6, Math.max(0.05, (innerHeight * 0.702 - (globalThis.__PULSE_ORIGINS_TOP__ || 396)) / (innerHeight * 0.368))), sx = innerWidth, sy = innerHeight * flat, key = `${innerWidth}x${innerHeight}x${flat}`;
+    if (tight.from === layout && tight.key === key) return tight.out;
+    const [a, b, c] = [layout[pair[0]], layout[pair[1]], layout[pair[8]]], dx = b.x - a.x, dy = a.y - c.y, middle = (i) => layout[i].x - ((nth[i] % 8) - 3.5) * dx, most = totals[big], high = (Math.ceil(most / 8) - 1) * dy * sy;
+    const spots = sources.map((_, n) => cells.findIndex((_, i) => slot[i] === n)).filter((i) => i >= 0).map(middle).sort((p, q) => p - q), room = Math.min(...spots.slice(1).map((x, n) => x - spots[n])) * sx * 0.82;
+    let best = { r: 0 };
+    for (let across = 4; across <= 8; across++) { const rise = high / (Math.ceil(most / across) - 0.5), step = Math.min(room / across, rise / 1.155), size = Math.min(step / 1.5, rise / 1.732); if (size > best.r) best = { across, rise, step, r: size }; }
+    const { across, rise, step } = best, out = layout.map((p, i) => { const n = nth[i] % across, off = n - (across - 1) / 2; return { ...p, x: middle(i) + (off * step) / sx, y: p.y + Math.floor(nth[i] / 8) * dy - ((Math.floor(nth[i] / across) + (n & 1 ? 0.5 : 0)) * rise) / sy, z: off * 0.017 }; });
+    Object.assign(tight, { from: layout, key, out, r: best.r * 0.94 }); return out;
+  }
   const marksDrawn = globalThis.__PULSE_MARKS_DRAWN__;
   globalThis.__PULSE_MARKS_DRAWN__ = (points, s) => {
     if (s.act === 2) for (const p of points) p.r = Math.max(p.r, comb.r);
-    if (s.act === 1 && s.originView !== "landscape" && pair[8] !== undefined) {
+    if (s.act === 1 && s.originView !== "landscape" && tight.r) for (const p of points) p.r = Math.max(p.r, tight.r);
+    else if (s.act === 1 && s.originView !== "landscape" && pair[8] !== undefined) {
       const [a, b, c] = [points[pair[0]], points[pair[1]], points[pair[8]]], dy = c.y - a.y, r = Math.min(Math.abs(b.x - a.x) / 1.5, Math.abs(dy) / 1.732) * 0.92;
       if (r > 0) for (const p of points) { p.r = Math.max(p.r, Math.min(8, r)); p.y += (nth[p.index] & 1 ? -0.25 : 0.25) * dy; }
     }
