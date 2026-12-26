@@ -60,6 +60,8 @@ for (const [width, height] of [
   test(`one look says what it is and what to do at ${width}x${height}`, async ({
     page,
   }) => {
+    // Every scene in full, painted by a machine with no graphics card.
+    if (width >= 1440) test.setTimeout(90_000);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await open(page, width, height);

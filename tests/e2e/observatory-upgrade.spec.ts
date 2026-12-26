@@ -1357,6 +1357,7 @@ test("layout changes move all points together and reduced motion snaps", async (
   const layoutTab = (name: string) =>
     page.locator(".obs-layout-tabs").getByRole("button", { name, exact: true });
   await layoutTab("Helix").click();
+  await expect(canvas).toHaveAttribute("data-layout", "helix");
   await expect(canvas).toHaveAttribute("data-blend", "1");
   await layoutTab("Matrix").click();
   await page.mouse.move(1, 1);
@@ -1412,6 +1413,8 @@ test("layout changes move all points together and reduced motion snaps", async (
   await page.mouse.move(1, 1);
   for (const from of ["Helix", "Atlas"] as const) {
     await layoutTab(from).click();
+    // The new layout first: until it starts, the old one still reads 1.
+    await expect(canvas).toHaveAttribute("data-layout", from.toLowerCase());
     await expect(canvas).toHaveAttribute("data-blend", "1");
     await expect(canvas).toHaveAttribute("data-camera-moving", "false");
     await selectedJustRight(from === "Helix" ? "helix" : "atlas");
@@ -1433,6 +1436,9 @@ test("layout changes move all points together and reduced motion snaps", async (
       await page.goto("/?view=observatory");
       await canvas.scrollIntoViewIfNeeded();
       await expect(canvas).toHaveAttribute("data-motion", "paused");
+      // The names are placed once more when their typeface arrives.
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(300);
       await checkpoint("load");
       for (const name of ["Helix", "Matrix", "Evidence", "Atlas"]) {
         const before = Number(await canvas.getAttribute("data-frame"));

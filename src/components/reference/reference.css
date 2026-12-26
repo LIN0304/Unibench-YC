@@ -952,13 +952,10 @@
   position: relative;
   overflow: visible;
   margin-top: 8px;
-  padding: var(--ref-pad) var(--ref-pad) 0;
-  border-bottom-color: var(--line-strong);
+  padding: var(--ref-pad);
   border-radius: var(--panel-radius);
   background: var(--surface);
 }
-/* The strip's height is shared with the rows under the header, which
-   start below the strip's lower half. */
 .design-v2 .ref-workspace.source-workspace {
   --strip-h: 14px;
 }
@@ -968,13 +965,11 @@
 .design-v2 .ref-workspace .discovery-head {
   --ev-ext-reach: 10px;
 }
-/* B5: the strip rides the header's bottom border, its centre on the rule,
-   half in the gap below. Only the border and the gap are crossed. */
+/* The strip, its names and its legend stand together inside the card. */
 .design-v2 .ref-workspace .discovery-lane {
   position: relative;
-  z-index: 1;
   height: var(--strip-h);
-  margin: 10px 0 calc(-1 * var(--strip-h) / 2 - 0.5px);
+  margin-top: 10px;
 }
 .design-v2 .ref-workspace .discovery-bar {
   position: absolute;
@@ -983,16 +978,13 @@
   display: flex;
   width: calc(var(--share) * 100%);
 }
-/* Two neutral inks, alternating; a 1px transparent gap between segments
-   shows whatever lies behind (the cover or the page), so it never paints a
-   colour of its own. */
+/* Two embers, alternating: one count, cut into its parts, with 1px of the
+   card between them. */
 .design-v2 .ref-workspace .discovery-segment {
   flex: none;
   width: calc(var(--part) * 100%);
   height: 100%;
-  /* The spec's 70% and 50% text inks, made opaque against the cover, so
-     the half below the border is the same ink as the half above it. */
-  color: color-mix(in srgb, var(--text) 70%, var(--surface));
+  color: var(--ember);
   background-image: linear-gradient(
     to right,
     currentColor calc(100% - 1px),
@@ -1001,30 +993,13 @@
 }
 .design-v2 .ref-workspace .discovery-segment[data-tone="b"],
 .design-v2 .ref-workspace .discovery-swatch[data-tone="b"] {
-  color: color-mix(in srgb, var(--text) 50%, var(--surface));
-}
-/* In light theme the half of the strip below the border lies on the page
-   ground, darkest in the cover's shadow just under the border (about
-   #e4e1df): at 50% the lighter ink falls to 2.6:1 there. At 60% it holds
-   3.3:1 on that shadow and more on the cover; the darker ink moves to 78%
-   so the two stay as far apart as before. */
-[data-theme="light"]
-  .design-v2
-  .ref-workspace
-  :is(.discovery-segment, .discovery-swatch) {
-  color: color-mix(in srgb, var(--text) 78%, var(--surface));
-}
-[data-theme="light"]
-  .design-v2
-  .ref-workspace
-  :is(.discovery-segment, .discovery-swatch)[data-tone="b"] {
-  color: color-mix(in srgb, var(--text) 60%, var(--surface));
+  color: var(--line-mark);
 }
 .design-v2 .ref-workspace .discovery-segment:first-child {
-  border-radius: 0;
+  border-radius: 7px 0 0 7px;
 }
 .design-v2 .ref-workspace .discovery-segment:last-child {
-  border-radius: 0;
+  border-radius: 0 7px 7px 0;
   background-image: linear-gradient(currentColor, currentColor);
 }
 .reveal-in:not([data-grown]) .discovery-bar {
@@ -1032,24 +1007,14 @@
   animation: mo-grow-x var(--motion-continuity) var(--ease-standard) backwards;
   animation-delay: calc(var(--reveal-delay, 0ms) + 200ms);
 }
-/* In-place labels: the row stands under the strip's lower half, inset by
-   the header's border and padding so its track is the lane; each column is
-   its segment's share of the bar. A label's boundary line drops from the
-   strip's foot beside its name (ground only: the gap below the header). */
-.design-v2 .ref-workspace .discovery-labels {
-  margin: calc(var(--strip-h) / 2) calc(var(--ref-pad) + 1px) 0;
-}
+/* In-place labels: each column is its segment's share of the bar, and its
+   boundary line drops from the strip's foot beside its name. */
 .design-v2 .ref-workspace .discovery-labels[data-empty] {
   display: none;
 }
-/* The rows under the header arrive with it: the legend fades in as the
-   header rises, and the in-place labels once the bar has grown to them,
-   so no boundary line hangs from a strip that is not drawn yet. The
-   header is the view's first block, so its arrival starts at once. */
-.ref-sources-head.reveal-in:not([data-grown]) ~ .discovery-legend {
-  animation: mo-fade 520ms var(--ease-out) backwards;
-}
-.ref-sources-head.reveal-in:not([data-grown]) ~ .discovery-labels {
+/* The in-place labels arrive once the bar has grown to them, so no boundary
+   line hangs from a strip that is not drawn yet. */
+.ref-sources-head.reveal-in:not([data-grown]) .discovery-labels {
   animation: mo-fade var(--motion-disclose) var(--ease-standard) backwards;
   animation-delay: calc(200ms + var(--motion-continuity));
 }
@@ -1081,7 +1046,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 20px;
-  margin: calc(var(--strip-h) / 2 + 16px) 0 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
   color: var(--text);
@@ -1096,10 +1061,10 @@
 .design-v2 .ref-workspace .discovery-swatch {
   flex: none;
   align-self: center;
-  width: 10px;
-  height: 10px;
-  border-radius: 0;
-  color: color-mix(in srgb, var(--text) 70%, var(--surface));
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  color: var(--ember);
   background-image: linear-gradient(currentColor, currentColor);
 }
 .design-v2 .ref-workspace .discovery-legend > .discovery-order {

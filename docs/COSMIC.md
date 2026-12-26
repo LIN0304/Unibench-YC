@@ -15,7 +15,7 @@ The full build spec is `.cache/redesign/SPEC.md`. This file states what lands in
 | Honeycomb | `src/cosmic/comb.css`, `src/cosmic/combMask.ts` | Every bar, meter, legend mark and arrival in honeycomb. `combMask.ts` works out the stencils; the sheets carry them as data URIs (`--comb`, `--cell-full`, `--cell-line`, `--cell-dash`), and `tests/comb-mask.test.ts` holds the two together, in Frontier Pulse too |
 | Light | `src/space/lens.ts` | The one lens every picture is seen through: bloom, depth of field and film. The home page, the Model space, the film (`src/space/gl.ts`) and the simple pages (`src/story/solid.ts`) all end in it |
 | Pages | `src/cosmic/pages/*.css` | One file per page unit. They load last, after `motion.css` |
-| Canvas inks | `src/lib/inks.ts` | `GROUND`, `PLATE`, `LOCK`, `LINE_MARK`, `MISSING`, `EMBER_RAMP`, `BACKDROP_GLYPH` |
+| Canvas inks | `src/lib/inks.ts` | `GROUND`, `PLATE`, `LOCK`, `CHOSEN`, `LINE_MARK`, `MISSING`, `EMBER_RAMP`, `BACKDROP_GLYPH` |
 | Pure helpers | `src/cosmic/{pixelGrammar,scramble,hash01}.ts` | Ported from ray-blog `app/cosmic-scale` at `42a3fb2` (same owner); each file says what it came from |
 
 Import order in `src/main.tsx`:
@@ -89,6 +89,8 @@ The shape can be any of these:
 
 **The primary action is ember.** One button in a view may be filled, and it is filled with the company's own colour, dark ink on it (`--accent-button`, `--on-accent`). Every other button is quiet glass (`--fill`).
 
+**On a painted map** (the observatory, the galaxy, the score stage) many marks are pale, so the ring round the chosen one is `CHOSEN`, the same `#ff8f3a` as `--ember-text`, 2 px wide. It never fills a mark.
+
 **Aliases.** `--accent` and `--accent-dark` resolve to `--lock`. So every existing `var(--accent)` cursor use, and polish's `--focus-ring` (`0 0 0 2px var(--bg), 0 0 0 4px var(--accent)`), become LOCK with no edit.
 
 **Ember, flare and hot may decorate:**
@@ -118,6 +120,7 @@ States are words plus glyphs: ● ok, ▲ caution, ⊘ failed or retired, ◌ un
 | `--rule-hi` | `rgba(255,246,238,.17)` | Stronger rules (decorative) |
 | `--rule-lo` | `rgba(255,246,238,.085)` | Panel edges and row separators (decorative) |
 | `--bracket-hot` | `rgba(255,246,238,.36)` | A panel's edge on hover (decorative) |
+| `--field-line` | `#6f6862` | The edge of a field, an empty check box or a disc to press (≥ 3:1) |
 | `--line-mark` | `#a35a22` | **Informative**: axes, ticks, graph edges, version links, baselines (≥ 3.4:1 on every surface) |
 
 `--line` maps to `--rule-lo` and `--line-strong` maps to `--rule-hi`. Anything a reader must see to read data uses `--line-mark` or a data ink.

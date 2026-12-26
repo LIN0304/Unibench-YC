@@ -3869,7 +3869,12 @@ test.describe("T18 lineage and workflow", { tag: "@lineage-workflow" }, () => {
       inGraph,
       "one amber element in the graph after a complete run (the ring)",
     ).toHaveLength(1);
-    expect(await audits.amber(frame, "#run-play")).toHaveLength(1);
+    // The next move is the one ember pill, and it wears no cursor colour.
+    await expect(frame.locator("#run-play")).toHaveCSS(
+      "background-color",
+      "rgb(255, 122, 26)",
+    );
+    expect(await audits.amber(frame, "#run-play")).toEqual([]);
   });
 });
 

@@ -868,6 +868,9 @@ test("the discovery partition accounts for all 527 records on a scale that conta
       const panel = document
         .querySelector(".ref-sources-head")!
         .getBoundingClientRect();
+      const legend = document
+        .querySelector(".discovery-legend")!
+        .getBoundingClientRect();
       const scale = head
         .querySelector(".ev-head-scale")!
         .getBoundingClientRect();
@@ -883,6 +886,8 @@ test("the discovery partition accounts for all 527 records on a scale that conta
         bar: { left: bar.left, right: bar.right },
         scale: { left: scale.left, width: scale.width },
         border: panel.bottom - 0.5,
+        legendTop: legend.top,
+        legendBottom: legend.bottom,
       };
     });
     expect(geometry.max).toBe(600);
@@ -903,12 +908,9 @@ test("the discovery partition accounts for all 527 records on a scale that conta
     expect(
       Math.abs(geometry.scale.width - geometry.lane.width),
     ).toBeLessThanOrEqual(1);
-    // B5: the strip rides the header's bottom border, half in the gap below.
-    expect(
-      Math.abs(
-        (geometry.lane.top + geometry.lane.bottom) / 2 - geometry.border,
-      ),
-    ).toBeLessThanOrEqual(1);
+    // The strip stands inside the card, with its names and legend under it.
+    expect(geometry.lane.bottom).toBeLessThan(geometry.legendTop);
+    expect(geometry.legendBottom).toBeLessThan(geometry.border - 10);
 
     // Segments named in place: each printed label starts at its segment's
     // left edge and ends inside it, says its segment's name and count, and
@@ -1058,17 +1060,13 @@ test("the discovery partition accounts for all 527 records on a scale that conta
       part: "border",
     });
     expect(boundaries.min, `${theme} boundaries`).toBeGreaterThanOrEqual(3);
-    // The strip's lower half lies on the page ground below the header, in
-    // the cover's shadow: read the painted pixels there, each segment
-    // against the ground just beside the bar's end at the same height.
+    // The painted pixels themselves: each segment against the card just
+    // beside the bar's end at the same height.
     const probe = await page.evaluate(() => {
-      const border = document
-        .querySelector(".ref-sources-head")!
-        .getBoundingClientRect().bottom;
       const bar = document
         .querySelector(".discovery-bar")!
         .getBoundingClientRect();
-      const y = border + 1.5;
+      const y = bar.top + bar.height / 2;
       return {
         y,
         ground: [bar.right + 3, y],

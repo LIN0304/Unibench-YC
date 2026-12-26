@@ -367,9 +367,9 @@ export function SourcesView({
           exactly one of them, or through its own author or primary source.
         </p>
         <DiscoveryPartition />
+        <DiscoveryLabels />
+        <DiscoveryLegend />
       </section>
-      <DiscoveryLabels />
-      <DiscoveryLegend />
 
       {author && (
         <div className="source-author-row">
