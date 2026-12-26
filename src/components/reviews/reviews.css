@@ -122,9 +122,9 @@
 .review-workspace svg {
   flex-shrink: 0;
 }
-/* Form-control boundaries are informative: --line-mark, at least 3:1. */
+/* Form-control boundaries are informative: at least 3:1. */
 .review-workspace :where(input, select, textarea) {
-  border: 1px solid var(--rule-hi);
+  border: 1px solid var(--field-line);
   border-radius: var(--round);
   background: var(--rv-bg);
   min-height: 42px;
@@ -382,7 +382,7 @@
   min-height: 24px;
   padding: 0;
   border-radius: 50%;
-  border-color: var(--rule-hi);
+  border-color: var(--field-line);
   background: var(--rv-bg);
   color: var(--text-strong);
   font-size: 13px;
@@ -395,7 +395,7 @@
   background: var(--rv-raised);
 }
 .review-workspace .rv-ledger-cell[aria-pressed="true"] {
-  border-color: var(--accent);
+  border-color: var(--ember);
   background: var(--ember);
   color: var(--on-accent);
 }
@@ -477,8 +477,8 @@
 /* The pressed trail keeps its own fill until the sliding slab is placed. */
 .review-workspace .rv-featured button[aria-pressed="true"] {
   color: var(--on-accent);
-  border-color: var(--accent);
-  background: var(--ember);
+  border-color: var(--text-strong);
+  background: var(--text-strong);
 }
 .rv-error {
   margin: 16px 28px 0;
@@ -553,7 +553,7 @@
 .rv-search {
   display: flex;
   align-items: center;
-  border: 1px solid var(--rule-hi);
+  border: 1px solid var(--field-line);
   border-radius: var(--round);
   padding-left: 11px;
   color: var(--rv-muted);
@@ -737,7 +737,7 @@
 /* The selected row: an amber rule and a faint amber ground (selection). */
 .review-workspace .rv-record.is-selected,
 .review-workspace .rv-record.is-selected:hover {
-  background: var(--fill-hot);
+  background: var(--fill);
 }
 /* Rows sit inside a scroller, so their focus ring is drawn inside them. */
 .design-v2 .review-workspace .rv-record:focus-visible {
@@ -1822,13 +1822,13 @@
   border-bottom-color: transparent;
 }
 
-/* Featured trails: the amber fill slides from one trail to the next. The
+/* Featured trails: the light fill slides from one trail to the next. The
    chosen trail's label changes ink only when the fill has arrived under it
    (a 0ms colour change delayed by the slide), so dark ink never stands on
    dark ground; a trail the fill leaves changes back at once. */
 .rv-featured.has-sliding-indicator::after {
   border-radius: var(--round);
-  background: var(--ember);
+  background: var(--text-strong);
 }
 .review-workspace
   .rv-featured.has-sliding-indicator:is(

@@ -144,36 +144,15 @@ test("under reduced motion the title never decodes and the shell's ambient chrom
   expect(running).toBe(0);
 });
 
-test("one cell ends the title in its full stop's place, grows in once and stays", async ({
+test("a page's title is plain words in one typeface, with nothing drawn on it", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/dashboard?view=sources");
-  const cursor = page.locator("h1.page-title .cs-title-cursor");
-  await expect(cursor).toHaveAttribute("aria-hidden", "true");
-  await expect(cursor).toHaveCSS("animation-iteration-count", "1");
-  await expect
-    .poll(() =>
-      cursor.evaluate(
-        (el) =>
-          el.getAnimations().filter((a) => a.playState === "running").length,
-      ),
-    )
-    .toBe(0);
-  await expect(cursor).toHaveCSS("opacity", "1");
-  // It stands where the title's own full stop is, which is not drawn twice.
-  const stop = page.locator("h1.page-title .cs-title-stop");
-  await expect(stop).toHaveCSS("opacity", "0");
-  const [cell, dot] = await Promise.all([
-    cursor.boundingBox(),
-    stop.boundingBox(),
-  ]);
-  expect(cell!.x + cell!.width / 2).toBeGreaterThan(dot!.x);
-  expect(cell!.x + cell!.width / 2).toBeLessThan(dot!.x + dot!.width);
-  // The heading's own text is unchanged by its cursor.
-  await expect(page.locator("h1.page-title")).toHaveText(
-    "Intelligence starts at the source.",
-  );
+  const title = page.locator("h1.page-title");
+  await expect(title).toHaveText("Intelligence starts at the source.");
+  await expect(title).toHaveCSS("font-family", /^"Inter Variable"/);
+  await expect(title).toHaveCSS("text-transform", "none");
+  await expect(title.locator("[aria-hidden], svg, i")).toHaveCount(0);
 });
 
 for (const view of ["dashboard", "explore", "live"])
@@ -184,20 +163,18 @@ for (const view of ["dashboard", "explore", "live"])
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(`/dashboard?view=${view}`);
     await expect(page.locator("h1.page-title")).toBeVisible();
-    // The arrival window: navScan, the cursor blink and the ticker sheen
-    // are running now, and all of them are finite.
-    const ambient = await page.evaluate(() =>
-      document
-        .getAnimations()
-        .filter((a) =>
-          ((a.effect as KeyframeEffect).target as Element | null)?.closest?.(
-            "[data-ambient]",
-          ),
-        )
-        .map((a) => a.effect!.getComputedTiming().iterations),
+    // The arrival: what is drawn for its own sake is on the overview only,
+    // and whatever runs now, there or elsewhere, has an end.
+    const arrival = await page.evaluate(() =>
+      document.getAnimations().map((a) => ({
+        ambient: !!(
+          (a.effect as KeyframeEffect).target as Element | null
+        )?.closest?.("[data-ambient]"),
+        finite: Number.isFinite(a.effect!.getComputedTiming().iterations),
+      })),
     );
-    expect(ambient.length).toBeGreaterThan(0);
-    expect(ambient.every((n) => Number.isFinite(n))).toBe(true);
+    expect(arrival.some((a) => a.ambient)).toBe(view === "dashboard");
+    expect(arrival.filter((a) => !a.finite)).toEqual([]);
     await page.waitForTimeout(15_000);
     const state = await page.evaluate(() => {
       const running = document
@@ -330,24 +307,33 @@ test("the rail's current place is the only cream in the rail at rest, and it car
   await expect(
     rail(page).locator('[aria-current]:not([aria-current="false"])'),
   ).toHaveCount(1);
-  // Its shape is one ember bar, 3px wide, that the rail draws beside the
-  // current button (so it can slide to the next one).
+  // Its shape is one light plate that the rail draws under the current
+  // button (so it can slide to the next one).
   await expect
     .poll(() =>
       current.evaluate((el) => {
         const list = el.closest(".rail-navigation")!;
-        const bar = getComputedStyle(list, "::after");
+        const plate = getComputedStyle(list, "::after");
         const at = list.getBoundingClientRect().top - list.scrollTop;
-        const top = at + new DOMMatrix(bar.transform).m42 + parseFloat(bar.top);
+        const top =
+          at + new DOMMatrix(plate.transform).m42 + parseFloat(plate.top);
         const box = el.getBoundingClientRect();
         return {
-          width: bar.width,
-          colour: bar.backgroundColor,
-          beside: top < box.bottom && top + parseFloat(bar.height) > box.top,
+          wide: Math.abs(parseFloat(plate.width) - box.width) < 2,
+          under:
+            Math.abs(top - box.top) < 2 &&
+            Math.abs(parseFloat(plate.height) - box.height) < 2,
+          fill: plate.backgroundColor,
+          icon: getComputedStyle(el.querySelector("svg")!).color,
         };
       }),
     )
-    .toEqual({ width: "3px", colour: "rgb(255, 122, 26)", beside: true });
+    .toEqual({
+      wide: true,
+      under: true,
+      fill: "rgba(255, 246, 238, 0.07)",
+      icon: "rgb(255, 143, 58)",
+    });
   expect(await amberScan(page, "nav.icon-rail")).toEqual([]);
   expect(await amberScan(page, "header.topbar")).toEqual([]);
   await expect(rail(page).locator(".rail-section-label").first()).toHaveText(

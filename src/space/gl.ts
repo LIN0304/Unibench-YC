@@ -40,6 +40,8 @@ export interface Camera {
   seconds?: number;
   /** How strongly light spreads: 1 as it is meant to be. */
   glow?: number;
+  /** How far the corners sink into the dark: 0 leaves every colour as it is. */
+  edge?: number;
 }
 /** The polished honeycomb the marks stand on. */
 export interface Floor {
@@ -784,7 +786,11 @@ export function createPainter(canvas: HTMLCanvasElement) {
       gl.blendFunc(gl.ONE, gl.ONE);
       draw(kits.glows, scene.glows, camera);
       gl.depthMask(true);
-      lens.close({ glow: camera.glow, seconds: camera.seconds });
+      lens.close({
+        glow: camera.glow,
+        seconds: camera.seconds,
+        edge: camera.edge,
+      });
     },
     dispose() {
       canvas.removeEventListener("webglcontextlost", lost);

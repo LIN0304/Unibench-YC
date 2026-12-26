@@ -70,8 +70,7 @@
   color: var(--muted);
 }
 .live-connection strong {
-  font: 500 12px/1.7 var(--mono);
-  letter-spacing: 0.045em;
+  font: 560 14px/1.6 var(--sans);
 }
 .live-connection span {
   color: var(--muted);
@@ -736,7 +735,6 @@
   grid-template-columns: 20px 1fr;
   gap: 5px 10px;
   padding: 16px 19px;
-  border-top: 2px solid var(--line-mark);
 }
 .live-connection > svg {
   width: 19px;

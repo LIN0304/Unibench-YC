@@ -270,7 +270,7 @@
   color: var(--text);
   font: inherit;
   /* readability.css sets every button at 14px; a label is as big as its row. */
-  font-size: inherit !important;
+  font-size: max(14px, 1em) !important;
   letter-spacing: inherit;
   text-overflow: ellipsis;
   white-space: nowrap;

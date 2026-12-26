@@ -1197,10 +1197,16 @@ test("amber marks only the selected release, the B choice and the primary action
         '[data-testid="frontier-release-deepseek-v4-1-flash"]',
         '.fl-harness-grid button[aria-pressed="true"]',
       ]) {
-        const shadow = await page
-          .locator(selector)
-          .evaluate((el) => getComputedStyle(el).boxShadow);
-        expect(shadow, selector).not.toBe("none");
+        // A ring of its own, or the light that stands on the chosen card.
+        const mark = await page.locator(selector).evaluate((el) => {
+          const dot = getComputedStyle(el, "::after");
+          return (
+            getComputedStyle(el).boxShadow !== "none" ||
+            (dot.content !== "none" &&
+              dot.backgroundColor === "rgb(255, 122, 26)")
+          );
+        });
+        expect(mark, selector).toBe(true);
       }
       // Contrast: values and names 4.5:1, marks and informative lines 3:1.
       const text = await contrastOf(

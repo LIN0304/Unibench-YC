@@ -1,12 +1,12 @@
 # Midnight Pro: the UniBench design system
 
-UniBench is an evidence workspace for exploring benchmark capabilities and comparing reported model results. **Midnight Pro** is its visual system: a warm black ground, cream type, one ember signal, square corners, confident numbers and calm, purposeful motion. The dashboard is quiet on purpose: a page is a title, a sentence and its evidence, with nothing drawn that carries no information.
+UniBench is an evidence workspace for exploring benchmark capabilities and comparing reported model results. **Midnight Pro** is its visual system: light in the dark. A nearly black ground, data as ember light, one typeface, quiet glass with round corners, and motion that never breaks. The dashboard is quiet on purpose: a page is a title, a sentence and its evidence, with nothing drawn that carries no information.
 
 ## Design direction
 
 The interface should feel like a premium analytical product: clear navigation, a shared comparison scale, readable evidence and direct drilldown. Every page answers one question first and keeps the exact records one click away.
 
-Cream (`--lock`) identifies the current place, the current selection and the primary action. Ember draws marks, links and count bars. Provider colours identify model organizations and capability colours identify ontology domains; all of them belong to the company's own family of cream, sand, copper and clay, so close pairs exist, and every chart prints the name beside its mark. Every view draws a domain in its one colour from the ontology. Informative hairlines use `--line-mark`; `--line-strong` is decoration. Cautions, stale and unreachable states are words (with a warning glyph where a state is stale), never a colour alone. None of these colours implies independent validation or model quality.
+Cream (`--lock`) identifies the current place and the current selection. Ember draws data and links, and fills the one primary button of a view. Provider colours identify model organizations and capability colours identify ontology domains; all of them belong to the company's own family of cream, sand, copper and clay, so close pairs exist, and every chart prints the name beside its mark. Every view draws a domain in its one colour from the ontology. Informative hairlines use `--line-mark`; `--line-strong` is decoration. Cautions, stale and unreachable states are words (with a warning glyph where a state is stale), never a colour alone. None of these colours implies independent validation or model quality.
 
 The benchmark catalog and the model score collection keep separate meanings. A report mentioning a benchmark is coverage evidence; a numeric result is a score observation with its own model identity, protocol, unit, conditions and source.
 
@@ -26,21 +26,19 @@ One product, five surfaces, and one name for each:
 
 Browser tabs name the page first: *Overview — UniBench*, *Journal — UniBench*, a post's title followed by *UniBench Journal*, or a model's name followed by *Model card — UniBench*.
 
-## Dots, cells and tiles
+## Lights, cells and tiles
 
 Three shapes, and each says one thing, on every page and in the film:
 
-- **A dot is a value.** Its middle is the number: a score, a price, a day. A bar is a line of small dots that ends in a large one, so the eye goes to the value and not to an area.
-- **A honeycomb cell is a place.** One result in a table, one record in a count, one model in a crowd. Filled holds a number; hollow means nobody published one. Behind a chart, a cell is lit by how many marks stand in it, and by nothing else.
-- **A square tile is the company.** Seven of them, and only in the icon.
+- **A light is a value.** The top of a column or the middle of a point is the number: a score, a price, a day. A bar ends in its brightest part, so the eye goes to the value and not to an area.
+- **A honeycomb cell is a place.** One result in a table, one record in a count, one model in a crowd. Lit holds a number; hollow means nobody published one. Behind a chart, a cell is lit by how many marks stand in it, and by nothing else.
+- **A square tile is the company.** Seven of them, and only in the icon, in its own two flat colours.
 
-A dot is a flat disc in one colour (`src/space/dot.ts`): no gloss, no outline, no shading. Depth comes from its size, its brightness and the light round it. A cell on the ground is a block with thickness, lit by one lamp that follows the pointer, and what is nearer is larger. Depth and light never carry a number; place does.
+Everything is painted as light and seen through one lens (`src/space/lens.ts`): what is bright glows a little into the dark, what is far or near falls out of focus, and only the very hottest light turns cream. On the home page, in the Model space and in the film the models are columns of smoked glass on a dark mirror of honeycomb (`src/space/gl.ts`); on the simple pages they are points of light and lit cells that stand in front of the page (`src/story/solid.ts`). A mark that is not chosen is dark glass that catches the light of the others. Light, blur and depth never carry a number; place does.
 
-Behind every picture hangs one honeycomb wall, dim and still at the edges (`src/space/wall.ts`). It is a room, not a chart: it holds no data, it dims behind words, and it steps back where a chart has a honeycomb of its own.
+A picture keeps up with the reader first and stays sharp second (`src/space/pace.ts`). While frames take longer than 24 ms it is drawn with fewer pixels. If that does not make it faster, the pixels come back.
 
-A picture keeps up with the reader first and stays sharp second (`src/space/pace.ts`). While frames take longer than 24 ms it is drawn with fewer pixels, never below one per CSS pixel. If that does not make it faster, the pixels come back.
-
-A mark changes shape when its job changes: a dot falls into a cell, a cell opens into a table, the dots close up into the icon. No square grid stands behind a chart, and no bar, meter or legend is made of squares. The benchmark map is a honeycomb too: each capability owns exactly as many cells as it has records, in one piece (`src/lib/honeycombMap.ts`). The geometry is one file, `src/space/comb.ts`; in CSS a mark is `clip-path: var(--cell)` and a bar is masked by `var(--comb)` (`src/cosmic/comb.css`); Frontier Pulse draws its own in `public/continuum/pulse/scenes.js`.
+A mark changes shape when its job changes, and it never cuts: a column sinks into a point, the point flies and stands up as a cell, the points close up into the icon. No square grid stands behind a chart, and no bar, meter or legend is made of squares. The benchmark map is a honeycomb too: each capability owns exactly as many cells as it has records, in one piece (`src/lib/honeycombMap.ts`). The geometry is one file, `src/space/comb.ts`; in CSS a mark is `clip-path: var(--cell)` and a bar is masked by `var(--comb)` (`src/cosmic/comb.css`); Frontier Pulse draws its own in `public/continuum/pulse/scenes.js`.
 
 ## The signature motif: evidence cells
 
@@ -80,9 +78,9 @@ This is each page at **Everything**. The **Overview** is the home page. It reads
 
 The **Observatory** holds the animated point field of all 527 catalog records and the publication strata of every acquired score cell. **Pulse studio**, **Frontier lab**, **Model scores**, **Benchmark intelligence**, **Fetch & pricing**, **Agent monitor** and the catalog views keep their own task-specific layouts inside the shared shell.
 
-The **front door** at `/` answers "what is this?" before anything moves: *AI model scores you can check*, one real chart with its source, and one primary action. One mark is one model, 255 of them, and it stays that model all the way down the page. The scroll walks through five scenes, each with one idea: who scores best (dots on fine lines, the last three months lit, four tests to choose from), what it costs (the same dots against price, and two with one score at 30 times the price), where a number comes from (the dot comes forward and fills a cell, with its number printed on it), what is missing (a honeycomb of columns, an empty cell where nobody measured), and where to go next (the dots close up into the company mark). Each scene has one axis per scale and never averages tests. The words are part of `index.html`, so they show before any script; with motion reduced the picture cuts from scene to scene, and without WebGL a plain list takes its place. It wears the same orange and black as everything else. A 34-second film, tall or wide as the screen is, tells the same story with the same marks in one shot without a cut, starting from *Which one should I use?*; it loads only on a tap.
+The **front door** at `/` answers "what is this?" before anything moves: *AI model scores you can check*, one real chart with its source, and one primary action. One mark is one model, 255 of them, and it stays that model all the way down the page. The scroll walks through five scenes, each with one idea: who scores best (columns of light as tall as their score, the last three months lit, four tests to choose from), what it costs (the same columns along a line of prices, and two with one score at 30 times the price), where a number comes from (one column comes close, with its number, its tester and its link), what is missing (a honeycomb of columns, an empty cell where nobody measured), and where to go next (the lights close up into the company mark). Each scene has one axis per scale and never averages tests. The words are part of `index.html`, so they show before any script; with motion reduced the picture cuts from scene to scene, and without WebGL a plain list takes its place. It wears the same orange and black as everything else. A 34-second film, tall or wide as the screen is, tells the same story with the same marks in one shot without a cut, starting from *Which one should I use?*; it loads only on a tap.
 
-**Frontier Pulse**, the interactive story at `/pulse`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a warm black ground, ember chrome, Plex Mono titles and controls, plain square panels, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
+**Frontier Pulse**, the interactive story at `/pulse`, follows the dashboard's cosmic system (see [COSMIC.md](COSMIC.md)): a nearly black ground, ember light, Inter throughout, glass panels with round corners, and one dark theme. The page's colour tokens even drive its background canvas (see [the Pulse integration](PULSE_REFERENCE_INTEGRATION.md)). You can open the dashboard from anywhere in the story:
 - the top bar's **Open dashboard**;
 - **Explore the dashboard** on the first chapter;
 - a pill on every chapter that opens that chapter's evidence in the matching workspace (for example, *Open this cell in Model scores*);
@@ -195,8 +193,9 @@ It is ground. It lies under the field, so marks and text always paint over it. I
 
 ### Cream after a choice
 
-The accent is the dashboard's LOCK (`docs/COSMIC.md`): cream, always with a shape. It is the cursor only: the current place, the reader's current selection and each chapter's one primary action.
-- **Place and primary actions** are cream from the start: *Explore the dashboard* in the field (the masthead's *Open dashboard* is an outline), the pressed tab of a chapter that has tabs, the current chapter, the scrub and the progress line, *Follow the evidence* in Lineage, *Run* in Workflow, and the closing series part for the chapter just read.
+The accent is the dashboard's LOCK (`docs/COSMIC.md`): cream, always with a shape. It is the cursor only: the current place and the reader's current selection.
+- **Place** is cream from the start: the pressed tab of a chapter that has tabs, the current chapter, the scrub and the progress line, and the closing series part for the chapter just read.
+- **Each chapter's one primary action** is an ember pill: *Explore the dashboard* in the field (the masthead's *Open dashboard* is quiet), *Follow the evidence* in Lineage, *Run* in Workflow.
 - **The story's defaults are neutral.** At load the story has a current cell, report and release; these are drawn with neutral `--text-strong` outlines. A kind turns cream only once the reader chooses it (`body[data-pj-chosen~="cell|report|release|bin"]`): by pressing one of its controls, by an input that changes it, or by arriving on a link that names a cell other than its report's first.
 - **The field's crosshair** follows the same rule: it turns cream only after a cell is chosen.
 - **Hover** only warms a border toward `--accent-hairline`.
@@ -338,31 +337,31 @@ One theme, dark. The values live in `src/cosmic/tokens.css`; [COSMIC.md](COSMIC.
 
 | Token | Value | Purpose |
 | --- | --- | --- |
-| `--bg` | `#0e0804` | Page ground |
-| `--surface` | `#140b06` | Panels |
-| `--surface-sunken` | `#0a0502` | Rail, sunken areas |
-| `--fill` | cream at 8% | Quiet buttons and fields |
-| `--text-strong` | `#fbf5ee` | Titles and figures |
-| `--text` | `#f3e9dc` | Primary text |
-| `--muted` | `#b8a690` | Supporting text |
-| `--subtle` | `#a08f7b` | Metadata |
-| `--line` | cream at 11% | Borders and rules |
-| `--ember` | `#ff7a1a` | Marks, links, count bars |
-| `--lock` | `#ffd08a` | Current place, current selection, primary action, focus |
+| `--bg` | `#050403` | Page ground |
+| `--surface` | `#0d0b0a` | Panels |
+| `--surface-sunken` | `#030202` | Rail, sunken areas |
+| `--fill` | warm white at 7% | Quiet buttons and fields |
+| `--text-strong` | `#faf7f4` | Titles and figures |
+| `--text` | `#e6e0da` | Primary text |
+| `--muted` | `#a8a09a` | Supporting text |
+| `--subtle` | `#968e87` | Metadata |
+| `--line` | warm white at 8.5% | Borders and rules |
+| `--ember` | `#ff7a1a` | Data, links, the primary button |
+| `--lock` | `#ffe0c4` | Current place, current selection, focus |
 
-Data is orange on black. Where neighbours must be told apart, a mark takes one of five shades of ember (`GLOW` in `src/lib/inks.ts`), and the name beside it says which it is; a shade alone never does. Cream stays the reader's place, choice and next step.
+Data is orange on black. Where neighbours must be told apart, a mark takes one of five shades of ember (`GLOW` in `src/lib/inks.ts`), and the name beside it says which it is; a shade alone never does. Cream stays the reader's place and choice.
 
 Every text token meets WCAG AA (4.5:1) on every surface it is used on. Selection is always carried by text, borders or position as well as colour.
 
 ## Typography
 
-IBM Plex Mono Bold sets page titles, section titles, score figures and page buttons. Inter Variable sets every sentence, label and name, with the `cv05` and `cv08` alternates so *l* and *I* stay distinct in model names. Words are in sentence case; nothing is set in capitals. Both fonts are bundled locally.
+Inter Variable sets everything, with the `cv05` and `cv08` alternates so *l* and *I* stay distinct in model names. Titles are large, tight and medium-weight, and may be said in two inks: the point in full, the rest quiet. IBM Plex Mono is kept for code. Words are in sentence case; nothing is set in capitals. Both fonts are bundled locally.
 
 The scale uses 15px body text, a 14px floor for controls and a 12px floor for any visible text. Page titles run from 38px to 46px with tight tracking; Overview numbers from 30px to 42px; journal prose is 17px at a 1.75 line height with a measure of about 76 characters.
 
 ## Shape and depth
 
-Every corner is square. Surfaces separate by one-pixel rules and space rather than heavy fills. Hover strengthens a card's hairline border. Cards in the catalog views, the Journal, the Frontier lab, Benchmark intelligence and Fetch & pricing do not lift; neither does the Model Card. The Model Card is flatter still: hairlines, no bands of colour, no drop shadows and no hover lifts. Its inspector's planes separate by a 12px offset, not by shadow.
+Corners are round on one scale: 18px for a panel, 12px for a field or a card inside it, a full pill for a button. Surfaces separate by one step of light, a thin edge and space rather than heavy fills. Hover strengthens a card's hairline border. Cards in the catalog views, the Journal, the Frontier lab, Benchmark intelligence and Fetch & pricing do not lift; neither does the Model Card. The Model Card is flatter still: hairlines, no bands of colour, no drop shadows and no hover lifts. Its inspector's planes separate by a 12px offset, not by shadow.
 
 ## Motion
 
@@ -466,7 +465,7 @@ public/continuum/
   integration.js                  Theme and motion mirrors, the module kit, the site layer and the module loader
   pulse/                          Frozen partials 00-08, shared tokens (10), the readiness gate (11),
                                   evidence.css and cohort.js copies, and one CSS + JS module per area
-  fonts/                          Inter (OFL) and IBM Plex Mono, served locally for Frontier Pulse
+  fonts/                          Inter (OFL) and IBM Plex Mono (for code), served locally for Frontier Pulse
 content/journal/                  Journal essays: Markdown with front matter and live figures
 ```
 

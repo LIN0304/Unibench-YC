@@ -264,8 +264,12 @@ export function createLens(gl: WebGL2RenderingContext) {
       }
       steps = [];
       let [x, y] = [w, h];
-      while (steps.length < SPREAD.length && Math.min(x, y) > 14) {
-        [x, y] = [x >> 1, y >> 1];
+      // One at least: a page on its way out can leave a canvas of a few px.
+      while (
+        steps.length < SPREAD.length &&
+        (!steps.length || Math.min(x, y) > 14)
+      ) {
+        [x, y] = [Math.max(1, x >> 1), Math.max(1, y >> 1)];
         steps.push([plate(x, y), plate(x, y)]);
       }
       return true;

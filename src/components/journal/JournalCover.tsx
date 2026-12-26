@@ -249,8 +249,7 @@ function useTypeFit(
     // spill (a line breaks anywhere, so it never does); 1px allows for the
     // rounding of a fractional width. Down the cover, every line must sit
     // inside the inner box's padding: layout offsets, which no arrival or
-    // glide transform changes. The rules beside the word reach the cover's
-    // edges by design and are ground, so the cover itself is not compared.
+    // glide transform changes.
     const wide = (el: Element) => el.scrollWidth > el.clientWidth + 1;
     const fits = () => {
       const pad = getComputedStyle(inner);

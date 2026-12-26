@@ -586,6 +586,26 @@ function auditLib() {
     }
     return "";
   }
+  /** The filled pill that slides under the chosen button of a row. */
+  function slidingPill(el: Element) {
+    const row = el.parentElement?.closest(
+      '.has-sliding-indicator:is([data-indicator="placed"], [data-indicator="ready"])',
+    );
+    if (!row) return "";
+    const pill = getComputedStyle(row, "::after");
+    const [fill, ink] = [
+      parseColour(pill.backgroundColor),
+      parseColour(getComputedStyle(el).color),
+    ];
+    return fill &&
+      ink &&
+      fill.a >= 0.95 &&
+      pill.opacity !== "0" &&
+      px(pill.width) >= 2 &&
+      ratio(fill, ink) >= 4.5
+      ? "sliding pill"
+      : "";
+  }
   function cursorShape(rootSelector: string) {
     const root = document.querySelector(rootSelector);
     if (!root)
@@ -600,6 +620,7 @@ function auditLib() {
         boxCue(cs) ||
         pseudoCue(el) ||
         (inverted(cs) ? "inverted fill" : "") ||
+        slidingPill(el) ||
         (el.querySelector("[data-cursor]") ? "reticle" : "");
       if (!cue)
         bare.push({
@@ -640,7 +661,8 @@ function auditLib() {
     return found;
   }
 
-  async function pngAmberPixels(png: string) {
+  /** With an `ink` (a token's name), counts that one ink and its soft edge. */
+  async function pngAmberPixels(png: string, ink = "") {
     const image = new Image();
     image.src = `data:image/png;base64,${png}`;
     await image.decode();
@@ -651,6 +673,16 @@ function auditLib() {
     context.drawImage(image, 0, 0);
     const rgba = context.getImageData(0, 0, sample.width, sample.height).data;
     const against = accents();
+    const one = ink
+      ? parseColour(
+          getComputedStyle(document.documentElement).getPropertyValue(ink),
+        )
+      : null;
+    if (ink && !one) throw new Error(`amberPixels: no colour in ${ink}`);
+    const isInk = (c: Colour, to: Colour) => {
+      const [a, b] = [oklab(c), oklab(to)];
+      return 100 * Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= 8;
+    };
     const memo = new Map<number, boolean>();
     let count = 0;
     for (let i = 0; i < rgba.length; i += 4) {
@@ -658,12 +690,8 @@ function auditLib() {
       const key = (rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2];
       let near = memo.get(key);
       if (near === undefined) {
-        near = Boolean(
-          nearAmber(
-            { r: rgba[i], g: rgba[i + 1], b: rgba[i + 2], a: 1 },
-            against,
-          ),
-        );
+        const c = { r: rgba[i], g: rgba[i + 1], b: rgba[i + 2], a: 1 };
+        near = one ? isInk(c, one) : Boolean(nearAmber(c, against));
         memo.set(key, near);
       }
       if (near) count += 1;
@@ -1385,17 +1413,22 @@ export async function weightAudit(
   );
 }
 
-/** Near-amber pixels in an element screenshot (canvas, WebGL or any element). */
+/**
+ * Near-amber pixels in an element screenshot (canvas, WebGL or any element),
+ * or, given a token's name, the pixels of that ink alone.
+ */
 export async function amberPixels(
   page: Page,
   target: Locator | string,
+  ink = "",
 ): Promise<number> {
   const locator = typeof target === "string" ? page.locator(target) : target;
   const png = await locator.screenshot();
   await lib(page);
   return page.evaluate(
-    (b64) => (window as AuditWindow).__unibenchAudit!.pngAmberPixels(b64),
-    png.toString("base64"),
+    ([b64, name]) =>
+      (window as AuditWindow).__unibenchAudit!.pngAmberPixels(b64, name),
+    [png.toString("base64"), ink],
   );
 }
 

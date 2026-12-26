@@ -13,7 +13,12 @@ const best = (test: number) =>
   data.models
     .map((line) => line.split("|"))
     .filter((m) => Number(m[2]) >= data.from && m[4 + test] !== "")
-    .sort((a, b) => Number(b[4 + test]) - Number(a[4 + test]))[0];
+    // Of two that score the same, the newer one.
+    .sort(
+      (a, b) =>
+        Number(b[4 + test]) - Number(a[4 + test]) ||
+        Number(b[2]) - Number(a[2]),
+    )[0];
 
 const open = async (page: Page, width: number, height: number) => {
   await page.setViewportSize({ width, height });
@@ -86,6 +91,17 @@ for (const [width, height] of [
         "data-on",
         "",
       );
+      // Its words have come to rest.
+      await expect
+        .poll(() =>
+          page
+            .locator(".scene")
+            .nth(scene)
+            .evaluate(
+              (el) => +getComputedStyle(el).getPropertyValue("--seen") || 1,
+            ),
+        )
+        .toBeGreaterThan(0.999);
       const found = await page.evaluate((i) => {
         const bad: string[] = [];
         const root = document.documentElement;
@@ -105,12 +121,24 @@ for (const [width, height] of [
             bad.push(`${el.textContent} is ${box.height} high`);
         }
         // The words, the picture and what follows each keep their own room.
-        const parts = [".scene-words", ".scene-side", ".scene-more"].flatMap(
-          (name) => {
-            const el = scene.querySelector<HTMLElement>(name);
-            return el ? [{ name, box: el.getBoundingClientRect() }] : [];
-          },
-        );
+        // On a wide screen the first picture stands behind the words: there,
+        // everything that is written in it keeps off them.
+        const side = scene.querySelector<HTMLElement>(".scene-side")!;
+        const behind = getComputedStyle(side).position === "absolute";
+        const boxes = (name: string, from: ParentNode = scene) =>
+          [...from.querySelectorAll<HTMLElement>(name)]
+            .filter((el) => el.getClientRects().length)
+            .map((el) => ({ name, box: el.getBoundingClientRect() }));
+        const parts = [
+          ...boxes(".scene-words > *"),
+          ...boxes(behind ? ".front-tests, .scene-note" : ".scene-side"),
+          ...boxes(behind ? ".scene-more > *" : ".scene-more"),
+          ...(behind
+            ? boxes(".front-names span", document).filter(
+                ({ box }) => box.height > 24,
+              )
+            : []),
+        ];
         for (const [k, { name, box }] of parts.entries()) {
           if (box.top < 40 || box.bottom > innerHeight + 1)
             bad.push(`${name} leaves the screen`);
@@ -179,7 +207,7 @@ test("a block tells who it is under the pointer", async ({ page }) => {
     await page.waitForTimeout(120);
     if (await picked.count()) break;
   }
-  await expect(picked).toHaveText(/, \d+%$/);
+  await expect(picked).toHaveText(/^\d+%\D/);
   await page.mouse.move(200, 500);
   await expect(picked).toHaveCount(0);
 });
@@ -201,7 +229,7 @@ test("the scroll walks the same picture through every scene", async ({
   await expect(names).toContainText(`$${Number(newer[3]).toFixed(2)}`);
   await rest(page, 2);
   await expect.poll(at).toBeCloseTo(2, 1);
-  await expect(page.locator(".front-tile")).toHaveText(
+  await expect(page.locator(".front-number")).toHaveText(
     `${Number(newer[4]).toFixed(1)}%`,
   );
   await expect(page.locator(".front-facts")).toContainText(story.name);
@@ -228,7 +256,7 @@ for (const motion of ["no-preference", "reduce"] as const) {
     const strongest = await page.evaluate(async () => {
       const frame = document.querySelector(".scene-source .scene-frame")!;
       const block = document
-        .querySelector(".front-tile")!
+        .querySelector(".front-number")!
         .getBoundingClientRect();
       const words = [...frame.querySelectorAll("dt, dd, p, .front-button")];
       const from = window.scrollY;
@@ -258,6 +286,8 @@ for (const motion of ["no-preference", "reduce"] as const) {
 test("the leaders' names never cross while their blocks rise", async ({
   page,
 }) => {
+  // Seventy pictures, each painted in full by a machine with no graphics card.
+  test.setTimeout(120_000);
   await page.clock.install({ time: 1e12 });
   await page.clock.pauseAt(1e12 + 1000);
   await page.setViewportSize({ width: 1280, height: 720 });

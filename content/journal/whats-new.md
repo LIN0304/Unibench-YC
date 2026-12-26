@@ -2,13 +2,21 @@
 title: What’s new in UniBench
 dek: A dated log of what shipped, from the first catalog snapshot to the cosmic redesign. Counts in past entries are as of that date.
 date: 2026-09-26
-updated: 2026-12-25
+updated: 2026-12-26
 category: news
 rank: 7
 related:
   - dashboard | Open the dashboard
   - frontier | See the latest releases
 ---
+
+## December 26, 2026 — Light in the dark
+
+- **A new look.** The site is now nearly black, and the data is the light in it. On the home page every model is a column of light on a dark mirror of honeycomb, as tall as its score. Scroll, and the same lights move to their price, step forward to show who tested them, leave an empty cell where nobody measured, and close up into our icon.
+- **One typeface, rounder and quieter.** Titles, figures, buttons and sentences are all set in Inter. Buttons and panels have round corners, and one orange button in each view says what to do next.
+- **Smoother.** Pages, menus and pictures share one way of moving: quick to answer, slow to settle. In every picture the marks fly as points of light and stand up again in their new place; nothing cuts.
+- **The film again.** *Watch intro* now happens in the same room as the home page, with the same lights.
+- **The same everywhere.** *Everything*, Frontier Pulse, the essays, the pictures our links show when you share them and the company folder all wear the new look. No score, price or date changed.
 
 ## December 25, 2026 — A front door and a quieter dashboard
 

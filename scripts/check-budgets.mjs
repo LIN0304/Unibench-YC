@@ -36,8 +36,10 @@ const BASELINE = {
 
 const KB = 1000;
 const BUDGET = {
-  /* The front door ("/"): everything it loads before it can be used. */
-  frontGz: 100 * KB,
+  /* The front door ("/"): everything it loads before it can be used.
+     100 kB until its picture got a lens (glow, depth of field, film), which
+     is 4 kB of it. React is two thirds of the rest. */
+  frontGz: 105 * KB,
   frontCssBytes: 50 * KB,
   /* The app behind it (src/product.tsx), which was the entry until the front
      door got its own. Main JS: baseline + 40 kB gz (U0 itself stays within + 15). */

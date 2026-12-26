@@ -15,7 +15,7 @@
   --gx-text: #ece7e3;
   --gx-strong: #f7f8fa;
   --gx-muted: #b0a39a;
-  --gx-accent: #ffa24c;
+  --gx-accent: var(--ember-text);
   position: relative;
   width: 100%;
   min-width: 0;
@@ -782,7 +782,7 @@
   border: 1px solid var(--gx-line-mark);
   border-radius: var(--round);
   color: var(--gx-strong);
-  background: var(--gx-surface);
+  background-color: var(--gx-surface);
   font-size: 14px;
   padding: 10px 12px;
   line-height: 20px;

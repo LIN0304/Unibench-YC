@@ -141,7 +141,7 @@ export function ScoreStage({
       const dark = document.documentElement.dataset.theme !== "light";
       plane.material.color.set(dark ? 0x201710 : 0xdfe3ea);
       plane.material.opacity = dark ? 0.72 : 0.38;
-      ring.material.color.set(dark ? 0xffa24c : 0xad5000);
+      ring.material.color.set(dark ? 0xff8f3a : 0xad5000);
       ring.material.opacity = dark ? 0.4 : 0.45;
       (grid.material as THREE.Material).opacity = dark ? 0.17 : 0.26;
       invalidate();

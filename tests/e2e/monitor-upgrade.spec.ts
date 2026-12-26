@@ -1416,19 +1416,11 @@ for (const width of [1440, 390])
     expect(await chromeOnDataScan(page, root)).toEqual([]);
     expect(await cursorShape(page, root)).toEqual([]);
     expect(await weightAudit(page, root)).toEqual([]);
-    // The selected step is the cursor by shape too: cream arms outside its
-    // corners, as well as its cream border.
-    const arms = await page
+    // The selected step is marked by shape too: one hard ember ring, 2px.
+    const ring = await page
       .locator(".dag-node.selected")
-      .evaluate(
-        (el) =>
-          (
-            getComputedStyle(el, "::after").backgroundImage.match(
-              /linear-gradient/g,
-            ) ?? []
-          ).length,
-      );
-    expect(arms).toBe(8);
+      .evaluate((el) => getComputedStyle(el, "::after").boxShadow);
+    expect(ring).toContain("rgb(255, 122, 26) 0px 0px 0px 2px");
     // Frame heads are pseudo glyphs: the headings' names are their words.
     await expect(
       page.getByRole("heading", { name: "Dependency map", exact: true }),

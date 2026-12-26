@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { benchmarks } from "../../lib/catalog";
+import { CHOSEN } from "../../lib/inks";
 import { motionToken } from "../../lib/motion";
 import { comb, traceHex } from "../../space/comb";
 import {
@@ -111,7 +112,6 @@ interface ProjectedNode {
 const MORPH_MS = 520;
 const LANE_SWITCH_HALF_MS = 100;
 const ROTATION_PER_MS = 0.000037;
-const AMBER = "#ffa24c";
 const LANE_RULE = "#32281f";
 const PLANE_INK = "#9d9085";
 const SELECTED_CORE = "#fff4e8";
@@ -1355,7 +1355,7 @@ export default function ObservatoryCanvas(props: Props) {
             [endX, endY],
           );
         }
-        ctx.strokeStyle = AMBER;
+        ctx.strokeStyle = CHOSEN;
         ctx.globalAlpha = selectedPlace.opacity;
         ctx.beginPath();
         path.forEach(([px, py], index) => {
@@ -1399,7 +1399,7 @@ export default function ObservatoryCanvas(props: Props) {
       // inside it is never covered. A selected record scrolled under the
       // matrix's name column keeps no stray arc at the column's edge.
       if (selectedNode && !selectedAway) {
-        ctx.strokeStyle = AMBER;
+        ctx.strokeStyle = CHOSEN;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(selectedNode.x, selectedNode.y, 10, 0, Math.PI * 2);

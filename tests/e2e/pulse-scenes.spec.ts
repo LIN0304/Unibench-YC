@@ -27,7 +27,7 @@ async function open(
     w.__LABELS__ = [];
     w.__LINES__ = []; // the cream upright line of the cutoff scene
     CanvasRenderingContext2D.prototype.fillRect = function (x, y, wide, high) {
-      if (ours(this) && this.fillStyle === "#ffd08a" && wide === 3) {
+      if (ours(this) && this.fillStyle === "#ffe0c4" && wide === 3) {
         const { a, d, e, f } = this.getTransform();
         const s = Math.min(2, devicePixelRatio);
         w.__LINES__.push({

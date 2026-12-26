@@ -167,9 +167,9 @@ export default defineConfig({
           if (id.includes("/src/components/launches/")) return "launches";
           if (id.includes("/src/story/")) return "story";
           // One small file every picture shares, on every page.
-          if (/\/src\/space\/(comb|dot|pace|wall)\.ts/.test(id)) return "comb";
-          // The front page draws with these two and nothing else of the space.
-          if (/\/src\/space\/(gl|words)\.ts/.test(id)) return "painter";
+          if (/\/src\/space\/(comb|pace)\.ts/.test(id)) return "comb";
+          // The front page draws with these and nothing else of the space.
+          if (/\/src\/space\/(gl|lens|words)\.ts/.test(id)) return "painter";
           if (
             id.includes("/src/space/") ||
             id.includes("/data/independent/models.json")

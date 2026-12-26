@@ -373,8 +373,8 @@ test("monitor uses the cosmic dark ground with equivalent exact evidence", async
     bg: getComputedStyle(el).backgroundColor,
     text: getComputedStyle(el).color,
   }));
-  expect(colors.bg).toBe("rgb(20, 11, 6)");
-  expect(colors.text).toBe("rgb(243, 233, 220)");
+  expect(colors.bg).toBe("rgb(13, 11, 10)");
+  expect(colors.text).toBe("rgb(230, 224, 218)");
   await node(page, "Define the question").click();
   await expect(
     page.getByRole("tabpanel", { name: "Step", exact: true }),

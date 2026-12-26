@@ -135,7 +135,7 @@
   gap: 8px;
 }
 .frontier-lab .fl-button.fl-primary {
-  border-color: var(--accent);
+  border-color: var(--ember);
   background: var(--ember);
   color: var(--on-accent);
 }
@@ -630,14 +630,12 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-/* Square planes on one hairline grid. Each card draws its own right and
-   bottom rule and the list draws the top and left, so a last row that is
-   not full simply ends: no empty slot is painted as if it were a card. */
+/* One card a release, with room between them: a last row that is not full
+   simply ends. */
 .fl-release-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+  gap: 10px;
 }
 .frontier-lab .fl-release-card {
   position: relative;
@@ -646,9 +644,7 @@
   min-width: 0;
   min-height: 176px;
   padding: 16px 18px;
-  border: 0;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--panel-radius);
   background: var(--surface);
   color: var(--text);
@@ -658,11 +654,21 @@
 .frontier-lab .fl-release-card:hover {
   background: var(--surface-hover);
 }
-/* The selected release is the reader's current selection: amber, on the
-   card itself (its outline), never on its words. */
+/* The selected release is one step lighter, and a light stands on it. */
 .frontier-lab .fl-release-card[aria-pressed="true"] {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 2px var(--accent);
+  border-color: var(--rule-hi);
+  background: var(--surface-raised);
+}
+.frontier-lab .fl-release-card[aria-pressed="true"]::after {
+  content: "" / "";
+  position: absolute;
+  top: 22px;
+  right: 20px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 14px 2px rgba(255, 122, 26, 0.45);
 }
 .fl-release-date {
   color: var(--muted);
@@ -2087,9 +2093,8 @@
     padding-inline: var(--page-gutter);
   }
   .fl-dateline-plate {
-    margin-inline: calc(-1 * var(--page-gutter));
-    padding-inline: var(--page-gutter);
-    border-inline: 0;
+    margin-inline: calc(6px - var(--page-gutter));
+    padding-inline: calc(var(--page-gutter) - 7px);
   }
   /* The ring stays 3px inside the screen, where the clip cannot cut it. */
   .fl-dateline-plate-region:focus-visible::after {

@@ -254,7 +254,7 @@
     width: 100%;
     max-width: max(
       1080px,
-      calc((100svh - var(--topbar-h, 62px) - 164px) * 1000 / 630)
+      calc((100svh - var(--topbar-h, 62px) - 163px) * 1000 / 630)
     );
     margin-inline: auto;
   }

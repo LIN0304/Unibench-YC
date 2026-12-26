@@ -475,8 +475,8 @@ body {
   background: var(--surface);
 }
 .design-v2 .release-option.selected {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--surface-raised);
+  border-color: var(--rule-hi);
   box-shadow: none;
 }
 .design-v2 .compare-tray {

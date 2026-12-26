@@ -197,10 +197,10 @@
   }
 
   /* ---- Poster: a zero-height probe on "A system."'s baseline anchors the
-     evidence horizon for act 0 (§3.6): the rule lies at baseline + 0.18em,
-     so the descender of the y crosses it. The rule runs under the claim
-     and stops 12px short of the lane (the chrome's { y, end } seam): the
-     rail's rows are words, and a hairline through a release name would
+     evidence horizon for act 0 (§3.6): the rule lies at baseline + 0.3em,
+     clear of the y's descender. The rule runs under the claim and stops
+     12px short of the lane (the chrome's { y, end } seam): the rail's rows
+     are words, and a hairline through a release name would
      read as its underline or its strike-through. ------------------------ */
   const title = $(".hero-title", hero);
   const probe = own(make("i", "pj-baseline"));
@@ -211,9 +211,8 @@
     const size = parseFloat(getComputedStyle(title).fontSize) || 0;
     // On a whole pixel: a 1px rule placed between two pixel rows is smeared
     // over both at half strength and all but vanishes. Rounded up the page,
-    // so the ground under it only grows (PA1), and the descender still
-    // crosses it.
-    const y = Math.floor(probe.getBoundingClientRect().top + 0.18 * size);
+    // so the ground under it only grows (PA1).
+    const y = Math.floor(probe.getBoundingClientRect().top + 0.3 * size);
     const laneLeft = $("#frontier-rail", hero)?.getBoundingClientRect().left;
     return laneLeft > 12 ? { y, end: laneLeft - 12 } : y;
   });

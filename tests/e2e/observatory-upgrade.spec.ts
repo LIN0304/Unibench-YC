@@ -245,9 +245,9 @@ async function selectedNameInPlace(page: Page) {
     let painted = 0;
     for (let i = 0; i < data.length; i += 4)
       if (
-        Math.abs(data[i] - 18) > 1 ||
-        Math.abs(data[i + 1] - 13) > 1 ||
-        Math.abs(data[i + 2] - 9) > 1
+        Math.abs(data[i] - 15) > 1 ||
+        Math.abs(data[i + 1] - 14) > 1 ||
+        Math.abs(data[i + 2] - 12) > 1
       )
         painted += 1;
     if (painted) problems.push(`${name}: ${painted} painted pixels under it`);
@@ -504,9 +504,9 @@ for (const width of [1280, 1440, 1920]) {
             let painted = 0;
             for (let i = 0; i < data.length; i += 4)
               if (
-                Math.abs(data[i] - 18) > 1 ||
-                Math.abs(data[i + 1] - 13) > 1 ||
-                Math.abs(data[i + 2] - 9) > 1
+                Math.abs(data[i] - 15) > 1 ||
+                Math.abs(data[i + 1] - 14) > 1 ||
+                Math.abs(data[i + 2] - 12) > 1
               )
                 painted += 1;
             if (painted)
@@ -996,9 +996,9 @@ test("matrix labels state exact counts without lower-bound marks or padding", as
         ).data;
         for (let i = 0; i < data.length; i += 4)
           if (
-            Math.abs(data[i] - 18) > 1 ||
-            Math.abs(data[i + 1] - 13) > 1 ||
-            Math.abs(data[i + 2] - 9) > 1
+            Math.abs(data[i] - 15) > 1 ||
+            Math.abs(data[i + 1] - 14) > 1 ||
+            Math.abs(data[i + 2] - 12) > 1
           ) {
             problems.push(`${label.dataset.key} over a painted pixel`);
             break;
@@ -1193,9 +1193,9 @@ test("matrix labels state exact counts without lower-bound marks or padding", as
       ).data;
       for (let k = 0; k < data.length; k += 4)
         if (
-          Math.abs(data[k] - 18) > 1 ||
-          Math.abs(data[k + 1] - 13) > 1 ||
-          Math.abs(data[k + 2] - 9) > 1
+          Math.abs(data[k] - 15) > 1 ||
+          Math.abs(data[k + 1] - 14) > 1 ||
+          Math.abs(data[k + 2] - 12) > 1
         ) {
           problems.push(`${name} over a painted pixel`);
           break;
@@ -1509,7 +1509,7 @@ test("amber marks only the selected record and the pressed layout, and the ring 
     // On the canvas only the selection ring and its leader are.
     const leader = Number(await canvas.getAttribute("data-leader-length"));
     expect(leader).toBeGreaterThan(0);
-    const amber = await amberPixels(page, canvas);
+    const amber = await amberPixels(page, canvas, "--ember-text");
     expect(amber).toBeLessThanOrEqual(Math.PI * (12 ** 2 - 8 ** 2) + leader);
     if (theme === "dark") expect(amber).toBeGreaterThan(40);
     // Neutral roles still read in either theme: labels and controls at

@@ -966,11 +966,12 @@ describe("the cosmic Journal", () => {
   it("logs the redesign as a new dated entry and leaves past entries alone", () => {
     const log = raw("whats-new.md");
     const entries = [...log.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
-    expect(entries[0]).toMatch(/^December 25, 2026 — /);
-    expect(entries[1]).toMatch(/^October 22, 2026 — /);
-    expect(entries[2]).toMatch(/^September 26, 2026 — /);
+    expect(entries[0]).toMatch(/^December 26, 2026 — /);
+    expect(entries[1]).toMatch(/^December 25, 2026 — /);
+    expect(entries[2]).toMatch(/^October 22, 2026 — /);
+    expect(entries[3]).toMatch(/^September 26, 2026 — /);
     // History is not rewritten.
     expect(log).toContain("a single amber signal");
-    expect(postBySlug.get("whats-new")?.updated).toBe("2026-12-25");
+    expect(postBySlug.get("whats-new")?.updated).toBe("2026-12-26");
   });
 });

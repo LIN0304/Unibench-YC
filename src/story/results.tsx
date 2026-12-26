@@ -604,7 +604,7 @@ export function useFrontier(): Story {
       steps: [
         {
           title: "The latest releases.",
-          line: `${words(releases.length, "release")} we checked at the source. A solid ball came with published results.`,
+          line: `${words(releases.length, "release")} we checked at the source. A solid dot came with published results.`,
           draw: lanes(
             groupBy(releases, (r) => (r.releasedAt ? r.provider : null)).map(
               ({ key, members: own }) => ({

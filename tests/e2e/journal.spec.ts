@@ -110,7 +110,7 @@ test("article prose is Inter at 17px on a 68ch measure; headings are Plex Mono",
       .locator(selector)
       .first()
       .evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(family, selector).toMatch(/^"IBM Plex Mono"/);
+    expect(family, selector).toMatch(/^"Inter Variable"/);
   }
   // Six sections, one fuel cell each, named by their headings.
   await expect(page.locator(".jr-prose h2")).toHaveCount(6);

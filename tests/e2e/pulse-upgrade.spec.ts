@@ -433,7 +433,7 @@ test.describe("T0 readiness", { tag: "@setup" }, () => {
     // fires; every module has run. The fail-safe lifts at 4 s, or a second
     // after the last module ran if that is later (its 250 ms look included).
     await page.route(
-      "**/continuum/fonts/ibm-plex-mono-latin-700-normal.woff2",
+      "**/continuum/fonts/inter-latin-wght-normal.woff2",
       () => undefined,
     );
     await page.addInitScript(readinessSampler);

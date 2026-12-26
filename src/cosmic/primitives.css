@@ -16,13 +16,44 @@
   border-radius: var(--panel-radius);
 }
 :root .design-v2 :is(.button, .icon-button, .command-button, .status-pill),
-:root .design-v2 :is(input:not([type="radio"], [type="range"], [type="checkbox"]), select),
+:root
+  .design-v2
+  :is(input:not([type="radio"], [type="range"], [type="checkbox"]), select),
 :is(.cs-button, .cs-input, .cs-chip) {
   border-radius: var(--round);
 }
 :root .design-v2 textarea,
 .cs-tip {
   border-radius: var(--control-radius);
+}
+/* A count beside a tab's name, and a record's state in a table. */
+:root .design-v2 :is(.evidence-badge, .domain-badge),
+:root .design-v2 :is(.model-workspace-tabs, .live-tabs) button > span,
+:root .design-v2 .live-workspace dd > span {
+  border-radius: var(--round);
+}
+/* A check box: quiet glass, and ember with a dark tick once it is on. */
+:root .design-v2 input[type="checkbox"] {
+  appearance: none;
+  border: 1.5px solid var(--field-line);
+  border-radius: 6px;
+  background: var(--fill) center / 78% no-repeat;
+  color: var(--on-accent);
+  transition:
+    background-color 160ms var(--out),
+    border-color 160ms var(--out),
+    scale 160ms var(--out);
+}
+:root .design-v2 input[type="checkbox"]:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+:root .design-v2 input[type="checkbox"]:active:not(:disabled) {
+  scale: 0.92;
+}
+:root .design-v2 input[type="checkbox"]:checked {
+  border-color: var(--ember);
+  background-color: var(--ember);
+  background-image: var(--tick);
 }
 
 /* A plate: its surface, plus a soft light that follows the pointer.
@@ -186,11 +217,19 @@
   letter-spacing: var(--track-caps);
   cursor: pointer;
 }
-.cs-tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
+.cs-tab:is(
+  [aria-selected="true"],
+  [aria-current]:not([aria-current="false"]),
+  [aria-pressed="true"]
+) {
   color: var(--text-strong);
 }
 /* The selected tab: an underline, so its colour is not the only sign. */
-.cs-tab:is([aria-selected="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"])::after {
+.cs-tab:is(
+    [aria-selected="true"],
+    [aria-current]:not([aria-current="false"]),
+    [aria-pressed="true"]
+  )::after {
   content: "";
   position: absolute;
   left: 10px;
@@ -320,21 +359,21 @@
                                   galaxy-upgrade.spec.ts:322 (galaxy labels)
      .timeline-v2-month-label ... timeline-upgrade.spec.ts:745 */
 :is(
-    aside.inspector,
-    [data-testid^="frontier-observation"],
-    [data-testid="frontier-release-dossier"] h4,
-    .fl-harness-value,
-    [data-price-model],
-    .live-metric-figure,
-    .score-bar-axis,
-    .stage-key,
-    .galaxy-field-tag,
-    .galaxy-camera-place,
-    .galaxy-hint,
-    .galaxy-hover,
-    .galaxy-selected-echo,
-    .timeline-v2-month-label
-  ),
+  aside.inspector,
+  [data-testid^="frontier-observation"],
+  [data-testid="frontier-release-dossier"] h4,
+  .fl-harness-value,
+  [data-price-model],
+  .live-metric-figure,
+  .score-bar-axis,
+  .stage-key,
+  .galaxy-field-tag,
+  .galaxy-camera-place,
+  .galaxy-hint,
+  .galaxy-hover,
+  .galaxy-selected-echo,
+  .timeline-v2-month-label
+),
 :is(
     aside.inspector,
     [data-testid^="frontier-observation"],

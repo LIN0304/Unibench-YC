@@ -1306,7 +1306,11 @@ for (const theme of ["dark"] as const) {
     const ring = JSON.parse(
       (await scene.getAttribute("data-selected-ring"))!,
     ) as { area: number; r: number };
-    const withRing = await amberPixels(page, scene.locator("canvas"));
+    const withRing = await amberPixels(
+      page,
+      scene.locator("canvas"),
+      "--ember-text",
+    );
     expect(withRing).toBeLessThanOrEqual(ring.area);
     if (theme === "dark") expect(withRing).toBeGreaterThan(ring.area * 0.25);
 
@@ -1325,7 +1329,9 @@ for (const theme of ["dark"] as const) {
     await showField(page);
     // Data is warm too, so a lit planet's edge may hold a pixel or two of
     // it: far fewer than the smallest ring.
-    expect(await amberPixels(page, scene.locator("canvas"))).toBeLessThan(12);
+    expect(
+      await amberPixels(page, scene.locator("canvas"), "--ember-text"),
+    ).toBeLessThan(12);
 
     // Text and form boundaries hold their contrast on the dark field.
     const text = await contrastOf(
@@ -1388,7 +1394,11 @@ test("the ring's lock-on frame stays within its own annulus", async ({
   ) as {
     area: number;
   };
-  const pixels = await amberPixels(page, scene.locator("canvas"));
+  const pixels = await amberPixels(
+    page,
+    scene.locator("canvas"),
+    "--ember-text",
+  );
   expect(pixels).toBeGreaterThan(0);
   expect(pixels).toBeLessThanOrEqual(during.area);
   // Back to the real token, the lock-on ends on the next frame, and the

@@ -497,7 +497,7 @@ const StrataColumn = memo(function StrataColumn({
           y={top}
           width={2 * HALF_FOOT * s + 10}
           height={bottom - top}
-          rx="3"
+          rx="12"
           aria-hidden="true"
         />
       )}

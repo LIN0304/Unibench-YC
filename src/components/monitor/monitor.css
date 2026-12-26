@@ -671,8 +671,7 @@
 }
 .dag-node.selected {
   border-style: solid;
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--rule-hi);
 }
 /* The selected step: one soft ring round the whole plate. */
 .dag-node.selected::after {
@@ -681,15 +680,15 @@
   inset: -5px;
   border-radius: 16px;
   box-shadow:
-    0 0 0 1.5px var(--lock),
-    0 0 24px rgba(255, 224, 196, 0.14);
+    0 0 0 2px var(--ember),
+    0 0 26px rgba(255, 122, 26, 0.22);
   pointer-events: none;
 }
 /* Linked steps get a hairline ring in the mark ink (≥3:1 on the map),
    drawn in the map's SVG layer just outside the node. */
 .dag-ring {
   fill: none;
-  stroke: var(--rule-hi);
+  stroke: var(--line-mark);
   stroke-width: 1;
   rx: 15px;
 }
@@ -1755,7 +1754,6 @@
   min-width: 0;
   margin-right: 8px;
   padding: 0 4px 0 2px;
-  background: var(--surface-sunken);
   color: var(--text);
   font-size: 12px;
   line-height: 1.2;

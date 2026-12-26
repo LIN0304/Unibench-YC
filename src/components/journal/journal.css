@@ -127,7 +127,7 @@
 .jr-filters button i {
   width: 8px;
   height: 8px;
-  border-radius: 0;
+  border-radius: 50%;
   background: var(--pill);
 }
 .jr-filters button small {
@@ -136,32 +136,20 @@
   color: var(--subtle);
   font-variant-numeric: tabular-nums;
 }
-/* The pressed category is the cursor: strong text over a 2px cream
-   underline (a shape, never a hue alone). */
+/* The pressed category is a light chip with dark words. */
 .jr-filters button[aria-pressed="true"] {
-  color: var(--text-strong);
-  border-color: var(--lock);
-  background: var(--lock-soft);
-}
-.jr-filters button[aria-pressed="true"]::after {
-  content: "" / "";
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 5px;
-  height: 2px;
+  color: var(--bg);
+  border-color: var(--text-strong);
   background: var(--text-strong);
 }
 .jr-filters button[aria-pressed="true"] small {
-  color: var(--text);
+  color: var(--bg);
 }
-/* One selected surface travels between categories (useSlidingIndicator),
-   drawn like a selected chip: the cream edge on a faint cream fill. Until
-   it is placed, the chip draws its own. */
+/* One selected surface travels between categories (useSlidingIndicator).
+   Until it is placed, the chip draws its own. */
 .jr-filters.has-sliding-indicator::after {
   border-radius: var(--round);
-  background: var(--lock-soft);
-  box-shadow: inset 0 0 0 1px var(--lock);
+  background: var(--text-strong);
 }
 .jr-filters:is([data-indicator="placed"], [data-indicator="ready"])
   button[aria-pressed="true"] {
@@ -358,20 +346,17 @@
   align-items: center;
   gap: clamp(6px, 3cqi, 12px);
   min-width: 0;
-  margin: auto calc(-1 * var(--jr-type-pad)) 0;
+  margin-top: auto;
 }
-.jr-cover-kicker::before,
-.jr-cover-kicker::after {
+/* The category word in display ink, after one light in the category's own. */
+.jr-cover-kicker::before {
   content: "";
-  flex: 1 0 8px;
-  height: 2px;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--cat);
 }
-.jr-cover-kicker::before {
-  flex: 0 0 max(4px, calc(var(--jr-type-pad) - 4px));
-}
-/* The category word in display ink; its rule, either side, stays in the
-   category's own ink, so the kind of post reads before the words do. */
 .jr-cover-word {
   flex: 0 1 auto;
   min-width: 0;
@@ -404,9 +389,7 @@
   margin-inline: 0;
 }
 .jr-cover-type:is([data-fit="word"], [data-fit="wrap"])
-  .jr-cover-kicker::before,
-.jr-cover-type:is([data-fit="word"], [data-fit="wrap"])
-  .jr-cover-kicker::after {
+  .jr-cover-kicker::before {
   display: none;
 }
 .jr-cover-type:is([data-fit="word"], [data-fit="wrap"]) .jr-cover-word {
@@ -426,8 +409,7 @@
   .jr-cover-kicker {
     margin-inline: 0;
   }
-  .jr-cover-kicker::before,
-  .jr-cover-kicker::after {
+  .jr-cover-kicker::before {
     display: none;
   }
   .jr-cover-word {

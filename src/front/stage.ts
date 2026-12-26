@@ -186,52 +186,70 @@ export function createStage(
       return { ...p, half: (stand.look.zoom * p.near) / 2 };
     });
     const tall = px() * (1.2 + OVER) + 4;
-    // From both sides towards the middle, each name flying outwards: so a
-    // line never has to cross the name of another.
-    const place = (list: number[]) => {
-      const [boxes, poles]: number[][][] = [[], []];
-      const off = (a: number[], b: number[], gap: number) =>
-        a[0] >= b[2] + gap ||
-        a[2] <= b[0] - gap ||
-        a[1] >= b[3] ||
-        a[3] <= b[1];
-      const line = [...list].sort((a, b) => tops[a].x - tops[b].x);
-      return line.flatMap((_, k) => {
-        const i = k % 2 ? line[line.length - 1 - (k >> 1)] : line[k >> 1];
-        const { x, y: top } = tops[i];
-        const w = wide(models[i].name, px());
-        for (
-          let lift = tall / 2 + 16;
-          top - lift - tall / 2 > view.y - 40;
-          lift += 4
-        )
-          for (const shift of [
-            -0.5,
-            ...(k % 2 ? [-0.9, -0.1] : [-0.1, -0.9]),
-          ]) {
-            const y = top - lift;
-            const left = x + shift * w;
-            const box = [left - 2, y - tall / 2, left + w + 2, y + tall / 2];
-            const pole = [x - 1, y + tall / 2, x + 1, top];
-            if (
-              box[0] < 14 ||
-              box[2] > plan!.size.w - 14 ||
-              tops.some(
-                (p) =>
-                  p.x + p.half > box[0] &&
-                  p.x - p.half < box[2] &&
-                  p.y < box[3] + 8,
-              ) ||
-              !boxes.every((b) => off(box, b, 14) && off(pole, b, 1)) ||
-              !poles.every((b) => off(box, b, 1))
-            )
-              continue;
-            boxes.push(box);
-            poles.push(pole);
-            return [{ i, lift, shift }];
-          }
-        return [];
+    // Up to the words above the picture.
+    const ceiling = view.y - 40;
+    // Where each name could hang: in the middle over its column or to a side,
+    // as low as the columns under it allow.
+    const spots = (i: number) => {
+      const { x, y: top } = tops[i];
+      const w = wide(models[i].name, px());
+      return [-0.5, -0.1, -0.9].flatMap((shift) => {
+        const left = x + shift * w;
+        const [from, to] = [left - 2, left + w + 2];
+        if (from < 14 || to > plan!.size.w - 14) return [];
+        const under = Math.min(
+          ...tops.map((p) =>
+            p.x + p.half > from && p.x - p.half < to ? p.y : Infinity,
+          ),
+        );
+        const low = Math.max(16, top + 8 - under) + tall / 2;
+        return [{ i, x, top, shift, from, to, low }];
       });
+    };
+    type Spot = ReturnType<typeof spots>[number] & { lift: number };
+    const clear = (a: Spot, b: Spot) => {
+      const [y, z] = [a.top - a.lift, b.top - b.lift];
+      return (
+        // The names stand apart,
+        (a.from >= b.to + 14 ||
+          a.to <= b.from - 14 ||
+          Math.abs(y - z) >= tall) &&
+        // and neither line runs through the other's name.
+        (a.x + 1 <= b.from ||
+          a.x - 1 >= b.to ||
+          a.top <= z - tall / 2 ||
+          y >= z) &&
+        (b.x + 1 <= a.from ||
+          b.x - 1 >= a.to ||
+          b.top <= y - tall / 2 ||
+          z >= y)
+      );
+    };
+    /** Every name of the list in its place, the lines as short as can be. */
+    const place = (list: number[]) => {
+      let least = Infinity;
+      let found: Spot[] = [];
+      const next = (done: Spot[], length: number) => {
+        if (length >= least) return;
+        if (done.length === list.length) {
+          [least, found] = [length, done];
+          return;
+        }
+        for (const spot of all[done.length])
+          for (
+            let lift = spot.low;
+            spot.top - lift - tall / 2 > ceiling;
+            lift += 4
+          ) {
+            const here = { ...spot, lift };
+            if (!done.every((one) => clear(one, here))) continue;
+            next([...done, here], length + lift);
+            break;
+          }
+      };
+      const all = list.map(spots);
+      next([], 0);
+      return found.map(({ i, lift, shift }) => ({ i, lift, shift }));
     };
     // As many as find room together, the best first.
     const most = plan!.phone ? 3 : 5;
@@ -336,6 +354,9 @@ export function createStage(
       reach: lerp(a.focus.reach, b.focus.reach, t),
       blur: lerp(a.focus.blur, b.focus.blur, t),
     };
+    // No tile of the company mark is darker than another.
+    const own = lerp(a.tiles ? 1 : 0, b.tiles ? 1 : 0, t);
+    camera.edge = 0.9 * (1 - own);
     const { project } = camera;
 
     // The light under the pointer, and the rings that run over the floor.

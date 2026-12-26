@@ -165,7 +165,7 @@
   const TRACE = ["source", "model", "evaluation", "observation"];
   function lineage(t) {
     const m = boxes(5, () => {
-      const cards = TRACE.map((n) => $(`[data-trace="${n}"]`, panels[5])), links = $$("#lineage-graph > svg:first-of-type path", panels[5]).map((path) => { const to = path.getScreenCTM(), long = path.getTotalLength(), n = Math.max(2, Math.ceil(long / 7)); return to && Array.from({ length: n + 1 }, (_, i) => { const q = path.getPointAtLength((long * i) / n).matrixTransform(to); return [q.x, q.y]; }); }).filter(Boolean);
+      const cards = TRACE.map((n) => $(`[data-trace="${n}"]`, panels[5])), links = $$("#lineage-graph > svg:first-of-type path", panels[5]).map((path) => { const to = path.getScreenCTM(), long = path.getTotalLength(), n = Math.max(2, Math.ceil(long / 7)); return to && long > 0 && Array.from({ length: n + 1 }, (_, i) => { const q = path.getPointAtLength((long * i) / n).matrixTransform(to); return [q.x, q.y]; }); }).filter(Boolean);
       const spots = cards.map((n) => boxOf(n, true)), down = spots.every(Boolean) && spots[1].y - spots[0].y > spots[0].h * 0.8 && Math.abs(spots[1].x - spots[0].x) < spots[0].w / 2;
       return { cards, spots, links, down, clip: pane(panels[5]) };
     });

@@ -66,7 +66,7 @@ export const mix = (a: Ink, b: Ink, t: number): Ink => [
   lerp(a[2], b[2], t),
 ];
 /** Dark glass: an ink too low to give light (space/gl.ts). */
-const GLASS = mix(DARK, EMBER, 0.62);
+export const GLASS = mix(DARK, EMBER, 0.62);
 
 /** A box on the page, from the top left of the picture. */
 export interface Box {

@@ -311,6 +311,22 @@ samp {
 .design-v2 select {
   border-radius: var(--round);
 }
+/* The browser's own arrow never shows: every menu wears the site's. */
+.design-v2
+  :is(
+    .live-workspace,
+    .model-workspace,
+    .frontier-lab,
+    .monitor-dialog,
+    .galaxy-navigation
+  )
+  select {
+  padding-inline-end: 38px;
+  appearance: none;
+  background-image: var(--chevron);
+  background-position: right 16px center;
+  background-repeat: no-repeat;
+}
 
 /* Panels, tabs and stats --------------------------------------------------- */
 .design-v2 .panel {

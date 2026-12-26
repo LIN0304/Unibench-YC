@@ -148,7 +148,7 @@ test("the review workspace uses the shared surface tokens", async ({
         ).toEqual([]);
     }
     await page.getByRole("tab", { name: "Review scope", exact: true }).click();
-    // The pressed trail's label is the on-accent ink over the accent slab.
+    // The pressed trail's label is dark ink over the light slab.
     const trail = await page.evaluate(() => {
       const bar = document.querySelector(".rv-featured")!;
       const pressed = bar.querySelector('button[aria-pressed="true"]')!;
@@ -157,14 +157,14 @@ test("the review workspace uses the shared surface tokens", async ({
         ink: getComputedStyle(pressed).color,
         onAccent: doc.getPropertyValue("--on-accent").trim(),
         slab: getComputedStyle(bar, "::after").backgroundColor,
-        accent: doc.getPropertyValue("--accent").trim(),
+        light: doc.getPropertyValue("--text-strong").trim(),
       };
     });
     expect(await toSrgb(page, trail.ink)).toEqual(
       await toSrgb(page, trail.onAccent),
     );
     expect(await toSrgb(page, trail.slab)).toEqual(
-      await toSrgb(page, trail.accent),
+      await toSrgb(page, trail.light),
     );
   }
   expect(errors).toEqual([]);

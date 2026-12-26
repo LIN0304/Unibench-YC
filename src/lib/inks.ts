@@ -13,6 +13,8 @@ export const GROUND = "#050403";
 export const PLATE = "#1a1613";
 /** LOCK, the cursor: the selected mark only, always with a shape too. */
 export const LOCK = "#ffe0c4";
+/** The ring round the one mark that is chosen, in every map (--ember-text). */
+export const CHOSEN = "#ff8f3a";
 /** Informative lines a reader must see (axes, edges, baselines): ≥ 3:1. */
 export const LINE_MARK = "#a35a22";
 /** Missing values, "Undated", "Not surveyed". */

@@ -105,8 +105,8 @@ test("Scenario states its cutoff once and writes out its sum", async ({
   );
   await expect(panel.locator(".policy-stat:nth-child(2) b")).toHaveText("36");
   const cream = () =>
-    pressed.evaluate((b) => getComputedStyle(b).backgroundImage);
-  expect(await cream()).not.toContain("255, 208, 138");
+    pressed.evaluate((b) => getComputedStyle(b).backgroundColor);
+  expect(await cream()).not.toBe("rgb(250, 247, 244)");
 
   // A preset is a level of care: what the reader typed stays as it was.
   const items = panel.locator('input[data-policy="items"]');
@@ -117,7 +117,7 @@ test("Scenario states its cutoff once and writes out its sum", async ({
   await expect(items).toHaveValue("13");
   await expect(panel.locator('input[data-policy="usd"]')).toHaveValue("0.5");
   await expect(pressed).toHaveText("Redundant");
-  await expect.poll(cream).toContain("255, 208, 138");
+  await expect.poll(cream).toBe("rgb(250, 247, 244)");
   // The plan asks for more models than pass: the sum says which it used.
   await expect(panel.locator(".pj-sc-mix")).toContainText("3 models per item");
   await expect(panel.locator(".pj-sc-flow-note")).toContainText(

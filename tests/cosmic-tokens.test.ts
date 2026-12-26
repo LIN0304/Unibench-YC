@@ -177,6 +177,7 @@ describe("cosmic tokens", () => {
     expect(inks.GROUND).toBe(token("--bg"));
     expect(inks.PLATE).toBe(token("--plate"));
     expect(inks.LOCK).toBe(token("--lock"));
+    expect(inks.CHOSEN).toBe(token("--ember-text"));
     expect(inks.LINE_MARK).toBe(token("--line-mark"));
     expect(inks.MISSING).toBe(token("--missing"));
     expect([...inks.EMBER_RAMP]).toEqual(

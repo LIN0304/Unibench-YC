@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { Benchmark } from "../../lib/catalog";
 import { domains } from "../../data/ontology";
+import { CHOSEN } from "../../lib/inks";
 import { motionToken, reducedMotionQuery } from "../../lib/motion";
 import type {
   GalaxyLayout,
@@ -80,8 +81,6 @@ type Disc = Circle & {
   box: Rect;
 };
 
-/** The current selection's ring: the one amber mark on the canvas. */
-const SELECTED_RING = "#ffa24c";
 /**
  * Leader ink. A fine line is antialiased below its own colour wherever it
  * falls between pixels, so it starts brighter than the 3:1 it must keep on
@@ -719,7 +718,7 @@ export function createGalaxyScene(options: SceneOptions): GalaxyScene {
   const selectedRing = new THREE.Mesh(
     new THREE.BufferGeometry(),
     new THREE.MeshBasicMaterial({
-      color: new THREE.Color(SELECTED_RING),
+      color: new THREE.Color(CHOSEN),
       toneMapped: false,
       fog: false,
       depthWrite: false,
