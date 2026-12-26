@@ -621,13 +621,12 @@ function bootSampler() {
       });
     }
   };
-  const numeral = () => {
-    const total = w.__CONTINUUM__?.index?.data?.observations?.length;
-    const n = [...document.querySelectorAll(".hero-stats b")].find(
-      (f) => Number(f.textContent!.replace(/,/g, "")) === total,
-    );
-    const r = n?.getBoundingClientRect();
-    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+  // The galaxy's heart: the middle of the ground the page keeps for it.
+  const heart = () => {
+    const r = document.querySelector(".pj-galaxy")?.getBoundingClientRect();
+    return r?.width
+      ? { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+      : null;
   };
   const sample = () => {
     const b = document.body;
@@ -666,8 +665,9 @@ function bootSampler() {
     };
     const frame = lifted ? w.__CONTINUUM__?.getFrame?.() : null;
     if (x.worldP && lifted && !s.first && frame) {
-      const n = numeral();
+      const n = heart();
       let far = 0,
+        spread = 0,
         amax = 0;
       if (n)
         for (const p of frame) {
@@ -675,12 +675,26 @@ function bootSampler() {
             far,
             Math.hypot(p.x * innerWidth - n.x, p.y * innerHeight - n.y),
           );
+          spread = Math.max(
+            spread,
+            Math.hypot(
+              (p.x - frame[0].x) * innerWidth,
+              (p.y - frame[0].y) * innerHeight,
+            ),
+          );
           amax = Math.max(amax, p.alpha);
         }
-      s.first = { t: frameT, now: x.now, far, amax, numeral: Boolean(n) };
+      s.first = {
+        t: frameT,
+        now: x.now,
+        far,
+        spread,
+        amax,
+        heart: Boolean(n),
+      };
     }
-    // The field's frames through the landing, for the gather's end (5 s: a
-    // starved runner may paint its first frame after +650 ms late).
+    // The field's frames through the landing, for the opening's end (5 s: a
+    // starved runner may paint its first frame after +1,000 ms late).
     if (frame && s.liftedAt !== null && x.now - s.liftedAt < 5000)
       s.frames.push({
         t: frameT,
@@ -913,7 +927,7 @@ test.describe("T1 boot", { tag: ["@setup", "@core-motion"] }, () => {
 
 test.describe("T2 landing", { tag: "@core-motion" }, () => {
   for (const where of ["standalone", "home", "studio"] as const)
-    test(`T2 landing ${where} 1440x900: ends by +1,100 ms, the sweep shows from +800, the field gathers out of 2,022`, async ({
+    test(`T2 landing ${where} 1440x900: ends by +1,100 ms, the sweep shows from +800, the galaxy opens out of its heart`, async ({
       page,
     }) => {
       await page.addInitScript(bootSampler);
@@ -934,17 +948,18 @@ test.describe("T2 landing", { tag: "@core-motion" }, () => {
             timeout: 15_000,
           })
           .not.toBeNull();
-      // The gather is judged on the first frame painted at or after +650 ms,
-      // however late a busy runner paints it.
+      // The opening is judged on the first frame painted at or after
+      // +1,000 ms, however late a busy runner paints it.
       await expect
         .poll(
           () =>
             frame.evaluate(() =>
               (window as any).__boot.frames.some(
-                (x: any) => x.t >= Number(document.body.dataset.pjLifted) + 650,
+                (x: any) =>
+                  x.t >= Number(document.body.dataset.pjLifted) + 1000,
               ),
             ),
-          { message: "a field frame painted from +650 ms", timeout: 15_000 },
+          { message: "a field frame painted from +1,000 ms", timeout: 15_000 },
         )
         .toBe(true);
       const r = await frame.evaluate(() => {
@@ -956,7 +971,7 @@ test.describe("T2 landing", { tag: "@core-motion" }, () => {
         const last = (window as any).__CONTINUUM__
           .getFrame()
           .map((p: any) => [p.x * innerWidth, p.y * innerHeight]);
-        const at650 = s.frames.find((x: any) => x.t >= t0 + 650);
+        const opened = s.frames.find((x: any) => x.t >= t0 + 1000);
         const ends = [
           ...(
             s.endsRuns as Map<Animation, { name: string; at: number }>
@@ -1009,10 +1024,10 @@ test.describe("T2 landing", { tag: "@core-motion" }, () => {
           sweepSeen: s.samples.filter((x: any) => x.lifted && x.sweep !== null)
             .length,
           first: s.first,
-          gathered:
-            at650 && last
+          opened:
+            opened && last
               ? Math.max(
-                  ...at650.f.map((p: number[], i: number) =>
+                  ...opened.f.map((p: number[], i: number) =>
                     Math.hypot(p[0] - last[i][0], p[1] - last[i][1]),
                   ),
                 )
@@ -1048,19 +1063,19 @@ test.describe("T2 landing", { tag: "@core-motion" }, () => {
       expect(r.sweepSeen, "the sweep was painted").toBeGreaterThan(0);
       expect(r.sweepEarly, "the sweep is hidden before +800 ms").toEqual([]);
       expect(r.sweepLate, "the sweep is whole from +1,000 ms").toEqual([]);
-      // The field's first painted frame is the gather's first: every mark on
-      // the numeral, unseen.
-      expect(r.first?.numeral, "the 2,022 numeral").toBe(true);
+      // The field's first painted frame is the opening's first: every mark
+      // in the galaxy's heart, unseen.
+      expect(r.first?.heart, "the galaxy's ground").toBe(true);
       expect(
         r.first.far,
-        "the first painted frame of #world sits on the numeral",
-      ).toBeLessThanOrEqual(40);
+        "the first painted frame of #world sits in the heart",
+      ).toBeLessThanOrEqual(4);
       expect(r.first.amax).toBeLessThanOrEqual(0.05);
       expect(
-        r.gathered,
-        `the field reaches the lens layout by +650 ms (field frames at ${r.fieldFrames}; ${r.timeline})`,
+        r.opened,
+        `the field reaches the lens layout by +1,000 ms (field frames at ${r.fieldFrames}; ${r.timeline})`,
       ).not.toBeNull();
-      expect(r.gathered!).toBeLessThanOrEqual(0.5);
+      expect(r.opened!).toBeLessThanOrEqual(0.5);
       if (where !== "standalone") {
         // Hosted, the story lifts on the host's word, never before the page
         // is complete; a host that has not spoken 500 ms after "modules" is
@@ -1110,6 +1125,47 @@ test.describe("T2 landing", { tag: "@core-motion" }, () => {
       expect(timing.pings.map((p) => p.at)).toEqual(ACTS.map((i) => i / 8));
       for (const ping of timing.pings) expect(ping.lag).toBeLessThan(1);
     });
+
+  test("T2 landing 390x844: the galaxy opens out of its heart on a phone too", async ({
+    page,
+  }) => {
+    await page.addInitScript(bootSampler);
+    const frame = await openBooted(
+      page,
+      { where: "standalone", width: 390, height: 844 },
+      "phone",
+    );
+    const opened = () =>
+      frame.evaluate(() => {
+        const s = (window as any).__boot;
+        const t0 = Number(document.body.dataset.pjLifted);
+        const at = s.frames.find((x: any) => x.t >= t0 + 1000);
+        const last = (window as any).__CONTINUUM__
+          .getFrame()
+          .map((p: any) => [p.x * innerWidth, p.y * innerHeight]);
+        return {
+          first: s.first,
+          landing: s.landing,
+          off: at
+            ? Math.max(
+                ...at.f.map((p: number[], i: number) =>
+                  Math.hypot(p[0] - last[i][0], p[1] - last[i][1]),
+                ),
+              )
+            : null,
+        };
+      });
+    await expect
+      .poll(async () => (await opened()).off, { timeout: 15_000 })
+      .not.toBeNull();
+    const r = await opened();
+    expect(r.landing, "the landing played").toBe(true);
+    // A phone draws the field in its own frame, so the heart is judged by
+    // every mark standing in one place.
+    expect(r.first.spread, "the first painted frame").toBeLessThanOrEqual(1);
+    expect(r.first.amax).toBeLessThanOrEqual(0.05);
+    expect(r.off!, "at rest by +1,000 ms").toBeLessThanOrEqual(0.5);
+  });
 });
 
 /* ---- T3 stillness ------------------------------------------------------- */

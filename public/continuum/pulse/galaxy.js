@@ -54,6 +54,21 @@
   for (const name of ["anchors", "arrive", "modules", "motion"]) on(name, measure);
   new ResizeObserver(() => { measure(); redraw(); }).observe(stage);
 
+  /* ---- How it opens: the heart lights, then every arm unwinds out of it ---
+     Once, with the landing (pulse/motion.js). Its clock starts on the first
+     frame drawn, so that frame is always its first, and it is complete by
+     +950 ms however late that frame comes. ---------------------------------- */
+  const UNFOLD_MS = 950, WIND = 2.4, shown = new Float32Array(N).fill(1);
+  let opening = null, lit = 1;
+  on("lift", ({ act, landing }) => { if (landing && act === 0) { opening = { from: 0, by: performance.now() + UNFOLD_MS }; redraw(); } });
+  function opened() {
+    if (!opening) return 1;
+    const now = performance.now(); opening.from ||= now;
+    const u = motionOff() ? 1 : clamp((now - opening.from) / Math.max(1, opening.by - opening.from), 0, 1);
+    if (u < 1) queueMicrotask(redraw); else { opening = null; shown.fill(1); }
+    return u;
+  }
+
   // The picture as it stands `t` through the chapter: it turns and comes closer.
   const flat = Array.from({ length: N }, () => ({ x: 0, y: 0, k: 1, z: 0, s: 1 }));
   let squash = 1, core = null, scaleNow = 1;
@@ -62,8 +77,14 @@
     const { at, tilt: lean, roll, far } = SHAPES[lens] ?? SHAPES.orbit, g = ground(), disc = at === orbit, tilt = disc && narrow() ? 0.88 : lean;
     const R = (disc ? Math.max(g.w * 0.62, g.h * 0.92) : Math.min(g.w, g.h) * 0.42) * (1 + 0.5 * t * t), a = t * 0.85 + (disc ? 0.5 : 0), ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(tilt), st = Math.sin(tilt), cr = Math.cos(roll), sr = Math.sin(roll);
     const cx = g.x, cy = g.y - hero.scrollTop; squash = disc ? ct : 1; core = { x: cx, y: cy, R }; scaleNow = R;
+    const open = opened(); lit = 1 - (1 - open) ** 3;
     for (let i = 0; i < N; i++) {
-      const p = at[i], o = flat[i]; let x, y, z;
+      let p = at[i]; const o = flat[i]; let x, y, z;
+      if (open < 1) {
+        // The nearer a cell stands to the heart, the sooner it is out.
+        const out = 1 - (1 - clamp(open * 1.5 - 0.5 * Math.min(1, Math.hypot(p.x, p.y, p.z)), 0, 1)) ** 4, w = (1 - out) * WIND, cw = Math.cos(w) * out, sw = Math.sin(w) * out;
+        shown[i] = Math.min(1, out * 1.4); p = disc ? { x: p.x * cw - p.y * sw, y: p.x * sw + p.y * cw, z: 0, s: p.s * mix(0.4, 1, out) } : { x: p.x * cw - p.z * sw, y: p.y * out, z: p.x * sw + p.z * cw, s: p.s * mix(0.4, 1, out) };
+      }
       if (disc) { const u = p.x * ca - p.y * sa, v = p.x * sa + p.y * ca; x = u; y = v * ct; z = -v * st; } // lying down, its near edge towards the reader
       else { const u = p.x * ca - p.z * sa, v = p.x * sa + p.z * ca; x = u; y = p.y * ct - v * st; z = p.y * st + v * ct; }
       const k = far / (far - z); o.x = cx + R * k * (x * cr - y * sr); o.y = cy - R * k * (x * sr + y * cr); o.k = k; o.z = z; o.s = p.s * R * k * 0.5 * 0.86;
@@ -76,7 +97,7 @@
   const lanes = globalThis.__PULSE_LANES__;
   globalThis.__PULSE_LANES__ = (layouts, landscape) => {
     const next = [...(lanes?.(layouts, landscape) || layouts)]; if (document.body.classList.contains("read-mode")) return next;
-    next[0] = project(app.getState().lens, through()).map((p) => ({ x: X(p.x), y: Y(p.y), z: p.z * 0.3, alpha: 1 })); return next;
+    next[0] = project(app.getState().lens, through()).map((p, i) => ({ x: X(p.x), y: Y(p.y), z: p.z * 0.3, alpha: shown[i] })); return next;
   };
   // The words own their side: a cell fades before it reaches the end of the line it would run into, and
   // under the picture's own ground, where the figures and the lists begin.
@@ -91,13 +112,15 @@
   const seen = (x, y) => {
     let a = 1 - ease((y - foot + 70) / 90);
     for (const line of lines) { const up = Math.max(line.from - y, y - line.to, 0); if (up < 34) a = Math.min(a, ease(Math.max((x - line.right - 10) / 70, up / 34))); }
+    // An arm on its way out never shows under words it stands beside.
+    const last = lines.at(-1); if (opening && last && y > last.to && place.y < last.to) a = Math.min(a, ease((x - last.right + 60) / 70));
     return a;
   };
   const marksDrawn = globalThis.__PULSE_MARKS_DRAWN__;
   globalThis.__PULSE_MARKS_DRAWN__ = (points, s) => {
     if (!s.act) {
       const top = hero.scrollTop, g = ground(); if (!lines.length) measureWords(); foot = g.y + g.h / 2;
-      for (const p of points) { p.r = Math.max(0.8, flat[p.index].s); p.a = seen(p.x, p.y + top); }
+      for (const p of points) { p.r = Math.max(0.8, flat[p.index].s); p.a = seen(p.x, p.y + top) * shown[p.index]; }
     }
     marksDrawn?.(points, s);
   };
@@ -137,8 +160,8 @@
     if (s.act === 1 || s.act === 2) return document.body.classList.contains("read-mode") ? false : upright(ctx, points);
     if (s.act || !core) return false;
     const lens = s.lens, disc = lens !== "sphere" && lens !== "helix", heart = ctx.createRadialGradient(0, 0, 0, 0, 0, 1), { x, y, R } = core;
-    // The light in the middle, lying in the same plane.
-    if (disc) { heart.addColorStop(0, "rgb(255 150 60 / .55)"); heart.addColorStop(0.35, "rgb(255 96 10 / .2)"); heart.addColorStop(1, "rgb(160 40 0 / 0)"); ctx.save(); ctx.translate(x, y); ctx.rotate(0.2); ctx.scale(R * 0.62, R * 0.62 * squash); ctx.fillStyle = heart; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
+    // The light in the middle, lying in the same plane; it is brightest as the picture opens.
+    if (disc) { heart.addColorStop(0, `rgb(255 150 60 / ${mix(0.95, 0.55, lit)})`); heart.addColorStop(0.35, "rgb(255 96 10 / .2)"); heart.addColorStop(1, "rgb(160 40 0 / 0)"); ctx.save(); ctx.translate(x, y); ctx.rotate(0.2); ctx.scale(R * 0.62 * mix(0.2, 1, lit), R * 0.62 * squash * mix(0.2, 1, lit)); ctx.fillStyle = heart; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
     ctx.lineWidth = 1;
     const paint = (p) => {
       if (p.a < 0.015) return; const i = p.index, mine = glow && slot[i] === asked, o = flat[i], back = disc ? clamp(0.62 + o.z * 0.45, 0.3, 1) : clamp(0.42 + o.z * 0.62, 0.16, 1);

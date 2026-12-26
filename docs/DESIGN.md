@@ -149,10 +149,10 @@ It is ground. It lies under the field, so marks and text always paint over it. I
   - If load never comes, the gate lifts after 4s. While modules are still loading it waits for them instead, so the reader never sees the reference's own page and then a relayout. It gives up 12s after navigation, or 8s after the early script ran if that is later: a document that itself arrives late keeps its whole wait.
   - Once every module has run, it waits at most one more second for load.
 - **The landing.** With motion allowed, the story and the field stay held (`pj-boot`) for the landing, but the chrome shows at once. Every landing motion ends by +1,100ms after the lift; only the sweep goes on:
-  - the field's marks gather out of the "2,022" numeral in 600ms (761px and wider), so its first painted frame is the marks leaving the numeral;
+  - the galaxy opens out of its own heart by +950ms, on every width: the light in the middle comes up, then the arms unwind, the cells nearest the heart first. Its clock starts on the first frame drawn, so that frame is always the heart alone;
   - the poster lines wipe up;
   - the horizon draws from the left;
-  - "18" and "75" count up from 10 over 800ms, while "2,022" stays exact, because the marks leave it. From 761px the radar's core, the count of verified releases ("26"), runs the same count, but inside the radar as it fades in from +340ms, so it is read near its end;
+  - "18" and "75" count up from 10 over 800ms, while "2,022" stays exact, because the first screen has already said it. From 761px the radar's core, the count of verified releases ("26"), runs the same count, but inside the radar as it fades in from +340ms, so it is read near its end;
   - the rail, the legend and the radar's rings appear, then the radar's nodes rise in sweep order;
   - the beam reaches the selected release;
   - the sweep fades in from +800ms.
@@ -390,7 +390,7 @@ The [Frontier Pulse](#frontier-pulse) section gives the timings.
 | Reading an article          | A progress bar tracks the article; the contents highlight the section |
 | Hovering a live figure      | Its evidence card rises 4px into place; touch devices open the target directly |
 | Pulse studio's chapter guide | Notes arrive from the side the reader is moving towards; figures count up over drawn meters; an action confirms with a check |
-| Opening Frontier Pulse | The page appears once, complete. With motion, the field's marks gather out of the 2,022 numeral, the poster lines wipe up, the evidence horizon draws from the left and two figures count up from 10 (from 761px the radar's count of releases counts with them as the radar fades in), all within 1.1s. The 2,022 numeral never counts |
+| Opening Frontier Pulse | The page appears once, complete. With motion, the galaxy's heart lights and its arms unwind out of it, the poster lines wipe up, the evidence horizon draws from the left and two figures count up from 10 (from 761px the radar's count of releases counts with them as the radar fades in), all within 1.1s. The 2,022 numeral never counts |
 | Frontier Pulse's release radar | The story's only loop: a sweep circles the newest releases every eight seconds and each one pings as it passes; it fades in once the radar stands and pauses during a morph. The beam turns the short way to the release named, and a new selection locks on with a ring |
 | Frontier Pulse's release rail | One highlight slides to the selected release instead of jumping between rows. A row the rail cannot show whole waits, counted right under the last row that reads, and its highlight waits with it; the reader's scroll comes to rest on whole rows, and a nudge smaller than a row still moves one. On phones the head reads over a sideways strip that always rests on a release's start: a release passing its start edge waits, and one peeking in at its end is brought in whole by a tap |
 | Frontier Pulse's chapters | Each chapter arrives within 800ms: the horizon glides to its new line, the kicker wipes up, the scale head prints and the marks grow from their baseline together. A chapter passed through in under 700ms settles as one piece, except the two ends of the story. A redraw of the same evidence stays still; re-sorted rows glide in 340ms; the scenario's counts roll |

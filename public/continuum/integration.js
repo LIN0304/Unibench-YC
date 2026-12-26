@@ -2040,7 +2040,7 @@
   // A figure the reader has already seen never counts: a chapter reached by
   // scrolling was on screen during the handoff, so its figures stay exact
   // (they would otherwise step back to 10). Only counts count: the field's
-  // "2,022" is the numeral the landing's marks leave, exact from its first
+  // "2,022" is what the first screen has already said, exact from its first
   // frame (spec §1.5 point 6, §4.3).
   const counted = new WeakSet();
   const painted = new WeakSet();

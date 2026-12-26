@@ -262,11 +262,6 @@ window.__CONTINUUM__={exportSession,restoreSession,index,getState:""",
         "panel.style.transform=`translateY(${(i===act?-q*70:i===act+1?(1-q)*70:0)*amp}px)`",
         "panel.style.transform=`translateY(${(i===act?-q:i===act+1?(1-q):0)*(globalThis.__PULSE_TRAVEL__??70)*amp}px)`",
     )
-    # S7: a module may start the field's morph from a frame of its own.
-    replace(
-        "getFrame:()=>latestLayout,",
-        "getFrame:()=>latestLayout,morphFrom:f=>{if(Array.isArray(f)&&f.length===index.data.observations.length&&latestLayout&&!reduced()){lensTransition={frame:f,time:performance.now()};invalidate();return true;}return false;},",
-    )
     # S7b: where a chapter's marks rest, whatever part of it is on screen, so a
     # chapter entered near its end (scrolling back) is still laid out.
     replace("getFrame:()=>latestLayout,", "getFrame:()=>latestLayout,getRest:a=>layouts[a],")
@@ -326,18 +321,7 @@ setTimeout(safe,4000);})();</script>""",
     )
 
     # Core motion hooks (spec §4.3, §4.7 and §7; owner: core-motion).
-    # H1b: a seeded morph is also the frame the story reports at once, so the
-    # landing's first painted field and __CONTINUUM__.getFrame() agree: both
-    # are the marks leaving the "2,022" numeral, never the settled field. A
-    # seed may name the time it must be complete by (`by`): it then starts on
-    # the first frame the story draws, so that frame is always its first,
-    # however late it comes, and still ends on time.
-    replace("morphFrom:f=>{if(", "morphFrom:(f,by)=>{if(")
-    replace(
-        "lensTransition={frame:f,time:performance.now()};invalidate();return true;",
-        "lensTransition={frame:f,time:by?null:performance.now(),by};latestLayout=f;invalidate();return true;",
-    )
-    # H13: the field's one morph verb (lens, Origins view, landing gather)
+    # H13: the field's one morph verb (lens, Origins view)
     # takes 600 ms instead of 850, inside the dashboard's settle budget, on
     # the clock it was started with (performance.now), so a frame that runs
     # late never shows the morph behind where it should be. Each frame reads
@@ -348,9 +332,7 @@ setTimeout(safe,4000);})();</script>""",
     replace("function draw(now){raf=0;", "function draw(now){const drawAt=performance.now();raf=0;")
     replace(
         "if(lensTransition){const t=reduced()?1:X.ease(X.clamp((now-lensTransition.time)/850));",
-        "if(lensTransition){const lensNow=drawAt;if(lensTransition.time===null){lensTransition.time=lensNow;"
-        "lensTransition.span=Math.max(1,Math.min(600,lensTransition.by-lensNow));}"
-        "const t=reduced()?1:X.ease(X.clamp((lensNow-lensTransition.time)/(lensTransition.span||600)));",
+        "if(lensTransition){const t=reduced()?1:X.ease(X.clamp((drawAt-lensTransition.time)/600));",
     )
     # H14: with motion off the pointer's easing is off too. The parallax it
     # feeds is already off; the story still eased the pointer frame by frame

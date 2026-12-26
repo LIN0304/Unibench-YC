@@ -305,7 +305,7 @@
   /* ---- Geometry: one pass over the field's frame. ------------------------- */
   // At rest on act 1 (timeline local ≤ .6) the frame is exactly act 1's
   // layout; pointer parallax (≤ 2 px) is not in the frame. A morph in flight
-  // (the view switch, the landing gather) is not rest: the last rest geometry
+  // (the view switch, the landing) is not rest: the last rest geometry
   // stands until the frame settles.
   let geo = null;
   let morphUntil = 0;
